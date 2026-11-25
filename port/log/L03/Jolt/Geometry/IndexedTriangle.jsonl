@@ -1,0 +1,1 @@
+{"category":"type-map","line":[96,172],"change":"Replaced the C-style cast (Vec3) on each VertexList element with the Vec3(Float3) constructor, as IsDegenerate already does on lines 73-75.","why":"CS0030: Cannot convert type 'Nolt.Float3' to 'Nolt.Vec3' at lines 96 and 172 in GetCentroid; no explicit conversion from Float3 to Vec3 is available."}

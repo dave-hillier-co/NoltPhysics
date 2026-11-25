@@ -1,0 +1,2 @@
+{"category":"call-site","line":221,"change":"Added the out keyword to the StateRecorder.Read call passing mTotalLambda.","why":"CS1620: Argument 1 must be passed with the out keyword."}
+{"category":"convention-violation","line":[50,130,133,139,153,159],"change":"Removed ref from Body parameters and call arguments so the class-kind Body is passed plainly.","why":"Request from PathConstraint fixer: conventions pass class-kind arguments plainly; Body is a class."}

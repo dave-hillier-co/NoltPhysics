@@ -1,0 +1,1 @@
+{"category":"cast","line":[20,29,37,39,47,49,57,59,67,69],"change":"Added explicit (uint) cast to the axis argument of each SetComponent call.","why":"CS1503: Argument 1 cannot convert from int to uint; the loop counter axis is int and SetComponent takes uint."}

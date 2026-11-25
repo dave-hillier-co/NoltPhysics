@@ -1,0 +1,4 @@
+{"category":"finding","severity":"wrong","line":57,"source":"StreamIn.h:48","what":"Inside generic Read<T>, Read(out span[i]) binds to Read<T>(out T), which reads the whole element including W, instead of the Vec3/DVec3/DMat44 overload that skips unused components."}
+{"category":"finding","severity":"missing","line":79,"source":"StreamIn.h:68-69","what":"The string Read branch never resizes the string or calls ReadBytes; the length is read but no characters are read, so outString is left unchanged."}
+{"category":"finding","severity":"missing","line":111,"source":"StreamIn.h:94","what":"Read(out Vec3) never calls ReadBytes, so no data is read and the result is sFixW of a default value."}
+{"category":"finding","severity":"missing","line":122,"source":"StreamIn.h:101","what":"Read(out DVec3) never calls ReadBytes, so no data is read and the result is sFixW of a default value."}

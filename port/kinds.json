@@ -1,0 +1,10 @@
+{
+ "overrides": {
+  "Job": "class",
+  "BodyCreationSettings": "class",
+  "VehicleEngineSettings": "class",
+  "VehicleTransmissionSettings": "class",
+  "VehicleTrackSettings": "class",
+  "DynMatrix": "struct"
+ }
+}

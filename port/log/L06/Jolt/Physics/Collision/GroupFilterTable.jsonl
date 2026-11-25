@@ -1,0 +1,3 @@
+{"category": "cast", "line": 65, "change": "Added explicit (uint8) cast to the fill value 0xff in mTable.Resize(table_size, ...).", "why": "CS0411: T could not be inferred for PortExtensions.Resize<T>(List<T>, int, T) because the int literal 0xff does not convert to uint8 during inference."}
+{"category": "call-site", "line": 144, "change": "Added out keyword to inStream.Read(mNumSubGroups).", "why": "CS1620: StreamIn.Read<T>(out T) requires the out keyword."}
+{"category": "call-site", "line": 145, "change": "Added ref keyword to inStream.Read(mTable).", "why": "CS1620: StreamIn.Read<T>(ref List<T>) takes the list by ref, as the C++ Read(std::vector&) does."}

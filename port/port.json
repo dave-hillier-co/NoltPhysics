@@ -1,0 +1,142 @@
+{
+ "source": {
+  "root": "../../JoltPhysics",
+  "dirs": [
+   "Jolt",
+   "UnitTests",
+   "HelloWorld",
+   "PerformanceTest"
+  ],
+  "extensions": [
+   ".h",
+   ".cpp",
+   ".inl"
+  ],
+  "exclude": [
+   "UnitTests/doctest.h",
+   "Jolt/Compute/*",
+   "Jolt/Shaders/*",
+   "Jolt/Physics/Hair/*",
+   "UnitTests/Compute/*",
+   "UnitTests/Physics/HairTests.cpp"
+  ]
+ },
+ "macros": "macros.json",
+ "types": "types.json",
+ "contracts": "contracts.json",
+ "foreign_member_pattern": "^[a-z_][a-z0-9_]*$",
+ "dispositions": "dispositions.json",
+ "inventory": "generated/macro-inventory.json",
+ "stripped": "generated/stripped",
+ "graph": {
+  "output": "generated/graph.json",
+  "test_dirs": [
+   "UnitTests"
+  ],
+  "test_marker": "\\bTEST_(CASE|SUITE)\\b",
+  "include_roots": [
+   "",
+   "UnitTests",
+   "HelloWorld",
+   "PerformanceTest"
+  ],
+  "forward_declarations": true,
+  "large_unit_lines": 1200,
+  "target_extension": ".cs",
+  "targets": [
+   {
+    "from": "Jolt/",
+    "to": "src/Nolt/"
+   },
+   {
+    "from": "UnitTests/",
+    "to": "tests/Nolt.Tests/"
+   },
+   {
+    "from": "HelloWorld/",
+    "to": "samples/HelloWorld/"
+   },
+   {
+    "from": "PerformanceTest/",
+    "to": "samples/PerformanceTest/"
+   }
+  ],
+  "capable_flags": [
+   "large",
+   "dispatch"
+  ],
+  "usage_dependencies": true,
+  "app_dirs": [
+   "HelloWorld",
+   "PerformanceTest"
+  ]
+ },
+ "target_root": "..",
+ "staging": "staging",
+ "conventions": "conventions.md",
+ "kinds": {
+  "overrides": "kinds.json",
+  "output": "generated/kinds.json",
+  "virtual_marker": "JPH_DECLARE_(RTTI|SERIALIZABLE)_(VIRTUAL|ABSTRACT)",
+  "container_field": "^[ \\t]*(?:mutable[ \\t]+)?(?:Array|UnorderedMap|UnorderedSet)[ \\t]*<[^;()]*>[ \\t]+m\\w+[ \\t]*(?:=[^;]*|\\{[^;]*\\})?;"
+ },
+ "briefs": "generated/briefs",
+ "models": {
+  "cheap": "haiku",
+  "capable": "sonnet"
+ },
+ "foreign_name_pattern": "\\b(?:(?:FLT|DBL|LDBL|INT|UINT|CHAR|UCHAR|SHRT|USHRT|LONG|ULONG|LLONG|ULLONG|SIZE|INT8|INT16|INT32|INT64|UINT8|UINT16|UINT32|UINT64)_(?:MAX|MIN|EPSILON)|M_PI|RAND_MAX|CHAR_BIT)\\b",
+ "gate": {
+  "build_command": [
+   "dotnet",
+   "build",
+   "Nolt.slnx",
+   "-nologo",
+   "-v:q",
+   "-clp:NoSummary"
+  ],
+  "diagnostic_pattern": "^(?P<file>[^(\\n:]+(?::[^(\\n]+)?)\\((?P<line>\\d+),(?P<col>\\d+)\\): (?P<severity>error|warning) (?P<code>\\w+): (?P<message>.*?)(?: \\[[^\\]]+\\])?$",
+  "test_command": [
+   "dotnet",
+   "test",
+   "tests/Nolt.Tests/Nolt.Tests.csproj",
+   "--no-build",
+   "--results-directory",
+   "{dir}",
+   "--logger",
+   "trx;LogFileName={trx}"
+  ],
+  "suite_pattern": "TEST_SUITE\\(\"(\\w+)\"\\)",
+  "models": {
+   "build": "cheap",
+   "build_escalated": "capable",
+   "test": "capable",
+   "review": "capable"
+  },
+  "cheap_rounds": 2,
+  "max_errors_in_brief": 60,
+  "parity_threshold": 0.05,
+  "parity_ignore": [
+   "TEST_CASE",
+   "TEST_SUITE",
+   "SUBCASE",
+   "TEST_CASE_FIXTURE"
+  ],
+  "output": "generated/gate",
+  "log": "log",
+  "status": "status.json"
+ },
+ "aliases": {
+  "table": "aliases.json",
+  "outputs": [
+   "src/Nolt/Aliases.g.cs",
+   "tests/Nolt.Tests/Aliases.g.cs",
+   "samples/HelloWorld/Aliases.g.cs",
+   "samples/PerformanceTest/Aliases.g.cs"
+  ]
+ },
+ "symbols": {
+  "table": "symbols.json",
+  "output": "Port.Symbols.props"
+ }
+}

@@ -1,0 +1,1 @@
+{"category":"marker","line":17,"change":"Removed the PORT-TODO(destructor) marker; the Dispose() body already matches the C++ destructor asserts line for line.","why":"Marker listed for this file; the convention maps a destructor with a body to Dispose() on IDisposable, so no code change was needed."}

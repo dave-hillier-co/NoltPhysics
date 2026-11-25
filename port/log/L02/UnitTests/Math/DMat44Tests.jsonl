@@ -1,0 +1,2 @@
+{"category":"deviation","line":46,"change":"Replaced new DMat44(mat) with plain struct copy assignment DMat44 mat2 = mat.","why":"CS1503: DMat44 is a struct with no copy constructor; the only single-argument constructor takes Mat44, so the C++ copy constructor maps to value assignment."}
+{"category":"call-site","line":203,"change":"Added out to the scale_out argument of DMat44.Decompose.","why":"CS1620/CS0165: Decompose takes out Vec3 outScale."}

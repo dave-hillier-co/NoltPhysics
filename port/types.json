@@ -1,0 +1,936 @@
+{
+ "types": {
+  "Array<T>": {
+   "source": [
+    "Jolt/Core/Array"
+   ],
+   "target": "System.Collections.Generic.List<T>",
+   "why": "Growable contiguous array with amortised push_back. T[] has no growth (323 push_back sites); ImmutableArray and Span are not growable; LinkedList is not contiguous.",
+   "members": {
+    "push_back": "a.Add(x)",
+    "emplace_back": "a.Add(new T(args)); when the C++ uses the returned reference, follow with a ref to the last element",
+    "pop_back": "a.RemoveAt(a.Count - 1)",
+    "size": "a.Count",
+    "empty": "a.Count == 0",
+    "clear": "a.Clear()",
+    "reserve": "a.EnsureCapacity(n)",
+    "capacity": "a.Capacity",
+    "shrink_to_fit": "a.TrimExcess()",
+    "resize": "a.Resize(n) or a.Resize(n, value): PortExtensions helper",
+    "assign": "a.Assign(...): PortExtensions helper",
+    "data": "CollectionsMarshal.AsSpan(a)",
+    "front": "a[0]",
+    "back": "a[^1]",
+    "at": "a[i]",
+    "insert": "a.Insert(index, x) or a.InsertRange(index, range); iterator arguments become indices",
+    "erase": "a.RemoveAt(index) or a.RemoveRange(index, count); iterator arguments become indices",
+    "begin": "index 0; a begin/end pair passed to an algorithm becomes the list or a span of it",
+    "end": "index a.Count",
+    "cend": "index a.Count",
+    "swap": "(a, b) = (b, a)",
+    "get_allocator": "delete",
+    "rbegin": "reverse iteration: a for loop from a.Count - 1 down to 0",
+    "rend": "see rbegin",
+    "cbegin": "see begin"
+   },
+   "rules": [
+    "Copy construction and copy assignment copy the elements in C++: translate as new List<T>(other), never as a reference assignment.",
+    "A C++ reference or pointer to an element (T &e = a[i], &a[i], a.back().mField = v) becomes a ref local over CollectionsMarshal.AsSpan(a) when T is a struct. Reading through the List indexer returns a copy.",
+    "Range-for by non-const reference over struct elements iterates CollectionsMarshal.AsSpan(a) with foreach (ref T e in ...).",
+    "Allocator template arguments are dropped, except the local and temp allocators, which select a different target: see that entry.",
+    "A braced list where an Array<T> is expected (`Array<int> a = { 1, 2, 3 };`, or as an argument) is a collection expression: `List<int> a = [1, 2, 3];`. This needs no marker."
+   ],
+   "hazards": [
+    "Calling a mutating method on a struct element through the indexer (a[i].Set(...)) compiles and silently changes a copy. The source has 98 field writes through an indexer, 213 element reference bindings and 128 address-of-element sites.",
+    "A span or ref local taken from a List is invalidated by any later Add or Resize, the same as a C++ iterator, but nothing checks it.",
+    "CollectionsMarshal.SetCount exposes stale elements when growing (confirmed on .NET 10); the Resize helper clears or fills the new range."
+   ],
+   "match": "\\bArray\\s*<|\\bstd::vector\\b"
+  },
+  "Array<T, STLLocalAllocator<T, N>> and Array<T, STLTempAllocator<T>>": {
+   "source": [],
+   "target": "LocalList<T> for function locals; List<T> where the array is a class field or is referenced from one. Chosen per site below.",
+   "why": "The source uses these allocators to keep hot-path arrays off the heap: an inline stack buffer of N elements that spills to the heap, or the per-step arena. List<T> would allocate on every query or step. The BCL has no public stack-first list (ValueListBuilder<T> is internal, confirmed on .NET 10), so LocalList<T> is a hand-written ref struct over a caller-supplied Span<T> that spills to ArrayPool<T>.Shared. A ref struct cannot be a field of a class or be captured, so sites that need either fall back to List<T>.",
+   "members": {},
+   "rules": [
+    "LocalList<T> uses the target member names of the Array<T> entry (Add, Count, RemoveAt, Clear, indexer, [^1]), so that member table applies unchanged. Its indexer returns a ref, so the element-reference rules of Array<T> are not needed.",
+    "STLLocalAllocator<T, N> local, T unmanaged: using var x = new LocalList<T>(stackalloc T[N]);",
+    "STLLocalAllocator<T, N> local, T a reference type: declare a local [InlineArray(N)] buffer and pass it as the span.",
+    "STLTempAllocator<T> local: using var x = new LocalList<T>(); pool-backed with no stack buffer. The allocator constructor argument is dropped.",
+    "The declaration is using var so the rented array is returned at the end of the C++ scope, unless the list is passed to another function: a using variable cannot be passed by ref. In that case declare it with var, and wrap the rest of the C++ scope in try { ... } finally { x.Dispose(); }.",
+    "A LocalList<T> is passed to other functions by ref, never by value.",
+    "Sites mapped to List<T> pass the source's N as the initial capacity."
+   ],
+   "hazards": [
+    "Passing a LocalList<T> by value copies the count; additions made by the callee are lost and a spilled buffer can be returned twice.",
+    "An array of pointers to elements of another array has no direct equivalent: it becomes an array of indices, and every dereference becomes an index into the owning list.",
+    "The List<T> fallback sites allocate per query or per update. They are the complete set of known allocation regressions from this mapping and are the candidates for pooling later."
+   ],
+   "site_pattern": "using\\s+(\\w+)\\s*=\\s*Array<[^;]*STL(?:Temp|Local)Allocator|Array<[^;]*STL(?:Temp|Local)Allocator<[^;]*>>\\s+(\\w+)",
+   "sites": {
+    "Jolt/Physics/Collision/BroadPhase/QuadTree:node_stack": {
+     "target": "LocalList<T>"
+    },
+    "Jolt/Physics/Collision/BroadPhase/QuadTree:node_stack_array": {
+     "target": "LocalList<T>"
+    },
+    "Jolt/Physics/Collision/BroadPhase/QuadTree:stack": {
+     "target": "LocalList<T>"
+    },
+    "Jolt/Physics/Collision/BroadPhase/QuadTree:mFractionStack": {
+     "target": "LocalList<T>",
+     "note": "Field of a visitor struct declared inside a function. Holds only if the template-visitor convention makes visitors ref structs; otherwise List<float>."
+    },
+    "Jolt/Physics/Collision/InternalEdgeRemovingCollector:sorted_indices": {
+     "target": "LocalList<T>"
+    },
+    "Jolt/Physics/Collision/InternalEdgeRemovingCollector:mVoidedFeatures": {
+     "target": "List<T>",
+     "note": "Field of a collector class with virtual methods. One allocation per collector, which the source creates per query."
+    },
+    "Jolt/Physics/Collision/InternalEdgeRemovingCollector:mDelayedResults": {
+     "target": "List<T>",
+     "note": "As mVoidedFeatures."
+    },
+    "Jolt/Physics/Collision/CollideShapeVsShapePerLeaf:mHits": {
+     "target": "List<T>",
+     "note": "Field of a collector class. One allocation per query."
+    },
+    "Jolt/Physics/PhysicsUpdateContext:Steps": {
+     "target": "List<T>",
+     "note": "Field of the update context. One allocation per physics update."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:TempContactList": {
+     "target": "List<T>",
+     "note": "Referenced from fields of collector classes, so it cannot be a ref struct. Allocates per character update."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:IgnoredContactList": {
+     "target": "List<T>",
+     "note": "Held as a reference field by ContactCastCollector. Allocates per character update."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:ConstraintList": {
+     "target": "List<T>",
+     "note": "Passed between methods and pointed into by sorted_constraints. Allocates per character update."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:sorted_constraints": {
+     "target": "LocalList<int>",
+     "note": "Array of Constraint pointers into a ConstraintList: becomes indices into that list. Review the sort comparator and every dereference."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:previous_contacts": {
+     "target": "LocalList<int>",
+     "note": "As sorted_constraints."
+    },
+    "Jolt/Physics/Character/CharacterVirtual:steep_slope_normals": {
+     "target": "LocalList<T>"
+    }
+   },
+   "match": "STL(Temp|Local)Allocator|\\b(Steps|TempContactList|IgnoredContactList|ConstraintList)\\b"
+  },
+  "UnorderedMap<K, V>": {
+   "source": [
+    "Jolt/Core/UnorderedMap",
+    "Jolt/Core/UnorderedMapFwd",
+    "Jolt/Core/HashTable"
+   ],
+   "target": "System.Collections.Generic.Dictionary<K, V>",
+   "why": "Unsynchronised hash map with no ordering contract, which is what the source is. ConcurrentDictionary adds locking the callers already do; SortedDictionary is a tree with ordered iteration; FrozenDictionary is immutable; OrderedDictionary promises an order the source does not have.",
+   "members": {
+    "find": "m.TryGetValue(k, out var v); a comparison with end() becomes the returned bool, it->second becomes v",
+    "insert": "m.TryAdd(k, v); the bool of the returned pair is the result",
+    "try_emplace": "m.TryAdd(k, v), or CollectionsMarshal.GetValueRefOrAddDefault(m, k, out bool exists) when the returned iterator is used",
+    "erase": "m.Remove(k)",
+    "size": "m.Count",
+    "empty": "m.Count == 0",
+    "clear": "m.Clear()",
+    "reserve": "m.EnsureCapacity(n)",
+    "count": "m.ContainsKey(k) ? 1 : 0",
+    "begin": "enumeration start; loops over begin/end become foreach",
+    "end": "see find",
+    "cend": "see find"
+   },
+   "rules": [
+    "operator[] inserts a default value when the key is missing: translate m[k] used as an lvalue or read-with-insert as CollectionsMarshal.GetValueRefOrAddDefault(m, k, out _). The C# indexer getter throws instead.",
+    "A value struct modified in place through an iterator or reference becomes a ref from CollectionsMarshal.GetValueRefOrNullRef.",
+    "Pointer keys (const Shape *, const RTTI *, void *) compare by identity: construct with ReferenceEqualityComparer.Instance.",
+    "A custom hasher template argument becomes an IEqualityComparer<K> passed to the constructor.",
+    "Iterating yields KeyValuePair: first and second become Key and Value.",
+    "Copy construction and copy assignment become new Dictionary<K, V>(other)."
+   ],
+   "hazards": [
+    "Iteration order differs from the source table. Every unit that iterates a map or set and lets the order reach simulation state or serialised output must be reviewed; the gate cannot detect this.",
+    "Removing from a Dictionary while enumerating it throws; the source permits erase through an iterator."
+   ],
+   "match": "\\bUnorderedMap\\b|\\bObjectToIDMap\\b"
+  },
+  "UnorderedSet<T>": {
+   "source": [
+    "Jolt/Core/UnorderedSet",
+    "Jolt/Core/UnorderedSetFwd"
+   ],
+   "target": "System.Collections.Generic.HashSet<T>",
+   "why": "Same reasoning as UnorderedMap.",
+   "members": {
+    "insert": "s.Add(x); the bool of the returned pair is the result",
+    "find": "s.Contains(x) when compared with end(); s.TryGetValue(x, out var actual) when the element is used",
+    "erase": "s.Remove(x)",
+    "size": "s.Count",
+    "empty": "s.Count == 0",
+    "clear": "s.Clear()",
+    "reserve": "s.EnsureCapacity(n)",
+    "count": "s.Contains(x) ? 1 : 0"
+   },
+   "rules": [
+    "Pointer elements use ReferenceEqualityComparer.Instance.",
+    "The UnorderedMap rules on hashers, copying and iteration apply."
+   ],
+   "hazards": [
+    "Iteration order, as for UnorderedMap."
+   ],
+   "match": "\\bUnorderedSet\\b"
+  },
+  "atomic<T>": {
+   "source": [
+    "Jolt/Core/Atomics"
+   ],
+   "target": "a plain field of type T, accessed through System.Threading.Volatile and System.Threading.Interlocked",
+   "why": ".NET has no atomic wrapper type; atomicity is a property of the access, not the field. A hand-written Atomic<T> would hide which Interlocked overload is used and cannot be generic over all the element types the source uses.",
+   "members": {
+    "load": "Volatile.Read(ref f)",
+    "store": "Volatile.Write(ref f, v)",
+    "fetch_add": "Interlocked.Add(ref f, n) - n",
+    "fetch_sub": "Interlocked.Add(ref f, -n) + n; for unsigned T add the two's complement",
+    "fetch_or": "PortAtomic.Or(ref f, v): returns the previous value, for any integer width",
+    "fetch_and": "PortAtomic.And(ref f, v): returns the previous value, for any integer width",
+    "exchange": "Interlocked.Exchange(ref f, v)",
+    "compare_exchange_strong": "PortAtomic.CompareExchange(ref f, ref expected, desired): PortExtensions helper",
+    "compare_exchange_weak": "PortAtomic.CompareExchange(ref f, ref expected, desired): PortExtensions helper"
+   },
+   "rules": [
+    "memory_order arguments are dropped.",
+    "Implicit reads and writes of an atomic (x = a, a = x, ++a, a += n) become the explicit call above.",
+    "atomic<Job *> and other pointer payloads use the reference overloads of Interlocked.",
+    "AtomicMin and AtomicMax become PortAtomic.Min and PortAtomic.Max: PortExtensions helpers."
+   ],
+   "hazards": [
+    "fetch_add and fetch_sub return the value before the operation; Interlocked.Add returns the value after it.",
+    "compare_exchange writes the observed value back into expected on failure and retry loops depend on it; Interlocked.CompareExchange does not, hence the helper.",
+    "Every read becomes a volatile read, which is stronger than memory_order_relaxed. Correct, with a small cost on arm64."
+   ],
+   "match": "\\batomic\\b|\\bAtomicM(in|ax)\\b"
+  },
+  "Mutex": {
+   "source": [
+    "Jolt/Core/Mutex"
+   ],
+   "target": "System.Threading.Lock",
+   "why": "Exclusive, non-recursive-by-contract lock with scope-based release, matching std::mutex with lock_guard. Monitor on an object is the older equivalent; SemaphoreSlim(1) has no owner so cannot back is_locked; SpinLock is a struct that must never be copied.",
+   "members": {
+    "lock": "m.Enter()",
+    "unlock": "m.Exit()",
+    "try_lock": "m.TryEnter()",
+    "is_locked": "m.IsHeldByCurrentThread"
+   },
+   "rules": [
+    "lock_guard<Mutex> and UniqueLock<Mutex> declared as a local become using var lock = m.EnterScope(); so the release point stays at the end of the C++ scope.",
+    "MutexArray stays a translated unit over an array of Lock."
+   ],
+   "hazards": [
+    "Lock is recursive; std::mutex is not. A double lock that deadlocks or asserts in the source succeeds silently in the port.",
+    "is_locked in the source means locked by any thread; IsHeldByCurrentThread is narrower. It is only used in asserts."
+   ],
+   "match": "\\bMutex\\b|\\bmutex\\b|\\block_guard\\b|\\bUniqueLock\\b|\\bunique_lock\\b"
+  },
+  "SharedMutex": {
+   "source": [
+    "Jolt/Core/Mutex"
+   ],
+   "target": "SharedMutex (hand-written in src/Nolt/Port/SharedMutex.cs)",
+   "why": "SharedMutex is owned by the thread that entered it. The source locks a SharedMutex in one job and unlocks it in another, and asserts on it from any thread, so the lock must have no owner.",
+   "members": {
+    "lock": "m.EnterWriteLock()",
+    "unlock": "m.ExitWriteLock()",
+    "try_lock": "m.TryEnterWriteLock(0)",
+    "lock_shared": "m.EnterReadLock()",
+    "unlock_shared": "m.ExitReadLock()",
+    "try_lock_shared": "m.TryEnterReadLock(0)",
+    "is_locked": "m.IsWriteLockHeld"
+   },
+   "rules": [
+    "shared_lock and SharedLock locals become using var lock = m.ReadScope(); unique_lock and UniqueLock over a SharedMutex become m.WriteScope(): PortExtensions helpers returning a disposable struct."
+   ],
+   "hazards": [
+    "It is not reentrant: taking it twice on one thread deadlocks, as std::shared_mutex does.",
+    "It spins and then yields while waiting; it never blocks in the kernel."
+   ],
+   "match": "\\bSharedMutex\\b|\\bshared_mutex\\b|\\bshared_lock\\b|\\bSharedLock\\b"
+  },
+  "Semaphore": {
+   "source": [
+    "Jolt/Core/Semaphore"
+   ],
+   "target": "System.Threading.SemaphoreSlim",
+   "why": "In-process counting semaphore. System.Threading.Semaphore is a kernel object meant for cross-process use.",
+   "members": {
+    "Release": "s.Release((int)n)",
+    "Acquire": "for n iterations s.Wait()",
+    "GetValue": "s.CurrentCount"
+   },
+   "rules": [],
+   "hazards": [
+    "The source lets the count go negative to represent waiters; CurrentCount never does. GetValue is used by the job system and needs review there."
+   ],
+   "match": "\\bSemaphore\\b"
+  },
+  "Ref<T>, RefConst<T>, RefTarget<T>": {
+   "source": [
+    "Jolt/Core/Reference"
+   ],
+   "target": "a plain reference of type T; RefTarget<T> is dropped from the base list",
+   "why": "The garbage collector replaces intrusive reference counting.",
+   "members": {
+    "GetPtr": "the reference itself",
+    "AddRef": "delete",
+    "Release": "delete",
+    "SetEmbedded": "delete",
+    "GetRefCount": "no equivalent: review the call site"
+   },
+   "rules": [
+    "Ref<T>() and a null Ref become null.",
+    "RefConst<T> becomes T; constness is not expressed.",
+    "RefTargetVirtual is kept as a type: an empty abstract class of the port. A type that derives from it still does; its AddRef and Release overrides, and any reference count field that only they use, are deleted."
+   ],
+   "hazards": [
+    "A destructor that releases something other than memory no longer runs at a known point; such types need IDisposable and an explicit owner.",
+    "Code that tests GetRefCount to decide ownership has no equivalent."
+   ],
+   "match": "\\bRef(Const|Target|TargetVirtual)?\\b"
+  },
+  "String, std::string, string_view": {
+   "source": [],
+   "target": "System.String",
+   "why": "string_view is used as a dictionary key and stored in fields, which ReadOnlySpan<char> cannot do.",
+   "members": {
+    "c_str": "s",
+    "length": "s.Length",
+    "append": "s += x",
+    "substr": "Substring",
+    "compare": "string.CompareOrdinal(a, b)",
+    "replace": "replace(pos, n, x) is s = s.Substring(0, pos) + x + s.Substring(pos + n)",
+    "str": "sb.ToString() on a string stream",
+    "find": "s.IndexOf(x, StringComparison.Ordinal), or IndexOf(x, pos, StringComparison.Ordinal); npos is -1",
+    "erase": "erase(0, n) is s = s.Substring(n); erase(pos, n) is s = s.Remove(pos, n)",
+    "clear": "s = \"\"",
+    "push_back": "s += (char)c",
+    "reserve": "kept as a comment",
+    "empty": "s.Length == 0",
+    "size, length": "Length"
+   },
+   "rules": [
+    "All comparisons and searches are ordinal.",
+    "Every number-to-text and text-to-number conversion passes CultureInfo.InvariantCulture.",
+    "const char * holding text is string, as a parameter, a field or a return type; a C string literal is a C# string literal. This needs no marker.",
+    "A string compared with == in the source compares pointers only when both sides are const char * fields; keep == (C# compares content, which is what the source intends in every such place).",
+    "s.empty() is s.Length == 0. Overloads that differ only in String, string_view or String && collapse into one taking string.",
+    "A string in a binary stream is a uint32 character count followed by one byte per character. Writing: the count, then System.Text.Encoding.Latin1.GetBytes(s). Reading into a string (the source resizes it and reads into data()): read the bytes into a byte[] of that length and assign System.Text.Encoding.Latin1.GetString(bytes). This needs no marker."
+   ],
+   "hazards": [
+    "Strings are immutable UTF-16; in-place character writes and byte-length assumptions need review."
+   ],
+   "match": "\\bString\\b|\\bstring_view\\b|\\bstd::string\\b|\\bstd::basic_string\\b|\\bconst char\\s*\\*"
+  },
+  "std::pair<A, B>": {
+   "source": [],
+   "target": "System.ValueTuple<A, B>",
+   "why": "Value type with structural equality, like pair.",
+   "members": {},
+   "rules": [
+    "first and second become Item1 and Item2, except on dictionary elements where they are Key and Value."
+   ],
+   "hazards": [],
+   "match": "\\bpair\\b|\\bmake_pair\\b"
+  },
+  "std::function<R(Args)>": {
+   "source": [],
+   "target": "System.Func<Args, R> or System.Action<Args>",
+   "why": "Direct equivalent.",
+   "members": {},
+   "rules": [
+    "A function-pointer typedef becomes a named delegate type with the same name."
+   ],
+   "hazards": [],
+   "match": "\\bfunction\\s*<"
+  },
+  "std::thread": {
+   "source": [],
+   "target": "System.Threading.Thread",
+   "why": "The job system owns its threads and names them; Task and the thread pool would change scheduling.",
+   "members": {
+    "join": "t.Join()",
+    "joinable": "t.IsAlive"
+   },
+   "rules": [
+    "std::this_thread::yield and sleep_for become Thread.Yield and Thread.Sleep.",
+    "thread::id becomes the int Environment.CurrentManagedThreadId, with 0 as the null id."
+   ],
+   "hazards": [],
+   "match": "\\bthread\\b"
+  },
+  "std::istream, std::ostream, file and string streams": {
+   "source": [],
+   "target": "System.IO.Stream for binary data; System.IO.TextReader and TextWriter for text; StringBuilder for string streams",
+   "why": "Used by StreamWrapper, the object stream readers and writers, and the profiler dump.",
+   "members": {
+    "read": "stream.ReadExactly(span)",
+    "write": "stream.Write(span)",
+    "fail": "a bool tracked by the wrapper; .NET streams throw",
+    "eof": "position check on the stream",
+    "seekg": "stream.Seek",
+    "tellg": "stream.Position",
+    "tellp": "stream.Position",
+    "open": "File.Open in the constructor",
+    "is_open": "stream != null",
+    "put": "writer.Write(char)",
+    "precision": "a format string on the write"
+   },
+   "rules": [
+    "Formatted output with << uses InvariantCulture and round-trip float formatting."
+   ],
+   "hazards": [
+    "The source reports errors through a fail flag; .NET throws. The translated wrappers catch and set the flag so callers stay mechanical."
+   ],
+   "match": "stream\\b"
+  },
+  "NonCopyable": {
+   "source": [
+    "Jolt/Core/NonCopyable"
+   ],
+   "target": "nothing",
+   "why": "Classes are reference types; there is no implicit copy to forbid.",
+   "members": {},
+   "rules": [
+    "Remove from the base list."
+   ],
+   "hazards": [],
+   "match": "\\bNonCopyable\\b"
+  },
+  "ScopeExit": {
+   "source": [
+    "Jolt/Core/ScopeExit"
+   ],
+   "target": "try/finally",
+   "why": "Language construct.",
+   "members": {},
+   "rules": [
+    "See the JPH_SCOPE_EXIT macro rule."
+   ],
+   "hazards": [],
+   "match": "\\bScopeExit\\b|JPH_SCOPE_EXIT"
+  },
+  "STLAllocator and variants": {
+   "source": [
+    "Jolt/Core/STLAllocator",
+    "Jolt/Core/STLAlignedAllocator",
+    "Jolt/Core/STLLocalAllocator",
+    "Jolt/Core/STLTempAllocator"
+   ],
+   "target": "nothing",
+   "why": "Managed collections allocate from the garbage-collected heap.",
+   "members": {
+    "allocate": "delete",
+    "deallocate": "delete",
+    "reallocate": "delete"
+   },
+   "rules": [
+    "Drop allocator template arguments and constructor arguments, except on Array, where the local and temp allocators select a different target."
+   ],
+   "hazards": [
+    "Temporary-allocator-backed arrays in hot paths become heap allocations; a performance concern for later, not a correctness one."
+   ],
+   "match": "\\bSTL\\w*Allocator\\b"
+  },
+  "GetProcessorTickCount": {
+   "source": [
+    "Jolt/Core/TickCounter"
+   ],
+   "target": "System.Diagnostics.Stopwatch.GetTimestamp()",
+   "why": "Monotonic high-resolution counter.",
+   "members": {},
+   "rules": [],
+   "hazards": [],
+   "match": "\\bGetProcessorTickCount\\b"
+  },
+  "Allocate, Free, AlignedAllocate, AlignedFree": {
+   "source": [
+    "Jolt/Core/Memory"
+   ],
+   "target": "System.Runtime.InteropServices.NativeMemory",
+   "why": "Only for the hand-written units that keep raw memory; translated code should not call these.",
+   "members": {},
+   "rules": [
+    "Allocate becomes NativeMemory.Alloc, AlignedAllocate becomes NativeMemory.AlignedAlloc, and likewise for the free functions.",
+    "RegisterDefaultAllocator(); is kept as a comment: the port uses the .NET allocator and there is nothing to register."
+   ],
+   "hazards": [],
+   "match": "\\b(Allocate|Free|AlignedAllocate|AlignedFree|Reallocate)\\s*\\("
+  },
+  "pointer parameters and stack buffers": {
+   "source": [],
+   "target": "System.Span<T> and System.ReadOnlySpan<T>",
+   "why": "A span is a pointer with a length: the direct equivalent of a pointer to several elements. It is a view, so it replaces pointer parameters and stack buffers, never an owning container.",
+   "members": {},
+   "rules": [
+    "const T *inX followed by a count parameter becomes ReadOnlySpan<T> inX and the count parameter is removed; uses of the count become inX.Length. Non-const T * with a count becomes Span<T>.",
+    "A pointer parameter with no count that the body indexes, increments or compares with an end pointer is a span: the caller slices it to the length the source implies.",
+    "A pointer parameter that the body only dereferences is a single object: a reference for classes, in or ref for structs.",
+    "A pointer that may be null and points to one object stays nullable: a nullable reference for classes; for structs, review.",
+    "Callers passing an Array<T> pass CollectionsMarshal.AsSpan(a); callers passing a C array pass the array.",
+    "JPH_STACK_ALLOC(n * sizeof(T)) cast to T * becomes Span<T> x = stackalloc T[n] when T is unmanaged; otherwise rent from ArrayPool<T>.Shared in a try/finally.",
+    "Pointer arithmetic on a span becomes slicing or an explicit index variable.",
+    "const void *inData with a byte count is ReadOnlySpan<byte> inData and void * with a byte count is Span<byte>; the count parameter is removed. const void * with no count that is only passed on or offset is ReadOnlySpan<byte>.",
+    "Passing an object as raw bytes, (uint8 *)&x or &x with sizeof(x): MemoryMarshal.AsBytes(new Span<T>(ref x)), or new ReadOnlySpan<T>(in x) for a const object. If x is an out parameter, assign outX = default first; this needs no marker.",
+    "A float * or other pointer with no count that the body writes a fixed number of elements through is a Span of that many elements.",
+    "A void * that carries a created object with no byte count (a factory result) is object, nullable where the source can return nullptr.",
+    "A pointer to a struct kind that is assigned or tested against nullptr and points to one object: mark its declaration PORT-TODO(type); do not use Nullable<T>, which copies.",
+    "A cast of a pointer into an array of numbers to a struct made of those numbers: for one object, ref U x = ref Unsafe.As<T, U>(ref a[i]); for several, MemoryMarshal.Cast<T, U>(span). The result aliases the array, as in the source."
+   ],
+   "hazards": [
+    "A span cannot be stored in a class field, captured by a lambda or used across a job boundary. A pointer that escapes in any of those ways becomes the owning List<T> or array plus an offset.",
+    "Whether a bare pointer is one object or many is not in the signature; the rule above reads the body, and callers in other units must agree. Mismatches surface as compile errors at the gate.",
+    "stackalloc inside a loop grows the stack on every iteration; hoist the buffer out of the loop."
+   ],
+   "match": "\\w\\s*\\*\\s*\\w|JPH_STACK_ALLOC"
+  },
+  "RTTI": {
+   "source": [
+    "Jolt/Core/RTTI"
+   ],
+   "target": "System.Type",
+   "why": "The source builds its own run-time type descriptors with macros because C++ has none worth using. .NET has reflection, so the descriptor is the type itself. A hand-written RTTI class would duplicate what the runtime already tracks.",
+   "members": {
+    "GetName": "PortRTTI.GetName(t): the source's class name; a nested type is Outer::Inner",
+    "GetHash": "PortRTTI.GetHash(t): the source's hash of the class name, kept bit-identical because it is written to binary state",
+    "GetSize": "no equivalent: review the call site",
+    "CreateObject": "Activator.CreateInstance(t)",
+    "DestructObject": "delete",
+    "IsKindOf": "t.IsAssignableTo(other)",
+    "GetRTTI": "o.GetType()",
+    "CastTo": "delete: use the cast rules below",
+    "GetBaseClassCount": "PortRTTI helper; only the object stream uses it",
+    "GetBaseClass": "t.BaseType",
+    "GetAttributeCount": "PortRTTI.GetAttributes(t).Length",
+    "GetAttribute": "PortRTTI.GetAttributes(t)[i]",
+    "AddBaseClass": "delete",
+    "AddAttribute": "delete"
+   },
+   "rules": [
+    "const RTTI * and RTTI & become System.Type. Always write System.Type in full: the source uses Type as a template parameter and alias name.",
+    "DynamicCast<T>(o) is o as T. StaticCast<T>(o) is (T)o. IsType(o, JPH_RTTI(T)) is o.GetType() == typeof(T). IsKindOf(o, JPH_RTTI(T)) is o is T.",
+    "A field registered for serialization carries [Serialize(order)] or [Serialize(order, \"alias\")]; see the JPH_ADD_ATTRIBUTE macro rule. The order is the position of the registration line, which is the order the source writes fields in.",
+    "Factory stays a translated unit; it registers and looks up System.Type by name and by PortRTTI.GetHash."
+   ],
+   "hazards": [
+    "Reflection does not promise field order. Serialization order comes only from the [Serialize] index, never from declaration order.",
+    "Creation by type needs an accessible parameterless constructor on every registered type; a missing one fails at run time, not at build time.",
+    "Struct-kind types are boxed when handled through reflection; a field set on the box must be copied back to the owner.",
+    "The class-name hash must match the source's for binary state to stay compatible. C# type names equal the source names only because names are kept verbatim; a later rename pass must not change the hashed name."
+   ],
+   "match": "\\bRTTI\\b|JPH_RTTI|DynamicCast|StaticCast|\\bIsKindOf\\b|\\bIsType\\b|JPH_(DECLARE|IMPLEMENT)_(RTTI|SERIALIZABLE)|JPH_ADD_"
+  },
+  "object stream attribute plumbing": {
+   "source": [
+    "Jolt/ObjectStream/TypeDeclarations",
+    "Jolt/ObjectStream/SerializableAttributeTyped",
+    "Jolt/ObjectStream/SerializableAttributeEnum",
+    "Jolt/ObjectStream/GetPrimitiveTypeOfType",
+    "Jolt/ObjectStream/ObjectStreamTypes"
+   ],
+   "target": "nothing: reflection over [Serialize] fields replaces per-type read and write functions",
+   "why": "These units generate one reader and writer per serializable type through templates and macros. The reflection-based object stream reads the same information from the field's type.",
+   "members": {},
+   "rules": [
+    "Delete includes and uses."
+   ],
+   "hazards": [],
+   "match": "TypeDeclarations|SerializableAttribute(Typed|Enum)|GetPrimitiveTypeOfType|ObjectStreamTypes"
+  },
+  "Matrix<Rows, Cols> and Vector<Rows>": {
+   "source": [],
+   "target": "one concrete struct per size: Matrix_<Rows>_<Cols> and Vector_<Rows>",
+   "why": "C# generics take no integer arguments, and these types must stay fixed-size value types with the source's column-major layout: they are stored inside cached contact data and reinterpreted as Float3. Jolt uses four sizes; the unit tests add six.",
+   "members": {},
+   "rules": [
+    "The type name is formed mechanically: replace `<` and `,` with `_` and drop `>` and spaces. Matrix<2, 2> is Matrix_2_2, Vector<3> is Vector_3, Matrix<3, 5> is Matrix_3_5.",
+    "An alias of an instantiation (Mat22, Vec2) is replaced by the concrete name like any other alias.",
+    "All members keep their names. m(r, c) is the indexer m[r, c]; v[i] is the indexer v[i]; GetRows() and GetCols() are instance methods.",
+    "A product of two sizes has the size the source's template deduces: Matrix<R, C> * Matrix<C, C2> is Matrix_R_C2, Matrix<R, C> * Vector<C> is Vector_R.",
+    "A function template taking any matrix or vector type uses the IMatrix or IVector contract given in the brief."
+   ],
+   "hazards": [
+    "A size that was never instantiated in the source has no type: if a translation names one that does not exist, the name was formed wrongly.",
+    "Indexers on these structs return ref; a copy of the struct taken first (a property, a readonly field, an `in` parameter) is modified instead of the original."
+   ],
+   "match": "\\b(Matrix|Vector)\\s*<\\s*\\w+\\s*(,\\s*\\w+\\s*)?>|\\bMat22\\b|\\bVec2\\b"
+  },
+  "Hash<T> and the HashCombine functions": {
+   "source": [],
+   "target": "JPH.Hash, JPH.HashCombine, JPH.HashBytes, JPH.HashString (hand-written, bit-identical to the source)",
+   "why": "The source selects a hash by template specialisation, which C# does not have. One generic entry point reproduces every specialisation.",
+   "members": {},
+   "rules": [
+    "Hash<T> { } (x), Hash<T>()(x) and a Hash<T> object called as hasher(x) all become Hash(x); write the type argument only where the source's T differs from the argument's type: Hash<uint32>(v).",
+    "For a type of this port that has GetHash(), x.GetHash() is the same value; write whichever the source wrote.",
+    "HashCombine(seed, x) is HashCombine(ref seed, x). HashCombineArgs(a, b, ...) is unchanged.",
+    "HashBytes(&v, sizeof(v)) is HashBytes(in v). HashBytes(pointer, count) on a byte buffer is HashBytes(span). HashString(s) takes a string."
+   ],
+   "hazards": [
+    "HashBytes(in v) hashes the C# struct's bytes: the struct needs the same field order and no padding as the source for the value to match.",
+    "There is no hash of a pointer or of a Ref<T>: mark PORT-TODO(hash)."
+   ],
+   "match": "\\bHash\\s*<|\\bHash(Combine|CombineArgs|Bytes|String)\\b"
+  },
+  "StridedPtr<T>": {
+   "source": [],
+   "target": "StridedPtr<T> (hand-written unsafe struct over a byte pointer, T unmanaged)",
+   "why": "Its holders are class fields, so it cannot be a ref struct over a span.",
+   "members": {},
+   "rules": [
+    "*p is p.Value; p->m is p.Value.m; p[i] is the indexer; GetPtr() returns T*. ++, --, +, - and comparisons are as in the source.",
+    "Where a StridedPtr is constructed over elements of an Array<T>, the list's storage must be pinned for as long as the pointer is used: fixed (T* p = CollectionsMarshal.AsSpan(list)) { ... } around the code that uses it. Mark the construction PORT-TODO(memory) if the pointer outlives the function."
+   ],
+   "hazards": [
+    "A StridedPtr into a List<T> that is not pinned, or that grows, points at freed or moved memory."
+   ],
+   "match": "\\bStridedPtr\\b"
+  },
+  "ByteBuffer": {
+   "source": [],
+   "target": "ByteBuffer (hand-written, native 64-byte-aligned buffer; IDisposable)",
+   "why": "Callers keep references into the buffer after reserving, which a managed List<byte> cannot guarantee.",
+   "members": {},
+   "rules": [
+    "Array members on a ByteBuffer use the Array<T> target names: size() is Count (int: cast where the source assigns it to size_t), reserve is EnsureCapacity, resize is Resize, clear is Clear, swap is Swap, data() is Data (byte*).",
+    "T *p = buffer.Allocate<T>() is ref T p = ref buffer.Allocate<T>(); Allocate<T>(n) returns Span<T>. buffer.Get<T>(position) returns ref T; Get<void>(position) is Get(position), the bytes from that position as a Span<byte>.",
+    "Align and AppendVector are unchanged."
+   ],
+   "hazards": [
+    "A ref into the buffer is invalid after the buffer grows past its capacity, as the pointer is in the source."
+   ],
+   "match": "\\bByteBuffer\\b"
+  },
+  "random engines and distributions": {
+   "source": [],
+   "target": "Mt19937, UniformRealDistribution<T>, UniformIntDistribution<T>, IRandomEngine (hand-written in src/Nolt/Port/PortRandom.cs)",
+   "why": "System.Random produces a different sequence and has no seeding compatible with the source's tests. A 32-bit Mersenne Twister reproduces the engine exactly; the distributions follow the common standard-library algorithm.",
+   "members": {},
+   "rules": [
+    "std::default_random_engine and std::mt19937 are Mt19937, a class; Mt19937 r(seed) is var r = new Mt19937(seed). UnitTestRandom in the tests is a class with the same members.",
+    "random() calling the engine is random.Invoke(), a uint32.",
+    "std::uniform_real_distribution<float> d(a, b) is var d = new UniformRealDistribution<float>(a, b); std::uniform_int_distribution<int> likewise with UniformIntDistribution<int>. With no arguments the range is 0 to 1 for real and 0 to the type's maximum for int.",
+    "d(random) is d.Invoke(random).",
+    "A template parameter standing for the engine follows the Random contract in the brief.",
+    "random.min() and random.max() are kept: they are members of IRandomEngine."
+   ],
+   "hazards": [
+    "Distribution output for the same engine state differs between C++ standard libraries, so no test depends on exact drawn values; a test that seems to needs review."
+   ],
+   "match": "\\buniform_(real|int)_distribution\\b|\\bdefault_random_engine\\b|\\bmt19937\\b|\\bUnitTestRandom\\b|\\bRandom\\b"
+  },
+  "C arrays as members and locals": {
+   "source": [],
+   "target": "inline array buffer in a struct kind; T[] in a class kind; Span<T> from stackalloc for a local",
+   "why": "A C array member is stored inside its object and is copied with it. A C# array field is a reference, so copying the struct would share it.",
+   "members": {},
+   "rules": [
+    "A C array member `T mName[N]` of a struct kind: directly above the field declare `[System.Runtime.CompilerServices.InlineArray(N)] public struct mName_Array { private T mElement0; }` and declare the field as `public mName_Array mName;`. Uses `mName[i]` stay as written, with an int index (cast an unsigned index to int). N may be a constant of the type.",
+    "A C array member of a class kind is `T[] mName = new T[N];`, and the class's memberwise copy constructor copies the elements.",
+    "A two-dimensional member `T mName[A][B]` in a struct kind is one inline array of A * B elements indexed [a * B + b].",
+    "A local `T name[N]` is `Span<T> name = stackalloc T[N];` when T is unmanaged, otherwise `T[] name = new T[N];`. An initialiser list becomes a collection expression: `Span<T> name = [a, b, c];`",
+    "A C array passed to a function is passed as a span: a member inline array converts implicitly."
+   ],
+   "hazards": [
+    "An inline array is copied when its struct is copied through a property, a readonly field or an `in` parameter; writes then go to the copy."
+   ],
+   "match": "(?m)^[ \\t]*(?:static[ \\t]+|const[ \\t]+|constexpr[ \\t]+|mutable[ \\t]+)*(?!return\\b|delete\\b|new\\b)[\\w:<>]+[ \\t]+\\w+[ \\t]*\\[[ \\t]*[\\w:]+(?:[ \\t]*[*+][ \\t]*\\w+)?[ \\t]*\\](?:[ \\t]*\\[[ \\t]*\\w+[ \\t]*\\])?[ \\t]*(?:=[ \\t]*\\{[^;]*\\})?;"
+  },
+  "StaticArray<T, N>": {
+   "source": [],
+   "target": "one value-type struct per capacity: StaticArray_<N><T> (hand-written, generated per capacity)",
+   "why": "A StaticArray stores its elements inside itself and is copied with its owner. C# generics take no integer argument, and an array field would be shared between copies, so each capacity is its own struct over an inline buffer.",
+   "members": {
+    "push_back": "push_back",
+    "emplace_back": "emplace_back(value): construct the value at the call site",
+    "pop_back": "pop_back",
+    "size": "size()",
+    "capacity": "capacity()",
+    "empty": "empty()",
+    "clear": "clear()",
+    "resize": "resize(n)",
+    "front": "front()",
+    "back": "back()",
+    "erase": "erase(index) and erase(begin, end) take element indices, not iterators",
+    "operator []": "indexer returning ref",
+    "at": "at(index)",
+    "operator = from another capacity": "a.Assign(b.AsSpan())",
+    "initializer list": "new StaticArray_N<T>([a, b, c])",
+    "data, begin, end": "AsSpan()"
+   },
+   "rules": [
+    "The type name is formed mechanically from the capacity argument: StaticArray<Vec3, 64> is StaticArray_64<Vec3>; StaticArray<Edge, cMaxEdgeLength> is StaticArray_cMaxEdgeLength<Edge>; a qualified capacity joins its parts with `_`: StaticArray<Vec3, ContactPoints::Capacity> is StaticArray_ContactPoints_Capacity<Vec3>.",
+    "Members keep the source's lower-case names (push_back, size, clear): this type is the source's own, not a mapped container.",
+    "It is a struct: pass it by ref or in like any struct kind, and never copy it out of a field to modify it.",
+    "A type that derives from a StaticArray in the source holds it instead as a field named mBase of that type, and each inherited member the unit uses is called on mBase; mark the type declaration PORT-TODO(type) once.",
+    "size() and capacity() return uint as in the source; the indexer, at, resize and erase accept int or uint.",
+    "Two capacities with the same value are still different types: keep the capacity name the source writes."
+   ],
+   "hazards": [
+    "Writing through a copy: a StaticArray reached through a property, a readonly field or an `in` parameter is a copy, and push_back on it is lost.",
+    "The indexer takes an int; elements of a reference type start as null."
+   ],
+   "match": "\\bStaticArray\\b"
+  },
+  "FixedSizeFreeList<T>": {
+   "source": [],
+   "target": "FixedSizeFreeList<T> (hand-written: pages of T[] with the source's index-based API)",
+   "why": "Elements are class references in two of its three uses, so it cannot be raw memory.",
+   "members": {},
+   "rules": [
+    "ConstructObject(args...) is ConstructObject(new Object(args...)), Object being the list's element type; it returns the index as in the source.",
+    "Get(i) returns ref Object: &list.Get(i) is list.Get(i) for a class element and ref list.Get(i) for a struct element.",
+    "A Batch is new FixedSizeFreeList<T>.Batch(); AddObjectToBatch(ref batch, i) and DestructObjectBatch(ref batch) take it by ref.",
+    "DestructObject and GetObjectIndex take the element (class) or a ref to the stored element (struct)."
+   ],
+   "hazards": [
+    "A destructed slot of a class element is null. Code that reads a field of a freed object, as a lock-free queue may, throws instead of reading stale memory."
+   ],
+   "match": "\\bFixedSizeFreeList\\b"
+  },
+  "LockFreeHashMap<Key, Value>": {
+   "source": [],
+   "target": "LockFreeHashMap<Key, Value> (hand-written over a native arena; Key and Value unmanaged)",
+   "why": "A pointer translation: entries are plain data linked by byte offset.",
+   "members": {},
+   "rules": [
+    "A function that uses the map or its entries is marked unsafe.",
+    "Create, Find and FromHandle return KeyValue*. kv->GetKey() returns the key by value; kv->GetValue() returns ref Value: `T &v = kv->GetValue()` and `T *v = &kv->GetValue()` are both `ref T v = ref kv->GetValue();`.",
+    "Create(ioContext, inKey, inKeyHash, inExtraBytes) default-constructs the value; pass an already built value as a trailing argument. The allocator context is passed plainly.",
+    "Array<const KeyValue *> is List<Map.KeyValuePtr>, Map being the map type; x[i]->GetKey() is x[i].GetKey().",
+    "Range-for over the map is foreach (ref Map.KeyValue kv in map). With explicit iterators, *it is it.Dereference()."
+   ],
+   "hazards": [
+    "A ref to a value is a pointer into native memory: it is invalid after the map is cleared, exactly as in the source."
+   ],
+   "match": "\\bLockFreeHashMap\\b|\\bLFHMAllocator"
+  },
+  "TempAllocator": {
+   "source": [],
+   "target": "TempAllocator and its implementations (hand-written over native memory)",
+   "why": "Same API as the source; memory is native, so it holds only unmanaged element types.",
+   "members": {},
+   "rules": [
+    "(T *)allocator->Allocate(n * sizeof(T)) is (T*)allocator.Allocate(n * (uint)sizeof(T)) when T is unmanaged, in a function marked unsafe; Free(p, size) is unchanged.",
+    "When T is a class kind, or a struct that holds a reference (see the kinds in the brief), the buffer cannot be native: rent T[] from System.Buffers.ArrayPool<T>.Shared with the same count, return it where the source calls Free, and mark the allocation PORT-TODO(memory)."
+   ],
+   "hazards": [
+    "A T* into the allocator cannot point at a type holding references; the compiler rejects it, which is the signal to use the pooled array form."
+   ],
+   "match": "\\bTempAllocator"
+  },
+  "convex support wrappers": {
+   "source": [],
+   "target": "TransformedConvexObject<T>, AddConvexRadius<T>, MinkowskiDifference<A, B> (ref structs), PolygonConvexSupport<V>, TriangleConvexSupport, PointConvexSupport; ISupport and ISupportingFace",
+   "why": "The source's wrapper templates hold references to stack objects and are checked only where used. In C# they are ref structs over a constrained type parameter.",
+   "members": {},
+   "rules": [
+    "Construct a wrapper with explicit type arguments: new TransformedConvexObject<A>(m, a), new MinkowskiDifference<B, TransformedConvexObject<A>>(b, a). C# does not infer them for a constructor.",
+    "A wrapper is a local only: never a class field, never captured by a lambda. Where the source captures one in a lambda, capture what it was built from and build the wrapper inside the lambda.",
+    "A generic parameter that receives or wraps one is `where T : ISupport, allows ref struct` and is passed by ref or in.",
+    "A type with GetSupportingFace that is passed to a wrapper implements ISupportingFace: void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg inDirection, ref VERTEX_ARRAY outVertices) where VERTEX_ARRAY : IList<Vec3>, allows ref struct.",
+    "A vertex array argument is passed by ref; List<Vec3> and every StaticArray_N<Vec3> satisfy IList<Vec3>."
+   ],
+   "hazards": [
+    "A wrapper holds a copy of the object it wraps, not a reference: correct because the source's reference is const, wrong if a translation mutates the wrapped object after wrapping it."
+   ],
+   "match": "\\b(TransformedConvexObject|AddConvexRadius|MinkowskiDifference|PolygonConvexSupport|TriangleConvexSupport|PointConvexSupport|GetSupportingFace)\\b"
+  },
+  "collision collectors": {
+   "source": [],
+   "target": "CollisionCollector<ResultType, TraitsType> and AllHitCollisionCollector, ClosestHitCollisionCollector, ClosestHitPerBodyCollisionCollector, AnyHitCollisionCollector, each generic over <ResultType, TraitsType>",
+   "why": "The source's collector helpers derive from their own type parameter (template <class CollectorType> class X : public CollectorType), which C# cannot express; they derive from CollisionCollector<ResultType, TraitsType> instead.",
+   "members": {},
+   "rules": [
+    "X<SomeCollector> names the two type arguments of the collector alias: AllHitCollisionCollector<CastRayCollector> is AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay>; CastShapeCollector is <ShapeCastResult, CollisionCollectorTraitsCastShape>; CollideShapeCollector is <CollideShapeResult, CollisionCollectorTraitsCollideShape>; CollidePointCollector is <CollidePointResult, CollisionCollectorTraitsCollidePoint>; CollideShapeBodyCollector is <BodyID, CollisionCollectorTraitsCollideShape>; RayCastBodyCollector is <BroadPhaseCastResult, CollisionCollectorTraitsCastRay>; TransformedShapeCollector is <TransformedShape, CollisionCollectorTraitsCollideShape>; BodyPairCollector is <BodyPair, CollisionCollectorTraitsCollideShape>.",
+    "A collector is a class: it is passed plainly, never with ref.",
+    "A type that derives from a collector alias (class MyCollector : public CastRayCollector) derives from the alias as written; its AddHit override takes `in ResultType` with the concrete result type.",
+    "A result type with GetEarlyOutFraction declares `: ICollisionCollectorResult`. A traits type declares `: ICollisionCollectorTraits` and implements its two static members from its constants.",
+    "ResetEarlyOutFraction() with no argument resets to the traits' initial fraction."
+   ],
+   "hazards": [
+    "AllHitCollisionCollector.Sort exists only for result types with GetEarlyOutFraction."
+   ],
+   "match": "Collector\\b|CollisionCollectorTraits"
+  },
+  "Shape::GetTrianglesContext": {
+   "source": [],
+   "target": "Shape.GetTrianglesContext, a struct with one field: object mData",
+   "why": "The source reserves a byte buffer and each shape placement-news its own iteration state into it. That state holds object references, which a byte buffer hides from the garbage collector, so reinterpreting the buffer is not memory safe in C#.",
+   "members": {},
+   "rules": [
+    "`new (&ioContext) T(args)` is `ioContext.mData = new T(args);`.",
+    "`T &context = (T &)ioContext` or `reinterpret_cast<T *>(&ioContext)` is `ref T context = ref Unsafe.Unbox<T>(ioContext.mData);` when T is a struct kind (it must not be a ref struct), and `T context = (T)ioContext.mData;` when T is a class kind.",
+    "Never use Unsafe.As on a GetTrianglesContext. The size and alignment asserts on the context are kept as comments."
+   ],
+   "hazards": [
+    "Starting an iteration allocates one object; the source allocates nothing."
+   ],
+   "match": "\\bGetTrianglesContext\\b"
+  }
+ },
+ "std": {
+  "std::swap": "(a, b) = (b, a)",
+  "std::move": "delete: pass the value",
+  "std::forward": "delete: pass the value",
+  "std::min": "std::min(a, b) is (b < a ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Min",
+  "std::max": "std::max(a, b) is (a < b ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Max",
+  "std::signbit": "float.IsNegative(x)",
+  "std::sqrt": "MathF.Sqrt or Math.Sqrt by operand type",
+  "std::asin": "MathF.Asin or Math.Asin by operand type",
+  "std::acos": "MathF.Acos or Math.Acos by operand type",
+  "std::size": ".Length",
+  "std::size_t": "nuint in signatures that mirror the source, int for indices into managed collections",
+  "std::uint8_t": "byte",
+  "std::abort": "Environment.FailFast",
+  "std::to_string": "x.ToString(CultureInfo.InvariantCulture)",
+  "std::find": "IndexOf on the list or span; compare with -1 instead of end()",
+  "std::distance": "index subtraction",
+  "std::reverse": "Reverse on the list or span",
+  "std::lower_bound": "PortAlgorithms.LowerBound: PortExtensions helper with the source's semantics",
+  "std::upper_bound": "PortAlgorithms.UpperBound: PortExtensions helper with the source's semantics",
+  "std::less": "std::less<> as a default comparator: (in T a, in T b) => a.CompareTo(b) < 0 with where T : IComparable<T> on the function",
+  "std::equal_to": "EqualityComparer<T>.Default",
+  "std::hash": "GetHashCode, except inside Jolt's own hash functions which stay bit-identical",
+  "std::initializer_list": "params ReadOnlySpan<T> or a collection expression",
+  "std::make_pair": "(a, b)",
+  "std::piecewise_construct": "delete",
+  "std::forward_as_tuple": "delete",
+  "std::chrono": "Stopwatch and TimeSpan",
+  "std::this_thread": "see std::thread",
+  "std::mutex": "see Mutex",
+  "std::lock_guard": "see Mutex",
+  "std::unique_lock": "see Mutex",
+  "std::shared_lock": "see SharedMutex",
+  "std::atomic": "see atomic<T>",
+  "std::memory_order_relaxed": "delete",
+  "std::memory_order_acquire": "delete",
+  "std::memory_order_release": "delete",
+  "std::vector": "see Array<T>",
+  "std::pair": "see std::pair<A, B>",
+  "std::function": "see std::function",
+  "std::thread": "see std::thread",
+  "std::string": "see String",
+  "std::string_view": "see String",
+  "std::basic_string": "string; the character type, traits and allocator arguments are dropped",
+  "std::char_traits": "delete",
+  "std::stringstream": "System.IO.StringWriter (a TextWriter) constructed with CultureInfo.InvariantCulture; str() is ToString(); << x is Write(x), or T.WriteToStream(writer, x) for a type of the port",
+  "std::ostringstream": "System.IO.StringWriter (a TextWriter) constructed with CultureInfo.InvariantCulture; str() is ToString(); << x is Write(x), or T.WriteToStream(writer, x) for a type of the port",
+  "std::ofstream": "see streams",
+  "std::ifstream": "see streams",
+  "std::ostream": "see streams",
+  "std::istream": "see streams",
+  "std::streamoff": "long",
+  "std::allocator": "delete",
+  "std::iterator_traits": "delete: generic constraints replace iterator traits",
+  "std::true_type": "delete",
+  "std::is_trivially_copyable": "as a static assert: delete; as a template condition: where T : unmanaged",
+  "std::is_trivially_copyable_v": "as a static assert: delete; as a template condition: where T : unmanaged",
+  "std::is_trivially_default_constructible": "delete the static assert",
+  "std::is_trivially_destructible": "delete the static assert",
+  "std::is_trivially_constructible": "delete the static assert",
+  "std::is_base_of_v": "a where T : Base constraint",
+  "std::is_same_v": "typeof(T) == typeof(U)",
+  "std::enable_if_t": "a generic constraint or an overload",
+  "std::shuffle": "PortAlgorithms.Shuffle: PortExtensions helper; test code only, and it must reproduce the source's sequence only if a test asserts on order",
+  "std::uniform_real_distribution": "see random engines",
+  "std::strstr": "s.Contains(x, StringComparison.Ordinal) or IndexOf",
+  "std::strtoul": "uint.Parse with NumberStyles and InvariantCulture",
+  "std::memory_order": "delete",
+  "std::memory_order_acq_rel": "delete",
+  "std::memory_order_seq_cst": "delete",
+  "std::basic_ostringstream": "see streams",
+  "std::is_trivially_constructible_v": "delete the static assert",
+  "std::conditional_t": "review: resolve the type by hand at the use site",
+  "std::numeric_limits": "numeric_limits<T>::infinity() is T.PositiveInfinity; ::max() is T.MaxValue; ::lowest() is T.MinValue; numeric_limits<float>::min() is FLT_MIN and ::epsilon() is FLT_EPSILON (the JPH constants); ::quiet_NaN() is BitConverter.UInt32BitsToSingle(0x7FC00000u) for float and BitConverter.UInt64BitsToDouble(0x7FF8000000000000UL) for double: the C++ quiet NaN has a clear sign bit, float.NaN does not",
+  "std::uniform_int_distribution": "see random engines",
+  "std::default_random_engine": "see random engines",
+  "std::mt19937": "see random engines",
+  "std::abs": "abs(x) and fabs(x): MathF.Abs for float, Math.Abs otherwise",
+  "std::filesystem::path": "string; p / \"name\" is System.IO.Path.Combine(p, \"name\")",
+  "std::filesystem::exists": "System.IO.Directory.Exists(p) || System.IO.File.Exists(p)"
+ },
+ "other_members": {
+  "min": "numeric_limits<T>::min() and similar static calls: T.MinValue, or float.Epsilon-style constants by type; review each",
+  "max": "T.MaxValue; review each",
+  "get": "stream get(): reader.Read()",
+  "time_since_epoch": "std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::high_resolution_clock::now().time_since_epoch()).count() is (uint64)(System.Diagnostics.Stopwatch.GetTimestamp() * 1000000L / System.Diagnostics.Stopwatch.Frequency)",
+  "slice": "occurs only in JavaScript text inside a raw string literal: keep the string content byte for byte, as a C# raw string literal",
+  "round": "occurs only in JavaScript text inside a raw string literal: keep the string content byte for byte, as a C# raw string literal",
+  "parent_path": "std::filesystem::path p; p.parent_path() is System.IO.Path.GetDirectoryName(p); a path is a string",
+  "root_path": "p.root_path() is System.IO.Path.GetPathRoot(p)",
+  "string": "p.string() on a filesystem path is p itself"
+ },
+ "helpers": {
+  "PortExtensions": {
+   "target": "src/Nolt/Port/PortExtensions.cs",
+   "note": "Hand-written, exists before level 0 is gated, and has its own tests. Holds only what the type map names: List Resize and Assign, PortAtomic, SharedMutex scopes, PortAlgorithms."
+  },
+  "LocalList": {
+   "target": "src/Nolt/Port/LocalList.cs",
+   "note": "Hand-written ref struct, exists before level 0 is gated, and has its own tests. Prototype confirmed on .NET 10: stackalloc and InlineArray initial buffers, spill to ArrayPool, ref indexer, mutation through a using declaration."
+  },
+  "PortRTTI": {
+   "target": "src/Nolt/Port/PortRTTI.cs",
+   "note": "Hand-written: SerializeAttribute, GetHash(Type) reproducing the source's class-name hash, and GetAttributes(Type) returning serializable fields in [Serialize] order with base-class fields first. Has its own tests."
+  },
+  "PortRandom": {
+   "target": "src/Nolt/Port/PortRandom.cs",
+   "note": "Hand-written: IRandomEngine, Mt19937, UniformRealDistribution<T>, UniformIntDistribution<T>. The test harness's UnitTestRandom derives from Mt19937."
+  }
+ },
+ "names": {
+  "FLT_MAX": "kept: JPH constant, 3.402823466e+38f",
+  "FLT_MIN": "kept: JPH constant, 1.175494351e-38f (smallest normal float; not float.MinValue)",
+  "FLT_EPSILON": "kept: JPH constant, 1.192092896e-07f (not float.Epsilon)",
+  "DBL_EPSILON": "kept: JPH constant, 2.2204460492503131e-016 (not double.Epsilon)",
+  "INT_MAX": "kept: JPH constant, int.MaxValue",
+  "UINT_MAX": "kept: JPH constant, uint.MaxValue",
+  "strcmp": "strcmp(a, b) is string.CompareOrdinal(a, b); the comparison with 0 is kept as written",
+  "strlen": "strlen(s) is s.Length",
+  "isnan": "isnan(x) is float.IsNaN(x) or double.IsNaN(x) by the argument's type",
+  "isinf": "isinf(x) is float.IsInfinity(x) or double.IsInfinity(x)",
+  "isfinite": "isfinite(x) is float.IsFinite(x) or double.IsFinite(x)",
+  "JPH_PI": "kept as written: a constant of JPH",
+  "abs": "abs(x) and fabs(x): MathF.Abs for float, Math.Abs otherwise",
+  "fabs": "abs(x) and fabs(x): MathF.Abs for float, Math.Abs otherwise",
+  "tolower": "tolower(c) is (c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c)",
+  "toupper": "toupper(c) is (c >= 'a' && c <= 'z' ? (char)(c - ('a' - 'A')) : c)",
+  "vsnprintf": "StringFormat(inFMT, inArgs): see the variadic rule in the conventions",
+  "snprintf": "StringFormat(format, args...)",
+  "max": "max(a, b) is (a < b ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Max",
+  "min": "min(a, b) is (b < a ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Min",
+  "sin": "sin(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Sin)",
+  "cos": "cos(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Cos)",
+  "tan": "tan(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Tan)",
+  "asin": "asin(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Asin)",
+  "acos": "acos(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Acos)",
+  "atan": "atan(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Atan)",
+  "atan2": "atan2(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Atan2)",
+  "sqrt": "sqrt(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Sqrt)",
+  "pow": "pow(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Pow)",
+  "exp": "exp(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Exp)",
+  "log": "log(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Log)",
+  "floor": "floor(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Floor)",
+  "ceil": "ceil(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Ceiling)",
+  "fmod": "fmod: IEEERemainder is wrong: use the % operator",
+  "round": "round: Round with MidpointRounding.AwayFromZero",
+  "trunc": "trunc(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Truncate)"
+ }
+}

@@ -1,0 +1,367 @@
+# Translation conventions: Jolt C++ to C#
+
+These rules make translation mechanical. Two translators given the same unit must produce the same
+file, and a translator that has never seen a dependency must still call it correctly. Where a rule
+does not cover something, leave a marker (see the end); never invent a design.
+
+## 1. Fidelity
+
+- Translate what is there. Do not optimise, simplify, modernise, reorder or rename.
+- Keep every name exactly: types, methods, fields, parameters, locals, constants. `sZero`,
+  `mValue`, `inPoint`, `GetX` stay as written.
+- Keep member order as in the header. A member whose body is in the `.inl` or `.cpp` gets that body
+  at the position of its declaration.
+- Keep comments. The three licence lines stay at the top of the file. `///` documentation becomes a
+  `/// <summary>` block with `<`, `>` and `&` escaped; `//` comments stay as they are.
+- Indent with tabs, as the source does.
+- Keep statement structure: the same loops, the same branches, the same temporaries, the same
+  order of floating point operations. Never reassociate or factor arithmetic.
+
+## 2. Files and namespaces
+
+- One unit becomes one `.cs` file at the target path given in the brief. Write no other file.
+- Every file is `namespace Nolt;` (file-scoped). There are no sub-namespaces, so no `using` is ever
+  needed for another translated unit.
+- `#include` lines are deleted. The project declares the common platform namespaces globally
+  (`System`, `System.Collections.Generic`, `System.IO`, `System.Threading`,
+  `System.Runtime.CompilerServices`, `System.Runtime.InteropServices`,
+  `System.Diagnostics.CodeAnalysis`, `System.Runtime.Intrinsics` and its `X86` and `Arm`
+  namespaces), so a file needs a `using` only for anything else.
+- Types nest exactly as in the source.
+
+## 3. Free functions, globals and macros-as-constants
+
+- A free function becomes a `public static` method of `public static partial class JPH`, declared
+  in the unit's own file. The project has `global using static Nolt.JPH;`, so call sites stay
+  unqualified: `Square(x)`, `Sign(x)`, `Clamp(a, b, c)`.
+- Functions and constants inside a named sub-namespace (`namespace ClosestPoint { ... }`) become
+  members of `public static partial class ClosestPoint`, not of `JPH`. Callers write
+  `ClosestPoint.GetClosestPointOnLine(...)` where the source writes `ClosestPoint::...`.
+- A namespace-scope constant or variable becomes a `public const` or `public static readonly`
+  member of `JPH` in the same way.
+- A `static` function or variable private to a `.cpp` becomes a `private static` member of the
+  unit's main type, or of `JPH` if the unit has no main type.
+- A function-local `static` variable becomes a `private static` field named
+  `<function>_<variable>`.
+
+## 4. Struct or class
+
+The brief lists the kind of every type the unit defines or references. Follow it; never decide
+locally.
+
+- A `struct` kind is a C# `struct`. Value copies in the source are value copies in C#.
+  - `const` methods are `readonly` members.
+  - A copy of a struct kind (`T a(b);`, `T a = b;`) is plain assignment, `T a = b;`.
+  - C++ default-constructs what C# zeroes, and the two differ for any struct kind that has default
+    member initialisers or a default constructor (an ID that starts invalid, settings that start
+    at 1). So:
+    - a field of such a type declared without an initialiser in the source is declared
+      `T mField = new T();` (and its owner, if a struct, gets the explicit parameterless
+      constructor these rules already require);
+    - a parameter defaulted with `= T()` in the source is never `= default`: write an overload
+      without the parameter that passes `new T()`;
+    - an array of such a type has every element assigned `new T()` after the array is created.
+  - Construct with `new T(...)` always, never `default`, so field initialisers run. If the source
+    has default member initialisers or a user default constructor, emit an explicit parameterless
+    constructor.
+  - A non-`const` method called through a `const` reference or an `in` parameter is a marker
+    (`PORT-TODO(readonly)`).
+- A struct that derives from another struct in the source is listed in the brief under "Flattened
+  bases". It is still a C# `struct`, with no base list. It repeats the base:
+  - Directly after the opening brace, under the comment `// Members of <Base>`, write every member
+    of the base in the base's order (fields, constants, nested types, methods, static functions),
+    translated by these same rules. If the base is a template, substitute the arguments the
+    derived type passes. A static function of the base that returns the base type returns the
+    derived type. Then, under `// Members of <Derived>`, the type's own members.
+  - A constructor of the base is not repeated on its own. Where a derived constructor calls a base
+    constructor, inline that base constructor's initialisation as the first statements. If the
+    derived type inherits constructors (`using Base::Base;`), write each base constructor as a
+    constructor of the derived type.
+  - Add `public static implicit operator <Base>(in <Derived> inValue)` that builds a `<Base>` from
+    the repeated fields, so the value can be passed where the source passes it as its base. This
+    is a copy, as slicing is in the source.
+  - If the derived type hides or overrides a base member of the same name, keep only the derived
+    one.
+  - A class template that exists only as the base of flattened structs (the derived type passes
+    itself as a template argument, as `RayCast : RayCastT<Vec3, Mat44, RayCast>` does) is not
+    emitted as a C# type. Keep its documentation as a comment block where it stood; its members
+    live in the structs that repeat it.
+  - Code that needs to modify the object through a reference to its base type cannot be expressed:
+    mark it `PORT-TODO(flatten)`.
+- A `class` kind is a C# `class`. Pointers and references to it are plain references.
+  - Where the source copies a class-kind object by value (`T a = b;`, pass or return by value),
+    write `new T(b)`. Every class-kind type without virtual methods gets a memberwise copy
+    constructor `public T(T inRHS)` for this purpose.
+  - `const` is dropped.
+- An unnamed `enum { A, B = 4 }` is a list of `public const int` members of the enclosing type
+  (of `JPH` at namespace scope), with the values the source gives or implies.
+- An `enum class E : T` becomes `enum E : T`. An unscoped `enum` becomes a C# `enum`, and its
+  enumerators are also emitted as `public const` members of the enclosing type so unqualified uses
+  still compile.
+
+## 5. Parameters and pointers
+
+Jolt names parameters by direction, which fixes the C# passing mode:
+
+| Source | C# |
+|---|---|
+| `T inX`, `TArg inX` (by value) | `T inX` |
+| `const T &inX`, struct kind | `in T inX` |
+| `const T &inX`, class kind | `T inX` |
+| `T &outX`, struct kind or primitive | `out T outX` |
+| `T &ioX`, struct kind or primitive | `ref T ioX` |
+| `T &outX` or `T &ioX`, class kind (including every collector, `Body`, `Shape`, listener and interface type) | `T outX` / `T ioX`, passed plainly: the object is already a reference |
+| `T &` with any other name, struct kind | `ref T` |
+| `T *` or `const T *` to a class kind | `T` (nullable where the source tests for null) |
+| `T *` to a struct kind, or to several elements | see "pointer parameters and stack buffers" in the type map |
+
+- The `XArg` aliases (`Vec3Arg`, `Mat44Arg`, `QuatArg`) are kept as written; they are global
+  aliases of the type.
+- A class-kind argument is never passed with `ref` or `out`, whatever its name: C# cannot pass a
+  derived object to a `ref Base` parameter, and the source's reference to an object is a plain C#
+  reference. The one exception is a function that makes the caller's variable refer to a different
+  object, which the source writes as a pointer to a pointer or a reference to a pointer.
+- At a call site, write `out` or `ref` when the callee is in this unit or its name shows the mode.
+  When you cannot see the callee, pass the argument plainly; the build gate adds the keyword.
+- A method of a class kind returning `T &` to a struct kind returns `ref T`; `const T &` returns
+  `ref readonly T`.
+- A method of a struct kind cannot return a reference to its own field. `const T &` returns `T` by
+  value; a non-const `T &` return is marked `[UnscopedRef]` and returns `ref T`.
+- A parameter named `outX` whose body reads it before assigning the whole value (it clears,
+  appends to, or indexes a caller-owned object) is `ref T outX`, not `out`. This needs no marker.
+- An `out` parameter must be assigned on every path in C#. Where the source returns without
+  assigning it, make `outX = default;` the first statement of the function. This needs no marker.
+- `nullptr` is `null`. `this->` is dropped. `*this` is `this`.
+
+## 6. Members
+
+- Access levels are kept. If the type declares any `friend`, its `private` and `protected`
+  members become `internal` and `private protected` becomes `protected internal`; the `friend`
+  line is deleted.
+- C# has one base class. Where a type derives from two classes of the port, the base that has only
+  pure virtual functions and no fields becomes a C# `interface` with the same name and members,
+  and every type deriving from it lists it as an interface and implements its members without
+  `override`. If neither base qualifies, mark the type `PORT-TODO(type)`.
+- `virtual` stays `virtual`; `override` stays `override`; `= 0` is `abstract` and makes the type
+  `abstract`. A trivial or defaulted destructor is deleted. A destructor with a body becomes
+  `public void Dispose()` on `IDisposable`, with `PORT-TODO(destructor)`.
+- `= default` constructors are omitted for classes and follow section 4 for structs. `= delete`
+  members are omitted.
+- A move constructor or an overload taking `T &&` becomes one taking `T` by value, with
+  `std::move` dropped. If that duplicates another overload once both are translated, keep one and
+  leave the other as a comment. This needs no marker.
+- `operator =` on a struct kind is not declared: C# assignment copies the fields. Keep the source
+  body as a comment, with no marker, unless it does more than copy fields, in which case mark it
+  `PORT-TODO(other)`. A copy constructor `T(const T &inRHS)` is `public T(in T inRHS)` for a
+  struct and never gets an implicit conversion operator.
+- A free or friend operator on an enum type (`|`, `&`, `^`, `~` and their assignments) is not
+  declared: C# enums have them. Keep the source as a comment, with no marker.
+- A friend `operator <<` writing a type to an `ostream` becomes
+  `public static TextWriter WriteToStream(TextWriter inStream, in T inV)` at the position of the
+  friend declaration, writing the same fields and separators with the invariant culture; the
+  type's `ToString()` override calls it. `stream << x` for such a type is
+  `T.WriteToStream(stream, x)`.
+- An explicit destructor call on a value (`x.~T()`) is kept as a comment, with no marker.
+- A non-`explicit` single-argument constructor also gets
+  `public static implicit operator T(Arg v) => new T(v);`.
+- Operators map one to one. A member operator's implicit left operand becomes a first parameter
+  named `inLHS`. `operator ==` and `!=` are both emitted, plus `Equals(object)` and
+  `GetHashCode()`. The hash calls the type's Jolt hash function if the unit defines one; otherwise
+  it is `throw new NotSupportedException();` with no marker, since a type without a hash is never
+  used as a key in the source. `operator []` becomes an indexer, returning `ref` when the source returns a
+  reference. Where the source declares a const and a non-const `operator []`, declare only the
+  ref-returning one and keep the other as a comment. `operator ()` becomes a method named `Invoke`, except on a
+  type that is indexed with it (`m(row, column)`), where it is an indexer with the same parameters:
+  `m(r, c)` is `m[r, c]`.
+- C# requires comparison operators in pairs. Where the source declares `<` without `>` (or `<=`
+  without `>=`), add the missing one directly below with the operands swapped, under the comment
+  `// Required by C#: not in the source`. This needs no marker.
+- Compound assignment operators (`+=`) are not declared; C# derives them from the binary operator.
+  If the source defines `+=` but not `+`, define `+` with the same arithmetic.
+- `static constexpr` and `static const` members with a constant initialiser are `public const`;
+  otherwise `public static readonly`.
+- `static_assert` is kept as a comment. A `#error` line, and a branch that contains nothing else,
+  is deleted. Where the stripped source leaves a function body holding only a `#error` (the
+  platform branch was removed) and the function is a bit count or bit scan, write the
+  `System.Numerics.BitOperations` call of the same meaning (`CountTrailingZeros` is
+  `TrailingZeroCount`, `CountLeadingZeros` is `LeadingZeroCount`, `CountBits` is `PopCount`).
+- `thread_local` is `[ThreadStatic]` on a static field. A thread-static initialiser runs on one
+  thread only, so if the source initialises the variable to anything but zero or null, declare the
+  field with no initialiser plus a `[ThreadStatic] private static bool <name>_Initialized;`, and
+  read and write the variable through a private static property that assigns the initial value
+  when the flag is false. This needs no marker.
+- `[UnscopedRef]` is never put on a static method.
+- `volatile` on a local is dropped.
+- Specifiers with no C# counterpart are deleted without a marker: `[[nodiscard]]` and other
+  attributes, `alignas`, `inline`, `constexpr` on functions, `noexcept`, `explicit`, `mutable`.
+- Bit fields become a private backing integer with properties that mask and shift, same widths and
+  order.
+
+## 7. Types and literals
+
+- `uint8`, `uint16`, `uint32`, `uint64`, `int32`, `int64`, `uint` and `size_t` are kept as written;
+  they are global aliases. `float`, `double`, `bool`, `int` are the same. `char` holding text is
+  `char`; `char` holding bytes is `byte`.
+- Casts: `T(x)`, `(T)x` and `static_cast<T>(x)` are `(T)x`. `reinterpret_cast` between numeric
+  types of the same size is `BitConverter` or `Unsafe.As`; any other `reinterpret_cast` is
+  `PORT-TODO(cast)`.
+- Add an explicit cast wherever C++ converts implicitly and C# does not (`int` to `uint`,
+  `Count` to an unsigned local, `double` to `float`). Keep the declared type of the variable.
+- All integer arithmetic is unchecked and wraps, as in the source. Do not add `checked`.
+- A shift count is `int` in C#: where the source shifts by an unsigned value, cast the count,
+  `x << (int)n`.
+- `sizeof(T)` is `Unsafe.SizeOf<T>()`; `sizeof` of a primitive is its constant.
+- Float literals keep their suffix and digits. Literals without `f` are `double`, as in C++.
+  A hexadecimal float literal (`0x1.000002p1f`) is written as
+  `BitConverter.UInt32BitsToSingle(0x........)` (or `UInt64BitsToDouble`) with the exact bit
+  pattern, and the source literal in a trailing comment. This needs no marker.
+- The precision literal suffix `_r` is a cast: `1.0_r` is `(Real)1.0`.
+- `auto` becomes `var`. `constexpr` on a local is dropped; if its initialiser is not a C# constant
+  expression the local is a plain local.
+- `BitCast<To>(x)` is `BitCast<To, From>(x)`, with `From` the type of `x`.
+- A type alias that the brief lists as project-wide (`using ObjectLayer = uint16;`,
+  `using VertexList = Array<Float3>;`) is declared once for the whole project, outside the
+  translated files. Keep its declaration as a
+  comment and keep the alias name at every use, in this unit and in others. This needs no marker.
+  An alias template (`template <class T> using IDToObjectMap = Array<Ref<T>>;`) has no C# form:
+  keep the declaration as a comment and write the aliased type at every use; for an alias template
+  from another unit, the brief gives it.
+- A type alias declared inside a class, inside a function or inside a test suite
+  (`using Type = uint32;`) has no C# form at that scope. Keep the
+  line as a comment and write the aliased type at every use. This needs no marker. For
+  `Owner::Alias` of a type from another unit, the brief gives the aliased type.
+- C limit constants (`FLT_MAX`, `FLT_MIN`, `FLT_EPSILON`, `INT_MAX`, `UINT_MAX`, `DBL_EPSILON`)
+  are kept as written; they are constants of `JPH` with the C values. Never substitute
+  `float.Epsilon` or `float.MinValue`, which mean something different.
+
+## 8. Templates
+
+- A class or function template becomes a generic with the same parameter names.
+- A non-type template parameter becomes an ordinary parameter of the same name, placed after the
+  function's own parameters, in template order, keeping any default:
+  `v.Swizzle<SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y, SWIZZLE_UNUSED>()` is
+  `v.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y, SWIZZLE_UNUSED)`, and
+  `GetClosestPointOnTriangle<true>(a, b, c, set)` is
+  `GetClosestPointOnTriangle(a, b, c, out set, true)`.
+- An explicit specialisation becomes an overload.
+- A template that calls methods or operators on a value of its type parameter (a visitor,
+  collector, comparator or callback) has a contract, given in the brief under "Template
+  contracts". Follow it exactly: it says whether the parameter stays generic with a named
+  interface constraint, becomes a delegate, or becomes overloads. Never declare the interface
+  yourself and never pick a constraint yourself. If the brief gives no contract for such a
+  parameter, mark it `PORT-TODO(template)`.
+- C# has no types local to a function. A struct or class declared inside a function is hoisted to
+  a private nested type of the enclosing type, named `<Function>_<Name>`, placed directly above
+  the function. It keeps its members unchanged; a C++ local type cannot capture locals, so nothing
+  else moves.
+- A template that does arithmetic or comparisons on values of its type parameter, and has no
+  contract in the brief, is a generic with `where T : System.Numerics.INumber<T>`; add
+  `System.Numerics.IBinaryInteger<T>` instead when it shifts or uses bit operators. Literals
+  become `T.CreateChecked(2)`, `T.Zero`, `T.One`. The arithmetic itself is unchanged.
+
+## 9. Control flow and expressions
+
+- Range-for becomes `foreach`. By-reference iteration over struct elements follows the element
+  reference rules of the type map.
+- Lambdas stay lambdas. A lambda that captures a span or a `ref` local becomes a local function.
+- `if (T *p = f())` splits into a declaration and an `if (p != null)`.
+- Integer truthiness is made explicit: `if (n)` is `if (n != 0)`, `if (p)` is `if (p != null)`,
+  `!n` is `n == 0`.
+- The comma operator, `goto` and assignment inside a condition are `PORT-TODO(flow)` unless the
+  rewrite is a plain statement split.
+- A C variadic function `f(const char *inFMT, ...)` is `f(string inFMT, params object[] inArgs)`.
+  `vsnprintf` and `snprintf` into a buffer are `StringFormat(inFMT, inArgs)`, a helper that
+  implements the C format specifiers.
+- `int main(int argc, char **argv)` is `public static int Main(string[] args)` in
+  `public static class Program`; `argv[0]` is `Environment.ProcessPath`, `argv[i]` is `args[i - 1]`
+  and `argc` is `args.Length + 1`.
+- No exceptions are introduced. The source does not throw.
+
+## 10. Memory
+
+- `new T(...)` is `new T(...)`. `delete p` is deleted. `new T[n]` is `new T[n]`.
+- Placement new and explicit destructor calls are `PORT-TODO(memory)`.
+- `memcpy`, `memset` and `memmove` on arrays become `Span<T>.CopyTo`, `Clear` and `Fill`.
+  On anything else they are `PORT-TODO(memory)`.
+- Containers, locks, atomics, strings and smart pointers follow the type map entries in the brief
+  exactly. Never choose a platform type yourself.
+
+## 11. SIMD storage and dispatch
+
+Storage of the math types is fixed here because every unit must agree on it:
+
+| Type | Field | Element access |
+|---|---|---|
+| `Vec3`, `Vec4` | `Vector128<float> mValue` | `mF32[i]` reads `mValue.GetElement(i)`; a write is `mValue = mValue.WithElement(i, v)` |
+| `UVec4` | `Vector128<uint> mValue` | `mU32[i]`, same pattern |
+| `DVec3` | `Vector256<double> mValue` | `mF64[i]`, same pattern |
+| `BVec16` | `Vector128<byte> mValue` | `mU8[i]`, same pattern |
+| `Quat` | `Vec4 mValue` | as in the source |
+| `Mat44`, `DMat44` | columns as in the source | as in the source |
+
+- `Type` and `TypeArg` aliases inside these types are replaced by the field type above.
+- `DVec3` is two 128-bit halves in the source's SSE and NEON branches (`mValue.mLow`,
+  `mValue.mHigh`; `mValue.val[0]`, `mValue.val[1]`). Translate those branches too: a read of the
+  low or high half is `mValue.GetLower()` or `mValue.GetUpper()`, and a statement that assigns
+  both halves builds `Vector256.Create(low, high)`. A branch that assigns one half is
+  `mValue = mValue.WithLower(x)` or `WithUpper(x)`. Every branch of a dispatch chain is
+  translated; storage that differs from the source is never a reason to skip one.
+- A chain `#if defined(JPH_USE_SSE) ... #elif defined(JPH_USE_NEON) ... #else ... #endif` becomes
+  `if (Sse.IsSupported) { ... } else if (AdvSimd.IsSupported) { ... } else { ... }` with the same
+  branch bodies in the same order. The brief gives the runtime check for each macro.
+- A nested feature test (`JPH_USE_SSE4_1`, `JPH_USE_AVX`) becomes a nested `if` on its own check
+  with the fallback in the `else`.
+- Intrinsics map by name to `System.Runtime.Intrinsics.X86` and `.Arm`:
+  - `_mm_<op>_ps` is `Sse.<Op>`, `_mm_<op>_pd` and `_mm_<op>_epi32` are `Sse2.<Op>`, and later
+    instruction sets use their own class (`Sse41`, `Avx`, `Avx2`). `_mm_castps_si128` and its
+    family are `.AsInt32()`, `.AsUInt32()`, `.AsSingle()`.
+  - `v<op>q_f32` is `AdvSimd.<Op>`; AArch64-only operations are `AdvSimd.Arm64.<Op>`.
+    `vreinterpretq_*` is the matching `.As*()`.
+  - `_MM_SHUFFLE(z, y, x, w)` is the same byte constant: `(byte)((z << 6) | (y << 4) | (x << 2) | w)`.
+- Loads and stores take pointers in the source and values in C#. A load from the address of a
+  field followed by its neighbours (`_mm_loadu_ps(&inV->x)`, `vld1q_f32(&inV->x)`) is
+  `Vector128.Create(inV.x, inV.y, inV.z, inV.w)` with as many fields as the vector has lanes; a
+  load from an array or span is `Vector128.Create<T>(span)` on the slice starting at that element.
+  A store to the address of a field assigns each field from `GetElement(i)`; a store to an array
+  or span is `v.CopyTo(span)` on that slice. These need no marker and apply in every branch.
+- Multiply-accumulate intrinsics that are not fused in the source are never fused in C#:
+  `vmlaq_f32(a, b, c)` is `AdvSimd.Add(a, AdvSimd.Multiply(b, c))` and `vmlsq_f32` is the same
+  with `Subtract`. `FusedMultiplyAdd` and `Fma` are used only where the source calls a fused
+  intrinsic by name.
+- An intrinsic with no direct method is `PORT-TODO(intrinsic)` with the scalar branch's arithmetic
+  as the body. Never approximate an intrinsic with a different one.
+- The scalar branch is translated exactly; it is the reference for the other two.
+
+## 12. Conditional compilation that survives
+
+Only the carried symbols remain in the stripped source. `#ifdef X ... #endif` becomes
+`#if X ... #endif` with the C# symbol named in the brief. Everything else in the source that looks
+like a macro has a rule in the brief; apply it literally.
+
+## 13. Tests
+
+- `TEST_SUITE("Name") { ... }` becomes `public class Name`.
+- `TEST_CASE("Name") { ... }` becomes `[Fact] public void Name()`. If two cases in a suite would
+  collide, keep the first and suffix later ones `_2`, `_3`.
+- `SUBCASE` becomes a block with the name as a comment.
+- `CHECK`, `CHECK_FALSE`, `CHECK_APPROX_EQUAL` and `FAIL` are kept as written; they are static
+  methods of the test harness, in scope everywhere. xUnit is also in scope through a global using;
+  a test file needs no `using` for either.
+- Never change an expected value, a tolerance, an iteration count or a random seed. Never delete,
+  skip or weaken a check.
+- Helper functions and types in the test file become private members of the test class. A
+  variable at namespace scope in a test file becomes a private static field of the test class.
+- If the brief gives a class name for a suite, use it: two files may declare a suite of the same
+  name.
+- A local of a type whose destructor became `Dispose()` is declared with `using var`, so it is
+  disposed where the source destroys it.
+
+## 14. Markers
+
+When a construct is not covered, or a rule cannot be applied without guessing, translate as
+closely as the rules allow and put this on the line above:
+
+    // PORT-TODO(<category>): <what is unresolved, in one line>
+
+Categories: `readonly`, `destructor`, `hash`, `cast`, `template`, `flow`, `memory`, `intrinsic`,
+`macro`, `type`, `flatten`, `other`. A marker is the correct output for an uncovered case. A guess is not.

@@ -1,0 +1,1 @@
+{"category": "cast", "line": 59, "change": "Added an explicit (uint) cast to the GetTrues() & 0x7 argument of CountBits, which takes uint32.", "why": "CS1503: cannot convert from int to uint at argument 1 of CountBits; GetTrues() returns int, as in Vec4.cs which casts the same way."}

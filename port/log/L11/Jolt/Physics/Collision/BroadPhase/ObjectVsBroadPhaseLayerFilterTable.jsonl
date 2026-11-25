@@ -1,0 +1,1 @@
+{"category":"cast","line":34,"change":"Cast the fill value 0 to uint8 so the Resize<T> type argument is inferred as uint8 from the List<uint8> receiver.","why":"CS0411: Resize<T>(List<T>, int, T) could not infer T because the literal 0 is int while the list element type is uint8."}

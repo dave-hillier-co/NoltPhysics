@@ -1,0 +1,1 @@
+{"category": "call-site", "line": [131, 132], "change": "Added the out keyword to the StreamIn.Read<T>(out T) calls that read mGroupID and mSubGroupID.", "why": "CS1620: Argument 1 must be passed with the 'out' keyword; StreamIn.Read<T> takes out T, matching the C++ StreamIn::Read(T&) reference parameter."}

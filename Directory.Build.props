@@ -1,0 +1,42 @@
+<Project>
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<Nullable>annotations</Nullable>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<EnableNETAnalyzers>false</EnableNETAnalyzers>
+		<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+		<NoWarn>$(NoWarn);CS1591;CS1570;CS1571;CS1572;CS1573;CS1574;CS1580;CS1581;CS1584;CS1587;CS1658;CS8981</NoWarn>
+	</PropertyGroup>
+
+	<!-- The C++ configuration carried into C# as conditional compilation symbols.
+	     Override from the command line, e.g. -p:JoltDoublePrecision=true -->
+	<PropertyGroup>
+		<JoltAsserts Condition="'$(JoltAsserts)' == ''">true</JoltAsserts>
+		<JoltDebugRenderer Condition="'$(JoltDebugRenderer)' == ''">true</JoltDebugRenderer>
+		<JoltProfile Condition="'$(JoltProfile)' == ''">false</JoltProfile>
+		<JoltDoublePrecision Condition="'$(JoltDoublePrecision)' == ''">false</JoltDoublePrecision>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(JoltAsserts)' == 'true'">
+		<DefineConstants>$(DefineConstants);JPH_ENABLE_ASSERTS</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(JoltDebugRenderer)' == 'true'">
+		<DefineConstants>$(DefineConstants);JPH_DEBUG_RENDERER</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(JoltProfile)' == 'true'">
+		<DefineConstants>$(DefineConstants);JPH_PROFILE_ENABLED</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(JoltDoublePrecision)' == 'true'">
+		<DefineConstants>$(DefineConstants);JPH_DOUBLE_PRECISION</DefineConstants>
+	</PropertyGroup>
+
+	<!-- Symbols that switch on hand-written code as the levels it depends on are ported. -->
+	<Import Project="$(MSBuildThisFileDirectory)Port.Symbols.props" Condition="Exists('$(MSBuildThisFileDirectory)Port.Symbols.props')" />
+
+</Project>

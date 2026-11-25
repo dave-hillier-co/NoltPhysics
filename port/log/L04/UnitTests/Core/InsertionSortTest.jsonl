@@ -1,0 +1,1 @@
+{"category": "marker", "line": 53, "change": "Removed the PORT-TODO(type) marker; kept List<uint32> for UnitTestRandom::result_type, the element type of random.Invoke().", "why": "PORT-TODO(type) on UnitTestRandom::result_type: the brief gives random() calling the engine as random.Invoke(), a uint32, so the alias resolves to uint32."}

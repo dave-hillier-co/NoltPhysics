@@ -1,0 +1,440 @@
+{
+ "macros": {
+  "JPH_USE_SSE": {
+   "strategy": "dispatch",
+   "target": "Sse.IsSupported"
+  },
+  "JPH_USE_SSE4_1": {
+   "strategy": "dispatch",
+   "target": "Sse41.IsSupported"
+  },
+  "JPH_USE_SSE4_2": {
+   "strategy": "dispatch",
+   "target": "Sse42.IsSupported"
+  },
+  "JPH_USE_AVX": {
+   "strategy": "dispatch",
+   "target": "Avx.IsSupported"
+  },
+  "JPH_USE_AVX2": {
+   "strategy": "dispatch",
+   "target": "Avx2.IsSupported"
+  },
+  "JPH_USE_AVX512": {
+   "strategy": "dispatch",
+   "target": "Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported"
+  },
+  "JPH_USE_FMADD": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_USE_F16C": {
+   "strategy": "dispatch",
+   "target": "false (no F16C intrinsics in .NET; scalar branch)"
+  },
+  "JPH_USE_LZCNT": {
+   "strategy": "dispatch",
+   "target": "Lzcnt.IsSupported"
+  },
+  "JPH_USE_TZCNT": {
+   "strategy": "dispatch",
+   "target": "Bmi1.IsSupported"
+  },
+  "JPH_USE_NEON": {
+   "strategy": "dispatch",
+   "target": "AdvSimd.IsSupported"
+  },
+  "JPH_DEBUG_RENDERER": {
+   "strategy": "carry",
+   "symbol": "JPH_DEBUG_RENDERER"
+  },
+  "JPH_ENABLE_ASSERTS": {
+   "strategy": "carry",
+   "symbol": "JPH_ENABLE_ASSERTS"
+  },
+  "JPH_PROFILE_ENABLED": {
+   "strategy": "carry",
+   "symbol": "JPH_PROFILE_ENABLED"
+  },
+  "JPH_DOUBLE_PRECISION": {
+   "strategy": "carry",
+   "symbol": "JPH_DOUBLE_PRECISION"
+  },
+  "JPH_DEBUG": {
+   "strategy": "carry",
+   "symbol": "DEBUG"
+  },
+  "_DEBUG": {
+   "strategy": "carry",
+   "symbol": "DEBUG"
+  },
+  "JPH_IF_DEBUG_RENDERER": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if JPH_DEBUG_RENDERER"
+  },
+  "JPH_IF_NOT_DEBUG_RENDERER": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if !JPH_DEBUG_RENDERER"
+  },
+  "JPH_IF_ENABLE_ASSERTS": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if JPH_ENABLE_ASSERTS"
+  },
+  "JPH_IF_DEBUG": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if DEBUG"
+  },
+  "JPH_IF_NOT_DEBUG": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if !DEBUG"
+  },
+  "JPH_IF_SINGLE_PRECISION": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if !JPH_DOUBLE_PRECISION"
+  },
+  "JPH_IF_DOUBLE_PRECISION": {
+   "strategy": "rewrite",
+   "rule": "wrap argument in #if JPH_DOUBLE_PRECISION"
+  },
+  "JPH_IF_SINGLE_PRECISION_ELSE": {
+   "strategy": "rewrite",
+   "rule": "#if !JPH_DOUBLE_PRECISION first argument #else second argument #endif"
+  },
+  "JPH_IF_TRACK_BROADPHASE_STATS": {
+   "strategy": "rewrite",
+   "rule": "delete (stats pinned off)"
+  },
+  "JPH_IF_TRACK_NARROWPHASE_STATS": {
+   "strategy": "rewrite",
+   "rule": "delete (stats pinned off)"
+  },
+  "JPH_IF_FLOATING_POINT_EXCEPTIONS_ENABLED": {
+   "strategy": "rewrite",
+   "rule": "delete (pinned off)"
+  },
+  "JPH_IF_SHARED_LIBRARY": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_IF_NOT_SHARED_LIBRARY": {
+   "strategy": "rewrite",
+   "rule": "keep argument"
+  },
+  "JPH_IF_NOT_ANDROID": {
+   "strategy": "rewrite",
+   "rule": "keep argument"
+  },
+  "JPH_ASSERT": {
+   "strategy": "rewrite",
+   "rule": "JPH.Assert(cond) or JPH.Assert(cond, message); method is [Conditional(\"JPH_ENABLE_ASSERTS\")]"
+  },
+  "JPH_BREAKPOINT": {
+   "strategy": "rewrite",
+   "rule": "Debugger.Break()"
+  },
+  "JPH_UNUSED": {
+   "strategy": "rewrite",
+   "rule": "_ = x;"
+  },
+  "JPH_INLINE": {
+   "strategy": "rewrite",
+   "rule": "[MethodImpl(MethodImplOptions.AggressiveInlining)]"
+  },
+  "JPH_NO_FORCE_INLINE": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_NAMESPACE_BEGIN": {
+   "strategy": "rewrite",
+   "rule": "delete; the file has a file-scoped namespace"
+  },
+  "JPH_NAMESPACE_END": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_EXPORT": {
+   "strategy": "rewrite",
+   "rule": "public"
+  },
+  "JPH_EXPORT_GCC_BUG_WORKAROUND": {
+   "strategy": "rewrite",
+   "rule": "public"
+  },
+  "JPH_NO_EXPORT": {
+   "strategy": "rewrite",
+   "rule": "internal"
+  },
+  "JPH_OVERRIDE_NEW_DELETE": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_STACK_ALLOC": {
+   "strategy": "rewrite",
+   "rule": "Span<T> x = stackalloc T[n]; see 'pointer parameters and stack buffers' in the type map"
+  },
+  "JPH_FUNCTION_NAME": {
+   "strategy": "rewrite",
+   "rule": "[CallerMemberName] parameter on the callee"
+  },
+  "JPH_TO_STRING": {
+   "strategy": "rewrite",
+   "rule": "nameof / string literal"
+  },
+  "JPH_TO_STRING2": {
+   "strategy": "rewrite",
+   "rule": "nameof / string literal"
+  },
+  "JPH_PRAGMA": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_PRECISE_MATH_ON": {
+   "strategy": "rewrite",
+   "rule": "delete (.NET does not reorder or contract float math)"
+  },
+  "JPH_PRECISE_MATH_OFF": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_TSAN_NO_SANITIZE": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "JPH_VECTOR_ALIGNMENT": {
+   "strategy": "rewrite",
+   "rule": "constant on JPH: 16"
+  },
+  "JPH_DVECTOR_ALIGNMENT": {
+   "strategy": "rewrite",
+   "rule": "constant on JPH: 32"
+  },
+  "JPH_RVECTOR_ALIGNMENT": {
+   "strategy": "rewrite",
+   "rule": "constant on JPH: 16, or 32 under JPH_DOUBLE_PRECISION"
+  },
+  "JPH_DEFAULT_ALLOCATE_ALIGNMENT": {
+   "strategy": "rewrite",
+   "rule": "constant on JPH: 16"
+  },
+  "JPH_PROFILE": {
+   "strategy": "rewrite",
+   "rule": "`using var profile = new ProfileMeasurement(<args>);` (the C++ declares a scoped ProfileMeasurement). If the enclosing scope already has one, number the later ones `profile2`, `profile3`. Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`."
+  },
+  "JPH_PROFILE_FUNCTION": {
+   "strategy": "rewrite",
+   "rule": "`using var profile = new ProfileMeasurement(\"<name of the enclosing function>\");` Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`."
+  },
+  "JPH_DET_LOG": {
+   "strategy": "rewrite",
+   "rule": "delete (determinism log pinned off)"
+  },
+  "JPH_SCOPE_EXIT": {
+   "strategy": "rewrite",
+   "rule": "try/finally around the rest of the scope"
+  },
+  "JPH_EL": {
+   "strategy": "rewrite",
+   "rule": "file-local: expand inline"
+  },
+  "JPH_EVS_ROTATE": {
+   "strategy": "rewrite",
+   "rule": "file-local: static local function"
+  },
+  "MAKE_FACE": {
+   "strategy": "rewrite",
+   "rule": "file-local: static local function"
+  },
+  "BROAD_PHASE": {
+   "strategy": "rewrite",
+   "rule": "file-local: expand inline to BroadPhaseQuadTree"
+  },
+  "EPA_TESTS_TRACE": {
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  "REPORTER_OVERRIDE": {
+   "strategy": "design",
+   "note": "doctest reporter plumbing; replaced by the xUnit harness"
+  },
+  "JPH_OBJECT_STREAM": {
+   "strategy": "pin",
+   "define": true
+  },
+  "JPH_OBJECT_LAYER_BITS": {
+   "strategy": "pin",
+   "define": "16"
+  },
+  "JPH_CPU_ARCH_BITS": {
+   "strategy": "pin",
+   "define": "64"
+  },
+  "JPH_CROSS_PLATFORM_DETERMINISTIC": {
+   "strategy": "pin",
+   "define": true
+  },
+  "JPH_USE_RVV": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_EXTERNAL_PROFILE": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_SHARED_LIBRARY": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_BUILD_SHARED_LIBRARY": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_ENABLE_DETERMINISM_LOG": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_DISABLE_CUSTOM_ALLOCATOR": {
+   "strategy": "pin",
+   "define": true
+  },
+  "JPH_DISABLE_TEMP_ALLOCATOR": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_TSAN_ENABLED": {
+   "strategy": "pin",
+   "define": false
+  },
+  "JPH_ASAN_ENABLED": {
+   "strategy": "pin",
+   "define": false
+  },
+  "__cplusplus": {
+   "strategy": "pin",
+   "define": "202002L"
+  },
+  "JPH_USE_CPU_COMPUTE": {
+   "strategy": "pin",
+   "define": false
+  },
+  "CAPTURE": {
+   "strategy": "rewrite",
+   "rule": "kept as written: CAPTURE(x); is a method of the test harness"
+  }
+ },
+ "patterns": [
+  {
+   "match": "^JPH_DECLARE_(RTTI|SERIALIZABLE)_\\w+$",
+   "strategy": "rewrite",
+   "rule": "delete: .NET types carry their own identity. If the macro name contains ABSTRACT the type is abstract; otherwise make sure the type has an accessible parameterless constructor, which creation by type requires"
+  },
+  {
+   "match": "^JPH_IMPLEMENT_(RTTI|SERIALIZABLE)_\\w+$",
+   "strategy": "rewrite",
+   "rule": "the macro and its braced block are deleted after applying the rule of each JPH_ADD_ line inside it"
+  },
+  {
+   "match": "^JPH_ADD_ATTRIBUTE$",
+   "strategy": "rewrite",
+   "rule": "JPH_ADD_ATTRIBUTE(Class, mMember), as the n-th JPH_ADD_ATTRIBUTE or JPH_ADD_ENUM_ATTRIBUTE line of its block counting from 0, puts [Serialize(n)] on the declaration of field mMember. If the member's C++ type, or the element type of its Array or StaticArray, is a raw pointer `T *`, also add [SerializePointer]; if it is a class kind held by value, also add [SerializeInstance]; a Ref<T>, RefConst<T> or struct kind needs neither. In a struct that repeats a flattened base, the base's fields keep the numbers of the base's own block and this struct's numbers continue after them. (port/tools/serialize_markers.py applies the two markers to translated files.)"
+  },
+  {
+   "match": "^JPH_ADD_ATTRIBUTE_WITH_ALIAS$",
+   "strategy": "rewrite",
+   "rule": "as JPH_ADD_ATTRIBUTE, with the alias: [Serialize(n, \"alias\")]. When the member is a member of a member (`mOuter.mInner`), the attribute goes on the field mOuter as `[SerializeMember(n, nameof(OuterType.mInner), \"alias\")]`, one per registered inner member, and mOuter gets no [Serialize] of its own; the numbering of the block continues across both forms. The same holds for the ENUM form."
+  },
+  {
+   "match": "^JPH_ADD_ENUM_ATTRIBUTE(_WITH_ALIAS)?$",
+   "strategy": "rewrite",
+   "rule": "as JPH_ADD_ATTRIBUTE; enums need no separate form"
+  },
+  {
+   "match": "^JPH_ADD_BASE_CLASS$",
+   "strategy": "rewrite",
+   "rule": "delete: the base class is known from the type"
+  },
+  {
+   "match": "^JPH_RTTI$",
+   "strategy": "rewrite",
+   "rule": "JPH_RTTI(T) is typeof(T)"
+  },
+  {
+   "match": "^JPH_(DECLARE|IMPLEMENT)_(SERIALIZATION_FUNCTIONS|PRIMITIVE)$|^JPH_(BASE_CLASS_OFFSET|RENAME_CLASS)$",
+   "strategy": "design",
+   "note": "internals of the object stream, which is rewritten by hand over reflection"
+  },
+  {
+   "match": "^JPH_(MAKE_HASHABLE|MAKE_HASH_STRUCT|MAKE_STD_HASH|DEFINE_TRIVIAL_HASH)$",
+   "strategy": "rewrite",
+   "rule": "JPH_MAKE_HASHABLE(type, t.a, t.b, ...): delete the macro line and, as the last member of `type`, add `public readonly uint64 GetHash() { return HashCombineArgs(a, b, ...); }` with the `t.` prefixes removed (`t.GetX()` becomes `GetX()`). GetHashCode() of that type is then `(int)GetHash()`. JPH_MAKE_HASH_STRUCT(type, name, ...) becomes a private static method `name(in type t)` returning the same HashCombineArgs call. JPH_MAKE_STD_HASH and JPH_DEFINE_TRIVIAL_HASH lines are deleted; a type named in JPH_DEFINE_TRIVIAL_HASH gets `public readonly uint64 GetHash() { return HashBytes(in this); }`."
+  },
+  {
+   "match": "^JPH_NEON_",
+   "strategy": "rewrite",
+   "rule": "JPH_NEON_SHUFFLE_F32x4(v1, v2, i0, i1, i2, i3) and JPH_NEON_SHUFFLE_U32x4 are Vector128.Create(e0, e1, e2, e3), where each element is v1.GetElement(i) for an index 0 to 3 and v2.GetElement(i - 4) for an index 4 to 7. JPH_NEON_UINT32x4(a, b, c, d) is Vector128.Create((uint)a, (uint)b, (uint)c, (uint)d); JPH_NEON_INT32x4 is the same with int; JPH_NEON_UINT8x16 and JPH_NEON_INT8x16 are Vector128.Create of the sixteen bytes in order."
+  },
+  {
+   "match": "^JPH_PROFILE_",
+   "strategy": "rewrite",
+   "rule": "Write the macro's expansion as a statement: JPH_PROFILE_START(name) -> `Profiler.sInstance = new Profiler(); ` then the expansion of JPH_PROFILE_THREAD_START(name); JPH_PROFILE_END() -> expansion of JPH_PROFILE_THREAD_END() then `Profiler.sInstance = null;`; JPH_PROFILE_THREAD_START(name) -> `if (Profiler.sInstance != null) ProfileThread.sSetInstance(new ProfileThread(name));`; JPH_PROFILE_THREAD_END() -> `ProfileThread.sSetInstance(null);`; JPH_PROFILE_NEXTFRAME() -> `Profiler.sInstance.NextFrame();`; JPH_PROFILE_DUMP(args) -> `Profiler.sInstance.Dump(args);`. Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`. In the unit that defines these macros, delete the definitions."
+  },
+  {
+   "match": "^JPH_SCOPE_EXIT_TAG",
+   "strategy": "rewrite",
+   "rule": "delete (helper of JPH_SCOPE_EXIT)"
+  },
+  {
+   "match": "^JPH_DET_LOG_",
+   "strategy": "rewrite",
+   "rule": "delete (determinism log pinned off)"
+  },
+  {
+   "match": "^JPH_VERSION",
+   "strategy": "rewrite",
+   "rule": "constant on JPH with the same value"
+  },
+  {
+   "match": "^JPH_ALLOC_(FN|SCOPE)$|^JPH_INTERNAL_DEFAULT_",
+   "strategy": "design",
+   "note": "allocator plumbing in Core/Memory; replaced by the .NET allocator"
+  },
+  {
+   "match": "_SUPPRESS_",
+   "strategy": "rewrite",
+   "rule": "delete"
+  },
+  {
+   "match": "^JPH_TRACK_",
+   "strategy": "pin",
+   "define": false
+  },
+  {
+   "match": "^JPH_USE_(VK|DX12|MTL|PTHREADS|GRAND_CENTRAL_DISPATCH)$",
+   "strategy": "pin",
+   "define": false
+  },
+  {
+   "match": "^JPH_(PLATFORM|COMPILER|CPU)_",
+   "strategy": "pin",
+   "define": false
+  },
+  {
+   "match": "_(DEBUG|DRAW|VALIDATE|DUMP_SHAPE|DUMP_BROADPHASE_TREE|VEHICLE_STATS)$|^JPH_DEBUG_HEIGHT_FIELD$|^JPH_VALIDATE_",
+   "strategy": "pin",
+   "define": false
+  },
+  {
+   "match": "^DOCTEST_",
+   "strategy": "pin",
+   "define": false
+  },
+  {
+   "match": "^(_|WINAPI_|TARGET_OS_)",
+   "strategy": "pin",
+   "define": false
+  }
+ ]
+}

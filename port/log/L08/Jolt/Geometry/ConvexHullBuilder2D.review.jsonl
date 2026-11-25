@@ -1,0 +1,2 @@
+{"category":"finding","severity":"added","line":14,"source":"ConvexHullBuilder2D.h:14","what":"A copy constructor ConvexHullBuilder2D(ConvexHullBuilder2D) is added, but the C++ class derives from NonCopyable and has no copy; it also aliases mFirstEdge so two builders would share and free the same edge list."}
+{"category":"finding","severity":"added","line":327,"source":"ConvexHullBuilder2D.h:64","what":"A copy constructor Edge(Edge) is added, but the C++ Edge has only the explicit Edge(int) constructor and no copy."}

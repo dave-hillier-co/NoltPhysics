@@ -1,0 +1,1 @@
+{"category": "cast", "line": 57, "change": "Wrapped the explicit int cast of BodyID.cBroadPhaseBit (a 0x80000000 constant) in unchecked(...) so the constant conversion compiles.", "why": "CS0221: Constant value 2147483648 cannot be converted to a int (use unchecked syntax to override)."}

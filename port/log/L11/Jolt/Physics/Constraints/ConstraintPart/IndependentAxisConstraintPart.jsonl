@@ -1,0 +1,1 @@
+{"category":"call-site","line":255,"change":"Added out keyword to StreamIn.Read call on mTotalLambda in RestoreState.","why":"CS1620: Argument 1 must be passed with the out keyword; StreamIn.Read<T>(out T) takes out for a float, matching C++ Read(T&) output semantics."}

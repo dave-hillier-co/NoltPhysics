@@ -1,0 +1,20 @@
+# Reproducible output of the port scripts
+port/generated/
+
+# .NET build output
+bin/
+obj/
+
+__pycache__/
+
+# .NET
+TestResults/
+*.user
+*.trx
+.vs/
+*.swp
+.DS_Store
+
+# Editor and sed leftovers
+*.cs-E
+*.orig

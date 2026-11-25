@@ -1,0 +1,2 @@
+{"category":"cast","line":[59,79],"change":"Cast the shift count cSequenceNumberShift to int in the << and >> expressions.","why":"CS0019: C# shift operators require an int count, and cSequenceNumberShift is uint."}
+{"category":"convention-gap","line":[59,79],"change":"Same cast, logged as a rule.","why":"CS0019 on shifts with a uint count.","rule":"The count of a shift (<< or >>) must be int in C#: where the source shifts by a uint or unsigned constant, write (int) on the count."}

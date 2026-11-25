@@ -1,0 +1,2 @@
+{"category":"finding","severity":"wrong","line":51,"source":"JobSystemWithBarrier.cpp:204","what":"C++ `new BarrierImpl[inMaxBarriers]` default-constructs every barrier, but `new BarrierImpl[inMaxBarriers]` in C# leaves all elements null, so CreateBarrier (line 65), DestroyBarrier and Dispose dereference null."}
+{"category":"finding","severity":"missing","line":26,"source":"JobSystemWithBarrier.h:31","what":"The defaulted parameterless constructor `JobSystemWithBarrier() = default` has no C# counterpart; only the constructor taking inMaxBarriers exists."}

@@ -1,0 +1,97 @@
+// Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
+// SPDX-FileCopyrightText: 2021 Jorrit Rouwe
+// SPDX-License-Identifier: MIT
+
+namespace Nolt;
+
+/// <summary>
+/// A pair of bodies and their sub shape ID's. Can be used as a key in a map to find a contact point.
+/// </summary>
+public struct SubShapeIDPair
+{
+	/// <summary>Constructor</summary>
+	public SubShapeIDPair(in BodyID inBody1ID, in SubShapeID inSubShapeID1, in BodyID inBody2ID, in SubShapeID inSubShapeID2)
+	{
+		mBody1ID = inBody1ID;
+		mSubShapeID1 = inSubShapeID1;
+		mBody2ID = inBody2ID;
+		mSubShapeID2 = inSubShapeID2;
+	}
+
+	/// <summary>Equality operator</summary>
+	public static bool operator ==(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
+	{
+		// return UVec4::sLoadInt4(reinterpret_cast<const uint32 *>(this)) == UVec4::sLoadInt4(reinterpret_cast<const uint32 *>(&inRHS));
+		// PORT-TODO(cast): reinterpret_cast of a pointer to a struct to const uint32 * compares the 16 bytes as UVec4; no C# form in the rules
+		throw new NotSupportedException();
+	}
+
+	public static bool operator !=(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
+	{
+		return !(inLHS == inRHS);
+	}
+
+	public override bool Equals(object obj)
+	{
+		return obj is SubShapeIDPair other && this == other;
+	}
+
+	public override int GetHashCode()
+	{
+		return (int)GetHash();
+	}
+
+	/// <summary>Less than operator, used to consistently order contact points for a deterministic simulation</summary>
+	public static bool operator <(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
+	{
+		if (inLHS.mBody1ID != inRHS.mBody1ID)
+			return inLHS.mBody1ID < inRHS.mBody1ID;
+
+		if (inLHS.mSubShapeID1.GetValue() != inRHS.mSubShapeID1.GetValue())
+			return inLHS.mSubShapeID1.GetValue() < inRHS.mSubShapeID1.GetValue();
+
+		if (inLHS.mBody2ID != inRHS.mBody2ID)
+			return inLHS.mBody2ID < inRHS.mBody2ID;
+
+		return inLHS.mSubShapeID2.GetValue() < inRHS.mSubShapeID2.GetValue();
+	}
+
+	// Required by C#: not in the source
+	public static bool operator >(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
+	{
+		return inRHS < inLHS;
+	}
+
+	public readonly BodyID GetBody1ID()
+	{
+		return mBody1ID;
+	}
+
+	public readonly SubShapeID GetSubShapeID1()
+	{
+		return mSubShapeID1;
+	}
+
+	public readonly BodyID GetBody2ID()
+	{
+		return mBody2ID;
+	}
+
+	public readonly SubShapeID GetSubShapeID2()
+	{
+		return mSubShapeID2;
+	}
+
+	public readonly uint64 GetHash()
+	{
+		return HashBytes(in this);
+	}
+
+	private BodyID mBody1ID;
+	private SubShapeID mSubShapeID1;
+	private BodyID mBody2ID;
+	private SubShapeID mSubShapeID2;
+}
+
+// static_assert(sizeof(SubShapeIDPair) == 16, "Unexpected size");
+// static_assert(alignof(SubShapeIDPair) == 4, "Assuming 4 byte aligned");

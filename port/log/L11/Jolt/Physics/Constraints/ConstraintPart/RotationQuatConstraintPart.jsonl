@@ -1,0 +1,1 @@
+{"category": "call-site", "line": 258, "change": "Added out keyword to the StateRecorder.Read call that restores mTotalLambda.", "why": "CS1620: Argument 1 must be passed with the out keyword (Vec3 is a struct kind, C++ T &outX maps to out T outX)."}

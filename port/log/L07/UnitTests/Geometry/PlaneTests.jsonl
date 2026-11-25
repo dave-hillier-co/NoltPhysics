@@ -1,0 +1,1 @@
+{"category":"call-site","line":[41,49],"change":"Added the out keyword to the point argument of Plane.sIntersectPlanes at both call sites.","why":"CS1620 Argument 4 must be passed with the out keyword, which also resolves CS0165 unassigned local variable point, since the callee declares out Vec3 outPoint."}

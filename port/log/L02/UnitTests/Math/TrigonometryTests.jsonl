@@ -1,0 +1,1 @@
+{"category":"convention-gap","line":16,"change":"Replaced acos(x) with MathF.Acos(x).","why":"CS0103: acos does not exist; C++ acos on a float argument returns float.","rule":"C <cmath> free functions called with a float argument (acos, asin, atan2, sqrt, etc.) map to the MathF equivalent; with a double argument map to Math."}

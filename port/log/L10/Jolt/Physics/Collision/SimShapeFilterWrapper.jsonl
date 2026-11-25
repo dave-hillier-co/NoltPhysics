@@ -1,0 +1,1 @@
+{"category":"convention-gap","line":13,"change":"Removed the PORT-TODO marker; the base class stays ShapeFilter, declared public.","why":"Source derives privately from ShapeFilter and C# has no private inheritance.","rule":"C++ private or protected base classes map to a plain public C# base class with no marker; the C++ access restriction is dropped and nothing else changes."}

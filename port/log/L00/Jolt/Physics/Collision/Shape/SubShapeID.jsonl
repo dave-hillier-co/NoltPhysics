@@ -1,0 +1,1 @@
+{"category":"cast","line":[55,56,58,133,136,157],"change":"Cast the shift count to int at each shift expression.","why":"CS0019: C# shift operators require an int right operand, not uint."}

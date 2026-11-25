@@ -1,0 +1,1 @@
+{"category":"finding","severity":"wrong","line":201,"source":"AABBTreeBuilder.h:81","what":"Node() constructor does not initialise mBounds, so it is zero-filled instead of the AABox() empty box (FLT_MAX/-FLT_MAX); leaf.mBounds.Encapsulate at line 350 then includes the origin and leaf bounds are wrong."}

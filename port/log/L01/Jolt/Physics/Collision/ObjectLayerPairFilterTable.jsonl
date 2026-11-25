@@ -1,0 +1,2 @@
+{"category":"cast","line":45,"change":"Cast the fill value to uint8 in the Resize call.","why":"CS0411: Resize<T> could not infer T from List<uint8> and an int literal."}
+{"category":"cast","line":[62,71,81],"change":"Cast the shift count (bit & 0b111) to int.","why":"CS0019: int << nuint is not defined; C# requires an int shift count."}

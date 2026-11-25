@@ -1,0 +1,1 @@
+{"category":"finding","severity":"wrong","line":426,"source":"SkeletonMapper.h:139-142 (implicit copy of mChains)","what":"The copy constructor copies List<Chain> element references, so Chain instances (a class) are shared between copies instead of deep-copied as in C++; it should construct new Chain(c) per element."}

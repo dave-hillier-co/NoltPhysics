@@ -1,0 +1,1 @@
+{"category":"convention-violation","line":20,"change":"Replaced C++ member-initializer syntax in the constructor with an assignment in the body.","why":"CS1018/CS1002/CS1001: C# has no member initializer lists; only base(...) or this(...) may follow the colon."}

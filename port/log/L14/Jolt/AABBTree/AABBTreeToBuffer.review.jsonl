@@ -1,0 +1,1 @@
+{"category":"finding","severity":"wrong","line":320,"source":"AABBTreeToBuffer.h:293","what":"mTree is a class-kind ByteBuffer declared with no initialiser (and the struct has no constructor creating it), so it is null where C++ default-constructs it, and Convert dereferences it at mTree.EnsureCapacity."}

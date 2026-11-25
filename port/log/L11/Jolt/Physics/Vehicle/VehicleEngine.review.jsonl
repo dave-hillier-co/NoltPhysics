@@ -1,0 +1,1 @@
+{"category":"finding","severity":"wrong","line":28,"source":"VehicleEngine.h:43 (implicit copy of VehicleEngineSettings::mNormalizedTorque)","what":"C++ copies the LinearCurve and its points by value, but LinearCurve is a struct holding a List<Point>, so the assignment shares the same list between the copy and the original and later edits to one change the other."}

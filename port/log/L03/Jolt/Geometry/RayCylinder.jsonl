@@ -1,0 +1,1 @@
+{"category":"call-site","line":34,"change":"Added out to the fraction1 and fraction2 arguments of FindRoot.","why":"CS1620 Argument 4 and Argument 5 must be passed with the out keyword; CS0165 unassigned fraction1 and fraction2 resolved by the same change. FindRoot in src/Nolt/Math/FindRoot.cs declares out T outX1, out T outX2."}

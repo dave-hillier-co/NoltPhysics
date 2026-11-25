@@ -1,0 +1,1 @@
+{"category":"call-site","line":46,"change":"Passed i4[0] instead of the span to UVec4.sLoadInt.","why":"CS1503: sLoadInt takes in uint32 (pointer to first element in C++), not a Span<uint>."}

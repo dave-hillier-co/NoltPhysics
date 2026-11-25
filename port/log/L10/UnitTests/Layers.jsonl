@@ -1,0 +1,1 @@
+{"category":"marker","line":114,"change":"Replaced the switch over (uint8)inLayer with an if chain comparing BroadPhaseLayer values using ==, same order and results, default falls through to Assert(false) and \"INVALID\"; removed the PORT-TODO line.","why":"PORT-TODO(flow): static readonly BroadPhaseLayer values are not constants, so C# cannot use them as case labels."}

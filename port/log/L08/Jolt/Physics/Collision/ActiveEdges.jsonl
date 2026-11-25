@@ -1,0 +1,1 @@
+{"category": "call-site", "line": 74, "change": "Added out to the u, v and w arguments of ClosestPoint.GetBaryCentricCoordinates, whose declaration in src/Nolt/Geometry/ClosestPoint.cs takes out float outU, outV, outW.", "why": "CS1620 on arguments 4, 5 and 6 and CS0165 on u, v and w (unassigned locals read later)."}

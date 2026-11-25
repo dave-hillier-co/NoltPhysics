@@ -1,0 +1,1 @@
+{"category":"call-site","line":[28,29,30],"change":"Added out keyword to the StreamIn.Read calls that fill the mLeftWheel, mRightWheel and mStiffness fields.","why":"CS1620: Argument 1 must be passed with the out keyword; StreamIn.Read<T>(out T outT) takes out."}

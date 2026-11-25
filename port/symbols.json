@@ -1,0 +1,66 @@
+{
+ "NOLT_APPS": [
+  "Jolt/RegisterTypes"
+ ],
+ "NOLT_GAUSSIAN_ELIMINATION": [
+  "Jolt/Math/GaussianElimination"
+ ],
+ "NOLT_HAS_IBinarySaveable": [
+  "Jolt/Core/StreamIn",
+  "Jolt/Core/StreamOut",
+  "Jolt/Core/Result"
+ ],
+ "NOLT_HAS_ICollectorContext": [
+  "Jolt/Physics/Collision/TransformedShape"
+ ],
+ "NOLT_HAS_IConstraintCallback": [
+  "Jolt/Physics/Constraints/Constraint"
+ ],
+ "NOLT_HAS_IHeightFieldVisitor": [
+  "Jolt/Math/UVec4",
+  "Jolt/Math/Vec3",
+  "Jolt/Math/Vec4"
+ ],
+ "NOLT_HAS_IMeshTriangleVisitor": [
+  "Jolt/Math/UVec4",
+  "Jolt/Math/Vec3",
+  "Jolt/Math/Vec4",
+  "Jolt/Physics/Collision/Shape/SubShapeID"
+ ],
+ "NOLT_HAS_IMotionPropertiesCallback": [
+  "Jolt/Physics/Body/MotionProperties"
+ ],
+ "NOLT_HAS_IMutableCompoundVisitor": [
+  "Jolt/Math/Vec4",
+  "Jolt/Physics/Collision/Shape/CompoundShape"
+ ],
+ "NOLT_HAS_INodeCodecVisitor": [
+  "Jolt/Math/UVec4",
+  "Jolt/Math/Vec4"
+ ],
+ "NOLT_HAS_IQuadTreeVisitor": [
+  "Jolt/Math/UVec4",
+  "Jolt/Math/Vec4",
+  "Jolt/Physics/Body/BodyID"
+ ],
+ "NOLT_HAS_IStaticCompoundVisitor": [
+  "Jolt/Math/UVec4",
+  "Jolt/Math/Vec4",
+  "Jolt/Physics/Collision/Shape/CompoundShape"
+ ],
+ "NOLT_HAS_ISupport": [
+  "Jolt/Math/Vec3"
+ ],
+ "NOLT_HAS_JobSystemThreadPool": [
+  "Jolt/Core/JobSystemThreadPool"
+ ],
+ "NOLT_MATH_TYPES": [
+  "Jolt/Math/Vec3",
+  "Jolt/Math/Vec4",
+  "Jolt/Math/Mat44",
+  "Jolt/Math/DMat44",
+  "Jolt/Math/Quat",
+  "Jolt/Math/DVec3",
+  "Jolt/Math/Float2"
+ ]
+}

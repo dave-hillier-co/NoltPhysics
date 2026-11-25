@@ -1,0 +1,6 @@
+{"category":"call-site","line":[27,29,31,33],"change":"Added ref to the first argument of StringReplace calls.","why":"CS1620: Argument 1 must be passed with the 'ref' keyword"}
+{"category":"call-site","line":[41,44,49],"change":"Added ref to the second argument of StringToVector calls.","why":"CS1620: Argument 2 must be passed with the 'ref' keyword"}
+{"category":"call-site","line":[60,64,67],"change":"Added out to the second argument of VectorToString calls.","why":"CS1620: Argument 2 must be passed with the 'out' keyword"}
+{"category":"call-site","line":[27,29,31,33],"change":"Added ref to the first argument of StringReplace calls.","why":"CS1620: Argument 1 must be passed with the 'ref' keyword"}
+{"category":"call-site","line":[41,44,49],"change":"Added ref to the second argument of StringToVector calls.","why":"CS1620: Argument 2 must be passed with the 'ref' keyword"}
+{"category":"call-site","line":[60,64,67],"change":"Added out to the second argument of VectorToString calls.","why":"CS1620: Argument 2 must be passed with the 'out' keyword"}

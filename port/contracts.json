@@ -1,0 +1,239 @@
+{
+ "contracts": {
+  "ISupport": {
+   "kind": "interface",
+   "declaration": "public interface ISupport { Vec3 GetSupport(Vec3Arg inDirection); }",
+   "where": "where {P} : ISupport, allows ref struct",
+   "note": "Implemented by the convex support classes and by the wrapper structs passed to GJK and EPA."
+  },
+  "IQuadTreeVisitor": {
+   "kind": "interface",
+   "declaration": "public interface IQuadTreeVisitor { bool ShouldAbort(); bool ShouldVisitNode(int inStackTop); int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioChildNodeIDs, int inStackTop); void VisitBody(in BodyID inBodyID, int inStackTop); void OnStackResized(size_t inNewStackSize); }",
+   "where": "where {P} : struct, IQuadTreeVisitor, allows ref struct",
+   "note": ""
+  },
+  "IHeightFieldVisitor": {
+   "kind": "interface",
+   "declaration": "public interface IHeightFieldVisitor { bool ShouldAbort(); bool ShouldVisitRangeBlock(int inStackTop); int VisitRangeBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop); void VisitTriangle(uint inX, uint inY, uint inTriangle, Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2); }",
+   "where": "where {P} : struct, IHeightFieldVisitor, allows ref struct",
+   "note": ""
+  },
+  "Less": {
+   "kind": "delegate",
+   "declaration": "System.Func<T, T, bool>, T being the element type; it returns true when the first argument orders before the second",
+   "where": null,
+   "note": "The template parameter is removed. Call sites pass a lambda, as the source does. The source's own sort and heap algorithms are kept, so ordering of equal elements is unchanged."
+  },
+  "VertexArray": {
+   "kind": "interface",
+   "declaration": "System.Collections.Generic.IList<Vec3>",
+   "where": "where {P} : IList<Vec3>, allows ref struct",
+   "note": "Satisfied by List<Vec3> and by the hand-written StaticArray. Members follow the Array<T> entry of the type map (Add, Count, Clear); resize is the PortExtensions helper. The IList indexer returns a copy: assign whole elements, never mutate one in place."
+  },
+  "LockOverloads": {
+   "kind": "overloads",
+   "declaration": "two overloads: one taking System.Threading.Lock (Mutex) and one taking SharedMutex (SharedMutex)",
+   "where": null,
+   "note": "The template parameter is removed. The shared variants exist only for SharedMutex."
+  },
+  "Random": {
+   "kind": "interface",
+   "declaration": "public interface IRandomEngine { uint32 Invoke(); uint32 min(); uint32 max(); }",
+   "where": "where {P} : class, IRandomEngine",
+   "note": "Engines are classes, so the parameter is passed plainly, without ref. Distributions drawn from it follow the type map entry for random engines."
+  },
+  "IMatrix": {
+   "kind": "interface",
+   "declaration": "public interface IMatrix { uint GetRows(); uint GetCols(); ref float this[uint inRow, uint inColumn] { get; } }",
+   "where": "where {P} : struct, IMatrix",
+   "note": "Implemented by every Matrix_R_C and by DynMatrix. A parameter of this type that the function writes to is passed by ref. The source's m(r, c) is m[r, c]."
+  },
+  "IVector": {
+   "kind": "interface",
+   "declaration": "public interface IVector { uint GetRows(); ref float this[uint inIndex] { get; } }",
+   "where": "where {P} : struct, IVector",
+   "note": "Implemented by every Vector_N and by DynMatrix-compatible column types. A parameter of this type that the function writes to is passed by ref."
+  },
+  "INodeCodecVisitor": {
+   "kind": "interface",
+   "declaration": "public interface INodeCodecVisitor<TTriangleContext> { bool ShouldAbort(); bool ShouldVisitNode(int inStackTop); int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop); void VisitTriangles(in TTriangleContext ioContext, ReadOnlySpan<byte> inTriangles, int inNumTriangles, uint inTriangleBlockID); }",
+   "where": "where {P} : INodeCodecVisitor<TriangleContext>, allows ref struct",
+   "note": "WalkTree keeps both template parameters: WalkTree<TriangleContext, Visitor>(ReadOnlySpan<byte> inBufferStart, in TriangleContext inTriangleContext, ref Visitor ioVisitor). Implemented by the visitor structs in MeshShape (ChainedVisitor, each local Visitor passed to WalkTree, MSGetTrianglesContext); each declares INodeCodecVisitor<TriangleCodec.DecodingContext>. Every visitor is passed as `ref V ioVisitor`, so struct and class implementers both work. A visitor that holds a reference to another visitor or to a stack buffer is a `ref struct`."
+  },
+  "IMeshTriangleVisitor": {
+   "kind": "interface",
+   "declaration": "public interface IMeshTriangleVisitor { bool ShouldAbort(); bool ShouldVisitNode(int inStackTop); int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop); void VisitTriangle(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, SubShapeID inSubShapeID2); }",
+   "where": "where {P} : IMeshTriangleVisitor, allows ref struct",
+   "note": "For MeshShape::WalkTreePerTriangle<Visitor>. Implemented by each local Visitor struct passed to WalkTreePerTriangle. Every visitor is passed as `ref V ioVisitor`, so struct and class implementers both work. A visitor that holds a reference to another visitor or to a stack buffer is a `ref struct`."
+  },
+  "IStaticCompoundVisitor": {
+   "kind": "interface",
+   "declaration": "public interface IStaticCompoundVisitor { bool ShouldAbort(); bool ShouldVisitNode(int inStackTop); int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop); void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex); }",
+   "where": "where {P} : IStaticCompoundVisitor, allows ref struct",
+   "note": "Implemented by each Visitor passed to StaticCompoundShape::WalkTree and by GetIntersectingSubShapesVisitorSC. ShouldAbort and VisitShape usually come from a base visitor in CompoundShapeVisitors; the derived visitor declares the interface. Every visitor is passed as `ref V ioVisitor`, so struct and class implementers both work. A visitor that holds a reference to another visitor or to a stack buffer is a `ref struct`."
+  },
+  "IMutableCompoundVisitor": {
+   "kind": "interface",
+   "declaration": "public interface IMutableCompoundVisitor<TResult> { bool ShouldAbort(); TResult TestBlock(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ); bool ShouldVisitBlock(TResult inResult); bool ShouldVisitSubShape(TResult inResult, uint inIndexInBlock); void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex); }",
+   "where": "where {P} : IMutableCompoundVisitor<TResult>, allows ref struct",
+   "note": "The source's `typename Visitor::Result` becomes a second generic parameter: WalkSubShapes<Visitor, TResult>(ref Visitor ioVisitor). C# cannot infer it, so every call site names both: WalkSubShapes<Visitor, Vec4>(ref visitor). TResult is the visitor's `Result` alias (Vec4 or UVec4), which is then dropped from the visitor. Implemented by each Visitor passed to WalkSubShapes and by GetIntersectingSubShapesVisitorMC. Every visitor is passed as `ref V ioVisitor`, so struct and class implementers both work. A visitor that holds a reference to another visitor or to a stack buffer is a `ref struct`."
+  },
+  "StreamElementCallback": {
+   "kind": "delegate",
+   "declaration": "public delegate void StreamReadElement<T>(StreamIn inS, ref T outElement); public delegate void StreamWriteElement<T>(in T inElement, StreamOut inS);",
+   "where": null,
+   "note": "Declare both delegates in the unit that defines the template that uses them (StreamReadElement in StreamIn, StreamWriteElement in StreamOut). The template parameter F is removed: Read<T>(List<T> outT, StreamReadElement<T> inReadElement) and Write<T>(List<T> inT, StreamWriteElement<T> inWriteElement). Read resizes the list, then passes `ref span[i]` over CollectionsMarshal.AsSpan(outT); the element is `ref`, not `out`, because callers fill only some fields. Call sites write the lambda with explicit modes: (StreamIn inS, ref SubShape outElement) => ..."
+  },
+  "IBinarySaveable": {
+   "kind": "interface",
+   "declaration": "public interface IBinarySaveable<TSelf> where TSelf : class, IBinarySaveable<TSelf> { void SaveBinaryState(StreamOut inStream); static abstract Result<TSelf> sRestoreFromBinaryState(StreamIn inStream); }",
+   "where": "where {P} : class, IBinarySaveable<{P}>",
+   "note": "Declared by PhysicsMaterial and GroupFilter, the only types saved this way. Result<Ref<T>> is Result<T>. The ArrayType parameter of SaveObjectArray and RestoreObjectArray is removed: it is List<ValueType>. ObjectToIDMap<T> is Dictionary<T, uint32> compared by reference; IDToObjectMap<T> is List<T>. RestoreObject<Type> takes the member function as System.Action<Type, StreamIn>; callers pass (o, s) => o.RestoreBinaryState(s)."
+  },
+  "ICollectorContext": {
+   "kind": "interface",
+   "declaration": "public interface ICollectorContext { TransformedShape GetContext(); }",
+   "where": "where {P} : ICollectorContext",
+   "note": "Declared by CollisionCollector, whose GetContext returns the TransformedShape the collector was given. PORT-TODO(pointer) at the declaration of GetContext if TransformedShape is a struct: the source returns a nullable pointer."
+  },
+  "SolverStepsOverloads": {
+   "kind": "overloads",
+   "declaration": "two overloads of Invoke: void Invoke(MotionProperties inObject) and void Invoke(Constraint inObject)",
+   "where": null,
+   "note": "The template parameter is removed; the body is written twice, unchanged. CalculateSolverSteps and DummyCalculateSolverSteps each declare both IConstraintCallback and IMotionPropertiesCallback."
+  },
+  "IConstraintCallback": {
+   "kind": "interface",
+   "declaration": "public interface IConstraintCallback { void Invoke(Constraint inConstraint); }",
+   "where": "where {P} : struct, IConstraintCallback",
+   "note": "The callback is passed as `ref`. Explicit template instantiations in the source are dropped."
+  },
+  "IMotionPropertiesCallback": {
+   "kind": "interface",
+   "declaration": "public interface IMotionPropertiesCallback { void Invoke(MotionProperties inMotionProperties); }",
+   "where": "where {P} : struct, IMotionPropertiesCallback",
+   "note": "The callback is passed as `ref`. Explicit template instantiations in the source are dropped."
+  },
+  "SoftBodyEndIndexGetter": {
+   "kind": "delegate",
+   "declaration": "public delegate uint GetEndIndex(in SoftBodySharedSettings.UpdateGroup inGroup);",
+   "where": null,
+   "note": "Declared as a nested delegate of SoftBodyMotionProperties. The template parameter is removed."
+  },
+  "SoftBodyConstraintDrawer": {
+   "kind": "delegate",
+   "declaration": "System.Action<uint, Color> with parameters (inIndex, inColor)",
+   "where": null,
+   "note": "The template parameter is removed. The lambdas capture a matrix parameter; it must be a by-value parameter of the enclosing function, since a lambda cannot capture an `in` parameter."
+  },
+  "TriangleTestCallback": {
+   "kind": "delegate",
+   "declaration": "System.Action<uint, uint, uint, bool, Vec3, Vec3> with parameters (inX, inY, inTriangle, inHasCollision, inCentroid, inNormal)",
+   "where": null,
+   "note": "Test only. The template parameter is removed. Unnamed lambda parameters become discards."
+  },
+  "IteratorRange": {
+   "kind": "span",
+   "declaration": "the Iterator template parameter is removed and the function gains a type parameter T for the element. A leading parameter `Span<T> ioElements` is added and every Iterator parameter or local becomes an `int` index into it",
+   "where": null,
+   "note": "`*i` is `ioElements[i]`; `i + n`, `i - j`, `++i` and comparisons of iterators are the same expressions on ints; std::swap(*a, *b) is (ioElements[a], ioElements[b]) = (ioElements[b], ioElements[a]). Recursive and nested calls pass ioElements on unchanged with their index arguments. A caller writing f(v.begin(), v.end(), ...) writes f(CollectionsMarshal.AsSpan(v), 0, v.Count, ...); a caller passing pointers into a C array passes the array or span and the two indices."
+  },
+  "EigenConcrete": {
+   "kind": "overloads",
+   "declaration": "no type parameters: `Vector` is `Vector_3` and `Matrix` is `Matrix_3_3`, the only instantiation in the source",
+   "where": null,
+   "note": "The template parameters are removed and the two types are written out. Every member the body calls exists on those types under the same name; `m(r, c)` is `m[r, c]`. Callers call it without type arguments."
+  },
+  "CodecConcrete": {
+   "kind": "overloads",
+   "declaration": "no type parameters: `TriangleCodec` is `TriangleCodecIndexed8BitPackSOA4Flags` and `NodeCodec` is `NodeCodecQuadTreeHalfFloat`, the only instantiation in the source",
+   "where": null,
+   "note": "The template parameters are removed and the two codec types are written out wherever the source names the parameter, including its nested types and constants (NodeCodec::Header is NodeCodecQuadTreeHalfFloat.Header, TriangleCodec::EncodingContext is TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext, NodeCodec::HeaderSize is NodeCodecQuadTreeHalfFloat.HeaderSize). The class is declared and used without type arguments: AABBTreeToBuffer<TriangleCodec, NodeCodec> is AABBTreeToBuffer. The same holds for the TriangleCodec and NodeCodec aliases in MeshShape."
+  },
+  "TestColliderAdapter": {
+   "kind": "interface",
+   "declaration": "private interface ICollider<TSelf> where TSelf : ICollider<TSelf> { static abstract TSelf Create(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inTransform1, Mat44Arg inTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector); void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2); }",
+   "where": "where {P} : struct, ICollider<{P}>",
+   "note": "Test only, and declared in the test class, not in the library. The source constructs the template parameter with eight arguments and calls Collide on it; the two library colliders share no base. Declare the interface above, and two private adapter structs named after the library types they wrap (CollideConvexVsTriangles_Adapter and CollideSphereVsTriangles_Adapter), each holding one library collider, whose Create constructs it with the same arguments and whose Collide forwards to it. `Collider collider(args...)` is `Collider collider = Collider.Create(args...);`. sTestConvexVsTriangles<CollideConvexVsTriangles>() is sTestConvexVsTriangles<CollideConvexVsTriangles_Adapter>(), and likewise for the sphere collider. The bodies of the three functions are otherwise unchanged."
+  }
+ },
+ "parameters": {
+  "Jolt/AABBTree/NodeCodec/NodeCodecQuadTreeHalfFloat::WalkTree<Visitor>": "INodeCodecVisitor",
+  "Jolt/Core/BinaryHeap::BinaryHeapPop<Pred>": "Less",
+  "Jolt/Core/BinaryHeap::BinaryHeapPush<Pred>": "Less",
+  "Jolt/Core/InsertionSort::InsertionSort<Compare>": "Less",
+  "Jolt/Core/QuickSort::QuickSort<Compare>": "Less",
+  "Jolt/Core/QuickSort::QuickSortMedianOfThree<Compare>": "Less",
+  "Jolt/Core/StreamIn::Read<F>": "StreamElementCallback",
+  "Jolt/Core/StreamOut::Write<F>": "StreamElementCallback",
+  "Jolt/Core/StreamUtils::SaveObjectArray<ArrayType>": "IBinarySaveable",
+  "Jolt/Core/StreamUtils::SaveObjectReference<Type>": "IBinarySaveable",
+  "Jolt/Geometry/AABox::GetSupportingFace<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ClipPoly::ClipPolyVsAABox<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ClipPoly::ClipPolyVsEdge<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ClipPoly::ClipPolyVsPlane<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ClipPoly::ClipPolyVsPoly<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ConvexSupport::GetSupportingFace<VERTEX_ARRAY>": "VertexArray",
+  "Jolt/Geometry/ConvexSupport::GetSupportingFace<VERTEX_ARRAY_ARG>": "VertexArray",
+  "Jolt/Geometry/EPAPenetrationDepth::Add<A>": "ISupport",
+  "Jolt/Geometry/EPAPenetrationDepth::Add<B>": "ISupport",
+  "Jolt/Geometry/EPAPenetrationDepth::GetPenetrationDepthStepEPA<AI>": "ISupport",
+  "Jolt/Geometry/EPAPenetrationDepth::GetPenetrationDepthStepEPA<BI>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::CastRay<A>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::CastShape<B>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::GetClosestPoints<A>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::GetClosestPoints<B>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::Intersects<A>": "ISupport",
+  "Jolt/Geometry/GJKClosestPoint::Intersects<B>": "ISupport",
+  "Jolt/Math/EigenValueSymmetric::EigenValueSymmetric<Matrix>": "EigenConcrete",
+  "Jolt/Math/EigenValueSymmetric::EigenValueSymmetric<Vector>": "EigenConcrete",
+  "Jolt/Math/GaussianElimination::GaussianElimination<MatrixA>": "IMatrix",
+  "Jolt/Math/GaussianElimination::GaussianElimination<MatrixB>": "IMatrix",
+  "Jolt/Math/Quat::sRandom<Random>": "Random",
+  "Jolt/Math/Vec3::sRandom<Random>": "Random",
+  "Jolt/Physics/Character/CharacterVirtual::sFillContactProperties<taCollector>": "ICollectorContext",
+  "Jolt/Physics/Collision/BroadPhase/QuadTree::WalkTree<Visitor>": "IQuadTreeVisitor",
+  "Jolt/Physics/Collision/Shape/GetTrianglesContext::sCreateUnitOpenCylinder<A>": "VertexArray",
+  "Jolt/Physics/Collision/Shape/GetTrianglesContext::sCreateUnitSphereHelper<A>": "VertexArray",
+  "Jolt/Physics/Collision/Shape/HeightFieldShape::WalkHeightField<Visitor>": "IHeightFieldVisitor",
+  "Jolt/Physics/Collision/Shape/MutableCompoundShape::WalkSubShapes<Visitor>": "IMutableCompoundVisitor",
+  "Jolt/Physics/Collision/Shape/StaticCompoundShape::WalkTree<Visitor>": "IStaticCompoundVisitor",
+  "Jolt/Physics/Constraints/CalculateSolverSteps::operator<Type>": "SolverStepsOverloads",
+  "Jolt/Physics/Constraints/ConstraintManager::sWarmStartVelocityConstraints<ConstraintCallback>": "IConstraintCallback",
+  "Jolt/Physics/Constraints/ContactConstraintManager::WarmStartVelocityConstraints<MotionPropertiesCallback>": "IMotionPropertiesCallback",
+  "Jolt/Physics/PhysicsLock::sLock<LockType>": "LockOverloads",
+  "Jolt/Physics/PhysicsLock::sLockShared<LockType>": "LockOverloads",
+  "Jolt/Physics/PhysicsLock::sUnlock<LockType>": "LockOverloads",
+  "Jolt/Physics/PhysicsLock::sUnlockShared<LockType>": "LockOverloads",
+  "Jolt/Physics/SoftBody/SoftBodyMotionProperties::DrawConstraints<DrawConstraint>": "SoftBodyConstraintDrawer",
+  "Jolt/Physics/SoftBody/SoftBodyMotionProperties::DrawConstraints<GetEndIndex>": "SoftBodyEndIndexGetter",
+  "Jolt/Renderer/DebugRenderer::DrawWirePolygon<VERTEX_ARRAY>": "VertexArray",
+  "UnitTests/Physics/HeightFieldShapeTests::ForEachTriangle<F>": "TriangleTestCallback",
+  "Jolt/Physics/Collision/Shape/MeshShape::WalkTreePerTriangle<Visitor>": "IMeshTriangleVisitor",
+  "Jolt/Core/QuickSort::QuickSort<Iterator>": "IteratorRange",
+  "Jolt/Core/QuickSort::QuickSortMedianOfThree<Iterator>": "IteratorRange",
+  "Jolt/Core/QuickSort::QuickSortNinther<Iterator>": "IteratorRange",
+  "Jolt/Core/InsertionSort::InsertionSort<Iterator>": "IteratorRange",
+  "Jolt/Core/BinaryHeap::BinaryHeapPush<Iterator>": "IteratorRange",
+  "Jolt/Core/BinaryHeap::BinaryHeapPop<Iterator>": "IteratorRange",
+  "Jolt/AABBTree/AABBTreeToBuffer::AABBTreeToBuffer<TriangleCodec>": "CodecConcrete",
+  "Jolt/AABBTree/AABBTreeToBuffer::AABBTreeToBuffer<NodeCodec>": "CodecConcrete",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollisionNoHit<Collider>": "TestColliderAdapter",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollision<Collider>": "TestColliderAdapter",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sTestConvexVsTriangles<Collider>": "TestColliderAdapter"
+ },
+ "manual": [
+  "Jolt/Physics/Collision/Shape/MeshShape::WalkTreePerTriangle<Visitor>",
+  "Jolt/Core/QuickSort::QuickSort<Iterator>",
+  "Jolt/Core/QuickSort::QuickSortMedianOfThree<Iterator>",
+  "Jolt/Core/QuickSort::QuickSortNinther<Iterator>",
+  "Jolt/Core/InsertionSort::InsertionSort<Iterator>",
+  "Jolt/Core/BinaryHeap::BinaryHeapPush<Iterator>",
+  "Jolt/Core/BinaryHeap::BinaryHeapPop<Iterator>",
+  "Jolt/AABBTree/AABBTreeToBuffer::AABBTreeToBuffer<TriangleCodec>",
+  "Jolt/AABBTree/AABBTreeToBuffer::AABBTreeToBuffer<NodeCodec>",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollisionNoHit<Collider>",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sCheckCollision<Collider>",
+  "UnitTests/Physics/ConvexVsTrianglesTest::sTestConvexVsTriangles<Collider>"
+ ]
+}

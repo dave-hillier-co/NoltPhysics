@@ -1,0 +1,1 @@
+{"category":"call-site","line":250,"change":"Added out keyword to inStream.Read(mTotalLambda) so it binds to StreamIn.Read<T>(out T) for Vec3 (StreamIn.cs:113).","why":"CS1620: Argument 1 must be passed with the out keyword; the C++ Read takes Vec3 &outVec, a struct-kind output per the brief call-site table (T &outX, struct kind -> out T outX)."}

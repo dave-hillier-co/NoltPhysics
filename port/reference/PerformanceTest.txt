@@ -1,0 +1,57 @@
+## scene=Pyramid threads=1
+Running scene: Pyramid
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 1, 118.740784, 0x74c279c4288ddcb5
+LinearCast, 1, 121.207306, 0x74c279c4288ddcb5
+## scene=Pyramid threads=4
+Running scene: Pyramid
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 4, 262.371937, 0x74c279c4288ddcb5
+LinearCast, 4, 230.322370, 0x74c279c4288ddcb5
+## scene=ConvexVsMesh threads=1
+Running scene: ConvexVsMesh
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 1, 349.842456, 0x32de4f392e83621a
+LinearCast, 1, 353.200816, 0xdb728f7503c0fdca
+## scene=ConvexVsMesh threads=4
+Running scene: ConvexVsMesh
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 4, 1023.970286, 0x32de4f392e83621a
+LinearCast, 4, 1045.140424, 0xdb728f7503c0fdca
+## scene=Ragdoll threads=1
+Single precision ARM 64-bit with instructions: NEON (Cross Platform Deterministic) (Debug Renderer) (Profile) (16-bit ObjectLayer) (ObjectStream) (CPU Compute) (Metal) 
+Running scene: Ragdoll
+Unable to load ragdoll
+## scene=Ragdoll threads=4
+Single precision ARM 64-bit with instructions: NEON (Cross Platform Deterministic) (Debug Renderer) (Profile) (16-bit ObjectLayer) (ObjectStream) (CPU Compute) (Metal) 
+Running scene: Ragdoll
+Unable to load ragdoll
+## scene=RagdollSinglePile threads=1
+Single precision ARM 64-bit with instructions: NEON (Cross Platform Deterministic) (Debug Renderer) (Profile) (16-bit ObjectLayer) (ObjectStream) (CPU Compute) (Metal) 
+Running scene: RagdollSinglePile
+Unable to load ragdoll
+## scene=RagdollSinglePile threads=4
+Single precision ARM 64-bit with instructions: NEON (Cross Platform Deterministic) (Debug Renderer) (Profile) (16-bit ObjectLayer) (ObjectStream) (CPU Compute) (Metal) 
+Running scene: RagdollSinglePile
+Unable to load ragdoll
+## scene=LargeMesh threads=1
+Motion Quality, Thread Count, Steps / Second, Hash
+ProfileMeasurement: Too many samples, some data will be lost!
+Discrete, 1, 98.535098, 0xe6622fcf648671a4
+LinearCast, 1, 93.583570, 0x198bcd949c2e5fa0
+## scene=LargeMesh threads=4
+Mesh creation failed with error: NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 4, 340.704791, 0xe6622fcf648671a4
+LinearCast, 4, 320.142841, 0x198bcd949c2e5fa0
+## scene=CharacterVirtual threads=1
+Running scene: CharacterVirtual
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 1, 541.094217, 0xdecf506b4c0601f8
+LinearCast, 1, 548.297275, 0x9a9f7d7910e25d53
+## scene=CharacterVirtual threads=4
+Running scene: CharacterVirtual
+Motion Quality, Thread Count, Steps / Second, Hash
+Discrete, 4, 625.678690, 0xdecf506b4c0601f8
+LinearCast, 4, 639.666868, 0x9a9f7d7910e25d53
+## scene=MaxBodies threads=1

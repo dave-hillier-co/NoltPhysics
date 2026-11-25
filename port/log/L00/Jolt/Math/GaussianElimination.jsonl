@@ -1,0 +1,2 @@
+{"category":"convention-violation","line":5,"change":"Added using System; for Span<T>.","why":"CS0246: Span<> not found; conventions require using directives for platform types the file uses."}
+{"category":"convention-gap","line":[51,79],"change":"Replaced abs(...) with MathF.Abs(...).","why":"CS0103: abs does not exist in the current context.","rule":"C library abs/fabs on float is MathF.Abs (Math.Abs for double); add using System;."}

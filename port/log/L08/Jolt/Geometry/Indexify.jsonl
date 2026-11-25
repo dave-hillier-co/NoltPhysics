@@ -1,0 +1,1 @@
+{"category": "cast", "line": 89, "change": "Added explicit (uint) cast to the split_axis index passed to the Vec3 indexer.", "why": "CS1503: Argument 1 cannot convert from int to uint; the C++ indexer takes an unsigned coordinate and the int split_axis converts implicitly there."}

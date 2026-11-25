@@ -1,0 +1,1 @@
+{"category": "call-site", "line": 70, "change": "Added out to both arguments of GetAxisAngle (actual_axis, actual_angle) to match the Quat.GetAxisAngle declaration used by QuatTests.cs.", "why": "CS1620 on arguments 1 and 2 required out; the CS0165 unassigned-local errors on actual_axis and actual_angle were consequences of the missing out."}

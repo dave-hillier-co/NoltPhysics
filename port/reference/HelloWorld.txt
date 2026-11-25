@@ -1,0 +1,92 @@
+A body got activated
+Step 1: Position = (0, 2, 0), Velocity = (0, -5, 0)
+Step 2: Position = (0, 1.91401, 0), Velocity = (0, -5.1592, 0)
+Step 3: Position = (0, 1.82538, 0), Velocity = (0, -5.31826, 0)
+Step 4: Position = (0, 1.73409, 0), Velocity = (0, -5.47719, 0)
+Step 5: Position = (0, 1.64016, 0), Velocity = (0, -5.63599, 0)
+Step 6: Position = (0, 1.54358, 0), Velocity = (0, -5.79466, 0)
+Step 7: Position = (0, 1.44436, 0), Velocity = (0, -5.95319, 0)
+Step 8: Position = (0, 1.3425, 0), Velocity = (0, -6.1116, 0)
+Step 9: Position = (0, 1.238, 0), Velocity = (0, -6.26987, 0)
+Step 10: Position = (0, 1.13087, 0), Velocity = (0, -6.42801, 0)
+Step 11: Position = (0, 1.0211, 0), Velocity = (0, -6.58601, 0)
+Step 12: Position = (0, 0.908702, 0), Velocity = (0, -6.74389, 0)
+Step 13: Position = (0, 0.793675, 0), Velocity = (0, -6.90163, 0)
+Step 14: Position = (0, 0.676021, 0), Velocity = (0, -7.05924, 0)
+Step 15: Position = (0, 0.555742, 0), Velocity = (0, -7.21672, 0)
+Step 16: Position = (0, 0.432841, 0), Velocity = (0, -7.37407, 0)
+Contact validate callback
+A contact was added
+Step 17: Position = (0, 0.449818, 0), Velocity = (0, -1.0563e-08, 0)
+Contact validate callback
+A contact was persisted
+Step 18: Position = (0, 0.460684, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 19: Position = (0, 0.467638, 0), Velocity = (0, -2.68773e-09, 0)
+Contact validate callback
+A contact was persisted
+Step 20: Position = (0, 0.472088, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 21: Position = (0, 0.474936, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 22: Position = (0, 0.476759, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 23: Position = (0, 0.477926, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 24: Position = (0, 0.478673, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 25: Position = (0, 0.47915, 0), Velocity = (0, 0, 0)
+Contact validate callback
+A contact was persisted
+Step 26: Position = (0, 0.479456, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 27: Position = (0, 0.479652, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 28: Position = (0, 0.479777, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 29: Position = (0, 0.479857, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 30: Position = (0, 0.479909, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 31: Position = (0, 0.479942, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 32: Position = (0, 0.479963, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 33: Position = (0, 0.479976, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 34: Position = (0, 0.479985, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 35: Position = (0, 0.47999, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 36: Position = (0, 0.479994, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 37: Position = (0, 0.479996, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 38: Position = (0, 0.479997, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 39: Position = (0, 0.479998, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 40: Position = (0, 0.479999, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 41: Position = (0, 0.479999, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 42: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 43: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 44: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 45: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 46: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 47: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+Step 48: Position = (0, 0.48, 0), Velocity = (0, 0, 0)
+A contact was persisted
+A body went to sleep

@@ -1,0 +1,3 @@
+{"category":"call-site","line":[102,103,104,105,106,107,108,109,110,111,349,350,351],"change":"Added out to the argument of StreamIn.Read calls.","why":"CS1620: StreamIn.Read takes out"}
+{"category":"call-site","line":[206,208,209,223,230,239,261,279,288],"change":"Passed mBody1 and mBody2 with ref to the angle and hinge rotation constraint part calls.","why":"CS1620: parts take ref Body"}
+{"category":"call-site","line":[206,208,209,223,230,239,261,279,288],"change":"Removed ref from mBody1/mBody2 arguments of constraint part calls.","why":"CS1615: constraint part methods take Body (a class reference) by value, not ref."}

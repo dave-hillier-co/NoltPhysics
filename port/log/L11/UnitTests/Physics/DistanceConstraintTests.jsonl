@@ -1,0 +1,1 @@
+{"category":"marker","line":66,"change":"Removed the PORT-TODO(other) marker line; the assertion on line 67 already uses the float literal 5.0e-6f for the C++ 5.0e-6_r (Real) tolerance.","why":"PORT-TODO(other): the _r user-defined literal suffix (Real) has no C# form; the translator wrote the float literal of the same value, so the marker only documented that choice."}

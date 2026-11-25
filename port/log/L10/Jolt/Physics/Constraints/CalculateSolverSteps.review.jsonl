@@ -1,0 +1,1 @@
+{"category":"finding","severity":"wrong","line":19,"source":"CalculateSolverSteps.h:17,47","what":"C++ mSettings is a const PhysicsSettings& referring to the caller original, but PhysicsSettings is a struct and the C# stores a copy (field at line 78, assigned at line 19), so later changes to the settings before Finalize are not seen."}

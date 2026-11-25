@@ -1,0 +1,196 @@
+{
+ "BVec16Arg": {
+  "type": "Nolt.BVec16",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "BodyIDVector": {
+  "type": "System.Collections.Generic.List<Nolt.BodyID>",
+  "unit": "Jolt/Physics/Body/BodyManager"
+ },
+ "BodyPairCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.BodyPair, Nolt.CollisionCollectorTraitsCollideShape>",
+  "unit": "Jolt/Physics/Collision/BroadPhase/BroadPhase"
+ },
+ "BodyVector": {
+  "type": "System.Collections.Generic.List<Nolt.Body>",
+  "unit": "Jolt/Physics/Body/BodyManager"
+ },
+ "ByteBufferVector": {
+  "type": "System.Collections.Generic.List<byte>",
+  "unit": "Jolt/Core/ByteBuffer"
+ },
+ "CastRayCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.RayCastResult, Nolt.CollisionCollectorTraitsCastRay>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "CastShapeBodyCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.BroadPhaseCastResult, Nolt.CollisionCollectorTraitsCastShape>",
+  "unit": "Jolt/Physics/Collision/BroadPhase/BroadPhaseQuery"
+ },
+ "CastShapeCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.ShapeCastResult, Nolt.CollisionCollectorTraitsCastShape>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "CollidePointCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.CollidePointResult, Nolt.CollisionCollectorTraitsCollideShape>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "CollideShapeBodyCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.BodyID, Nolt.CollisionCollectorTraitsCollideShape>",
+  "unit": "Jolt/Physics/Collision/BroadPhase/BroadPhaseQuery"
+ },
+ "CollideShapeCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.CollideShapeResult, Nolt.CollisionCollectorTraitsCollideShape>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "CollisionCollectorTraitsCollidePoint": {
+  "type": "Nolt.CollisionCollectorTraitsCollideShape",
+  "unit": "Jolt/Physics/Collision/CollisionCollector"
+ },
+ "ColorArg": {
+  "type": "Nolt.Color",
+  "unit": "Jolt/Core/Color"
+ },
+ "Constraints": {
+  "type": "System.Collections.Generic.List<Nolt.Constraint>",
+  "unit": "Jolt/Physics/Constraints/ConstraintManager"
+ },
+ "ContactPoints": {
+  "type": "Nolt.StaticArray_64<Nolt.Vec3>",
+  "unit": "Jolt/Physics/Collision/ContactListener"
+ },
+ "DMat44Arg": {
+  "type": "Nolt.DMat44",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "DVec3Arg": {
+  "type": "Nolt.DVec3",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "HalfFloat": {
+  "type": "ushort",
+  "unit": "Jolt/Math/HalfFloat"
+ },
+ "IndexedTriangleList": {
+  "type": "System.Collections.Generic.List<Nolt.IndexedTriangle>",
+  "unit": "Jolt/Geometry/IndexedTriangle"
+ },
+ "IndexedTriangleNoMaterialList": {
+  "type": "System.Collections.Generic.List<Nolt.IndexedTriangleNoMaterial>",
+  "unit": "Jolt/Geometry/IndexedTriangle"
+ },
+ "JobHandle": {
+  "type": "Nolt.JobSystem.JobHandle",
+  "unit": "Jolt/Core/JobSystem"
+ },
+ "Mat44Arg": {
+  "type": "Nolt.Mat44",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "NodeCodec": {
+  "type": "Nolt.NodeCodecQuadTreeHalfFloat",
+  "unit": "Jolt/Physics/Collision/Shape/MeshShape"
+ },
+ "ObjectLayer": {
+  "type": "ushort",
+  "unit": "Jolt/Physics/Collision/ObjectLayer"
+ },
+ "PhysicsLockContext": {
+  "type": "Nolt.BodyManager",
+  "unit": "Jolt/Physics/PhysicsLock"
+ },
+ "PhysicsMaterialList": {
+  "type": "System.Collections.Generic.List<Nolt.PhysicsMaterial>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "PhysicsMaterialRefC": {
+  "type": "Nolt.PhysicsMaterial",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "QuatArg": {
+  "type": "Nolt.Quat",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "RMat44": {
+  "type": "Nolt.Mat44",
+  "type_double": "Nolt.DMat44",
+  "unit": "Jolt/Math/Real"
+ },
+ "RMat44Arg": {
+  "type": "Nolt.Mat44",
+  "type_double": "Nolt.DMat44",
+  "unit": "Jolt/Math/Real"
+ },
+ "RVec3": {
+  "type": "Nolt.Vec3",
+  "type_double": "Nolt.DVec3",
+  "unit": "Jolt/Math/Real"
+ },
+ "RVec3Arg": {
+  "type": "Nolt.Vec3",
+  "type_double": "Nolt.DVec3",
+  "unit": "Jolt/Math/Real"
+ },
+ "RayCastBodyCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.BroadPhaseCastResult, Nolt.CollisionCollectorTraitsCastRay>",
+  "unit": "Jolt/Physics/Collision/BroadPhase/BroadPhaseQuery"
+ },
+ "Real": {
+  "type": "float",
+  "type_double": "double",
+  "unit": "Jolt/Math/Real"
+ },
+ "Real3": {
+  "type": "Nolt.Float3",
+  "type_double": "Nolt.Double3",
+  "unit": "Jolt/Math/Real"
+ },
+ "ShapeList": {
+  "type": "System.Collections.Generic.List<Nolt.Shape>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "ShapeRefC": {
+  "type": "Nolt.Shape",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "TransformedShapeCollector": {
+  "type": "Nolt.CollisionCollector<Nolt.TransformedShape, Nolt.CollisionCollectorTraitsCollideShape>",
+  "unit": "Jolt/Physics/Collision/Shape/Shape"
+ },
+ "TriangleCodec": {
+  "type": "Nolt.TriangleCodecIndexed8BitPackSOA4Flags",
+  "unit": "Jolt/Physics/Collision/Shape/MeshShape"
+ },
+ "TriangleList": {
+  "type": "System.Collections.Generic.List<Nolt.Triangle>",
+  "unit": "Jolt/Geometry/Triangle"
+ },
+ "UVec4Arg": {
+  "type": "Nolt.UVec4",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "Vec3Arg": {
+  "type": "Nolt.Vec3",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "Vec4Arg": {
+  "type": "Nolt.Vec4",
+  "unit": "Jolt/Math/MathTypes"
+ },
+ "VehicleAntiRollBars": {
+  "type": "System.Collections.Generic.List<Nolt.VehicleAntiRollBar>",
+  "unit": "Jolt/Physics/Vehicle/VehicleAntiRollBar"
+ },
+ "VehicleTracks": {
+  "type": "Nolt.VehicleTrack[]",
+  "unit": "Jolt/Physics/Vehicle/VehicleTrack"
+ },
+ "VertexList": {
+  "type": "System.Collections.Generic.List<Nolt.Float3>",
+  "unit": "Jolt/Math/Float3"
+ },
+ "Wheels": {
+  "type": "System.Collections.Generic.List<Nolt.Wheel>",
+  "unit": "Jolt/Physics/Vehicle/Wheel"
+ }
+}

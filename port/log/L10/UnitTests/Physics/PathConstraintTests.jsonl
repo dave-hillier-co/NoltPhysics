@@ -1,0 +1,1 @@
+{"category":"call-site","line":38,"change":"Added out to the four trailing arguments of GetPointOnPath (pos, tgt, nrm, bin).","why":"CS1620 on arguments 2-5 and the consequent CS0165 unassigned-local errors; the callee PathConstraintPath.GetPointOnPath declares all four as out parameters."}

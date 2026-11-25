@@ -1,0 +1,1 @@
+{"category":"marker","line":[449,462,477],"change":"Replaced _r literals 0.5_r, 3.75_r, 0.2_r with (Real)0.5, (Real)3.75, (Real)0.2 and removed the marker lines.","why":"PORT-TODO(type): _r suffix has no C# form; brief rule says 1.0_r is (Real)1.0."}
