@@ -1674,12 +1674,19 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Buffer that holds the support function data excluding convex radius
 		/// </summary>
-		internal ConvexShape.SupportBuffer mBufferExCvxRadius;
+		internal ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 		/// <summary>
 		/// Buffer that holds the support function data including convex radius
 		/// </summary>
-		internal ConvexShape.SupportBuffer mBufferIncCvxRadius;
+		internal ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+		public void Dispose()
+		{
+			mBufferIncCvxRadius.Release();
+			mBufferExCvxRadius.Release();
+		}
 
 		/// <summary>
 		/// Actual support function object excluding convex radius
@@ -1757,7 +1764,14 @@ public sealed class MeshShape : Shape
 		MeshShape shape2 = (MeshShape)inShape2;
 
 		sCollideConvexVsMesh_Visitor visitor = new sCollideConvexVsMesh_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
-		shape2.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
+		try
+		{
+			shape2.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
+		}
+		finally
+		{
+			visitor.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	private struct sCollideSphereVsMesh_Visitor : IMeshTriangleVisitor
@@ -2113,7 +2127,13 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Buffer that holds the support function of the cast shape
 		/// </summary>
-		private ConvexShape.SupportBuffer mSupportBuffer;
+		private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+		public void Dispose()
+		{
+			mSupportBuffer.Release();
+		}
 
 		/// <summary>
 		/// Support function of the cast shape
@@ -2179,10 +2199,17 @@ public sealed class MeshShape : Shape
 		MeshShape shape = (MeshShape)inShape;
 
 		sCastConvexVsMesh_Visitor visitor = new sCastConvexVsMesh_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
-		visitor.mInvDirection.Set(inShapeCast.mDirection);
-		visitor.mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
-		visitor.mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
-		shape.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
+		try
+		{
+			visitor.mInvDirection.Set(inShapeCast.mDirection);
+			visitor.mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
+			visitor.mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
+			shape.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
+		}
+		finally
+		{
+			visitor.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	private struct sCastSphereVsMesh_Visitor : IMeshTriangleVisitor

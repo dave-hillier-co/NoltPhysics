@@ -313,7 +313,7 @@ public class TaperedCapsuleShape : ConvexShape
 		switch (inMode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			return new TaperedCapsule(scaled_top_center, scaled_bottom_center, scaled_top_radius, scaled_bottom_radius, 0.0f);
+			return inBuffer.Construct<TaperedCapsule>().Init(scaled_top_center, scaled_bottom_center, scaled_top_radius, scaled_bottom_radius, 0.0f);
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
@@ -323,7 +323,7 @@ public class TaperedCapsuleShape : ConvexShape
 				float br = scaled_bottom_radius - scaled_convex_radius;
 				JPH.Assert(tr >= 0.0f && br >= 0.0f);
 				JPH.Assert(tr == 0.0f || br == 0.0f, "Convex radius should be that of the smallest sphere");
-				return new TaperedCapsule(scaled_top_center, scaled_bottom_center, tr, br, scaled_convex_radius);
+				return inBuffer.Construct<TaperedCapsule>().Init(scaled_top_center, scaled_bottom_center, tr, br, scaled_convex_radius);
 			}
 		}
 
@@ -495,7 +495,8 @@ public class TaperedCapsuleShape : ConvexShape
 	// Class for GetSupportFunction
 	private class TaperedCapsule : Support
 	{
-		public TaperedCapsule(Vec3Arg inTopCenter, Vec3Arg inBottomCenter, float inTopRadius, float inBottomRadius, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public TaperedCapsule Init(Vec3Arg inTopCenter, Vec3Arg inBottomCenter, float inTopRadius, float inBottomRadius, float inConvexRadius)
 		{
 			mTopCenter = inTopCenter;
 			mBottomCenter = inBottomCenter;
@@ -505,6 +506,7 @@ public class TaperedCapsuleShape : ConvexShape
 
 			// static_assert(sizeof(TaperedCapsule) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TaperedCapsule)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

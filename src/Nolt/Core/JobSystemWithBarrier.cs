@@ -280,13 +280,12 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				// When there have been multiple releases, we acquire them all at the same time to avoid needlessly spinning on executing jobs.
 				// Note that using GetValue is inherently unsafe since we can read a stale value, but this is not an issue here as this is the only
 				// place where we acquire the semaphore. Other threads only release it, so we can only read a value that is lower or equal to the actual value.
-				int num_to_acquire = (1 < mSemaphore.CurrentCount ? mSemaphore.CurrentCount : 1);
-				for (int acquire_index = 0; acquire_index < num_to_acquire; ++acquire_index)
-					mSemaphore.Wait();
+				int num_to_acquire = (1 < mSemaphore.GetValue() ? mSemaphore.GetValue() : 1);
+				mSemaphore.Acquire((uint)num_to_acquire);
 				Interlocked.Add(ref mNumToAcquire, -num_to_acquire);
 			}
 
-			JPH.Assert(mSemaphore.CurrentCount == 0);
+			JPH.Assert(mSemaphore.GetValue() == 0);
 			JPH.Assert(Volatile.Read(ref mNumToAcquire) == 0);
 
 			// All jobs should be done now, release them
@@ -345,7 +344,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// <summary>
 		/// Semaphore used by finishing jobs to signal the barrier that they're done
 		/// </summary>
-		protected SemaphoreSlim mSemaphore = new SemaphoreSlim(0);
+		protected Semaphore mSemaphore = new Semaphore();
 	}
 
 	/// <summary>

@@ -186,7 +186,7 @@ public struct PhysicsLock
 /// <summary>
 /// Helper class that is similar to std::unique_lock
 /// </summary>
-public class UniqueLock<LockType> : IDisposable
+public ref struct UniqueLock<LockType>
 {
 	public UniqueLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
@@ -235,7 +235,7 @@ public class UniqueLock<LockType> : IDisposable
 /// <summary>
 /// Helper class that is similar to std::shared_lock
 /// </summary>
-public class SharedLock<LockType> : IDisposable
+public ref struct SharedLock<LockType>
 {
 	public SharedLock(LockType inLock
 #if JPH_ENABLE_ASSERTS

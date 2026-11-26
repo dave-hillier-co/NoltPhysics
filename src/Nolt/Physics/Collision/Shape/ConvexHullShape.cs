@@ -526,9 +526,9 @@ public sealed class ConvexHullShape : ConvexShape
 		if (mConvexRadius == 0.0f)
 		{
 			if (ScaleHelpers.IsNotScaled(inScale))
-				return new HullWithConvex(this);
+				return inBuffer.Construct<HullWithConvex>().Init(this);
 			else
-				return new HullWithConvexScaled(this, inScale);
+				return inBuffer.Construct<HullWithConvexScaled>().Init(this, inScale);
 		}
 
 		switch (inMode)
@@ -536,15 +536,15 @@ public sealed class ConvexHullShape : ConvexShape
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
 			if (ScaleHelpers.IsNotScaled(inScale))
-				return new HullWithConvex(this);
+				return inBuffer.Construct<HullWithConvex>().Init(this);
 			else
-				return new HullWithConvexScaled(this, inScale);
+				return inBuffer.Construct<HullWithConvexScaled>().Init(this, inScale);
 
 		case ESupportMode.ExcludeConvexRadius:
 			if (ScaleHelpers.IsNotScaled(inScale))
 			{
 				// Create support function
-				HullNoConvex hull = new HullNoConvex(mConvexRadius);
+				HullNoConvex hull = inBuffer.Construct<HullNoConvex>().Init(mConvexRadius);
 				ref StaticArray_cMaxPointsInHull<Vec3> transformed_points = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
@@ -597,7 +597,7 @@ public sealed class ConvexHullShape : ConvexShape
 				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, inScale);
 
 				// Create new support function
-				HullNoConvex hull = new HullNoConvex(convex_radius);
+				HullNoConvex hull = inBuffer.Construct<HullNoConvex>().Init(convex_radius);
 				ref StaticArray_cMaxPointsInHull<Vec3> transformed_points = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
@@ -1349,11 +1349,15 @@ public sealed class ConvexHullShape : ConvexShape
 	/// <summary>Classes for GetSupportFunction</summary>
 	private sealed class HullNoConvex : Support
 	{
-		public HullNoConvex(float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public HullNoConvex Init(float inConvexRadius)
 		{
+			// The C++ constructor default-constructs mPoints (empty); the reused object is reset to that state
+			mPoints.clear();
 			mConvexRadius = inConvexRadius;
 			// static_assert(sizeof(HullNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH_ASSERT(IsAligned(this, alignof(HullNoConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)
@@ -1394,16 +1398,20 @@ public sealed class ConvexHullShape : ConvexShape
 		// }
 
 		private float mConvexRadius;
-		private StaticArray_cMaxPointsInHull<Vec3> mPoints = new StaticArray_cMaxPointsInHull<Vec3>();
+		// Perf: no initializer. The memory of a new object is zero, which is the empty state (size 0) the C++ default constructor gives;
+		// `= new StaticArray_cMaxPointsInHull<Vec3>()` would build a 4 KB temporary and copy it into the field.
+		private StaticArray_cMaxPointsInHull<Vec3> mPoints;
 	}
 
 	private sealed class HullWithConvex : Support
 	{
-		public HullWithConvex(ConvexHullShape inShape)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public HullWithConvex Init(ConvexHullShape inShape)
 		{
 			mShape = inShape;
 			// static_assert(sizeof(HullWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH_ASSERT(IsAligned(this, alignof(HullWithConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)
@@ -1436,12 +1444,14 @@ public sealed class ConvexHullShape : ConvexShape
 
 	private sealed class HullWithConvexScaled : Support
 	{
-		public HullWithConvexScaled(ConvexHullShape inShape, Vec3Arg inScale)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public HullWithConvexScaled Init(ConvexHullShape inShape, Vec3Arg inScale)
 		{
 			mShape = inShape;
 			mScale = inScale;
 			// static_assert(sizeof(HullWithConvexScaled) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH_ASSERT(IsAligned(this, alignof(HullWithConvexScaled)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

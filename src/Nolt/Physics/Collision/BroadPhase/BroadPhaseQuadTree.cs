@@ -319,7 +319,9 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 #if JPH_ENABLE_ASSERTS
 					JPH.Assert(bodies[(int)index].GetID() == ioBodies[b], "Provided BodyID doesn't match BodyID in body manager");
 #endif
+#if JPH_ENABLE_ASSERTS
 					JPH.Assert(!bodies[(int)index].IsInBroadPhase());
+#endif
 					ref Tracking t = ref CollectionsMarshal.AsSpan(mTracking)[(int)index];
 					JPH.Assert(t.mBroadPhaseLayer == broadphase_layer);
 					t.mBroadPhaseLayer = (uint8)cBroadPhaseLayerInvalid;

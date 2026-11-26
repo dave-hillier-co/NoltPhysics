@@ -280,11 +280,11 @@ public sealed class CapsuleShape : ConvexShape
 		switch (inMode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			return new CapsuleWithConvex(scaled_half_height_of_cylinder, scaled_radius);
+			return inBuffer.Construct<CapsuleWithConvex>().Init(scaled_half_height_of_cylinder, scaled_radius);
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return new CapsuleNoConvex(scaled_half_height_of_cylinder, scaled_radius);
+			return inBuffer.Construct<CapsuleNoConvex>().Init(scaled_half_height_of_cylinder, scaled_radius);
 		}
 
 		JPH.Assert(false);
@@ -480,12 +480,14 @@ public sealed class CapsuleShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class CapsuleNoConvex : ConvexShape.Support
 	{
-		public CapsuleNoConvex(Vec3Arg inHalfHeightOfCylinder, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public CapsuleNoConvex Init(Vec3Arg inHalfHeightOfCylinder, float inConvexRadius)
 		{
 			mHalfHeightOfCylinder = inHalfHeightOfCylinder;
 			mConvexRadius = inConvexRadius;
 			// static_assert(sizeof(CapsuleNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(CapsuleNoConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)
@@ -507,12 +509,14 @@ public sealed class CapsuleShape : ConvexShape
 
 	private sealed class CapsuleWithConvex : ConvexShape.Support
 	{
-		public CapsuleWithConvex(Vec3Arg inHalfHeightOfCylinder, float inRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public CapsuleWithConvex Init(Vec3Arg inHalfHeightOfCylinder, float inRadius)
 		{
 			mHalfHeightOfCylinder = inHalfHeightOfCylinder;
 			mRadius = inRadius;
 			// static_assert(sizeof(CapsuleWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(CapsuleWithConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

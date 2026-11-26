@@ -2,95 +2,80 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Nolt;
 
 /// <summary>
 /// Base class for locking multiple bodies for the duration of the scope of this class (do not use directly)
 /// </summary>
-public class BodyLockMultiBase<BodyType> : IDisposable where BodyType : Body
+/// <remarks>
+/// Mixin `BodyLockMultiBase&lt;Write, BodyType&gt;`: the fields, read through these properties, are repeated in
+/// every deriving type; the methods live once in <see cref="BodyLockMultiBaseExtensions"/>.
+/// BodyType is `const Body` or `Body` in the source, both `Body` here, so it is not a parameter.
+/// </remarks>
+public interface IBodyLockMultiBase
 {
 	/// <summary>
 	/// Redefine MutexMask
 	/// </summary>
 	// using MutexMask = BodyLockInterface::MutexMask;  // aliased type written at every use: BodyManager.MutexMask
 
-	/// <summary>
-	/// Constructor will lock the bodies
-	/// </summary>
-	public BodyLockMultiBase(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs, bool Write)
-	{
-		this.Write = Write;
-		mBodyLockInterface = inBodyLockInterface;
-		mMutexMask = inBodyLockInterface.GetMutexMask(inBodyIDs);
-		mBodyIDs = inBodyIDs.ToArray();
-		mNumBodyIDs = inBodyIDs.Length;
+	static abstract bool Write { get; }
 
-		if (mMutexMask != 0)
-		{
-			// Get mutex
-			if (Write)
-				inBodyLockInterface.LockWrite(mMutexMask);
-			else
-				inBodyLockInterface.LockRead(mMutexMask);
-		}
-	}
+	[UnscopedRef] ref BodyLockInterface mBodyLockInterface { get; }
+	[UnscopedRef] ref uint64 mMutexMask { get; }
+	[UnscopedRef] ref ReadOnlySpan<BodyID> mBodyIDs { get; }
+	[UnscopedRef] ref int mNumBodyIDs { get; }
+}
 
+/// <summary>
+/// Methods of the mixin BodyLockMultiBase
+/// </summary>
+public static class BodyLockMultiBaseExtensions
+{
 	/// <summary>
 	/// Explicitly release the locks on all bodies (normally this is done in the destructor)
 	/// </summary>
-	public void ReleaseLocks()
+	public static void ReleaseLocks<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
-		if (mMutexMask != 0)
+		if (inThis.mMutexMask != 0)
 		{
-			if (Write)
-				mBodyLockInterface.UnlockWrite(mMutexMask);
+			if (T.Write)
+				inThis.mBodyLockInterface.UnlockWrite(inThis.mMutexMask);
 			else
-				mBodyLockInterface.UnlockRead(mMutexMask);
+				inThis.mBodyLockInterface.UnlockRead(inThis.mMutexMask);
 
-			mMutexMask = 0;
-			mBodyIDs = null;
-			mNumBodyIDs = 0;
+			inThis.mMutexMask = 0;
+			inThis.mBodyIDs = null;
+			inThis.mNumBodyIDs = 0;
 		}
-	}
-
-	/// <summary>
-	/// Destructor will unlock the bodies
-	/// </summary>
-	public void Dispose()
-	{
-		ReleaseLocks();
 	}
 
 	/// <summary>
 	/// Returns the number of bodies that were locked
 	/// </summary>
-	public int GetNumBodies()
+	public static int GetNumBodies<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
-		return mNumBodyIDs;
+		return inThis.mNumBodyIDs;
 	}
 
 	/// <summary>
 	/// Access the body (returns null if body was not properly locked)
 	/// </summary>
-	public BodyType? GetBody(int inBodyIndex)
+	public static Body? GetBody<T>(this ref T inThis, int inBodyIndex) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
 		// Range check
-		JPH.Assert(inBodyIndex >= 0 && inBodyIndex < mNumBodyIDs);
+		JPH.Assert(inBodyIndex >= 0 && inBodyIndex < inThis.mNumBodyIDs);
 
 		// Get body ID
-		ref readonly BodyID body_id = ref mBodyIDs[inBodyIndex];
+		ref readonly BodyID body_id = ref inThis.mBodyIDs[inBodyIndex];
 		if (body_id.IsInvalid())
 			return null;
 
 		// Get a reference to the body or nullptr when it is no longer valid
-		return (BodyType?)mBodyLockInterface.TryGetBody(body_id);
+		return inThis.mBodyLockInterface.TryGetBody(body_id);
 	}
-
-	private readonly bool Write;
-	private BodyLockInterface mBodyLockInterface;
-	private uint64 mMutexMask;
-	private BodyID[] mBodyIDs;
-	private int mNumBodyIDs;
 }
 
 /// <summary>
@@ -118,21 +103,97 @@ public class BodyLockMultiBase<BodyType> : IDisposable where BodyType : Body
 ///			}
 ///		}
 /// </summary>
-public class BodyLockMultiRead : BodyLockMultiBase<Body>
+public ref struct BodyLockMultiRead : IBodyLockMultiBase
 {
+	// Fields of BodyLockMultiBase
+	private BodyLockInterface mBodyLockInterface;
+	private uint64 mMutexMask;
+	private ReadOnlySpan<BodyID> mBodyIDs;
+	private int mNumBodyIDs;
+
+	static bool IBodyLockMultiBase.Write => false;
+	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref mBodyLockInterface;
+	[UnscopedRef] ref uint64 IBodyLockMultiBase.mMutexMask => ref mMutexMask;
+	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref mBodyIDs;
+	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref mNumBodyIDs;
+
 	// using BodyLockMultiBase::BodyLockMultiBase;
-	public BodyLockMultiRead(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs) : base(inBodyLockInterface, inBodyIDs, false)
+	/// <summary>
+	/// Constructor will lock the bodies
+	/// </summary>
+	public BodyLockMultiRead(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs)
 	{
+		mBodyLockInterface = inBodyLockInterface;
+		mMutexMask = inBodyLockInterface.GetMutexMask(inBodyIDs);
+		mBodyIDs = inBodyIDs;
+		mNumBodyIDs = inBodyIDs.Length;
+
+		if (mMutexMask != 0)
+		{
+			// Get mutex
+			inBodyLockInterface.LockRead(mMutexMask);
+		}
 	}
+
+	/// <summary>
+	/// Destructor will unlock the bodies
+	/// </summary>
+	public void Dispose()
+	{
+		BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
+	}
+
+	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
+	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
+	public int GetNumBodies() => BodyLockMultiBaseExtensions.GetNumBodies(ref this);
+	public Body? GetBody(int inBodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, inBodyIndex);
 }
 
 /// <summary>
 /// Specialization that locks multiple bodies for writing to. @see BodyLockMultiRead for usage patterns.
 /// </summary>
-public class BodyLockMultiWrite : BodyLockMultiBase<Body>
+public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 {
+	// Fields of BodyLockMultiBase
+	private BodyLockInterface mBodyLockInterface;
+	private uint64 mMutexMask;
+	private ReadOnlySpan<BodyID> mBodyIDs;
+	private int mNumBodyIDs;
+
+	static bool IBodyLockMultiBase.Write => true;
+	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref mBodyLockInterface;
+	[UnscopedRef] ref uint64 IBodyLockMultiBase.mMutexMask => ref mMutexMask;
+	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref mBodyIDs;
+	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref mNumBodyIDs;
+
 	// using BodyLockMultiBase::BodyLockMultiBase;
-	public BodyLockMultiWrite(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs) : base(inBodyLockInterface, inBodyIDs, true)
+	/// <summary>
+	/// Constructor will lock the bodies
+	/// </summary>
+	public BodyLockMultiWrite(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs)
 	{
+		mBodyLockInterface = inBodyLockInterface;
+		mMutexMask = inBodyLockInterface.GetMutexMask(inBodyIDs);
+		mBodyIDs = inBodyIDs;
+		mNumBodyIDs = inBodyIDs.Length;
+
+		if (mMutexMask != 0)
+		{
+			// Get mutex
+			inBodyLockInterface.LockWrite(mMutexMask);
+		}
 	}
+
+	/// <summary>
+	/// Destructor will unlock the bodies
+	/// </summary>
+	public void Dispose()
+	{
+		BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
+	}
+
+	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
+	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
+	public int GetNumBodies() => BodyLockMultiBaseExtensions.GetNumBodies(ref this);
+	public Body? GetBody(int inBodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, inBodyIndex);
 }

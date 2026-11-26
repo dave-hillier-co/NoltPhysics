@@ -38,7 +38,9 @@
     "A C++ reference or pointer to an element (T &e = a[i], &a[i], a.back().mField = v) becomes a ref local over CollectionsMarshal.AsSpan(a) when T is a struct. Reading through the List indexer returns a copy.",
     "Range-for by non-const reference over struct elements iterates CollectionsMarshal.AsSpan(a) with foreach (ref T e in ...).",
     "Allocator template arguments are dropped, except the local and temp allocators, which select a different target: see that entry.",
-    "A braced list where an Array<T> is expected (`Array<int> a = { 1, 2, 3 };`, or as an argument) is a collection expression: `List<int> a = [1, 2, 3];`. This needs no marker."
+    "A braced list where an Array<T> is expected (`Array<int> a = { 1, 2, 3 };`, or as an argument) is a collection expression: `List<int> a = [1, 2, 3];`. This needs no marker.",
+    "A type that derives from Array<T> derives from List<T>, and is still an array to the object stream.",
+    "A struct kind that holds an Array<T> (or any mapped container) gets a copy constructor `public T(in T inRHS)` that copies each container (new List<X>(inRHS.mList)); a by-value copy of such a struct in the source is written `new T(b)`, not plain assignment."
    ],
    "hazards": [
     "Calling a mutating method on a struct element through the indexer (a[i].Set(...)) compiles and silently changes a copy. The source has 98 field writes through an indexer, 213 element reference bindings and 128 address-of-element sites.",
@@ -268,12 +270,12 @@
    "source": [
     "Jolt/Core/Semaphore"
    ],
-   "target": "System.Threading.SemaphoreSlim",
-   "why": "In-process counting semaphore. System.Threading.Semaphore is a kernel object meant for cross-process use.",
+   "target": "Semaphore (hand-written in src/Nolt/Port/Semaphore.cs, the source's own algorithm)",
+   "why": "SemaphoreSlim.Release always takes a lock. The source keeps an atomic count and only signals the operating system when a thread is waiting, and the job system depends on that.",
    "members": {
-    "Release": "s.Release((int)n)",
-    "Acquire": "for n iterations s.Wait()",
-    "GetValue": "s.CurrentCount"
+    "Release": "Release(n)",
+    "Acquire": "Acquire(n)",
+    "GetValue": "GetValue()"
    },
    "rules": [],
    "hazards": [
@@ -393,7 +395,8 @@
     "precision": "a format string on the write"
    },
    "rules": [
-    "Formatted output with << uses InvariantCulture and round-trip float formatting."
+    "Formatted output with << uses InvariantCulture and round-trip float formatting.",
+    "A file stream that was never opened is a null Stream. A wrapper over a stream treats null as a stream whose reads and writes fail (it sets its fail flag); it never throws."
    ],
    "hazards": [
     "The source reports errors through a fail flag; .NET throws. The translated wrappers catch and set the flag so callers stay mechanical."
@@ -931,6 +934,7 @@
   "ceil": "ceil(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Ceiling)",
   "fmod": "fmod: IEEERemainder is wrong: use the % operator",
   "round": "round: Round with MidpointRounding.AwayFromZero",
-  "trunc": "trunc(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Truncate)"
+  "trunc": "trunc(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Truncate)",
+  "size_t in format arguments": "a printf-style formatter accepts nuint and nint arguments as it does the other integer types"
  }
 }

@@ -170,12 +170,12 @@ public sealed class TriangleShape : ConvexShape
 		{
 		case ESupportMode.IncludeConvexRadius:
 			if (convex_radius > 0.0f)
-				return new TriangleWithConvex(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
+				return inBuffer.Construct<TriangleWithConvex>().Init(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
 			goto case ESupportMode.ExcludeConvexRadius;
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return new TriangleNoConvex(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
+			return inBuffer.Construct<TriangleNoConvex>().Init(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
 		}
 
 		JPH.Assert(false);
@@ -385,7 +385,14 @@ public sealed class TriangleShape : ConvexShape
 		TriangleShape shape2 = (TriangleShape)inShape2;
 
 		CollideConvexVsTriangles collider = new CollideConvexVsTriangles(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
-		collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		try
+		{
+			collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		}
+		finally
+		{
+			collider.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	private static void sCollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
@@ -405,7 +412,14 @@ public sealed class TriangleShape : ConvexShape
 		TriangleShape shape = (TriangleShape)inShape;
 
 		CastConvexVsTriangles caster = new CastConvexVsTriangles(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
-		caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		try
+		{
+			caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		}
+		finally
+		{
+			caster.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	private static void sCastSphereVsTriangle(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
@@ -434,12 +448,14 @@ public sealed class TriangleShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class TriangleNoConvex : Support
 	{
-		public TriangleNoConvex(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public TriangleNoConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
 		{
 			mTriangleSupport = new TriangleConvexSupport(inV1, inV2, inV3);
 			mConvexRadius = inConvexRadius;
 			// static_assert(sizeof(TriangleNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TriangleNoConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)
@@ -458,12 +474,14 @@ public sealed class TriangleShape : ConvexShape
 
 	private sealed class TriangleWithConvex : Support
 	{
-		public TriangleWithConvex(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public TriangleWithConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
 		{
 			mConvexRadius = inConvexRadius;
 			mTriangleSupport = new TriangleConvexSupport(inV1, inV2, inV3);
 			// static_assert(sizeof(TriangleWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TriangleWithConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

@@ -91,18 +91,25 @@ public abstract class ConvexShape : Shape
 #endif
 
 		// Create support function
-		SupportBuffer buffer = new SupportBuffer();
-		Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
-
-		// Cast ray
-		GJKClosestPoint gjk = new GJKClosestPoint();
-		if (gjk.CastRay(inRay.mOrigin, inRay.mDirection, cDefaultCollisionTolerance, ref support, ref ioHit.mFraction))
+		SupportBuffer buffer = SupportBuffer.sFromThreadPool();
+		try
 		{
-			ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
-			return true;
-		}
+			Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
 
-		return false;
+			// Cast ray
+			GJKClosestPoint gjk = new GJKClosestPoint();
+			if (gjk.CastRay(inRay.mOrigin, inRay.mDirection, cDefaultCollisionTolerance, ref support, ref ioHit.mFraction))
+			{
+				ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+				return true;
+			}
+
+			return false;
+		}
+		finally
+		{
+			buffer.Release(); // Port: end of scope of the C++ buffer
+		}
 	}
 
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
@@ -163,17 +170,24 @@ public abstract class ConvexShape : Shape
 		if (GetLocalBounds().Contains(inPoint))
 		{
 			// Create support function
-			SupportBuffer buffer = new SupportBuffer();
-			Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
+			SupportBuffer buffer = SupportBuffer.sFromThreadPool();
+			try
+			{
+				Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
 
-			// Create support function for point
-			PointConvexSupport point = new PointConvexSupport { mPoint = inPoint };
+				// Create support function for point
+				PointConvexSupport point = new PointConvexSupport { mPoint = inPoint };
 
-			// Test intersection
-			GJKClosestPoint gjk = new GJKClosestPoint();
-			Vec3 v = inPoint;
-			if (gjk.Intersects(ref support, ref point, cDefaultCollisionTolerance, ref v))
-				ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = inSubShapeIDCreator.GetID() });
+				// Test intersection
+				GJKClosestPoint gjk = new GJKClosestPoint();
+				Vec3 v = inPoint;
+				if (gjk.Intersects(ref support, ref point, cDefaultCollisionTolerance, ref v))
+					ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = inSubShapeIDCreator.GetID() });
+			}
+			finally
+			{
+				buffer.Release(); // Port: end of scope of the C++ buffer
+			}
 		}
 	}
 
@@ -330,13 +344,98 @@ public abstract class ConvexShape : Shape
 	/// </summary>
 	public struct SupportBuffer
 	{
-		[System.Runtime.CompilerServices.InlineArray(4160)]
-		public struct mData_Array
+		// Perf (port deviation): in C++ GetSupportFunction placement-news the Support object into mData (uint8[4160]), storage the
+		// caller declares on its stack, so nothing is allocated. C# cannot construct a class in caller storage, so the buffer holds
+		// instead a SupportBufferStorage taken from a per-thread pool: one reusable instance of each concrete Support class.
+		// Construct<T> hands back that instance, and the shape's Init(...) (its C++ constructor) resets every field, as the
+		// placement new does. The storage returns to the pool in Release(), which the caller calls where the C++ buffer goes out of
+		// scope; the Support object must not be used after that, as in C++. A buffer made with new SupportBuffer() (not from
+		// sFromThreadPool) has no pool and Construct<T> returns a new object each time: used where the C++ buffer has no end of
+		// scope the port can hook (a GetTrianglesContext) or off the hot path (debug drawing).
+		private SupportBufferStorage mStorage;
+		private bool mFromThreadPool;
+
+		/// <summary>Port: a buffer whose Support objects are reused from this thread's pool. Call Release() where the C++ buffer goes out of scope.</summary>
+		public static SupportBuffer sFromThreadPool()
 		{
-			private uint8 mElement0;
+			SupportBuffer buffer = new SupportBuffer();
+			buffer.mFromThreadPool = true;
+			return buffer;
 		}
 
-		public mData_Array mData;
+		/// <summary>Port: the placement new of the source. Returns the object of type T that this buffer holds; the caller must Init it.</summary>
+		public T Construct<T>() where T : Support, new()
+		{
+			if (!mFromThreadPool)
+				return new T();
+			mStorage ??= SupportBufferStorage.sAcquire();
+			return mStorage.Get<T>();
+		}
+
+		/// <summary>Port: end of the buffer's scope in the source. Returns the storage to this thread's pool.</summary>
+		public void Release()
+		{
+			if (mStorage != null)
+			{
+				SupportBufferStorage.sRelease(mStorage);
+				mStorage = null;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Port: the storage behind a pooled SupportBuffer, one instance of each concrete Support class that has been asked for.
+	/// The pool is per thread; a storage is in use from the first Construct on a buffer to its Release, and the pool grows to
+	/// the largest number of buffers live at once on the thread (two to four per collision test, more when a collector
+	/// callback runs another query while a buffer is live). Storages are found by a scan, so release order does not matter.
+	/// </summary>
+	internal sealed class SupportBufferStorage
+	{
+		[ThreadStatic] private static List<SupportBufferStorage> sPool;
+		private static int sNumTypes;
+
+		private static class TypeIndex<T>
+		{
+			public static readonly int sValue = Interlocked.Increment(ref sNumTypes) - 1;
+		}
+
+		private Support[] mObjects = new Support[16];
+		private bool mInUse;
+
+		public static SupportBufferStorage sAcquire()
+		{
+			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
+			foreach (SupportBufferStorage s in pool)
+				if (!s.mInUse)
+				{
+					s.mInUse = true;
+					return s;
+				}
+			SupportBufferStorage storage = new SupportBufferStorage();
+			storage.mInUse = true;
+			pool.Add(storage);
+			return storage;
+		}
+
+		public static void sRelease(SupportBufferStorage inStorage)
+		{
+			JPH.Assert(inStorage.mInUse);
+			inStorage.mInUse = false;
+		}
+
+		public T Get<T>() where T : Support, new()
+		{
+			int index = TypeIndex<T>.sValue;
+			if (index >= mObjects.Length)
+				Array.Resize(ref mObjects, Math.Max(index + 1, 2 * mObjects.Length));
+			Support obj = mObjects[index];
+			if (obj == null)
+			{
+				obj = new T();
+				mObjects[index] = obj;
+			}
+			return System.Runtime.CompilerServices.Unsafe.As<T>(obj);
+		}
 	}
 
 	/// <summary>
@@ -554,6 +653,8 @@ public abstract class ConvexShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
+	// Perf: locals are not zeroed on entry (the C++ leaves them uninitialised); every local here is written before it is read and none is stackalloc
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 #if JPH_PROFILE_ENABLED
@@ -596,15 +697,24 @@ public abstract class ConvexShape : Shape
 		// Scope to limit lifetime of SupportBuffer
 		{
 			// Create support function
-			SupportBuffer buffer1_excl_cvx_radius = new SupportBuffer(), buffer2_excl_cvx_radius = new SupportBuffer();
-			Support shape1_excl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1_excl_cvx_radius, inScale1);
-			Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, inScale2);
+			SupportBuffer buffer1_excl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_excl_cvx_radius = SupportBuffer.sFromThreadPool();
+			try
+			{
+				Support shape1_excl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1_excl_cvx_radius, inScale1);
+				Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, inScale2);
 
-			// Transform shape 2 in the space of shape 1
-			TransformedConvexObject<Support> transformed2_excl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_excl_cvx_radius);
+				// Transform shape 2 in the space of shape 1
+				TransformedConvexObject<Support> transformed2_excl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_excl_cvx_radius);
 
-			// Perform GJK step
-			status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
+				// Perform GJK step
+				status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
+			}
+			finally
+			{
+				// Port: end of scope of the C++ buffers
+				buffer2_excl_cvx_radius.Release();
+				buffer1_excl_cvx_radius.Release();
+			}
 		}
 
 		// Check result of collision detection
@@ -627,19 +737,28 @@ public abstract class ConvexShape : Shape
 					max_separation_distance = (1.0f < max_separation_distance ? 1.0f : max_separation_distance);
 
 					// Create support function
-					SupportBuffer buffer1_incl_cvx_radius = new SupportBuffer(), buffer2_incl_cvx_radius = new SupportBuffer();
-					Support shape1_incl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1_incl_cvx_radius, inScale1);
-					Support shape2_incl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2_incl_cvx_radius, inScale2);
+					SupportBuffer buffer1_incl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_incl_cvx_radius = SupportBuffer.sFromThreadPool();
+					try
+					{
+						Support shape1_incl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1_incl_cvx_radius, inScale1);
+						Support shape2_incl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2_incl_cvx_radius, inScale2);
 
-					// Add separation distance
-					AddConvexRadius<Support> shape1_add_max_separation_distance = new AddConvexRadius<Support>(shape1_incl_cvx_radius, max_separation_distance);
+						// Add separation distance
+						AddConvexRadius<Support> shape1_add_max_separation_distance = new AddConvexRadius<Support>(shape1_incl_cvx_radius, max_separation_distance);
 
-					// Transform shape 2 in the space of shape 1
-					TransformedConvexObject<Support> transformed2_incl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_incl_cvx_radius);
+						// Transform shape 2 in the space of shape 1
+						TransformedConvexObject<Support> transformed2_incl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_incl_cvx_radius);
 
-					// Perform EPA step
-					if (!pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref transformed2_incl_cvx_radius, inCollideShapeSettings.mPenetrationTolerance, out penetration_axis, out point1, out point2))
-						return;
+						// Perform EPA step
+						if (!pen_depth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref transformed2_incl_cvx_radius, inCollideShapeSettings.mPenetrationTolerance, out penetration_axis, out point1, out point2))
+							return;
+					}
+					finally
+					{
+						// Port: end of scope of the C++ buffers (the case block)
+						buffer2_incl_cvx_radius.Release();
+						buffer1_incl_cvx_radius.Release();
+					}
 					break;
 				}
 		}
@@ -693,45 +812,54 @@ public abstract class ConvexShape : Shape
 		ConvexShape.ESupportMode support_mode = inShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 		// Create support function for shape to cast
-		SupportBuffer cast_buffer = new SupportBuffer();
-		Support cast_support = cast_shape.GetSupportFunction(support_mode, ref cast_buffer, inShapeCast.mScale);
-
-		// Create support function for target shape
-		SupportBuffer target_buffer = new SupportBuffer();
-		Support target_support = shape.GetSupportFunction(support_mode, ref target_buffer, inScale);
-
-		// Do a raycast against the result
-		EPAPenetrationDepth epa = new EPAPenetrationDepth();
-		float fraction = ioCollector.GetEarlyOutFraction();
-		Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
-		if (epa.CastShape(inShapeCast.mCenterOfMassStart, inShapeCast.mDirection, inShapeCastSettings.mCollisionTolerance, inShapeCastSettings.mPenetrationTolerance, ref cast_support, ref target_support, cast_support.GetConvexRadius() + inShapeCastSettings.mExtraConvexRadius, target_support.GetConvexRadius(), inShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal)
-			&& (inShapeCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-				|| contact_normal.Dot(inShapeCast.mDirection) >= 0.0f)) // Test if backfacing
+		SupportBuffer cast_buffer = SupportBuffer.sFromThreadPool();
+		SupportBuffer target_buffer = SupportBuffer.sFromThreadPool(); // Port: declared before the try so the finally can release it; the C++ declares it after cast_support
+		try
 		{
-			// Convert to world space
-			contact_point_a = inCenterOfMassTransform2 * contact_point_a;
-			contact_point_b = inCenterOfMassTransform2 * contact_point_b;
-			Vec3 contact_normal_world = inCenterOfMassTransform2.Multiply3x3(contact_normal);
+			Support cast_support = cast_shape.GetSupportFunction(support_mode, ref cast_buffer, inShapeCast.mScale);
 
-			ShapeCastResult result = new ShapeCastResult(fraction, contact_point_a, contact_point_b, contact_normal_world, false, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
+			// Create support function for target shape
+			Support target_support = shape.GetSupportFunction(support_mode, ref target_buffer, inScale);
 
-			// Early out if this hit is deeper than the collector's early out value
-			if (fraction == 0.0f && -result.mPenetrationDepth >= ioCollector.GetEarlyOutFraction())
-				return;
-
-			// Gather faces
-			if (inShapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			// Do a raycast against the result
+			EPAPenetrationDepth epa = new EPAPenetrationDepth();
+			float fraction = ioCollector.GetEarlyOutFraction();
+			Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
+			if (epa.CastShape(inShapeCast.mCenterOfMassStart, inShapeCast.mDirection, inShapeCastSettings.mCollisionTolerance, inShapeCastSettings.mPenetrationTolerance, ref cast_support, ref target_support, cast_support.GetConvexRadius() + inShapeCastSettings.mExtraConvexRadius, target_support.GetConvexRadius(), inShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal)
+				&& (inShapeCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+					|| contact_normal.Dot(inShapeCast.mDirection) >= 0.0f)) // Test if backfacing
 			{
-				// Get supporting face of shape 1
-				Mat44 transform_1_to_2 = inShapeCast.mCenterOfMassStart;
-				transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * inShapeCast.mDirection);
-				cast_shape.GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), inShapeCast.mScale, inCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+				// Convert to world space
+				contact_point_a = inCenterOfMassTransform2 * contact_point_a;
+				contact_point_b = inCenterOfMassTransform2 * contact_point_b;
+				Vec3 contact_normal_world = inCenterOfMassTransform2.Multiply3x3(contact_normal);
 
-				// Get supporting face of shape 2
-				shape.GetSupportingFace(new SubShapeID(), contact_normal, inScale, inCenterOfMassTransform2, ref result.mShape2Face);
+				ShapeCastResult result = new ShapeCastResult(fraction, contact_point_a, contact_point_b, contact_normal_world, false, inSubShapeIDCreator1.GetID(), inSubShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(ioCollector.GetContext()));
+
+				// Early out if this hit is deeper than the collector's early out value
+				if (fraction == 0.0f && -result.mPenetrationDepth >= ioCollector.GetEarlyOutFraction())
+					return;
+
+				// Gather faces
+				if (inShapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+				{
+					// Get supporting face of shape 1
+					Mat44 transform_1_to_2 = inShapeCast.mCenterOfMassStart;
+					transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * inShapeCast.mDirection);
+					cast_shape.GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), inShapeCast.mScale, inCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+
+					// Get supporting face of shape 2
+					shape.GetSupportingFace(new SubShapeID(), contact_normal, inScale, inCenterOfMassTransform2, ref result.mShape2Face);
+				}
+
+				ioCollector.AddHit(result);
 			}
-
-			ioCollector.AddHit(result);
+		}
+		finally
+		{
+			// Port: end of scope of the C++ buffers
+			target_buffer.Release();
+			cast_buffer.Release();
 		}
 	}
 

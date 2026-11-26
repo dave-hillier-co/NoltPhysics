@@ -136,11 +136,11 @@ public sealed class SphereShape : ConvexShape
 		switch (inMode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			return new SphereWithConvex(scaled_radius);
+			return inBuffer.Construct<SphereWithConvex>().Init(scaled_radius);
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return new SphereNoConvex(scaled_radius);
+			return inBuffer.Construct<SphereNoConvex>().Init(scaled_radius);
 		}
 
 		JPH.Assert(false);
@@ -366,12 +366,14 @@ public sealed class SphereShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class SphereNoConvex : Support
 	{
-		public SphereNoConvex(float inRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public SphereNoConvex Init(float inRadius)
 		{
 			mRadius = inRadius;
 			// static_assert(sizeof(SphereNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereNoConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)
@@ -389,12 +391,14 @@ public sealed class SphereShape : ConvexShape
 
 	private sealed class SphereWithConvex : Support
 	{
-		public SphereWithConvex(float inRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public SphereWithConvex Init(float inRadius)
 		{
 			mRadius = inRadius;
 			// static_assert(sizeof(SphereWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereWithConvex)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

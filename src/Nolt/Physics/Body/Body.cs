@@ -379,7 +379,9 @@ public class Body : IDisposable
 	/// <summary>Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocity(RVec3Arg inPoint)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 		return GetPointVelocityCOM((Vec3)(inPoint - mPosition));
 	}
 
@@ -503,7 +505,9 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 		JPH.Assert(!IsStatic());
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 
 		// Calculate center of mass at end situation
 		RVec3 new_com = inTargetPosition + inTargetRotation * mShape.GetCenterOfMass();
@@ -687,21 +691,27 @@ public class Body : IDisposable
 	/// <summary>World space position of the body</summary>
 	public RVec3 GetPosition()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 		return mPosition - mRotation * mShape.GetCenterOfMass();
 	}
 
 	/// <summary>World space rotation of the body</summary>
 	public Quat GetRotation()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 		return mRotation;
 	}
 
 	/// <summary>Calculates the transform of this body</summary>
 	public RMat44 GetWorldTransform()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 
 		return RMat44.sRotationTranslation(mRotation, mPosition).PreTranslated(-mShape.GetCenterOfMass());
 	}
@@ -709,14 +719,18 @@ public class Body : IDisposable
 	/// <summary>Gets the world space position of this body's center of mass</summary>
 	public RVec3 GetCenterOfMassPosition()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 		return mPosition;
 	}
 
 	/// <summary>Calculates the transform for this body's center of mass</summary>
 	public RMat44 GetCenterOfMassTransform()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 
 		return RMat44.sRotationTranslation(mRotation, mPosition);
 	}
@@ -724,7 +738,9 @@ public class Body : IDisposable
 	/// <summary>Calculates the inverse of the transform for this body's center of mass</summary>
 	public RMat44 GetInverseCenterOfMassTransform()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 
 		return RMat44.sInverseRotationTranslation(mRotation, mPosition);
 	}
@@ -809,7 +825,9 @@ public class Body : IDisposable
 	/// <summary>Get the transformed shape of this body, which can be used to do collision detection outside of a body lock</summary>
 	public TransformedShape GetTransformedShape()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 		return new TransformedShape(mPosition, mRotation, mShape, mID);
 	}
 
@@ -1054,7 +1072,9 @@ public class Body : IDisposable
 	public void AddPositionStep(Vec3Arg inLinearVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 		mPosition += mMotionProperties.LockTranslation(inLinearVelocityTimesDeltaTime);
 		JPH.Assert(!mPosition.IsNaN());
 	}
@@ -1063,7 +1083,9 @@ public class Body : IDisposable
 	public void SubPositionStep(Vec3Arg inLinearVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 		mPosition -= mMotionProperties.LockTranslation(inLinearVelocityTimesDeltaTime);
 		JPH.Assert(!mPosition.IsNaN());
 	}
@@ -1072,7 +1094,9 @@ public class Body : IDisposable
 	public void AddRotationStep(Vec3Arg inAngularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		// This used to use the equation: d/dt R(t) = 1/2 * w(t) * R(t) so that R(t + dt) = R(t) + 1/2 * w(t) * R(t) * dt
 		// See: Appendix B of An Introduction to Physically Based Modeling: Rigid Body Simulation II-Nonpenetration Constraints
@@ -1092,7 +1116,9 @@ public class Body : IDisposable
 	public void SubRotationStep(Vec3Arg inAngularVelocityTimesDeltaTime)
 	{
 		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		// See comment at Body::AddRotationStep
 		float len = inAngularVelocityTimesDeltaTime.Length();
@@ -1149,7 +1175,9 @@ public class Body : IDisposable
 	/// <summary>Function to update body's position (should only be called by the BodyInterface since it also requires updating the broadphase)</summary>
 	public void SetPositionAndRotationInternal(RVec3Arg inPosition, QuatArg inRotation, bool inResetSleepTimer = true)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		mPosition = inPosition + inRotation * mShape.GetCenterOfMass();
 		mRotation = inRotation;
@@ -1185,7 +1213,9 @@ public class Body : IDisposable
 	public void SetShapeInternal(Shape inShape, bool inUpdateMassProperties)
 	{
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		// Get the old center of mass
 		Vec3 old_com = mShape.GetCenterOfMass();
@@ -1336,7 +1366,9 @@ public class Body : IDisposable
 	/// <summary>Determine points to test for checking if body is sleeping: COM, COM + largest bounding box axis, COM + second largest bounding box axis</summary>
 	internal void GetSleepTestPoints(Span<RVec3> outPoints)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 
 		// Center of mass is the first position
 		outPoints[0] = mPosition;

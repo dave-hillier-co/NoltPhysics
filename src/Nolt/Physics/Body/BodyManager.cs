@@ -470,7 +470,9 @@ public class BodyManager : IDisposable
 #endif
 			);
 
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(!mActiveBodiesLocked || sOverrideAllowActivation);
+#endif
 
 		for (int b = 0, b_end = inBodyIDs.Length; b < b_end; b++)
 			if (!inBodyIDs[b].IsInvalid())
@@ -515,7 +517,9 @@ public class BodyManager : IDisposable
 #endif
 			);
 
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(!mActiveBodiesLocked || sOverrideAllowDeactivation);
+#endif
 
 		for (int b = 0, b_end = inBodyIDs.Length; b < b_end; b++)
 			if (!inBodyIDs[b].IsInvalid())
@@ -560,7 +564,9 @@ public class BodyManager : IDisposable
 #endif
 				);
 
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mActiveBodiesLocked);
+#endif
 
 			bool is_active = ioBody.IsActive();
 			if (is_active && mp.GetMotionQuality() == EMotionQuality.LinearCast)
@@ -1017,7 +1023,9 @@ public class BodyManager : IDisposable
 #endif
 				);
 
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mActiveBodiesLocked || sOverrideAllowActivation);
+#endif
 
 			if (is_active)
 				AddBodyToActiveBodies(ioBody);

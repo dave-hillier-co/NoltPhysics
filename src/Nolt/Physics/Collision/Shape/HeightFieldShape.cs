@@ -3240,12 +3240,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Buffer that holds the support function data excluding convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferExCvxRadius;
+		private ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 		/// <summary>
 		/// Buffer that holds the support function data including convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferIncCvxRadius;
+		private ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+		public void Dispose()
+		{
+			mBufferIncCvxRadius.Release();
+			mBufferExCvxRadius.Release();
+		}
 
 		/// <summary>
 		/// Actual support function object excluding convex radius
@@ -3315,9 +3322,16 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		HeightFieldShape shape2 = (HeightFieldShape)inShape2;
 
 		sCollideConvexVsHeightField_Visitor visitor = new sCollideConvexVsHeightField_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
-		visitor.mShape2 = shape2;
-		visitor.mSubShapeIDCreator2 = inSubShapeIDCreator2;
-		shape2.WalkHeightField(ref visitor);
+		try
+		{
+			visitor.mShape2 = shape2;
+			visitor.mSubShapeIDCreator2 = inSubShapeIDCreator2;
+			shape2.WalkHeightField(ref visitor);
+		}
+		finally
+		{
+			visitor.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	// Visitor used by sCollideSphereVsHeightField
@@ -3676,7 +3690,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Buffer that holds the support function of the cast shape
 		/// </summary>
-		private ConvexShape.SupportBuffer mSupportBuffer;
+		private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+		public void Dispose()
+		{
+			mSupportBuffer.Release();
+		}
 
 		/// <summary>
 		/// Support function of the cast shape
@@ -3753,12 +3773,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		HeightFieldShape shape = (HeightFieldShape)inShape;
 
 		sCastConvexVsHeightField_Visitor visitor = new sCastConvexVsHeightField_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
-		visitor.mShape2 = shape;
-		visitor.mInvDirection.Set(inShapeCast.mDirection);
-		visitor.mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
-		visitor.mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
-		visitor.mSubShapeIDCreator2 = inSubShapeIDCreator2;
-		shape.WalkHeightField(ref visitor);
+		try
+		{
+			visitor.mShape2 = shape;
+			visitor.mInvDirection.Set(inShapeCast.mDirection);
+			visitor.mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
+			visitor.mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
+			visitor.mSubShapeIDCreator2 = inSubShapeIDCreator2;
+			shape.WalkHeightField(ref visitor);
+		}
+		finally
+		{
+			visitor.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
+		}
 	}
 
 	// Visitor used by sCastSphereVsHeightField

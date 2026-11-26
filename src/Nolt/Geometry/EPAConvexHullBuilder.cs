@@ -56,6 +56,32 @@ public class EPAConvexHullBuilder
 		/// <summary>Constructor</summary>
 		public Triangle(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
 		{
+			Construct(inIdx0, inIdx1, inIdx2, inPositions);
+		}
+
+		/// <summary>Perf: runs the constructor again on a triangle the factory reuses (the C++ placement-news into the same block storage)</summary>
+		public void Reconstruct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
+		{
+			// Perf: first put every field back to the value a new object has before the constructor body runs (the field
+			// initializers and zero), so a reused triangle is indistinguishable from a newly allocated one
+			mEdge[0] = default;
+			mEdge[1] = default;
+			mEdge[2] = default;
+			mNormal = default;
+			mCentroid = default;
+			mClosestLenSq = FLT_MAX;
+			mLambda[0] = 0.0f;
+			mLambda[1] = 0.0f;
+			mLambdaRelativeTo0 = false;
+			mClosestPointInterior = false;
+			mRemoved = false;
+			mInQueue = false;
+			Construct(inIdx0, inIdx1, inIdx2, inPositions);
+		}
+
+		/// <summary>The body of the source's constructor</summary>
+		private void Construct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
+		{
 			// Fill in indexes
 			JPH.Assert(inIdx0 != inIdx1 && inIdx0 != inIdx2 && inIdx1 != inIdx2);
 			mEdge[0].mStartIdx = inIdx0;
@@ -249,6 +275,9 @@ public class EPAConvexHullBuilder
 			public Triangle? mTriangle;
 			// Block *mNextFree, held as the index of the next free block in mTriangles; -1 for none
 			public int mNextFree;
+			// Perf: the triangle object that lives in this block, kept when the block is freed and reconstructed when the block is
+			// reused, as the C++ constructs triangles in the block's own storage (a new object per triangle dominated the allocations)
+			public Triangle? mStorage;
 		}
 
 		/// <summary>Storage for triangle data</summary>
@@ -300,7 +329,15 @@ public class EPAConvexHullBuilder
 			}
 
 			// Call constructor
-			t = new Triangle(inIdx0, inIdx1, inIdx2, inPositions);
+			// Perf: reconstruct the block's own triangle object if it has one, see Block.mStorage
+			t = mTriangles[index].mStorage;
+			if (t == null)
+			{
+				t = new Triangle(inIdx0, inIdx1, inIdx2, inPositions);
+				mTriangles[index].mStorage = t;
+			}
+			else
+				t.Reconstruct(inIdx0, inIdx1, inIdx2, inPositions);
 			mTriangles[index].mTriangle = t;
 
 			return t;
@@ -356,6 +393,26 @@ public class EPAConvexHullBuilder
 		public ref uint GetSizeRef()
 		{
 			return ref mBase.mSize;
+		}
+
+		// Perf: the C++ Points is a member of a stack object (EPAPenetrationDepth::SupportPoints); here it is a class, so one instance
+		// per thread is reused instead of a new 2 KB object per EPA run. sAcquire takes it out of the slot while in use (a nested
+		// run allocates a fresh one) and empties it, which is the state the constructor gives (only elements below the size are read).
+		[ThreadStatic] private static Points? sThreadInstance;
+
+		public static Points sAcquire()
+		{
+			Points? points = sThreadInstance;
+			if (points == null)
+				return new Points();
+			sThreadInstance = null;
+			points.mBase.clear();
+			return points;
+		}
+
+		public void Release()
+		{
+			sThreadInstance = this;
 		}
 	}
 
@@ -420,6 +477,50 @@ public class EPAConvexHullBuilder
 	public EPAConvexHullBuilder(Points inPositions)
 	{
 		mPositions = inPositions;
+	}
+
+	// Perf: the C++ builder is a stack object in EPAPenetrationDepth::GetPenetrationDepthStepEPA; here it is a class holding a
+	// triangle factory (256 blocks) and a triangle queue, so one instance per thread is reused instead of new ones per EPA run.
+	// sAcquire takes it out of the slot while in use (a nested run allocates a fresh one) and puts it in the state the constructor
+	// gives: the factory has no triangles (Clear: blocks above the high water mark are never read), the queue is empty, mPositions set.
+	[ThreadStatic] private static EPAConvexHullBuilder? sThreadInstance;
+
+	public static EPAConvexHullBuilder sAcquire(Points inPositions)
+	{
+		EPAConvexHullBuilder? builder = sThreadInstance;
+		if (builder == null)
+			return new EPAConvexHullBuilder(inPositions);
+		sThreadInstance = null;
+		builder.mFactory.Clear();
+		builder.mTriangleQueue.mBase.clear();
+		builder.mPositions = inPositions;
+		return builder;
+	}
+
+	public void Release()
+	{
+		mTriangleQueue.mBase.clear();
+		mPositions = null!;
+		sThreadInstance = this;
+	}
+
+	/// <summary>Perf: returns the thread instances of the builder and its points when the C++ stack objects go out of scope</summary>
+	public ref struct ScopedRelease
+	{
+		private readonly EPAConvexHullBuilder? mBuilder;
+		private readonly Points? mPoints;
+
+		public ScopedRelease(EPAConvexHullBuilder? inBuilder, Points? inPoints)
+		{
+			mBuilder = inBuilder;
+			mPoints = inPoints;
+		}
+
+		public void Dispose()
+		{
+			mBuilder?.Release();
+			mPoints?.Release();
+		}
 	}
 
 	/// <summary>Memberwise copy constructor (not in the source; required for class kinds)</summary>
@@ -614,6 +715,13 @@ public class EPAConvexHullBuilder
 			FreeTriangle(inT);
 	}
 
+	/// <summary>Perf: the C++ StackEntry stack[cMaxEdgeLength] of FindEdge as an inline array</summary>
+	[System.Runtime.CompilerServices.InlineArray(cMaxEdgeLength)]
+	private struct FindEdge_Stack
+	{
+		private FindEdge_StackEntry mElement0;
+	}
+
 	/// <summary>Stack entry hoisted from the local struct StackEntry of FindEdge</summary>
 	private struct FindEdge_StackEntry
 	{
@@ -638,7 +746,8 @@ public class EPAConvexHullBuilder
 		inFacingTriangle.mRemoved = true;
 
 		// Instead of recursing, we build our own stack with the information we need
-		FindEdge_StackEntry[] stack = new FindEdge_StackEntry[cMaxEdgeLength];
+		// Perf: a stack array as in the C++ instead of a new managed array per call (the entries hold a reference, so the JIT zeroes it)
+		FindEdge_Stack stack = new FindEdge_Stack();
 		int cur_stack_pos = 0;
 
 		// Start with the triangle / edge provided

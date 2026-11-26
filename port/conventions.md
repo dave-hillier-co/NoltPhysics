@@ -88,6 +88,33 @@ locally.
     live in the structs that repeat it.
   - Code that needs to modify the object through a reference to its base type cannot be expressed:
     mark it `PORT-TODO(flatten)`.
+- A mixin is a base that exists to give several types the same members: a helper template that
+  other types derive from to share an implementation (`BodyLockRead : BodyLockBase<false, const Body>`),
+  including one that takes the deriving type as an argument. A mixin does not make the deriving
+  type a class, and it is not itself emitted as a type. It becomes:
+  - an interface named `I<Mixin>` that exposes the mixin's fields as `ref`-returning properties,
+    each marked `[UnscopedRef]` on the interface member and on its explicit implementation. A
+    template type argument of the mixin that is the same C# type in every use (`const Body` and
+    `Body`) is not a parameter of the interface;
+  - a static class `<Mixin>Extensions` holding each of the mixin's methods once, as an extension
+    method on `ref T` (`this ref T`, `where T : struct, I<Mixin>, allows ref struct`), with the
+    body translated by these same rules and a compile-time template argument of the mixin
+    (`Write`) read from a `static abstract` member of the interface;
+  - in each deriving type: the mixin's fields, repeated under `// Fields of <Mixin>`, the interface
+    implementation, and the mixin's constructors and destructor written as the deriving type's
+    own (they cannot be extension methods), and one forwarding instance method per mixin method,
+    `public bool Succeeded() => <Mixin>Extensions.Succeeded(ref this);`. The forwarders are
+    needed because a `using` variable cannot be passed by `ref`, so an extension method on
+    `ref T` cannot be called on it; inside the type always call the static form, never
+    `this.Succeeded()`, which would bind to the forwarder.
+  Call sites are unchanged, and each method body exists once.
+- A scope guard is a type the source only ever declares as a local (never a member, never behind
+  a pointer or `new`, never in a container) and whose destructor releases something. It is a
+  `ref struct` with `public void Dispose()`, declared with `using var`, so it lives on the stack
+  as in the source and cannot be stored or boxed. A guard that the source passes to another
+  function by reference cannot be a `using` variable: declare it as a plain local, wrap the rest
+  of its scope in `try { ... } finally { guard.Dispose(); }`, and pass it by `ref`. Deriving from
+  `NonCopyable` does not make a type a class: that base is removed.
 - A `class` kind is a C# `class`. Pointers and references to it are plain references.
   - Where the source copies a class-kind object by value (`T a = b;`, pass or return by value),
     write `new T(b)`. Every class-kind type without virtual methods gets a memberwise copy
@@ -127,6 +154,10 @@ Jolt names parameters by direction, which fixes the C# passing mode:
   `ref readonly T`.
 - A method of a struct kind cannot return a reference to its own field. `const T &` returns `T` by
   value; a non-const `T &` return is marked `[UnscopedRef]` and returns `ref T`.
+- A function that fills its argument from a stream or a buffer (`Read(T &outT)`, `ReadBytes`) takes it
+  by `ref`: the source reads into the existing value, and callers such as state validation rely on
+  what was there before. A caller's local that the source leaves uninitialised is initialised to
+  `default` so that it can be passed.
 - A parameter named `outX` whose body reads it before assigning the whole value (it clears,
   appends to, or indexes a caller-owned object) is `ref T outX`, not `out`. This needs no marker.
 - An `out` parameter must be assigned on every path in C#. Where the source returns without
@@ -280,7 +311,16 @@ Jolt names parameters by direction, which fixes the C# passing mode:
 ## 10. Memory
 
 - `new T(...)` is `new T(...)`. `delete p` is deleted. `new T[n]` is `new T[n]`.
-- Placement new and explicit destructor calls are `PORT-TODO(memory)`.
+- Placement new into a buffer the caller provides (`new (&inBuffer) T(args)`) is
+  `inBuffer.Construct<T>().Init(args)`: the buffer takes reusable storage from a per-thread pool,
+  and the source's constructor becomes `Init`, which must leave the object exactly as the
+  constructor would. The caller releases the buffer where the source's buffer goes out of scope
+  (`try`/`finally` for a local, `Dispose()` on the owning type for a member), and no reference to
+  the constructed object is used after that.
+- A class-kind object that the source declares as a local inside a function that runs per body
+  pair, per contact or per query is not allocated per call: one instance per thread is reused and
+  reset to exactly the state the source's constructor gives it.
+- Any other placement new, and explicit destructor calls, are `PORT-TODO(memory)`.
 - `memcpy`, `memset` and `memmove` on arrays become `Span<T>.CopyTo`, `Clear` and `Fill`.
   On anything else they are `PORT-TODO(memory)`.
 - Containers, locks, atomics, strings and smart pointers follow the type map entries in the brief

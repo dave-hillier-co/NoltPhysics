@@ -2408,112 +2408,120 @@ public class PhysicsSystem : IDisposable
 
 		// Keep a buffer of bodies that need to go to sleep in order to not constantly lock the active bodies mutex and create contention between all solving threads
 		BodyID* bodies_to_sleep_buffer = stackalloc BodyID[BodiesToSleep.cBodiesToSleepSize];
-		using var bodies_to_sleep = new BodiesToSleep(mBodyManager, bodies_to_sleep_buffer);
+		BodiesToSleep bodies_to_sleep = new BodiesToSleep(mBodyManager, bodies_to_sleep_buffer);
 
-		bool check_islands = true, check_split_islands = mPhysicsSettings.mUseLargeIslandSplitter;
-		for (;;)
+		try
 		{
-			// First try to get work from large islands
-			if (check_split_islands)
+			bool check_islands = true, check_split_islands = mPhysicsSettings.mUseLargeIslandSplitter;
+			for (;;)
 			{
-				bool first_iteration;
-				uint split_island_index;
-				uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
-				switch (mLargeIslandSplitter.FetchNextBatch(out split_island_index, out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out first_iteration))
+				// First try to get work from large islands
+				if (check_split_islands)
 				{
-				case LargeIslandSplitter.EStatus.BatchRetrieved:
+					bool first_iteration;
+					uint split_island_index;
+					uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
+					switch (mLargeIslandSplitter.FetchNextBatch(out split_island_index, out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out first_iteration))
 					{
+					case LargeIslandSplitter.EStatus.BatchRetrieved:
+						{
+							// The callees of the island builder and the contact manager take the begin/end pair as a span
+							Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
+							Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
+
+							// Solve the batch
+							ConstraintManager.sSolvePositionConstraints(active_constraints, constraints, delta_time, baumgarte);
+							mContactManager.SolvePositionConstraints(contacts);
+
+							// Mark the batch as processed
+							bool last_iteration, final_batch;
+							mLargeIslandSplitter.MarkBatchProcessed(split_island_index, constraints_begin, constraints_end, contacts_begin, contacts_end, out last_iteration, out final_batch);
+
+							// The final batch will update all bounds and check sleeping
+							if (final_batch)
+								CheckSleepAndUpdateBounds(mLargeIslandSplitter.GetIslandIndex(split_island_index), ioContext, ioStep, ref bodies_to_sleep);
+
+
+							// We processed work, loop again
+							continue;
+						}
+
+					case LargeIslandSplitter.EStatus.WaitingForBatch:
+						break;
+
+					case LargeIslandSplitter.EStatus.AllBatchesDone:
+						check_split_islands = false;
+						break;
+					}
+				}
+
+				// If that didn't succeed try to process an island
+				if (check_islands)
+				{
+					// Next island
+					uint32 island_idx = Interlocked.Add(ref ioStep.mSolvePositionConstraintsNextIsland, 1) - 1;
+					if (island_idx >= mIslandBuilder.GetNumIslands())
+					{
+						// We processed all islands, stop checking islands
+						check_islands = false;
+						continue;
+					}
+
+	#if JPH_PROFILE_ENABLED
+					using var profile = new ProfileMeasurement("Island");
+	#endif
+
+					// Get iterators for this island
+					uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
+					mIslandBuilder.GetConstraintsInIsland(island_idx, out constraints_begin, out constraints_end);
+					mIslandBuilder.GetContactsInIsland(island_idx, out contacts_begin, out contacts_end);
+
+					// If this island is a large island, it will be picked up as a batch and we don't need to do anything here
+					uint num_items = (uint)(constraints_end - constraints_begin) + (uint)(contacts_end - contacts_begin);
+					if (mPhysicsSettings.mUseLargeIslandSplitter
+						&& num_items >= LargeIslandSplitter.cLargeIslandTreshold)
+						continue;
+
+
+					// Check if this island needs solving
+					if (num_items > 0)
+					{
+						// Iterate
 						// The callees of the island builder and the contact manager take the begin/end pair as a span
 						Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
 						Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
 
-						// Solve the batch
-						ConstraintManager.sSolvePositionConstraints(active_constraints, constraints, delta_time, baumgarte);
-						mContactManager.SolvePositionConstraints(contacts);
-
-						// Mark the batch as processed
-						bool last_iteration, final_batch;
-						mLargeIslandSplitter.MarkBatchProcessed(split_island_index, constraints_begin, constraints_end, contacts_begin, contacts_end, out last_iteration, out final_batch);
-
-						// The final batch will update all bounds and check sleeping
-						if (final_batch)
-							CheckSleepAndUpdateBounds(mLargeIslandSplitter.GetIslandIndex(split_island_index), ioContext, ioStep, bodies_to_sleep);
-
-
-						// We processed work, loop again
-						continue;
+						uint num_position_steps = mIslandBuilder.GetNumPositionSteps(island_idx);
+						for (uint position_step = 0; position_step < num_position_steps; ++position_step)
+						{
+							bool applied_impulse = ConstraintManager.sSolvePositionConstraints(active_constraints, constraints, delta_time, baumgarte);
+							applied_impulse |= mContactManager.SolvePositionConstraints(contacts);
+							if (!applied_impulse)
+								break;
+						}
 					}
 
-				case LargeIslandSplitter.EStatus.WaitingForBatch:
-					break;
 
-				case LargeIslandSplitter.EStatus.AllBatchesDone:
-					check_split_islands = false;
-					break;
+					// After solving we will update all bounds and check sleeping
+					CheckSleepAndUpdateBounds(island_idx, ioContext, ioStep, ref bodies_to_sleep);
+
 				}
-			}
-
-			// If that didn't succeed try to process an island
-			if (check_islands)
-			{
-				// Next island
-				uint32 island_idx = Interlocked.Add(ref ioStep.mSolvePositionConstraintsNextIsland, 1) - 1;
-				if (island_idx >= mIslandBuilder.GetNumIslands())
+				else if (check_split_islands)
 				{
-					// We processed all islands, stop checking islands
-					check_islands = false;
-					continue;
+					// If there are split islands, but we didn't do any work, give up a time slice
+					Thread.Yield();
 				}
-
-#if JPH_PROFILE_ENABLED
-				using var profile = new ProfileMeasurement("Island");
-#endif
-
-				// Get iterators for this island
-				uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
-				mIslandBuilder.GetConstraintsInIsland(island_idx, out constraints_begin, out constraints_end);
-				mIslandBuilder.GetContactsInIsland(island_idx, out contacts_begin, out contacts_end);
-
-				// If this island is a large island, it will be picked up as a batch and we don't need to do anything here
-				uint num_items = (uint)(constraints_end - constraints_begin) + (uint)(contacts_end - contacts_begin);
-				if (mPhysicsSettings.mUseLargeIslandSplitter
-					&& num_items >= LargeIslandSplitter.cLargeIslandTreshold)
-					continue;
-
-
-				// Check if this island needs solving
-				if (num_items > 0)
+				else
 				{
-					// Iterate
-					// The callees of the island builder and the contact manager take the begin/end pair as a span
-					Span<uint32> constraints = new Span<uint32>(constraints_begin, (int)(constraints_end - constraints_begin));
-					Span<uint32> contacts = new Span<uint32>(contacts_begin, (int)(contacts_end - contacts_begin));
-
-					uint num_position_steps = mIslandBuilder.GetNumPositionSteps(island_idx);
-					for (uint position_step = 0; position_step < num_position_steps; ++position_step)
-					{
-						bool applied_impulse = ConstraintManager.sSolvePositionConstraints(active_constraints, constraints, delta_time, baumgarte);
-						applied_impulse |= mContactManager.SolvePositionConstraints(contacts);
-						if (!applied_impulse)
-							break;
-					}
+					// No more work
+					break;
 				}
-
-
-				// After solving we will update all bounds and check sleeping
-				CheckSleepAndUpdateBounds(island_idx, ioContext, ioStep, bodies_to_sleep);
-
 			}
-			else if (check_split_islands)
-			{
-				// If there are split islands, but we didn't do any work, give up a time slice
-				Thread.Yield();
-			}
-			else
-			{
-				// No more work
-				break;
-			}
+		}
+		finally
+		{
+			// Destructor of bodies_to_sleep
+			bodies_to_sleep.Dispose();
 		}
 	}
 
@@ -2865,6 +2873,39 @@ public class PhysicsSystem : IDisposable
 			mBody2 = inBody2;
 		}
 
+		// Perf: the C++ collector is a stack object; here it must be a class (it derives from the abstract CollideShapeCollector and is
+		// passed by base reference), and at 67 KB a new one per body pair dominated the allocation rate. One instance per thread is reused.
+		// sAcquire takes it out of the slot while in use (a nested call allocates a fresh one) and puts it into exactly the state the
+		// constructor gives: base early out fraction and context, the three references, mValidateBodyPair = true, no manifolds.
+		[ThreadStatic] private static ProcessBodyPair_ReductionCollideShapeCollector? sThreadInstance;
+
+		public static ProcessBodyPair_ReductionCollideShapeCollector sAcquire(PhysicsSystem inSystem, Body inBody1, Body inBody2)
+		{
+			ProcessBodyPair_ReductionCollideShapeCollector? collector = sThreadInstance;
+			if (collector == null)
+				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
+			sThreadInstance = null;
+			collector.ResetEarlyOutFraction();
+			collector.SetContext(default);
+			collector.mSystem = inSystem;
+			collector.mBody1 = inBody1;
+			collector.mBody2 = inBody2;
+			collector.mValidateBodyPair = true;
+			// Perf: MyManifold is unmanaged, so only the size is reset; manifolds beyond the size are never read
+			collector.mManifolds.InitUninitialized();
+			return collector;
+		}
+
+		// Perf: returns the instance to the thread slot, dropping its references so it keeps nothing alive
+		public void Release()
+		{
+			mSystem = null!;
+			mBody1 = null!;
+			mBody2 = null!;
+			SetContext(default);
+			sThreadInstance = this;
+		}
+
 		public override void AddHit(in CollideShapeResult inResult)
 		{
 			// The first body should be the one with the highest motion type
@@ -2926,12 +2967,15 @@ public class PhysicsSystem : IDisposable
 						return;
 
 					// Replace the manifold
-					mManifolds[manifold] = new ProcessBodyPair_MyManifold { mBaseOffset = mBody1.GetCenterOfMassPosition(), mWorldSpaceNormal = world_space_normal, mPenetrationDepth = inResult.mPenetrationDepth, mSubShapeID1 = inResult.mSubShapeID1, mSubShapeID2 = inResult.mSubShapeID2, mRelativeContactPointsOn1 = new ContactPoints(), mRelativeContactPointsOn2 = new ContactPoints(), mFirstWorldSpaceNormal = world_space_normal };
+					// Perf: every field of the aggregate is assigned in place; the contact point arrays are set to size 0 without clearing
+					// their (unmanaged) storage, as the C++ { } does. A temporary would be zeroed and copied (2 KB each way).
+					sInitManifold(ref mManifolds[manifold], mBody1.GetCenterOfMassPosition(), world_space_normal, inResult.mPenetrationDepth, inResult.mSubShapeID1, inResult.mSubShapeID2);
 				}
 				else
 				{
 					// Not full, create new manifold
-					mManifolds.push_back(new ProcessBodyPair_MyManifold { mBaseOffset = mBody1.GetCenterOfMassPosition(), mWorldSpaceNormal = world_space_normal, mPenetrationDepth = inResult.mPenetrationDepth, mSubShapeID1 = inResult.mSubShapeID1, mSubShapeID2 = inResult.mSubShapeID2, mRelativeContactPointsOn1 = new ContactPoints(), mRelativeContactPointsOn2 = new ContactPoints(), mFirstWorldSpaceNormal = world_space_normal });
+					// Perf: constructed in place in the new slot, see sInitManifold
+					sInitManifold(ref mManifolds.emplace_back_uninitialized(), mBody1.GetCenterOfMassPosition(), world_space_normal, inResult.mPenetrationDepth, inResult.mSubShapeID1, inResult.mSubShapeID2);
 					manifold = (int)mManifolds.size() - 1;
 				}
 			}
@@ -2953,11 +2997,27 @@ public class PhysicsSystem : IDisposable
 					);
 		}
 
+		// Perf: assigns every field of { { inBaseOffset, inNormal, inPenetrationDepth, inSubShapeID1, inSubShapeID2, { }, { } }, inNormal }
+		// in place. MyManifold is unmanaged and every field is written, only the contact point storage above size 0 stays uninitialised.
+		private static void sInitManifold(ref ProcessBodyPair_MyManifold outManifold, RVec3 inBaseOffset, Vec3 inNormal, float inPenetrationDepth, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2)
+		{
+			outManifold.mBaseOffset = inBaseOffset;
+			outManifold.mWorldSpaceNormal = inNormal;
+			outManifold.mPenetrationDepth = inPenetrationDepth;
+			outManifold.mSubShapeID1 = inSubShapeID1;
+			outManifold.mSubShapeID2 = inSubShapeID2;
+			outManifold.mRelativeContactPointsOn1.InitUninitialized();
+			outManifold.mRelativeContactPointsOn2.InitUninitialized();
+			outManifold.mFirstWorldSpaceNormal = inNormal;
+		}
+
 		public PhysicsSystem mSystem;
 		public Body mBody1;
 		public Body mBody2;
 		public bool mValidateBodyPair = true;
-		public StaticArray_32<ProcessBodyPair_MyManifold> mManifolds = new StaticArray_32<ProcessBodyPair_MyManifold>();
+		// Perf: no initializer. The memory of a new object is zero, which is the empty state (size 0) the C++ default constructor gives;
+		// `= new StaticArray_32<...>()` would build a 67 KB temporary and copy it into the field.
+		public StaticArray_32<ProcessBodyPair_MyManifold> mManifolds;
 	}
 
 	// Create collector
@@ -3114,7 +3174,8 @@ public class PhysicsSystem : IDisposable
 			{
 				// Version WITH contact manifold reduction
 
-				ProcessBodyPair_ReductionCollideShapeCollector collector = new ProcessBodyPair_ReductionCollideShapeCollector(this, body1, body2);
+				// Perf: reused per-thread instance instead of a new 67 KB object per body pair, see sAcquire
+				ProcessBodyPair_ReductionCollideShapeCollector collector = ProcessBodyPair_ReductionCollideShapeCollector.sAcquire(this, body1, body2);
 
 				// Perform collision detection between the two shapes
 				mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
@@ -3136,8 +3197,16 @@ public class PhysicsSystem : IDisposable
 							);
 
 					// Actually add the contact points to the manager
-					mContactManager.AddContactConstraint(ioContactAllocator, ref link_and_activate_bodies, body_pair_handle, body1, body2, manifold);
+					// Perf: the C++ passes the MyManifold as a reference to its ContactManifold base. MyManifold starts with exactly the
+					// fields of ContactManifold in the same order (both unmanaged, sequential layout), so it is viewed as one in place
+					// instead of being converted into a 2 KB temporary.
+					JPH.Assert(System.Runtime.CompilerServices.Unsafe.ByteOffset(ref System.Runtime.CompilerServices.Unsafe.As<ProcessBodyPair_MyManifold, byte>(ref manifold), ref System.Runtime.CompilerServices.Unsafe.As<ContactPoints, byte>(ref manifold.mRelativeContactPointsOn2))
+						== System.Runtime.CompilerServices.Unsafe.ByteOffset(ref System.Runtime.CompilerServices.Unsafe.As<ProcessBodyPair_MyManifold, byte>(ref manifold), ref System.Runtime.CompilerServices.Unsafe.As<ContactPoints, byte>(ref System.Runtime.CompilerServices.Unsafe.As<ProcessBodyPair_MyManifold, ContactManifold>(ref manifold).mRelativeContactPointsOn2)));
+					mContactManager.AddContactConstraint(ioContactAllocator, ref link_and_activate_bodies, body_pair_handle, body1, body2, System.Runtime.CompilerServices.Unsafe.As<ProcessBodyPair_MyManifold, ContactManifold>(ref manifold));
 				}
+
+				// Perf: end of the C++ collector's scope, see sAcquire
+				collector.Release();
 			}
 			else
 			{
@@ -3155,7 +3224,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// This helper batches up bodies that need to put to sleep to avoid contention on the activation mutex
 	/// </summary>
-	private unsafe class BodiesToSleep : IDisposable
+	private unsafe ref struct BodiesToSleep
 	{
 		public const int cBodiesToSleepSize = 512;
 		public const int cMaxBodiesToPutInBuffer = 128;
@@ -3208,7 +3277,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Called at the end of JobSolveVelocityConstraints to check if bodies need to go to sleep and to update their bounding box in the broadphase
 	/// </summary>
-	private unsafe void CheckSleepAndUpdateBounds(uint32 inIslandIndex, PhysicsUpdateContext ioContext, in PhysicsUpdateContext.Step ioStep, BodiesToSleep ioBodiesToSleep)
+	private unsafe void CheckSleepAndUpdateBounds(uint32 inIslandIndex, PhysicsUpdateContext ioContext, in PhysicsUpdateContext.Step ioStep, ref BodiesToSleep ioBodiesToSleep)
 	{
 		// Get the bodies that belong to this island
 		BodyID* bodies_begin, bodies_end;

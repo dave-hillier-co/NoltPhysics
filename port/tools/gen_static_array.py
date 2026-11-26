@@ -43,7 +43,9 @@ HEADER = """// Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
 // Copying the struct copies the elements and the size (value semantics, as the C++ copy constructor and
 // assignment do). The struct is not safe to modify through a copy: a StaticArray reached through a property,
 // a readonly field or an `in` parameter is a copy, and push_back on it is lost.
-// Elements beyond size() are always default(T), so a reference element is null until it is pushed.
+// When T is or contains a reference type, elements beyond size() are always default(T), so a reference element is
+// null until it is pushed. When T is unmanaged, the parameterless constructor leaves the element storage
+// uninitialised, as the C++ does: elements beyond size() hold unspecified values and are never read.
 // Capacity table (suffix, value, source):
 {table}
 using System;
@@ -72,6 +74,27 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
+
+	/// <summary>Default constructor: size 0</summary>
+	public {name}()
+	{{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}}
 
 	/// <summary>Constructor from initializer list</summary>
 	public {name}(ReadOnlySpan<T> inList)
@@ -103,6 +126,20 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 	{{
 		Assert(mSize < {value});
 		mElements[(int)mSize++] = inElement;
+	}}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < {value});
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}}
 
 	/// <summary>Default construct an element at the back of the array</summary>

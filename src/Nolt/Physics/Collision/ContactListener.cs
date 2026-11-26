@@ -38,6 +38,18 @@ public struct ContactManifold
 	/// <summary>
 	/// Access to the world space contact positions
 	/// </summary>
+	/// <summary>Perf: SwapShapes writing into outManifold (every field) instead of returning a copy; outManifold must not be this</summary>
+	public readonly void SwapShapes(out ContactManifold outManifold)
+	{
+		outManifold.mBaseOffset = mBaseOffset;
+		outManifold.mWorldSpaceNormal = -mWorldSpaceNormal;
+		outManifold.mPenetrationDepth = mPenetrationDepth;
+		outManifold.mSubShapeID1 = mSubShapeID2;
+		outManifold.mSubShapeID2 = mSubShapeID1;
+		outManifold.mRelativeContactPointsOn1 = mRelativeContactPointsOn2;
+		outManifold.mRelativeContactPointsOn2 = mRelativeContactPointsOn1;
+	}
+
 	public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn1[inIndex]; }
 
 	/// <summary>

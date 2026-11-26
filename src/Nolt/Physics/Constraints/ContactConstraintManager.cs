@@ -359,6 +359,8 @@ public class ContactConstraintManager : IDisposable
 		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Dynamic, EMotionType.Dynamic)
 	];
 
+	// Perf: locals are not zeroed on entry; every local is written before it is read and none is stackalloc
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public unsafe void AddContactConstraint(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPair, Body inBody1, Body inBody2, in ContactManifold inManifold)
 	{
 #if JPH_PROFILE_ENABLED
@@ -370,12 +372,16 @@ public class ContactConstraintManager : IDisposable
 		// Swap bodies so that body 1 id < body 2 id
 		ref readonly ContactManifold manifold = ref inManifold;
 		Body body1, body2;
-		ContactManifold temp = new ContactManifold();
+		// Perf: the C++ `ContactManifold temp;` leaves it uninitialised (its arrays empty) and only reads it after the swap below has
+		// written every field. ContactManifold is unmanaged, so it is left uninitialised here too instead of zeroing 2 KB.
+		ContactManifold temp;
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out temp);
 		if (inBody2.GetID() < inBody1.GetID())
 		{
 			body1 = inBody2;
 			body2 = inBody1;
-			temp = inManifold.SwapShapes();
+			// Perf: written through out instead of returned by value (a zeroed temporary and a 2 KB copy)
+			inManifold.SwapShapes(out temp);
 			manifold = ref temp;
 		}
 		else
@@ -1176,13 +1182,17 @@ public class ContactConstraintManager : IDisposable
 		/// </summary>
 		public readonly unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* Find(in SubShapeIDPair inKey, uint64 inKeyHash)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(mIsFinalized);
+#endif
 			return mCachedManifolds.Find(inKey, inKeyHash);
 		}
 
 		public unsafe LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* Create(ContactAllocator ioContactAllocator, in SubShapeIDPair inKey, uint64 inKeyHash, int inNumContactPoints)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
+#endif
 			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = mCachedManifolds.Create(ioContactAllocator, inKey, inKeyHash, CachedManifold.sGetRequiredExtraSize(inNumContactPoints));
 			if (kv == null)
 			{
@@ -1210,7 +1220,9 @@ public class ContactConstraintManager : IDisposable
 
 		public readonly unsafe uint32 ToHandle(LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* inKeyValue)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
+#endif
 			return mCachedManifolds.ToHandle(inKeyValue);
 		}
 
@@ -1227,13 +1239,17 @@ public class ContactConstraintManager : IDisposable
 		/// </summary>
 		public readonly unsafe LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* Find(in BodyPair inKey, uint64 inKeyHash)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(mIsFinalized);
+#endif
 			return mCachedBodyPairs.Find(inKey, inKeyHash);
 		}
 
 		public unsafe LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* Create(ContactAllocator ioContactAllocator, in BodyPair inKey, uint64 inKeyHash)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
+#endif
 			LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* kv = mCachedBodyPairs.Create(ioContactAllocator, inKey, inKeyHash, 0);
 			if (kv == null)
 			{
@@ -1246,7 +1262,9 @@ public class ContactConstraintManager : IDisposable
 
 		public readonly void GetAllBodyPairsSorted(ref List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> outAll)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(mIsFinalized);
+#endif
 			mCachedBodyPairs.GetAllKeyValues(outAll);
 
 			// Sort by key
@@ -1257,7 +1275,9 @@ public class ContactConstraintManager : IDisposable
 
 		public readonly unsafe void GetAllManifoldsSorted(in CachedBodyPair inBodyPair, ref List<LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValuePtr> outAll)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(mIsFinalized);
+#endif
 
 			// Iterate through the attached manifolds
 			for (uint32 handle = inBodyPair.mFirstCachedManifold; handle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle; handle = FromHandle(handle)->GetValue().mNextWithSameBodyPair)
@@ -1326,7 +1346,9 @@ public class ContactConstraintManager : IDisposable
 		/// </summary>
 		public readonly unsafe void SaveState(StateRecorder inStream, StateRecorderFilter? inFilter)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(mIsFinalized);
+#endif
 
 			// Get contents of cache
 			List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr> all_bp = new List<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValuePtr>();
@@ -1411,7 +1433,9 @@ public class ContactConstraintManager : IDisposable
 
 		public unsafe bool RestoreState(in ManifoldCache inReadCache, StateRecorder inStream, StateRecorderFilter? inFilter)
 		{
+#if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
+#endif
 
 			bool success = true;
 

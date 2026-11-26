@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "HullWithConvexScaled.mPoints", "change": "field initializer removed", "why": "new object memory is zero = empty StaticArray (C++ default ctor size 0); the initializer built a 4 KB temporary and copied it", "measured": "small"}

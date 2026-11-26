@@ -172,7 +172,7 @@ public sealed class BoxShape : ConvexShape
 				// Make box out of our half extents
 				AABox box = new AABox(-scaled_half_extent, scaled_half_extent);
 				JPH.Assert(box.IsValid());
-				return new Box(box, 0.0f);
+				return inBuffer.Construct<Box>().Init(box, 0.0f);
 			}
 
 		case ESupportMode.ExcludeConvexRadius:
@@ -183,7 +183,7 @@ public sealed class BoxShape : ConvexShape
 				Vec3 reduced_half_extent = scaled_half_extent - convex_radius3;
 				AABox box = new AABox(-reduced_half_extent, reduced_half_extent);
 				JPH.Assert(box.IsValid());
-				return new Box(box, convex_radius);
+				return inBuffer.Construct<Box>().Init(box, convex_radius);
 			}
 		}
 
@@ -377,12 +377,14 @@ public sealed class BoxShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class Box : Support
 	{
-		public Box(in AABox inBox, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public Box Init(in AABox inBox, float inConvexRadius)
 		{
 			mBox = inBox;
 			mConvexRadius = inConvexRadius;
 			// static_assert(sizeof(Box) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(Box)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

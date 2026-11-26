@@ -92,7 +92,9 @@ public class MotionProperties
 	/// </summary>
 	public Vec3 GetLinearVelocity()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.Read));
+#endif
 		return mLinearVelocity;
 	}
 
@@ -103,7 +105,9 @@ public class MotionProperties
 	/// </summary>
 	public void SetLinearVelocity(Vec3Arg inLinearVelocity)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 		JPH.Assert(inLinearVelocity.Length() <= mMaxLinearVelocity);
 		mLinearVelocity = LockTranslation(inLinearVelocity);
 	}
@@ -124,7 +128,9 @@ public class MotionProperties
 	/// </summary>
 	public Vec3 GetAngularVelocity()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.Read));
+#endif
 		return mAngularVelocity;
 	}
 
@@ -135,7 +141,9 @@ public class MotionProperties
 	/// </summary>
 	public void SetAngularVelocity(Vec3Arg inAngularVelocity)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 		JPH.Assert(inAngularVelocity.Length() <= mMaxAngularVelocity);
 		mAngularVelocity = LockAngular(inAngularVelocity);
 	}
@@ -158,8 +166,12 @@ public class MotionProperties
 	/// </summary>
 	public void MoveKinematic(Vec3Arg inDeltaPosition, QuatArg inDeltaRotation, float inDeltaTime)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.Read));
+#endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedBodyType == EBodyType.RigidBody);
 #endif
@@ -212,7 +224,9 @@ public class MotionProperties
 	/// </summary>
 	public void ClampLinearVelocity()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		float len_sq = mLinearVelocity.LengthSq();
 		JPH.Assert(float.IsFinite(len_sq));
@@ -222,7 +236,9 @@ public class MotionProperties
 
 	public void ClampAngularVelocity()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 
 		float len_sq = mAngularVelocity.LengthSq();
 		JPH.Assert(float.IsFinite(len_sq));
@@ -503,7 +519,9 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void ResetMotion()
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 		mLinearVelocity = mAngularVelocity = Vec3.sZero();
 		mForce = mTorque = new Float3(0, 0, 0);
 	}
@@ -584,7 +602,9 @@ public class MotionProperties
 	public void ApplyLinearVelocityStep(Vec3Arg inLinearVelocity)
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedMotionType == EMotionType.Dynamic);
 #endif
@@ -605,7 +625,9 @@ public class MotionProperties
 	public void ApplyAngularVelocityStep(Vec3Arg inAngularVelocity)
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedMotionType == EMotionType.Dynamic);
 #endif
@@ -629,7 +651,9 @@ public class MotionProperties
 	/// </summary>
 	public void ApplyGyroscopicForceInternal(QuatArg inBodyRotation, float inDeltaTime)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedBodyType == EBodyType.RigidBody);
 #endif
@@ -664,7 +688,9 @@ public class MotionProperties
 	/// </summary>
 	public void ApplyForceTorqueAndDragInternal(QuatArg inBodyRotation, Vec3Arg inGravity, float inDeltaTime)
 	{
+#if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedBodyType == EBodyType.RigidBody);
 #endif

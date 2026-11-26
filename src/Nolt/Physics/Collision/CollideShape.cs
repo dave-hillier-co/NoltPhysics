@@ -15,8 +15,15 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public CollideShapeResult(Vec3Arg inContactPointOn1, Vec3Arg inContactPointOn2, Vec3Arg inPenetrationAxis, float inPenetrationDepth, in SubShapeID inSubShapeID1, in SubShapeID inSubShapeID2, in BodyID inBodyID2)
+	// Perf: the IDs are taken by value (4 byte types, the source's const & has the same meaning): with `in` parameters C# builds the
+	// result in a temporary that the JIT zeroes and then copies (1.1 KB); without them `var r = new CollideShapeResult(...)` is built in place
+	public CollideShapeResult(Vec3Arg inContactPointOn1, Vec3Arg inContactPointOn2, Vec3Arg inPenetrationAxis, float inPenetrationDepth, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2, BodyID inBodyID2)
 	{
+		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are
+		// unmanaged; the face storage is left uninitialised and only the face sizes are set, below.
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
+		mShape1Face.InitUninitialized();
+		mShape2Face.InitUninitialized();
 		mContactPointOn1 = inContactPointOn1;
 		mContactPointOn2 = inContactPointOn2;
 		mPenetrationAxis = inPenetrationAxis;

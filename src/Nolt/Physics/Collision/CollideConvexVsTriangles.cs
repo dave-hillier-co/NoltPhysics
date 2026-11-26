@@ -230,12 +230,19 @@ public struct CollideConvexVsTriangles
 	/// <summary>
 	/// Buffer that holds the support function data excluding convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer mBufferExCvxRadius;
+	internal ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>
 	/// Buffer that holds the support function data including convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer mBufferIncCvxRadius;
+	internal ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+	/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+	public void Dispose()
+	{
+		mBufferIncCvxRadius.Release();
+		mBufferExCvxRadius.Release();
+	}
 
 	/// <summary>
 	/// Actual support function object excluding convex radius

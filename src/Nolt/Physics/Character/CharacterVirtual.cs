@@ -2555,12 +2555,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		{
 			// Get the support function for the shape we're casting
 			ConvexShape convex_shape = (ConvexShape)inShape;
-			ConvexShape.SupportBuffer buffer = new ConvexShape.SupportBuffer();
-			ConvexShape.Support support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, inScale);
+			ConvexShape.SupportBuffer buffer = ConvexShape.SupportBuffer.sFromThreadPool();
+			try
+			{
+				ConvexShape.Support support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, inScale);
 
-			// Cast the shape against the polygon
-			GJKClosestPoint gjk = new GJKClosestPoint();
-			return gjk.CastShape(inStart, inDisplacement, cDefaultCollisionTolerance, ref support, ref inPolygon, ref ioFraction);
+				// Cast the shape against the polygon
+				GJKClosestPoint gjk = new GJKClosestPoint();
+				return gjk.CastShape(inStart, inDisplacement, cDefaultCollisionTolerance, ref support, ref inPolygon, ref ioFraction);
+			}
+			finally
+			{
+				buffer.Release(); // Port: end of scope of the C++ buffer
+			}
 		}
 		else if (inShape.GetSubType() == EShapeSubType.RotatedTranslated)
 		{

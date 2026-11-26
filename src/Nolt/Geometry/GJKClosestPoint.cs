@@ -418,9 +418,9 @@ public class GJKClosestPoint
 	public void GetClosestPointsSimplex(Span<Vec3> outY, Span<Vec3> outP, Span<Vec3> outQ, out uint outNumPoints)
 	{
 		uint size = (uint)(Unsafe.SizeOf<Vec3>() * mNumPoints);
-		mY.AsSpan(0, mNumPoints).CopyTo(outY);
-		mP.AsSpan(0, mNumPoints).CopyTo(outP);
-		mQ.AsSpan(0, mNumPoints).CopyTo(outQ);
+		((ReadOnlySpan<Vec3>)mY).Slice(0, mNumPoints).CopyTo(outY);
+		((ReadOnlySpan<Vec3>)mP).Slice(0, mNumPoints).CopyTo(outP);
+		((ReadOnlySpan<Vec3>)mQ).Slice(0, mNumPoints).CopyTo(outQ);
 		outNumPoints = (uint)mNumPoints;
 	}
 
@@ -774,12 +774,17 @@ public class GJKClosestPoint
 		return true;
 	}
 
+	// Perf: the source's `Vec3 mY[4]` are fixed-size arrays inside the object; they were Vec3[] (three heap arrays per GJKClosestPoint,
+	// which is constructed for every collision test). An inline array keeps them inside the object as in the source.
+	[System.Runtime.CompilerServices.InlineArray(4)]
+	private struct Vec3_Array4 { private Vec3 mElement0; }
+
 	/// <summary>Support points on A - B</summary>
-	private Vec3[] mY = new Vec3[4];
+	private Vec3_Array4 mY;
 	/// <summary>Support point on A</summary>
-	private Vec3[] mP = new Vec3[4];
+	private Vec3_Array4 mP;
 	/// <summary>Support point on B</summary>
-	private Vec3[] mQ = new Vec3[4];
+	private Vec3_Array4 mQ;
 	/// <summary>Number of points in mY, mP and mQ that are valid</summary>
 	private int mNumPoints = 0;
 

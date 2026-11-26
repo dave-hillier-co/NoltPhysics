@@ -143,7 +143,13 @@ public struct CastConvexVsTriangles
 	/// <summary>
 	/// Buffer that holds the support function of the cast shape
 	/// </summary>
-	private ConvexShape.SupportBuffer mSupportBuffer;
+	private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+
+	/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
+	public void Dispose()
+	{
+		mSupportBuffer.Release();
+	}
 
 	/// <summary>
 	/// Support function of the cast shape

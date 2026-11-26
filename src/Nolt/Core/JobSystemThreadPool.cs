@@ -220,7 +220,7 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 			Enqueue(job);
 
 		// Wake up threads
-		mSemaphore.Release((int)Math.Min(inNumJobs, (uint)mThreads.Count));
+		mSemaphore.Release(Math.Min(inNumJobs, (uint)mThreads.Count));
 
 		// Port: the queue holds its own references now, drop the creator's references taken in AllocateJob (see the file header)
 		foreach (Job job in inJobs)
@@ -312,7 +312,7 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 
 			// Wake up all threads so that they can execute and free the jobs that are in the queue
 			if (mThreads.Count != 0)
-				mSemaphore.Release(mThreads.Count);
+				mSemaphore.Release((uint)mThreads.Count);
 
 			Thread.Sleep(TimeSpan.FromTicks(1000)); // 100 microseconds
 		}
@@ -458,7 +458,7 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 
 		// Signal threads that we want to stop and wake them up
 		Volatile.Write(ref mQuit, true);
-		mSemaphore.Release(mThreads.Count);
+		mSemaphore.Release((uint)mThreads.Count);
 
 		// Wait for all threads to finish
 		foreach (Thread t in mThreads)
@@ -496,7 +496,7 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 		while (!Volatile.Read(ref mQuit))
 		{
 			// Wait for jobs
-			mSemaphore.Wait();
+			mSemaphore.Acquire();
 
 			ExecuteJobs();
 		}
@@ -554,7 +554,7 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 	/// <summary>
 	/// Semaphore used to signal worker threads that there is new work
 	/// </summary>
-	private SemaphoreSlim mSemaphore = new SemaphoreSlim(0);
+	private Semaphore mSemaphore = new Semaphore();
 
 	/// <summary>
 	/// Boolean to indicate that we want to stop the job system

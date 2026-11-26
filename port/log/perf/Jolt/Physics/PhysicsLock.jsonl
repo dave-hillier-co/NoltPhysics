@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "class UniqueLock / class SharedLock", "change": "public ref struct UniqueLock<LockType> / SharedLock<LockType> with public void Dispose(); no IDisposable", "why": "SCOPE GUARD rule: only ever `using var` locals; NonCopyable base removed"}

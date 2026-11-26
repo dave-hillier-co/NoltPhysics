@@ -216,16 +216,24 @@ public sealed class SoftBodyShape : Shape
 		if (shape2.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 		CollideConvexVsTriangles collider = new CollideConvexVsTriangles(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), settings, ioCollector);
-		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
+		try
 		{
-			SoftBodySharedSettings.Face f = faces[faceIndex];
-			Vec3 x1 = vertices[(int)f.mVertex[0]].mPosition;
-			Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
-			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
+			for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
+			{
+				SoftBodySharedSettings.Face f = faces[faceIndex];
+				Vec3 x1 = vertices[(int)f.mVertex[0]].mPosition;
+				Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
+				Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-			collider.Collide(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+				collider.Collide(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+			}
+		}
+		finally
+		{
+			collider.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
 		}
 	}
+
 	internal static void sCollideSphereVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
@@ -264,16 +272,24 @@ public sealed class SoftBodyShape : Shape
 		if (shape.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
 		CastConvexVsTriangles caster = new CastConvexVsTriangles(inShapeCast, settings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
-		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
+		try
 		{
-			SoftBodySharedSettings.Face f = faces[faceIndex];
-			Vec3 x1 = vertices[(int)f.mVertex[0]].mPosition;
-			Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
-			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
+			for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
+			{
+				SoftBodySharedSettings.Face f = faces[faceIndex];
+				Vec3 x1 = vertices[(int)f.mVertex[0]].mPosition;
+				Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
+				Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-			caster.Cast(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+				caster.Cast(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+			}
+		}
+		finally
+		{
+			caster.Dispose(); // Port: end of scope of the C++ object and its SupportBuffer
 		}
 	}
+
 	internal static void sCastSphereVsSoftBody(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);

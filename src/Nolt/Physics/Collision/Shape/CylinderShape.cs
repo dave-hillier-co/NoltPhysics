@@ -290,10 +290,10 @@ public sealed class CylinderShape : ConvexShape
 		{
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
-			return new Cylinder(scaled_half_height, scaled_radius, 0.0f);
+			return inBuffer.Construct<Cylinder>().Init(scaled_half_height, scaled_radius, 0.0f);
 
 		case ESupportMode.ExcludeConvexRadius:
-			return new Cylinder(scaled_half_height - scaled_convex_radius, scaled_radius - scaled_convex_radius, scaled_convex_radius);
+			return inBuffer.Construct<Cylinder>().Init(scaled_half_height - scaled_convex_radius, scaled_radius - scaled_convex_radius, scaled_convex_radius);
 		}
 
 		JPH.Assert(false);
@@ -472,7 +472,8 @@ public sealed class CylinderShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class Cylinder : Support
 	{
-		public Cylinder(float inHalfHeight, float inRadius, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public Cylinder Init(float inHalfHeight, float inRadius, float inConvexRadius)
 		{
 			mHalfHeight = inHalfHeight;
 			mRadius = inRadius;
@@ -480,6 +481,7 @@ public sealed class CylinderShape : ConvexShape
 
 			// static_assert(sizeof(Cylinder) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(Cylinder)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

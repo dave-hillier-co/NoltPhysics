@@ -311,10 +311,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 		{
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
-			return new TaperedCylinder(top, bottom, top_radius, bottom_radius, 0.0f);
+			return inBuffer.Construct<TaperedCylinder>().Init(top, bottom, top_radius, bottom_radius, 0.0f);
 
 		case ESupportMode.ExcludeConvexRadius:
-			return new TaperedCylinder(top - convex_radius, bottom + convex_radius, top_radius - convex_radius, bottom_radius - convex_radius, convex_radius);
+			return inBuffer.Construct<TaperedCylinder>().Init(top - convex_radius, bottom + convex_radius, top_radius - convex_radius, bottom_radius - convex_radius, convex_radius);
 		}
 
 		JPH.Assert(false);
@@ -644,7 +644,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class TaperedCylinder : Support
 	{
-		public TaperedCylinder(float inTop, float inBottom, float inTopRadius, float inBottomRadius, float inConvexRadius)
+		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
+		public TaperedCylinder Init(float inTop, float inBottom, float inTopRadius, float inBottomRadius, float inConvexRadius)
 		{
 			mTop = inTop;
 			mBottom = inBottom;
@@ -653,6 +654,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			mConvexRadius = inConvexRadius;
 			// static_assert(sizeof(TaperedCylinder) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TaperedCylinder)));
+			return this;
 		}
 
 		public override Vec3 GetSupport(Vec3Arg inDirection)

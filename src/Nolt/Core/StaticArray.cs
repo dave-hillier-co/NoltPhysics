@@ -8,7 +8,9 @@
 // Copying the struct copies the elements and the size (value semantics, as the C++ copy constructor and
 // assignment do). The struct is not safe to modify through a copy: a StaticArray reached through a property,
 // a readonly field or an `in` parameter is a copy, and push_back on it is lost.
-// Elements beyond size() are always default(T), so a reference element is null until it is pushed.
+// When T is or contains a reference type, elements beyond size() are always default(T), so a reference element is
+// null until it is pushed. When T is unmanaged, the parameterless constructor leaves the element storage
+// uninitialised, as the C++ does: elements beyond size() hold unspecified values and are never read.
 // Capacity table (suffix, value, source):
 //   StaticArray_3                            3  Jolt/Physics/Collision/Shape/GetTrianglesContext.h:241
 //   StaticArray_4                            4  Jolt/Core/RTTI.h:194
@@ -51,6 +53,27 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_3()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_3(ReadOnlySpan<T> inList)
 	{
@@ -81,6 +104,20 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 	{
 		Assert(mSize < 3);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 3);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -427,6 +464,27 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_4()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_4(ReadOnlySpan<T> inList)
 	{
@@ -457,6 +515,20 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 	{
 		Assert(mSize < 4);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 4);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -803,6 +875,27 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_10()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_10(ReadOnlySpan<T> inList)
 	{
@@ -833,6 +926,20 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 	{
 		Assert(mSize < 10);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 10);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -1179,6 +1286,27 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_32()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_32(ReadOnlySpan<T> inList)
 	{
@@ -1209,6 +1337,20 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 	{
 		Assert(mSize < 32);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 32);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -1555,6 +1697,27 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_64()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_64(ReadOnlySpan<T> inList)
 	{
@@ -1585,6 +1748,20 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 	{
 		Assert(mSize < 64);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 64);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -1931,6 +2108,27 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_96()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_96(ReadOnlySpan<T> inList)
 	{
@@ -1961,6 +2159,20 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 	{
 		Assert(mSize < 96);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 96);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -2307,6 +2519,27 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_192()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_192(ReadOnlySpan<T> inList)
 	{
@@ -2337,6 +2570,20 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 	{
 		Assert(mSize < 192);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 192);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -2683,6 +2930,27 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_384()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_384(ReadOnlySpan<T> inList)
 	{
@@ -2713,6 +2981,20 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 	{
 		Assert(mSize < 384);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 384);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -3059,6 +3341,27 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_1026()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_1026(ReadOnlySpan<T> inList)
 	{
@@ -3089,6 +3392,20 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 	{
 		Assert(mSize < 1026);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 1026);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -3435,6 +3752,27 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxTriangles()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxTriangles(ReadOnlySpan<T> inList)
 	{
@@ -3465,6 +3803,20 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 	{
 		Assert(mSize < 256);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 256);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -3811,6 +4163,27 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxPoints()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxPoints(ReadOnlySpan<T> inList)
 	{
@@ -3841,6 +4214,20 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 	{
 		Assert(mSize < 128);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 128);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -4187,6 +4574,27 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxEdgeLength()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxEdgeLength(ReadOnlySpan<T> inList)
 	{
@@ -4217,6 +4625,20 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 	{
 		Assert(mSize < 128);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 128);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -4563,6 +4985,27 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxPhysicsJobs()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxPhysicsJobs(ReadOnlySpan<T> inList)
 	{
@@ -4593,6 +5036,20 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 	{
 		Assert(mSize < 2048);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 2048);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -4939,6 +5396,27 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxConcurrency()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxConcurrency(ReadOnlySpan<T> inList)
 	{
@@ -4969,6 +5447,20 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 	{
 		Assert(mSize < 32);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 32);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -5315,6 +5807,27 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_cMaxPointsInHull()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_cMaxPointsInHull(ReadOnlySpan<T> inList)
 	{
@@ -5345,6 +5858,20 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 	{
 		Assert(mSize < 256);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 256);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
@@ -5691,6 +6218,27 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
 	private Buffer mElements;
 
+	/// <summary>Default constructor: size 0</summary>
+	public StaticArray_ContactPoints_Capacity()
+	{
+		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
+		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
+		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		Unsafe.SkipInit(out this);
+		InitUninitialized();
+	}
+
+	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
+	public void InitUninitialized()
+	{
+		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
+		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = default;
+		else
+			mSize = 0;
+	}
+
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray_ContactPoints_Capacity(ReadOnlySpan<T> inList)
 	{
@@ -5721,6 +6269,20 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 	{
 		Assert(mSize < 64);
 		mElements[(int)mSize++] = inElement;
+	}
+
+	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
+	[UnscopedRef]
+	public ref T emplace_back_uninitialized()
+	{
+		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
+		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
+		// cleared first so the GC never sees garbage.
+		Assert(mSize < 64);
+		ref T element = ref mElements[(int)mSize++];
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			element = default!;
+		return ref element;
 	}
 
 	/// <summary>Default construct an element at the back of the array</summary>
