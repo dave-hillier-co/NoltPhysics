@@ -90,9 +90,9 @@ public struct Vec3
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			Vector64<uint> xy = Vector64.Create((uint64)BitCast<uint32, float>(inX) | ((uint64)BitCast<uint32, float>(inY) << 32)).AsUInt32();
-			Vector64<uint> zz = AdvSimd.DuplicateToVector64(inZ).AsUInt32();
-			mValue = Vector128.Create(xy, zz).AsSingle();
+			// Perf: the source packs x and y in an integer register (vcreate_u32 of the bit patterns, then vcombine_u32), which
+			// clang compiles to lane inserts and the JIT compiles literally; Vector128.Create puts the same bits in the same lanes
+			mValue = Vector128.Create(inX, inY, inZ, inZ); // Assure Z and W are the same
 		}
 		else
 		{
@@ -904,7 +904,7 @@ public struct Vec3
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			return new Vec3(mValue.GetElement((int)SwizzleX), mValue.GetElement((int)SwizzleY), mValue.GetElement((int)SwizzleZ));
+			return Vector128.Shuffle(mValue, Vector128.Create((int)SwizzleX, (int)SwizzleY, (int)SwizzleZ, (int)SwizzleZ));
 		}
 		else
 		{
@@ -1049,9 +1049,12 @@ public struct Vec3
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			return new Vec3(mValue.GetElement(1) * inV2.mValue.GetElement(2) - mValue.GetElement(2) * inV2.mValue.GetElement(1),
-							mValue.GetElement(2) * inV2.mValue.GetElement(0) - mValue.GetElement(0) * inV2.mValue.GetElement(2),
-							mValue.GetElement(0) * inV2.mValue.GetElement(1) - mValue.GetElement(1) * inV2.mValue.GetElement(0));
+			Vector128<float> t1 = Vector128.Shuffle(inV2.mValue, Vector128.Create(1, 2, 0, 0)); // Assure Z and W are the same
+			t1 = AdvSimd.Multiply(t1, mValue);
+			Vector128<float> t2 = Vector128.Shuffle(mValue, Vector128.Create(1, 2, 0, 0)); // Assure Z and W are the same
+			t2 = AdvSimd.Multiply(t2, inV2.mValue);
+			Vector128<float> t3 = AdvSimd.Subtract(t1, t2);
+			return Vector128.Shuffle(t3, Vector128.Create(1, 2, 0, 0)); // Assure Z and W are the same
 		}
 		else
 		{
@@ -1148,7 +1151,8 @@ public struct Vec3
 		{
 			Vector128<float> mul = AdvSimd.Multiply(mValue, mValue);
 			mul = AdvSimd.Insert(mul, 3, 0.0f);
-			Vector128<float> len_sq = AdvSimd.DuplicateToVector128((mul.GetElement(0) + mul.GetElement(1)) + (mul.GetElement(2) + mul.GetElement(3)));
+			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(mul, mul); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
+			Vector128<float> len_sq = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar());
 			Vector128<uint> is_zero = AdvSimd.CompareLessThanOrEqual(len_sq, AdvSimd.DuplicateToVector128(FLT_MIN)).AsUInt32();
 			return AdvSimd.BitwiseSelect(is_zero.AsSingle(), inZeroValue.mValue, AdvSimd.Arm64.Divide(mValue, AdvSimd.Arm64.Sqrt(len_sq)));
 		}
@@ -1273,7 +1277,8 @@ public struct Vec3
 		else if (AdvSimd.IsSupported)
 		{
 			Vector128<float> v = AdvSimd.Insert(mValue, 3, 0.0f);
-			return (v.GetElement(0) + v.GetElement(1)) + (v.GetElement(2) + v.GetElement(3));
+			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(v, v); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
+			return AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar();
 		}
 		else
 		{

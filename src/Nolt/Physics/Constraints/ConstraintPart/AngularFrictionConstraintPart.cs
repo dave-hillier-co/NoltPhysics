@@ -171,6 +171,9 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::SolveVelocityConstraint
+	// Perf: inlined, as clang does: the caller passes its velocity locals by reference, and an out-of-line call makes them
+	// address-exposed, so the caller's whole solve loop reads and writes them through memory
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(ref Vec3 ioAngularVelocity1, ref Vec3 ioAngularVelocity2, Vec3Arg inWorldSpaceAxis, float inMinLambda, float inMaxLambda, EMotionType Type1, EMotionType Type2)
 	{
 		float jv = 0.0f;

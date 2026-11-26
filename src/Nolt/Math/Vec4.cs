@@ -69,9 +69,9 @@ public struct Vec4
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			Vector64<uint> xy = Vector64.Create((ulong)BitCast<uint32, float>(inX) | ((ulong)BitCast<uint32, float>(inY) << 32)).AsUInt32();
-			Vector64<uint> zw = Vector64.Create((ulong)BitCast<uint32, float>(inZ) | ((ulong)BitCast<uint32, float>(inW) << 32)).AsUInt32();
-			mValue = Vector128.Create(xy, zw).AsSingle();
+			// Perf: the source packs the lanes in integer registers (vcreate_u32 of the bit patterns, then vcombine_u32), which
+			// clang compiles to lane inserts and the JIT compiles literally; Vector128.Create puts the same bits in the same lanes
+			mValue = Vector128.Create(inX, inY, inZ, inW);
 		}
 		else
 		{
@@ -841,7 +841,7 @@ public struct Vec4
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			return new Vec4(Vector128.Create(mValue.GetElement((int)SwizzleX), mValue.GetElement((int)SwizzleY), mValue.GetElement((int)SwizzleZ), mValue.GetElement((int)SwizzleW)));
+			return new Vec4(Vector128.Shuffle(mValue, Vector128.Create((int)SwizzleX, (int)SwizzleY, (int)SwizzleZ, (int)SwizzleW)));
 		}
 		else
 		{

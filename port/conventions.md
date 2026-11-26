@@ -326,6 +326,51 @@ Jolt names parameters by direction, which fixes the C# passing mode:
 - Containers, locks, atomics, strings and smart pointers follow the type map entries in the brief
   exactly. Never choose a platform type yourself.
 
+## 10a. Cost: what the source does on the stack stays off the heap
+
+The source's cost model is part of its behaviour. A translation that allocates where the source
+does not is correct and several times slower. Each rule below is triggered by what the source
+text says, not by a judgment about which code is hot. Allocation in itself is not a defect: a
+small object created once per call outside a loop is fine. These rules are about objects that are
+large, or created inside a loop or in a function the source calls per body pair, per contact or
+per query. Section 4 (mixin, scope guard) and section 10 (placement new, per-call class locals)
+hold the rules about kinds and lifetimes; these are the rest.
+
+- A local of a struct kind that the source declares without an initialiser and then fills
+  (`ContactManifold manifold;`) is declared without `new`: `Unsafe.SkipInit(out manifold)` when
+  the type holds no references, and the enclosing method is `[SkipLocalsInit]`. Never write
+  `= new T()` for it: the JIT zeroes the whole value, and for a type holding a `StaticArray` that
+  is kilobytes per call. A type that holds references is always zeroed; test with
+  `RuntimeHelpers.IsReferenceOrContainsReferences<T>()` in generic code.
+- A struct the source constructs directly in its destination (`mHits.emplace_back(...)`, a
+  return value, a member initialised in a constructor) is built in place: write through the
+  destination's `ref`, or through an `out` parameter. Do not build a temporary and copy it.
+- A struct constructor does not take `in` or `ref` parameters when it is used to initialise a
+  local: C# builds the value in a zeroed temporary and copies it. Use an `Init` method on the
+  declared local, or `out`.
+- A field of a class is not given `= new BigStruct()` when the source default-constructs it to
+  nothing: a new object's memory is already zero. (This does not relax the default construction
+  rule of section 6: a member whose source constructor sets non-zero state is still constructed.)
+- A fixed-size array member or local (`T m[N]`) is an `[InlineArray(N)]` struct or a
+  `stackalloc`, never a `T[]`.
+- A buffer the source declares only so that something can be placement-constructed into it
+  follows the placement new rule of section 10; it is never a managed byte array.
+- A lambda the source passes as a template argument to an algorithm (`QuickSort(b, e, [..]{..})`)
+  is a struct implementing the algorithm's comparer or visitor interface, passed as a generic
+  argument (contract `Less`). A delegate is an indirect call per use and a capturing lambda
+  allocates per call.
+- A library type the source implements with an atomic fast path keeps that algorithm: check the
+  type map before substituting a platform type, and when the platform type takes a lock on a
+  path the source keeps lock-free (`SemaphoreSlim.Release`), port the source's own algorithm.
+- `inline` on a function is dropped, and `JPH_INLINE` is `AggressiveInlining`. Do not add
+  inlining attributes beyond that: forcing mid-sized functions into large callers measured slower.
+  The one exception: a small function that takes a caller's local by `ref` and is called inside
+  a loop is marked `AggressiveInlining`, because otherwise that local lives in memory for the
+  whole caller.
+- Generic code never writes `new T()` for a struct type parameter: it compiles to
+  `Activator.CreateInstance<T>()` and a copy. Construct the value where the type is known and
+  pass it in, or use `default` when the source's constructor sets nothing.
+
 ## 11. SIMD storage and dispatch
 
 Storage of the math types is fixed here because every unit must agree on it:
@@ -371,6 +416,20 @@ Storage of the math types is fixed here because every unit must agree on it:
 - An intrinsic with no direct method is `PORT-TODO(intrinsic)` with the scalar branch's arithmetic
   as the body. Never approximate an intrinsic with a different one.
 - The scalar branch is translated exactly; it is the reference for the other two.
+
+### Keeping the whole-vector idiom
+
+A SIMD branch translates each source intrinsic to one whole-vector operation. It never becomes
+per-lane `GetElement`/`WithElement` or scalar arithmetic, which costs several times as much:
+
+- lanes packed with `vcreate`/`vcombine`, or `_mm_set_ps`, are `Vector128.Create(lanes)`;
+- `JPH_NEON_SHUFFLE_F32x4(v, v, i...)` and `_mm_shuffle_ps(v, v, ...)` are
+  `Vector128.Shuffle(v, Vector128.Create(i...))`;
+- `vaddvq_f32` is `AdvSimd.Arm64.AddPairwise` applied twice (same order of additions).
+
+A fixed array member of a SIMD math type (`Vec4 mCol[4]`) is named fields with a `ref` indexer
+over `Unsafe.Add`, not an `[InlineArray]`: with an inline array every local of the type is kept
+in memory instead of registers.
 
 ## 12. Conditional compilation that survives
 

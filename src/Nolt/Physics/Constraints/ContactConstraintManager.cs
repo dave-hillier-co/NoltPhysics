@@ -479,25 +479,7 @@ public class ContactConstraintManager : IDisposable
 		using var profile = new ProfileMeasurement("SortContacts");
 #endif
 
-		QuickSort(ioConstraintOffsetBegin, 0, ioConstraintOffsetBegin.Length, (uint32 inLHS, uint32 inRHS) => {
-			ref ContactConstraint lhs = ref mConstraints[inLHS];
-			ref ContactConstraint rhs = ref mConstraints[inRHS];
-
-			// Most of the time the sort key will be different so we sort on that
-			if (lhs.mSortKey != rhs.mSortKey)
-				return lhs.mSortKey < rhs.mSortKey;
-
-			// If they're equal we use the IDs of body 1 to order
-			if (lhs.mBody1 != rhs.mBody1)
-				return lhs.mBody1.GetID() < rhs.mBody1.GetID();
-
-			// If they're still equal we use the IDs of body 2 to order
-			if (lhs.mBody2 != rhs.mBody2)
-				return lhs.mBody2.GetID() < rhs.mBody2.GetID();
-
-			JPH.Assert(inLHS == inRHS, "Hash collision, ordering will be inconsistent");
-			return false;
-		});
+		QuickSort(ioConstraintOffsetBegin, 0, ioConstraintOffsetBegin.Length, new SortContacts_Less(mConstraints));
 	}
 
 	/// <summary>
@@ -1193,7 +1175,9 @@ public class ContactConstraintManager : IDisposable
 #if JPH_ENABLE_ASSERTS
 			JPH.Assert(!mIsFinalized);
 #endif
-			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = mCachedManifolds.Create(ioContactAllocator, inKey, inKeyHash, CachedManifold.sGetRequiredExtraSize(inNumContactPoints));
+			// Perf: the value is constructed here, where its type is known; the generic overload's new Value() is a call to
+			// Activator.CreateInstance<CachedManifold> and a copy, because CachedManifold has a parameterless constructor
+			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = mCachedManifolds.Create(ioContactAllocator, inKey, inKeyHash, CachedManifold.sGetRequiredExtraSize(inNumContactPoints), new CachedManifold());
 			if (kv == null)
 			{
 				ioContactAllocator.mErrors |= EPhysicsUpdateError.ManifoldCacheFull;
@@ -2763,4 +2747,33 @@ public class ContactConstraintManager : IDisposable
 	/// Context used for this physics update
 	/// </summary>
 	private PhysicsUpdateContext mUpdateContext;
+
+	// The lambda of SortContacts, as a struct so that QuickSort is compiled for it (see ILess)
+	private readonly struct SortContacts_Less : ILess<uint32>
+	{
+		private readonly ContactConstraint[] mConstraints;
+		public SortContacts_Less(ContactConstraint[] inConstraints) { mConstraints = inConstraints; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(uint32 inLHS, uint32 inRHS)
+		{
+			ref ContactConstraint lhs = ref mConstraints[inLHS];
+			ref ContactConstraint rhs = ref mConstraints[inRHS];
+
+			// Most of the time the sort key will be different so we sort on that
+			if (lhs.mSortKey != rhs.mSortKey)
+				return lhs.mSortKey < rhs.mSortKey;
+
+			// If they're equal we use the IDs of body 1 to order
+			if (lhs.mBody1 != rhs.mBody1)
+				return lhs.mBody1.GetID() < rhs.mBody1.GetID();
+
+			// If they're still equal we use the IDs of body 2 to order
+			if (lhs.mBody2 != rhs.mBody2)
+				return lhs.mBody2.GetID() < rhs.mBody2.GetID();
+
+			JPH.Assert(inLHS == inRHS, "Hash collision, ordering will be inconsistent");
+			return false;
+		}
+	}
 }

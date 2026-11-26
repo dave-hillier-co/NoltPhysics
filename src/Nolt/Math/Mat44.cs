@@ -909,7 +909,8 @@ public struct Mat44
 			minor3 = AdvSimd.Add(AdvSimd.Multiply(row1, tmp1), minor3);
 
 			Vector128<float> det = AdvSimd.Multiply(row0, minor0);
-			det = AdvSimd.DuplicateToVector128((det.GetElement(0) + det.GetElement(1)) + (det.GetElement(2) + det.GetElement(3)));
+			Vector128<float> det_pairs = AdvSimd.Arm64.AddPairwise(det, det); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
+			det = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(det_pairs, det_pairs).ToScalar());
 			det = AdvSimd.Arm64.Divide(AdvSimd.DuplicateToVector128(1.0f), det);
 
 			Mat44 result = new Mat44();
@@ -1239,8 +1240,24 @@ public struct Mat44
 		return writer.ToString();
 	}
 
-	[System.Runtime.CompilerServices.InlineArray(4)]
-	public struct mCol_Array { private Vec4 mElement0; }
+	// Perf: four named fields rather than [InlineArray(4)], same layout. An inline array is reached only through its element
+	// reference helper, so the JIT keeps every Mat44 local in memory; named fields indexed by a constant fold to field accesses
+	// and a local can live in registers, as the source's Vec4 mCol[4] does.
+	public struct mCol_Array
+	{
+		private Vec4 mElement0, mElement1, mElement2, mElement3;
+
+		[System.Diagnostics.CodeAnalysis.UnscopedRef]
+		public ref Vec4 this[int inIndex]
+		{
+			[MethodImpl(MethodImplOptions.AggressiveInlining)]
+			get
+			{
+				JPH.Assert((uint)inIndex < 4);
+				return ref Unsafe.Add(ref mElement0, inIndex);
+			}
+		}
+	}
 	internal mCol_Array mCol;												// Column
 }
 
