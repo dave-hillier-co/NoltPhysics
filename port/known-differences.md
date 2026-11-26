@@ -3,6 +3,12 @@
 Places where the port's results are known to differ from Jolt's, with the cause and what fixing
 it would take. Each is a deliberate or accepted difference, not an open defect.
 
+Matching C++ bit for bit is not a goal in itself. The scene hashes matter as a self-consistency
+check: the port must give the same result on every platform and the same result as its own
+previous build unless a change means to alter it. The port may depart from Jolt's results on
+purpose, for example to simplify the code; each such departure is recorded here, and the expected
+hashes in [performance.md](performance.md) are updated with it.
+
 ## CharacterVirtual's final hash differs from the C++ hash
 
 **What differs.** The PerformanceTest CharacterVirtual scene ends with hash `0xcadf9c8214a36495`

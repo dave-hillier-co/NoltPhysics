@@ -10,9 +10,13 @@ the rules each optimisation turned into are in [conventions.md](conventions.md),
 - **Native AOT is the target.** The library is for games, so the figure that counts is a Native
   AOT build. Profile and iterate under the JIT if it is quicker, but every kept change and every
   comparison with C++ is validated on AOT.
-- **Results must not change.** Every optimisation keeps the final-state hash of every scene
-  identical. No reordering of floating-point operations, no fused multiply-add, no `Math.Min`/`Max`
-  in place of the source's comparisons.
+- **Results must not change by accident.** The final-state hash of each scene is a check of the
+  port against its own previous build: a change that is not meant to alter the simulation keeps
+  every hash identical. So no reordering of floating-point operations, no fused multiply-add, no
+  `Math.Min`/`Max` in place of the source's comparisons, unless that is the point of the change.
+  Departing from the C++ results is allowed when it is deliberate (for example to simplify the
+  code): record the departure in [known-differences.md](known-differences.md) and update the
+  expected hashes below in the same commit.
 - **Small gains count.** The remaining gap is spread over many functions, so a 1% improvement is
   worth keeping. Use a measurement that can resolve 1% rather than a high threshold.
 - **Prefer rules to one-off tuning.** A change that is an instance of a general rule goes into the
@@ -29,7 +33,8 @@ the rules each optimisation turned into are in [conventions.md](conventions.md),
 `-s=<Scene> -t=<threads> -q=Discrete -i=<steps>`. Scenes that load assets need
 `JOLT_ASSETS=<path to JoltPhysics>/Assets`.
 
-Expected hashes, `-q=Discrete`, any thread count:
+Expected hashes of the port, `-q=Discrete`, any thread count. These are the port's own
+reference values; where one no longer equals the C++ value, known-differences.md says why.
 
 | Scene | Hash |
 |---|---|
