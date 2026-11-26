@@ -529,7 +529,10 @@
     "const RTTI * and RTTI & become System.Type. Always write System.Type in full: the source uses Type as a template parameter and alias name.",
     "DynamicCast<T>(o) is o as T. StaticCast<T>(o) is (T)o. IsType(o, JPH_RTTI(T)) is o.GetType() == typeof(T). IsKindOf(o, JPH_RTTI(T)) is o is T.",
     "A field registered for serialization carries [Serialize(order)] or [Serialize(order, \"alias\")]; see the JPH_ADD_ATTRIBUTE macro rule. The order is the position of the registration line, which is the order the source writes fields in.",
-    "Factory stays a translated unit; it registers and looks up System.Type by name and by PortRTTI.GetHash."
+    "Factory stays a translated unit; it registers and looks up System.Type by name and by PortRTTI.GetHash.",
+    "rtti->CreateObject() is PortRTTI.CreateObject(rtti); never Activator.CreateInstance.",
+    "JPH_IMPLEMENT_SERIALIZABLE_*(X) in a library unit adds Declare<X>() to src/Nolt/Port/PortRTTIDeclarations.cs, plus Declare for every base class and held struct or class, and DeclareInlineArray for each inline array a [Serialize] field uses; in a test unit the test class's static constructor makes those calls. Declare is generic and carries DynamicallyAccessedMembers, which is what keeps the fields and constructors under trimming. Factory.Register accepts only declared types.",
+    "Field order comes from [Serialize]; the members of a flattened struct are ordered by their position in GetFields."
    ],
    "hazards": [
     "Reflection does not promise field order. Serialization order comes only from the [Serialize] index, never from declaration order.",
@@ -583,7 +586,8 @@
     "Hash<T> { } (x), Hash<T>()(x) and a Hash<T> object called as hasher(x) all become Hash(x); write the type argument only where the source's T differs from the argument's type: Hash<uint32>(v).",
     "For a type of this port that has GetHash(), x.GetHash() is the same value; write whichever the source wrote.",
     "HashCombine(seed, x) is HashCombine(ref seed, x). HashCombineArgs(a, b, ...) is unchanged.",
-    "HashBytes(&v, sizeof(v)) is HashBytes(in v). HashBytes(pointer, count) on a byte buffer is HashBytes(span). HashString(s) takes a string."
+    "HashBytes(&v, sizeof(v)) is HashBytes(in v). HashBytes(pointer, count) on a byte buffer is HashBytes(span). HashString(s) takes a string.",
+    "The fallback Hash<T> calls IHashable.GetHash(): a type hashed through Hash<T> without a specialisation implements IHashable. No reflection: the library must be Native AOT safe."
    ],
    "hazards": [
     "HashBytes(in v) hashes the C# struct's bytes: the struct needs the same field order and no padding as the source for the value to match.",
@@ -683,7 +687,8 @@
     "It is a struct: pass it by ref or in like any struct kind, and never copy it out of a field to modify it.",
     "A type that derives from a StaticArray in the source holds it instead as a field named mBase of that type, and each inherited member the unit uses is called on mBase; mark the type declaration PORT-TODO(type) once.",
     "size() and capacity() return uint as in the source; the indexer, at, resize and erase accept int or uint.",
-    "Two capacities with the same value are still different types: keep the capacity name the source writes."
+    "Two capacities with the same value are still different types: keep the capacity name the source writes.",
+    "It implements IHashable and the non-generic IStaticArray (used by the object stream instead of reflection)."
    ],
    "hazards": [
     "Writing through a copy: a StaticArray reached through a property, a readonly field or an `in` parameter is a copy, and push_back on it is lost.",

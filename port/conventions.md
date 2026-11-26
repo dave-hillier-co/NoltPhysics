@@ -197,11 +197,12 @@ Jolt names parameters by direction, which fixes the C# passing mode:
   `public static implicit operator T(Arg v) => new T(v);`.
 - Operators map one to one. A member operator's implicit left operand becomes a first parameter
   named `inLHS`. `operator ==` and `!=` are both emitted, plus `Equals(object)` and
-  `GetHashCode()`. The hash calls the type's Jolt hash function if the unit defines one; otherwise
+  `GetHashCode()`. A type with a `uint64 GetHash()` member implements `IHashable`, which is how
+  `Hash<T>` reaches it (no reflection). The hash calls the type's Jolt hash function if the unit defines one; otherwise
   it is `throw new NotSupportedException();` with no marker, since a type without a hash is never
   used as a key in the source. `operator []` becomes an indexer, returning `ref` when the source returns a
   reference. Where the source declares a const and a non-const `operator []`, declare only the
-  ref-returning one and keep the other as a comment. `operator ()` becomes a method named `Invoke`, except on a
+  ref-returning one, marked `readonly`, and keep the other as a comment. `operator ()` becomes a method named `Invoke`, except on a
   type that is indexed with it (`m(row, column)`), where it is an indexer with the same parameters:
   `m(r, c)` is `m[r, c]`.
 - C# requires comparison operators in pairs. Where the source declares `<` without `>` (or `<=`
@@ -227,6 +228,20 @@ Jolt names parameters by direction, which fixes the C# passing mode:
   attributes, `alignas`, `inline`, `constexpr` on functions, `noexcept`, `explicit`, `mutable`.
 - Bit fields become a private backing integer with properties that mask and shift, same widths and
   order.
+
+### Native AOT
+
+The library must work under Native AOT with trimming, and builds with `IsAotCompatible` and no
+IL warnings. So nothing in it finds members or creates types at run time:
+
+- never `Activator.CreateInstance`, `Type.GetMethod`/`GetField`/`GetProperty` by name,
+  `MakeGenericType`/`MakeGenericMethod`, `System.Linq.Expressions` or `Reflection.Emit`;
+- `rtti->CreateObject()` is `PortRTTI.CreateObject(rtti)`;
+- `JPH_IMPLEMENT_SERIALIZABLE_*(X)` in a library unit adds `Declare<X>()` to
+  `src/Nolt/Port/PortRTTIDeclarations.cs`, plus a `Declare` for every base class and every struct
+  or class it holds, and `DeclareInlineArray<...>()` for each inline array a serialised field
+  uses. In a test unit the test class's static constructor makes those calls. Registration with
+  the factory accepts only declared types.
 
 ## 7. Types and literals
 
