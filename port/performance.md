@@ -45,7 +45,7 @@ Expected hashes, `-q=Discrete`, any thread count:
 
 The C++ output for the scenes it could run is in `port/reference/PerformanceTest.txt`. The two
 Ragdoll hashes come from the port (the C++ reference run could not load the ragdoll); CharacterVirtual's port hash differs
-from the C++ hash, which is unexplained.
+from the C++ hash because of hash map iteration order; see [known-differences.md](known-differences.md).
 
 Pyramid and ConvexVsMesh at one thread, 500 steps, are the standard pair: each takes a few
 seconds and between them they cover the solver, the contact cache, convex and mesh collision.
