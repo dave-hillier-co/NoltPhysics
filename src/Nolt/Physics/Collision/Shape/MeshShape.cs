@@ -1193,7 +1193,7 @@ public sealed class MeshShape : Shape
 	private const int MaxTrianglesPerLeaf = 1 << NumTriangleBits;					// Number of triangles that are stored max per leaf aabb node
 
 	// A struct to hold the two vertex indices of an edge
-	private struct sFindActiveEdges_Edge
+	private struct sFindActiveEdges_Edge : IHashable
 	{
 		public sFindActiveEdges_Edge(int inIdx1, int inIdx2)
 		{

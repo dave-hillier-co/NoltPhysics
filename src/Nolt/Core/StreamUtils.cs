@@ -29,7 +29,7 @@ public static partial class StreamUtils
 		}
 
 		// Construct and read the data of the type
-		Type @object = (Type)Activator.CreateInstance(rtti);
+		Type @object = (Type)PortRTTI.CreateObject(rtti);
 		inRestoreBinaryStateFunction(@object, inStream);
 		if (inStream.IsEOF() || inStream.IsFailed())
 		{

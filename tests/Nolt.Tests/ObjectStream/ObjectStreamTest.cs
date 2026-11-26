@@ -158,6 +158,14 @@ internal class TestSerializable : TestSerializableBase
 
 public class ObjectStreamTest
 {
+	// JPH_IMPLEMENT_SERIALIZABLE_VIRTUAL(TestSerializableBase), (TestSerializableBase2) and (TestSerializable)
+	static ObjectStreamTest()
+	{
+		PortRTTI.Declare<TestSerializableBase>();
+		PortRTTI.Declare<TestSerializableBase2>();
+		PortRTTI.Declare<TestSerializable>();
+	}
+
 	private static TestSerializable CreateTestObject()
 	{
 		TestSerializable test = new TestSerializable();

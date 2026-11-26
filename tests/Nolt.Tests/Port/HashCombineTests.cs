@@ -99,7 +99,7 @@ public class HashCombineTests
 		Xunit.Assert.Equal(6614235796240398542UL, Hash64(1));
 	}
 
-	private struct Hashable
+	private struct Hashable : IHashable
 	{
 		public float x, y, z;
 		public uint64 GetHash() { return HashCombineArgs(x, y, z); }

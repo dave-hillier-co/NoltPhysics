@@ -18,7 +18,7 @@ public class Factory
 	public object? CreateObject(string inName)
 	{
 		Type? ci = Find(inName);
-		return ci != null ? Activator.CreateInstance(ci) : null;
+		return ci != null ? PortRTTI.CreateObject(ci) : null;
 	}
 
 	/// <summary>
@@ -44,6 +44,13 @@ public class Factory
 	/// </summary>
 	public bool Register(Type inRTTI)
 	{
+		// C#: the object stream can only reflect over and create a type declared with PortRTTI (the source's JPH_IMPLEMENT_SERIALIZABLE_*)
+		if (!PortRTTI.IsDeclared(inRTTI))
+		{
+			JPH.Assert(false, "Type " + PortRTTI.GetName(inRTTI) + " is not declared, call PortRTTI.Declare<T>() before registering it");
+			return false;
+		}
+
 		// Check if we already know the type
 		if (Find(PortRTTI.GetName(inRTTI)) != null)
 			return true;

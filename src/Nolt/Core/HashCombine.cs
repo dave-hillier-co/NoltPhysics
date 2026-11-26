@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 using System;
-using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -20,8 +19,18 @@ namespace Nolt;
 //   string                     Hash<const char *>, Hash<std::string_view>, Hash<String>: FNV-1a over the UTF-8 bytes
 //   char                       Hash<char>: the single byte (uint8)c
 //   int, uint32, uint64        JPH_DEFINE_TRIVIAL_HASH: FNV-1a over the little-endian bytes of the value
-//   any other T                the fallback Hash<T>: calls inValue.GetHash(), found by reflection once per T
+//   any other T                the fallback Hash<T>: calls inValue.GetHash(), which T has by implementing IHashable
 // There is no Hash<T *>: the address of a managed reference has no stable value.
+
+/// <summary>
+/// A type that has the uint64 GetHash() member the source's fallback Hash<T> calls (JPH_MAKE_HASHABLE and the hand-written
+/// GetHash members). Hash<T> reaches it through this interface, so the call is resolved when the code is compiled.
+/// </summary>
+public interface IHashable
+{
+	uint64 GetHash();
+}
+
 public static partial class JPH
 {
 	private const uint64 HashCombine_FNVOffsetBasis = 0xcbf29ce484222325UL;
@@ -132,21 +141,12 @@ public static partial class JPH
 		if (typeof(T) == typeof(uint64))
 			return HashBytes(in Unsafe.As<T, uint64>(ref inValue));
 
-		return HashCombine_Fallback<T>.sInvoke(inValue);
-	}
+		// For a struct T the type test is a constant of the instantiation and the interface call is devirtualised with the box removed,
+		// so this is a direct call of T.GetHash() on a copy of the value
+		if (inValue is IHashable)
+			return ((IHashable)inValue).GetHash();
 
-	private static class HashCombine_Fallback<T>
-	{
-		public static readonly Func<T, uint64> sInvoke = Create();
-
-		private static Func<T, uint64> Create()
-		{
-			var method = typeof(T).GetMethod("GetHash", Type.EmptyTypes);
-			if (method == null || method.ReturnType != typeof(uint64))
-				return inValue => throw new NotSupportedException($"{typeof(T).Name} has no Hash specialisation and no uint64 GetHash()");
-			var param = Expression.Parameter(typeof(T), "inValue");
-			return Expression.Lambda<Func<T, uint64>>(Expression.Call(param, method), param).Compile();
-		}
+		throw new NotSupportedException(typeof(T).Name + " has no Hash specialisation and does not implement IHashable");
 	}
 
 	/// Helper function that hashes a single value into ioSeed

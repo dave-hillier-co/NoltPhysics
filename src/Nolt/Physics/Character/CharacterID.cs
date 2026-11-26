@@ -9,7 +9,7 @@ namespace Nolt;
 /// <summary>
 /// ID of a character. Used primarily to identify deleted characters and to sort deterministically.
 /// </summary>
-public struct CharacterID
+public struct CharacterID : IHashable
 {
 	/// <summary>
 	/// The value for an invalid character ID

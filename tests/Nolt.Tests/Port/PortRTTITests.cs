@@ -56,6 +56,17 @@ public class PortRTTITests
 		[Serialize(2)] public int mAfter;
 	}
 
+	static PortRTTITests()
+	{
+		PortRTTI.Declare<Shape>();
+		PortRTTI.Declare<BoxShapeSettings>();
+		PortRTTI.Declare<MoreDerived>();
+		PortRTTI.Declare<Spring>();
+		PortRTTI.Declare<SpringBox>();
+		PortRTTI.Declare<StructOuter>();
+		PortRTTI.Declare<ClassOuter>();
+	}
+
 	[Fact]
 	public void MembersOfMembersAreOrderedAmongOwnAttributes()
 	{

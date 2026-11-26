@@ -16,7 +16,7 @@ namespace Nolt;
 /// 3 component vector of doubles (stored as 4 vectors).
 /// Note that we keep the 4th component the same as the 3rd component to avoid divisions by zero when JPH_FLOATING_POINT_EXCEPTIONS_ENABLED defined
 /// </summary>
-public struct DVec3
+public struct DVec3 : IHashable
 {
 	// Underlying vector type
 	// #if defined(JPH_USE_AVX)

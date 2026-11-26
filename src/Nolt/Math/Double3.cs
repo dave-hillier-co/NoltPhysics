@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Class that holds 3 doubles. Used as a storage class. Convert to DVec3 for calculations.
 /// </summary>
-public struct Double3
+public struct Double3 : IHashable
 {
 	// Intentionally not initialized for performance reasons
 

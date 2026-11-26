@@ -101,7 +101,7 @@ public class VehicleConstraintSettings : ConstraintSettings
 		uint32 hash = 0;
 		inStream.Read(ref hash);
 		System.Type rtti = Factory.sInstance.Find(hash);
-		mController = (VehicleControllerSettings)Activator.CreateInstance(rtti);
+		mController = (VehicleControllerSettings)PortRTTI.CreateObject(rtti);
 		mController.RestoreBinaryState(inStream);
 	}
 }

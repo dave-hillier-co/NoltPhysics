@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Nolt;
 
@@ -63,6 +65,9 @@ public sealed class PortSerializableField
 	public Type FieldType => (Member ?? Field).FieldType;
 	public Type DeclaringType => Field.DeclaringType!;
 
+	/// The position of Field among the fields its type declares (metadata order), which orders flattened struct members
+	public int DeclarationIndex { get; internal set; }
+
 	public PortSerializableField(FieldInfo inField, int inOrder, string inName)
 	{
 		Field = inField;
@@ -117,10 +122,73 @@ public sealed class PortSerializableField
 	}
 }
 
-/// Replaces the parts of the source's RTTI class that System.Type does not provide
-public static class PortRTTI
+/// Replaces the parts of the source's RTTI class that System.Type does not provide.
+///
+/// The source builds an RTTI object per serializable class with JPH_IMPLEMENT_SERIALIZABLE_* and reaches the members through
+/// it. Here the object stream reflects over the [Serialize] fields of a type and constructs it, which a trimmed or Native AOT
+/// application can only do for a type whose fields and constructors were kept and whose generic helpers were compiled. A type
+/// is therefore declared once, by a call that names it statically: Declare<T>() (and DeclareInlineArray<T>() for an inline
+/// array that a serialized struct holds). The DynamicallyAccessedMembers annotation on T keeps the fields and constructors,
+/// and every reflective use afterwards takes the type from the declaration, so the trim analysis can prove it safe.
+/// The library's own types are declared in PortRTTIDeclarations.cs; a type of the application calls Declare<T>() before
+/// it registers the type with the Factory, as it would add JPH_IMPLEMENT_SERIALIZABLE_* in the source. Every type the stream
+/// reaches must be declared: the type, its base classes, the structs and classes its attributes hold and the inline arrays
+/// among them. An undeclared type has no attributes and cannot be created.
+public static partial class PortRTTI
 {
+	/// What a declared type keeps after trimming: its fields (the attributes) and its constructors (CreateObject)
+	public const DynamicallyAccessedMemberTypes cDeclaredMembers =
+		DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
+		| DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.NonPublicConstructors;
+
+	private static readonly ConcurrentDictionary<Type, PortDeclaredType> sDeclared = new ConcurrentDictionary<Type, PortDeclaredType>();
 	private static readonly ConcurrentDictionary<Type, PortSerializableField[]> sAttributes = new ConcurrentDictionary<Type, PortSerializableField[]>();
+
+	static PortRTTI()
+	{
+		sDeclareLibraryTypes();
+	}
+
+	/// <summary>
+	/// Declare a serializable class or struct (JPH_IMPLEMENT_SERIALIZABLE_*): its [Serialize] fields can be read and written and it can be created
+	/// </summary>
+	public static void Declare<[DynamicallyAccessedMembers(cDeclaredMembers)] T>()
+	{
+		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
+	}
+
+	/// <summary>
+	/// Declare an [InlineArray] struct (a C array T[N] held by a serializable struct) so its elements can be read and written
+	/// </summary>
+	public static void DeclareInlineArray<[DynamicallyAccessedMembers(cDeclaredMembers)] T>() where T : struct
+	{
+		InlineArrayAttribute? inline_array = typeof(T).GetCustomAttribute<InlineArrayAttribute>(false);
+		FieldInfo[] fields = typeof(T).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+		if (inline_array == null || fields.Length != 1)
+			throw new ArgumentException($"{typeof(T).Name} is not an inline array");
+		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), new OSInlineArrayAccess<T>(fields[0].FieldType, inline_array.Length)));
+	}
+
+	/// <summary>
+	/// True if the type was declared with Declare or DeclareInlineArray
+	/// </summary>
+	public static bool IsDeclared(Type inType)
+	{
+		return sDeclared.ContainsKey(inType);
+	}
+
+	internal static PortDeclaredType? FindDeclared(Type inType)
+	{
+		return sDeclared.TryGetValue(inType, out PortDeclaredType? declared) ? declared : null;
+	}
+
+	/// <summary>
+	/// RTTI::CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
+	/// </summary>
+	public static object? CreateObject(Type inRTTI)
+	{
+		return FindDeclared(inRTTI)?.CreateObject();
+	}
 
 	/// RTTI::GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
 	public static uint32 GetHash(string inName)
@@ -142,17 +210,21 @@ public static class PortRTTI
 		return GetHash(GetName(inType));
 	}
 
-	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance)
+	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
+	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.
 	public static int GetBaseClassCount(Type inType)
 	{
 		Type? base_type = inType.BaseType;
-		return base_type == null || base_type == typeof(object) || base_type == typeof(ValueType) || base_type == typeof(Enum) ? 0 : 1;
+		return base_type == null || base_type.Assembly == typeof(object).Assembly ? 0 : 1;
 	}
 
 	/// RTTI::GetAttributeCount and GetAttribute: the fields marked [Serialize] in write order.
 	/// Fields of base classes come first (outermost base first), each class sorted by its Order.
+	/// A class in the chain that was not declared contributes no fields.
 	public static PortSerializableField[] GetAttributes(Type inType)
 	{
+		if (!IsDeclared(inType))
+			return Array.Empty<PortSerializableField>();
 		return sAttributes.GetOrAdd(inType, Collect);
 	}
 
@@ -166,21 +238,59 @@ public static class PortRTTI
 		var result = new List<PortSerializableField>();
 		foreach (Type t in chain)
 		{
+			PortDeclaredType? declared = FindDeclared(t);
+			if (declared == null)
+				continue;
+
 			var own = new List<PortSerializableField>();
-			foreach (FieldInfo f in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+			FieldInfo[] fields = declared.mType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+			for (int i = 0; i < fields.Length; ++i)
 			{
+				FieldInfo f = fields[i];
 				SerializeAttribute? a = f.GetCustomAttribute<SerializeAttribute>(false);
 				if (a != null)
-					own.Add(new PortSerializableField(f, a.Order, a.Alias ?? f.Name));
+					own.Add(new PortSerializableField(f, a.Order, a.Alias ?? f.Name) { DeclarationIndex = i });
 				foreach (SerializeMemberAttribute m in f.GetCustomAttributes<SerializeMemberAttribute>(false))
 				{
-					FieldInfo inner = f.FieldType.GetField(m.Member, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+					PortDeclaredType? outer = FindDeclared(f.FieldType)
+						?? throw new InvalidOperationException($"{t.Name}.{f.Name}: {f.FieldType.Name} is not declared, call PortRTTI.Declare<{f.FieldType.Name}>()");
+					FieldInfo inner = outer.mType.GetField(m.Member, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
 						?? throw new InvalidOperationException($"{t.Name}.{f.Name} has no member {m.Member}");
-					own.Add(new PortSerializableField(f, inner, m.Order, m.Alias));
+					own.Add(new PortSerializableField(f, inner, m.Order, m.Alias) { DeclarationIndex = i });
 				}
 			}
 			result.AddRange(own.OrderBy(a => a.Order));
 		}
 		return result.ToArray();
+	}
+}
+
+/// <summary>
+/// A declared type (see PortRTTI): the type with its fields and constructors kept, and the helpers that need it as a type argument
+/// </summary>
+internal sealed class PortDeclaredType
+{
+	[DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)]
+	public readonly Type mType;
+
+	/// Values of the type in contiguous storage, and the List<T> that holds them
+	public readonly OSElementAccess mAccess;
+
+	/// When the type is an inline array: its element type, length and storage in a box
+	public readonly OSInlineArrayAccess? mInlineArray;
+
+	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)] Type inType, OSElementAccess inAccess, OSInlineArrayAccess? inInlineArray)
+	{
+		mType = inType;
+		mAccess = inAccess;
+		mInlineArray = inInlineArray;
+	}
+
+	/// RTTI::CreateObject
+	public object? CreateObject()
+	{
+		if (mType.IsAbstract || mType.IsInterface)
+			return null;
+		return Activator.CreateInstance(mType, true);
 	}
 }

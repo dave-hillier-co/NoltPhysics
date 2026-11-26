@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// ID of a body. This is a way of reasoning about bodies in a multithreaded simulation while avoiding race conditions.
 /// </summary>
-public struct BodyID
+public struct BodyID : IHashable
 {
 	/// <summary>
 	/// The value for an invalid body ID

@@ -122,7 +122,7 @@ public struct CharacterContactSettings
 /// <summary>
 /// Uniquely identifies a contact between a character and another body or character
 /// </summary>
-public struct CharacterContactKey
+public struct CharacterContactKey : IHashable
 {
 	/// <summary>
 	/// Constructor
@@ -223,7 +223,7 @@ public struct CharacterContactKey
 /// <summary>
 /// Encapsulates a collision contact between a character and another rigid body / character
 /// </summary>
-public struct CharacterContact
+public struct CharacterContact : IHashable
 {
 	// Members of CharacterContactKey
 

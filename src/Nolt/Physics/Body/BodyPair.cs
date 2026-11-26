@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Structure that holds a body pair
 /// </summary>
-public struct BodyPair : IEquatable<BodyPair>
+public struct BodyPair : IEquatable<BodyPair>, IHashable
 {
 	/// <summary>
 	/// Constructor

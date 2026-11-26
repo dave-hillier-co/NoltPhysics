@@ -148,67 +148,11 @@ public static class UnitTestFixture
 		FPExceptionsEnable enable_exceptions = new FPExceptionsEnable();
 		_ = enable_exceptions;
 
-		// PORT-TODO(other): Factory.sInstance = new Factory(); RegisterTypes(); (and UnregisterTypes() on process exit) once those units exist
-		// Until Jolt/RegisterTypes is ported, do the collision dispatch part of RegisterTypes() (RegisterTypes.cpp:101-127)
-		// for the shapes that exist, in the same order. Without sInit the dispatch tables hold null function pointers.
-		// Create a factory, as the source's main does before registering types
+		// Create a factory
 		Factory.sInstance ??= new Factory();
 
-		RegisterCollisionDispatch();
-	}
-
-	// The CollisionDispatch part of RegisterTypes(), restricted to the shape units ported so far
-	private static void RegisterCollisionDispatch()
-	{
-		// When Jolt/RegisterTypes is ported it does all of this and more: call it and nothing else.
-		System.Reflection.MethodInfo? register_types = typeof(Factory).Assembly.GetType("Nolt.JPH")?.GetMethod("RegisterTypes", Type.EmptyTypes);
-		if (register_types != null)
-		{
-			Factory.sInstance ??= new Factory();
-			register_types.Invoke(null, null);
-			return;
-		}
-
-		// Initialize dispatcher
-		CollisionDispatch.sInit();
-
-		// The shapes in the order of RegisterTypes.cpp. Each is registered if its level of the port has landed, so
-		// this list does not need editing as levels are gated. A dispatch table must never be called with null entries.
-		string[] shapes =
-		{
-			// Register base classes first so that we can specialize them later
-			"CompoundShape", "ConvexShape",
-			// Register compounds before others so that we can specialize them later (register them in reverse order of collision complexity)
-			"MutableCompoundShape", "StaticCompoundShape",
-			// Leaf classes
-			"TriangleShape", "PlaneShape", "SphereShape", "BoxShape", "CapsuleShape", "TaperedCapsuleShape", "CylinderShape",
-			"TaperedCylinderShape", "MeshShape", "ConvexHullShape", "HeightFieldShape", "SoftBodyShape",
-			// Register these last because their collision functions are simple so we want to execute them first (register them in reverse order of collision complexity)
-			"RotatedTranslatedShape", "OffsetCenterOfMassShape", "ScaledShape", "EmptyShape",
-		};
-		foreach (string shape in shapes)
-			typeof(Factory).Assembly.GetType("Nolt." + shape)?.GetMethod("sRegister", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, Type.EmptyTypes)?.Invoke(null, null);
-
-		// The list of all types of RegisterTypes.cpp, registered with the factory by name for the ones that exist
-		string[] types =
-		{
-			"SkeletalAnimation", "Skeleton", "CompoundShapeSettings", "StaticCompoundShapeSettings", "MutableCompoundShapeSettings",
-			"TriangleShapeSettings", "PlaneShapeSettings", "SphereShapeSettings", "BoxShapeSettings", "CapsuleShapeSettings",
-			"TaperedCapsuleShapeSettings", "CylinderShapeSettings", "TaperedCylinderShapeSettings", "ScaledShapeSettings", "MeshShapeSettings",
-			"ConvexHullShapeSettings", "HeightFieldShapeSettings", "RotatedTranslatedShapeSettings", "OffsetCenterOfMassShapeSettings", "EmptyShapeSettings",
-			"RagdollSettings", "PointConstraintSettings", "SixDOFConstraintSettings", "SliderConstraintSettings", "SwingTwistConstraintSettings",
-			"DistanceConstraintSettings", "HingeConstraintSettings", "FixedConstraintSettings", "ConeConstraintSettings", "PathConstraintSettings",
-			"VehicleConstraintSettings", "WheeledVehicleControllerSettings", "WheelSettingsWV", "TrackedVehicleControllerSettings", "WheelSettingsTV",
-			"MotorcycleControllerSettings", "PathConstraintPath", "PathConstraintPathHermite", "RackAndPinionConstraintSettings", "GearConstraintSettings",
-			"PulleyConstraintSettings", "MotorSettings", "PhysicsScene", "PhysicsMaterial", "PhysicsMaterialSimple",
-			"GroupFilter", "GroupFilterTable", "BodyCreationSettings", "SoftBodyCreationSettings",
-		};
-		foreach (string type_name in types)
-		{
-			Type? type = typeof(Factory).Assembly.GetType("Nolt." + type_name);
-			if (type != null)
-				Factory.sInstance.Register(type);
-		}
+		// Register physics types
+		RegisterTypes();
 	}
 
 	/// <summary>

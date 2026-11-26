@@ -13,6 +13,9 @@
 //   class kind (default)                       -> Ref<T> / RefConst<T>: declared "instance T", written as an identifier
 //   class kind with [SerializePointer]         -> T *: declared "pointer T", written as an identifier
 //   class kind with [SerializeInstance], or any other struct kind -> T by value: declared "instance T", written inline
+// Every class, struct and inline array the stream reflects over or creates is declared with PortRTTI (see PortRTTI.cs); the
+// helpers that need the type as a type argument (OSElementAccess<T>, OSInlineArrayAccess<T>) come from that declaration or,
+// for the primitives, from the table below, so nothing is instantiated at run time.
 
 using System.Collections;
 using System.Reflection;
@@ -176,11 +179,10 @@ internal sealed class OSType
 	public readonly EOSKind mKind;
 	public readonly EOSDataType mDataType = EOSDataType.Invalid;					///< Primitive or enum: the type on the stream
 	public readonly OSType? mElement;												///< Arrays: the element
-	public readonly int mFixedCount;												///< InlineArray: length, StaticArray: capacity
+	public readonly int mFixedCount;												///< InlineArray: length
+	private readonly PortDeclaredType? mDeclared;									///< The declaration of the type, if it has one
+	private readonly OSElementAccess? mAccess;										///< Values of the type in contiguous storage and in a List<T>
 	private readonly OSSpanAccessor? mSpanAccessor;									///< InlineArray and StaticArray: element access in a box
-	private readonly MethodInfo? mStaticArraySize;
-	private readonly MethodInfo? mStaticArrayClear;
-	private readonly MethodInfo? mStaticArrayResize;
 
 	private static readonly Dictionary<System.Type, EOSDataType> sPrimitives = new Dictionary<System.Type, EOSDataType>
 	{
@@ -203,6 +205,29 @@ internal sealed class OSType
 		{ typeof(Double3), EOSDataType.T_Double3 },
 		{ typeof(Float4), EOSDataType.T_Float4 },
 		{ typeof(UVec4), EOSDataType.T_UVec4 },
+	};
+
+	private static readonly Dictionary<System.Type, OSElementAccess> sPrimitiveAccess = new Dictionary<System.Type, OSElementAccess>
+	{
+		{ typeof(uint8), new OSElementAccess<uint8>() },
+		{ typeof(uint16), new OSElementAccess<uint16>() },
+		{ typeof(int), new OSElementAccess<int>() },
+		{ typeof(uint32), new OSElementAccess<uint32>() },
+		{ typeof(uint64), new OSElementAccess<uint64>() },
+		{ typeof(float), new OSElementAccess<float>() },
+		{ typeof(bool), new OSElementAccess<bool>() },
+		{ typeof(string), new OSElementAccess<string>() },
+		{ typeof(Float3), new OSElementAccess<Float3>() },
+		{ typeof(Vec3), new OSElementAccess<Vec3>() },
+		{ typeof(Vec4), new OSElementAccess<Vec4>() },
+		{ typeof(Quat), new OSElementAccess<Quat>() },
+		{ typeof(Mat44), new OSElementAccess<Mat44>() },
+		{ typeof(double), new OSElementAccess<double>() },
+		{ typeof(DVec3), new OSElementAccess<DVec3>() },
+		{ typeof(DMat44), new OSElementAccess<DMat44>() },
+		{ typeof(Double3), new OSElementAccess<Double3>() },
+		{ typeof(Float4), new OSElementAccess<Float4>() },
+		{ typeof(UVec4), new OSElementAccess<UVec4>() },
 	};
 
 	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType> sCache = new System.Collections.Concurrent.ConcurrentDictionary<(System.Type, EOSClassMode), OSType>();
@@ -249,17 +274,21 @@ internal sealed class OSType
 	private OSType(System.Type inType, EOSClassMode inMode)
 	{
 		mType = inType;
+		mDeclared = PortRTTI.FindDeclared(inType);
+		mAccess = mDeclared?.mAccess;
 
 		EOSDataType primitive = sGetPrimitiveDataType(inType);
 		if (primitive != EOSDataType.Invalid)
 		{
 			mKind = EOSKind.Primitive;
 			mDataType = primitive;
+			mAccess = sPrimitiveAccess[inType];
 		}
 		else if (inType.IsEnum)
 		{
 			mKind = EOSKind.Enum;
-			mDataType = Marshal.SizeOf(Enum.GetUnderlyingType(inType)) <= sizeof(uint32) ? EOSDataType.T_uint32 : EOSDataType.T_uint64;
+			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(inType));
+			mDataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? EOSDataType.T_uint64 : EOSDataType.T_uint32;
 		}
 		else if (sGetListBase(inType) is System.Type list_type)
 		{
@@ -272,24 +301,24 @@ internal sealed class OSType
 			mKind = EOSKind.CArray;
 			mElement = sGet(inType.GetElementType()!, inMode);
 		}
-		else if (inType.IsValueType && inType.GetCustomAttribute<InlineArrayAttribute>() != null)
+		else if (mDeclared?.mInlineArray is OSInlineArrayAccess inline_array)
 		{
-			mKind = EOSKind.InlineArray;
-			mFixedCount = inType.GetCustomAttribute<InlineArrayAttribute>()!.Length;
-			System.Type element_type = inType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)[0].FieldType;
-			mElement = sGet(element_type, inMode);
-			mSpanAccessor = OSSpanAccessor.sCreate(inType, element_type, mFixedCount);
+			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
+			mFixedCount = inline_array.mLength;
+			mElement = sGet(inline_array.mElementType, inMode);
+			if (mElement.mAccess != null)
+			{
+				mKind = EOSKind.InlineArray;
+				mSpanAccessor = new OSInlineArrayAccessor(inline_array, mElement.mAccess);
+			}
+			else
+				mKind = EOSKind.Unsupported;
 		}
-		else if (inType.IsValueType && inType.IsGenericType && inType.Namespace == "Nolt" && inType.Name.StartsWith("StaticArray_", StringComparison.Ordinal))
+		else if (inType.IsValueType && inType.IsGenericType && typeof(IStaticArray).IsAssignableFrom(inType))
 		{
 			mKind = EOSKind.StaticArray;
-			mFixedCount = (int)(uint)inType.GetField("Capacity", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
-			System.Type element_type = inType.GetGenericArguments()[0];
-			mElement = sGet(element_type, inMode);
-			mSpanAccessor = OSSpanAccessor.sCreate(inType, element_type, -1);
-			mStaticArraySize = inType.GetMethod("size", System.Type.EmptyTypes);
-			mStaticArrayClear = inType.GetMethod("clear", System.Type.EmptyTypes);
-			mStaticArrayResize = inType.GetMethod("resize", new[] { typeof(uint) });
+			mElement = sGet(inType.GetGenericArguments()[0], inMode);
+			mSpanAccessor = OSStaticArrayAccessor.sInstance;
 		}
 		else if (inType.IsClass && !inType.IsArray && inType != typeof(string) && !typeof(Delegate).IsAssignableFrom(inType))
 		{
@@ -308,6 +337,14 @@ internal sealed class OSType
 		{
 			mKind = EOSKind.Unsupported;
 		}
+	}
+
+	/// <summary>
+	/// The message for a type that the stream cannot handle
+	/// </summary>
+	private string GetUnsupportedMessage()
+	{
+		return "ObjectStream: type " + mType.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
 	}
 
 	/// <summary>
@@ -401,7 +438,7 @@ internal sealed class OSType
 
 		case EOSKind.Unsupported:
 		default:
-			Assert(false, "ObjectStream: type " + mType.FullName + " cannot be serialized");
+			Assert(false, GetUnsupportedMessage());
 			break;
 		}
 	}
@@ -467,7 +504,7 @@ internal sealed class OSType
 		case EOSKind.StaticArray:
 			{
 				object box = inValue ?? CreateDefault()!;
-				int count = mKind == EOSKind.InlineArray ? mFixedCount : (int)(uint)mStaticArraySize!.Invoke(box, null)!;
+				int count = mKind == EOSKind.InlineArray ? mFixedCount : (int)((IStaticArray)box).size();
 
 				// Write size of array
 				ioStream.HintNextItem();
@@ -495,7 +532,7 @@ internal sealed class OSType
 
 		case EOSKind.Unsupported:
 		default:
-			Assert(false, "ObjectStream: type " + mType.FullName + " cannot be serialized");
+			Assert(false, GetUnsupportedMessage());
 			break;
 		}
 	}
@@ -540,7 +577,7 @@ internal sealed class OSType
 				// Read array items
 				if (continue_reading)
 				{
-					IList array = inLocation.Get() as IList ?? (IList)Activator.CreateInstance(mType)!;
+					IList array = inLocation.Get() as IList ?? (IList)CreateDefault()!;
 					array.Clear();
 					for (uint32 el = 0; el < array_length; ++el)
 						array.Add(mElement!.CreateDefault());
@@ -564,7 +601,7 @@ internal sealed class OSType
 				Array? array = inLocation.Get() as Array;
 				if (array == null)
 				{
-					array = Array.CreateInstance(mElement!.mType, (int)array_length);
+					array = Array.CreateInstanceFromArrayType(mType, (int)array_length);
 					for (int el = 0; el < array.Length; ++el)
 						array.SetValue(mElement.CreateDefault(), el);
 					inLocation.Set(array);
@@ -607,15 +644,16 @@ internal sealed class OSType
 				continue_reading = ioStream.ReadCount(out array_length);
 
 				// Check if we can fit this many elements
-				if (array_length > (uint32)mFixedCount)
+				object box = inLocation.Get() ?? CreateDefault()!;
+				IStaticArray static_array = (IStaticArray)box;
+				if (array_length > static_array.capacity())
 					return false;
 
 				// Read array items
 				if (continue_reading)
 				{
-					object box = inLocation.Get() ?? CreateDefault()!;
-					mStaticArrayClear!.Invoke(box, null);
-					mStaticArrayResize!.Invoke(box, new object[] { (uint)array_length });
+					static_array.clear();
+					static_array.resize(array_length);
 					for (int el = 0; el < (int)array_length; ++el)
 						mSpanAccessor!.Set(box, el, mElement!.CreateDefault());
 					for (int el = 0; el < (int)array_length && continue_reading; ++el)
@@ -656,24 +694,28 @@ internal sealed class OSType
 	/// </summary>
 	public object? CreateDefault()
 	{
+		object? result;
 		switch (mKind)
 		{
 		case EOSKind.Primitive:
-			return mType == typeof(string) ? "" : Activator.CreateInstance(mType);
+			return mAccess!.CreateDefault();
 
 		case EOSKind.Enum:
-		case EOSKind.InlineArray:
-		case EOSKind.StaticArray:
-			return Activator.CreateInstance(mType);
+			return Enum.ToObject(mType, 0);
 
 		case EOSKind.DynamicArray:
-			return Activator.CreateInstance(mType);
+			// List<T> comes from the element, a class derived from it (RagdollSettings::PartVector) from its own declaration
+			result = mType.IsGenericType && mType.GetGenericTypeDefinition() == typeof(List<>) ? mElement!.mAccess?.CreateList() : mDeclared?.CreateObject();
+			break;
 
 		case EOSKind.CArray:
-			return Array.CreateInstance(mElement!.mType, 0);
+			return Array.CreateInstanceFromArrayType(mType, 0);
 
+		case EOSKind.InlineArray:
+		case EOSKind.StaticArray:
 		case EOSKind.Instance:
-			return Activator.CreateInstance(mType, true);
+			result = mDeclared?.CreateObject();
+			break;
 
 		case EOSKind.Reference:
 		case EOSKind.Pointer:
@@ -681,6 +723,9 @@ internal sealed class OSType
 		default:
 			return null;
 		}
+
+		Assert(result != null, GetUnsupportedMessage());
+		return result;
 	}
 
 	private static uint64 sEnumToUInt64(object inValue)
@@ -919,39 +964,91 @@ internal abstract class OSSpanAccessor
 {
 	public abstract object? Get(object inBox, int inIndex);
 	public abstract void Set(object inBox, int inIndex, object? inValue);
+}
 
-	/// <summary>
-	/// inLength is the length of an inline array, or -1 for a StaticArray (accessed through AsSpan)
-	/// </summary>
-	public static OSSpanAccessor sCreate(System.Type inArrayType, System.Type inElementType, int inLength)
+/// <summary>
+/// The elements of a boxed inline array: its storage from the array's declaration, each element through the element's access
+/// </summary>
+internal sealed class OSInlineArrayAccessor : OSSpanAccessor
+{
+	private readonly OSInlineArrayAccess mArray;
+	private readonly OSElementAccess mElement;
+
+	public OSInlineArrayAccessor(OSInlineArrayAccess inArray, OSElementAccess inElement)
 	{
-		System.Type accessor = typeof(OSSpanAccessor<,>).MakeGenericType(inArrayType, inElementType);
-		return (OSSpanAccessor)Activator.CreateInstance(accessor, inLength)!;
+		mArray = inArray;
+		mElement = inElement;
+	}
+
+	public override object? Get(object inBox, int inIndex)
+	{
+		Assert((uint)inIndex < (uint)mArray.mLength);
+		return mElement.Get(ref mArray.GetStorage(inBox), inIndex);
+	}
+
+	public override void Set(object inBox, int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < (uint)mArray.mLength);
+		mElement.Set(ref mArray.GetStorage(inBox), inIndex, inValue);
 	}
 }
 
-internal sealed class OSSpanAccessor<TArr, T> : OSSpanAccessor where TArr : struct
+/// <summary>
+/// The elements of a boxed StaticArray, through IStaticArray
+/// </summary>
+internal sealed class OSStaticArrayAccessor : OSSpanAccessor
 {
-	private delegate Span<T> AsSpanFunction(ref TArr inArray);
+	public static readonly OSStaticArrayAccessor sInstance = new OSStaticArrayAccessor();
 
-	private readonly int mLength;
-	private readonly AsSpanFunction? mAsSpan;
+	public override object? Get(object inBox, int inIndex) => ((IStaticArray)inBox).GetElement(inIndex);
+	public override void Set(object inBox, int inIndex, object? inValue) => ((IStaticArray)inBox).SetElement(inIndex, inValue);
+}
 
-	public OSSpanAccessor(int inLength)
+/// <summary>
+/// Values of one type without knowing it as a type argument: an element of contiguous storage (an inline array) as an object,
+/// and the List<T> of the type. Created where the type is known statically (PortRTTI.Declare and the primitive table of OSType).
+/// </summary>
+internal abstract class OSElementAccess
+{
+	public abstract object? Get(ref byte inStorage, int inIndex);
+	public abstract void Set(ref byte inStorage, int inIndex, object? inValue);
+	public abstract IList CreateList();
+
+	/// default(T) as an object, "" for a string
+	public abstract object? CreateDefault();
+}
+
+internal sealed class OSElementAccess<T> : OSElementAccess
+{
+	public override object? Get(ref byte inStorage, int inIndex) => Unsafe.Add(ref Unsafe.As<byte, T>(ref inStorage), inIndex);
+	public override void Set(ref byte inStorage, int inIndex, object? inValue) => Unsafe.Add(ref Unsafe.As<byte, T>(ref inStorage), inIndex) = (T)inValue!;
+	public override IList CreateList() => new List<T>();
+	public override object? CreateDefault() => typeof(T) == typeof(string) ? "" : default(T);
+}
+
+/// <summary>
+/// An inline array (T[N] in a struct kind): its element type, its length and the storage of a boxed value
+/// </summary>
+internal abstract class OSInlineArrayAccess
+{
+	public readonly System.Type mElementType;
+	public readonly int mLength;
+
+	protected OSInlineArrayAccess(System.Type inElementType, int inLength)
 	{
+		mElementType = inElementType;
 		mLength = inLength;
-		if (inLength < 0)
-			mAsSpan = (AsSpanFunction)Delegate.CreateDelegate(typeof(AsSpanFunction), typeof(TArr).GetMethod("AsSpan", System.Type.EmptyTypes)!);
 	}
 
-	private Span<T> GetSpan(object inBox)
+	/// The first element of the array in the box, modified in place
+	public abstract ref byte GetStorage(object inBox);
+}
+
+internal sealed class OSInlineArrayAccess<TArr> : OSInlineArrayAccess where TArr : struct
+{
+	public OSInlineArrayAccess(System.Type inElementType, int inLength) : base(inElementType, inLength)
 	{
-		ref TArr array = ref Unsafe.Unbox<TArr>(inBox);
-		if (mAsSpan != null)
-			return mAsSpan(ref array);
-		return MemoryMarshal.CreateSpan(ref Unsafe.As<TArr, T>(ref array), mLength);
 	}
 
-	public override object? Get(object inBox, int inIndex) => GetSpan(inBox)[inIndex];
-	public override void Set(object inBox, int inIndex, object? inValue) => GetSpan(inBox)[inIndex] = (T)inValue!;
+	public override ref byte GetStorage(object inBox) => ref Unsafe.As<TArr, byte>(ref Unsafe.Unbox<TArr>(inBox));
 }

@@ -203,6 +203,24 @@ public class OSHandMotor
 
 public class ObjectStreamHandTests
 {
+	// The serializable types of these tests, declared as the source declares them with JPH_IMPLEMENT_SERIALIZABLE_*
+	static ObjectStreamHandTests()
+	{
+		PortRTTI.Declare<OSHandStruct>();
+		PortRTTI.DeclareInlineArray<OSHandStruct.mIdx_Array>();
+		PortRTTI.Declare<OSHandValueClass>();
+		PortRTTI.Declare<OSHandBase>();
+		PortRTTI.Declare<OSHandDerived>();
+		PortRTTI.Declare<OSHandDerived.Inner>();
+		PortRTTI.Declare<OSHandSmall>();
+		PortRTTI.Declare<OSHandLinkInner>();
+		PortRTTI.Declare<OSHandLink>();
+		PortRTTI.Declare<OSHandHolder>();
+		PortRTTI.Declare<OSHandKeyframe>();
+		PortRTTI.Declare<OSHandSpring>();
+		PortRTTI.Declare<OSHandMotor>();
+	}
+
 	private static void Register()
 	{
 		Factory.sInstance ??= new Factory();

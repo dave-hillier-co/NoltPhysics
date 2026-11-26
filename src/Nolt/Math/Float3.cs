@@ -9,7 +9,7 @@ namespace Nolt;
 /// <summary>
 /// Class that holds 3 floats. Used as a storage class. Convert to Vec3 for calculations.
 /// </summary>
-public struct Float3
+public struct Float3 : IHashable
 {
 	// Float3() = default; Intentionally not initialized for performance reasons
 	// Float3(const Float3 &inRHS) = default;

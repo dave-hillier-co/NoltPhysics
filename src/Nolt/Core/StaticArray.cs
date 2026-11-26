@@ -36,8 +36,23 @@ using System.Runtime.CompilerServices;
 
 namespace Nolt;
 
+/// <summary>
+/// A StaticArray reached without its element type: the object stream holds a StaticArray field in a box and reads and
+/// writes it through this interface (the source instantiates OSReadData and OSWriteData per StaticArray type). Calls
+/// through the interface modify the box in place.
+/// </summary>
+public interface IStaticArray
+{
+	uint capacity();
+	uint size();
+	void clear();
+	void resize(uint inNewSize);
+	object? GetElement(int inIndex);
+	void SetElement(int inIndex, object? inValue);
+}
+
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_3: capacity 3)</summary>
-public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
+public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -461,6 +476,19 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -469,7 +497,7 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_4: capacity 4)</summary>
-public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
+public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -893,6 +921,19 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -901,7 +942,7 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_10: capacity 10)</summary>
-public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
+public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -1325,6 +1366,19 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -1333,7 +1387,7 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_32: capacity 32)</summary>
-public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
+public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -1757,6 +1811,19 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -1765,7 +1832,7 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_64: capacity 64)</summary>
-public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
+public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -2189,6 +2256,19 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -2197,7 +2277,7 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_96: capacity 96)</summary>
-public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
+public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -2621,6 +2701,19 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -2629,7 +2722,7 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_192: capacity 192)</summary>
-public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
+public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -3053,6 +3146,19 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -3061,7 +3167,7 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_384: capacity 384)</summary>
-public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
+public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -3485,6 +3591,19 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -3493,7 +3612,7 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_1026: capacity 1026)</summary>
-public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
+public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -3917,6 +4036,19 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -3925,7 +4057,7 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxTriangles: capacity 256)</summary>
-public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangles<T>>, IList<T>
+public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangles<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -4349,6 +4481,19 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -4357,7 +4502,7 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxPoints: capacity 128)</summary>
-public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>, IList<T>
+public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -4781,6 +4926,19 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -4789,7 +4947,7 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxEdgeLength: capacity 128)</summary>
-public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLength<T>>, IList<T>
+public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLength<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -5213,6 +5371,19 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -5221,7 +5392,7 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxPhysicsJobs: capacity 2048)</summary>
-public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysicsJobs<T>>, IList<T>
+public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysicsJobs<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -5645,6 +5816,19 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -5653,7 +5837,7 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxConcurrency: capacity 32)</summary>
-public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcurrency<T>>, IList<T>
+public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcurrency<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -6077,6 +6261,19 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -6085,7 +6282,7 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_cMaxPointsInHull: capacity 256)</summary>
-public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPointsInHull<T>>, IList<T>
+public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPointsInHull<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -6509,6 +6706,19 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 		return ret;
 	}
 
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
+	}
+
 	[UnscopedRef]
 	private Span<T> AllElements()
 	{
@@ -6517,7 +6727,7 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer (StaticArray_ContactPoints_Capacity: capacity 64)</summary>
-public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_ContactPoints_Capacity<T>>, IList<T>
+public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_ContactPoints_Capacity<T>>, IList<T>, IHashable, IStaticArray
 {
 	// using value_type = T;
 	// using size_type = uint;
@@ -6939,6 +7149,19 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 			HashCombine(ref ret, mElements[i]);
 
 		return ret;
+	}
+
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
 	}
 
 	[UnscopedRef]

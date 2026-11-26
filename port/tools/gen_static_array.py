@@ -55,11 +55,26 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Nolt;
+
+/// <summary>
+/// A StaticArray reached without its element type: the object stream holds a StaticArray field in a box and reads and
+/// writes it through this interface (the source instantiates OSReadData and OSWriteData per StaticArray type). Calls
+/// through the interface modify the box in place.
+/// </summary>
+public interface IStaticArray
+{{
+	uint capacity();
+	uint size();
+	void clear();
+	void resize(uint inNewSize);
+	object? GetElement(int inIndex);
+	void SetElement(int inIndex, object? inValue);
+}}
 """
 
 STRUCT = """
 /// <summary>Simple variable length array backed by a fixed size buffer ({name}: capacity {value})</summary>
-public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
+public struct {name}<T> : IEquatable<{name}<T>>, IList<T>, IHashable, IStaticArray
 {{
 	// using value_type = T;
 	// using size_type = uint;
@@ -481,6 +496,19 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 			HashCombine(ref ret, mElements[i]);
 
 		return ret;
+	}}
+
+	// IStaticArray support: an element as an object, for code that does not know T
+	readonly object? IStaticArray.GetElement(int inIndex)
+	{{
+		Assert((uint)inIndex < mSize);
+		return mElements[inIndex];
+	}}
+
+	void IStaticArray.SetElement(int inIndex, object? inValue)
+	{{
+		Assert((uint)inIndex < mSize);
+		mElements[inIndex] = (T)inValue!;
 	}}
 
 	[UnscopedRef]

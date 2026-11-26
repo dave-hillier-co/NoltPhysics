@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Triangle with 32-bit indices
 /// </summary>
-public struct IndexedTriangleNoMaterial
+public struct IndexedTriangleNoMaterial : IHashable
 {
 	/// <summary>
 	/// Constructor
@@ -117,7 +117,7 @@ public struct IndexedTriangleNoMaterial
 /// <summary>
 /// Triangle with 32-bit indices and material index
 /// </summary>
-public struct IndexedTriangle
+public struct IndexedTriangle : IHashable
 {
 	// Members of IndexedTriangleNoMaterial
 

@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// A pair of bodies and their sub shape ID's. Can be used as a key in a map to find a contact point.
 /// </summary>
-public struct SubShapeIDPair : IEquatable<SubShapeIDPair>
+public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 {
 	/// <summary>Constructor</summary>
 	public SubShapeIDPair(in BodyID inBody1ID, in SubShapeID inSubShapeID1, in BodyID inBody2ID, in SubShapeID inSubShapeID2)

@@ -199,7 +199,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					{
 						// Create object instance
 						outRTTI = class_desc.mRTTI;
-						@object = Activator.CreateInstance(outRTTI, true)!;
+						@object = PortRTTI.CreateObject(outRTTI)!;
 
 						// Read object attributes
 						if (ReadClassData(class_desc, @object, null))

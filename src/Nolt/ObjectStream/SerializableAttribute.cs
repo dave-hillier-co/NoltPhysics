@@ -160,6 +160,9 @@ public sealed class SerializableAttribute
 	/// </summary>
 	public static SerializableAttribute[] sGetAttributes(System.Type inRTTI)
 	{
+		// A type that is not declared with PortRTTI has no attributes (and is not cached, it may be declared later)
+		if (!PortRTTI.IsDeclared(inRTTI))
+			return System.Array.Empty<SerializableAttribute>();
 		return sAttributes.GetOrAdd(inRTTI, sCollect);
 	}
 
@@ -168,14 +171,15 @@ public sealed class SerializableAttribute
 		PortSerializableField[] fields = PortRTTI.GetAttributes(inRTTI);
 
 		// Types registered by TypeDeclarations.cpp, whose attribute list the translated units do not carry
-		if (fields.Length == 0 && inRTTI.Namespace == "Nolt" && !inRTTI.IsNested && sTypeDeclarations.TryGetValue(inRTTI.Name, out string[]? names))
+		if (fields.Length == 0 && inRTTI.Namespace == "Nolt" && !inRTTI.IsNested && sTypeDeclarations.TryGetValue(inRTTI.Name, out string[]? names)
+			&& PortRTTI.FindDeclared(inRTTI) is PortDeclaredType declared_type)
 		{
 			var declared = new List<PortSerializableField>();
 			for (int i = 0; i < names.Length; ++i)
 			{
-				FieldInfo? f = inRTTI.GetField(names[i], BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+				FieldInfo? f = declared_type.mType.GetField(names[i], BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 				if (f != null)
-					declared.Add(new PortSerializableField(f, i, names[i]));
+					declared.Add(new PortSerializableField(f, i, names[i]) { DeclarationIndex = i });
 			}
 			fields = declared.ToArray();
 		}
@@ -212,7 +216,7 @@ public sealed class SerializableAttribute
 
 			if (duplicates)
 			{
-				group.Sort((a, b) => a.Field.MetadataToken != b.Field.MetadataToken ? a.Field.MetadataToken.CompareTo(b.Field.MetadataToken) : a.Order.CompareTo(b.Order));
+				group.Sort((a, b) => a.DeclarationIndex != b.DeclarationIndex ? a.DeclarationIndex.CompareTo(b.DeclarationIndex) : a.Order.CompareTo(b.Order));
 				var run = new List<PortSerializableField>();
 				int max_order = int.MinValue;
 				foreach (PortSerializableField f in group)
