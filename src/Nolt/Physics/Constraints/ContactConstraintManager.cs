@@ -172,14 +172,14 @@ public class ContactConstraintManager : IDisposable
 	// Note: Non-dynamic vs non-dynamic can happen in this case due to one body being a sensor, so we need to have an extended table here
 	private static readonly GetContactsFromCache_DispatchFunc[] GetContactsFromCache_table = [
 		null, // Static vs static doesn't exist
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Static, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Static, EMotionType.Dynamic),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Kinematic, EMotionType.Static),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Kinematic, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Kinematic, EMotionType.Dynamic),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Dynamic, EMotionType.Static),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Dynamic, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair, EMotionType.Dynamic, EMotionType.Dynamic)
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeStatic, MotionTypeKinematic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeStatic, MotionTypeDynamic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeKinematic, MotionTypeStatic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeKinematic, MotionTypeKinematic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeKinematic, MotionTypeDynamic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeDynamic, MotionTypeStatic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeDynamic, MotionTypeKinematic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair),
+		(inThis, ioContactAllocator, ioBody1, ioBody2, in inCachedBodyPair, ref outCachedBodyPair) => inThis.TemplatedGetContactsFromCache<MotionTypeDynamic, MotionTypeDynamic>(ioContactAllocator, ioBody1, ioBody2, inCachedBodyPair, ref outCachedBodyPair)
 	];
 
 	public unsafe void GetContactsFromCache(ContactAllocator ioContactAllocator, Body inBody1, Body inBody2, out bool outPairHandled)
@@ -349,14 +349,14 @@ public class ContactConstraintManager : IDisposable
 	// Note: Non-dynamic vs non-dynamic can happen in this case due to one body being a sensor, so we need to have an extended table here
 	private static unsafe readonly AddContactConstraint_DispatchFunc[] AddContactConstraint_table = [
 		null, // Static vs static doesn't exist
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Static, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Static, EMotionType.Dynamic),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Kinematic, EMotionType.Static),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Kinematic, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Kinematic, EMotionType.Dynamic),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Dynamic, EMotionType.Static),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Dynamic, EMotionType.Kinematic),
-		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold, EMotionType.Dynamic, EMotionType.Dynamic)
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeStatic, MotionTypeKinematic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeStatic, MotionTypeDynamic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeKinematic, MotionTypeStatic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeKinematic, MotionTypeKinematic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeKinematic, MotionTypeDynamic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeDynamic, MotionTypeStatic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeDynamic, MotionTypeKinematic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold),
+		(inThis, ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, in inManifold) => inThis.TemplatedAddContactConstraint<MotionTypeDynamic, MotionTypeDynamic>(ioContactAllocator, ref ioActivateAndLinkBodies, inBodyPairHandle, ioBody1, ioBody2, inManifold)
 	];
 
 	// Perf: locals are not zeroed on entry; every local is written before it is read and none is stackalloc
@@ -496,20 +496,20 @@ public class ContactConstraintManager : IDisposable
 	/// Apply last frame's impulses as an initial guess for this frame's impulses
 	/// </summary>
 	// using DispatchFunc = void (*)(ContactConstraintBase &, MotionProperties *, MotionProperties *, float);
-	private delegate void WarmStartVelocityConstraints_DispatchFunc(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2, float inWarmStartImpulseRatio);
+	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
-	private static readonly WarmStartVelocityConstraints_DispatchFunc[] WarmStartVelocityConstraints_table = [
+	private static unsafe readonly delegate*<ref ContactConstraint, MotionProperties, MotionProperties, float, void>[] WarmStartVelocityConstraints_table = new delegate*<ref ContactConstraint, MotionProperties, MotionProperties, float, void>[] {
 		null, // Static vs static doesn't exist
 		null, // Static vs kinematic doesn't exist
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio) => sWarmStartConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio, EMotionType.Static, EMotionType.Dynamic),
+		&sWarmStartConstraint<MotionTypeStatic, MotionTypeDynamic>,
 		null, // Kinematic vs static doesn't exist
 		null, // Kinematic vs kinematic doesn't exist
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio) => sWarmStartConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio, EMotionType.Kinematic, EMotionType.Dynamic),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio) => sWarmStartConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio, EMotionType.Dynamic, EMotionType.Static),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio) => sWarmStartConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio, EMotionType.Dynamic, EMotionType.Kinematic),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio) => sWarmStartConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, inWarmStartImpulseRatio, EMotionType.Dynamic, EMotionType.Dynamic)
-	];
+		&sWarmStartConstraint<MotionTypeKinematic, MotionTypeDynamic>,
+		&sWarmStartConstraint<MotionTypeDynamic, MotionTypeStatic>,
+		&sWarmStartConstraint<MotionTypeDynamic, MotionTypeKinematic>,
+		&sWarmStartConstraint<MotionTypeDynamic, MotionTypeDynamic>
+	};
 
 	public unsafe void WarmStartVelocityConstraints<MotionPropertiesCallback>(ReadOnlySpan<uint32> inConstraintOffsetBegin, float inWarmStartImpulseRatio, ref MotionPropertiesCallback ioCallback) where MotionPropertiesCallback : struct, IMotionPropertiesCallback
 	{
@@ -582,20 +582,20 @@ public class ContactConstraintManager : IDisposable
 	/// Restitution is only applied when v_n^- is large enough and the points are moving towards collision
 	/// </summary>
 	// using DispatchFunc = bool (*)(ContactConstraintBase &, MotionProperties *, MotionProperties *);
-	private delegate bool SolveVelocityConstraints_DispatchFunc(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2);
+	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
-	private static readonly SolveVelocityConstraints_DispatchFunc[] SolveVelocityConstraints_table = [
+	private static unsafe readonly delegate*<ref ContactConstraint, MotionProperties, MotionProperties, bool>[] SolveVelocityConstraints_table = new delegate*<ref ContactConstraint, MotionProperties, MotionProperties, bool>[] {
 		null, // Static vs static doesn't exist
 		null, // Static vs kinematic doesn't exist
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2) => sSolveVelocityConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, EMotionType.Static, EMotionType.Dynamic),
+		&sSolveVelocityConstraint<MotionTypeStatic, MotionTypeDynamic>,
 		null, // Kinematic vs static doesn't exist
 		null, // Kinematic vs kinematic doesn't exist
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2) => sSolveVelocityConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, EMotionType.Kinematic, EMotionType.Dynamic),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2) => sSolveVelocityConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, EMotionType.Dynamic, EMotionType.Static),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2) => sSolveVelocityConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, EMotionType.Dynamic, EMotionType.Kinematic),
-		(ref ioConstraint, ioMotionProperties1, ioMotionProperties2) => sSolveVelocityConstraint(ref ioConstraint, ioMotionProperties1, ioMotionProperties2, EMotionType.Dynamic, EMotionType.Dynamic)
-	];
+		&sSolveVelocityConstraint<MotionTypeKinematic, MotionTypeDynamic>,
+		&sSolveVelocityConstraint<MotionTypeDynamic, MotionTypeStatic>,
+		&sSolveVelocityConstraint<MotionTypeDynamic, MotionTypeKinematic>,
+		&sSolveVelocityConstraint<MotionTypeDynamic, MotionTypeDynamic>
+	};
 
 	public unsafe bool SolveVelocityConstraints(ReadOnlySpan<uint32> inConstraintOffsetBegin)
 	{
@@ -633,20 +633,20 @@ public class ContactConstraintManager : IDisposable
 	/// Save back the lambdas to the contact cache for the next warm start
 	/// </summary>
 	// using DispatchFunc = void (*)(ContactConstraintBase &, ManifoldCache &);
-	private delegate void StoreAppliedImpulses_DispatchFunc(ref ContactConstraint ioConstraint, ref ManifoldCache inManifoldCache);
+	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
-	private static readonly StoreAppliedImpulses_DispatchFunc[] StoreAppliedImpulses_table = [
+	private static unsafe readonly delegate*<ref ContactConstraint, ref ManifoldCache, void>[] StoreAppliedImpulses_table = new delegate*<ref ContactConstraint, ref ManifoldCache, void>[] {
 		null, // Static vs static doesn't exist
 		null, // Static vs kinematic doesn't exist
-		(ref ioConstraint, ref inManifoldCache) => sStoreAppliedImpulses(ref ioConstraint, ref inManifoldCache, EMotionType.Static, EMotionType.Dynamic),
+		&sStoreAppliedImpulses<MotionTypeStatic, MotionTypeDynamic>,
 		null, // Kinematic vs static doesn't exist
 		null, // Kinematic vs kinematic doesn't exist
-		(ref ioConstraint, ref inManifoldCache) => sStoreAppliedImpulses(ref ioConstraint, ref inManifoldCache, EMotionType.Kinematic, EMotionType.Dynamic),
-		(ref ioConstraint, ref inManifoldCache) => sStoreAppliedImpulses(ref ioConstraint, ref inManifoldCache, EMotionType.Dynamic, EMotionType.Static),
-		(ref ioConstraint, ref inManifoldCache) => sStoreAppliedImpulses(ref ioConstraint, ref inManifoldCache, EMotionType.Dynamic, EMotionType.Kinematic),
-		(ref ioConstraint, ref inManifoldCache) => sStoreAppliedImpulses(ref ioConstraint, ref inManifoldCache, EMotionType.Dynamic, EMotionType.Dynamic)
-	];
+		&sStoreAppliedImpulses<MotionTypeKinematic, MotionTypeDynamic>,
+		&sStoreAppliedImpulses<MotionTypeDynamic, MotionTypeStatic>,
+		&sStoreAppliedImpulses<MotionTypeDynamic, MotionTypeKinematic>,
+		&sStoreAppliedImpulses<MotionTypeDynamic, MotionTypeDynamic>
+	};
 
 	public unsafe void StoreAppliedImpulses(ReadOnlySpan<uint32> inConstraintOffsetBegin)
 	{
@@ -690,20 +690,20 @@ public class ContactConstraintManager : IDisposable
 	/// dt = delta time.
 	/// </summary>
 	// using DispatchFunc = bool (*)(ContactConstraintBase &, Body &, Body &, const PhysicsSettings &, const ManifoldCache &);
-	private delegate bool SolvePositionConstraints_DispatchFunc(ref ContactConstraint ioConstraint, Body ioBody1, Body ioBody2, in PhysicsSettings inSettings, in ManifoldCache inManifoldCache);
+	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
-	private static readonly SolvePositionConstraints_DispatchFunc[] SolvePositionConstraints_table = [
+	private static unsafe readonly delegate*<ref ContactConstraint, Body, Body, in PhysicsSettings, in ManifoldCache, bool>[] SolvePositionConstraints_table = new delegate*<ref ContactConstraint, Body, Body, in PhysicsSettings, in ManifoldCache, bool>[] {
 		null, // Static vs static doesn't exist
 		null, // Static vs kinematic doesn't exist
-		(ref ioConstraint, ioBody1, ioBody2, in inSettings, in inManifoldCache) => sSolvePositionConstraint(ref ioConstraint, ioBody1, ioBody2, inSettings, inManifoldCache, EMotionType.Static, EMotionType.Dynamic),
+		&sSolvePositionConstraint<MotionTypeStatic, MotionTypeDynamic>,
 		null, // Kinematic vs static doesn't exist
 		null, // Kinematic vs kinematic doesn't exist
-		(ref ioConstraint, ioBody1, ioBody2, in inSettings, in inManifoldCache) => sSolvePositionConstraint(ref ioConstraint, ioBody1, ioBody2, inSettings, inManifoldCache, EMotionType.Kinematic, EMotionType.Dynamic),
-		(ref ioConstraint, ioBody1, ioBody2, in inSettings, in inManifoldCache) => sSolvePositionConstraint(ref ioConstraint, ioBody1, ioBody2, inSettings, inManifoldCache, EMotionType.Dynamic, EMotionType.Static),
-		(ref ioConstraint, ioBody1, ioBody2, in inSettings, in inManifoldCache) => sSolvePositionConstraint(ref ioConstraint, ioBody1, ioBody2, inSettings, inManifoldCache, EMotionType.Dynamic, EMotionType.Kinematic),
-		(ref ioConstraint, ioBody1, ioBody2, in inSettings, in inManifoldCache) => sSolvePositionConstraint(ref ioConstraint, ioBody1, ioBody2, inSettings, inManifoldCache, EMotionType.Dynamic, EMotionType.Dynamic)
-	];
+		&sSolvePositionConstraint<MotionTypeKinematic, MotionTypeDynamic>,
+		&sSolvePositionConstraint<MotionTypeDynamic, MotionTypeStatic>,
+		&sSolvePositionConstraint<MotionTypeDynamic, MotionTypeKinematic>,
+		&sSolvePositionConstraint<MotionTypeDynamic, MotionTypeDynamic>
+	};
 
 	public unsafe bool SolvePositionConstraints(ReadOnlySpan<uint32> inConstraintOffsetBegin)
 	{
@@ -740,13 +740,28 @@ public class ContactConstraintManager : IDisposable
 	}
 
 	/// <summary>
+	/// Not in the source: clears the Body references of the constraints in use so a pooled or reused array keeps no body alive.
+	/// Perf: mBody1 and mBody2 are the only references in ContactConstraint, so only they are cleared, not the whole constraint
+	/// (the source leaves the old constraints in place; every constraint is fully written by CreateConstraint before it is read).
+	/// </summary>
+	private void ReleaseConstraintBodies()
+	{
+		for (int i = 0, n = (int)GetNumConstraints(); i < n; ++i)
+		{
+			ref ContactConstraint constraint = ref mConstraints[i];
+			constraint.mBody1 = null!;
+			constraint.mBody2 = null!;
+		}
+	}
+
+	/// <summary>
 	/// Recycle the constraint buffer. Should be called between collision simulation steps.
 	/// </summary>
 	public unsafe void RecycleConstraintBuffer()
 	{
 		// Reset constraint array
 		// Not in the source: drop the Body references held by the constraints of the previous step so the rented array does not keep them alive
-		Array.Clear(mConstraints, 0, (int)GetNumConstraints());
+		ReleaseConstraintBodies();
 		Volatile.Write(ref mNumConstraintsAndNextConstraintOffset, 0);
 
 		// Store read / write cache
@@ -763,7 +778,7 @@ public class ContactConstraintManager : IDisposable
 		mUpdateContext.mTempAllocator.Free(mConstraintIdxToOffset, mMaxConstraints * sizeof(uint32));
 		mConstraintIdxToOffset = null;
 		// Not in the source: drop the Body references held by the constraints of the last step so the pooled array does not keep them alive
-		Array.Clear(mConstraints, 0, (int)GetNumConstraints());
+		ReleaseConstraintBodies();
 		System.Buffers.ArrayPool<ContactConstraint>.Shared.Return(mConstraints);
 		mConstraints = null;
 		Volatile.Write(ref mNumConstraintsAndNextConstraintOffset, 0);
@@ -2067,7 +2082,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to add a contact constraint from the cache. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
-	private unsafe void TemplatedGetContactsFromCache(ContactAllocator ioContactAllocator, Body inBody1, Body inBody2, in CachedBodyPair inCachedBodyPair, ref CachedBodyPair outCachedBodyPair, EMotionType Type1, EMotionType Type2)
+	private unsafe void TemplatedGetContactsFromCache<Type1, Type2>(ContactAllocator ioContactAllocator, Body inBody1, Body inBody2, in CachedBodyPair inCachedBodyPair, ref CachedBodyPair outCachedBodyPair) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		// Get body rotations
 		Mat44 rotation1 = Mat44.sRotation(inBody1.GetRotation());
@@ -2143,11 +2158,11 @@ public class ContactConstraintManager : IDisposable
 
 			JPH.Assert(settings.mIsSensor || !(inBody1.IsSensor() || inBody2.IsSensor()), "Sensors cannot be converted into regular bodies by a contact callback!");
 			if (!settings.mIsSensor // If one of the bodies is a sensor, don't actually create the constraint
-				&& ((Type1 == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
-					|| (Type2 == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
+				&& ((Type1.Value == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
+					|| (Type2.Value == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
 			{
 				// Create a new constraint
-				ref ContactConstraint constraint = ref CreateConstraint(ref link_bodies, inBody1, inBody2, input_hash, output_handle, world_space_normal, settings, output_cm.mNumContactPoints, Type1, Type2);
+				ref ContactConstraint constraint = ref CreateConstraint(ref link_bodies, inBody1, inBody2, input_hash, output_handle, world_space_normal, settings, output_cm.mNumContactPoints, Type1.Value, Type2.Value);
 				if (Unsafe.IsNullRef(ref constraint))
 				{
 					ioContactAllocator.mErrors |= EPhysicsUpdateError.ContactConstraintsFull;
@@ -2156,7 +2171,7 @@ public class ContactConstraintManager : IDisposable
 
 				// Calculate scaled mass and inertia
 				Mat44 inv_i1;
-				if (Type1 == EMotionType.Dynamic)
+				if (Type1.Value == EMotionType.Dynamic)
 				{
 					MotionProperties mp1 = inBody1.GetMotionPropertiesUnchecked();
 					constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
@@ -2169,7 +2184,7 @@ public class ContactConstraintManager : IDisposable
 				}
 
 				Mat44 inv_i2;
-				if (Type2 == EMotionType.Dynamic)
+				if (Type2.Value == EMotionType.Dynamic)
 				{
 					MotionProperties mp2 = inBody2.GetMotionPropertiesUnchecked();
 					constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
@@ -2199,7 +2214,7 @@ public class ContactConstraintManager : IDisposable
 					float penetration = (p1 - p2 + delta_com).Dot(world_space_normal);
 
 					wcp.mNonPenetrationConstraint.SetTotalLambda(ccp.mNonPenetrationLambda);
-					wcp.CalculateNonPenetrationConstraintProperties(delta_time, gravity, inBody1, inBody2, constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, p1, p2, penetration, world_space_normal, settings, mPhysicsSettings.mMinVelocityForRestitution, Type1, Type2);
+					wcp.CalculateNonPenetrationConstraintProperties(delta_time, gravity, inBody1, inBody2, constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, p1, p2, penetration, world_space_normal, settings, mPhysicsSettings.mMinVelocityForRestitution, Type1.Value, Type2.Value);
 				}
 
 				// Calculate tangents
@@ -2210,7 +2225,7 @@ public class ContactConstraintManager : IDisposable
 				constraint.mFrictionConstraint1.SetTotalLambda(output_cm.mFrictionLambda[0]);
 				constraint.mFrictionConstraint2.SetTotalLambda(output_cm.mFrictionLambda[1]);
 				constraint.mAngularFrictionConstraint.SetTotalLambda(output_cm.mAngularFrictionLambda);
-				constraint.CalculateFrictionConstraintProperties(constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, r1, r2, world_space_normal, t1, t2, settings, Type1, Type2);
+				constraint.CalculateFrictionConstraintProperties(constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, r1, r2, world_space_normal, t1, t2, settings, Type1.Value, Type2.Value);
 
 			#if JPH_DEBUG_RENDERER
 				// Draw the manifold
@@ -2232,7 +2247,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to add a contact constraint. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
-	private unsafe void TemplatedAddContactConstraint(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPairHandle, Body inBody1, Body inBody2, in ContactManifold inManifold, EMotionType Type1, EMotionType Type2)
+	private unsafe void TemplatedAddContactConstraint<Type1, Type2>(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPairHandle, Body inBody1, Body inBody2, in ContactManifold inManifold) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		// Calculate hash
 		SubShapeIDPair key = new SubShapeIDPair(inBody1.GetID(), inManifold.mSubShapeID1, inBody2.GetID(), inManifold.mSubShapeID2);
@@ -2299,11 +2314,11 @@ public class ContactConstraintManager : IDisposable
 		// If one of the bodies is a sensor, don't actually create the constraint
 		JPH.Assert(settings.mIsSensor || !(inBody1.IsSensor() || inBody2.IsSensor()), "Sensors cannot be converted into regular bodies by a contact callback!");
 		if (!settings.mIsSensor
-			&& ((Type1 == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
-				|| (Type2 == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
+			&& ((Type1.Value == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
+				|| (Type2.Value == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
 		{
 			// Create a new constraint
-			ref ContactConstraint constraint = ref CreateConstraint(ref ioActivateAndLinkBodies, inBody1, inBody2, key_hash, new_manifold_handle, inManifold.mWorldSpaceNormal, settings, (uint32)num_contact_points, Type1, Type2);
+			ref ContactConstraint constraint = ref CreateConstraint(ref ioActivateAndLinkBodies, inBody1, inBody2, key_hash, new_manifold_handle, inManifold.mWorldSpaceNormal, settings, (uint32)num_contact_points, Type1.Value, Type2.Value);
 			if (Unsafe.IsNullRef(ref constraint))
 			{
 				ioContactAllocator.mErrors |= EPhysicsUpdateError.ContactConstraintsFull;
@@ -2320,7 +2335,7 @@ public class ContactConstraintManager : IDisposable
 
 			// Calculate scaled mass and inertia
 			Mat44 inv_i1;
-			if (Type1 == EMotionType.Dynamic)
+			if (Type1.Value == EMotionType.Dynamic)
 			{
 				MotionProperties mp1 = inBody1.GetMotionPropertiesUnchecked();
 				constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
@@ -2333,7 +2348,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			Mat44 inv_i2;
-			if (Type2 == EMotionType.Dynamic)
+			if (Type2.Value == EMotionType.Dynamic)
 			{
 				MotionProperties mp2 = inBody2.GetMotionPropertiesUnchecked();
 				constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
@@ -2384,7 +2399,7 @@ public class ContactConstraintManager : IDisposable
 				r2[i] = p2;
 
 				// Setup velocity constraint
-				wcp.CalculateNonPenetrationConstraintProperties(delta_time, gravity, inBody1, inBody2, constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, p1, p2, penetration, inManifold.mWorldSpaceNormal, settings, mPhysicsSettings.mMinVelocityForRestitution, Type1, Type2);
+				wcp.CalculateNonPenetrationConstraintProperties(delta_time, gravity, inBody1, inBody2, constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, p1, p2, penetration, inManifold.mWorldSpaceNormal, settings, mPhysicsSettings.mMinVelocityForRestitution, Type1.Value, Type2.Value);
 			}
 
 			// Calculate tangents
@@ -2405,7 +2420,7 @@ public class ContactConstraintManager : IDisposable
 				constraint.mFrictionConstraint2.SetTotalLambda(0.0f);
 				constraint.mAngularFrictionConstraint.SetTotalLambda(0.0f);
 			}
-			constraint.CalculateFrictionConstraintProperties(constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, r1, r2, inManifold.mWorldSpaceNormal, t1, t2, settings, Type1, Type2);
+			constraint.CalculateFrictionConstraintProperties(constraint.mInvMass1, constraint.mInvMass2, inv_i1, inv_i2, r1, r2, inManifold.mWorldSpaceNormal, t1, t2, settings, Type1.Value, Type2.Value);
 
 #if JPH_DEBUG_RENDERER
 			// Draw the manifold
@@ -2506,7 +2521,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to warm start contact constraint. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
-	private static void sWarmStartConstraint(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2, float inWarmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
+	private static void sWarmStartConstraint<Type1, Type2>(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2, float inWarmStartImpulseRatio) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		ref ContactConstraint constraint = ref ioConstraint;
 
@@ -2518,34 +2533,34 @@ public class ContactConstraintManager : IDisposable
 
 		// Get velocities
 		Vec3 linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2;
-		sGetVelocities(ioMotionProperties1, ioMotionProperties2, out linear_velocity1, out angular_velocity1, out linear_velocity2, out angular_velocity2, Type1, Type2);
+		sGetVelocities(ioMotionProperties1, ioMotionProperties2, out linear_velocity1, out angular_velocity1, out linear_velocity2, out angular_velocity2, Type1.Value, Type2.Value);
 
 		Vec3 ws_normal = constraint.GetWorldSpaceNormal();
 
 		// Warm starting: Apply impulse from last frame
-		if (constraint.mFrictionConstraint1.IsActive() && constraint.mFrictionConstraint1.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t1, inWarmStartImpulseRatio, Type1, Type2))
+		if (constraint.mFrictionConstraint1.IsActive() && constraint.mFrictionConstraint1.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t1, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
 			any_impulse_applied = true;
-		if (constraint.mFrictionConstraint2.IsActive() && constraint.mFrictionConstraint2.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t2, inWarmStartImpulseRatio, Type1, Type2))
+		if (constraint.mFrictionConstraint2.IsActive() && constraint.mFrictionConstraint2.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t2, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
 			any_impulse_applied = true;
-		if (constraint.mAngularFrictionConstraint.IsActive() && constraint.mAngularFrictionConstraint.WarmStart(ref angular_velocity1, ref angular_velocity2, inWarmStartImpulseRatio, Type1, Type2))
+		if (constraint.mAngularFrictionConstraint.IsActive() && constraint.mAngularFrictionConstraint.WarmStart(ref angular_velocity1, ref angular_velocity2, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
 			any_impulse_applied = true;
 
 		for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
 		{
 			ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
-			if (wcp.mNonPenetrationConstraint.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, inWarmStartImpulseRatio, Type1, Type2))
+			if (wcp.mNonPenetrationConstraint.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
 				any_impulse_applied = true;
 		}
 
 		// Apply changed velocities
 		if (any_impulse_applied)
-			sSetVelocities(ioMotionProperties1, ioMotionProperties2, linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, Type1, Type2);
+			sSetVelocities(ioMotionProperties1, ioMotionProperties2, linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, Type1.Value, Type2.Value);
 	}
 
 	/// <summary>
 	/// Internal helper function to solve a single velocity constraint. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
-	private static bool sSolveVelocityConstraint(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2, EMotionType Type1, EMotionType Type2)
+	private static bool sSolveVelocityConstraint<Type1, Type2>(ref ContactConstraint ioConstraint, MotionProperties ioMotionProperties1, MotionProperties ioMotionProperties2) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		ref ContactConstraint constraint = ref ioConstraint;
 
@@ -2557,7 +2572,7 @@ public class ContactConstraintManager : IDisposable
 
 		// Get velocities
 		Vec3 linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2;
-		sGetVelocities(ioMotionProperties1, ioMotionProperties2, out linear_velocity1, out angular_velocity1, out linear_velocity2, out angular_velocity2, Type1, Type2);
+		sGetVelocities(ioMotionProperties1, ioMotionProperties2, out linear_velocity1, out angular_velocity1, out linear_velocity2, out angular_velocity2, Type1.Value, Type2.Value);
 
 		bool linear_friction_active = constraint.mFrictionConstraint1.IsActive() || constraint.mFrictionConstraint2.IsActive();
 		bool angular_friction_active = constraint.mAngularFrictionConstraint.IsActive();
@@ -2583,8 +2598,8 @@ public class ContactConstraintManager : IDisposable
 		if (linear_friction_active)
 		{
 			// Calculate impulse to stop motion in tangential direction
-			float lambda1 = constraint.mFrictionConstraint1.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, t1, Type1, Type2);
-			float lambda2 = constraint.mFrictionConstraint2.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, t2, Type1, Type2);
+			float lambda1 = constraint.mFrictionConstraint1.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, t1, Type1.Value, Type2.Value);
+			float lambda2 = constraint.mFrictionConstraint2.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, t2, Type1.Value, Type2.Value);
 
 			// If the total lambda that we will apply is too large, scale it back
 			float total_lambda_sq = Square(lambda1) + Square(lambda2);
@@ -2596,15 +2611,15 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// Apply the friction impulse
-			if (constraint.mFrictionConstraint1.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t1, lambda1, Type1, Type2))
+			if (constraint.mFrictionConstraint1.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t1, lambda1, Type1.Value, Type2.Value))
 				any_impulse_applied = true;
-			if (constraint.mFrictionConstraint2.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t2, lambda2, Type1, Type2))
+			if (constraint.mFrictionConstraint2.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, t2, lambda2, Type1.Value, Type2.Value))
 				any_impulse_applied = true;
 		}
 
 		// Apply angular friction
 		Vec3 ws_normal = constraint.GetWorldSpaceNormal();
-		if (angular_friction_active && constraint.mAngularFrictionConstraint.SolveVelocityConstraint(ref angular_velocity1, ref angular_velocity2, ws_normal, -max_angular_lambda, max_angular_lambda, Type1, Type2))
+		if (angular_friction_active && constraint.mAngularFrictionConstraint.SolveVelocityConstraint(ref angular_velocity1, ref angular_velocity2, ws_normal, -max_angular_lambda, max_angular_lambda, Type1.Value, Type2.Value))
 			any_impulse_applied = true;
 
 		// Then apply all non-penetration constraints
@@ -2613,27 +2628,27 @@ public class ContactConstraintManager : IDisposable
 			ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
 
 			// Calculate impulse
-			float total_lambda = wcp.mNonPenetrationConstraint.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, ws_normal, Type1, Type2);
+			float total_lambda = wcp.mNonPenetrationConstraint.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, ws_normal, Type1.Value, Type2.Value);
 
 			// Contact constraints can only push and not pull
 			total_lambda = (total_lambda < 0.0f ? 0.0f : total_lambda);
 
 			// Apply impulse
-			if (wcp.mNonPenetrationConstraint.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, total_lambda, Type1, Type2))
+			if (wcp.mNonPenetrationConstraint.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, total_lambda, Type1.Value, Type2.Value))
 				any_impulse_applied = true;
 		}
 
 		if (!any_impulse_applied)
 			return false;
 
-		sSetVelocities(ioMotionProperties1, ioMotionProperties2, linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, Type1, Type2);
+		sSetVelocities(ioMotionProperties1, ioMotionProperties2, linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, Type1.Value, Type2.Value);
 		return true;
 	}
 
 	/// <summary>
 	/// Internal helper function to store lambdas applied during sSolveVelocityConstraint.
 	/// </summary>
-	private static unsafe void sStoreAppliedImpulses(ref ContactConstraint ioConstraint, ref ManifoldCache inManifoldCache, EMotionType Type1, EMotionType Type2)
+	private static unsafe void sStoreAppliedImpulses<Type1, Type2>(ref ContactConstraint ioConstraint, ref ManifoldCache inManifoldCache) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		ref ContactConstraint constraint = ref ioConstraint;
 		ref CachedManifold cached_manifold = ref inManifoldCache.FromHandle(constraint.mCachedManifoldHandle)->GetValue();
@@ -2653,7 +2668,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to solve a single position constraint. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
-	private static unsafe bool sSolvePositionConstraint(ref ContactConstraint ioConstraint, Body ioBody1, Body ioBody2, in PhysicsSettings inSettings, in ManifoldCache inManifoldCache, EMotionType Type1, EMotionType Type2)
+	private static unsafe bool sSolvePositionConstraint<Type1, Type2>(ref ContactConstraint ioConstraint, Body ioBody1, Body ioBody2, in PhysicsSettings inSettings, in ManifoldCache inManifoldCache) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		ref ContactConstraint constraint = ref ioConstraint;
 		ref CachedManifold cached_manifold = ref inManifoldCache.FromHandle(constraint.mCachedManifoldHandle)->GetValue();
@@ -2687,22 +2702,22 @@ public class ContactConstraintManager : IDisposable
 			{
 				// Calculate scaled inertia
 				Mat44 inv_i1;
-				if (Type1 == EMotionType.Dynamic)
+				if (Type1.Value == EMotionType.Dynamic)
 					inv_i1 = constraint.mInvInertiaScale1 * ioBody1.GetMotionPropertiesUnchecked().GetInverseInertiaForRotation(rotation1);
 				else
 					inv_i1 = Mat44.sZero();
 
 				Mat44 inv_i2;
-				if (Type2 == EMotionType.Dynamic)
+				if (Type2.Value == EMotionType.Dynamic)
 					inv_i2 = constraint.mInvInertiaScale2 * ioBody2.GetMotionPropertiesUnchecked().GetInverseInertiaForRotation(rotation2);
 				else
 					inv_i2 = Mat44.sZero();
 
 				// Update constraint properties (bodies may have moved)
-				wcp.mNonPenetrationConstraint.CalculateConstraintProperties(constraint.mInvMass1, inv_i1, r1, constraint.mInvMass2, inv_i2, r2, ws_normal, Type1, Type2);
+				wcp.mNonPenetrationConstraint.CalculateConstraintProperties(constraint.mInvMass1, inv_i1, r1, constraint.mInvMass2, inv_i2, r2, ws_normal, Type1.Value, Type2.Value);
 
 				// Solve position errors
-				if (wcp.mNonPenetrationConstraint.SolvePositionConstraint(ioBody1, constraint.mInvMass1, ioBody2, constraint.mInvMass2, ws_normal, separation, inSettings.mBaumgarte, Type1, Type2))
+				if (wcp.mNonPenetrationConstraint.SolvePositionConstraint(ioBody1, constraint.mInvMass1, ioBody2, constraint.mInvMass2, ws_normal, separation, inSettings.mBaumgarte, Type1.Value, Type2.Value))
 					any_impulse_applied = true;
 			}
 		}

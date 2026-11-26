@@ -41,13 +41,16 @@ public struct ContactManifold
 	/// <summary>Perf: SwapShapes writing into outManifold (every field) instead of returning a copy; outManifold must not be this</summary>
 	public readonly void SwapShapes(out ContactManifold outManifold)
 	{
+		// Perf: the source builds the result with the StaticArray copy constructor, which copies only the used contact points;
+		// ContactManifold is unmanaged, so the arrays are copied with InitCopy into the uninitialised result instead of whole
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out outManifold);
 		outManifold.mBaseOffset = mBaseOffset;
 		outManifold.mWorldSpaceNormal = -mWorldSpaceNormal;
 		outManifold.mPenetrationDepth = mPenetrationDepth;
 		outManifold.mSubShapeID1 = mSubShapeID2;
 		outManifold.mSubShapeID2 = mSubShapeID1;
-		outManifold.mRelativeContactPointsOn1 = mRelativeContactPointsOn2;
-		outManifold.mRelativeContactPointsOn2 = mRelativeContactPointsOn1;
+		outManifold.mRelativeContactPointsOn1.InitCopy(mRelativeContactPointsOn2);
+		outManifold.mRelativeContactPointsOn2.InitCopy(mRelativeContactPointsOn1);
 	}
 
 	public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) { return mBaseOffset + mRelativeContactPointsOn1[inIndex]; }

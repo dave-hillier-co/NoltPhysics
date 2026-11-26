@@ -1,0 +1,131 @@
+# Performance decisions to revisit
+
+Decisions made on short timing runs (500 steps, one to three seconds) that need a second look
+once there is a longer-running benchmark that measures the garbage collector: collections by
+generation, pause time and bytes allocated per step.
+
+The question for each item is the same. Removing an allocation outright (building in place, a
+struct instead of a class, fixing a boxing call) has no cost to the collector. Pooling and
+per-thread reuse trade garbage for retained memory and bookkeeping, and short-lived gen0 garbage
+may be cheaper than the pool that replaces it. So each pooled or reused object should be judged
+on object size, lifetime (per call, or surviving a step) and measured GC behaviour, not on step
+time alone.
+
+The detailed record of each change is in `port/log/perf/`; lines tagged `"revisit": "gc"` belong
+to this list.
+
+## Needed first
+
+- A long-running benchmark mode for `samples/PerformanceTest` that reaches steady state and
+  reports gen0/gen1/gen2 collection counts, total pause time and bytes allocated per step,
+  validated on a Native AOT build.
+
+## Reverted as time-neutral, but reduce allocation
+
+Candidates dropped because step time did not improve. They may be worth having for the garbage
+they remove.
+
+| Candidate | Where | Note |
+|---|---|---|
+| Pool the node ID buffer of the broad phase rebuild | `QuadTree.UpdatePrepare` | The source heap-allocates here too. Sized by body count, so it can reach the large object heap in big scenes. An outside audit measured 59 KB to 54 KB per frame on Pyramid with no throughput change. |
+| Reuse `SimShapeFilterWrapper` per thread | `PhysicsSystem` | Small object, created per body pair. |
+
+## Kept on timing, and are pooling or reuse
+
+These removed large per-call objects and gave clear time gains, so they are expected to hold up.
+They were still judged on short runs and trade garbage for retained per-thread memory.
+
+| Change | Where | Object |
+|---|---|---|
+| Body-pair reduction collector reused per thread | `PhysicsSystem.ProcessBodyPair` | about 67 KB per body pair before |
+| EPA hull builder, triangles, points and edge stack reused per thread | `EPAPenetrationDepth`, `EPAConvexHullBuilder` | several KB per EPA run before |
+| Support objects from a per-thread pool | `ConvexShape.SupportBuffer`, all convex shapes | about 4 KB per `GetSupportFunction` call before |
+
+Things to check for each: memory retained per thread when idle, whether released objects keep
+references alive longer than the source would (the support pool can hold a shape reference until
+reuse), and behaviour with many threads.
+
+## Remaining per-call allocations not yet decided
+
+Small objects still allocated on per-step paths, where the source uses a stack local. Candidates
+for becoming structs (no pooling involved) before any pooling is considered.
+
+- `GJKClosestPoint` (one per collision test)
+- `BodyPair`, `SubShapeIDPair`, `ShapeFilter` instances
+- the `ContactConstraint[]` rented per step
+- closures in `NotifyBodiesAABBChanged` and `CheckSleepAndUpdateBounds`
+- default filters and collectors created by the `NarrowPhaseQuery` and `BroadPhaseQuery`
+  overloads when the caller passes none (`ShapeFilter` must not be shared: it carries per-query
+  body state)
+
+## Collector costs that are not allocation volume
+
+Allocation rate is only one of the ways managed code pays the collector. These have not been
+examined at all.
+
+- **References stored into hot data.** Every store of an object reference into a heap object
+  goes through a write barrier, and every array of structs that contain references has to be
+  scanned. `ContactConstraint` holds `Body mBody1, mBody2` and is written for every contact
+  every step; the source stores raw pointers for free. Other per-step structures holding
+  references (job lists, the body-pair and manifold caches, island builder links) need the same
+  check. Storing a body index instead of a reference removes both costs.
+- **Objects that live for about one step.** A generational collector is cheapest for objects
+  that die at once or live forever, and most expensive for objects that survive one collection
+  and then die. Jobs and their free-list nodes, per-step contexts and anything held from one
+  step to the next (the previous step's contact cache) are candidates. Measure gen1 collection
+  counts and promoted bytes per step.
+- **Large temporary arrays.** An array of 85,000 bytes or more goes to the large object heap,
+  which is only collected with gen2. Any per-step or per-rebuild array sized by body or contact
+  count can cross that line in a large scene and cause full collections. Known: the broad phase
+  node ID buffer. Check everything rented or allocated per step with a size that scales.
+- **Pinning.** 14 `fixed` statements and 11 `GCHandle` uses. Pinning inside the young
+  generation obstructs compaction. Find which of them run per step.
+- **Per-thread retained memory.** 13 thread-static pools. With many job threads the retained
+  memory multiplies, and objects held there keep whatever they reference alive.
+- **Collector pauses and the job system.** A collection suspends every thread. Check how long
+  suspension takes when all job threads are busy, and whether a collection landing inside a
+  step shows up as a spike in step time (worst-case step time matters more to a game than the
+  mean).
+
+There are no finalizers in the library, so the finalizer queue is not a concern.
+
+## Collector configuration to recommend to applications
+
+The library cannot set this; the application does. The intent is the least aggressive collector
+that spends memory to avoid work, since the port's memory use is not the constraint (on the one
+scene where both were measured, LargeMesh, the port peaked at 28.0 GB against 30.8 GB for the
+C++ build; other scenes have not been compared). Each setting needs measuring on the long
+benchmark, on Native AOT, before it is recommended:
+
+- a larger gen0 budget, so that collections are rarer (a short test with 256 MB and 1 GB showed
+  no change in step rate, but the run was too short to mean much);
+- retaining memory instead of returning it to the operating system (`System.GC.RetainVM`);
+- memory conservation left off (`System.GC.ConserveMemory` at its default of 0);
+- workstation against server collector with the job threads running (server gave no gain in a
+  short test; it also adds its own threads, which compete with the job system);
+- concurrent (background) collection on against off: off removes a competing thread and some
+  barrier cost, on shortens gen2 pauses;
+- `GCSettings.LatencyMode = SustainedLowLatency`, and for an application with a fixed frame, a
+  no-GC region around the physics step (`GC.TryStartNoGCRegion`) with collection between frames.
+
+## Known gaps against the source's machine code
+
+- `Math.Sqrt` goes through a `Vector64` and back instead of a single square-root instruction.
+- `HalfFloatConversion.ToFloat` runs the software fallback: .NET exposes no half-float
+  conversion intrinsic.
+- `Vec4 * v.SplatX()` in generic `Mat44` code: clang folds the splat into a multiply by lane,
+  the .NET compilers do not. `GetInverseInertiaForRotation` is 137 instructions against 84.
+- The double-precision branches of the math types have not been audited against the source.
+- Not yet padded: the mutexes of `MutexArray`, and `QuadTree.mNumBodies`.
+
+## Other open questions
+
+- The call-counting delay of the default JIT keeps hot code unoptimised for the length of a
+  short run. Native AOT is the target, so this is not being tuned, but what a long-running JIT
+  process settles to has not been measured.
+- Four-thread figures vary too much between runs to judge small changes; multi-thread
+  candidates need more runs or a longer scene.
+- CharacterVirtual crashes under Native AOT: `HashCombine` finds `GetHash` by reflection
+  (`Core/HashCombine.cs`), which trimming removes. Fix before relying on AOT.
+- Scenes that load serialised data have not been run under Native AOT (the reflection-based
+  serialisation emits trimming warnings).

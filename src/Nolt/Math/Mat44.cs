@@ -394,10 +394,10 @@ public struct Mat44
 			for (int i = 0; i < 4; ++i)
 			{
 				Vector128<float> c = inM.mCol[i].mValue;
-				Vector128<float> t = AdvSimd.Multiply(inLHS.mCol[0].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 0));
-				t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[1].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 1)));
-				t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[2].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 2)));
-				t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[3].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 3)));
+				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, c, 0);
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, c, 1));
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[2].mValue, c, 2));
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[3].mValue, c, 3));
 				result.mCol[i].mValue = t;
 			}
 		}
@@ -423,9 +423,9 @@ public struct Mat44
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			Vector128<float> t = AdvSimd.Multiply(inLHS.mCol[0].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 0));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[1].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 1)));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[2].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 2)));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, inV.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, inV.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[2].mValue, inV.mValue, 2));
 			t = AdvSimd.Add(t, inLHS.mCol[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
 			return Vec3.sFixW(t);
 		}
@@ -451,10 +451,10 @@ public struct Mat44
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			Vector128<float> t = AdvSimd.Multiply(inLHS.mCol[0].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 0));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[1].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 1)));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[2].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 2)));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(inLHS.mCol[3].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 3)));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, inV.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, inV.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[2].mValue, inV.mValue, 2));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[3].mValue, inV.mValue, 3));
 			return t;
 		}
 		else
@@ -480,9 +480,9 @@ public struct Mat44
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			Vector128<float> t = AdvSimd.Multiply(mCol[0].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 0));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(mCol[1].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 1)));
-			t = AdvSimd.Add(t, AdvSimd.Multiply(mCol[2].mValue, AdvSimd.DuplicateSelectedScalarToVector128(inV.mValue, 2)));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, inV.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, inV.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, inV.mValue, 2));
 			return Vec3.sFixW(t);
 		}
 		else
@@ -526,9 +526,9 @@ public struct Mat44
 			for (int i = 0; i < 3; ++i)
 			{
 				Vector128<float> c = inM.mCol[i].mValue;
-				Vector128<float> t = AdvSimd.Multiply(mCol[0].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 0));
-				t = AdvSimd.Add(t, AdvSimd.Multiply(mCol[1].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 1)));
-				t = AdvSimd.Add(t, AdvSimd.Multiply(mCol[2].mValue, AdvSimd.DuplicateSelectedScalarToVector128(c, 2)));
+				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, c, 0);
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, c, 1));
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, c, 2));
 				result.mCol[i].mValue = t;
 			}
 		}

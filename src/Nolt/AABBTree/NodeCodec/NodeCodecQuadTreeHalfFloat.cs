@@ -323,9 +323,15 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Constructor
 		/// </summary>
+		// Perf: the header is taken by value, not `in`, so the context is built in the caller's local instead of in a zeroed
+		// temporary that is then copied (516 bytes); the node stack is left uninitialised as in the source (only entries up to
+		// mTop, which are written first, are read)
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public DecodingContext(in Header inHeader)
+		public DecodingContext(Header inHeader)
 		{
+			Unsafe.SkipInit(out this);
+			mTop = 0;
+
 			// Start with the root node on the stack
 			mNodeStack[0] = inHeader.mRootProperties;
 		}

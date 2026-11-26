@@ -16,8 +16,9 @@
 // not keep freed objects alive. Plain-data structs are left untouched, as a trivial destructor would.
 //
 // GetObjectIndex(in Object) cannot reinterpret the object as its storage: for a struct Object it finds the page
-// that contains the referenced element; for a class Object it looks the reference up in a side table that is
-// filled by ConstructObject and emptied by DestructObject.
+// that contains the referenced element; a class Object that implements IFreeListObjectIndex is given its slot by
+// ConstructObject; any other class Object is looked up in a side table that is filled by ConstructObject and
+// emptied by DestructObject.
 
 using System;
 using System.Collections.Concurrent;
@@ -27,6 +28,16 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace Nolt;
+
+/// <summary>
+/// Port: a class stored in a FixedSizeFreeList that records its own slot index. The source's GetObjectIndex computes the
+/// index from the object's address; a class without this interface is looked up in a side table instead, an insert per
+/// ConstructObject, a removal per DestructObject and a lookup per GetObjectIndex.
+/// </summary>
+public interface IFreeListObjectIndex
+{
+	uint32 FreeListObjectIndex { get; set; }
+}
 
 /// <summary>
 /// Class that allows lock free creation / destruction of objects (unless a new page of objects needs to be allocated)
@@ -103,7 +114,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Port: object to index map, used by GetObjectIndex when Object is a class
 	/// </summary>
-	private readonly ConcurrentDictionary<object, uint32> mObjectToIndex = !typeof(Object).IsValueType ? new ConcurrentDictionary<object, uint32>(ReferenceEqualityComparer.Instance) : null;
+	private readonly ConcurrentDictionary<object, uint32> mObjectToIndex = !typeof(Object).IsValueType && !typeof(IFreeListObjectIndex).IsAssignableFrom(typeof(Object)) ? new ConcurrentDictionary<object, uint32>(ReferenceEqualityComparer.Instance) : null;
 
 	/// <summary>
 	/// Mutex that is used to allocate a new page if the storage runs out
@@ -249,6 +260,8 @@ public class FixedSizeFreeList<Object>
 		GetStorageObject(inObjectIndex) = inObject;
 		if (mObjectToIndex != null)
 			mObjectToIndex[inObject] = inObjectIndex;
+		else if (!typeof(Object).IsValueType && inObject is IFreeListObjectIndex indexed)
+			indexed.FreeListObjectIndex = inObjectIndex;
 		Volatile.Write(ref GetStorageNextFreeObject(inObjectIndex), inObjectIndex);
 	}
 
@@ -409,6 +422,10 @@ public class FixedSizeFreeList<Object>
 	/// <remarks>Port: for a struct Object, inObject must be a reference to the element returned by Get (pass `in Get(i)`, or a ref local of it).</remarks>
 	public uint32 GetObjectIndex(in Object inObject)
 	{
+		// Class that records its own slot (see IFreeListObjectIndex)
+		if (!typeof(Object).IsValueType && mObjectToIndex == null)
+			return inObject is IFreeListObjectIndex indexed ? indexed.FreeListObjectIndex : cInvalidObjectIndex;
+
 		if (mObjectToIndex != null)
 		{
 			// Class: look up the reference

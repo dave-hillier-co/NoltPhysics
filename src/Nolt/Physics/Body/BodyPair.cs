@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Structure that holds a body pair
 /// </summary>
-public struct BodyPair
+public struct BodyPair : IEquatable<BodyPair>
 {
 	/// <summary>
 	/// Constructor
@@ -36,6 +36,12 @@ public struct BodyPair
 	public override bool Equals(object? obj)
 	{
 		return obj is BodyPair other && this == other;
+	}
+
+	// Required by C#: not in the source. LockFreeHashMap compares keys through EqualityComparer<Key>.Default, which boxes both keys per compare unless the key implements IEquatable<Key>
+	public readonly bool Equals(BodyPair inRHS)
+	{
+		return this == inRHS;
 	}
 
 	// Required by C#: not in the source

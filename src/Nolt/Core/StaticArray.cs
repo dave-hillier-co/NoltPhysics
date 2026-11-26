@@ -8,9 +8,9 @@
 // Copying the struct copies the elements and the size (value semantics, as the C++ copy constructor and
 // assignment do). The struct is not safe to modify through a copy: a StaticArray reached through a property,
 // a readonly field or an `in` parameter is a copy, and push_back on it is lost.
-// When T is or contains a reference type, elements beyond size() are always default(T), so a reference element is
-// null until it is pushed. When T is unmanaged, the parameterless constructor leaves the element storage
-// uninitialised, as the C++ does: elements beyond size() hold unspecified values and are never read.
+// Elements beyond size() are never read. When T is unmanaged, the parameterless constructor leaves the element storage
+// uninitialised, as the C++ does: elements beyond size() hold unspecified values. When T is or contains a reference
+// type they are null or references left by an earlier array in the same storage (never garbage).
 // Capacity table (suffix, value, source):
 //   StaticArray_3                            3  Jolt/Physics/Collision/Shape/GetTrianglesContext.h:241
 //   StaticArray_4                            4  Jolt/Core/RTTI.h:194
@@ -57,10 +57,12 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 	public StaticArray_3()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -184,23 +186,27 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -382,6 +388,21 @@ public struct StaticArray_3<T> : IEquatable<StaticArray_3<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_3<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -468,10 +489,12 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 	public StaticArray_4()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -595,23 +618,27 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -793,6 +820,21 @@ public struct StaticArray_4<T> : IEquatable<StaticArray_4<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_4<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -879,10 +921,12 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 	public StaticArray_10()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -1006,23 +1050,27 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -1204,6 +1252,21 @@ public struct StaticArray_10<T> : IEquatable<StaticArray_10<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_10<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -1290,10 +1353,12 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 	public StaticArray_32()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -1417,23 +1482,27 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -1615,6 +1684,21 @@ public struct StaticArray_32<T> : IEquatable<StaticArray_32<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_32<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -1701,10 +1785,12 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 	public StaticArray_64()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -1828,23 +1914,27 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -2026,6 +2116,21 @@ public struct StaticArray_64<T> : IEquatable<StaticArray_64<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_64<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -2112,10 +2217,12 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 	public StaticArray_96()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -2239,23 +2346,27 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -2437,6 +2548,21 @@ public struct StaticArray_96<T> : IEquatable<StaticArray_96<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_96<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -2523,10 +2649,12 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 	public StaticArray_192()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -2650,23 +2778,27 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -2848,6 +2980,21 @@ public struct StaticArray_192<T> : IEquatable<StaticArray_192<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_192<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -2934,10 +3081,12 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 	public StaticArray_384()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -3061,23 +3210,27 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -3259,6 +3412,21 @@ public struct StaticArray_384<T> : IEquatable<StaticArray_384<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_384<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -3345,10 +3513,12 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 	public StaticArray_1026()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -3472,23 +3642,27 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -3670,6 +3844,21 @@ public struct StaticArray_1026<T> : IEquatable<StaticArray_1026<T>>, IList<T>
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_1026<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -3756,10 +3945,12 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 	public StaticArray_cMaxTriangles()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -3883,23 +4074,27 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -4081,6 +4276,21 @@ public struct StaticArray_cMaxTriangles<T> : IEquatable<StaticArray_cMaxTriangle
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxTriangles<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -4167,10 +4377,12 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 	public StaticArray_cMaxPoints()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -4294,23 +4506,27 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -4492,6 +4708,21 @@ public struct StaticArray_cMaxPoints<T> : IEquatable<StaticArray_cMaxPoints<T>>,
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxPoints<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -4578,10 +4809,12 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 	public StaticArray_cMaxEdgeLength()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -4705,23 +4938,27 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -4903,6 +5140,21 @@ public struct StaticArray_cMaxEdgeLength<T> : IEquatable<StaticArray_cMaxEdgeLen
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxEdgeLength<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -4989,10 +5241,12 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 	public StaticArray_cMaxPhysicsJobs()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -5116,23 +5370,27 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -5314,6 +5572,21 @@ public struct StaticArray_cMaxPhysicsJobs<T> : IEquatable<StaticArray_cMaxPhysic
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxPhysicsJobs<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -5400,10 +5673,12 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 	public StaticArray_cMaxConcurrency()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -5527,23 +5802,27 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -5725,6 +6004,21 @@ public struct StaticArray_cMaxConcurrency<T> : IEquatable<StaticArray_cMaxConcur
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxConcurrency<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -5811,10 +6105,12 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 	public StaticArray_cMaxPointsInHull()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -5938,23 +6234,27 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -6136,6 +6436,21 @@ public struct StaticArray_cMaxPointsInHull<T> : IEquatable<StaticArray_cMaxPoint
 			yield return v;
 	}
 
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_cMaxPointsInHull<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
+	}
+
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
 	public void Assign(ReadOnlySpan<T> inRHS)
 	{
@@ -6222,10 +6537,12 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 	public StaticArray_ContactPoints_Capacity()
 	{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -6349,23 +6666,27 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 	}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}
 	}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{
 		[UnscopedRef]
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}
 	}
 
@@ -6545,6 +6866,21 @@ public struct StaticArray_ContactPoints_Capacity<T> : IEquatable<StaticArray_Con
 	{
 		foreach (T v in inSnapshot)
 			yield return v;
+	}
+
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in StaticArray_ContactPoints_Capacity<T> inRHS)
+	{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}
 	}
 
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>

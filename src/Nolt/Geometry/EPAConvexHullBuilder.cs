@@ -439,6 +439,13 @@ public class EPAConvexHullBuilder
 			return inT1.mClosestLenSq > inT2.mClosestLenSq;
 		}
 
+		/// <summary>Port: sTriangleSorter as the comparer struct that the heap functions take as a template argument (contract Less)</summary>
+		private readonly struct TriangleSorter_Less : ILess<Triangle>
+		{
+			[MethodImpl(MethodImplOptions.AggressiveInlining)]
+			public bool Invoke(Triangle inT1, Triangle inT2) => sTriangleSorter(inT1, inT2);
+		}
+
 		/// <summary>Add triangle to the list</summary>
 		public void push_back(Triangle inT)
 		{
@@ -450,7 +457,7 @@ public class EPAConvexHullBuilder
 
 			// Resort heap
 			Span<Triangle> heap = mBase.AsSpan();
-			BinaryHeapPush(heap, 0, heap.Length, sTriangleSorter);
+			BinaryHeapPush(heap, 0, heap.Length, new TriangleSorter_Less());
 		}
 
 		/// <summary>Peek the next closest triangle without removing it</summary>
@@ -464,7 +471,7 @@ public class EPAConvexHullBuilder
 		{
 			// Move closest to end
 			Span<Triangle> heap = mBase.AsSpan();
-			BinaryHeapPop(heap, 0, heap.Length, sTriangleSorter);
+			BinaryHeapPop(heap, 0, heap.Length, new TriangleSorter_Less());
 
 			// Remove last triangle
 			Triangle t = mBase.back();

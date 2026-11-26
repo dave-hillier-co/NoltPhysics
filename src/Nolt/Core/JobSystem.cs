@@ -262,8 +262,14 @@ public abstract class JobSystem
 	/// <summary>
 	/// A class that contains information for a single unit of work
 	/// </summary>
-	protected internal class Job
+	protected internal class Job : IFreeListObjectIndex
 	{
+		/// <summary>
+		/// Port: the job's slot in the FixedSizeFreeList that created it (the source finds it from the object's address)
+		/// </summary>
+		private uint32 mFreeListObjectIndex = FixedSizeFreeList<Job>.cInvalidObjectIndex;
+		uint32 IFreeListObjectIndex.FreeListObjectIndex { get => mFreeListObjectIndex; set => mFreeListObjectIndex = value; }
+
 		/// <summary>
 		/// Constructor
 		/// </summary>

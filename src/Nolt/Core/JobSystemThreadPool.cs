@@ -547,9 +547,19 @@ public sealed class JobSystemThreadPool : JobSystemWithBarrier
 	private List<Thread> mThreads = new List<Thread>();
 
 	// Head and tail of the queue, these are index + counters (see sMakePointer)
-	// Port: alignas(JPH_CACHE_LINE_SIZE) is not expressed, the fields are not padded
-	private uint64 mHead;
-	private uint64 mTail;
+	// Port: alignas(JPH_CACHE_LINE_SIZE) on both, expressed as a padded block (see Port/CacheLine.cs)
+	private struct HeadTail_Block
+	{
+		private CacheLineBytes mPadding0;
+		public uint64 mHead;
+		private CacheLineBytes mPadding1;
+		public uint64 mTail;
+		private CacheLineBytes mPadding2;
+	}
+
+	private HeadTail_Block mHeadTail;
+	private ref uint64 mHead => ref mHeadTail.mHead;
+	private ref uint64 mTail => ref mHeadTail.mTail;
 
 	/// <summary>
 	/// Semaphore used to signal worker threads that there is new work

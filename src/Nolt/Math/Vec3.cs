@@ -744,7 +744,7 @@ public struct Vec3
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			return AdvSimd.Multiply(inLHS.mValue, AdvSimd.DuplicateToVector128(inV2));
+			return AdvSimd.MultiplyByScalar(inLHS.mValue, Vector64.CreateScalarUnsafe(inV2)); // vmulq_n_f32
 		}
 		else
 		{
@@ -764,7 +764,7 @@ public struct Vec3
 		}
 		else if (AdvSimd.IsSupported)
 		{
-			return AdvSimd.Multiply(AdvSimd.DuplicateToVector128(inV1), inV2.mValue);
+			return AdvSimd.MultiplyByScalar(inV2.mValue, Vector64.CreateScalarUnsafe(inV1)); // vmulq_n_f32(inV2.mValue, inV1)
 		}
 		else
 		{

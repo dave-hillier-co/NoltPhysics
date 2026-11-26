@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// A pair of bodies and their sub shape ID's. Can be used as a key in a map to find a contact point.
 /// </summary>
-public struct SubShapeIDPair
+public struct SubShapeIDPair : IEquatable<SubShapeIDPair>
 {
 	/// <summary>Constructor</summary>
 	public SubShapeIDPair(in BodyID inBody1ID, in SubShapeID inSubShapeID1, in BodyID inBody2ID, in SubShapeID inSubShapeID2)
@@ -33,6 +33,12 @@ public struct SubShapeIDPair
 	public override bool Equals(object obj)
 	{
 		return obj is SubShapeIDPair other && this == other;
+	}
+
+	// Required by C#: not in the source. LockFreeHashMap compares keys through EqualityComparer<Key>.Default, which boxes both keys per compare unless the key implements IEquatable<Key>
+	public readonly bool Equals(SubShapeIDPair inRHS)
+	{
+		return this == inRHS;
 	}
 
 	public override int GetHashCode()

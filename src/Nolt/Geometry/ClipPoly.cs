@@ -59,12 +59,26 @@ public static partial class JPH
 	/// @param inPolygonToClip is the polygon that is clipped
 	/// @param outClippedPolygon will contain clipped polygon when function returns
 	/// </summary>
+	[SkipLocalsInit]
 	public static void ClipPolyVsPoly<VERTEX_ARRAY>(ref VERTEX_ARRAY inPolygonToClip, ref VERTEX_ARRAY inClippingPolygon, Vec3Arg inClippingPolygonNormal, ref VERTEX_ARRAY outClippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct
 	{
 		JPH.Assert(inPolygonToClip.Count >= 2);
 		JPH.Assert(inClippingPolygon.Count >= 3);
 
-		VERTEX_ARRAY tmp_vertices0 = new VERTEX_ARRAY(), tmp_vertices1 = new VERTEX_ARRAY(); // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		VERTEX_ARRAY tmp_vertices0, tmp_vertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		// Perf: new VERTEX_ARRAY() in generic code is Activator.CreateInstance and a copy. The source's arrays start empty with
+		// their storage uninitialised, and each one is cleared as a target before it is read, so an array type that holds no
+		// references is left uninitialised (cost rule for a local the source declares and then fills)
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<VERTEX_ARRAY>())
+		{
+			tmp_vertices0 = new VERTEX_ARRAY();
+			tmp_vertices1 = new VERTEX_ARRAY();
+		}
+		else
+		{
+			Unsafe.SkipInit(out tmp_vertices0);
+			Unsafe.SkipInit(out tmp_vertices1);
+		}
 		int tmp_vertices_idx = 0;
 
 		for (int i = 0; i < inClippingPolygon.Count; ++i)
@@ -155,11 +169,25 @@ public static partial class JPH
 	/// Clip polygon vs axis aligned box, inPolygonToClip is assume to be in counter clockwise order.
 	/// Output will be stored in outClippedPolygon. Everything inside inAABox will be kept.
 	/// </summary>
+	[SkipLocalsInit]
 	public static void ClipPolyVsAABox<VERTEX_ARRAY>(ref VERTEX_ARRAY inPolygonToClip, in AABox inAABox, ref VERTEX_ARRAY outClippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct
 	{
 		JPH.Assert(inPolygonToClip.Count >= 2);
 
-		VERTEX_ARRAY tmp_vertices0 = new VERTEX_ARRAY(), tmp_vertices1 = new VERTEX_ARRAY(); // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		VERTEX_ARRAY tmp_vertices0, tmp_vertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		// Perf: new VERTEX_ARRAY() in generic code is Activator.CreateInstance and a copy. The source's arrays start empty with
+		// their storage uninitialised, and each one is cleared as a target before it is read, so an array type that holds no
+		// references is left uninitialised (cost rule for a local the source declares and then fills)
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<VERTEX_ARRAY>())
+		{
+			tmp_vertices0 = new VERTEX_ARRAY();
+			tmp_vertices1 = new VERTEX_ARRAY();
+		}
+		else
+		{
+			Unsafe.SkipInit(out tmp_vertices0);
+			Unsafe.SkipInit(out tmp_vertices1);
+		}
 		int tmp_vertices_idx = 0;
 
 		for (int coord = 0; coord < 3; ++coord)

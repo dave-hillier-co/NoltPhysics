@@ -3036,7 +3036,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// @param inCollideShapeSettings Settings for the collide shape query
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
-		public sCollideConvexVsHeightField_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
+		public sCollideConvexVsHeightField_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
 			mCollideShapeSettings = ref inCollideShapeSettings;
 			mCollector = ioCollector;
@@ -3350,7 +3351,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		};
 
 		// Members of CollideSphereVsTriangles
-		public sCollideSphereVsHeightField_Visitor(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
+		public sCollideSphereVsHeightField_Visitor(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
 			mCollideShapeSettings = ref inCollideShapeSettings;
 			mCollector = ioCollector;

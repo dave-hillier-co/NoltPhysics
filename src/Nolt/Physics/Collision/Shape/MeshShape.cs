@@ -1353,6 +1353,7 @@ public sealed class MeshShape : Shape
 	/// Visit the entire tree using a visitor pattern
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[SkipLocalsInit]
 	private void WalkTree<Visitor>(ref Visitor ioVisitor) where Visitor : INodeCodecVisitor<TriangleCodec.DecodingContext>, allows ref struct
 	{
 		ref readonly NodeCodec.Header header = ref sGetNodeHeader(mTree);
@@ -1470,7 +1471,8 @@ public sealed class MeshShape : Shape
 		/// @param inCollideShapeSettings Settings for the collide shape query
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
-		public sCollideConvexVsMesh_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
+		public sCollideConvexVsMesh_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
 			mCollideShapeSettings = inCollideShapeSettings;
 			mCollector = ioCollector;
@@ -1800,7 +1802,8 @@ public sealed class MeshShape : Shape
 		/// @param inCollideShapeSettings Settings for the collide shape query
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
-		public sCollideSphereVsMesh_Visitor(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
+		public sCollideSphereVsMesh_Visitor(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
 			mCollideShapeSettings = inCollideShapeSettings;
 			mCollector = ioCollector;

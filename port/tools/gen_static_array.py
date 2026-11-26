@@ -43,9 +43,9 @@ HEADER = """// Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
 // Copying the struct copies the elements and the size (value semantics, as the C++ copy constructor and
 // assignment do). The struct is not safe to modify through a copy: a StaticArray reached through a property,
 // a readonly field or an `in` parameter is a copy, and push_back on it is lost.
-// When T is or contains a reference type, elements beyond size() are always default(T), so a reference element is
-// null until it is pushed. When T is unmanaged, the parameterless constructor leaves the element storage
-// uninitialised, as the C++ does: elements beyond size() hold unspecified values and are never read.
+// Elements beyond size() are never read. When T is unmanaged, the parameterless constructor leaves the element storage
+// uninitialised, as the C++ does: elements beyond size() hold unspecified values. When T is or contains a reference
+// type they are null or references left by an earlier array in the same storage (never garbage).
 // Capacity table (suffix, value, source):
 {table}
 using System;
@@ -79,10 +79,12 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 	public {name}()
 	{{
 		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so for unmanaged T the storage is left uninitialised here too;
-		// InitUninitialized clears everything when T holds references so the GC never sees garbage.
+		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
+		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
+		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		InitUninitialized();
+		mSize = 0;
 	}}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -206,23 +208,27 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 	}}
 
 	/// <summary>Access element</summary>
-	public ref T this[uint inIdx]
+	// Perf: the source has a const and a non-const operator[]; C# cannot overload on that, so the one indexer has a
+	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
+	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
+	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
+	public readonly ref T this[uint inIdx]
 	{{
 		[UnscopedRef]
 		get
 		{{
 			Assert(inIdx < mSize);
-			return ref mElements[(int)inIdx];
+			return ref Unsafe.AsRef(in mElements[(int)inIdx]);
 		}}
 	}}
 
-	public ref T this[int inIdx]
+	public readonly ref T this[int inIdx]
 	{{
 		[UnscopedRef]
 		get
 		{{
 			Assert((uint)inIdx < mSize);
-			return ref mElements[inIdx];
+			return ref Unsafe.AsRef(in mElements[inIdx]);
 		}}
 	}}
 
@@ -402,6 +408,21 @@ public struct {name}<T> : IEquatable<{name}<T>>, IList<T>
 	{{
 		foreach (T v in inSnapshot)
 			yield return v;
+	}}
+
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
+	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
+	// assigned whole so no slot holds garbage.
+	public void InitCopy(in {name}<T> inRHS)
+	{{
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			this = inRHS;
+		else
+		{{
+			mSize = inRHS.mSize;
+			System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(in inRHS.mElements[0], (int)inRHS.mSize).CopyTo(AllElements());
+		}}
 	}}
 
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>

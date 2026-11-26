@@ -326,15 +326,25 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// </summary>
 		protected Job[] mJobs = new Job[cMaxJobs];
 
-		/// <summary>
-		/// First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
-		/// </summary>
-		protected uint mJobReadIndex = 0;
+		// Port: alignas(JPH_CACHE_LINE_SIZE) on both indices, expressed as a padded block (see Port/CacheLine.cs)
+		private struct JobIndex_Block
+		{
+			private CacheLineBytes mPadding0;
+			/// <summary>
+			/// First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
+			/// </summary>
+			public uint mJobReadIndex;
+			private CacheLineBytes mPadding1;
+			/// <summary>
+			/// First job that can be written (modulo cMaxJobs)
+			/// </summary>
+			public uint mJobWriteIndex;
+			private CacheLineBytes mPadding2;
+		}
 
-		/// <summary>
-		/// First job that can be written (modulo cMaxJobs)
-		/// </summary>
-		protected uint mJobWriteIndex = 0;
+		private JobIndex_Block mJobIndices;
+		protected ref uint mJobReadIndex => ref mJobIndices.mJobReadIndex;
+		protected ref uint mJobWriteIndex => ref mJobIndices.mJobWriteIndex;
 
 		/// <summary>
 		/// Number of times the semaphore has been released, the barrier should acquire the semaphore this many times (written at the same time as mJobWriteIndex so ok to put in same cache line)

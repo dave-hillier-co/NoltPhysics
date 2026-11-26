@@ -367,6 +367,27 @@ hold the rules about kinds and lifetimes; these are the rest.
   The one exception: a small function that takes a caller's local by `ref` and is called inside
   a loop is marked `AggressiveInlining`, because otherwise that local lives in memory for the
   whole caller.
+- A function template over a non-type argument that the source reaches through a dispatch table
+  (`template <EMotionType Type1, EMotionType Type2>`) is generic over a tag struct per value
+  (`IMotionTypeArg`, read as `Type1.Value`), so each combination is compiled separately with
+  the branches on it removed. The source's table of function pointers
+  (`using DispatchFunc = R (*)(...)`) is an array of C# function pointers (`delegate*<...>`),
+  not of delegates.
+- A struct used as a hash-map or dictionary key implements `IEquatable<T>`, forwarding to its
+  `operator ==`. Without it every comparison boxes both keys.
+- The const and non-const `operator[]` of a container merge into one `readonly` indexer
+  returning `ref`. An indexer that is not `readonly` makes every read through an `in` parameter
+  copy the whole container first.
+- A container's copy constructor copies only the elements in use (`size()`), and its default
+  constructor sets only the size, as the source does; neither touches the unused capacity.
+- A struct constructor that initialises a local takes its struct arguments by value, and
+  members the source leaves uninitialised are `Unsafe.SkipInit`, not zeroed.
+- `uint8 mPadding[N]` members and `alignas(JPH_CACHE_LINE_SIZE)` are inline storage that
+  reproduces the source's field offsets (`CacheLine` in `Port/CacheLine.cs`), never a reference
+  to an array: they exist to keep fields written by different threads on different cache
+  lines, and a reference puts those fields next to each other.
+- An object handed out by a free list records its own slot index when the source's free list
+  returns an index; no side table maps objects to slots.
 - Generic code never writes `new T()` for a struct type parameter: it compiles to
   `Activator.CreateInstance<T>()` and a copy. Construct the value where the type is known and
   pass it in, or use `default` when the source's constructor sets nothing.
@@ -426,6 +447,8 @@ per-lane `GetElement`/`WithElement` or scalar arithmetic, which costs several ti
 - `JPH_NEON_SHUFFLE_F32x4(v, v, i...)` and `_mm_shuffle_ps(v, v, ...)` are
   `Vector128.Shuffle(v, Vector128.Create(i...))`;
 - `vaddvq_f32` is `AdvSimd.Arm64.AddPairwise` applied twice (same order of additions).
+- `vmulq_n_f32(v, s)` is `AdvSimd.MultiplyByScalar`, and `vmulq_f32(x, vdupq_laneq_f32(v, i))`
+  is `AdvSimd.MultiplyBySelectedScalar`; do not splat the scalar into a vector first.
 
 A fixed array member of a SIMD math type (`Vec4 mCol[4]`) is named fields with a `ref` indexer
 over `Unsafe.Add`, not an `[InlineArray]`: with an inline array every local of the type is kept

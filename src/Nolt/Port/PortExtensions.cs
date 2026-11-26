@@ -174,6 +174,7 @@ public static class PortAtomic
 	}
 
 	/// AtomicMin: atomically stores min(field, inValue), returns true if the field was updated
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Min<T>(ref T ioField, T inValue) where T : IComparisonOperators<T, T, bool>
 	{
 		T cur_value = ioField; // A stale read only costs one extra failed exchange, which writes back the observed value
@@ -184,6 +185,7 @@ public static class PortAtomic
 	}
 
 	/// AtomicMax: atomically stores max(field, inValue), returns true if the field was updated
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Max<T>(ref T ioField, T inValue) where T : IComparisonOperators<T, T, bool>
 	{
 		T cur_value = ioField; // A stale read only costs one extra failed exchange, which writes back the observed value

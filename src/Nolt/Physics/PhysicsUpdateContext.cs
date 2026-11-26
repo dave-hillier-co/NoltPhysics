@@ -32,6 +32,13 @@ public class PhysicsUpdateContext : IDisposable
 
 	// struct Step;
 
+	/// <summary>uint8 mPadding[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint32>)]: inline storage, so the atomic before it gets its own cache line as in the source</summary>
+	[InlineArray(JPH_CACHE_LINE_SIZE - 4)]
+	public struct CacheLinePadding
+	{
+		private uint8 mElement0;
+	}
+
 	public struct BodyPairQueue
 	{
 		public BodyPairQueue() { }
@@ -39,12 +46,12 @@ public class PhysicsUpdateContext : IDisposable
 		/// <summary>Next index to write in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
 		public uint32 mWriteIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with consumer jobs</summary>
-		public uint8[] mPadding1 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+		public CacheLinePadding mPadding1;
 
 		/// <summary>Next index to read in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
 		public uint32 mReadIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with producer/consumer jobs</summary>
-		public uint8[] mPadding2 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+		public CacheLinePadding mPadding2;
 	}
 
 	// using BodyPairQueues = StaticArray<BodyPairQueue, cMaxConcurrency>;
@@ -77,35 +84,50 @@ public class PhysicsUpdateContext : IDisposable
 		/// <summary>Number of bodies that were active at the start of the physics update step. Only these bodies will receive gravity (they are the first N in the active body list).</summary>
 		public uint32 mNumActiveBodiesAtStepStart;
 
-		/// <summary>Next constraint for determine active constraints</summary>
-		public uint32 mDetermineActiveConstraintReadIdx = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding1 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+		// Port: Step holds references, so the runtime lays its fields out automatically and would pack these six counters next
+		// to each other, defeating the source's padding. They are kept with their padding in one sequential block without
+		// references (each counter on its own cache line, as in the source) and reached through ref properties of the same names.
+		public struct PaddedAtomics
+		{
+			/// <summary>Next constraint for determine active constraints</summary>
+			public uint32 mDetermineActiveConstraintReadIdx;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding1;
 
-		/// <summary>Number of constraints in the mActiveConstraints array</summary>
-		public uint32 mNumActiveConstraints = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding2 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+			/// <summary>Number of constraints in the mActiveConstraints array</summary>
+			public uint32 mNumActiveConstraints;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding2;
 
-		/// <summary>Next constraint for setting up velocity constraints</summary>
-		public uint32 mSetupVelocityConstraintsReadIdx = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding3 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+			/// <summary>Next constraint for setting up velocity constraints</summary>
+			public uint32 mSetupVelocityConstraintsReadIdx;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding3;
 
-		/// <summary>Next step listener to call</summary>
-		public uint32 mStepListenerReadIdx = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding4 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+			/// <summary>Next step listener to call</summary>
+			public uint32 mStepListenerReadIdx;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding4;
 
-		/// <summary>Next body to apply gravity to</summary>
-		public uint32 mApplyGravityReadIdx = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding5 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+			/// <summary>Next body to apply gravity to</summary>
+			public uint32 mApplyGravityReadIdx;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding5;
 
-		/// <summary>Index of fist active body that has not yet been processed by the broadphase</summary>
-		public uint32 mActiveBodyReadIdx = 0;
-		/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-		public uint8[] mPadding6 = new uint8[JPH_CACHE_LINE_SIZE - 4];
+			/// <summary>Index of fist active body that has not yet been processed by the broadphase</summary>
+			public uint32 mActiveBodyReadIdx;
+			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
+			public CacheLinePadding mPadding6;
+		}
+
+		private PaddedAtomics mPaddedAtomics;
+
+		[UnscopedRef] public ref uint32 mDetermineActiveConstraintReadIdx => ref mPaddedAtomics.mDetermineActiveConstraintReadIdx;
+		[UnscopedRef] public ref uint32 mNumActiveConstraints => ref mPaddedAtomics.mNumActiveConstraints;
+		[UnscopedRef] public ref uint32 mSetupVelocityConstraintsReadIdx => ref mPaddedAtomics.mSetupVelocityConstraintsReadIdx;
+		[UnscopedRef] public ref uint32 mStepListenerReadIdx => ref mPaddedAtomics.mStepListenerReadIdx;
+		[UnscopedRef] public ref uint32 mApplyGravityReadIdx => ref mPaddedAtomics.mApplyGravityReadIdx;
+		[UnscopedRef] public ref uint32 mActiveBodyReadIdx => ref mPaddedAtomics.mActiveBodyReadIdx;
 
 		/// <summary>Queues in which to put body pairs that need to be tested by the narrowphase</summary>
 		public StaticArray_cMaxConcurrency<BodyPairQueue> mBodyPairQueues;
