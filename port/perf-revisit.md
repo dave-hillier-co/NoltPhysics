@@ -18,7 +18,10 @@ to this list.
 
 - A long-running benchmark mode for `samples/PerformanceTest` that reaches steady state and
   reports gen0/gen1/gen2 collection counts, total pause time and bytes allocated per step,
-  validated on a Native AOT build.
+  validated on a Native AOT build. A scratch version exists: copy `port/tools/GcStats.cs` into a
+  copy of the sample (it prints collector totals at exit and nothing during the run) and run with
+  `-f -i=3000` or more for per-frame times. Pyramid and ConvexVsMesh mostly fall asleep in a long
+  run, so a scene that stays active would make a better steady-state measure.
 
 ## Reverted as time-neutral, but reduce allocation
 
@@ -29,20 +32,26 @@ they remove.
 |---|---|---|
 | Pool the node ID buffer of the broad phase rebuild | `QuadTree.UpdatePrepare` | The source heap-allocates here too. Sized by body count, so it can reach the large object heap in big scenes. An outside audit measured 59 KB to 54 KB per frame on Pyramid with no throughput change. |
 
-## Kept on timing, and are pooling or reuse
+## Pooling and reuse that is kept, checked against the collector
 
-These removed large per-call objects and gave clear time gains, so they are expected to hold up.
-They were still judged on short runs and trade garbage for retained per-thread memory.
+These three were first kept on short timing runs. Each was then switched off on its own and all
+together, on Native AOT, with interleaved timing and long runs that measure the collector
+(`port/tools/GcStats.cs`, per-frame times with `-f`). The record is in
+`port/log/perf/pooling-check.jsonl`. All three stay.
 
-| Change | Where | Object |
+| Change | Where | Without it |
 |---|---|---|
-| Body-pair reduction collector reused per thread | `PhysicsSystem.ProcessBodyPair` | about 67 KB per body pair before |
-| EPA hull builder, triangles, points and edge stack reused per thread | `EPAPenetrationDepth`, `EPAConvexHullBuilder` | several KB per EPA run before |
-| Support objects from a per-thread pool | `ConvexShape.SupportBuffer`, all convex shapes | about 4 KB per `GetSupportFunction` call before |
+| Body-pair reduction collector reused per thread | `PhysicsSystem.ProcessBodyPair` | 67 KB per body pair. ConvexVsMesh half the step rate, about 120 times the bytes allocated, p99 step time doubled |
+| EPA hull builder, triangles, points and edge stack reused per thread | `EPAPenetrationDepth`, `EPAConvexHullBuilder` | Pyramid 3% slower on one thread, 5% on four, seven times the gen0 collections |
+| Support objects from a per-thread pool | `ConvexShape.SupportBuffer`, all convex shapes | one small object per `GetSupportFunction` call. ConvexVsMesh 2% to 3% slower, three times the gen0 collections; Pyramid neutral |
 
-Things to check for each: memory retained per thread when idle, whether released objects keep
-references alive longer than the source would (the support pool can hold a shape reference until
-reuse), and behaviour with many threads.
+Without any of them, the garbage is still all gen0 (no measurable promotion), so the "gen0 is
+cheaper than a pool" case does not apply here: the cost is the allocation volume itself (zeroing,
+and a collection that suspends every job thread every few steps), not survival. None of the pools
+made a visible difference to the working set.
+
+Still to check: whether released objects keep references alive longer than the source would (the
+support pool can hold a shape reference until reuse), and behaviour with more than four threads.
 
 ## Remaining per-call allocations not yet decided
 
