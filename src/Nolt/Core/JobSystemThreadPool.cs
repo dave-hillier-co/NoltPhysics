@@ -1,5 +1,5 @@
 // Compiled once the job system units it builds on are ported: see port/symbols.json.
-#if NOLT_HAS_JobSystemThreadPool
+#if NOLT_HAS_JobSystemThreadPool && !NOLT_MANAGED_JOBS
 // Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT

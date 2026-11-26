@@ -366,6 +366,8 @@ public sealed class SphereShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class SphereNoConvex : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public SphereNoConvex Init(float inRadius)
 		{
@@ -391,6 +393,8 @@ public sealed class SphereShape : ConvexShape
 
 	private sealed class SphereWithConvex : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public SphereWithConvex Init(float inRadius)
 		{

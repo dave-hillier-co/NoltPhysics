@@ -644,6 +644,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class TaperedCylinder : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public TaperedCylinder Init(float inTop, float inBottom, float inTopRadius, float inBottomRadius, float inConvexRadius)
 		{

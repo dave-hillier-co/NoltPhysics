@@ -495,6 +495,8 @@ public class TaperedCapsuleShape : ConvexShape
 	// Class for GetSupportFunction
 	private class TaperedCapsule : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public TaperedCapsule Init(Vec3Arg inTopCenter, Vec3Arg inBottomCenter, float inTopRadius, float inBottomRadius, float inConvexRadius)
 		{

@@ -377,6 +377,8 @@ public sealed class BoxShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class Box : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public Box Init(in AABox inBox, float inConvexRadius)
 		{

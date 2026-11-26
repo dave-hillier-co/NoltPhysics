@@ -337,6 +337,10 @@ public abstract class ConvexShape : Shape
 		/// so you can add a radius around objects to increase the shape. This makes it far less likely that they will actually penetrate.
 		/// </summary>
 		public abstract float GetConvexRadius();
+
+		// Managed scratch retains only implementations with an explicit reset policy.
+		// External/custom support objects are dropped on return by default.
+		internal virtual bool ResetForReuse() => false;
 	}
 
 	/// <summary>
@@ -388,10 +392,15 @@ public abstract class ConvexShape : Shape
 	/// The pool is per thread; a storage is in use from the first Construct on a buffer to its Release, and the pool grows to
 	/// the largest number of buffers live at once on the thread (two to four per collision test, more when a collector
 	/// callback runs another query while a buffer is live). Storages are found by a scan, so release order does not matter.
+	/// Managed profile instead leases from a bounded process-wide pool, resetting retained references on return.
 	/// </summary>
 	internal sealed class SupportBufferStorage
 	{
+#if NOLT_MANAGED_JOBS
+		private static readonly BoundedScratchPool<SupportBufferStorage> sPool = new(Math.Clamp(Environment.ProcessorCount * 8, 32, 256));
+#else
 		[ThreadStatic] private static List<SupportBufferStorage> sPool;
+#endif
 		private static int sNumTypes;
 
 		private static class TypeIndex<T>
@@ -404,6 +413,12 @@ public abstract class ConvexShape : Shape
 
 		public static SupportBufferStorage sAcquire()
 		{
+			ScratchPoolDiagnostics.ObserveThread();
+#if NOLT_MANAGED_JOBS
+			SupportBufferStorage storage = sPool.TryRent() ?? new SupportBufferStorage();
+			storage.mInUse = true;
+			return storage;
+#else
 			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
 			foreach (SupportBufferStorage s in pool)
 				if (!s.mInUse)
@@ -415,12 +430,19 @@ public abstract class ConvexShape : Shape
 			storage.mInUse = true;
 			pool.Add(storage);
 			return storage;
+#endif
 		}
 
 		public static void sRelease(SupportBufferStorage inStorage)
 		{
 			JPH.Assert(inStorage.mInUse);
 			inStorage.mInUse = false;
+#if NOLT_MANAGED_JOBS
+			for (int index = 0; index < inStorage.mObjects.Length; ++index)
+				if (inStorage.mObjects[index] is Support support && !support.ResetForReuse())
+					inStorage.mObjects[index] = null;
+			sPool.Return(inStorage);
+#endif
 		}
 
 		public T Get<T>() where T : Support, new()

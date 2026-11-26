@@ -79,6 +79,16 @@ public static class Program
 		PerformanceTestScene? scene = null;
 		string? validate_hash = null;
 		int repeat = 1;
+		int warmup = 0;
+		int competing_work = 0;
+		int idle_ms = 0;
+		bool collect_after_run = false;
+		string? json_path = null;
+#if NOLT_MANAGED_JOBS
+		string backend = "managed";
+#else
+		string backend = "ported";
+#endif
 		for (int argidx = 1; argidx < args.Length + 1; ++argidx)
 		{
 			string arg = args[argidx - 1];
@@ -173,6 +183,18 @@ public static class Program
 				// Parse repeat count
 				repeat = atoi(arg.Substring(8));
 			}
+			else if (arg.StartsWith("-backend=", StringComparison.Ordinal))
+				backend = arg.Substring(9).ToLowerInvariant();
+			else if (arg.StartsWith("-warmup=", StringComparison.Ordinal))
+				warmup = int.Parse(arg.AsSpan(8), System.Globalization.CultureInfo.InvariantCulture);
+			else if (arg.StartsWith("-competing_work=", StringComparison.Ordinal))
+				competing_work = int.Parse(arg.AsSpan(16), System.Globalization.CultureInfo.InvariantCulture);
+			else if (arg.StartsWith("-idle_ms=", StringComparison.Ordinal))
+				idle_ms = int.Parse(arg.AsSpan(9), System.Globalization.CultureInfo.InvariantCulture);
+			else if (arg == "-collect_after_run")
+				collect_after_run = true;
+			else if (arg.StartsWith("-json=", StringComparison.Ordinal))
+				json_path = arg.Substring(6);
 			else if (string.CompareOrdinal(arg, "-h") == 0)
 			{
 				// Print usage
@@ -189,10 +211,33 @@ public static class Program
 					  "-rs: Record state\n" +
 					  "-vs: Validate state\n" +
 					  "-validate_hash=<hash>: Validate hash (return 0 if successful, 1 if failed)\n" +
-					  "-repeat=<num>: Repeat all tests <num> times");
+					  "-repeat=<num>: Repeat all tests <num> times\n" +
+					  "-backend=<ported|managed|dotnet>: Select scheduler available in this build profile\n" +
+					  "-warmup=<steps>: Extra initial steps excluded from measurements (default 0)\n" +
+					  "-competing_work=<count>: Competing CPU work on the shared .NET pool (default 0)\n" +
+					  "-json=<path>: Write one JSON result per line, including runtime and GC information\n" +
+					  "-idle_ms=<milliseconds>: Idle after each disposed world before sampling retained memory\n" +
+					  "-collect_after_run: Collect after disposal, outside timing, to inspect retained memory");
 				return 0;
 			}
+			else
+			{
+				Trace("Unknown argument: %s", arg);
+				return 1;
+			}
 		}
+		if (max_iterations == 0 || max_iterations > int.MaxValue || repeat < 1 || warmup < 0 ||
+			competing_work < 0 || idle_ms < 0 || specified_threads == 0 || specified_threads < -1)
+		{
+			Trace("Iterations, repeats and thread count must be positive; warmup, competing work and idle time must be nonnegative.");
+			return 1;
+		}
+		if (!BenchmarkMeasurements.SupportsBackend(backend))
+		{
+			Trace("Backend '%s' is unavailable in the %s build profile.", backend, BenchmarkMeasurements.BuildProfile);
+			return 1;
+		}
+		using TextWriter? json_file = json_path == null ? null : new StreamWriter(json_path, false);
 
 		// Create a factory
 		Factory.sInstance = new Factory();
@@ -209,6 +254,8 @@ public static class Program
 
 		// Output scene we're running
 		Trace("Running scene: %s", scene.GetName());
+		Trace("Backend: %s; profile: %s; runtime: %s; processors: %d; warmup steps: %d", backend,
+			BenchmarkMeasurements.BuildProfile, RuntimeInformation.FrameworkDescription, Environment.ProcessorCount, warmup);
 
 		// Create temp allocator
 		using var temp_allocator = new TempAllocatorImpl(scene.GetTempAllocatorSizeMB() * 1024 * 1024);
@@ -301,8 +348,12 @@ public static class Program
 				// Test thread permutations
 				foreach (uint num_threads in thread_permutations)
 				{
+					var measurements = new BenchmarkMeasurements((int)max_iterations);
+					TimeSpan total_duration = TimeSpan.Zero;
+					string hash_str;
+					{
 					// Create job system with desired number of threads
-					using var job_system = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)num_threads);
+					using var job_system = BenchmarkMeasurements.CreateJobSystem(backend, (int)num_threads);
 
 					// Create physics system
 					using var physics_system = new PhysicsSystem();
@@ -333,7 +384,7 @@ public static class Program
 					physics_system.OptimizeBroadPhase();
 
 					// A tag used to identify the test
-					string tag = ToLower(motion_quality_str) + "_th" + ConvertToString(num_threads + 1);
+					string tag = backend + "_" + ToLower(motion_quality_str) + "_th" + ConvertToString(num_threads + 1) + "_r" + ConvertToString(r + 1);
 
 				#if JPH_DEBUG_RENDERER
 					// Open renderer output
@@ -352,7 +403,13 @@ public static class Program
 					using Stream? record_state_file = record_state ? File.Open("state_" + ToLower(motion_quality_str) + ".bin", FileMode.Create, FileAccess.Write) : null;
 								using Stream? validate_state_file = !record_state && validate_state ? File.Open("state_" + ToLower(motion_quality_str) + ".bin", FileMode.Open, FileAccess.Read) : null;
 
-					TimeSpan total_duration = TimeSpan.Zero;
+					using var competition = new BenchmarkMeasurements.CompetingWork(competing_work);
+					for (int warmup_step = 0; warmup_step < warmup; ++warmup_step)
+					{
+						scene.UpdateTest(physics_system, temp_allocator, cDeltaTime);
+						physics_system.Update(cDeltaTime, 1, temp_allocator, job_system);
+					}
+					measurements.Start();
 
 					// Step the world for a fixed amount of iterations
 					for (uint iterations = 0; iterations < max_iterations; ++iterations)
@@ -374,6 +431,7 @@ public static class Program
 						long clock_end = System.Diagnostics.Stopwatch.GetTimestamp();
 						TimeSpan duration = System.Diagnostics.Stopwatch.GetElapsedTime(clock_start, clock_end);
 						total_duration += duration;
+						measurements.RecordFrame((int)iterations, duration.TotalMilliseconds);
 
 					#if JPH_DEBUG_RENDERER
 						if (enable_debug_renderer)
@@ -433,6 +491,9 @@ public static class Program
 
 					}
 
+					measurements.Stop();
+					competition.Dispose();
+
 					// Calculate hash of all positions and rotations of the bodies
 					uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
 					BodyInterface bi = physics_system.GetBodyInterfaceNoLock();
@@ -453,13 +514,19 @@ public static class Program
 					// Convert hash to string
 					System.Text.StringBuilder hash_stream = new System.Text.StringBuilder();
 					hash_stream.Append("0x").Append(hash.ToString("x", System.Globalization.CultureInfo.InvariantCulture));
-					string hash_str = hash_stream.ToString();
+					hash_str = hash_stream.ToString();
 
 					// Stop test scene
 					scene.StopTest(physics_system);
 
 					// Trace stat line
 					Trace("%s, %d, %f, %s", motion_quality_str, num_threads + 1, (double)max_iterations / (1.0e-9 * (total_duration.Ticks * 100)), hash_str);
+					}
+					if (idle_ms > 0)
+						Thread.Sleep(idle_ms);
+					measurements.SampleRetention(collect_after_run);
+					measurements.Report(json_file, scene.GetName(), backend, motion_quality_str, (int)num_threads + 1,
+						r + 1, warmup, competing_work, idle_ms, collect_after_run, disable_sleep, total_duration.TotalSeconds, hash_str);
 
 					// Check hash code
 					if (validate_hash != null && hash_str != validate_hash)

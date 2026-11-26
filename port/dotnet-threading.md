@@ -1,11 +1,5 @@
 # Reproducible .NET threading and memory adaptation
 
-> **Where the implementation is.** The work this note describes is in progress on the
-> `dotnet-adaptations` branch, not on this one. The adaptation catalog
-> (`port/dotnet-adaptations.json`), the replay tool (`port/tools/DotNetAdapt`), the managed job
-> backends and the PerformanceTest README that this note links to exist only there, so those
-> links do not resolve on this branch.
-
 **Implementation status (2026-11-26):** the first three adoption steps now have executable
 implementations. See [the adaptation catalog](dotnet-adaptations.json),
 [the replay tool](tools/DotNetAdapt/README.md), and

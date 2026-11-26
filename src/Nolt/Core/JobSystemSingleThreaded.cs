@@ -21,7 +21,9 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// </summary>
 	public void Init(uint inMaxJobs)
 	{
+#if !NOLT_MANAGED_JOBS
 		mJobs.Init(inMaxJobs, inMaxJobs);
+#endif
 	}
 
 	// See JobSystem
@@ -33,10 +35,14 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	// See JobSystem
 	public override JobHandle CreateJob(string inJobName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0)
 	{
+#if NOLT_MANAGED_JOBS
+		Job job = new Job(inJobName, inColor, this, inJobFunction, inNumDependencies);
+#else
 		// Construct an object
 		uint32 index = mJobs.ConstructObject(new Job(inJobName, inColor, this, inJobFunction, inNumDependencies));
 		JPH.Assert(index != FixedSizeFreeList<Job>.cInvalidObjectIndex);
 		Job job = mJobs.Get(index);
+#endif
 
 		// Construct handle to keep a reference, the job is queued below and will immediately complete
 		JobHandle handle = new JobHandle(job);
@@ -114,10 +120,12 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
+#if !NOLT_MANAGED_JOBS
 	protected override void FreeJob(Job inJob)
 	{
 		mJobs.DestructObject(inJob);
 	}
+#endif
 
 	/// <summary>
 	/// Shared barrier since the barrier implementation does nothing
@@ -129,5 +137,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// <summary>
 	/// Array of jobs (fixed size)
 	/// </summary>
+#if !NOLT_MANAGED_JOBS
 	protected FixedSizeFreeList<Job> mJobs = new FixedSizeFreeList<Job>();
+#endif
 }

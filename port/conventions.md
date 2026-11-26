@@ -6,6 +6,12 @@ does not cover something, leave a marker (see the end); never invent a design.
 
 ## 1. Fidelity
 
+The optional .NET adaptation stage is separate from these baseline translation rules. Supported
+profiles and ordered rule identities live in `dotnet-adaptations.json`; replay and drift checks use
+`tools/DotNetAdapt`. Do not modernize a translated unit implicitly or regenerate away explicit
+`NOLT_MANAGED_JOBS` adaptations. A reviewed C# snapshot, including its accepted local patch, is an
+input to this stage; upstream model-assisted translation is not claimed to be byte reproducible.
+
 - Translate what is there. Do not optimise, simplify, modernise, reorder or rename.
 - Keep every name exactly: types, methods, fields, parameters, locals, constants. `sZero`,
   `mValue`, `inPoint`, `GetX` stay as written.

@@ -141,7 +141,9 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				}
 
 				// Add the job to our job list
+#if !NOLT_MANAGED_JOBS
 				job.AddRef();
+#endif
 				uint write_index = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
 				while (write_index - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
 				{
@@ -193,7 +195,9 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 					}
 
 					// Add the job to our job list
+#if !NOLT_MANAGED_JOBS
 					job.AddRef();
+#endif
 					uint write_index = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
 					while (write_index - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
 					{
@@ -254,9 +258,16 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 								break;
 
 							// Job is finished, release it
+#if !NOLT_MANAGED_JOBS
 							job_ptr.Release();
+#endif
 							Volatile.Write(ref job, null);
+#if NOLT_MANAGED_JOBS
+							// DN005: the one barrier waiter exclusively owns the read index.
+							Volatile.Write(ref mJobReadIndex, mJobReadIndex + 1);
+#else
 							Interlocked.Add(ref mJobReadIndex, 1); // Release so that the nullptr store above is ordered before a writer reusing this slot
+#endif
 						}
 
 						// Loop through the jobs and execute the first executable job
@@ -294,9 +305,16 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (cMaxJobs - 1)];
 				Job job_ptr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
 				JPH.Assert(job_ptr != null && job_ptr.IsDone());
+#if !NOLT_MANAGED_JOBS
 				job_ptr.Release();
+#endif
 				Volatile.Write(ref job, null);
+#if NOLT_MANAGED_JOBS
+				// DN005: the one barrier waiter exclusively owns the read index.
+				Volatile.Write(ref mJobReadIndex, mJobReadIndex + 1);
+#else
 				Interlocked.Add(ref mJobReadIndex, 1); // Release so that the nullptr store above is ordered before a writer reusing this slot
+#endif
 			}
 		}
 

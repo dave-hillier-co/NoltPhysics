@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "upstreamRevision": "cb1a6244912555d12b580265ce7540de262eab44",
+  "profiles": {
+    "Ported": "Default native-style job storage and thread-local scratch baseline; reference-containing ArrayPool returns are cleared in both profiles.",
+    "Managed": "Managed Job identity without native reference counting or slot indices; bounded process-wide collision scratch retention. Legacy JobSystemThreadPool name selects managed dedicated workers."
+  },
+  "rules": [
+    { "id": "DN001-clear-reference-array-returns-v1", "mechanism": "Roslyn semantic transformation", "contract": "ArrayPool<T>.Return clears reference-containing elements, including nested structs. Preserve receiver/argument evaluation; reject unknown clearArray expressions. Recognize RuntimeHelpers.IsReferenceOrContainsReferences<T>()." },
+    { "id": "DN002-managed-lifetime-contract-v1", "mechanism": "Versioned conditional backend sources and Roslyn semantic postcondition", "contract": "Managed Job has no native slot identity or reference-count fields/calls. Never reuse Job objects. Keep QuadTree node storage unchanged." },
+    { "id": "DN003-barrier-exchange-v1", "mechanism": "Versioned Managed source branch", "contract": "Unconditional Interlocked.Exchange publishes the completed barrier sentinel and acquires an attached barrier." },
+    { "id": "DN004-done-publication-v1", "mechanism": "Versioned Managed source branch", "contract": "Only the execute-once winner publishes done with Volatile.Write after clearing the delegate." },
+    { "id": "DN005-barrier-read-index-v1", "mechanism": "Versioned Managed source branch", "contract": "The single barrier waiter advances its read index with Volatile.Write after clearing the slot." },
+    { "id": "DN006-bounded-scratch-v1", "mechanism": "Versioned Managed source branches", "contract": "Nested-safe query leases over bounded process pools for convex support, EPA and body-pair reduction; clear retained references before return." }
+  ],
+  "unchangedContracts": ["ownerless SharedMutex", "dynamic barrier registration and helping", "atomic Semaphore wrapper", "TempAllocator dependency-ordered stack lifetime"],
+  "packaging": "Ported and Managed are source/build profiles, not interchangeable binary packages. Select consistently for library, tests and samples. Outputs and intermediate directories are isolated by profile. The default remains Ported pending broader benchmark adoption evidence."
+}

@@ -472,6 +472,8 @@ public sealed class CylinderShape : ConvexShape
 	// Class for GetSupportFunction
 	private sealed class Cylinder : Support
 	{
+		internal override bool ResetForReuse() => true;
+
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public Cylinder Init(float inHalfHeight, float inRadius, float inConvexRadius)
 		{

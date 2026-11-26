@@ -247,7 +247,7 @@
     "Jolt/Core/Mutex"
    ],
    "target": "SharedMutex (hand-written in src/Nolt/Port/SharedMutex.cs)",
-   "why": "SharedMutex is owned by the thread that entered it. The source locks a SharedMutex in one job and unlocks it in another, and asserts on it from any thread, so the lock must have no owner.",
+   "why": "The port preserves an ownerless shared lock, including tested cross-thread release and repeated read acquisition. Current PhysicsSystem.Update acquires and releases broad-phase modification locks on the calling thread; workers inspect global lock state. ReaderWriterLockSlim is not a drop-in replacement because ownership, recursion and observable lock state differ. See port/dotnet-threading.md; managed scheduler profiles do not change this contract.",
    "members": {
     "lock": "m.EnterWriteLock()",
     "unlock": "m.ExitWriteLock()",

@@ -31,8 +31,8 @@ namespace Nolt;
 ///		job_system-&gt;DestroyBarrier(barrier);
 ///		delete job_system;
 ///
-///	Jobs are guaranteed to be started in the order that their dependency counter becomes zero (in case they're scheduled on a background thread)
-///	or in the order they're added to the barrier (when dependency count is zero and when executing on the thread that calls WaitForJobs).
+/// Jobs become eligible when their dependencies reach zero. Concurrent workers do not guarantee actual start order.
+/// The waiting caller scans ready jobs in barrier insertion order.
 ///
 /// If you want to implement your own job system, inherit from JobSystem and implement:
 ///
@@ -172,7 +172,7 @@ public abstract class JobSystem
 			}
 			finally
 			{
-				ArrayPool<Job>.Shared.Return(jobs_to_queue);
+				ArrayPool<Job>.Shared.Return(jobs_to_queue, clearArray: true);
 			}
 		}
 
@@ -262,13 +262,18 @@ public abstract class JobSystem
 	/// <summary>
 	/// A class that contains information for a single unit of work
 	/// </summary>
-	protected internal class Job : IFreeListObjectIndex
+	protected internal class Job
+#if !NOLT_MANAGED_JOBS
+		: IFreeListObjectIndex
+#endif
 	{
 		/// <summary>
 		/// Port: the job's slot in the FixedSizeFreeList that created it (the source finds it from the object's address)
 		/// </summary>
+#if !NOLT_MANAGED_JOBS
 		private uint32 mFreeListObjectIndex = FixedSizeFreeList<Job>.cInvalidObjectIndex;
 		uint32 IFreeListObjectIndex.FreeListObjectIndex { get => mFreeListObjectIndex; set => mFreeListObjectIndex = value; }
+#endif
 
 		/// <summary>
 		/// Constructor
@@ -295,6 +300,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Add or release a reference to this object
 		/// </summary>
+#if !NOLT_MANAGED_JOBS
 		public void AddRef(uint inCount = 1)
 		{
 			// Adding a reference can use relaxed memory ordering
@@ -312,6 +318,8 @@ public abstract class JobSystem
 				mJobSystem.FreeJob(this);
 			}
 		}
+
+#endif
 
 		/// <summary>
 		/// Add to the dependency counter.
@@ -377,7 +385,7 @@ public abstract class JobSystem
 #if JPH_PROFILE_ENABLED
 				using var profile = new ProfileMeasurement(mJobName, mColor.GetUInt32());
 #endif
-				mJobFunction();
+				mJobSystem.ExecuteJobFunction(mJobFunction);
 			}
 
 			// Clear the job function. It is a lambda with captured state that we want to destruct in a controlled fashion.
@@ -385,6 +393,10 @@ public abstract class JobSystem
 			mJobFunction = null;
 
 			// Fetch the barrier pointer and exchange it for the done state, so we're sure that no barrier gets set after we want to call the callback
+#if NOLT_MANAGED_JOBS
+			// DN003: the exchange is unconditional; a retrying CAS adds no ownership check.
+			object? barrier = Interlocked.Exchange(ref mBarrier, cBarrierDoneState);
+#else
 			object? barrier = Volatile.Read(ref mBarrier);
 			for (;;)
 			{
@@ -392,12 +404,19 @@ public abstract class JobSystem
 				if (PortAtomic.CompareExchange(ref mBarrier, ref barrier, cBarrierDoneState))
 					break;
 			}
+#endif
 			JPH.Assert(barrier != cBarrierDoneState);
 
 			// Mark job as done, release so that a thread that sees the done state through IsDone also sees the side effects of the job function
+#if NOLT_MANAGED_JOBS
+			// DN004: only the execute-once CAS winner can publish completion.
+			JPH.Assert(Volatile.Read(ref mNumDependencies) == cExecutingState);
+			Volatile.Write(ref mNumDependencies, cDoneState);
+#else
 			state = cExecutingState;
 			PortAtomic.CompareExchange(ref mNumDependencies, ref state, cDoneState);
 			JPH.Assert(state == cExecutingState);
+#endif
 
 			// Notify the barrier after we've changed the job to the done state so that any thread reading the state after receiving the callback will see that the job has finished
 			if (barrier != null)
@@ -449,7 +468,9 @@ public abstract class JobSystem
 #endif // defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
 		private JobSystem mJobSystem; // The job system we belong to
 		private object? mBarrier = null; // Barrier that this job is associated with (is a Barrier pointer)
+#if !NOLT_MANAGED_JOBS
 		private uint mReferenceCount = 0; // Amount of JobHandles pointing to this job
+#endif
 		private uint mNumDependencies; // Amount of jobs that need to complete before this job can run
 	}
 
@@ -466,7 +487,12 @@ public abstract class JobSystem
 	/// <summary>
 	/// Frees a job
 	/// </summary>
+#if !NOLT_MANAGED_JOBS
 	protected abstract void FreeJob(Job inJob);
+#endif
+
+	// Managed backends bound actual delegate execution, including barrier helping callers.
+	protected virtual void ExecuteJobFunction(Action inFunction) => inFunction();
 }
 
 // using JobHandle = JobSystem::JobHandle;   (project-wide alias, kept as the name JobHandle)

@@ -1,6 +1,10 @@
 <Project>
 
 	<PropertyGroup>
+		<NoltJobBackend Condition="'$(NoltJobBackend)' == ''">Ported</NoltJobBackend>
+		<BaseIntermediateOutputPath>obj/$(NoltJobBackend)/</BaseIntermediateOutputPath>
+		<BaseOutputPath>bin/$(NoltJobBackend)/</BaseOutputPath>
+		<DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
 		<TargetFramework>net10.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
 		<ImplicitUsings>disable</ImplicitUsings>
@@ -39,4 +43,10 @@
 	<!-- Symbols that switch on hand-written code as the levels it depends on are ported. -->
 	<Import Project="$(MSBuildThisFileDirectory)Port.Symbols.props" Condition="Exists('$(MSBuildThisFileDirectory)Port.Symbols.props')" />
 
+	<PropertyGroup Condition="'$(NoltJobBackend)' == 'Managed'">
+		<DefineConstants>$(DefineConstants);NOLT_MANAGED_JOBS</DefineConstants>
+	</PropertyGroup>
+	<Target Name="ValidateNoltJobBackend" BeforeTargets="PrepareForBuild">
+		<Error Condition="'$(NoltJobBackend)' != 'Ported' and '$(NoltJobBackend)' != 'Managed'" Text="NoltJobBackend must be Ported or Managed." />
+	</Target>
 </Project>
