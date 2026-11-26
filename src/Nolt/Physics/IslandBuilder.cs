@@ -480,9 +480,7 @@ public unsafe class IslandBuilder : IDisposable
 
 			// Sort so the biggest islands go first, this means that the jobs that take longest will be running
 			// first which improves the chance that all jobs finish at the same time.
-			QuickSort(new Span<uint32>(mIslandsSorted, (int)mNumIslands), 0, (int)mNumIslands, (uint32 inLHS, uint32 inRHS) => {
-				return num_constraints[inLHS] > num_constraints[inRHS];
-			});
+			QuickSort(new Span<uint32>(mIslandsSorted, (int)mNumIslands), 0, (int)mNumIslands, new IslandsSorted_Less(num_constraints));
 
 			inTempAllocator.Free(num_constraints, mNumIslands * 4);
 		}
@@ -593,4 +591,17 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	private uint32 mNumIslands = 0;
 
+
+	// The lambda that sorts islands, biggest first, as a struct so that QuickSort is compiled for it (see ILess)
+	private readonly unsafe struct IslandsSorted_Less : ILess<uint32>
+	{
+		private readonly uint32* mNumConstraints;
+		public IslandsSorted_Less(uint32* inNumConstraints) { mNumConstraints = inNumConstraints; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(uint32 inLHS, uint32 inRHS)
+		{
+			return mNumConstraints[inLHS] > mNumConstraints[inRHS];
+		}
+	}
 }

@@ -2173,13 +2173,7 @@ public class PhysicsSystem : IDisposable
 						*(dst_ccd_bodies++) = (nint)(src_ccd_bodies++);
 
 					// Which we then sort
-					QuickSort(new Span<nint>(sorted_ccd_bodies, (int)num_ccd_bodies), 0, (int)num_ccd_bodies, (inBody1, inBody2) =>
-						{
-							if (((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mFractionPlusSlop != ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mFractionPlusSlop)
-								return ((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mFractionPlusSlop < ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mFractionPlusSlop;
-
-							return ((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mBodyID1 < ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mBodyID1;
-						});
+					QuickSort(new Span<nint>(sorted_ccd_bodies, (int)num_ccd_bodies), 0, (int)num_ccd_bodies, new CCDBodies_Less());
 				}
 
 				// We can collide with bodies that are not active, we track them here so we can activate them in one go at the end.
@@ -2551,7 +2545,7 @@ public class PhysicsSystem : IDisposable
 			}
 
 			// Sort to get a deterministic update order
-			QuickSort(CollectionsMarshal.AsSpan(active_bodies), 0, active_bodies.Count, (a, b) => a < b);
+			QuickSort(CollectionsMarshal.AsSpan(active_bodies), 0, active_bodies.Count, new BodyID_Less());
 
 			// Allocate soft body contexts
 			ioContext.mNumSoftBodies = (uint)active_bodies.Count;
@@ -3545,4 +3539,24 @@ public class PhysicsSystem : IDisposable
 	/// Previous frame's delta time of one sub step to allow scaling previous frame's constraint impulses
 	/// </summary>
 	private float mPreviousStepDeltaTime = 0.0f;
+
+	// The lambda that sorts CCD bodies on fraction, as a struct so that QuickSort is compiled for it (see ILess)
+	private readonly unsafe struct CCDBodies_Less : ILess<nint>
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(nint inBody1, nint inBody2)
+		{
+			if (((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mFractionPlusSlop != ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mFractionPlusSlop)
+				return ((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mFractionPlusSlop < ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mFractionPlusSlop;
+
+			return ((PhysicsUpdateContext.Step.CCDBody*)inBody1)->mBodyID1 < ((PhysicsUpdateContext.Step.CCDBody*)inBody2)->mBodyID1;
+		}
+	}
+
+	// operator < of BodyID as a comparer (see ILess)
+	private readonly struct BodyID_Less : ILess<BodyID>
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(BodyID inLHS, BodyID inRHS) => inLHS < inRHS;
+	}
 }

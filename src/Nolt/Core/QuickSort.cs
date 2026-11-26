@@ -9,25 +9,25 @@ public static partial class JPH
 	/// <summary>
 	/// Helper function for QuickSort, will move the pivot element to inMiddle.
 	/// </summary>
-	public static void QuickSortMedianOfThree<T>(Span<T> ioElements, int inFirst, int inMiddle, int inLast, Func<T, T, bool> inCompare)
+	public static void QuickSortMedianOfThree<T, TLess>(Span<T> ioElements, int inFirst, int inMiddle, int inLast, TLess inCompare) where TLess : ILess<T>, allows ref struct
 	{
 		// This should be guaranteed because we switch over to insertion sort when there's 32 or less elements
 		JPH.Assert(inFirst != inMiddle && inMiddle != inLast);
 
-		if (inCompare(ioElements[inMiddle], ioElements[inFirst]))
+		if (inCompare.Invoke(ioElements[inMiddle], ioElements[inFirst]))
 			(ioElements[inFirst], ioElements[inMiddle]) = (ioElements[inMiddle], ioElements[inFirst]);
 
-		if (inCompare(ioElements[inLast], ioElements[inFirst]))
+		if (inCompare.Invoke(ioElements[inLast], ioElements[inFirst]))
 			(ioElements[inFirst], ioElements[inLast]) = (ioElements[inLast], ioElements[inFirst]);
 
-		if (inCompare(ioElements[inLast], ioElements[inMiddle]))
+		if (inCompare.Invoke(ioElements[inLast], ioElements[inMiddle]))
 			(ioElements[inMiddle], ioElements[inLast]) = (ioElements[inLast], ioElements[inMiddle]);
 	}
 
 	/// <summary>
 	/// Helper function for QuickSort using the Ninther method, will move the pivot element to inMiddle.
 	/// </summary>
-	public static void QuickSortNinther<T>(Span<T> ioElements, int inFirst, int inMiddle, int inLast, Func<T, T, bool> inCompare)
+	public static void QuickSortNinther<T, TLess>(Span<T> ioElements, int inFirst, int inMiddle, int inLast, TLess inCompare) where TLess : ILess<T>, allows ref struct
 	{
 		// Divide the range in 8 equal parts (this means there are 9 points)
 		var diff = (inLast - inFirst) >> 3;
@@ -51,7 +51,7 @@ public static partial class JPH
 	/// <summary>
 	/// Implementation of the quick sort algorithm. The STL version implementation is not consistent across platforms.
 	/// </summary>
-	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare)
+	public static void QuickSort<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inCompare) where TLess : ILess<T>, allows ref struct
 	{
 		// Implementation based on https://en.wikipedia.org/wiki/Quicksort using Hoare's partition scheme
 
@@ -82,13 +82,13 @@ public static partial class JPH
 			for (;;)
 			{
 				// Find the first element that is bigger than the pivot
-				while (inCompare(ioElements[i], pivot))
+				while (inCompare.Invoke(ioElements[i], pivot))
 					i++;
 
 				// Find the last element that is smaller than the pivot
 				do
 					--j;
-				while (inCompare(pivot, ioElements[j]));
+				while (inCompare.Invoke(pivot, ioElements[j]));
 
 				// If the two iterators crossed, we're done
 				if (i >= j)
@@ -132,7 +132,12 @@ public static partial class JPH
 	/// </summary>
 	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T>
 	{
-		Func<T, T, bool> compare = (T a, T b) => a.CompareTo(b) < 0;
-		QuickSort(ioElements, inBegin, inEnd, compare);
+		QuickSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
+	}
+
+	// Overloads taking a delegate, for call sites that keep the source's lambda
+	public static void QuickSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare)
+	{
+		QuickSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
 	}
 }

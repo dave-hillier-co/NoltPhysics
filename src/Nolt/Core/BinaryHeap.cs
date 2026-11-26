@@ -12,7 +12,7 @@ public static partial class JPH
 	/// inPred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
-	public static void BinaryHeapPush<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
+	public static void BinaryHeapPush<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inPred) where TLess : ILess<T>, allows ref struct
 	{
 		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
 		// using elem_t = typename std::iterator_traits<Iterator>::value_type;
@@ -32,7 +32,7 @@ public static partial class JPH
 			ref T parent_elem = ref ioElements[inBegin + parent];
 
 			// Sort them so that the parent is larger than the child
-			if (inPred(parent_elem, current_elem))
+			if (inPred.Invoke(parent_elem, current_elem))
 			{
 				(parent_elem, current_elem) = (current_elem, parent_elem);
 				current = parent;
@@ -51,7 +51,7 @@ public static partial class JPH
 	/// inPred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
-	public static void BinaryHeapPop<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
+	public static void BinaryHeapPop<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inPred) where TLess : ILess<T>, allows ref struct
 	{
 		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
 
@@ -76,14 +76,14 @@ public static partial class JPH
 			int prev_largest = largest;
 
 			// Check if first child is bigger, if so select it
-			if (inPred(ioElements[inBegin + largest], ioElements[inBegin + child]))
+			if (inPred.Invoke(ioElements[inBegin + largest], ioElements[inBegin + child]))
 				largest = child;
 
 			// Switch to the second child
 			++child;
 
 			// Check if second child is bigger, if so select it
-			if (child < count && inPred(ioElements[inBegin + largest], ioElements[inBegin + child]))
+			if (child < count && inPred.Invoke(ioElements[inBegin + largest], ioElements[inBegin + child]))
 				largest = child;
 
 			// If there was no change, we're done
@@ -93,5 +93,16 @@ public static partial class JPH
 			// Swap element
 			(ioElements[inBegin + prev_largest], ioElements[inBegin + largest]) = (ioElements[inBegin + largest], ioElements[inBegin + prev_largest]);
 		}
+	}
+
+	// Overloads taking a delegate, for call sites that keep the source's lambda
+	public static void BinaryHeapPush<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
+	{
+		BinaryHeapPush(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
+	}
+
+	public static void BinaryHeapPop<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred)
+	{
+		BinaryHeapPop(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
 	}
 }

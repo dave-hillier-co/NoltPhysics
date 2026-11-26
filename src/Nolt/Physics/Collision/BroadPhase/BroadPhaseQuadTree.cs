@@ -199,7 +199,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Sort bodies on layer
 		BodyVector bodies_ptr = bodies; // C pointer or else sort is incredibly slow in debug mode
-		QuickSort(ioBodies, 0, ioBodies.Length, (BodyID inLHS, BodyID inRHS) => { return bodies_ptr[(int)inLHS.GetIndex()].GetBroadPhaseLayer() < bodies_ptr[(int)inRHS.GetIndex()].GetBroadPhaseLayer(); });
+		QuickSort(ioBodies, 0, ioBodies.Length, new BodyBroadPhaseLayer_Less(bodies_ptr));
 
 		int b_start = 0, b_end = ioBodies.Length;
 		while (b_start < b_end)
@@ -352,7 +352,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Sort bodies on layer
 		List<Tracking> tracking = mTracking; // C pointer or else sort is incredibly slow in debug mode
-		QuickSort(ioBodies, 0, ioBodies.Length, (BodyID inLHS, BodyID inRHS) => { return tracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < tracking[(int)inRHS.GetIndex()].mBroadPhaseLayer; });
+		QuickSort(ioBodies, 0, ioBodies.Length, new TrackingBroadPhaseLayer_Less(tracking));
 
 		int b_start = 0, b_end = ioBodies.Length;
 		while (b_start < b_end)
@@ -409,7 +409,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Sort bodies on layer
 		List<Tracking> tracking = mTracking; // C pointer or else sort is incredibly slow in debug mode
-		QuickSort(ioBodies, 0, ioBodies.Length, (BodyID inLHS, BodyID inRHS) => { return tracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < tracking[(int)inRHS.GetIndex()].mBroadPhaseLayer; });
+		QuickSort(ioBodies, 0, ioBodies.Length, new TrackingBroadPhaseLayer_Less(tracking));
 
 		int b_start = 0, b_end = ioBodies.Length;
 		while (b_start < b_end)
@@ -656,7 +656,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Sort bodies on layer
 		List<Tracking> tracking = mTracking; // C pointer or else sort is incredibly slow in debug mode
-		QuickSort(ioActiveBodies, 0, ioActiveBodies.Length, (BodyID inLHS, BodyID inRHS) => { return tracking[(int)inLHS.GetIndex()].mObjectLayer < tracking[(int)inRHS.GetIndex()].mObjectLayer; });
+		QuickSort(ioActiveBodies, 0, ioActiveBodies.Length, new TrackingObjectLayer_Less(tracking));
 
 		int b_start = 0, b_end = ioActiveBodies.Length;
 		while (b_start < b_end)
@@ -781,4 +781,32 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// This is the next tree to update in UpdatePrepare()
 	/// </summary>
 	private uint32 mNextLayerToUpdate = 0;
+
+	// The sort lambdas of this class, as structs so that QuickSort is compiled for each (see ILess)
+	private readonly struct BodyBroadPhaseLayer_Less : ILess<BodyID>
+	{
+		private readonly BodyVector mBodies;
+		public BodyBroadPhaseLayer_Less(BodyVector inBodies) { mBodies = inBodies; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mBodies[(int)inLHS.GetIndex()].GetBroadPhaseLayer() < mBodies[(int)inRHS.GetIndex()].GetBroadPhaseLayer(); }
+	}
+
+	private readonly struct TrackingBroadPhaseLayer_Less : ILess<BodyID>
+	{
+		private readonly List<Tracking> mTracking;
+		public TrackingBroadPhaseLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mTracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < mTracking[(int)inRHS.GetIndex()].mBroadPhaseLayer; }
+	}
+
+	private readonly struct TrackingObjectLayer_Less : ILess<BodyID>
+	{
+		private readonly List<Tracking> mTracking;
+		public TrackingObjectLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(BodyID inLHS, BodyID inRHS) { return mTracking[(int)inLHS.GetIndex()].mObjectLayer < mTracking[(int)inRHS.GetIndex()].mObjectLayer; }
+	}
 }

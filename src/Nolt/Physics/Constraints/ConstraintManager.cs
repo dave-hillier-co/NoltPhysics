@@ -150,21 +150,7 @@ public class ConstraintManager
 		using var profile = new ProfileMeasurement("sSortConstraints");
 #endif
 
-		// A span cannot be captured by a local function, so the constraints are copied into an array the comparer can capture
-		Constraint[] constraints = inActiveConstraints.ToArray();
-
-		bool Compare(uint inLHS, uint inRHS)
-		{
-			Constraint lhs = constraints[(int)inLHS];
-			Constraint rhs = constraints[(int)inRHS];
-
-			if (lhs.GetConstraintPriority() != rhs.GetConstraintPriority())
-				return lhs.GetConstraintPriority() < rhs.GetConstraintPriority();
-
-			return lhs.mConstraintIndex < rhs.mConstraintIndex;
-		}
-
-		QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, Compare);
+		QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, new SortConstraints_Less(inActiveConstraints));
 	}
 
 	/// <summary>
@@ -402,4 +388,23 @@ public class ConstraintManager
 #endif // JPH_ENABLE_ASSERTS
 	private Constraints mConstraints = new Constraints();
 	private Lock mConstraintsMutex = new Lock();
+
+	// The lambda of sSortConstraints, as a struct so that QuickSort is compiled for it (see ILess)
+	private readonly ref struct SortConstraints_Less : ILess<uint>
+	{
+		private readonly Span<Constraint> mActiveConstraints;
+		public SortConstraints_Less(Span<Constraint> inActiveConstraints) { mActiveConstraints = inActiveConstraints; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(uint inLHS, uint inRHS)
+		{
+			Constraint lhs = mActiveConstraints[(int)inLHS];
+			Constraint rhs = mActiveConstraints[(int)inRHS];
+
+			if (lhs.GetConstraintPriority() != rhs.GetConstraintPriority())
+				return lhs.GetConstraintPriority() < rhs.GetConstraintPriority();
+
+			return lhs.mConstraintIndex < rhs.mConstraintIndex;
+		}
+	}
 }

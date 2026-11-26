@@ -19,10 +19,10 @@
    "note": ""
   },
   "Less": {
-   "kind": "delegate",
-   "declaration": "System.Func<T, T, bool>, T being the element type; it returns true when the first argument orders before the second",
+   "kind": "interface",
+   "declaration": "ILess<T> (src/Nolt/Port/Less.cs): bool Invoke(T inLHS, T inRHS), true when the first argument orders before the second. The algorithm is generic: <T, TLess> where TLess : ILess<T>, allows ref struct",
    "where": null,
-   "note": "The template parameter is removed. Call sites pass a lambda, as the source does. The source's own sort and heap algorithms are kept, so ordering of equal elements is unchanged."
+   "note": "A lambda the source passes as a template argument is a private readonly struct implementing ILess<T>, named <Function>_Less, nested in the calling type, holding what the lambda captured as fields (a ref struct when it captures a span) and with Invoke marked AggressiveInlining. On a path that runs every simulation step this is required: a delegate is an indirect call per comparison and a capturing lambda allocates. Elsewhere the call site may keep the lambda; the Func<T, T, bool> overloads wrap it in FuncLess<T>. The source's own sort and heap algorithms are kept, so ordering of equal elements is unchanged."
   },
   "VertexArray": {
    "kind": "interface",
