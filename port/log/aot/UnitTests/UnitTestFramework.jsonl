@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "Factory::sInstance = new Factory(); RegisterTypes();", "change": "The fixture calls RegisterTypes() directly", "why": "RegisterTypes is ported; the reflection fallback (GetMethod(\"RegisterTypes\"), GetType by name, sRegister by reflection) is removed."}

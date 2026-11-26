@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "uint64 GetHash() const (JPH_MAKE_HASHABLE / JPH_MAKE_STD_HASH)", "change": "The struct(s) with GetHash() implement IHashable", "why": "a type with a uint64 GetHash() member implements IHashable, so JPH.Hash<T> and HashCombine reach it without reflection (works under Native AOT, no boxing)."}

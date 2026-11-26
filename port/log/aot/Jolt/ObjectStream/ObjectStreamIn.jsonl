@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "object = rtti->CreateObject();", "change": "PortRTTI.CreateObject(outRTTI)", "why": "Activator.CreateInstance(Type, true) on a Type read from the stream was IL2067/IL2062; construction goes through the declaration."}

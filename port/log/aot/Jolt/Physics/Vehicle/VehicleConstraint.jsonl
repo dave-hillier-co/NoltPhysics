@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "mController = reinterpret_cast<VehicleControllerSettings *>(rtti->CreateObject());", "change": "(VehicleControllerSettings)PortRTTI.CreateObject(rtti)", "why": "rtti->CreateObject() maps to PortRTTI.CreateObject; Activator.CreateInstance(Type) on a Factory.Find result was IL2072 and not AOT safe."}

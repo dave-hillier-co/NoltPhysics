@@ -1,0 +1,1 @@
+{"category": "deviation", "line": "JPH_IMPLEMENT_SERIALIZABLE_VIRTUAL(TestSerializableBase), (TestSerializableBase2), (TestSerializable)", "change": "static ObjectStreamTest() declares the three types with PortRTTI.Declare<T>()", "why": "The object stream only reflects over declared types."}
