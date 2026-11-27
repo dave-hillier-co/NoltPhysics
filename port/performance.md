@@ -83,6 +83,10 @@ Asserts are on by default, including in Release; always measure with them off.
 
 ## Judging a change
 
+`python3 .claude/skills/port-perf/scripts/ab.py compare <base> <candidate>` runs steps 1 to 4 with the
+settings in the `perf` section of `port/port.json`; each side is a directory or a git ref. Its
+output reports the A/A gap, background load and every scene hash.
+
 1. Build the current tree (A) and the candidate (B) as Native AOT, into separate directories.
    Diff the two trees first: they must differ only in the change under test. Both use the same
    `samples/PerformanceTest` source; diagnostics, counters and extra measurement code are

@@ -143,5 +143,61 @@
  "symbols": {
   "table": "symbols.json",
   "output": "Port.Symbols.props"
+ },
+ "perf": {
+  "output": "generated/perf",
+  "harness": "samples/PerformanceTest",
+  "build": [
+   "dotnet",
+   "publish",
+   "{tree}/samples/PerformanceTest",
+   "-c",
+   "Release",
+   "-r",
+   "osx-arm64",
+   "-p:JoltAsserts=false",
+   "-p:PublishAot=true",
+   "-p:IlcInstructionSet=native",
+   "-o",
+   "{out}",
+   "--artifacts-path",
+   "{out}-obj"
+  ],
+  "run": [
+   "{out}/PerformanceTest",
+   "-s={scene}",
+   "-q=Discrete",
+   "-t={threads}",
+   "-i={steps}"
+  ],
+  "env": {
+   "JOLT_ASSETS": "{source}/Assets"
+  },
+  "result": "^Discrete, \\d+, (?P<rate>[0-9.]+), (?P<hash>0x[0-9a-f]+)",
+  "timed_scenes": [
+   "Pyramid",
+   "ConvexVsMesh"
+  ],
+  "passes": [
+   [
+    1,
+    10
+   ],
+   [
+    4,
+    20
+   ]
+  ],
+  "steps": 500,
+  "scenes": {
+   "Pyramid": "0x74c279c4288ddcb5",
+   "ConvexVsMesh": "0x32de4f392e83621a",
+   "HighSpeed": "0xaddc231070175f9d",
+   "CharacterVirtual": "0xcadf9c8214a36495",
+   "ConvexHullPile": "0xd587300c9e18dd7f",
+   "Ragdoll": "0xe9da60f6cf255de7",
+   "RagdollSinglePile": "0x55f3ae4dfed82137"
+  },
+  "busy_percent": 20
  }
 }

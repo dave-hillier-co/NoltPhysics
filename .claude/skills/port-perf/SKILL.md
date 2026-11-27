@@ -17,6 +17,8 @@ could have shown otherwise.
 | `port/perf-revisit.md` | decisions to re-examine, such as pooling against garbage |
 | `port/log/perf/<unit>.jsonl` | one line per kept change: what, why it is safe, measured |
 | `port/log/perf/reverted.jsonl` | one line per rejected candidate, with its measurement |
+| `scripts/ab.py` | the comparison: build, interleaved runs with the A/A control, hashes, summary |
+| `port/port.json`, section `perf` | the project's build and run commands, scenes and expected hashes |
 
 ## A comparison is valid only when
 
@@ -40,6 +42,11 @@ could have shown otherwise.
    expected value. A faster build with a different hash is a different program.
 
 ## Procedure
+
+`python3 .claude/skills/port-perf/scripts/ab.py compare <base> <candidate>` does steps 1 to 3:
+each side is a directory or a git ref, the harness is diffed between them, and background load
+is reported before and after. `--quick` runs two rounds per pass, to check a setup before the
+real run. Diffing the two trees for anything beyond the change under test stays your job.
 
 1. Build the baseline and the candidate into separate output and artifact directories.
 2. Run the interleaved loop with the A/A control, at one thread and at the thread counts that
