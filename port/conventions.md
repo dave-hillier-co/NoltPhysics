@@ -320,9 +320,14 @@ IL warnings. So nothing in it finds members or creates types at run time:
   `!n` is `n == 0`.
 - The comma operator, `goto` and assignment inside a condition are `PORT-TODO(flow)` unless the
   rewrite is a plain statement split.
-- A C variadic function `f(const char *inFMT, ...)` is `f(string inFMT, params object[] inArgs)`.
-  `vsnprintf` and `snprintf` into a buffer are `StringFormat(inFMT, inArgs)`, a helper that
-  implements the C format specifiers.
+- A C printf-style call `f(const char *inFMT, ...)` becomes `f(string inMessage)` and every caller passes
+  an interpolated string. `snprintf` and `vsnprintf` into a buffer are an interpolated string. There is no
+  format-string parser. Numeric specifiers map to the interpolation format: `%d` and `%u` to `{x}`
+  (integers format the same whatever their width), `%x`, `%08X` to `{x:x}`, `{x:X8}`, `%.2f` to `{x:F2}`,
+  `%f` to `{x:F6}`, `%02d` to `{x:00}`, `%s` to `{s}`, `%%` to `%`, and `%.Ng` to `FormatG(x, N)`
+  (printf `%g` and .NET `G` differ). A fractional argument keeps its `(double)` cast. Wrap any string that
+  uses a format specifier in `string.Create(CultureInfo.InvariantCulture, $"...")`; interpolation alone uses
+  the current culture. `%p` has no value in C#; print `RuntimeHelpers.GetHashCode(x)` in hex.
 - `int main(int argc, char **argv)` is `public static int Main(string[] args)` in
   `public static class Program`; `argv[0]` is `Environment.ProcessPath`, `argv[i]` is `args[i - 1]`
   and `argc` is `args.Length + 1`.

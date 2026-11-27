@@ -920,8 +920,8 @@
   "fabs": "abs(x) and fabs(x): MathF.Abs for float, Math.Abs otherwise",
   "tolower": "tolower(c) is (c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c)",
   "toupper": "toupper(c) is (c >= 'a' && c <= 'z' ? (char)(c - ('a' - 'A')) : c)",
-  "vsnprintf": "StringFormat(inFMT, inArgs): see the variadic rule in the conventions",
-  "snprintf": "StringFormat(format, args...)",
+  "vsnprintf": "an interpolated string: see the printf rule in the conventions",
+  "snprintf": "an interpolated string: see the printf rule in the conventions",
   "max": "max(a, b) is (a < b ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Max",
   "min": "min(a, b) is (b < a ? b : a): the source's exact expression, so NaN and signed zero select the same operand. Never Math.Min",
   "sin": "sin(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Sin)",
@@ -939,7 +939,6 @@
   "ceil": "ceil(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Ceiling)",
   "fmod": "fmod: IEEERemainder is wrong: use the % operator",
   "round": "round: Round with MidpointRounding.AwayFromZero",
-  "trunc": "trunc(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Truncate)",
-  "size_t in format arguments": "a printf-style formatter accepts nuint and nint arguments as it does the other integer types"
+  "trunc": "trunc(x): called with a float argument it is the System.MathF method of the same name; with a double argument the System.Math method (Truncate)"
  }
 }

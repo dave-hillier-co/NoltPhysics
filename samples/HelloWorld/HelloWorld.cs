@@ -153,13 +153,10 @@ public class MyBodyActivationListener : BodyActivationListener
 public static class Program
 {
 	// Callback for traces, connect this to your own trace function if you have one
-	private static void TraceImpl(string inFMT, params object[] inArgs)
+	private static void TraceImpl(string inMessage)
 	{
-		// Format the message
-		string buffer = StringFormat(inFMT, inArgs);
-
 		// Print to the TTY
-		Console.WriteLine(buffer);
+		Console.WriteLine(inMessage);
 	}
 
 #if JPH_ENABLE_ASSERTS

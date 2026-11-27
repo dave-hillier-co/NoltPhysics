@@ -365,7 +365,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			foreach (uint8 s in inSettings.mMaterialIndices)
 				if (s >= mMaterials.Count)
 				{
-					outResult.SetError(StringFormat("Material %u is beyond material list (size: %u)", s, (uint)mMaterials.Count));
+					outResult.SetError($"Material {s} is beyond material list (size: {(uint)mMaterials.Count})");
 					return;
 				}
 		}

@@ -98,13 +98,13 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	public override void WritePrimitiveData(float inPrimitive)
 	{
 		// std::ostringstream with precision 9 and the default float field: printf's %.9g
-		WriteWord(StringFormat("%.9g", (double)inPrimitive));
+		WriteWord(FormatG((double)inPrimitive, 9));
 	}
 
 	public override void WritePrimitiveData(double inPrimitive)
 	{
 		// std::ostringstream with precision 17 and the default float field: printf's %.17g
-		WriteWord(StringFormat("%.17g", inPrimitive));
+		WriteWord(FormatG(inPrimitive, 17));
 	}
 
 	public override void WritePrimitiveData(bool inPrimitive)

@@ -103,7 +103,7 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 			size_t new_top = mTop + AlignUp(inSize, JPH_RVECTOR_ALIGNMENT);
 			if (new_top > mSize)
 			{
-				Trace("TempAllocator: Out of memory trying to allocate %u bytes", inSize);
+				Trace($"TempAllocator: Out of memory trying to allocate {inSize} bytes");
 				Environment.FailFast("TempAllocator: Out of memory");
 			}
 			void *address = mBase + mTop;

@@ -6,9 +6,9 @@ namespace Nolt;
 
 /// <summary>
 /// Trace function, needs to be overridden by application. This should output a line of text to the log / TTY.
-/// The format string is printf style, as in the source.
+/// The message is already formatted.
 /// </summary>
-public delegate void TraceFunction(string inFMT, params object[] inArgs);
+public delegate void TraceFunction(string inMessage);
 
 #if JPH_ENABLE_ASSERTS
 /// <summary>
@@ -19,7 +19,7 @@ public delegate bool AssertFailedFunction(string inExpression, string? inMessage
 
 public static partial class JPH
 {
-	private static void DummyTrace(string inFMT, params object[] inArgs)
+	private static void DummyTrace(string inMessage)
 	{
 		// Please override the 'Trace' function pointer with your own implementation so you can see the output of the physics system.
 		// Triggering a breakpoint to make it obvious that this needs to be done.

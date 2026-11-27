@@ -104,7 +104,7 @@ public sealed class ConvexHullShape : ConvexShape
 			builder.DetermineMaxError(out max_error_face, out max_error_distance, out max_error_idx, out coplanar_distance);
 			if (max_error_distance > 4.0f * max(coplanar_distance, inSettings.mHullTolerance)) // Coplanar distance could be bigger than the allowed tolerance if the points are far apart
 			{
-				outResult.SetError(StringFormat("Hull building failed, point %d had an error of %g (relative to tolerance: %g)", max_error_idx, (double)max_error_distance, (double)(max_error_distance / inSettings.mHullTolerance)));
+				outResult.SetError($"Hull building failed, point {max_error_idx} had an error of {FormatG((double)max_error_distance, 6)} (relative to tolerance: {FormatG((double)(max_error_distance / inSettings.mHullTolerance), 6)})");
 				return;
 			}
 		}
@@ -215,7 +215,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// Test if GetSupportFunction can support this many points
 		if (mPoints.Count > cMaxPointsInHull)
 		{
-			outResult.SetError(StringFormat("Internal error: Too many points in hull (%u), max allowed %d", (uint)mPoints.Count, cMaxPointsInHull));
+			outResult.SetError($"Internal error: Too many points in hull ({(uint)mPoints.Count}), max allowed {cMaxPointsInHull}");
 			return;
 		}
 

@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // Classes
@@ -1270,14 +1272,14 @@ public class BodyManager : IDisposable
 						inRenderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.sRotation(mp.GetInertiaRotation()), new AABox(-0.5f * box_size, 0.5f * box_size), Color.sOrange);
 
 						// Draw mass
-						inRenderer.DrawText3D(body.GetCenterOfMassPosition(), StringFormat("%.2f", (double)mass), Color.sOrange, 0.2f);
+						inRenderer.DrawText3D(body.GetCenterOfMassPosition(), string.Create(CultureInfo.InvariantCulture, $"{(double)mass:F2}"), Color.sOrange, 0.2f);
 					}
 				}
 
 				if (inDrawSettings.mDrawSleepStats && body.IsDynamic() && body.IsActive())
 				{
 					// Draw stats to know which bodies could go to sleep
-					string text = StringFormat("t: %.1f", (double)body.mMotionProperties.mSleepTestTimer);
+					string text = string.Create(CultureInfo.InvariantCulture, $"t: {(double)body.mMotionProperties.mSleepTestTimer:F1}");
 					uint8 g = (uint8)Clamp(255.0f * body.mMotionProperties.mSleepTestTimer / inPhysicsSettings.mTimeBeforeSleep, 0.0f, 255.0f);
 					Color sleep_color = new Color(0, (uint8)(255 - g), g);
 					inRenderer.DrawText3D(body.GetCenterOfMassPosition(), text, sleep_color, 0.2f);

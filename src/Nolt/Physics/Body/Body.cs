@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 /// <summary>
@@ -593,7 +595,7 @@ public class Body : IDisposable
 			{
 				RVec3 center_of_buoyancy = mPosition + inRelativeCenterOfBuoyancy;
 				DebugRenderer.sInstance.DrawMarker(center_of_buoyancy, Color.sWhite, 2.0f);
-				DebugRenderer.sInstance.DrawText3D(center_of_buoyancy, StringFormat("%.3f / %.3f", (double)inSubmergedVolume, (double)inTotalVolume));
+				DebugRenderer.sInstance.DrawText3D(center_of_buoyancy, string.Create(CultureInfo.InvariantCulture, $"{(double)inSubmergedVolume:F3} / {(double)inTotalVolume:F3}"));
 			}
 #endif // JPH_DEBUG_RENDERER
 

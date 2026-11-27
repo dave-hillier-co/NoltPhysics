@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Runtime.CompilerServices;
+
 namespace Nolt;
 
 //#define JPH_CONVEX_BUILDER_DEBUG
@@ -1461,12 +1463,12 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void DumpFace(Face inFace)
 	{
-		Trace("f:0x%p", inFace);
+		Trace($"f:0x{RuntimeHelpers.GetHashCode(inFace):x}");
 
 		Edge e = inFace.mFirstEdge;
 		do
 		{
-			Trace("\te:0x%p { i:%d e:0x%p f:0x%p }", e, e.mStartIdx, e.mNeighbourEdge, e.mNeighbourEdge.mFace);
+			Trace($"\te:0x{RuntimeHelpers.GetHashCode(e):x} {{ i:{e.mStartIdx} e:0x{RuntimeHelpers.GetHashCode(e.mNeighbourEdge):x} f:0x{RuntimeHelpers.GetHashCode(e.mNeighbourEdge.mFace):x} }}");
 			e = e.mNextEdge;
 		} while (e != inFace.mFirstEdge);
 	}

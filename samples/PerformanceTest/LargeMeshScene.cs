@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2024 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // Jolt includes
@@ -62,7 +64,7 @@ public class LargeMeshScene : PerformanceTestScene
 			if (result.HasError())
 			{
 				// Break when we get an error
-				Trace("Mesh creation failed with error: %s", result.GetError());
+				Trace($"Mesh creation failed with error: {result.GetError()}");
 				break;
 			}
 			else
@@ -70,7 +72,7 @@ public class LargeMeshScene : PerformanceTestScene
 				// Trace stats
 				Shape shape = result.Get();
 				Shape.Stats stats = shape.GetStats();
-				Trace("%u, %u, %llu, %.1f, %d, %.3f", n, stats.mNumTriangles, (uint64)stats.mSizeBytes, (double)stats.mSizeBytes / (double)stats.mNumTriangles, shape.GetSubShapeIDBitsRecursive(), 1.0e-9 * (double)(long)duration.TotalNanoseconds);
+				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.mNumTriangles}, {(uint64)stats.mSizeBytes}, {(double)stats.mSizeBytes / (double)stats.mNumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
 
 				// Set this shape as the best shape so far
 				mMeshCreationSettings.SetShape(shape);

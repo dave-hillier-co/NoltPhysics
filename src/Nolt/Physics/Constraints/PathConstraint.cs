@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // GCC complains about the 'Free' value conflicting with the 'Free' method
@@ -335,7 +337,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			inRenderer.DrawArrow(x1, x1 + mPathTangent, Color.sBlue, 0.1f);
 			inRenderer.DrawArrow(x1, x1 + mPathNormal, Color.sRed, 0.1f);
 			inRenderer.DrawArrow(x1, x1 + mPathBinormal, Color.sGreen, 0.1f);
-			inRenderer.DrawText3D(x1, StringFormat("%.1f", (double)mPathFraction));
+			inRenderer.DrawText3D(x1, string.Create(CultureInfo.InvariantCulture, $"{(double)mPathFraction:F1}"));
 
 			// Draw motor
 			if (IsPositionMotor(mPositionMotorState))

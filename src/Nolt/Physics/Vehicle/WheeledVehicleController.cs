@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 //#define JPH_TRACE_VEHICLE_STATS
@@ -1008,10 +1010,7 @@ public class WheeledVehicleController : VehicleController
 		}
 
 		// Draw current vehicle state
-		string status = StringFormat("Forward: %.1f, Right: %.1f\nBrake: %.1f, HandBrake: %.1f\n" +
-									 "Gear: %d, Clutch: %.1f\nEngineRPM: %.0f, V: %.1f km/h",
-									 (double)mForwardInput, (double)mRightInput, (double)mBrakeInput, (double)mHandBrakeInput,
-									 mTransmission.GetCurrentGear(), (double)mTransmission.GetClutchFriction(), (double)mEngine.GetCurrentRPM(), (double)body.GetLinearVelocity().Length() * 3.6);
+		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)mForwardInput:F1}, Right: {(double)mRightInput:F1}\nBrake: {(double)mBrakeInput:F1}, HandBrake: {(double)mHandBrakeInput:F1}\nGear: {mTransmission.GetCurrentGear()}, Clutch: {(double)mTransmission.GetClutchFriction():F1}\nEngineRPM: {(double)mEngine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
 		inRenderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraint_size);
 
 		RMat44 body_transform = body.GetWorldTransform();
@@ -1059,12 +1058,12 @@ public class WheeledVehicleController : VehicleController
 				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
 				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
 
-				DebugRenderer.sInstance.DrawText3D(wheel_pos, StringFormat("W: %.1f, S: %.2f\nSlipLateral: %.1f, SlipLong: %.2f\nFrLateral: %.1f, FrLong: %.1f", (double)w.GetAngularVelocity(), (double)w.GetSuspensionLength(), (double)RadiansToDegrees(w.mLateralSlip), (double)w.mLongitudinalSlip, (double)w.mCombinedLateralFriction, (double)w.mCombinedLongitudinalFriction), Color.sWhite, constraint_size);
+				DebugRenderer.sInstance.DrawText3D(wheel_pos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}, S: {(double)w.GetSuspensionLength():F2}\nSlipLateral: {(double)RadiansToDegrees(w.mLateralSlip):F1}, SlipLong: {(double)w.mLongitudinalSlip:F2}\nFrLateral: {(double)w.mCombinedLateralFriction:F1}, FrLong: {(double)w.mCombinedLongitudinalFriction:F1}"), Color.sWhite, constraint_size);
 			}
 			else
 			{
 				// Draw 'no hit'
-				DebugRenderer.sInstance.DrawText3D(wheel_pos, StringFormat("W: %.1f", (double)w.GetAngularVelocity()), Color.sRed, constraint_size);
+				DebugRenderer.sInstance.DrawText3D(wheel_pos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}"), Color.sRed, constraint_size);
 			}
 		}
 	}

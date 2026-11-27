@@ -248,7 +248,7 @@ public class BodyCreationSettings
 		if (result.IsValid())
 			return result.Get();
 
-		Trace("Error: %s", result.GetError());
+		Trace($"Error: {result.GetError()}");
 		JPH.Assert(false, "An error occurred during shape creation. Use ConvertShapeSettings() to convert the shape and get the error!");
 		return null;
 	}

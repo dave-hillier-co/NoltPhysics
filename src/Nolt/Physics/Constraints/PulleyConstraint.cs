@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2022 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // using namespace literals;
@@ -235,7 +237,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 		inRenderer.DrawLine(mFixedPosition2, mWorldSpacePosition2, color);
 
 		// Draw current length
-		inRenderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), StringFormat("%.2f", (double)current_length)); // 0.5_r
+		inRenderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)current_length:F2}")); // 0.5_r
 	}
 #endif // JPH_DEBUG_RENDERER
 

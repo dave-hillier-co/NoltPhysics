@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // using namespace literals;
@@ -220,7 +222,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		inRenderer.DrawMarker(mWorldSpacePosition2, Color.sWhite, 0.1f);
 
 		// Draw current length
-		inRenderer.DrawText3D((Real)0.5 * (mWorldSpacePosition1 + mWorldSpacePosition2), StringFormat("%.2f", (double)len));
+		inRenderer.DrawText3D((Real)0.5 * (mWorldSpacePosition1 + mWorldSpacePosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)len:F2}"));
 	}
 #endif // JPH_DEBUG_RENDERER
 

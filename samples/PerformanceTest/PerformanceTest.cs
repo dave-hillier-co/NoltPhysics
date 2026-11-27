@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // Jolt includes
@@ -43,13 +45,10 @@ public static class Program
 	{
 	}
 
-	private static void TraceImpl(string inFMT, params object[] inArgs)
+	private static void TraceImpl(string inMessage)
 	{
-		// Format the message
-		string buffer = StringFormat(inFMT, inArgs);
-
 		// Print to the TTY
-		Console.WriteLine(buffer);
+		Console.WriteLine(inMessage);
 	}
 
 	// Program entry point
@@ -202,7 +201,7 @@ public static class Program
 			scene = create_ragdoll_scene();
 
 		// Output scene we're running
-		Trace("Running scene: %s", scene.GetName());
+		Trace($"Running scene: {scene.GetName()}");
 
 		// Create temp allocator
 		using var temp_allocator = new TempAllocatorImpl(scene.GetTempAllocatorSizeMB() * 1024 * 1024);
@@ -435,12 +434,12 @@ public static class Program
 					scene.StopTest(physics_system);
 
 					// Trace stat line
-					Trace("%s, %d, %f, %s", motion_quality_str, num_threads + 1, (double)max_iterations / (1.0e-9 * (total_duration.Ticks * 100)), hash_str);
+					Trace(string.Create(CultureInfo.InvariantCulture, $"{motion_quality_str}, {num_threads + 1}, {(double)max_iterations / (1.0e-9 * (total_duration.Ticks * 100)):F6}, {hash_str}"));
 
 					// Check hash code
 					if (validate_hash != null && hash_str != validate_hash)
 					{
-						Trace("Fail hash validation. Was: %s, expected: %s", hash_str, validate_hash);
+						Trace($"Fail hash validation. Was: {hash_str}, expected: {validate_hash}");
 						return 1;
 					}
 				}

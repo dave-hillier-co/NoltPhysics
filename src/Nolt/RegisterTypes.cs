@@ -37,10 +37,8 @@ public static partial class JPH
 			Trace("Version mismatch, make sure you compile the client code with the same Jolt version and compiler definitions!");
 			uint64 mismatch = JPH_VERSION_ID ^ inVersionID;
 			if ((mismatch & 0xffffff) != 0)
-				Trace("Client reported version %d.%d.%d, library version is %d.%d.%d.",
-					(inVersionID >> 16) & 0xff, (inVersionID >> 8) & 0xff, inVersionID & 0xff,
-					JPH_VERSION_MAJOR, JPH_VERSION_MINOR, JPH_VERSION_PATCH);
-			var check_bit = (int inBit, string inLabel) => { if ((mismatch & ((uint64)1 << (inBit + 23))) != 0) Trace("Mismatching define %s.", inLabel); };
+				Trace($"Client reported version {(inVersionID >> 16) & 0xff}.{(inVersionID >> 8) & 0xff}.{inVersionID & 0xff}, library version is {JPH_VERSION_MAJOR}.{JPH_VERSION_MINOR}.{JPH_VERSION_PATCH}.");
+			var check_bit = (int inBit, string inLabel) => { if ((mismatch & ((uint64)1 << (inBit + 23))) != 0) Trace($"Mismatching define {inLabel}."); };
 			check_bit(1, "JPH_DOUBLE_PRECISION");
 			check_bit(2, "JPH_CROSS_PLATFORM_DETERMINISTIC");
 			check_bit(3, "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");

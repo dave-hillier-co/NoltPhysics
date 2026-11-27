@@ -7,9 +7,19 @@ namespace Nolt;
 public class StringToolsTest
 {
 	[Fact]
-	public void TestStringFormat()
+	public void TestFormatG()
 	{
-		CHECK(StringFormat("Test: %d", 1234) == "Test: 1234");
+		CHECK(FormatG(0.1f, 9) == "0.100000001");
+		CHECK(FormatG(0.1, 17) == "0.10000000000000001");
+		CHECK(FormatG(100000, 6) == "100000");
+		CHECK(FormatG(1000000, 6) == "1e+06");
+		CHECK(FormatG(0.0001, 6) == "0.0001");
+		CHECK(FormatG(0.00001234, 6) == "1.234e-05");
+		CHECK(FormatG(-2.5, 6) == "-2.5");
+		CHECK(FormatG(0, 6) == "0");
+		CHECK(FormatG(1.0e100, 17) == "1e+100");
+		CHECK(FormatG(double.PositiveInfinity, 9) == "inf");
+		CHECK(FormatG(double.NaN, 9) == "nan");
 	}
 
 	[Fact]

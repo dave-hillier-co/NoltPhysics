@@ -167,9 +167,9 @@ public static class UnitTestFixture
 	[ThreadStatic] private static string? sCaptured;
 
 	// Callback for traces
-	private static void TraceImpl(string inFMT, params object[] inArgs)
+	private static void TraceImpl(string inMessage)
 	{
-		Console.WriteLine(inArgs.Length == 0 ? inFMT : inFMT + " " + string.Join(", ", inArgs));
+		Console.WriteLine(inMessage);
 	}
 
 #if JPH_ENABLE_ASSERTS

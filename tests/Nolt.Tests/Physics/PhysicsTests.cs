@@ -1680,9 +1680,9 @@ public class PhysicsTests
 
 	private static int sStackFullMsgs = 0;
 	private static int sOtherMsgs = 0;
-	private static void sStackFullTrace(string inFMT, params object[] inArgs)
+	private static void sStackFullTrace(string inMessage)
 	{
-		if (inFMT.Contains("Stack full", StringComparison.Ordinal))
+		if (inMessage.Contains("Stack full", StringComparison.Ordinal))
 			++sStackFullMsgs;
 		else
 			++sOtherMsgs;

@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Globalization;
+
 namespace Nolt;
 
 // class PhysicsSystem;
@@ -706,10 +708,7 @@ public class TrackedVehicleController : VehicleController
 		mEngine.DrawRPM(inRenderer, rpm_meter_pos, rpm_meter_fwd, rpm_meter_up, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
 
 		// Draw current vehicle state
-		string status = StringFormat("Forward: %.1f, LRatio: %.1f, RRatio: %.1f, Brake: %.1f\n" +
-									 "Gear: %d, Clutch: %.1f, EngineRPM: %.0f, V: %.1f km/h",
-									 (double)mForwardInput, (double)mLeftRatio, (double)mRightRatio, (double)mBrakeInput,
-									 mTransmission.GetCurrentGear(), (double)mTransmission.GetClutchFriction(), (double)mEngine.GetCurrentRPM(), (double)body.GetLinearVelocity().Length() * 3.6);
+		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)mForwardInput:F1}, LRatio: {(double)mLeftRatio:F1}, RRatio: {(double)mRightRatio:F1}, Brake: {(double)mBrakeInput:F1}\nGear: {mTransmission.GetCurrentGear()}, Clutch: {(double)mTransmission.GetClutchFriction():F1}, EngineRPM: {(double)mEngine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
 		inRenderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraint_size);
 
 		foreach (VehicleTrack t in mTracks)
@@ -720,7 +719,7 @@ public class TrackedVehicleController : VehicleController
 			// Calculate where the suspension attaches to the body in world space
 			RVec3 ws_position = body.GetCenterOfMassPosition() + body.GetRotation() * (settings.mPosition - body.GetShape().GetCenterOfMass());
 
-			DebugRenderer.sInstance.DrawText3D(ws_position, StringFormat("W: %.1f", (double)t.mAngularVelocity), Color.sWhite, constraint_size);
+			DebugRenderer.sInstance.DrawText3D(ws_position, string.Create(CultureInfo.InvariantCulture, $"W: {(double)t.mAngularVelocity:F1}"), Color.sWhite, constraint_size);
 		}
 
 		RMat44 body_transform = body.GetWorldTransform();
@@ -768,7 +767,7 @@ public class TrackedVehicleController : VehicleController
 				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
 				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
 
-				DebugRenderer.sInstance.DrawText3D(w.GetContactPosition(), StringFormat("S: %.2f", (double)w.GetSuspensionLength()), Color.sWhite, constraint_size);
+				DebugRenderer.sInstance.DrawText3D(w.GetContactPosition(), string.Create(CultureInfo.InvariantCulture, $"S: {(double)w.GetSuspensionLength():F2}"), Color.sWhite, constraint_size);
 			}
 		}
 	}

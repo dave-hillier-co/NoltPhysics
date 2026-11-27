@@ -622,11 +622,11 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 			histogram[Math.Min(objects_in_bucket, cMaxPerBucket - 1)]++;
 		}
 
-		Trace("max_objects_per_bucket = %d, num_buckets = %u, num_objects = %d", max_objects_per_bucket, mNumBuckets, num_objects);
+		Trace($"max_objects_per_bucket = {max_objects_per_bucket}, num_buckets = {mNumBuckets}, num_objects = {num_objects}");
 
 		for (int i = 0; i < cMaxPerBucket; ++i)
 			if (histogram[i] != 0)
-				Trace("%d: %d", i, histogram[i]);
+				Trace($"{i}: {histogram[i]}");
 	}
 #endif
 

@@ -92,7 +92,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				// Read type declaration
 				if (!ReadRTTI())
 				{
-					Trace("ObjectStreamIn: Fatal error while reading class description for class %s.", OSType.sGetClassName(inRTTI));
+					Trace($"ObjectStreamIn: Fatal error while reading class description for class {OSType.sGetClassName(inRTTI)}.");
 					continue_reading = false;
 					break;
 				}
@@ -111,7 +111,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					}
 					else
 					{
-						Trace("ObjectStreamIn: Main object of different type. Expected %s, but found %s.", OSType.sGetClassName(inRTTI), OSType.sGetClassName(rtti));
+						Trace($"ObjectStreamIn: Main object of different type. Expected {OSType.sGetClassName(inRTTI)}, but found {OSType.sGetClassName(rtti)}.");
 						continue_reading = false;
 						break;
 					}
@@ -146,7 +146,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				else
 				{
 					// Referenced object not found, set pointer to nullptr
-					Trace("ObjectStreamIn: Setting incorrect pointer to class of type %s to nullptr.", OSType.sGetClassName(link.mRTTI));
+					Trace($"ObjectStreamIn: Setting incorrect pointer to class of type {OSType.sGetClassName(link.mRTTI)} to nullptr.");
 					link.mPointer(null);
 				}
 			}
@@ -160,7 +160,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					if (!referenced_objects.Contains(obj_info.mInstance))
 					{
-						Trace("ObjectStreamIn: Releasing unreferenced object of type %s.", OSType.sGetClassName(obj_info.mRTTI));
+						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.sGetClassName(obj_info.mRTTI)}.");
 						// obj_info.mRTTI->DestructObject(obj_info.mInstance): the garbage collector releases it
 					}
 				}
@@ -217,7 +217,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					{
 						// Skip this object
 						// TODO: This operation can fail, but there is no check yet
-						Trace("ObjectStreamIn: Found uncreatable object %s.", class_name);
+						Trace($"ObjectStreamIn: Found uncreatable object {class_name}.");
 						ReadClassData(class_desc, null, null);
 					}
 				}
@@ -225,7 +225,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			else
 			{
 				// TODO: This is a fatal error, but this function has no way of indicating this
-				Trace("ObjectStreamIn: Found object of unknown class %s.", class_name);
+				Trace($"ObjectStreamIn: Found object of unknown class {class_name}.");
 			}
 		}
 
@@ -242,7 +242,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// Find class
 		System.Type? rtti = FindRTTI(class_name);
 		if (rtti == null)
-			Trace("ObjectStreamIn: Unknown class: \"%s\".", class_name);
+			Trace($"ObjectStreamIn: Unknown class: \"{class_name}\".");
 
 		// Insert class description
 		if (!mClassDescriptionMap.TryGetValue(class_name, out ClassDescription? class_desc))
@@ -455,7 +455,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				else
 				{
 					continue_reading = false;
-					Trace("ObjectStreamIn: Found instance of unknown class %s.", inClassName);
+					Trace($"ObjectStreamIn: Found instance of unknown class {inClassName}.");
 				}
 			}
 			else
@@ -693,7 +693,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 			else
 			{
-				Trace("ObjectStreamIn: Different version stream (%d.%02d, expected %d.%02d).", version, revision, sVersion, sRevision);
+				Trace($"ObjectStreamIn: Different version stream ({version}.{revision:00}, expected {sVersion}.{sRevision:00}).");
 			}
 		}
 

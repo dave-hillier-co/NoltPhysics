@@ -191,7 +191,7 @@ public sealed class MeshShape : Shape
 			if (triangle.IsDegenerate(inSettings.mTriangleVertices)
 				|| validation_ctx.IsDegenerate(triangle))
 			{
-				outResult.SetError(StringFormat("Triangle %d is degenerate!", t));
+				outResult.SetError($"Triangle {t} is degenerate!");
 				return;
 			}
 			else
@@ -200,7 +200,7 @@ public sealed class MeshShape : Shape
 				foreach (uint32 idx in triangle.mIdx)
 					if (idx >= inSettings.mTriangleVertices.Count)
 					{
-						outResult.SetError(StringFormat("Vertex index %u is beyond vertex list (size: %u)", idx, (uint)inSettings.mTriangleVertices.Count));
+						outResult.SetError($"Vertex index {idx} is beyond vertex list (size: {(uint)inSettings.mTriangleVertices.Count})");
 						return;
 					}
 			}
@@ -213,13 +213,13 @@ public sealed class MeshShape : Shape
 			// Validate materials
 			if (mMaterials.Count > (1 << FLAGS_MATERIAL_BITS))
 			{
-				outResult.SetError(StringFormat("Supporting max %d materials per mesh", 1 << FLAGS_MATERIAL_BITS));
+				outResult.SetError($"Supporting max {1 << FLAGS_MATERIAL_BITS} materials per mesh");
 				return;
 			}
 			foreach (IndexedTriangle t in inSettings.mIndexedTriangles)
 				if (t.mMaterialIndex >= mMaterials.Count)
 				{
-					outResult.SetError(StringFormat("Triangle material %u is beyond material list (size: %u)", t.mMaterialIndex, (uint)mMaterials.Count));
+					outResult.SetError($"Triangle material {t.mMaterialIndex} is beyond material list (size: {(uint)mMaterials.Count})");
 					return;
 				}
 		}

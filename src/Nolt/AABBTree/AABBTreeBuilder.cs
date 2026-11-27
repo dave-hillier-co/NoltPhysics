@@ -316,7 +316,7 @@ public class AABBTreeBuilder
 				//
 				// When you do not fix this warning, the tree will be less efficient for collision detection, but it will still work.
 #if DEBUG
-				Trace("AABBTreeBuilder: Doing random split for %d triangles (max per node: %u)!", (int)inTriangles.Count(), mMaxTrianglesPerLeaf);
+				Trace($"AABBTreeBuilder: Doing random split for {(int)inTriangles.Count()} triangles (max per node: {mMaxTrianglesPerLeaf})!");
 #endif
 				int half = (int)(inTriangles.Count() / 2);
 				JPH.Assert(half > 0);

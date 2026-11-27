@@ -66,13 +66,13 @@ public sealed class StateRecorderImpl : StateRecorder
 			if (!data.SequenceEqual(outData))
 			{
 				// Mismatch, print error
-				Trace("Mismatch reading %u bytes", (uint)outData.Length);
+				Trace($"Mismatch reading {(uint)outData.Length} bytes");
 				for (size_t i = 0; i < (size_t)outData.Length; ++i)
 				{
 					int b1 = outData[(int)i];
 					int b2 = data[(int)i];
 					if (b1 != b2)
-						Trace("Offset %d: %02X -> %02X", i, b1, b2);
+						Trace($"Offset {i}: {b1:X2} -> {b2:X2}");
 				}
 				Debugger.Break();
 			}
@@ -123,7 +123,7 @@ public sealed class StateRecorderImpl : StateRecorder
 			fail = reference_byte != mStream.ReadByte();
 			if (fail)
 			{
-				Trace("Failed to properly recover state, different at offset %d!", (int)i);
+				Trace($"Failed to properly recover state, different at offset {(int)i}!");
 				return false;
 			}
 		}
