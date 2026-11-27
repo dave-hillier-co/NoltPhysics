@@ -5,6 +5,7 @@
   "VehicleEngineSettings": "class",
   "VehicleTransmissionSettings": "class",
   "VehicleTrackSettings": "class",
-  "DynMatrix": "struct"
+  "DynMatrix": "struct",
+  "GJKClosestPoint": "struct"
  }
 }

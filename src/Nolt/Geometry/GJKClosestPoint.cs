@@ -10,21 +10,12 @@ namespace Nolt;
 /// Convex vs convex collision detection
 /// Based on: A Fast and Robust GJK Implementation for Collision Detection of Convex Objects - Gino van den Bergen
 /// </summary>
-public class GJKClosestPoint
+// Perf: a struct kind. The source only ever holds it by value (a local per test, a member of EPAPenetrationDepth), and as a
+// class it was a heap object per triangle tested in mesh collision. Copies are struct assignment.
+public struct GJKClosestPoint
 {
 	public GJKClosestPoint()
 	{
-	}
-
-	public GJKClosestPoint(GJKClosestPoint inRHS)
-	{
-		for (int i = 0; i < 4; ++i)
-		{
-			mY[i] = inRHS.mY[i];
-			mP[i] = inRHS.mP[i];
-			mQ[i] = inRHS.mQ[i];
-		}
-		mNumPoints = inRHS.mNumPoints;
 	}
 
 	/// <summary>

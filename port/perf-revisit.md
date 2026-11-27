@@ -50,8 +50,10 @@ reuse), and behaviour with many threads.
 Small objects still allocated on per-step paths, where the source uses a stack local. Candidates
 for becoming structs (no pooling involved) before any pooling is considered.
 
-- `GJKClosestPoint` (one per collision test)
-- `BodyPair`, `SubShapeIDPair`, `ShapeFilter` instances
+- `SimShapeFilterWrapper` (one per body pair) and default `ShapeFilter` instances: the largest
+  remaining allocations on ConvexVsMesh after `GJKClosestPoint` became a struct
+- a `Func<byte, BodyID, bool>` and its closure class created on a per-step path
+- per-step `Step[]` and `Vec3[]` arrays
 - the `ContactConstraint[]` rented per step
 - closures in `NotifyBodiesAABBChanged` and `CheckSleepAndUpdateBounds`
 - default filters and collectors created by the `NarrowPhaseQuery` and `BroadPhaseQuery`
