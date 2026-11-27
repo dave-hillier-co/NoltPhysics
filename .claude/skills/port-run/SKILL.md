@@ -108,6 +108,13 @@ A rule that arrives after a unit is promoted costs a fixer; a rule that arrives 
 cheap re-translation. That is the reason to feed the conventions at every level and not at the
 end.
 
+### 7. Performance
+
+Once the port is green, follow port-perf. Its rules fold back into the type map defaults and the
+conventions, so a regeneration produces the faster form without the optimisation being redone.
+Retire the staging directory, or regenerate it under the current rules, before any later
+promotion: staged files written under old rules bring removed code back.
+
 ## What the first levels teach
 
 Expect the first wave to be translated more than once. The first marker summary and the first

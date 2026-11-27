@@ -105,6 +105,46 @@ Then pick the platform type whose contract is closest, and record what still dif
 - Every claim about a platform API is confirmed by compiling and running a snippet before the
   entry is accepted. Record surprising results as hazards.
 
+## Defaults learned from earlier ports
+
+These held in a measured C++ to C# port under Native AOT. Treat them as the starting choice for
+the matching source pattern, and depart from one only with a measurement.
+
+- **Native lifetime around objects that become managed.** Reference counts, free-list slots and
+  index handles exist in the source to own memory. When the element becomes a managed class,
+  the collector owns it: map the owner to plain references and drop the counting and slot
+  bookkeeping. Keep an index pool only where it stores value types and the indices are used.
+  Rebuilding the native protocol over managed objects costs an allocation per slot as well as
+  the bookkeeping, and pays for neither.
+- **Fixed-capacity inline storage.** Use one generic type over a per-capacity `[InlineArray(N)]`
+  storage struct that supplies the capacity as a static abstract member, not one generated type
+  per capacity. Its element accessor is a one-line span over the storage: mark it
+  `AggressiveInlining` (see the next item).
+- **Inlining under Native AOT.** The AOT compiler inlines less than the JIT. A one-line helper
+  that every element access goes through can stay a call in the AOT binary while the JIT inlines
+  it. Mark such helpers in hand-written types `AggressiveInlining`, and confirm in the AOT binary
+  (its symbols are in the `.dSYM` or `.pdb`), not in JIT output.
+- **printf-style formatting.** Translate the format at each call site to interpolation under the
+  invariant culture. Do not port a run-time printf parser. Map `%g` to a helper only where the
+  exact text is part of a file format.
+- **Profiler and instrumentation macros.** Map to nothing. The platform's samplers and tracing
+  cover profiling, and ported instrumentation is code to maintain that no measured build runs.
+- **Pooled arrays.** Return rented arrays without clearing, as the source frees without clearing.
+  Clearing the whole rented array on every return was measured at 5 to 11% of a physics step,
+  since a rented array can be twice the requested length. If retention of references matters,
+  clear only the used range, and only where the array outlives what it refers to.
+- **Per-thread scratch objects.** Where the source keeps scratch on the stack and the port
+  reuses a class instead, keep one instance per thread in a `[ThreadStatic]` field. A shared
+  bounded pool adds atomic operations and shared cache lines to every acquire and release; it
+  was measured at 3 to 8% on a collision-heavy scene.
+- **Synchronisation with an atomic fast path.** When the source's semaphore or lock avoids the
+  operating system until a thread actually waits, keep that algorithm with the platform primitive
+  underneath. `SemaphoreSlim.Release` takes a lock, and `ReaderWriterLockSlim` must be released
+  by the thread that acquired it.
+- **Schedulers.** Keep the source's dedicated worker threads. A backend over the shared runtime
+  thread pool was measured slower at four threads, and lets per-thread caches spread over every
+  pool thread.
+
 ## Procedure
 
 Run from the port repository root.

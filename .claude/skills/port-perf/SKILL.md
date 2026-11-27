@@ -1,0 +1,79 @@
+---
+name: port-perf
+description: Performance stage of porting a C or C++ codebase to C#. Measures the green port against the source and judges each optimisation or platform adaptation by an interleaved, like-for-like comparison on the target build (Native AOT where that is the target), with an A/A control and unchanged result hashes. Use after the gate has the port green, whenever a change is claimed to be faster, slower or neutral, and before replacing ported machinery with platform types.
+---
+
+# port-perf
+
+The gate makes the port correct. This stage makes it fast without making it different: every
+kept change leaves the results identical, and every claim about speed rests on a measurement that
+could have shown otherwise.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `port/performance.md` | the project's method: benchmark, builds, expected hashes, thresholds |
+| `port/perf-revisit.md` | decisions to re-examine, such as pooling against garbage |
+| `port/log/perf/<unit>.jsonl` | one line per kept change: what, why it is safe, measured |
+| `port/log/perf/reverted.jsonl` | one line per rejected candidate, with its measurement |
+
+## A comparison is valid only when
+
+1. **Like for like.** The two builds differ only in the change under test. Diff the trees before
+   measuring. The benchmark harness is identical on both sides; if the change forces a harness
+   edit, the edit is outside the timed region. Diagnostics, counters and extra measurement code
+   are compiled out of both builds. A change that bundles several edits is measured as one, so
+   split it first when attribution matters.
+2. **On the target build.** If the product ships as Native AOT, measure Native AOT. JIT results
+   differ in inlining and code layout, and a change can be neutral under one and costly under the
+   other.
+3. **Interleaved.** Run A B A B... in one loop, not all A then all B, so that drift lands on both
+   sides. Compare medians and quartiles.
+4. **With an A/A control.** Include the baseline twice, as two entries in the rotation. The gap
+   between the two copies is the noise floor of that run; a difference smaller than it is not a
+   result.
+5. **On a quiet machine.** Before and during the run, check for background load (file indexers
+   after many new builds or worktrees, virtual machines, other agents). Only one heavy program
+   runs at a time; concurrent heavy runs distort timings and can exhaust memory.
+6. **With results unchanged.** Every run prints the result hash, and every hash must match the
+   expected value. A faster build with a different hash is a different program.
+
+## Procedure
+
+1. Build the baseline and the candidate into separate output and artifact directories.
+2. Run the interleaved loop with the A/A control, at one thread and at the thread counts that
+   matter for the change. Single-thread runs resolve about 1%; multi-thread runs need more
+   repetitions.
+3. Check every hash, then the medians against the control.
+4. Keep, revert or investigate:
+   - keep a change that is faster beyond the control, or neutral and removes work or code;
+   - revert a loss, and record it in `reverted.jsonl` with the numbers;
+   - investigate a loss in a change worth having before giving up on it.
+5. Record kept changes in the per-unit log, and turn the general rule behind each into a
+   convention or a type-map default (see port-types, "Defaults learned from earlier ports"), so
+   the translator produces it next time.
+
+## Investigating a loss
+
+- Sample both builds on the scene with the largest loss and rank functions by the change in
+  samples, not by their totals. A function that appears only in the candidate has usually stopped
+  being inlined.
+- Compare the machine code of the top function in both AOT binaries, using the symbols in the
+  `.dSYM` (or `.pdb`) to find its address range: size, calls and their targets. Compare JIT output
+  as well; when the JIT matches and AOT does not, the cause is an AOT inlining or code generation
+  decision.
+- Bisect bundled changes by reverting one at a time in separate worktrees, each measured against
+  the same baseline in one interleaved run.
+
+## Parallel work
+
+Agents that edit code in parallel each get their own git worktree, and may build and run unit
+tests there but never benchmark. The coordinator measures all candidates afterwards, one run at a
+time, against one baseline.
+
+## Rules for the coordinator
+
+- Never report a speed difference without the control's gap beside it.
+- Never compare a build with diagnostics, profiling or a different harness against one without.
+- A measured rejection is a result: write it down so the change is not tried again blindly.

@@ -84,9 +84,17 @@ Asserts are on by default, including in Release; always measure with them off.
 ## Judging a change
 
 1. Build the current tree (A) and the candidate (B) as Native AOT, into separate directories.
+   Diff the two trees first: they must differ only in the change under test. Both use the same
+   `samples/PerformanceTest` source; diagnostics, counters and extra measurement code are
+   compiled out of both. A change that forces a harness edit keeps that edit outside the timed
+   loop.
 2. Run them interleaved, A B A B ..., ten runs each, one thread, on Pyramid and ConvexVsMesh.
    Interleaving matters: the machine drifts by a few percent over minutes, and interleaving puts
-   the drift into both sides equally.
+   the drift into both sides equally. Put a second copy of A in the rotation as an A/A control:
+   the gap between the two copies is the noise of that run, and a difference smaller than it is
+   not a result. Before and during the run, check `ps -Ao pcpu,comm -r` for background load;
+   Spotlight indexes after many new builds or worktrees, and a virtual machine or another agent
+   can take a core.
 3. Compare medians. Keep the change if both hashes are unchanged and it gains 1% or more on
    either scene (or about 0.5% on both) with no loss beyond noise on the other. A change that
    removes work the C++ provably does not do (an extra clear, a boxing, a copy, an `Activator`
@@ -112,7 +120,16 @@ emulated x64.
   dotnet-trace or another platform sampler.
 - **Machine code.** `DOTNET_JitDisasm=<Method> DOTNET_JitStdOutFile=<file>` with a Release JIT
   build, and `objdump -d` on the C++ binary. Look for calls that were not inlined, struct copies,
-  bounds checks in loops, redundant zeroing and static initialisation checks.
+  bounds checks in loops, redundant zeroing and static initialisation checks. Native AOT inlines
+  less than the JIT, so confirm in the AOT binary: the published binary is stripped, but
+  `nm -n <dir>/PerformanceTest.dSYM/Contents/Resources/DWARF/PerformanceTest` gives each
+  function's address, and `objdump -d --start-address=<a> --stop-address=<next>` on the binary
+  disassembles it. A helper that appears as a call target in the AOT code but not in the JIT
+  code was not inlined by the AOT compiler.
+- **Losses in a candidate.** Sample both builds and rank functions by the change in samples. A
+  function that appears only in the candidate has usually stopped being inlined. Bisect bundled
+  changes by reverting one edit at a time in separate worktrees, all measured in one interleaved
+  run against the same baseline.
 - **Allocation.** `port/tools/AllocProbe.cs` totals sampled allocations by type and prints them at
   exit with collection counts by generation and pause time. Copy it into a scratch copy of the
   samples (never commit it into a project) and build with `-p:ImplicitUsings=enable`.
