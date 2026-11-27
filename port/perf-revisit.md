@@ -28,7 +28,6 @@ they remove.
 | Candidate | Where | Note |
 |---|---|---|
 | Pool the node ID buffer of the broad phase rebuild | `QuadTree.UpdatePrepare` | The source heap-allocates here too. Sized by body count, so it can reach the large object heap in big scenes. An outside audit measured 59 KB to 54 KB per frame on Pyramid with no throughput change. |
-| Reuse `SimShapeFilterWrapper` per thread | `PhysicsSystem` | Small object, created per body pair. |
 
 ## Kept on timing, and are pooling or reuse
 
@@ -50,8 +49,7 @@ reuse), and behaviour with many threads.
 Small objects still allocated on per-step paths, where the source uses a stack local. Candidates
 for becoming structs (no pooling involved) before any pooling is considered.
 
-- `SimShapeFilterWrapper` (one per body pair) and default `ShapeFilter` instances: the largest
-  remaining allocations on ConvexVsMesh after `GJKClosestPoint` became a struct
+- default `ShapeFilter` instances created by query overloads when the caller passes none
 - per-step `Step[]` and `Vec3[]` arrays
 - the `ContactConstraint[]` rented per step
 - closures in `NotifyBodiesAABBChanged` and `CheckSleepAndUpdateBounds`

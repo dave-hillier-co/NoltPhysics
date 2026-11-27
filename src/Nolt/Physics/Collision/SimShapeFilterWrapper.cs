@@ -24,6 +24,34 @@ public class SimShapeFilterWrapper : ShapeFilter
 		mFinalFilter = inFilter != null ? this : mDefault;
 	}
 
+	// Perf: the source constructs the wrapper on the stack per body pair; here it is a class (it derives from ShapeFilter), so one
+	// instance per thread is reused instead of a new wrapper and its default filter per body pair. sAcquire takes it out of the
+	// slot while in use (a nested use allocates a fresh one) and puts it into the state the constructor gives.
+	[ThreadStatic] private static SimShapeFilterWrapper? sThreadInstance;
+
+	public static SimShapeFilterWrapper sAcquire(SimShapeFilter? inFilter, Body inBody1)
+	{
+		SimShapeFilterWrapper? wrapper = sThreadInstance;
+		if (wrapper == null)
+			return new SimShapeFilterWrapper(inFilter, inBody1);
+		sThreadInstance = null;
+		wrapper.mFilter = inFilter;
+		wrapper.mBody1 = inBody1;
+		wrapper.mBody2 = null;
+		wrapper.mDefault.mBodyID2 = new BodyID();
+		wrapper.mFinalFilter = inFilter != null ? wrapper : wrapper.mDefault;
+		return wrapper;
+	}
+
+	/// <summary>Perf: returns the thread instance when the source's stack object goes out of scope, releasing its references</summary>
+	public void Release()
+	{
+		mFilter = null;
+		mBody1 = null!;
+		mBody2 = null;
+		sThreadInstance = this;
+	}
+
 	/// <summary>
 	/// Forward to the simulation shape filter
 	/// </summary>

@@ -22,4 +22,18 @@ public class DefaultMemberStateTests
 		Xunit.Assert.False(new AABoxCast().mBox.IsValid());
 	}
 
+	[Fact]
+	public void SimShapeFilterWrapperReusedFromThreadStartsLikeNew()
+	{
+		Body body = Body.sFixedToWorld;
+		SimShapeFilterWrapper first = SimShapeFilterWrapper.sAcquire(null, body);
+		first.GetFilter().mBodyID2 = new BodyID(5);
+		first.Release();
+
+		SimShapeFilterWrapper reused = SimShapeFilterWrapper.sAcquire(null, body);
+		Xunit.Assert.Same(first, reused);
+		Xunit.Assert.True(reused.GetFilter().mBodyID2.IsInvalid());
+		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(reused.GetFilter());
+		reused.Release();
+	}
 }

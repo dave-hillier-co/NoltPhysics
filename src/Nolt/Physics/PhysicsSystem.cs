@@ -3119,7 +3119,8 @@ public class PhysicsSystem : IDisposable
 			settings.mInternalEdgeRemovalVertexToleranceSq = mPhysicsSettings.mInternalEdgeRemovalVertexToleranceSq;
 
 			// Create shape filter
-			SimShapeFilterWrapper shape_filter = new SimShapeFilterWrapper(mSimShapeFilter, body1);
+			// Perf: reused per-thread instance instead of a new wrapper and default filter per body pair, see sAcquire
+			SimShapeFilterWrapper shape_filter = SimShapeFilterWrapper.sAcquire(mSimShapeFilter, body1);
 			shape_filter.SetBody2(body2);
 
 			// Get transforms relative to body1
@@ -3176,6 +3177,8 @@ public class PhysicsSystem : IDisposable
 				mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
 			}
 
+			// Perf: end of the C++ shape filter's scope, see sAcquire
+			shape_filter.Release();
 		}
 	}
 
