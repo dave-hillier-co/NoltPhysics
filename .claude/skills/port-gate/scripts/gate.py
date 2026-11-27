@@ -8,12 +8,15 @@ Subcommands (n is the level being gated):
   build <n>      Build, bucket diagnostics by unit, write fix briefs, print the dispatch table.
   test <n>       Run the tests, bucket failures, write fix briefs, print the dispatch table.
   parity <n>     Report source identifiers missing from each translated file of the level.
+  defaults <n>   Report fields of the level declared without an initialiser whose type is a struct
+                 with a non-trivial parameterless constructor (the field starts zeroed, the source
+                 member starts in that constructor's state).
   review <n>     Write fidelity-review briefs for units no test targets; print the dispatch table.
   log <n>        Summarise the change log of the level by category.
   accept <n>     Mark the level's open needs, blocked and finding entries as read and settled.
   green <n>      Verify build, tests and markers, then record the level as green.
 
-parity and review take --staged to read the staging directory instead of the build tree, so
+parity, defaults and review take --staged to read the staging directory instead of the build tree, so
 they can run on any level as soon as it is translated, long before it is gated.
 
 All paths in the config are relative to the config file's directory.
@@ -616,6 +619,48 @@ def cmd_parity(port, args):
     print(f"{flagged} units above {threshold:.0%} missing identifiers")
 
 
+STRUCT_DECL = re.compile(r'\bstruct\s+(\w+)\b')
+FIELD_DECL = re.compile(r'^[ \t]+(?:(?:public|private|protected|internal|readonly)[ \t]+)+(\w+)[ \t]+(m\w+)[ \t]*;', re.M)
+
+
+def struct_defaults(text):
+    """Names of the structs in text whose parameterless constructor assigns something"""
+    found = set()
+    for m in STRUCT_DECL.finditer(text):
+        name = m.group(1)
+        ctor = re.search(r'\bpublic\s+' + name + r'\s*\(\s*\)\s*(?::\s*this\([^)]*\))?\s*\{([^}]*)\}', text[m.end():m.end() + 40000])
+        if ctor and ctor.group(1).strip():
+            found.add(name)
+    return found
+
+
+def cmd_defaults(port, args):
+    # The whole build tree defines the struct types; the level's own files are the ones checked.
+    texts = {}
+    for uid in port.live(args.n):
+        path = port.target(uid)
+        if os.path.exists(path):
+            with open(path) as f:
+                texts[uid] = strip_comments(f.read())
+    with_ctor = set()
+    for text in texts.values():
+        with_ctor |= struct_defaults(text)
+    # A constructor that only zeroes (mTotalLambda = Vec3.sZero()) is reported too; skip those by recording them in the
+    # gate config under "zeroing_defaults".
+    with_ctor -= set(port.gate.get("zeroing_defaults", []))
+    count = 0
+    for uid in sorted(port.live(args.n, exact=True)):
+        text = texts.get(uid)
+        if text is None:
+            continue
+        for m in FIELD_DECL.finditer(text):
+            if m.group(1) in with_ctor:
+                count += 1
+                line = text.count("\n", 0, m.start()) + 1
+                print(f"{uid}:{line}\t{m.group(1)} {m.group(2)}\tadd = new {m.group(1)}() (a struct owner also needs an explicit parameterless constructor)")
+    print(f"{count} fields start zeroed where the source member starts in its type's default constructor state")
+
+
 def cmd_review(port, args):
     n = args.n
     tm = read_json(resolve(port.cfg, port.cfg["types"]), {"types": {}})
@@ -792,12 +837,12 @@ def main():
     ap.add_argument("--partial", action="store_true",
                     help="build even though targets are missing; for trial runs only")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("promote", "preflight", "build", "test", "parity", "review", "log", "accept", "green"):
+    for name in ("promote", "preflight", "build", "test", "parity", "defaults", "review", "log", "accept", "green"):
         sp = sub.add_parser(name)
         sp.add_argument("n", type=int)
         if name == "promote":
             sp.add_argument("--force", action="store_true")
-        if name in ("parity", "review"):
+        if name in ("parity", "defaults", "review"):
             sp.add_argument("--staged", action="store_true")
         if name == "review":
             sp.add_argument("--again", action="store_true", help="review units that already have a review")
@@ -813,7 +858,7 @@ def main():
     port = Port(cfg)
     port.staged = getattr(args, "staged", False)
     {"promote": cmd_promote, "preflight": cmd_preflight, "build": cmd_build, "test": cmd_test, "parity": cmd_parity,
-     "review": cmd_review, "log": cmd_log, "accept": cmd_accept, "green": cmd_green}[args.cmd](port, args)
+     "defaults": cmd_defaults, "review": cmd_review, "log": cmd_log, "accept": cmd_accept, "green": cmd_green}[args.cmd](port, args)
 
 
 if __name__ == "__main__":

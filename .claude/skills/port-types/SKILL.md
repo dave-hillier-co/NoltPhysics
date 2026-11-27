@@ -144,6 +144,27 @@ the matching source pattern, and depart from one only with a measurement.
 - **Schedulers.** Keep the source's dedicated worker threads. A backend over the shared runtime
   thread pool was measured slower at four threads, and lets per-thread caches spread over every
   pool thread.
+- **Helpers that stand in for algorithms taking a callable.** Every hand-written helper for a
+  standard algorithm with a comparison or predicate (sort, heap, `lower_bound`, `upper_bound`,
+  `find_if`) takes the callable as a generic struct argument (`TLess : ILess<A, B>`), with a
+  delegate overload only as a forwarding convenience. A helper that accepts only a delegate makes
+  the "lambda passed to an algorithm becomes a struct" rule impossible to apply: a capturing
+  lambda then allocates a closure per call and a delegate per use. Give heterogeneous searches a
+  two-type comparer interface.
+- **Per-call stack objects that must be classes.** When the source constructs, per call, a stack
+  object whose type is polymorphic (it derives from a type with virtual members, so it cannot be a
+  struct), keep one instance per thread: `sAcquire` takes it out of a `[ThreadStatic]` slot (a
+  nested use gets a fresh one) and resets every field to the constructed state, and `Release` at
+  the end of the source's scope clears references and returns it. On a per-body-pair filter this
+  removed more allocation than any other change, at equal speed.
+- **Plain data behind `NonCopyable`.** A type whose only base is `NonCopyable` and which the
+  source only holds by value is a struct when it is plain data; as a class it is a heap object
+  wherever the source has a stack object. port-translate's `kinds` lists these for review.
+- **Members whose type has a default constructor.** In the source such a member starts in that
+  constructor's state; a C# field without an initialiser starts zeroed, which for an ID is a valid
+  ID and for a bounding box is a point at the origin. The conventions must require `= new T()`
+  (and an explicit parameterless constructor on a struct owner), and the gate checks it
+  mechanically (port-gate, `G defaults`), because translators miss it silently.
 
 ## Procedure
 

@@ -49,6 +49,15 @@ translated early. The port-run skill says when to run each.
 everything else is a struct, which preserves the source's value semantics. Types whose names
 collide (a nested helper named like a top-level type) are reported per definition.
 
+A base that only forbids copying (`NonCopyable`) is not a reason on its own. Such a type stays a
+class by default, because C# cannot forbid copying a struct and a copy of a type that owns storage
+would share it. `kinds` lists the ones the source only ever holds by value (never through a
+pointer, a reference, `new` or a reference-counting holder). Decide each one: plain data whose
+copy is correct (a GJK solver state, a small result) is a struct; a scope guard is a `ref struct`
+by the conventions; an owner of storage stays a class. Missing a plain-data one costs a heap
+allocation wherever the source has a stack object, which in a hot loop is the largest
+allocation in the program.
+
 Review the table before the first translation and record exceptions in `port/kinds.json`
 (`{"overrides": {"Name": "class"}}`). Changing a kind after units that use the type have been
 translated means re-translating those units.

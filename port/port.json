@@ -124,7 +124,12 @@
   ],
   "output": "generated/gate",
   "log": "log",
-  "status": "status.json"
+  "status": "status.json",
+  "zeroing_defaults": [
+   "DualAxisConstraintPart",
+   "HingeRotationConstraintPart",
+   "RotationEulerConstraintPart"
+  ]
  },
  "aliases": {
   "table": "aliases.json",

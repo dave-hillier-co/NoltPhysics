@@ -47,12 +47,28 @@ could have shown otherwise.
    repetitions.
 3. Check every hash, then the medians against the control.
 4. Keep, revert or investigate:
-   - keep a change that is faster beyond the control, or neutral and removes work or code;
+   - keep a change that is faster beyond the control, or neutral and removes work, allocation or
+     code (allocation is judged separately from time: short-lived garbage is cheap per step, but
+     every collection is a pause, and fewer collections improve the slowest steps);
    - revert a loss, and record it in `reverted.jsonl` with the numbers;
    - investigate a loss in a change worth having before giving up on it.
 5. Record kept changes in the per-unit log, and turn the general rule behind each into a
    convention or a type-map default (see port-types, "Defaults learned from earlier ports"), so
    the translator produces it next time.
+
+## Measuring allocation
+
+Allocation by type comes from the runtime's sampled allocation events, read in-process by an
+`EventListener` that totals bytes per type and prints them at exit with collection counts and
+pause time (keep the probe outside every project and copy it into a scratch build). Event sources
+are not available under Native AOT by default, so run the probe on a JIT build: the allocations
+are the same. Run it on the scene with the largest gap to the source, and work down the list:
+
+- a type that is a class only because of how it was classified (no virtual members, held by
+  value in the source) becomes a struct;
+- a capturing lambda passed to an algorithm becomes a struct comparer;
+- a polymorphic per-call object becomes a per-thread instance;
+- anything else is recorded in the revisit list with its size and lifetime.
 
 ## Investigating a loss
 

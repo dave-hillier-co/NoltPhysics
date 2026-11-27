@@ -100,16 +100,22 @@ Do not accept a tolerance change or a skipped test to get a level green.
 
 ### 4. Fidelity
 
-Both commands take `--staged`, which reads the staging directory, so this step can be run on a
+These commands take `--staged`, which reads the staging directory, so this step can be run on a
 level as soon as it is translated and long before it is gated. Findings made early are delivered
 by the build loop: each unit's fix brief lists its findings next to its compiler errors, and a
 fixer closes a finding by logging the fix, or a refusal, with the finding's line number.
 
 1. `G parity <n>`. Because names are kept verbatim, a source identifier that is absent from the
    translated file usually means dropped code. Look at every flagged unit.
-2. `G review <n>` writes a review brief for each unit of the level that no test targets. Dispatch
+2. `G defaults <n>` lists fields declared without an initialiser whose type is a struct with a
+   non-trivial parameterless constructor. In the source such a member starts in that constructor's
+   state (an invalid ID, an empty box); in the translation it starts zeroed, and nothing fails until
+   code reads it before assigning it. Each line names the fix. A type whose constructor only sets
+   zeros is listed in the gate config under `zeroing_defaults` so the report stays empty when the
+   level is correct. On the first port this check found 71 such fields after the levels were green.
+3. `G review <n>` writes a review brief for each unit of the level that no test targets. Dispatch
    them in parallel with the listed model and the same one-sentence prompt. Reviewers only report.
-3. Run `G build <n>` again: units with unanswered findings get a fix brief. A finding the fixer
+4. Run `G build <n>` again: units with unanswered findings get a fix brief. A finding the fixer
    refused comes to you as `blocked`; check it against the two files, and if the reviewer was
    wrong record it as accepted in `port/status.json` under `accepted`.
 

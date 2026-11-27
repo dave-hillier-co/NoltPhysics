@@ -126,7 +126,10 @@ def body_of(text, open_brace):
     return text[open_brace:]
 
 
-def decide_kind(keyword, bases, body, virtual_markers, name=None, container_field=None):
+STRUCT_CANDIDATE = "NonCopyable, only held by value: struct candidate if plain data (review)"
+
+
+def decide_kind(keyword, bases, body, virtual_markers, name=None, container_field=None, held_by_reference=None):
     if keyword == "union":
         return "struct", "union"
     if re.search(r'\bvirtual\b', body) or virtual_markers.search(body):
@@ -140,6 +143,16 @@ def decide_kind(keyword, bases, body, virtual_markers, name=None, container_fiel
     if container_field and container_field.search(body):
         return "class", "owns a container: a struct copy would share it"
     bases = (bases or "").lstrip(":").strip()
+    # NonCopyable only forbids copying: it adds no members and no polymorphism. It stays a class by default, because C# cannot
+    # forbid copying a struct and a copy of a type that owns storage would share it. A NonCopyable type the source only ever
+    # holds by value (never through a pointer, a reference, new or Ref) is flagged: if it is plain data, a copy is correct and
+    # it should be a struct (an override), as GJKClosestPoint is; a scope guard is a ref struct by the conventions.
+    kept = [b for b in (x.strip() for x in bases.split(","))
+            if b and not re.fullmatch(r'(?:public|protected|private)?\s*(?:\w+::)*NonCopyable', b)]
+    if bases and not kept:
+        if held_by_reference is not None and name and not held_by_reference(name):
+            return "class", STRUCT_CANDIDATE
+        return "class", "NonCopyable and held by reference"
     if bases:
         return "class", "has a base: " + re.sub(r'\s+', ' ', bases)
     return "struct", "no base, no virtual members"
@@ -154,6 +167,17 @@ def cmd_kinds(cfg, args):
     kinds = collections.defaultdict(list)
     aliases = {}
     global_aliases, alias_templates = {}, {}
+    all_text = "\n".join(strip_comments(unit_text(cfg, u)) for u in graph["units"].values()
+                         if u["disposition"] not in ("exclude", "map"))
+    by_reference = {}
+
+    def held_by_reference(name):
+        # A pointer or reference to the type anywhere (parameters included), new, or a reference-counting holder
+        if name not in by_reference:
+            n = re.escape(name)
+            by_reference[name] = re.search(r'\b' + n + r'\b[ \t]*(?:const[ \t]*)?[*&]|\bnew[ \t]+' + n + r'\b|\bRef(?:Const)?[ \t]*<[ \t]*' + n + r'\b', all_text) is not None
+        return by_reference[name]
+
     for uid, u in graph["units"].items():
         if u["disposition"] in ("exclude", "map"):
             continue
@@ -170,7 +194,7 @@ def cmd_kinds(cfg, args):
         for m in TYPE_HEAD.finditer(text):
             body = body_of(text, m.end() - 1)
             spans.append((m.end() - 1, m.end() - 1 + len(body), m.group(2).split("::")[-1]))
-            kind, reason = decide_kind(m.group(1), m.group(4), body, virtual_markers, m.group(2).split('::')[-1], container_field)
+            kind, reason = decide_kind(m.group(1), m.group(4), body, virtual_markers, m.group(2).split('::')[-1], container_field, held_by_reference)
             qualified = m.group(2)
             base_names = []
             for base in re.sub(r'<[^<>]*>', '', (m.group(4) or "").lstrip(":")).split(","):
@@ -266,6 +290,10 @@ def cmd_kinds(cfg, args):
     print(f"{len(out)} types -> {path}: " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
     flat = sum(1 for es in kinds.values() for e in es if e.get("flatten"))
     print(f"{flat} struct definitions flatten a base")
+    candidates = sorted(n for n, v in out.items() if v.get("reason") == STRUCT_CANDIDATE and n not in overrides)
+    if candidates:
+        print(f"{len(candidates)} NonCopyable types only held by value (struct if plain data, ref struct if a scope guard; "
+              f"record the decision in the overrides): " + ", ".join(candidates))
     for name in conflicts:
         defs = ", ".join(f"{e['kind']} in {e['unit']}" for e in out[name]["defs"])
         print(f"mixed: {name}: {defs}")
