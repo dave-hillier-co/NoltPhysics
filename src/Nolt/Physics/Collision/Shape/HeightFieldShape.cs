@@ -3209,12 +3209,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Bounds of the colliding shape in local space
 		/// </summary>
-		private AABox mBoundsOf1;
+		private AABox mBoundsOf1 = new AABox();
 
 		/// <summary>
 		/// Bounds of the colliding shape in space of shape we're colliding with
 		/// </summary>
-		private AABox mBoundsOf1InSpaceOf2;
+		private AABox mBoundsOf1InSpaceOf2 = new AABox();
 
 		/// <summary>
 		/// Sub shape ID of colliding shape

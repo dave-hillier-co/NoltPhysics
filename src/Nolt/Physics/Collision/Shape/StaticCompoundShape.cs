@@ -84,6 +84,8 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	private struct StaticCompoundShape_StackEntry
 	{
+		public StaticCompoundShape_StackEntry() { }
+
 		public uint32 mNodeIdx;					// Node index of node that is generated
 		public int mChildIdx;					// Index of child that we're currently processing
 
@@ -91,7 +93,7 @@ public class StaticCompoundShape : CompoundShape
 		public struct mSplit_Array { private int mElement0; }
 		public mSplit_Array mSplit;				// Indices where the node ID's have been split to form 4 partitions
 
-		public AABox mBounds;					// Bounding box of this node
+		public AABox mBounds = new AABox();					// Bounding box of this node
 	}
 
 	/// <summary>
@@ -656,7 +658,7 @@ public class StaticCompoundShape : CompoundShape
 			inSubShape.mShape.CollectTransformedShapes(mBox, position, rotation, inSubShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
 		}
 
-		public AABox mBox;
+		public AABox mBox = new AABox();
 		public OrientedBox mLocalBox;
 		public Vec3 mPositionCOM;
 		public Quat mRotation;
@@ -1023,7 +1025,7 @@ public class StaticCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf2InSpaceOf1;
+		public AABox mBoundsOf2InSpaceOf1 = new AABox();
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
@@ -1142,7 +1144,7 @@ public class StaticCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf1InSpaceOf2;
+		public AABox mBoundsOf1InSpaceOf2 = new AABox();
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;

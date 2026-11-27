@@ -42,7 +42,7 @@ public class ShapeFilter
 	/// Used during NarrowPhase queries and TransformedShape queries. Set to the body ID of inShape2 before calling ShouldCollide.
 	/// Provides context to the filter to indicate which body is colliding.
 	/// </summary>
-	public BodyID mBodyID2;
+	public BodyID mBodyID2 = new BodyID();
 }
 
 /// <summary>

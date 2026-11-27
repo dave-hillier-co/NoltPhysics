@@ -1413,7 +1413,7 @@ public class Body : IDisposable
 	// 16 byte aligned
 	internal RVec3 mPosition; // World space position of center of mass
 	internal Quat mRotation; // World space rotation of center of mass
-	internal AABox mBounds; // World space bounding box of the body
+	internal AABox mBounds = new AABox(); // World space bounding box of the body
 
 	// 8 byte aligned
 	internal Shape mShape; // Shape representing the volume of this body

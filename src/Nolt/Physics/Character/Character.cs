@@ -142,7 +142,7 @@ public class Character : CharacterBase, IDisposable
 			}
 		}
 
-		public BodyID mGroundBodyID;
+		public BodyID mGroundBodyID = new BodyID();
 		public SubShapeID mGroundBodySubShapeID;
 		public RVec3 mGroundPosition = RVec3.sZero();
 		public Vec3 mGroundNormal = Vec3.sZero();
@@ -491,7 +491,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// The body of this character
 	/// </summary>
-	private BodyID mBodyID;
+	private BodyID mBodyID = new BodyID();
 
 	/// <summary>
 	/// The layer the body is in

@@ -294,7 +294,7 @@ public class CharacterBase
 
 	// Ground properties
 	protected EGroundState mGroundState = EGroundState.InAir;
-	protected BodyID mGroundBodyID;
+	protected BodyID mGroundBodyID = new BodyID();
 	protected SubShapeID mGroundBodySubShapeID;
 	protected RVec3 mGroundPosition = RVec3.sZero();
 	protected Vec3 mGroundNormal = Vec3.sZero();

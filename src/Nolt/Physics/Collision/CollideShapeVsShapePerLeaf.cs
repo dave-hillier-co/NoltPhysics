@@ -12,7 +12,7 @@ public static partial class JPH
 	// Tracks information we need about a leaf shape
 	private struct CollideShapeVsShapePerLeaf_LeafShape
 	{
-		public AABox mBounds;
+		public AABox mBounds = new AABox();
 		public Mat44 mCenterOfMassTransform;
 		public Vec3 mScale;
 		public Shape mShape;

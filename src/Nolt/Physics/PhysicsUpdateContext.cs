@@ -168,7 +168,7 @@ public class PhysicsUpdateContext : IDisposable
 			/// <summary>World space contact point on body 2 of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
 			public RVec3 mContactPointOn2;
 			/// <summary>Body 1 (the body that is performing collision detection)</summary>
-			public BodyID mBodyID1;
+			public BodyID mBodyID1 = new BodyID();
 			/// <summary>Body 2 (the body of the closest hit, only valid if mFractionPlusSlop &lt; 1)</summary>
 			public BodyID mBodyID2 = new BodyID();
 			/// <summary>Sub shape of body 2 that was hit (only valid if mFractionPlusSlop &lt; 1)</summary>

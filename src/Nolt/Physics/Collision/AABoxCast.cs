@@ -9,10 +9,12 @@ namespace Nolt;
 /// </summary>
 public struct AABoxCast
 {
+	public AABoxCast() { }
+
 	/// <summary>
 	/// Axis aligned box at starting location
 	/// </summary>
-	public AABox mBox;
+	public AABox mBox = new AABox();
 
 	/// <summary>
 	/// Direction and length of the cast (anything beyond this length will not be reported as a hit)

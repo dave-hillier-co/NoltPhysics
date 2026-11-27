@@ -806,7 +806,7 @@ public abstract class DebugRenderer : IDisposable
 		/// <summary>
 		/// Bounding box that encapsulates all LODs
 		/// </summary>
-		public AABox mBounds;
+		public AABox mBounds = new AABox();
 
 		// Memberwise copy constructor required by the conventions for a class kind without virtual methods
 		public Geometry(Geometry inRHS)

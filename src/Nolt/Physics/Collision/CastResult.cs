@@ -24,7 +24,7 @@ public struct BroadPhaseCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID;
+	public BodyID mBodyID = new BodyID();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)
@@ -51,7 +51,7 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID;
+	public BodyID mBodyID = new BodyID();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)

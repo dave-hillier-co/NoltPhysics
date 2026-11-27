@@ -51,7 +51,7 @@ public class IgnoreSingleBodyFilter : BodyFilter
 		return mBodyID != inBodyID;
 	}
 
-	private BodyID mBodyID;
+	private BodyID mBodyID = new BodyID();
 }
 
 /// <summary>
@@ -124,7 +124,7 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 		return mFilter.ShouldCollideLocked(inBody);
 	}
 
-	private BodyID mBodyID;
+	private BodyID mBodyID = new BodyID();
 	private BodyFilter mFilter;
 }
 

@@ -72,8 +72,8 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 		return Hash64(Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in this)));
 	}
 
-	public BodyID mBodyA;
-	public BodyID mBodyB;
+	public BodyID mBodyA = new BodyID();
+	public BodyID mBodyB = new BodyID();
 }
 
 // static_assert(sizeof(BodyPair) == sizeof(uint64), "Mismatch in class size");

@@ -188,7 +188,7 @@ public class AABBTreeBuilder
 		}
 
 		/// <summary>Bounding box</summary>
-		public AABox mBounds;
+		public AABox mBounds = new AABox();
 
 		/// <summary>Triangles (if no child nodes)</summary>
 		public uint mTrianglesBegin; // Index into mTriangles

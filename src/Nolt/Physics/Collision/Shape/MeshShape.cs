@@ -1644,12 +1644,12 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Bounds of the colliding shape in local space
 		/// </summary>
-		internal AABox mBoundsOf1;
+		internal AABox mBoundsOf1 = new AABox();
 
 		/// <summary>
 		/// Bounds of the colliding shape in space of shape we're colliding with
 		/// </summary>
-		internal AABox mBoundsOf1InSpaceOf2;
+		internal AABox mBoundsOf1InSpaceOf2 = new AABox();
 
 		/// <summary>
 		/// Sub shape ID of colliding shape

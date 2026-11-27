@@ -9,6 +9,8 @@ namespace Nolt;
 /// </summary>
 public struct CollidePointResult : ICollisionCollectorResult
 {
+	public CollidePointResult() { }
+
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For point queries there is no sensible return value.
 	/// </summary>
@@ -17,7 +19,7 @@ public struct CollidePointResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID;
+	public BodyID mBodyID = new BodyID();
 
 	/// <summary>
 	/// Sub shape ID of shape that we collided against

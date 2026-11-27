@@ -116,7 +116,7 @@ public struct ShapeCast
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds;
+	public readonly AABox mShapeWorldBounds = new AABox();
 
 	/// <summary>
 	/// Constructor
@@ -215,7 +215,7 @@ public struct RShapeCast
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds;
+	public readonly AABox mShapeWorldBounds = new AABox();
 
 	/// <summary>
 	/// Constructor
@@ -435,7 +435,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// BodyID to which shape 2 belongs to
 	/// </summary>
-	public BodyID mBodyID2;
+	public BodyID mBodyID2 = new BodyID();
 
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)

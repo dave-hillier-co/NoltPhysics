@@ -756,8 +756,8 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		private SoftBodyUpdateContext mContext;
 		private RMat44 mInverseTransform;
-		private AABox mLocalBounds;
-		private AABox mWorldBounds;
+		private AABox mLocalBounds = new AABox();
+		private AABox mWorldBounds = new AABox();
 		private BodyLockInterface mBodyLockInterface;
 		private delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineFriction;
 		private delegate*<Body, in SubShapeID, Body, in SubShapeID, float> mCombineRestitution;
@@ -926,7 +926,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Body ID of the body we hit
 		/// </summary>
-		public BodyID mBodyID;
+		public BodyID mBodyID = new BodyID();
 		/// <summary>
 		/// Motion type of the body we hit
 		/// </summary>
@@ -999,7 +999,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Body ID of the body we hit
 		/// </summary>
-		public BodyID mBodyID;
+		public BodyID mBodyID = new BodyID();
 		/// <summary>
 		/// If the sensor collided with the soft body
 		/// </summary>

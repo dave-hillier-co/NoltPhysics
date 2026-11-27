@@ -213,9 +213,9 @@ public struct CharacterContactKey : IHashable
 	}
 
 	/// <summary>ID of body we're colliding with (if not invalid)</summary>
-	public BodyID mBodyB;
+	public BodyID mBodyB = new BodyID();
 	/// <summary>Character we're colliding with (if not invalid)</summary>
-	public CharacterID mCharacterIDB;
+	public CharacterID mCharacterIDB = new CharacterID();
 	/// <summary>Sub shape ID of body or character we're colliding with</summary>
 	public SubShapeID mSubShapeIDB;
 }
@@ -269,9 +269,9 @@ public struct CharacterContact : IHashable
 	}
 
 	/// <summary>ID of body we're colliding with (if not invalid)</summary>
-	public BodyID mBodyB;
+	public BodyID mBodyB = new BodyID();
 	/// <summary>Character we're colliding with (if not invalid)</summary>
-	public CharacterID mCharacterIDB;
+	public CharacterID mCharacterIDB = new CharacterID();
 	/// <summary>Sub shape ID of body or character we're colliding with</summary>
 	public SubShapeID mSubShapeIDB;
 
@@ -1889,7 +1889,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		public CharacterVirtual mOtherCharacter = null;
 		public List<CharacterContactKey> mIgnoredContacts;
 		// The C++ holds a reference to the caller's contact, the callers copy mContact back after the cast
-		public CharacterContact mContact;
+		public CharacterContact mContact = new CharacterContact();
 	}
 
 	// Helper function to convert a Jolt collision result into a contact
@@ -2998,7 +2998,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// ID
-	private CharacterID mID;
+	private CharacterID mID = new CharacterID();
 
 	// Our main listener for contacts
 	private CharacterContactListener mListener = null;

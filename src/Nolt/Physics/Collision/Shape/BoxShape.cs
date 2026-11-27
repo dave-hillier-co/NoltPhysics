@@ -397,7 +397,7 @@ public sealed class BoxShape : ConvexShape
 			return mConvexRadius;
 		}
 
-		private AABox mBox;
+		private AABox mBox = new AABox();
 		private float mConvexRadius;
 	}
 

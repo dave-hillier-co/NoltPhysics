@@ -157,7 +157,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		}
 
 		private VertexList mVertices;
-		private AABox mBounds;
+		private AABox mBounds = new AABox();
 	}
 
 	/// <summary>This class is used to encode and compress triangle data into a byte buffer</summary>

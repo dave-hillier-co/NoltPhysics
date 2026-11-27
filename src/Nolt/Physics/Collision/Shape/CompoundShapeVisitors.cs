@@ -328,7 +328,7 @@ public partial class CompoundShape
 			inSubShape.mShape.CollectTransformedShapes(mBox, position, rotation, inSubShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
 		}
 
-		public AABox						mBox;
+		public AABox						mBox = new AABox();
 		public OrientedBox					mLocalBox;
 		public Vec3							mPositionCOM;
 		public Quat							mRotation;
@@ -412,7 +412,7 @@ public partial class CompoundShape
 		public Vec3							mScale2;
 		public Mat44						mTransform1;
 		public Mat44						mTransform2;
-		public AABox						mBoundsOf2InSpaceOf1;
+		public AABox						mBoundsOf2InSpaceOf1 = new AABox();
 		public SubShapeIDCreator			mSubShapeIDCreator1;
 		public SubShapeIDCreator			mSubShapeIDCreator2;
 		public uint							mSubShapeBits;
@@ -492,7 +492,7 @@ public partial class CompoundShape
 		public Vec3							mScale2;
 		public Mat44						mTransform1;
 		public Mat44						mTransform2;
-		public AABox						mBoundsOf1InSpaceOf2;
+		public AABox						mBoundsOf1InSpaceOf2 = new AABox();
 		public SubShapeIDCreator			mSubShapeIDCreator1;
 		public SubShapeIDCreator			mSubShapeIDCreator2;
 		public uint							mSubShapeBits;

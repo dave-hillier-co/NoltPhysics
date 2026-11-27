@@ -376,7 +376,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private struct CollectTransformedShapes_Visitor : IMutableCompoundVisitor<UVec4>
 	{
 		// Members of CollectTransformedShapesVisitor
-		public AABox mBox;
+		public AABox mBox = new AABox();
 		public OrientedBox mLocalBox;
 		public Vec3 mPositionCOM;
 		public Quat mRotation;
@@ -952,7 +952,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf2InSpaceOf1;
+		public AABox mBoundsOf2InSpaceOf1 = new AABox();
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
@@ -1065,7 +1065,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf1InSpaceOf2;
+		public AABox mBoundsOf1InSpaceOf2 = new AABox();
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;

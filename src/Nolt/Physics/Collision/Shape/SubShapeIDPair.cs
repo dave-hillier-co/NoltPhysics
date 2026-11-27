@@ -92,9 +92,9 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return HashBytes(in this);
 	}
 
-	private BodyID mBody1ID;
+	private BodyID mBody1ID = new BodyID();
 	private SubShapeID mSubShapeID1;
-	private BodyID mBody2ID;
+	private BodyID mBody2ID = new BodyID();
 	private SubShapeID mSubShapeID2;
 }
 

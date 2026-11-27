@@ -657,7 +657,7 @@ public sealed class PlaneShape : Shape
 	private Plane mPlane;
 	private PhysicsMaterial? mMaterial;
 	private float mHalfExtent;
-	private AABox mLocalBounds;
+	private AABox mLocalBounds = new AABox();
 
 	// Static helper functions private to this file
 	private static void sPlaneGetOrthogonalBasis(Vec3Arg inNormal, out Vec3 outPerp1, out Vec3 outPerp2)

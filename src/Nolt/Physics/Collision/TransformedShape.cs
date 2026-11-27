@@ -412,7 +412,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Optional body ID from which this shape comes
 	/// </summary>
-	public BodyID mBodyID;
+	public BodyID mBodyID = new BodyID();
 
 	/// <summary>
 	/// Optional sub shape ID creator for the shape (can be used when expanding compound shapes into multiple transformed shapes)

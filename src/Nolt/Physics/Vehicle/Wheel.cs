@@ -346,7 +346,7 @@ public class Wheel
 	/// <summary>
 	/// ID of body for ground
 	/// </summary>
-	internal BodyID mContactBodyID;
+	internal BodyID mContactBodyID = new BodyID();
 
 	/// <summary>
 	/// Sub shape ID for ground
