@@ -203,13 +203,19 @@ public static class PortAlgorithms
 	/// (the range must be partitioned by it), or the length if there is none.
 	public static int LowerBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<T, V, bool> inLess)
 	{
+		return LowerBound(inRange, inValue, new FuncLess<T, V>(inLess));
+	}
+
+	/// std::lower_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
+	public static int LowerBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<T, V>, allows ref struct
+	{
 		int first = 0;
 		int count = inRange.Length;
 		while (count > 0)
 		{
 			int step = count / 2;
 			int it = first + step;
-			if (inLess(inRange[it], inValue))
+			if (inLess.Invoke(inRange[it], inValue))
 			{
 				first = it + 1;
 				count -= step + 1;
@@ -241,13 +247,19 @@ public static class PortAlgorithms
 	/// or the length if there is none.
 	public static int UpperBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<V, T, bool> inLess)
 	{
+		return UpperBound(inRange, inValue, new FuncLess<V, T>(inLess));
+	}
+
+	/// std::upper_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
+	public static int UpperBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<V, T>, allows ref struct
+	{
 		int first = 0;
 		int count = inRange.Length;
 		while (count > 0)
 		{
 			int step = count / 2;
 			int it = first + step;
-			if (!inLess(inValue, inRange[it]))
+			if (!inLess.Invoke(inValue, inRange[it]))
 			{
 				first = it + 1;
 				count -= step + 1;

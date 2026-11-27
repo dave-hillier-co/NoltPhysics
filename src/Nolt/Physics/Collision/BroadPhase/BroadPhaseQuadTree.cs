@@ -193,7 +193,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			JPH.Assert(broadphase_layer < mNumLayers);
 
 			// Find first body with different layer
-			int b_mid = b_start + PortAlgorithms.UpperBound<BodyID, uint8>(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, (uint8 inLayer, BodyID inBodyID) => { return inLayer < (uint8)bodies_ptr[(int)inBodyID.GetIndex()].GetBroadPhaseLayer(); });
+			int b_mid = b_start + PortAlgorithms.UpperBound(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, new BodyBroadPhaseLayer_UpperLess(bodies_ptr));
 
 			// Keep track of state for this layer
 			ref LayerState layer_state = ref state[broadphase_layer];
@@ -334,7 +334,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			JPH.Assert(broadphase_layer != (uint8)cBroadPhaseLayerInvalid);
 
 			// Find first body with different layer
-			int b_mid = b_start + PortAlgorithms.UpperBound<BodyID, uint8>(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, (uint8 inLayer, BodyID inBodyID) => { return inLayer < tracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer; });
+			int b_mid = b_start + PortAlgorithms.UpperBound(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, new TrackingBroadPhaseLayer_UpperLess(tracking));
 
 			// Remove all bodies of the same layer
 			mLayers[broadphase_layer].RemoveBodies(bodies, mTracking, ioBodies.Slice(b_start, (int)(b_mid - b_start)));
@@ -387,7 +387,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			JPH.Assert(broadphase_layer != (uint8)cBroadPhaseLayerInvalid);
 
 			// Find first body with different layer
-			int b_mid = b_start + PortAlgorithms.UpperBound<BodyID, uint8>(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, (uint8 inLayer, BodyID inBodyID) => { return inLayer < tracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer; });
+			int b_mid = b_start + PortAlgorithms.UpperBound(ioBodies.Slice(b_start, b_end - b_start), broadphase_layer, new TrackingBroadPhaseLayer_UpperLess(tracking));
 
 			// Notify all bodies of the same layer changed
 			mLayers[broadphase_layer].NotifyBodiesAABBChanged(bodies, mTracking, ioBodies.Slice(b_start, (int)(b_mid - b_start)));
@@ -584,7 +584,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			JPH.Assert(object_layer != cObjectLayerInvalid);
 
 			// Find first body with different layer
-			int b_mid = b_start + PortAlgorithms.UpperBound<BodyID, ObjectLayer>(ioActiveBodies.Slice(b_start, b_end - b_start), object_layer, (ObjectLayer inLayer, BodyID inBodyID) => { return inLayer < tracking[(int)inBodyID.GetIndex()].mObjectLayer; });
+			int b_mid = b_start + PortAlgorithms.UpperBound(ioActiveBodies.Slice(b_start, b_end - b_start), object_layer, new TrackingObjectLayer_UpperLess(tracking));
 
 			// Loop over all layers and test the ones that could hit
 			for (uint8 l = 0; l < mNumLayers; ++l)
@@ -698,6 +698,34 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	private uint32 mNextLayerToUpdate = 0;
 
 	// The sort lambdas of this class, as structs so that QuickSort is compiled for each (see ILess)
+	// The source's std::upper_bound lambdas: is the layer before the body's layer
+	private readonly struct BodyBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
+	{
+		private readonly BodyVector mBodies;
+		public BodyBroadPhaseLayer_UpperLess(BodyVector inBodies) { mBodies = inBodies; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(uint8 inLayer, BodyID inBodyID) { return inLayer < (uint8)mBodies[(int)inBodyID.GetIndex()].GetBroadPhaseLayer(); }
+	}
+
+	private readonly struct TrackingBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
+	{
+		private readonly List<Tracking> mTracking;
+		public TrackingBroadPhaseLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(uint8 inLayer, BodyID inBodyID) { return inLayer < mTracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer; }
+	}
+
+	private readonly struct TrackingObjectLayer_UpperLess : ILess<ObjectLayer, BodyID>
+	{
+		private readonly List<Tracking> mTracking;
+		public TrackingObjectLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(ObjectLayer inLayer, BodyID inBodyID) { return inLayer < mTracking[(int)inBodyID.GetIndex()].mObjectLayer; }
+	}
+
 	private readonly struct BodyBroadPhaseLayer_Less : ILess<BodyID>
 	{
 		private readonly BodyVector mBodies;
