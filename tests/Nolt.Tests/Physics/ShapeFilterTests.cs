@@ -18,8 +18,8 @@ public class ShapeFilterTests
 			return true;
 		}
 
-		public BodyID mPlatformID;
-		public BodyID mCompoundID;
+		public BodyID mPlatformID = new BodyID();
+		public BodyID mCompoundID = new BodyID();
 	}
 
 	// Tests two spheres in one simulated body, one collides with a static platform, the other doesn't

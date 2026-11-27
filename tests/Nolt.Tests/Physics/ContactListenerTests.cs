@@ -547,7 +547,7 @@ public class ContactListenerTests
 			OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
 		}
 
-		private BodyID mBodyID;
+		private BodyID mBodyID = new BodyID();
 	}
 
 	[Fact]

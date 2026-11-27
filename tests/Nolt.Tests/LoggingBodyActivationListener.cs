@@ -19,8 +19,10 @@ public class LoggingBodyActivationListener : BodyActivationListener
 	// Entry written when an activation callback happens
 	public struct LogEntry
 	{
+		public LogEntry() { }
+
 		public EType mType;
-		public BodyID mBodyID;
+		public BodyID mBodyID = new BodyID();
 	}
 
 	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData)

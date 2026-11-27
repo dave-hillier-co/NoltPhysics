@@ -17,15 +17,17 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	// Entry written when a contact callback happens
 	public struct LogEntry
 	{
+		public LogEntry() { }
+
 		public EType mType;
 		/// <summary>
 		/// The soft body involved in the contact
 		/// </summary>
-		public BodyID mSoftBodyID;
+		public BodyID mSoftBodyID = new BodyID();
 		/// <summary>
 		/// The rigid body involved in the contact
 		/// </summary>
-		public BodyID mOtherBodyID;
+		public BodyID mOtherBodyID = new BodyID();
 	}
 
 	// Value to return from the OnSoftBodyContactValidate callback

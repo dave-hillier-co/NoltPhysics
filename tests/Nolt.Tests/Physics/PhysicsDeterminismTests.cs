@@ -8,11 +8,13 @@ public class PhysicsDeterminismTests
 {
 	private struct BodyProperties
 	{
+		public BodyProperties() { }
+
 		public RVec3	mPositionCOM;
 		public Quat	mRotation;
 		public Vec3	mLinearVelocity;
 		public Vec3	mAngularVelocity;
-		public AABox	mBounds;
+		public AABox	mBounds = new AABox();
 		public bool	mIsActive;
 	}
 

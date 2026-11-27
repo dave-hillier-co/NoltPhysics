@@ -19,9 +19,11 @@ public class LoggingContactListener : ContactListener
 	// Entry written when a contact callback happens
 	public struct LogEntry
 	{
+		public LogEntry() { }
+
 		public EType mType;
-		public BodyID mBody1;
-		public BodyID mBody2;
+		public BodyID mBody1 = new BodyID();
+		public BodyID mBody2 = new BodyID();
 		public ContactManifold mManifold;
 	}
 

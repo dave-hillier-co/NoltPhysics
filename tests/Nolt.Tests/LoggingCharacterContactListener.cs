@@ -22,10 +22,12 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	// Entry written when a contact callback happens
 	public struct LogEntry
 	{
+		public LogEntry() { }
+
 		public EType mType;
 		public CharacterVirtual mCharacter;
-		public BodyID mBody2;
-		public CharacterID mCharacterID2;
+		public BodyID mBody2 = new BodyID();
+		public CharacterID mCharacterID2 = new CharacterID();
 		public SubShapeID mSubShapeID2;
 	}
 

@@ -388,7 +388,7 @@ public class SensorTests
 				ioSettings.mIsSensor = true;
 		}
 
-		public BodyID mBodyThatSeesSensorID;
+		public BodyID mBodyThatSeesSensorID = new BodyID();
 	}
 
 	[Fact]
@@ -463,7 +463,7 @@ public class SensorTests
 				ioSettings.mIsSensor = true;
 		}
 
-		public BodyID mBodyThatBecomesSensor;
+		public BodyID mBodyThatBecomesSensor = new BodyID();
 	}
 
 	[Fact]

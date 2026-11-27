@@ -116,7 +116,7 @@ public class StepListenerTest
 		}
 
 		private BodyInterface mBodyInterface;
-		private BodyID mBodyID;
+		private BodyID mBodyID = new BodyID();
 	}
 
 	private static readonly Vec3 TestActivateInStepListener_cVelocity = new Vec3(10.0f, 0, 0);
