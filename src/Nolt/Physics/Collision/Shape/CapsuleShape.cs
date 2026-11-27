@@ -480,8 +480,6 @@ public sealed class CapsuleShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class CapsuleNoConvex : ConvexShape.Support
 	{
-		internal override bool ResetForReuse() => true;
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public CapsuleNoConvex Init(Vec3Arg inHalfHeightOfCylinder, float inConvexRadius)
 		{
@@ -511,8 +509,6 @@ public sealed class CapsuleShape : ConvexShape
 
 	private sealed class CapsuleWithConvex : ConvexShape.Support
 	{
-		internal override bool ResetForReuse() => true;
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public CapsuleWithConvex Init(Vec3Arg inHalfHeightOfCylinder, float inRadius)
 		{

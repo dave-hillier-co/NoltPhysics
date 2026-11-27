@@ -469,7 +469,7 @@ public class RagdollSettings
 		}
 		finally
 		{
-			System.Buffers.ArrayPool<Body>.Shared.Return(bodies, clearArray: true);
+			System.Buffers.ArrayPool<Body>.Shared.Return(bodies);
 		}
 	}
 

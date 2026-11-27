@@ -21,9 +21,6 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// </summary>
 	public void Init(uint inMaxJobs)
 	{
-#if !NOLT_MANAGED_JOBS
-		mJobs.Init(inMaxJobs, inMaxJobs);
-#endif
 	}
 
 	// See JobSystem
@@ -35,16 +32,9 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	// See JobSystem
 	public override JobHandle CreateJob(string inJobName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0)
 	{
-#if NOLT_MANAGED_JOBS
 		Job job = new Job(inJobName, inColor, this, inJobFunction, inNumDependencies);
-#else
-		// Construct an object
-		uint32 index = mJobs.ConstructObject(new Job(inJobName, inColor, this, inJobFunction, inNumDependencies));
-		JPH.Assert(index != FixedSizeFreeList<Job>.cInvalidObjectIndex);
-		Job job = mJobs.Get(index);
-#endif
 
-		// Construct handle to keep a reference, the job is queued below and will immediately complete
+		// Construct the handle, the job is queued below and will immediately complete
 		JobHandle handle = new JobHandle(job);
 
 		// If there are no dependencies, queue the job now
@@ -83,7 +73,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// <summary>
 	/// Dummy implementation of Barrier, all jobs are executed immediately
 	/// </summary>
-	protected class BarrierImpl : Barrier
+	private class BarrierImpl : Barrier
 	{
 		// See Barrier
 		public override void AddJob(JobHandle inJob)
@@ -119,25 +109,8 @@ public sealed class JobSystemSingleThreaded : JobSystem
 			QueueJob(inJobs[(int)i]);
 	}
 
-	// See JobSystem
-#if !NOLT_MANAGED_JOBS
-	protected override void FreeJob(Job inJob)
-	{
-		mJobs.DestructObject(inJob);
-	}
-#endif
-
 	/// <summary>
 	/// Shared barrier since the barrier implementation does nothing
 	/// </summary>
-	protected BarrierImpl mDummyBarrier = new BarrierImpl();
-
-	// using AvailableJobs = FixedSizeFreeList<Job>;
-
-	/// <summary>
-	/// Array of jobs (fixed size)
-	/// </summary>
-#if !NOLT_MANAGED_JOBS
-	protected FixedSizeFreeList<Job> mJobs = new FixedSizeFreeList<Job>();
-#endif
+	private BarrierImpl mDummyBarrier = new BarrierImpl();
 }

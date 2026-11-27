@@ -1,10 +1,10 @@
 {
  "contracts": {
   "ManagedJobAdaptation": {
-   "kind": "profile",
-   "declaration": "NoltJobBackend=Ported|Managed; JobSystemManagedThreadPool and JobSystemDotNetThreadPool implement JobSystemWithBarrier",
+   "kind": "class",
+   "declaration": "JobSystemManagedThreadPool : JobSystemManaged : JobSystemWithBarrier; JobSystemThreadPool is a sealed subclass that keeps the source name",
    "where": null,
-   "note": "Managed jobs preserve dependency ordering, execute-once CAS, dynamic child registration, caller-only barrier helping and post-completion handle identity. Capacity is unbounded for ready jobs; the existing barrier remains bounded to 2048 outstanding entries. GetMaxConcurrency bounds worker and helper job execution together. Shared-pool dispatch does not flow ExecutionContext; dedicated worker lifetime callbacks are unavailable for shared threads. Job delegates must not throw. Disposal drains ready jobs and joins dispatchers; unresolved dependency handles stay incomplete and cannot queue after disposal. Profile-specific source and memory policy: dotnet-adaptations.json."
+   "note": "Managed jobs preserve dependency ordering, execute-once CAS, dynamic child registration, caller-only barrier helping and post-completion handle identity. Capacity is unbounded for ready jobs; the existing barrier remains bounded to 2048 outstanding entries. GetMaxConcurrency bounds worker and helper job execution together. Workers do not flow ExecutionContext; thread init and exit callbacks run once per dedicated worker, including restarts. Job delegates must not throw. Disposal drains ready jobs and joins dispatchers; unresolved dependency handles stay incomplete and cannot queue after disposal. Adopted and rejected adaptations: dotnet-adaptations.json."
   },
   "ISupport": {
    "kind": "interface",

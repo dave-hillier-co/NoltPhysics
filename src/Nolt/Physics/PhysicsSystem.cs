@@ -821,7 +821,7 @@ public class PhysicsSystem : IDisposable
 		mContactManager.FinishConstraintBuffer();
 
 		// Free active constraints
-		System.Buffers.ArrayPool<Constraint>.Shared.Return(context.mActiveConstraints, clearArray: true);
+		System.Buffers.ArrayPool<Constraint>.Shared.Return(context.mActiveConstraints);
 		context.mActiveConstraints = null;
 
 		// Free body pairs
@@ -1153,7 +1153,7 @@ public class PhysicsSystem : IDisposable
 		}
 		finally
 		{
-			System.Buffers.ArrayPool<Constraint>.Shared.Return(active_constraints, clearArray: true);
+			System.Buffers.ArrayPool<Constraint>.Shared.Return(active_constraints);
 		}
 	}
 
@@ -2730,7 +2730,7 @@ public class PhysicsSystem : IDisposable
 			mBodyManager.DeactivateBodies(bodies_to_put_to_sleep.Slice(0, num_bodies_to_put_to_sleep));
 
 		// Free soft body contexts
-		System.Buffers.ArrayPool<SoftBodyUpdateContext>.Shared.Return(ioContext.mSoftBodyUpdateContexts, clearArray: true);
+		System.Buffers.ArrayPool<SoftBodyUpdateContext>.Shared.Return(ioContext.mSoftBodyUpdateContexts);
 	}
 
 	/// <summary>
@@ -2871,24 +2871,14 @@ public class PhysicsSystem : IDisposable
 		// passed by base reference), and at 67 KB a new one per body pair dominated the allocation rate. One instance per thread is reused.
 		// sAcquire takes it out of the slot while in use (a nested call allocates a fresh one) and puts it into exactly the state the
 		// constructor gives: base early out fraction and context, the three references, mValidateBodyPair = true, no manifolds.
-#if NOLT_MANAGED_JOBS
-		private static readonly BoundedScratchPool<ProcessBodyPair_ReductionCollideShapeCollector> sPool = new(Math.Clamp(Environment.ProcessorCount * 2, 8, 64));
-#else
 		[ThreadStatic] private static ProcessBodyPair_ReductionCollideShapeCollector? sThreadInstance;
-#endif
 
 		public static ProcessBodyPair_ReductionCollideShapeCollector sAcquire(PhysicsSystem inSystem, Body inBody1, Body inBody2)
 		{
-			ScratchPoolDiagnostics.ObserveThread();
-#if NOLT_MANAGED_JOBS
-			ProcessBodyPair_ReductionCollideShapeCollector collector = sPool.TryRent()
-				?? new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
-#else
 			ProcessBodyPair_ReductionCollideShapeCollector? collector = sThreadInstance;
 			if (collector == null)
 				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
 			sThreadInstance = null;
-#endif
 			collector.ResetEarlyOutFraction();
 			collector.SetContext(default);
 			collector.mSystem = inSystem;
@@ -2907,11 +2897,7 @@ public class PhysicsSystem : IDisposable
 			mBody1 = null!;
 			mBody2 = null!;
 			SetContext(default);
-#if NOLT_MANAGED_JOBS
-			sPool.Return(this);
-#else
 			sThreadInstance = this;
-#endif
 		}
 
 		public override void AddHit(in CollideShapeResult inResult)

@@ -117,10 +117,9 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 	}
 }
 
-#if NOLT_MANAGED_JOBS
 /// <summary>
-/// Source-compatible dedicated scheduler name for the Managed build profile. The Ported profile
-/// compiles the original native-style implementation instead. No fixed job capacity is imposed.
+/// The dedicated scheduler under the name the C++ library gives it, so callers written against
+/// JobSystemThreadPool compile unchanged. No fixed job capacity is imposed.
 /// </summary>
 public sealed class JobSystemThreadPool : JobSystemManagedThreadPool
 {
@@ -128,4 +127,3 @@ public sealed class JobSystemThreadPool : JobSystemManagedThreadPool
 	public JobSystemThreadPool(uint inMaxJobs, uint inMaxBarriers, int inNumThreads = -1)
 		: base(inMaxJobs, inMaxBarriers, inNumThreads) { }
 }
-#endif

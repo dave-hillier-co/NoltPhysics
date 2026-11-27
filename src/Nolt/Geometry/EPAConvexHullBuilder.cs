@@ -398,34 +398,21 @@ public class EPAConvexHullBuilder
 		// Perf: the C++ Points is a member of a stack object (EPAPenetrationDepth::SupportPoints); here it is a class, so one instance
 		// per thread is reused instead of a new 2 KB object per EPA run. sAcquire takes it out of the slot while in use (a nested
 		// run allocates a fresh one) and empties it, which is the state the constructor gives (only elements below the size are read).
-#if NOLT_MANAGED_JOBS
-		private static readonly BoundedScratchPool<Points> sPool = new(Math.Clamp(Environment.ProcessorCount * 2, 8, 64));
-#else
 		[ThreadStatic] private static Points? sThreadInstance;
-#endif
 
 		public static Points sAcquire()
 		{
-			ScratchPoolDiagnostics.ObserveThread();
-#if NOLT_MANAGED_JOBS
-			Points points = sPool.TryRent() ?? new Points();
-#else
 			Points? points = sThreadInstance;
 			if (points == null)
 				return new Points();
 			sThreadInstance = null;
-#endif
 			points.mBase.clear();
 			return points;
 		}
 
 		public void Release()
 		{
-#if NOLT_MANAGED_JOBS
-			sPool.Return(this);
-#else
 			sThreadInstance = this;
-#endif
 		}
 	}
 
@@ -503,23 +490,14 @@ public class EPAConvexHullBuilder
 	// triangle factory (256 blocks) and a triangle queue, so one instance per thread is reused instead of new ones per EPA run.
 	// sAcquire takes it out of the slot while in use (a nested run allocates a fresh one) and puts it in the state the constructor
 	// gives: the factory has no triangles (Clear: blocks above the high water mark are never read), the queue is empty, mPositions set.
-#if NOLT_MANAGED_JOBS
-	private static readonly BoundedScratchPool<EPAConvexHullBuilder> sPool = new(Math.Clamp(Environment.ProcessorCount * 2, 8, 64));
-#else
 	[ThreadStatic] private static EPAConvexHullBuilder? sThreadInstance;
-#endif
 
 	public static EPAConvexHullBuilder sAcquire(Points inPositions)
 	{
-			ScratchPoolDiagnostics.ObserveThread();
-#if NOLT_MANAGED_JOBS
-		EPAConvexHullBuilder builder = sPool.TryRent() ?? new EPAConvexHullBuilder(inPositions);
-#else
 		EPAConvexHullBuilder? builder = sThreadInstance;
 		if (builder == null)
 			return new EPAConvexHullBuilder(inPositions);
 		sThreadInstance = null;
-#endif
 		builder.mFactory.Clear();
 		builder.mTriangleQueue.mBase.clear();
 		builder.mPositions = inPositions;
@@ -530,11 +508,7 @@ public class EPAConvexHullBuilder
 	{
 		mTriangleQueue.mBase.clear();
 		mPositions = null!;
-#if NOLT_MANAGED_JOBS
-		sPool.Return(this);
-#else
 		sThreadInstance = this;
-#endif
 	}
 
 	/// <summary>Perf: returns the thread instances of the builder and its points when the C++ stack objects go out of scope</summary>

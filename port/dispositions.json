@@ -141,7 +141,7 @@
   },
   "Jolt/Core/JobSystemThreadPool": {
    "disposition": "hand",
-   "note": "Ported profile: its lock-free job queue reads mNext from nodes that are already freed and relies on a reused slot being the same memory; with class elements a freed slot is null. Written by hand over FixedSizeFreeList with the next links kept in an array indexed by node index. Managed profile: versioned adaptation DN002 uses ordinary managed Job references and ConcurrentQueue, with dedicated or bounded shared-pool execution. See dotnet-adaptations.json; baseline translation fidelity remains unchanged."
+   "note": "not translated: the lock-free Michael-Scott queue over FixedSizeFreeList depends on reading freed native slots. JobSystemManaged and JobSystemManagedThreadPool (dedicated workers, ConcurrentQueue of ordinary Job references) replace it, and JobSystemThreadPool is a sealed subclass of JobSystemManagedThreadPool that keeps the source name. See dotnet-threading.md and dotnet-adaptations.json."
   },
   "Jolt/Physics/Constraints/CalculateSolverSteps": {
    "disposition": "translate",

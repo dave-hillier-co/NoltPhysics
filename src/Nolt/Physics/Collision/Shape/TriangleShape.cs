@@ -448,8 +448,6 @@ public sealed class TriangleShape : ConvexShape
 	// Classes for GetSupportFunction
 	private sealed class TriangleNoConvex : Support
 	{
-		internal override bool ResetForReuse() => true;
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public TriangleNoConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
 		{
@@ -476,8 +474,6 @@ public sealed class TriangleShape : ConvexShape
 
 	private sealed class TriangleWithConvex : Support
 	{
-		internal override bool ResetForReuse() => true;
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public TriangleWithConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
 		{

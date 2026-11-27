@@ -779,7 +779,7 @@ public class ContactConstraintManager : IDisposable
 		mConstraintIdxToOffset = null;
 		// Not in the source: drop the Body references held by the constraints of the last step so the pooled array does not keep them alive
 		ReleaseConstraintBodies();
-		System.Buffers.ArrayPool<ContactConstraint>.Shared.Return(mConstraints, clearArray: true);
+		System.Buffers.ArrayPool<ContactConstraint>.Shared.Return(mConstraints);
 		mConstraints = null;
 		Volatile.Write(ref mNumConstraintsAndNextConstraintOffset, 0);
 

@@ -1349,8 +1349,6 @@ public sealed class ConvexHullShape : ConvexShape
 	/// <summary>Classes for GetSupportFunction</summary>
 	private sealed class HullNoConvex : Support
 	{
-		internal override bool ResetForReuse() => true;
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public HullNoConvex Init(float inConvexRadius)
 		{
@@ -1407,8 +1405,6 @@ public sealed class ConvexHullShape : ConvexShape
 
 	private sealed class HullWithConvex : Support
 	{
-		internal override bool ResetForReuse() { mShape = null!; return true; }
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public HullWithConvex Init(ConvexHullShape inShape)
 		{
@@ -1448,8 +1444,6 @@ public sealed class ConvexHullShape : ConvexShape
 
 	private sealed class HullWithConvexScaled : Support
 	{
-		internal override bool ResetForReuse() { mShape = null!; return true; }
-
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public HullWithConvexScaled Init(ConvexHullShape inShape, Vec3Arg inScale)
 		{

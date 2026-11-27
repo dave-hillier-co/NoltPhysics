@@ -38,16 +38,13 @@ namespace Nolt;
 ///
 /// * JobSystem::GetMaxConcurrency - This should return the maximum number of jobs that can run in parallel.
 /// * JobSystem::CreateJob - This should create a Job object and return it to the caller.
-/// * JobSystem::FreeJob - This should free the memory associated with the job object. It is called by the Job destructor when it is Release()-ed for the last time.
 /// * JobSystem::QueueJob/QueueJobs - These should store the job pointer in an internal queue to run immediately (dependencies are tracked internally, this function is called when the job can run).
-/// The Job objects are reference counted and are guaranteed to stay alive during the QueueJob(s) call. If you store the job in your own data structure you need to call AddRef() to take a reference.
-/// After the job has been executed you need to call Release() to release the reference. Make sure you no longer dereference the job pointer after calling Release().
+/// The Job objects are garbage collected: a job stays alive for as long as anything refers to it, and is never reused.
 ///
 /// JobSystem::Barrier is used to track the completion of a set of jobs. Jobs will be created by other jobs and added to the barrier while it is being waited on. This means that you cannot
 /// create a dependency graph beforehand as the graph changes while jobs are running. Implement the following functions:
 ///
 /// * Barrier::AddJob/AddJobs - Add a job to the barrier, any call to WaitForJobs will now also wait for this job to complete.
-/// If you store the job in a data structure in the Barrier you need to call AddRef() on the job to keep it alive and Release() after you're done with it.
 /// * Barrier::OnJobFinished - This function is called when a job has finished executing, you can use this to track completion and remove the job from the list of jobs to wait on.
 ///
 /// The functions on JobSystem that need to be implemented to support barriers are:
@@ -172,7 +169,7 @@ public abstract class JobSystem
 			}
 			finally
 			{
-				ArrayPool<Job>.Shared.Return(jobs_to_queue, clearArray: true);
+				ArrayPool<Job>.Shared.Return(jobs_to_queue);
 			}
 		}
 
@@ -263,18 +260,7 @@ public abstract class JobSystem
 	/// A class that contains information for a single unit of work
 	/// </summary>
 	protected internal class Job
-#if !NOLT_MANAGED_JOBS
-		: IFreeListObjectIndex
-#endif
 	{
-		/// <summary>
-		/// Port: the job's slot in the FixedSizeFreeList that created it (the source finds it from the object's address)
-		/// </summary>
-#if !NOLT_MANAGED_JOBS
-		private uint32 mFreeListObjectIndex = FixedSizeFreeList<Job>.cInvalidObjectIndex;
-		uint32 IFreeListObjectIndex.FreeListObjectIndex { get => mFreeListObjectIndex; set => mFreeListObjectIndex = value; }
-#endif
-
 		/// <summary>
 		/// Constructor
 		/// </summary>
@@ -297,29 +283,6 @@ public abstract class JobSystem
 			return mJobSystem;
 		}
 
-		/// <summary>
-		/// Add or release a reference to this object
-		/// </summary>
-#if !NOLT_MANAGED_JOBS
-		public void AddRef(uint inCount = 1)
-		{
-			// Adding a reference can use relaxed memory ordering
-			Interlocked.Add(ref mReferenceCount, inCount);
-		}
-
-		public void Release()
-		{
-			// Releasing a reference must use release semantics...
-			if (Interlocked.Add(ref mReferenceCount, unchecked((uint)(-1))) + 1 == 1)
-			{
-				// ... so that we can use acquire to ensure that we see any updates from other threads that released a ref before freeing the job
-				// atomic_thread_fence(memory_order_acquire);
-				Interlocked.MemoryBarrier();
-				mJobSystem.FreeJob(this);
-			}
-		}
-
-#endif
 
 		/// <summary>
 		/// Add to the dependency counter.
@@ -393,30 +356,14 @@ public abstract class JobSystem
 			mJobFunction = null;
 
 			// Fetch the barrier pointer and exchange it for the done state, so we're sure that no barrier gets set after we want to call the callback
-#if NOLT_MANAGED_JOBS
 			// DN003: the exchange is unconditional; a retrying CAS adds no ownership check.
 			object? barrier = Interlocked.Exchange(ref mBarrier, cBarrierDoneState);
-#else
-			object? barrier = Volatile.Read(ref mBarrier);
-			for (;;)
-			{
-				// Acquire to pair with the release in SetBarrier, release so that a failing SetBarrier sees the side effects of the job function
-				if (PortAtomic.CompareExchange(ref mBarrier, ref barrier, cBarrierDoneState))
-					break;
-			}
-#endif
 			JPH.Assert(barrier != cBarrierDoneState);
 
 			// Mark job as done, release so that a thread that sees the done state through IsDone also sees the side effects of the job function
-#if NOLT_MANAGED_JOBS
 			// DN004: only the execute-once CAS winner can publish completion.
 			JPH.Assert(Volatile.Read(ref mNumDependencies) == cExecutingState);
 			Volatile.Write(ref mNumDependencies, cDoneState);
-#else
-			state = cExecutingState;
-			PortAtomic.CompareExchange(ref mNumDependencies, ref state, cDoneState);
-			JPH.Assert(state == cExecutingState);
-#endif
 
 			// Notify the barrier after we've changed the job to the done state so that any thread reading the state after receiving the callback will see that the job has finished
 			if (barrier != null)
@@ -468,9 +415,6 @@ public abstract class JobSystem
 #endif // defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
 		private JobSystem mJobSystem; // The job system we belong to
 		private object? mBarrier = null; // Barrier that this job is associated with (is a Barrier pointer)
-#if !NOLT_MANAGED_JOBS
-		private uint mReferenceCount = 0; // Amount of JobHandles pointing to this job
-#endif
 		private uint mNumDependencies; // Amount of jobs that need to complete before this job can run
 	}
 
@@ -487,9 +431,6 @@ public abstract class JobSystem
 	/// <summary>
 	/// Frees a job
 	/// </summary>
-#if !NOLT_MANAGED_JOBS
-	protected abstract void FreeJob(Job inJob);
-#endif
 
 	// Managed backends bound actual delegate execution, including barrier helping callers.
 	protected virtual void ExecuteJobFunction(Action inFunction) => inFunction();

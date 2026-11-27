@@ -125,11 +125,6 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	// Called with mLifecycleLock held. Implementations reserve workers before dispatching them.
 	protected abstract void OnJobsQueued(int inCount);
 
-#if !NOLT_MANAGED_JOBS
-	// The Ported build can compare framework queues against native queues with the same Job
-	// representation. Select NoltJobBackend=Managed to remove the reference-count protocol itself.
-	protected override void FreeJob(Job inJob) { }
-#endif
 
 	protected override void ExecuteJobFunction(Action inFunction)
 	{

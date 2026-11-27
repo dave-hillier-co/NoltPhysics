@@ -6,9 +6,7 @@ namespace Nolt.Tests.Hand;
 
 public class ManagedJobSystemTests
 {
-	private static JobSystemManaged Create(bool shared, int workers, uint barriers = 16) => shared
-		? new JobSystemDotNetThreadPool(8, barriers, workers)
-		: new JobSystemManagedThreadPool(8, barriers, workers);
+	private static JobSystemManaged Create(int workers, uint barriers = 16) => new JobSystemManagedThreadPool(8, barriers, workers);
 
 	private static void Timed(Action action)
 	{
@@ -17,17 +15,14 @@ public class ManagedJobSystemTests
 	}
 
 	[Theory]
-	[InlineData(false, 0)]
-	[InlineData(false, 1)]
-	[InlineData(false, 4)]
-	[InlineData(true, 0)]
-	[InlineData(true, 1)]
-	[InlineData(true, 4)]
-	public void DynamicGraphsPublishWritesAndRetainHandleIdentity(bool shared, int workers)
+	[InlineData(0)]
+	[InlineData(1)]
+	[InlineData(4)]
+	public void DynamicGraphsPublishWritesAndRetainHandleIdentity(int workers)
 	{
 		Timed(() =>
 		{
-			using JobSystemManaged system = Create(shared, workers);
+			using JobSystemManaged system = Create(workers);
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			JobSystem.JobHandle retained = null;
 			for (int round = 0; round < 200; ++round)
@@ -65,14 +60,12 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void MultipleHelpingCallersRespectSystemConcurrency(bool shared)
+	[Fact]
+	public void MultipleHelpingCallersRespectSystemConcurrency()
 	{
 		Timed(() =>
 		{
-			using JobSystemManaged system = Create(shared, 2);
+			using JobSystemManaged system = Create(2);
 			const int callers = 8;
 			JobSystem.Barrier[] barriers = new JobSystem.Barrier[callers];
 			JobSystem.JobHandle[][] handles = new JobSystem.JobHandle[callers][];
@@ -110,14 +103,12 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void CallerOnlyWaitDoesNotExecuteUnrelatedJobs(bool shared)
+	[Fact]
+	public void CallerOnlyWaitDoesNotExecuteUnrelatedJobs()
 	{
 		Timed(() =>
 		{
-			using JobSystemManaged system = Create(shared, 0);
+			using JobSystemManaged system = Create(0);
 			int unrelated = 0, related = 0;
 			JobSystem.JobHandle ignored = system.CreateJob("Unrelated", Color.sRed, () => ++unrelated);
 			JobSystem.Barrier barrier = system.CreateBarrier();
@@ -130,14 +121,12 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void CompletionBeforeRegistrationAndRepeatedBarrierUse(bool shared)
+	[Fact]
+	public void CompletionBeforeRegistrationAndRepeatedBarrierUse()
 	{
 		Timed(() =>
 		{
-			using JobSystemManaged system = Create(shared, 4);
+			using JobSystemManaged system = Create(4);
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			for (int round = 0; round < 200; ++round)
 			{
@@ -150,14 +139,12 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void ShutdownDrainsDispatchersAndRejectsUnresolvedJobs(bool shared)
+	[Fact]
+	public void ShutdownDrainsDispatchersAndRejectsUnresolvedJobs()
 	{
 		Timed(() =>
 		{
-			JobSystemManaged system = Create(shared, 3);
+			JobSystemManaged system = Create(3);
 			int completed = 0;
 			JobSystem.JobHandle pending = system.CreateJob("Unresolved", Color.sRed, () => ++completed, 1);
 			for (int i = 0; i < 500; ++i)
@@ -175,16 +162,14 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void WorkerDispatchDoesNotCaptureExecutionContext(bool shared)
+	[Fact]
+	public void WorkerDispatchDoesNotCaptureExecutionContext()
 	{
 		Timed(() =>
 		{
 			AsyncLocal<string> context = new AsyncLocal<string>();
 			context.Value = "caller";
-			using JobSystemManaged system = Create(shared, 1);
+			using JobSystemManaged system = Create(1);
 			string workerValue = "not-run";
 			JobSystem.JobHandle job = system.CreateJob("Context", Color.sRed, () => workerValue = context.Value);
 			Xunit.Assert.True(SpinWait.SpinUntil(job.IsDone, TimeSpan.FromSeconds(5)));
@@ -193,14 +178,12 @@ public class ManagedJobSystemTests
 		});
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void NestedCallerWaitCanReenterSingleSlotScheduler(bool shared)
+	[Fact]
+	public void NestedCallerWaitCanReenterSingleSlotScheduler()
 	{
 		Timed(() =>
 		{
-			using JobSystemManaged system = Create(shared, 0);
+			using JobSystemManaged system = Create(0);
 			JobSystem.Barrier outer = system.CreateBarrier();
 			int completed = 0;
 			outer.AddJob(system.CreateJob("Outer", Color.sRed, () =>

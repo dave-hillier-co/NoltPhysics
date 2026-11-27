@@ -1,18 +1,46 @@
 {
   "schema": 1,
   "upstreamRevision": "cb1a6244912555d12b580265ce7540de262eab44",
-  "profiles": {
-    "Ported": "Default native-style job storage and thread-local scratch baseline; reference-containing ArrayPool returns are cleared in both profiles.",
-    "Managed": "Managed Job identity without native reference counting or slot indices; bounded process-wide collision scratch retention. Legacy JobSystemThreadPool name selects managed dedicated workers."
-  },
+  "design": "One job system. JobSystemManagedThreadPool runs dedicated workers over a ConcurrentQueue of ordinary Job references with the source's dynamic barrier; JobSystemThreadPool is a sealed subclass that keeps the source name. Jobs are garbage collected and never reused, so there is no reference count, free list slot or reclamation protocol. Collision scratch is per thread ([ThreadStatic]), as in the source.",
   "rules": [
-    { "id": "DN001-clear-reference-array-returns-v1", "mechanism": "Roslyn semantic transformation", "contract": "ArrayPool<T>.Return clears reference-containing elements, including nested structs. Preserve receiver/argument evaluation; reject unknown clearArray expressions. Recognize RuntimeHelpers.IsReferenceOrContainsReferences<T>()." },
-    { "id": "DN002-managed-lifetime-contract-v1", "mechanism": "Versioned conditional backend sources and Roslyn semantic postcondition", "contract": "Managed Job has no native slot identity or reference-count fields/calls. Never reuse Job objects. Keep QuadTree node storage unchanged." },
-    { "id": "DN003-barrier-exchange-v1", "mechanism": "Versioned Managed source branch", "contract": "Unconditional Interlocked.Exchange publishes the completed barrier sentinel and acquires an attached barrier." },
-    { "id": "DN004-done-publication-v1", "mechanism": "Versioned Managed source branch", "contract": "Only the execute-once winner publishes done with Volatile.Write after clearing the delegate." },
-    { "id": "DN005-barrier-read-index-v1", "mechanism": "Versioned Managed source branch", "contract": "The single barrier waiter advances its read index with Volatile.Write after clearing the slot." },
-    { "id": "DN006-bounded-scratch-v1", "mechanism": "Versioned Managed source branches", "contract": "Nested-safe query leases over bounded process pools for convex support, EPA and body-pair reduction; clear retained references before return." }
+    {
+      "id": "DN002-managed-lifetime-contract-v1",
+      "contract": "Job has no native slot identity or reference-count fields or calls. Never reuse Job objects. Keep QuadTree node storage (FixedSizeFreeList over structs) unchanged."
+    },
+    {
+      "id": "DN003-barrier-exchange-v1",
+      "contract": "Unconditional Interlocked.Exchange publishes the completed barrier sentinel and acquires an attached barrier."
+    },
+    {
+      "id": "DN004-done-publication-v1",
+      "contract": "Only the execute-once winner publishes done with Volatile.Write after clearing the delegate."
+    },
+    {
+      "id": "DN005-barrier-read-index-v1",
+      "contract": "The single barrier waiter advances its read index with Volatile.Write after clearing the slot."
+    }
   ],
-  "unchangedContracts": ["ownerless SharedMutex", "dynamic barrier registration and helping", "atomic Semaphore wrapper", "TempAllocator dependency-ordered stack lifetime"],
-  "packaging": "Ported and Managed are source/build profiles, not interchangeable binary packages. Select consistently for library, tests and samples. Outputs and intermediate directories are isolated by profile. The default remains Ported pending broader benchmark adoption evidence."
+  "unchangedContracts": [
+    "ownerless SharedMutex",
+    "dynamic barrier registration and helping",
+    "atomic Semaphore wrapper",
+    "TempAllocator dependency-ordered stack lifetime"
+  ],
+  "rejected": [
+    {
+      "id": "DN001-clear-reference-array-returns-v1",
+      "contract": "ArrayPool<T>.Return clears reference-containing elements",
+      "why": "clearArray clears the whole rented array every step; cost 5% on Pyramid and 11% on ConvexVsMesh (Native AOT, one thread). The port keeps the source's behaviour: arrays returned to the shared pool may hold references until reused."
+    },
+    {
+      "id": "DN006-bounded-scratch-v1",
+      "contract": "Nested-safe leases over bounded process-wide pools for convex support, EPA and body-pair reduction scratch, replacing the per-thread instances",
+      "why": "Cost 3% at one thread and 8% at four threads on ConvexVsMesh (Native AOT) against per-thread scratch, with identical hashes. Dedicated workers are a bounded population, so per-thread scratch is bounded too."
+    },
+    {
+      "id": "DN007-dotnet-thread-pool-backend-v1",
+      "contract": "Dispatch of ready jobs through the shared .NET thread pool (IThreadPoolWorkItem) instead of dedicated workers",
+      "why": "About 4% slower at four threads on ConvexVsMesh (Native AOT) than dedicated workers, with DN006 off and identical hashes."
+    }
+  ]
 }
