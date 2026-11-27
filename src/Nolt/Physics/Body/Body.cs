@@ -556,10 +556,6 @@ public class Body : IDisposable
 	/// </summary>
 	public bool ApplyBuoyancyImpulse(RVec3Arg inSurfacePosition, Vec3Arg inSurfaceNormal, float inBuoyancy, float inLinearDrag, float inAngularDrag, Vec3Arg inFluidVelocity, Vec3Arg inGravity, float inDeltaTime)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyBuoyancyImpulse");
-#endif
-
 		float total_volume, submerged_volume;
 		Vec3 relative_center_of_buoyancy;
 		GetSubmergedVolume(inSurfacePosition, inSurfaceNormal, out total_volume, out submerged_volume, out relative_center_of_buoyancy);

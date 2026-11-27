@@ -18,9 +18,6 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		JPH.Assert(inNumBroadPhaseLayers > 0);
 		mMapping.Resize((int)inNumBroadPhaseLayers);
 
-#if JPH_PROFILE_ENABLED
-		mBroadPhaseLayerNames.Resize((int)inNumBroadPhaseLayers, "Undefined");
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 	}
 
 	// Configures a broadphase layer.
@@ -63,18 +60,6 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
 	}
 
-#if JPH_PROFILE_ENABLED
-	public void SetBroadPhaseLayerName(BroadPhaseLayer inLayer, string inName)
-	{
-		mBroadPhaseLayerNames[(uint8)inLayer] = inName;
-	}
-
-	public override string GetBroadPhaseLayerName(BroadPhaseLayer inLayer)
-	{
-		return mBroadPhaseLayerNames[(uint8)inLayer];
-	}
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 	private struct Mapping
 	{
 		public uint32 mGroupsToInclude = 0;
@@ -85,7 +70,4 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 
 	private List<Mapping> mMapping = new List<Mapping>();
 
-#if JPH_PROFILE_ENABLED
-	private List<string> mBroadPhaseLayerNames = new List<string>();
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 }

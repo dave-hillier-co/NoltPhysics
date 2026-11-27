@@ -108,6 +108,8 @@ emulated x64.
   "Sort by top of stack" lists exclusive samples per function. Compare inclusive time per step
   rather than raw counts: C++ inlines callees that appear as separate functions in the port, and
   the two runs cover different numbers of steps.
+  The port has no built-in profiler (Jolt's `JPH_PROFILE` scopes are not translated); use `sample`,
+  dotnet-trace or another platform sampler.
 - **Machine code.** `DOTNET_JitDisasm=<Method> DOTNET_JitStdOutFile=<file>` with a Release JIT
   build, and `objdump -d` on the C++ binary. Look for calls that were not inlined, struct copies,
   bounds checks in loops, redundant zeroing and static initialisation checks.

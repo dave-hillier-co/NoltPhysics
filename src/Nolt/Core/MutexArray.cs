@@ -85,10 +85,6 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// </summary>
 	public void LockAll()
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("LockAll");
-#endif
-
 		uint end = mNumMutexes;
 		for (uint m = 0; m < end; ++m)
 			{
@@ -105,10 +101,6 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// </summary>
 	public void UnlockAll()
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("UnlockAll");
-#endif
-
 		uint end = mNumMutexes;
 		for (uint m = 0; m < end; ++m)
 			{

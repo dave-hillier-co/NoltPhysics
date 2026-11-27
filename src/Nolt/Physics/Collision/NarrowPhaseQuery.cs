@@ -79,10 +79,6 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public bool CastRay(in RRayCast inRay, ref RayCastResult ioHit, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null, BodyFilter inBodyFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		inBroadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		inObjectLayerFilter ??= new ObjectLayerFilter();
 		inBodyFilter ??= new BodyFilter();
@@ -159,10 +155,6 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CastRay(in RRayCast inRay, in RayCastSettings inRayCastSettings, CastRayCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null, BodyFilter inBodyFilter = null, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		inBroadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		inObjectLayerFilter ??= new ObjectLayerFilter();
 		inBodyFilter ??= new BodyFilter();
@@ -235,10 +227,6 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CollidePoint(RVec3Arg inPoint, CollidePointCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null, BodyFilter inBodyFilter = null, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollidePoint");
-#endif
-
 		inBroadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		inObjectLayerFilter ??= new ObjectLayerFilter();
 		inBodyFilter ??= new BodyFilter();
@@ -327,10 +315,6 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CollideShape(Shape inShape, Vec3Arg inShapeScale, RMat44Arg inCenterOfMassTransform, in CollideShapeSettings inCollideShapeSettings, RVec3Arg inBaseOffset, CollideShapeCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null, BodyFilter inBodyFilter = null, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideShape");
-#endif
-
 		inBroadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		inObjectLayerFilter ??= new ObjectLayerFilter();
 		inBodyFilter ??= new BodyFilter();
@@ -433,10 +417,6 @@ public class NarrowPhaseQuery
 	/// </summary>
 	public void CastShape(in RShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, RVec3Arg inBaseOffset, CastShapeCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null, BodyFilter inBodyFilter = null, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastShape");
-#endif
-
 		inBroadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
 		inObjectLayerFilter ??= new ObjectLayerFilter();
 		inBodyFilter ??= new BodyFilter();

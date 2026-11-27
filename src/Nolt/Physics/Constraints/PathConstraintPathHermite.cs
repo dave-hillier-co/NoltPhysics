@@ -16,10 +16,6 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// See PathConstraintPath::GetClosestPoint
 	public override float GetClosestPoint(Vec3Arg inPosition, float inFractionHint)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetClosestPoint");
-#endif
-
 		int num_points = (int)mPoints.Count;
 
 		// Start with last point on the path, in the non-looping case we won't be visiting this point
@@ -78,10 +74,6 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// See PathConstraintPath::GetPointOnPath
 	public override void GetPointOnPath(float inFraction, out Vec3 outPathPosition, out Vec3 outPathTangent, out Vec3 outPathNormal, out Vec3 outPathBinormal)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetPointOnPath");
-#endif
-
 		// Determine which hermite spline segment we need
 		int index;
 		float t;

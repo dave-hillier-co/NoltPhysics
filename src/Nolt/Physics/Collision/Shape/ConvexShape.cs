@@ -86,10 +86,6 @@ public abstract class ConvexShape : Shape
 	{
 		// Note: This is a fallback routine, most convex shapes should implement a more performant version!
 
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		// Create support function
 		SupportBuffer buffer = SupportBuffer.sFromThreadPool();
 		try
@@ -657,10 +653,6 @@ public abstract class ConvexShape : Shape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideConvexVsConvex");
-#endif
-
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Convex);
@@ -797,10 +789,6 @@ public abstract class ConvexShape : Shape
 
 	private static void sCastConvexVsConvex(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastConvexVsConvex");
-#endif
-
 		// Only supported for convex shapes
 		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Convex);
 		ConvexShape cast_shape = (ConvexShape)inShapeCast.mShape;

@@ -137,10 +137,6 @@ public abstract class JobSystem
 		/// </summary>
 		public static void sRemoveDependencies(ReadOnlySpan<JobHandle> inHandles, int inCount = 1)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("sRemoveDependencies");
-#endif
-
 			JPH.Assert(inHandles.Length > 0);
 
 			// Get the job system, all jobs should be part of the same job system
@@ -267,10 +263,6 @@ public abstract class JobSystem
 		public Job(string inJobName, ColorArg inColor, JobSystem inJobSystem, Action inJobFunction, uint32 inNumDependencies)
 		{
 			mJobFunction = inJobFunction;
-#if JPH_PROFILE_ENABLED
-			mJobName = inJobName;
-			mColor = inColor;
-#endif // defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
 			mJobSystem = inJobSystem;
 			Volatile.Write(ref mNumDependencies, inNumDependencies);
 		}
@@ -345,9 +337,6 @@ public abstract class JobSystem
 
 			// Run the job function
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile = new ProfileMeasurement(mJobName, mColor.GetUInt32());
-#endif
 				mJobSystem.ExecuteJobFunction(mJobFunction);
 			}
 
@@ -388,16 +377,6 @@ public abstract class JobSystem
 			return Volatile.Read(ref mNumDependencies) == cDoneState;
 		}
 
-#if JPH_PROFILE_ENABLED
-		/// <summary>
-		/// Get the name of the job
-		/// </summary>
-		public string GetName()
-		{
-			return mJobName;
-		}
-#endif // defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
-
 		/// <summary>Value of mNumDependencies when job is executing</summary>
 		public const uint cExecutingState = 0xe0e0e0e0;
 
@@ -409,10 +388,6 @@ public abstract class JobSystem
 
 		// Main job function (first member because it fills an entire cache line)
 		private Action mJobFunction;
-#if JPH_PROFILE_ENABLED
-		private string mJobName; // Name of the job
-		private Color mColor; // Color of the job in the profiler
-#endif // defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
 		private JobSystem mJobSystem; // The job system we belong to
 		private object? mBarrier = null; // Barrier that this job is associated with (is a Barrier pointer)
 		private uint mNumDependencies; // Amount of jobs that need to complete before this job can run

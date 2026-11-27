@@ -259,10 +259,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Cast a ray against the shape and return the closest hit.</summary>
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		CastRay_Visitor visitor = new CastRay_Visitor(inRay, this, inSubShapeIDCreator, ref ioHit);
 		WalkSubShapes<CastRay_Visitor, Vec4>(ref visitor);
 		return visitor.mReturnValue;
@@ -271,10 +267,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Cast a ray against the shape and collect all hits.</summary>
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		inShapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
@@ -369,10 +361,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Test if a point is inside the shape and collect the sub shapes that contain it.</summary>
 	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollidePoint");
-#endif
-
 		inShapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
@@ -489,10 +477,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Collect the transformed sub shapes that collide with the box.</summary>
 	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollectTransformedShapes");
-#endif
-
 		// Test shape filter
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
@@ -504,10 +488,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Get the sub shape indices that intersect with an axis aligned box. The number of results is returned.</summary>
 	public override int GetIntersectingSubShapes(in AABox inBox, Span<uint> outSubShapeIndices)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetIntersectingSubShapes");
-#endif
-
 		GetIntersectingSubShapesVisitorMC<AABox> visitor = new GetIntersectingSubShapesVisitorMC<AABox>(inBox, outSubShapeIndices);
 		WalkSubShapes<GetIntersectingSubShapesVisitorMC<AABox>, UVec4>(ref visitor);
 		return visitor.GetNumResults();
@@ -516,10 +496,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Get the sub shape indices that intersect with an oriented box. The number of results is returned.</summary>
 	public override int GetIntersectingSubShapes(in OrientedBox inBox, Span<uint> outSubShapeIndices)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetIntersectingSubShapes");
-#endif
-
 		GetIntersectingSubShapesVisitorMC<OrientedBox> visitor = new GetIntersectingSubShapesVisitorMC<OrientedBox>(inBox, outSubShapeIndices);
 		WalkSubShapes<GetIntersectingSubShapesVisitorMC<OrientedBox>, UVec4>(ref visitor);
 		return visitor.GetNumResults();
@@ -1315,10 +1291,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Collide a compound shape (shape 1) with another shape (shape 2).</summary>
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideCompoundVsShape");
-#endif
-
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape1 = (MutableCompoundShape)inShape1;
 
@@ -1329,10 +1301,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Collide a shape (shape 1) with a compound shape (shape 2).</summary>
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideShapeVsCompound");
-#endif
-
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape2 = (MutableCompoundShape)inShape2;
 
@@ -1343,10 +1311,6 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Cast a shape (shape 1) against a compound shape (shape 2).</summary>
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastShapeVsCompound");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape = (MutableCompoundShape)inShape;
 

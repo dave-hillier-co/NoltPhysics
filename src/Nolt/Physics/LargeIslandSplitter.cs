@@ -341,10 +341,6 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public void Prepare(IslandBuilder inIslandBuilder, uint32 inNumActiveBodies, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Prepare");
-#endif
-
 		// Count the total number of constraints and contacts that we will be putting in splits
 		JPH.Assert(mNumSplitIslands == 0);
 		JPH.Assert(mContactAndConstraintsSize == 0);
@@ -469,9 +465,6 @@ public unsafe class LargeIslandSplitter : IDisposable
 			return false;
 
 		// Start measuring after the early out
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SplitIsland");
-#endif
 
 		// Get bodies in this island
 		BodyID* bodies_start, bodies_end;
@@ -723,10 +716,6 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public void Reset(TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Reset");
-#endif
-
 		// Everything should have been used
 		JPH.Assert(Volatile.Read(ref mContactAndConstraintsNextFree) == mContactAndConstraintsSize);
 		JPH.Assert(Volatile.Read(ref mNextSplitIsland) == mNumSplitIslands);

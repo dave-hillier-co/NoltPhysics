@@ -113,12 +113,6 @@ public abstract class BroadPhaseLayerInterface
 	/// </summary>
 	public abstract BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer);
 
-#if JPH_PROFILE_ENABLED
-	/// <summary>
-	/// Get the user readable name of a broadphase layer (debugging purposes)
-	/// </summary>
-	public abstract string GetBroadPhaseLayerName(BroadPhaseLayer inLayer);
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 }
 
 /// <summary>

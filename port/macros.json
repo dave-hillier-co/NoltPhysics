@@ -53,8 +53,8 @@
    "symbol": "JPH_ENABLE_ASSERTS"
   },
   "JPH_PROFILE_ENABLED": {
-   "strategy": "carry",
-   "symbol": "JPH_PROFILE_ENABLED"
+   "strategy": "pin",
+   "define": false
   },
   "JPH_DOUBLE_PRECISION": {
    "strategy": "carry",
@@ -218,11 +218,11 @@
   },
   "JPH_PROFILE": {
    "strategy": "rewrite",
-   "rule": "`using var profile = new ProfileMeasurement(<args>);` (the C++ declares a scoped ProfileMeasurement). If the enclosing scope already has one, number the later ones `profile2`, `profile3`. Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`."
+   "rule": "delete (the profiler is not ported; use platform samplers)"
   },
   "JPH_PROFILE_FUNCTION": {
    "strategy": "rewrite",
-   "rule": "`using var profile = new ProfileMeasurement(\"<name of the enclosing function>\");` Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`."
+   "rule": "delete (the profiler is not ported; use platform samplers)"
   },
   "JPH_DET_LOG": {
    "strategy": "rewrite",
@@ -379,7 +379,7 @@
   {
    "match": "^JPH_PROFILE_",
    "strategy": "rewrite",
-   "rule": "Write the macro's expansion as a statement: JPH_PROFILE_START(name) -> `Profiler.sInstance = new Profiler(); ` then the expansion of JPH_PROFILE_THREAD_START(name); JPH_PROFILE_END() -> expansion of JPH_PROFILE_THREAD_END() then `Profiler.sInstance = null;`; JPH_PROFILE_THREAD_START(name) -> `if (Profiler.sInstance != null) ProfileThread.sSetInstance(new ProfileThread(name));`; JPH_PROFILE_THREAD_END() -> `ProfileThread.sSetInstance(null);`; JPH_PROFILE_NEXTFRAME() -> `Profiler.sInstance.NextFrame();`; JPH_PROFILE_DUMP(args) -> `Profiler.sInstance.Dump(args);`. Wrap the statement in `#if JPH_PROFILE_ENABLED` / `#endif`. In the unit that defines these macros, delete the definitions."
+   "rule": "Delete the statement: JPH_PROFILE_START, JPH_PROFILE_END, JPH_PROFILE_THREAD_START, JPH_PROFILE_THREAD_END, JPH_PROFILE_NEXTFRAME and JPH_PROFILE_DUMP produce no output (the profiler is not ported). In the unit that defines these macros, delete the definitions. Code that exists only to feed the profiler (names, colours, accessors for them) is also not translated."
   },
   {
    "match": "^JPH_SCOPE_EXIT_TAG",

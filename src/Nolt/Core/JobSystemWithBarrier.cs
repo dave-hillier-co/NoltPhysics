@@ -59,10 +59,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	// See JobSystem
 	public override Barrier CreateBarrier()
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CreateBarrier");
-#endif
-
 		// Find the first unused barrier
 		for (uint32 index = 0; index < mMaxBarriers; ++index)
 		{
@@ -76,10 +72,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 	public override void DestroyBarrier(Barrier inBarrier)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DestroyBarrier");
-#endif
-
 		// Check that no jobs are in the barrier
 		JPH.Assert(((BarrierImpl)inBarrier).IsEmpty());
 
@@ -91,10 +83,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 	public override void WaitForJobs(Barrier inBarrier)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("WaitForJobs");
-#endif
-
 		// Let our barrier implementation wait for the jobs
 		((BarrierImpl)inBarrier).Wait();
 	}
@@ -118,10 +106,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		// See Barrier
 		public override void AddJob(JobHandle inJob)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("AddJob");
-#endif
-
 			// First increment mNumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
 			// the job to finish and call OnJobFinished before we increment mNumToAcquire, which would cause WaitForJobs to return too early.
 			Interlocked.Add(ref mNumToAcquire, 1);
@@ -165,10 +149,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 		public override void AddJobs(ReadOnlySpan<JobHandle> inHandles)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("AddJobs");
-#endif
-
 			bool release_semaphore = false;
 
 			for (int handle_index = 0; handle_index < inHandles.Length; ++handle_index)
@@ -231,10 +211,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			while (Volatile.Read(ref mNumToAcquire) > 0)
 			{
 				{
-#if JPH_PROFILE_ENABLED
-					using var profile = new ProfileMeasurement("Execute Jobs");
-#endif
-
 					// Go through all jobs
 					bool has_executed;
 					do
@@ -305,10 +281,6 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		// Called by a Job to mark that it is finished
 		internal override void OnJobFinished(Job inJob)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("OnJobFinished");
-#endif
-
 			mSemaphore.Release();
 		}
 

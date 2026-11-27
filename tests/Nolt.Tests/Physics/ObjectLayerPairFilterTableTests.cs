@@ -57,20 +57,6 @@ public class ObjectLayerPairFilterTableTests
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.LQ_DEBRIS, BroadPhaseLayers.LQ_DEBRIS);
 		bp_layer_interface.MapObjectToBroadPhaseLayer(Layers.SENSOR, BroadPhaseLayers.SENSOR);
 
-#if JPH_PROFILE_ENABLED
-		// Set layer names
-		bp_layer_interface.SetBroadPhaseLayerName(BroadPhaseLayers.NON_MOVING, "NON_MOVING");
-		bp_layer_interface.SetBroadPhaseLayerName(BroadPhaseLayers.MOVING, "MOVING");
-		bp_layer_interface.SetBroadPhaseLayerName(BroadPhaseLayers.LQ_DEBRIS, "LQ_DEBRIS");
-		bp_layer_interface.SetBroadPhaseLayerName(BroadPhaseLayers.SENSOR, "SENSOR");
-
-		// Check layer name interface
-		CHECK(string.CompareOrdinal(bp_layer_interface.GetBroadPhaseLayerName(BroadPhaseLayers.NON_MOVING), "NON_MOVING") == 0);
-		CHECK(string.CompareOrdinal(bp_layer_interface.GetBroadPhaseLayerName(BroadPhaseLayers.MOVING), "MOVING") == 0);
-		CHECK(string.CompareOrdinal(bp_layer_interface.GetBroadPhaseLayerName(BroadPhaseLayers.LQ_DEBRIS), "LQ_DEBRIS") == 0);
-		CHECK(string.CompareOrdinal(bp_layer_interface.GetBroadPhaseLayerName(BroadPhaseLayers.SENSOR), "SENSOR") == 0);
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 		// Init object vs broad phase layer filter
 		ObjectVsBroadPhaseLayerFilterTable obj_vs_bp_filter = new ObjectVsBroadPhaseLayerFilterTable(bp_layer_interface, BroadPhaseLayers.NUM_LAYERS, obj_vs_obj_filter, Layers.NUM_LAYERS);
 

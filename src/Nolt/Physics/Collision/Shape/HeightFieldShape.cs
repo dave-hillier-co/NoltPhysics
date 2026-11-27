@@ -1046,10 +1046,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		CastRay_Visitor visitor = new CastRay_Visitor(this, inRay, inSubShapeIDCreator, ref ioHit);
 		WalkHeightField(ref visitor);
 
@@ -1126,10 +1122,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		// Test shape filter
 		inShapeFilter ??= new ShapeFilter();
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
@@ -1300,10 +1292,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideSoftBodyVertices");
-#endif
-
 		CollideSoftBodyVertices_Visitor visitor = new CollideSoftBodyVertices_Visitor(inCenterOfMassTransform, inScale);
 
 		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
@@ -3312,10 +3300,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	private static void sCollideConvexVsHeightField(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideConvexVsHeightField");
-#endif
-
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
@@ -3545,10 +3529,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	private static void sCollideSphereVsHeightField(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideSphereVsHeightField");
-#endif
-
 		// Get the shapes
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
@@ -3767,10 +3747,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	private static void sCastConvexVsHeightField(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastConvexVsHeightField");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
 		HeightFieldShape shape = (HeightFieldShape)inShape;
 
@@ -4103,10 +4079,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	private static void sCastSphereVsHeightField(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastSphereVsHeightField");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
 		HeightFieldShape shape = (HeightFieldShape)inShape;
 

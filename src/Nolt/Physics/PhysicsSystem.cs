@@ -318,10 +318,6 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	public unsafe EPhysicsUpdateError Update(float inDeltaTime, int inCollisionSteps, TempAllocator inTempAllocator, JobSystem inJobSystem)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Update");
-#endif
-
 		JPH.Assert(inCollisionSteps > 0);
 		JPH.Assert(inDeltaTime >= 0.0f);
 
@@ -412,10 +408,6 @@ public class PhysicsSystem : IDisposable
 		int num_integrate_velocity_jobs = (1 < (max_concurrency < ((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize ? max_concurrency : ((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize) ? (max_concurrency < ((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize ? max_concurrency : ((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize) : 1);
 
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile2 = new ProfileMeasurement("Build Jobs");
-#endif
-
 			// Iterate over collision steps
 			for (int step_idx = 0; step_idx < inCollisionSteps; ++step_idx)
 			{
@@ -753,10 +745,6 @@ public class PhysicsSystem : IDisposable
 		// Build the list of jobs to wait for
 		JobSystem.Barrier barrier = context.mBarrier;
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile3 = new ProfileMeasurement("Build job barrier");
-#endif
-
 			StaticArray_cMaxPhysicsJobs<JobHandle> handles = new StaticArray_cMaxPhysicsJobs<JobHandle>();
 			foreach (ref readonly PhysicsUpdateContext.Step step in CollectionsMarshal.AsSpan(context.mSteps))
 			{
@@ -856,10 +844,6 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	public void SaveState(StateRecorder inStream, EStateRecorderState inState = EStateRecorderState.All, StateRecorderFilter? inFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SaveState");
-#endif
-
 		inStream.Write(inState);
 
 		if (((uint8)inState & (uint8)EStateRecorderState.Global) != 0)
@@ -883,10 +867,6 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	public bool RestoreState(StateRecorder inStream, StateRecorderFilter? inFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("RestoreState");
-#endif
-
 		EStateRecorderState state = EStateRecorderState.All; // Set this value for validation. If a partial state is saved, validation will not work anyway.
 		inStream.Read(ref state);
 
@@ -1507,10 +1487,6 @@ public class PhysicsSystem : IDisposable
 					check_islands = false;
 					continue;
 				}
-
-#if JPH_PROFILE_ENABLED
-				using var profile = new ProfileMeasurement("Island");
-#endif
 
 				// Get iterators for this island
 				uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
@@ -2161,10 +2137,6 @@ public class PhysicsSystem : IDisposable
 			try
 			{
 				{
-#if JPH_PROFILE_ENABLED
-					using var profile = new ProfileMeasurement("Sort");
-#endif
-
 					// We don't want to copy the entire struct (it's quite big), so we create a pointer array first
 					PhysicsUpdateContext.Step.CCDBody* src_ccd_bodies = (PhysicsUpdateContext.Step.CCDBody*)Unsafe.AsPointer(ref ioStep.mCCDBodies[0]);
 					nint* dst_ccd_bodies = sorted_ccd_bodies;
@@ -2461,10 +2433,6 @@ public class PhysicsSystem : IDisposable
 						continue;
 					}
 
-	#if JPH_PROFILE_ENABLED
-					using var profile = new ProfileMeasurement("Island");
-	#endif
-
 					// Get iterators for this island
 					uint32* constraints_begin, constraints_end, contacts_begin, contacts_end;
 					mIslandBuilder.GetConstraintsInIsland(island_idx, out constraints_begin, out constraints_end);
@@ -2521,10 +2489,6 @@ public class PhysicsSystem : IDisposable
 
 	private void JobSoftBodyPrepare(PhysicsUpdateContext ioContext, ref PhysicsUpdateContext.Step ioStep)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("JobSoftBodyPrepare");
-#endif
-
 		{
 		#if JPH_ENABLE_ASSERTS
 			// Reading soft body positions
@@ -3281,10 +3245,6 @@ public class PhysicsSystem : IDisposable
 		// Also resets force and torque used during the apply gravity phase
 		if (ioStep.mIsLast)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("Check Sleeping");
-#endif
-
 			// static_assert(int(ECanSleep::CannotSleep) == 0 && int(ECanSleep::CanSleep) == 1, "Loop below makes this assumption");
 			int all_can_sleep = mPhysicsSettings.mAllowSleeping ? (int)ECanSleep.CanSleep : (int)ECanSleep.CannotSleep;
 
@@ -3313,10 +3273,6 @@ public class PhysicsSystem : IDisposable
 		}
 		else
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("Update Bounds");
-#endif
-
 			// Update bounding box only for all other steps
 			for (BodyID* body_id = bodies_begin; body_id < bodies_end; ++body_id)
 			{

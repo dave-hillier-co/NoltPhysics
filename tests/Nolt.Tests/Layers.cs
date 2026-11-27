@@ -110,20 +110,6 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-#if JPH_PROFILE_ENABLED
-	public override string GetBroadPhaseLayerName(BroadPhaseLayer inLayer)
-	{
-		if (inLayer == BroadPhaseLayers.NON_MOVING) return "NON_MOVING";
-		if (inLayer == BroadPhaseLayers.MOVING) return "MOVING";
-		if (inLayer == BroadPhaseLayers.MOVING2) return "MOVING2";
-		if (inLayer == BroadPhaseLayers.LQ_DEBRIS) return "LQ_DEBRIS";
-		if (inLayer == BroadPhaseLayers.UNUSED) return "UNUSED";
-		if (inLayer == BroadPhaseLayers.SENSOR) return "SENSOR";
-		JPH.Assert(false);
-		return "INVALID";
-	}
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 	private BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 

@@ -46,9 +46,6 @@ public static partial class JPH
 #if JPH_DEBUG_RENDERER
 		result += "(Debug Renderer) ";
 #endif
-#if JPH_PROFILE_ENABLED
-		result += "(Profile) ";
-#endif
 		result += "(16-bit ObjectLayer) ";
 #if JPH_ENABLE_ASSERTS
 		result += "(Assertions) ";

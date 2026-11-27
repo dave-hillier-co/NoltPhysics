@@ -784,10 +784,6 @@ public abstract partial class CompoundShape : Shape
 	// Helper functions called by CollisionDispatch
 	private static void sCastCompoundVsShape(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastCompoundVsShape");
-#endif
-
 		// Fetch compound shape from cast shape
 		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Compound);
 		CompoundShape compound = (CompoundShape)inShapeCast.mShape;

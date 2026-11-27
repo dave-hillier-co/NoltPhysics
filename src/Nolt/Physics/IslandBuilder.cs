@@ -46,10 +46,6 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	public unsafe void PrepareContactConstraints(uint32 inMaxContacts, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("PrepareContactConstraints");
-#endif
-
 		// Need to call Init first
 		JPH.Assert(mBodyLinks != null);
 
@@ -69,10 +65,6 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	public unsafe void PrepareNonContactConstraints(uint32 inNumConstraints, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("PrepareNonContactConstraints");
-#endif
-
 		// Need to call Init first
 		JPH.Assert(mBodyLinks != null);
 
@@ -170,10 +162,6 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	public unsafe void Finalize(ReadOnlySpan<BodyID> inActiveBodies, uint32 inNumContacts, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Finalize");
-#endif
-
 		mNumContacts = inNumContacts;
 
 		BuildBodyIslands(inActiveBodies, inTempAllocator);
@@ -250,10 +238,6 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	public unsafe void ResetIslands(TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ResetIslands");
-#endif
-
 
 		inTempAllocator.Free(mNumPositionSteps, mNumIslands * 1);
 		mNumPositionSteps = null;
@@ -319,10 +303,6 @@ public unsafe class IslandBuilder : IDisposable
 	// Helper functions to build various islands
 	private unsafe void BuildBodyIslands(ReadOnlySpan<BodyID> inActiveBodies, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("BuildBodyIslands");
-#endif
-
 		// Store the amount of active bodies
 		mNumActiveBodies = (uint32)inActiveBodies.Length;
 
@@ -393,10 +373,6 @@ public unsafe class IslandBuilder : IDisposable
 
 	private unsafe void BuildConstraintIslands(ReadOnlySpan<uint32> inConstraintToBody, ref uint32* outConstraints, ref uint32* outConstraintsEnd, TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("BuildConstraintIslands");
-#endif
-
 		// Check if there's anything to do
 		if (inConstraintToBody.Length == 0)
 			return;
@@ -442,10 +418,6 @@ public unsafe class IslandBuilder : IDisposable
 	/// </summary>
 	private unsafe void SortIslands(TempAllocator inTempAllocator)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SortIslands");
-#endif
-
 		if (mNumContacts > 0 || mNumConstraints > 0)
 		{
 			// Allocate mapping table

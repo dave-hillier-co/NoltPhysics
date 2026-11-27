@@ -598,10 +598,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	public void CustomUpdate(float inDeltaTime, Body ioSoftBody, PhysicsSystem inSystem)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CustomUpdate");
-#endif
-
 		// Create update context
 		SoftBodyUpdateContext context = new SoftBodyUpdateContext();
 		InitializeUpdateContext(inDeltaTime, ioSoftBody, inSystem, context);
@@ -633,10 +629,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	public void InitializeUpdateContext(float inDeltaTime, Body inSoftBody, PhysicsSystem inSystem, SoftBodyUpdateContext ioContext)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("InitializeUpdateContext");
-#endif
-
 		// Store body
 		ioContext.mBody = inSoftBody;
 		ioContext.mMotionProperties = this;
@@ -779,10 +771,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	public void DetermineCollidingShapes(SoftBodyUpdateContext inContext, PhysicsSystem inSystem, BodyLockInterface inBodyLockInterface)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DetermineCollidingShapes");
-#endif
-
 		// Calculate local bounding box
 		AABox local_bounds = mLocalBounds;
 		local_bounds.Encapsulate(mLocalPredictedBounds);
@@ -851,10 +839,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	public void UpdateRigidBodyVelocities(SoftBodyUpdateContext inContext, BodyInterface inBodyInterface)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("UpdateRigidBodyVelocities");
-#endif
-
 		// Write back velocity deltas
 		foreach (CollidingShape cs in mCollidingShapes)
 			if (cs.mUpdateVelocities)
@@ -1069,10 +1053,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal unsafe void DetermineCollisionPlanes(uint inVertexStart, uint inNumVertices)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DetermineCollisionPlanes");
-#endif
-
 		// Generate collision planes
 		// mVertices is pinned for the whole loop; the iterator is a by-value struct that the shapes only copy into locals, and mVertices does not grow here
 		fixed (SoftBodyVertex* vertices_data = CollectionsMarshal.AsSpan(mVertices))
@@ -1091,10 +1071,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal unsafe void DetermineSensorCollisions(CollidingSensor ioSensor)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DetermineSensorCollisions");
-#endif
-
 		Plane collision_plane = new Plane();
 		float largest_penetration = -FLT_MAX;
 		int colliding_shape_idx = -1;
@@ -1124,10 +1100,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyPressure(SoftBodyUpdateContext inContext)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyPressure");
-#endif
-
 		float dt = inContext.mSubStepDeltaTime;
 		float pressure_coefficient = mPressure;
 		if (pressure_coefficient > 0.0f)
@@ -1163,10 +1135,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void IntegratePositions(SoftBodyUpdateContext inContext)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("IntegratePositions");
-#endif
-
 		float dt = inContext.mSubStepDeltaTime;
 		float linear_damping = (0.0f < 1.0f - GetLinearDamping() * dt ? 1.0f - GetLinearDamping() * dt : 0.0f); // See: MotionProperties::ApplyForceTorqueAndDragInternal
 
@@ -1210,10 +1178,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyDihedralBendConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyDihedralBendConstraints");
-#endif
-
 		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
 
 		foreach (ref readonly SoftBodySharedSettings.DihedralBend b in CollectionsMarshal.AsSpan(mSettings.mDihedralBendConstraints)[(int)inStartIndex..(int)inEndIndex])
@@ -1306,10 +1270,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyVolumeConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyVolumeConstraints");
-#endif
-
 		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
 
 		// Satisfy volume constraints
@@ -1365,10 +1325,6 @@ public class SoftBodyMotionProperties : MotionProperties
 		// Early out if nothing to do
 		if (mSettings.mSkinnedConstraints.Count == 0 || !mEnableSkinConstraints)
 			return;
-
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplySkinConstraints");
-#endif
 
 		// We're going to iterate multiple times over the skin constraints, update the skinned position accordingly.
 		// If we don't do this, the simulation will see a big jump and the first iteration will cause a big velocity change in the system.
@@ -1431,10 +1387,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyEdgeConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyEdgeConstraints");
-#endif
-
 		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
 
 		// Satisfy edge constraints
@@ -1466,10 +1418,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyRodStretchShearConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyRodStretchShearConstraints");
-#endif
-
 		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
 
 		Span<RodState> rod_states = CollectionsMarshal.AsSpan(mRodStates);
@@ -1506,10 +1454,6 @@ public class SoftBodyMotionProperties : MotionProperties
 
 	internal void ApplyRodBendTwistConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyRodBendTwistConstraints");
-#endif
-
 		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
 
 		List<SoftBodySharedSettings.RodStretchShear> rods = mSettings.mRodStretchShearConstraints;
@@ -1553,10 +1497,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyLRAConstraints(uint inStartIndex, uint inEndIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyLRAConstraints");
-#endif
-
 		// Satisfy LRA constraints
 		Span<SoftBodyVertex> vertices = CollectionsMarshal.AsSpan(mVertices);
 		foreach (ref readonly SoftBodySharedSettings.LRA lra in CollectionsMarshal.AsSpan(mSettings.mLRAConstraints)[(int)inStartIndex..(int)inEndIndex])
@@ -1579,10 +1519,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void ApplyCollisionConstraintsAndUpdateVelocities(SoftBodyUpdateContext inContext)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ApplyCollisionConstraintsAndUpdateVelocities");
-#endif
-
 		float dt = inContext.mSubStepDeltaTime;
 		float restitution_threshold = -2.0f * inContext.mGravity.Length() * dt;
 		float vertex_radius = mVertexRadius;
@@ -1711,10 +1647,6 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal void UpdateSoftBodyState(SoftBodyUpdateContext ioContext, in PhysicsSettings inPhysicsSettings)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("UpdateSoftBodyState");
-#endif
-
 		// Contact callback
 		if (Volatile.Read(ref mNeedContactCallback) && ioContext.mContactListener != null)
 		{
@@ -1923,9 +1855,6 @@ public class SoftBodyMotionProperties : MotionProperties
 				if (num_groups_processed >= num_groups)
 				{
 					// Finish the iteration
-#if JPH_PROFILE_ENABLED
-					using var profile = new ProfileMeasurement("FinishIteration");
-#endif
 
 					// Process non-parallel group
 					ProcessGroup(ioContext, num_groups);

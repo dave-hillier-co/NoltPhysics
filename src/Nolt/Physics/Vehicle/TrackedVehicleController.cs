@@ -449,10 +449,6 @@ public class TrackedVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PostCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("PostCollide");
-#endif
-
 		Wheels wheels = mConstraint.GetWheels();
 
 		// Update wheel angle, do this before applying torque to the wheels (as friction will slow them down again)

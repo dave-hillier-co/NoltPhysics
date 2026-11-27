@@ -495,10 +495,6 @@ public class WheeledVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PreCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("PreCollide");
-#endif
-
 		foreach (Wheel w_base in mConstraint.GetWheels())
 		{
 			WheelWV w = (WheelWV)w_base;
@@ -534,10 +530,6 @@ public class WheeledVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PostCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("PostCollide");
-#endif
-
 		// Remember old RPM so we can detect if we're increasing or decreasing
 		float old_engine_rpm = mEngine.GetCurrentRPM();
 

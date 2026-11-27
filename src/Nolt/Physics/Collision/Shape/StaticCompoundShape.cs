@@ -382,10 +382,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		CastRay_Visitor visitor = new CastRay_Visitor(inRay, this, inSubShapeIDCreator, ref ioHit);
 		WalkTree(ref visitor);
 		return visitor.mReturnValue;
@@ -498,10 +494,6 @@ public class StaticCompoundShape : CompoundShape
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
 
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		CastRay_Visitor_2 visitor = new CastRay_Visitor_2(inRay, inRayCastSettings, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		WalkTree(ref visitor);
 	}
@@ -593,10 +585,6 @@ public class StaticCompoundShape : CompoundShape
 	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
 		inShapeFilter ??= new ShapeFilter();
-
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollidePoint");
-#endif
 
 		CollidePoint_Visitor visitor = new CollidePoint_Visitor(inPoint, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
 		WalkTree(ref visitor);
@@ -706,10 +694,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollectTransformedShapes");
-#endif
-
 		// Test shape filter
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
 			return;
@@ -723,10 +707,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	public override int GetIntersectingSubShapes(in AABox inBox, Span<uint> outSubShapeIndices)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetIntersectingSubShapes");
-#endif
-
 		GetIntersectingSubShapesVisitorSC<AABox> visitor = new GetIntersectingSubShapesVisitorSC<AABox>(inBox, outSubShapeIndices);
 		WalkTree(ref visitor);
 		return visitor.GetNumResults();
@@ -737,10 +717,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	public override int GetIntersectingSubShapes(in OrientedBox inBox, Span<uint> outSubShapeIndices)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetIntersectingSubShapes");
-#endif
-
 		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new GetIntersectingSubShapesVisitorSC<OrientedBox>(inBox, outSubShapeIndices);
 		WalkTree(ref visitor);
 		return visitor.GetNumResults();
@@ -1081,10 +1057,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideCompoundVsShape");
-#endif
-
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape1 = (StaticCompoundShape)inShape1;
 
@@ -1204,10 +1176,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideShapeVsCompound");
-#endif
-
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape2 = (StaticCompoundShape)inShape2;
 
@@ -1340,10 +1308,6 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastShapeVsCompound");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape = (StaticCompoundShape)inShape;
 

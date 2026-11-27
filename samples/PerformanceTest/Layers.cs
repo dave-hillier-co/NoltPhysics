@@ -67,23 +67,6 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-#if JPH_PROFILE_ENABLED
-	public override string GetBroadPhaseLayerName(BroadPhaseLayer inLayer)
-	{
-		// The source switch uses BroadPhaseLayers members as case labels; C# case labels must be constants,
-		// so the same cases are written as an if chain comparing the same values.
-		if ((uint8)inLayer == (uint8)BroadPhaseLayers.NON_MOVING)
-			return "NON_MOVING";
-		else if ((uint8)inLayer == (uint8)BroadPhaseLayers.MOVING)
-			return "MOVING";
-		else
-		{
-			Assert(false);
-			return "INVALID";
-		}
-	}
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 	private BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 

@@ -47,11 +47,7 @@ public static partial class JPH
 #endif
 	private const int JPH_VERSION_FEATURE_BIT_2 = 1;
 	private const int JPH_VERSION_FEATURE_BIT_3 = 0;
-#if JPH_PROFILE_ENABLED
-	private const int JPH_VERSION_FEATURE_BIT_4 = 1;
-#else
 	private const int JPH_VERSION_FEATURE_BIT_4 = 0;
-#endif
 	private const int JPH_VERSION_FEATURE_BIT_5 = 0;
 #if JPH_DEBUG_RENDERER
 	private const int JPH_VERSION_FEATURE_BIT_6 = 1;

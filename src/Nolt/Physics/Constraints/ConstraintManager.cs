@@ -103,10 +103,6 @@ public class ConstraintManager
 	/// </summary>
 	public void GetActiveConstraints(uint32 inStartConstraintIdx, uint32 inEndConstraintIdx, Span<Constraint> outActiveConstraints, out uint32 outNumActiveConstraints)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetActiveConstraints");
-#endif
-
 		JPH.Assert(inEndConstraintIdx <= (uint32)mConstraints.Count);
 
 		uint32 num_active_constraints = 0;
@@ -130,10 +126,6 @@ public class ConstraintManager
 	/// </summary>
 	public static void sBuildIslands(Span<Constraint> inActiveConstraints, ref IslandBuilder ioBuilder, BodyManager inBodyManager)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sBuildIslands");
-#endif
-
 		for (uint32 constraint_idx = 0; constraint_idx < (uint32)inActiveConstraints.Length; ++constraint_idx)
 		{
 			Constraint c = inActiveConstraints[(int)constraint_idx];
@@ -146,10 +138,6 @@ public class ConstraintManager
 	/// </summary>
 	public static void sSortConstraints(Span<Constraint> inActiveConstraints, Span<uint> inConstraintIdxBegin)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sSortConstraints");
-#endif
-
 		QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, new SortConstraints_Less(inActiveConstraints));
 	}
 
@@ -158,10 +146,6 @@ public class ConstraintManager
 	/// </summary>
 	public static void sSetupVelocityConstraints(Span<Constraint> inActiveConstraints, float inDeltaTime)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sSetupVelocityConstraints");
-#endif
-
 		for (int c = 0, c_end = inActiveConstraints.Length; c < c_end; ++c)
 			inActiveConstraints[c].SetupVelocityConstraint(inDeltaTime);
 	}
@@ -172,10 +156,6 @@ public class ConstraintManager
 	public static void sWarmStartVelocityConstraints<ConstraintCallback>(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inWarmStartImpulseRatio, ref ConstraintCallback ioCallback)
 		where ConstraintCallback : struct, IConstraintCallback
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sWarmStartVelocityConstraints");
-#endif
-
 		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
 		{
 			Constraint c = inActiveConstraints[(int)inConstraintIdxBegin[constraint_idx]];
@@ -190,10 +170,6 @@ public class ConstraintManager
 	/// </summary>
 	public static bool sSolveVelocityConstraints(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inDeltaTime)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sSolveVelocityConstraints");
-#endif
-
 		bool any_impulse_applied = false;
 
 		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
@@ -210,10 +186,6 @@ public class ConstraintManager
 	/// </summary>
 	public static bool sSolvePositionConstraints(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inDeltaTime, float inBaumgarte)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sSolvePositionConstraints");
-#endif
-
 		bool any_impulse_applied = false;
 
 		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
@@ -231,10 +203,6 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraints(DebugRenderer inRenderer)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawConstraints");
-#endif
-
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)
@@ -246,10 +214,6 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraintLimits(DebugRenderer inRenderer)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawConstraintLimits");
-#endif
-
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)
@@ -261,10 +225,6 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraintReferenceFrame(DebugRenderer inRenderer)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawConstraintReferenceFrame");
-#endif
-
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)

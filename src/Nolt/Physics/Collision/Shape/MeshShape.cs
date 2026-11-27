@@ -618,10 +618,6 @@ public sealed class MeshShape : Shape
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		CastRay_Visitor visitor = new CastRay_Visitor(ref ioHit);
 		visitor.mRayOrigin = inRay.mOrigin;
 		visitor.mRayDirection = inRay.mDirection;
@@ -695,10 +691,6 @@ public sealed class MeshShape : Shape
 	// See Shape::CastRay
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		// Test shape filter
 		inShapeFilter ??= new ShapeFilter();
 		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
@@ -874,10 +866,6 @@ public sealed class MeshShape : Shape
 	// See: Shape::CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideSoftBodyVertices");
-#endif
-
 		CollideSoftBodyVertices_Visitor visitor = new CollideSoftBodyVertices_Visitor(inCenterOfMassTransform, inScale);
 
 		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
@@ -1755,10 +1743,6 @@ public sealed class MeshShape : Shape
 
 	private static void sCollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideConvexVsMesh");
-#endif
-
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
@@ -1979,10 +1963,6 @@ public sealed class MeshShape : Shape
 
 	private static void sCollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCollideSphereVsMesh");
-#endif
-
 		// Get the shapes
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
@@ -2194,10 +2174,6 @@ public sealed class MeshShape : Shape
 
 	private static void sCastConvexVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastConvexVsMesh");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
 		MeshShape shape = (MeshShape)inShape;
 
@@ -2516,10 +2492,6 @@ public sealed class MeshShape : Shape
 
 	private static void sCastSphereVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("sCastSphereVsMesh");
-#endif
-
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
 		MeshShape shape = (MeshShape)inShape;
 

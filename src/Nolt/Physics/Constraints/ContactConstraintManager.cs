@@ -363,10 +363,6 @@ public class ContactConstraintManager : IDisposable
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public unsafe void AddContactConstraint(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPair, Body inBody1, Body inBody2, in ContactManifold inManifold)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("AddContactConstraint");
-#endif
-
 		JPH.Assert(inManifold.mWorldSpaceNormal.IsNormalized());
 
 		// Swap bodies so that body 1 id < body 2 id
@@ -403,10 +399,6 @@ public class ContactConstraintManager : IDisposable
 	/// </summary>
 	public void FinalizeContactCacheAndCallContactPointRemovedCallbacks(uint inExpectedNumBodyPairs, uint inExpectedNumManifolds)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("FinalizeContactCacheAndCallContactPointRemovedCallbacks");
-#endif
-
 #if JPH_ENABLE_ASSERTS
 		// Mark cache as finalized
 		ref ManifoldCache old_write_cache = ref mCache[mCacheWriteIdx];
@@ -475,10 +467,6 @@ public class ContactConstraintManager : IDisposable
 	/// </summary>
 	public unsafe void SortContacts(Span<uint32> ioConstraintOffsetBegin)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SortContacts");
-#endif
-
 		QuickSort(ioConstraintOffsetBegin, 0, ioConstraintOffsetBegin.Length, new SortContacts_Less(mConstraints));
 	}
 
@@ -513,10 +501,6 @@ public class ContactConstraintManager : IDisposable
 
 	public unsafe void WarmStartVelocityConstraints<MotionPropertiesCallback>(ReadOnlySpan<uint32> inConstraintOffsetBegin, float inWarmStartImpulseRatio, ref MotionPropertiesCallback ioCallback) where MotionPropertiesCallback : struct, IMotionPropertiesCallback
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("WarmStartVelocityConstraints");
-#endif
-
 		if (inConstraintOffsetBegin.Length <= 0)
 			return;
 
@@ -599,10 +583,6 @@ public class ContactConstraintManager : IDisposable
 
 	public unsafe bool SolveVelocityConstraints(ReadOnlySpan<uint32> inConstraintOffsetBegin)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SolveVelocityConstraints");
-#endif
-
 		if (inConstraintOffsetBegin.Length <= 0)
 			return false;
 
@@ -707,10 +687,6 @@ public class ContactConstraintManager : IDisposable
 
 	public unsafe bool SolvePositionConstraints(ReadOnlySpan<uint32> inConstraintOffsetBegin)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("SolvePositionConstraints");
-#endif
-
 		if (inConstraintOffsetBegin.Length <= 0)
 			return false;
 
@@ -1141,10 +1117,6 @@ public class ContactConstraintManager : IDisposable
 		/// </summary>
 		public void Clear()
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("Clear");
-#endif
-
 			mCachedManifolds.Clear();
 			mCachedBodyPairs.Clear();
 			mAllocator.Clear();
@@ -1310,10 +1282,6 @@ public class ContactConstraintManager : IDisposable
 
 		public unsafe void ContactPointRemovedCallbacks(ContactListener inListener)
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("ContactPointRemovedCallbacks");
-#endif
-
 			foreach (ref LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue kv in mCachedManifolds)
 				if ((Volatile.Read(ref kv.GetValue().mFlags) & (uint16)CachedManifold.EFlags.ContactPersisted) == 0)
 					inListener.OnContactRemoved(kv.GetKey());
@@ -2100,10 +2068,6 @@ public class ContactConstraintManager : IDisposable
 		Span<Vec3> r1 = stackalloc Vec3[MaxContactPoints], r2 = stackalloc Vec3[MaxContactPoints];
 		do
 		{
-#if JPH_PROFILE_ENABLED
-			using var profile = new ProfileMeasurement("Add Constraint From Cached Manifold");
-#endif
-
 			// Find the existing manifold
 			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* input_kv = mCache[mReadCache].FromHandle(input_handle);
 			SubShapeIDPair input_key = input_kv->GetKey();

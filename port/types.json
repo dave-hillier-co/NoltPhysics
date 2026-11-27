@@ -380,7 +380,7 @@
   "std::istream, std::ostream, file and string streams": {
    "source": [],
    "target": "System.IO.Stream for binary data; System.IO.TextReader and TextWriter for text; StringBuilder for string streams",
-   "why": "Used by StreamWrapper, the object stream readers and writers, and the profiler dump.",
+   "why": "Used by StreamWrapper and the object stream readers and writers.",
    "members": {
     "read": "stream.ReadExactly(span)",
     "write": "stream.Write(span)",

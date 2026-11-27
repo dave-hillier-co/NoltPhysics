@@ -73,10 +73,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawWireBox(in AABox inBox, ColorArg inColor)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawWireBox");
-#endif
-
 		// 8 vertices
 		RVec3 v1 = new RVec3((Real)inBox.mMin.GetX(), (Real)inBox.mMin.GetY(), (Real)inBox.mMin.GetZ());
 		RVec3 v2 = new RVec3((Real)inBox.mMin.GetX(), (Real)inBox.mMin.GetY(), (Real)inBox.mMax.GetZ());
@@ -104,10 +100,6 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawWireBox(in OrientedBox inBox, ColorArg inColor)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawWireBox");
-#endif
-
 		// 8 vertices
 		RVec3 v1 = inBox.mOrientation * new Vec3(-inBox.mHalfExtents.GetX(), -inBox.mHalfExtents.GetY(), -inBox.mHalfExtents.GetZ());
 		RVec3 v2 = inBox.mOrientation * new Vec3(-inBox.mHalfExtents.GetX(), -inBox.mHalfExtents.GetY(), inBox.mHalfExtents.GetZ());
@@ -135,10 +127,6 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawWireBox(RMat44Arg inMatrix, in AABox inBox, ColorArg inColor)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawWireBox");
-#endif
-
 		// 8 vertices
 		RVec3 v1 = inMatrix * new Vec3(inBox.mMin.GetX(), inBox.mMin.GetY(), inBox.mMin.GetZ());
 		RVec3 v2 = inMatrix * new Vec3(inBox.mMin.GetX(), inBox.mMin.GetY(), inBox.mMax.GetZ());
@@ -169,10 +157,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawMarker(RVec3Arg inPosition, ColorArg inColor, float inSize)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawMarker");
-#endif
-
 		Vec3 dx = new Vec3(inSize, 0, 0);
 		Vec3 dy = new Vec3(0, inSize, 0);
 		Vec3 dz = new Vec3(0, 0, inSize);
@@ -186,10 +170,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawArrow(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor, float inSize)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawArrow");
-#endif
-
 		// Draw base line
 		DrawLine(inFrom, inTo, inColor);
 
@@ -213,10 +193,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCoordinateSystem(RMat44Arg inTransform, float inSize = 1.0f)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawCoordinateSystem");
-#endif
-
 		DrawArrow(inTransform.GetTranslation(), inTransform * new Vec3(inSize, 0, 0), Color.sRed, 0.1f * inSize);
 		DrawArrow(inTransform.GetTranslation(), inTransform * new Vec3(0, inSize, 0), Color.sGreen, 0.1f * inSize);
 		DrawArrow(inTransform.GetTranslation(), inTransform * new Vec3(0, 0, inSize), Color.sBlue, 0.1f * inSize);
@@ -257,10 +233,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawWireTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawWireTriangle");
-#endif
-
 		DrawLine(inV1, inV2, inColor);
 		DrawLine(inV2, inV3, inColor);
 		DrawLine(inV3, inV1, inColor);
@@ -287,10 +259,6 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawWireUnitSphere(RMat44Arg inMatrix, ColorArg inColor, int inLevel = 3)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawWireUnitSphere");
-#endif
-
 		DrawWireUnitSphereRecursive(inMatrix, inColor, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), inLevel);
 		DrawWireUnitSphereRecursive(inMatrix, inColor, -Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), inLevel);
 		DrawWireUnitSphereRecursive(inMatrix, inColor, Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), inLevel);
@@ -341,10 +309,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawBox(in AABox inBox, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawBox");
-#endif
-
 		RMat44 m = RMat44.sScale(Vec3.sMax(inBox.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation((RVec3)inBox.GetCenter());
 		DrawGeometry(m, inColor, mBox, ECullMode.CullBackFace, inCastShadow, inDrawMode);
@@ -352,10 +316,6 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawBox(RMat44Arg inMatrix, in AABox inBox, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawBox");
-#endif
-
 		Mat44 m = Mat44.sScale(Vec3.sMax(inBox.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation(inBox.GetCenter());
 		DrawGeometry(inMatrix * m, inColor, mBox, ECullMode.CullBackFace, inCastShadow, inDrawMode);
@@ -366,10 +326,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawSphere(RVec3Arg inCenter, float inRadius, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawSphere");
-#endif
-
 		RMat44 matrix = RMat44.sTranslation(inCenter) * Mat44.sScale(inRadius);
 
 		DrawUnitSphere(matrix, inColor, inCastShadow, inDrawMode);
@@ -377,10 +333,6 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawUnitSphere(RMat44Arg inMatrix, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawUnitSphere");
-#endif
-
 		DrawGeometry(inMatrix, inColor, mSphere, ECullMode.CullBackFace, inCastShadow, inDrawMode);
 	}
 
@@ -390,10 +342,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCapsule(RMat44Arg inMatrix, float inHalfHeightOfCylinder, float inRadius, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawCapsule");
-#endif
-
 		Mat44 scale_matrix = Mat44.sScale(inRadius);
 
 		// Calculate world space bounding box
@@ -420,10 +368,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCylinder(RMat44Arg inMatrix, float inHalfHeight, float inRadius, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawCylinder");
-#endif
-
 		Mat44 local_transform = new Mat44(new Vec4(inRadius, 0, 0, 0), new Vec4(0, inHalfHeight, 0, 0), new Vec4(0, 0, inRadius, 0), new Vec4(0, 0, 0, 1));
 		RMat44 transform = inMatrix * local_transform;
 
@@ -443,10 +387,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawOpenCone(RVec3Arg inTop, Vec3Arg inAxis, Vec3Arg inPerpendicular, float inHalfAngle, float inLength, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawOpenCone");
-#endif
-
 		JPH.Assert(inAxis.IsNormalized(1.0e-4f));
 		JPH.Assert(inPerpendicular.IsNormalized(1.0e-4f));
 		JPH.Assert(MathF.Abs(inPerpendicular.Dot(inAxis)) < 1.0e-4f);
@@ -474,10 +414,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawSwingConeLimits(RMat44Arg inMatrix, float inSwingYHalfAngle, float inSwingZHalfAngle, float inEdgeLength, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawSwingConeLimits");
-#endif
-
 		// Assert sane input
 		JPH.Assert(inSwingYHalfAngle >= 0.0f && inSwingYHalfAngle <= JPH_PI);
 		JPH.Assert(inSwingZHalfAngle >= 0.0f && inSwingZHalfAngle <= JPH_PI);
@@ -571,10 +507,6 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawSwingPyramidLimits(RMat44Arg inMatrix, float inMinSwingYAngle, float inMaxSwingYAngle, float inMinSwingZAngle, float inMaxSwingZAngle, float inEdgeLength, ColorArg inColor, ECastShadow inCastShadow = ECastShadow.On, EDrawMode inDrawMode = EDrawMode.Solid)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawSwingPyramidLimits");
-#endif
-
 		// Assert sane input
 		JPH.Assert(inMinSwingYAngle <= inMaxSwingYAngle && inMinSwingZAngle <= inMaxSwingZAngle);
 		JPH.Assert(inEdgeLength > 0.0f);
@@ -637,10 +569,6 @@ public abstract class DebugRenderer : IDisposable
 	{
 		if (inMinAngle >= inMaxAngle)
 			return;
-
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("DrawPie");
-#endif
 
 		JPH.Assert(inAxis.IsNormalized(1.0e-4f));
 		JPH.Assert(inNormal.IsNormalized(1.0e-4f));
@@ -911,10 +839,6 @@ public abstract class DebugRenderer : IDisposable
 	public RefTargetVirtual CreateTriangleBatch(List<Vertex> inVertices, List<uint32> inIndices) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(inVertices), CollectionsMarshal.AsSpan(inIndices)); }
 	public RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Float3> inVertices, ReadOnlySpan<IndexedTriangleNoMaterial> inTriangles)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CreateTriangleBatch");
-#endif
-
 		List<Vertex> vertices = new List<Vertex>();
 
 		// Create render vertices
@@ -955,10 +879,6 @@ public abstract class DebugRenderer : IDisposable
 	// using SupportFunction = function<Vec3 (Vec3Arg inDirection)>;
 	public RefTargetVirtual CreateTriangleBatchForConvex(Func<Vec3Arg, Vec3> inGetSupport, int inLevel, ref AABox outBounds /* = nullptr */)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CreateTriangleBatchForConvex");
-#endif
-
 		List<Vertex> vertices = new List<Vertex>();
 		List<uint32> indices = new List<uint32>();
 		Create8thSphere(ref indices, ref vertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), inGetSupport, inLevel);

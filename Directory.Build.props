@@ -19,7 +19,6 @@
 	<PropertyGroup>
 		<JoltAsserts Condition="'$(JoltAsserts)' == ''">true</JoltAsserts>
 		<JoltDebugRenderer Condition="'$(JoltDebugRenderer)' == ''">true</JoltDebugRenderer>
-		<JoltProfile Condition="'$(JoltProfile)' == ''">false</JoltProfile>
 		<JoltDoublePrecision Condition="'$(JoltDoublePrecision)' == ''">false</JoltDoublePrecision>
 	</PropertyGroup>
 
@@ -28,9 +27,6 @@
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(JoltDebugRenderer)' == 'true'">
 		<DefineConstants>$(DefineConstants);JPH_DEBUG_RENDERER</DefineConstants>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(JoltProfile)' == 'true'">
-		<DefineConstants>$(DefineConstants);JPH_PROFILE_ENABLED</DefineConstants>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(JoltDoublePrecision)' == 'true'">
 		<DefineConstants>$(DefineConstants);JPH_DOUBLE_PRECISION</DefineConstants>

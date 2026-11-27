@@ -584,10 +584,6 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void GetActiveBodies(EBodyType inType, ref BodyIDVector outBodyIDs)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetActiveBodies");
-#endif
-
 		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
@@ -648,10 +644,6 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void GetBodyIDs(ref BodyIDVector outBodies)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetBodyIDs");
-#endif
-
 		using var @lock = new UniqueLock<Lock>(mBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
@@ -1123,10 +1115,6 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void Draw(in DrawSettings inDrawSettings, in PhysicsSettings inPhysicsSettings, DebugRenderer inRenderer, BodyDrawFilter? inBodyFilter = null)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Draw");
-#endif
-
 		LockAllBodies();
 
 		foreach (Body body in mBodies)

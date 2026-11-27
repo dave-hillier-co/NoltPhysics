@@ -318,12 +318,6 @@ public class QuadTree : IDisposable
 		mAllocator.DestructObjectBatch(ref free_batch);
 	}
 
-#if JPH_PROFILE_ENABLED
-	/// <summary>Name of the tree for debugging purposes</summary>
-	public void SetName(string inName) { mName = inName; }
-	public string GetName() { return mName; }
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 	/// <summary>Check if there is anything in the tree</summary>
 	public bool HasBodies() { return Volatile.Read(ref mNumBodies) != 0; }
 
@@ -1734,10 +1728,6 @@ public class QuadTree : IDisposable
 	/// </summary>
 	private void ValidateTree(BodyVector inBodies, List<Tracking> inTracking, uint32 inNodeIndex, uint32 inNumExpectedBodies)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("ValidateTree");
-#endif
-
 		// Root should be valid
 		JPH.Assert(inNodeIndex != cInvalidNodeIndex);
 
@@ -1932,8 +1922,4 @@ public class QuadTree : IDisposable
 
 	}
 
-#if JPH_PROFILE_ENABLED
-	/// <summary>Name of this tree for debugging purposes</summary>
-	private string mName = "Layer";
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 }

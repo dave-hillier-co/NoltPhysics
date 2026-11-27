@@ -69,7 +69,6 @@ public static class Program
 		int specified_threads = -1;
 		uint max_iterations = 500;
 		bool disable_sleep = false;
-		bool enable_profiler = false;
 #if JPH_DEBUG_RENDERER
 		bool enable_debug_renderer = false;
 #endif // JPH_DEBUG_RENDERER
@@ -142,10 +141,6 @@ public static class Program
 			{
 				disable_sleep = true;
 			}
-			else if (string.CompareOrdinal(arg, "-p") == 0)
-			{
-				enable_profiler = true;
-			}
 		#if JPH_DEBUG_RENDERER
 			else if (string.CompareOrdinal(arg, "-r") == 0)
 			{
@@ -182,7 +177,6 @@ public static class Program
 					  "-q=<quality>: Test only with specified quality (Discrete, LinearCast)\n" +
 					  "-t=<num threads>: Test only with N threads (default is to iterate over 1 .. num hardware threads)\n" +
 					  "-t=max: Test with the number of threads available on the system\n" +
-					  "-p: Write out profiles\n" +
 					  "-r: Record debug renderer output for JoltViewer\n" +
 					  "-f: Record per frame timings\n" +
 					  "-no_sleep: Disable sleeping\n" +
@@ -264,12 +258,6 @@ public static class Program
 
 		// Create class that filters object vs object layers
 		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new ObjectLayerPairFilterImpl();
-
-		// Start profiling this program
-#if JPH_PROFILE_ENABLED
-		Profiler.sInstance = new Profiler();
-		if (Profiler.sInstance != null) ProfileThread.sSetInstance(new ProfileThread("Main"));
-#endif
 
 		// Start the determinism log
 
@@ -357,10 +345,6 @@ public static class Program
 					// Step the world for a fixed amount of iterations
 					for (uint iterations = 0; iterations < max_iterations; ++iterations)
 					{
-					#if JPH_PROFILE_ENABLED
-						Profiler.sInstance.NextFrame();
-					#endif
-
 						// Start measuring
 						long clock_start = System.Diagnostics.Stopwatch.GetTimestamp();
 
@@ -390,14 +374,6 @@ public static class Program
 						// Record time taken this iteration
 						if (enable_per_frame_recording)
 							per_frame_file.WriteLine(iterations.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", " + (1.0e-6 * (duration.Ticks * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture));
-
-						// Dump profile information every 100 iterations
-						if (enable_profiler && iterations % 100 == 0)
-						{
-						#if JPH_PROFILE_ENABLED
-							Profiler.sInstance.Dump(tag + "_it" + ConvertToString(iterations));
-						#endif
-						}
 
 						if (record_state)
 						{
@@ -479,12 +455,6 @@ public static class Program
 		Factory.sInstance = null;
 
 		// End the determinism log
-
-		// End profiling this program
-#if JPH_PROFILE_ENABLED
-		ProfileThread.sSetInstance(null);
-		Profiler.sInstance = null;
-#endif
 
 		return 0;
 	}

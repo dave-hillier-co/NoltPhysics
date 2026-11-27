@@ -15,9 +15,6 @@ public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 	{
 		mNumBroadPhaseLayers = inNumBroadPhaseLayers;
 		mObjectToBroadPhase.Resize((int)inNumObjectLayers, new BroadPhaseLayer(0));
-#if JPH_PROFILE_ENABLED
-		mBroadPhaseLayerNames.Resize((int)inNumBroadPhaseLayers, "Undefined");
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 	}
 
 	public void MapObjectToBroadPhaseLayer(ObjectLayer inObjectLayer, BroadPhaseLayer inBroadPhaseLayer)
@@ -36,21 +33,6 @@ public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 		return mObjectToBroadPhase[inLayer];
 	}
 
-#if JPH_PROFILE_ENABLED
-	public void SetBroadPhaseLayerName(BroadPhaseLayer inLayer, string inName)
-	{
-		mBroadPhaseLayerNames[(uint8)inLayer] = inName;
-	}
-
-	public override string GetBroadPhaseLayerName(BroadPhaseLayer inLayer)
-	{
-		return mBroadPhaseLayerNames[(uint8)inLayer];
-	}
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
-
 	private uint mNumBroadPhaseLayers;
 	private List<BroadPhaseLayer> mObjectToBroadPhase = new List<BroadPhaseLayer>();
-#if JPH_PROFILE_ENABLED
-	private List<string> mBroadPhaseLayerNames = new List<string>();
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 }

@@ -57,19 +57,11 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			mLayers[l] = new QuadTree();
 			mLayers[l].Init(mAllocator);
 
-#if JPH_PROFILE_ENABLED
-			// Set the name of the layer
-			mLayers[l].SetName(inLayerInterface.GetBroadPhaseLayerName(new BroadPhaseLayer((uint8)l)));
-#endif // JPH_EXTERNAL_PROFILE || JPH_PROFILE_ENABLED
 		}
 	}
 
 	public override void FrameSync()
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("FrameSync");
-#endif
-
 		// Take a unique lock on the old query lock so that we know no one is using the old nodes anymore.
 		// Note that nothing should be locked at this point to avoid risking a lock inversion deadlock.
 		// Note that in other places where we lock this mutex we don't use SharedLock to detect lock inversions. As long as
@@ -86,10 +78,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void Optimize()
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("Optimize");
-#endif
-
 		// Free the previous tree so we can create a new optimized tree
 		FrameSync();
 
@@ -185,10 +173,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override object? AddBodiesPrepare(Span<BodyID> ioBodies)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("AddBodiesPrepare");
-#endif
-
 		if (ioBodies.Length <= 0)
 			return null;
 
@@ -241,10 +225,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? inAddState)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("AddBodiesFinalize");
-#endif
-
 		if (ioBodies.Length <= 0)
 		{
 			JPH.Assert(inAddState == null);
@@ -287,10 +267,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void AddBodiesAbort(Span<BodyID> ioBodies, object? inAddState)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("AddBodiesAbort");
-#endif
-
 		if (ioBodies.Length <= 0)
 		{
 			JPH.Assert(inAddState == null);
@@ -333,10 +309,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void RemoveBodies(Span<BodyID> ioBodies)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("RemoveBodies");
-#endif
-
 		if (ioBodies.Length <= 0)
 			return;
 
@@ -387,10 +359,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void NotifyBodiesAABBChanged(Span<BodyID> ioBodies, bool inTakeLock)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("NotifyBodiesAABBChanged");
-#endif
-
 		if (ioBodies.Length <= 0)
 			return;
 
@@ -438,10 +406,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void NotifyBodiesLayerChanged(Span<BodyID> ioBodies)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("NotifyBodiesLayerChanged");
-#endif
-
 		int inNumber = ioBodies.Length;
 		if (inNumber <= 0)
 			return;
@@ -478,10 +442,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastRay");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
@@ -493,9 +453,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CastRay(inRay, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -505,10 +462,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CollideAABox(in AABox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideAABox");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
@@ -520,9 +473,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CollideAABox(inBox, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -532,10 +482,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideSphere");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
@@ -547,9 +493,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CollideSphere(inCenter, inRadius, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -559,10 +502,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollidePoint");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
@@ -574,9 +513,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CollidePoint(inPoint, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -586,10 +522,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CollideOrientedBox(in OrientedBox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CollideOrientedBox");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
@@ -601,9 +533,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CollideOrientedBox(inBox, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -613,10 +542,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void CastAABoxNoLock(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("CastAABoxNoLock");
-#endif
-
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
 		// Loop over all layers and test the ones that could hit
@@ -625,9 +550,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			QuadTree tree = mLayers[l];
 			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-#if JPH_PROFILE_ENABLED
-				using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 				tree.CastAABox(inBox, ioCollector, inObjectLayerFilter, mTracking);
 				if (ioCollector.ShouldEarlyOut())
 					break;
@@ -645,10 +567,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 	public override void FindCollidingPairs(Span<BodyID> ioActiveBodies, float inSpeculativeContactDistance, ObjectVsBroadPhaseLayerFilter inObjectVsBroadPhaseLayerFilter, ObjectLayerPairFilter inObjectLayerPairFilter, ref BodyPairCollector ioPairCollector)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("FindCollidingPairs");
-#endif
-
 		BodyVector bodies = mBodyManager.GetBodies();
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -674,9 +592,6 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 				QuadTree tree = mLayers[l];
 				if (tree.HasBodies() && inObjectVsBroadPhaseLayerFilter.ShouldCollide(object_layer, new BroadPhaseLayer(l)))
 				{
-#if JPH_PROFILE_ENABLED
-					using var profile2 = new ProfileMeasurement(tree.GetName());
-#endif
 					tree.FindCollidingPairs(bodies, ioActiveBodies.Slice(b_start, (int)(b_mid - b_start)), inSpeculativeContactDistance, ioPairCollector, inObjectLayerPairFilter);
 				}
 			}

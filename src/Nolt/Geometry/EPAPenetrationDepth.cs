@@ -194,10 +194,6 @@ public struct EPAPenetrationDepth
 		outPointA = default;
 		outPointB = default;
 
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("GetPenetrationDepthStepEPA");
-#endif
-
 		// Check that the tolerance makes sense (smaller value than this will just result in needless iterations)
 		JPH.Assert(inTolerance >= FLT_EPSILON);
 

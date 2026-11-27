@@ -850,10 +850,6 @@ public class VehicleConstraint : Constraint, IDisposable
 	// See: PhysicsStepListener
 	public void OnStep(in PhysicsStepListenerContext inContext)
 	{
-#if JPH_PROFILE_ENABLED
-		using var profile = new ProfileMeasurement("OnStep");
-#endif
-
 		// Step only if we're in the broadphase
 		if (!mBody.IsInBroadPhase())
 			return;
