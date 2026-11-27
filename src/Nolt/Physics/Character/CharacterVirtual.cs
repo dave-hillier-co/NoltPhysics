@@ -2668,14 +2668,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		if (ts.mShape != null) // If body B has been removed between CastShape and GetTransformedShape, TransformedShape will be empty
 		{
 			// Fetch the face we're colliding with
-			StaticArray_32<Vec3> face = new StaticArray_32<Vec3>();
+			StaticArray<Vec3, Storage_32<Vec3>> face = new StaticArray<Vec3, Storage_32<Vec3>>();
 			ts.GetSupportingFace(outContact.mSubShapeIDB, -outContact.mContactNormal, base_offset, ref face);
 
 			if (face.Count >= 2)
 			{
 				// Inflate the colliding face by the character padding
-				PolygonConvexSupport<StaticArray_32<Vec3>> polygon = new PolygonConvexSupport<StaticArray_32<Vec3>>(face);
-				AddConvexRadius<PolygonConvexSupport<StaticArray_32<Vec3>>> add_cvx = new AddConvexRadius<PolygonConvexSupport<StaticArray_32<Vec3>>>(polygon, character_padding);
+				PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>> polygon = new PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>(face);
+				AddConvexRadius<PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>> add_cvx = new AddConvexRadius<PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>>(polygon, character_padding);
 
 				// Correct fraction to hit this inflated face instead of the inner shape
 				corrected = sCorrectFractionForCharacterPadding(mShape, start.GetRotation(), inDisplacement, Vec3.sOne(), ref add_cvx, ref outContact.mFraction);

@@ -69,7 +69,7 @@ public class ShapeTests
 			for (int i = 0; i < 100; ++i)
 			{
 				Vec3 direction = new Vec3(coordinate.Invoke(random), coordinate.Invoke(random), coordinate.Invoke(random)).NormalizedOr(Vec3.sAxisY());
-				StaticArray_32<Vec3> face = new StaticArray_32<Vec3>();
+				StaticArray<Vec3, Storage_32<Vec3>> face = new StaticArray<Vec3, Storage_32<Vec3>>();
 				shape.GetSupportingFace(new SubShapeID(), direction, Vec3.sOne(), Mat44.sIdentity(), ref face);
 
 				// The face should reach as far as the hull does

@@ -1076,7 +1076,7 @@ public class HeightFieldShapeTests
 				height_field.GetTriangle(inX, inY, inTriangle, out v0, out v1, out v2);
 
 				// Get the supporting face in local space
-				StaticArray_32<Vec3> face = new StaticArray_32<Vec3>();
+				StaticArray<Vec3, Storage_32<Vec3>> face = new StaticArray<Vec3, Storage_32<Vec3>>();
 				height_field.mShape.GetSupportingFace(sub_shape_id, Vec3.sAxisY(), Vec3.sOne(), Mat44.sIdentity(), ref face);
 				CHECK(face.Count == 3);
 				if (face.Count == 3)

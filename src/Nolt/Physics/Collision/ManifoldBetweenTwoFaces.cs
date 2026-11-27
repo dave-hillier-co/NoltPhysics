@@ -36,7 +36,7 @@ public static partial class JPH
 		const float cMinDistanceSq = 1.0e-6f; // 1 mm
 
 		ContactPoints projected = new ContactPoints();
-		StaticArray_64<float> penetration_depth_sq = new StaticArray_64<float>();
+		StaticArray<float, Storage_64<float>> penetration_depth_sq = new StaticArray<float, Storage_64<float>>();
 		for (uint i = 0; i < ioContactPointsOn1.size(); ++i)
 		{
 			// Project contact points on the plane through inCenterOfMass with normal inPenetrationAxis and center around the center of mass of body 1
@@ -104,7 +104,7 @@ public static partial class JPH
 			}
 
 		// Add points to array (in order so they form a polygon)
-		StaticArray_4<Vec3> points_to_keep_on_1 = new StaticArray_4<Vec3>(), points_to_keep_on_2 = new StaticArray_4<Vec3>();
+		StaticArray<Vec3, Storage_4<Vec3>> points_to_keep_on_1 = new StaticArray<Vec3, Storage_4<Vec3>>(), points_to_keep_on_2 = new StaticArray<Vec3, Storage_4<Vec3>>();
 		points_to_keep_on_1.push_back(ioContactPointsOn1[(int)point1]);
 		points_to_keep_on_2.push_back(ioContactPointsOn2[(int)point1]);
 		if (point3 != unchecked((uint)(-1)))
@@ -155,7 +155,7 @@ public static partial class JPH
 	/// @param inCenterOfMass Center of mass position of body 1
 #endif
 	/// </summary>
-	public static void ManifoldBetweenTwoFaces(Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inPenetrationAxis, float inMaxContactDistance, in StaticArray_32<Vec3> inShape1Face, in StaticArray_32<Vec3> inShape2Face, ref ContactPoints outContactPoints1, ref ContactPoints outContactPoints2
+	public static void ManifoldBetweenTwoFaces(Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inPenetrationAxis, float inMaxContactDistance, in StaticArray<Vec3, Storage_32<Vec3>> inShape1Face, in StaticArray<Vec3, Storage_32<Vec3>> inShape2Face, ref ContactPoints outContactPoints1, ref ContactPoints outContactPoints2
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg inCenterOfMass
 #endif
@@ -187,7 +187,7 @@ public static partial class JPH
 			&& (inShape1Face.size() < inShape2Face.size() ? inShape2Face.size() : inShape1Face.size()) >= 3)
 		{
 			// Swap the shapes if the 2nd face doesn't have enough vertices
-			StaticArray_32<Vec3> shape1_face, shape2_face;
+			StaticArray<Vec3, Storage_32<Vec3>> shape1_face, shape2_face;
 			ref ContactPoints contact_points1 = ref outContactPoints1;
 			ref ContactPoints contact_points2 = ref outContactPoints2;
 			Vec3 penetration_axis;
@@ -213,7 +213,7 @@ public static partial class JPH
 			Vec3 first_edge = shape1_face.at(1) - plane_origin;
 
 			Vec3 plane_normal;
-			StaticArray_32<Vec3> clipped_face = new StaticArray_32<Vec3>();
+			StaticArray<Vec3, Storage_32<Vec3>> clipped_face = new StaticArray<Vec3, Storage_32<Vec3>>();
 			if (shape1_face.size() >= 3)
 			{
 				// Clip the polygon of face 2 against that of 1
@@ -265,8 +265,8 @@ public static partial class JPH
 				DebugRenderer.sInstance.DrawWirePolygon(com, ref clipped_face, Color.sOrange);
 
 				// Draw supporting faces
-				StaticArray_32<Vec3> shape1_face_copy = inShape1Face;
-				StaticArray_32<Vec3> shape2_face_copy = inShape2Face;
+				StaticArray<Vec3, Storage_32<Vec3>> shape1_face_copy = inShape1Face;
+				StaticArray<Vec3, Storage_32<Vec3>> shape2_face_copy = inShape2Face;
 				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape1_face_copy, Color.sRed, 0.05f);
 				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape2_face_copy, Color.sGreen, 0.05f);
 

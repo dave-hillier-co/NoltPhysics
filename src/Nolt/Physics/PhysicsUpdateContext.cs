@@ -130,7 +130,7 @@ public class PhysicsUpdateContext : IDisposable
 		[UnscopedRef] public ref uint32 mActiveBodyReadIdx => ref mPaddedAtomics.mActiveBodyReadIdx;
 
 		/// <summary>Queues in which to put body pairs that need to be tested by the narrowphase</summary>
-		public StaticArray_cMaxConcurrency<BodyPairQueue> mBodyPairQueues;
+		public StaticArray<BodyPairQueue, Storage_32<BodyPairQueue>> mBodyPairQueues;
 
 		/// <summary>Amount of body pairs that we can queue per queue</summary>
 		public uint32 mMaxBodyPairsPerQueue;
@@ -204,17 +204,17 @@ public class PhysicsUpdateContext : IDisposable
 		/// <summary>Prepares the new tree in the background</summary>
 		public JobHandle mBroadPhasePrepare;
 		/// <summary>Listeners to notify of the beginning of a physics step</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mStepListeners;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mStepListeners;
 		/// <summary>Determine which constraints will be active during this step</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mDetermineActiveConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mDetermineActiveConstraints;
 		/// <summary>Update velocities of bodies with gravity</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mApplyGravity;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mApplyGravity;
 		/// <summary>Find all collisions between active bodies an the world</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mFindCollisions;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mFindCollisions;
 		/// <summary>Swap the newly built tree with the current tree</summary>
 		public JobHandle mUpdateBroadphaseFinalize;
 		/// <summary>Calculate properties for all constraints in the constraint manager</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mSetupVelocityConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mSetupVelocityConstraints;
 		/// <summary>Go over all constraints and assign the bodies they're attached to to an island</summary>
 		public JobHandle mBuildIslandsFromConstraints;
 		/// <summary>Finalize calculation simulation islands</summary>
@@ -222,25 +222,25 @@ public class PhysicsUpdateContext : IDisposable
 		/// <summary>Set the current island index on each body (not used by the simulation, only for drawing purposes)</summary>
 		public JobHandle mBodySetIslandIndex;
 		/// <summary>Solve the constraints in the velocity domain</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mSolveVelocityConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mSolveVelocityConstraints;
 		/// <summary>Setup integration of all body positions</summary>
 		public JobHandle mPreIntegrateVelocity;
 		/// <summary>Integrate all body positions</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mIntegrateVelocity;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mIntegrateVelocity;
 		/// <summary>Finalize integration of all body positions</summary>
 		public JobHandle mPostIntegrateVelocity;
 		/// <summary>Updates the positions and velocities for all bodies that need continuous collision detection</summary>
 		public JobHandle mResolveCCDContacts;
 		/// <summary>Solve all constraints in the position domain</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mSolvePositionConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mSolvePositionConstraints;
 		/// <summary>Calls the contact removed callbacks</summary>
 		public JobHandle mContactRemovedCallbacks;
 		/// <summary>Prepares updating the soft bodies</summary>
 		public JobHandle mSoftBodyPrepare;
 		/// <summary>Finds all colliding shapes for soft bodies</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mSoftBodyCollide;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mSoftBodyCollide;
 		/// <summary>Simulates all particles</summary>
-		public StaticArray_cMaxConcurrency<JobHandle> mSoftBodySimulate;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> mSoftBodySimulate;
 		/// <summary>Finalizes the soft body update</summary>
 		public JobHandle mSoftBodyFinalize;
 		/// <summary>Job that kicks the next step (empty for the last step)</summary>

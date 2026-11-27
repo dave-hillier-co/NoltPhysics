@@ -527,12 +527,12 @@ public abstract class ConvexShape : Shape
 	{
 		// Sample directions and map which faces belong to which directions
 		// using FaceToDirection = UnorderedMap<SupportingFace, Array<Vec3>>;
-		Dictionary<StaticArray_32<Vec3>, List<Vec3>> faces = new Dictionary<StaticArray_32<Vec3>, List<Vec3>>();
+		Dictionary<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> faces = new Dictionary<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>>();
 		foreach (Vec3 v in Vec3.sUnitSphere)
 		{
 			Vec3 direction = 0.05f * v;
 
-			StaticArray_32<Vec3> face = new StaticArray_32<Vec3>();
+			StaticArray<Vec3, Storage_32<Vec3>> face = new StaticArray<Vec3, Storage_32<Vec3>>();
 			GetSupportingFace(new SubShapeID(), direction, inScale, Mat44.sIdentity(), ref face);
 
 			if (face.Count != 0)
@@ -546,12 +546,12 @@ public abstract class ConvexShape : Shape
 
 		// Draw each face in a unique color and draw corresponding directions
 		int color_it = 0;
-		foreach (KeyValuePair<StaticArray_32<Vec3>, List<Vec3>> ftd in faces)
+		foreach (KeyValuePair<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> ftd in faces)
 		{
 			Color color = Color.sGetDistinctColor(color_it++);
 
 			// Create copy of face (key in map is read only)
-			StaticArray_32<Vec3> face = ftd.Key;
+			StaticArray<Vec3, Storage_32<Vec3>> face = ftd.Key;
 
 			// Displace the face a little bit forward so it is easier to see
 			Vec3 normal = face.Count >= 3 ? (face[2] - face[1]).Cross(face[0] - face[1]).NormalizedOr(Vec3.sZero()) : Vec3.sZero();
@@ -618,11 +618,11 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Vertex list that forms a unit sphere
 	/// </summary>
-	protected static readonly StaticArray_384<Vec3> sUnitSphereTriangles = ((Func<StaticArray_384<Vec3>>)(() =>
+	protected static readonly StaticArray<Vec3, Storage_384<Vec3>> sUnitSphereTriangles = ((Func<StaticArray<Vec3, Storage_384<Vec3>>>)(() =>
 	{
 		const int level = 2;
 
-		StaticArray_384<Vec3> verts = new StaticArray_384<Vec3>();
+		StaticArray<Vec3, Storage_384<Vec3>> verts = new StaticArray<Vec3, Storage_384<Vec3>>();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, level);
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, level);
 		return verts;

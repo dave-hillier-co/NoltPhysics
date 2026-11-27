@@ -161,7 +161,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray_32<Vec3> outVertices)
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		// Get the vertices of the plane
 		Span<Vec3> vertices = stackalloc Vec3[4];
@@ -668,7 +668,7 @@ public sealed class PlaneShape : Shape
 	}
 
 	// This is a version of GetSupportingFace that returns a face that is large enough to cover the shape we're colliding with but not as large as the regular GetSupportedFace to avoid numerical precision issues
-	private static void sGetSupportingFace(ConvexShape inShape, Vec3Arg inShapeCOM, in Plane inPlane, Mat44Arg inPlaneToWorld, ref StaticArray_32<Vec3> outPlaneFace)
+	private static void sGetSupportingFace(ConvexShape inShape, Vec3Arg inShapeCOM, in Plane inPlane, Mat44Arg inPlaneToWorld, ref StaticArray<Vec3, Storage_32<Vec3>> outPlaneFace)
 	{
 		// Project COM of shape onto plane
 		Plane world_plane = inPlane.GetTransformed(inPlaneToWorld);

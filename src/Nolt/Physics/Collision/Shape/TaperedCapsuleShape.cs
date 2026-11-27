@@ -260,7 +260,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray_32<Vec3> outVertices)
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(inScale));

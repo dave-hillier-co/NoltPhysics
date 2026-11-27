@@ -745,7 +745,7 @@ public class PhysicsSystem : IDisposable
 		// Build the list of jobs to wait for
 		JobSystem.Barrier barrier = context.mBarrier;
 		{
-			StaticArray_cMaxPhysicsJobs<JobHandle> handles = new StaticArray_cMaxPhysicsJobs<JobHandle>();
+			StaticArray<JobHandle, Storage_2048<JobHandle>> handles = new StaticArray<JobHandle, Storage_2048<JobHandle>>();
 			foreach (ref readonly PhysicsUpdateContext.Step step in CollectionsMarshal.AsSpan(context.mSteps))
 			{
 				if (step.mBroadPhasePrepare != null && step.mBroadPhasePrepare.IsValid())
@@ -2974,8 +2974,8 @@ public class PhysicsSystem : IDisposable
 		public Body mBody2;
 		public bool mValidateBodyPair = true;
 		// Perf: no initializer. The memory of a new object is zero, which is the empty state (size 0) the C++ default constructor gives;
-		// `= new StaticArray_32<...>()` would build a 67 KB temporary and copy it into the field.
-		public StaticArray_32<ProcessBodyPair_MyManifold> mManifolds;
+		// `= new StaticArray<..., Storage_32<...>>()` would build a 67 KB temporary and copy it into the field.
+		public StaticArray<ProcessBodyPair_MyManifold, Storage_32<ProcessBodyPair_MyManifold>> mManifolds;
 	}
 
 	// Create collector

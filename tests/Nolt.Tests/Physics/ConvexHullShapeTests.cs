@@ -125,8 +125,8 @@ public class ConvexHullShapeTests
 		foreach (Vec3 scale in new Vec3[] { Vec3.sOne(), new Vec3(2, 3, 0.5f), new Vec3(-2, 3, 0.5f) })
 			foreach (Vec3 direction in new Vec3[] { Vec3.sAxisX(), -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisY(), new Vec3(0.1f, 0.2f, 1.0f), new Vec3(0.1f, 0.2f, -1.0f) })
 			{
-				StaticArray_32<Vec3> hull_face = new StaticArray_32<Vec3>();
-				StaticArray_32<Vec3> box_face = new StaticArray_32<Vec3>();
+				StaticArray<Vec3, Storage_32<Vec3>> hull_face = new StaticArray<Vec3, Storage_32<Vec3>>();
+				StaticArray<Vec3, Storage_32<Vec3>> box_face = new StaticArray<Vec3, Storage_32<Vec3>>();
 				hull.GetSupportingFace(new SubShapeID(), direction, scale, cTransform, ref hull_face);
 				box.GetSupportingFace(new SubShapeID(), direction, scale, cTransform, ref box_face);
 

@@ -96,12 +96,12 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray_32<Vec3> mShape1Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> mShape1Face;
 
 	/// <summary>
 	/// Colliding face on shape 2 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray_32<Vec3> mShape2Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> mShape2Face;
 }
 
 /// <summary>

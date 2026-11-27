@@ -349,7 +349,7 @@ public struct TransformedShape
 	/// @param inBaseOffset The vertices will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM since floats are most accurate near the origin
 	/// @param outVertices Resulting face. Note the returned face can have a single point if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.
 	/// </summary>
-	public readonly void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, RVec3Arg inBaseOffset, ref StaticArray_32<Vec3> outVertices)
+	public readonly void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, RVec3Arg inBaseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		Mat44 com = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
 		mShape.GetSupportingFace(MakeSubShapeIDRelativeToShape(inSubShapeID), com.Multiply3x3Transposed(inDirection), GetShapeScale(), com, ref outVertices);

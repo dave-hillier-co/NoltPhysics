@@ -56,7 +56,7 @@
   "unit": "Jolt/Physics/Constraints/ConstraintManager"
  },
  "ContactPoints": {
-  "type": "Nolt.StaticArray_64<Nolt.Vec3>",
+  "type": "Nolt.StaticArray<Nolt.Vec3, Nolt.Storage_64<Nolt.Vec3>>",
   "unit": "Jolt/Physics/Collision/ContactListener"
  },
  "DMat44Arg": {

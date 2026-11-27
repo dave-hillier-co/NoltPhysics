@@ -76,23 +76,23 @@ public sealed class CapsuleShape : ConvexShape
 {
 	private const int cCapsuleDetailLevel = 2;
 
-	private static readonly StaticArray_192<Vec3> sCapsuleTopTriangles = new Func<StaticArray_192<Vec3>>(() =>
+	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
-		StaticArray_192<Vec3> verts = new StaticArray_192<Vec3>();
+		StaticArray<Vec3, Storage_192<Vec3>> verts = new StaticArray<Vec3, Storage_192<Vec3>>();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
 
-	private static readonly StaticArray_96<Vec3> sCapsuleMiddleTriangles = new Func<StaticArray_96<Vec3>>(() =>
+	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sCapsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
-		StaticArray_96<Vec3> verts = new StaticArray_96<Vec3>();
+		StaticArray<Vec3, Storage_96<Vec3>> verts = new StaticArray<Vec3, Storage_96<Vec3>>();
 		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
 
-	private static readonly StaticArray_192<Vec3> sCapsuleBottomTriangles = new Func<StaticArray_192<Vec3>>(() =>
+	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
-		StaticArray_192<Vec3> verts = new StaticArray_192<Vec3>();
+		StaticArray<Vec3, Storage_192<Vec3>> verts = new StaticArray<Vec3, Storage_192<Vec3>>();
 		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, cCapsuleDetailLevel);
 		return verts;
 	})();
@@ -227,7 +227,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray_32<Vec3> outVertices)
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(inScale));

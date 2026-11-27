@@ -97,7 +97,7 @@ public class OSHandDerived : OSHandBase
 	[Serialize(1)]
 	public List<int> mInts = new List<int>();
 	[Serialize(2)]
-	public StaticArray_10<bool> mBools = new StaticArray_10<bool>();
+	public StaticArray<bool, Storage_10<bool>> mBools = new StaticArray<bool, Storage_10<bool>>();
 	[Serialize(3)]
 	public float[] mFloats = new float[3];
 	[Serialize(4)]
@@ -158,7 +158,7 @@ public class OSHandHolder
 	[Serialize(0)]
 	public List<OSHandLink> mLinks = new List<OSHandLink>();
 	[Serialize(1)]
-	public StaticArray_4<OSHandLink> mFixed = new StaticArray_4<OSHandLink>();
+	public StaticArray<OSHandLink, Storage_4<OSHandLink>> mFixed = new StaticArray<OSHandLink, Storage_4<OSHandLink>>();
 	[Serialize(2)]
 	public OSHandSmall? mOwner = null;
 }

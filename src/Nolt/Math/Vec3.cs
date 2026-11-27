@@ -479,7 +479,7 @@ public struct Vec3 : IHashable
 		return new Vec3(s.GetX() * c.GetY(), s.GetX() * s.GetY(), c.GetX());
 	}
 
-	private static void sAddVertex(ref StaticArray_1026<Vec3> ioVertices, Vec3Arg inVertex)
+	private static void sAddVertex(ref StaticArray<Vec3, Storage_1026<Vec3>> ioVertices, Vec3Arg inVertex)
 	{
 		bool found = false;
 		foreach (ref readonly Vec3 v in ioVertices.AsSpan())
@@ -492,7 +492,7 @@ public struct Vec3 : IHashable
 			ioVertices.push_back(inVertex);
 	}
 
-	private static void sCreateVertices(ref StaticArray_1026<Vec3> ioVertices, Vec3Arg inDir1, Vec3Arg inDir2, Vec3Arg inDir3, int inLevel)
+	private static void sCreateVertices(ref StaticArray<Vec3, Storage_1026<Vec3>> ioVertices, Vec3Arg inDir1, Vec3Arg inDir2, Vec3Arg inDir3, int inLevel)
 	{
 		Vec3 center1 = (inDir1 + inDir2).Normalized();
 		Vec3 center2 = (inDir2 + inDir3).Normalized();
@@ -515,12 +515,12 @@ public struct Vec3 : IHashable
 	/// <summary>
 	/// A set of vectors uniformly spanning the surface of a unit sphere, usable for debug purposes
 	/// </summary>
-	public static readonly StaticArray_1026<Vec3> sUnitSphere = ((Func<StaticArray_1026<Vec3>>)(() =>
+	public static readonly StaticArray<Vec3, Storage_1026<Vec3>> sUnitSphere = ((Func<StaticArray<Vec3, Storage_1026<Vec3>>>)(() =>
 	{
 
 		const int level = 3;
 
-		StaticArray_1026<Vec3> verts = new StaticArray_1026<Vec3>();
+		StaticArray<Vec3, Storage_1026<Vec3>> verts = new StaticArray<Vec3, Storage_1026<Vec3>>();
 
 		// Add unit axis
 		verts.push_back(Vec3.sAxisX());

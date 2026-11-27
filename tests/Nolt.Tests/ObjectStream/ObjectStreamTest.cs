@@ -140,7 +140,7 @@ internal class TestSerializable : TestSerializableBase
 	[Serialize(2)]
 	public List<int> mIntVector = new List<int>();
 	[Serialize(3)]
-	public StaticArray_10<bool> mBoolVector = new StaticArray_10<bool>();
+	public StaticArray<bool, Storage_10<bool>> mBoolVector = new StaticArray<bool, Storage_10<bool>>();
 	[Serialize(4)]
 	public float[] mFloatVector = [0, 0, 0];
 	[Serialize(5)]

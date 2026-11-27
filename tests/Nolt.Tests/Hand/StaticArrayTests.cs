@@ -22,7 +22,7 @@ public class StaticArrayTests
 	[Fact]
 	public void IListGenericHelperWritesThroughToOriginal()
 	{
-		var a = new StaticArray_32<int>();
+		var a = new StaticArray<int, Storage_32<int>>();
 		Fill(ref a);
 		Xunit.Assert.Equal(5u, a.size());
 		Xunit.Assert.Equal(99, a[1]);
@@ -34,7 +34,7 @@ public class StaticArrayTests
 	[Fact]
 	public void IListIndexOfInsertRemoveAtCopyTo()
 	{
-		var a = new StaticArray_10<int>();
+		var a = new StaticArray<int, Storage_10<int>>();
 		a.push_back(1);
 		a.push_back(2);
 		a.push_back(3);
@@ -58,7 +58,7 @@ public class StaticArrayTests
 	[Fact]
 	public void IListVacatedSlotsAreCleared()
 	{
-		var a = new StaticArray_4<int>();
+		var a = new StaticArray<int, Storage_4<int>>();
 		a.push_back(1);
 		a.push_back(2);
 		a.push_back(3);
@@ -76,7 +76,7 @@ public class StaticArrayTests
 	[Fact]
 	public void ForeachThroughIEnumerable()
 	{
-		var a = new StaticArray_4<int>();
+		var a = new StaticArray<int, Storage_4<int>>();
 		a.push_back(4);
 		a.push_back(5);
 		var sum = 0;
@@ -105,7 +105,7 @@ public class StaticArrayTests
 	[Fact]
 	public void StructValueCopyIsIndependent()
 	{
-		var a = new StaticArray_4<Item>();
+		var a = new StaticArray<Item, Storage_4<Item>>();
 		a.push_back(new Item(1));
 		a.push_back(new Item(2));
 		var b = a;
@@ -120,7 +120,7 @@ public class StaticArrayTests
 	[Fact]
 	public void ClassElementCopySharesReferencesButNotSlots()
 	{
-		var a = new StaticArray_4<Node>();
+		var a = new StaticArray<Node, Storage_4<Node>>();
 		a.push_back(new Node(1));
 		var b = a;
 		b[0] = new Node(5);
@@ -136,10 +136,10 @@ public class StaticArrayTests
 	[Fact]
 	public void PushPopEmplaceFrontBack()
 	{
-		var a = new StaticArray_3<int>();
+		var a = new StaticArray<int, Storage_3<int>>();
 		Xunit.Assert.True(a.empty());
 		Xunit.Assert.Equal(3u, a.capacity());
-		Xunit.Assert.Equal(3u, StaticArray_3<int>.Capacity);
+		Xunit.Assert.Equal(3u, StaticArray<int, Storage_3<int>>.Capacity);
 		a.push_back(1);
 		a.emplace_back(2);
 		a.push_back(3);
@@ -159,7 +159,7 @@ public class StaticArrayTests
 	[Fact]
 	public void EraseOneAndRange()
 	{
-		var a = new StaticArray_10<int>();
+		var a = new StaticArray<int, Storage_10<int>>();
 		for (int i = 0; i < 6; ++i)
 			a.push_back(i);
 		a.erase(1);
@@ -173,7 +173,7 @@ public class StaticArrayTests
 	[Fact]
 	public void ResizeDefaultsNewElements()
 	{
-		var a = new StaticArray_10<Node>();
+		var a = new StaticArray<Node, Storage_10<Node>>();
 		a.resize(3);
 		Xunit.Assert.Equal(3u, a.size());
 		Xunit.Assert.Null(a[2]);
@@ -182,7 +182,7 @@ public class StaticArrayTests
 		a.resize(3);
 		Xunit.Assert.Null(a[1]);
 
-		var b = new StaticArray_10<int>();
+		var b = new StaticArray<int, Storage_10<int>>();
 		b.push_back(7);
 		b.resize(4);
 		Xunit.Assert.Equal(0, b[3]);
@@ -192,7 +192,7 @@ public class StaticArrayTests
 	[Fact]
 	public void RefIndexerWritesAndForeach()
 	{
-		var a = new StaticArray_64<int>();
+		var a = new StaticArray<int, Storage_64<int>>();
 		for (int i = 0; i < 5; ++i)
 			a.push_back(i);
 		a[3] += 10;
@@ -210,35 +210,35 @@ public class StaticArrayTests
 	[Fact]
 	public void EqualityAndAssign()
 	{
-		var a = new StaticArray_4<int>();
-		var b = new StaticArray_4<int>();
+		var a = new StaticArray<int, Storage_4<int>>();
+		var b = new StaticArray<int, Storage_4<int>>();
 		a.push_back(1);
 		b.push_back(1);
 		Xunit.Assert.True(a == b);
 		Xunit.Assert.Equal(a.GetHash(), b.GetHash());
 		b.push_back(2);
 		Xunit.Assert.True(a != b);
-		var c = new StaticArray_32<int>();
+		var c = new StaticArray<int, Storage_32<int>>();
 		c.Assign(b.AsSpan());
 		Xunit.Assert.Equal(2u, c.size());
 		Xunit.Assert.Equal(2, c[1]);
-		var d = new StaticArray_4<int>(new[] { 5, 6 });
+		var d = new StaticArray<int, Storage_4<int>>(new[] { 5, 6 });
 		Xunit.Assert.Equal(6, d[1]);
 	}
 
 	[Fact]
 	public void NamedCapacities()
 	{
-		Xunit.Assert.Equal(128u, StaticArray_cMaxEdgeLength<int>.Capacity);
-		Xunit.Assert.Equal(2048u, StaticArray_cMaxPhysicsJobs<int>.Capacity);
-		Xunit.Assert.Equal(64u, StaticArray_ContactPoints_Capacity<float>.Capacity);
+		Xunit.Assert.Equal(128u, StaticArray<int, Storage_128<int>>.Capacity);
+		Xunit.Assert.Equal(2048u, StaticArray<int, Storage_2048<int>>.Capacity);
+		Xunit.Assert.Equal(64u, StaticArray<float, Storage_64<float>>.Capacity);
 	}
 
 #if JPH_ENABLE_ASSERTS
 	[Fact]
 	public void CapacityAssert()
 	{
-		var a = new StaticArray_3<int>();
+		var a = new StaticArray<int, Storage_3<int>>();
 		a.push_back(1);
 		a.push_back(2);
 		a.push_back(3);

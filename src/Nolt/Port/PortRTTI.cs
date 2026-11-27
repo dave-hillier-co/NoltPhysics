@@ -90,7 +90,7 @@ public sealed class PortSerializableField
 		{
 			if (type.IsArray)
 				type = type.GetElementType()!;
-			else if (type.IsGenericType && type.GetGenericArguments().Length == 1 && (type.Namespace != "Nolt" || type.Name.StartsWith("StaticArray_")))
+			else if (type.IsGenericType && (typeof(IStaticArray).IsAssignableFrom(type) || (type.GetGenericArguments().Length == 1 && type.Namespace != "Nolt")))
 				type = type.GetGenericArguments()[0];
 			else
 				break;

@@ -47,7 +47,7 @@ public struct CollisionEstimationResult
 	/// <summary>
 	/// Estimated contact impulses (kg m / s)
 	/// </summary>
-	public StaticArray_ContactPoints_Capacity<float> mContactImpulse;
+	public StaticArray<float, Storage_64<float>> mContactImpulse;
 }
 
 public static partial class JPH
@@ -137,7 +137,7 @@ public static partial class JPH
 		Vec3 com2 = (Vec3)(inBody2.GetCenterOfMassPosition() - inManifold.mBaseOffset);
 
 		// Initialize the constraint properties
-		Span<ContactConstraintPart> contact_constraints = stackalloc ContactConstraintPart[(int)StaticArray_ContactPoints_Capacity<Vec3>.Capacity];
+		Span<ContactConstraintPart> contact_constraints = stackalloc ContactConstraintPart[(int)StaticArray<Vec3, Storage_64<Vec3>>.Capacity];
 		Vec3 friction_point1 = Vec3.sZero(), friction_point2 = Vec3.sZero();
 		for (uint c = 0; c < num_points; ++c)
 		{
@@ -176,7 +176,7 @@ public static partial class JPH
 		float num_points_f = (float)num_points;
 		friction_point1 /= num_points_f;
 		friction_point2 /= num_points_f;
-		Span<float> distance_to_friction_center = stackalloc float[(int)StaticArray_ContactPoints_Capacity<Vec3>.Capacity];
+		Span<float> distance_to_friction_center = stackalloc float[(int)StaticArray<Vec3, Storage_64<Vec3>>.Capacity];
 		for (uint c = 0; c < num_points; ++c)
 		{
 			Vec3 delta = inManifold.mRelativeContactPointsOn1[c] - friction_point1;

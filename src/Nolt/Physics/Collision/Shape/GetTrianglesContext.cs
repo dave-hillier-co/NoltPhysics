@@ -262,7 +262,7 @@ public struct GetTrianglesContextMultiVertexList
 		public size_t mNumTriangleVertices;
 	}
 
-	private StaticArray_3<Part> mParts;
+	private StaticArray<Part, Storage_3<Part>> mParts;
 	private uint mCurrentPart = 0;
 	private size_t mCurrentVertex = 0;
 	private PhysicsMaterial mMaterial;

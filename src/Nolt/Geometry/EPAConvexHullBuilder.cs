@@ -377,7 +377,7 @@ public class EPAConvexHullBuilder
 	public class Points
 	{
 		/// <summary>The StaticArray base of this list</summary>
-		public StaticArray_cMaxPoints<Vec3> mBase = new();
+		public StaticArray<Vec3, Storage_128<Vec3>> mBase = new();
 
 		/// <summary>Default constructor (implicit in the source; required because a copy constructor is declared)</summary>
 		public Points()
@@ -420,7 +420,7 @@ public class EPAConvexHullBuilder
 	public class TriangleQueue
 	{
 		/// <summary>The StaticArray base of this queue</summary>
-		public StaticArray_cMaxTriangles<Triangle> mBase = new();
+		public StaticArray<Triangle, Storage_256<Triangle>> mBase = new();
 
 		/// <summary>Default constructor (implicit in the source; required because a copy constructor is declared)</summary>
 		public TriangleQueue()
@@ -606,7 +606,7 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Add a new point to the convex hull</summary>
-	public bool AddPoint(Triangle inFacingTriangle, int inIdx, float inClosestDistSq, ref StaticArray_cMaxEdgeLength<Triangle> outTriangles)
+	public bool AddPoint(Triangle inFacingTriangle, int inIdx, float inClosestDistSq, ref StaticArray<Triangle, Storage_128<Triangle>> outTriangles)
 	{
 		// Get position
 		Vec3 pos = mPositions.mBase[inIdx];
@@ -614,7 +614,7 @@ public class EPAConvexHullBuilder
 
 
 		// Find edge of convex hull of triangles that are not facing the new vertex w
-		StaticArray_cMaxEdgeLength<Edge> edges = new();
+		StaticArray<Edge, Storage_128<Edge>> edges = new();
 		if (!FindEdge(inFacingTriangle, pos, ref edges))
 			return false;
 
@@ -741,7 +741,7 @@ public class EPAConvexHullBuilder
 	/// Given one triangle that faces inVertex, find the edges of the triangles that are not facing inVertex.
 	/// Will flag all those triangles for removal.
 	/// </summary>
-	private bool FindEdge(Triangle inFacingTriangle, Vec3Arg inVertex, ref StaticArray_cMaxEdgeLength<Edge> outEdges)
+	private bool FindEdge(Triangle inFacingTriangle, Vec3Arg inVertex, ref StaticArray<Edge, Storage_128<Edge>> outEdges)
 	{
 		// Assert that we were given an empty array
 		JPH.Assert(outEdges.empty());

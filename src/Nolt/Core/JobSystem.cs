@@ -172,7 +172,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Helper function to remove dependencies on a static array of job handles
 		/// </summary>
-		public static void sRemoveDependencies(ref StaticArray_cMaxConcurrency<JobHandle> inHandles, int inCount = 1)
+		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> inHandles, int inCount = 1)
 		{
 			sRemoveDependencies(inHandles.AsSpan(), inCount);
 		}

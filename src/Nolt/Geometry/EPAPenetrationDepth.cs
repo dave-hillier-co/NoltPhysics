@@ -268,7 +268,7 @@ public struct EPAPenetrationDepth
 			EPAConvexHullBuilder.Triangle? t = hull.FindFacingTriangle(support_points.mY.mBase[i], out dist_sq);
 			if (t != null)
 			{
-				StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle> new_triangles = new StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle>();
+				StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = new StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>>();
 				if (!hull.AddPoint(t, (int)i, FLT_MAX, ref new_triangles))
 				{
 					// We can't recover from a failure to add a point to the hull because the old triangles have been unlinked already.
@@ -312,7 +312,7 @@ public struct EPAPenetrationDepth
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
-			StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle> new_triangles = new StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle>();
+			StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = new StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>>();
 			if (!t.IsFacing(w) || !hull.AddPoint(t, new_index, FLT_MAX, ref new_triangles))
 				return false;
 
@@ -391,7 +391,7 @@ public struct EPAPenetrationDepth
 			}
 
 			// Add point to hull
-			StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle> new_triangles = new StaticArray_cMaxEdgeLength<EPAConvexHullBuilder.Triangle>();
+			StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = new StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>>();
 			if (!hull.AddPoint(t, new_index, closest_dist_sq, ref new_triangles))
 			{
 				break;

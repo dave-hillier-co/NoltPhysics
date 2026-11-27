@@ -63,9 +63,9 @@ public sealed class CylinderShape : ConvexShape
 		new Vec3(-0.707106769f,	1.0f,	0.707106769f)
 	};
 
-	private static readonly StaticArray_96<Vec3> sUnitCylinderTriangles = new Func<StaticArray_96<Vec3>>(() =>
+	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sUnitCylinderTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
-		StaticArray_96<Vec3> verts = new StaticArray_96<Vec3>();
+		StaticArray<Vec3, Storage_96<Vec3>> verts = new StaticArray<Vec3, Storage_96<Vec3>>();
 
 		Vec3 bottom_offset = new Vec3(0.0f, -2.0f, 0.0f);
 
@@ -224,7 +224,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray_32<Vec3> outVertices)
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 		JPH.Assert(IsValidScale(inScale));

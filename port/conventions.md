@@ -391,7 +391,11 @@ hold the rules about kinds and lifetimes; these are the rest.
   inlining attributes beyond that: forcing mid-sized functions into large callers measured slower.
   The one exception: a small function that takes a caller's local by `ref` and is called inside
   a loop is marked `AggressiveInlining`, because otherwise that local lives in memory for the
-  whole caller.
+  whole caller. A second exception is in hand-written port types: a one-line accessor that every
+  element access goes through (a span over inline storage, for example) is marked
+  `AggressiveInlining`, because Native AOT does not always inline such a helper even when the JIT
+  does, and the missed call is then paid on every element. Check the AOT binary, not the JIT
+  output, when deciding.
 - A function template over a non-type argument that the source reaches through a dispatch table
   (`template <EMotionType Type1, EMotionType Type2>`) is generic over a tag struct per value
   (`IMotionTypeArg`, read as `Type1.Value`), so each combination is compiled separately with

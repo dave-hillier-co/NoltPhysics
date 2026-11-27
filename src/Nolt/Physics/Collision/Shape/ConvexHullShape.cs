@@ -459,7 +459,7 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray_32<Vec3> outVertices)
+	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 
@@ -545,7 +545,7 @@ public sealed class ConvexHullShape : ConvexShape
 			{
 				// Create support function
 				HullNoConvex hull = inBuffer.Construct<HullNoConvex>().Init(mConvexRadius);
-				ref StaticArray_cMaxPointsInHull<Vec3> transformed_points = ref hull.GetPoints();
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformed_points = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				foreach (Point point in mPoints)
@@ -598,7 +598,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 				// Create new support function
 				HullNoConvex hull = inBuffer.Construct<HullNoConvex>().Init(convex_radius);
-				ref StaticArray_cMaxPointsInHull<Vec3> transformed_points = ref hull.GetPoints();
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformed_points = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Precalculate inverse scale
@@ -1387,7 +1387,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 		// using PointsArray = StaticArray<Vec3, cMaxPointsInHull>;
 
-		public ref StaticArray_cMaxPointsInHull<Vec3> GetPoints()
+		public ref StaticArray<Vec3, Storage_256<Vec3>> GetPoints()
 		{
 			return ref mPoints;
 		}
@@ -1399,8 +1399,8 @@ public sealed class ConvexHullShape : ConvexShape
 
 		private float mConvexRadius;
 		// Perf: no initializer. The memory of a new object is zero, which is the empty state (size 0) the C++ default constructor gives;
-		// `= new StaticArray_cMaxPointsInHull<Vec3>()` would build a 4 KB temporary and copy it into the field.
-		private StaticArray_cMaxPointsInHull<Vec3> mPoints;
+		// `= new StaticArray<Vec3, Storage_256<Vec3>>()` would build a 4 KB temporary and copy it into the field.
+		private StaticArray<Vec3, Storage_256<Vec3>> mPoints;
 	}
 
 	private sealed class HullWithConvex : Support

@@ -661,8 +661,8 @@
   },
   "StaticArray<T, N>": {
    "source": [],
-   "target": "one value-type struct per capacity: StaticArray_<N><T> (hand-written, generated per capacity)",
-   "why": "A StaticArray stores its elements inside itself and is copied with its owner. C# generics take no integer argument, and an array field would be shared between copies, so each capacity is its own struct over an inline buffer.",
+   "target": "one generic value-type struct: StaticArray<T, Storage_<N><T>> (hand-written)",
+   "why": "A StaticArray stores its elements inside itself and is copied with its owner. C# generics take no integer argument, and an array field would be shared between copies, so the capacity is carried by a small Storage_<N><T> inline-array struct that is the second type argument.",
    "members": {
     "push_back": "push_back",
     "emplace_back": "emplace_back(value): construct the value at the call site",
@@ -678,16 +678,15 @@
     "operator []": "indexer returning ref",
     "at": "at(index)",
     "operator = from another capacity": "a.Assign(b.AsSpan())",
-    "initializer list": "new StaticArray_N<T>([a, b, c])",
+    "initializer list": "new StaticArray<T, Storage_N<T>>([a, b, c])",
     "data, begin, end": "AsSpan()"
    },
    "rules": [
-    "The type name is formed mechanically from the capacity argument: StaticArray<Vec3, 64> is StaticArray_64<Vec3>; StaticArray<Edge, cMaxEdgeLength> is StaticArray_cMaxEdgeLength<Edge>; a qualified capacity joins its parts with `_`: StaticArray<Vec3, ContactPoints::Capacity> is StaticArray_ContactPoints_Capacity<Vec3>.",
+    "The type is formed mechanically from the element type and the capacity value: StaticArray<Vec3, 64> is StaticArray<Vec3, Storage_64<Vec3>>; a named capacity is replaced by its value: StaticArray<Edge, cMaxEdgeLength> with cMaxEdgeLength = 128 is StaticArray<Edge, Storage_128<Edge>>. A capacity with no Storage_<value> struct in src/Nolt/Core/StaticArray.cs gets one added there ([InlineArray(value)], a static Capacity and one element field).",
     "Members keep the source's lower-case names (push_back, size, clear): this type is the source's own, not a mapped container.",
     "It is a struct: pass it by ref or in like any struct kind, and never copy it out of a field to modify it.",
     "A type that derives from a StaticArray in the source holds it instead as a field named mBase of that type, and each inherited member the unit uses is called on mBase; mark the type declaration PORT-TODO(type) once.",
     "size() and capacity() return uint as in the source; the indexer, at, resize and erase accept int or uint.",
-    "Two capacities with the same value are still different types: keep the capacity name the source writes.",
     "It implements IHashable and the non-generic IStaticArray (used by the object stream instead of reflection)."
    ],
    "hazards": [
@@ -753,7 +752,7 @@
     "A wrapper is a local only: never a class field, never captured by a lambda. Where the source captures one in a lambda, capture what it was built from and build the wrapper inside the lambda.",
     "A generic parameter that receives or wraps one is `where T : ISupport, allows ref struct` and is passed by ref or in.",
     "A type with GetSupportingFace that is passed to a wrapper implements ISupportingFace: void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg inDirection, ref VERTEX_ARRAY outVertices) where VERTEX_ARRAY : IList<Vec3>, allows ref struct.",
-    "A vertex array argument is passed by ref; List<Vec3> and every StaticArray_N<Vec3> satisfy IList<Vec3>."
+    "A vertex array argument is passed by ref; List<Vec3> and every StaticArray<Vec3, Storage_N<Vec3>> satisfy IList<Vec3>."
    ],
    "hazards": [
     "A wrapper holds a copy of the object it wraps, not a reference: correct because the source's reference is const, wrong if a translation mutates the wrapped object after wrapping it."

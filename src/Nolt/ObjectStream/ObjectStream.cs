@@ -9,7 +9,7 @@
 //   uint8, uint16, int, uint32, uint64, float, double, bool, string, Float3, Float4, Double3, Vec3, DVec3, Vec4,
 //   UVec4, Quat, Mat44, DMat44                 -> the primitive data type of the same name
 //   enum                                       -> T_uint32 when it fits in 4 bytes, T_uint64 otherwise (JPH_ADD_ENUM_ATTRIBUTE)
-//   List<T>, T[], StaticArray_N<T>, inline C array buffer -> Array of the element type
+//   List<T>, T[], StaticArray<T, Storage_N<T>>, inline C array buffer -> Array of the element type
 //   class kind (default)                       -> Ref<T> / RefConst<T>: declared "instance T", written as an identifier
 //   class kind with [SerializePointer]         -> T *: declared "pointer T", written as an identifier
 //   class kind with [SerializeInstance], or any other struct kind -> T by value: declared "instance T", written inline
@@ -164,7 +164,7 @@ internal enum EOSKind
 	DynamicArray,																	///< Array<T>: List<T>
 	CArray,																			///< T[N] in a class kind: T[]
 	InlineArray,																	///< T[N] in a struct kind: [InlineArray(N)] struct
-	StaticArray,																	///< StaticArray<T, N>: StaticArray_N<T>
+	StaticArray,																	///< StaticArray<T, N>: StaticArray<T, Storage_N<T>>
 	Reference,																		///< Ref<T>, RefConst<T>
 	Pointer,																		///< T *
 	Instance,																		///< Serializable class or struct by value
