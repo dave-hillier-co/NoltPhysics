@@ -38,8 +38,14 @@ Choosing between them:
   for debug-only instrumentation nobody will use in the port, and for backends that are out of scope.
 - Use `carry` only when both configurations are wanted in the port. Each carried symbol doubles a
   slice of the test matrix.
-- Use `dispatch` when the branches are alternative implementations of the same behaviour and the
-  target runtime can pick one at run time.
+- Use `dispatch` when the branches are alternative implementations of the same behaviour, the
+  target runtime can pick one at run time, and one build must run on every CPU. Do not use it for
+  SIMD selection when the target is compiled per architecture (Native AOT is): a run-time check
+  keeps every branch in the IL, and the ahead-of-time inliner costs a method by its whole IL, so
+  small math helpers with three branches stay calls inside large callers. `carry` the source's
+  SIMD macros instead, defined from the target architecture, and make the library build for the
+  application's target (not RID agnostic). A JIT build with no target falls back to the build
+  machine.
 - Use `rewrite` for function-like and object-like macros whose expansion has a direct equivalent.
   File-local helper macros are `rewrite` with a rule of "expand inline" or "local function".
 - Use `design` for macros that generate declarations, paste tokens, or build reflection tables.

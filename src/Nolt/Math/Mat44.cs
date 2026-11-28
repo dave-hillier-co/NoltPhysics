@@ -136,7 +136,7 @@ public struct Mat44
 		JPH.Assert(inQuat.IsNormalized());
 
 		// See: https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation section 'Quaternion-derived rotation matrix'
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			Vector128<float> xyzw = inQuat.mValue.mValue;
 			Vector128<float> two_xyzw = Sse.Add(xyzw, xyzw);
@@ -160,7 +160,7 @@ public struct Mat44
 
 			return new Mat44(col0, col1, col2, col3);
 		}
-		else
+#else
 		{
 			float x = inQuat.GetX();
 			float y = inQuat.GetY();
@@ -186,6 +186,7 @@ public struct Mat44
 							 new Vec4(xz + yw, yz - xw, (1.0f - xx) - yy, 0.0f),
 							 new Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 		}
+#endif
 	}
 
 	/// <summary>Get matrix that translates</summary>
@@ -239,7 +240,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 sCrossProduct(Vec3Arg inV)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			// Zero out the W component
 			Vector128<float> zero = Vector128<float>.Zero;
@@ -254,7 +255,7 @@ public struct Mat44
 				Sse41.Blend(Sse.Shuffle(v, v, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 1)), Sse.Shuffle(min_v, min_v, (byte)((3 << 6) | (3 << 4) | (0 << 2) | 3)), 0b0010), // [y, -x, 0, 0]
 				new Vec4(0, 0, 0, 1));
 		}
-		else
+#else
 		{
 			float x = inV.GetX();
 			float y = inV.GetY();
@@ -266,6 +267,7 @@ public struct Mat44
 				new Vec4(y, -x, 0, 0),
 				new Vec4(0, 0, 0, 1));
 		}
+#endif
 	}
 
 	/// <summary>Returns matrix ML so that \f$ML(q) \: p = q \: p\f$ (where p and q are quaternions)</summary>
@@ -377,7 +379,7 @@ public struct Mat44
 	public static Mat44 operator *(Mat44 inLHS, Mat44Arg inM)
 	{
 		Mat44 result = new Mat44();
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			for (int i = 0; i < 4; ++i)
 			{
@@ -389,7 +391,7 @@ public struct Mat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 4; ++i)
 			{
@@ -401,11 +403,12 @@ public struct Mat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 4; ++i)
 				result.mCol[i] = inLHS.mCol[0] * inM.mCol[i].mValue.GetElement(0) + inLHS.mCol[1] * inM.mCol[i].mValue.GetElement(1) + inLHS.mCol[2] * inM.mCol[i].mValue.GetElement(2) + inLHS.mCol[3] * inM.mCol[i].mValue.GetElement(3);
 		}
+#endif
 		return result;
 	}
 
@@ -413,7 +416,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 operator *(Mat44 inLHS, Vec3Arg inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> t = Sse.Multiply(inLHS.mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
@@ -421,7 +424,7 @@ public struct Mat44
 			t = Sse.Add(t, inLHS.mCol[3].mValue);
 			return Vec3.sFixW(t);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, inV.mValue, 0);
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, inV.mValue, 1));
@@ -429,19 +432,20 @@ public struct Mat44
 			t = AdvSimd.Add(t, inLHS.mCol[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
 			return Vec3.sFixW(t);
 		}
-		else
+#else
 		{
 			return new Vec3(
 				inLHS.mCol[0].mValue.GetElement(0) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(0) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(0) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(0),
 				inLHS.mCol[0].mValue.GetElement(1) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(1) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(1) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(1),
 				inLHS.mCol[0].mValue.GetElement(2) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(2) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(2) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(2));
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator *(Mat44 inLHS, Vec4Arg inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> t = Sse.Multiply(inLHS.mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
@@ -449,7 +453,7 @@ public struct Mat44
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[3].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3))));
 			return t;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, inV.mValue, 0);
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, inV.mValue, 1));
@@ -457,7 +461,7 @@ public struct Mat44
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[3].mValue, inV.mValue, 3));
 			return t;
 		}
-		else
+#else
 		{
 			return new Vec4(
 				inLHS.mCol[0].mValue.GetElement(0) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(0) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(0) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(0) * inV.mValue.GetElement(3),
@@ -465,33 +469,35 @@ public struct Mat44
 				inLHS.mCol[0].mValue.GetElement(2) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(2) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(2) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(2) * inV.mValue.GetElement(3),
 				inLHS.mCol[0].mValue.GetElement(3) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(3) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(3) * inV.mValue.GetElement(2) + inLHS.mCol[3].mValue.GetElement(3) * inV.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Multiply vector by only 3x3 part of the matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 Multiply3x3(Vec3Arg inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> t = Sse.Multiply(mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(mCol[2].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			return Vec3.sFixW(t);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, inV.mValue, 0);
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, inV.mValue, 1));
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, inV.mValue, 2));
 			return Vec3.sFixW(t);
 		}
-		else
+#else
 		{
 			return new Vec3(
 				mCol[0].mValue.GetElement(0) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(0) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(0) * inV.mValue.GetElement(2),
 				mCol[0].mValue.GetElement(1) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(1) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(1) * inV.mValue.GetElement(2),
 				mCol[0].mValue.GetElement(2) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(2) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(2) * inV.mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>Multiply vector by only 3x3 part of the transpose of the matrix (\f$result = this^T \: inV\f$)</summary>
@@ -510,7 +516,7 @@ public struct Mat44
 		JPH.Assert(mCol[2][3] == 0.0f);
 
 		Mat44 result = new Mat44();
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -521,7 +527,7 @@ public struct Mat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -532,11 +538,12 @@ public struct Mat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 3; ++i)
 				result.mCol[i] = mCol[0] * inM.mCol[i].mValue.GetElement(0) + mCol[1] * inM.mCol[i].mValue.GetElement(1) + mCol[2] * inM.mCol[i].mValue.GetElement(2);
 		}
+#endif
 		result.mCol[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
@@ -671,7 +678,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Transposed()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
 			Vector128<float> tmp3 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
@@ -685,7 +692,7 @@ public struct Mat44
 			result.mCol[3].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
 			return result;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
 			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
@@ -703,7 +710,7 @@ public struct Mat44
 			result.mCol[3].mValue = tmp4_1;
 			return result;
 		}
-		else
+#else
 		{
 			Mat44 result = new Mat44();
 			for (int c = 0; c < 4; ++c)
@@ -711,6 +718,7 @@ public struct Mat44
 					result.mCol[r].mValue = result.mCol[r].mValue.WithElement(c, mCol[c].mValue.GetElement(r));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>Transpose 3x3 subpart of matrix</summary>
@@ -718,7 +726,7 @@ public struct Mat44
 	public readonly Mat44 Transposed3x3()
 	{
 		Mat44 result = new Mat44();
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> zero = Vector128<float>.Zero;
 			Vector128<float> tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
@@ -730,7 +738,7 @@ public struct Mat44
 			result.mCol[1].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
 			result.mCol[2].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
 			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
@@ -745,7 +753,7 @@ public struct Mat44
 			result.mCol[1].mValue = tmp3_1;
 			result.mCol[2].mValue = tmp4_0;
 		}
-		else
+#else
 		{
 			for (int c = 0; c < 3; ++c)
 			{
@@ -754,6 +762,7 @@ public struct Mat44
 				result.mCol[c].mValue = result.mCol[c].mValue.WithElement(3, 0);
 			}
 		}
+#endif
 		result.mCol[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
@@ -762,7 +771,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Inversed()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			// Algorithm from: http://download.intel.com/design/PentiumIII/sml/24504301.pdf
 			// Streaming SIMD Extensions - Inverse of 4x4 Matrix
@@ -843,7 +852,7 @@ public struct Mat44
 			result.mCol[3].mValue = Sse.Multiply(det, minor3);
 			return result;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			// Adapted from the SSE version, there's surprising few articles about efficient ways of calculating an inverse for ARM on the internet
 			Vector128<float> tmp1 = JPH_NEON_SHUFFLE_F32x4(mCol[0].mValue, mCol[1].mValue, 0, 1, 4, 5);
@@ -920,7 +929,7 @@ public struct Mat44
 			result.mCol[3].mValue = AdvSimd.Multiply(det, minor3);
 			return result;
 		}
-		else
+#else
 		{
 			float m00 = mCol[0].mValue.GetElement(0), m10 = mCol[0].mValue.GetElement(1), m20 = mCol[0].mValue.GetElement(2), m30 = mCol[0].mValue.GetElement(3);
 			float m01 = mCol[1].mValue.GetElement(0), m11 = mCol[1].mValue.GetElement(1), m21 = mCol[1].mValue.GetElement(2), m31 = mCol[1].mValue.GetElement(3);
@@ -955,6 +964,7 @@ public struct Mat44
 
 			return new Mat44(col0 / det, col1 / det, col2 / det, col3 / det);
 		}
+#endif
 	}
 
 	/// <summary>Inverse 4x4 matrix when it only contains rotation and translation</summary>
@@ -1046,14 +1056,14 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 GetRotationSafe()
 	{
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#if JPH_USE_AVX512
 		{
 			return new Mat44(new Vec4(mCol[0].mValue.GetElement(0), mCol[0].mValue.GetElement(1), mCol[0].mValue.GetElement(2), 0),
 							 new Vec4(mCol[1].mValue.GetElement(0), mCol[1].mValue.GetElement(1), mCol[1].mValue.GetElement(2), 0),
 							 new Vec4(mCol[2].mValue.GetElement(0), mCol[2].mValue.GetElement(1), mCol[2].mValue.GetElement(2), 0),
 							 new Vec4(0, 0, 0, 1));
 		}
-		else if (Sse41.IsSupported)
+#elif JPH_USE_SSE4_1
 		{
 			Vector128<float> zero = Vector128<float>.Zero;
 			return new Mat44(Sse41.Blend(mCol[0].mValue, zero, 8),
@@ -1061,20 +1071,21 @@ public struct Mat44
 							 Sse41.Blend(mCol[2].mValue, zero, 8),
 							 new Vec4(0, 0, 0, 1));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new Mat44(AdvSimd.Insert(mCol[0].mValue, 3, 0.0f),
 							 AdvSimd.Insert(mCol[1].mValue, 3, 0.0f),
 							 AdvSimd.Insert(mCol[2].mValue, 3, 0.0f),
 							 new Vec4(0, 0, 0, 1));
 		}
-		else
+#else
 		{
 			return new Mat44(new Vec4(mCol[0].mValue.GetElement(0), mCol[0].mValue.GetElement(1), mCol[0].mValue.GetElement(2), 0),
 							 new Vec4(mCol[1].mValue.GetElement(0), mCol[1].mValue.GetElement(1), mCol[1].mValue.GetElement(2), 0),
 							 new Vec4(mCol[2].mValue.GetElement(0), mCol[2].mValue.GetElement(1), mCol[2].mValue.GetElement(2), 0),
 							 new Vec4(0, 0, 0, 1));
 		}
+#endif
 	}
 
 	/// <summary>Updates the rotation part of this matrix (the first 3 columns)</summary>

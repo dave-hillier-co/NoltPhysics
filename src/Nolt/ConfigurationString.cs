@@ -23,25 +23,34 @@ public static partial class JPH
 			+ " precision "
 			+ "64-bit "
 			+ "with instructions: ";
-		if (AdvSimd.IsSupported)
+#if JPH_USE_NEON
 			result += "NEON ";
-		if (Sse.IsSupported)
+#endif
+#if JPH_USE_SSE
 			result += "SSE2 ";
-		if (Sse41.IsSupported)
+#endif
+#if JPH_USE_SSE4_1
 			result += "SSE4.1 ";
-		if (Sse42.IsSupported)
+#endif
+#if JPH_USE_SSE4_2
 			result += "SSE4.2 ";
-		if (Avx.IsSupported)
+#endif
+#if JPH_USE_AVX
 			result += "AVX ";
-		if (Avx2.IsSupported)
+#endif
+#if JPH_USE_AVX2
 			result += "AVX2 ";
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#endif
+#if JPH_USE_AVX512
 			result += "AVX512 ";
+#endif
 		// F16C is pinned off: .NET has no F16C intrinsics, so the scalar branch is used
-		if (Lzcnt.IsSupported)
+#if JPH_USE_LZCNT
 			result += "LZCNT ";
-		if (Bmi1.IsSupported)
+#endif
+#if JPH_USE_TZCNT
 			result += "TZCNT ";
+#endif
 		result += "(Cross Platform Deterministic) ";
 #if JPH_DEBUG_RENDERER
 		result += "(Debug Renderer) ";

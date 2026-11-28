@@ -25,6 +25,38 @@
 		<JoltDoublePrecision Condition="'$(JoltDoublePrecision)' == ''">false</JoltDoublePrecision>
 	</PropertyGroup>
 
+	<!-- SIMD is selected at compile time, as in the source (JPH_USE_SSE, JPH_USE_NEON, ...). NoltSimd is neon, sse4.2, avx2,
+	     avx512 or none (scalar). It defaults from the runtime identifier the program is built for, or from the machine doing
+	     the build when there is none (a JIT build or test run). The library is not RID agnostic (Nolt.csproj), so a
+	     publish for a runtime identifier builds it for that target. -->
+	<PropertyGroup>
+		<NoltSimdArch Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier.Substring($([MSBuild]::Add($(RuntimeIdentifier.LastIndexOf('-')), 1))))</NoltSimdArch>
+		<NoltSimdArch Condition="'$(NoltSimdArch)' == ''">$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</NoltSimdArch>
+		<NoltSimd Condition="'$(NoltSimd)' == '' and '$(NoltSimdArch)' == 'arm64'">neon</NoltSimd>
+		<NoltSimd Condition="'$(NoltSimd)' == '' and '$(NoltSimdArch)' == 'x64'">sse4.2</NoltSimd>
+		<NoltSimd Condition="'$(NoltSimd)' == ''">none</NoltSimd>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltSimd)' == 'neon'">
+		<DefineConstants>$(DefineConstants);JPH_USE_NEON</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltSimd)' == 'sse4.2' or '$(NoltSimd)' == 'avx2' or '$(NoltSimd)' == 'avx512'">
+		<DefineConstants>$(DefineConstants);JPH_USE_SSE;JPH_USE_SSE4_1;JPH_USE_SSE4_2</DefineConstants>
+		<IlcInstructionSet Condition="'$(IlcInstructionSet)' == '' and '$(NoltSimd)' == 'sse4.2'">x86-64-v2</IlcInstructionSet>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltSimd)' == 'avx2' or '$(NoltSimd)' == 'avx512'">
+		<DefineConstants>$(DefineConstants);JPH_USE_AVX;JPH_USE_AVX2;JPH_USE_LZCNT;JPH_USE_TZCNT</DefineConstants>
+		<IlcInstructionSet Condition="'$(IlcInstructionSet)' == '' and '$(NoltSimd)' == 'avx2'">x86-64-v3</IlcInstructionSet>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(NoltSimd)' == 'avx512'">
+		<DefineConstants>$(DefineConstants);JPH_USE_AVX512</DefineConstants>
+		<IlcInstructionSet Condition="'$(IlcInstructionSet)' == ''">x86-64-v4</IlcInstructionSet>
+	</PropertyGroup>
+	<Target Name="ValidateNoltSimd" BeforeTargets="PrepareForBuild">
+		<Error Condition="'$(NoltSimd)' != 'neon' and '$(NoltSimd)' != 'sse4.2' and '$(NoltSimd)' != 'avx2' and '$(NoltSimd)' != 'avx512' and '$(NoltSimd)' != 'none'" Text="NoltSimd must be neon, sse4.2, avx2, avx512 or none." />
+		<Error Condition="'$(NoltSimd)' == 'neon' and '$(NoltSimdArch)' != 'arm64'" Text="NoltSimd=neon needs an arm64 target." />
+		<Error Condition="'$(NoltSimd)' != 'neon' and '$(NoltSimd)' != 'none' and '$(NoltSimdArch)' != 'x64'" Text="NoltSimd=$(NoltSimd) needs an x64 target." />
+	</Target>
+
 	<PropertyGroup Condition="'$(JoltAsserts)' == 'true'">
 		<DefineConstants>$(DefineConstants);JPH_ENABLE_ASSERTS</DefineConstants>
 	</PropertyGroup>

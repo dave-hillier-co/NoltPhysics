@@ -421,7 +421,7 @@ hold the rules about kinds and lifetimes; these are the rest.
   `Activator.CreateInstance<T>()` and a copy. Construct the value where the type is known and
   pass it in, or use `default` when the source's constructor sets nothing.
 
-## 11. SIMD storage and dispatch
+## 11. SIMD storage and selection
 
 Storage of the math types is fixed here because every unit must agree on it:
 
@@ -439,13 +439,18 @@ Storage of the math types is fixed here because every unit must agree on it:
   `mValue.mHigh`; `mValue.val[0]`, `mValue.val[1]`). Translate those branches too: a read of the
   low or high half is `mValue.GetLower()` or `mValue.GetUpper()`, and a statement that assigns
   both halves builds `Vector256.Create(low, high)`. A branch that assigns one half is
-  `mValue = mValue.WithLower(x)` or `WithUpper(x)`. Every branch of a dispatch chain is
+  `mValue = mValue.WithLower(x)` or `WithUpper(x)`. Every branch of a SIMD chain is
   translated; storage that differs from the source is never a reason to skip one.
-- A chain `#if defined(JPH_USE_SSE) ... #elif defined(JPH_USE_NEON) ... #else ... #endif` becomes
-  `if (Sse.IsSupported) { ... } else if (AdvSimd.IsSupported) { ... } else { ... }` with the same
-  branch bodies in the same order. The brief gives the runtime check for each macro.
-- A nested feature test (`JPH_USE_SSE4_1`, `JPH_USE_AVX`) becomes a nested `if` on its own check
-  with the fallback in the `else`.
+- SIMD is selected at compile time, as in the source. A chain
+  `#if defined(JPH_USE_SSE) ... #elif defined(JPH_USE_NEON) ... #else ... #endif` stays a chain:
+  `#if JPH_USE_SSE ... #elif JPH_USE_NEON ... #else ... #endif`, with the same branch bodies in the
+  same order, each in its own `{ }` block. `Directory.Build.props` defines the symbols from
+  `NoltSimd` (`neon`, `sse4.2`, `avx2`, `avx512`, `none`), which defaults from the target's runtime
+  identifier. Never test `IsSupported` at run time: every branch then stays in the IL, and Native
+  AOT costs a method by its whole IL, so helpers with three branches were left as calls in large
+  callers.
+- A nested feature test (`JPH_USE_SSE4_1`, `JPH_USE_AVX`) is a nested `#if` on its own symbol with
+  the fallback in the `#else`.
 - Intrinsics map by name to `System.Runtime.Intrinsics.X86` and `.Arm`:
   - `_mm_<op>_ps` is `Sse.<Op>`, `_mm_<op>_pd` and `_mm_<op>_epi32` are `Sse2.<Op>`, and later
     instruction sets use their own class (`Sse41`, `Avx`, `Avx2`). `_mm_castps_si128` and its

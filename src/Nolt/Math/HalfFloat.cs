@@ -142,17 +142,18 @@ public static partial class HalfFloatConversion
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static HalfFloat FromFloat(float inV, int RoundingMode)
 	{
-		if (false) // JPH_USE_F16C: no F16C intrinsics in .NET; scalar branch
+#if JPH_USE_F16C
 		{
 			FPExceptionDisableOverflow disable_overflow = new FPExceptionDisableOverflow();
 			_ = disable_overflow;
 
 			return FromFloatFallback(inV, RoundingMode);
 		}
-		else
+#else
 		{
 			return FromFloatFallback(inV, RoundingMode);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -214,17 +215,18 @@ public static partial class HalfFloatConversion
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 ToFloat(UVec4Arg inValue)
 	{
-		if (false) // JPH_USE_F16C: no F16C intrinsics in .NET; scalar branch
+#if JPH_USE_F16C
 		{
 			return ToFloatFallback(inValue);
 		}
-		else if (AdvSimd.IsSupported) // JPH_USE_NEON
+#elif JPH_USE_NEON
 		{
 			return ToFloatNeon(inValue);
 		}
-		else
+#else
 		{
 			return ToFloatFallback(inValue);
 		}
+#endif
 	}
 }

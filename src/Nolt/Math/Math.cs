@@ -97,18 +97,19 @@ public static partial class JPH
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float Sqrt(float inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.SqrtScalar(Vector128.CreateScalar(inV)).ToScalar();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.Sqrt(Vector64.Create(inV)).GetElement(0);
 		}
-		else
+#else
 		{
 			return MathF.Sqrt(inV);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -117,18 +118,19 @@ public static partial class JPH
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static double Sqrt(double inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.SqrtScalar(Vector128<double>.Zero, Vector128.CreateScalar(inV)).ToScalar();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.Sqrt(Vector128.CreateScalar(inV)).GetElement(0);
 		}
-		else
+#else
 		{
 			return Math.Sqrt(inV);
 		}
+#endif
 	}
 
 	/// <summary>

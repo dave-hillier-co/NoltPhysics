@@ -40,23 +40,24 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4(uint32 inX, uint32 inY, uint32 inZ, uint32 inW)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue = Vector128.Create((int)inX, (int)inY, (int)inZ, (int)inW).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector64<uint> xy = Vector64.Create(inX, inY);
 			Vector64<uint> zw = Vector64.Create(inZ, inW);
 			mValue = Vector128.Create(xy, zw);
 		}
-		else
+#else
 		{
 			mValue = mValue.WithElement(0, inX);
 			mValue = mValue.WithElement(1, inY);
 			mValue = mValue.WithElement(2, inZ);
 			mValue = mValue.WithElement(3, inW);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -95,18 +96,19 @@ public struct UVec4
 		// static_assert(SwizzleZ <= 3, "SwizzleZ template parameter out of range");
 		// static_assert(SwizzleW <= 3, "SwizzleW template parameter out of range");
 
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Shuffle(mValue, (byte)((SwizzleW << 6) | (SwizzleZ << 4) | (SwizzleY << 2) | SwizzleX));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return Vector128.Shuffle(mValue, Vector128.Create(SwizzleX, SwizzleY, SwizzleZ, SwizzleW));
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement((int)SwizzleX), mValue.GetElement((int)SwizzleY), mValue.GetElement((int)SwizzleZ), mValue.GetElement((int)SwizzleW));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -115,18 +117,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sZero()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128<uint>.Zero;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateToVector128(0u);
 		}
-		else
+#else
 		{
 			return new UVec4(0, 0, 0, 0);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -135,18 +138,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sReplicate(uint32 inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128.Create((int)inV).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateToVector128(inV);
 		}
-		else
+#else
 		{
 			return new UVec4(inV, inV, inV, inV);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -155,18 +159,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sLoadInt(in uint32 inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128.CreateScalar(inV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Insert(AdvSimd.DuplicateToVector128(0u), 0, inV);
 		}
-		else
+#else
 		{
 			return new UVec4(inV, 0, 0, 0);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -175,18 +180,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sLoadInt4(ReadOnlySpan<uint32> inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128.Create<uint32>(inV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return Vector128.Create<uint32>(inV);
 		}
-		else
+#else
 		{
 			return new UVec4(inV[0], inV[1], inV[2], inV[3]);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -195,18 +201,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sLoadInt4Aligned(ReadOnlySpan<uint32> inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128.Create<uint32>(inV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return Vector128.Create<uint32>(inV); // ARM doesn't make distinction between aligned or not
 		}
-		else
+#else
 		{
 			return new UVec4(inV[0], inV[1], inV[2], inV[3]);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -215,7 +222,7 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sGatherInt4(ReadOnlySpan<uint32> inBase, UVec4Arg inOffsets, int Scale)
 	{
-		if (Avx2.IsSupported)
+#if JPH_USE_AVX2
 		{
 			unsafe
 			{
@@ -225,7 +232,7 @@ public struct UVec4
 				}
 			}
 		}
-		else
+#else
 		{
 			ReadOnlySpan<uint8> @base = MemoryMarshal.AsBytes(inBase);
 			uint32 x = MemoryMarshal.Read<uint32>(@base.Slice((int)(inOffsets.GetX() * (uint32)Scale)));
@@ -234,6 +241,7 @@ public struct UVec4
 			uint32 w = MemoryMarshal.Read<uint32>(@base.Slice((int)(inOffsets.GetW() * (uint32)Scale)));
 			return new UVec4(x, y, z, w);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -242,21 +250,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sMin(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Sse41.Min(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Min(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, System.Math.Min(inV1.mValue.GetElement(i), inV2.mValue.GetElement(i)));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -265,21 +274,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sMax(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Sse41.Max(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Max(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, System.Math.Max(inV1.mValue.GetElement(i), inV2.mValue.GetElement(i)));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -288,21 +298,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sEquals(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.CompareEqual(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareEqual(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) == inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) == inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) == inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) == inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -311,26 +322,27 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sSelect(UVec4Arg inNotSet, UVec4Arg inSet, UVec4Arg inControl)
 	{
-		if (Sse41.IsSupported) // _mm_blendv_ps has problems on FireFox
+#if JPH_USE_SSE4_1
 		{
 			return Sse41.BlendVariable(inNotSet.mValue.AsSingle(), inSet.mValue.AsSingle(), inControl.mValue.AsSingle()).AsUInt32();
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<float> is_set = Sse2.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsSingle();
 			return Sse.Or(Sse.And(is_set, inSet.mValue.AsSingle()), Sse.AndNot(is_set, inNotSet.mValue.AsSingle())).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsUInt32(), inSet.mValue, inNotSet.mValue);
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (inControl.mValue.GetElement(i) & 0x80000000u) != 0 ? inSet.mValue.GetElement(i) : inNotSet.mValue.GetElement(i));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -339,21 +351,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sOr(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Or(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Or(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) | inV2.mValue.GetElement(0),
 							 inV1.mValue.GetElement(1) | inV2.mValue.GetElement(1),
 							 inV1.mValue.GetElement(2) | inV2.mValue.GetElement(2),
 							 inV1.mValue.GetElement(3) | inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -362,21 +375,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sXor(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Xor(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Xor(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) ^ inV2.mValue.GetElement(0),
 							 inV1.mValue.GetElement(1) ^ inV2.mValue.GetElement(1),
 							 inV1.mValue.GetElement(2) ^ inV2.mValue.GetElement(2),
 							 inV1.mValue.GetElement(3) ^ inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -385,21 +399,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sAnd(UVec4Arg inV1, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.And(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.And(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) & inV2.mValue.GetElement(0),
 							 inV1.mValue.GetElement(1) & inV2.mValue.GetElement(1),
 							 inV1.mValue.GetElement(2) & inV2.mValue.GetElement(2),
 							 inV1.mValue.GetElement(3) & inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -408,22 +423,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sNot(UVec4Arg inV1)
 	{
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#if JPH_USE_AVX512
 		{
 			return Avx512F.VL.TernaryLogic(inV1.mValue, inV1.mValue, inV1.mValue, 0b01010101);
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			return sXor(inV1, sReplicate(0xffffffff));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Not(inV1.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(~inV1.mValue.GetElement(0), ~inV1.mValue.GetElement(1), ~inV1.mValue.GetElement(2), ~inV1.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -452,69 +468,73 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 GetX()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return (uint32)Sse2.ConvertToInt32(mValue.AsInt32());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 0);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(0);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 GetY()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(1);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 1);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(1);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 GetZ()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(2);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 2);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(2);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 GetW()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(3);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 3);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(3);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -566,21 +586,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 operator *(UVec4 inLHS, UVec4Arg inV2)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Sse41.MultiplyLow(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Multiply(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, inLHS.mValue.GetElement(i) * inV2.mValue.GetElement(i));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -589,21 +610,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 operator +(UVec4 inLHS, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Add(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Add(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inLHS.mValue.GetElement(0) + inV2.mValue.GetElement(0),
 							 inLHS.mValue.GetElement(1) + inV2.mValue.GetElement(1),
 							 inLHS.mValue.GetElement(2) + inV2.mValue.GetElement(2),
 							 inLHS.mValue.GetElement(3) + inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -617,21 +639,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 operator -(UVec4 inLHS, UVec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Subtract(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Subtract(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new UVec4(inLHS.mValue.GetElement(0) - inV2.mValue.GetElement(0),
 							 inLHS.mValue.GetElement(1) - inV2.mValue.GetElement(1),
 							 inLHS.mValue.GetElement(2) - inV2.mValue.GetElement(2),
 							 inLHS.mValue.GetElement(3) - inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -645,18 +668,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 SplatX()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Shuffle(mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 0);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -665,18 +689,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 SplatY()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Shuffle(mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 1);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -685,18 +710,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 SplatZ()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Shuffle(mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 2);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -705,18 +731,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 SplatW()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.Shuffle(mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 3);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -725,18 +752,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 ToFloat()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.ConvertToVector128Single(mValue.AsInt32());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.ConvertToSingle(mValue);
 		}
-		else
+#else
 		{
 			return new Vec4((float)mValue.GetElement(0), (float)mValue.GetElement(1), (float)mValue.GetElement(2), (float)mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -745,18 +773,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 ReinterpretAsFloat()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new Vec4(mValue.AsSingle());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return mValue.AsSingle();
 		}
-		else
+#else
 		{
 			return new Vec4(BitConverter.UInt32BitsToSingle(mValue.GetElement(0)), BitConverter.UInt32BitsToSingle(mValue.GetElement(1)), BitConverter.UInt32BitsToSingle(mValue.GetElement(2)), BitConverter.UInt32BitsToSingle(mValue.GetElement(3)));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -765,21 +794,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 DotV(UVec4Arg inV2)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			Vector128<uint> mul = Sse41.MultiplyLow(mValue, inV2.mValue);
 			Vector128<uint> sum = Sse2.Add(mul, Sse2.Shuffle(mul, (byte)((2 << 6) | (3 << 4) | (0 << 2) | 1)));
 			return Sse2.Add(sum, Sse2.Shuffle(sum, (byte)((1 << 6) | (0 << 4) | (3 << 2) | 2)));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint> mul = AdvSimd.Multiply(mValue, inV2.mValue);
 			return AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddAcross(mul).ToScalar());
 		}
-		else
+#else
 		{
 			return UVec4.sReplicate(mValue.GetElement(0) * inV2.mValue.GetElement(0) + mValue.GetElement(1) * inV2.mValue.GetElement(1) + mValue.GetElement(2) * inV2.mValue.GetElement(2) + mValue.GetElement(3) * inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -788,21 +818,22 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 Dot(UVec4Arg inV2)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			Vector128<uint> mul = Sse41.MultiplyLow(mValue, inV2.mValue);
 			Vector128<uint> sum = Sse2.Add(mul, Sse2.Shuffle(mul, (byte)((2 << 6) | (3 << 4) | (0 << 2) | 1)));
 			return (uint32)Sse2.ConvertToInt32(Sse2.Add(sum, Sse2.Shuffle(sum, (byte)((1 << 6) | (0 << 4) | (3 << 2) | 2))).AsInt32());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint> mul = AdvSimd.Multiply(mValue, inV2.mValue);
 			return AdvSimd.Arm64.AddAcross(mul).ToScalar();
 		}
-		else
+#else
 		{
 			return mValue.GetElement(0) * inV2.mValue.GetElement(0) + mValue.GetElement(1) * inV2.mValue.GetElement(1) + mValue.GetElement(2) * inV2.mValue.GetElement(2) + mValue.GetElement(3) * inV2.mValue.GetElement(3);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -811,19 +842,20 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void StoreInt4(Span<uint32> outV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue.CopyTo(outV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			mValue.CopyTo(outV);
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 4; ++i)
 				outV[i] = mValue.GetElement(i);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -832,19 +864,20 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void StoreInt4Aligned(Span<uint32> outV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue.CopyTo(outV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			mValue.CopyTo(outV); // ARM doesn't make distinction between aligned or not
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 4; ++i)
 				outV[i] = mValue.GetElement(i);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -889,18 +922,19 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly int CountTrues()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return (int)CountBits((uint32)Sse.MoveMask(mValue.AsSingle()));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return (int)AdvSimd.Arm64.AddAcross(AdvSimd.ShiftRightLogical(mValue, 31)).ToScalar();
 		}
-		else
+#else
 		{
 			return (int)((mValue.GetElement(0) >> 31) + (mValue.GetElement(1) >> 31) + (mValue.GetElement(2) >> 31) + (mValue.GetElement(3) >> 31));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -909,19 +943,20 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly int GetTrues()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.MoveMask(mValue.AsSingle());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<int> shift = Vector128.Create(0, 1, 2, 3);
 			return (int)AdvSimd.Arm64.AddAcross(AdvSimd.ShiftLogical(AdvSimd.ShiftRightLogical(mValue, 31), shift)).ToScalar();
 		}
-		else
+#else
 		{
 			return (int)((mValue.GetElement(0) >> 31) | ((mValue.GetElement(1) >> 31) << 1) | ((mValue.GetElement(2) >> 31) << 2) | ((mValue.GetElement(3) >> 31) << 3));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -932,18 +967,19 @@ public struct UVec4
 	{
 		// static_assert(Count <= 31, "Invalid shift");
 
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.ShiftLeftLogical(mValue, (byte)Count);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.ShiftLeftLogical(mValue, (byte)Count);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(0) << (int)Count, mValue.GetElement(1) << (int)Count, mValue.GetElement(2) << (int)Count, mValue.GetElement(3) << (int)Count);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -954,18 +990,19 @@ public struct UVec4
 	{
 		// static_assert(Count <= 31, "Invalid shift");
 
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.ShiftRightLogical(mValue, (byte)Count);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.ShiftRightLogical(mValue, (byte)Count);
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(0) >> (int)Count, mValue.GetElement(1) >> (int)Count, mValue.GetElement(2) >> (int)Count, mValue.GetElement(3) >> (int)Count);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -976,21 +1013,22 @@ public struct UVec4
 	{
 		// static_assert(Count <= 31, "Invalid shift");
 
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.ShiftRightArithmetic(mValue.AsInt32(), (byte)Count).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.ShiftRightArithmetic(mValue.AsInt32(), (byte)Count).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4((uint32)((int32)mValue.GetElement(0) >> (int)Count),
 							 (uint32)((int32)mValue.GetElement(1) >> (int)Count),
 							 (uint32)((int32)mValue.GetElement(2) >> (int)Count),
 							 (uint32)((int32)mValue.GetElement(3) >> (int)Count));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -999,23 +1037,24 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Uint16Lo()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.UnpackLow(mValue.AsUInt16(), Vector128<ushort>.Zero).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector64<ushort> value = mValue.AsUInt16().GetLower();
 			Vector64<ushort> zero = AdvSimd.DuplicateToVector64((ushort)0);
 			return Vector128.Create(AdvSimd.Arm64.ZipLow(value, zero), AdvSimd.Arm64.ZipHigh(value, zero)).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(0) & 0xffff,
 							 (mValue.GetElement(0) >> 16) & 0xffff,
 							 mValue.GetElement(1) & 0xffff,
 							 (mValue.GetElement(1) >> 16) & 0xffff);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1024,23 +1063,24 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Uint16Hi()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.UnpackHigh(mValue.AsUInt16(), Vector128<ushort>.Zero).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector64<ushort> value = mValue.AsUInt16().GetUpper();
 			Vector64<ushort> zero = AdvSimd.DuplicateToVector64((ushort)0);
 			return Vector128.Create(AdvSimd.Arm64.ZipLow(value, zero), AdvSimd.Arm64.ZipHigh(value, zero)).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.GetElement(2) & 0xffff,
 							 (mValue.GetElement(2) >> 16) & 0xffff,
 							 mValue.GetElement(3) & 0xffff,
 							 (mValue.GetElement(3) >> 16) & 0xffff);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1049,22 +1089,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Byte0()
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Ssse3.Shuffle(mValue.AsByte(), Vector128.Create(unchecked((int)0xffffff00), unchecked((int)0xffffff01), unchecked((int)0xffffff02), unchecked((int)0xffffff03)).AsByte()).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint8> idx = Vector128.Create((uint8)0x00, 0x7f, 0x7f, 0x7f, 0x01, 0x7f, 0x7f, 0x7f, 0x02, 0x7f, 0x7f, 0x7f, 0x03, 0x7f, 0x7f, 0x7f);
 			return AdvSimd.Arm64.VectorTableLookup(mValue.AsSByte(), idx.AsSByte()).AsUInt32();
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (mValue.GetElement(0) >> (i * 8)) & 0xff);
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1073,22 +1114,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Byte4()
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Ssse3.Shuffle(mValue.AsByte(), Vector128.Create(unchecked((int)0xffffff04), unchecked((int)0xffffff05), unchecked((int)0xffffff06), unchecked((int)0xffffff07)).AsByte()).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint8> idx = Vector128.Create((uint8)0x04, 0x7f, 0x7f, 0x7f, 0x05, 0x7f, 0x7f, 0x7f, 0x06, 0x7f, 0x7f, 0x7f, 0x07, 0x7f, 0x7f, 0x7f);
 			return AdvSimd.Arm64.VectorTableLookup(mValue.AsSByte(), idx.AsSByte()).AsUInt32();
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (mValue.GetElement(1) >> (i * 8)) & 0xff);
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1097,22 +1139,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Byte8()
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Ssse3.Shuffle(mValue.AsByte(), Vector128.Create(unchecked((int)0xffffff08), unchecked((int)0xffffff09), unchecked((int)0xffffff0a), unchecked((int)0xffffff0b)).AsByte()).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint8> idx = Vector128.Create((uint8)0x08, 0x7f, 0x7f, 0x7f, 0x09, 0x7f, 0x7f, 0x7f, 0x0a, 0x7f, 0x7f, 0x7f, 0x0b, 0x7f, 0x7f, 0x7f);
 			return AdvSimd.Arm64.VectorTableLookup(mValue.AsSByte(), idx.AsSByte()).AsUInt32();
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (mValue.GetElement(2) >> (i * 8)) & 0xff);
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1121,22 +1164,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 Expand4Byte12()
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Ssse3.Shuffle(mValue.AsByte(), Vector128.Create(unchecked((int)0xffffff0c), unchecked((int)0xffffff0d), unchecked((int)0xffffff0e), unchecked((int)0xffffff0f)).AsByte()).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint8> idx = Vector128.Create((uint8)0x0c, 0x7f, 0x7f, 0x7f, 0x0d, 0x7f, 0x7f, 0x7f, 0x0e, 0x7f, 0x7f, 0x7f, 0x0f, 0x7f, 0x7f, 0x7f);
 			return AdvSimd.Arm64.VectorTableLookup(mValue.AsSByte(), idx.AsSByte()).AsUInt32();
 		}
-		else
+#else
 		{
 			UVec4 result = new UVec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (mValue.GetElement(3) >> (i * 8)) & 0xff);
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -1155,22 +1199,23 @@ public struct UVec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 ShiftComponents4Minus(int inCount)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			return Ssse3.Shuffle(mValue.AsByte(), Vector128.Create<uint32>(ShiftComponents4Minus_sFourMinusXShuffle.AsSpan(inCount * 4, 4)).AsByte()).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint8> idx = Vector128.Create<uint32>(ShiftComponents4Minus_sFourMinusXShuffle.AsSpan(inCount * 4, 4)).AsByte();
 			return AdvSimd.Arm64.VectorTableLookup(mValue.AsSByte(), idx.AsSByte()).AsUInt32();
 		}
-		else
+#else
 		{
 			UVec4 result = UVec4.sZero();
 			for (int i = 0; i < inCount; i++)
 				result.mValue = result.mValue.WithElement(i, mValue.GetElement(i + 4 - inCount));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>

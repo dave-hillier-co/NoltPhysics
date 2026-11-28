@@ -380,7 +380,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat operator *(QuatArg inLHS, QuatArg inRHS)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> abcd = inLHS.mValue.mValue;
 			Vector128<float> xyzw = inRHS.mValue.mValue;
@@ -410,7 +410,7 @@ public struct Quat
 			// [(aw+bz)+(dx-cy),(bw+cx)+(dy-az),(cw+ay)+(dz-bx),-(ax+by)+(dw-cz)]
 			return new Quat(new Vec4(m7));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> abcd = inLHS.mValue.mValue;
 			Vector128<float> xyzw = inRHS.mValue.mValue;
@@ -438,7 +438,7 @@ public struct Quat
 
 			return new Quat(new Vec4(m7));
 		}
-		else
+#else
 		{
 			float a = inLHS.mValue.GetX();
 			float b = inLHS.mValue.GetY();
@@ -455,6 +455,7 @@ public struct Quat
 							(c * w + a * y) + (d * z - b * x),
 							-(a * x + b * y) + (d * w - c * z));
 		}
+#endif
 	}
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat operator *(QuatArg inLHS, float inValue) { return new Quat(inLHS.mValue * inValue); }
@@ -498,7 +499,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat sMultiplyImaginary(Vec3Arg inLHS, QuatArg inRHS)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			Vector128<float> abc0 = inLHS.mValue;
 			Vector128<float> xyzw = inRHS.mValue.mValue;
@@ -524,7 +525,7 @@ public struct Quat
 			// [(aw+bz)-cy,(bw+cx)-az,(cw+ay)-bx,-(ax+by)-cz]
 			return new Quat(new Vec4(Sse.Subtract(m3, m4)));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> abc0 = inLHS.mValue;
 			Vector128<float> xyzw = inRHS.mValue.mValue;
@@ -549,7 +550,7 @@ public struct Quat
 
 			return new Quat(new Vec4(m7));
 		}
-		else
+#else
 		{
 			float a = inLHS.GetX();
 			float b = inLHS.GetY();
@@ -565,6 +566,7 @@ public struct Quat
 							(c * w + a * y) - b * x,
 							-(a * x + b * y) - c * z);
 		}
+#endif
 	}
 
 	/// <summary>

@@ -41,17 +41,17 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public BVec16(uint8 inB0, uint8 inB1, uint8 inB2, uint8 inB3, uint8 inB4, uint8 inB5, uint8 inB6, uint8 inB7, uint8 inB8, uint8 inB9, uint8 inB10, uint8 inB11, uint8 inB12, uint8 inB13, uint8 inB14, uint8 inB15)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue = Vector128.Create(inB0, inB1, inB2, inB3, inB4, inB5, inB6, inB7, inB8, inB9, inB10, inB11, inB12, inB13, inB14, inB15);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector64<byte> v1 = Vector64.Create((uint64)inB0 | ((uint64)inB1 << 8) | ((uint64)inB2 << 16) | ((uint64)inB3 << 24) | ((uint64)inB4 << 32) | ((uint64)inB5 << 40) | ((uint64)inB6 << 48) | ((uint64)inB7 << 56)).AsByte();
 			Vector64<byte> v2 = Vector64.Create((uint64)inB8 | ((uint64)inB9 << 8) | ((uint64)inB10 << 16) | ((uint64)inB11 << 24) | ((uint64)inB12 << 32) | ((uint64)inB13 << 40) | ((uint64)inB14 << 48) | ((uint64)inB15 << 56)).AsByte();
 			mValue = Vector128.Create(v1, v2);
 		}
-		else
+#else
 		{
 			mValue = mValue.WithElement(0, inB0);
 			mValue = mValue.WithElement(1, inB1);
@@ -70,6 +70,7 @@ public struct BVec16
 			mValue = mValue.WithElement(14, inB14);
 			mValue = mValue.WithElement(15, inB15);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -107,18 +108,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sZero()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Vector128<byte>.Zero);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.DuplicateToVector128((byte)0));
 		}
-		else
+#else
 		{
 			return new BVec16(0, 0);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -127,15 +129,15 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sReplicate(uint8 inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Vector128.Create(inV));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.DuplicateToVector128(inV));
 		}
-		else
+#else
 		{
 			uint64 v = inV;
 			v |= v << 8;
@@ -143,6 +145,7 @@ public struct BVec16
 			v |= v << 32;
 			return new BVec16(v, v);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -151,18 +154,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sLoadByte16(ReadOnlySpan<uint8> inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Vector128.Create(inV));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(Vector128.Create(inV));
 		}
-		else
+#else
 		{
 			return new BVec16(inV[0], inV[1], inV[2], inV[3], inV[4], inV[5], inV[6], inV[7], inV[8], inV[9], inV[10], inV[11], inV[12], inV[13], inV[14], inV[15]);
 		}
+#endif
 	}
 
 	/// <summary>
@@ -171,15 +175,15 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sEquals(BVec16Arg inV1, BVec16Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Sse2.CompareEqual(inV1.mValue, inV2.mValue));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.CompareEqual(inV1.mValue, inV2.mValue));
 		}
-		else
+#else
 		{
 			Func<uint64, uint64, uint64> equals = (inV1, inV2) => {
 				uint64 r = inV1 ^ ~inV2; // Bits that are equal are 1
@@ -191,6 +195,7 @@ public struct BVec16
 			};
 			return new BVec16(equals(inV1.mValue.AsUInt64().GetElement(0), inV2.mValue.AsUInt64().GetElement(0)), equals(inV1.mValue.AsUInt64().GetElement(1), inV2.mValue.AsUInt64().GetElement(1)));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -199,18 +204,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sOr(BVec16Arg inV1, BVec16Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Sse2.Or(inV1.mValue, inV2.mValue));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.Or(inV1.mValue, inV2.mValue));
 		}
-		else
+#else
 		{
 			return new BVec16(inV1.mValue.AsUInt64().GetElement(0) | inV2.mValue.AsUInt64().GetElement(0), inV1.mValue.AsUInt64().GetElement(1) | inV2.mValue.AsUInt64().GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -219,18 +225,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sXor(BVec16Arg inV1, BVec16Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Sse2.Xor(inV1.mValue, inV2.mValue));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.Xor(inV1.mValue, inV2.mValue));
 		}
-		else
+#else
 		{
 			return new BVec16(inV1.mValue.AsUInt64().GetElement(0) ^ inV2.mValue.AsUInt64().GetElement(0), inV1.mValue.AsUInt64().GetElement(1) ^ inV2.mValue.AsUInt64().GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -239,18 +246,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sAnd(BVec16Arg inV1, BVec16Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new BVec16(Sse2.And(inV1.mValue, inV2.mValue));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.And(inV1.mValue, inV2.mValue));
 		}
-		else
+#else
 		{
 			return new BVec16(inV1.mValue.AsUInt64().GetElement(0) & inV2.mValue.AsUInt64().GetElement(0), inV1.mValue.AsUInt64().GetElement(1) & inV2.mValue.AsUInt64().GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -259,18 +267,19 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static BVec16 sNot(BVec16Arg inV1)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return sXor(inV1, sReplicate(0xff));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new BVec16(AdvSimd.Not(inV1.mValue));
 		}
-		else
+#else
 		{
 			return new BVec16(~inV1.mValue.AsUInt64().GetElement(0), ~inV1.mValue.AsUInt64().GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -290,14 +299,15 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool TestAnyTrue()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.MoveMask(mValue) != 0;
 		}
-		else
+#else
 		{
 			return ((mValue.AsUInt64().GetElement(0) | mValue.AsUInt64().GetElement(1)) & 0x8080808080808080UL) != 0;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -306,14 +316,15 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool TestAllTrue()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.MoveMask(mValue) == 0b1111111111111111;
 		}
-		else
+#else
 		{
 			return ((mValue.AsUInt64().GetElement(0) & mValue.AsUInt64().GetElement(1)) & 0x8080808080808080UL) == 0x8080808080808080UL;
 		}
+#endif
 	}
 
 	/// <summary>
@@ -322,17 +333,18 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly int GetTrues()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.MoveMask(mValue);
 		}
-		else
+#else
 		{
 			int result = 0;
 			for (int i = 0; i < 16; ++i)
 				result |= (int)(mValue.GetElement(i) >> 7) << i;
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>

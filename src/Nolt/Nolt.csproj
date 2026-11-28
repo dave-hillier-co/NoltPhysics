@@ -2,6 +2,8 @@
 
 	<PropertyGroup>
 		<IsAotCompatible>true</IsAotCompatible>
+		<!-- SIMD is chosen at compile time (Directory.Build.props): a program published for a runtime identifier builds this library for it -->
+		<IsRidAgnostic>false</IsRidAgnostic>
 	</PropertyGroup>
 
 	<ItemGroup>

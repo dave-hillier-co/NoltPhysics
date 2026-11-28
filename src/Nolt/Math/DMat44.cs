@@ -163,7 +163,7 @@ public struct DMat44
 		DMat44 result = new DMat44();
 
 		// Rotation part
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -174,7 +174,7 @@ public struct DMat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -185,7 +185,7 @@ public struct DMat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -193,6 +193,7 @@ public struct DMat44
 				result.mCol[i] = inLHS.mCol[0] * coli.mValue.GetElement(0) + inLHS.mCol[1] * coli.mValue.GetElement(1) + inLHS.mCol[2] * coli.mValue.GetElement(2);
 			}
 		}
+#endif
 
 		// Translation part
 		result.mCol3 = inLHS * inM.GetTranslation();
@@ -209,7 +210,7 @@ public struct DMat44
 		DMat44 result = new DMat44();
 
 		// Rotation part
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -220,7 +221,7 @@ public struct DMat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -231,7 +232,7 @@ public struct DMat44
 				result.mCol[i].mValue = t;
 			}
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 3; ++i)
 			{
@@ -239,6 +240,7 @@ public struct DMat44
 				result.mCol[i] = inLHS.mCol[0] * coli.mValue.GetElement(0) + inLHS.mCol[1] * coli.mValue.GetElement(1) + inLHS.mCol[2] * coli.mValue.GetElement(2);
 			}
 		}
+#endif
 
 		// Translation part
 		result.mCol3 = inLHS * inM.GetTranslation();
@@ -252,14 +254,14 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DVec3 operator *(in DMat44 inLHS, Vec3Arg inV)
 	{
-		if (Avx.IsSupported)
+#if JPH_USE_AVX
 		{
 			Vector128<float> t = Sse.Multiply(inLHS.mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[2].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			return DVec3.sFixW(Avx.Add(inLHS.mCol3.mValue, Avx.ConvertToVector256Double(t)));
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<float> t = Sse.Multiply(inLHS.mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
 			t = Sse.Add(t, Sse.Multiply(inLHS.mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
@@ -268,7 +270,7 @@ public struct DMat44
 			Vector128<double> high = Sse2.Add(inLHS.mCol3.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(t, t, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			return new DVec3(Vector256.Create(low, high));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, inV.mValue, 0);
 			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, inV.mValue, 1));
@@ -277,13 +279,14 @@ public struct DMat44
 			Vector128<double> high = AdvSimd.Arm64.Add(inLHS.mCol3.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(t));
 			return DVec3.sFixW(Vector256.Create(low, high));
 		}
-		else
+#else
 		{
 			return new DVec3(
 				inLHS.mCol3.mValue.GetElement(0) + (double)(inLHS.mCol[0].mValue.GetElement(0) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(0) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(0) * inV.mValue.GetElement(2)),
 				inLHS.mCol3.mValue.GetElement(1) + (double)(inLHS.mCol[0].mValue.GetElement(1) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(1) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(1) * inV.mValue.GetElement(2)),
 				inLHS.mCol3.mValue.GetElement(2) + (double)(inLHS.mCol[0].mValue.GetElement(2) * inV.mValue.GetElement(0) + inLHS.mCol[1].mValue.GetElement(2) * inV.mValue.GetElement(1) + inLHS.mCol[2].mValue.GetElement(2) * inV.mValue.GetElement(2)));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -292,14 +295,14 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DVec3 operator *(in DMat44 inLHS, in DVec3Arg inV)
 	{
-		if (Avx.IsSupported)
+#if JPH_USE_AVX
 		{
 			Vector256<double> t = Avx.Add(inLHS.mCol3.mValue, Avx.Multiply(Avx.ConvertToVector256Double(inLHS.mCol[0].mValue), Vector256.Create(inV.mValue.GetElement(0))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(inLHS.mCol[1].mValue), Vector256.Create(inV.mValue.GetElement(1))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(inLHS.mCol[2].mValue), Vector256.Create(inV.mValue.GetElement(2))));
 			return DVec3.sFixW(t);
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<double> xxxx = Vector128.Create(inV.mValue.GetElement(0));
 			Vector128<double> yyyy = Vector128.Create(inV.mValue.GetElement(1));
@@ -315,7 +318,7 @@ public struct DMat44
 			t_high = Sse2.Add(t_high, Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col2, col2, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), zzzz));
 			return new DVec3(Vector256.Create(t_low, t_high));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(inV.mValue.GetLower(), 0);
 			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(inV.mValue.GetLower(), 1);
@@ -331,13 +334,14 @@ public struct DMat44
 			t_high = AdvSimd.Arm64.Add(t_high, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col2), zzzz));
 			return DVec3.sFixW(Vector256.Create(t_low, t_high));
 		}
-		else
+#else
 		{
 			return new DVec3(
 				inLHS.mCol3.mValue.GetElement(0) + (double)(inLHS.mCol[0].mValue.GetElement(0)) * inV.mValue.GetElement(0) + (double)(inLHS.mCol[1].mValue.GetElement(0)) * inV.mValue.GetElement(1) + (double)(inLHS.mCol[2].mValue.GetElement(0)) * inV.mValue.GetElement(2),
 				inLHS.mCol3.mValue.GetElement(1) + (double)(inLHS.mCol[0].mValue.GetElement(1)) * inV.mValue.GetElement(0) + (double)(inLHS.mCol[1].mValue.GetElement(1)) * inV.mValue.GetElement(1) + (double)(inLHS.mCol[2].mValue.GetElement(1)) * inV.mValue.GetElement(2),
 				inLHS.mCol3.mValue.GetElement(2) + (double)(inLHS.mCol[0].mValue.GetElement(2)) * inV.mValue.GetElement(0) + (double)(inLHS.mCol[1].mValue.GetElement(2)) * inV.mValue.GetElement(1) + (double)(inLHS.mCol[2].mValue.GetElement(2)) * inV.mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>
@@ -352,14 +356,14 @@ public struct DMat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly DVec3 Multiply3x3(in DVec3Arg inV)
 	{
-		if (Avx.IsSupported)
+#if JPH_USE_AVX
 		{
 			Vector256<double> t = Avx.Multiply(Avx.ConvertToVector256Double(mCol[0].mValue), Vector256.Create(inV.mValue.GetElement(0)));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(mCol[1].mValue), Vector256.Create(inV.mValue.GetElement(1))));
 			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(mCol[2].mValue), Vector256.Create(inV.mValue.GetElement(2))));
 			return DVec3.sFixW(t);
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<double> xxxx = Vector128.Create(inV.mValue.GetElement(0));
 			Vector128<double> yyyy = Vector128.Create(inV.mValue.GetElement(1));
@@ -375,7 +379,7 @@ public struct DMat44
 			t_high = Sse2.Add(t_high, Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col2, col2, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), zzzz));
 			return new DVec3(Vector256.Create(t_low, t_high));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(inV.mValue.GetLower(), 0);
 			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(inV.mValue.GetLower(), 1);
@@ -391,13 +395,14 @@ public struct DMat44
 			t_high = AdvSimd.Arm64.Add(t_high, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col2), zzzz));
 			return DVec3.sFixW(Vector256.Create(t_low, t_high));
 		}
-		else
+#else
 		{
 			return new DVec3(
 				(double)(mCol[0].mValue.GetElement(0)) * inV.mValue.GetElement(0) + (double)(mCol[1].mValue.GetElement(0)) * inV.mValue.GetElement(1) + (double)(mCol[2].mValue.GetElement(0)) * inV.mValue.GetElement(2),
 				(double)(mCol[0].mValue.GetElement(1)) * inV.mValue.GetElement(0) + (double)(mCol[1].mValue.GetElement(1)) * inV.mValue.GetElement(1) + (double)(mCol[2].mValue.GetElement(1)) * inV.mValue.GetElement(2),
 				(double)(mCol[0].mValue.GetElement(2)) * inV.mValue.GetElement(0) + (double)(mCol[1].mValue.GetElement(2)) * inV.mValue.GetElement(1) + (double)(mCol[2].mValue.GetElement(2)) * inV.mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>

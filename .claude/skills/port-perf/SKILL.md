@@ -69,8 +69,8 @@ Count the calls the AOT binary still makes to methods marked `AggressiveInlining
 targets to names through its symbols, and match them against the attribute in the sources. On the first
 port 157 of 355 such methods were still calls, at 628 sites, all inside large callers, including one-
 instruction vector helpers. Two things help: `OptimizationPreference=Speed` for the published program (5 to
-7% on one thread at the same size), and keeping a hot helper small at its call site (a method whose SIMD
-variants are separate methods is costed by the branch it takes, not by all of them). Inlining a frame from a
+7% on one thread at the same size), and compile-time SIMD selection, so a helper's IL holds only the branch
+for its target (port-preprocess: `carry`, not `dispatch`, for SIMD macros). Inlining a frame from a
 profile helps only when the frame is call overhead; when it is the body, inlining is neutral.
 
 ## Measuring allocation

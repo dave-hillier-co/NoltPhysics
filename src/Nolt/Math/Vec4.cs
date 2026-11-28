@@ -35,20 +35,21 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec4(Vec3Arg inRHS, float inW)
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			mValue = Sse41.Blend(inRHS.mValue, Vector128.Create(inW), 8);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			mValue = AdvSimd.Insert(inRHS.mValue, 3, inW);
 		}
-		else
+#else
 		{
 			for (int i = 0; i < 3; i++)
 				mValue = mValue.WithElement(i, inRHS.mValue.GetElement(i));
 			mValue = mValue.WithElement(3, inW);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -63,41 +64,43 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec4(float inX, float inY, float inZ, float inW)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue = Vector128.Create(inX, inY, inZ, inW);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			// Perf: the source packs the lanes in integer registers (vcreate_u32 of the bit patterns, then vcombine_u32), which
 			// clang compiles to lane inserts and the JIT compiles literally; Vector128.Create puts the same bits in the same lanes
 			mValue = Vector128.Create(inX, inY, inZ, inW);
 		}
-		else
+#else
 		{
 			mValue = mValue.WithElement(0, inX);
 			mValue = mValue.WithElement(1, inY);
 			mValue = mValue.WithElement(2, inZ);
 			mValue = mValue.WithElement(3, inW);
 		}
+#endif
 	}
 
 	/// <summary>Vector with all zeros</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sZero()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128<float>.Zero;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateToVector128(0f);
 		}
-		else
+#else
 		{
 			return new Vec4(0, 0, 0, 0);
 		}
+#endif
 	}
 
 	/// <summary>Vector with all ones</summary>
@@ -118,63 +121,66 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sReplicate(float inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Vector128.Create(inV);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateToVector128(inV);
 		}
-		else
+#else
 		{
 			return new Vec4(inV, inV, inV, inV);
 		}
+#endif
 	}
 
 	/// <summary>Load 4 floats from memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sLoadFloat4(in Float4 inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new Vec4(Vector128.LoadUnsafe(ref Unsafe.As<Float4, float>(ref Unsafe.AsRef(in inV))));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new Vec4(Vector128.LoadUnsafe(ref Unsafe.As<Float4, float>(ref Unsafe.AsRef(in inV))));
 		}
-		else
+#else
 		{
 			return new Vec4(inV.x, inV.y, inV.z, inV.w);
 		}
+#endif
 	}
 
 	/// <summary>Load 4 floats from memory, 16 bytes aligned</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sLoadFloat4Aligned(in Float4 inV)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new Vec4(Vector128.LoadUnsafe(ref Unsafe.As<Float4, float>(ref Unsafe.AsRef(in inV))));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new Vec4(Vector128.LoadUnsafe(ref Unsafe.As<Float4, float>(ref Unsafe.AsRef(in inV))));
 		}
-		else
+#else
 		{
 			return new Vec4(inV.x, inV.y, inV.z, inV.w);
 		}
+#endif
 	}
 
 	/// <summary>Gather 4 floats from memory at inBase + inOffsets[i] * Scale</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sGatherFloat4(ReadOnlySpan<float> inBase, UVec4Arg inOffsets, int Scale)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
-			if (Avx2.IsSupported)
+#if JPH_USE_AVX2
 			{
 				ReadOnlySpan<byte> @base = MemoryMarshal.AsBytes(inBase);
 				float x = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetX() * (uint)Scale)));
@@ -183,7 +189,7 @@ public struct Vec4
 				float w = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetW() * (uint)Scale)));
 				return new Vec4(x, y, z, w);
 			}
-			else
+#else
 			{
 				ReadOnlySpan<byte> @base = MemoryMarshal.AsBytes(inBase);
 				float x = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetX() * (uint)Scale)));
@@ -192,8 +198,9 @@ public struct Vec4
 				float w = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetW() * (uint)Scale)));
 				return new Vec4(x, y, z, w);
 			}
+#endif
 		}
-		else
+#else
 		{
 			ReadOnlySpan<byte> @base = MemoryMarshal.AsBytes(inBase);
 			float x = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetX() * (uint)Scale)));
@@ -202,48 +209,51 @@ public struct Vec4
 			float w = MemoryMarshal.Read<float>(@base.Slice((int)(inOffsets.GetW() * (uint)Scale)));
 			return new Vec4(x, y, z, w);
 		}
+#endif
 	}
 
 	/// <summary>Return the minimum value of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sMin(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Min(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Min(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4((inV2.mValue.GetElement(0) < inV1.mValue.GetElement(0) ? inV2.mValue.GetElement(0) : inV1.mValue.GetElement(0)),
 							(inV2.mValue.GetElement(1) < inV1.mValue.GetElement(1) ? inV2.mValue.GetElement(1) : inV1.mValue.GetElement(1)),
 							(inV2.mValue.GetElement(2) < inV1.mValue.GetElement(2) ? inV2.mValue.GetElement(2) : inV1.mValue.GetElement(2)),
 							(inV2.mValue.GetElement(3) < inV1.mValue.GetElement(3) ? inV2.mValue.GetElement(3) : inV1.mValue.GetElement(3)));
 		}
+#endif
 	}
 
 	/// <summary>Return the maximum of each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sMax(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Max(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Max(inV1.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4((inV1.mValue.GetElement(0) < inV2.mValue.GetElement(0) ? inV2.mValue.GetElement(0) : inV1.mValue.GetElement(0)),
 							(inV1.mValue.GetElement(1) < inV2.mValue.GetElement(1) ? inV2.mValue.GetElement(1) : inV1.mValue.GetElement(1)),
 							(inV1.mValue.GetElement(2) < inV2.mValue.GetElement(2) ? inV2.mValue.GetElement(2) : inV1.mValue.GetElement(2)),
 							(inV1.mValue.GetElement(3) < inV2.mValue.GetElement(3) ? inV2.mValue.GetElement(3) : inV1.mValue.GetElement(3)));
 		}
+#endif
 	}
 
 	/// <summary>Clamp a vector between min and max (component wise)</summary>
@@ -257,105 +267,110 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sEquals(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.CompareEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) == inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) == inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) == inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) == inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>Less than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sLess(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.CompareLessThan(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareLessThan(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) < inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) < inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) < inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) < inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>Less than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sLessOrEqual(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.CompareLessThanOrEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareLessThanOrEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) <= inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) <= inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) <= inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) <= inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>Greater than (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sGreater(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.CompareGreaterThan(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareGreaterThan(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) > inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) > inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) > inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) > inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>Greater than or equal (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sGreaterOrEqual(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.CompareGreaterThanOrEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.CompareGreaterThanOrEqual(inV1.mValue, inV2.mValue).AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(inV1.mValue.GetElement(0) >= inV2.mValue.GetElement(0)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(1) >= inV2.mValue.GetElement(1)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(2) >= inV2.mValue.GetElement(2)? 0xffffffffu : 0,
 							 inV1.mValue.GetElement(3) >= inV2.mValue.GetElement(3)? 0xffffffffu : 0);
 		}
+#endif
 	}
 
 	/// <summary>Calculates inMul1 * inMul2 + inAdd</summary>
@@ -369,80 +384,84 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sSelect(Vec4Arg inNotSet, Vec4Arg inSet, UVec4Arg inControl)
 	{
-		if (Sse41.IsSupported) // _mm_blendv_ps has problems on FireFox
+#if JPH_USE_SSE4_1
 		{
 			return Sse41.BlendVariable(inNotSet.mValue, inSet.mValue, inControl.mValue.AsSingle());
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<float> is_set = Sse2.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsSingle();
 			return Sse.Or(Sse.And(is_set, inSet.mValue), Sse.AndNot(is_set, inNotSet.mValue));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsUInt32().AsSingle(), inSet.mValue, inNotSet.mValue);
 		}
-		else
+#else
 		{
 			Vec4 result = new Vec4();
 			for (int i = 0; i < 4; i++)
 				result.mValue = result.mValue.WithElement(i, (inControl.mValue.GetElement(i) & 0x80000000u) != 0 ? inSet.mValue.GetElement(i) : inNotSet.mValue.GetElement(i));
 			return result;
 		}
+#endif
 	}
 
 	/// <summary>Logical or (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sOr(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Or(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Or(inV1.mValue.AsUInt32(), inV2.mValue.AsUInt32()).AsSingle();
 		}
-		else
+#else
 		{
 			return UVec4.sOr(inV1.ReinterpretAsInt(), inV2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
+#endif
 	}
 
 	/// <summary>Logical xor (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sXor(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Xor(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Xor(inV1.mValue.AsUInt32(), inV2.mValue.AsUInt32()).AsSingle();
 		}
-		else
+#else
 		{
 			return UVec4.sXor(inV1.ReinterpretAsInt(), inV2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
+#endif
 	}
 
 	/// <summary>Logical and (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 sAnd(Vec4Arg inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.And(inV1.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.And(inV1.mValue.AsUInt32(), inV2.mValue.AsUInt32()).AsSingle();
 		}
-		else
+#else
 		{
 			return UVec4.sAnd(inV1.ReinterpretAsInt(), inV2.ReinterpretAsInt()).ReinterpretAsFloat();
 		}
+#endif
 	}
 
 	/// <summary>Sort the four elements of ioValue and sort ioIndex at the same time.
@@ -503,69 +522,73 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float GetX()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.ToScalar();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 0);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(0);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float GetY()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(1);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 1);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(1);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float GetZ()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(2);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 2);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(2);
 		}
+#endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float GetW()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return mValue.GetElement(3);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Extract(mValue, 3);
 		}
-		else
+#else
 		{
 			return mValue.GetElement(3);
 		}
+#endif
 	}
 
 	/// <summary>Set individual components</summary>
@@ -633,101 +656,106 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool IsNaN()
 	{
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#if JPH_USE_AVX512
 		{
 			return float.IsNaN(mValue.GetElement(0)) || float.IsNaN(mValue.GetElement(1)) || float.IsNaN(mValue.GetElement(2)) || float.IsNaN(mValue.GetElement(3));
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			return Sse.MoveMask(Sse.CompareUnordered(mValue, mValue)) != 0;
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<uint> is_equal = AdvSimd.CompareEqual(mValue, mValue).AsUInt32(); // If a number is not equal to itself it's a NaN
 			return AdvSimd.Arm64.AddAcross(AdvSimd.ShiftRightLogical(is_equal, 31)).ToScalar() != 4;
 		}
-		else
+#else
 		{
 			return float.IsNaN(mValue.GetElement(0)) || float.IsNaN(mValue.GetElement(1)) || float.IsNaN(mValue.GetElement(2)) || float.IsNaN(mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Multiply two float vectors (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator *(Vec4Arg inLHS, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Multiply(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Multiply(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) * inV2.mValue.GetElement(0),
 							inLHS.mValue.GetElement(1) * inV2.mValue.GetElement(1),
 							inLHS.mValue.GetElement(2) * inV2.mValue.GetElement(2),
 							inLHS.mValue.GetElement(3) * inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Multiply vector with float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator *(Vec4Arg inLHS, float inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Multiply(inLHS.mValue, Vector128.Create(inV2));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.MultiplyByScalar(inLHS.mValue, Vector64.CreateScalarUnsafe(inV2));
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) * inV2, inLHS.mValue.GetElement(1) * inV2, inLHS.mValue.GetElement(2) * inV2, inLHS.mValue.GetElement(3) * inV2);
 		}
+#endif
 	}
 
 	/// <summary>Multiply vector with float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator *(float inV1, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Multiply(Vector128.Create(inV1), inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.MultiplyByScalar(inV2.mValue, Vector64.CreateScalarUnsafe(inV1));
 		}
-		else
+#else
 		{
 			return new Vec4(inV1 * inV2.mValue.GetElement(0),
 							inV1 * inV2.mValue.GetElement(1),
 							inV1 * inV2.mValue.GetElement(2),
 							inV1 * inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Divide vector by float</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator /(Vec4Arg inLHS, float inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Divide(inLHS.mValue, Vector128.Create(inV2));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.Divide(inLHS.mValue, AdvSimd.DuplicateToVector128(inV2));
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) / inV2, inLHS.mValue.GetElement(1) / inV2, inLHS.mValue.GetElement(2) / inV2, inLHS.mValue.GetElement(3) / inV2);
 		}
+#endif
 	}
 
 	// Multiply vector with float
@@ -743,21 +771,22 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator +(Vec4Arg inLHS, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Add(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Add(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) + inV2.mValue.GetElement(0),
 							inLHS.mValue.GetElement(1) + inV2.mValue.GetElement(1),
 							inLHS.mValue.GetElement(2) + inV2.mValue.GetElement(2),
 							inLHS.mValue.GetElement(3) + inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	// Add two float vectors (component wise)
@@ -767,39 +796,41 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator -(Vec4Arg inLHS)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Subtract(Vector128<float>.Zero, inLHS.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0f), inLHS.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(0.0f - inLHS.mValue.GetElement(0), 0.0f - inLHS.mValue.GetElement(1), 0.0f - inLHS.mValue.GetElement(2), 0.0f - inLHS.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Subtract two float vectors (component wise)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator -(Vec4Arg inLHS, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Subtract(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Subtract(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) - inV2.mValue.GetElement(0),
 							inLHS.mValue.GetElement(1) - inV2.mValue.GetElement(1),
 							inLHS.mValue.GetElement(2) - inV2.mValue.GetElement(2),
 							inLHS.mValue.GetElement(3) - inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	// Subtract two float vectors (component wise)
@@ -809,21 +840,22 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator /(Vec4Arg inLHS, Vec4Arg inV2)
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Divide(inLHS.mValue, inV2.mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.Divide(inLHS.mValue, inV2.mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(inLHS.mValue.GetElement(0) / inV2.mValue.GetElement(0),
 							inLHS.mValue.GetElement(1) / inV2.mValue.GetElement(1),
 							inLHS.mValue.GetElement(2) / inV2.mValue.GetElement(2),
 							inLHS.mValue.GetElement(3) / inV2.mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Swizzle the elements in inV</summary>
@@ -835,162 +867,171 @@ public struct Vec4
 		// static_assert(SwizzleZ <= 3, "SwizzleZ template parameter out of range");
 		// static_assert(SwizzleW <= 3, "SwizzleW template parameter out of range");
 
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((SwizzleW << 6) | (SwizzleZ << 4) | (SwizzleY << 2) | SwizzleX));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return new Vec4(Vector128.Shuffle(mValue, Vector128.Create((int)SwizzleX, (int)SwizzleY, (int)SwizzleZ, (int)SwizzleW)));
 		}
-		else
+#else
 		{
 			return new Vec4(mValue.GetElement((int)SwizzleX), mValue.GetElement((int)SwizzleY), mValue.GetElement((int)SwizzleZ), mValue.GetElement((int)SwizzleW));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the X component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 SplatX()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 0);
 		}
-		else
+#else
 		{
 			return new Vec4(mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the Y component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 SplatY()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 1);
 		}
-		else
+#else
 		{
 			return new Vec4(mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the Z component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 SplatZ()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 2);
 		}
-		else
+#else
 		{
 			return new Vec4(mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the W component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 SplatW()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 3);
 		}
-		else
+#else
 		{
 			return new Vec4(mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the X component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 SplatX3()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 0);
 		}
-		else
+#else
 		{
 			return new Vec3(mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the Y component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 SplatY3()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 1);
 		}
-		else
+#else
 		{
 			return new Vec3(mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the Z component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 SplatZ3()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 2);
 		}
-		else
+#else
 		{
 			return new Vec3(mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2));
 		}
+#endif
 	}
 
 	/// <summary>Replicate the W component to all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 SplatW3()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Shuffle(mValue, mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 3);
 		}
-		else
+#else
 		{
 			return new Vec3(mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Get index of component with lowest value</summary>
@@ -1021,22 +1062,23 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 Abs()
 	{
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#if JPH_USE_AVX512
 		{
 			return Avx512DQ.VL.Range(mValue, mValue, 0b1000);
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			return Sse.Max(Sse.Subtract(Vector128<float>.Zero, mValue), mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Abs(mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(Math.Abs(mValue.GetElement(0)), Math.Abs(mValue.GetElement(1)), Math.Abs(mValue.GetElement(2)), Math.Abs(mValue.GetElement(3)));
 		}
+#endif
 	}
 
 	/// <summary>Reciprocal vector (1 / value) for each of the components</summary>
@@ -1093,115 +1135,121 @@ public struct Vec4
 	public readonly void StoreFloat4(out Float4 outV)
 	{
 		outV = default;
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			mValue.StoreUnsafe(ref Unsafe.As<Float4, float>(ref outV));
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			mValue.StoreUnsafe(ref Unsafe.As<Float4, float>(ref outV));
 		}
-		else
+#else
 		{
 			outV.x = mValue.GetElement(0);
 			outV.y = mValue.GetElement(1);
 			outV.z = mValue.GetElement(2);
 			outV.w = mValue.GetElement(3);
 		}
+#endif
 	}
 
 	/// <summary>Convert each component from a float to an int</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 ToInt()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse2.ConvertToVector128Int32WithTruncation(mValue).AsUInt32();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.ConvertToUInt32RoundToZero(mValue);
 		}
-		else
+#else
 		{
 			return new UVec4((uint32)mValue.GetElement(0), (uint32)mValue.GetElement(1), (uint32)mValue.GetElement(2), (uint32)mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Reinterpret Vec4 as a UVec4 (doesn't change the bits)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly UVec4 ReinterpretAsInt()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return new UVec4(mValue.AsUInt32());
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return mValue.AsUInt32();
 		}
-		else
+#else
 		{
 			return new UVec4(mValue.AsUInt32());
 		}
+#endif
 	}
 
 	/// <summary>Store if X is negative in bit 0, Y in bit 1, Z in bit 2 and W in bit 3</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly int GetSignBits()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.MoveMask(mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<int> shift = Vector128.Create(0, 1, 2, 3);
 			return (int)AdvSimd.Arm64.AddAcross(AdvSimd.ShiftLogical(AdvSimd.ShiftRightLogical(mValue.AsUInt32(), 31), shift)).ToScalar();
 		}
-		else
+#else
 		{
 			return (float.IsNegative(mValue.GetElement(0))? 1 : 0) | (float.IsNegative(mValue.GetElement(1))? 2 : 0) | (float.IsNegative(mValue.GetElement(2))? 4 : 0) | (float.IsNegative(mValue.GetElement(3))? 8 : 0);
 		}
+#endif
 	}
 
 	/// <summary>Get the minimum of X, Y, Z and W</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float ReduceMin()
 	{
-		if (AdvSimd.IsSupported)
+#if JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.MinAcross(mValue).ToScalar();
 		}
-		else
+#else
 		{
 			Vec4 v = sMin(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
 			v = sMin(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
+#endif
 	}
 
 	/// <summary>Get the maximum of X, Y, Z and W</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float ReduceMax()
 	{
-		if (AdvSimd.IsSupported)
+#if JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.MaxAcross(mValue).ToScalar();
 		}
-		else
+#else
 		{
 			Vec4 v = sMax(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
 			v = sMax(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
+#endif
 	}
 
 	/// <summary>Sum X, Y, Z and W</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float ReduceSum()
 	{
-		if (Sse41.IsSupported)
+#if JPH_USE_SSE4_1
 		{
 			Vector128<float> shuf = Sse3.MoveHighAndDuplicate(mValue); // [y, y, w, w]
 			Vector128<float> sums = Sse.Add(mValue, shuf); // [x + y, y + y, z + w, w + w]
@@ -1209,64 +1257,67 @@ public struct Vec4
 			sums = Sse.Add(sums, shuf); // [(x + y) + (z + w), ...]
 			return sums.ToScalar();
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(mValue, mValue); // [x + y, z + w, x + y, z + w]
 			return AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar();
 		}
-		else
+#else
 		{
 			// Brackets placed so that the order is consistent with the vectorized version
 			return (mValue.GetElement(0) + mValue.GetElement(1)) + (mValue.GetElement(2) + mValue.GetElement(3));
 		}
+#endif
 	}
 
 	/// <summary>Component wise square root</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 Sqrt()
 	{
-		if (Sse.IsSupported)
+#if JPH_USE_SSE
 		{
 			return Sse.Sqrt(mValue);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			return AdvSimd.Arm64.Sqrt(mValue);
 		}
-		else
+#else
 		{
 			return new Vec4(JPH.Sqrt(mValue.GetElement(0)), JPH.Sqrt(mValue.GetElement(1)), JPH.Sqrt(mValue.GetElement(2)), JPH.Sqrt(mValue.GetElement(3)));
 		}
+#endif
 	}
 
 	/// <summary>Get vector that contains the sign of each element (returns 1.0f if positive, -1.0f if negative)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 GetSign()
 	{
-		if (Avx512F.VL.IsSupported && Avx512DQ.VL.IsSupported)
+#if JPH_USE_AVX512
 		{
 			Vector128<float> one = Vector128.Create(1.0f);
 			return Sse.Or(Avx512F.VL.Fixup(mValue, mValue, Vector128.Create(unchecked((int)0xA9A90100)), 0), one);
 		}
-		else if (Sse.IsSupported)
+#elif JPH_USE_SSE
 		{
 			Vector128<float> minus_one = Vector128.Create(-1.0f);
 			Vector128<float> one = Vector128.Create(1.0f);
 			return Sse.Or(Sse.And(mValue, minus_one), one);
 		}
-		else if (AdvSimd.IsSupported)
+#elif JPH_USE_NEON
 		{
 			Vector128<float> minus_one = AdvSimd.DuplicateToVector128(-1.0f);
 			Vector128<float> one = AdvSimd.DuplicateToVector128(1.0f);
 			return AdvSimd.Or(AdvSimd.And(mValue.AsUInt32(), minus_one.AsUInt32()), one.AsUInt32()).AsSingle();
 		}
-		else
+#else
 		{
 			return new Vec4(float.IsNegative(mValue.GetElement(0))? -1.0f : 1.0f,
 							float.IsNegative(mValue.GetElement(1))? -1.0f : 1.0f,
 							float.IsNegative(mValue.GetElement(2))? -1.0f : 1.0f,
 							float.IsNegative(mValue.GetElement(3))? -1.0f : 1.0f);
 		}
+#endif
 	}
 
 	/// <summary>Flips the signs of the components, e.g. FlipSign&lt;-1, 1, -1, 1&gt;() will flip the signs of the X and Z components</summary>

@@ -113,9 +113,11 @@ output reports the A/A gap, background load and every scene hash.
    `dotnet test tests/Nolt.Tests/Nolt.Tests.csproj` and the same with
    `-c Release -p:JoltAsserts=false`, and check the other scenes' hashes.
 
-Changes to the NEON branches of the math types are not exercised by the x64 code paths. Run the
-tests with `DOTNET_EnableHWIntrinsic=0` for the scalar path, and `port/tools/test_x64.sh` for
-emulated x64.
+Changes to the NEON branches of the math types are not exercised by the x64 code paths. SIMD is
+selected at compile time, so each path is its own build: run the tests with `-p:NoltSimd=none` for
+the scalar path, and `port/tools/test_x64.sh` for emulated x64 at the AVX2, SSE4.2 and scalar levels
+(it needs Docker). An x64 Native AOT build (`-r osx-x64`) runs under Rosetta at the SSE4.2 level;
+Rosetta does not provide AVX.
 
 ## Finding candidates
 
