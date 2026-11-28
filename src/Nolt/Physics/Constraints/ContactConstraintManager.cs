@@ -2037,9 +2037,16 @@ public class ContactConstraintManager : IDisposable
 		// Construct constraint
 		ref ContactConstraint constraint = ref mConstraints[constraint_offset];
 		// JPH_ASSERT(IsAligned(constraint, alignof(ContactConstraint<Type1, Type2>))): an array element is always aligned
-		constraint = new ContactConstraint();
+		// Port: the C++ placement new runs no constructor on these members and leaves the memory as it was, so the element is not
+		// zeroed here either (zeroing 504 bytes per constraint was most of the store misses of this method). Only the fields
+		// written below are valid; every reader is bounded by mNumContactPoints and the remaining fields are set by the callers.
 		constraint.mBody1 = inBody1;
 		constraint.mBody2 = inBody2;
+#if JPH_ENABLE_ASSERTS
+		// Port: not in the source. Asserts builds poison everything but the two Body references (which must stay valid for the GC)
+		// so that a read of a field the code no longer sets shows up as NaN floats or 0xFFFFFFFF integers in the tests.
+		PoisonConstraint(ref constraint);
+#endif // JPH_ENABLE_ASSERTS
 		constraint.mSortKey = inSortKey;
 		inWorldSpaceNormal.StoreFloat3(out constraint.mWorldSpaceNormal);
 		Vec3 tangent1 = inWorldSpaceNormal.GetNormalizedPerpendicular();
@@ -2054,6 +2061,22 @@ public class ContactConstraintManager : IDisposable
 
 		return ref constraint;
 	}
+
+#if JPH_ENABLE_ASSERTS
+	/// <summary>Port: not in the source. Fills the bytes of a constraint that are not Body references with 0xFF</summary>
+	private static void PoisonConstraint(ref ContactConstraint ioConstraint)
+	{
+		ref byte start = ref Unsafe.As<ContactConstraint, byte>(ref ioConstraint);
+		int size = Unsafe.SizeOf<ContactConstraint>();
+		int offset1 = (int)Unsafe.ByteOffset(ref start, ref Unsafe.As<Body, byte>(ref ioConstraint.mBody1));
+		int offset2 = (int)Unsafe.ByteOffset(ref start, ref Unsafe.As<Body, byte>(ref ioConstraint.mBody2));
+		int first = Math.Min(offset1, offset2), second = Math.Max(offset1, offset2);
+		int slot = IntPtr.Size;
+		Unsafe.InitBlockUnaligned(ref start, 0xFF, (uint)first);
+		Unsafe.InitBlockUnaligned(ref Unsafe.Add(ref start, first + slot), 0xFF, (uint)(second - first - slot));
+		Unsafe.InitBlockUnaligned(ref Unsafe.Add(ref start, second + slot), 0xFF, (uint)(size - second - slot));
+	}
+#endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
 	/// Internal helper function to add a contact constraint from the cache. Templated to the motion type to reduce the amount of branches and calculations.
