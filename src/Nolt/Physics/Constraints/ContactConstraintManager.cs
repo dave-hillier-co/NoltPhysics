@@ -119,8 +119,8 @@ public class ContactConstraintManager : IDisposable
 
 		// Allocate temporary constraint buffer
 		JPH.Assert(mConstraints == null);
-		// ContactConstraint holds Body references so the buffer cannot come from the TempAllocator: rent mMaxConstraints elements (each one sized for MaxContactPoints, see cMaxConstraintSize) and return them in FinishConstraintBuffer where the source frees the buffer
-		mConstraints = System.Buffers.ArrayPool<ContactConstraint>.Shared.Rent((int)mMaxConstraints);
+		// Port: the constraints hold BodyIDs, not Body references (see ContactConstraint), so the buffer can come from the TempAllocator like the source's
+		mConstraints = (byte*)inContext.mTempAllocator.Allocate(mMaxConstraints * cMaxConstraintSize);
 		JPH.Assert(mConstraintIdxToOffset == null);
 		mConstraintIdxToOffset = (uint32*)inContext.mTempAllocator.Allocate(mMaxConstraints * sizeof(uint32));
 	}
@@ -473,11 +473,12 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Get the affected bodies for a given constraint
 	/// </summary>
-	public void GetAffectedBodies(uint32 inConstraintOffset, out Body outBody1, out Body outBody2)
+	public unsafe void GetAffectedBodies(uint32 inConstraintOffset, out Body outBody1, out Body outBody2)
 	{
-		ref ContactConstraint constraint = ref mConstraints[inConstraintOffset];
-		outBody1 = constraint.mBody1;
-		outBody2 = constraint.mBody2;
+		ref ContactConstraint constraint = ref sConstraintAt(mConstraints, inConstraintOffset);
+		ref Body bodies = ref GetBodiesBase();
+		outBody1 = Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex());
+		outBody2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 	}
 
 	/// <summary>
@@ -504,22 +505,23 @@ public class ContactConstraintManager : IDisposable
 		if (inConstraintOffsetBegin.Length <= 0)
 			return;
 
-		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		ref Body bodies = ref GetBodiesBase();
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
+				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			Body body1 = constraint.mBody1;
-			Body body2 = constraint.mBody2;
+			Body body1 = Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex());
+			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 			MotionProperties motion_properties1 = body1.GetMotionPropertiesUnchecked();
 			MotionProperties motion_properties2 = body2.GetMotionPropertiesUnchecked();
 			WarmStartVelocityConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, motion_properties1, motion_properties2, inWarmStartImpulseRatio);
@@ -590,22 +592,23 @@ public class ContactConstraintManager : IDisposable
 
 		bool any_impulse_applied = false;
 
-		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		ref Body bodies = ref GetBodiesBase();
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
+				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			Body body1 = constraint.mBody1;
-			Body body2 = constraint.mBody2;
+			Body body1 = Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex());
+			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 			any_impulse_applied |= SolveVelocityConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
@@ -638,21 +641,22 @@ public class ContactConstraintManager : IDisposable
 			return;
 
 		// Copy back total applied impulse to cache for the next frame
-		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		ref Body bodies = ref GetBodiesBase();
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
+				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			StoreAppliedImpulses_table[(int)constraint.mBody1.GetMotionType() * 3 + (int)constraint.mBody2.GetMotionType()](ref constraint, ref mCache[mWriteCache]);
+			StoreAppliedImpulses_table[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref mCache[mWriteCache]);
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
@@ -698,22 +702,23 @@ public class ContactConstraintManager : IDisposable
 
 		bool any_impulse_applied = false;
 
-		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		ref Body bodies = ref GetBodiesBase();
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
+				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Fetch bodies
-			Body body1 = constraint.mBody1;
-			Body body2 = constraint.mBody2;
+			Body body1 = Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex());
+			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 
 			// Dispatch to the correct templated form
 			any_impulse_applied |= SolvePositionConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, mCache[mWriteCache]);
@@ -724,28 +729,11 @@ public class ContactConstraintManager : IDisposable
 	}
 
 	/// <summary>
-	/// Not in the source: clears the Body references of the constraints in use so a pooled or reused array keeps no body alive.
-	/// Perf: mBody1 and mBody2 are the only references in ContactConstraint, so only they are cleared, not the whole constraint
-	/// (the source leaves the old constraints in place; every constraint is fully written by CreateConstraint before it is read).
-	/// </summary>
-	private void ReleaseConstraintBodies()
-	{
-		for (int i = 0, n = (int)GetNumConstraints(); i < n; ++i)
-		{
-			ref ContactConstraint constraint = ref mConstraints[i];
-			constraint.mBody1 = null!;
-			constraint.mBody2 = null!;
-		}
-	}
-
-	/// <summary>
 	/// Recycle the constraint buffer. Should be called between collision simulation steps.
 	/// </summary>
 	public unsafe void RecycleConstraintBuffer()
 	{
 		// Reset constraint array
-		// Not in the source: drop the Body references held by the constraints of the previous step so the rented array does not keep them alive
-		ReleaseConstraintBodies();
 		Volatile.Write(ref mNumConstraintsAndNextConstraintOffset, 0);
 
 		// Store read / write cache
@@ -761,9 +749,7 @@ public class ContactConstraintManager : IDisposable
 		// Free constraints buffer
 		mUpdateContext.mTempAllocator.Free(mConstraintIdxToOffset, mMaxConstraints * sizeof(uint32));
 		mConstraintIdxToOffset = null;
-		// Not in the source: drop the Body references held by the constraints of the last step so the pooled array does not keep them alive
-		ReleaseConstraintBodies();
-		System.Buffers.ArrayPool<ContactConstraint>.Shared.Return(mConstraints);
+		mUpdateContext.mTempAllocator.Free(mConstraints, mMaxConstraints * cMaxConstraintSize);
 		mConstraints = null;
 		Volatile.Write(ref mNumConstraintsAndNextConstraintOffset, 0);
 
@@ -1768,8 +1754,14 @@ public class ContactConstraintManager : IDisposable
 			outTangent2 = Vec3.sLoadFloat3Unsafe(mWorldSpaceTangent2);
 		}
 
-		public Body mBody1;
-		public Body mBody2;
+		// Port: the source stores Body *mBody1, *mBody2 here. A managed Body reference cannot live in the unmanaged constraint buffer
+		// (the TempAllocator memory the source uses), so the full BodyID is stored: the solver turns it into the Body with one load from
+		// the body array (mBodies[id.GetIndex()], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
+		// managed Body[] side array indexed by constraint index, costs the same one dependent load per body but needs a constraint index
+		// in the header too, a GC write barrier for every store, a loop to clear it and a working set of 16 bytes per constraint instead of
+		// the 8 bytes per body that mBodies already holds and that the solver touches anyway.
+		public BodyID mBodyID1;
+		public BodyID mBodyID2;
 		public uint64 mSortKey;
 		public Float3 mWorldSpaceNormal;
 		public Float3 mWorldSpaceTangent1;
@@ -1790,6 +1782,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Contact constraint class, used for solving penetrations
 	/// </summary>
+	// Port: laid out as the source's ContactConstraint<Dynamic, Dynamic> with 4 contact points (the parts are not specialised per motion type, see the parts), but only the first mNumContactPoints of mContactPoints are in memory, see CreateConstraint
 	private struct ContactConstraint
 	{
 		// Members of ContactConstraintBase
@@ -1813,8 +1806,14 @@ public class ContactConstraintManager : IDisposable
 			outTangent2 = Vec3.sLoadFloat3Unsafe(mWorldSpaceTangent2);
 		}
 
-		public Body mBody1;
-		public Body mBody2;
+		// Port: the source stores Body *mBody1, *mBody2 here. A managed Body reference cannot live in the unmanaged constraint buffer
+		// (the TempAllocator memory the source uses), so the full BodyID is stored: the solver turns it into the Body with one load from
+		// the body array (mBodies[id.GetIndex()], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
+		// managed Body[] side array indexed by constraint index, costs the same one dependent load per body but needs a constraint index
+		// in the header too, a GC write barrier for every store, a loop to clear it and a working set of 16 bytes per constraint instead of
+		// the 8 bytes per body that mBodies already holds and that the solver touches anyway.
+		public BodyID mBodyID1;
+		public BodyID mBodyID2;
 		public uint64 mSortKey;
 		public Float3 mWorldSpaceNormal;
 		public Float3 mWorldSpaceTangent1;
@@ -1886,7 +1885,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Draw the state of the contact constraint
 		/// </summary>
-		public readonly unsafe void Draw(DebugRenderer inRenderer, in ManifoldCache inManifoldCache, ColorArg inManifoldColor)
+		public readonly unsafe void Draw(Body inBody1, Body inBody2, DebugRenderer inRenderer, in ManifoldCache inManifoldCache, ColorArg inManifoldColor)
 		{
 			if (mNumContactPoints == 0)
 				return;
@@ -1894,8 +1893,8 @@ public class ContactConstraintManager : IDisposable
 			ref CachedManifold cached_manifold = ref inManifoldCache.FromHandle(mCachedManifoldHandle)->GetValue();
 
 			// Get body transforms
-			RMat44 transform_body1 = mBody1.GetCenterOfMassTransform();
-			RMat44 transform_body2 = mBody2.GetCenterOfMassTransform();
+			RMat44 transform_body1 = inBody1.GetCenterOfMassTransform();
+			RMat44 transform_body2 = inBody2.GetCenterOfMassTransform();
 
 			RVec3 prev_point = transform_body1 * Vec3.sLoadFloat3Unsafe(cached_manifold.mContactPoints[(int)(mNumContactPoints - 1)].mPosition1);
 			for (uint32 i = 0; i < mNumContactPoints; ++i)
@@ -1945,8 +1944,8 @@ public class ContactConstraintManager : IDisposable
 		{
 			return new ContactConstraintBase
 			{
-				mBody1 = inValue.mBody1,
-				mBody2 = inValue.mBody2,
+				mBodyID1 = inValue.mBodyID1,
+				mBodyID2 = inValue.mBodyID2,
 				mSortKey = inValue.mSortKey,
 				mWorldSpaceNormal = inValue.mWorldSpaceNormal,
 				mWorldSpaceTangent1 = inValue.mWorldSpaceTangent1,
@@ -1963,9 +1962,15 @@ public class ContactConstraintManager : IDisposable
 	}
 
 	/// <summary>
+	/// Size of a constraint without its contact points, and the size of one contact point
+	/// </summary>
+	// Port: the source's sizeof(ContactConstraint) (which holds 1 contact point) and sizeof(WorldContactPoint); here the struct holds MaxContactPoints, so the part without contact points is the offset of the contact points
+	private static readonly uint32 cConstraintHeaderSize = (uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>();
+	private static readonly uint32 cContactPointSize = (uint32)Unsafe.SizeOf<WorldContactPoint>();
+
+	/// <summary>
 	/// Maximum size a single constraint can take
 	/// </summary>
-	// ContactConstraint already holds MaxContactPoints contact points inline (the source adds MaxContactPoints - 1 to a struct that holds 1), so its size is the maximum size
 	public static readonly uint32 cMaxConstraintSize = (uint32)Unsafe.SizeOf<ContactConstraint>();
 
 	/// <summary>
@@ -1981,14 +1986,14 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Create a new contact constraint
 	/// </summary>
-	// Returns a reference to the element of mConstraints, a null reference (Unsafe.IsNullRef) where the source returns nullptr
+	// Returns a reference to the constraint in mConstraints, a null reference (Unsafe.IsNullRef) where the source returns nullptr
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private unsafe ref ContactConstraint CreateConstraint(ref bool ioActivateAndLinkBodies, Body inBody1, Body inBody2, uint64 inSortKey, uint32 inCachedManifoldHandle, Vec3Arg inWorldSpaceNormal, in ContactSettings inSettings, uint32 inNumContactPoints, EMotionType Type1, EMotionType Type2)
 	{
 		// Calculate the size of this constraint
-		// Every constraint takes one element of mConstraints (sized for MaxContactPoints), so the size and the offset count elements of mConstraints, not bytes
-		uint32 constraint_size = 1;
+		uint32 constraint_size = (cConstraintHeaderSize + inNumContactPoints * cContactPointSize + 7u) & ~7u; // AlignUp(, alignof(ContactConstraint))
 		JPH.Assert(inNumContactPoints <= MaxContactPoints);
+		JPH.Assert(constraint_size <= cMaxConstraintSize);
 
 		// Reserve space for constraint
 		uint64 constraint_idx_and_constraint_offset = Interlocked.Add(ref mNumConstraintsAndNextConstraintOffset, ((uint64)constraint_size << 32) + 1) - (((uint64)constraint_size << 32) + 1);
@@ -2031,22 +2036,15 @@ public class ContactConstraintManager : IDisposable
 
 		// Store offset for constraint
 		uint32 constraint_offset = (uint32)(constraint_idx_and_constraint_offset >> 32);
-		JPH.Assert(constraint_offset + constraint_size <= mMaxConstraints);
+		JPH.Assert((uint64)constraint_offset + constraint_size <= (uint64)mMaxConstraints * cMaxConstraintSize);
 		mConstraintIdxToOffset[constraint_idx] = constraint_offset;
 
 		// Construct constraint
-		ref ContactConstraint constraint = ref mConstraints[constraint_offset];
-		// JPH_ASSERT(IsAligned(constraint, alignof(ContactConstraint<Type1, Type2>))): an array element is always aligned
-		// Port: the C++ placement new runs no constructor on these members and leaves the memory as it was, so the element is not
-		// zeroed here either (zeroing 504 bytes per constraint was most of the store misses of this method). Only the fields
-		// written below are valid; every reader is bounded by mNumContactPoints and the remaining fields are set by the callers.
-		constraint.mBody1 = inBody1;
-		constraint.mBody2 = inBody2;
-#if JPH_ENABLE_ASSERTS
-		// Port: not in the source. Asserts builds poison everything but the two Body references (which must stay valid for the GC)
-		// so that a read of a field the code no longer sets shows up as NaN floats or 0xFFFFFFFF integers in the tests.
-		PoisonConstraint(ref constraint);
-#endif // JPH_ENABLE_ASSERTS
+		ref ContactConstraint constraint = ref sConstraintAt(mConstraints, constraint_offset);
+		JPH.Assert(((nuint)Unsafe.AsPointer(ref constraint) & 7) == 0);
+		// Port: like the source's placement new this does not zero the constraint, only the fields set below and by the caller are written
+		constraint.mBodyID1 = inBody1.GetID();
+		constraint.mBodyID2 = inBody2.GetID();
 		constraint.mSortKey = inSortKey;
 		inWorldSpaceNormal.StoreFloat3(out constraint.mWorldSpaceNormal);
 		Vec3 tangent1 = inWorldSpaceNormal.GetNormalizedPerpendicular();
@@ -2061,22 +2059,6 @@ public class ContactConstraintManager : IDisposable
 
 		return ref constraint;
 	}
-
-#if JPH_ENABLE_ASSERTS
-	/// <summary>Port: not in the source. Fills the bytes of a constraint that are not Body references with 0xFF</summary>
-	private static void PoisonConstraint(ref ContactConstraint ioConstraint)
-	{
-		ref byte start = ref Unsafe.As<ContactConstraint, byte>(ref ioConstraint);
-		int size = Unsafe.SizeOf<ContactConstraint>();
-		int offset1 = (int)Unsafe.ByteOffset(ref start, ref Unsafe.As<Body, byte>(ref ioConstraint.mBody1));
-		int offset2 = (int)Unsafe.ByteOffset(ref start, ref Unsafe.As<Body, byte>(ref ioConstraint.mBody2));
-		int first = Math.Min(offset1, offset2), second = Math.Max(offset1, offset2);
-		int slot = IntPtr.Size;
-		Unsafe.InitBlockUnaligned(ref start, 0xFF, (uint)first);
-		Unsafe.InitBlockUnaligned(ref Unsafe.Add(ref start, first + slot), 0xFF, (uint)(second - first - slot));
-		Unsafe.InitBlockUnaligned(ref Unsafe.Add(ref start, second + slot), 0xFF, (uint)(size - second - slot));
-	}
-#endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
 	/// Internal helper function to add a contact constraint from the cache. Templated to the motion type to reduce the amount of branches and calculations.
@@ -2206,7 +2188,7 @@ public class ContactConstraintManager : IDisposable
 			#if JPH_DEBUG_RENDERER
 				// Draw the manifold
 				if (sDrawContactManifolds)
-					constraint.Draw(DebugRenderer.sInstance, mCache[mWriteCache], Color.sYellow);
+					constraint.Draw(inBody1, inBody2, DebugRenderer.sInstance, mCache[mWriteCache], Color.sYellow);
 			#endif // JPH_DEBUG_RENDERER
 			}
 
@@ -2431,7 +2413,7 @@ public class ContactConstraintManager : IDisposable
 #if JPH_DEBUG_RENDERER
 			// Draw the manifold
 			if (sDrawContactManifolds)
-				constraint.Draw(DebugRenderer.sInstance, mCache[mWriteCache], Color.sOrange);
+				constraint.Draw(inBody1, inBody2, DebugRenderer.sInstance, mCache[mWriteCache], Color.sOrange);
 		#endif // JPH_DEBUG_RENDERER
 		}
 		else
@@ -2754,8 +2736,26 @@ public class ContactConstraintManager : IDisposable
 	/// The constraints that were added this frame
 	/// </summary>
 	// Cast to ContactConstraint<MotionType1, MotionType2> depending on the motion types of the bodies in the constraint
-	// One element per constraint, indexed by the constraint offset (which equals the constraint index), rented in PrepareConstraintBuffer and returned in FinishConstraintBuffer
-	private ContactConstraint[]? mConstraints = null;
+	// Port: the source's uint8 *, each constraint only occupies its used contact points
+	private unsafe byte* mConstraints = null;
+
+	/// <summary>
+	/// The constraint that starts at the given byte offset in the constraint buffer
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static unsafe ref ContactConstraint sConstraintAt(byte* inConstraints, uint32 inOffset)
+	{
+		return ref Unsafe.AsRef<ContactConstraint>(inConstraints + inOffset);
+	}
+
+	/// <summary>
+	/// The first element of the array of bodies, indexed by BodyID::GetIndex. Port: replaces the Body pointers of the source's constraints, see ContactConstraint.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private ref Body GetBodiesBase()
+	{
+		return ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mUpdateContext.mBodyManager.GetBodies()));
+	}
 
 	/// <summary>
 	/// Maps from constraint index to offset in mConstraints
@@ -2772,26 +2772,27 @@ public class ContactConstraintManager : IDisposable
 	// The lambda of SortContacts, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly struct SortContacts_Less : ILess<uint32>
 	{
-		private readonly ContactConstraint[] mConstraints;
-		public SortContacts_Less(ContactConstraint[] inConstraints) { mConstraints = inConstraints; }
+		private readonly unsafe byte* mConstraints;
+		public unsafe SortContacts_Less(byte* inConstraints) { mConstraints = inConstraints; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint32 inLHS, uint32 inRHS)
+		public unsafe bool Invoke(uint32 inLHS, uint32 inRHS)
 		{
-			ref ContactConstraint lhs = ref mConstraints[inLHS];
-			ref ContactConstraint rhs = ref mConstraints[inRHS];
+			ref ContactConstraint lhs = ref sConstraintAt(mConstraints, inLHS);
+			ref ContactConstraint rhs = ref sConstraintAt(mConstraints, inRHS);
 
 			// Most of the time the sort key will be different so we sort on that
 			if (lhs.mSortKey != rhs.mSortKey)
 				return lhs.mSortKey < rhs.mSortKey;
 
 			// If they're equal we use the IDs of body 1 to order
-			if (lhs.mBody1 != rhs.mBody1)
-				return lhs.mBody1.GetID() < rhs.mBody1.GetID();
+			// Port: bodies are equal if their IDs are, so the IDs are compared directly
+			if (lhs.mBodyID1 != rhs.mBodyID1)
+				return lhs.mBodyID1 < rhs.mBodyID1;
 
 			// If they're still equal we use the IDs of body 2 to order
-			if (lhs.mBody2 != rhs.mBody2)
-				return lhs.mBody2.GetID() < rhs.mBody2.GetID();
+			if (lhs.mBodyID2 != rhs.mBodyID2)
+				return lhs.mBodyID2 < rhs.mBodyID2;
 
 			JPH.Assert(inLHS == inRHS, "Hash collision, ordering will be inconsistent");
 			return false;
