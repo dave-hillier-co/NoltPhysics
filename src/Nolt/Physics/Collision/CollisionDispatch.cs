@@ -25,11 +25,19 @@ public unsafe struct CollisionDispatch
 	/// </summary>
 	public static void sCollideShapeVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		// Port: the default argument is a stack object in the source; the allocation is kept out of line so inlined callers carry no allocation path
+		if (inShapeFilter is null)
+			inShapeFilter = sNewDefaultShapeFilter();
 
 		// Only test shape if it passes the shape filter
 		if (inShapeFilter.ShouldCollide(inShape1, inSubShapeIDCreator1.GetID(), inShape2, inSubShapeIDCreator2.GetID()))
 			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)sCollideShape[(int)inShape1.GetSubType() * NumSubShapeTypes + (int)inShape2.GetSubType()])(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+	}
+
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	private static ShapeFilter sNewDefaultShapeFilter()
+	{
+		return new ShapeFilter();
 	}
 
 	/// <summary>

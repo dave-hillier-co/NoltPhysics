@@ -1099,8 +1099,6 @@ public class StaticCompoundShape : CompoundShape
 			mShape1 = inShape1;
 			mScale1 = inScale1;
 			mScale2 = inScale2;
-			mTransform1 = inCenterOfMassTransform1;
-			mTransform2 = inCenterOfMassTransform2;
 			mSubShapeIDCreator1 = inSubShapeIDCreator1;
 			mSubShapeIDCreator2 = inSubShapeIDCreator2;
 			mSubShapeBits = inShape2.GetSubShapeIDBits();
@@ -1157,8 +1155,9 @@ public class StaticCompoundShape : CompoundShape
 		public Shape mShape1;
 		public Vec3 mScale1;
 		public Vec3 mScale2;
-		public Mat44 mTransform1;
-		public Mat44 mTransform2;
+		// Port: referenced rather than copied, the caller assigns them (a by value Mat44 parameter cannot be captured by Init)
+		public ref readonly Mat44 mTransform1;
+		public ref readonly Mat44 mTransform2;
 		public AABox mBoundsOf1InSpaceOf2;
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
@@ -1200,6 +1199,8 @@ public class StaticCompoundShape : CompoundShape
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideShapeVsCompound_Visitor visitor = default;
 		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
+		visitor.mTransform1 = ref inCenterOfMassTransform1;
+		visitor.mTransform2 = ref inCenterOfMassTransform2;
 		visitor.Init(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		shape2.WalkTree(ref visitor, node_stack);
