@@ -105,9 +105,19 @@ attributed to the instruction after the load: judge a register's share by the su
 line. `--callers` attributes misses sampled inside library code (`memset`) to the first caller in
 the binary, when the samples carry stacks deeper than the leaf.
 
-A function the source inlines shows its misses under its caller there. On the first port this
-separated data layout from code: the velocity solver's code matched the source but took 8.7 times
-the load misses on a scene whose contact constraints were larger in the port than in the source.
+A function the source inlines shows its misses under its caller there, so a function that appears
+only in the port's list is usually an inlining difference, not extra misses. Compare subsystems by
+summing the functions that make them up on each side (the source's job lambdas included) before
+calling a gap. On the first port, four "port-only" broad phase and tree walk functions summed to
+within 10% of the source's two, while the velocity solver, whose code matched the source, took
+6.7 times the source's load misses on a scene where the port stored every contact constraint at its
+largest size.
+
+Misses are not time. Test a memory explanation by changing the source build the same way before
+rewriting the port: making the source store every contact constraint at its largest size
+reproduced half of the port's extra solver misses and none of its slowdown. Touching lines ahead
+(software prefetch, beyond the source's one-line hint) cut misses and cost as much in extra loads
+every time it was tried; removing work the source does not do (zeroing, clearing) paid.
 
 ## Measuring allocation
 

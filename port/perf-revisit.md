@@ -72,6 +72,11 @@ for becoming structs (no pooling involved) before any pooling is considered.
 Measured on Native AOT, one thread, both builds sampled across the whole 500-step run (sampling only
 part of a run compares different phases: EPA dominates while the pyramid settles, the solver after).
 
+Cache misses summed by subsystem (broad phase, contact cache, contact solver, mesh walk) are within
+about 10% of the source on ConvexVsMesh; on Pyramid the contact solver takes about 12% more L1D load
+misses (motion properties loads and the solver loops) and 20% more TLB misses. The remaining time
+gap is in instructions more than memory: compare time profiles by subsystem next.
+
 - `ContactConstraintManager.TemplatedGetContactsFromCache` takes 1.05 ms per Pyramid step against
   0.61 ms in C++, with 24 calls where the C++ makes 4. Marking the small callees `AggressiveInlining`
   lost 2 to 3.5% (see `log/perf/reverted.jsonl`), so the fix is not attributes; find what keeps the
