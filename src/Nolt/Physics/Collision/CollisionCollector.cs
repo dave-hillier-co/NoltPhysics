@@ -169,11 +169,13 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// Get the current early out value
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public float GetEarlyOutFraction() { return mEarlyOutFraction; }
 
 	/// <summary>
 	/// Get the current early out value but make sure it's bigger than zero, this is used for shape casting as negative values are used for penetration
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public float GetPositiveEarlyOutFraction() { return (FLT_MIN < mEarlyOutFraction ? mEarlyOutFraction : FLT_MIN); }
 
 	/// <summary>

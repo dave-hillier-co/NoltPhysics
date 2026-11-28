@@ -469,8 +469,14 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// @param inSubShapeID2 Sub shape id for shape 2
 	/// @param inBodyID2 BodyID that was hit
 	/// </summary>
-	public ShapeCastResult(float inFraction, Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inContactNormalOrPenetrationDepth, bool inBackFaceHit, in SubShapeID inSubShapeID1, in SubShapeID inSubShapeID2, in BodyID inBodyID2)
+	public ShapeCastResult(float inFraction, Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inContactNormalOrPenetrationDepth, bool inBackFaceHit, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2, BodyID inBodyID2)
 	{
+		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are unmanaged, so the
+		// struct is not cleared (1 KB per cast otherwise): the face storage is left uninitialised and only the face sizes are set. The IDs are
+		// taken by value, as in CollideShapeResult: with `in` parameters the result is built in a temporary and copied.
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
+		mShape1Face.InitUninitialized();
+		mShape2Face.InitUninitialized();
 		// Inlined from CollideShapeResult(inContactPoint1, inContactPoint2, inContactNormalOrPenetrationDepth, (inContactPoint2 - inContactPoint1).Length(), inSubShapeID1, inSubShapeID2, inBodyID2)
 		mContactPointOn1 = inContactPoint1;
 		mContactPointOn2 = inContactPoint2;

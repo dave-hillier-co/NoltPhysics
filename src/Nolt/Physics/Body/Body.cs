@@ -1015,6 +1015,7 @@ public class Body : IDisposable
 	/// Helper function for BroadPhase::FindCollidingPairs that returns true when two bodies can collide
 	/// It assumes that body 1 is dynamic and active and guarantees that it body 1 collides with body 2 that body 2 will not collide with body 1 in order to avoid finding duplicate collision pairs
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: inline in the source, called per body pair of the broad phase walk
 	public static bool sFindCollidingPairsCanCollide(Body inBody1, Body inBody2)
 	{
 		// First body should never be a soft body
