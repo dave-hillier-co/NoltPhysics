@@ -73,10 +73,9 @@ part of a run compares different phases: EPA dominates while the pyramid settles
   0.61 ms in C++, with 24 calls where the C++ makes 4. Marking the small callees `AggressiveInlining`
   lost 2 to 3.5% (see `log/perf/reverted.jsonl`), so the fix is not attributes; find what keeps the
   inliner from them in this method.
-- The same function builds a `ContactManifold` with `new` (2 KB zeroed) for every cached manifold
-  when a contact listener is installed. The benchmark scenes install none, so this cannot be
-  measured there; it applies the conventions' `Unsafe.SkipInit` rule and needs a scene with a
-  listener to judge.
+- The contact listener path (now `NotifyContactPersistedFromCache`, no longer zeroed) and the
+  other listener callbacks are not exercised by any timed scene; a scene with a contact listener
+  would measure them.
 - `sSolveVelocityConstraint<Dynamic, Dynamic>` is 4.79 ms against 4.36 ms per Pyramid step (10%).
 - The mesh tree walk and triangle decode take about 0.8 ms per ConvexVsMesh step against 0.3 ms in
   C++. Span bounds checks and stack zeroing there were neutral; the cost is elsewhere in the walk.

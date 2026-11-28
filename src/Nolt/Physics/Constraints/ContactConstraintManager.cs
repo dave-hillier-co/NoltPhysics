@@ -2096,29 +2096,10 @@ public class ContactConstraintManager : IDisposable
 			Vec3 world_space_normal = rotation2.Multiply3x3(Vec3.sLoadFloat3Unsafe(output_cm.mContactNormal)).Normalized();
 
 			// Call contact listener to update settings
+			// Perf: the listener branch is its own method. Inline, its 2 KB manifold and the code that fills it counted against
+			// this method's inlining allowance and frame on every call, though the branch only runs with a contact listener.
 			if (mContactListener != null)
-			{
-				// Convert constraint to manifold structure for callback
-				ContactManifold manifold = new ContactManifold();
-				manifold.mWorldSpaceNormal = world_space_normal;
-				manifold.mSubShapeID1 = input_key.GetSubShapeID1();
-				manifold.mSubShapeID2 = input_key.GetSubShapeID2();
-				manifold.mBaseOffset = inBody1.GetCenterOfMassPosition();
-				manifold.mRelativeContactPointsOn1.resize(output_cm.mNumContactPoints);
-				manifold.mRelativeContactPointsOn2.resize(output_cm.mNumContactPoints);
-				float penetration_depth = -FLT_MAX;
-				for (uint32 i = 0; i < output_cm.mNumContactPoints; ++i)
-				{
-					ref CachedContactPoint ccp = ref output_cm.mContactPoints[(int)i];
-					manifold.mRelativeContactPointsOn1[i] = rotation1.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition1));
-					manifold.mRelativeContactPointsOn2[i] = rotation2.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition2)) - delta_com;
-					penetration_depth = (penetration_depth < (manifold.mRelativeContactPointsOn1[i] - manifold.mRelativeContactPointsOn2[i]).Dot(world_space_normal) ? (manifold.mRelativeContactPointsOn1[i] - manifold.mRelativeContactPointsOn2[i]).Dot(world_space_normal) : penetration_depth);
-				}
-				manifold.mPenetrationDepth = penetration_depth; // We don't have the penetration depth anymore, estimate it
-
-				// Notify callback
-				mContactListener.OnContactPersisted(inBody1, inBody2, manifold, ref settings);
-			}
+				NotifyContactPersistedFromCache(inBody1, inBody2, world_space_normal, input_key, ref output_cm, rotation1, rotation2, delta_com, ref settings);
 
 			JPH.Assert(settings.mIsSensor || !(inBody1.IsSensor() || inBody2.IsSensor()), "Sensors cannot be converted into regular bodies by a contact callback!");
 			if (!settings.mIsSensor // If one of the bodies is a sensor, don't actually create the constraint
@@ -2206,6 +2187,36 @@ public class ContactConstraintManager : IDisposable
 		}
 		while (input_handle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle);
 		outCachedBodyPair.mFirstCachedManifold = output_handle;
+	}
+
+	/// <summary>Port: the contact listener branch of TemplatedGetContactsFromCache, see there</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	[SkipLocalsInit]
+	private void NotifyContactPersistedFromCache(Body inBody1, Body inBody2, Vec3Arg world_space_normal, in SubShapeIDPair input_key, ref CachedManifold output_cm, in Mat44 rotation1, in Mat44 rotation2, Vec3Arg delta_com, ref ContactSettings settings)
+	{
+		// Convert constraint to manifold structure for callback
+		// Perf: every field is assigned below, so the 2 KB manifold is not zeroed first (conventions, section 10a)
+		Unsafe.SkipInit(out ContactManifold manifold);
+		manifold.mRelativeContactPointsOn1.InitUninitialized();
+		manifold.mRelativeContactPointsOn2.InitUninitialized();
+		manifold.mWorldSpaceNormal = world_space_normal;
+		manifold.mSubShapeID1 = input_key.GetSubShapeID1();
+		manifold.mSubShapeID2 = input_key.GetSubShapeID2();
+		manifold.mBaseOffset = inBody1.GetCenterOfMassPosition();
+		manifold.mRelativeContactPointsOn1.resize(output_cm.mNumContactPoints);
+		manifold.mRelativeContactPointsOn2.resize(output_cm.mNumContactPoints);
+		float penetration_depth = -FLT_MAX;
+		for (uint32 i = 0; i < output_cm.mNumContactPoints; ++i)
+		{
+			ref CachedContactPoint ccp = ref output_cm.mContactPoints[(int)i];
+			manifold.mRelativeContactPointsOn1[i] = rotation1.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition1));
+			manifold.mRelativeContactPointsOn2[i] = rotation2.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition2)) - delta_com;
+			penetration_depth = (penetration_depth < (manifold.mRelativeContactPointsOn1[i] - manifold.mRelativeContactPointsOn2[i]).Dot(world_space_normal) ? (manifold.mRelativeContactPointsOn1[i] - manifold.mRelativeContactPointsOn2[i]).Dot(world_space_normal) : penetration_depth);
+		}
+		manifold.mPenetrationDepth = penetration_depth; // We don't have the penetration depth anymore, estimate it
+
+		// Notify callback
+		mContactListener.OnContactPersisted(inBody1, inBody2, manifold, ref settings);
 	}
 
 	/// <summary>
