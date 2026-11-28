@@ -1363,18 +1363,18 @@ public sealed class ConvexHullShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg inDirection)
 		{
 			// Find the point with the highest projection on inDirection
-			float best_dot = -FLT_MAX;
-			Vec3 best_point = Vec3.sZero();
+			// Port: the "if (dot > best_dot) { best_dot = dot; best_point = point; }" is a compare mask and two bitwise selects. RyuJIT does not
+			// if-convert inside loops, so the plain if compiles to a data-dependent branch (the C++ compiler emits fcsel). Same result, ties keep the first point.
+			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
+			Vector128<float> best_point = Vector128<float>.Zero;
 
 			foreach (Vec3 point in mPoints.AsSpan())
 			{
 				// Check if its support is bigger than the current max
-				float dot = point.Dot(inDirection);
-				if (dot > best_dot)
-				{
-					best_dot = dot;
-					best_point = point;
-				}
+				Vector128<float> dot = Vector128.Create(point.Dot(inDirection));
+				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
+				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
+				best_point = Vector128.ConditionalSelect(better, point.mValue, best_point);
 			}
 
 			return best_point;
@@ -1417,18 +1417,17 @@ public sealed class ConvexHullShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg inDirection)
 		{
 			// Find the point with the highest projection on inDirection
-			float best_dot = -FLT_MAX;
-			Vec3 best_point = Vec3.sZero();
+			// Port: branch-free compare mask and selects, see HullNoConvex
+			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
+			Vector128<float> best_point = Vector128<float>.Zero;
 
 			foreach (Point point in mShape.mPoints)
 			{
 				// Check if its support is bigger than the current max
-				float dot = point.mPosition.Dot(inDirection);
-				if (dot > best_dot)
-				{
-					best_dot = dot;
-					best_point = point.mPosition;
-				}
+				Vector128<float> dot = Vector128.Create(point.mPosition.Dot(inDirection));
+				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
+				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
+				best_point = Vector128.ConditionalSelect(better, point.mPosition.mValue, best_point);
 			}
 
 			return best_point;
@@ -1457,8 +1456,9 @@ public sealed class ConvexHullShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg inDirection)
 		{
 			// Find the point with the highest projection on inDirection
-			float best_dot = -FLT_MAX;
-			Vec3 best_point = Vec3.sZero();
+			// Port: branch-free compare mask and selects, see HullNoConvex
+			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
+			Vector128<float> best_point = Vector128<float>.Zero;
 
 			foreach (Point point in mShape.mPoints)
 			{
@@ -1466,12 +1466,10 @@ public sealed class ConvexHullShape : ConvexShape
 				Vec3 pos = mScale * point.mPosition;
 
 				// Check if its support is bigger than the current max
-				float dot = pos.Dot(inDirection);
-				if (dot > best_dot)
-				{
-					best_dot = dot;
-					best_point = pos;
-				}
+				Vector128<float> dot = Vector128.Create(pos.Dot(inDirection));
+				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
+				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
+				best_point = Vector128.ConditionalSelect(better, pos.mValue, best_point);
 			}
 
 			return best_point;

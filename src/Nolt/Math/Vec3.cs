@@ -1314,7 +1314,7 @@ public struct Vec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> v = AdvSimd.Insert(mValue, 3, 0.0f);
+			Vector128<float> v = AdvSimd.Insert(mValue.AsInt32(), 3, 0).AsSingle(); // Perf: integer insert of 0 is a single mov from wzr, the float insert materialises a zero vector first
 			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(v, v); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
 			return AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar();
 		}

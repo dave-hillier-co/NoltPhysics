@@ -489,6 +489,12 @@ per-lane `GetElement`/`WithElement` or scalar arithmetic, which costs several ti
 - `vmulq_n_f32(v, s)` is `AdvSimd.MultiplyByScalar`, and `vmulq_f32(x, vdupq_laneq_f32(v, i))`
   is `AdvSimd.MultiplyBySelectedScalar`; do not splat the scalar into a vector first.
 
+A conditional assignment of a vector inside a loop (`if (dot > best_dot) { best_dot = dot; best_point = p; }`,
+the support-function search) is a compare mask and `Vector128.ConditionalSelect`, with the scalar broadcast
+by `Vector128.Create(dot)`: `Vector128.GreaterThan` is false for NaN like the scalar `>`, so ties and NaN keep
+the same point. RyuJIT does not if-convert inside loops, so the plain `if` is a data-dependent branch where
+the C++ compiler emits `fcsel`. Mark it `// Port:`.
+
 A fixed array member of a SIMD math type (`Vec4 mCol[4]`) is named fields with a `ref` indexer
 over `Unsafe.Add`, not an `[InlineArray]`: with an inline array every local of the type is kept
 in memory instead of registers.
