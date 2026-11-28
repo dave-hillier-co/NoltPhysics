@@ -360,6 +360,8 @@ public abstract class ConvexShape : Shape
 		}
 
 		/// <summary>Port: the placement new of the source. Returns the object of type T that this buffer holds; the caller must Init it.</summary>
+		// Port: inlined so that T is exact at each call site; as shared generic code the TypeIndex<T> and new T() lookups go through the generic dictionary
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public T Construct<T>() where T : Support, new()
 		{
 			if (!mFromThreadPool)
@@ -392,8 +394,23 @@ public abstract class ConvexShape : Shape
 
 		private static class TypeIndex<T>
 		{
-			public static readonly int sValue = Interlocked.Increment(ref sNumTypes) - 1;
+			// Port: slot plus one, zero until assigned. No initializer, so reading it needs no static constructor check (a readonly field
+			// initialised by Interlocked.Increment runs a class constructor and costs a helper call at each use)
+			public static int sValue;
 		}
+
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		private static int sAssignIndex<T>()
+		{
+			lock (sTypeLock)
+			{
+				if (TypeIndex<T>.sValue == 0)
+					TypeIndex<T>.sValue = ++sNumTypes;
+				return TypeIndex<T>.sValue;
+			}
+		}
+
+		private static readonly object sTypeLock = new object();
 
 		private Support[] mObjects = new Support[16];
 		private bool mInUse;
@@ -419,18 +436,29 @@ public abstract class ConvexShape : Shape
 			inStorage.mInUse = false;
 		}
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public T Get<T>() where T : Support, new()
 		{
 			int index = TypeIndex<T>.sValue;
-			if (index >= mObjects.Length)
-				Array.Resize(ref mObjects, Math.Max(index + 1, 2 * mObjects.Length));
-			Support obj = mObjects[index];
+			if (index == 0)
+				index = sAssignIndex<T>();
+			index--;
+			Support[] objects = mObjects;
+			Support obj = (uint)index < (uint)objects.Length ? objects[index] : null;
 			if (obj == null)
-			{
-				obj = new T();
-				mObjects[index] = obj;
-			}
+				return Create<T>(index);
 			return System.Runtime.CompilerServices.Unsafe.As<T>(obj);
+		}
+
+		// Port: the miss path, kept out of Get<T> so that Get<T> stays small enough to inline
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		private T Create<T>(int inIndex) where T : Support, new()
+		{
+			if (inIndex >= mObjects.Length)
+				Array.Resize(ref mObjects, Math.Max(inIndex + 1, 2 * mObjects.Length));
+			T obj = new T();
+			mObjects[inIndex] = obj;
+			return obj;
 		}
 	}
 

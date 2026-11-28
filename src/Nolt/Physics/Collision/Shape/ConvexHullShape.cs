@@ -464,12 +464,18 @@ public sealed class ConvexHullShape : ConvexShape
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Find the vertex that is closest, the face must contain that vertex
+		// Port: spans over the lists, so the loops below do not go through List<T> indexers and their version checks
+		ReadOnlySpan<Point> points = CollectionsMarshal.AsSpan(mPoints);
+		ReadOnlySpan<Plane> planes = CollectionsMarshal.AsSpan(mPlanes);
+		ReadOnlySpan<uint16> face_idx = CollectionsMarshal.AsSpan(mFaceIdx);
+		ReadOnlySpan<uint8> vertex_idx = CollectionsMarshal.AsSpan(mVertexIdx);
+
 		Vec3 neg_support_direction = inScale * inDirection;
 		int support_point = 0;
-		float support_dist = mPoints[support_point].mPosition.Dot(neg_support_direction);
-		for (int p = support_point + 1, p_end = support_point + mPoints.Count; p < p_end; ++p)
+		float support_dist = points[support_point].mPosition.Dot(neg_support_direction);
+		for (int p = support_point + 1, p_end = support_point + points.Length; p < p_end; ++p)
 		{
-			float dist = mPoints[p].mPosition.Dot(neg_support_direction);
+			float dist = points[p].mPosition.Dot(neg_support_direction);
 			if (dist < support_dist)
 			{
 				support_dist = dist;
@@ -481,14 +487,14 @@ public sealed class ConvexHullShape : ConvexShape
 		Vec3 inv_scale = inScale.Reciprocal();
 		float best_dot = FLT_MAX;
 		uint16 best_face_idx = 0;
-		for (int f = mPoints[support_point].mFirstFace, f_end = f + mPoints[support_point].mNumFaces; f < f_end; ++f)
+		for (int f = points[support_point].mFirstFace, f_end = f + points[support_point].mNumFaces; f < f_end; ++f)
 		{
-			Vec3 plane_normal = inv_scale * mPlanes[mFaceIdx[f]].GetNormal();
+			Vec3 plane_normal = inv_scale * planes[face_idx[f]].GetNormal();
 			float dot = plane_normal.Dot(inDirection) / plane_normal.Length();
 			if (dot < best_dot)
 			{
 				best_dot = dot;
-				best_face_idx = mFaceIdx[f];
+				best_face_idx = face_idx[f];
 			}
 		}
 
@@ -509,13 +515,13 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// Flip winding of supporting face
 			for (int v = end_vtx - 1; v >= first_vtx; v -= delta_vtx)
-				outVertices.push_back(transform * mPoints[mVertexIdx[v]].mPosition);
+				outVertices.push_back(transform * points[vertex_idx[v]].mPosition);
 		}
 		else
 		{
 			// Normal winding of supporting face
 			for (int v = first_vtx; v < end_vtx; v += delta_vtx)
-				outVertices.push_back(transform * mPoints[mVertexIdx[v]].mPosition);
+				outVertices.push_back(transform * points[vertex_idx[v]].mPosition);
 		}
 	}
 
@@ -548,27 +554,31 @@ public sealed class ConvexHullShape : ConvexShape
 				ref StaticArray<Vec3, Storage_256<Vec3>> transformed_points = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
-				foreach (Point point in mPoints)
+				// Port: spans over the lists, no List<T> indexer checks in the loop
+				ReadOnlySpan<Plane> planes = CollectionsMarshal.AsSpan(mPlanes);
+				ReadOnlySpan<uint16> face_idx = CollectionsMarshal.AsSpan(mFaceIdx);
+
+				foreach (Point point in CollectionsMarshal.AsSpan(mPoints))
 				{
 					Vec3 new_point;
 
-					ReadOnlySpan<uint16> first_face = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
+					ReadOnlySpan<uint16> first_face = face_idx.Slice(point.mFirstFace);
 					if (point.mNumFacesForShrinking == 1)
 					{
 						// Simply shift back by the convex radius using our 1 plane
-						new_point = point.mPosition - mPlanes[first_face[0]].GetNormal() * mConvexRadius;
+						new_point = point.mPosition - planes[first_face[0]].GetNormal() * mConvexRadius;
 					}
 					else
 					{
 						// Get first two planes and offset inwards by convex radius
-						Plane p1 = mPlanes[first_face[0]].Offset(-mConvexRadius);
-						Plane p2 = mPlanes[first_face[1]].Offset(-mConvexRadius);
+						Plane p1 = planes[first_face[0]].Offset(-mConvexRadius);
+						Plane p2 = planes[first_face[1]].Offset(-mConvexRadius);
 						Plane p3;
 
 						if (point.mNumFacesForShrinking == 3)
 						{
 							// Get third plane and offset inwards by convex radius
-							p3 = mPlanes[first_face[2]].Offset(-mConvexRadius);
+							p3 = planes[first_face[2]].Offset(-mConvexRadius);
 						}
 						else
 						{
@@ -604,7 +614,7 @@ public sealed class ConvexHullShape : ConvexShape
 				// Precalculate inverse scale
 				Vec3 inv_scale = inScale.Reciprocal();
 
-				foreach (Point point in mPoints)
+				foreach (Point point in CollectionsMarshal.AsSpan(mPoints))
 				{
 					// Calculate scaled position
 					Vec3 pos = inScale * point.mPosition;
@@ -1421,7 +1431,7 @@ public sealed class ConvexHullShape : ConvexShape
 			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
 			Vector128<float> best_point = Vector128<float>.Zero;
 
-			foreach (Point point in mShape.mPoints)
+			foreach (Point point in CollectionsMarshal.AsSpan(mShape.mPoints))
 			{
 				// Check if its support is bigger than the current max
 				Vector128<float> dot = Vector128.Create(point.mPosition.Dot(inDirection));
@@ -1460,7 +1470,7 @@ public sealed class ConvexHullShape : ConvexShape
 			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
 			Vector128<float> best_point = Vector128<float>.Zero;
 
-			foreach (Point point in mShape.mPoints)
+			foreach (Point point in CollectionsMarshal.AsSpan(mShape.mPoints))
 			{
 				// Calculate scaled position
 				Vec3 pos = mScale * point.mPosition;

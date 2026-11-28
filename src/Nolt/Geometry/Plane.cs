@@ -27,6 +27,7 @@ public struct Plane
 	/// <summary>
 	/// Create from point and normal
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Plane sFromPointAndNormal(Vec3Arg inPoint, Vec3Arg inNormal)
 	{
 		return new Plane(new Vec4(inNormal, -inNormal.Dot(inPoint)));
@@ -80,6 +81,7 @@ public struct Plane
 	/// <summary>
 	/// Offset the plane (positive value means move it in the direction of the plane normal)
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Plane Offset(float inDistance)
 	{
 		return new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), inDistance));
@@ -123,6 +125,7 @@ public struct Plane
 	/// <summary>
 	/// Returns intersection point between 3 planes
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool sIntersectPlanes(in Plane inP1, in Plane inP2, in Plane inP3, out Vec3 outPoint)
 	{
 		outPoint = default;
