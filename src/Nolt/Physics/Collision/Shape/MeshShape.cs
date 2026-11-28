@@ -1099,6 +1099,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		[SkipLocalsInit] // Perf: the decode buffers are uninitialised locals in the source; Unpack writes every element that is read
 		public void VisitTriangles(in TriangleCodec.DecodingContext ioContext, ReadOnlySpan<byte> inTriangles, int inNumTriangles, uint32 inTriangleBlockID)
 		{
 			// When the buffer is full and we cannot process the triangles, abort the tree walk. The next time GetTrianglesNext is called we will continue here.
@@ -1381,6 +1382,7 @@ public sealed class MeshShape : Shape
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		[SkipLocalsInit] // Perf: the decode buffers are uninitialised locals in the source; Unpack writes every element that is read
 		public void VisitTriangles(in TriangleCodec.DecodingContext ioContext, ReadOnlySpan<byte> inTriangles, int inNumTriangles, uint32 inTriangleBlockID)
 		{
 			// Create ID for triangle block
