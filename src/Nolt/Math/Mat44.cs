@@ -393,15 +393,16 @@ public struct Mat44
 		}
 #elif JPH_USE_NEON
 		{
-			for (int i = 0; i < 4; ++i)
-			{
-				Vector128<float> c = inM.mCol[i].mValue;
-				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[0].mValue, c, 0);
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[1].mValue, c, 1));
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[2].mValue, c, 2));
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(inLHS.mCol[3].mValue, c, 3));
-				result.mCol[i].mValue = t;
-			}
+			// Port: unrolled so every column index is constant and the columns stay in registers (RyuJIT does not unroll the loop).
+			Vector128<float> l0 = inLHS.mCol[0].mValue, l1 = inLHS.mCol[1].mValue, l2 = inLHS.mCol[2].mValue, l3 = inLHS.mCol[3].mValue;
+			Vector128<float> c = inM.mCol[0].mValue;
+			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = inM.mCol[1].mValue;
+			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = inM.mCol[2].mValue;
+			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = inM.mCol[3].mValue;
+			result.mCol[3].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
 		}
 #else
 		{
@@ -610,9 +611,12 @@ public struct Mat44
 	{
 		Vec4 multiplier = Vec4.sReplicate(inV);
 
+		// Port: unrolled so every column index is constant and the result is not zeroed and kept on the stack (RyuJIT does not unroll the loop).
 		Mat44 result = new Mat44();
-		for (int c = 0; c < 4; ++c)
-			result.mCol[c] = inLHS.mCol[c] * multiplier;
+		result.mCol[0] = inLHS.mCol[0] * multiplier;
+		result.mCol[1] = inLHS.mCol[1] * multiplier;
+		result.mCol[2] = inLHS.mCol[2] * multiplier;
+		result.mCol[3] = inLHS.mCol[3] * multiplier;
 		return result;
 	}
 
@@ -628,9 +632,12 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 operator +(Mat44 inLHS, Mat44Arg inM)
 	{
+		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new Mat44();
-		for (int i = 0; i < 4; ++i)
-			result.mCol[i] = inLHS.mCol[i] + inM.mCol[i];
+		result.mCol[0] = inLHS.mCol[0] + inM.mCol[0];
+		result.mCol[1] = inLHS.mCol[1] + inM.mCol[1];
+		result.mCol[2] = inLHS.mCol[2] + inM.mCol[2];
+		result.mCol[3] = inLHS.mCol[3] + inM.mCol[3];
 		return result;
 	}
 
@@ -638,9 +645,12 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 operator -(Mat44 inLHS)
 	{
+		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new Mat44();
-		for (int i = 0; i < 4; ++i)
-			result.mCol[i] = -inLHS.mCol[i];
+		result.mCol[0] = -inLHS.mCol[0];
+		result.mCol[1] = -inLHS.mCol[1];
+		result.mCol[2] = -inLHS.mCol[2];
+		result.mCol[3] = -inLHS.mCol[3];
 		return result;
 	}
 
@@ -648,9 +658,12 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 operator -(Mat44 inLHS, Mat44Arg inM)
 	{
+		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new Mat44();
-		for (int i = 0; i < 4; ++i)
-			result.mCol[i] = inLHS.mCol[i] - inM.mCol[i];
+		result.mCol[0] = inLHS.mCol[0] - inM.mCol[0];
+		result.mCol[1] = inLHS.mCol[1] - inM.mCol[1];
+		result.mCol[2] = inLHS.mCol[2] - inM.mCol[2];
+		result.mCol[3] = inLHS.mCol[3] - inM.mCol[3];
 		return result;
 	}
 
