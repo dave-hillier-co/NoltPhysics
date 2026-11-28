@@ -1332,7 +1332,17 @@ public struct Vec4
 	}
 
 	/// <summary>Calculate the sine and cosine for each element of this vector (input in radians)</summary>
+	// Port: kept out of line for the many callers; callers that are hot and small (the rotation steps of the constraint parts) use SinCosInlined.
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public readonly void SinCos(out Vec4 outSin, out Vec4 outCos)
+	{
+		SinCosInlined(out outSin, out outCos);
+	}
+
+	/// <summary>Same as SinCos, forced inline</summary>
+	// Port: the body of SinCos, so that the rotation steps of the constraint parts can inline it without growing every other caller.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly void SinCosInlined(out Vec4 outSin, out Vec4 outCos)
 	{
 		// Implementation based on sinf.c from the cephes library, combines sinf and cosf in a single function, changes octants to quadrants and vectorizes it
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)

@@ -93,7 +93,7 @@ public struct PointConstraintPart
 		if (inBody1.IsDynamic())
 		{
 			MotionProperties mp1 = inBody1.GetMotionProperties();
-			Mat44 inv_i1 = mp1.GetInverseInertiaForRotation(inRotation1);
+			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(inRotation1);
 			summed_inv_mass = mp1.GetInverseMass();
 
 			Mat44 r1x = Mat44.sCrossProduct(mR1);
@@ -113,7 +113,7 @@ public struct PointConstraintPart
 		if (inBody2.IsDynamic())
 		{
 			MotionProperties mp2 = inBody2.GetMotionProperties();
-			Mat44 inv_i2 = mp2.GetInverseInertiaForRotation(inRotation2);
+			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(inRotation2);
 			summed_inv_mass += mp2.GetInverseMass();
 
 			Mat44 r2x = Mat44.sCrossProduct(mR2);
@@ -212,12 +212,12 @@ public struct PointConstraintPart
 			if (ioBody1.IsDynamic())
 			{
 				ioBody1.SubPositionStep(ioBody1.GetMotionProperties().GetInverseMass() * lambda);
-				ioBody1.SubRotationStep(mInvI1_R1X * lambda);
+				ioBody1.SubRotationStepInlined(mInvI1_R1X * lambda);
 			}
 			if (ioBody2.IsDynamic())
 			{
 				ioBody2.AddPositionStep(ioBody2.GetMotionProperties().GetInverseMass() * lambda);
-				ioBody2.AddRotationStep(mInvI2_R2X * lambda);
+				ioBody2.AddRotationStepInlined(mInvI2_R2X * lambda);
 			}
 
 			return true;

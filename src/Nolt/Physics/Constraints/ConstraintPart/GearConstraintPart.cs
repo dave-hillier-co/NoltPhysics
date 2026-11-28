@@ -181,9 +181,9 @@ public struct GearConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (ioBody1.IsDynamic())
-				ioBody1.AddRotationStep(lambda * mInvI1_A);
+				ioBody1.AddRotationStepInlined(lambda * mInvI1_A);
 			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStep(lambda * mRatio_InvI2_B);
+				ioBody2.AddRotationStepInlined(lambda * mRatio_InvI2_B);
 			return true;
 		}
 

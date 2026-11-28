@@ -99,8 +99,8 @@ public struct HingeRotationConstraintPart
 		mC2 = a2.Cross(mB2);
 
 		// Calculate properties used during constraint solving
-		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotation(inRotation1) : Mat44.sZero();
-		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotation(inRotation2) : Mat44.sZero();
+		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation1) : Mat44.sZero();
+		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation2) : Mat44.sZero();
 		mB2xA1 = mB2.Cross(mA1);
 		mC2xA1 = mC2.Cross(mA1);
 
@@ -188,9 +188,9 @@ public struct HingeRotationConstraintPart
 			// integrate + a position integrate and then discard the velocity change.
 			Vec3 impulse = mB2xA1 * lambda[0] + mC2xA1 * lambda[1];
 			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStep(mInvI1.Multiply3x3(impulse));
+				ioBody1.SubRotationStepInlined(mInvI1.Multiply3x3(impulse));
 			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStep(mInvI2.Multiply3x3(impulse));
+				ioBody2.AddRotationStepInlined(mInvI2.Multiply3x3(impulse));
 			return true;
 		}
 

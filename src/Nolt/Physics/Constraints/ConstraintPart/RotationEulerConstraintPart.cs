@@ -145,8 +145,8 @@ public struct RotationEulerConstraintPart
 	public void CalculateConstraintProperties(Body inBody1, Mat44Arg inRotation1, Body inBody2, Mat44Arg inRotation2)
 	{
 		// Calculate properties used during constraint solving
-		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotation(inRotation1) : Mat44.sZero();
-		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotation(inRotation2) : Mat44.sZero();
+		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation1) : Mat44.sZero();
+		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation2) : Mat44.sZero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		Mat44 inertia_sum = mInvI1 + mInvI2;
@@ -262,9 +262,9 @@ public struct RotationEulerConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStep(mInvI1.Multiply3x3(lambda));
+				ioBody1.SubRotationStepInlined(mInvI1.Multiply3x3(lambda));
 			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStep(mInvI2.Multiply3x3(lambda));
+				ioBody2.AddRotationStepInlined(mInvI2.Multiply3x3(lambda));
 			return true;
 		}
 

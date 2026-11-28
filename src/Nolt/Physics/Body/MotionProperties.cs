@@ -444,7 +444,16 @@ public class MotionProperties
 	/// <summary>
 	/// Get inverse inertia matrix (\f$I^{-1}\f$) for a given object rotation (translation will be ignored). Zero if object is static or kinematic.
 	/// </summary>
+	// Port: kept out of line for the contact constraint callers (position solve and setup), which are large; the constraint parts use GetInverseInertiaForRotationInlined.
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public Mat44 GetInverseInertiaForRotation(Mat44Arg inRotation)
+	{
+		return GetInverseInertiaForRotationInlined(inRotation);
+	}
+
+	/// <summary>Same as GetInverseInertiaForRotation, forced inline</summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public Mat44 GetInverseInertiaForRotationInlined(Mat44Arg inRotation)
 	{
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(mCachedMotionType == EMotionType.Dynamic);
