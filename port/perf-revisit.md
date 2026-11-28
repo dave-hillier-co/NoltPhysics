@@ -58,10 +58,8 @@ support pool can hold a shape reference until reuse), and behaviour with more th
 Small objects still allocated on per-step paths, where the source uses a stack local. Candidates
 for becoming structs (no pooling involved) before any pooling is considered.
 
-- default `ShapeFilter` instances created by query overloads when the caller passes none
 - per-step `Step[]` and `Vec3[]` arrays
 - the `ContactConstraint[]` rented per step
-- closures in `NotifyBodiesAABBChanged` and `CheckSleepAndUpdateBounds`
 - default filters and collectors created by the `NarrowPhaseQuery` and `BroadPhaseQuery`
   overloads when the caller passes none (`ShapeFilter` must not be shared: it carries per-query
   body state)
