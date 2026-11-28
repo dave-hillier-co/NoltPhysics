@@ -1313,6 +1313,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// See Shape::GetTrianglesNext
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 1, "cGetTrianglesMinTrianglesRequested is too small");
@@ -1337,7 +1338,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			context.mNumTrianglesFound = 0;
 
 			// Continue (or start) walking the height field
-			context.mDecodeCtx.WalkHeightField(ref context);
+			int array_size = GetWalkArraySize();
+			Span<Vec3> vertices = stackalloc Vec3[array_size];
+			Span<bool> no_collision = stackalloc bool[array_size];
+			context.mDecodeCtx.WalkHeightField(ref context, vertices, no_collision);
 
 			if (materials_buffer != null)
 				materials_buffer.AsSpan(0, context.mNumTrianglesFound).CopyTo(outMaterials);
@@ -2156,10 +2160,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 		}
 
+		// Port: Init instead of a constructor so the caller can leave the property stack uninitialised as the source does
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public DecodingContext(HeightFieldShape inShape)
+		public void Init(HeightFieldShape inShape)
 		{
 			mShape = inShape;
+			mTop = 0;
 
 			// static_assert(std::size(sGridOffsets) == cNumBitsXY + 1, "Offsets array is not long enough");
 
@@ -2174,7 +2180,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void WalkHeightField<Visitor>(ref Visitor ioVisitor) where Visitor : IHeightFieldVisitor, allows ref struct
+		public void WalkHeightField<Visitor>(ref Visitor ioVisitor, scoped Span<Vec3> vertices, scoped Span<bool> no_collision) where Visitor : IHeightFieldVisitor, allows ref struct
 		{
 			// Early out if there's no collision
 			if (mShape.mHeightSamplesSize == 0)
@@ -2202,10 +2208,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			uint range_block_offset, range_block_stride;
 			sGetRangeBlockOffsetAndStride(num_blocks, max_level, out range_block_offset, out range_block_stride);
 
-			// Allocate space for vertices and 'no collision' flags
-			int array_size = (int)Square(block_size_plus_1);
-			Span<Vec3> vertices = stackalloc Vec3[array_size];
-			Span<bool> no_collision = stackalloc bool[array_size];
+			// Port: the space for vertices and 'no collision' flags is allocated by the caller (see GetWalkArraySize), a method with localloc is never inlined
 
 			// Splat offsets
 			Vec4 ox = mShape.mOffset.SplatX();
@@ -2511,7 +2514,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		public HSGetTrianglesContext(HeightFieldShape inShape, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
 		{
-			mDecodeCtx = new DecodingContext(inShape);
+			mDecodeCtx = new DecodingContext();
+			mDecodeCtx.Init(inShape);
 			mShape = inShape;
 			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(inRotation, inPositionCOM), inBox);
 			mHeightFieldScale = inScale;
@@ -2888,6 +2892,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the range block offset and stride for GetBlockOffsetAndScale
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static void sGetRangeBlockOffsetAndStride(uint inNumBlocks, uint inMaxLevel, out uint outRangeBlockOffset, out uint outRangeBlockStride)
 	{
 		outRangeBlockOffset = sGridOffsets[inMaxLevel - 1];
@@ -2897,6 +2902,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// For block (inBlockX, inBlockY) get the offset and scale needed to decode a uint8 height sample to a uint16
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void GetBlockOffsetAndScale(uint inBlockX, uint inBlockY, uint inRangeBlockOffset, uint inRangeBlockStride, out float outBlockOffset, out float outBlockScale)
 	{
 		JPH.Assert(inBlockX < GetNumBlocks() && inBlockY < GetNumBlocks());
@@ -2917,6 +2923,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the height sample at position (inX, inY)
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private uint16 GetHeightSample(uint inX, uint inY)
 	{
 		JPH.Assert(inX < mSampleCount);
@@ -2937,6 +2944,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Faster version of GetPosition when block offset and scale are already known
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private Vec3 GetPosition(uint inX, uint inY, float inBlockOffset, float inBlockScale, out bool outNoCollision)
 	{
 		// Get quantized value
@@ -2950,6 +2958,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Determine amount of bits needed to encode sub shape id
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private uint GetSubShapeIDBits()
 	{
 		// Need to store X, Y and 1 extra bit to specify the triangle number in the quad
@@ -2959,6 +2968,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// En/decode a sub shape ID. inX and inY specify the coordinate of the triangle. inTriangle == 0 is the lower triangle, inTriangle == 1 is the upper triangle.
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator inCreator, uint inX, uint inY, uint inTriangle)
 	{
 		return inCreator.PushID((inX + inY * mSampleCount) * 2 + inTriangle, GetSubShapeIDBits()).GetID();
@@ -3025,9 +3035,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
 		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
-		public sCollideConvexVsHeightField_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Port: Init instead of a constructor (the caller sets mCollideShapeSettings first): a constructor call leaves a copy of the visitor in the caller
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public void Init(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
-			mCollideShapeSettings = ref inCollideShapeSettings;
+			mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+			mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool();
 			mCollector = ioCollector;
 			mShape1 = inShape1;
 			mScale1 = inScale1;
@@ -3177,7 +3190,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			mCollector.AddHit(result);
 		}
 
-		private ref readonly CollideShapeSettings mCollideShapeSettings;
+		public ref readonly CollideShapeSettings mCollideShapeSettings;
 
 		private CollideShapeCollector mCollector;
 
@@ -3209,12 +3222,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Bounds of the colliding shape in local space
 		/// </summary>
-		private AABox mBoundsOf1 = new AABox();
+		private AABox mBoundsOf1;
 
 		/// <summary>
 		/// Bounds of the colliding shape in space of shape we're colliding with
 		/// </summary>
-		private AABox mBoundsOf1InSpaceOf2 = new AABox();
+		private AABox mBoundsOf1InSpaceOf2;
 
 		/// <summary>
 		/// Sub shape ID of colliding shape
@@ -3229,12 +3242,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Buffer that holds the support function data excluding convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		private ConvexShape.SupportBuffer mBufferExCvxRadius;
 
 		/// <summary>
 		/// Buffer that holds the support function data including convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		private ConvexShape.SupportBuffer mBufferIncCvxRadius;
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 		public void Dispose()
@@ -3246,12 +3259,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Actual support function object excluding convex radius
 		/// </summary>
-		private ConvexShape.Support? mShape1ExCvxRadius = null;
+		private ConvexShape.Support? mShape1ExCvxRadius;
 
 		/// <summary>
 		/// Actual support function object including convex radius
 		/// </summary>
-		private ConvexShape.Support? mShape1IncCvxRadius = null;
+		private ConvexShape.Support? mShape1IncCvxRadius;
 
 		// Members of sCollideConvexVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -3298,6 +3311,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public SubShapeIDCreator mSubShapeIDCreator2;
 	}
 
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCollideConvexVsHeightField(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Get the shapes
@@ -3306,12 +3320,23 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
 		HeightFieldShape shape2 = JPH.sStaticCast<HeightFieldShape>(inShape2);
 
-		sCollideConvexVsHeightField_Visitor visitor = new sCollideConvexVsHeightField_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
+		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
+		scoped sCollideConvexVsHeightField_Visitor visitor = default;
+		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
+		visitor.Init(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		try
 		{
 			visitor.mShape2 = shape2;
 			visitor.mSubShapeIDCreator2 = inSubShapeIDCreator2;
-			shape2.WalkHeightField(ref visitor);
+
+			// Port: the walk's vertex and flag buffers are allocated here, uninitialised, because a method with localloc is never inlined
+			int array_size = shape2.GetWalkArraySize();
+			Span<Vec3> vertices = stackalloc Vec3[array_size];
+			Span<bool> no_collision = stackalloc bool[array_size];
+			DecodingContext ctx;
+			Unsafe.SkipInit(out ctx); // Port: the source leaves the property stack uninitialised, Init sets the other members
+			ctx.Init(shape2);
+			ctx.WalkHeightField(ref visitor, vertices, no_collision);
 		}
 		finally
 		{
@@ -4090,13 +4115,28 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
+	/// Port: number of entries of the vertex and 'no collision' buffers that DecodingContext.WalkHeightField needs
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private int GetWalkArraySize()
+	{
+		return (int)Square(mBlockSize + 1);
+	}
+
+	/// <summary>
 	/// Visit the entire height field using a visitor pattern
 	/// Note: Used to be inlined but this triggers a bug in MSVC where it will not free the memory allocated by alloca which causes a stack overflow when WalkHeightField is called in a loop (clang does it correct)
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private void WalkHeightField<Visitor>(ref Visitor ioVisitor) where Visitor : IHeightFieldVisitor, allows ref struct
 	{
-		DecodingContext ctx = new DecodingContext(this);
-		ctx.WalkHeightField(ref ioVisitor);
+		DecodingContext ctx;
+		Unsafe.SkipInit(out ctx);
+		ctx.Init(this);
+		int array_size = GetWalkArraySize();
+		Span<Vec3> vertices = stackalloc Vec3[array_size];
+		Span<bool> no_collision = stackalloc bool[array_size];
+		ctx.WalkHeightField(ref ioVisitor, vertices, no_collision);
 	}
 
 	/// <summary>
