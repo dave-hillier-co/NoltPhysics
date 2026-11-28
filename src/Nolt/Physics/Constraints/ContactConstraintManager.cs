@@ -2047,6 +2047,10 @@ public class ContactConstraintManager : IDisposable
 		ref ContactConstraint constraint = ref sConstraintAt(mConstraints, constraint_offset);
 		JPH.Assert(((nuint)Unsafe.AsPointer(ref constraint) & 7) == 0);
 		// Port: like the source's placement new this does not zero the constraint, only the fields set below and by the caller are written
+#if JPH_ENABLE_ASSERTS
+		// Port: poison the uninitialised bytes (0xFF is a NaN float) so the tests catch a read of a field nothing wrote
+		Unsafe.InitBlockUnaligned(Unsafe.AsPointer(ref constraint), 0xFF, constraint_size);
+#endif
 		constraint.mBodyID1 = inBody1.GetID();
 		constraint.mBodyID2 = inBody2.GetID();
 		constraint.mSortKey = inSortKey;
@@ -2059,7 +2063,6 @@ public class ContactConstraintManager : IDisposable
 		constraint.mInvInertiaScale2 = inSettings.mInvInertiaScale2;
 		constraint.mCachedManifoldHandle = inCachedManifoldHandle;
 		constraint.mNumContactPoints = inNumContactPoints;
-
 
 		return ref constraint;
 	}
