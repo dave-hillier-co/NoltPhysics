@@ -111,6 +111,8 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
+	// Port: SkipLocalsInit, the source's Mat44 temporaries are uninitialised; a zeroed frame costs 4 stores per call
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
 	{
 		Mat44 transform = inCenterOfMassTransform * Mat44.sRotation(mRotation);

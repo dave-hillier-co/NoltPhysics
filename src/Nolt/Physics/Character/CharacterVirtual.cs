@@ -1941,22 +1941,29 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		Vec3 movement_direction = inVelocity.NormalizedOr(Vec3.sZero());
 
+		// Port: the source's temp allocator hands out the lists' storage without clearing it, while a new List per iteration
+		// allocates and zeroes mMaxNumHits contacts (tens of KB), so the lists are kept on the character and cleared per iteration
+		List<CharacterContact> contacts = RentContacts((int)mMaxNumHits);
+		List<CharacterContactKey> ignored_contacts = mScratchIgnoredContacts ?? new List<CharacterContactKey>();
+		mScratchIgnoredContacts = null;
+		List<Constraint> constraints = mScratchConstraints ?? new List<Constraint>();
+		mScratchConstraints = null;
+
 		float time_remaining = inDeltaTime;
 		for (uint iteration = 0; iteration < mMaxCollisionIterations && time_remaining >= mMinTimeRemaining; iteration++)
 		{
 			// Determine contacts in the neighborhood
-			List<CharacterContact> contacts = new List<CharacterContact>();
-			contacts.EnsureCapacity((int)mMaxNumHits);
+			contacts.Clear();
 			GetContactsAtPosition(ioPosition, movement_direction, mShape, contacts, inBroadPhaseLayerFilter, inObjectLayerFilter, inBodyFilter, inShapeFilter);
 
 
 			// Remove contacts with the same body that have conflicting normals
-			List<CharacterContactKey> ignored_contacts = new List<CharacterContactKey>();
+			ignored_contacts.Clear();
 			ignored_contacts.EnsureCapacity(contacts.Count);
 			RemoveConflictingContacts(contacts, ignored_contacts);
 
 			// Convert contacts into constraints
-			List<Constraint> constraints = new List<Constraint>();
+			ReleaseConstraints(constraints);
 			constraints.EnsureCapacity(contacts.Count * 2);
 			DetermineConstraints(contacts, inDeltaTime, constraints);
 
@@ -2009,7 +2016,54 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (displacement.LengthSq() < 1.0e-8f)
 				break;
 		}
+
+		// Port: hand the lists back for the next call
+		contacts.Clear();
+		ignored_contacts.Clear();
+		ReleaseConstraints(constraints);
+		mScratchContacts = contacts;
+		mScratchIgnoredContacts = ignored_contacts;
+		mScratchConstraints = constraints;
 	}
+
+	// Port: scratch lists (see MoveShape). A list is taken (the field is cleared) while in use so that a re-entrant call allocates its own
+	private List<CharacterContact> RentContacts(int inCapacity)
+	{
+		List<CharacterContact> contacts = mScratchContacts ?? new List<CharacterContact>();
+		mScratchContacts = null;
+		contacts.Clear();
+		contacts.EnsureCapacity(inCapacity);
+		return contacts;
+	}
+
+	// Port: the source's Constraint is a struct in an array; as a class each one is an allocation, so they are recycled through a pool
+	private Constraint RentConstraint()
+	{
+		int count = mConstraintPool.Count;
+		if (count == 0)
+			return new Constraint();
+		Constraint constraint = mConstraintPool[count - 1];
+		mConstraintPool.RemoveAt(count - 1);
+		constraint.mContacts = null;
+		constraint.mContactIndex = -1;
+		constraint.mTOI = 0.0f;
+		constraint.mProjectedVelocity = 0.0f;
+		constraint.mLinearVelocity = default;
+		constraint.mPlane = default;
+		constraint.mIsSteepSlope = false;
+		return constraint;
+	}
+
+	private void ReleaseConstraints(List<Constraint> ioConstraints)
+	{
+		mConstraintPool.AddRange(ioConstraints);
+		ioConstraints.Clear();
+	}
+
+	private readonly List<Constraint> mConstraintPool = new List<Constraint>();
+	private List<CharacterContact>? mScratchContacts;
+	private List<CharacterContactKey>? mScratchIgnoredContacts;
+	private List<Constraint>? mScratchConstraints;
 
 	// Ask the callback if inContact is a valid contact point
 	private bool ValidateContact(in CharacterContact inContact)
@@ -2143,8 +2197,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				contact_velocity -= c.mContactNormal * c.mDistance * mPenetrationRecoverySpeed / inDeltaTime;
 
 			// Convert to a constraint
-			outConstraints.Add(new Constraint());
-			Constraint constraint = outConstraints[^1];
+			Constraint constraint = RentConstraint();
+			outConstraints.Add(constraint);
 			constraint.mContacts = inContacts;
 			constraint.mContactIndex = c_index;
 			constraint.mLinearVelocity = contact_velocity;
@@ -2165,8 +2219,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					Vec3 normal = (c.mContactNormal - dot * mUp).Normalized();
 
 					// Create a secondary constraint that blocks horizontal movement
-					outConstraints.Add(new Constraint());
-					Constraint vertical_constraint = outConstraints[^1];
+					Constraint vertical_constraint = RentConstraint();
+					outConstraints.Add(vertical_constraint);
 					vertical_constraint.mContacts = inContacts;
 					vertical_constraint.mContactIndex = c_index;
 					vertical_constraint.mLinearVelocity = c.mLinearVelocity.Dot(normal) * normal; // Project the contact velocity on the new normal so that both planes push at an equal rate. We ignore velocity added to push characters out of collision as that can get characters stuck if they are surrounded on all sides by steep slopes.
@@ -2950,8 +3004,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		ContactAdded(inContact, ref dummy);
 
 		// Determine the contacts
-		List<CharacterContact> contacts = new List<CharacterContact>();
-		contacts.EnsureCapacity((int)mMaxNumHits + 1); // +1 because we can add one extra below
+		List<CharacterContact> contacts = RentContacts((int)mMaxNumHits + 1); // +1 because we can add one extra below
 		GetContactsAtPosition(mPosition, mLinearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, inBroadPhaseLayerFilter, inObjectLayerFilter, inBodyFilter, inShapeFilter);
 
 		// Ensure that we mark inContact as colliding
@@ -2972,6 +3025,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		StoreActiveContacts(contacts, inAllocator);
+		contacts.Clear();
+		mScratchContacts = contacts;
 		JPH.Assert(mGroundState != EGroundState.InAir);
 
 		// Ensure that the rigid body ends up at the new position

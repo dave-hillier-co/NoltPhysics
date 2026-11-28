@@ -378,7 +378,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 operator *(Mat44 inLHS, Mat44Arg inM)
 	{
-		Mat44 result = new Mat44();
+		Unsafe.SkipInit(out Mat44 result);	// Port: the source leaves the result uninitialised; every column is written below
 #if JPH_USE_SSE
 		{
 			for (int i = 0; i < 4; ++i)
