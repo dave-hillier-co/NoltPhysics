@@ -348,6 +348,12 @@ public class EPAConvexHullBuilder
 			return t;
 		}
 
+		/// <summary>Port: the triangle held by block inIndex (the queue stores block indices, see TriangleQueue)</summary>
+		internal Triangle GetTriangle(int inIndex)
+		{
+			return mTriangles[inIndex].mTriangle!;
+		}
+
 		/// <summary>Free a triangle</summary>
 		public void FreeTriangle(Triangle inT)
 		{
@@ -418,8 +424,21 @@ public class EPAConvexHullBuilder
 	/// <summary>Specialized triangles list that keeps them sorted on closest distance to origin</summary>
 	public class TriangleQueue
 	{
+		// Perf: the source's heap holds Triangle pointers and compares their mClosestLenSq. Here each entry carries the key and the
+		// triangle's factory block, so a comparison reads the key in place instead of following a reference, and a sift moves no
+		// object references (each would be a garbage collector write barrier). The key is fixed once the triangle is constructed,
+		// and a queued triangle is not freed until it is popped, so its block stays valid as the source's pointer does.
+		public struct Entry
+		{
+			public float mClosestLenSq;
+			public int mBlockIndex;
+		}
+
 		/// <summary>The StaticArray base of this queue</summary>
-		public StaticArray<Triangle, Storage_256<Triangle>> mBase = new();
+		public StaticArray<Entry, Storage_256<Entry>> mBase = new();
+
+		/// <summary>Port: the factory whose blocks the entries index</summary>
+		internal TriangleFactory mFactory = null!;
 
 		/// <summary>Default constructor (implicit in the source; required because a copy constructor is declared)</summary>
 		public TriangleQueue()
@@ -430,6 +449,7 @@ public class EPAConvexHullBuilder
 		public TriangleQueue(TriangleQueue inRHS)
 		{
 			mBase = inRHS.mBase;
+			mFactory = inRHS.mFactory;
 		}
 
 		/// <summary>Function to sort triangles on closest distance to origin</summary>
@@ -438,51 +458,59 @@ public class EPAConvexHullBuilder
 			return inT1.mClosestLenSq > inT2.mClosestLenSq;
 		}
 
-		/// <summary>Port: sTriangleSorter as the comparer struct that the heap functions take as a template argument (contract Less)</summary>
-		private readonly struct TriangleSorter_Less : ILess<Triangle>
+		/// <summary>Port: sTriangleSorter on the keys the entries carry, as the comparer struct the heap functions take (contract Less)</summary>
+		private readonly struct TriangleSorter_Less : ILess<Entry>
 		{
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			public bool Invoke(Triangle inT1, Triangle inT2) => sTriangleSorter(inT1, inT2);
+			public bool Invoke(Entry inT1, Entry inT2) => inT1.mClosestLenSq > inT2.mClosestLenSq;
 		}
+
+		/// <summary>Number of triangles in the queue</summary>
+		public int Count => (int)mBase.size();
+
+		/// <summary>The triangle of entry inIndex (heap order)</summary>
+		public Triangle this[int inIndex] => mFactory.GetTriangle(mBase[inIndex].mBlockIndex);
 
 		/// <summary>Add triangle to the list</summary>
 		public void push_back(Triangle inT)
 		{
 			// Add to base
-			mBase.push_back(inT);
+			mBase.push_back(new Entry { mClosestLenSq = inT.mClosestLenSq, mBlockIndex = inT.mBlockIndex });
 
 			// Mark in queue
 			inT.mInQueue = true;
 
 			// Resort heap
-			Span<Triangle> heap = mBase.AsSpan();
+			Span<Entry> heap = mBase.AsSpan();
 			BinaryHeapPush(heap, 0, heap.Length, new TriangleSorter_Less());
 		}
 
 		/// <summary>Peek the next closest triangle without removing it</summary>
 		public Triangle PeekClosest()
 		{
-			return mBase.front();
+			return mFactory.GetTriangle(mBase.front().mBlockIndex);
 		}
 
 		/// <summary>Get next closest triangle</summary>
 		public Triangle PopClosest()
 		{
 			// Move closest to end
-			Span<Triangle> heap = mBase.AsSpan();
+			Span<Entry> heap = mBase.AsSpan();
 			BinaryHeapPop(heap, 0, heap.Length, new TriangleSorter_Less());
 
 			// Remove last triangle
-			Triangle t = mBase.back();
+			Triangle t = mFactory.GetTriangle(mBase.back().mBlockIndex);
 			mBase.pop_back();
 			return t;
 		}
 	}
 
+
 	/// <summary>Constructor</summary>
 	public EPAConvexHullBuilder(Points inPositions)
 	{
 		mPositions = inPositions;
+		mTriangleQueue.mFactory = mFactory;
 	}
 
 	// Perf: the C++ builder is a stack object in EPAPenetrationDepth::GetPenetrationDepthStepEPA; here it is a class holding a
@@ -535,6 +563,7 @@ public class EPAConvexHullBuilder
 		mFactory = new TriangleFactory(inRHS.mFactory);
 		mPositions = inRHS.mPositions;
 		mTriangleQueue = new TriangleQueue(inRHS.mTriangleQueue);
+		mTriangleQueue.mFactory = mFactory;
 	}
 
 	/// <summary>Initialize the hull with 3 points</summary>
@@ -585,7 +614,9 @@ public class EPAConvexHullBuilder
 		Triangle? best = null;
 		float best_dist_sq = 0.0f;
 
-		foreach (Triangle t in mTriangleQueue.mBase.AsSpan())
+		for (int q = 0; q < mTriangleQueue.Count; ++q)
+		{
+			Triangle t = mTriangleQueue[q];
 			if (!t.mRemoved)
 			{
 				float dot = t.mNormal.Dot(inPosition - t.mCentroid);
@@ -599,6 +630,7 @@ public class EPAConvexHullBuilder
 					}
 				}
 			}
+		}
 
 		outBestDistSq = best_dist_sq;
 		return best;
