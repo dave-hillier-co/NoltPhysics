@@ -765,12 +765,14 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Cast a ray and get the intersecting bodies in ioCollector.</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
 		var visitor = new CastRay_Visitor(inRay, ioCollector);
 		try
 		{
-			WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+			Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+			WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 		}
 		finally
 		{
@@ -831,10 +833,12 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Get bodies intersecting with inBox in ioCollector</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideAABox(in AABox inBox, CollideShapeBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
 		var visitor = new CollideAABox_Visitor(inBox, ioCollector);
-		WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+		Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+		WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 	}
 
 	private struct CollideSphere_Visitor : IQuadTreeVisitor
@@ -896,10 +900,12 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Get bodies intersecting with a sphere in ioCollector</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
 		var visitor = new CollideSphere_Visitor(inCenter, inRadius, ioCollector);
-		WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+		Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+		WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 	}
 
 	private struct CollidePoint_Visitor : IQuadTreeVisitor
@@ -955,10 +961,12 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Get bodies intersecting with a point and any hits to ioCollector</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
 		var visitor = new CollidePoint_Visitor(inPoint, ioCollector);
-		WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+		Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+		WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 	}
 
 	private struct CollideOrientedBox_Visitor : IQuadTreeVisitor
@@ -1014,23 +1022,26 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Get bodies intersecting with an oriented box and any hits to ioCollector</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideOrientedBox(in OrientedBox inBox, CollideShapeBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
 		var visitor = new CollideOrientedBox_Visitor(inBox, ioCollector);
-		WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+		Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+		WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 	}
 
 	private ref struct CastAABox_Visitor : IQuadTreeVisitor
 	{
 		/// <summary>Constructor</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CastAABox_Visitor(in AABoxCast inBox, CastShapeBodyCollector ioCollector)
+		public CastAABox_Visitor(in AABoxCast inBox, CastShapeBodyCollector ioCollector, Span<float> inFractionBuffer)
 		{
 			mOrigin = inBox.mBox.GetCenter();
 			mExtent = inBox.mBox.GetExtent();
 			mInvDirection = new RayInvDirection(inBox.mDirection);
 			mCollector = ioCollector;
-			mFractionStack = new LocalList<float>();
+			// Port: the fraction stack lives on the caller's stackalloc (the source's fixed array) instead of ArrayPool, which costs a thread-static lookup per cast
+			mFractionStack = new LocalList<float>(inFractionBuffer);
 			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
 			mFractionStack[0] = -1;
 		}
@@ -1094,12 +1105,15 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Cast a box and get intersecting bodies in ioCollector</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CastAABox(in AABoxCast inBox, CastShapeBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
-		var visitor = new CastAABox_Visitor(inBox, ioCollector);
+		Span<float> fraction_buffer = stackalloc float[cStackSize];
+		var visitor = new CastAABox_Visitor(inBox, ioCollector, fraction_buffer);
 		try
 		{
-			WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+			Span<NodeID> node_stack = stackalloc NodeID[cStackSize];
+			WalkTree(inObjectLayerFilter, inTracking, ref visitor, node_stack);
 		}
 		finally
 		{
@@ -1850,20 +1864,28 @@ public class QuadTree : IDisposable
 		return max_depth + 1;
 	}
 
+	/// <summary>Port: the source's resize of the node stack onto the heap, kept out of line so that WalkTree stays small enough to inline</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static Span<NodeID> GrowStack<Visitor>(scoped Span<NodeID> inStack, ref Visitor ioVisitor)
+		where Visitor : struct, IQuadTreeVisitor, allows ref struct
+	{
+		sQuadTreePerformanceWarning();
+		NodeID[] new_stack = new NodeID[inStack.Length << 1];
+		inStack.CopyTo(new_stack);
+		ioVisitor.OnStackResized((size_t)new_stack.Length);
+		return new_stack;
+	}
+
 	/// <summary>Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitBody for each body encountered</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised; entries are written before they are read
-	private void WalkTree<Visitor>(ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking, ref Visitor ioVisitor)
+	private void WalkTree<Visitor>(ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking, ref Visitor ioVisitor, scoped Span<NodeID> node_stack)
 		where Visitor : struct, IQuadTreeVisitor, allows ref struct
 	{
+		// Port: the stack is allocated by the caller (stackalloc, uninitialised as in the source, sized cStackSize) because a method with stackalloc is never inlined
 		// Get the root
 		ref RootNode root_node = ref GetCurrentRoot();
 
-
-		using var node_stack_array = new LocalList<NodeID>(stackalloc NodeID[cStackSize]);
-		// Perf: the source's resize leaves the NodeIDs uninitialised (trivial default constructor); entries are written before they are read
-		node_stack_array.ResizeUninitialized(cStackSize);
-		Span<NodeID> node_stack = node_stack_array.AsSpan();
 		node_stack[0] = root_node.GetNodeID();
 		int top = 0;
 		do
@@ -1896,13 +1918,8 @@ public class QuadTree : IDisposable
 			{
 
 				// Ensure there is space on the stack (falls back to heap if there isn't)
-				if (top + 4 >= node_stack_array.Count)
-				{
-					sQuadTreePerformanceWarning();
-					node_stack_array.Resize(node_stack_array.Count << 1);
-					node_stack = node_stack_array.AsSpan();
-					ioVisitor.OnStackResized((size_t)node_stack_array.Count);
-				}
+				if (top + 4 >= node_stack.Length)
+					node_stack = GrowStack(node_stack, ref ioVisitor);
 
 				// Process normal node
 				ref readonly Node node = ref mAllocator.Get(child_node_id.GetNodeIndex());
