@@ -61,7 +61,9 @@ at once has crashed the machine. Keep thread counts at 4 or below while measurin
 
 ## Builds
 
-Asserts are on by default, including in Release; always measure with them off.
+Asserts are on by default, including in Release; always measure with them off. The debug renderer
+is off by default (`-p:JoltDebugRenderer=true` turns it on), as in the C++ reference build, so the
+two compare like for like; timings taken with it on are not comparable with the C++ figures.
 
 - **Native AOT:** `OptimizationPreference=Speed` is set in `Directory.Build.props`. It is an application
   setting, read when the program is published, so a program using the library must set it as well. It

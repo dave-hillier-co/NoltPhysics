@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+// Port: the source header is only compiled with JPH_DEBUG_RENDERER (#error otherwise)
+#if JPH_DEBUG_RENDERER
 namespace Nolt;
 
 /// <summary>
@@ -229,3 +231,4 @@ public class DebugRendererPlayback
 	/// </summary>
 	private List<DebugRendererRecorder.Frame> mFrames = new List<DebugRendererRecorder.Frame>();
 }
+#endif // JPH_DEBUG_RENDERER

@@ -21,7 +21,9 @@
 	     Override from the command line, e.g. -p:JoltDoublePrecision=true -->
 	<PropertyGroup>
 		<JoltAsserts Condition="'$(JoltAsserts)' == ''">true</JoltAsserts>
-		<JoltDebugRenderer Condition="'$(JoltDebugRenderer)' == ''">true</JoltDebugRenderer>
+		<!-- Off by default, as the C++ reference build (DEBUG_RENDERER_IN_DEBUG_AND_RELEASE=OFF): drawing is a debugging aid.
+		     Build with -p:JoltDebugRenderer=true to draw. -->
+		<JoltDebugRenderer Condition="'$(JoltDebugRenderer)' == ''">false</JoltDebugRenderer>
 		<JoltDoublePrecision Condition="'$(JoltDoublePrecision)' == ''">false</JoltDoublePrecision>
 	</PropertyGroup>
 

@@ -23,9 +23,8 @@ public struct PhysicsTestContext : IDisposable
 		mSystem.Init(inMaxBodies, 0, inMaxBodyPairs, inMaxContactConstraints, mBroadPhaseLayerInterface, mObjectVsBroadPhaseLayerFilter, mObjectVsObjectLayerFilter);
 	}
 
-#if JPH_DEBUG_RENDERER
+	// Port: the source's default arguments; a struct needs this constructor for `new PhysicsTestContext()` to use them
 	public PhysicsTestContext() : this(1.0f / 60.0f, 1, 0, 1024, 4096, 1024) { }
-#endif
 
 	public void Dispose()
 	{
