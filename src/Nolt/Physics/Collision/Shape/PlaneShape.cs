@@ -521,8 +521,8 @@ public sealed class PlaneShape : Shape
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Plane);
-		ConvexShape shape1 = (ConvexShape)inShape1;
-		PlaneShape shape2 = (PlaneShape)inShape2;
+		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
+		PlaneShape shape2 = JPH.sStaticCast<PlaneShape>(inShape2);
 
 		// Transform the plane to the space of the convex shape
 		Plane scaled_plane = shape2.mPlane.Scaled(inScale2);
@@ -570,8 +570,8 @@ public sealed class PlaneShape : Shape
 		// Get the shapes
 		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape.GetType() == EShapeType.Plane);
-		ConvexShape convex_shape = (ConvexShape)inShapeCast.mShape;
-		PlaneShape plane_shape = (PlaneShape)inShape;
+		ConvexShape convex_shape = JPH.sStaticCast<ConvexShape>(inShapeCast.mShape);
+		PlaneShape plane_shape = JPH.sStaticCast<PlaneShape>(inShape);
 
 		// Shape cast is provided relative to COM of inShape, so all we need to do is transform our plane with inScale
 		Plane plane = plane_shape.mPlane.Scaled(inScale);

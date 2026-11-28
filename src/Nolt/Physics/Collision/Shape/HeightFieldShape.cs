@@ -3303,8 +3303,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
-		ConvexShape shape1 = (ConvexShape)inShape1;
-		HeightFieldShape shape2 = (HeightFieldShape)inShape2;
+		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
+		HeightFieldShape shape2 = JPH.sStaticCast<HeightFieldShape>(inShape2);
 
 		sCollideConvexVsHeightField_Visitor visitor = new sCollideConvexVsHeightField_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		try
@@ -3532,8 +3532,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		// Get the shapes
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
-		SphereShape shape1 = (SphereShape)inShape1;
-		HeightFieldShape shape2 = (HeightFieldShape)inShape2;
+		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
+		HeightFieldShape shape2 = JPH.sStaticCast<HeightFieldShape>(inShape2);
 
 		sCollideSphereVsHeightField_Visitor visitor = new sCollideSphereVsHeightField_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		visitor.mShape2 = shape2;
@@ -3601,7 +3601,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				ConvexShape.ESupportMode support_mode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 				// Create support function
-				mSupport = ((ConvexShape)mShapeCast.mShape).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
+				mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
 			}
 
 			EPAPenetrationDepth epa = new EPAPenetrationDepth();
@@ -3640,7 +3640,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					// Get supporting face of shape 1
 					Mat44 transform_1_to_2 = mShapeCast.mCenterOfMassStart;
 					transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * mShapeCast.mDirection);
-					((ConvexShape)mShapeCast.mShape).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+					(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
 
 					// Get face of the triangle
 					result.mShape2Face.resize(3);
@@ -3748,7 +3748,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void sCastConvexVsHeightField(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
-		HeightFieldShape shape = (HeightFieldShape)inShape;
+		HeightFieldShape shape = JPH.sStaticCast<HeightFieldShape>(inShape);
 
 		sCastConvexVsHeightField_Visitor visitor = new sCastConvexVsHeightField_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		try
@@ -3791,7 +3791,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Cast to sphere shape
 			JPH.Assert(inShapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
-			SphereShape sphere = (SphereShape)inShapeCast.mShape;
+			SphereShape sphere = JPH.sStaticCast<SphereShape>(inShapeCast.mShape);
 
 			// Scale the radius
 			mRadius = sphere.GetRadius() * MathF.Abs(inShapeCast.mScale.GetX()) + inShapeCastSettings.mExtraConvexRadius;
@@ -4080,7 +4080,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void sCastSphereVsHeightField(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
-		HeightFieldShape shape = (HeightFieldShape)inShape;
+		HeightFieldShape shape = JPH.sStaticCast<HeightFieldShape>(inShape);
 
 		sCastSphereVsHeightField_Visitor visitor = new sCastSphereVsHeightField_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		visitor.mShape2 = shape;

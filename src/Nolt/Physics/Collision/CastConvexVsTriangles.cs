@@ -72,7 +72,7 @@ public struct CastConvexVsTriangles
 			ConvexShape.ESupportMode support_mode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 			// Create support function
-			mSupport = ((ConvexShape)mShapeCast.mShape).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
+			mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
 		}
 
 		EPAPenetrationDepth epa = new EPAPenetrationDepth();
@@ -111,7 +111,7 @@ public struct CastConvexVsTriangles
 				// Get supporting face of shape 1
 				Mat44 transform_1_to_2 = mShapeCast.mCenterOfMassStart;
 				transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * mShapeCast.mDirection);
-				((ConvexShape)mShapeCast.mShape).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+				(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
 
 				// Get face of the triangle
 				result.mShape2Face.resize(3);

@@ -204,9 +204,9 @@ public sealed class SoftBodyShape : Shape
 	internal static void sCollideConvexVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
-		ConvexShape shape1 = (ConvexShape)inShape1;
+		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.SoftBody);
-		SoftBodyShape shape2 = (SoftBodyShape)inShape2;
+		SoftBodyShape shape2 = JPH.sStaticCast<SoftBodyShape>(inShape2);
 
 		List<SoftBodyVertex> vertices = shape2.mSoftBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = shape2.mSoftBodyMotionProperties.GetFaces();
@@ -237,9 +237,9 @@ public sealed class SoftBodyShape : Shape
 	internal static void sCollideSphereVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
-		SphereShape shape1 = (SphereShape)inShape1;
+		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.SoftBody);
-		SoftBodyShape shape2 = (SoftBodyShape)inShape2;
+		SoftBodyShape shape2 = JPH.sStaticCast<SoftBodyShape>(inShape2);
 
 		List<SoftBodyVertex> vertices = shape2.mSoftBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = shape2.mSoftBodyMotionProperties.GetFaces();
@@ -262,7 +262,7 @@ public sealed class SoftBodyShape : Shape
 	internal static void sCastConvexVsSoftBody(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
-		SoftBodyShape shape = (SoftBodyShape)inShape;
+		SoftBodyShape shape = JPH.sStaticCast<SoftBodyShape>(inShape);
 
 		List<SoftBodyVertex> vertices = shape.mSoftBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = shape.mSoftBodyMotionProperties.GetFaces();
@@ -293,7 +293,7 @@ public sealed class SoftBodyShape : Shape
 	internal static void sCastSphereVsSoftBody(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
-		SoftBodyShape shape = (SoftBodyShape)inShape;
+		SoftBodyShape shape = JPH.sStaticCast<SoftBodyShape>(inShape);
 
 		List<SoftBodyVertex> vertices = shape.mSoftBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = shape.mSoftBodyMotionProperties.GetFaces();

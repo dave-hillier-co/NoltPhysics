@@ -1060,7 +1060,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape1 = (StaticCompoundShape)inShape1;
+		StaticCompoundShape shape1 = JPH.sStaticCast<StaticCompoundShape>(inShape1);
 
 		sCollideCompoundVsShape_Visitor visitor = new sCollideCompoundVsShape_Visitor(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape1.WalkTree(ref visitor);
@@ -1179,7 +1179,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape2 = (StaticCompoundShape)inShape2;
+		StaticCompoundShape shape2 = JPH.sStaticCast<StaticCompoundShape>(inShape2);
 
 		sCollideShapeVsCompound_Visitor visitor = new sCollideShapeVsCompound_Visitor(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape2.WalkTree(ref visitor);
@@ -1311,7 +1311,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape = (StaticCompoundShape)inShape;
+		StaticCompoundShape shape = JPH.sStaticCast<StaticCompoundShape>(inShape);
 
 		sCastShapeVsCompound_Visitor visitor = new sCastShapeVsCompound_Visitor(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 		shape.WalkTree(ref visitor);

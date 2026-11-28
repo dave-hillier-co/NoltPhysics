@@ -30,7 +30,7 @@ public struct CastSphereVsTriangles
 
 		// Cast to sphere shape
 		JPH.Assert(inShapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
-		SphereShape sphere = (SphereShape)inShapeCast.mShape;
+		SphereShape sphere = JPH.sStaticCast<SphereShape>(inShapeCast.mShape);
 
 		// Scale the radius
 		mRadius = sphere.GetRadius() * MathF.Abs(inShapeCast.mScale.GetX()) + inShapeCastSettings.mExtraConvexRadius;

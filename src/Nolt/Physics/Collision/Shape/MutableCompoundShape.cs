@@ -1292,7 +1292,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape1 = (MutableCompoundShape)inShape1;
+		MutableCompoundShape shape1 = JPH.sStaticCast<MutableCompoundShape>(inShape1);
 
 		sCollideCompoundVsShape_Visitor visitor = new sCollideCompoundVsShape_Visitor(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape1.WalkSubShapes<sCollideCompoundVsShape_Visitor, UVec4>(ref visitor);
@@ -1302,7 +1302,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape2 = (MutableCompoundShape)inShape2;
+		MutableCompoundShape shape2 = JPH.sStaticCast<MutableCompoundShape>(inShape2);
 
 		sCollideShapeVsCompound_Visitor visitor = new sCollideShapeVsCompound_Visitor(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape2.WalkSubShapes<sCollideShapeVsCompound_Visitor, UVec4>(ref visitor);
@@ -1312,7 +1312,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.MutableCompound);
-		MutableCompoundShape shape = (MutableCompoundShape)inShape;
+		MutableCompoundShape shape = JPH.sStaticCast<MutableCompoundShape>(inShape);
 
 		sCastShapeVsCompound_Visitor visitor = new sCastShapeVsCompound_Visitor(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
 		shape.WalkSubShapes<sCastShapeVsCompound_Visitor, Vec4>(ref visitor);

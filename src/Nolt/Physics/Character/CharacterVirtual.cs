@@ -2554,7 +2554,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		if (inShape.GetType() == EShapeType.Convex)
 		{
 			// Get the support function for the shape we're casting
-			ConvexShape convex_shape = (ConvexShape)inShape;
+			ConvexShape convex_shape = JPH.sStaticCast<ConvexShape>(inShape);
 			ConvexShape.SupportBuffer buffer = ConvexShape.SupportBuffer.sFromThreadPool();
 			try
 			{
@@ -2571,17 +2571,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 		else if (inShape.GetSubType() == EShapeSubType.RotatedTranslated)
 		{
-			RotatedTranslatedShape rt_shape = (RotatedTranslatedShape)inShape;
+			RotatedTranslatedShape rt_shape = JPH.sStaticCast<RotatedTranslatedShape>(inShape);
 			return sCorrectFractionForCharacterPadding(rt_shape.GetInnerShape(), inStart * Mat44.sRotation(rt_shape.GetRotation()), inDisplacement, rt_shape.TransformScale(inScale), ref inPolygon, ref ioFraction);
 		}
 		else if (inShape.GetSubType() == EShapeSubType.Scaled)
 		{
-			ScaledShape scaled_shape = (ScaledShape)inShape;
+			ScaledShape scaled_shape = JPH.sStaticCast<ScaledShape>(inShape);
 			return sCorrectFractionForCharacterPadding(scaled_shape.GetInnerShape(), inStart, inDisplacement, inScale * scaled_shape.GetScale(), ref inPolygon, ref ioFraction);
 		}
 		else if (inShape.GetType() == EShapeType.Compound)
 		{
-			CompoundShape compound = (CompoundShape)inShape;
+			CompoundShape compound = JPH.sStaticCast<CompoundShape>(inShape);
 			bool return_value = false;
 			foreach (CompoundShape.SubShape sub_shape in compound.GetSubShapes())
 				return_value |= sCorrectFractionForCharacterPadding(sub_shape.mShape, inStart * sub_shape.GetLocalTransformNoScale(inScale), inDisplacement, sub_shape.TransformScale(inScale), ref inPolygon, ref ioFraction);

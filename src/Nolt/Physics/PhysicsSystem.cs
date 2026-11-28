@@ -188,7 +188,11 @@ public class PhysicsSystem : IDisposable
 	/// Advanced use only: Set the function that will be used to collide two bodies during simulation.
 	/// This function is expected to eventually call CollideShapeCollector::AddHit all contact points between the shapes of body 1 and 2 in their given transforms.
 	/// </summary>
-	public void SetSimCollideBodyVsBody(SimCollideBodyVsBody inBodyVsBody) { mSimCollideBodyVsBody = inBodyVsBody; }
+	public void SetSimCollideBodyVsBody(SimCollideBodyVsBody inBodyVsBody)
+	{
+		mSimCollideBodyVsBody = inBodyVsBody;
+		mSimCollideBodyVsBodyIsDefault = inBodyVsBody == sDefaultSimCollideBodyVsBody; // Port: see ProcessBodyPair
+	}
 	public SimCollideBodyVsBody GetSimCollideBodyVsBody() { return mSimCollideBodyVsBody; }
 
 	/// <summary>
@@ -3151,7 +3155,11 @@ public class PhysicsSystem : IDisposable
 				ProcessBodyPair_ReductionCollideShapeCollector collector = ProcessBodyPair_ReductionCollideShapeCollector.sAcquire(this, body1, body2);
 
 				// Perform collision detection between the two shapes
-				mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
+				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
+				if (mSimCollideBodyVsBodyIsDefault)
+					sDefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
+				else
+					mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
 
 				// Add the contacts
 				bool link_and_activate_bodies = true;
@@ -3188,7 +3196,11 @@ public class PhysicsSystem : IDisposable
 				ProcessBodyPair_NonReductionCollideShapeCollector collector = new ProcessBodyPair_NonReductionCollideShapeCollector(this, ioContactAllocator, body1, body2, body_pair_handle);
 
 				// Perform collision detection between the two shapes
-				mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
+				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
+				if (mSimCollideBodyVsBodyIsDefault)
+					sDefaultSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
+				else
+					mSimCollideBodyVsBody(body1, body2, transform1, transform2, ref settings, collector, shape_filter.GetFilter());
 			}
 
 			// Perf: end of the C++ shape filter's scope, see sAcquire
@@ -3466,6 +3478,7 @@ public class PhysicsSystem : IDisposable
 	/// The collision function that is used to collide two shapes during simulation
 	/// </summary>
 	private SimCollideBodyVsBody mSimCollideBodyVsBody = sDefaultSimCollideBodyVsBody;
+	private bool mSimCollideBodyVsBodyIsDefault = true;
 
 	/// <summary>
 	/// Simulation settings
