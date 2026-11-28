@@ -56,7 +56,10 @@ Pyramid and ConvexVsMesh at one thread, 500 steps, are the standard pair: each t
 seconds and between them they cover the solver, the contact cache, convex and mesh collision.
 
 **Never run MaxBodies routinely, and run only one heavy program at a time.** LargeMesh peaks at
-about 28 GB in the port and 31 GB in C++ and takes 10 to 15 minutes. Running several heavy scenes
+about 43 GB of memory footprint in the port (`/usr/bin/time -l`, "peak memory footprint") and
+takes 10 to 15 minutes, nearly all of it building meshes. Compare memory by peak footprint, not
+maximum resident set size: the resident peak of the same build varied from 29 to 34 GB between
+runs, depending on how much macOS compressed, and is too noisy to tell builds apart. Running several heavy scenes
 at once has crashed the machine. Keep thread counts at 4 or below while measuring.
 
 ## Builds

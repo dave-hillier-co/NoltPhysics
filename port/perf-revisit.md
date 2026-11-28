@@ -141,7 +141,8 @@ There are no finalizers in the library, so the finalizer queue is not a concern.
 The library cannot set this; the application does. The intent is the least aggressive collector
 that spends memory to avoid work, since the port's memory use is not the constraint (on the one
 scene where both were measured, LargeMesh, the port peaked at 28.0 GB against 30.8 GB for the
-C++ build; other scenes have not been compared). Each setting needs measuring on the long
+C++ build, but those are resident peaks, which vary by several GB between runs of one build; the
+comparison should be repeated with peak memory footprint; other scenes have not been compared). Each setting needs measuring on the long
 benchmark, on Native AOT, before it is recommended:
 
 - a larger gen0 budget, so that collections are rarer (a short test with 256 MB and 1 GB showed
@@ -154,6 +155,14 @@ benchmark, on Native AOT, before it is recommended:
   barrier cost, on shortens gen2 pauses;
 - `GCSettings.LatencyMode = SustainedLowLatency`, and for an application with a fixed frame, a
   no-GC region around the physics step (`GC.TryStartNoGCRegion`) with collection between frames.
+
+- LargeMesh step rate after the branch-free support loops, mesh triangle decode and by-lane 3x3
+  products: two pairs of runs gave 1450 and 1343 steps/s before against 1327 and 1223 after
+  (about 8% lower both times, hashes identical, memory footprint identical), while ConvexVsMesh
+  got 4.5% faster with the same changes. Not resolved: the rate covers only 100 steps (about 70 ms)
+  after 13 minutes of mesh building, and the same build varied by 7% between runs. To settle it,
+  time the step phase on one fixed large mesh (about 18 million triangles) for a few thousand
+  steps, interleaved with an A/A control, and bisect the three changes if it is real.
 
 ## Known gaps against the source's machine code
 
