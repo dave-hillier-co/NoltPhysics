@@ -11,6 +11,9 @@
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
 		<EnableNETAnalyzers>false</EnableNETAnalyzers>
 		<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+		<!-- Native AOT code generation favours speed over size: more of the math helpers are inlined into large callers, the
+		     binary size is unchanged. Read when an application is published; applications using the library set it too. -->
+		<OptimizationPreference>Speed</OptimizationPreference>
 		<NoWarn>$(NoWarn);CS1591;CS1570;CS1571;CS1572;CS1573;CS1574;CS1580;CS1581;CS1584;CS1587;CS1658;CS8981</NoWarn>
 	</PropertyGroup>
 

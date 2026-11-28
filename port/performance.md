@@ -63,7 +63,11 @@ at once has crashed the machine. Keep thread counts at 4 or below while measurin
 
 Asserts are on by default, including in Release; always measure with them off.
 
-- **Native AOT:**
+- **Native AOT:** `OptimizationPreference=Speed` is set in `Directory.Build.props`. It is an application
+  setting, read when the program is published, so a program using the library must set it as well. It
+  measured 5 to 7% on one thread and 2 to 3% on four, at the same binary size, because more of the
+  math helpers are inlined into large callers.
+  Build:
   `dotnet publish samples/PerformanceTest -c Release -r osx-arm64 -p:JoltAsserts=false -p:PublishAot=true -p:IlcInstructionSet=native -o <dir> --artifacts-path <dir>-obj`,
   then run `<dir>/PerformanceTest`. A separate output and artifacts directory per build lets two
   builds be compared side by side.

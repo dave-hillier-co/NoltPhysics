@@ -63,6 +63,16 @@ real run. Diffing the two trees for anything beyond the change under test stays 
    convention or a type-map default (see port-types, "Defaults learned from earlier ports"), so
    the translator produces it next time.
 
+## Inlining under Native AOT
+
+Count the calls the AOT binary still makes to methods marked `AggressiveInlining`: disassemble it, map call
+targets to names through its symbols, and match them against the attribute in the sources. On the first
+port 157 of 355 such methods were still calls, at 628 sites, all inside large callers, including one-
+instruction vector helpers. Two things help: `OptimizationPreference=Speed` for the published program (5 to
+7% on one thread at the same size), and keeping a hot helper small at its call site (a method whose SIMD
+variants are separate methods is costed by the branch it takes, not by all of them). Inlining a frame from a
+profile helps only when the frame is call overhead; when it is the body, inlining is neutral.
+
 ## Measuring allocation
 
 Allocation by type comes from the runtime's sampled allocation events, read in-process by an
