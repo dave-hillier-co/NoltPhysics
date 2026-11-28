@@ -162,6 +162,8 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// When true, the collector will no longer accept any additional hits and the collision detection routine should early out as soon as possible
 	/// </summary>
+	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public bool ShouldEarlyOut() { return mEarlyOutFraction <= TraitsType.ShouldEarlyOutFraction; }
 
 	/// <summary>

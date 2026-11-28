@@ -121,7 +121,11 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	/// <summary>A triangle header, will be followed by one or more TriangleBlocks</summary>
 	public struct TriangleBlockHeader
 	{
+		// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public readonly VertexData* GetVertexData() { return (VertexData*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + ((mFlags & OFFSET_TO_VERTICES_MASK) << OFFSET_NON_SIGNIFICANT_BITS)); }
+		// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public readonly TriangleBlock* GetTriangleBlock() { return (TriangleBlock*)((uint8*)Unsafe.AsPointer(ref Unsafe.AsRef(in this)) + Unsafe.SizeOf<TriangleBlockHeader>()); }
 		public readonly uint32* GetUserData() { uint32 offset = mFlags >> OFFSET_TO_VERTICES_BITS; return offset == 0? null : (uint32*)(GetTriangleBlock() + offset); }
 
@@ -380,8 +384,8 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		private readonly void Unpack(VertexData* inVertices, UVec4Arg inIndex, out Vec4 outX, out Vec4 outY, out Vec4 outZ)
 		{
 			// Get compressed data
-			UVec4 c1 = UVec4.sGatherInt4(new ReadOnlySpan<uint32>(&inVertices->mVertexXY, 512), inIndex, 8);
-			UVec4 c2 = UVec4.sGatherInt4(new ReadOnlySpan<uint32>(&inVertices->mVertexZY, 511), inIndex, 8);
+			UVec4 c1 = UVec4.sGatherInt4((uint32*)&inVertices->mVertexXY, inIndex, 8);
+			UVec4 c2 = UVec4.sGatherInt4((uint32*)&inVertices->mVertexZY, inIndex, 8);
 
 			// Unpack the x y and z component
 			UVec4 xc = UVec4.sAnd(c1, UVec4.sReplicate(COMPONENT_MASK));
@@ -438,6 +442,10 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				int triangles_left = (int)inNumTriangles;
 				int out_idx = 0;
 
+				// Port: one bounds check up front instead of one per stored vertex (3 per triangle are written)
+				_ = outTriangles[(int)inNumTriangles * 3 - 1];
+				ref Vec3 out_first = ref MemoryMarshal.GetReference(outTriangles);
+
 				do
 				{
 					// Unpack the vertices for 4 triangles
@@ -445,16 +453,41 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					Unpack(t, vertices, out v1x, out v1y, out v1z, out v2x, out v2y, out v2z, out v3x, out v3y, out v3z);
 
 					// Transpose it so we get normal vectors
-					Mat44 v1 = new Mat44(v1x, v1y, v1z, Vec4.sZero()).Transposed();
-					Mat44 v2 = new Mat44(v2x, v2y, v2z, Vec4.sZero()).Transposed();
-					Mat44 v3 = new Mat44(v3x, v3y, v3z, Vec4.sZero()).Transposed();
+					// Port: the three transposes stay in registers (Mat44.sTranspose4) and the loop over the 4 columns is
+					// unrolled, so no Mat44 is zeroed on the stack and read back with a variable index
+					Vec4 zero = Vec4.sZero();
+					Mat44.sTranspose4(v1x, v1y, v1z, zero, out Vec4 a0, out Vec4 a1, out Vec4 a2, out Vec4 a3);
+					Mat44.sTranspose4(v2x, v2y, v2z, zero, out Vec4 b0, out Vec4 b1, out Vec4 b2, out Vec4 b3);
+					Mat44.sTranspose4(v3x, v3y, v3z, zero, out Vec4 c0, out Vec4 c1, out Vec4 c2, out Vec4 c3);
 
-					// Store triangle data
-					for (int i = 0; i < 4 && triangles_left > 0; ++i, --triangles_left)
+					// Store triangle data (for (i = 0; i < 4 && triangles_left > 0; ++i, --triangles_left) unrolled)
+					if (triangles_left > 0)
 					{
-						outTriangles[out_idx++] = v1.GetColumn3((uint)i);
-						outTriangles[out_idx++] = v2.GetColumn3((uint)i);
-						outTriangles[out_idx++] = v3.GetColumn3((uint)i);
+						Unsafe.Add(ref out_first, out_idx++) = new Vec3(a0);
+						Unsafe.Add(ref out_first, out_idx++) = new Vec3(b0);
+						Unsafe.Add(ref out_first, out_idx++) = new Vec3(c0);
+						--triangles_left;
+						if (triangles_left > 0)
+						{
+							Unsafe.Add(ref out_first, out_idx++) = new Vec3(a1);
+							Unsafe.Add(ref out_first, out_idx++) = new Vec3(b1);
+							Unsafe.Add(ref out_first, out_idx++) = new Vec3(c1);
+							--triangles_left;
+							if (triangles_left > 0)
+							{
+								Unsafe.Add(ref out_first, out_idx++) = new Vec3(a2);
+								Unsafe.Add(ref out_first, out_idx++) = new Vec3(b2);
+								Unsafe.Add(ref out_first, out_idx++) = new Vec3(c2);
+								--triangles_left;
+								if (triangles_left > 0)
+								{
+									Unsafe.Add(ref out_first, out_idx++) = new Vec3(a3);
+									Unsafe.Add(ref out_first, out_idx++) = new Vec3(b3);
+									Unsafe.Add(ref out_first, out_idx++) = new Vec3(c3);
+									--triangles_left;
+								}
+							}
+						}
 					}
 
 					++t;
