@@ -43,6 +43,16 @@ public class SimShapeFilterWrapper : ShapeFilter
 		return wrapper;
 	}
 
+	/// <summary>Perf: puts a wrapper that a caller keeps for several bodies into the state the constructor gives</summary>
+	public void Reinitialize(SimShapeFilter? inFilter, Body inBody1)
+	{
+		mFilter = inFilter;
+		mBody1 = inBody1;
+		mBody2 = null;
+		mDefault.mBodyID2 = new BodyID();
+		mFinalFilter = inFilter != null ? this : mDefault;
+	}
+
 	/// <summary>Perf: returns the thread instance when the source's stack object goes out of scope, releasing its references</summary>
 	public void Release()
 	{

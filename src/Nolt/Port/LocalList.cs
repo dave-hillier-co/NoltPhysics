@@ -126,6 +126,15 @@ public ref struct LocalList<T>
 		mCount = inNewSize;
 	}
 
+	/// Perf: a.resize(n) for a type the source default constructs trivially (no initialisation): the new elements are left as they are.
+	/// Only for unmanaged T whose new elements are written before they are read.
+	public void ResizeUninitialized(int inNewSize)
+	{
+		if (inNewSize > mCount)
+			EnsureCapacity(inNewSize);
+		mCount = inNewSize;
+	}
+
 	/// a.resize(n, value)
 	public void Resize(int inNewSize, T inValue)
 	{

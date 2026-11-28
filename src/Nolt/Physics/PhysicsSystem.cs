@@ -1779,6 +1779,15 @@ public class PhysicsSystem : IDisposable
 			mDeltaTime = inDeltaTime;
 		}
 
+		// Perf: the source constructs the collector on the stack per CCD body; here it is a class, so the job keeps one and puts it into the state the constructor gives for the next body
+		public void Reinitialize(PhysicsUpdateContext.Step.CCDBody* inCCDBody)
+		{
+			Reset();
+			mValidateBodyPair = true;
+			mRejectAll = false;
+			mCCDBody = inCCDBody;
+		}
+
 		public override void AddHit(in ShapeCastResult inResult)
 		{
 			// Check if this is a possible earlier hit than the one before
@@ -1910,6 +1919,16 @@ public class PhysicsSystem : IDisposable
 	private unsafe class JobFindCCDContacts_CCDBroadPhaseCollector : CastShapeBodyCollector
 	{
 		// The source holds the Step by pointer. A struct kind cannot be referenced from a class field, so the context and the index of the step in its mSteps are held and the step is bound again where it is used
+		// Perf: the job keeps one collector and calls this for each body instead of constructing a new one (the source's is a stack object); it puts the collector into the state the constructor gives
+		public void Reinitialize(PhysicsUpdateContext.Step.CCDBody* inCCDBody, Body inBody1, in RShapeCast inShapeCast)
+		{
+			Reset();
+			mCCDBody = inCCDBody;
+			mBody1 = inBody1;
+			mBody1Extent = inShapeCast.mShapeWorldBounds.GetExtent();
+			mShapeCast = inShapeCast;
+		}
+
 		public JobFindCCDContacts_CCDBroadPhaseCollector(PhysicsUpdateContext.Step.CCDBody* inCCDBody, Body inBody1, in RShapeCast inShapeCast, ShapeCastSettings* inShapeCastSettings, SimShapeFilterWrapper inShapeFilter, JobFindCCDContacts_CCDNarrowPhaseCollector ioCollector, BodyManager inBodyManager, PhysicsUpdateContext inContext, int inStepIndex, float inDeltaTime)
 		{
 			mCCDBody = inCCDBody;
@@ -2015,6 +2034,13 @@ public class PhysicsSystem : IDisposable
 		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
 		settings.mActiveEdgeMode = mPhysicsSettings.mCheckActiveEdges ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 
+		// Perf: the collectors, the shape filter and the cast result are objects of the job, reused for every body (the source has them on the stack of the loop body)
+		ShapeCastResult cast_shape_result = new ShapeCastResult();
+		JobFindCCDContacts_CCDNarrowPhaseCollector? np_collector = null;
+		SimShapeFilterWrapper? shape_filter = null;
+		JobFindCCDContacts_CCDBroadPhaseCollector? bp_collector = null;
+		int step_index = sGetStepIndex(ioContext, ref ioStep);
+
 		for (;;)
 		{
 			// Fetch the next body to cast
@@ -2040,16 +2066,24 @@ public class PhysicsSystem : IDisposable
 		#endif // JPH_DEBUG_RENDERER
 
 			// Narrowphase collector
-			ShapeCastResult cast_shape_result = new ShapeCastResult();
-			JobFindCCDContacts_CCDNarrowPhaseCollector np_collector = new JobFindCCDContacts_CCDNarrowPhaseCollector(mBodyManager, mContactManager, mSoftBodyContactListener, ccd_body, &cast_shape_result, ioContext.mStepDeltaTime);
+			if (np_collector == null)
+				np_collector = new JobFindCCDContacts_CCDNarrowPhaseCollector(mBodyManager, mContactManager, mSoftBodyContactListener, ccd_body, &cast_shape_result, ioContext.mStepDeltaTime);
+			else
+				np_collector.Reinitialize(ccd_body);
 
 			// Create shape filter
-			SimShapeFilterWrapper shape_filter = new SimShapeFilterWrapper(mSimShapeFilter, body);
+			if (shape_filter == null)
+				shape_filter = new SimShapeFilterWrapper(mSimShapeFilter, body);
+			else
+				shape_filter.Reinitialize(mSimShapeFilter, body);
 
 
 			// Check if we collide with any other body. Note that we use the non-locking interface as we know the broadphase cannot be modified at this point.
 			RShapeCast shape_cast = new RShapeCast(body.GetShape(), Vec3.sOne(), body.GetCenterOfMassTransform(), ccd_body->mDeltaPosition);
-			JobFindCCDContacts_CCDBroadPhaseCollector bp_collector = new JobFindCCDContacts_CCDBroadPhaseCollector(ccd_body, body, shape_cast, &settings, shape_filter, np_collector, mBodyManager, ioContext, sGetStepIndex(ioContext, ref ioStep), ioContext.mStepDeltaTime);
+			if (bp_collector == null)
+				bp_collector = new JobFindCCDContacts_CCDBroadPhaseCollector(ccd_body, body, shape_cast, &settings, shape_filter, np_collector, mBodyManager, ioContext, step_index, ioContext.mStepDeltaTime);
+			else
+				bp_collector.Reinitialize(ccd_body, body, shape_cast);
 			mBroadPhase.CastAABoxNoLock(new AABoxCast { mBox = shape_cast.mShapeWorldBounds, mDirection = shape_cast.mDirection }, bp_collector, broadphase_layer_filter, object_layer_filter);
 
 

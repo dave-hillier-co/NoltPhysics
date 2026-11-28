@@ -194,6 +194,7 @@ public class QuadTree : IDisposable
 		// them into an instrumented function would remove the attribute.
 
 		/// <summary>Load the bounds of all 4 children</summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: a call per node visited otherwise (the source's compiler inlines it)
 		public readonly void LoadChildBounds(out Vec4 outMinX, out Vec4 outMinY, out Vec4 outMinZ, out Vec4 outMaxX, out Vec4 outMaxY, out Vec4 outMaxZ)
 		{
 			outMinX = Vec4.sLoadFloat4Aligned(Unsafe.As<mBoundsMinX_Array, Float4>(ref Unsafe.AsRef(in mBoundsMinX)));
@@ -205,6 +206,7 @@ public class QuadTree : IDisposable
 		}
 
 		/// <summary>Load the IDs of all 4 children</summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: a call per node visited otherwise (the source's compiler inlines it)
 		public readonly UVec4 LoadChildNodeIDs()
 		{
 			return UVec4.sLoadInt4Aligned(MemoryMarshal.Cast<mChildNodeID_Array, uint32>(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in mChildNodeID), 1)));
@@ -705,7 +707,7 @@ public class QuadTree : IDisposable
 			mInvDirection = new RayInvDirection(inRay.mDirection);
 			mCollector = ioCollector;
 			mFractionStack = new LocalList<float>();
-			mFractionStack.Resize(cStackSize);
+			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
 			mFractionStack[0] = -1;
 		}
 
@@ -1029,7 +1031,7 @@ public class QuadTree : IDisposable
 			mInvDirection = new RayInvDirection(inBox.mDirection);
 			mCollector = ioCollector;
 			mFractionStack = new LocalList<float>();
-			mFractionStack.Resize(cStackSize);
+			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
 			mFractionStack[0] = -1;
 		}
 
@@ -1106,6 +1108,7 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Find all colliding pairs between dynamic bodies, calls ioPairCollector for every pair found</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised
 	public void FindCollidingPairs(BodyVector inBodies, ReadOnlySpan<BodyID> inActiveBodies, float inSpeculativeContactDistance, BodyPairCollector ioPairCollector, ObjectLayerPairFilter inObjectLayerPairFilter)
 	{
 		// Note that we don't lock the tree at this point. We know that the tree is not going to be swapped or deleted while finding collision pairs due to the way the jobs are scheduled in the PhysicsSystem::Update.
@@ -1118,7 +1121,8 @@ public class QuadTree : IDisposable
 		JPH.Assert(inActiveBodies.Length > 0);
 
 		using var node_stack_array = new LocalList<NodeID>(stackalloc NodeID[cStackSize]);
-		node_stack_array.Resize(cStackSize);
+		// Perf: the source's resize leaves the NodeIDs uninitialised; entries are written before they are read
+		node_stack_array.ResizeUninitialized(cStackSize);
 		Span<NodeID> node_stack = node_stack_array.AsSpan();
 
 		// Loop over all active bodies
@@ -1848,6 +1852,7 @@ public class QuadTree : IDisposable
 
 	/// <summary>Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitBody for each body encountered</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised; entries are written before they are read
 	private void WalkTree<Visitor>(ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking, ref Visitor ioVisitor)
 		where Visitor : struct, IQuadTreeVisitor, allows ref struct
 	{
@@ -1856,7 +1861,8 @@ public class QuadTree : IDisposable
 
 
 		using var node_stack_array = new LocalList<NodeID>(stackalloc NodeID[cStackSize]);
-		node_stack_array.Resize(cStackSize);
+		// Perf: the source's resize leaves the NodeIDs uninitialised (trivial default constructor); entries are written before they are read
+		node_stack_array.ResizeUninitialized(cStackSize);
 		Span<NodeID> node_stack = node_stack_array.AsSpan();
 		node_stack[0] = root_node.GetNodeID();
 		int top = 0;
