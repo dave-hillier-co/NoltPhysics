@@ -529,14 +529,14 @@ public struct Mat44
 		}
 #elif JPH_USE_NEON
 		{
-			for (int i = 0; i < 3; ++i)
-			{
-				Vector128<float> c = inM.mCol[i].mValue;
-				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, c, 0);
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, c, 1));
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, c, 2));
-				result.mCol[i].mValue = t;
-			}
+			// Port: unrolled so every column index is constant and the columns stay in registers (RyuJIT does not unroll the loop).
+			Vector128<float> m0 = mCol[0].mValue, m1 = mCol[1].mValue, m2 = mCol[2].mValue;
+			Vector128<float> c = inM.mCol[0].mValue;
+			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			c = inM.mCol[1].mValue;
+			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			c = inM.mCol[2].mValue;
+			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
 		}
 #else
 		{
@@ -557,9 +557,22 @@ public struct Mat44
 
 		// Do 3x3 matrix multiply
 		Mat44 result = new Mat44();
+#if JPH_USE_NEON
+		// Port: clang folds the splat into a multiply by lane (fmul v, v, v[n]); RyuJIT does not, so use the by-element intrinsic. Same IEEE multiply and add order, no fusing.
+		{
+			Vector128<float> t0 = trans.mCol[0].mValue, t1 = trans.mCol[1].mValue, t2 = trans.mCol[2].mValue;
+			Vector128<float> c = inM.mCol[0].mValue;
+			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+			c = inM.mCol[1].mValue;
+			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+			c = inM.mCol[2].mValue;
+			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+		}
+#else
 		result.mCol[0] = trans.mCol[0] * inM.mCol[0].SplatX() + trans.mCol[1] * inM.mCol[0].SplatY() + trans.mCol[2] * inM.mCol[0].SplatZ();
 		result.mCol[1] = trans.mCol[0] * inM.mCol[1].SplatX() + trans.mCol[1] * inM.mCol[1].SplatY() + trans.mCol[2] * inM.mCol[1].SplatZ();
 		result.mCol[2] = trans.mCol[0] * inM.mCol[2].SplatX() + trans.mCol[1] * inM.mCol[2].SplatY() + trans.mCol[2] * inM.mCol[2].SplatZ();
+#endif
 		result.mCol[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
@@ -573,9 +586,20 @@ public struct Mat44
 		JPH.Assert(mCol[2][3] == 0.0f);
 
 		Mat44 result = new Mat44();
+#if JPH_USE_NEON
+		// Port: multiply by lane, see Multiply3x3LeftTransposed.
+		{
+			Vector128<float> a = inM.mCol[0].mValue, b = inM.mCol[1].mValue, c = inM.mCol[2].mValue;
+			Vector128<float> m0 = mCol[0].mValue, m1 = mCol[1].mValue, m2 = mCol[2].mValue;
+			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 0), AdvSimd.MultiplyBySelectedScalar(m1, b, 0)), AdvSimd.MultiplyBySelectedScalar(m2, c, 0));
+			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 1), AdvSimd.MultiplyBySelectedScalar(m1, b, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 1));
+			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 2), AdvSimd.MultiplyBySelectedScalar(m1, b, 2)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+		}
+#else
 		result.mCol[0] = mCol[0] * inM.mCol[0].SplatX() + mCol[1] * inM.mCol[1].SplatX() + mCol[2] * inM.mCol[2].SplatX();
 		result.mCol[1] = mCol[0] * inM.mCol[0].SplatY() + mCol[1] * inM.mCol[1].SplatY() + mCol[2] * inM.mCol[2].SplatY();
 		result.mCol[2] = mCol[0] * inM.mCol[0].SplatZ() + mCol[1] * inM.mCol[1].SplatZ() + mCol[2] * inM.mCol[2].SplatZ();
+#endif
 		result.mCol[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}

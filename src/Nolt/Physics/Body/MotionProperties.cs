@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Runtime.Intrinsics.Arm;
+
 namespace Nolt;
 
 // class StateRecorder;
@@ -430,7 +432,12 @@ public class MotionProperties
 	public Mat44 GetLocalSpaceInverseInertiaUnchecked()
 	{
 		Mat44 rotation = Mat44.sRotation(mInertiaRotation);
+#if JPH_USE_NEON
+		// Port: multiply by lane instead of splat then multiply, as clang does.
+		Mat44 rotation_mul_scale_transposed = new Mat44(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+#else
 		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
+#endif
 		return rotation.Multiply3x3RightTransposed(rotation_mul_scale_transposed);
 	}
 
@@ -444,7 +451,12 @@ public class MotionProperties
 #endif
 
 		Mat44 rotation = inRotation.Multiply3x3(Mat44.sRotation(mInertiaRotation));
+#if JPH_USE_NEON
+		// Port: multiply by lane instead of splat then multiply, as clang does.
+		Mat44 rotation_mul_scale_transposed = new Mat44(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+#else
 		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
+#endif
 		Mat44 inverse_inertia = rotation.Multiply3x3RightTransposed(rotation_mul_scale_transposed);
 
 		// We need to mask out both the rows and columns of DOFs that are not allowed
