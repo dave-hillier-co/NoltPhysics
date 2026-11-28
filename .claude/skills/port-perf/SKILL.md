@@ -88,6 +88,23 @@ python3 .claude/skills/port-perf/scripts/misses.py record <source binary> source
 python3 .claude/skills/port-perf/scripts/misses.py compare port-run.xml source-run.xml 500 l1d_load_miss l1d_store_miss
 ```
 
+To see which object a function's misses land on, use `where`. It prints the function's
+disassembly with the misses per step on each instruction, then sums them by base register (the
+register in the `[xN, ...]` operand), so a solver's misses split into the constraint, the bodies'
+motion properties and the rest:
+
+```sh
+python3 .claude/skills/port-perf/scripts/misses.py where port-run.xml <port binary>[:<symbol file>] '<symbol regex>' l1d_load_miss 500
+```
+
+The regex picks the matching symbol with the most misses and lists the next four, so one
+instantiation of a template is told from another. A base register is an argument or a value
+loaded from one: read the disassembly to see which (for the solver, the constraint pointer against
+the two `MotionProperties` arguments). Sampling can skid by an instruction, so a miss may be
+attributed to the instruction after the load: judge a register's share by the summary, not a single
+line. `--callers` attributes misses sampled inside library code (`memset`) to the first caller in
+the binary, when the samples carry stacks deeper than the leaf.
+
 A function the source inlines shows its misses under its caller there. On the first port this
 separated data layout from code: the velocity solver's code matched the source but took 8.7 times
 the load misses on a scene whose contact constraints were larger in the port than in the source.
