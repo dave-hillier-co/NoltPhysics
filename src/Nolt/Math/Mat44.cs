@@ -721,6 +721,47 @@ public struct Mat44
 #endif
 	}
 
+	/// <summary>Transpose four column vectors into four row vectors without going through a Mat44</summary>
+	// Port: no counterpart in the source. The source's Transposed() result lives in registers and GetColumn3(i) with a
+	// loop index is a register select after unrolling; here the Mat44 is an inline array that is address exposed, so it
+	// is zeroed and stored to the stack and every variable-index read goes through memory. Same shuffles as Transposed().
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static void sTranspose4(Vec4Arg inC0, Vec4Arg inC1, Vec4Arg inC2, Vec4Arg inC3, out Vec4 outR0, out Vec4 outR1, out Vec4 outR2, out Vec4 outR3)
+	{
+#if JPH_USE_SSE
+		{
+			Vector128<float> tmp1 = Sse.Shuffle(inC0.mValue, inC1.mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp3 = Sse.Shuffle(inC0.mValue, inC1.mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> tmp2 = Sse.Shuffle(inC2.mValue, inC3.mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp4 = Sse.Shuffle(inC2.mValue, inC3.mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+
+			outR0 = new Vec4(Sse.Shuffle(tmp1, tmp2, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0)));
+			outR1 = new Vec4(Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1)));
+			outR2 = new Vec4(Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0)));
+			outR3 = new Vec4(Sse.Shuffle(tmp3, tmp4, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1)));
+		}
+#elif JPH_USE_NEON
+		{
+			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(inC0.mValue, inC2.mValue);
+			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(inC0.mValue, inC2.mValue);
+			Vector128<float> tmp2_0 = AdvSimd.Arm64.ZipLow(inC1.mValue, inC3.mValue);
+			Vector128<float> tmp2_1 = AdvSimd.Arm64.ZipHigh(inC1.mValue, inC3.mValue);
+			outR0 = new Vec4(AdvSimd.Arm64.ZipLow(tmp1_0, tmp2_0));
+			outR1 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp1_0, tmp2_0));
+			outR2 = new Vec4(AdvSimd.Arm64.ZipLow(tmp1_1, tmp2_1));
+			outR3 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp1_1, tmp2_1));
+		}
+#else
+		{
+			Mat44 t = new Mat44(inC0, inC1, inC2, inC3).Transposed();
+			outR0 = t.mCol[0];
+			outR1 = t.mCol[1];
+			outR2 = t.mCol[2];
+			outR3 = t.mCol[3];
+		}
+#endif
+	}
+
 	/// <summary>Transpose 3x3 subpart of matrix</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Transposed3x3()

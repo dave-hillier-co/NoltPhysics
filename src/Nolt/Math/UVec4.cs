@@ -219,6 +219,30 @@ public struct UVec4
 	/// <summary>
 	/// Gather 4 ints from memory at inBase + inOffsets[i] * Scale
 	/// </summary>
+	// Port: pointer overload for callers that already hold a pointer (the triangle codec); the source gathers with
+	// raw loads, the span overload pays two bounds checks per lane (24 gathers per decoded block of 4 triangles).
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static unsafe UVec4 sGatherInt4(uint32* inBase, UVec4Arg inOffsets, int Scale)
+	{
+#if JPH_USE_AVX2
+		{
+			return Avx2.GatherVector128(inBase, inOffsets.mValue.AsInt32(), (byte)Scale).AsUInt32();
+		}
+#else
+		{
+			byte* @base = (byte*)inBase;
+			uint32 x = *(uint32*)(@base + inOffsets.GetX() * (uint32)Scale);
+			uint32 y = *(uint32*)(@base + inOffsets.GetY() * (uint32)Scale);
+			uint32 z = *(uint32*)(@base + inOffsets.GetZ() * (uint32)Scale);
+			uint32 w = *(uint32*)(@base + inOffsets.GetW() * (uint32)Scale);
+			return new UVec4(x, y, z, w);
+		}
+#endif
+	}
+
+	/// <summary>
+	/// Gather 4 ints from memory at inBase + inOffsets[i] * Scale
+	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 sGatherInt4(ReadOnlySpan<uint32> inBase, UVec4Arg inOffsets, int Scale)
 	{

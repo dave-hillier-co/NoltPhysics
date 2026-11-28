@@ -127,6 +127,8 @@ public struct SubShapeID
 	/// Adds an id at a particular position in the chain
 	/// (this should really only be called by the SubShapeIDCreator)
 	/// </summary>
+	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	internal void PushID(uint32 inValue, uint inFirstBit, uint inBits)
 	{
 		// First clear the bits
@@ -152,6 +154,8 @@ public struct SubShapeIDCreator
 	/// <summary>
 	/// Add a new id to the chain of id's and return it
 	/// </summary>
+	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public readonly SubShapeIDCreator PushID(uint inValue, uint inBits)
 	{
 		JPH.Assert(inValue < ((uint64)1 << (int)inBits));
