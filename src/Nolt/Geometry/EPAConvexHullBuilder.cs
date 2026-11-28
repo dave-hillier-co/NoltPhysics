@@ -39,7 +39,8 @@ public class EPAConvexHullBuilder
 	{
 		// Information about neighbouring triangle
 		/// <summary>Triangle that neighbours this triangle</summary>
-		public Triangle? mNeighbourTriangle;
+		// Port: a block index in the TriangleFactory instead of a Triangle pointer; -1 is the source's nullptr
+		public int mNeighbourTriangle;
 		/// <summary>Index in mEdge that specifies edge that this Edge is connected to</summary>
 		public int mNeighbourEdge;
 
@@ -50,38 +51,36 @@ public class EPAConvexHullBuilder
 	// using Edges = StaticArray<Edge, cMaxEdgeLength>;
 	// using NewTriangles = StaticArray<Triangle *, cMaxEdgeLength>;
 
-	/// <summary>Class that holds the information of one triangle</summary>
-	public class Triangle
+	/// <summary>Port: inline storage for the 3 edges of a triangle (the C++ Edge mEdge[3]), so the struct holds no array reference</summary>
+	[System.Runtime.CompilerServices.InlineArray(3)]
+	public struct EdgeArray
 	{
-		/// <summary>Constructor</summary>
-		public Triangle(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
-		{
-			Construct(inIdx0, inIdx1, inIdx2, inPositions);
-		}
+		private Edge mElement0;
+	}
 
-		/// <summary>Perf: runs the constructor again on a triangle the factory reuses (the C++ placement-news into the same block storage)</summary>
-		public void Reconstruct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
+	/// <summary>Port: inline storage for the 2 barycentric coordinates of a triangle (the C++ float mLambda[2])</summary>
+	[System.Runtime.CompilerServices.InlineArray(2)]
+	public struct LambdaArray
+	{
+		private float mElement0;
+	}
+
+	/// <summary>Class that holds the information of one triangle</summary>
+	// Port: a struct stored in the TriangleFactory's block array and referred to by block index, as the C++ links raw pointers into
+	// that array. Perf: no references in the data, so links, stack entries and list stores are not garbage collector write barriers.
+	public struct Triangle
+	{
+		/// <summary>
+		/// Constructor
+		/// Port: a struct cannot be constructed in the factory's storage by a constructor, so the factory calls this on the block,
+		/// which first puts every field back to the default-constructed state (the field initializers and zero), as a new object
+		/// has before the body of the source's constructor runs
+		/// </summary>
+		public void Construct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
 		{
-			// Perf: first put every field back to the value a new object has before the constructor body runs (the field
-			// initializers and zero), so a reused triangle is indistinguishable from a newly allocated one
-			mEdge[0] = default;
-			mEdge[1] = default;
-			mEdge[2] = default;
-			mNormal = default;
-			mCentroid = default;
+			this = default;
 			mClosestLenSq = FLT_MAX;
-			mLambda[0] = 0.0f;
-			mLambda[1] = 0.0f;
-			mLambdaRelativeTo0 = false;
-			mClosestPointInterior = false;
-			mRemoved = false;
-			mInQueue = false;
-			Construct(inIdx0, inIdx1, inIdx2, inPositions);
-		}
 
-		/// <summary>The body of the source's constructor</summary>
-		private void Construct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
-		{
 			// Fill in indexes
 			JPH.Assert(inIdx0 != inIdx1 && inIdx0 != inIdx2 && inIdx1 != inIdx2);
 			mEdge[0].mStartIdx = inIdx0;
@@ -89,9 +88,9 @@ public class EPAConvexHullBuilder
 			mEdge[2].mStartIdx = inIdx2;
 
 			// Clear links
-			mEdge[0].mNeighbourTriangle = null;
-			mEdge[1].mNeighbourTriangle = null;
-			mEdge[2].mNeighbourTriangle = null;
+			mEdge[0].mNeighbourTriangle = -1;
+			mEdge[1].mNeighbourTriangle = -1;
+			mEdge[2].mNeighbourTriangle = -1;
 
 			// Get vertex positions
 			Vec3 y0 = inPositions[inIdx0];
@@ -209,20 +208,6 @@ public class EPAConvexHullBuilder
 			}
 		}
 
-		/// <summary>Memberwise copy constructor (not in the source; required for class kinds)</summary>
-		public Triangle(Triangle inRHS)
-		{
-			inRHS.mEdge.AsSpan().CopyTo(mEdge);
-			mNormal = inRHS.mNormal;
-			mCentroid = inRHS.mCentroid;
-			mClosestLenSq = inRHS.mClosestLenSq;
-			inRHS.mLambda.AsSpan().CopyTo(mLambda);
-			mLambdaRelativeTo0 = inRHS.mLambdaRelativeTo0;
-			mClosestPointInterior = inRHS.mClosestPointInterior;
-			mRemoved = inRHS.mRemoved;
-			mInQueue = inRHS.mInQueue;
-		}
-
 		/// <summary>Check if triangle is facing inPosition</summary>
 		public bool IsFacing(Vec3Arg inPosition)
 		{
@@ -238,33 +223,30 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Get the next edge of edge inIndex</summary>
-		public ref readonly Edge GetNextEdge(int inIndex)
+		public Edge GetNextEdge(int inIndex)
 		{
-			return ref mEdge[(inIndex + 1) % 3];
+			// Port: returned by value, a ref to an element of the inline array is not returnable from a struct member
+			return mEdge[(inIndex + 1) % 3];
 		}
 
 		/// <summary>3 edges of this triangle</summary>
-		public Edge[] mEdge = new Edge[3];
+		public EdgeArray mEdge;
 		/// <summary>Normal of this triangle, length is 2 times area of triangle</summary>
 		public Vec3 mNormal;
 		/// <summary>Center of the triangle</summary>
 		public Vec3 mCentroid;
 		/// <summary>Closest distance^2 from origin to triangle</summary>
-		public float mClosestLenSq = FLT_MAX;
+		public float mClosestLenSq;
 		/// <summary>Barycentric coordinates of closest point to origin on triangle</summary>
-		public float[] mLambda = new float[2];
+		public LambdaArray mLambda;
 		/// <summary>How to calculate the closest point, true: y0 + l0 * (y1 - y0) + l1 * (y2 - y0), false: y1 + l0 * (y0 - y1) + l1 * (y2 - y1)</summary>
 		public bool mLambdaRelativeTo0;
 		/// <summary>Flag that indicates that the closest point from this triangle to the origin is an interior point</summary>
-		public bool mClosestPointInterior = false;
+		public bool mClosestPointInterior;
 		/// <summary>Flag that indicates that triangle has been removed</summary>
-		public bool mRemoved = false;
+		public bool mRemoved;
 		/// <summary>Flag that indicates that this triangle was placed in the sorted heap (stays true after it is popped because the triangle is freed by the main EPA algorithm loop)</summary>
-		public bool mInQueue = false;
-		// Port: the index of the factory block holding this triangle. The source frees a triangle by casting its pointer to the
-		// block that contains it; a class cannot be cast to its storage, so the factory records the block here instead of
-		// searching every block on each free.
-		internal int mBlockIndex = -1;
+		public bool mInQueue;
 	}
 
 	/// <summary>Factory that creates triangles in a fixed size buffer</summary>
@@ -274,14 +256,11 @@ public class EPAConvexHullBuilder
 		private struct Block
 		{
 			// uint8 mTriangle[sizeof(Triangle)];
-			// The C++ union is held as two fields, because a class-kind Triangle cannot share storage with an integer.
-			// mTriangle is set while the block holds a triangle and mNextFree is used while the block is on the free list.
-			public Triangle? mTriangle;
+			// The C++ union is held as two fields; mTriangle is valid while the block holds a triangle and mNextFree is used while
+			// the block is on the free list.
+			public Triangle mTriangle;
 			// Block *mNextFree, held as the index of the next free block in mTriangles; -1 for none
 			public int mNextFree;
-			// Perf: the triangle object that lives in this block, kept when the block is freed and reconstructed when the block is
-			// reused, as the C++ constructs triangles in the block's own storage (a new object per triangle dominated the allocations)
-			public Triangle? mStorage;
 		}
 
 		/// <summary>Storage for triangle data</summary>
@@ -313,9 +292,9 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Allocate a new triangle with 3 indexes</summary>
-		public Triangle? CreateTriangle(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
+		// Port: returns the block index of the triangle, -1 when the buffer is full (the source's nullptr)
+		public int CreateTriangle(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
 		{
-			Triangle? t;
 			int index;
 			if (mNextFree != -1)
 			{
@@ -327,56 +306,44 @@ public class EPAConvexHullBuilder
 			{
 				// Allocate from never used before triangle store
 				if (mHighWatermark >= cMaxTriangles)
-					return null; // Buffer full
+					return -1; // Buffer full
 				index = mHighWatermark;
 				++mHighWatermark;
 			}
 
 			// Call constructor
-			// Perf: reconstruct the block's own triangle object if it has one, see Block.mStorage
-			t = mTriangles[index].mStorage;
-			if (t == null)
-			{
-				t = new Triangle(inIdx0, inIdx1, inIdx2, inPositions);
-				mTriangles[index].mStorage = t;
-			}
-			else
-				t.Reconstruct(inIdx0, inIdx1, inIdx2, inPositions);
-			mTriangles[index].mTriangle = t;
-			t.mBlockIndex = index;
+			// Port: constructed in place in the block, see Triangle.Construct
+			mTriangles[index].mTriangle.Construct(inIdx0, inIdx1, inIdx2, inPositions);
 
-			return t;
+			return index;
 		}
 
-		/// <summary>Port: the triangle held by block inIndex (the queue stores block indices, see TriangleQueue)</summary>
-		internal Triangle GetTriangle(int inIndex)
+		/// <summary>Port: the triangle held by block inIndex, triangles are referred to by block index</summary>
+		public ref Triangle this[int inIndex]
 		{
-			return mTriangles[inIndex].mTriangle!;
+			get { return ref mTriangles[inIndex].mTriangle; }
 		}
 
 		/// <summary>Free a triangle</summary>
-		public void FreeTriangle(Triangle inT)
+		// Port: takes the block index of the triangle instead of a pointer
+		public void FreeTriangle(int inT)
 		{
 			// Destruct triangle
 			// inT->~Triangle();
-#if DEBUG
-			// memset(inT, 0xcd, sizeof(Triangle)); debug-only poisoning of freed memory, no C# equivalent for a class-kind object
-#endif
+			// memset(inT, 0xcd, sizeof(Triangle)); debug-only poisoning of freed memory, not needed (Construct overwrites a reused block)
 
 			// The block that holds inT, this replaces the reinterpret_cast of inT to Block *
-			int index = inT.mBlockIndex;
-			JPH.Assert(index >= 0 && index < mHighWatermark && mTriangles[index].mTriangle == inT);
+			JPH.Assert(inT >= 0 && inT < mHighWatermark);
 
 			// Add triangle to the free list
-			mTriangles[index].mTriangle = null;
-			mTriangles[index].mNextFree = mNextFree;
-			mNextFree = index;
+			mTriangles[inT].mNextFree = mNextFree;
+			mNextFree = inT;
 		}
 	}
 
 	// Typedefs
 	// using PointsBase = StaticArray<Vec3, cMaxPoints>;
-	// using Triangles = StaticArray<Triangle *, cMaxTriangles>;
+	// using Triangles = StaticArray<Triangle *, cMaxTriangles>; (Port: triangles are block indices, see Triangle)
 
 	/// <summary>Specialized points list that allows direct access to the size</summary>
 	public class Points
@@ -453,7 +420,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Function to sort triangles on closest distance to origin</summary>
-		public static bool sTriangleSorter(Triangle inT1, Triangle inT2)
+		public static bool sTriangleSorter(ref Triangle inT1, ref Triangle inT2)
 		{
 			return inT1.mClosestLenSq > inT2.mClosestLenSq;
 		}
@@ -469,16 +436,19 @@ public class EPAConvexHullBuilder
 		public int Count => (int)mBase.size();
 
 		/// <summary>The triangle of entry inIndex (heap order)</summary>
-		public Triangle this[int inIndex] => mFactory.GetTriangle(mBase[inIndex].mBlockIndex);
+		public ref Triangle this[int inIndex] => ref mFactory[mBase[inIndex].mBlockIndex];
 
 		/// <summary>Add triangle to the list</summary>
-		public void push_back(Triangle inT)
+		// Port: takes the block index of the triangle
+		public void push_back(int inT)
 		{
+			ref Triangle t = ref mFactory[inT];
+
 			// Add to base
-			mBase.push_back(new Entry { mClosestLenSq = inT.mClosestLenSq, mBlockIndex = inT.mBlockIndex });
+			mBase.push_back(new Entry { mClosestLenSq = t.mClosestLenSq, mBlockIndex = inT });
 
 			// Mark in queue
-			inT.mInQueue = true;
+			t.mInQueue = true;
 
 			// Resort heap
 			Span<Entry> heap = mBase.AsSpan();
@@ -486,20 +456,20 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Peek the next closest triangle without removing it</summary>
-		public Triangle PeekClosest()
+		public int PeekClosest()
 		{
-			return mFactory.GetTriangle(mBase.front().mBlockIndex);
+			return mBase.front().mBlockIndex;
 		}
 
 		/// <summary>Get next closest triangle</summary>
-		public Triangle PopClosest()
+		public int PopClosest()
 		{
 			// Move closest to end
 			Span<Entry> heap = mBase.AsSpan();
 			BinaryHeapPop(heap, 0, heap.Length, new TriangleSorter_Less());
 
 			// Remove last triangle
-			Triangle t = mFactory.GetTriangle(mBase.back().mBlockIndex);
+			int t = mBase.back().mBlockIndex;
 			mBase.pop_back();
 			return t;
 		}
@@ -573,13 +543,13 @@ public class EPAConvexHullBuilder
 		mFactory.Clear();
 
 		// Create triangles (back to back)
-		Triangle? t1 = CreateTriangle(inIdx1, inIdx2, inIdx3);
-		Triangle? t2 = CreateTriangle(inIdx1, inIdx3, inIdx2);
+		int t1 = CreateTriangle(inIdx1, inIdx2, inIdx3);
+		int t2 = CreateTriangle(inIdx1, inIdx3, inIdx2);
 
 		// Link triangles edges
-		sLinkTriangle(t1, 0, t2, 2);
-		sLinkTriangle(t1, 1, t2, 1);
-		sLinkTriangle(t1, 2, t2, 0);
+		sLinkTriangle(mFactory, t1, 0, t2, 2);
+		sLinkTriangle(mFactory, t1, 1, t2, 1);
+		sLinkTriangle(mFactory, t1, 2, t2, 0);
 
 		// Always add both triangles to the priority queue
 		mTriangleQueue.push_back(t1);
@@ -594,29 +564,35 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Access to the next closest triangle to the origin (won't remove it from the queue).</summary>
-	public Triangle PeekClosestTriangleInQueue()
+	public int PeekClosestTriangleInQueue()
 	{
 		return mTriangleQueue.PeekClosest();
 	}
 
 	/// <summary>Access to the next closest triangle to the origin and remove it from the queue.</summary>
-	public Triangle PopClosestTriangleFromQueue()
+	public int PopClosestTriangleFromQueue()
 	{
 		return mTriangleQueue.PopClosest();
+	}
+
+	/// <summary>Port: the triangle with block index inIndex, triangles are referred to by index instead of pointer</summary>
+	public ref Triangle GetTriangle(int inIndex)
+	{
+		return ref mFactory[inIndex];
 	}
 
 	/// <summary>
 	/// Find the triangle on which inPosition is the furthest to the front
 	/// Note this function works as long as all points added have been added with AddPoint(..., FLT_MAX).
 	/// </summary>
-	public Triangle? FindFacingTriangle(Vec3Arg inPosition, out float outBestDistSq)
+	public int FindFacingTriangle(Vec3Arg inPosition, out float outBestDistSq)
 	{
-		Triangle? best = null;
+		int best = -1; // Port: -1 is the source's nullptr
 		float best_dist_sq = 0.0f;
 
 		for (int q = 0; q < mTriangleQueue.Count; ++q)
 		{
-			Triangle t = mTriangleQueue[q];
+			ref Triangle t = ref mTriangleQueue[q];
 			if (!t.mRemoved)
 			{
 				float dot = t.mNormal.Dot(inPosition - t.mCentroid);
@@ -625,7 +601,7 @@ public class EPAConvexHullBuilder
 					float dist_sq = dot * dot / t.mNormal.LengthSq();
 					if (dist_sq > best_dist_sq)
 					{
-						best = t;
+						best = mTriangleQueue.mBase[q].mBlockIndex;
 						best_dist_sq = dist_sq;
 					}
 				}
@@ -637,7 +613,7 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Add a new point to the convex hull</summary>
-	public bool AddPoint(Triangle inFacingTriangle, int inIdx, float inClosestDistSq, ref StaticArray<Triangle, Storage_128<Triangle>> outTriangles)
+	public bool AddPoint(int inFacingTriangle, int inIdx, float inClosestDistSq, ref StaticArray<int, Storage_128<int>> outTriangles)
 	{
 		// Get position
 		Vec3 pos = mPositions.mBase[inIdx];
@@ -656,22 +632,23 @@ public class EPAConvexHullBuilder
 		for (int i = 0; i < num_edges; ++i)
 		{
 			// Create new triangle
-			Triangle? nt = CreateTriangle(edges[i].mStartIdx, edges[(i + 1) % num_edges].mStartIdx, inIdx);
-			if (nt == null)
+			int nt = CreateTriangle(edges[i].mStartIdx, edges[(i + 1) % num_edges].mStartIdx, inIdx);
+			if (nt == -1)
 				return false;
 			outTriangles.push_back(nt);
 
 			// Check if we need to put this triangle in the priority queue
-			if ((nt.mClosestPointInterior && nt.mClosestLenSq < inClosestDistSq)	// For the main algorithm
-				|| nt.mClosestLenSq < 0.0f)										// For when the origin is not inside the hull yet
+			ref Triangle nt_ref = ref mFactory[nt];
+			if ((nt_ref.mClosestPointInterior && nt_ref.mClosestLenSq < inClosestDistSq)	// For the main algorithm
+				|| nt_ref.mClosestLenSq < 0.0f)											// For when the origin is not inside the hull yet
 				mTriangleQueue.push_back(nt);
 		}
 
 		// Link edges
 		for (int i = 0; i < num_edges; ++i)
 		{
-			sLinkTriangle(outTriangles[i], 0, edges[i].mNeighbourTriangle, edges[i].mNeighbourEdge);
-			sLinkTriangle(outTriangles[i], 1, outTriangles[(i + 1) % num_edges], 2);
+			sLinkTriangle(mFactory, outTriangles[i], 0, edges[i].mNeighbourTriangle, edges[i].mNeighbourEdge);
+			sLinkTriangle(mFactory, outTriangles[i], 1, outTriangles[(i + 1) % num_edges], 2);
 		}
 
 
@@ -680,13 +657,15 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Free a triangle</summary>
-	public void FreeTriangle(Triangle inT)
+	// Port: takes the block index of the triangle
+	public void FreeTriangle(int inT)
 	{
 #if JPH_ENABLE_ASSERTS
 		// Make sure that this triangle is not connected
-		JPH.Assert(inT.mRemoved);
-		foreach (Edge e in inT.mEdge)
-			JPH.Assert(e.mNeighbourTriangle == null);
+		ref Triangle t = ref mFactory[inT];
+		JPH.Assert(t.mRemoved);
+		for (int i = 0; i < 3; ++i)
+			JPH.Assert(t.mEdge[i].mNeighbourTriangle == -1);
 #endif
 
 
@@ -694,12 +673,13 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Create a new triangle</summary>
-	private Triangle? CreateTriangle(int inIdx1, int inIdx2, int inIdx3)
+	// Port: returns the block index, -1 when the buffer is full
+	private int CreateTriangle(int inIdx1, int inIdx2, int inIdx3)
 	{
 		// Call provider to create triangle
-		Triangle? t = mFactory.CreateTriangle(inIdx1, inIdx2, inIdx3, mPositions.mBase.AsSpan());
-		if (t == null)
-			return null;
+		int t = mFactory.CreateTriangle(inIdx1, inIdx2, inIdx3, mPositions.mBase.AsSpan());
+		if (t == -1)
+			return -1;
 
 
 
@@ -707,20 +687,23 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Link triangle edge to other triangle edge</summary>
-	private static void sLinkTriangle(Triangle inT1, int inEdge1, Triangle inT2, int inEdge2)
+	// Port: triangles are block indices, so the factory is needed to reach them
+	private static void sLinkTriangle(TriangleFactory inFactory, int inT1, int inEdge1, int inT2, int inEdge2)
 	{
 		JPH.Assert(inEdge1 >= 0 && inEdge1 < 3);
 		JPH.Assert(inEdge2 >= 0 && inEdge2 < 3);
-		ref Edge e1 = ref inT1.mEdge[inEdge1];
-		ref Edge e2 = ref inT2.mEdge[inEdge2];
+		ref Triangle t1 = ref inFactory[inT1];
+		ref Triangle t2 = ref inFactory[inT2];
+		ref Edge e1 = ref t1.mEdge[inEdge1];
+		ref Edge e2 = ref t2.mEdge[inEdge2];
 
 		// Check not connected yet
-		JPH.Assert(e1.mNeighbourTriangle == null);
-		JPH.Assert(e2.mNeighbourTriangle == null);
+		JPH.Assert(e1.mNeighbourTriangle == -1);
+		JPH.Assert(e2.mNeighbourTriangle == -1);
 
 		// Check vertices match
-		JPH.Assert(e1.mStartIdx == inT2.GetNextEdge(inEdge2).mStartIdx);
-		JPH.Assert(e2.mStartIdx == inT1.GetNextEdge(inEdge1).mStartIdx);
+		JPH.Assert(e1.mStartIdx == t2.GetNextEdge(inEdge2).mStartIdx);
+		JPH.Assert(e2.mStartIdx == t1.GetNextEdge(inEdge1).mStartIdx);
 
 		// Link up
 		e1.mNeighbourTriangle = inT2;
@@ -730,28 +713,31 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Unlink this triangle</summary>
-	private void UnlinkTriangle(Triangle inT)
+	// Port: takes the block index of the triangle
+	private void UnlinkTriangle(int inT)
 	{
+		ref Triangle t = ref mFactory[inT];
+
 		// Unlink from neighbours
 		for (int i = 0; i < 3; ++i)
 		{
-			ref Edge edge = ref inT.mEdge[i];
-			if (edge.mNeighbourTriangle != null)
+			ref Edge edge = ref t.mEdge[i];
+			if (edge.mNeighbourTriangle != -1)
 			{
-				ref Edge neighbour_edge = ref edge.mNeighbourTriangle.mEdge[edge.mNeighbourEdge];
+				ref Edge neighbour_edge = ref mFactory[edge.mNeighbourTriangle].mEdge[edge.mNeighbourEdge];
 
 				// Validate that neighbour points to us
 				JPH.Assert(neighbour_edge.mNeighbourTriangle == inT);
 				JPH.Assert(neighbour_edge.mNeighbourEdge == i);
 
 				// Unlink
-				neighbour_edge.mNeighbourTriangle = null;
-				edge.mNeighbourTriangle = null;
+				neighbour_edge.mNeighbourTriangle = -1;
+				edge.mNeighbourTriangle = -1;
 			}
 		}
 
 		// If this triangle is not in the priority queue, we can delete it now
-		if (!inT.mInQueue)
+		if (!t.mInQueue)
 			FreeTriangle(inT);
 	}
 
@@ -765,7 +751,7 @@ public class EPAConvexHullBuilder
 	/// <summary>Stack entry hoisted from the local struct StackEntry of FindEdge</summary>
 	private struct FindEdge_StackEntry
 	{
-		public Triangle mTriangle;
+		public int mTriangle; // Port: block index
 		public int mEdge;
 		public int mIter;
 	}
@@ -774,28 +760,27 @@ public class EPAConvexHullBuilder
 	private FindEdge_Stack mFindEdgeStack;
 	private StaticArray<Edge, Storage_128<Edge>> mAddPointEdges = new();
 	/// <summary>Perf: the new_triangles local of EPAPenetrationDepth, held here so it is not zeroed in full on every iteration</summary>
-	internal StaticArray<Triangle, Storage_128<Triangle>> mNewTriangles = new();
+	internal StaticArray<int, Storage_128<int>> mNewTriangles = new();
 
 	/// <summary>
 	/// Given one triangle that faces inVertex, find the edges of the triangles that are not facing inVertex.
 	/// Will flag all those triangles for removal.
 	/// </summary>
-	private bool FindEdge(Triangle inFacingTriangle, Vec3Arg inVertex, ref StaticArray<Edge, Storage_128<Edge>> outEdges)
+	private bool FindEdge(int inFacingTriangle, Vec3Arg inVertex, ref StaticArray<Edge, Storage_128<Edge>> outEdges)
 	{
 		// Assert that we were given an empty array
 		JPH.Assert(outEdges.empty());
 
 		// Should start with a facing triangle
-		JPH.Assert(inFacingTriangle.IsFacing(inVertex));
+		JPH.Assert(mFactory[inFacingTriangle].IsFacing(inVertex));
 
 		// Flag as removed
-		inFacingTriangle.mRemoved = true;
+		mFactory[inFacingTriangle].mRemoved = true;
 
 		// Instead of recursing, we build our own stack with the information we need
-		// Perf: a stack array as in the C++ instead of a new managed array per call (the entries hold a reference, so the JIT zeroes it)
-		// Perf: the source's stack array is an uninitialised local; here it holds triangle references, so as a local it would be
-		// zeroed in full (cMaxEdgeLength entries) on every call. The builder is reused per thread, so the stack is a field: every
-		// entry is written before it is read, as in the source.
+		// Perf: a stack array as in the C++ instead of a new managed array per call 
+		// Perf: the source's stack array is an uninitialised local; as a local it would be zeroed in full (cMaxEdgeLength entries)
+		// on every call. The builder is reused per thread, so the stack is a field: every entry is written before it is read, as in the source.
 		ref FindEdge_Stack stack = ref mFindEdgeStack;
 		int cur_stack_pos = 0;
 
@@ -824,15 +809,17 @@ public class EPAConvexHullBuilder
 			else
 			{
 				// Visit neighbour
-				ref Edge e = ref cur_entry.mTriangle.mEdge[(cur_entry.mEdge + cur_entry.mIter) % 3];
-				Triangle? n = e.mNeighbourTriangle;
-				if (n != null && !n.mRemoved)
+				ref Edge e = ref mFactory[cur_entry.mTriangle].mEdge[(cur_entry.mEdge + cur_entry.mIter) % 3];
+				int n = e.mNeighbourTriangle;
+				if (n != -1 && !mFactory[n].mRemoved)
 				{
+					ref Triangle nt = ref mFactory[n];
+
 					// Check if vertex is on the front side of this triangle
-					if (n.IsFacing(inVertex))
+					if (nt.IsFacing(inVertex))
 					{
 						// Vertex on front, this triangle needs to be removed
-						n.mRemoved = true;
+						nt.mRemoved = true;
 
 						// Add element to the stack of elements to visit
 						cur_stack_pos++;
@@ -854,7 +841,7 @@ public class EPAConvexHullBuilder
 							return false;
 
 						// Next expected index is the start index of our neighbour's edge
-						next_expected_start_idx = n.mEdge[e.mNeighbourEdge].mStartIdx;
+						next_expected_start_idx = nt.mEdge[e.mNeighbourEdge].mStartIdx;
 
 						// Vertex behind, keep edge
 						outEdges.push_back(e);

@@ -265,10 +265,10 @@ public struct EPAPenetrationDepth
 		for (uint i = 3; i < support_points.mY.mBase.size(); ++i)
 		{
 			float dist_sq;
-			EPAConvexHullBuilder.Triangle? t = hull.FindFacingTriangle(support_points.mY.mBase[i], out dist_sq);
-			if (t != null)
+			int t = hull.FindFacingTriangle(support_points.mY.mBase[i], out dist_sq); // Port: triangles are block indices, -1 is the source's nullptr
+			if (t != -1)
 			{
-				ref StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+				ref StaticArray<int, Storage_128<int>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 				new_triangles.clear();
 				if (!hull.AddPoint(t, (int)i, FLT_MAX, ref new_triangles))
 				{
@@ -284,7 +284,8 @@ public struct EPAPenetrationDepth
 		for (;;)
 		{
 			// Get the next closest triangle
-			EPAConvexHullBuilder.Triangle t = hull.PeekClosestTriangleInQueue();
+			int t_idx = hull.PeekClosestTriangleInQueue();
+			ref EPAConvexHullBuilder.Triangle t = ref hull.GetTriangle(t_idx);
 
 			// Don't process removed triangles, just free them (because they're in a heap we don't remove them earlier since we would have to rebuild the sorted heap)
 			if (t.mRemoved)
@@ -295,7 +296,7 @@ public struct EPAPenetrationDepth
 				if (!hull.HasNextTriangle())
 					return false;
 
-				hull.FreeTriangle(t);
+				hull.FreeTriangle(t_idx);
 				continue;
 			}
 
@@ -313,14 +314,14 @@ public struct EPAPenetrationDepth
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
-			ref StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 			new_triangles.clear();
-			if (!t.IsFacing(w) || !hull.AddPoint(t, new_index, FLT_MAX, ref new_triangles))
+			if (!t.IsFacing(w) || !hull.AddPoint(t_idx, new_index, FLT_MAX, ref new_triangles))
 				return false;
 
 			// The triangle is facing the support point "w" and can now be safely removed
 			JPH.Assert(t.mRemoved);
-			hull.FreeTriangle(t);
+			hull.FreeTriangle(t_idx);
 
 			// If we run out of triangles or points, we couldn't include the origin in the hull so there must be very little penetration and we report no collision.
 			if (!hull.HasNextTriangle() || (int)support_points.mY.mBase.size() >= cMaxPointsToIncludeOriginInHull)
@@ -332,7 +333,7 @@ public struct EPAPenetrationDepth
 		float closest_dist_sq = FLT_MAX;
 
 		// Remember last good triangle
-		EPAConvexHullBuilder.Triangle? last = null;
+		int last = -1; // Port: block index of the triangle, -1 is the source's nullptr
 
 		// If we want to flip the penetration depth
 		bool flip_v_sign = false;
@@ -341,12 +342,13 @@ public struct EPAPenetrationDepth
 		do
 		{
 			// Get closest triangle to the origin
-			EPAConvexHullBuilder.Triangle t = hull.PopClosestTriangleFromQueue();
+			int t_idx = hull.PopClosestTriangleFromQueue();
+			ref EPAConvexHullBuilder.Triangle t = ref hull.GetTriangle(t_idx);
 
 			// Don't process removed triangles, just free them (because they're in a heap we don't remove them earlier since we would have to rebuild the sorted heap)
 			if (t.mRemoved)
 			{
-				hull.FreeTriangle(t);
+				hull.FreeTriangle(t_idx);
 				continue;
 			}
 
@@ -355,9 +357,9 @@ public struct EPAPenetrationDepth
 				break;
 
 			// Replace last good with this triangle
-			if (last != null)
+			if (last != -1)
 				hull.FreeTriangle(last);
-			last = t;
+			last = t_idx;
 
 			// Add support point in direction of normal of the plane
 			// Note that the article uses the closest point between the origin and plane, but this always has the exact same direction as the normal (if the origin is behind the plane)
@@ -393,17 +395,17 @@ public struct EPAPenetrationDepth
 			}
 
 			// Add point to hull
-			ref StaticArray<EPAConvexHullBuilder.Triangle, Storage_128<EPAConvexHullBuilder.Triangle>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> new_triangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 			new_triangles.clear();
-			if (!hull.AddPoint(t, new_index, closest_dist_sq, ref new_triangles))
+			if (!hull.AddPoint(t_idx, new_index, closest_dist_sq, ref new_triangles))
 			{
 				break;
 			}
 
 			// If the hull is starting to form defects then we're reaching numerical precision and we have to stop
 			bool has_defect = false;
-			foreach (EPAConvexHullBuilder.Triangle nt in new_triangles.AsSpan())
-				if (nt.IsFacingOrigin())
+			foreach (int nt in new_triangles.AsSpan())
+				if (hull.GetTriangle(nt).IsFacingOrigin())
 				{
 					has_defect = true;
 					break;
@@ -423,13 +425,14 @@ public struct EPAPenetrationDepth
 		while (hull.HasNextTriangle() && (int)support_points.mY.mBase.size() < cMaxPoints);
 
 		// Determine closest points, if last == null it means the hull was a plane so there's no penetration
-		if (last == null)
+		if (last == -1)
 			return false;
+		ref EPAConvexHullBuilder.Triangle last_triangle = ref hull.GetTriangle(last);
 
 
 		// Calculate penetration by getting the vector from the origin to the closest point on the triangle:
 		// distance = (centroid - origin) . normal / |normal|, closest = origin + distance * normal / |normal|
-		outV = (last.mCentroid.Dot(last.mNormal) / last.mNormal.LengthSq()) * last.mNormal;
+		outV = (last_triangle.mCentroid.Dot(last_triangle.mNormal) / last_triangle.mNormal.LengthSq()) * last_triangle.mNormal;
 
 		// If penetration is near zero, treat this as a non collision since we cannot find a good normal
 		if (outV.IsNearZero())
@@ -440,25 +443,25 @@ public struct EPAPenetrationDepth
 			outV = -outV;
 
 		// Use the barycentric coordinates for the closest point to the origin to find the contact points on A and B
-		Vec3 p0 = support_points.mP[last.mEdge[0].mStartIdx];
-		Vec3 p1 = support_points.mP[last.mEdge[1].mStartIdx];
-		Vec3 p2 = support_points.mP[last.mEdge[2].mStartIdx];
+		Vec3 p0 = support_points.mP[last_triangle.mEdge[0].mStartIdx];
+		Vec3 p1 = support_points.mP[last_triangle.mEdge[1].mStartIdx];
+		Vec3 p2 = support_points.mP[last_triangle.mEdge[2].mStartIdx];
 
-		Vec3 q0 = support_points.mQ[last.mEdge[0].mStartIdx];
-		Vec3 q1 = support_points.mQ[last.mEdge[1].mStartIdx];
-		Vec3 q2 = support_points.mQ[last.mEdge[2].mStartIdx];
+		Vec3 q0 = support_points.mQ[last_triangle.mEdge[0].mStartIdx];
+		Vec3 q1 = support_points.mQ[last_triangle.mEdge[1].mStartIdx];
+		Vec3 q2 = support_points.mQ[last_triangle.mEdge[2].mStartIdx];
 
-		if (last.mLambdaRelativeTo0)
+		if (last_triangle.mLambdaRelativeTo0)
 		{
 			// y0 was the reference vertex
-			outPointA = p0 + last.mLambda[0] * (p1 - p0) + last.mLambda[1] * (p2 - p0);
-			outPointB = q0 + last.mLambda[0] * (q1 - q0) + last.mLambda[1] * (q2 - q0);
+			outPointA = p0 + last_triangle.mLambda[0] * (p1 - p0) + last_triangle.mLambda[1] * (p2 - p0);
+			outPointB = q0 + last_triangle.mLambda[0] * (q1 - q0) + last_triangle.mLambda[1] * (q2 - q0);
 		}
 		else
 		{
 			// y1 was the reference vertex
-			outPointA = p1 + last.mLambda[0] * (p0 - p1) + last.mLambda[1] * (p2 - p1);
-			outPointB = q1 + last.mLambda[0] * (q0 - q1) + last.mLambda[1] * (q2 - q1);
+			outPointA = p1 + last_triangle.mLambda[0] * (p0 - p1) + last_triangle.mLambda[1] * (p2 - p1);
+			outPointB = q1 + last_triangle.mLambda[0] * (q0 - q1) + last_triangle.mLambda[1] * (q2 - q1);
 		}
 
 		return true;

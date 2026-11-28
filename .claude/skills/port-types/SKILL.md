@@ -116,6 +116,12 @@ the matching source pattern, and depart from one only with a measurement.
   bookkeeping. Keep an index pool only where it stores value types and the indices are used.
   Rebuilding the native protocol over managed objects costs an allocation per slot as well as
   the bookkeeping, and pays for neither.
+- **Pools of objects that point to each other.** Where the source allocates objects of one type from a
+  block array and links them with raw pointers (a hull builder's triangles and their neighbours),
+  make the type a struct stored in the block array and replace every pointer with a block index
+  (-1 for null). As classes linked by references they cost a write barrier per link and are
+  scattered in memory; the kinds stage makes them classes because they point to their own type,
+  so override the kind. On the first port this was 1.5% of the whole step on a box-stacking scene.
 - **Fixed-capacity inline storage.** Use one generic type over a per-capacity `[InlineArray(N)]`
   storage struct that supplies the capacity as a static abstract member, not one generated type
   per capacity. Its element accessor is a one-line span over the storage: mark it
