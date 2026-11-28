@@ -261,6 +261,10 @@ public class EPAConvexHullBuilder
 		public bool mRemoved = false;
 		/// <summary>Flag that indicates that this triangle was placed in the sorted heap (stays true after it is popped because the triangle is freed by the main EPA algorithm loop)</summary>
 		public bool mInQueue = false;
+		// Port: the index of the factory block holding this triangle. The source frees a triangle by casting its pointer to the
+		// block that contains it; a class cannot be cast to its storage, so the factory records the block here instead of
+		// searching every block on each free.
+		internal int mBlockIndex = -1;
 	}
 
 	/// <summary>Factory that creates triangles in a fixed size buffer</summary>
@@ -339,6 +343,7 @@ public class EPAConvexHullBuilder
 			else
 				t.Reconstruct(inIdx0, inIdx1, inIdx2, inPositions);
 			mTriangles[index].mTriangle = t;
+			t.mBlockIndex = index;
 
 			return t;
 		}
@@ -352,15 +357,9 @@ public class EPAConvexHullBuilder
 			// memset(inT, 0xcd, sizeof(Triangle)); debug-only poisoning of freed memory, no C# equivalent for a class-kind object
 #endif
 
-			// Find the block that holds inT, this replaces the reinterpret_cast of inT to Block *
-			int index = -1;
-			for (int i = 0; i < mHighWatermark; ++i)
-				if (mTriangles[i].mTriangle == inT)
-				{
-					index = i;
-					break;
-				}
-			JPH.Assert(index != -1);
+			// The block that holds inT, this replaces the reinterpret_cast of inT to Block *
+			int index = inT.mBlockIndex;
+			JPH.Assert(index >= 0 && index < mHighWatermark && mTriangles[index].mTriangle == inT);
 
 			// Add triangle to the free list
 			mTriangles[index].mTriangle = null;
