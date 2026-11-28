@@ -335,6 +335,18 @@ public abstract class ConvexShape : Shape
 		public abstract float GetConvexRadius();
 	}
 
+	// Port: not in the source. ConvexShape::Support is a class with virtual functions in C++ and the GJK templates are instantiated over it
+	// directly. In C# a generic instantiated over a class is shared code and calls GetSupport through interface dispatch (RhpInterfaceDispatch,
+	// a cache probe per call) before the virtual call. This struct wrapper gives GJK its own instantiation, where the call is a plain virtual call.
+	public readonly struct SupportRef : ISupport
+	{
+		public SupportRef(Support inSupport) { mSupport = inSupport; }
+
+		public Vec3 GetSupport(Vec3Arg inDirection) { return mSupport.GetSupport(inDirection); }
+
+		private readonly Support mSupport;
+	}
+
 	/// <summary>
 	/// Buffer to hold a Support object, used to avoid dynamic memory allocations
 	/// </summary>
@@ -684,8 +696,8 @@ public abstract class ConvexShape : Shape
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Convex);
-		ConvexShape shape1 = (ConvexShape)inShape1;
-		ConvexShape shape2 = (ConvexShape)inShape2;
+		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
+		ConvexShape shape2 = JPH.sStaticCast<ConvexShape>(inShape2);
 
 		// Get transforms
 		Mat44 inverse_transform1 = inCenterOfMassTransform1.InversedRotationTranslation();
@@ -724,10 +736,12 @@ public abstract class ConvexShape : Shape
 				Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, inScale2);
 
 				// Transform shape 2 in the space of shape 1
-				TransformedConvexObject<Support> transformed2_excl_cvx_radius = new TransformedConvexObject<Support>(transform_2_to_1, shape2_excl_cvx_radius);
+				// Port: SupportRef gives the GJK step an unshared instantiation, see SupportRef
+				SupportRef shape1_excl_cvx_radius_ref = new SupportRef(shape1_excl_cvx_radius);
+				TransformedConvexObject<SupportRef> transformed2_excl_cvx_radius = new TransformedConvexObject<SupportRef>(transform_2_to_1, new SupportRef(shape2_excl_cvx_radius));
 
 				// Perform GJK step
-				status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
+				status = pen_depth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius_ref, shape1_excl_cvx_radius.GetConvexRadius() + max_separation_distance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), inCollideShapeSettings.mCollisionTolerance, ref penetration_axis, out point1, out point2);
 			}
 			finally
 			{
@@ -819,10 +833,10 @@ public abstract class ConvexShape : Shape
 	{
 		// Only supported for convex shapes
 		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Convex);
-		ConvexShape cast_shape = (ConvexShape)inShapeCast.mShape;
+		ConvexShape cast_shape = JPH.sStaticCast<ConvexShape>(inShapeCast.mShape);
 
 		JPH.Assert(inShape.GetType() == EShapeType.Convex);
-		ConvexShape shape = (ConvexShape)inShape;
+		ConvexShape shape = JPH.sStaticCast<ConvexShape>(inShape);
 
 		// Determine if we want to use the actual shape or a shrunken shape with convex radius
 		ConvexShape.ESupportMode support_mode = inShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;

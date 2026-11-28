@@ -1750,8 +1750,8 @@ public sealed class MeshShape : Shape
 		// Get the shapes
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
-		ConvexShape shape1 = (ConvexShape)inShape1;
-		MeshShape shape2 = (MeshShape)inShape2;
+		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
+		MeshShape shape2 = JPH.sStaticCast<MeshShape>(inShape2);
 
 		sCollideConvexVsMesh_Visitor visitor = new sCollideConvexVsMesh_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		try
@@ -1972,8 +1972,8 @@ public sealed class MeshShape : Shape
 		// Get the shapes
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
-		SphereShape shape1 = (SphereShape)inShape1;
-		MeshShape shape2 = (MeshShape)inShape2;
+		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
+		MeshShape shape2 = JPH.sStaticCast<MeshShape>(inShape2);
 
 		sCollideSphereVsMesh_Visitor visitor = new sCollideSphereVsMesh_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		shape2.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
@@ -2045,7 +2045,7 @@ public sealed class MeshShape : Shape
 				ConvexShape.ESupportMode support_mode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 				// Create support function
-				mSupport = ((ConvexShape)mShapeCast.mShape).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
+				mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
 			}
 
 			EPAPenetrationDepth epa = new EPAPenetrationDepth();
@@ -2084,7 +2084,7 @@ public sealed class MeshShape : Shape
 					// Get supporting face of shape 1
 					Mat44 transform_1_to_2 = mShapeCast.mCenterOfMassStart;
 					transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * mShapeCast.mDirection);
-					((ConvexShape)mShapeCast.mShape).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+					(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
 
 					// Get face of the triangle
 					result.mShape2Face.resize(3);
@@ -2181,7 +2181,7 @@ public sealed class MeshShape : Shape
 	private static void sCastConvexVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
-		MeshShape shape = (MeshShape)inShape;
+		MeshShape shape = JPH.sStaticCast<MeshShape>(inShape);
 
 		sCastConvexVsMesh_Visitor visitor = new sCastConvexVsMesh_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		try
@@ -2221,7 +2221,7 @@ public sealed class MeshShape : Shape
 
 			// Cast to sphere shape
 			JPH.Assert(inShapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
-			SphereShape sphere = (SphereShape)inShapeCast.mShape;
+			SphereShape sphere = JPH.sStaticCast<SphereShape>(inShapeCast.mShape);
 
 			// Scale the radius
 			mRadius = sphere.GetRadius() * MathF.Abs(inShapeCast.mScale.GetX()) + inShapeCastSettings.mExtraConvexRadius;
@@ -2499,7 +2499,7 @@ public sealed class MeshShape : Shape
 	private static void sCastSphereVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
-		MeshShape shape = (MeshShape)inShape;
+		MeshShape shape = JPH.sStaticCast<MeshShape>(inShape);
 
 		sCastSphereVsMesh_Visitor visitor = new sCastSphereVsMesh_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		visitor.mInvDirection.Set(inShapeCast.mDirection);

@@ -787,7 +787,7 @@ public abstract partial class CompoundShape : Shape
 	{
 		// Fetch compound shape from cast shape
 		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Compound);
-		CompoundShape compound = (CompoundShape)inShapeCast.mShape;
+		CompoundShape compound = JPH.sStaticCast<CompoundShape>(inShapeCast.mShape);
 
 		// Number of sub shapes
 		int n = (int)compound.mSubShapes.Count;

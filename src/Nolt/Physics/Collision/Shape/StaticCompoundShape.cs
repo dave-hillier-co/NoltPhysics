@@ -1072,7 +1072,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape1 = (StaticCompoundShape)inShape1;
+		StaticCompoundShape shape1 = JPH.sStaticCast<StaticCompoundShape>(inShape1);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideCompoundVsShape_Visitor visitor = default;
@@ -1195,7 +1195,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape2 = (StaticCompoundShape)inShape2;
+		StaticCompoundShape shape2 = JPH.sStaticCast<StaticCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideShapeVsCompound_Visitor visitor = default;
@@ -1330,7 +1330,7 @@ public class StaticCompoundShape : CompoundShape
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
-		StaticCompoundShape shape = (StaticCompoundShape)inShape;
+		StaticCompoundShape shape = JPH.sStaticCast<StaticCompoundShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		scoped sCastShapeVsCompound_Visitor visitor = default;

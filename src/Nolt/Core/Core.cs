@@ -84,6 +84,14 @@ public static partial class JPH
 	public const int JPH_RVECTOR_ALIGNMENT = JPH_VECTOR_ALIGNMENT;
 #endif
 
+	// Port: the source does static_cast<const T *>(p), an unchecked downcast; a C# cast is a checked type test (a CheckCastClass call). Unsafe.As is the unchecked cast, the Assert keeps the check in assert builds
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static T sStaticCast<T>(object inObject) where T : class
+	{
+		Assert(inObject is T);
+		return Unsafe.As<T>(inObject);
+	}
+
 	[Conditional("JPH_ENABLE_ASSERTS")]
 	public static void Assert(bool inCondition,
 		[CallerLineNumber] int inLine = 0,
