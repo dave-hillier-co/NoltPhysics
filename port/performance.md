@@ -142,6 +142,9 @@ Rosetta does not provide AVX.
   function that appears only in the candidate has usually stopped being inlined. Bisect bundled
   changes by reverting one edit at a time in separate worktrees, all measured in one interleaved
   run against the same baseline.
+- **Cache misses.** `.claude/skills/port-perf/scripts/misses.py` records L1D load, store and TLB
+  misses with call stacks for the port and the C++ build and compares them per step per function
+  (see the port-perf skill). Use it when a function's code matches the source but its time does not.
 - **Allocation.** `port/tools/AllocProbe.cs` totals sampled allocations by type and prints them at
   exit with collection counts by generation and pause time. Copy it into a scratch copy of the
   samples (never commit it into a project) and build with `-p:ImplicitUsings=enable`.

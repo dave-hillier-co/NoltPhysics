@@ -73,6 +73,25 @@ instruction vector helpers. Two things help: `OptimizationPreference=Speed` for 
 for its target (port-preprocess: `carry`, not `dispatch`, for SIMD macros). Inlining a frame from a
 profile helps only when the frame is call overhead; when it is the body, inlining is neutral.
 
+## Measuring cache misses
+
+Time profiles cannot say whether a slow function waits on memory. On Apple silicon,
+`scripts/misses.py` records L1D load misses, store misses and TLB misses with their call stacks
+(Instruments' CPU Counters in L1D Miss Sampling mode, from
+`port/tools/instruments/L1D Miss Sampling.tracetemplate`: the mode cannot be chosen from the
+command line, so the template carries it), and compares misses per step per function against the
+source build for the same scene and steps:
+
+```sh
+python3 .claude/skills/port-perf/scripts/misses.py record <port binary> port-run -s=<scene> -i=500
+python3 .claude/skills/port-perf/scripts/misses.py record <source binary> source-run -s=<scene> -i=500
+python3 .claude/skills/port-perf/scripts/misses.py compare port-run.xml source-run.xml 500 l1d_load_miss l1d_store_miss
+```
+
+A function the source inlines shows its misses under its caller there. On the first port this
+separated data layout from code: the velocity solver's code matched the source but took 8.7 times
+the load misses on a scene whose contact constraints were larger in the port than in the source.
+
 ## Measuring allocation
 
 Allocation by type comes from the runtime's sampled allocation events, read in-process by an
