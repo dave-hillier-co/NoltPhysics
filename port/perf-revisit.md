@@ -79,7 +79,8 @@ part of a run compares different phases: EPA dominates while the pyramid settles
 - `sSolveVelocityConstraint<Dynamic, Dynamic>` is 4.79 ms against 4.36 ms per Pyramid step (10%).
   Its machine code matches the source (248 against 258 instructions, no calls), and for a dynamic
   against dynamic pair with four points the constraint is 504 bytes in both, so the gap is not
-  code size or layout there; it needs instruction-level profiling.
+  code size or layout there. Cache-miss profiling found 24% more L1D load misses; the solver loops
+  now touch the next constraint (PrefetchL1), which recovered part of it.
 - Contact constraint storage. The source's `ContactConstraint` is templated on the motion types
   and allocated with exactly its number of contact points (`mContactPoints[1]`): 312 + 64 per extra
   point for dynamic against dynamic, 224 + 40 per extra point for static against dynamic. The port

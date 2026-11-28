@@ -505,13 +505,14 @@ public class ContactConstraintManager : IDisposable
 			return;
 
 		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
 				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
-				PrefetchL1(next_constraint);
+				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
@@ -529,6 +530,7 @@ public class ContactConstraintManager : IDisposable
 			if (body2.IsDynamic())
 				ioCallback.Invoke(motion_properties2);
 		}
+		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
 
 	// Specialize for the two body callback types
@@ -589,13 +591,14 @@ public class ContactConstraintManager : IDisposable
 		bool any_impulse_applied = false;
 
 		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
 				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
-				PrefetchL1(next_constraint);
+				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
@@ -605,6 +608,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = constraint.mBody2;
 			any_impulse_applied |= SolveVelocityConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
 		}
+		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
 		return any_impulse_applied;
 	}
@@ -635,13 +639,14 @@ public class ContactConstraintManager : IDisposable
 
 		// Copy back total applied impulse to cache for the next frame
 		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
 				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
-				PrefetchL1(next_constraint);
+				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
@@ -649,6 +654,7 @@ public class ContactConstraintManager : IDisposable
 			// Dispatch to the correct templated form
 			StoreAppliedImpulses_table[(int)constraint.mBody1.GetMotionType() * 3 + (int)constraint.mBody2.GetMotionType()](ref constraint, ref mCache[mWriteCache]);
 		}
+		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
 
 	/// <summary>
@@ -693,13 +699,14 @@ public class ContactConstraintManager : IDisposable
 		bool any_impulse_applied = false;
 
 		ref ContactConstraint next_constraint = ref mConstraints[inConstraintOffsetBegin[0]];
+		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
 				next_constraint = ref mConstraints[inConstraintOffsetBegin[next_constraint_offset]];
-				PrefetchL1(next_constraint);
+				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
@@ -711,6 +718,7 @@ public class ContactConstraintManager : IDisposable
 			// Dispatch to the correct templated form
 			any_impulse_applied |= SolvePositionConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, mCache[mWriteCache]);
 		}
+		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
 		return any_impulse_applied;
 	}
