@@ -182,11 +182,30 @@ public class StaticArrayTests
 		a.resize(3);
 		Xunit.Assert.Null(a[1]);
 
+		// A trivially constructible element type (a primitive) is left uninitialised by the source's resize, so only the existing element is checked
 		var b = new StaticArray<int, Storage_10<int>>();
 		b.push_back(7);
 		b.resize(4);
-		Xunit.Assert.Equal(0, b[3]);
+		Xunit.Assert.Equal(4u, b.size());
 		Xunit.Assert.Equal(7, b[0]);
+	}
+
+	[Fact]
+	public void ResizeToZeroDefaultsNewValueTypeElements()
+	{
+		// A value type that is not trivially constructible in the source keeps default(T) for new elements
+		var a = new StaticArray<Point2, Storage_10<Point2>>();
+		a.push_back(new Point2 { mX = 5, mY = 6 });
+		a.resize(0);
+		a.resize(2);
+		Xunit.Assert.Equal(0, a[0].mX);
+		Xunit.Assert.Equal(0, a[1].mY);
+	}
+
+	private struct Point2
+	{
+		public int mX;
+		public int mY;
 	}
 
 	[Fact]

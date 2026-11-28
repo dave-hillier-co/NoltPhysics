@@ -781,6 +781,8 @@ public class ContactConstraintManager : IDisposable
 	/// @param inManifold The manifold that describes the collision
 	/// @param outSettings The calculated contact settings (may be overridden by the contact listener)
 	/// </summary>
+	// Perf: locals are not zeroed on entry; the manifold temp is written by the swap before it is read, and every other local is written before it is read
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public unsafe void OnCCDContactAdded(ContactAllocator ioContactAllocator, Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings outSettings)
 	{
 		JPH.Assert(inManifold.mWorldSpaceNormal.IsNormalized());
@@ -796,12 +798,14 @@ public class ContactConstraintManager : IDisposable
 			// Swap bodies so that body 1 id < body 2 id
 			ref readonly ContactManifold manifold = ref inManifold;
 			Body body1, body2;
-			ContactManifold temp = new ContactManifold();
+			// Perf: as in AddContactConstraint, the C++ `ContactManifold temp;` is uninitialised and written by the swap before it is read
+			ContactManifold temp;
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out temp);
 			if (inBody2.GetID() < inBody1.GetID())
 			{
 				body1 = inBody2;
 				body2 = inBody1;
-				temp = inManifold.SwapShapes();
+				inManifold.SwapShapes(out temp);
 				manifold = ref temp;
 			}
 			else
@@ -2058,6 +2062,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to add a contact constraint from the cache. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
+	// Perf: locals and the two stackalloc arrays are not zeroed on entry (the source declares them uninitialised); r1 and r2 are written for every contact point before the friction constraint reads them, and every other local is written before it is read
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private unsafe void TemplatedGetContactsFromCache<Type1, Type2>(ContactAllocator ioContactAllocator, Body inBody1, Body inBody2, in CachedBodyPair inCachedBodyPair, ref CachedBodyPair outCachedBodyPair) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		// Get body rotations
@@ -2230,6 +2236,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Internal helper function to add a contact constraint. Templated to the motion type to reduce the amount of branches and calculations.
 	/// </summary>
+	// Perf: locals and the two stackalloc arrays are not zeroed on entry (the source declares them uninitialised); r1 and r2 are written for every contact point before the friction constraint reads them, and every other local is written before it is read
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private unsafe void TemplatedAddContactConstraint<Type1, Type2>(ContactAllocator ioContactAllocator, ref bool ioActivateAndLinkBodies, void* inBodyPairHandle, Body inBody1, Body inBody2, in ContactManifold inManifold) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
 		// Calculate hash

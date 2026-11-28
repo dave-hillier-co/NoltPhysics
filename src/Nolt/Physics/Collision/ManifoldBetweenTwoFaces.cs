@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Runtime.CompilerServices;
+
 namespace Nolt;
 
 public static partial class JPH
@@ -16,6 +18,8 @@ public static partial class JPH
 	/// @param inCenterOfMass Center of mass position of body 1
 #endif
 	/// </summary>
+	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
+	[SkipLocalsInit]
 	public static void PruneContactPoints(Vec3Arg inPenetrationAxis, ref ContactPoints ioContactPointsOn1, ref ContactPoints ioContactPointsOn2
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg inCenterOfMass
@@ -155,6 +159,8 @@ public static partial class JPH
 	/// @param inCenterOfMass Center of mass position of body 1
 #endif
 	/// </summary>
+	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
+	[SkipLocalsInit]
 	public static void ManifoldBetweenTwoFaces(Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inPenetrationAxis, float inMaxContactDistance, in StaticArray<Vec3, Storage_32<Vec3>> inShape1Face, in StaticArray<Vec3, Storage_32<Vec3>> inShape2Face, ref ContactPoints outContactPoints1, ref ContactPoints outContactPoints2
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg inCenterOfMass
@@ -187,22 +193,25 @@ public static partial class JPH
 			&& (inShape1Face.size() < inShape2Face.size() ? inShape2Face.size() : inShape1Face.size()) >= 3)
 		{
 			// Swap the shapes if the 2nd face doesn't have enough vertices
-			StaticArray<Vec3, Storage_32<Vec3>> shape1_face, shape2_face;
+			// Port: the source points at the faces (const SupportingFace *); they are ref locals here, as the contact points are, instead of 512 byte copies.
+			// ClipPolyVsPoly and ClipPolyVsEdge take the faces by ref but only read the polygon to clip and the clipping polygon
+			ref StaticArray<Vec3, Storage_32<Vec3>> shape1_face = ref Unsafe.AsRef(in inShape1Face);
+			ref StaticArray<Vec3, Storage_32<Vec3>> shape2_face = ref Unsafe.AsRef(in inShape2Face);
 			ref ContactPoints contact_points1 = ref outContactPoints1;
 			ref ContactPoints contact_points2 = ref outContactPoints2;
 			Vec3 penetration_axis;
 			if (inShape2Face.size() >= 3)
 			{
-				shape1_face = inShape1Face;
-				shape2_face = inShape2Face;
+				shape1_face = ref Unsafe.AsRef(in inShape1Face);
+				shape2_face = ref Unsafe.AsRef(in inShape2Face);
 				contact_points1 = ref outContactPoints1;
 				contact_points2 = ref outContactPoints2;
 				penetration_axis = inPenetrationAxis;
 			}
 			else
 			{
-				shape1_face = inShape2Face;
-				shape2_face = inShape1Face;
+				shape1_face = ref Unsafe.AsRef(in inShape2Face);
+				shape2_face = ref Unsafe.AsRef(in inShape1Face);
 				contact_points1 = ref outContactPoints2;
 				contact_points2 = ref outContactPoints1;
 				penetration_axis = -inPenetrationAxis;
