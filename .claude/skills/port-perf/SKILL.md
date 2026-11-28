@@ -54,9 +54,10 @@ real run. Diffing the two trees for anything beyond the change under test stays 
    repetitions.
 3. Check every hash, then the medians against the control.
 4. Keep, revert or investigate:
-   - keep a change that is faster beyond the control, or neutral and removes work, allocation or
-     code (allocation is judged separately from time: short-lived garbage is cheap per step, but
-     every collection is a pause, and fewer collections improve the slowest steps);
+   - keep a change that is faster beyond the control, or neutral and removes work, allocation,
+     memory or code (memory is judged by the bytes reserved and moved, as for a smaller record in a
+     preallocated buffer; allocation is judged separately from time: short-lived garbage is cheap
+     per step, but every collection is a pause, and fewer collections improve the slowest steps);
    - revert a loss, and record it in `reverted.jsonl` with the numbers;
    - investigate a loss in a change worth having before giving up on it.
 5. Record kept changes in the per-unit log, and turn the general rule behind each into a

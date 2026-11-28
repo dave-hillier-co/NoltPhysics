@@ -1012,9 +1012,16 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Contact points that this manifold consists of
 		/// </summary>
-		// Sized for the maximum number of contact points because an inline array of 1 bounds-checks every index beyond the first, the allocation size is still calculated from the number of contact points used
-		[InlineArray(MaxContactPoints)]
-		public struct mContactPoints_Array { private CachedContactPoint mElement0; }
+		// Port: CachedContactPoint mContactPoints[1], with the points beyond the first stored after the struct in the extra bytes
+		// of its allocation (sGetRequiredExtraSize). The indexer is unchecked, as indexing the source's array is: an inline array
+		// would bounds-check every index beyond the first, and one sized for MaxContactPoints would make every allocation 84
+		// bytes larger than the source's and fill the manifold cache earlier.
+		public struct mContactPoints_Array
+		{
+			private CachedContactPoint mElement0;
+
+			public readonly ref CachedContactPoint this[int inIndex] => ref Unsafe.Add(ref Unsafe.AsRef(in mElement0), inIndex);
+		}
 		public mContactPoints_Array mContactPoints;
 
 		public CachedManifold()
@@ -1023,7 +1030,7 @@ public class ContactConstraintManager : IDisposable
 		}
 	}
 
-	// static_assert(sizeof(CachedManifold) == 60, "This structure is expect to not contain any waste due to alignment");
+	// static_assert(sizeof(CachedManifold) == 60, "This structure is expect to not contain any waste due to alignment"); (ContactConstraintManagerLayoutTests)
 	// static_assert(alignof(CachedManifold) == 4, "Assuming 4 byte aligned");
 
 	/// <summary>
