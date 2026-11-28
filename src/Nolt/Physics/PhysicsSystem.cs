@@ -745,40 +745,42 @@ public class PhysicsSystem : IDisposable
 		// Build the list of jobs to wait for
 		JobSystem.Barrier barrier = context.mBarrier;
 		{
-			StaticArray<JobHandle, Storage_2048<JobHandle>> handles = new StaticArray<JobHandle, Storage_2048<JobHandle>>();
+			// Port: the source's StaticArray<JobHandle, cMaxPhysicsJobs> leaves its storage uninitialised. JobHandle is a class, so the 16 KB local would be zeroed on every
+			// call for the GC; a pool-backed list holds the few handles that are used and returns the array cleared, see LocalList
+			using var handles = new LocalList<JobHandle>();
 			foreach (ref readonly PhysicsUpdateContext.Step step in CollectionsMarshal.AsSpan(context.mSteps))
 			{
 				if (step.mBroadPhasePrepare != null && step.mBroadPhasePrepare.IsValid())
-					handles.push_back(step.mBroadPhasePrepare);
+					handles.Add(step.mBroadPhasePrepare);
 				foreach (JobHandle h in step.mStepListeners)
-					handles.push_back(h);
+					handles.Add(h);
 				foreach (JobHandle h in step.mDetermineActiveConstraints)
-					handles.push_back(h);
+					handles.Add(h);
 				foreach (JobHandle h in step.mApplyGravity)
-					handles.push_back(h);
+					handles.Add(h);
 				foreach (JobHandle h in step.mFindCollisions)
-					handles.push_back(h);
+					handles.Add(h);
 				if (step.mUpdateBroadphaseFinalize != null && step.mUpdateBroadphaseFinalize.IsValid())
-					handles.push_back(step.mUpdateBroadphaseFinalize);
+					handles.Add(step.mUpdateBroadphaseFinalize);
 				foreach (JobHandle h in step.mSetupVelocityConstraints)
-					handles.push_back(h);
-				handles.push_back(step.mBuildIslandsFromConstraints);
-				handles.push_back(step.mFinalizeIslands);
-				handles.push_back(step.mBodySetIslandIndex);
+					handles.Add(h);
+				handles.Add(step.mBuildIslandsFromConstraints);
+				handles.Add(step.mFinalizeIslands);
+				handles.Add(step.mBodySetIslandIndex);
 				foreach (JobHandle h in step.mSolveVelocityConstraints)
-					handles.push_back(h);
-				handles.push_back(step.mPreIntegrateVelocity);
+					handles.Add(h);
+				handles.Add(step.mPreIntegrateVelocity);
 				foreach (JobHandle h in step.mIntegrateVelocity)
-					handles.push_back(h);
-				handles.push_back(step.mPostIntegrateVelocity);
-				handles.push_back(step.mResolveCCDContacts);
+					handles.Add(h);
+				handles.Add(step.mPostIntegrateVelocity);
+				handles.Add(step.mResolveCCDContacts);
 				foreach (JobHandle h in step.mSolvePositionConstraints)
-					handles.push_back(h);
-				handles.push_back(step.mContactRemovedCallbacks);
+					handles.Add(h);
+				handles.Add(step.mContactRemovedCallbacks);
 				if (step.mSoftBodyPrepare != null && step.mSoftBodyPrepare.IsValid())
-					handles.push_back(step.mSoftBodyPrepare);
+					handles.Add(step.mSoftBodyPrepare);
 				if (step.mStartNextStep != null && step.mStartNextStep.IsValid())
-					handles.push_back(step.mStartNextStep);
+					handles.Add(step.mStartNextStep);
 			}
 			barrier.AddJobs(handles.AsSpan());
 		}
@@ -2990,6 +2992,8 @@ public class PhysicsSystem : IDisposable
 			mBodyPairHandle = inPairHandle;
 		}
 
+		// Perf: locals are not zeroed on entry; the manifold is written before it is read, see below, and every other local is written before it is read
+		[System.Runtime.CompilerServices.SkipLocalsInit]
 		public override unsafe void AddHit(in CollideShapeResult inResult)
 		{
 			// The first body should be the one with the highest motion type
@@ -3022,7 +3026,12 @@ public class PhysicsSystem : IDisposable
 			}
 
 			// Determine contact points
-			ContactManifold manifold = new ContactManifold();
+			// Perf: the C++ `ContactManifold manifold;` is uninitialised (its arrays empty) and every other field is written below before it is read;
+			// ContactManifold is unmanaged, so it is not zeroed (2 KB) here either
+			ContactManifold manifold;
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out manifold);
+			manifold.mRelativeContactPointsOn1.InitUninitialized();
+			manifold.mRelativeContactPointsOn2.InitUninitialized();
 			manifold.mBaseOffset = mBody1.GetCenterOfMassPosition();
 			ref readonly PhysicsSettings settings = ref mSystem.mPhysicsSettings;
 			ManifoldBetweenTwoFaces(inResult.mContactPointOn1, inResult.mContactPointOn2, inResult.mPenetrationAxis, settings.mSpeculativeContactDistance + settings.mManifoldTolerance, inResult.mShape1Face, inResult.mShape2Face, ref manifold.mRelativeContactPointsOn1, ref manifold.mRelativeContactPointsOn2

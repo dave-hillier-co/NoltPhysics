@@ -186,6 +186,8 @@ public struct EPAPenetrationDepth
 	/// @return False if the objects don't collide, in this case outPointA/outPointB are invalid.
 	/// True if the objects penetrate
 	/// </summary>
+	// Perf: locals are not zeroed on entry (the source leaves them uninitialised, support_points.mP and mQ are 4 KB); every local is written before it is read, and the method has no stackalloc
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public bool GetPenetrationDepthStepEPA<AI, BI>(scoped ref AI inAIncludingConvexRadius, scoped ref BI inBIncludingConvexRadius, float inTolerance, out Vec3 outV, out Vec3 outPointA, out Vec3 outPointB)
 		where AI : ISupport, allows ref struct
 		where BI : ISupport, allows ref struct

@@ -57,6 +57,8 @@ public struct CollideConvexVsTriangles
 	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
+	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 	{
 		// Scale triangle and transform it to the space of 1

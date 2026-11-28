@@ -216,7 +216,10 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public void pop_back()
 	{
 		Assert(mSize > 0);
-		All[(int)--mSize] = default!;
+		// Port: the source calls the destructor, which does nothing for a trivially destructible T; the slot is only cleared when it holds references, so the GC does not see a dead one
+		--mSize;
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			All[(int)mSize] = default!;
 	}
 
 	/// <summary>Returns true if there are no elements in the array</summary>
@@ -243,11 +246,33 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		Assert(inNewSize <= Capacity);
 		Span<T> all = All;
 		if (inNewSize < mSize)
-			all.Slice((int)inNewSize, (int)(mSize - inNewSize)).Clear();
-		else
+		{
+			// Port: the source calls the destructor of the removed elements, which does nothing for a trivially destructible T;
+			// they are only cleared when they hold references, so the GC does not see dead ones
+			if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+				all.Slice((int)inNewSize, (int)(mSize - inNewSize)).Clear();
+		}
+		else if (!sIsTriviallyConstructible)
+		{
+			// Port: the source default constructs the new elements. For a type with a constructor, or one that holds references, they are default(T)
 			all.Slice((int)mSize, (int)(inNewSize - mSize)).Clear();
+		}
+#if JPH_ENABLE_ASSERTS
+		else
+		{
+			// Port: the source leaves the new elements uninitialised (the constructor of a trivially constructible T is not called). Poison them so that a read before a write fails a test
+			Span<T> added = all.Slice((int)mSize, (int)(inNewSize - mSize));
+			MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(added)), added.Length * Unsafe.SizeOf<T>()).Fill(0xcd);
+		}
+#endif // JPH_ENABLE_ASSERTS
 		mSize = inNewSize;
 	}
+
+	/// <summary>
+	/// Port: true when the source's T is trivially constructible (a primitive or a Vec3), so its resize leaves the new elements uninitialised.
+	/// Any other T keeps the zeroing, as the source may construct it with a constructor that sets members.
+	/// </summary>
+	private static bool sIsTriviallyConstructible => typeof(T).IsPrimitive || typeof(T) == typeof(Vec3);
 
 	public void resize(int inNewSize)
 	{
@@ -350,7 +375,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		Span<T> all = All;
 		if (p + n < mSize)
 			all.Slice((int)(p + n), (int)(mSize - p - n)).CopyTo(all.Slice((int)p));
-		all.Slice((int)(mSize - n), (int)n).Clear();
+		// Port: the source calls the destructor of the removed elements, which does nothing for a trivially destructible T
+		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			all.Slice((int)(mSize - n), (int)n).Clear();
 		mSize -= n;
 	}
 

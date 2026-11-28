@@ -400,7 +400,8 @@ public class QuadTree : IDisposable
 #endif
 
 		// Create space for all body ID's
-		NodeID[]? node_ids = Volatile.Read(ref mNumBodies) > 0 ? new NodeID[Volatile.Read(ref mNumBodies)] : null;
+		// Port: the source's new NodeID[n] leaves the ids uninitialised; only the first num_node_ids are written and read, so the array is not zeroed
+		NodeID[]? node_ids = Volatile.Read(ref mNumBodies) > 0 ? GC.AllocateUninitializedArray<NodeID>((int)Volatile.Read(ref mNumBodies)) : null;
 		int cur_node_id = 0;
 
 		// Collect all bodies
@@ -1512,7 +1513,8 @@ public class QuadTree : IDisposable
 		}
 
 		// Calculate centers of all bodies that are to be inserted
-		Vec3[] centers = new Vec3[ioNodeIDs.Length];
+		// Port: the source's centers buffer is uninitialised, every element is written by the loop below before it is read, so the array is not zeroed
+		Vec3[] centers = GC.AllocateUninitializedArray<Vec3>(ioNodeIDs.Length);
 		// JPH_ASSERT(IsAligned(centers, JPH_VECTOR_ALIGNMENT)); (no C# form: managed references have no address to align)
 		int c = 0;
 		for (int n = 0, n_end = ioNodeIDs.Length; n < n_end; ++n, ++c)
