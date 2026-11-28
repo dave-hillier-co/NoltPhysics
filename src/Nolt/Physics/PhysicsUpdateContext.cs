@@ -13,10 +13,13 @@ namespace Nolt;
 public class PhysicsUpdateContext : IDisposable
 {
 	/// <summary>Destructor</summary>
-	public PhysicsUpdateContext(TempAllocator inTempAllocator)
+	// Port: the source allocates mSteps from the temp allocator on every update. Step holds references, so the port reuses one
+	// list owned by the PhysicsSystem (inSteps, empty on entry) instead of allocating a new array of these large structs each update
+	public PhysicsUpdateContext(TempAllocator inTempAllocator, List<Step> inSteps)
 	{
+		JPH.Assert(inSteps.Count == 0);
 		mTempAllocator = inTempAllocator;
-		mSteps = new List<Step>();
+		mSteps = inSteps;
 	}
 
 	public void Dispose()

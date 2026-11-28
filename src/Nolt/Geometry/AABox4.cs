@@ -105,22 +105,26 @@ public static partial class JPH
 		// Note that the code is swapped around: A is the aabox and B is the oriented box (this saves us from having to invert the orientation of the oriented box)
 
 		// Compute translation vector t (the translation of B in the space of A)
-		Vec4[] t = new Vec4[] {
-			inOrientation.GetTranslation().SplatX() - 0.5f * (inBoxMinX + inBoxMaxX),
-			inOrientation.GetTranslation().SplatY() - 0.5f * (inBoxMinY + inBoxMaxY),
-			inOrientation.GetTranslation().SplatZ() - 0.5f * (inBoxMinZ + inBoxMaxZ) };
+		// Port: the source's local arrays are fixed-size inline arrays here, not heap arrays, so the test allocates nothing
+		Unsafe.SkipInit(out Vec4x3 t);
+		t[0] = inOrientation.GetTranslation().SplatX() - 0.5f * (inBoxMinX + inBoxMaxX);
+		t[1] = inOrientation.GetTranslation().SplatY() - 0.5f * (inBoxMinY + inBoxMaxY);
+		t[2] = inOrientation.GetTranslation().SplatZ() - 0.5f * (inBoxMinZ + inBoxMaxZ);
 
 		// Compute common subexpressions. Add in an epsilon term to
 		// counteract arithmetic errors when two edges are parallel and
 		// their cross product is (near) null (see text for details)
 		Vec3 epsilon = Vec3.sReplicate(inEpsilon);
-		Vec3[] abs_r = new Vec3[] { inOrientation.GetAxisX().Abs() + epsilon, inOrientation.GetAxisY().Abs() + epsilon, inOrientation.GetAxisZ().Abs() + epsilon };
+		Unsafe.SkipInit(out Vec3x3 abs_r);
+		abs_r[0] = inOrientation.GetAxisX().Abs() + epsilon;
+		abs_r[1] = inOrientation.GetAxisY().Abs() + epsilon;
+		abs_r[2] = inOrientation.GetAxisZ().Abs() + epsilon;
 
 		// Half extents for a
-		Vec4[] a_half_extents = new Vec4[] {
-			0.5f * (inBoxMaxX - inBoxMinX),
-			0.5f * (inBoxMaxY - inBoxMinY),
-			0.5f * (inBoxMaxZ - inBoxMinZ) };
+		Unsafe.SkipInit(out Vec4x3 a_half_extents);
+		a_half_extents[0] = 0.5f * (inBoxMaxX - inBoxMinX);
+		a_half_extents[1] = 0.5f * (inBoxMaxY - inBoxMinY);
+		a_half_extents[2] = 0.5f * (inBoxMaxZ - inBoxMinZ);
 
 		// Half extents of b
 		Vec4 b_half_extents_x = inHalfExtents.SplatX();
@@ -251,4 +255,8 @@ public static partial class JPH
 	{
 		return AABox4VsSphere(inCenter.SplatX(), inCenter.SplatY(), inCenter.SplatZ(), Vec4.sReplicate(inRadiusSq), inBoxMinX, inBoxMinY, inBoxMinZ, inBoxMaxX, inBoxMaxY, inBoxMaxZ);
 	}
+
+	// Port: three-element local arrays of AABox4VsBox
+	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec4x3 { private Vec4 mElement0; }
+	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec3x3 { private Vec3 mElement0; }
 }

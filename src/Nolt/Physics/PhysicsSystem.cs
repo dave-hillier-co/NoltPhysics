@@ -359,7 +359,7 @@ public class PhysicsSystem : IDisposable
 		mPreviousStepDeltaTime = step_delta_time;
 
 		// Create the context used for passing information between jobs
-		PhysicsUpdateContext context = new PhysicsUpdateContext(inTempAllocator);
+		PhysicsUpdateContext context = new PhysicsUpdateContext(inTempAllocator, mUpdateSteps);
 		context.mPhysicsSystem = this;
 		context.mJobSystem = inJobSystem;
 		context.mBarrier = inJobSystem.CreateBarrier();
@@ -817,6 +817,9 @@ public class PhysicsSystem : IDisposable
 		// Free body pairs
 		System.Buffers.ArrayPool<BodyPair>.Shared.Return(context.mBodyPairs);
 		context.mBodyPairs = null;
+
+		// Port: release the steps (and the references they hold) where the source frees the context's step array
+		context.mSteps.Clear();
 
 		// Unlock the broadphase
 		mBroadPhase.UnlockModifications();
@@ -1291,6 +1294,7 @@ public class PhysicsSystem : IDisposable
 
 		// Allocation context for allocating new contact points
 		ContactConstraintManager.ContactAllocator contact_allocator = mContactManager.GetContactAllocator();
+		BodyPairCollector? add_pair = null;
 
 		// Determine initial queue to read pairs from if no broadphase work can be done
 		// (always start looking at results from the next job)
@@ -1310,7 +1314,8 @@ public class PhysicsSystem : IDisposable
 				uint32 active_bodies_read_idx_end = (active_bodies_read_idx + cActiveBodiesBatchSize < num_active_bodies ? active_bodies_read_idx + cActiveBodiesBatchSize : num_active_bodies);
 				if (PortAtomic.CompareExchange(ref ioStep.mActiveBodyReadIdx, ref active_bodies_read_idx, active_bodies_read_idx_end))
 				{
-					BodyPairCollector add_pair = new JobFindCollisions_MyBodyPairCallback(ioStep.mContext, sGetStepIndex(ioStep.mContext, ref ioStep), contact_allocator, inJobIndex);
+					// Port: the source constructs this callback on the stack for every batch; its arguments do not change within the job, so one object serves all batches of this job
+					add_pair ??= new JobFindCollisions_MyBodyPairCallback(ioStep.mContext, sGetStepIndex(ioStep.mContext, ref ioStep), contact_allocator, inJobIndex);
 
 					// Copy active bodies to temporary array, broadphase will reorder them
 					uint32 batch_size = active_bodies_read_idx_end - active_bodies_read_idx;
@@ -3507,6 +3512,9 @@ public class PhysicsSystem : IDisposable
 	/// Previous frame's delta time of one sub step to allow scaling previous frame's constraint impulses
 	/// </summary>
 	private float mPreviousStepDeltaTime = 0.0f;
+
+	// Port: the steps of the update in progress, reused across updates (see PhysicsUpdateContext); only Update uses it
+	private readonly List<PhysicsUpdateContext.Step> mUpdateSteps = new List<PhysicsUpdateContext.Step>();
 
 	// The lambda that sorts CCD bodies on fraction, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly unsafe struct CCDBodies_Less : ILess<nint>
