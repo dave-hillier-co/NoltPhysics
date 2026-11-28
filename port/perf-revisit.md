@@ -80,13 +80,20 @@ part of a run compares different phases: EPA dominates while the pyramid settles
   Its machine code matches the source (248 against 258 instructions, no calls), and for a dynamic
   against dynamic pair with four points the constraint is 504 bytes in both, so the gap is not
   code size or layout there. Cache-miss profiling found 24% more L1D load misses; the solver loops
-  now touch the next constraint (PrefetchL1), which recovered part of it.
+  now touch the next constraint (PrefetchL1), which recovered part of it. What remains is mostly
+  loads through the `MotionProperties` arguments (211k against 113k per step); loads through the
+  constraint are about 8% more. The port's `MotionProperties` is a separate object per body
+  (velocities at offset 0x48), where the source embeds it right after the `Body` with the
+  velocities first.
 - Contact constraint storage. The source's `ContactConstraint` is templated on the motion types
   and allocated with exactly its number of contact points (`mContactPoints[1]`): 312 + 64 per extra
   point for dynamic against dynamic, 224 + 40 per extra point for static against dynamic. The port
-  stores every constraint as 504 bytes with four points. On ConvexVsMesh every contact is static
-  against dynamic, so the solver and contact cache walk up to 46% more memory than the source.
-  Matching it means variable-size, motion-specialised constraints in ContactConstraintManager.
+  stores every constraint as 504 bytes with four points. On ConvexVsMesh most solver load misses
+  are in the dynamic against dynamic instantiation, 5,920 against 880 per step, almost all through
+  the constraint itself although that layout is identical (504 bytes in both). That points to
+  footprint, not layout: island working sets overflow L1 because the port's constraints are always
+  the largest size, and are zeroed on creation. Matching the source means variable-size,
+  motion-specialised constraints in ContactConstraintManager.
 - The mesh tree walk and triangle decode take about 0.8 ms per ConvexVsMesh step against 0.3 ms in
   C++. Span bounds checks and stack zeroing there were neutral; the cost is elsewhere in the walk.
 
@@ -148,6 +155,10 @@ benchmark, on Native AOT, before it is recommended:
 - `Vec4 * v.SplatX()` in generic `Mat44` code: clang folds the splat into a multiply by lane,
   the .NET compilers do not. `GetInverseInertiaForRotation` is 137 instructions against 84.
 - The double-precision branches of the math types have not been audited against the source.
+- RyuJIT places vector constants in the code section after each function and loads them
+  PC-relative; clang uses a separate constant section. 22% of the port's ConvexVsMesh L1D TLB
+  misses are these loads (`OrientedBox.sOverlaps` is the largest). No compiler option is known to
+  move them.
 - Not yet padded: the mutexes of `MutexArray`, and `QuadTree.mNumBodies`.
 
 ## Other open questions
