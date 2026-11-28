@@ -275,6 +275,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Transform bounding box
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public readonly AABox Transformed(Mat44Arg inMatrix)
 	{
 		// Start with the translation of the matrix

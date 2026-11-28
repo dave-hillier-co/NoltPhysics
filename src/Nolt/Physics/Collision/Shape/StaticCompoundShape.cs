@@ -382,10 +382,12 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape::CastRay
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
 	{
 		CastRay_Visitor visitor = new CastRay_Visitor(inRay, this, inSubShapeIDCreator, ref ioHit);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 		return visitor.mReturnValue;
 	}
 
@@ -486,6 +488,7 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape::CastRay
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
 		inShapeFilter ??= new ShapeFilter();
@@ -497,7 +500,8 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CastRay_Visitor_2 visitor = new CastRay_Visitor_2(inRay, inRayCastSettings, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
@@ -584,12 +588,14 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape::CollidePoint
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
 		inShapeFilter ??= new ShapeFilter();
 
 		CollidePoint_Visitor visitor = new CollidePoint_Visitor(inPoint, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
@@ -694,6 +700,7 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape::CollectTransformedShapes
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Test shape filter
@@ -701,26 +708,31 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CollectTransformedShapes_Visitor visitor = new CollectTransformedShapes_Visitor(inBox, this, inPositionCOM, inRotation, inScale, inSubShapeIDCreator, ref ioCollector, inShapeFilter);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
 	/// See: CompoundShape::GetIntersectingSubShapes
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetIntersectingSubShapes(in AABox inBox, Span<uint> outSubShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<AABox> visitor = new GetIntersectingSubShapesVisitorSC<AABox>(inBox, outSubShapeIndices);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 		return visitor.GetNumResults();
 	}
 
 	/// <summary>
 	/// See: CompoundShape::GetIntersectingSubShapes
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetIntersectingSubShapes(in OrientedBox inBox, Span<uint> outSubShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new GetIntersectingSubShapesVisitorSC<OrientedBox>(inBox, outSubShapeIndices);
-		WalkTree(ref visitor);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, node_stack);
 		return visitor.GetNumResults();
 	}
 
@@ -958,9 +970,8 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public sCollideCompoundVsShape_Visitor(StaticCompoundShape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public void Init(StaticCompoundShape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 		{
-			mCollideShapeSettings = ref inCollideShapeSettings;
 			mCollector = ioCollector;
 			mShape2 = inShape2;
 			mScale1 = inScale1;
@@ -1025,7 +1036,7 @@ public class StaticCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf2InSpaceOf1 = new AABox();
+		public AABox mBoundsOf2InSpaceOf1;
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
@@ -1057,13 +1068,18 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape1 = (StaticCompoundShape)inShape1;
 
-		sCollideCompoundVsShape_Visitor visitor = new sCollideCompoundVsShape_Visitor(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
-		shape1.WalkTree(ref visitor);
+		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
+		scoped sCollideCompoundVsShape_Visitor visitor = default;
+		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
+		visitor.Init(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		shape1.WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
@@ -1077,9 +1093,8 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public sCollideShapeVsCompound_Visitor(Shape inShape1, StaticCompoundShape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public void Init(Shape inShape1, StaticCompoundShape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 		{
-			mCollideShapeSettings = ref inCollideShapeSettings;
 			mCollector = ioCollector;
 			mShape1 = inShape1;
 			mScale1 = inScale1;
@@ -1144,7 +1159,7 @@ public class StaticCompoundShape : CompoundShape
 		public Vec3 mScale2;
 		public Mat44 mTransform1;
 		public Mat44 mTransform2;
-		public AABox mBoundsOf1InSpaceOf2 = new AABox();
+		public AABox mBoundsOf1InSpaceOf2;
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
@@ -1176,13 +1191,18 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape2 = (StaticCompoundShape)inShape2;
 
-		sCollideShapeVsCompound_Visitor visitor = new sCollideShapeVsCompound_Visitor(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
-		shape2.WalkTree(ref visitor);
+		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
+		scoped sCollideShapeVsCompound_Visitor visitor = default;
+		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
+		visitor.Init(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		shape2.WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
@@ -1196,13 +1216,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public sCastShapeVsCompound_Visitor(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, StaticCompoundShape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+		public void Init(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, StaticCompoundShape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 		{
 			mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
 			mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
 			mScale = inScale;
-			mShapeCast = ref inShapeCast;
-			mShapeCastSettings = ref inShapeCastSettings;
 			mShapeFilter = inShapeFilter;
 			mCollector = ioCollector;
 			mCenterOfMassTransform2 = inCenterOfMassTransform2;
@@ -1308,13 +1326,19 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape = (StaticCompoundShape)inShape;
 
-		sCastShapeVsCompound_Visitor visitor = new sCastShapeVsCompound_Visitor(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
-		shape.WalkTree(ref visitor);
+		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
+		scoped sCastShapeVsCompound_Visitor visitor = default;
+		visitor.mShapeCast = ref inShapeCast;
+		visitor.mShapeCastSettings = ref inShapeCastSettings;
+		visitor.Init(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
+		Span<uint> node_stack = stackalloc uint[cStackSize];
+		shape.WalkTree(ref visitor, node_stack);
 	}
 
 	/// <summary>
@@ -1326,9 +1350,9 @@ public class StaticCompoundShape : CompoundShape
 	/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitShape for each sub shape encountered
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void WalkTree<Visitor>(ref Visitor ioVisitor) where Visitor : IStaticCompoundVisitor, allows ref struct
+	private void WalkTree<Visitor>(ref Visitor ioVisitor, scoped Span<uint> node_stack) where Visitor : IStaticCompoundVisitor, allows ref struct
 	{
-		Span<uint> node_stack = stackalloc uint[cStackSize];
+		// Port: the stack is allocated by the caller (uninitialised, as in the source) because a method with stackalloc is never inlined
 		node_stack[0] = 0;
 		int top = 0;
 		do

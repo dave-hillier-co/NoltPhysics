@@ -747,6 +747,7 @@ public abstract partial class CompoundShape : Shape
 	/// <summary>
 	/// Determine amount of bits needed to encode sub shape id
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	protected uint GetSubShapeIDBits()
 	{
 		// Ensure we have enough bits to encode our shape [0, n - 1]
