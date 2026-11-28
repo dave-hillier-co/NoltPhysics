@@ -23,17 +23,15 @@ public class DefaultMemberStateTests
 	}
 
 	[Fact]
-	public void SimShapeFilterWrapperReusedFromThreadStartsLikeNew()
+	public void SimShapeFilterWrapperReinitializedStartsLikeNew()
 	{
 		Body body = Body.sFixedToWorld;
-		SimShapeFilterWrapper first = SimShapeFilterWrapper.sAcquire(null, body);
-		first.GetFilter().mBodyID2 = new BodyID(5);
-		first.Release();
+		SimShapeFilterWrapper wrapper = new SimShapeFilterWrapper(null, body);
+		wrapper.GetFilter().mBodyID2 = new BodyID(5);
+		wrapper.ClearReferences();
 
-		SimShapeFilterWrapper reused = SimShapeFilterWrapper.sAcquire(null, body);
-		Xunit.Assert.Same(first, reused);
-		Xunit.Assert.True(reused.GetFilter().mBodyID2.IsInvalid());
-		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(reused.GetFilter());
-		reused.Release();
+		wrapper.Reinitialize(null, body);
+		Xunit.Assert.True(wrapper.GetFilter().mBodyID2.IsInvalid());
+		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(wrapper.GetFilter());
 	}
 }

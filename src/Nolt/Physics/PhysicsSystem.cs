@@ -1265,7 +1265,7 @@ public class PhysicsSystem : IDisposable
 			if (body_pairs_in_queue >= step.mMaxBodyPairsPerQueue)
 			{
 				// Buffer full, process the pair now
-				step.mContext.mPhysicsSystem.ProcessBodyPair(mContactAllocator, inPair);
+				step.mContext.mPhysicsSystem.ProcessBodyPair(mContactAllocator, inPair, mPairState);
 			}
 			else
 			{
@@ -1279,6 +1279,8 @@ public class PhysicsSystem : IDisposable
 		private int mStepIndex;
 		private ContactConstraintManager.ContactAllocator mContactAllocator;
 		private int mJobIndex;
+		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
+		private readonly ProcessBodyPair_State mPairState = new ProcessBodyPair_State();
 	}
 
 	// Disable TSAN for this function. It detects a benign race condition on mBodyPairs.
@@ -1299,6 +1301,8 @@ public class PhysicsSystem : IDisposable
 		// Allocation context for allocating new contact points
 		ContactConstraintManager.ContactAllocator contact_allocator = mContactManager.GetContactAllocator();
 		BodyPairCollector? add_pair = null;
+		// Perf: reusable per body pair objects of this job, see ProcessBodyPair_State
+		ProcessBodyPair_State pair_state = new ProcessBodyPair_State();
 
 		// Determine initial queue to read pairs from if no broadphase work can be done
 		// (always start looking at results from the next job)
@@ -1379,7 +1383,7 @@ public class PhysicsSystem : IDisposable
 					if (PortAtomic.CompareExchange(ref queue.mReadIdx, ref pair_idx, pair_idx + 1))
 					{
 						// Process the actual body pair
-						ProcessBodyPair(contact_allocator, bp);
+						ProcessBodyPair(contact_allocator, bp, pair_state);
 						break;
 					}
 				}
@@ -2877,36 +2881,27 @@ public class PhysicsSystem : IDisposable
 		}
 
 		// Perf: the C++ collector is a stack object; here it must be a class (it derives from the abstract CollideShapeCollector and is
-		// passed by base reference), and at 67 KB a new one per body pair dominated the allocation rate. One instance per thread is reused.
-		// sAcquire takes it out of the slot while in use (a nested call allocates a fresh one) and puts it into exactly the state the
-		// constructor gives: base early out fraction and context, the three references, mValidateBodyPair = true, no manifolds.
-		[ThreadStatic] private static ProcessBodyPair_ReductionCollideShapeCollector? sThreadInstance;
-
-		public static ProcessBodyPair_ReductionCollideShapeCollector sAcquire(PhysicsSystem inSystem, Body inBody1, Body inBody2)
+		// passed by base reference), and at 67 KB a new one per body pair dominated the allocation rate. ProcessBodyPair_State holds one
+		// per job and reuses it, see ProcessBodyPair_State.AcquireCollector.
+		public void Reinitialize(PhysicsSystem inSystem, Body inBody1, Body inBody2)
 		{
-			ProcessBodyPair_ReductionCollideShapeCollector? collector = sThreadInstance;
-			if (collector == null)
-				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
-			sThreadInstance = null;
-			collector.ResetEarlyOutFraction();
-			collector.SetContext(default);
-			collector.mSystem = inSystem;
-			collector.mBody1 = inBody1;
-			collector.mBody2 = inBody2;
-			collector.mValidateBodyPair = true;
+			ResetEarlyOutFraction();
+			SetContext(default);
+			mSystem = inSystem;
+			mBody1 = inBody1;
+			mBody2 = inBody2;
+			mValidateBodyPair = true;
 			// Perf: MyManifold is unmanaged, so only the size is reset; manifolds beyond the size are never read
-			collector.mManifolds.InitUninitialized();
-			return collector;
+			mManifolds.InitUninitialized();
 		}
 
-		// Perf: returns the instance to the thread slot, dropping its references so it keeps nothing alive
-		public void Release()
+		// Perf: drops the references so a collector kept by the state keeps nothing alive
+		public void ClearReferences()
 		{
 			mSystem = null!;
 			mBody1 = null!;
 			mBody2 = null!;
 			SetContext(default);
-			sThreadInstance = this;
 		}
 
 		public override void AddHit(in CollideShapeResult inResult)
@@ -3115,9 +3110,53 @@ public class PhysicsSystem : IDisposable
 	}
 
 	/// <summary>
+	/// Perf: the reusable objects ProcessBodyPair needs for one pair. The C++ has them on the stack; here they are classes, so each job keeps
+	/// one of each in its body pair callback (or job local) and passes the state in, which avoids a thread static lookup per body pair.
+	/// Acquire takes the object out of its slot while it is in use (a nested call allocates a fresh one) and puts it into the state
+	/// the constructor gives; Release returns it, dropping its references.
+	/// </summary>
+	private sealed class ProcessBodyPair_State
+	{
+		public ProcessBodyPair_ReductionCollideShapeCollector AcquireCollector(PhysicsSystem inSystem, Body inBody1, Body inBody2)
+		{
+			ProcessBodyPair_ReductionCollideShapeCollector? collector = mCollector;
+			if (collector == null)
+				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
+			mCollector = null;
+			collector.Reinitialize(inSystem, inBody1, inBody2);
+			return collector;
+		}
+
+		public void Release(ProcessBodyPair_ReductionCollideShapeCollector inCollector)
+		{
+			inCollector.ClearReferences();
+			mCollector = inCollector;
+		}
+
+		public SimShapeFilterWrapper AcquireShapeFilter(SimShapeFilter? inFilter, Body inBody1)
+		{
+			SimShapeFilterWrapper? wrapper = mShapeFilter;
+			if (wrapper == null)
+				return new SimShapeFilterWrapper(inFilter, inBody1);
+			mShapeFilter = null;
+			wrapper.Reinitialize(inFilter, inBody1);
+			return wrapper;
+		}
+
+		public void Release(SimShapeFilterWrapper inWrapper)
+		{
+			inWrapper.ClearReferences();
+			mShapeFilter = inWrapper;
+		}
+
+		private ProcessBodyPair_ReductionCollideShapeCollector? mCollector;
+		private SimShapeFilterWrapper? mShapeFilter;
+	}
+
+	/// <summary>
 	/// Process narrow phase for a single body pair
 	/// </summary>
-	private unsafe void ProcessBodyPair(ContactConstraintManager.ContactAllocator ioContactAllocator, in BodyPair inBodyPair)
+	private unsafe void ProcessBodyPair(ContactConstraintManager.ContactAllocator ioContactAllocator, in BodyPair inBodyPair, ProcessBodyPair_State ioState)
 	{
 		// Fetch body pair
 		Body body1 = mBodyManager.GetBody(inBodyPair.mBodyA);
@@ -3172,7 +3211,7 @@ public class PhysicsSystem : IDisposable
 
 			// Create shape filter
 			// Perf: reused per-thread instance instead of a new wrapper and default filter per body pair, see sAcquire
-			SimShapeFilterWrapper shape_filter = SimShapeFilterWrapper.sAcquire(mSimShapeFilter, body1);
+			SimShapeFilterWrapper shape_filter = ioState.AcquireShapeFilter(mSimShapeFilter, body1);
 			shape_filter.SetBody2(body2);
 
 			// Get transforms relative to body1
@@ -3186,7 +3225,7 @@ public class PhysicsSystem : IDisposable
 				// Version WITH contact manifold reduction
 
 				// Perf: reused per-thread instance instead of a new 67 KB object per body pair, see sAcquire
-				ProcessBodyPair_ReductionCollideShapeCollector collector = ProcessBodyPair_ReductionCollideShapeCollector.sAcquire(this, body1, body2);
+				ProcessBodyPair_ReductionCollideShapeCollector collector = ioState.AcquireCollector(this, body1, body2);
 
 				// Perform collision detection between the two shapes
 				// Perf: the C++ std::function holds the default function and the call is cheap; a C# delegate to a static method goes through a thunk, so call the default directly
@@ -3221,7 +3260,7 @@ public class PhysicsSystem : IDisposable
 				}
 
 				// Perf: end of the C++ collector's scope, see sAcquire
-				collector.Release();
+				ioState.Release(collector);
 			}
 			else
 			{
@@ -3238,7 +3277,7 @@ public class PhysicsSystem : IDisposable
 			}
 
 			// Perf: end of the C++ shape filter's scope, see sAcquire
-			shape_filter.Release();
+			ioState.Release(shape_filter);
 		}
 	}
 
