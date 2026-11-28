@@ -58,7 +58,10 @@ support pool can hold a shape reference until reuse), and behaviour with more th
 Small objects still allocated on per-step paths, where the source uses a stack local. Candidates
 for becoming structs (no pooling involved) before any pooling is considered.
 
-- per-step `Step[]` and `Vec3[]` arrays
+- the broad phase rebuild buffers in `QuadTree` (`centers` in `BuildTree`, `node_ids` in
+  `UpdatePrepare`): heap arrays in the source too, so removing them means pooling (see the
+  reverted `node_ids` row above). Together the largest remaining per-step allocation.
+- `UpdateStateImpl`, boxed once per broad phase update in `BroadPhaseQuadTree.UpdatePrepare`
 - the `ContactConstraint[]` rented per step
 - default filters and collectors created by the `NarrowPhaseQuery` and `BroadPhaseQuery`
   overloads when the caller passes none (`ShapeFilter` must not be shared: it carries per-query
