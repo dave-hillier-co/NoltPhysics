@@ -1,0 +1,19 @@
+namespace Nolt.Tests;
+
+// The NEON branch of HalfFloatConversion.ToFloat stands in for the source's vcvt_f32_f16 instruction. It must give exactly the
+// bits of the translated fallback for every half value: normals, denormals, zeros, infinities and NaNs of both signs.
+public class HalfFloatConversionTests
+{
+	[Fact]
+	public void NeonConversionIsBitIdenticalToFallbackForEveryHalf()
+	{
+		for (uint h = 0; h < 0x10000; h += 4)
+		{
+			UVec4 packed = new UVec4(h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16), 0, 0);
+			UVec4 expected = HalfFloatConversion.ToFloatFallback(packed).ReinterpretAsInt();
+			UVec4 actual = HalfFloatConversion.ToFloatNeon(packed).ReinterpretAsInt();
+			for (uint i = 0; i < 4; ++i)
+				Xunit.Assert.True(expected[i] == actual[i], $"half 0x{h + i:x4}: fallback 0x{expected[i]:x8}, neon 0x{actual[i]:x8}");
+		}
+	}
+}

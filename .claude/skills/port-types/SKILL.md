@@ -160,6 +160,11 @@ the matching source pattern, and depart from one only with a measurement.
 - **Plain data behind `NonCopyable`.** A type whose only base is `NonCopyable` and which the
   source only holds by value is a struct when it is plain data; as a class it is a heap object
   wherever the source has a stack object. port-translate's `kinds` lists these for review.
+- **SIMD instructions the platform does not expose.** Where the source's SIMD branch is one
+  instruction that has no .NET intrinsic (half to single conversion, for example), the port's
+  branch falls back to the scalar code unless someone writes an exact whole-vector equivalent.
+  Profile against the source to find which of these are hot, write the equivalent, and prove it
+  bit-identical to the scalar branch with an exhaustive test.
 - **Members whose type has a default constructor.** In the source such a member starts in that
   constructor's state; a C# field without an initialiser starts zeroed, which for an ID is a valid
   ID and for a bounding box is a point at the origin. The conventions must require `= new T()`

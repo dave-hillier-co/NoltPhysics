@@ -464,7 +464,12 @@ Storage of the math types is fixed here because every unit must agree on it:
   with `Subtract`. `FusedMultiplyAdd` and `Fma` are used only where the source calls a fused
   intrinsic by name.
 - An intrinsic with no direct method is `PORT-TODO(intrinsic)` with the scalar branch's arithmetic
-  as the body. Never approximate an intrinsic with a different one.
+  as the body. Never approximate an intrinsic with a different one. The marker is resolved by hand,
+  hottest first: an exact whole-vector equivalent (`HalfFloatConversion.ToFloatNeon` for
+  `vcvt_f32_f16`), with a test that compares it bit for bit with the scalar branch over every input
+  where the domain allows (all 65536 halves), and over the edge cases where it does not. A scalar
+  fallback left in a SIMD branch of a hot path is a measured cost: the half float node decode cost
+  2% of ConvexVsMesh.
 - The scalar branch is translated exactly; it is the reference for the other two.
 
 ### Keeping the whole-vector idiom

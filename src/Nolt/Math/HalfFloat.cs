@@ -189,6 +189,26 @@ public static partial class HalfFloatConversion
 	}
 
 	/// <summary>
+	/// Port: the source's NEON branch is one instruction, vcvt_f32_f16. .NET exposes no half to single conversion, and its Half
+	/// conversion is a software call per element, so this is the exact conversion in a few whole-vector operations: the 15 bits
+	/// below the sign, shifted into float position and multiplied by 2^112, give every normal and denormal half exactly (a
+	/// multiply by a power of two is exact); infinities and NaNs (exponent all ones) get the float exponent set to all ones,
+	/// keeping their mantissa as vcvt does; the sign is put back. Results are bit-identical to ToFloatFallback for every input.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Vec4 ToFloatNeon(UVec4Arg inValue)
+	{
+		Vector128<uint> value = inValue.Expand4Uint16Lo().mValue;
+		Vector128<uint> exponent_mantissa = value & Vector128.Create((uint)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
+		Vector128<uint> sign = (value ^ exponent_mantissa) << (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
+		Vector128<float> scaled = (exponent_mantissa << (FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS)).AsSingle()
+			* Vector128.Create((uint)(FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + FLOAT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS).AsSingle();
+		Vector128<uint> nan_inf = Vector128.GreaterThan(exponent_mantissa, Vector128.Create((uint)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
+			& Vector128.Create((uint)FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS);
+		return new Vec4((scaled.AsUInt32() | nan_inf | sign).AsSingle());
+	}
+
+	/// <summary>
 	/// Convert 4 half floats (lower 64 bits) to floats
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -200,7 +220,7 @@ public static partial class HalfFloatConversion
 		}
 		else if (AdvSimd.IsSupported) // JPH_USE_NEON
 		{
-			return ToFloatFallback(inValue);
+			return ToFloatNeon(inValue);
 		}
 		else
 		{
