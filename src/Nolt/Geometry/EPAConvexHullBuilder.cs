@@ -613,7 +613,9 @@ public class EPAConvexHullBuilder
 
 
 		// Find edge of convex hull of triangles that are not facing the new vertex w
-		StaticArray<Edge, Storage_128<Edge>> edges = new();
+		// Perf: a field of the per-thread builder instead of a local zeroed in full (cMaxEdgeLength edges) on every call
+		ref StaticArray<Edge, Storage_128<Edge>> edges = ref mAddPointEdges;
+		edges.clear();
 		if (!FindEdge(inFacingTriangle, pos, ref edges))
 			return false;
 
@@ -736,6 +738,12 @@ public class EPAConvexHullBuilder
 		public int mIter;
 	}
 
+	// Perf: scratch storage the source keeps in uninitialised locals, see FindEdge and AddPoint
+	private FindEdge_Stack mFindEdgeStack;
+	private StaticArray<Edge, Storage_128<Edge>> mAddPointEdges = new();
+	/// <summary>Perf: the new_triangles local of EPAPenetrationDepth, held here so it is not zeroed in full on every iteration</summary>
+	internal StaticArray<Triangle, Storage_128<Triangle>> mNewTriangles = new();
+
 	/// <summary>
 	/// Given one triangle that faces inVertex, find the edges of the triangles that are not facing inVertex.
 	/// Will flag all those triangles for removal.
@@ -753,7 +761,10 @@ public class EPAConvexHullBuilder
 
 		// Instead of recursing, we build our own stack with the information we need
 		// Perf: a stack array as in the C++ instead of a new managed array per call (the entries hold a reference, so the JIT zeroes it)
-		FindEdge_Stack stack = new FindEdge_Stack();
+		// Perf: the source's stack array is an uninitialised local; here it holds triangle references, so as a local it would be
+		// zeroed in full (cMaxEdgeLength entries) on every call. The builder is reused per thread, so the stack is a field: every
+		// entry is written before it is read, as in the source.
+		ref FindEdge_Stack stack = ref mFindEdgeStack;
 		int cur_stack_pos = 0;
 
 		// Start with the triangle / edge provided
