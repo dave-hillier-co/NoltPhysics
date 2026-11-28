@@ -1446,10 +1446,6 @@ public sealed class MeshShape : Shape
 	private struct sCollideConvexVsMesh_Visitor : IMeshTriangleVisitor
 	{
 		// Members of CollideConvexVsTriangles
-		public sCollideConvexVsMesh_Visitor()
-		{
-		}
-
 		/// <summary>
 		/// Constructor
 		/// @param inShape1 The convex shape to collide against triangles
@@ -1461,8 +1457,9 @@ public sealed class MeshShape : Shape
 		/// @param inCollideShapeSettings Settings for the collide shape query
 		/// @param ioCollector The collector that will receive the results
 		/// </summary>
-		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
-		public sCollideConvexVsMesh_Visitor(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		// Perf: Init instead of a constructor, so the visitor local is filled in place instead of in a temporary that is copied; struct parameters by value, not `in`
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public void Init(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, SubShapeID inSubShapeID1, CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
 		{
 			mCollideShapeSettings = inCollideShapeSettings;
 			mCollector = ioCollector;
@@ -1471,6 +1468,8 @@ public sealed class MeshShape : Shape
 			mScale2 = inScale2;
 			mTransform1 = inCenterOfMassTransform1;
 			mSubShapeID1 = inSubShapeID1;
+			mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: field initialisers do not run for default
+			mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool();
 
 			// Get transforms
 			Mat44 inverse_transform2 = inCenterOfMassTransform2.InversedRotationTranslation();
@@ -1648,12 +1647,12 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Bounds of the colliding shape in local space
 		/// </summary>
-		internal AABox mBoundsOf1 = new AABox();
+		internal AABox mBoundsOf1;
 
 		/// <summary>
 		/// Bounds of the colliding shape in space of shape we're colliding with
 		/// </summary>
-		internal AABox mBoundsOf1InSpaceOf2 = new AABox();
+		internal AABox mBoundsOf1InSpaceOf2;
 
 		/// <summary>
 		/// Sub shape ID of colliding shape
@@ -1668,12 +1667,12 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Buffer that holds the support function data excluding convex radius
 		/// </summary>
-		internal ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		internal ConvexShape.SupportBuffer mBufferExCvxRadius; // Port: storage from this thread's pool (set in Init), released in Dispose
 
 		/// <summary>
 		/// Buffer that holds the support function data including convex radius
 		/// </summary>
-		internal ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		internal ConvexShape.SupportBuffer mBufferIncCvxRadius; // Port: storage from this thread's pool (set in Init), released in Dispose
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 		public void Dispose()
@@ -1685,12 +1684,12 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Actual support function object excluding convex radius
 		/// </summary>
-		internal ConvexShape.Support? mShape1ExCvxRadius = null;
+		internal ConvexShape.Support? mShape1ExCvxRadius;
 
 		/// <summary>
 		/// Actual support function object including convex radius
 		/// </summary>
-		internal ConvexShape.Support? mShape1IncCvxRadius = null;
+		internal ConvexShape.Support? mShape1IncCvxRadius;
 
 		public static implicit operator CollideConvexVsTriangles(in sCollideConvexVsMesh_Visitor inValue)
 		{
@@ -1745,6 +1744,7 @@ public sealed class MeshShape : Shape
 		}
 	}
 
+	[SkipLocalsInit]
 	private static void sCollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Get the shapes
@@ -1753,7 +1753,9 @@ public sealed class MeshShape : Shape
 		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
 		MeshShape shape2 = JPH.sStaticCast<MeshShape>(inShape2);
 
-		sCollideConvexVsMesh_Visitor visitor = new sCollideConvexVsMesh_Visitor(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
+		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
+		sCollideConvexVsMesh_Visitor visitor = default;
+		visitor.Init(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
 		try
 		{
 			shape2.WalkTreePerTriangle(inSubShapeIDCreator2, ref visitor);
@@ -1983,13 +1985,6 @@ public sealed class MeshShape : Shape
 	{
 		// Members of CastConvexVsTriangles
 		/// <summary>
-		/// Parameterless constructor required by C# because the source has default member initialisers
-		/// </summary>
-		public sCastConvexVsMesh_Visitor()
-		{
-		}
-
-		/// <summary>
 		/// Constructor
 		/// @param inShapeCast The shape to cast against the triangles and its start and direction
 		/// @param inShapeCastSettings Settings for performing the cast
@@ -1998,8 +1993,12 @@ public sealed class MeshShape : Shape
 		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 		/// @param ioCollector The collector that receives the results.
 		/// </summary>
-		public sCastConvexVsMesh_Visitor(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, CastShapeCollector ioCollector)
+		// Perf: Init instead of a constructor, called on a visitor that is not zeroed (the distance stack is uninitialised in the source), so every field except mInvDirection, mBoxCenter and mBoxExtent (set by the caller) is written here
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public void Init(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, CastShapeCollector ioCollector)
 		{
+			mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: field initialisers do not run for an uninitialised struct
+			mSupport = null;
 			mShapeCast = inShapeCast;
 			mShapeCastSettings = inShapeCastSettings;
 			mCenterOfMassTransform2 = inCenterOfMassTransform2;
@@ -2116,7 +2115,7 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Buffer that holds the support function of the cast shape
 		/// </summary>
-		private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		private ConvexShape.SupportBuffer mSupportBuffer; // Port: storage from this thread's pool (set in Init), released in Dispose
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 		public void Dispose()
@@ -2127,7 +2126,7 @@ public sealed class MeshShape : Shape
 		/// <summary>
 		/// Support function of the cast shape
 		/// </summary>
-		private ConvexShape.Support mSupport = null;
+		private ConvexShape.Support mSupport;
 
 		/// <summary>
 		/// Sign of the scale, -1 if object is inside out, 1 if not
@@ -2178,12 +2177,15 @@ public sealed class MeshShape : Shape
 		public mDistanceStack_Array	mDistanceStack;
 	}
 
+	[SkipLocalsInit]
 	private static void sCastConvexVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
 		MeshShape shape = JPH.sStaticCast<MeshShape>(inShape);
 
-		sCastConvexVsMesh_Visitor visitor = new sCastConvexVsMesh_Visitor(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
+		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller; the distance stack is left uninitialised as in the source
+		Unsafe.SkipInit(out sCastConvexVsMesh_Visitor visitor);
+		visitor.Init(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
 		try
 		{
 			visitor.mInvDirection.Set(inShapeCast.mDirection);

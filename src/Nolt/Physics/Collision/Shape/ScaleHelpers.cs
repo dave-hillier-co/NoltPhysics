@@ -54,6 +54,7 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Test if a scale flips an object inside out (which requires flipping all normals and polygon windings)
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public static bool IsInsideOut(Vec3Arg inScale)
 	{
 		return (CountBits((uint)(Vec3.sLess(inScale, Vec3.sZero()).GetTrues() & 0x7)) & 1) != 0;
