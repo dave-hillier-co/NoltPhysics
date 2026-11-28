@@ -120,6 +120,20 @@ reproduced half of the port's extra solver misses and none of its slowdown. Touc
 (software prefetch, beyond the source's one-line hint) cut misses and cost as much in extra loads
 every time it was tried; removing work the source does not do (zeroing, clearing) paid.
 
+## Comparing time profiles and machine code
+
+`scripts/profile.py record` takes whole-run `sample` profiles, several runs per build, and
+`scripts/profile.py compare <stem> <port rate> <source rate>` turns self time into milliseconds
+per step and sums it by subsystem (the `CATEGORIES` table), port against source. Sample the whole
+run of both builds: a window of part of a run compares different phases. Read gaps by subsystem
+first; per-function rows are only comparable where both builds have the function, since the source
+inlines more.
+
+`scripts/disasm.py info|list|hist` shows one function's machine code with its instruction, memory,
+vector and call counts, for the port's AOT build (symbols in the .dSYM) and the source build alike.
+Equal instruction counts do not mean equal code: compare the loop bodies, data-dependent branches
+(clang emits selects where RyuJIT often branches), spills, helper calls and calls the source inlines.
+
 ## Measuring allocation
 
 Allocation by type comes from the runtime's sampled allocation events, read in-process by an
