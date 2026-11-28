@@ -178,6 +178,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	/// <summary>Add element to the back of the array</summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void push_back(in T inElement)
 	{
 		Assert(mSize < Capacity);
