@@ -64,6 +64,23 @@ for becoming structs (no pooling involved) before any pooling is considered.
   overloads when the caller passes none (`ShapeFilter` must not be shared: it carries per-query
   body state)
 
+## Open leads from the profile against C++
+
+Measured on Native AOT, one thread, both builds sampled across the whole 500-step run (sampling only
+part of a run compares different phases: EPA dominates while the pyramid settles, the solver after).
+
+- `ContactConstraintManager.TemplatedGetContactsFromCache` takes 1.05 ms per Pyramid step against
+  0.61 ms in C++, with 24 calls where the C++ makes 4. Marking the small callees `AggressiveInlining`
+  lost 2 to 3.5% (see `log/perf/reverted.jsonl`), so the fix is not attributes; find what keeps the
+  inliner from them in this method.
+- The same function builds a `ContactManifold` with `new` (2 KB zeroed) for every cached manifold
+  when a contact listener is installed. The benchmark scenes install none, so this cannot be
+  measured there; it applies the conventions' `Unsafe.SkipInit` rule and needs a scene with a
+  listener to judge.
+- `sSolveVelocityConstraint<Dynamic, Dynamic>` is 4.79 ms against 4.36 ms per Pyramid step (10%).
+- The mesh tree walk and triangle decode take about 0.8 ms per ConvexVsMesh step against 0.3 ms in
+  C++. Span bounds checks and stack zeroing there were neutral; the cost is elsewhere in the walk.
+
 ## Collector costs that are not allocation volume
 
 Allocation rate is only one of the ways managed code pays the collector. These have not been
