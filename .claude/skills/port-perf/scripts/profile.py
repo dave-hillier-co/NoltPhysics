@@ -21,11 +21,12 @@ import subprocess
 import sys
 
 CATEGORIES = [
-    ('solver', r'ContactConstraintManager::(sSolve|Solve|WarmStart|sWarmStart|StoreApplied|sStoreApplied)|ConstraintPart|GetInverseInertia|CalculateSolverSteps|IslandBuilder|LargeIsland|Integrate|MotionProperties|SolveVelocity|SolvePosition'),
+    ('solver', r'ContactConstraintManager::(sSolve|Solve|WarmStart|sWarmStart|StoreApplied|sStoreApplied)|ConstraintPart|GetInverseInertia|CalculateSolverSteps|IslandBuilder|LargeIsland|Integrate|MotionProperties|SolveVelocity|SolvePosition|SetupVelocityConstraint|WarmStartVelocityConstraint|GetRotationInConstraintSpace'),
     ('contact cache', r'ContactConstraintManager::(TemplatedGetContactsFromCache|GetContactsFromCache|TemplatedAddContactConstraint|AddContactConstraint|CreateConstraint|Prepare|Finalize|SortContacts)|LockFreeHashMap|LFHM|Cached|ContactAllocator|QuickSort|InsertionSort'),
     ('broadphase', r'QuadTree|BroadPhase|sPartition|FindCollidingPairs|LoadChild|GetChildBounds|FixedSizeFreeList'),
+    ('compound', r'CompoundShape'),
     ('mesh walk', r'MeshShape|AABBTree|NodeCodec|TriangleCodec|WalkTree|DecodingContext|HalfFloat'),
-    ('GJK/EPA', r'GJK|EPA|ConvexHullBuilder|Penetration|Minkowski|Support|TransformedConvexObject|AddConvexRadius|ClosestPoint|CollideConvexVsTriangles'),
+    ('GJK/EPA', r'GJK|EPA|ConvexHullBuilder|Penetration|Minkowski|Support|TransformedConvexObject|AddConvexRadius|ClosestPoint|CollideConvexVsTriangles|Plane::'),
     ('narrowphase other', r'ManifoldBetweenTwoFaces|ClipPoly|Prune|GetSupportingFace|ContactManifold|Reduction|Collector|CollideShape|sCollideConvexVsConvex|OrientedBox|AABox|CollisionDispatch|Shape::'),
     ('physics step', r'PhysicsSystem|Body::|BodyManager|Job|Barrier|Semaphore|tlv'),
     ('runtime', r'CoreLib|Rhp|memmove|memset|Memmove|SpanHelpers|ThrowHelper|chkstk|platform'),

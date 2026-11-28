@@ -105,6 +105,67 @@ gap is in instructions more than memory: compare time profiles by subsystem next
 - The mesh tree walk and triangle decode take about 0.8 ms per ConvexVsMesh step against 0.3 ms in
   C++. Span bounds checks and stack zeroing there were neutral; the cost is elsewhere in the walk.
 
+### The scenes outside `timed_scenes`
+
+At one thread, 500 steps, the port against the source in steps/s:
+
+| Scene | Port | Source | Share |
+|---|---|---|---|
+| HighSpeed | 169.0 | 234.5 | 72% |
+| ConvexHullPile | 18.96 | 24.24 | 78% |
+| CharacterVirtual | 385 | 576 | 67% (different hash, see known-differences.md) |
+| Ragdoll | 61.2 | 81.7 | 75% |
+| RagdollSinglePile | 36.7 | 50.2 | 73% |
+
+Whole-run profiles, three per build, compared with `profile.py`:
+
+- Ragdoll and RagdollSinglePile, compound shapes: `StaticCompoundShape.WalkTree` plus
+  `sCollideShapeVsCompound` take 1.72 ms against 0.88 ms per Ragdoll step and 2.72 against 1.29 per
+  RagdollSinglePile step. The source inlines the walk into `sCollideShapeVsCompound` (488
+  instructions, one call); the port's `sCollideShapeVsCompound` calls `WalkTree`,
+  `AABox.Transformed`, `GetSubShapeIDBits`, `CheckCastClass` and `BulkMoveWithWriteBarrier`
+  (0.25 ms per RagdollSinglePile step: a struct holding references copied by value).
+- Ragdoll scenes, `HeightFieldShape.DecodingContext.WalkHeightField` (0.33 to 0.42 ms per step)
+  has no frame in the source, and `TaperedCapsule.GetSupport` takes 0.46 against 0.15 ms per
+  RagdollSinglePile step, called from GJK running on shared generic code (`__Canon`).
+- Ragdoll scenes, the solver is 0.7 to 1.4 ms per step behind: the contact velocity solver and
+  `PointConstraintPart` are separate frames, and `SwingTwistConstraint`'s setup and warm start
+  take more than the source's.
+- Ragdoll scenes, `ProcessBodyPair` calls the collide function through a delegate
+  (`InvokeOpenStaticThunk`, 0.27 ms per RagdollSinglePile step) and pays the thread statics below
+  (0.3 to 0.5 ms per step).
+- CharacterVirtual: `RotatedTranslatedShape.GetWorldSpaceBounds` 0.40 against 0.22 ms per step,
+  and the mesh walk 0.43 against 0.16.
+- Shared generic code: support objects are classes, so the GJK and EPA instantiations over them
+  run on `__Canon` code with virtual support calls, about 1.0 ms per ConvexHullPile step. The
+  source instantiates each template for each support type.
+- ConvexHullPile, `ConvexHullShape.GetSupportingFace`: 2.05 against 0.88 ms per step, 246
+  instructions against 135, with bounds and enumerator checks.
+
+- ConvexHullPile, `ConvexHullShape.GetSupportFunction` (ExcludeConvexRadius, which shrinks every
+  hull point by intersecting three offset planes): 4.76 ms plus 2.40 ms in a separate
+  `Plane.sIntersectPlanes`, against 4.20 ms in C++ with everything inlined (354 instructions and
+  no calls, against 665 instructions and 42 calls). `Plane.Offset` and `sIntersectPlanes` are
+  calls, the loop is a `List<Point>` enumerator, and `SupportBuffer.Construct<T>` goes through
+  shared generic code (`Get<__Canon>`, the `TypeIndex<T>` lookup, `Activator.CreateInstance`)
+  and a thread static.
+- Thread statics are calls on macOS Native AOT (`GetUninlinedThreadStaticBaseForType`,
+  `RhGetThreadStaticStorage`, `tlv_get_addr`): about 0.46 ms per ConvexHullPile step, from the
+  per-thread instances of `ProcessBodyPair_ReductionCollideShapeCollector`, `SimShapeFilterWrapper`
+  (acquire and release), `SupportBufferStorage` and the EPA builders, each looked up per body pair
+  or per support function. Fetch the per-thread state once per job and pass it down.
+- ConvexHullPile, `ConvexShape.sCollideConvexVsConvex` calls `CheckCastClass` (about 0.15 ms per
+  step) for casts the source does with `static_cast`.
+- HighSpeed allocates per CCD body: `JobFindCCDContacts` creates its narrow phase collector, broad
+  phase collector and `SimShapeFilterWrapper` with `new` inside the body loop, and the background
+  collector runs during the scene. Hoist or reuse them.
+- HighSpeed zeroes per CCD cast: `ShapeCastResult`'s constructor clears the struct (its face
+  arrays), and `QuadTree.WalkTree<CastAABox_Visitor>` clears its `stackalloc` node stack; both
+  appear as `SpanHelpers.ClearWithoutReferences` (0.12 ms per step). The source leaves both
+  uninitialised.
+- HighSpeed's broad phase is 3.85 ms against 3.21 ms per step: `FindCollidingPairs` and the
+  `WalkTree` it no longer inlines, `EncapsulateChildBounds` and `LoadChildBounds` port-only.
+
 ## Collector costs that are not allocation volume
 
 Allocation rate is only one of the ways managed code pays the collector. These have not been
@@ -185,7 +246,5 @@ benchmark, on Native AOT, before it is recommended:
   process settles to has not been measured.
 - Four-thread figures vary too much between runs to judge small changes; multi-thread
   candidates need more runs or a longer scene.
-- CharacterVirtual crashes under Native AOT: `HashCombine` finds `GetHash` by reflection
-  (`Core/HashCombine.cs`), which trimming removes. Fix before relying on AOT.
-- Scenes that load serialised data have not been run under Native AOT (the reflection-based
-  serialisation emits trimming warnings).
+- CharacterVirtual and the two Ragdoll scenes (which load `Human.tof`) run under Native AOT with
+  the expected hashes; the reflection-based serialisation still emits trimming warnings.

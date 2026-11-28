@@ -11,6 +11,9 @@ Subcommands:
   hashes <name>...             Run every configured scene once per variant and check its hash.
   summary <csv>                Print medians and quartiles of a results file against its base.
 
+--scenes A,B and --passes 1:10,4:20 (before the subcommand) override timed_scenes and passes for one
+run, to time the scenes a candidate targets.
+
 Everything project specific is in the "perf" section of port/port.json:
   output        directory for builds and results, relative to the config file
   harness       the benchmark sources; compare warns when they differ between the two trees
@@ -176,6 +179,8 @@ def harness_diff(perf, a, b):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="port/port.json")
+    ap.add_argument("--scenes", help="comma-separated scenes to time instead of timed_scenes")
+    ap.add_argument("--passes", help="threads:rounds,... instead of passes, as 1:10,4:20")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("compare")
     c.add_argument("base")
@@ -195,6 +200,10 @@ def main():
     args = ap.parse_args()
     perf = load(args.config)
     os.makedirs(perf["_out"], exist_ok=True)
+    if args.scenes:
+        perf["timed_scenes"] = args.scenes.split(",")
+    if args.passes:
+        perf["passes"] = [[int(t), int(r)] for t, r in (p.split(":") for p in args.passes.split(","))]
     if getattr(args, "quick", False):
         perf["passes"] = [[t, 2] for t, _ in perf["passes"]]
 

@@ -49,7 +49,10 @@ reference values; where one no longer equals the C++ value, known-differences.md
 | Pyramid, 100 steps (`-i=100`) | `0x6401ef0fc0865e57` |
 
 The C++ output for the scenes it could run is in `port/reference/PerformanceTest.txt`. The two
-Ragdoll hashes come from the port (the C++ reference run could not load the ragdoll); CharacterVirtual's port hash differs
+Ragdoll hashes equal the C++ hashes. The C++ PerformanceTest finds its assets by walking up from
+the binary to a directory with an `Assets` folder, and otherwise uses `Assets` under the working
+directory, so run the reference build from the JoltPhysics checkout; from elsewhere it prints
+"Unable to load ragdoll" and no result line. CharacterVirtual's port hash differs
 from the C++ hash because of hash map iteration order; see [known-differences.md](known-differences.md).
 
 Pyramid and ConvexVsMesh at one thread, 500 steps, are the standard pair: each takes a few
