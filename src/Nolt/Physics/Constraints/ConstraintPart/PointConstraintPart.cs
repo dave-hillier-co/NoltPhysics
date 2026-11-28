@@ -135,6 +135,7 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Deactivate this constraint
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
 		mEffectiveMass = Mat44.sZero();
@@ -144,6 +145,7 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool IsActive()
 	{
 		return mEffectiveMass[3, 3] != 0.0f;
@@ -155,6 +157,7 @@ public struct PointConstraintPart
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
 	{
 		mTotalLambda *= inWarmStartImpulseRatio;
@@ -166,6 +169,7 @@ public struct PointConstraintPart
 	/// @param ioBody1 The first body that this constraint is attached to
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(Body ioBody1, Body ioBody2)
 	{
 		// Calculate lagrange multiplier:

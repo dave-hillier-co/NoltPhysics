@@ -183,6 +183,7 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Deactivate this constraint
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
 		mEffectiveMass = 0.0f;
@@ -192,6 +193,7 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool IsActive()
 	{
 		return mEffectiveMass != 0.0f;
@@ -203,6 +205,7 @@ public struct AngleConstraintPart
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
 	{
 		mTotalLambda *= inWarmStartImpulseRatio;
@@ -217,6 +220,7 @@ public struct AngleConstraintPart
 	/// @param inMinLambda Minimum angular impulse to apply (N m s)
 	/// @param inMaxLambda Maximum angular impulse to apply (N m s)
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(Body ioBody1, Body ioBody2, Vec3Arg inWorldSpaceAxis, float inMinLambda, float inMaxLambda)
 	{
 		// Lagrange multiplier is:
