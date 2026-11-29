@@ -27,17 +27,22 @@ public class SimShapeFilterWrapper : ShapeFilter
 	/// <summary>Perf: puts a wrapper that a caller keeps for several bodies into the state the constructor gives</summary>
 	public void Reinitialize(SimShapeFilter? inFilter, Body inBody1)
 	{
-		mFilter = inFilter;
+		// Perf: a reference store into a heap object is a write barrier call, so a field that keeps its reference is not stored again.
+		// The default filter's body ID is a plain store and stays reset.
+		if (!ReferenceEquals(mFilter, inFilter))
+		{
+			mFilter = inFilter;
+			mFinalFilter = inFilter != null ? this : mDefault;
+		}
 		mBody1 = inBody1;
 		mBody2 = null;
 		mDefault.mBodyID2 = new BodyID();
-		mFinalFilter = inFilter != null ? this : mDefault;
 	}
 
 	/// <summary>Perf: drops the references when the source's stack object goes out of scope, so a wrapper that is kept for reuse keeps nothing alive</summary>
 	public void ClearReferences()
 	{
-		mFilter = null;
+		// Perf: mFilter is not cleared, it belongs to the physics system that owns the state and is unchanged for the next body pair
 		mBody1 = null!;
 		mBody2 = null;
 	}

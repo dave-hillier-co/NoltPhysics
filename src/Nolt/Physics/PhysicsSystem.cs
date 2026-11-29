@@ -2892,8 +2892,10 @@ public class PhysicsSystem : IDisposable
 		public void Reinitialize(PhysicsSystem inSystem, Body inBody1, Body inBody2)
 		{
 			ResetEarlyOutFraction();
-			SetContext(default);
-			mSystem = inSystem;
+			// Port: the context is never set on this collector (the body vs body collide functions copy it into their own collectors), so it is still the default from construction and is not rewritten (a struct with a reference, copied with a barrier)
+			// Perf: a reference store into a heap object is a write barrier call, so mSystem, which keeps its reference, is not stored again
+			if (!ReferenceEquals(mSystem, inSystem))
+				mSystem = inSystem;
 			mBody1 = inBody1;
 			mBody2 = inBody2;
 			mValidateBodyPair = true;
@@ -2904,10 +2906,9 @@ public class PhysicsSystem : IDisposable
 		// Perf: drops the references so a collector kept by the state keeps nothing alive
 		public void ClearReferences()
 		{
-			mSystem = null!;
+			// Perf: mSystem is not cleared, the state belongs to a job of that system; the context is never set, see Reinitialize
 			mBody1 = null!;
 			mBody2 = null!;
-			SetContext(default);
 		}
 
 		public override void AddHit(in CollideShapeResult inResult)
