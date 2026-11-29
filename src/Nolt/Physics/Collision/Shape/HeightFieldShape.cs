@@ -2174,12 +2174,6 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			mPropertiesStack[0] = 0; // level: 0, x: 0, y: 0
 		}
 
-		// Temporary data structure used by WalkHeightField
-		private struct WalkHeightField_Range
-		{
-			public uint32 mMinX, mMinY, mNumTrianglesX, mNumTrianglesY;
-		}
-
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void WalkHeightField<Visitor>(ref Visitor ioVisitor, scoped Span<Vec3> vertices, scoped Span<bool> no_collision) where Visitor : IHeightFieldVisitor, allows ref struct
 		{
@@ -2210,6 +2204,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			sGetRangeBlockOffsetAndStride(num_blocks, max_level, out range_block_offset, out range_block_stride);
 
 			// Port: the space for vertices and 'no collision' flags is allocated by the caller (see GetWalkArraySize), a method with localloc is never inlined
+
+			// Port: the buffers are indexed through references, the bounds were checked once by the caller's GetWalkArraySize and the indices below stay inside it (asserted)
+			JPH.Assert(vertices.Length >= (int)(block_size_plus_1 * block_size_plus_1) && no_collision.Length >= (int)(block_size_plus_1 * block_size_plus_1));
+			ref Vec3 vertices0 = ref MemoryMarshal.GetReference(vertices);
+			ref bool no_collision0 = ref MemoryMarshal.GetReference(no_collision);
 
 			// Splat offsets
 			Vec4 ox = mShape.mOffset.SplatX();
@@ -2246,7 +2245,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					{
 						for (uint32 v_x = min_x; v_x < max_x; ++v_x)
 						{
-							vertices[dst_vertex] = mShape.GetPosition(v_x, v_y, block_offset, block_scale, out no_collision[dst_no_collision]);
+							Unsafe.Add(ref vertices0, dst_vertex) = mShape.GetPosition(v_x, v_y, block_offset, block_scale, out Unsafe.Add(ref no_collision0, dst_no_collision));
 							++dst_vertex;
 							++dst_no_collision;
 						}
@@ -2265,7 +2264,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						mShape.GetBlockOffsetAndScale(x + 1, y, range_block_offset, range_block_stride, out block_offset, out block_scale);
 						for (uint32 v_y = min_y; v_y < max_y; ++v_y)
 						{
-							vertices[dst_vertex] = mShape.GetPosition(max_x, v_y, block_offset, block_scale, out no_collision[dst_no_collision]);
+							Unsafe.Add(ref vertices0, dst_vertex) = mShape.GetPosition(max_x, v_y, block_offset, block_scale, out Unsafe.Add(ref no_collision0, dst_no_collision));
 							dst_vertex += (int)block_size_plus_1;
 							dst_no_collision += (int)block_size_plus_1;
 						}
@@ -2282,7 +2281,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						mShape.GetBlockOffsetAndScale(x, y + 1, range_block_offset, range_block_stride, out block_offset, out block_scale);
 						for (uint32 v_x = min_x; v_x < max_x; ++v_x)
 						{
-							vertices[dst_vertex] = mShape.GetPosition(v_x, max_y, block_offset, block_scale, out no_collision[dst_no_collision]);
+							Unsafe.Add(ref vertices0, dst_vertex) = mShape.GetPosition(v_x, max_y, block_offset, block_scale, out Unsafe.Add(ref no_collision0, dst_no_collision));
 							++dst_vertex;
 							++dst_no_collision;
 						}
@@ -2291,7 +2290,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						if (x < num_blocks_min_1)
 						{
 							mShape.GetBlockOffsetAndScale(x + 1, y + 1, range_block_offset, range_block_stride, out block_offset, out block_scale);
-							vertices[dst_vertex] = mShape.GetPosition(max_x, max_y, block_offset, block_scale, out no_collision[dst_no_collision]);
+							Unsafe.Add(ref vertices0, dst_vertex) = mShape.GetPosition(max_x, max_y, block_offset, block_scale, out Unsafe.Add(ref no_collision0, dst_no_collision));
 						}
 					}
 					else
@@ -2304,23 +2303,20 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					uint32 half_block_size = block_size >> 1;
 					uint32 block_size_x = max_x - min_x - half_block_size;
 					uint32 block_size_y = max_y - min_y - half_block_size;
-					Span<WalkHeightField_Range> ranges =
-					[
-						new WalkHeightField_Range { mMinX = 0, mMinY = 0, mNumTrianglesX = half_block_size, mNumTrianglesY = half_block_size },
-						new WalkHeightField_Range { mMinX = half_block_size, mMinY = 0, mNumTrianglesX = block_size_x, mNumTrianglesY = half_block_size },
-						new WalkHeightField_Range { mMinX = 0, mMinY = half_block_size, mNumTrianglesX = half_block_size, mNumTrianglesY = block_size_y },
-						new WalkHeightField_Range { mMinX = half_block_size, mMinY = half_block_size, mNumTrianglesX = block_size_x, mNumTrianglesY = block_size_y },
-					];
+					// Port: the four ranges are computed from the block index where used instead of held in a stack array (bit 0 selects the right half in x, bit 1 the lower half in y)
+					
 
 					// Calculate the min and max of each of the blocks
-					Mat44 block_min = new Mat44(), block_max = new Mat44();
+					Mat44 block_min, block_max;
+					Unsafe.SkipInit(out block_min); // Port: every column is written by the loop below, the source leaves them uninitialised
+					Unsafe.SkipInit(out block_max);
 					for (int block = 0; block < 4; ++block)
 					{
 						// Get the range for this block
-						ref readonly WalkHeightField_Range range = ref ranges[block];
-						uint32 start = range.mMinX + range.mMinY * block_size_plus_1;
-						uint32 size_x_plus_1 = range.mNumTrianglesX + 1;
-						uint32 size_y_plus_1 = range.mNumTrianglesY + 1;
+						bool right = (block & 1) != 0, lower = (block & 2) != 0;
+						uint32 start = (right ? half_block_size : 0) + (lower ? half_block_size : 0) * block_size_plus_1;
+						uint32 size_x_plus_1 = (right ? block_size_x : half_block_size) + 1;
+						uint32 size_y_plus_1 = (lower ? block_size_y : half_block_size) + 1;
 
 						// Calculate where to start reading
 						int src_vertex = (int)start;
@@ -2336,10 +2332,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						{
 							for (uint32 block_x = 0; block_x < size_x_plus_1; ++block_x)
 							{
-								if (!no_collision[src_no_collision])
+								if (!Unsafe.Add(ref no_collision0, src_no_collision))
 								{
-									value_min = Vec3.sMin(value_min, vertices[src_vertex]);
-									value_max = Vec3.sMax(value_max, vertices[src_vertex]);
+									value_min = Vec3.sMin(value_min, Unsafe.Add(ref vertices0, src_vertex));
+									value_max = Vec3.sMax(value_max, Unsafe.Add(ref vertices0, src_vertex));
 								}
 								++src_vertex;
 								++src_no_collision;
@@ -2368,11 +2364,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					{
 						// Calculate the min and max of this block
 						uint32 block = colliding_blocks[(uint)result];
-						ref readonly WalkHeightField_Range range = ref ranges[(int)block];
-						uint32 block_min_x = min_x + range.mMinX;
-						uint32 block_max_x = block_min_x + range.mNumTrianglesX;
-						uint32 block_min_y = min_y + range.mMinY;
-						uint32 block_max_y = block_min_y + range.mNumTrianglesY;
+						bool right = (block & 1) != 0, lower = (block & 2) != 0;
+						uint32 block_min_x = min_x + (right ? half_block_size : 0);
+						uint32 block_max_x = block_min_x + (right ? block_size_x : half_block_size);
+						uint32 block_min_y = min_y + (lower ? half_block_size : 0);
+						uint32 block_max_y = block_min_y + (lower ? block_size_y : half_block_size);
 
 						// Loop triangles
 						for (uint32 v_y = block_min_y; v_y < block_max_y; ++v_y)
@@ -2380,11 +2376,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							{
 								// Get first vertex
 								int offset = (int)((v_y - min_y) * block_size_plus_1 + (v_x - min_x));
-								ReadOnlySpan<Vec3> start_vertex = vertices.Slice(offset);
-								ReadOnlySpan<bool> start_no_collision = no_collision.Slice(offset);
+								ref Vec3 start_vertex0 = ref Unsafe.Add(ref vertices0, offset);
+								ref bool start_no_collision0 = ref Unsafe.Add(ref no_collision0, offset);
 
 								// Check if vertices shared by both triangles have collision
-								if (!start_no_collision[0] && !start_no_collision[(int)block_size_plus_1 + 1])
+								if (!start_no_collision0 && !Unsafe.Add(ref start_no_collision0, (int)block_size_plus_1 + 1))
 								{
 									// Loop 2 triangles
 									for (uint t = 0; t < 2; ++t)
@@ -2394,24 +2390,24 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 										if (t == 0)
 										{
 											// Check third vertex
-											if (start_no_collision[(int)block_size_plus_1])
+											if (Unsafe.Add(ref start_no_collision0, (int)block_size_plus_1))
 												continue;
 
 											// Get vertices for triangle
-											v0 = start_vertex[0];
-											v1 = start_vertex[(int)block_size_plus_1];
-											v2 = start_vertex[(int)block_size_plus_1 + 1];
+											v0 = start_vertex0;
+											v1 = Unsafe.Add(ref start_vertex0, (int)block_size_plus_1);
+											v2 = Unsafe.Add(ref start_vertex0, (int)block_size_plus_1 + 1);
 										}
 										else
 										{
 											// Check third vertex
-											if (start_no_collision[1])
+											if (Unsafe.Add(ref start_no_collision0, 1))
 												continue;
 
 											// Get vertices for triangle
-											v0 = start_vertex[0];
-											v1 = start_vertex[(int)block_size_plus_1 + 1];
-											v2 = start_vertex[1];
+											v0 = start_vertex0;
+											v1 = Unsafe.Add(ref start_vertex0, (int)block_size_plus_1 + 1);
+											v2 = Unsafe.Add(ref start_vertex0, 1);
 										}
 
 
