@@ -2597,9 +2597,11 @@ public class ContactConstraintManager : IDisposable
 		float max_linear_lambda = 0.0f, max_angular_lambda = 0.0f;
 		if (linear_friction_active || angular_friction_active)
 		{
-			for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
+			// Port: walk the contact points with a reference instead of indexing them (no bounds check or address
+			// computation per point), as the source's loop over its array does
+			ref WorldContactPoint wcp = ref constraint.mContactPoints[0];
+			for (uint32 i = 0, n = constraint.mNumContactPoints; i < n; ++i, wcp = ref Unsafe.Add(ref wcp, 1))
 			{
-				ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
 				float lambda = wcp.mNonPenetrationConstraint.GetTotalLambda();
 				max_linear_lambda += lambda;
 				max_angular_lambda += wcp.mDistanceToFrictionCenter * lambda;
@@ -2637,19 +2639,24 @@ public class ContactConstraintManager : IDisposable
 			any_impulse_applied = true;
 
 		// Then apply all non-penetration constraints
-		for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
+		// Port: the point count and the inverse masses are read once before the loop. The source reads them as members in the
+		// loop and clang keeps them in registers; RyuJIT reloads them after every store of a total lambda into the constraint,
+		// since it cannot tell the store does not alias them. The points are walked by reference (see above).
 		{
-			ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
+			float inv_mass1 = constraint.mInvMass1, inv_mass2 = constraint.mInvMass2;
+			ref WorldContactPoint wcp = ref constraint.mContactPoints[0];
+			for (uint32 i = 0, n = constraint.mNumContactPoints; i < n; ++i, wcp = ref Unsafe.Add(ref wcp, 1))
+			{
+				// Calculate impulse
+				float total_lambda = wcp.mNonPenetrationConstraint.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, ws_normal, Type1.Value, Type2.Value);
 
-			// Calculate impulse
-			float total_lambda = wcp.mNonPenetrationConstraint.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, ws_normal, Type1.Value, Type2.Value);
+				// Contact constraints can only push and not pull
+				total_lambda = (total_lambda < 0.0f ? 0.0f : total_lambda);
 
-			// Contact constraints can only push and not pull
-			total_lambda = (total_lambda < 0.0f ? 0.0f : total_lambda);
-
-			// Apply impulse
-			if (wcp.mNonPenetrationConstraint.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, total_lambda, Type1.Value, Type2.Value))
-				any_impulse_applied = true;
+				// Apply impulse
+				if (wcp.mNonPenetrationConstraint.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, inv_mass1, inv_mass2, ws_normal, total_lambda, Type1.Value, Type2.Value))
+					any_impulse_applied = true;
+			}
 		}
 
 		if (!any_impulse_applied)
