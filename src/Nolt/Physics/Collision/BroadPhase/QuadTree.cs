@@ -177,16 +177,23 @@ public class QuadTree : IDisposable
 		}
 
 		/// <summary>Encapsulate inBounds in node bounds, returns true if there were changes</summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its two callers; a call, a frame and a bounds check per child otherwise
 		public bool EncapsulateChildBounds(int inChildIndex, in AABox inBounds)
 		{
-			bool changed = PortAtomic.Min(ref mBoundsMinX[inChildIndex], inBounds.mMin.GetX());
-			changed |= PortAtomic.Min(ref mBoundsMinY[inChildIndex], inBounds.mMin.GetY());
-			changed |= PortAtomic.Min(ref mBoundsMinZ[inChildIndex], inBounds.mMin.GetZ());
-			changed |= PortAtomic.Max(ref mBoundsMaxX[inChildIndex], inBounds.mMax.GetX());
-			changed |= PortAtomic.Max(ref mBoundsMaxY[inChildIndex], inBounds.mMax.GetY());
-			changed |= PortAtomic.Max(ref mBoundsMaxZ[inChildIndex], inBounds.mMax.GetZ());
+			// Port: the source indexes raw arrays; the index is checked once here instead of once per array
+			if ((uint)inChildIndex >= 4)
+				ThrowChildIndexOutOfRange();
+			bool changed = PortAtomic.Min(ref Unsafe.Add(ref mBoundsMinX[0], inChildIndex), inBounds.mMin.GetX());
+			changed |= PortAtomic.Min(ref Unsafe.Add(ref mBoundsMinY[0], inChildIndex), inBounds.mMin.GetY());
+			changed |= PortAtomic.Min(ref Unsafe.Add(ref mBoundsMinZ[0], inChildIndex), inBounds.mMin.GetZ());
+			changed |= PortAtomic.Max(ref Unsafe.Add(ref mBoundsMaxX[0], inChildIndex), inBounds.mMax.GetX());
+			changed |= PortAtomic.Max(ref Unsafe.Add(ref mBoundsMaxY[0], inChildIndex), inBounds.mMax.GetY());
+			changed |= PortAtomic.Max(ref Unsafe.Add(ref mBoundsMaxZ[0], inChildIndex), inBounds.mMax.GetZ());
 			return changed;
 		}
+
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		private static void ThrowChildIndexOutOfRange() => throw new IndexOutOfRangeException();
 
 		// The functions below read the atomic bounds / child IDs using a non-atomic SIMD load while other threads may be modifying them.
 		// This is by design: SetChildBounds / InvalidateChildBounds write the values in an order that ensures readers see either a valid or an empty box.

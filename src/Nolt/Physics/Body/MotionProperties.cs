@@ -224,6 +224,7 @@ public class MotionProperties
 	/// <summary>
 	/// Clamp velocity according to limit
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ClampLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
@@ -236,6 +237,7 @@ public class MotionProperties
 			mLinearVelocity *= mMaxLinearVelocity / Sqrt(len_sq);
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ClampAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
@@ -449,6 +451,16 @@ public class MotionProperties
 	public Mat44 GetInverseInertiaForRotation(Mat44Arg inRotation)
 	{
 		return GetInverseInertiaForRotationInlined(inRotation);
+	}
+
+	/// <summary>
+	/// GetInverseInertiaForRotation(inRotation) multiplied by inScale, as the contact constraint callers need it
+	/// </summary>
+	// Port: the callers multiply the result by a float immediately; doing it here builds the scaled matrix in the caller's return slot instead of a temporary that is then copied through the multiply. Same arithmetic: inScale * matrix is matrix * inScale.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	public Mat44 GetScaledInverseInertiaForRotation(Mat44Arg inRotation, float inScale)
+	{
+		return GetInverseInertiaForRotationInlined(inRotation) * inScale;
 	}
 
 	/// <summary>Same as GetInverseInertiaForRotation, forced inline</summary>
@@ -707,6 +719,7 @@ public class MotionProperties
 	/// <summary>
 	/// Apply all accumulated forces, torques and drag (should only be called by the PhysicsSystem)
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ApplyForceTorqueAndDragInternal(QuatArg inBodyRotation, Vec3Arg inGravity, float inDeltaTime)
 	{
 #if JPH_ENABLE_ASSERTS

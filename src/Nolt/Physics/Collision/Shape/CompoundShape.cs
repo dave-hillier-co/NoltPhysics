@@ -136,7 +136,8 @@ public abstract partial class CompoundShape : Shape
 		else if (mSubShapes.Count <= 10)
 		{
 			AABox bounds = new AABox();
-			foreach (SubShape shape in mSubShapes)
+			// Port: iterates the list storage by reference, so there is no struct copy and no version check per sub shape
+			foreach (ref readonly SubShape shape in CollectionsMarshal.AsSpan(mSubShapes))
 			{
 				Mat44 transform = inCenterOfMassTransform * shape.GetLocalTransformNoScale(inScale);
 				bounds.Encapsulate(shape.mShape.GetWorldSpaceBounds(transform, shape.TransformScale(inScale)));

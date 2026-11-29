@@ -507,6 +507,8 @@ public class ContactConstraintManager : IDisposable
 
 		ref Body bodies = ref GetBodiesBase();
 		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
+		var dispatch_table = WarmStartVelocityConstraints_table;
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
@@ -524,7 +526,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 			MotionProperties motion_properties1 = body1.GetMotionPropertiesUnchecked();
 			MotionProperties motion_properties2 = body2.GetMotionPropertiesUnchecked();
-			WarmStartVelocityConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, motion_properties1, motion_properties2, inWarmStartImpulseRatio);
+			dispatch_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, motion_properties1, motion_properties2, inWarmStartImpulseRatio);
 
 			// Call callbacks
 			if (body1.IsDynamic())
@@ -594,6 +596,8 @@ public class ContactConstraintManager : IDisposable
 
 		ref Body bodies = ref GetBodiesBase();
 		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
+		var dispatch_table = SolveVelocityConstraints_table;
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
@@ -609,7 +613,7 @@ public class ContactConstraintManager : IDisposable
 			// Dispatch to the correct templated form
 			Body body1 = Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex());
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
-			any_impulse_applied |= SolveVelocityConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
+			any_impulse_applied |= dispatch_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
@@ -643,6 +647,8 @@ public class ContactConstraintManager : IDisposable
 		// Copy back total applied impulse to cache for the next frame
 		ref Body bodies = ref GetBodiesBase();
 		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
+		var dispatch_table = StoreAppliedImpulses_table;
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
@@ -656,7 +662,7 @@ public class ContactConstraintManager : IDisposable
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			StoreAppliedImpulses_table[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref mCache[mWriteCache]);
+			dispatch_table[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref mCache[mWriteCache]);
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
@@ -704,6 +710,8 @@ public class ContactConstraintManager : IDisposable
 
 		ref Body bodies = ref GetBodiesBase();
 		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
+		var dispatch_table = SolvePositionConstraints_table;
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
@@ -721,7 +729,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 
 			// Dispatch to the correct templated form
-			any_impulse_applied |= SolvePositionConstraints_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, mCache[mWriteCache]);
+			any_impulse_applied |= dispatch_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, mCache[mWriteCache]);
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
@@ -2149,7 +2157,7 @@ public class ContactConstraintManager : IDisposable
 				{
 					MotionProperties mp1 = inBody1.GetMotionPropertiesUnchecked();
 					constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
-					inv_i1 = settings.mInvInertiaScale1 * mp1.GetInverseInertiaForRotation(rotation1);
+					inv_i1 = mp1.GetScaledInverseInertiaForRotation(rotation1, settings.mInvInertiaScale1);
 				}
 				else
 				{
@@ -2162,7 +2170,7 @@ public class ContactConstraintManager : IDisposable
 				{
 					MotionProperties mp2 = inBody2.GetMotionPropertiesUnchecked();
 					constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
-					inv_i2 = settings.mInvInertiaScale2 * mp2.GetInverseInertiaForRotation(rotation2);
+					inv_i2 = mp2.GetScaledInverseInertiaForRotation(rotation2, settings.mInvInertiaScale2);
 				}
 				else
 				{
@@ -2345,7 +2353,7 @@ public class ContactConstraintManager : IDisposable
 			{
 				MotionProperties mp1 = inBody1.GetMotionPropertiesUnchecked();
 				constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
-				inv_i1 = settings.mInvInertiaScale1 * mp1.GetInverseInertiaForRotation(inverse_transform_body1.Transposed3x3());
+				inv_i1 = mp1.GetScaledInverseInertiaForRotation(inverse_transform_body1.Transposed3x3(), settings.mInvInertiaScale1);
 			}
 			else
 			{
@@ -2358,7 +2366,7 @@ public class ContactConstraintManager : IDisposable
 			{
 				MotionProperties mp2 = inBody2.GetMotionPropertiesUnchecked();
 				constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
-				inv_i2 = settings.mInvInertiaScale2 * mp2.GetInverseInertiaForRotation(inverse_transform_body2.Transposed3x3());
+				inv_i2 = mp2.GetScaledInverseInertiaForRotation(inverse_transform_body2.Transposed3x3(), settings.mInvInertiaScale2);
 			}
 			else
 			{
@@ -2709,13 +2717,13 @@ public class ContactConstraintManager : IDisposable
 				// Calculate scaled inertia
 				Mat44 inv_i1;
 				if (Type1.Value == EMotionType.Dynamic)
-					inv_i1 = constraint.mInvInertiaScale1 * ioBody1.GetMotionPropertiesUnchecked().GetInverseInertiaForRotation(rotation1);
+					inv_i1 = ioBody1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation1, constraint.mInvInertiaScale1);
 				else
 					inv_i1 = Mat44.sZero();
 
 				Mat44 inv_i2;
 				if (Type2.Value == EMotionType.Dynamic)
-					inv_i2 = constraint.mInvInertiaScale2 * ioBody2.GetMotionPropertiesUnchecked().GetInverseInertiaForRotation(rotation2);
+					inv_i2 = ioBody2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation2, constraint.mInvInertiaScale2);
 				else
 					inv_i2 = Mat44.sZero();
 
