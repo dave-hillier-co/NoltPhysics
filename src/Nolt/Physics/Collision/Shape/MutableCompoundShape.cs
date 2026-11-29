@@ -1063,24 +1063,22 @@ public sealed class MutableCompoundShape : CompoundShape
 		public Shape mShape1;
 		public Vec3 mScale1;
 		public Vec3 mScale2;
-		public Mat44 mTransform1;
-		public Mat44 mTransform2;
-		public AABox mBoundsOf1InSpaceOf2 = new AABox();
+		// Port: referenced rather than copied, the caller assigns them (a by value Mat44 parameter cannot be captured by Init)
+		public ref readonly Mat44 mTransform1;
+		public ref readonly Mat44 mTransform2;
+		public AABox mBoundsOf1InSpaceOf2;
 		public SubShapeIDCreator mSubShapeIDCreator1;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		public uint mSubShapeBits;
 		public ShapeFilter mShapeFilter;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public sCollideShapeVsCompound_Visitor(Shape inShape1, MutableCompoundShape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public void Init(Shape inShape1, MutableCompoundShape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 		{
-			mCollideShapeSettings = ref inCollideShapeSettings;
 			mCollector = ioCollector;
 			mShape1 = inShape1;
 			mScale1 = inScale1;
 			mScale2 = inScale2;
-			mTransform1 = inCenterOfMassTransform1;
-			mTransform2 = inCenterOfMassTransform2;
 			mSubShapeIDCreator1 = inSubShapeIDCreator1;
 			mSubShapeIDCreator2 = inSubShapeIDCreator2;
 			mSubShapeBits = inShape2.GetSubShapeIDBits();
@@ -1304,7 +1302,12 @@ public sealed class MutableCompoundShape : CompoundShape
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.MutableCompound);
 		MutableCompoundShape shape2 = JPH.sStaticCast<MutableCompoundShape>(inShape2);
 
-		sCollideShapeVsCompound_Visitor visitor = new sCollideShapeVsCompound_Visitor(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
+		scoped sCollideShapeVsCompound_Visitor visitor = default;
+		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
+		visitor.mTransform1 = ref inCenterOfMassTransform1;
+		visitor.mTransform2 = ref inCenterOfMassTransform2;
+		visitor.Init(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 		shape2.WalkSubShapes<sCollideShapeVsCompound_Visitor, UVec4>(ref visitor);
 	}
 
