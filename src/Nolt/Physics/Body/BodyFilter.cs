@@ -108,6 +108,13 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 		mFilter = inFilter;
 	}
 
+	// Port: sets the filter up again, for a caller that keeps one instead of constructing it per query (the source constructs it on the stack)
+	public void Init(BodyID inBodyID, BodyFilter inFilter)
+	{
+		mBodyID = inBodyID;
+		mFilter = inFilter;
+	}
+
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>

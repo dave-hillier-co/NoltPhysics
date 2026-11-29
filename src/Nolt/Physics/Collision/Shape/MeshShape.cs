@@ -1537,7 +1537,7 @@ public sealed class MeshShape : Shape
 			bool triangle_degenerate = triangle_normal.IsNearZero();
 			Vec3 penetration_axis = triangle_degenerate ? Vec3.sAxisY() : -triangle_normal;
 			Vec3 point1, point2;
-			EPAPenetrationDepth pen_depth = new EPAPenetrationDepth();
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth pen_depth); pen_depth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 			EPAPenetrationDepth.EStatus status;
 
 			// Get the support function
@@ -2059,7 +2059,7 @@ public sealed class MeshShape : Shape
 				mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
 			}
 
-			EPAPenetrationDepth epa = new EPAPenetrationDepth();
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 			float fraction = mCollector.GetEarlyOutFraction();
 			Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
 			if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, ref mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal))

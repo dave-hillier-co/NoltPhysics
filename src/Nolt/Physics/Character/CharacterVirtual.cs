@@ -519,7 +519,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 		AABox bounds1 = shape1.GetWorldSpaceBounds(transform1, Vec3.sOne());
 
 		// Iterate over all characters
-		foreach (CharacterVirtual c in mCharacters)
+		foreach (CharacterVirtual c in CollectionsMarshal.AsSpan(mCharacters)) // Port: a span, the list's enumerator is a call per element
 			if (c != inCharacter
 				&& !ioCollector.ShouldEarlyOut())
 			{
@@ -570,7 +570,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 		ShapeCastSettings cast_settings = inShapeCastSettings;
 
 		// Iterate over all characters
-		foreach (CharacterVirtual c in mCharacters)
+		foreach (CharacterVirtual c in CollectionsMarshal.AsSpan(mCharacters)) // Port: a span, the list's enumerator is a call per element
 			if (c != inCharacter
 				&& !ioCollector.ShouldEarlyOut())
 			{
@@ -1042,7 +1042,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			// Move up. Note that we used ValidateMovement here so that we ignore initial collisions and character padding on the sides while moving up. This makes moving up a bit easier.
 			Vec3 up = inStepUp;
 			CharacterContact contact = new CharacterContact();
-			List<CharacterContactKey> dummy_ignored_contacts = new List<CharacterContactKey>();
+			List<CharacterContactKey> dummy_ignored_contacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
 			if (ValidateMovement(mPosition, up, out contact, dummy_ignored_contacts, inBroadPhaseLayerFilter, inObjectLayerFilter, inBodyFilter, inShapeFilter))
 			{
 				if (contact.mFraction < 1.0e-6f)
@@ -1216,7 +1216,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		{
 			// Try to find the floor
 			CharacterContact contact = new CharacterContact();
-			List<CharacterContactKey> dummy_ignored_contacts = new List<CharacterContactKey>();
+			List<CharacterContactKey> dummy_ignored_contacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
 			if (!GetFirstContactForSweep(mPosition, inStepDown, out contact, dummy_ignored_contacts, inBroadPhaseLayerFilter, inObjectLayerFilter, inBodyFilter, inShapeFilter))
 				return false; // If no floor found, don't update our position
 
@@ -1641,6 +1641,39 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		return HasCollidedWith(inCharacter.GetID());
 	}
 
+	// Port: the source passes lambdas as the template argument of the sort; the comparer is a struct so the sort is specialised for it (a lambda here is a delegate call per comparison, and one that captures allocates)
+	private readonly struct ContactOrderingLess : ILess<CharacterContact>
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public bool Invoke(CharacterContact inLHS, CharacterContact inRHS) { return new ContactOrderingPredicate().Invoke(inLHS, inRHS); }
+	}
+
+	// Port: the lambda of SolveConstraints' sort as a struct comparer, see ContactOrderingLess
+	private readonly ref struct ConstraintTimeOfImpactLess : ILess<int>
+	{
+		private readonly ReadOnlySpan<Constraint> mConstraints;
+
+		public ConstraintTimeOfImpactLess(List<Constraint> inConstraints) { mConstraints = CollectionsMarshal.AsSpan(inConstraints); }
+
+		public bool Invoke(int inLHS, int inRHS)
+		{
+			Constraint lhs = mConstraints[inLHS];
+			Constraint rhs = mConstraints[inRHS];
+
+			// If both constraints hit at t = 0 then order the one that will push the character furthest first
+			// Note that because we add velocity to penetrating contacts, this will also resolve contacts that penetrate the most
+			if (lhs.mTOI <= 0.0f && rhs.mTOI <= 0.0f)
+				return lhs.mProjectedVelocity > rhs.mProjectedVelocity;
+
+			// Then sort on time of impact
+			if (lhs.mTOI != rhs.mTOI)
+				return lhs.mTOI < rhs.mTOI;
+
+			// As a tie breaker sort static first so it has the most influence
+			return lhs.mContact.mMotionTypeB > rhs.mContact.mMotionTypeB;
+		}
+	}
+
 	// Sorting predicate for making contact order deterministic
 	private struct ContactOrderingPredicate
 	{
@@ -1699,6 +1732,16 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		public ContactCollector(PhysicsSystem inSystem, CharacterVirtual inCharacter, uint inMaxHits, float inHitReductionCosMaxAngle, Vec3Arg inUp, RVec3Arg inBaseOffset, List<CharacterContact> outContacts)
 		{
+			Init(inSystem, inCharacter, inMaxHits, inHitReductionCosMaxAngle, inUp, inBaseOffset, outContacts);
+		}
+
+		// Port: the collector is a stack object in the source; the character keeps one and sets it up again per query instead of allocating (see GetContactsAtPosition)
+		public void Init(PhysicsSystem inSystem, CharacterVirtual inCharacter, uint inMaxHits, float inHitReductionCosMaxAngle, Vec3Arg inUp, RVec3Arg inBaseOffset, List<CharacterContact> outContacts)
+		{
+			Reset();
+			SetContext(new TransformedShape());
+			mOtherCharacter = null;
+			mMaxHitsExceeded = false;
 			mBaseOffset = inBaseOffset;
 			mUp = inUp;
 			mSystem = inSystem;
@@ -1778,7 +1821,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// Create contact with other character
 				mContacts.Add(new CharacterContact());
 				ref CharacterContact contact = ref CollectionsMarshal.AsSpan(mContacts)[^1];
-				sFillCharacterContactProperties(ref contact, mOtherCharacter, mBaseOffset, inResult);
+				sFillCharacterContactProperties(ref contact, mOtherCharacter, mBaseOffset, inResult.mContactPointOn2, inResult.mPenetrationAxis, inResult.mPenetrationDepth, inResult.mSubShapeID2);
 				contact.mFraction = 0.0f;
 			}
 			else
@@ -1789,8 +1832,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				{
 					mContacts.Add(new CharacterContact());
 					ref CharacterContact contact = ref CollectionsMarshal.AsSpan(mContacts)[^1];
-					ContactCollector this_collector = this;
-					sFillContactProperties(mCharacter, ref contact, @lock.GetBody(), mUp, mBaseOffset, ref this_collector, inResult);
+					TransformedShape context = GetContext();
+					sFillContactProperties(mCharacter, ref contact, @lock.GetBody(), mUp, mBaseOffset, context, inResult.mContactPointOn2, inResult.mPenetrationAxis, inResult.mPenetrationDepth, inResult.mSubShapeID2, inResult.mBodyID2);
 					contact.mFraction = 0.0f;
 				}
 			}
@@ -1812,6 +1855,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		public ContactCastCollector(PhysicsSystem inSystem, CharacterVirtual inCharacter, Vec3Arg inDisplacement, Vec3Arg inUp, List<CharacterContactKey> inIgnoredContacts, RVec3Arg inBaseOffset, ref CharacterContact outContact, bool IgnoreInitialOverlap)
 		{
+			Init(inSystem, inCharacter, inDisplacement, inUp, inIgnoredContacts, inBaseOffset, ref outContact, IgnoreInitialOverlap);
+		}
+
+		// Port: the collector is a stack object in the source; the character keeps one and sets it up again per query instead of allocating (see ValidateMovement)
+		public void Init(PhysicsSystem inSystem, CharacterVirtual inCharacter, Vec3Arg inDisplacement, Vec3Arg inUp, List<CharacterContactKey> inIgnoredContacts, RVec3Arg inBaseOffset, ref CharacterContact outContact, bool IgnoreInitialOverlap)
+		{
+			Reset();
+			SetContext(new TransformedShape());
+			mOtherCharacter = null;
 			mBaseOffset = inBaseOffset;
 			mDisplacement = inDisplacement;
 			mUp = inUp;
@@ -1835,7 +1887,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				&& inResult.mPenetrationAxis.Dot(mDisplacement) > 0.0f) // Ignore penetrations that we're moving away from
 			{
 				// Test if this contact should be ignored
-				foreach (CharacterContactKey c in mIgnoredContacts)
+				foreach (CharacterContactKey c in CollectionsMarshal.AsSpan(mIgnoredContacts)) // Port: a span, the list's enumerator is a call per element
 					if (c.mBodyB == inResult.mBodyID2 && c.mSubShapeIDB == inResult.mSubShapeID2)
 						return;
 
@@ -1847,7 +1899,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					JPH.Assert(mOtherCharacter != null);
 
 					// Create contact with other character
-					sFillCharacterContactProperties(ref contact, mOtherCharacter, mBaseOffset, inResult);
+					sFillCharacterContactProperties(ref contact, mOtherCharacter, mBaseOffset, inResult.mContactPointOn2, inResult.mPenetrationAxis, inResult.mPenetrationDepth, inResult.mSubShapeID2);
 				}
 				else
 				{
@@ -1862,8 +1914,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 						return;
 
 					// Convert the hit result into a contact
-					ContactCastCollector this_collector = this;
-					sFillContactProperties(mCharacter, ref contact, body, mUp, mBaseOffset, ref this_collector, inResult);
+					TransformedShape context = GetContext();
+					sFillContactProperties(mCharacter, ref contact, body, mUp, mBaseOffset, context, inResult.mContactPointOn2, inResult.mPenetrationAxis, inResult.mPenetrationDepth, inResult.mSubShapeID2, inResult.mBodyID2);
 				}
 
 				contact.mFraction = inResult.mFraction;
@@ -1893,39 +1945,41 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Helper function to convert a Jolt collision result into a contact
-	private static void sFillContactProperties<taCollector>(CharacterVirtual inCharacter, ref CharacterContact outContact, Body inBody, Vec3Arg inUp, RVec3Arg inBaseOffset, ref taCollector inCollector, in CollideShapeResult inResult) where taCollector : ICollectorContext
+	// Port: takes the collector's context instead of the collector (a template parameter in the source), A generic over the collector classes is shared code that calls GetContext through interface dispatch.
+	// The result arrives as the five fields it reads: a ShapeCastResult converts to a CollideShapeResult by copying its two 528-byte faces, a reference to the base class in the source.
+	private static void sFillContactProperties(CharacterVirtual inCharacter, ref CharacterContact outContact, Body inBody, Vec3Arg inUp, RVec3Arg inBaseOffset, in TransformedShape inContext, Vec3Arg inContactPointOn2, Vec3Arg inPenetrationAxis, float inPenetrationDepth, in SubShapeID inSubShapeID2, BodyID inBodyID2)
 	{
 		// Get adjusted body velocity
 		Vec3 linear_velocity, angular_velocity;
 		inCharacter.GetAdjustedBodyVelocity(inBody, out linear_velocity, out angular_velocity);
 
-		outContact.mPosition = inBaseOffset + inResult.mContactPointOn2;
+		outContact.mPosition = inBaseOffset + inContactPointOn2;
 		outContact.mLinearVelocity = linear_velocity + angular_velocity.Cross((Vec3)(outContact.mPosition - inBody.GetCenterOfMassPosition())); // Calculate point velocity
-		outContact.mContactNormal = -inResult.mPenetrationAxis.NormalizedOr(Vec3.sZero());
-		outContact.mSurfaceNormal = inCollector.GetContext().GetWorldSpaceSurfaceNormal(inResult.mSubShapeID2, outContact.mPosition);
+		outContact.mContactNormal = -inPenetrationAxis.NormalizedOr(Vec3.sZero());
+		outContact.mSurfaceNormal = inContext.GetWorldSpaceSurfaceNormal(inSubShapeID2, outContact.mPosition);
 		outContact.mIsBackFacingContact = outContact.mContactNormal.Dot(outContact.mSurfaceNormal) < -0.0174524f; // Allow a 1 degree slop, perpendicular is not backfacing
 		if (outContact.mIsBackFacingContact)
 			outContact.mSurfaceNormal = -outContact.mSurfaceNormal; // Flip surface normal if we're hitting a back face
 		if (outContact.mContactNormal.Dot(inUp) > outContact.mSurfaceNormal.Dot(inUp))
 			outContact.mSurfaceNormal = outContact.mContactNormal; // Replace surface normal with contact normal if the contact normal is pointing more upwards
-		outContact.mDistance = -inResult.mPenetrationDepth;
-		outContact.mBodyB = inResult.mBodyID2;
-		outContact.mSubShapeIDB = inResult.mSubShapeID2;
+		outContact.mDistance = -inPenetrationDepth;
+		outContact.mBodyB = inBodyID2;
+		outContact.mSubShapeIDB = inSubShapeID2;
 		outContact.mMotionTypeB = inBody.GetMotionType();
 		outContact.mIsSensorB = inBody.IsSensor();
 		outContact.mUserData = inBody.GetUserData();
-		outContact.mMaterial = inCollector.GetContext().GetMaterial(inResult.mSubShapeID2);
+		outContact.mMaterial = inContext.GetMaterial(inSubShapeID2);
 	}
 
-	private static void sFillCharacterContactProperties(ref CharacterContact outContact, CharacterVirtual inOtherCharacter, RVec3Arg inBaseOffset, in CollideShapeResult inResult)
+	private static void sFillCharacterContactProperties(ref CharacterContact outContact, CharacterVirtual inOtherCharacter, RVec3Arg inBaseOffset, Vec3Arg inContactPointOn2, Vec3Arg inPenetrationAxis, float inPenetrationDepth, in SubShapeID inSubShapeID2)
 	{
-		outContact.mPosition = inBaseOffset + inResult.mContactPointOn2;
+		outContact.mPosition = inBaseOffset + inContactPointOn2;
 		outContact.mLinearVelocity = inOtherCharacter.GetLinearVelocity();
-		outContact.mSurfaceNormal = outContact.mContactNormal = -inResult.mPenetrationAxis.NormalizedOr(Vec3.sZero());
-		outContact.mDistance = -inResult.mPenetrationDepth;
+		outContact.mSurfaceNormal = outContact.mContactNormal = -inPenetrationAxis.NormalizedOr(Vec3.sZero());
+		outContact.mDistance = -inPenetrationDepth;
 		outContact.mCharacterIDB = inOtherCharacter.GetID();
 		outContact.mCharacterB = inOtherCharacter;
-		outContact.mSubShapeIDB = inResult.mSubShapeID2;
+		outContact.mSubShapeIDB = inSubShapeID2;
 		outContact.mMotionTypeB = EMotionType.Kinematic; // Other character is kinematic, we can't directly move it
 		outContact.mIsSensorB = false;
 		outContact.mUserData = inOtherCharacter.GetUserData();
@@ -2064,6 +2118,40 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private List<CharacterContact>? mScratchContacts;
 	private List<CharacterContactKey>? mScratchIgnoredContacts;
 	private List<Constraint>? mScratchConstraints;
+	private readonly List<CharacterContactKey> mDummyIgnoredContacts = new List<CharacterContactKey>();
+	private IgnoreSingleBodyFilterChained? mScratchBodyFilter;
+	private ContactCollector? mScratchContactCollector;
+	private ContactCastCollector? mScratchCastCollector;
+
+	// Port: the body filter of a query is a stack object in the source; rented from the character instead of allocated per query, returned by the caller once the query has run
+	private IgnoreSingleBodyFilterChained RentBodyFilter(BodyFilter inBodyFilter)
+	{
+		IgnoreSingleBodyFilterChained filter = mScratchBodyFilter;
+		mScratchBodyFilter = null;
+		if (filter == null)
+			return new IgnoreSingleBodyFilterChained(mInnerBodyID, inBodyFilter);
+		filter.Init(mInnerBodyID, inBodyFilter);
+		return filter;
+	}
+
+	// Port: see RentBodyFilter
+	private ContactCastCollector RentCastCollector(Vec3Arg inDisplacement, List<CharacterContactKey> inIgnoredContacts, RVec3Arg inBaseOffset, ref CharacterContact outContact, bool IgnoreInitialOverlap)
+	{
+		ContactCastCollector collector = mScratchCastCollector;
+		mScratchCastCollector = null;
+		if (collector == null)
+			return new ContactCastCollector(mSystem, this, inDisplacement, mUp, inIgnoredContacts, inBaseOffset, ref outContact, IgnoreInitialOverlap);
+		collector.Init(mSystem, this, inDisplacement, mUp, inIgnoredContacts, inBaseOffset, ref outContact, IgnoreInitialOverlap);
+		return collector;
+	}
+
+	// Port: see RentBodyFilter
+	private void ReturnCastScratch(IgnoreSingleBodyFilterChained inBodyFilter, ContactCastCollector inCollector)
+	{
+		inCollector.mIgnoredContacts = null; // The scratch collector does not hold on to the caller's list
+		mScratchBodyFilter = inBodyFilter;
+		mScratchCastCollector = inCollector;
+	}
 
 	// Ask the callback if inContact is a valid contact point
 	private bool ValidateContact(in CharacterContact inContact)
@@ -2120,18 +2208,27 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outContacts.Clear();
 
 		// Body filter
-		IgnoreSingleBodyFilterChained body_filter = new IgnoreSingleBodyFilterChained(mInnerBodyID, inBodyFilter);
+		// Port: the filter and collector are stack objects in the source, rented from the character here so a query does not allocate them
+		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(inBodyFilter);
 
 		// Collide shape
-		ContactCollector collector = new ContactCollector(mSystem, this, mMaxNumHits, mHitReductionCosMaxAngle, mUp, mPosition, outContacts);
+		ContactCollector collector = mScratchContactCollector;
+		mScratchContactCollector = null;
+		if (collector != null)
+			collector.Init(mSystem, this, mMaxNumHits, mHitReductionCosMaxAngle, mUp, mPosition, outContacts);
+		else
+			collector = new ContactCollector(mSystem, this, mMaxNumHits, mHitReductionCosMaxAngle, mUp, mPosition, outContacts);
 		CheckCollision(inPosition, mRotation, inMovementDirection, mPredictiveContactDistance, inShape, mPosition, collector, inBroadPhaseLayerFilter, inObjectLayerFilter, body_filter, inShapeFilter);
+		mScratchBodyFilter = body_filter;
 
 		// The broadphase bounding boxes will not be deterministic, which means that the order in which the contacts are received by the collector is not deterministic.
 		// Therefore we need to sort the contacts to preserve determinism. Note that currently this will fail if we exceed mMaxNumHits hits.
-		QuickSort(CollectionsMarshal.AsSpan(outContacts), 0, outContacts.Count, (inLHS, inRHS) => new ContactOrderingPredicate().Invoke(inLHS, inRHS));
+		QuickSort(CollectionsMarshal.AsSpan(outContacts), 0, outContacts.Count, new ContactOrderingLess());
 
 		// Flag if we exceeded the max number of hits
 		mMaxHitsExceeded = collector.mMaxHitsExceeded;
+		collector.mContacts = null; // Port: the scratch collector does not hold on to the caller's list
+		mScratchContactCollector = collector;
 
 		// Reduce distance to contact by padding to ensure we stay away from the object by a little margin
 		// (this will make collision detection cheaper - especially for sweep tests as they won't hit the surface if we're properly sliding)
@@ -2231,6 +2328,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// Use the constraints to solve the displacement of the character. This will slide the character on the planes around the origin for as far as possible.
+	[SkipLocalsInit] // Port: the stack buffers below are not zeroed, Resize clears what it hands out and the other locals are assigned before use
 	private void SolveConstraints(Vec3Arg inVelocity, float inDeltaTime, float inTimeRemaining, List<Constraint> ioConstraints, List<CharacterContactKey> ioIgnoredContacts, out float outTimeSimulated, out Vec3 outDisplacement, TempAllocator inAllocator
 #if JPH_DEBUG_RENDERER
 		, bool inDrawConstraints = false
@@ -2246,8 +2344,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Create array that holds the constraints in order of time of impact (sort will happen later)
-		using var sorted_constraints = new LocalList<int>();
-		sorted_constraints.Resize(ioConstraints.Count);
+		// Port: starts on the stack (the source's temp allocator is a bump allocator); a pool-backed list costs a thread-local pool rent and return per call
+		using var sorted_constraints = new LocalList<int>(stackalloc int[128]);
+		sorted_constraints.ResizeUninitialized(ioConstraints.Count); // Every element is written below
 		for (size_t index = 0; index < (size_t)sorted_constraints.Count; index++)
 			sorted_constraints[(int)index] = (int)index;
 
@@ -2262,7 +2361,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outTimeSimulated = 0.0f;
 
 		// These are the contacts that we hit previously without moving a significant distance
-		using var previous_contacts = new LocalList<int>();
+		using var previous_contacts = new LocalList<int>(stackalloc int[32]);
 		previous_contacts.Resize((int)mMaxConstraintIterations);
 		int num_previous_contacts = 0;
 
@@ -2270,7 +2369,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		for (uint iteration = 0; iteration < mMaxConstraintIterations; iteration++)
 		{
 			// Calculate time of impact for all constraints
-			foreach (Constraint c in ioConstraints)
+			foreach (Constraint c in CollectionsMarshal.AsSpan(ioConstraints)) // Port: a span, the list's enumerator is a call per element
 			{
 				// Project velocity on plane direction
 				c.mProjectedVelocity = c.mPlane.GetNormal().Dot(c.mLinearVelocity - velocity);
@@ -2297,19 +2396,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 			// Sort constraints on proximity
-			QuickSort(sorted_constraints.AsSpan(), 0, sorted_constraints.Count, (int inLHS, int inRHS) => {
-					// If both constraints hit at t = 0 then order the one that will push the character furthest first
-					// Note that because we add velocity to penetrating contacts, this will also resolve contacts that penetrate the most
-					if (ioConstraints[inLHS].mTOI <= 0.0f && ioConstraints[inRHS].mTOI <= 0.0f)
-						return ioConstraints[inLHS].mProjectedVelocity > ioConstraints[inRHS].mProjectedVelocity;
-
-					// Then sort on time of impact
-					if (ioConstraints[inLHS].mTOI != ioConstraints[inRHS].mTOI)
-						return ioConstraints[inLHS].mTOI < ioConstraints[inRHS].mTOI;
-
-					// As a tie breaker sort static first so it has the most influence
-					return ioConstraints[inLHS].mContact.mMotionTypeB > ioConstraints[inRHS].mContact.mMotionTypeB;
-				});
+			QuickSort(sorted_constraints.AsSpan(), 0, sorted_constraints.Count, new ConstraintTimeOfImpactLess(ioConstraints));
 
 			// Find the first valid constraint
 			int constraint = -1;
@@ -2615,7 +2702,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				ConvexShape.Support support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, inScale);
 
 				// Cast the shape against the polygon
-				GJKClosestPoint gjk = new GJKClosestPoint();
+				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 				return gjk.CastShape(inStart, inDisplacement, cDefaultCollisionTolerance, ref support, ref inPolygon, ref ioFraction);
 			}
 			finally
@@ -2675,13 +2762,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		float character_padding_fraction = mCharacterPadding / Sqrt(displacement_len_sq);
 
 		// Body filter
-		IgnoreSingleBodyFilterChained body_filter = new IgnoreSingleBodyFilterChained(mInnerBodyID, inBodyFilter);
+		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(inBodyFilter);
 
 		// Cast shape
 		CharacterContact contact = new CharacterContact();
 		contact.mFraction = 1.0f + character_padding_fraction;
 		RVec3 base_offset = start.GetTranslation();
-		ContactCastCollector collector = new ContactCastCollector(mSystem, this, inDisplacement, mUp, inIgnoredContacts, base_offset, ref contact, true);
+		ContactCastCollector collector = RentCastCollector(inDisplacement, inIgnoredContacts, base_offset, ref contact, true);
 		collector.ResetEarlyOutFraction(contact.mFraction);
 		RShapeCast shape_cast = new RShapeCast(mShape, Vec3.sOne(), start, inDisplacement);
 		mSystem.GetNarrowPhaseQuery().CastShape(shape_cast, settings, base_offset, collector, inBroadPhaseLayerFilter, inObjectLayerFilter, body_filter, inShapeFilter);
@@ -2694,6 +2781,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		contact = collector.mContact;
+		ReturnCastScratch(body_filter, collector);
 
 		if (contact.mBodyB.IsInvalid() && contact.mCharacterIDB.IsInvalid())
 			return false;
@@ -2768,13 +2856,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		settings.mReturnDeepestPoint = false;
 
 		// Body filter
-		IgnoreSingleBodyFilterChained body_filter = new IgnoreSingleBodyFilterChained(mInnerBodyID, inBodyFilter);
+		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(inBodyFilter);
 
 		// Cast shape
 		CharacterContact contact = new CharacterContact();
 		contact.mFraction = 1.0f + FLT_MIN;
 		RVec3 base_offset = start.GetTranslation();
-		ContactCastCollector collector = new ContactCastCollector(mSystem, this, inDisplacement, mUp, inIgnoredContacts, base_offset, ref contact, false);
+		ContactCastCollector collector = RentCastCollector(inDisplacement, inIgnoredContacts, base_offset, ref contact, false);
 		RShapeCast shape_cast = new RShapeCast(mShape, Vec3.sOne(), start, inDisplacement);
 		mSystem.GetNarrowPhaseQuery().CastShape(shape_cast, settings, base_offset, collector, inBroadPhaseLayerFilter, inObjectLayerFilter, body_filter, inShapeFilter);
 
@@ -2786,6 +2874,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		contact = collector.mContact;
+		ReturnCastScratch(body_filter, collector);
 
 		if (contact.mBodyB.IsInvalid() && contact.mCharacterIDB.IsInvalid())
 			return false;

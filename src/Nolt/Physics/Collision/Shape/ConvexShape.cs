@@ -93,7 +93,7 @@ public abstract class ConvexShape : Shape
 			Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
 
 			// Cast ray
-			GJKClosestPoint gjk = new GJKClosestPoint();
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 			if (gjk.CastRay(inRay.mOrigin, inRay.mDirection, cDefaultCollisionTolerance, ref support, ref ioHit.mFraction))
 			{
 				ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
@@ -175,7 +175,7 @@ public abstract class ConvexShape : Shape
 				PointConvexSupport point = new PointConvexSupport { mPoint = inPoint };
 
 				// Test intersection
-				GJKClosestPoint gjk = new GJKClosestPoint();
+				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 				Vec3 v = inPoint;
 				if (gjk.Intersects(ref support, ref point, cDefaultCollisionTolerance, ref v))
 					ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = inSubShapeIDCreator.GetID() });
@@ -723,7 +723,7 @@ public abstract class ConvexShape : Shape
 			penetration_axis = Vec3.sAxisX();
 
 		Vec3 point1, point2;
-		EPAPenetrationDepth pen_depth = new EPAPenetrationDepth();
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth pen_depth); pen_depth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		EPAPenetrationDepth.EStatus status;
 
 		// Scope to limit lifetime of SupportBuffer
@@ -852,7 +852,7 @@ public abstract class ConvexShape : Shape
 			Support target_support = shape.GetSupportFunction(support_mode, ref target_buffer, inScale);
 
 			// Do a raycast against the result
-			EPAPenetrationDepth epa = new EPAPenetrationDepth();
+			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 			float fraction = ioCollector.GetEarlyOutFraction();
 			Vec3 contact_point_a = new Vec3(), contact_point_b = new Vec3(), contact_normal = new Vec3();
 			if (epa.CastShape(inShapeCast.mCenterOfMassStart, inShapeCast.mDirection, inShapeCastSettings.mCollisionTolerance, inShapeCastSettings.mPenetrationTolerance, ref cast_support, ref target_support, cast_support.GetConvexRadius() + inShapeCastSettings.mExtraConvexRadius, target_support.GetConvexRadius(), inShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal)

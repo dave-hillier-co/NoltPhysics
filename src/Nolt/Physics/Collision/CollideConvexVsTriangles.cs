@@ -92,7 +92,7 @@ public struct CollideConvexVsTriangles
 		bool triangle_degenerate = triangle_normal.IsNearZero();
 		Vec3 penetration_axis = triangle_degenerate ? Vec3.sAxisY() : -triangle_normal;
 		Vec3 point1, point2;
-		EPAPenetrationDepth pen_depth = new EPAPenetrationDepth();
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth pen_depth); pen_depth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		EPAPenetrationDepth.EStatus status;
 
 		// Get the support function

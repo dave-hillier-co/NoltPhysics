@@ -32,6 +32,16 @@ public struct EPAPenetrationDepth
 {
 	public EPAPenetrationDepth() { }
 
+	// Port: the state of the constructor without zeroing the GJK simplex arrays, which the source leaves uninitialised (every GJK entry point resets mNumPoints before reading them). For a struct made with Unsafe.SkipInit.
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	public void Init()
+	{
+		mGJK.Init();
+#if JPH_ENABLE_ASSERTS
+		mGJKTolerance = 0.0f;
+#endif // JPH_ENABLE_ASSERTS
+	}
+
 	// Typedefs
 	private const int cMaxPoints = EPAConvexHullBuilder.cMaxPoints;
 	private const int cMaxPointsToIncludeOriginInHull = 32;
