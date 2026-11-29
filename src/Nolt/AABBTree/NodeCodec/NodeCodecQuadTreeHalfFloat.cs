@@ -354,15 +354,15 @@ public struct NodeCodecQuadTreeHalfFloat
 					// Unpack bounds
 					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node));
 					Vec4 bounds_minx = HalfFloatConversion.ToFloat(bounds_minxy);
-					Vec4 bounds_miny = HalfFloatConversion.ToFloat(bounds_minxy.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+					Vec4 bounds_miny = HalfFloatConversion.ToFloatUpper(bounds_minxy);
 
 					UVec4 bounds_minzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(16)));
 					Vec4 bounds_minz = HalfFloatConversion.ToFloat(bounds_minzmaxx);
-					Vec4 bounds_maxx = HalfFloatConversion.ToFloat(bounds_minzmaxx.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+					Vec4 bounds_maxx = HalfFloatConversion.ToFloatUpper(bounds_minzmaxx);
 
 					UVec4 bounds_maxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(32)));
 					Vec4 bounds_maxy = HalfFloatConversion.ToFloat(bounds_maxyz);
-					Vec4 bounds_maxz = HalfFloatConversion.ToFloat(bounds_maxyz.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+					Vec4 bounds_maxz = HalfFloatConversion.ToFloatUpper(bounds_maxyz);
 
 					// Load properties for 4 children
 					UVec4 properties = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));

@@ -3191,6 +3191,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Process narrow phase for a single body pair
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private unsafe void ProcessBodyPair(ContactConstraintManager.ContactAllocator ioContactAllocator, in BodyPair inBodyPair, ProcessBodyPair_State ioState)
 	{
 		// Fetch body pair
