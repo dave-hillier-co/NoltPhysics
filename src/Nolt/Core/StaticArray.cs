@@ -182,14 +182,16 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public void push_back(in T inElement)
 	{
 		Assert(mSize < Capacity);
-		All[(int)mSize++] = inElement;
+		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
 	}
 
 	/// <summary>Construct element at the back of the array: the value is constructed at the call site</summary>
 	public void emplace_back(T inElement)
 	{
 		Assert(mSize < Capacity);
-		All[(int)mSize++] = inElement;
+		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
 	}
 
 	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
@@ -305,7 +307,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		get
 		{
 			Assert(inIdx < mSize);
-			return ref All[(int)inIdx];
+			// Perf: the source's operator[] is unchecked (an assert only); no span bounds check or throw path
+			return ref Unsafe.Add(ref GetStorageReference(), (int)inIdx);
 		}
 	}
 
@@ -315,7 +318,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		get
 		{
 			Assert((uint)inIdx < mSize);
-			return ref All[inIdx];
+			return ref Unsafe.Add(ref GetStorageReference(), inIdx);
 		}
 	}
 
@@ -400,7 +403,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public void Add(T inElement)
 	{
 		Assert(mSize < Capacity);
-		All[(int)mSize++] = inElement;
+		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
 	}
 
 	/// <summary>Set length to zero (IList: same as clear())</summary>
@@ -583,6 +587,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		Assert((uint)inIndex < mSize);
 		All[inIndex] = (T)inValue!;
+	}
+
+	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes mSize once (the source's pointer into the buffer); unchecked</summary>
+	[UnscopedRef]
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	internal readonly ref T GetStorageReference()
+	{
+		return ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements));
 	}
 
 	// Perf: the elements are the first bytes of the storage, whose size is the capacity: no copy, no virtual call, TStorage.Capacity is a JIT time constant.

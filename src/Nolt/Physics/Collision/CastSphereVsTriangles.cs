@@ -46,6 +46,7 @@ public struct CastSphereVsTriangles
 	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 	{
 		// Scale triangle and make it relative to the start of the cast
@@ -193,6 +194,7 @@ public struct CastSphereVsTriangles
 		mCollector.AddHit(result);
 	}
 
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private void AddHitWithActiveEdgeDetection(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, bool inBackFacing, Vec3Arg inTriangleNormal, uint8 inActiveEdges, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
 	{
 		// Check if we have enabled active edge detection

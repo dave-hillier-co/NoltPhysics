@@ -689,6 +689,7 @@ public sealed class MeshShape : Shape
 	}
 
 	// See Shape::CastRay
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
 		// Test shape filter
@@ -1494,6 +1495,7 @@ public sealed class MeshShape : Shape
 		/// </summary>
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
+		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Port: only the early outs (transform, back face, bounds) are inlined into the caller's triangle loop, the narrow phase is CollideTriangle
 		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 		{
 			// Scale triangle and transform it to the space of 1
@@ -1517,6 +1519,14 @@ public sealed class MeshShape : Shape
 			if (!triangle_bbox.Overlaps(mBoundsOf1))
 				return;
 
+			CollideTriangle(v0, v1, v2, triangle_normal, back_facing, inActiveEdges, inSubShapeID2);
+		}
+
+		/// <summary>Port: the part of Collide after the early outs, split out so that the early outs are inlined into the triangle loop and this part is called only for triangles that pass them</summary>
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		[System.Runtime.CompilerServices.SkipLocalsInit]
+		private void CollideTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, Vec3Arg triangle_normal, bool back_facing, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+		{
 			// Create triangle support function
 			TriangleConvexSupport triangle = new TriangleConvexSupport(v0, v1, v2);
 
@@ -1969,6 +1979,7 @@ public sealed class MeshShape : Shape
 		}
 	}
 
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void sCollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
 	{
 		// Get the shapes
@@ -2019,6 +2030,7 @@ public sealed class MeshShape : Shape
 		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
 		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 		{
 			// Scale triangle
@@ -2239,6 +2251,7 @@ public sealed class MeshShape : Shape
 		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
 		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
 		{
 			// Scale triangle and make it relative to the start of the cast
@@ -2386,6 +2399,7 @@ public sealed class MeshShape : Shape
 			mCollector.AddHit(result);
 		}
 
+		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		private void AddHitWithActiveEdgeDetection(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, bool inBackFacing, Vec3Arg inTriangleNormal, uint8 inActiveEdges, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
 		{
 			// Check if we have enabled active edge detection
@@ -2498,6 +2512,7 @@ public sealed class MeshShape : Shape
 		public mDistanceStack_Array	mDistanceStack;
 	}
 
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void sCastSphereVsMesh(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
