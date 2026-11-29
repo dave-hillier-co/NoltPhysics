@@ -32,6 +32,9 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	public TransformedConvexObject(Mat44Arg inTransform, in ConvexObject inObject)
 	{
 		mTransform = inTransform;
+		// Port: the source's Multiply3x3Transposed transposes the matrix on every call and clang hoists that out of the GJK loop;
+		// RyuJIT does not hoist the shuffles, so the transpose is done once here. Same values, same operations.
+		mTransformTransposed3x3 = inTransform.Transposed3x3();
 		mObject = inObject;
 	}
 
@@ -40,13 +43,18 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	/// </summary>
 	public readonly Vec3 GetSupport(Vec3Arg inDirection)
 	{
-		return mTransform * mObject.GetSupport(mTransform.Multiply3x3Transposed(inDirection));
+		// Port: the object's support is evaluated into a local first so the matrix columns are read after the call rather than
+		// held in registers across it (the source's expression evaluates the matrix first, which costs spills around the call)
+		Vec3 support = mObject.GetSupport(mTransformTransposed3x3.Multiply3x3(inDirection));
+		return mTransform * support;
 	}
 
 	// GetSupportingFace is declared in TransformedConvexObject_GetSupportingFace below: it needs ConvexObject to
 	// implement ISupportingFace, which C# can only require on an extension, not on this member.
 
 	public Mat44 mTransform;
+	// Port: mTransform.Transposed3x3(), see the constructor
+	public Mat44 mTransformTransposed3x3;
 	public ConvexObject mObject;
 }
 
@@ -65,7 +73,7 @@ public static class TransformedConvexObject_GetSupportingFace
 		public void GetSupportingFace<VERTEX_ARRAY>(Vec3Arg inDirection, ref VERTEX_ARRAY outVertices)
 			where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 		{
-			self.mObject.GetSupportingFace(self.mTransform.Multiply3x3Transposed(inDirection), ref outVertices);
+			self.mObject.GetSupportingFace(self.mTransformTransposed3x3.Multiply3x3(inDirection), ref outVertices);
 
 			for (int vIndex = 0; vIndex < outVertices.Count; ++vIndex)
 			{

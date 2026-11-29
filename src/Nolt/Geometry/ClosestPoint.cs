@@ -368,6 +368,8 @@ public static partial class ClosestPoint
 	///	 OriginOutsideOfPlane(inA, inD, inB, inC),
 	///	 OriginOutsideOfPlane(inB, inD, inC, inA)]
 	/// </summary>
+	// Port: the source declares this inline; it has a single caller
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 OriginOutsideOfTetrahedronPlanes(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, Vec3Arg inD)
 	{
 		Vec3 ab = inB - inA;
