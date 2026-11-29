@@ -1354,20 +1354,23 @@ public class StaticCompoundShape : CompoundShape
 	private void WalkTree<Visitor>(ref Visitor ioVisitor, scoped Span<uint> node_stack) where Visitor : IStaticCompoundVisitor, allows ref struct
 	{
 		// Port: the stack is allocated by the caller (uninitialised, as in the source) because a method with stackalloc is never inlined
-		node_stack[0] = 0;
+		// Port: the node stack, node and sub shape accesses below skip bounds checks (the source has none): the indices come from the tree built by this class and are asserted
+		ref uint stack0 = ref MemoryMarshal.GetReference(node_stack);
+		stack0 = 0;
 		int top = 0;
 		do
 		{
 			// Test if the node is valid, the node should rarely be invalid but it is possible when testing
 			// a really large box against the tree that the invalid nodes will intersect with the box
-			uint32 node_properties = node_stack[top];
+			uint32 node_properties = Unsafe.Add(ref stack0, top);
 			if (node_properties != INVALID_NODE)
 			{
 				// Test if node contains triangles
 				bool is_node = (node_properties & IS_SUBSHAPE) == 0;
 				if (is_node)
 				{
-					ref readonly Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)node_properties];
+					JPH.Assert(node_properties < (uint)mNodes.Count);
+					ref readonly Node node = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mNodes)), (int)node_properties);
 
 					// Unpack bounds
 					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
@@ -1390,14 +1393,15 @@ public class StaticCompoundShape : CompoundShape
 
 					// Push them onto the stack
 					JPH.Assert(top + 4 < cStackSize);
-					properties.StoreInt4(node_stack.Slice(top));
+					properties.StoreInt4(MemoryMarshal.CreateSpan(ref Unsafe.Add(ref stack0, top), 4));
 					top += num_results;
 				}
 				else
 				{
 					// Points to a sub shape
 					uint32 sub_shape_idx = node_properties ^ IS_SUBSHAPE;
-					ref readonly SubShape sub_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)sub_shape_idx];
+					JPH.Assert(sub_shape_idx < (uint)mSubShapes.Count);
+					ref readonly SubShape sub_shape = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes)), (int)sub_shape_idx);
 
 					ioVisitor.VisitShape(sub_shape, sub_shape_idx);
 				}

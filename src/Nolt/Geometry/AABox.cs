@@ -283,13 +283,25 @@ public struct AABox : ISupport
 		new_min = new_max = inMatrix.GetTranslation();
 
 		// Now find the extreme points by considering the product of the min and max with each column of inMatrix
-		for (int c = 0; c < 3; ++c)
+		// Port: the loop is unrolled by hand (the compiler spilled mMin and mMax to the stack to index them), same operations in the same order
 		{
-			Vec3 col = inMatrix.GetColumn3((uint)c);
-
-			Vec3 a = col * mMin[(uint)c];
-			Vec3 b = col * mMax[(uint)c];
-
+			Vec3 col = inMatrix.GetColumn3(0);
+			Vec3 a = col * mMin.GetX();
+			Vec3 b = col * mMax.GetX();
+			new_min += Vec3.sMin(a, b);
+			new_max += Vec3.sMax(a, b);
+		}
+		{
+			Vec3 col = inMatrix.GetColumn3(1);
+			Vec3 a = col * mMin.GetY();
+			Vec3 b = col * mMax.GetY();
+			new_min += Vec3.sMin(a, b);
+			new_max += Vec3.sMax(a, b);
+		}
+		{
+			Vec3 col = inMatrix.GetColumn3(2);
+			Vec3 a = col * mMin.GetZ();
+			Vec3 b = col * mMax.GetZ();
 			new_min += Vec3.sMin(a, b);
 			new_max += Vec3.sMax(a, b);
 		}
