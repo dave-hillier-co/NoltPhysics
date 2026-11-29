@@ -1586,7 +1586,12 @@ public class PhysicsSystem : IDisposable
 		TempAllocator temp_allocator = ioContext.mTempAllocator;
 		JPH.Assert(ioStep.mCCDBodies == null);
 		ioStep.mCCDBodiesCapacity = mBodyManager.GetNumActiveCCDBodies();
-		ioStep.mCCDBodies = GC.AllocateUninitializedArray<PhysicsUpdateContext.Step.CCDBody>((int)ioStep.mCCDBodiesCapacity, pinned: true);
+		// Port: the source takes this from the temp allocator. A pinned array lives on the pinned object heap and every allocation of one
+		// drives garbage collections, so the array of the previous step is kept and reused when it is large enough (contents are uninitialised in the source too)
+		PhysicsUpdateContext.Step.CCDBody[]? ccd_bodies = Interlocked.Exchange(ref mCCDBodiesCache, null);
+		if (ccd_bodies == null || ccd_bodies.Length < (int)ioStep.mCCDBodiesCapacity)
+			ccd_bodies = GC.AllocateUninitializedArray<PhysicsUpdateContext.Step.CCDBody>((int)ioStep.mCCDBodiesCapacity, pinned: true);
+		ioStep.mCCDBodies = ccd_bodies;
 
 		// Initialize the mapping table between active body and CCD body
 		JPH.Assert(ioStep.mActiveBodyToCCDBody == null);
@@ -2387,7 +2392,8 @@ public class PhysicsSystem : IDisposable
 		System.Buffers.ArrayPool<int>.Shared.Return(ioStep.mActiveBodyToCCDBody);
 		ioStep.mActiveBodyToCCDBody = null;
 		ioStep.mNumActiveBodyToCCDBody = 0;
-		// temp_allocator.Free(ioStep.mCCDBodies, ioStep.mCCDBodiesCapacity * (uint)sizeof(PhysicsUpdateContext.Step.CCDBody)); (mCCDBodies is a pinned managed array, released by the GC when the reference is cleared)
+		// temp_allocator.Free(ioStep.mCCDBodies, ioStep.mCCDBodiesCapacity * (uint)sizeof(PhysicsUpdateContext.Step.CCDBody)); (mCCDBodies is a pinned managed array, kept for the next step)
+		Volatile.Write(ref mCCDBodiesCache, ioStep.mCCDBodies);
 		ioStep.mCCDBodies = null;
 		ioStep.mCCDBodiesCapacity = 0;
 	}
@@ -3577,6 +3583,9 @@ public class PhysicsSystem : IDisposable
 	/// Will split large islands into smaller groups of bodies that can be processed in parallel
 	/// </summary>
 	private LargeIslandSplitter mLargeIslandSplitter = new LargeIslandSplitter();
+
+	/// <summary>Port: pinned CCD body array of a finished step, reused by the next step (see JobPreIntegrateVelocity)</summary>
+	private PhysicsUpdateContext.Step.CCDBody[]? mCCDBodiesCache;
 
 	/// <summary>
 	/// Mutex protecting mStepListeners

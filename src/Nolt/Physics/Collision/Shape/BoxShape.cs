@@ -154,8 +154,9 @@ public sealed class BoxShape : ConvexShape
 		box.GetSupportingFace(inDirection, ref outVertices);
 
 		// Transform to world space (range-for by reference: assign whole elements, the indexer returns a copy)
-		for (int i = 0; i < outVertices.Count; ++i)
-			outVertices[i] = inCenterOfMassTransform * outVertices[i];
+		// Port: a span over the elements in use, so the loop has no indexer bounds check or throw path
+		foreach (ref Vec3 v in outVertices.AsSpan())
+			v = inCenterOfMassTransform * v;
 	}
 
 	// See ConvexShape::GetSupportFunction

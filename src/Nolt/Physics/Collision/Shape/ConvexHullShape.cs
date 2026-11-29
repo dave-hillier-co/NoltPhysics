@@ -464,22 +464,25 @@ public sealed class ConvexHullShape : ConvexShape
 		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Find the vertex that is closest, the face must contain that vertex
-		// Port: spans over the lists, so the loops below do not go through List<T> indexers and their version checks
-		ReadOnlySpan<Point> points = CollectionsMarshal.AsSpan(mPoints);
-		ReadOnlySpan<Plane> planes = CollectionsMarshal.AsSpan(mPlanes);
-		ReadOnlySpan<uint16> face_idx = CollectionsMarshal.AsSpan(mFaceIdx);
-		ReadOnlySpan<uint8> vertex_idx = CollectionsMarshal.AsSpan(mVertexIdx);
+		// Port: the source indexes raw pointers; these are refs to the first element of each list's backing array (ListData<T>.DataRef: unchecked, no List<T> concurrency checks, no span bounds checks)
+		ref Point points = ref ListData<Point>.DataRef(mPoints);
+		ref Plane planes = ref ListData<Plane>.DataRef(mPlanes);
+		ref uint16 face_idx = ref ListData<uint16>.DataRef(mFaceIdx);
+		ref uint8 vertex_idx = ref ListData<uint8>.DataRef(mVertexIdx);
+		ref Face faces = ref ListData<Face>.DataRef(mFaces);
+		int num_points = mPoints.Count;
 
 		Vec3 neg_support_direction = inScale * inDirection;
-		int support_point = 0;
-		float support_dist = points[support_point].mPosition.Dot(neg_support_direction);
-		for (int p = support_point + 1, p_end = support_point + points.Length; p < p_end; ++p)
+		ref Point support_point = ref points;
+		float support_dist = support_point.mPosition.Dot(neg_support_direction);
+		for (int p = 1; p < num_points; ++p)
 		{
-			float dist = points[p].mPosition.Dot(neg_support_direction);
+			ref Point point = ref Unsafe.Add(ref points, p);
+			float dist = point.mPosition.Dot(neg_support_direction);
 			if (dist < support_dist)
 			{
 				support_dist = dist;
-				support_point = p;
+				support_point = ref point;
 			}
 		}
 
@@ -487,19 +490,20 @@ public sealed class ConvexHullShape : ConvexShape
 		Vec3 inv_scale = inScale.Reciprocal();
 		float best_dot = FLT_MAX;
 		uint16 best_face_idx = 0;
-		for (int f = points[support_point].mFirstFace, f_end = f + points[support_point].mNumFaces; f < f_end; ++f)
+		for (int f = support_point.mFirstFace, f_end = f + support_point.mNumFaces; f < f_end; ++f)
 		{
-			Vec3 plane_normal = inv_scale * planes[face_idx[f]].GetNormal();
+			uint16 face = Unsafe.Add(ref face_idx, f);
+			Vec3 plane_normal = inv_scale * Unsafe.Add(ref planes, face).GetNormal();
 			float dot = plane_normal.Dot(inDirection) / plane_normal.Length();
 			if (dot < best_dot)
 			{
 				best_dot = dot;
-				best_face_idx = face_idx[f];
+				best_face_idx = face;
 			}
 		}
 
 		// Get vertices
-		ref readonly Face best_face = ref CollectionsMarshal.AsSpan(mFaces)[best_face_idx];
+		ref Face best_face = ref Unsafe.Add(ref faces, best_face_idx);
 		int first_vtx = best_face.mFirstVertex;
 		int end_vtx = first_vtx + best_face.mNumVertices;
 
@@ -511,18 +515,23 @@ public sealed class ConvexHullShape : ConvexShape
 		// Calculate transform with scale
 		Mat44 transform = inCenterOfMassTransform.PreScaled(inScale);
 
+		// Port: the vertices go straight into outVertices' storage; the count is written back once (push_back checks the capacity only in assert builds, and the span it indexes checks bounds)
+		ref Vec3 out_first = ref outVertices.GetStorageReference();
+		int out_count = (int)outVertices.size();
 		if (ScaleHelpers.IsInsideOut(inScale))
 		{
 			// Flip winding of supporting face
 			for (int v = end_vtx - 1; v >= first_vtx; v -= delta_vtx)
-				outVertices.push_back(transform * points[vertex_idx[v]].mPosition);
+				Unsafe.Add(ref out_first, out_count++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertex_idx, v)).mPosition;
 		}
 		else
 		{
 			// Normal winding of supporting face
 			for (int v = first_vtx; v < end_vtx; v += delta_vtx)
-				outVertices.push_back(transform * points[vertex_idx[v]].mPosition);
+				Unsafe.Add(ref out_first, out_count++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertex_idx, v)).mPosition;
 		}
+		JPH.Assert((uint)out_count <= StaticArray<Vec3, Storage_32<Vec3>>.Capacity);
+		outVertices.mSize = (uint)out_count;
 	}
 
 	// See ConvexShape::GetSupportFunction
