@@ -701,12 +701,13 @@ public class QuadTree : IDisposable
 	{
 		/// <summary>Constructor</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CastRay_Visitor(in RayCast inRay, RayCastBodyCollector ioCollector)
+		// Perf: Init on a default visitor (a constructor call leaves a copy), and the fraction stack starts on the caller's stack as in the source (STLLocalAllocator) instead of renting from the array pool
+		public void Init(in RayCast inRay, RayCastBodyCollector ioCollector, Span<float> inFractionBuffer)
 		{
 			mOrigin = inRay.mOrigin;
 			mInvDirection = new RayInvDirection(inRay.mDirection);
 			mCollector = ioCollector;
-			mFractionStack = new LocalList<float>();
+			mFractionStack = new LocalList<float>(inFractionBuffer);
 			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
 			mFractionStack[0] = -1;
 		}
@@ -765,12 +766,14 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>Cast a ray and get the intersecting bodies in ioCollector.</summary>
+	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking)
 	{
-		var visitor = new CastRay_Visitor(inRay, ioCollector);
+		scoped CastRay_Visitor visitor = default;
+		visitor.Init(inRay, ioCollector, stackalloc float[cStackSize]);
 		try
 		{
-			WalkTree(inObjectLayerFilter, inTracking, ref visitor);
+			WalkTree(inObjectLayerFilter, inTracking, ref visitor, stackalloc NodeID[cStackSize]);
 		}
 		finally
 		{
@@ -1856,11 +1859,19 @@ public class QuadTree : IDisposable
 	private void WalkTree<Visitor>(ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking, ref Visitor ioVisitor)
 		where Visitor : struct, IQuadTreeVisitor, allows ref struct
 	{
+		WalkTree(inObjectLayerFilter, inTracking, ref ioVisitor, stackalloc NodeID[cStackSize]);
+	}
+
+	/// <summary>Port: the walk with the node stack owned by the caller, so that a caller with a stackalloc can have this inlined (a method with stackalloc is never inlined)</summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised; entries are written before they are read
+	private void WalkTree<Visitor>(ObjectLayerFilter inObjectLayerFilter, List<Tracking> inTracking, ref Visitor ioVisitor, scoped Span<NodeID> inNodeStackBuffer)
+		where Visitor : struct, IQuadTreeVisitor, allows ref struct
+	{
 		// Get the root
 		ref RootNode root_node = ref GetCurrentRoot();
 
-
-		using var node_stack_array = new LocalList<NodeID>(stackalloc NodeID[cStackSize]);
+		using var node_stack_array = new LocalList<NodeID>(inNodeStackBuffer);
 		// Perf: the source's resize leaves the NodeIDs uninitialised (trivial default constructor); entries are written before they are read
 		node_stack_array.ResizeUninitialized(cStackSize);
 		Span<NodeID> node_stack = node_stack_array.AsSpan();

@@ -469,6 +469,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// @param inSubShapeID2 Sub shape id for shape 2
 	/// @param inBodyID2 BodyID that was hit
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public ShapeCastResult(float inFraction, Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inContactNormalOrPenetrationDepth, bool inBackFaceHit, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2, BodyID inBodyID2)
 	{
 		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are unmanaged, so the
