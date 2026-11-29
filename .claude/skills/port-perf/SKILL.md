@@ -74,6 +74,14 @@ instruction vector helpers. Two things help: `OptimizationPreference=Speed` for 
 for its target (port-preprocess: `carry`, not `dispatch`, for SIMD macros). Inlining a frame from a
 profile helps only when the frame is call overhead; when it is the body, inlining is neutral.
 
+A well-predicted virtual call is cheap under Native AOT; replacing one with a switch on a type field
+(each case a direct, inlinable call on a sealed class) made the first port's character scene 7% slower:
+RyuJIT puts the jump table in the code section, so each call loads from code memory, and the
+dispatcher's frame is sized for its largest case. With many inlined cases the inliner's budget runs
+out and the helpers inside the cases become calls; inlining the dispatcher into its callers bloats
+them. Static PGO's guarded devirtualisation (one likely type, inlined into the hot caller) is the form
+that helped, and only where the profile matches the workload.
+
 ## Measuring cache misses
 
 Time profiles cannot say whether a slow function waits on memory. On Apple silicon,
