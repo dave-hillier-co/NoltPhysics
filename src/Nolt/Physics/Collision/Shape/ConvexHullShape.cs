@@ -473,34 +473,37 @@ public sealed class ConvexHullShape : ConvexShape
 		int num_points = mPoints.Count;
 
 		Vec3 neg_support_direction = inScale * inDirection;
-		ref Point support_point = ref points;
-		float support_dist = support_point.mPosition.Dot(neg_support_direction);
+		// Port: the "if (dist < support_dist) { support_dist = dist; support_point = point; }" is a compare mask and two bitwise selects (the index is selected, the
+		// point is read once afterwards). RyuJIT does not if-convert inside loops, so the plain if compiles to a data-dependent branch that mispredicts; the C++
+		// compiler emits fcsel/csel. Same result, ties keep the first point.
+		Vector128<float> support_dist = Vector128.Create(points.mPosition.Dot(neg_support_direction));
+		Vector128<int> support_idx = Vector128<int>.Zero;
+		Vector128<int> cur_idx = Vector128<int>.Zero;
 		for (int p = 1; p < num_points; ++p)
 		{
-			ref Point point = ref Unsafe.Add(ref points, p);
-			float dist = point.mPosition.Dot(neg_support_direction);
-			if (dist < support_dist)
-			{
-				support_dist = dist;
-				support_point = ref point;
-			}
+			cur_idx += Vector128<int>.One;
+			Vector128<float> dist = Vector128.Create(Unsafe.Add(ref points, p).mPosition.Dot(neg_support_direction));
+			Vector128<float> better = Vector128.LessThan(dist, support_dist);
+			support_dist = Vector128.ConditionalSelect(better, dist, support_dist);
+			support_idx = Vector128.ConditionalSelect(better.AsInt32(), cur_idx, support_idx);
 		}
+		ref Point support_point = ref Unsafe.Add(ref points, support_idx.ToScalar());
 
 		// Select the most aligned face that contains the deepest vertex
 		Vec3 inv_scale = inScale.Reciprocal();
-		float best_dot = FLT_MAX;
-		uint16 best_face_idx = 0;
+		// Port: branch-free compare mask and selects, see above
+		Vector128<float> best_dot = Vector128.Create(FLT_MAX);
+		Vector128<int> best_face_idx_v = Vector128<int>.Zero;
 		for (int f = support_point.mFirstFace, f_end = f + support_point.mNumFaces; f < f_end; ++f)
 		{
 			uint16 face = Unsafe.Add(ref face_idx, f);
 			Vec3 plane_normal = inv_scale * Unsafe.Add(ref planes, face).GetNormal();
-			float dot = plane_normal.Dot(inDirection) / plane_normal.Length();
-			if (dot < best_dot)
-			{
-				best_dot = dot;
-				best_face_idx = face;
-			}
+			Vector128<float> dot = Vector128.Create(plane_normal.Dot(inDirection) / plane_normal.Length());
+			Vector128<float> better = Vector128.LessThan(dot, best_dot);
+			best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
+			best_face_idx_v = Vector128.ConditionalSelect(better.AsInt32(), Vector128.Create((int)face), best_face_idx_v);
 		}
+		uint16 best_face_idx = (uint16)best_face_idx_v.ToScalar();
 
 		// Get vertices
 		ref Face best_face = ref Unsafe.Add(ref faces, best_face_idx);
