@@ -31,6 +31,7 @@ public struct GJKClosestPoint
 	/// @return True if new closest point was found.
 	/// False if the function failed, in this case the output variables are not modified
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private bool GetClosest(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
 
@@ -80,65 +81,88 @@ public struct GJKClosestPoint
 		return false;
 	}
 
+	// Port: element access without the bounds check of the inline array (the index is always below mNumPoints <= 4, which the
+	// source does not check either); the assert keeps the check in the asserting builds
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static ref Vec3 At(ref Vec3_Array4 inArray, int inIndex)
+	{
+		JPH.Assert((uint)inIndex < 4);
+		return ref Unsafe.Add(ref Unsafe.As<Vec3_Array4, Vec3>(ref inArray), inIndex);
+	}
+
 	// Get max(|Y_0|^2 .. |Y_n|^2)
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private float GetMaxYLengthSq()
 	{
+		// Port: the point count is read once and each length computed once (same values as evaluating them in the condition and the result)
+		int num_points = mNumPoints;
 		float y_len_sq = mY[0].LengthSq();
-		for (int i = 1; i < mNumPoints; ++i)
-			y_len_sq = (y_len_sq < mY[i].LengthSq() ? mY[i].LengthSq() : y_len_sq);
+		for (int i = 1; i < num_points; ++i)
+		{
+			float len_sq = At(ref mY, i).LengthSq();
+			y_len_sq = (y_len_sq < len_sq ? len_sq : y_len_sq);
+		}
 		return y_len_sq;
 	}
 
 	// Remove points that are not in the set, only updates mY
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetY(uint32 inSet)
 	{
 		int num_points = 0;
-		for (int i = 0; i < mNumPoints; ++i)
+		int old_num_points = mNumPoints;
+		for (int i = 0; i < old_num_points; ++i)
 			if ((inSet & (uint)(1 << i)) != 0)
 			{
-				mY[num_points] = mY[i];
+				At(ref mY, num_points) = At(ref mY, i);
 				++num_points;
 			}
 		mNumPoints = num_points;
 	}
 
 	// Remove points that are not in the set, only updates mP
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetP(uint32 inSet)
 	{
 		int num_points = 0;
-		for (int i = 0; i < mNumPoints; ++i)
+		int old_num_points = mNumPoints;
+		for (int i = 0; i < old_num_points; ++i)
 			if ((inSet & (uint)(1 << i)) != 0)
 			{
-				mP[num_points] = mP[i];
+				At(ref mP, num_points) = At(ref mP, i);
 				++num_points;
 			}
 		mNumPoints = num_points;
 	}
 
 	// Remove points that are not in the set, only updates mP and mQ
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetPQ(uint32 inSet)
 	{
 		int num_points = 0;
-		for (int i = 0; i < mNumPoints; ++i)
+		int old_num_points = mNumPoints;
+		for (int i = 0; i < old_num_points; ++i)
 			if ((inSet & (uint)(1 << i)) != 0)
 			{
-				mP[num_points] = mP[i];
-				mQ[num_points] = mQ[i];
+				At(ref mP, num_points) = At(ref mP, i);
+				At(ref mQ, num_points) = At(ref mQ, i);
 				++num_points;
 			}
 		mNumPoints = num_points;
 	}
 
 	// Remove points that are not in the set, updates mY, mP and mQ
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetYPQ(uint32 inSet)
 	{
 		int num_points = 0;
-		for (int i = 0; i < mNumPoints; ++i)
+		int old_num_points = mNumPoints;
+		for (int i = 0; i < old_num_points; ++i)
 			if ((inSet & (uint)(1 << i)) != 0)
 			{
-				mY[num_points] = mY[i];
-				mP[num_points] = mP[i];
-				mQ[num_points] = mQ[i];
+				At(ref mY, num_points) = At(ref mY, i);
+				At(ref mP, num_points) = At(ref mP, i);
+				At(ref mQ, num_points) = At(ref mQ, i);
 				++num_points;
 			}
 		mNumPoints = num_points;
@@ -228,7 +252,7 @@ public struct GJKClosestPoint
 			}
 
 			// Store the point for later use
-			mY[mNumPoints] = w;
+			At(ref mY, mNumPoints) = w;
 			++mNumPoints;
 
 
@@ -340,9 +364,9 @@ public struct GJKClosestPoint
 			}
 
 			// Store the point for later use
-			mY[mNumPoints] = w;
-			mP[mNumPoints] = p;
-			mQ[mNumPoints] = q;
+			At(ref mY, mNumPoints) = w;
+			At(ref mP, mNumPoints) = p;
+			At(ref mQ, mNumPoints) = q;
 			++mNumPoints;
 
 
@@ -484,12 +508,12 @@ public struct GJKClosestPoint
 			}
 
 			// Add p to set P: P = P U {p}
-			mP[mNumPoints] = p;
+			At(ref mP, mNumPoints) = p;
 			++mNumPoints;
 
 			// Calculate Y = {x} - P
 			for (int i = 0; i < mNumPoints; ++i)
-				mY[i] = x - mP[i];
+				At(ref mY, i) = x - At(ref mP, i);
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
@@ -664,13 +688,13 @@ public struct GJKClosestPoint
 			}
 
 			// Add p to set P, q to set Q: P = P U {p}, Q = Q U {q}
-			mP[mNumPoints] = p;
-			mQ[mNumPoints] = q;
+			At(ref mP, mNumPoints) = p;
+			At(ref mQ, mNumPoints) = q;
 			++mNumPoints;
 
 			// Calculate Y = {x} - (Q - P)
 			for (int i = 0; i < mNumPoints; ++i)
-				mY[i] = x - (mQ[i] - mP[i]);
+				At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
@@ -720,7 +744,7 @@ public struct GJKClosestPoint
 
 		// Calculate Y = {x} - (Q - P) again so we can calculate the contact points
 		for (int i = 0; i < mNumPoints; ++i)
-			mY[i] = x - (mQ[i] - mP[i]);
+			At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
 		Vec3 normalized_v = v.NormalizedOr(Vec3.sZero());

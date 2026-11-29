@@ -73,13 +73,19 @@ public class EPAConvexHullBuilder
 		/// <summary>
 		/// Constructor
 		/// Port: a struct cannot be constructed in the factory's storage by a constructor, so the factory calls this on the block,
-		/// which first puts every field back to the default-constructed state (the field initializers and zero), as a new object
+		/// which first puts the members that have default member initialisers back to their initial state, as a new object
 		/// has before the body of the source's constructor runs
 		/// </summary>
 		public void Construct(int inIdx0, int inIdx1, int inIdx2, ReadOnlySpan<Vec3> inPositions)
 		{
-			this = default;
+			// Port: only the members the source's constructor initialises (the default member initialisers) are written. A block is
+			// reused without being cleared, as in the source, so mNeighbourEdge, mLambda and mLambdaRelativeTo0 keep stale values until
+			// set; every reader checks the link or flag that says they were set first. Perf: clearing the whole struct was a zeroing
+			// the source does not do.
 			mClosestLenSq = FLT_MAX;
+			mClosestPointInterior = false;
+			mRemoved = false;
+			mInQueue = false;
 
 			// Fill in indexes
 			JPH.Assert(inIdx0 != inIdx1 && inIdx0 != inIdx2 && inIdx1 != inIdx2);
