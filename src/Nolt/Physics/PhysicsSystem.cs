@@ -1252,30 +1252,41 @@ public class PhysicsSystem : IDisposable
 			mStepIndex = inStepIndex;
 			mContactAllocator = ioContactAllocator;
 			mJobIndex = inJobIndex;
+			// Port: the source reads these through mStep and mStep->mContext on every hit, where the port would follow list, array and context references each time. They do not change while the job runs (the body pairs array is allocated before the jobs start)
+			mSteps = inContext.mSteps;
+			mPhysicsSystem = inContext.mPhysicsSystem;
+			mBodyPairs = inContext.mBodyPairs!;
+			mMaxBodyPairsPerQueue = CollectionsMarshal.AsSpan(inContext.mSteps)[inStepIndex].mMaxBodyPairsPerQueue;
 		}
 
 		// Callback function when a body pair is found
 		public override void AddHit(in BodyPair inPair)
 		{
-			ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(mContext.mSteps)[mStepIndex];
+			ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(mSteps)[mStepIndex];
 
 			// Check if we have space in our write queue
 			ref PhysicsUpdateContext.BodyPairQueue queue = ref step.mBodyPairQueues.AsSpan()[mJobIndex];
-			uint32 body_pairs_in_queue = Volatile.Read(ref queue.mWriteIdx) - Volatile.Read(ref queue.mReadIdx);
-			if (body_pairs_in_queue >= step.mMaxBodyPairsPerQueue)
+			uint32 max_body_pairs_per_queue = mMaxBodyPairsPerQueue;
+			uint32 write_idx = Volatile.Read(ref queue.mWriteIdx);
+			uint32 body_pairs_in_queue = write_idx - Volatile.Read(ref queue.mReadIdx);
+			if (body_pairs_in_queue >= max_body_pairs_per_queue)
 			{
 				// Buffer full, process the pair now
-				step.mContext.mPhysicsSystem.ProcessBodyPair(mContactAllocator, inPair, mPairState);
+				mPhysicsSystem.ProcessBodyPair(mContactAllocator, inPair, mPairState);
 			}
 			else
 			{
 				// Store the pair in our own queue
-				step.mContext.mBodyPairs[mJobIndex * step.mMaxBodyPairsPerQueue + Volatile.Read(ref queue.mWriteIdx) % step.mMaxBodyPairsPerQueue] = inPair;
+				mBodyPairs[mJobIndex * max_body_pairs_per_queue + write_idx % max_body_pairs_per_queue] = inPair;
 				Interlocked.Add(ref queue.mWriteIdx, 1);
 			}
 		}
 
 		private PhysicsUpdateContext mContext;
+		private List<PhysicsUpdateContext.Step> mSteps;
+		private PhysicsSystem mPhysicsSystem;
+		private BodyPair[] mBodyPairs;
+		private uint32 mMaxBodyPairsPerQueue;
 		private int mStepIndex;
 		private ContactConstraintManager.ContactAllocator mContactAllocator;
 		private int mJobIndex;

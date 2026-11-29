@@ -96,6 +96,8 @@ public static partial class JPH
 	/// See: http://web.archive.org/web/20071223173210/http://www.concentric.net/~Ttwang/tech/inthash.htm
 	/// @param inValue Value to hash
 	/// @return Hash
+	// Port: the source inlines this into its callers; as a call its dependent chain cannot overlap the surrounding work
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static uint64 Hash64(uint64 inValue)
 	{
 		uint64 hash = inValue;

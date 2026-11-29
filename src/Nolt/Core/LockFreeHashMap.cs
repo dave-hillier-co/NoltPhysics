@@ -433,6 +433,8 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Find an element, returns null if not found
 	/// </summary>
+	// Port: the source inlines this into its callers (a template defined in the header)
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public KeyValue *Find(in Key inKey, uint64 inKeyHash)
 	{
 		// Get the offset to the keyvalue object from the bucket with corresponding hash

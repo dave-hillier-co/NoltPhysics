@@ -67,6 +67,7 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// <summary>
 	/// Get the hash value of this object
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint64 GetHash()
 	{
 		return Hash64(Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in this)));
