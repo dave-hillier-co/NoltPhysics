@@ -519,10 +519,9 @@ public class TaperedCapsuleShape : ConvexShape
 			// Check if the support of the top sphere or bottom sphere is bigger
 			Vec3 support_top = mTopCenter + (mTopRadius / len) * inDirection;
 			Vec3 support_bottom = mBottomCenter + (mBottomRadius / len) * inDirection;
-			if (support_top.Dot(inDirection) > support_bottom.Dot(inDirection))
-				return support_top;
-			else
-				return support_bottom;
+			// Port: branch free select (the C++ compiler emits a compare and bsl); GreaterThan is false for NaN like the scalar >
+			Vector128<float> top_bigger = Vector128.GreaterThan(Vector128.Create(support_top.Dot(inDirection)), Vector128.Create(support_bottom.Dot(inDirection)));
+			return Vector128.ConditionalSelect(top_bigger, support_top.mValue, support_bottom.mValue);
 		}
 
 		public override float GetConvexRadius()
