@@ -226,12 +226,12 @@ public struct IndependentAxisConstraintPart
 			if (ioBody1.IsDynamic())
 			{
 				ioBody1.AddPositionStep((lambda * ioBody1.GetMotionPropertiesUnchecked().GetInverseMass()) * inN1);
-				ioBody1.AddRotationStep(lambda * mInvI1_R1xN1);
+				ioBody1.AddRotationStepInlined(lambda * mInvI1_R1xN1);
 			}
 			if (ioBody2.IsDynamic())
 			{
 				ioBody2.AddPositionStep((lambda * inRatio * ioBody2.GetMotionPropertiesUnchecked().GetInverseMass()) * inN2);
-				ioBody2.AddRotationStep(lambda * mInvI2_RatioR2xN2);
+				ioBody2.AddRotationStepInlined(lambda * mInvI2_RatioR2xN2);
 			}
 			return true;
 		}

@@ -114,7 +114,7 @@ public struct DualAxisConstraintPart
 		if (inBody1.IsDynamic())
 		{
 			MotionProperties mp1 = inBody1.GetMotionProperties();
-			Mat44 inv_i1 = mp1.GetInverseInertiaForRotation(inRotation1);
+			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(inRotation1);
 			mInvI1_R1PlusUxN1 = inv_i1.Multiply3x3(mR1PlusUxN1);
 			mInvI1_R1PlusUxN2 = inv_i1.Multiply3x3(mR1PlusUxN2);
 
@@ -138,7 +138,7 @@ public struct DualAxisConstraintPart
 		if (inBody2.IsDynamic())
 		{
 			MotionProperties mp2 = inBody2.GetMotionProperties();
-			Mat44 inv_i2 = mp2.GetInverseInertiaForRotation(inRotation2);
+			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(inRotation2);
 			mInvI2_R2xN1 = inv_i2.Multiply3x3(mR2xN1);
 			mInvI2_R2xN2 = inv_i2.Multiply3x3(mR2xN2);
 
@@ -235,12 +235,12 @@ public struct DualAxisConstraintPart
 			if (ioBody1.IsDynamic())
 			{
 				ioBody1.SubPositionStep(ioBody1.GetMotionProperties().GetInverseMass() * impulse);
-				ioBody1.SubRotationStep(mInvI1_R1PlusUxN1 * lambda[0] + mInvI1_R1PlusUxN2 * lambda[1]);
+				ioBody1.SubRotationStepInlined(mInvI1_R1PlusUxN1 * lambda[0] + mInvI1_R1PlusUxN2 * lambda[1]);
 			}
 			if (ioBody2.IsDynamic())
 			{
 				ioBody2.AddPositionStep(ioBody2.GetMotionProperties().GetInverseMass() * impulse);
-				ioBody2.AddRotationStep(mInvI2_R2xN1 * lambda[0] + mInvI2_R2xN2 * lambda[1]);
+				ioBody2.AddRotationStepInlined(mInvI2_R2xN1 * lambda[0] + mInvI2_R2xN2 * lambda[1]);
 			}
 			return true;
 		}

@@ -277,9 +277,9 @@ public struct AngleConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStep(lambda * mInvI1_Axis);
+				ioBody1.SubRotationStepInlined(lambda * mInvI1_Axis);
 			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStep(lambda * mInvI2_Axis);
+				ioBody2.AddRotationStepInlined(lambda * mInvI2_Axis);
 			return true;
 		}
 

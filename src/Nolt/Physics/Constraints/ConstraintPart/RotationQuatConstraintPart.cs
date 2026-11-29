@@ -139,8 +139,8 @@ public struct RotationQuatConstraintPart
 		Mat44 jp = (Mat44.sQuatLeftMultiply(0.5f * inBody1.GetRotation().Conjugated()) * Mat44.sQuatRightMultiply(inBody2.GetRotation() * inInvInitialOrientation)).GetRotationSafe();
 
 		// Calculate properties used during constraint solving
-		Mat44 inv_i1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotation(inRotation1) : Mat44.sZero();
-		Mat44 inv_i2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotation(inRotation2) : Mat44.sZero();
+		Mat44 inv_i1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation1) : Mat44.sZero();
+		Mat44 inv_i2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation2) : Mat44.sZero();
 		mInvI1_JPT = inv_i1.Multiply3x3RightTransposed(jp);
 		mInvI2_JPT = inv_i2.Multiply3x3RightTransposed(jp);
 
@@ -225,9 +225,9 @@ public struct RotationQuatConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStep(mInvI1_JPT.Multiply3x3(lambda));
+				ioBody1.SubRotationStepInlined(mInvI1_JPT.Multiply3x3(lambda));
 			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStep(mInvI2_JPT.Multiply3x3(lambda));
+				ioBody2.AddRotationStepInlined(mInvI2_JPT.Multiply3x3(lambda));
 			return true;
 		}
 

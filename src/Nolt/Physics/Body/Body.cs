@@ -1128,6 +1128,56 @@ public class Body : IDisposable
 		}
 	}
 
+	/// <summary>Same as AddRotationStep, forced inline with the sine and cosine inline</summary>
+	// Port: used by the constraint parts, whose callers are small; the contact constraint callers keep the out of line AddRotationStep.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public void AddRotationStepInlined(Vec3Arg inAngularVelocityTimesDeltaTime)
+	{
+		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
+		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
+
+		// See comment at AddRotationStep
+		float len = inAngularVelocityTimesDeltaTime.Length();
+		if (len > 1.0e-6f)
+		{
+			// Port: Quat.sRotation written out so that it can use Vec4.SinCosInlined
+			Vec3 axis = inAngularVelocityTimesDeltaTime / len;
+			JPH.Assert(axis.IsNormalized());
+			Vec4 s, c;
+			Vec4.sReplicate(0.5f * len).SinCosInlined(out s, out c);
+			Quat rotation = new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			mRotation = (rotation * mRotation).Normalized();
+			JPH.Assert(!mRotation.IsNaN());
+		}
+	}
+
+	/// <summary>Same as SubRotationStep, forced inline with the sine and cosine inline</summary>
+	// Port: used by the constraint parts, whose callers are small; the contact constraint callers keep the out of line AddRotationStep.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public void SubRotationStepInlined(Vec3Arg inAngularVelocityTimesDeltaTime)
+	{
+		JPH.Assert(IsRigidBody());
+#if JPH_ENABLE_ASSERTS
+		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sPositionAccess(), BodyAccess.EAccess.ReadWrite));
+#endif
+
+		// See comment at Body::AddRotationStep
+		float len = inAngularVelocityTimesDeltaTime.Length();
+		if (len > 1.0e-6f)
+		{
+			// Port: Quat.sRotation written out so that it can use Vec4.SinCosInlined
+			Vec3 axis = inAngularVelocityTimesDeltaTime / len;
+			JPH.Assert(axis.IsNormalized());
+			Vec4 s, c;
+			Vec4.sReplicate(0.5f * -len).SinCosInlined(out s, out c);
+			Quat rotation = new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+			mRotation = (rotation * mRotation).Normalized();
+			JPH.Assert(!mRotation.IsNaN());
+		}
+	}
+
 	/// <summary>Function to update body's layer (should only be called internally since it also requires updating the broadphase)</summary>
 	public void SetObjectLayerInternal(ObjectLayer inLayer, BroadPhaseLayerInterface inBPLInterface)
 	{
