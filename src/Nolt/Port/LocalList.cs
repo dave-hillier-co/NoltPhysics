@@ -157,6 +157,7 @@ public ref struct LocalList<T>
 	}
 
 	/// Returns the rented array, if any. The list is empty afterwards.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: a call per scope otherwise, and almost every list stays on its caller's buffer
 	public void Dispose()
 	{
 		T[]? rented = mRented;
@@ -164,7 +165,12 @@ public ref struct LocalList<T>
 		mBuffer = default;
 		mCount = 0;
 		if (rented != null)
-			ArrayPool<T>.Shared.Return(rented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
+			ReturnRented(rented);
+	}
+
+	private static void ReturnRented(T[] inRented)
+	{
+		ArrayPool<T>.Shared.Return(inRented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
 	}
 
 	private void Grow(int inMinCapacity)
