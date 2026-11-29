@@ -176,10 +176,10 @@ public class LFHMAllocatorContext
 	/// @param outWriteOffset Offset in buffer where block is located
 	/// @return True if allocation succeeded
 	/// </summary>
+	// Port: the common case (the current block has room) is inline as in the source, taking a new block is a separate method
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool Allocate(uint32 inSize, uint32 inAlignment, out uint32 outWriteOffset)
 	{
-		outWriteOffset = default;
-
 		// Calculate needed bytes for alignment
 		Assert(IsPowerOf2(inAlignment));
 		uint32 alignment_mask = inAlignment - 1;
@@ -188,15 +188,11 @@ public class LFHMAllocatorContext
 		// Check if we have space
 		if (mEnd - mBegin < inSize + alignment)
 		{
-			// Allocate a new block
-			mAllocator.Allocate(mBlockSize, ref mBegin, ref mEnd);
-
-			// Update alignment
-			alignment = (inAlignment - (mBegin & alignment_mask)) & alignment_mask;
-
-			// Check if we have space again
-			if (mEnd - mBegin < inSize + alignment)
+			if (!AllocateNewBlock(inSize, alignment_mask, ref alignment))
+			{
+				outWriteOffset = default;
 				return false;
+			}
 		}
 
 		// Make the allocation
@@ -204,6 +200,20 @@ public class LFHMAllocatorContext
 		outWriteOffset = mBegin;
 		mBegin += inSize;
 		return true;
+	}
+
+	/// <summary>Port: the block fetch of Allocate; returns false if there is no space after it</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private bool AllocateNewBlock(uint32 inSize, uint32 inAlignmentMask, ref uint32 ioAlignment)
+	{
+		// Allocate a new block
+		mAllocator.Allocate(mBlockSize, ref mBegin, ref mEnd);
+
+		// Update alignment
+		ioAlignment = ((inAlignmentMask + 1) - (mBegin & inAlignmentMask)) & inAlignmentMask;
+
+		// Check if we have space again
+		return mEnd - mBegin >= inSize + ioAlignment;
 	}
 
 	private LFHMAllocator mAllocator;
@@ -356,7 +366,12 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 #pragma warning restore CS0169, CS0649
 	}
 
-	private static readonly uint32 sAlignOfKeyValue = (uint32)(sizeof(AlignOfKeyValue) - sizeof(KeyValue));
+	// Port: a constant expression instead of a static readonly, so that it needs no static base and folds into the callers
+	private static uint32 sAlignOfKeyValue
+	{
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		get { return (uint32)(sizeof(AlignOfKeyValue) - sizeof(KeyValue)); }
+	}
 
 	/// <summary>
 	/// Insert a new element, returns null if map full.
