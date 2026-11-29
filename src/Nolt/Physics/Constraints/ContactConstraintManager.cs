@@ -2559,11 +2559,15 @@ public class ContactConstraintManager : IDisposable
 		if (constraint.mAngularFrictionConstraint.IsActive() && constraint.mAngularFrictionConstraint.WarmStart(ref angular_velocity1, ref angular_velocity2, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
 			any_impulse_applied = true;
 
-		for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
+		// Port: count and inverse masses read once, points walked by reference (see sSolveVelocityConstraint)
 		{
-			ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
-			if (wcp.mNonPenetrationConstraint.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, constraint.mInvMass1, constraint.mInvMass2, ws_normal, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
-				any_impulse_applied = true;
+			float inv_mass1 = constraint.mInvMass1, inv_mass2 = constraint.mInvMass2;
+			ref WorldContactPoint wcp = ref constraint.mContactPoints[0];
+			for (uint32 i = 0, n = constraint.mNumContactPoints; i < n; ++i, wcp = ref Unsafe.Add(ref wcp, 1))
+			{
+				if (wcp.mNonPenetrationConstraint.WarmStart(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, inv_mass1, inv_mass2, ws_normal, inWarmStartImpulseRatio, Type1.Value, Type2.Value))
+					any_impulse_applied = true;
+			}
 		}
 
 		// Apply changed velocities
@@ -2704,11 +2708,15 @@ public class ContactConstraintManager : IDisposable
 
 		bool any_impulse_applied = false;
 
-		for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
+		// Port: the point count, inverse masses, inertia scales and settings are read once and the points are walked by
+		// reference (see sSolveVelocityConstraint)
+		float inv_mass1 = constraint.mInvMass1, inv_mass2 = constraint.mInvMass2;
+		float inv_inertia_scale1 = constraint.mInvInertiaScale1, inv_inertia_scale2 = constraint.mInvInertiaScale2;
+		float penetration_slop = inSettings.mPenetrationSlop, max_penetration = inSettings.mMaxPenetrationDistance, baumgarte = inSettings.mBaumgarte;
+		ref WorldContactPoint wcp = ref constraint.mContactPoints[0];
+		ref CachedContactPoint ccp = ref cached_manifold.mContactPoints[0];
+		for (uint32 i = 0, n = constraint.mNumContactPoints; i < n; ++i, wcp = ref Unsafe.Add(ref wcp, 1), ccp = ref Unsafe.Add(ref ccp, 1))
 		{
-			ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
-			ref CachedContactPoint ccp = ref cached_manifold.mContactPoints[(int)i];
-
 			// Calculate new contact point positions in world space relative to center of mass (the bodies may have moved)
 			Vec3 r1 = rotation1.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition1));
 			Vec3 r2 = rotation2.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition2));
@@ -2716,7 +2724,9 @@ public class ContactConstraintManager : IDisposable
 			// Calculate separation along the normal (negative if interpenetrating)
 			// Allow a little penetration by default (PhysicsSettings::mPenetrationSlop) to avoid jittering between contact/no-contact which wipes out the contact cache and warm start impulses
 			// Clamp penetration to a max PhysicsSettings::mMaxPenetrationDistance so that we don't apply a huge impulse if we're penetrating a lot
-			float separation = ((r2 - r1 - delta_com).Dot(ws_normal) + inSettings.mPenetrationSlop < -inSettings.mMaxPenetrationDistance ? -inSettings.mMaxPenetrationDistance : (r2 - r1 - delta_com).Dot(ws_normal) + inSettings.mPenetrationSlop);
+			// Port: the source's max(x, -max_penetration) with x computed once
+			float separation = (r2 - r1 - delta_com).Dot(ws_normal) + penetration_slop;
+			separation = separation < -max_penetration ? -max_penetration : separation;
 
 			// Only enforce constraint when separation < 0 (otherwise we're apart)
 			if (separation < 0.0f)
@@ -2724,21 +2734,21 @@ public class ContactConstraintManager : IDisposable
 				// Calculate scaled inertia
 				Mat44 inv_i1;
 				if (Type1.Value == EMotionType.Dynamic)
-					inv_i1 = ioBody1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation1, constraint.mInvInertiaScale1);
+					inv_i1 = ioBody1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation1, inv_inertia_scale1);
 				else
 					inv_i1 = Mat44.sZero();
 
 				Mat44 inv_i2;
 				if (Type2.Value == EMotionType.Dynamic)
-					inv_i2 = ioBody2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation2, constraint.mInvInertiaScale2);
+					inv_i2 = ioBody2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotation(rotation2, inv_inertia_scale2);
 				else
 					inv_i2 = Mat44.sZero();
 
 				// Update constraint properties (bodies may have moved)
-				wcp.mNonPenetrationConstraint.CalculateConstraintProperties(constraint.mInvMass1, inv_i1, r1, constraint.mInvMass2, inv_i2, r2, ws_normal, Type1.Value, Type2.Value);
+				wcp.mNonPenetrationConstraint.CalculateConstraintProperties(inv_mass1, inv_i1, r1, inv_mass2, inv_i2, r2, ws_normal, Type1.Value, Type2.Value);
 
 				// Solve position errors
-				if (wcp.mNonPenetrationConstraint.SolvePositionConstraint(ioBody1, constraint.mInvMass1, ioBody2, constraint.mInvMass2, ws_normal, separation, inSettings.mBaumgarte, Type1.Value, Type2.Value))
+				if (wcp.mNonPenetrationConstraint.SolvePositionConstraint(ioBody1, inv_mass1, ioBody2, inv_mass2, ws_normal, separation, baumgarte, Type1.Value, Type2.Value))
 					any_impulse_applied = true;
 			}
 		}
