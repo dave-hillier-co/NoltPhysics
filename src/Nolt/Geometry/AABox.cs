@@ -238,6 +238,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Check if this box overlaps with another box
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: JPH_INLINE-sized, a call in the per-triangle early out of the mesh and height field visitors
 	public readonly bool Overlaps(in AABox inOther)
 	{
 		return !UVec4.sOr(Vec3.sGreater(mMin, inOther.mMax), Vec3.sLess(mMax, inOther.mMin)).TestAnyXYZTrue();

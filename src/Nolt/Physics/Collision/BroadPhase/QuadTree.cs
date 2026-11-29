@@ -1658,12 +1658,17 @@ public class QuadTree : IDisposable
 			return;
 		}
 
+		// Port: the source indexes raw pointers; the spans are walked through refs, with their lengths asserted, so there is no bounds check per element
+		JPH.Assert(inNumber <= ioNodeIDs.Length && inNumber <= ioNodeCenters.Length);
+		ref NodeID node_ids = ref MemoryMarshal.GetReference(ioNodeIDs);
+		ref Vec3 node_centers = ref MemoryMarshal.GetReference(ioNodeCenters);
+
 		// Calculate bounding box of box centers
 		Vec3 center_min = Vec3.sReplicate(cLargeFloat);
 		Vec3 center_max = Vec3.sReplicate(-cLargeFloat);
 		for (int c = 0, c_end = inNumber; c < c_end; ++c)
 		{
-			Vec3 center = ioNodeCenters[c];
+			Vec3 center = Unsafe.Add(ref node_centers, c);
 			center_min = Vec3.sMin(center_min, center);
 			center_max = Vec3.sMax(center_max, center);
 		}
@@ -1677,18 +1682,22 @@ public class QuadTree : IDisposable
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && ioNodeCenters[start][(uint)dimension] < split)
+			while (start < end && Unsafe.Add(ref node_centers, start)[(uint)dimension] < split)
 				++start;
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && ioNodeCenters[end - 1][(uint)dimension] >= split)
+			while (start < end && Unsafe.Add(ref node_centers, end - 1)[(uint)dimension] >= split)
 				--end;
 
 			if (start < end)
 			{
 				// Swap the two elements
-				(ioNodeIDs[start], ioNodeIDs[end - 1]) = (ioNodeIDs[end - 1], ioNodeIDs[start]);
-				(ioNodeCenters[start], ioNodeCenters[end - 1]) = (ioNodeCenters[end - 1], ioNodeCenters[start]);
+				ref NodeID id_start = ref Unsafe.Add(ref node_ids, start);
+				ref NodeID id_end = ref Unsafe.Add(ref node_ids, end - 1);
+				(id_start, id_end) = (id_end, id_start);
+				ref Vec3 center_start = ref Unsafe.Add(ref node_centers, start);
+				ref Vec3 center_end = ref Unsafe.Add(ref node_centers, end - 1);
+				(center_start, center_end) = (center_end, center_start);
 				++start;
 				--end;
 			}
