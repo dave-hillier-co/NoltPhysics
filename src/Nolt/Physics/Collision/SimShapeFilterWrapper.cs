@@ -25,6 +25,7 @@ public class SimShapeFilterWrapper : ShapeFilter
 	}
 
 	/// <summary>Perf: puts a wrapper that a caller keeps for several bodies into the state the constructor gives</summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public void Reinitialize(SimShapeFilter? inFilter, Body inBody1)
 	{
 		// Perf: a reference store into a heap object is a write barrier call, so a field that keeps its reference is not stored again.

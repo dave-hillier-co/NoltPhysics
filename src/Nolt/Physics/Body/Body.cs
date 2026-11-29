@@ -194,6 +194,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Checks if the combination of this body and inBody2 should use enhanced internal edge removal</summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: called per body pair
 	public bool GetEnhancedInternalEdgeRemovalWithBody(Body inBody2)
 	{
 		return ((Volatile.Read(ref mFlags) | Volatile.Read(ref inBody2.mFlags)) & (uint8)EFlags.EnhancedInternalEdgeRemoval) != 0;

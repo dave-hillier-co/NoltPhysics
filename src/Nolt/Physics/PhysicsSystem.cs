@@ -2889,6 +2889,7 @@ public class PhysicsSystem : IDisposable
 		// Perf: the C++ collector is a stack object; here it must be a class (it derives from the abstract CollideShapeCollector and is
 		// passed by base reference), and at 67 KB a new one per body pair dominated the allocation rate. ProcessBodyPair_State holds one
 		// per job and reuses it, see ProcessBodyPair_State.AcquireCollector.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public void Reinitialize(PhysicsSystem inSystem, Body inBody1, Body inBody2)
 		{
 			ResetEarlyOutFraction();
@@ -3124,40 +3125,67 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	private sealed class ProcessBodyPair_State
 	{
+		// Perf: the slots keep their object for good and a flag says whether it is in use. Taking the object out of the slot and putting it back is
+		// a reference store into a heap object, a write barrier call each time; a flag is a plain byte store. The helpers are inlined into
+		// ProcessBodyPair, which the source's stack objects cost nothing in.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public ProcessBodyPair_ReductionCollideShapeCollector AcquireCollector(PhysicsSystem inSystem, Body inBody1, Body inBody2)
 		{
 			ProcessBodyPair_ReductionCollideShapeCollector? collector = mCollector;
 			if (collector == null)
-				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
-			mCollector = null;
+			{
+				// First use: the object stays in the slot, in use
+				collector = new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2);
+				mCollector = collector;
+				mCollectorInUse = true;
+				return collector;
+			}
+			if (mCollectorInUse)
+				return new ProcessBodyPair_ReductionCollideShapeCollector(inSystem, inBody1, inBody2); // nested call
+			mCollectorInUse = true;
 			collector.Reinitialize(inSystem, inBody1, inBody2);
 			return collector;
 		}
 
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public void Release(ProcessBodyPair_ReductionCollideShapeCollector inCollector)
 		{
 			inCollector.ClearReferences();
-			mCollector = inCollector;
+			// A collector from a nested call is not the one in the slot and is dropped
+			if (ReferenceEquals(inCollector, mCollector))
+				mCollectorInUse = false;
 		}
 
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public SimShapeFilterWrapper AcquireShapeFilter(SimShapeFilter? inFilter, Body inBody1)
 		{
 			SimShapeFilterWrapper? wrapper = mShapeFilter;
 			if (wrapper == null)
-				return new SimShapeFilterWrapper(inFilter, inBody1);
-			mShapeFilter = null;
+			{
+				wrapper = new SimShapeFilterWrapper(inFilter, inBody1);
+				mShapeFilter = wrapper;
+				mShapeFilterInUse = true;
+				return wrapper;
+			}
+			if (mShapeFilterInUse)
+				return new SimShapeFilterWrapper(inFilter, inBody1); // nested call
+			mShapeFilterInUse = true;
 			wrapper.Reinitialize(inFilter, inBody1);
 			return wrapper;
 		}
 
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public void Release(SimShapeFilterWrapper inWrapper)
 		{
 			inWrapper.ClearReferences();
-			mShapeFilter = inWrapper;
+			if (ReferenceEquals(inWrapper, mShapeFilter))
+				mShapeFilterInUse = false;
 		}
 
 		private ProcessBodyPair_ReductionCollideShapeCollector? mCollector;
 		private SimShapeFilterWrapper? mShapeFilter;
+		private bool mCollectorInUse;
+		private bool mShapeFilterInUse;
 	}
 
 	/// <summary>
