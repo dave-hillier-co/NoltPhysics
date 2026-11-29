@@ -25,7 +25,7 @@ CATEGORIES = [
     ('contact cache', r'ContactConstraintManager::(TemplatedGetContactsFromCache|GetContactsFromCache|TemplatedAddContactConstraint|AddContactConstraint|CreateConstraint|Prepare|Finalize|SortContacts)|LockFreeHashMap|LFHM|Cached|ContactAllocator|QuickSort|InsertionSort'),
     ('broadphase', r'QuadTree|BroadPhase|sPartition|FindCollidingPairs|LoadChild|GetChildBounds|FixedSizeFreeList'),
     ('compound', r'CompoundShape'),
-    ('mesh walk', r'MeshShape|AABBTree|NodeCodec|TriangleCodec|WalkTree|DecodingContext|HalfFloat'),
+    ('mesh walk', r'MeshShape|HeightFieldShape|AABBTree|NodeCodec|TriangleCodec|WalkTree|DecodingContext|HalfFloat'),
     ('GJK/EPA', r'GJK|EPA|ConvexHullBuilder|Penetration|Minkowski|Support|TransformedConvexObject|AddConvexRadius|ClosestPoint|CollideConvexVsTriangles|Plane::'),
     ('narrowphase other', r'ManifoldBetweenTwoFaces|ClipPoly|Prune|GetSupportingFace|ContactManifold|Reduction|Collector|CollideShape|sCollideConvexVsConvex|OrientedBox|AABox|CollisionDispatch|Shape::'),
     ('physics step', r'PhysicsSystem|Body::|BodyManager|Job|Barrier|Semaphore|tlv'),
