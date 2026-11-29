@@ -30,6 +30,7 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Test if a scale is uniform
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public static bool IsUniformScale(Vec3Arg inScale)
 	{
 		return inScale.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X).IsClose(inScale, cScaleToleranceSq);
