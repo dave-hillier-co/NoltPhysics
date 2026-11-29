@@ -1207,7 +1207,8 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void StoreFloat3(out Float3 outV)
 	{
-		outV = default;
+		// Port: out parameters are zeroed on entry, the source writes the three floats directly; every branch writes all of x, y and z
+		Unsafe.SkipInit(out outV);
 #if JPH_USE_SSE
 		{
 			outV.x = mValue.ToScalar();
@@ -1218,9 +1219,8 @@ public struct Vec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			Vector64<float> xy = mValue.GetLower();
-			outV.x = xy.GetElement(0);
-			outV.y = xy.GetElement(1);
+			// Port: x and y in one 8 byte store, as the source's vst1_f32
+			Unsafe.WriteUnaligned(ref Unsafe.As<Float3, byte>(ref outV), mValue.GetLower());
 			outV.z = mValue.GetElement(2);
 		}
 #else

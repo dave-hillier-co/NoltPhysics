@@ -130,6 +130,22 @@ public static class PortAtomic
 		}
 	}
 
+	/// <summary>
+	/// fetch_or on a 16 bit atomic, as a single 32 bit Interlocked.Or on the aligned word that holds the field (the other
+	/// half is or-ed with zero, so it is unchanged), which is the one atomic instruction the source's fetch_or compiles to
+	/// instead of the compare-exchange loop of the generic Or. Little endian, as every target of the port.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static unsafe ushort Or(ref ushort ioField, ushort inValue)
+	{
+		// The object holding the field is at least 4 byte aligned, so the offset inside the word does not change if the GC moves it
+		nint offset = (nint)Unsafe.AsPointer(ref ioField) & 2;
+		ref uint word = ref Unsafe.As<byte, uint>(ref Unsafe.SubtractByteOffset(ref Unsafe.As<ushort, byte>(ref ioField), offset));
+		int shift = (int)offset << 3;
+		uint previous = Interlocked.Or(ref word, (uint)inValue << shift);
+		return (ushort)(previous >> shift);
+	}
+
 	/// fetch_and: ands inValue into the field and returns the value it held before.
 	public static T And<T>(ref T ioField, T inValue) where T : struct, System.Numerics.IBinaryInteger<T>
 	{
@@ -145,6 +161,7 @@ public static class PortAtomic
 
 	/// compare_exchange_strong and compare_exchange_weak: if the field equals ioExpected it becomes inDesired and
 	/// true is returned; otherwise the observed value is written back into ioExpected and false is returned.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool CompareExchange<T>(ref T ioField, ref T ioExpected, T inDesired)
 	{
 		T observed;

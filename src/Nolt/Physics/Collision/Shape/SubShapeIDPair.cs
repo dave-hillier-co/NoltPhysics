@@ -22,7 +22,10 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 	public static bool operator ==(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
 	{
 		// return UVec4::sLoadInt4(reinterpret_cast<const uint32 *>(this)) == UVec4::sLoadInt4(reinterpret_cast<const uint32 *>(&inRHS));
-		return UVec4.sLoadInt4(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<SubShapeIDPair, uint32>(ref Unsafe.AsRef(in inLHS)), 4)) == UVec4.sLoadInt4(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<SubShapeIDPair, uint32>(ref Unsafe.AsRef(in inRHS)), 4));
+		// Port: two 64 bit compares of the same 16 bytes; the UVec4 compare went through a stack copy of both keys and a lane mask reduction
+		ref byte lhs = ref Unsafe.As<SubShapeIDPair, byte>(ref Unsafe.AsRef(in inLHS));
+		ref byte rhs = ref Unsafe.As<SubShapeIDPair, byte>(ref Unsafe.AsRef(in inRHS));
+		return ((Unsafe.ReadUnaligned<uint64>(ref lhs) ^ Unsafe.ReadUnaligned<uint64>(ref rhs)) | (Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref lhs, 8)) ^ Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref rhs, 8)))) == 0;
 	}
 
 	public static bool operator !=(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)

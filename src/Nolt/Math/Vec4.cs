@@ -1134,7 +1134,8 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void StoreFloat4(out Float4 outV)
 	{
-		outV = default;
+		// Port: out parameters are zeroed on entry, the source does not; every branch writes all four floats
+		Unsafe.SkipInit(out outV);
 #if JPH_USE_SSE
 		{
 			mValue.StoreUnsafe(ref Unsafe.As<Float4, float>(ref outV));
