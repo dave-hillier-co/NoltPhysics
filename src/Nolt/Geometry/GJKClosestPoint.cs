@@ -18,6 +18,13 @@ public struct GJKClosestPoint
 	{
 	}
 
+	// Port: the state of the constructor without zeroing the simplex arrays, which the source leaves uninitialised. For a struct made with Unsafe.SkipInit.
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	public void Init()
+	{
+		mNumPoints = 0;
+	}
+
 	/// <summary>
 	/// Get new closest point to origin given simplex mY of mNumPoints points
 	///

@@ -31,7 +31,7 @@ public unsafe struct CollisionDispatch
 
 		// Only test shape if it passes the shape filter
 		if (inShapeFilter.ShouldCollide(inShape1, inSubShapeIDCreator1.GetID(), inShape2, inSubShapeIDCreator2.GetID()))
-			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)sCollideShape[(int)inShape1.GetSubType() * NumSubShapeTypes + (int)inShape2.GetSubType()])(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref sCollideShape[0], (int)inShape1.GetSubType() * NumSubShapeTypes + (int)inShape2.GetSubType()))(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

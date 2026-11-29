@@ -469,6 +469,7 @@ public abstract partial class CompoundShape : Shape
 		/// <summary>
 		/// Transform the scale to the local space of the child shape
 		/// </summary>
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly Vec3 TransformScale(Vec3Arg inScale)
 		{
 			// We don't need to transform uniform scale or if the rotation is identity
