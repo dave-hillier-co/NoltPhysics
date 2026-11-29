@@ -451,6 +451,16 @@ public class MotionProperties
 		return GetInverseInertiaForRotationInlined(inRotation);
 	}
 
+	/// <summary>
+	/// GetInverseInertiaForRotation(inRotation) multiplied by inScale, as the contact constraint callers need it
+	/// </summary>
+	// Port: the callers multiply the result by a float immediately; doing it here builds the scaled matrix in the caller's return slot instead of a temporary that is then copied through the multiply. Same arithmetic: inScale * matrix is matrix * inScale.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	public Mat44 GetScaledInverseInertiaForRotation(Mat44Arg inRotation, float inScale)
+	{
+		return GetInverseInertiaForRotationInlined(inRotation) * inScale;
+	}
+
 	/// <summary>Same as GetInverseInertiaForRotation, forced inline</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Mat44 GetInverseInertiaForRotationInlined(Mat44Arg inRotation)
