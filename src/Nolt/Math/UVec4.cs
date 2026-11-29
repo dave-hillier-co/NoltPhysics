@@ -1067,9 +1067,8 @@ public struct UVec4
 		}
 #elif JPH_USE_NEON
 		{
-			Vector64<ushort> value = mValue.AsUInt16().GetLower();
-			Vector64<ushort> zero = AdvSimd.DuplicateToVector64((ushort)0);
-			return Vector128.Create(AdvSimd.Arm64.ZipLow(value, zero), AdvSimd.Arm64.ZipHigh(value, zero)).AsUInt32();
+			// Port: the source zips with zero and combines (zip1, zip2 and register moves); the zero extending widening gives the same result in one uxtl
+			return AdvSimd.ZeroExtendWideningLower(mValue.AsUInt16().GetLower());
 		}
 #else
 		{

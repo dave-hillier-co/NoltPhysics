@@ -16,4 +16,17 @@ public class HalfFloatConversionTests
 				Xunit.Assert.True(expected[i] == actual[i], $"half 0x{h + i:x4}: fallback 0x{expected[i]:x8}, neon 0x{actual[i]:x8}");
 		}
 	}
+
+	[Fact]
+	public void UpperConversionIsBitIdenticalToConversionOfTheSwizzledUpperHalf()
+	{
+		for (uint h = 0; h < 0x10000; h += 4)
+		{
+			UVec4 packed = new UVec4(0x12345678, 0x9abcdef0, h | ((h + 1) << 16), (h + 2) | ((h + 3) << 16));
+			UVec4 expected = HalfFloatConversion.ToFloatFallback(packed.Swizzle(2, 3, 0, 0)).ReinterpretAsInt();
+			UVec4 actual = HalfFloatConversion.ToFloatUpper(packed).ReinterpretAsInt();
+			for (uint i = 0; i < 4; ++i)
+				Xunit.Assert.True(expected[i] == actual[i], $"half 0x{h + i:x4}: fallback 0x{expected[i]:x8}, upper 0x{actual[i]:x8}");
+		}
+	}
 }

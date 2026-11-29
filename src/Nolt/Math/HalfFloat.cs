@@ -199,7 +199,15 @@ public static partial class HalfFloatConversion
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 ToFloatNeon(UVec4Arg inValue)
 	{
-		Vector128<uint> value = inValue.Expand4Uint16Lo().mValue;
+		return ToFloatNeonExpanded(inValue.Expand4Uint16Lo().mValue);
+	}
+
+	/// <summary>
+	/// The conversion of ToFloatNeon for four half floats already widened to uint32
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static Vec4 ToFloatNeonExpanded(Vector128<uint> value)
+	{
 		Vector128<uint> exponent_mantissa = value & Vector128.Create((uint)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
 		Vector128<uint> sign = (value ^ exponent_mantissa) << (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
 		Vector128<float> scaled = (exponent_mantissa << (FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS)).AsSingle()
@@ -207,6 +215,25 @@ public static partial class HalfFloatConversion
 		Vector128<uint> nan_inf = Vector128.GreaterThan(exponent_mantissa, Vector128.Create((uint)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
 			& Vector128.Create((uint)FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS);
 		return new Vec4((scaled.AsUInt32() | nan_inf | sign).AsSingle());
+	}
+
+	/// <summary>
+	/// Port: ToFloat of the upper 64 bits. The source swizzles them into the lower half first (ToFloat(v.Swizzle(SWIZZLE_Z, SWIZZLE_W, ...))) and clang
+	/// turns the swizzle and the conversion into the single vcvt_high_f32_f16. Here the widening step takes the upper half directly (one uxtl2),
+	/// where the swizzle is a table lookup with a constant load. Same result as ToFloat of the swizzle.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Vec4 ToFloatUpper(UVec4Arg inValue)
+	{
+#if JPH_USE_NEON && !JPH_USE_F16C
+		{
+			return ToFloatNeonExpanded(AdvSimd.ZeroExtendWideningUpper(inValue.mValue.AsUInt16()));
+		}
+#else
+		{
+			return ToFloat(inValue.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
+		}
+#endif
 	}
 
 	/// <summary>
