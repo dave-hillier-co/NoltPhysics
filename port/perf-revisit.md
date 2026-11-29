@@ -225,6 +225,21 @@ benchmark, on Native AOT, before it is recommended:
   time the step phase on one fixed large mesh (about 18 million triangles) for a few thousand
   steps, interleaved with an A/A control, and bisect the three changes if it is real.
 
+## Code layout sensitivity
+
+HighSpeed changes by 1 to 2% with code layout alone. QuadTree.CastAABox has identical machine code in
+the r3, r4 and perf-hs2 builds (389 instructions, same disassembly hash) at different addresses
+(32, 64 and 0 modulo 128 bytes), and was 8% slower in the hs2 build. Two builds of r4 with only an
+unused padding method inside QuadTree (port/generated/perf/pad10, pad14) ran HighSpeed 1.0% and 1.6%
+slower than r4 with an A/A gap of 0.5%; Pyramid and ConvexVsMesh did not move. Seven measurements were
+rejected for HighSpeed losses of this size in functions they did not change: solverdriver,
+pairsetup, gjk, combo (the first two together), gjk2, cache2 and hs2. They are re-measured together
+as perf-r5 with a padding build in the rotation as a layout control.
+
+Fixing the layout of the hot code would remove this noise and may gain on its own: ILC takes
+`--order <file>` (symbol order) and, with a .mibc profile, `--method-layout` HotCold, HotWarmCold or
+PettisHansen.
+
 ## Known gaps against the source's machine code
 
 - `Math.Sqrt` goes through a `Vector64` and back instead of a single square-root instruction.

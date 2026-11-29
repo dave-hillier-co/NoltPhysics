@@ -148,6 +148,24 @@ are the same. Run it on the scene with the largest gap to the source, and work d
 - a polymorphic per-call object becomes a per-thread instance;
 - anything else is recorded in the revisit list with its size and lifetime.
 
+## Code layout noise
+
+A change can move code it does not touch: every function after it in the binary shifts, and a hot
+loop that lands on a different alignment can run several percent slower with identical
+instructions. Before rejecting a candidate for a loss on one scene, check that the slower
+functions are ones it changed. Hash each hot function's disassembly with the addresses stripped
+(`disasm.py list`, then remove hex addresses) and compare addresses modulo the cache line: same
+code at a new address is layout, not the change.
+
+Measure the layout noise of each scene directly: build the baseline with nothing added but a
+never-called padding method placed among the hot functions (methods are grouped by type, so put
+it in the hot function's class, and adjust its size until the hot function moves), and run that
+build in the same rotation as a layout control beside the A/A copy. On the first port, HighSpeed
+moved 1.0 to 1.6% from padding alone while the A/A gap was 0.5%, and seven measurements had
+rejected five changes for HighSpeed losses of 0.2 to 2% in code they did not change. Judge such candidates
+together, on every scene, against both controls. Profile-guided layout (static PGO, hot/cold
+method ordering) or a fixed symbol order (ILC `--order`) removes this noise at the source.
+
 ## Investigating a loss
 
 - Sample both builds on the scene with the largest loss and rank functions by the change in
