@@ -35,11 +35,11 @@ CATEGORIES = [
 
 def norm(name):
     """One name for a function in both builds: no parameters, template arguments, namespaces or hash suffixes."""
-    s = re.sub(r'\(.*$', '', name)
-    prev = None
-    while prev != s:
+    s, prev = name, None
+    while prev != s:  # template arguments first: C++ names carry casts such as <(JPH::EMotionType)2>
         prev = s
         s = re.sub(r'<[^<>]*>', '', s)
+    s = re.sub(r'\(.*$', '', s)
     s = s.replace('JPH::', '').replace('Nolt_Nolt_', '').replace('S_P_CoreLib_', 'CoreLib_')
     s = re.sub(r'_[0-9a-f]{8,}$', '', s)
     if '::' not in s:
