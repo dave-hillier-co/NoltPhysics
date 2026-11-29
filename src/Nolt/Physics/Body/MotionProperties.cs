@@ -224,6 +224,7 @@ public class MotionProperties
 	/// <summary>
 	/// Clamp velocity according to limit
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ClampLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
@@ -236,6 +237,7 @@ public class MotionProperties
 			mLinearVelocity *= mMaxLinearVelocity / Sqrt(len_sq);
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ClampAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
@@ -717,6 +719,7 @@ public class MotionProperties
 	/// <summary>
 	/// Apply all accumulated forces, torques and drag (should only be called by the PhysicsSystem)
 	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
 	public void ApplyForceTorqueAndDragInternal(QuatArg inBodyRotation, Vec3Arg inGravity, float inDeltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
