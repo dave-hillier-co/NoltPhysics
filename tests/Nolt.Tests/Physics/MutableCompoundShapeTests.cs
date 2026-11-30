@@ -175,12 +175,12 @@ public class MutableCompoundShapeTests
 		PhysicsTestContext c = new();
 		MutableCompoundShapeSettings settings = new();
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
-		BodyCreationSettings bcs = new(shape, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings bcs = new(shape, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
 		bcs.mLinearDamping = 0.0f;
-		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+		bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.mMass = 1.0f;
 		bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
-		BodyID bodyId = c.GetBodyInterface().CreateAndAddBody(bcs, EActivation.Activate);
+		BodyID bodyId = c.GetBodyInterface().CreateAndAddBody(bcs, Activation.Activate);
 
 		// Simulate with empty shape
 		c.Simulate(1.0f);
@@ -196,7 +196,7 @@ public class MutableCompoundShapeTests
 		// Add a box to the compound shape
 		Vec3 com = shape.GetCenterOfMass();
 		shape.AddShape(Vec3.Zero(), Quat.Identity(), new BoxShape(Vec3.One()));
-		c.GetBodyInterface().NotifyShapeChanged(bodyId, com, false, EActivation.DontActivate);
+		c.GetBodyInterface().NotifyShapeChanged(bodyId, com, false, Activation.DontActivate);
 
 		// Check that we can now hit the shape
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(boxShape, Vec3.One(), RMat44.Identity(), new CollideShapeSettings(), RVec3.Zero(), collector);

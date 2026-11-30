@@ -15,7 +15,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Main function to write an object to a stream
 	/// </summary>
-	public static bool sWriteObject<T>(Stream inStream, ObjectStream.EStreamType type, T inObject)
+	public static bool sWriteObject<T>(Stream inStream, ObjectStream.StreamType type, T inObject)
 	{
 		// Create the output stream
 		bool result = false;
@@ -33,7 +33,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Main function to write an object to a file
 	/// </summary>
-	public static bool sWriteObject<T>(string fileName, ObjectStream.EStreamType type, T inObject)
+	public static bool sWriteObject<T>(string fileName, ObjectStream.StreamType type, T inObject)
 	{
 		FileStream stream;
 		try
@@ -52,7 +52,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// Main function to write an object to a string stream: each byte of the stream is appended as one char (as std::string holds the
 	/// bytes of a stringstream), so binary streams survive. ObjectStreamIn.sReadObject reads it back.
 	/// </summary>
-	public static bool sWriteObject<T>(StringBuilder inStream, ObjectStream.EStreamType type, T inObject)
+	public static bool sWriteObject<T>(StringBuilder inStream, ObjectStream.StreamType type, T inObject)
 	{
 		using MemoryStream stream = new();
 		bool result = sWriteObject(stream, type, inObject);
@@ -99,7 +99,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		HintNextItem();
 
 		// Write object header.
-		WriteDataType(EOSDataType.Object);
+		WriteDataType(OSDataType.Object);
 		WriteName(OSType.GetClassName(i.mRTTI));
 		WriteIdentifier(i.mIdentifier);
 
@@ -124,7 +124,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(inRTTI);
 
 		// Write class header. E.g. in text mode: "class <name> <attr-count>"
-		WriteDataType(EOSDataType.Declare);
+		WriteDataType(OSDataType.Declare);
 		WriteName(OSType.GetClassName(inRTTI));
 		WriteCount((uint32)attributes.Length);
 
@@ -199,12 +199,12 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Static constructor
 	/// </summary>
-	protected static ObjectStreamOut? Open(EStreamType type, Stream stream)
+	protected static ObjectStreamOut? Open(StreamType type, Stream stream)
 	{
 		switch (type)
 		{
-		case EStreamType.Text:		return new ObjectStreamTextOut(stream);
-		case EStreamType.Binary:	return new ObjectStreamBinaryOut(stream);
+		case StreamType.Text:		return new ObjectStreamTextOut(stream);
+		case StreamType.Binary:	return new ObjectStreamBinaryOut(stream);
 		default:					Assert(false); break;
 		}
 		return null;

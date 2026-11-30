@@ -8,20 +8,20 @@ namespace Nolt;
 // tests folded, as the source's compiler does.
 public interface IMotionTypeArg
 {
-	static abstract EMotionType Value { get; }
+	static abstract MotionType Value { get; }
 }
 
 public struct MotionTypeStatic : IMotionTypeArg
 {
-	public static EMotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => EMotionType.Static; }
+	public static MotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => MotionType.Static; }
 }
 
 public struct MotionTypeKinematic : IMotionTypeArg
 {
-	public static EMotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => EMotionType.Kinematic; }
+	public static MotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => MotionType.Kinematic; }
 }
 
 public struct MotionTypeDynamic : IMotionTypeArg
 {
-	public static EMotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => EMotionType.Dynamic; }
+	public static MotionType Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => MotionType.Dynamic; }
 }

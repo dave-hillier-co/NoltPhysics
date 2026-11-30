@@ -103,11 +103,11 @@ public sealed class CylinderShape : ConvexShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public CylinderShape() : base(EShapeSubType.Cylinder)
+	public CylinderShape() : base(ShapeSubType.Cylinder)
 	{
 	}
 
-	public CylinderShape(CylinderShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Cylinder, settings, out result)
+	public CylinderShape(CylinderShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Cylinder, settings, out result)
 	{
 		_halfHeight = settings.mHalfHeight;
 		_radius = settings.mRadius;
@@ -140,7 +140,7 @@ public sealed class CylinderShape : ConvexShape
 	/// Create a shape centered around the origin with one top at (0, -inHalfHeight, 0) and the other at (0, inHalfHeight, 0) and radius inRadius.
 	/// (internally the convex radius will be subtracted from the cylinder the total cylinder will not grow with the convex radius, but the edges of the cylinder will be rounded a bit).
 	/// </summary>
-	public CylinderShape(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Cylinder, material)
+	public CylinderShape(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(ShapeSubType.Cylinder, material)
 	{
 		_halfHeight = halfHeight;
 		_radius = radius;
@@ -265,7 +265,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -279,11 +279,11 @@ public sealed class CylinderShape : ConvexShape
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.IncludeConvexRadius:
+		case SupportMode.Default:
 			return buffer.Construct<Cylinder>().Init(scaledHalfHeight, scaledRadius, 0.0f);
 
-		case ESupportMode.ExcludeConvexRadius:
+		case SupportMode.ExcludeConvexRadius:
 			return buffer.Construct<Cylinder>().Init(scaledHalfHeight - scaledConvexRadius, scaledRadius - scaledConvexRadius, scaledConvexRadius);
 		}
 
@@ -295,8 +295,8 @@ public sealed class CylinderShape : ConvexShape
 #if JPH_DEBUG_RENDERER
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
+		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -430,7 +430,7 @@ public sealed class CylinderShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Cylinder);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Cylinder);
 		f.mConstruct = () => new CylinderShape();
 		f.mColor = Color.Green;
 	}

@@ -44,7 +44,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// @name Body 1 constraint reference frame (space determined by mSpace)
@@ -70,7 +70,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// The type of swing constraint that we want to use.
 	/// </summary>
 	[Serialize(7)]
-	public ESwingType mSwingType = ESwingType.Cone;
+	public SwingType mSwingType = SwingType.Cone;
 
 	/// <summary>
 	/// @name Swing rotation limits
@@ -173,7 +173,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		Mat44 cToB2 = new(new Vec4(settings.mTwistAxis2, 0), new Vec4(normalAxis2, 0), new Vec4(settings.mPlaneAxis2, 0), new Vec4(0, 0, 0, 1));
 		_constraintToBody2 = cToB2.GetQuaternion();
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPosition1);
@@ -194,7 +194,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Generic interface of a constraint
 	/// </summary>
-	public override EConstraintSubType GetSubType() => EConstraintSubType.SwingTwist;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.SwingTwist;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -219,7 +219,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		// Calculate constraint properties for the swing twist limit
 		_swingTwistConstraintPart.CalculateConstraintProperties(mBody1, mBody2, q, constraintBody1ToWorld);
 
-		if (_swingMotorState != EMotorState.Off || _twistMotorState != EMotorState.Off || _maxFrictionTorque > 0.0f)
+		if (_swingMotorState != MotorState.Off || _twistMotorState != MotorState.Off || _maxFrictionTorque > 0.0f)
 		{
 			// Calculate rotation motor axis
 			Mat44 wsAxis = Mat44.Rotation(constraintBody2ToWorld);
@@ -264,7 +264,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			// Swing motor
 			switch (_swingMotorState)
 			{
-			case EMotorState.Off:
+			case MotorState.Off:
 				if (_maxFrictionTorque > 0.0f)
 				{
 					// Enable friction
@@ -279,13 +279,13 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				}
 				break;
 
-			case EMotorState.Velocity:
+			case MotorState.Velocity:
 				// Use motor to create angular velocity around desired axis
 				for (int i = 1; i < 3; ++i)
 					MotorPart(i).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(i), -_targetAngularVelocity[(uint)i]);
 				break;
 
-			case EMotorState.Position:
+			case MotorState.Position:
 				// Use motor to drive rotation error to zero
 				if (_swingMotorSettings.mSpringSettings.HasStiffness())
 				{
@@ -299,7 +299,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				}
 				break;
 
-			case EMotorState.PositionAndVelocity:
+			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
 				if (_swingMotorSettings.mSpringSettings.HasStiffnessOrDamping())
 				{
@@ -317,7 +317,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			// Twist motor
 			switch (_twistMotorState)
 			{
-			case EMotorState.Off:
+			case MotorState.Off:
 				if (_maxFrictionTorque > 0.0f)
 				{
 					// Enable friction
@@ -330,12 +330,12 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				}
 				break;
 
-			case EMotorState.Velocity:
+			case MotorState.Velocity:
 				// Use motor to create angular velocity around desired axis
 				MotorPart(0).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(0), -_targetAngularVelocity[0]);
 				break;
 
-			case EMotorState.Position:
+			case MotorState.Position:
 				// Use motor to drive rotation error to zero
 				if (_twistMotorSettings.mSpringSettings.HasStiffness())
 					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(0), 0.0f, rotationError[0], _twistMotorSettings.mSpringSettings);
@@ -343,7 +343,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 					MotorPart(0).Deactivate();
 				break;
 
-			case EMotorState.PositionAndVelocity:
+			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
 				if (_twistMotorSettings.mSpringSettings.HasStiffnessOrDamping())
 					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(0), -_targetAngularVelocity[0], rotationError[0], _twistMotorSettings.mSpringSettings);
@@ -386,7 +386,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		{
 			// Twist limits
 			float minTwistLimit, maxTwistLimit;
-			if (_twistMotorState == EMotorState.Off)
+			if (_twistMotorState == MotorState.Off)
 			{
 				maxTwistLimit = deltaTime * _maxFrictionTorque;
 				minTwistLimit = -maxTwistLimit;
@@ -408,7 +408,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			// Swing limits
 			float minSwingLimit, maxSwingLimit;
-			if (_swingMotorState == EMotorState.Off)
+			if (_swingMotorState == MotorState.Off)
 			{
 				maxSwingLimit = deltaTime * _maxFrictionTorque;
 				minSwingLimit = -maxSwingLimit;
@@ -492,11 +492,11 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		RMat44 constraintToWorld = RMat44.RotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
 
 		// Draw limits
-		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
-			renderer.DrawSwingPyramidLimits(constraintToWorld, -_planeHalfConeAngle, _planeHalfConeAngle, -_normalHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
+		if (_swingTwistConstraintPart.GetSwingType() == SwingType.Pyramid)
+			renderer.DrawSwingPyramidLimits(constraintToWorld, -_planeHalfConeAngle, _planeHalfConeAngle, -_normalHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.CastShadow.Off);
 		else
-			renderer.DrawSwingConeLimits(constraintToWorld, _planeHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
-		renderer.DrawPie(constraintToWorld.GetTranslation(), _drawConstraintSize, constraintToWorld.GetAxisX(), constraintToWorld.GetAxisY(), _twistMinAngle, _twistMaxAngle, Color.Purple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingConeLimits(constraintToWorld, _planeHalfConeAngle, _normalHalfConeAngle, _drawConstraintSize, Color.Green, DebugRenderer.CastShadow.Off);
+		renderer.DrawPie(constraintToWorld.GetTranslation(), _drawConstraintSize, constraintToWorld.GetAxisX(), constraintToWorld.GetAxisY(), _twistMinAngle, _twistMaxAngle, Color.Purple, DebugRenderer.CastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -534,7 +534,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	{
 		SwingTwistConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPosition1 = (RVec3)_localSpacePosition1;
 		settings.mTwistAxis1 = _constraintToBody1.RotateAxisX();
 		settings.mPlaneAxis1 = _constraintToBody1.RotateAxisZ();
@@ -624,9 +624,9 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Controls if the motors are on or off
 	/// </summary>
-	public void SetSwingMotorState(EMotorState state)
+	public void SetSwingMotorState(MotorState state)
 	{
-		JPH.Assert(state == EMotorState.Off || _swingMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _swingMotorSettings.IsValid());
 
 		if (_swingMotorState != state)
 		{
@@ -638,11 +638,11 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public EMotorState GetSwingMotorState() => _swingMotorState;
+	public MotorState GetSwingMotorState() => _swingMotorState;
 
-	public void SetTwistMotorState(EMotorState state)
+	public void SetTwistMotorState(MotorState state)
 	{
-		JPH.Assert(state == EMotorState.Off || _twistMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _twistMotorSettings.IsValid());
 
 		if (_twistMotorState != state)
 		{
@@ -653,7 +653,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public EMotorState GetTwistMotorState() => _twistMotorState;
+	public MotorState GetTwistMotorState() => _twistMotorState;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in constraint space of body 2
@@ -754,8 +754,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	// Motor controls
 	private MotorSettings _swingMotorSettings;
 	private MotorSettings _twistMotorSettings;
-	private EMotorState _swingMotorState = EMotorState.Off;
-	private EMotorState _twistMotorState = EMotorState.Off;
+	private MotorState _swingMotorState = MotorState.Off;
+	private MotorState _twistMotorState = MotorState.Off;
 	private Vec3 _targetAngularVelocity = Vec3.Zero();
 	private Quat _targetOrientation = Quat.Identity();
 

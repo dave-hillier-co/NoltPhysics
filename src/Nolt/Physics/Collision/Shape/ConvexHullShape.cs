@@ -65,11 +65,11 @@ public sealed class ConvexHullShape : ConvexShape
 	public const int MaxPointsInHull = 256;
 
 	/// <summary>Constructor</summary>
-	public ConvexHullShape() : base(EShapeSubType.ConvexHull)
+	public ConvexHullShape() : base(ShapeSubType.ConvexHull)
 	{
 	}
 
-	public ConvexHullShape(ConvexHullShapeSettings settings, ref Result<Shape> outResult) : base(EShapeSubType.ConvexHull, settings, out outResult)
+	public ConvexHullShape(ConvexHullShapeSettings settings, ref Result<Shape> outResult) : base(ShapeSubType.ConvexHull, settings, out outResult)
 	{
 		_convexRadius = settings.mMaxConvexRadius;
 
@@ -539,7 +539,7 @@ public sealed class ConvexHullShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support? GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// If there's no convex radius, we don't need to shrink the hull
 		if (_convexRadius == 0.0f)
@@ -552,14 +552,14 @@ public sealed class ConvexHullShape : ConvexShape
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.IncludeConvexRadius:
+		case SupportMode.Default:
 			if (ScaleHelpers.IsNotScaled(scale))
 				return buffer.Construct<HullWithConvex>().Init(this);
 			else
 				return buffer.Construct<HullWithConvexScaled>().Init(this, scale);
 
-		case ESupportMode.ExcludeConvexRadius:
+		case SupportMode.ExcludeConvexRadius:
 			if (ScaleHelpers.IsNotScaled(scale))
 			{
 				// Create support function
@@ -809,15 +809,15 @@ public sealed class ConvexHullShape : ConvexShape
 		}
 
 		// Test if the shape is scaled inside out
-		DebugRenderer.ECullMode cullMode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.ECullMode.CullFrontFace : DebugRenderer.ECullMode.CullBackFace;
+		DebugRenderer.CullMode cullMode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.CullMode.CullFrontFace : DebugRenderer.CullMode.CullBackFace;
 
 		// Determine the draw mode
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 
 		// Draw the geometry
 		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
 		RMat44 transform = centerOfMassTransform.PreScaled(scale);
-		renderer.DrawGeometry(transform, color, _geometry, cullMode, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawGeometry(transform, color, _geometry, cullMode, DebugRenderer.CastShadow.On, drawMode);
 
 		// Draw the outline if requested
 		if (DrawFaceOutlines)
@@ -838,7 +838,7 @@ public sealed class ConvexHullShape : ConvexShape
 	{
 		// Get the shrunk points
 		SupportBuffer buffer = new SupportBuffer();
-		HullNoConvex? support = _convexRadius > 0.0f ? (HullNoConvex)GetSupportFunction(ESupportMode.ExcludeConvexRadius, ref buffer, scale) : null;
+		HullNoConvex? support = _convexRadius > 0.0f ? (HullNoConvex)GetSupportFunction(SupportMode.ExcludeConvexRadius, ref buffer, scale) : null;
 
 		RMat44 transform = centerOfMassTransform * Mat44.Scale(scale);
 
@@ -904,7 +904,7 @@ public sealed class ConvexHullShape : ConvexShape
 			}
 
 			// Check back side hit
-			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 				&& maxFraction < collector.GetEarlyOutFraction())
 			{
 				hit.mFraction = maxFraction;
@@ -1201,7 +1201,7 @@ public sealed class ConvexHullShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.ConvexHull);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.ConvexHull);
 		f.mConstruct = () => new ConvexHullShape();
 		f.mColor = Color.Green;
 	}

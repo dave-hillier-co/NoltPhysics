@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// How gears are shifted
 /// </summary>
-public enum ETransmissionMode : uint8
+public enum TransmissionMode : uint8
 {
 	/// <summary>Automatically shift gear up and down</summary>
 	Auto,
@@ -71,7 +71,7 @@ public class VehicleTransmissionSettings
 
 	/// <summary>How to switch gears</summary>
 	[Serialize(0)]
-	public ETransmissionMode mMode = ETransmissionMode.Auto;
+	public TransmissionMode mMode = TransmissionMode.Auto;
 
 	/// <summary>Ratio in rotation rate between engine and gear box, first element is 1st gear, 2nd element 2nd gear etc.</summary>
 	[Serialize(1)]
@@ -132,7 +132,7 @@ public class VehicleTransmission : VehicleTransmissionSettings
 	public void Update(float deltaTime, float currentRPM, float forwardInput, bool canShiftUp)
 	{
 		// Update current gear and calculate clutch friction
-		if (mMode == ETransmissionMode.Auto)
+		if (mMode == TransmissionMode.Auto)
 		{
 			// Switch gears based on rpm
 			int oldGear = _currentGear;

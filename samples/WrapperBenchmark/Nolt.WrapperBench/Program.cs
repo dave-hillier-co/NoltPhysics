@@ -56,15 +56,15 @@ public static class Program
 		if (scene == "pyramid-listener")
 			physicsSystem.SetContactListener(listener);
 
-		testScene.StartTest(physicsSystem, EMotionQuality.Discrete);
+		testScene.StartTest(physicsSystem, MotionQuality.Discrete);
 		physicsSystem.OptimizeBroadPhase();
 
 		RayHits rayHits = new RayHits();
 		NarrowPhaseQuery query = physicsSystem.GetNarrowPhaseQuery();
 		RRayCast[] raySet = scene == "raycasts" ? MakeRays(rays) : null;
 		RayCastSettings raySettings = new RayCastSettings();
-		raySettings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-		raySettings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+		raySettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+		raySettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 		raySettings.mTreatConvexAsSolid = true;
 
 		long start = Stopwatch.GetTimestamp();
@@ -82,7 +82,7 @@ public static class Program
 
 		Console.WriteLine("side=nolt scene=" + scene + " steps=" + steps + " seconds=" + F(seconds, "F6") + " steps_per_s=" + F(steps / seconds, "F2"));
 		Console.WriteLine("hash=" + PerformanceTestHash(physicsSystem));
-		Console.WriteLine("bodies=" + physicsSystem.GetNumBodies() + " active=" + physicsSystem.GetNumActiveBodies(EBodyType.RigidBody));
+		Console.WriteLine("bodies=" + physicsSystem.GetNumBodies() + " active=" + physicsSystem.GetNumActiveBodies(BodyType.RigidBody));
 		if (scene == "pyramid-listener")
 			Console.WriteLine("validate=" + listener.mValidate + " added=" + listener.mAdded + " persisted=" + listener.mPersisted + " removed=" + listener.mRemoved
 				+ " depth_sum=" + F(listener.mDepthSum, "F4") + " point_sum=" + F(listener.mPointSum, "F2") + " checksum=" + listener.mChecksum);

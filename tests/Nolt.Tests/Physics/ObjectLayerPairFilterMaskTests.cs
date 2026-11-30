@@ -100,17 +100,17 @@ public class ObjectLayerPairFilterMaskTests
 
 		// Create 3 floors, each colliding with a different group
 		Shape floorShape = new BoxShape(new Vec3(10, 0.1f, 10));
-		BodyID ground = bodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(20, 0.1f, 20)), RVec3.Zero(), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
-		BodyID floor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 2, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), EActivation.DontActivate);
-		BodyID floor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 4, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR2)), EActivation.DontActivate);
-		BodyID floor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 6, 0), Quat.Identity(), EMotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR3)), EActivation.DontActivate);
+		BodyID ground = bodyInterface.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(20, 0.1f, 20)), RVec3.Zero(), Quat.Identity(), MotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), Activation.DontActivate);
+		BodyID floor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 2, 0), Quat.Identity(), MotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR1)), Activation.DontActivate);
+		BodyID floor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 4, 0), Quat.Identity(), MotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR2)), Activation.DontActivate);
+		BodyID floor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(floorShape, new RVec3(0, 6, 0), Quat.Identity(), MotionType.Static, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_STATIC, GROUP_FLOOR3)), Activation.DontActivate);
 
 		// Create dynamic bodies, each colliding with a different floor
 		Shape boxShape = new BoxShape(Vec3.Replicate(0.5f));
-		BodyID dynamicFloor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 8, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicFloor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 9, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR2, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicFloor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 10, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR3, GROUP_ALL)), EActivation.Activate);
-		BodyID dynamicGround = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(15, 8, 0), Quat.Identity(), EMotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), EActivation.Activate);
+		BodyID dynamicFloor1 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 8, 0), Quat.Identity(), MotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), Activation.Activate);
+		BodyID dynamicFloor2 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 9, 0), Quat.Identity(), MotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR2, GROUP_ALL)), Activation.Activate);
+		BodyID dynamicFloor3 = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(0, 10, 0), Quat.Identity(), MotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR3, GROUP_ALL)), Activation.Activate);
+		BodyID dynamicGround = bodyInterface.CreateAndAddBody(new BodyCreationSettings(boxShape, new RVec3(15, 8, 0), Quat.Identity(), MotionType.Dynamic, ObjectLayerPairFilterMask.GetObjectLayer(GROUP_FLOOR1, GROUP_ALL)), Activation.Activate);
 
 		// Start listening to collision events
 		LoggingContactListener listener = new();

@@ -103,7 +103,7 @@ public class CollideShapeTests
 
 		// Create sphere to collide against (shape 2)
 		PhysicsTestContext c = new();
-		Body body2 = c.CreateSphere(TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING);
+		Body body2 = c.CreateSphere(TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING);
 
 		// Filters
 		SpecifiedBroadPhaseLayerFilter broadphaseMovingFilter = new(BroadPhaseLayers.MOVING);
@@ -115,8 +115,8 @@ public class CollideShapeTests
 
 		// Set settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 		// Test against wrong layer
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
@@ -129,7 +129,7 @@ public class CollideShapeTests
 		CHECK(positionACollector.mWasHit);
 
 		// Now move body to position B
-		c.GetSystem().GetBodyInterface().SetPositionAndRotation(body2.GetID(), TestCollideShapeSphere_cPosition2B, Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI), EActivation.DontActivate);
+		c.GetSystem().GetBodyInterface().SetPositionAndRotation(body2.GetID(), TestCollideShapeSphere_cPosition2B, Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI), Activation.DontActivate);
 
 		// Test that original position doesn't collide anymore
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
@@ -170,12 +170,12 @@ public class CollideShapeTests
 		// The box is scaled up by a factor 10 in the X axis and then rotated so that the X axis is up
 		BoxShapeSettings box = new(Vec3.One());
 		ScaledShapeSettings scaledBox = new(box, new Vec3(10, 1, 1));
-		Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		// Set settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 		{
 			// Create sphere
@@ -233,9 +233,9 @@ public class CollideShapeTests
 
 		// Collision settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-		settings.mCollectFacesMode = ECollectFacesMode.NoFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
+		settings.mCollectFacesMode = CollectFacesMode.NoFaces;
 
 		// Collide the two shapes
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -285,14 +285,14 @@ public class CollideShapeTests
 
 		// Create the convex hull support function
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = convexHull.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = convexHull.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 
 		// Triangle is close enough to make GJK report indeterminate
 		Vec3 penetrationAxis = Vec3.AxisX();
 		Vec3 point1 = new(), point2 = new();
 		EPAPenetrationDepth penDepth = new();
-		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref support, support.GetConvexRadius(), ref triangle, 0.0f, DefaultCollisionTolerance, ref penetrationAxis, out point1, out point2);
-		CHECK(status == EPAPenetrationDepth.EStatus.Indeterminate);
+		EPAPenetrationDepth.Status status = penDepth.GetPenetrationDepthStepGJK(ref support, support.GetConvexRadius(), ref triangle, 0.0f, DefaultCollisionTolerance, ref penetrationAxis, out point1, out point2);
+		CHECK(status == EPAPenetrationDepth.Status.Indeterminate);
 
 		// But there should not be an actual collision
 		CHECK(!penDepth.GetPenetrationDepthStepEPA(ref support, ref triangle, DefaultPenetrationTolerance, out penetrationAxis, out point1, out point2));

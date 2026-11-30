@@ -271,7 +271,7 @@ public static class Program
 					continue;
 
 				// Determine motion quality
-				EMotionQuality motionQuality = mq == 0 ? EMotionQuality.Discrete : EMotionQuality.LinearCast;
+				MotionQuality motionQuality = mq == 0 ? MotionQuality.Discrete : MotionQuality.LinearCast;
 				string motionQualityStr = mq == 0 ? "Discrete" : "LinearCast";
 
 				// Determine which thread counts to test

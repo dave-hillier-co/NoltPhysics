@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// On which side of the vehicle the track is located (for steering)
 /// </summary>
-public enum ETrackSide : uint
+public enum TrackSide : uint
 {
 	Left = 0,
 	Right = 1,

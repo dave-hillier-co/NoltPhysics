@@ -46,17 +46,17 @@ public sealed class EmptyShapeSettings : ShapeSettings
 /// </summary>
 public sealed class EmptyShape : Shape
 {
-	public EmptyShape() : base(EShapeType.Empty, EShapeSubType.Empty)
+	public EmptyShape() : base(ShapeType.Empty, ShapeSubType.Empty)
 	{
 	}
 
 	// Constructor
-	public EmptyShape(Vec3Arg centerOfMass) : base(EShapeType.Empty, EShapeSubType.Empty)
+	public EmptyShape(Vec3Arg centerOfMass) : base(ShapeType.Empty, ShapeSubType.Empty)
 	{
 		_centerOfMass = centerOfMass;
 	}
 
-	public EmptyShape(EmptyShapeSettings settings, ref Result<Shape> result) : base(EShapeType.Empty, EShapeSubType.Empty, settings, out result)
+	public EmptyShape(EmptyShapeSettings settings, ref Result<Shape> result) : base(ShapeType.Empty, ShapeSubType.Empty, settings, out result)
 	{
 		_centerOfMass = settings.mCenterOfMass;
 		result.Set(this);
@@ -134,20 +134,20 @@ public sealed class EmptyShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Empty);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Empty);
 		f.mConstruct = () => new EmptyShape();
 		f.mColor = Color.Black;
 
 		static void CollideEmpty(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
 		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
 
-		foreach (EShapeSubType s in AllSubShapeTypes)
+		foreach (ShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.Empty, s, &CollideEmpty);
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Empty, &CollideEmpty);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.Empty, s, &CollideEmpty);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.Empty, &CollideEmpty);
 
-			CollisionDispatch.RegisterCastShape(EShapeSubType.Empty, s, &CastEmpty);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Empty, &CastEmpty);
+			CollisionDispatch.RegisterCastShape(ShapeSubType.Empty, s, &CastEmpty);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.Empty, &CastEmpty);
 		}
 	}
 

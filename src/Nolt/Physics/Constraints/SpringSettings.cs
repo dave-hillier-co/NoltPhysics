@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used by constraints to specify how the spring is defined
 /// </summary>
-public enum ESpringMode : uint8
+public enum SpringMode : uint8
 {
 	/// <summary>
 	/// Frequency and damping are specified.
@@ -41,7 +41,7 @@ public struct SpringSettings
 	// SpringSettings(const SpringSettings &) = default;
 	// SpringSettings &operator = (const SpringSettings &) = default;
 
-	public SpringSettings(ESpringMode mode, float frequencyOrStiffness, float damping)
+	public SpringSettings(SpringMode mode, float frequencyOrStiffness, float damping)
 	{
 		mMode = mode;
 		mFrequency = frequencyOrStiffness;
@@ -76,14 +76,14 @@ public struct SpringSettings
 	/// <summary>
 	/// Check if this spring has stiffness or damping (making it active), if not the constraint will be hard
 	/// </summary>
-	public readonly bool HasStiffnessOrDamping() => mFrequency > 0.0f || (mMode != ESpringMode.FrequencyAndDamping && mDamping > 0.0f);
+	public readonly bool HasStiffnessOrDamping() => mFrequency > 0.0f || (mMode != SpringMode.FrequencyAndDamping && mDamping > 0.0f);
 
 	/// <summary>
 	/// Selects the way in which the spring is defined. See the descriptions of the mFrequency, mStiffness and mDamping properties.
 	/// </summary>
 	[Serialize(0)]
 	[FieldOffset(0)]
-	public ESpringMode mMode = ESpringMode.FrequencyAndDamping;
+	public SpringMode mMode = SpringMode.FrequencyAndDamping;
 
 	/// <summary>
 	/// Valid when mMode = ESpringMode::FrequencyAndDamping.

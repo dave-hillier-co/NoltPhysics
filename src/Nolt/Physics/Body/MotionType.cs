@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Motion type of a physics body
 /// </summary>
-public enum EMotionType : uint8
+public enum MotionType : uint8
 {
 	/// <summary>
 	/// Non movable

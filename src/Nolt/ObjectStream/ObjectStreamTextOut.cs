@@ -22,35 +22,35 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	}
 
 	///@name Output type specific operations
-	public override void WriteDataType(EOSDataType type)
+	public override void WriteDataType(OSDataType type)
 	{
 		switch (type)
 		{
-		case EOSDataType.Declare:		WriteWord("declare ");		break;
-		case EOSDataType.Object:		WriteWord("object ");		break;
-		case EOSDataType.Instance:		WriteWord("instance ");		break;
-		case EOSDataType.Pointer:		WriteWord("pointer ");		break;
-		case EOSDataType.Array:			WriteWord("array ");		break;
-		case EOSDataType.T_uint8:		WriteWord("uint8");			break;
-		case EOSDataType.T_uint16:		WriteWord("uint16");		break;
-		case EOSDataType.T_int:			WriteWord("int");			break;
-		case EOSDataType.T_uint32:		WriteWord("uint32");		break;
-		case EOSDataType.T_uint64:		WriteWord("uint64");		break;
-		case EOSDataType.T_float:		WriteWord("float");			break;
-		case EOSDataType.T_double:		WriteWord("double");		break;
-		case EOSDataType.T_bool:		WriteWord("bool");			break;
-		case EOSDataType.T_String:		WriteWord("string");		break;
-		case EOSDataType.T_Float3:		WriteWord("float3");		break;
-		case EOSDataType.T_Float4:		WriteWord("float4");		break;
-		case EOSDataType.T_Double3:		WriteWord("double3");		break;
-		case EOSDataType.T_Vec3:		WriteWord("vec3");			break;
-		case EOSDataType.T_DVec3:		WriteWord("dvec3");			break;
-		case EOSDataType.T_Vec4:		WriteWord("vec4");			break;
-		case EOSDataType.T_UVec4:		WriteWord("uvec4");			break;
-		case EOSDataType.T_Quat:		WriteWord("quat");			break;
-		case EOSDataType.T_Mat44:		WriteWord("mat44");			break;
-		case EOSDataType.T_DMat44:		WriteWord("dmat44");		break;
-		case EOSDataType.Invalid:
+		case OSDataType.Declare:		WriteWord("declare ");		break;
+		case OSDataType.Object:		WriteWord("object ");		break;
+		case OSDataType.Instance:		WriteWord("instance ");		break;
+		case OSDataType.Pointer:		WriteWord("pointer ");		break;
+		case OSDataType.Array:			WriteWord("array ");		break;
+		case OSDataType.T_uint8:		WriteWord("uint8");			break;
+		case OSDataType.T_uint16:		WriteWord("uint16");		break;
+		case OSDataType.T_int:			WriteWord("int");			break;
+		case OSDataType.T_uint32:		WriteWord("uint32");		break;
+		case OSDataType.T_uint64:		WriteWord("uint64");		break;
+		case OSDataType.T_float:		WriteWord("float");			break;
+		case OSDataType.T_double:		WriteWord("double");		break;
+		case OSDataType.T_bool:		WriteWord("bool");			break;
+		case OSDataType.T_String:		WriteWord("string");		break;
+		case OSDataType.T_Float3:		WriteWord("float3");		break;
+		case OSDataType.T_Float4:		WriteWord("float4");		break;
+		case OSDataType.T_Double3:		WriteWord("double3");		break;
+		case OSDataType.T_Vec3:		WriteWord("vec3");			break;
+		case OSDataType.T_DVec3:		WriteWord("dvec3");			break;
+		case OSDataType.T_Vec4:		WriteWord("vec4");			break;
+		case OSDataType.T_UVec4:		WriteWord("uvec4");			break;
+		case OSDataType.T_Quat:		WriteWord("quat");			break;
+		case OSDataType.T_Mat44:		WriteWord("mat44");			break;
+		case OSDataType.T_DMat44:		WriteWord("dmat44");		break;
+		case OSDataType.Invalid:
 		default:						Assert(false);				break;
 		}
 	}

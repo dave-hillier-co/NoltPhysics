@@ -88,7 +88,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.LockShared(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, EPhysicsLockTypes.PerBody
+			, mBodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 		return mutex;
@@ -98,7 +98,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	{
 		PhysicsLock.UnlockShared(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, EPhysicsLockTypes.PerBody
+			, mBodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 	}
@@ -108,7 +108,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.sLock(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, EPhysicsLockTypes.PerBody
+			, mBodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 		return mutex;
@@ -118,7 +118,7 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	{
 		PhysicsLock.Unlock(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, EPhysicsLockTypes.PerBody
+			, mBodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 	}

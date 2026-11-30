@@ -33,7 +33,7 @@ public sealed class FixedConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// When mSpace is WorldSpace mPoint1 and mPoint2 can be automatically calculated based on the positions of the bodies when the constraint is created (they will be fixated in their current relative position/orientation). Set this to false if you want to supply the attachment points yourself.
@@ -92,7 +92,7 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
 		_invInitialOrientation = RotationEulerConstraintPart.GetInvInitialOrientationXY(settings.mAxisX1, settings.mAxisY1, settings.mAxisX2, settings.mAxisY2);
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			if (settings.mAutoDetectPoint)
 			{
@@ -138,7 +138,7 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Fixed;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Fixed;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -229,7 +229,7 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	{
 		FixedConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)_localSpacePosition1;
 		settings.mAxisX1 = Vec3.AxisX();
 		settings.mAxisY1 = Vec3.AxisY();

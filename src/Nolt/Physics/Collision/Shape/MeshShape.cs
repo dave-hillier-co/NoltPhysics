@@ -121,7 +121,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	[Serialize(5)]
 	public bool mPerTriangleUserData = false;
 
-	public enum EBuildQuality
+	public enum BuildQuality
 	{
 		FavorRuntimePerformance,																// Favor runtime performance, takes more time to build the MeshShape but performs better
 		FavorBuildSpeed,																		// Favor build speed, build the tree faster but the MeshShape will be slower
@@ -131,7 +131,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	/// Determines the quality of the tree building process.
 	/// </summary>
 	[Serialize(6)]
-	public EBuildQuality mBuildQuality = EBuildQuality.FavorRuntimePerformance;
+	public BuildQuality mBuildQuality = BuildQuality.FavorRuntimePerformance;
 }
 
 /// <summary>
@@ -156,7 +156,7 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public MeshShape() : base(EShapeType.Mesh, EShapeSubType.Mesh) { }
+	public MeshShape() : base(ShapeType.Mesh, ShapeSubType.Mesh) { }
 
 	// A union to hold the triangle splitter in
 	private struct MeshShape_Storage
@@ -168,7 +168,7 @@ public sealed class MeshShape : Shape
 	}
 
 	public MeshShape(MeshShapeSettings settings, ref Result<Shape> result) :
-		base(EShapeType.Mesh, EShapeSubType.Mesh, settings, out result)
+		base(ShapeType.Mesh, ShapeSubType.Mesh, settings, out result)
 	{
 		// Check if there are any triangles
 		if (settings.mIndexedTriangles.Count == 0)
@@ -244,12 +244,12 @@ public sealed class MeshShape : Shape
 		TriangleSplitter splitter = null;
 		switch (settings.mBuildQuality)
 		{
-		case MeshShapeSettings.EBuildQuality.FavorRuntimePerformance:
+		case MeshShapeSettings.BuildQuality.FavorRuntimePerformance:
 			storage.mBinning = new TriangleSplitterBinning(settings.mTriangleVertices, indexedTriangles);
 			splitter = storage.mBinning;
 			break;
 
-		case MeshShapeSettings.EBuildQuality.FavorBuildSpeed:
+		case MeshShapeSettings.BuildQuality.FavorBuildSpeed:
 			storage.mMean = new TriangleSplitterMean(settings.mTriangleVertices, indexedTriangles);
 			splitter = storage.mMean;
 			break;
@@ -532,13 +532,13 @@ public sealed class MeshShape : Shape
 		}
 
 		// Test if the shape is scaled inside out
-		DebugRenderer.ECullMode cullMode = ScaleHelpers.IsInsideOut(scale)? DebugRenderer.ECullMode.CullFrontFace : DebugRenderer.ECullMode.CullBackFace;
+		DebugRenderer.CullMode cullMode = ScaleHelpers.IsInsideOut(scale)? DebugRenderer.CullMode.CullFrontFace : DebugRenderer.CullMode.CullBackFace;
 
 		// Determine the draw mode
-		DebugRenderer.EDrawMode drawMode = drawWireframe? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		DebugRenderer.DrawMode drawMode = drawWireframe? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 
 		// Draw the geometry
-		renderer.DrawGeometry(centerOfMassTransform * Mat44.Scale(scale), color, _geometry, cullMode, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawGeometry(centerOfMassTransform * Mat44.Scale(scale), color, _geometry, cullMode, DebugRenderer.CastShadow.On, drawMode);
 
 		if (DrawTriangleOutlines)
 		{
@@ -640,7 +640,7 @@ public sealed class MeshShape : Shape
 		public readonly void VisitTriangle(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, SubShapeID subShapeID2)
 		{
 			// Back facing check
-			if (mBackFaceMode == EBackFaceMode.IgnoreBackFaces && (v2 - v0).Cross(v1 - v0).Dot(mRayDirection) < 0)
+			if (mBackFaceMode == BackFaceMode.IgnoreBackFaces && (v2 - v0).Cross(v1 - v0).Dot(mRayDirection) < 0)
 				return;
 
 			// Check the triangle
@@ -659,7 +659,7 @@ public sealed class MeshShape : Shape
 		public Vec3						mRayOrigin;
 		public Vec3						mRayDirection;
 		public RayInvDirection			mRayInvDirection;
-		public EBackFaceMode			mBackFaceMode;
+		public BackFaceMode			mBackFaceMode;
 		[System.Runtime.CompilerServices.InlineArray(NodeCodec.StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array		mDistanceStack;
@@ -979,22 +979,22 @@ public sealed class MeshShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Mesh);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Mesh);
 		f.mConstruct = () => new MeshShape();
 		f.mColor = Color.Red;
 
-		foreach (EShapeSubType s in ConvexSubShapeTypes)
+		foreach (ShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Mesh, &CollideConvexVsMesh);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Mesh, &CastConvexVsMesh);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.Mesh, &CollideConvexVsMesh);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.Mesh, &CastConvexVsMesh);
 
-			CollisionDispatch.RegisterCastShape(EShapeSubType.Mesh, s, &CollisionDispatch.ReversedCastShape);
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.Mesh, s, &CollisionDispatch.ReversedCollideShape);
+			CollisionDispatch.RegisterCastShape(ShapeSubType.Mesh, s, &CollisionDispatch.ReversedCastShape);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.Mesh, s, &CollisionDispatch.ReversedCollideShape);
 		}
 
 		// Specialized collision functions
-		CollisionDispatch.RegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.Mesh, &CollideSphereVsMesh);
-		CollisionDispatch.RegisterCastShape(EShapeSubType.Sphere, EShapeSubType.Mesh, &CastSphereVsMesh);
+		CollisionDispatch.RegisterCollideShape(ShapeSubType.Sphere, ShapeSubType.Mesh, &CollideSphereVsMesh);
+		CollisionDispatch.RegisterCastShape(ShapeSubType.Sphere, ShapeSubType.Mesh, &CastSphereVsMesh);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -1433,7 +1433,7 @@ public sealed class MeshShape : Shape
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-			if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Get bounding box for triangle
@@ -1463,19 +1463,19 @@ public sealed class MeshShape : Shape
 			Vec3 penetrationAxis = triangleDegenerate ? Vec3.AxisY() : -triangleNormal;
 			Vec3 point1, point2;
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth penDepth); penDepth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
-			EPAPenetrationDepth.EStatus status;
+			EPAPenetrationDepth.Status status;
 
 			// Get the support function
-			_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
+			_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 			// Perform GJK step
 			float maxSeparationDistance = _collideShapeSettings.mMaxSeparationDistance;
 			status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, _collideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 			// Check result of collision detection
-			if (status == EPAPenetrationDepth.EStatus.NotColliding)
+			if (status == EPAPenetrationDepth.Status.NotColliding)
 				return;
-			else if (status == EPAPenetrationDepth.EStatus.Indeterminate)
+			else if (status == EPAPenetrationDepth.Status.Indeterminate)
 			{
 				// Need to run expensive EPA algorithm
 
@@ -1486,7 +1486,7 @@ public sealed class MeshShape : Shape
 				maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
 				// Get the support function
-				_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
+				_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
 
 				// Add convex radius
 				AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
@@ -1507,7 +1507,7 @@ public sealed class MeshShape : Shape
 				point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 			// Check if we have enabled active edge detection
-			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 			{
@@ -1528,7 +1528,7 @@ public sealed class MeshShape : Shape
 			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Gather faces
-			if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
 				_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);
@@ -1672,8 +1672,8 @@ public sealed class MeshShape : Shape
 	private static void CollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
+		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
+		JPH.Assert(inShape2.GetType() == ShapeType.Mesh);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		MeshShape shape2 = JPH.StaticCast<MeshShape>(inShape2);
 
@@ -1759,7 +1759,7 @@ public sealed class MeshShape : Shape
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-			if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Check if we collide with the sphere
@@ -1782,7 +1782,7 @@ public sealed class MeshShape : Shape
 
 			// Check if we have enabled active edge detection
 			JPH.Assert(closestFeature != 0);
-			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 				&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
@@ -1805,7 +1805,7 @@ public sealed class MeshShape : Shape
 			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Gather faces
-			if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// The sphere doesn't have a supporting face
 
@@ -1888,8 +1888,8 @@ public sealed class MeshShape : Shape
 	private static void CollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
-		JPH.Assert(inShape2.GetType() == EShapeType.Mesh);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
+		JPH.Assert(inShape2.GetType() == ShapeType.Mesh);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
 		MeshShape shape2 = JPH.StaticCast<MeshShape>(inShape2);
 
@@ -1922,7 +1922,7 @@ public sealed class MeshShape : Shape
 			_subShapeIDCreator1 = subShapeIDCreator1;
 			_collector = collector;
 
-			JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
+			JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -1948,7 +1948,7 @@ public sealed class MeshShape : Shape
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(_shapeCast.mDirection) > 0.0f;
-			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Create triangle support function
@@ -1958,7 +1958,7 @@ public sealed class MeshShape : Shape
 			if (_support == null)
 			{
 				// Determine if we want to use the actual shape or a shrunken shape with convex radius
-				ConvexShape.ESupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+				ConvexShape.SupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
 
 				// Create support function
 				_support = (JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
@@ -1971,7 +1971,7 @@ public sealed class MeshShape : Shape
 			if (epa.CastShape(_shapeCast.mCenterOfMassStart, _shapeCast.mDirection, _shapeCastSettings.mCollisionTolerance, _shapeCastSettings.mPenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.mExtraConvexRadius, 0.0f, _shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 			{
 				// Check if we have enabled active edge detection
-				if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+				if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 					&& activeEdges != 0b111
 					&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 				{
@@ -1996,7 +1996,7 @@ public sealed class MeshShape : Shape
 					return;
 
 				// Gather faces
-				if (_shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+				if (_shapeCastSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 				{
 					// Get supporting face of shape 1
 					Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;
@@ -2086,7 +2086,7 @@ public sealed class MeshShape : Shape
 	[SkipLocalsInit]
 	private static void CastConvexVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller; the distance stack is left uninitialised as in the source
@@ -2128,7 +2128,7 @@ public sealed class MeshShape : Shape
 			_collector = collector;
 
 			// Cast to sphere shape
-			JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
+			JPH.Assert(shapeCast.mShape.GetSubType() == ShapeSubType.Sphere);
 			SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.mShape);
 
 			// Scale the radius
@@ -2163,7 +2163,7 @@ public sealed class MeshShape : Shape
 			// Backface check
 			float normalDotDirection = triangleNormal.Dot(_direction);
 			bool backFacing = normalDotDirection > 0.0f;
-			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
@@ -2298,7 +2298,7 @@ public sealed class MeshShape : Shape
 		{
 			// Check if we have enabled active edge detection
 			Vec3 contact_normal = contactNormal;
-			if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
@@ -2400,7 +2400,7 @@ public sealed class MeshShape : Shape
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastSphereVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.Mesh);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);
 
 		sCastSphereVsMesh_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
@@ -2418,7 +2418,7 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// 8 bit flags stored per triangle
 	/// </summary>
-	private enum ETriangleFlags
+	private enum TriangleFlags
 	{
 		/// <summary>
 		/// Material index

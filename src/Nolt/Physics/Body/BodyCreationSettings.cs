@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used in BodyCreationSettings to indicate how mass and inertia should be calculated
 /// </summary>
-public enum EOverrideMassProperties : uint8
+public enum OverrideMassProperties : uint8
 {
 	/// <summary>
 	/// Tells the system to calculate the mass and inertia based on density
@@ -35,7 +35,7 @@ public class BodyCreationSettings
 	/// </summary>
 	public BodyCreationSettings() { }
 
-	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, QuatArg rotation, EMotionType motionType, ObjectLayer objectLayer)
+	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, QuatArg rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
 		mPosition = position;
 		mRotation = rotation;
@@ -44,7 +44,7 @@ public class BodyCreationSettings
 		_shape = shape;
 	}
 
-	public BodyCreationSettings(Shape? shape, RVec3Arg position, QuatArg rotation, EMotionType motionType, ObjectLayer objectLayer)
+	public BodyCreationSettings(Shape? shape, RVec3Arg position, QuatArg rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
 		mPosition = position;
 		mRotation = rotation;
@@ -250,7 +250,7 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Check if the mass properties of this body will be calculated (only relevant for kinematic or dynamic objects that need a MotionProperties object)
 	/// </summary>
-	public bool HasMassProperties() => mAllowDynamicOrKinematic || mMotionType != EMotionType.Static;
+	public bool HasMassProperties() => mAllowDynamicOrKinematic || mMotionType != MotionType.Static;
 
 	/// <summary>
 	/// Calculate (or return when overridden) the mass and inertia for this body
@@ -261,18 +261,18 @@ public class BodyCreationSettings
 		MassProperties massProperties = new();
 		switch (mOverrideMassProperties)
 		{
-		case EOverrideMassProperties.CalculateMassAndInertia:
+		case OverrideMassProperties.CalculateMassAndInertia:
 			massProperties = GetShape().GetMassProperties();
 			massProperties.mInertia *= mInertiaMultiplier;
 			massProperties.mInertia[3, 3] = 1.0f;
 			break;
-		case EOverrideMassProperties.CalculateInertia:
+		case OverrideMassProperties.CalculateInertia:
 			massProperties = GetShape().GetMassProperties();
 			massProperties.ScaleToMass(mMassPropertiesOverride.mMass);
 			massProperties.mInertia *= mInertiaMultiplier;
 			massProperties.mInertia[3, 3] = 1.0f;
 			break;
-		case EOverrideMassProperties.MassAndInertiaProvided:
+		case OverrideMassProperties.MassAndInertiaProvided:
 			massProperties = mMassPropertiesOverride;
 			break;
 		}
@@ -466,13 +466,13 @@ public class BodyCreationSettings
 	/// Motion type, determines if the object is static, dynamic or kinematic
 	/// </summary>
 	[Serialize(8)]
-	public EMotionType mMotionType = EMotionType.Dynamic;
+	public MotionType mMotionType = MotionType.Dynamic;
 
 	/// <summary>
 	/// Which degrees of freedom this body has (can be used to limit simulation to 2D)
 	/// </summary>
 	[Serialize(9)]
-	public EAllowedDOFs mAllowedDOFs = EAllowedDOFs.All;
+	public AllowedDOFs mAllowedDOFs = AllowedDOFs.All;
 
 	/// <summary>
 	/// When this body is created as static, this setting tells the system to create a MotionProperties object so that the object can be switched to kinematic or dynamic
@@ -508,7 +508,7 @@ public class BodyCreationSettings
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
 	[Serialize(15)]
-	public EMotionQuality mMotionQuality = EMotionQuality.Discrete;
+	public MotionQuality mMotionQuality = MotionQuality.Discrete;
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
@@ -582,7 +582,7 @@ public class BodyCreationSettings
 	/// Determines how mMassPropertiesOverride will be used
 	/// </summary>
 	[Serialize(27)]
-	public EOverrideMassProperties mOverrideMassProperties = EOverrideMassProperties.CalculateMassAndInertia;
+	public OverrideMassProperties mOverrideMassProperties = OverrideMassProperties.CalculateMassAndInertia;
 
 	/// <summary>
 	/// When calculating the inertia (not when it is provided) the calculated inertia will be multiplied by this value

@@ -15,7 +15,7 @@ public class TaperedCapsuleShapeTests
 			Result<Shape> result = taperedSettings.Create();
 			CHECK(result.IsValid());
 			Shape shape = result.Get();
-			CHECK(shape.GetSubType() == EShapeSubType.TaperedCapsule);
+			CHECK(shape.GetSubType() == ShapeSubType.TaperedCapsule);
 			TaperedCapsuleShape tapered = (TaperedCapsuleShape)shape;
 			CHECK(tapered.GetTopRadius() == 1.0f);
 			CHECK(tapered.GetBottomRadius() == 3.0f);
@@ -27,7 +27,7 @@ public class TaperedCapsuleShapeTests
 			TaperedCapsuleShapeSettings capsuleSettings = new(2.0f, 1.0f, 1.0f);
 			Result<Shape> result = capsuleSettings.Create();
 			CHECK(result.IsValid());
-			CHECK(result.Get().GetSubType() == EShapeSubType.Capsule);
+			CHECK(result.Get().GetSubType() == ShapeSubType.Capsule);
 			CapsuleShape capsule = (CapsuleShape)result.Get();
 			CHECK(capsule.GetRadius() == 1.0f);
 			CHECK(capsule.GetHalfHeightOfCylinder() == 2.0f);
@@ -38,9 +38,9 @@ public class TaperedCapsuleShapeTests
 			TaperedCapsuleShapeSettings sphereSettings = new(1.0f, 2.0f, 4.0f);
 			Result<Shape> result = sphereSettings.Create();
 			CHECK(result.IsValid());
-			CHECK(result.Get().GetSubType() == EShapeSubType.RotatedTranslated);
+			CHECK(result.Get().GetSubType() == ShapeSubType.RotatedTranslated);
 			RotatedTranslatedShape rtShape = (RotatedTranslatedShape)result.Get();
-			CHECK(rtShape.GetInnerShape().GetSubType() == EShapeSubType.Sphere);
+			CHECK(rtShape.GetInnerShape().GetSubType() == ShapeSubType.Sphere);
 			CHECK(rtShape.GetPosition() == new Vec3(0, -1.0f, 0));
 			SphereShape sphere = (SphereShape)rtShape.GetInnerShape();
 			CHECK(sphere.GetRadius() == 4.0f);
@@ -51,7 +51,7 @@ public class TaperedCapsuleShapeTests
 			TaperedCapsuleShapeSettings sphereSettings = new(0.0f, 4.0f, 2.0f);
 			Result<Shape> result = sphereSettings.Create();
 			CHECK(result.IsValid());
-			CHECK(result.Get().GetSubType() == EShapeSubType.Sphere);
+			CHECK(result.Get().GetSubType() == ShapeSubType.Sphere);
 			SphereShape sphere = (SphereShape)result.Get();
 			CHECK(sphere.GetRadius() == 4.0f);
 		}

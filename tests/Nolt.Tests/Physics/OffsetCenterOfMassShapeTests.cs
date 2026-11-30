@@ -20,7 +20,7 @@ public class OffsetCenterOfMassShapeTests
 		// Create body with COM offset 0
 		OffsetCenterOfMassShapeSettings com = new(Vec3.Zero(), box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
+		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
 		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
@@ -56,7 +56,7 @@ public class OffsetCenterOfMassShapeTests
 		Vec3 comOffset = new(5.0f, 0, 0);
 		OffsetCenterOfMassShapeSettings com = new(comOffset, box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
+		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
 		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
@@ -91,7 +91,7 @@ public class OffsetCenterOfMassShapeTests
 		// Create body with COM offset 0
 		OffsetCenterOfMassShapeSettings com = new(Vec3.Zero(), box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
+		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
 		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
@@ -129,7 +129,7 @@ public class OffsetCenterOfMassShapeTests
 		Vec3 comOffset = new(5.0f, 0, 0);
 		OffsetCenterOfMassShapeSettings com = new(comOffset, box);
 		// com.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.DontActivate);
+		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
 		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
@@ -164,13 +164,13 @@ public class OffsetCenterOfMassShapeTests
 			c.ZeroGravity();
 
 			// Static floor: 0.1 m thick, top at y = 0.05
-			c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight, 50)), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
+			c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight, 50)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
 
 			// Dynamic panel: 0.1 m thick, center of mass moved inCOMOffset away from the box center
-			BodyCreationSettings s = new(new OffsetCenterOfMassShapeSettings(comOffset, new BoxShape(new Vec3(2, TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight, 2))), new RVec3(0, 0.5f, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
-			s.mMotionQuality = EMotionQuality.LinearCast;
+			BodyCreationSettings s = new(new OffsetCenterOfMassShapeSettings(comOffset, new BoxShape(new Vec3(2, TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight, 2))), new RVec3(0, 0.5f, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
+			s.mMotionQuality = MotionQuality.LinearCast;
 			s.mLinearVelocity = new Vec3(0, -60, 0); // 1 m per step
-			BodyID panelId = c.GetBodyInterface().CreateAndAddBody(s, EActivation.Activate);
+			BodyID panelId = c.GetBodyInterface().CreateAndAddBody(s, Activation.Activate);
 
 			c.SimulateSingleStep();
 

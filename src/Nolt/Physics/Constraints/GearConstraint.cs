@@ -37,7 +37,7 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint reference frame (space determined by mSpace).
@@ -84,7 +84,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 		_localSpaceHingeAxis2 = settings.mHingeAxis2;
 		_ratio = settings.mRatio;
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpaceHingeAxis1 = body1.GetInverseCenterOfMassTransform().Multiply3x3(_localSpaceHingeAxis1).Normalized();
@@ -93,7 +93,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Gear;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Gear;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -122,7 +122,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 			return false;
 
 		float gear1rot;
-		if (_gear1Constraint.GetSubType() == EConstraintSubType.Hinge)
+		if (_gear1Constraint.GetSubType() == ConstraintSubType.Hinge)
 		{
 			gear1rot = ((HingeConstraint)_gear1Constraint).GetCurrentAngle();
 		}
@@ -133,7 +133,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 		}
 
 		float gear2rot;
-		if (_gear2Constraint.GetSubType() == EConstraintSubType.Hinge)
+		if (_gear2Constraint.GetSubType() == ConstraintSubType.Hinge)
 		{
 			gear2rot = ((HingeConstraint)_gear2Constraint).GetCurrentAngle();
 		}
@@ -184,7 +184,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	{
 		GearConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mHingeAxis1 = _localSpaceHingeAxis1;
 		settings.mHingeAxis2 = _localSpaceHingeAxis2;
 		settings.mRatio = _ratio;

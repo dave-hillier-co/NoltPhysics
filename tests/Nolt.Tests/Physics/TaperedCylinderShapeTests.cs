@@ -15,7 +15,7 @@ public class TaperedCylinderShapeTests
 			Result<Shape> result = taperedSettings.Create();
 			CHECK(result.IsValid());
 			Shape shape = result.Get();
-			CHECK(shape.GetSubType() == EShapeSubType.TaperedCylinder);
+			CHECK(shape.GetSubType() == ShapeSubType.TaperedCylinder);
 			TaperedCylinderShape tapered = (TaperedCylinderShape)shape;
 			CHECK(tapered.GetTopRadius() == 1.0f);
 			CHECK(tapered.GetBottomRadius() == 3.0f);
@@ -28,7 +28,7 @@ public class TaperedCylinderShapeTests
 			TaperedCylinderShapeSettings cylinderSettings = new(2.0f, 1.0f, 1.0f, 0.01f);
 			Result<Shape> result = cylinderSettings.Create();
 			CHECK(result.IsValid());
-			CHECK(result.Get().GetSubType() == EShapeSubType.Cylinder);
+			CHECK(result.Get().GetSubType() == ShapeSubType.Cylinder);
 			CylinderShape cylinder = (CylinderShape)result.Get();
 			CHECK(cylinder.GetRadius() == 1.0f);
 			CHECK(cylinder.GetHalfHeight() == 2.0f);

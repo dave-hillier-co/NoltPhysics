@@ -35,9 +35,9 @@ public sealed class MutableCompoundShape : CompoundShape
 	// JPH_OVERRIDE_NEW_DELETE: deleted
 
 	/// <summary>Constructor</summary>
-	public MutableCompoundShape() : base(EShapeSubType.MutableCompound) { }
+	public MutableCompoundShape() : base(ShapeSubType.MutableCompound) { }
 
-	public MutableCompoundShape(MutableCompoundShapeSettings settings, out Result<Shape> result) : base(EShapeSubType.MutableCompound, settings, out result)
+	public MutableCompoundShape(MutableCompoundShapeSettings settings, out Result<Shape> result) : base(ShapeSubType.MutableCompound, settings, out result)
 	{
 		mSubShapes.EnsureCapacity(settings.mSubShapes.Count);
 		foreach (CompoundShapeSettings.SubShapeSettings shape in settings.mSubShapes)
@@ -641,15 +641,15 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Register shape functions with the registry</summary>
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.MutableCompound);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.MutableCompound);
 		f.mConstruct = () => new MutableCompoundShape();
 		f.mColor = Color.DarkOrange;
 
-		foreach (EShapeSubType s in AllSubShapeTypes)
+		foreach (ShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.MutableCompound, s, &CollideCompoundVsShape);
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.MutableCompound, &CollideShapeVsCompound);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.MutableCompound, &CastShapeVsCompound);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.MutableCompound, s, &CollideCompoundVsShape);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.MutableCompound, &CollideShapeVsCompound);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.MutableCompound, &CastShapeVsCompound);
 		}
 	}
 
@@ -1184,7 +1184,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Collide a compound shape (shape 1) with another shape (shape 2).</summary>
 	private static void CollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.MutableCompound);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.MutableCompound);
 		MutableCompoundShape shape1 = JPH.StaticCast<MutableCompoundShape>(inShape1);
 
 		sCollideCompoundVsShape_Visitor visitor = new(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
@@ -1194,7 +1194,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Collide a shape (shape 1) with a compound shape (shape 2).</summary>
 	private static void CollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.MutableCompound);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.MutableCompound);
 		MutableCompoundShape shape2 = JPH.StaticCast<MutableCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
@@ -1209,7 +1209,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Cast a shape (shape 1) against a compound shape (shape 2).</summary>
 	private static void CastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.MutableCompound);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.MutableCompound);
 		MutableCompoundShape shape = JPH.StaticCast<MutableCompoundShape>(inShape);
 
 		sCastShapeVsCompound_Visitor visitor = new(shapeCast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);

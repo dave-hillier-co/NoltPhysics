@@ -354,7 +354,7 @@ public class ObjectStreamHandTests
 		Xunit.Assert.Same(actual, actual.mRefs[3]);
 	}
 
-	private static byte[] Write<T>(T inObject, ObjectStream.EStreamType type)
+	private static byte[] Write<T>(T inObject, ObjectStream.StreamType type)
 	{
 		using MemoryStream stream = new();
 		Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, type, inObject));
@@ -373,7 +373,7 @@ public class ObjectStreamHandTests
 	{
 		Register();
 		OSHandDerived a = CreateFull();
-		OSHandDerived r = Read<OSHandDerived>(Write(a, ObjectStream.EStreamType.Text));
+		OSHandDerived r = Read<OSHandDerived>(Write(a, ObjectStream.StreamType.Text));
 		CompareGraph(a, r);
 	}
 
@@ -382,7 +382,7 @@ public class ObjectStreamHandTests
 	{
 		Register();
 		OSHandDerived a = CreateFull();
-		OSHandDerived r = Read<OSHandDerived>(Write(a, ObjectStream.EStreamType.Binary));
+		OSHandDerived r = Read<OSHandDerived>(Write(a, ObjectStream.StreamType.Binary));
 		CompareGraph(a, r);
 	}
 
@@ -391,7 +391,7 @@ public class ObjectStreamHandTests
 	{
 		Register();
 		OSHandDerived a = CreateFull();
-		foreach (ObjectStream.EStreamType type in new[] { ObjectStream.EStreamType.Text, ObjectStream.EStreamType.Binary })
+		foreach (ObjectStream.StreamType type in new[] { ObjectStream.StreamType.Text, ObjectStream.StreamType.Binary })
 		{
 			StringBuilder stream = new();
 			Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, type, a));
@@ -408,7 +408,7 @@ public class ObjectStreamHandTests
 		string path = Path.Combine(Path.GetTempPath(), "ObjectStreamHandTests_" + Guid.NewGuid().ToString("N") + ".bos");
 		try
 		{
-			Xunit.Assert.True(ObjectStreamOut.sWriteObject(path, ObjectStream.EStreamType.Binary, a));
+			Xunit.Assert.True(ObjectStreamOut.sWriteObject(path, ObjectStream.StreamType.Binary, a));
 			Xunit.Assert.True(ObjectStreamIn.sReadObject(path, out OSHandDerived? r));
 			CompareGraph(a, r!);
 		}
@@ -446,7 +446,7 @@ public class ObjectStreamHandTests
 	public void TextMatchesSourceWriter()
 	{
 		Register();
-		Xunit.Assert.Equal(SmallText, Encoding.ASCII.GetString(Write(CreateSmall(), ObjectStream.EStreamType.Text)));
+		Xunit.Assert.Equal(SmallText, Encoding.ASCII.GetString(Write(CreateSmall(), ObjectStream.StreamType.Text)));
 	}
 
 	private static void Add(List<byte> bytes, uint32 value)
@@ -495,21 +495,21 @@ public class ObjectStreamHandTests
 		Add(expected, 0x80000004);				// mName "ab"
 		Add(expected, 0);						// mNext: null
 
-		Xunit.Assert.Equal(expected.ToArray(), Write(CreateSmall(), ObjectStream.EStreamType.Binary));
+		Xunit.Assert.Equal(expected.ToArray(), Write(CreateSmall(), ObjectStream.StreamType.Binary));
 	}
 
 	[Fact]
 	public void TextMatchesCppOutput()
 	{
 		Register();
-		Xunit.Assert.Equal(CppFullText, Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.EStreamType.Text)));
+		Xunit.Assert.Equal(CppFullText, Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.StreamType.Text)));
 	}
 
 	[Fact]
 	public void BinaryMatchesCppOutput()
 	{
 		Register();
-		Xunit.Assert.Equal(Convert.FromBase64String(CppFullBinary), Write(CreateFull(), ObjectStream.EStreamType.Binary));
+		Xunit.Assert.Equal(Convert.FromBase64String(CppFullBinary), Write(CreateFull(), ObjectStream.StreamType.Binary));
 	}
 
 	[Fact]
@@ -591,7 +591,7 @@ public class ObjectStreamHandTests
 		holder.mLinks.Add(new OSHandLink { mId = 2, mInner = new OSHandLinkInner { mTarget = owner } });
 		holder.mFixed.push_back(new OSHandLink { mId = 3, mInner = new OSHandLinkInner { mTarget = owner } });
 
-		foreach (ObjectStream.EStreamType type in new[] { ObjectStream.EStreamType.Text, ObjectStream.EStreamType.Binary })
+		foreach (ObjectStream.StreamType type in new[] { ObjectStream.StreamType.Text, ObjectStream.StreamType.Binary })
 		{
 			OSHandHolder r = Read<OSHandHolder>(Write(holder, type));
 			OSHandSmall o = r.mOwner!;
@@ -613,7 +613,7 @@ public class ObjectStreamHandTests
 	}
 
 	[Fact]
-	public void NestedTypesUseJoltNames() => Xunit.Assert.Contains("declare OSHandDerived::Inner 1", Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.EStreamType.Text)));
+	public void NestedTypesUseJoltNames() => Xunit.Assert.Contains("declare OSHandDerived::Inner 1", Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.StreamType.Text)));
 
 	private static string FormatFloat(float value)
 	{
@@ -665,7 +665,7 @@ public class ObjectStreamHandTests
 		foreach (uint32 b in bits)
 		{
 			OSHandBase o = new() { mFloat = BitConverter.UInt32BitsToSingle(b), mDouble = BitConverter.UInt32BitsToSingle(b) / 3.0 };
-			OSHandBase r = Read<OSHandBase>(Write(o, ObjectStream.EStreamType.Text));
+			OSHandBase r = Read<OSHandBase>(Write(o, ObjectStream.StreamType.Text));
 			Xunit.Assert.Equal(b, BitConverter.SingleToUInt32Bits(r.mFloat));
 			Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(o.mDouble), BitConverter.DoubleToUInt64Bits(r.mDouble));
 		}
@@ -918,7 +918,7 @@ public class ObjectStreamHandTests
 		Factory.Instance ??= new Factory();
 		Factory.Instance.Register(typeof(OSHandMotor));
 		OSHandMotor a = CreateMotor();
-		byte[] data = Write(a, ObjectStream.EStreamType.Text);
+		byte[] data = Write(a, ObjectStream.StreamType.Text);
 		string text = Encoding.UTF8.GetString(data);
 
 		string[] declared = { "mMinForce", "mSpringMode", "mFrequency", "mMaxForce", "mDamping" };
@@ -941,6 +941,6 @@ public class ObjectStreamHandTests
 		Factory.Instance ??= new Factory();
 		Factory.Instance.Register(typeof(OSHandMotor));
 		OSHandMotor a = CreateMotor();
-		CompareMotor(a, Read<OSHandMotor>(Write(a, ObjectStream.EStreamType.Binary)));
+		CompareMotor(a, Read<OSHandMotor>(Write(a, ObjectStream.StreamType.Binary)));
 	}
 }

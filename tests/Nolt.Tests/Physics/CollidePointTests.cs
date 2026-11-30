@@ -394,7 +394,7 @@ public class CollidePointTests
 
 		// Create body with random orientation
 		PhysicsTestContext context = new();
-		Body meshBody = context.CreateBody(settings, Vec3.Random(random), Quat.Random(random), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body meshBody = context.CreateBody(settings, Vec3.Random(random), Quat.Random(random), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		// Get the shape
 		ShapeRefC meshShape = meshBody.GetShape();

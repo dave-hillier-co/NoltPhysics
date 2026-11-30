@@ -60,7 +60,7 @@ public class RagdollScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality)
 	{
 		// Test configuration
 		const Real HorizontalSeparation = (Real)4.0;
@@ -104,7 +104,7 @@ public class RagdollScene : PerformanceTestScene
 					// Drive to pose
 					ragdoll.SetPose(poseCopy);
 					ragdoll.DriveToPoseUsingMotors(poseCopy);
-					ragdoll.AddToPhysicsSystem(EActivation.Activate);
+					ragdoll.AddToPhysicsSystem(Activation.Activate);
 
 					// Keep reference
 					_ragdolls.Add(ragdoll);

@@ -85,14 +85,14 @@ public struct AngularFrictionConstraintPart
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float lambda, EMotionType Type1, EMotionType Type2)
+	private readonly bool ApplyVelocityStep(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float lambda, MotionType Type1, MotionType Type2)
 	{
 		// Apply impulse if delta is not zero
 		if (lambda != 0.0f)
 		{
-			if (Type1 == EMotionType.Dynamic)
+			if (Type1 == MotionType.Dynamic)
 				angularVelocity1 -= lambda * Vec3.LoadFloat3Unsafe(_invI1_Axis);
-			if (Type2 == EMotionType.Dynamic)
+			if (Type2 == MotionType.Dynamic)
 				angularVelocity2 += lambda * Vec3.LoadFloat3Unsafe(_invI2_Axis);
 			return true;
 		}
@@ -101,7 +101,7 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::CalculateConstraintProperties
-	public void CalculateConstraintProperties(Mat44Arg invI1, Mat44Arg invI2, Vec3Arg worldSpaceAxis, EMotionType Type1, EMotionType Type2, float bias = 0.0f)
+	public void CalculateConstraintProperties(Mat44Arg invI1, Mat44Arg invI2, Vec3Arg worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
@@ -109,23 +109,23 @@ public struct AngularFrictionConstraintPart
 		_bias = bias;
 
 		Vec3 invi1Axis = default, invi2Axis = default;
-		if (Type1 == EMotionType.Dynamic)
+		if (Type1 == MotionType.Dynamic)
 		{
 			invi1Axis = invI1.Multiply3x3(worldSpaceAxis);
 			invi1Axis.StoreFloat3(out _invI1_Axis);
 		}
-		if (Type2 == EMotionType.Dynamic)
+		if (Type2 == MotionType.Dynamic)
 		{
 			invi2Axis = invI2.Multiply3x3(worldSpaceAxis);
 			invi2Axis.StoreFloat3(out _invI2_Axis);
 		}
 
 		float invEffectiveMass = 0.0f;
-		if (Type1 == EMotionType.Dynamic && Type2 == EMotionType.Dynamic)
+		if (Type1 == MotionType.Dynamic && Type2 == MotionType.Dynamic)
 			invEffectiveMass = worldSpaceAxis.Dot(invi1Axis + invi2Axis);
-		else if (Type1 == EMotionType.Dynamic)
+		else if (Type1 == MotionType.Dynamic)
 			invEffectiveMass = worldSpaceAxis.Dot(invi1Axis);
-		else if (Type2 == EMotionType.Dynamic)
+		else if (Type2 == MotionType.Dynamic)
 			invEffectiveMass = worldSpaceAxis.Dot(invi2Axis);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
@@ -137,7 +137,7 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::WarmStart
-	public bool WarmStart(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float warmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
+	public bool WarmStart(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float warmStartImpulseRatio, MotionType Type1, MotionType Type2)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, _totalLambda, Type1, Type2);
@@ -147,14 +147,14 @@ public struct AngularFrictionConstraintPart
 	// Perf: inlined, as clang does: the caller passes its velocity locals by reference, and an out-of-line call makes them
 	// address-exposed, so the caller's whole solve loop reads and writes them through memory
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, EMotionType Type1, EMotionType Type2)
+	public bool SolveVelocityConstraint(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
 	{
 		float jv = 0.0f;
-		if (Type1 != EMotionType.Static && Type2 != EMotionType.Static)
+		if (Type1 != MotionType.Static && Type2 != MotionType.Static)
 			jv = worldSpaceAxis.Dot(angularVelocity1 - angularVelocity2);
-		else if (Type1 != EMotionType.Static)
+		else if (Type1 != MotionType.Static)
 			jv = worldSpaceAxis.Dot(angularVelocity1);
-		else if (Type2 != EMotionType.Static)
+		else if (Type2 != MotionType.Static)
 			jv = -worldSpaceAxis.Dot(angularVelocity2);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!

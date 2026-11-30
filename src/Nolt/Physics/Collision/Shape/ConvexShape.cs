@@ -52,15 +52,15 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ConvexShape(EShapeSubType subType) : base(EShapeType.Convex, subType) { }
+	public ConvexShape(ShapeSubType subType) : base(ShapeType.Convex, subType) { }
 
-	public ConvexShape(EShapeSubType subType, ConvexShapeSettings settings, out Result<Shape> result) : base(EShapeType.Convex, subType, settings, out result)
+	public ConvexShape(ShapeSubType subType, ConvexShapeSettings settings, out Result<Shape> result) : base(ShapeType.Convex, subType, settings, out result)
 	{
 		_material = settings.mMaterial;
 		_density = settings.mDensity;
 	}
 
-	public ConvexShape(EShapeSubType subType, PhysicsMaterial material) : base(EShapeType.Convex, subType)
+	public ConvexShape(ShapeSubType subType, PhysicsMaterial material) : base(ShapeType.Convex, subType)
 	{
 		_material = material;
 	}
@@ -84,7 +84,7 @@ public abstract class ConvexShape : Shape
 		SupportBuffer buffer = SupportBuffer.FromThreadPool();
 		try
 		{
-			Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+			Support support = GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 
 			// Cast ray
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
@@ -124,7 +124,7 @@ public abstract class ConvexShape : Shape
 			}
 
 			// Check if we want back facing hits and the collector still accepts additional hits
-			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces && !collector.ShouldEarlyOut())
+			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces && !collector.ShouldEarlyOut())
 			{
 				// Invert the ray, going from the early out fraction back to the fraction where we found our forward hit
 				float startFraction = (collector.GetEarlyOutFraction() < 1.0f ? collector.GetEarlyOutFraction() : 1.0f);
@@ -163,7 +163,7 @@ public abstract class ConvexShape : Shape
 			SupportBuffer buffer = SupportBuffer.FromThreadPool();
 			try
 			{
-				Support support = GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+				Support support = GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 
 				// Create support function for point
 				PointConvexSupport point = new() { mPoint = inPoint };
@@ -510,7 +510,7 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// How the GetSupport function should behave
 	/// </summary>
-	public enum ESupportMode
+	public enum SupportMode
 	{
 		/// <summary>
 		/// Return the shape excluding the convex radius, Support::GetConvexRadius will return the convex radius if there is one, but adding this radius may not result in the most accurate/efficient representation of shapes with sharp edges
@@ -534,7 +534,7 @@ public abstract class ConvexShape : Shape
 	/// of the values returned by the GetSupport function. This improves numerical accuracy of the results.
 	/// inScale scales this shape in local space.
 	/// </summary>
-	public abstract Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale);
+	public abstract Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale);
 
 	/// <summary>
 	/// Material of the shape
@@ -559,7 +559,7 @@ public abstract class ConvexShape : Shape
 	{
 		// Get the support function with convex radius
 		SupportBuffer buffer = new SupportBuffer();
-		Support support = GetSupportFunction(ESupportMode.ExcludeConvexRadius, ref buffer, scale);
+		Support support = GetSupportFunction(SupportMode.ExcludeConvexRadius, ref buffer, scale);
 		AddConvexRadius<Support> addConvex = new AddConvexRadius<Support>(support, support.GetConvexRadius());
 
 		// Draw the shape
@@ -661,8 +661,8 @@ public abstract class ConvexShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		foreach (EShapeSubType s1 in ConvexSubShapeTypes)
-			foreach (EShapeSubType s2 in ConvexSubShapeTypes)
+		foreach (ShapeSubType s1 in ConvexSubShapeTypes)
+			foreach (ShapeSubType s2 in ConvexSubShapeTypes)
 			{
 				CollisionDispatch.RegisterCollideShape(s1, s2, &CollideConvexVsConvex);
 				CollisionDispatch.RegisterCastShape(s1, s2, &CastConvexVsConvex);
@@ -698,7 +698,7 @@ public abstract class ConvexShape : Shape
 		{
 			mLocalToWorld = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 			mIsInsideOut = ScaleHelpers.IsInsideOut(scale);
-			mSupport = shape.GetSupportFunction(ESupportMode.IncludeConvexRadius, ref mSupportBuffer, Vec3.One());
+			mSupport = shape.GetSupportFunction(SupportMode.IncludeConvexRadius, ref mSupportBuffer, Vec3.One());
 		}
 
 		public CSGetTrianglesContext() { }
@@ -716,8 +716,8 @@ public abstract class ConvexShape : Shape
 	private static void CollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == EShapeType.Convex);
+		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
+		JPH.Assert(inShape2.GetType() == ShapeType.Convex);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		ConvexShape shape2 = JPH.StaticCast<ConvexShape>(inShape2);
 
@@ -750,18 +750,18 @@ public abstract class ConvexShape : Shape
 		// Perform GJK step
 		// Port: the GJK step and the EPA step are separate methods so that this one has no exception region and none of the support wrapper structs
 		// (which hold references, so RyuJIT zeroes them in the prolog), and the common case no longer pays for the EPA step's locals
-		EPAPenetrationDepth.EStatus status = CollideConvexVsConvexGJK(shape1, shape2, scale1, scale2, transform2To1, maxSeparationDistance, collideShapeSettings.mCollisionTolerance, ref penDepth, ref penetrationAxis, out point1, out point2);
+		EPAPenetrationDepth.Status status = CollideConvexVsConvexGJK(shape1, shape2, scale1, scale2, transform2To1, maxSeparationDistance, collideShapeSettings.mCollisionTolerance, ref penDepth, ref penetrationAxis, out point1, out point2);
 
 		// Check result of collision detection
 		switch (status)
 		{
-			case EPAPenetrationDepth.EStatus.Colliding:
+			case EPAPenetrationDepth.Status.Colliding:
 				break;
 
-			case EPAPenetrationDepth.EStatus.NotColliding:
+			case EPAPenetrationDepth.Status.NotColliding:
 				return;
 
-			case EPAPenetrationDepth.EStatus.Indeterminate:
+			case EPAPenetrationDepth.Status.Indeterminate:
 				{
 					// Need to run expensive EPA algorithm
 
@@ -796,7 +796,7 @@ public abstract class ConvexShape : Shape
 		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
 
 		// Gather faces
-		if (collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+		if (collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of shape 1
 			shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, scale1, centerOfMassTransform1, ref result.mShape1Face);
@@ -811,12 +811,12 @@ public abstract class ConvexShape : Shape
 
 	// Port: the GJK step of sCollideConvexVsConvex (the scope of the source's excluding-convex-radius support buffers), see there
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static EPAPenetrationDepth.EStatus CollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
+	private static EPAPenetrationDepth.Status CollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
 		// Create support function
 		SupportBuffer.FromThreadPool(out SupportBuffer buffer1ExclCvxRadius, out SupportBuffer buffer2ExclCvxRadius); // Port: both from one thread-static lookup
-		Support shape1ExclCvxRadius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1ExclCvxRadius, scale1);
-		Support shape2ExclCvxRadius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2ExclCvxRadius, scale2);
+		Support shape1ExclCvxRadius = shape1.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref buffer1ExclCvxRadius, scale1);
+		Support shape2ExclCvxRadius = shape2.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref buffer2ExclCvxRadius, scale2);
 
 		// Transform shape 2 in the space of shape 1
 		// Port: SupportRef gives the GJK step an unshared instantiation, see SupportRef
@@ -824,7 +824,7 @@ public abstract class ConvexShape : Shape
 		TransformedConvexObject<SupportRef> transformed2ExclCvxRadius = new(transform2To1, new SupportRef(shape2ExclCvxRadius));
 
 		// Perform GJK step
-		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref shape1ExclCvxRadiusRef, shape1ExclCvxRadius.GetConvexRadius() + maxSeparationDistance, ref transformed2ExclCvxRadius, shape2ExclCvxRadius.GetConvexRadius(), collisionTolerance, ref penetrationAxis, out point1, out point2);
+		EPAPenetrationDepth.Status status = penDepth.GetPenetrationDepthStepGJK(ref shape1ExclCvxRadiusRef, shape1ExclCvxRadius.GetConvexRadius() + maxSeparationDistance, ref transformed2ExclCvxRadius, shape2ExclCvxRadius.GetConvexRadius(), collisionTolerance, ref penetrationAxis, out point1, out point2);
 
 		// Port: end of scope of the C++ buffers. No try/finally: only an assert failure can throw here, and then the storage merely stays in use
 		buffer2ExclCvxRadius.Release();
@@ -841,8 +841,8 @@ public abstract class ConvexShape : Shape
 		SupportBuffer buffer1InclCvxRadius = SupportBuffer.FromThreadPool(), buffer2InclCvxRadius = SupportBuffer.FromThreadPool();
 		try
 		{
-			Support shape1InclCvxRadius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1InclCvxRadius, scale1);
-			Support shape2InclCvxRadius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2InclCvxRadius, scale2);
+			Support shape1InclCvxRadius = shape1.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer1InclCvxRadius, scale1);
+			Support shape2InclCvxRadius = shape2.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer2InclCvxRadius, scale2);
 
 			// Add separation distance
 			AddConvexRadius<Support> shape1AddMaxSeparationDistance = new(shape1InclCvxRadius, maxSeparationDistance);
@@ -864,14 +864,14 @@ public abstract class ConvexShape : Shape
 	private static void CastConvexVsConvex(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only supported for convex shapes
-		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
+		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
 		ConvexShape castShape = JPH.StaticCast<ConvexShape>(shapeCast.mShape);
 
-		JPH.Assert(inShape.GetType() == EShapeType.Convex);
+		JPH.Assert(inShape.GetType() == ShapeType.Convex);
 		ConvexShape shape = JPH.StaticCast<ConvexShape>(inShape);
 
 		// Determine if we want to use the actual shape or a shrunken shape with convex radius
-		ConvexShape.ESupportMode supportMode = shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+		ConvexShape.SupportMode supportMode = shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
 
 		// Create support function for shape to cast
 		SupportBuffer castBuffer = SupportBuffer.FromThreadPool();
@@ -888,7 +888,7 @@ public abstract class ConvexShape : Shape
 			float fraction = collector.GetEarlyOutFraction();
 			Vec3 contactPointA = new(), contactPointB = new(), contactNormal = new();
 			if (epa.CastShape(shapeCast.mCenterOfMassStart, shapeCast.mDirection, shapeCastSettings.mCollisionTolerance, shapeCastSettings.mPenetrationTolerance, ref castSupport, ref targetSupport, castSupport.GetConvexRadius() + shapeCastSettings.mExtraConvexRadius, targetSupport.GetConvexRadius(), shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal)
-				&& (shapeCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+				&& (shapeCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 					|| contactNormal.Dot(shapeCast.mDirection) >= 0.0f)) // Test if backfacing
 			{
 				// Convert to world space
@@ -903,7 +903,7 @@ public abstract class ConvexShape : Shape
 					return;
 
 				// Gather faces
-				if (shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+				if (shapeCastSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 				{
 					// Get supporting face of shape 1
 					Mat44 transform1To2 = shapeCast.mCenterOfMassStart;

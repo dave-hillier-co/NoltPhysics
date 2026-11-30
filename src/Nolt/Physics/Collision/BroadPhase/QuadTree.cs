@@ -387,7 +387,7 @@ public class QuadTree : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We only read positions
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.Read);
 #endif
 
 		// Assert we have no nodes pending deletion, this means DiscardOldTree wasn't called yet

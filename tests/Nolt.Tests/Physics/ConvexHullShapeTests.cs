@@ -92,7 +92,7 @@ public class ConvexHullShapeTests
 				float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(hull.GetConvexRadius(), scale);
 
 				// Including the convex radius we should get the original box
-				foreach (ConvexShape.ESupportMode mode in new ConvexShape.ESupportMode[] { ConvexShape.ESupportMode.IncludeConvexRadius, ConvexShape.ESupportMode.Default })
+				foreach (ConvexShape.SupportMode mode in new ConvexShape.SupportMode[] { ConvexShape.SupportMode.IncludeConvexRadius, ConvexShape.SupportMode.Default })
 				{
 					ConvexShape.SupportBuffer buffer = new();
 					ConvexShape.Support support = hull.GetSupportFunction(mode, ref buffer, scale);
@@ -104,7 +104,7 @@ public class ConvexHullShapeTests
 				// Excluding the convex radius we should get a shrunk box + the convex radius
 				{
 					ConvexShape.SupportBuffer buffer = new();
-					ConvexShape.Support support = hull.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer, scale);
+					ConvexShape.Support support = hull.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref buffer, scale);
 					CHECK_APPROX_EQUAL(support.GetConvexRadius(), scaledConvexRadius);
 					Vec3 shrunkHalfExtent = scaledHalfExtent - Vec3.Replicate(scaledConvexRadius);
 					CHECK_APPROX_EQUAL(support.GetSupport(direction), shrunkHalfExtent, 1.0e-5f);

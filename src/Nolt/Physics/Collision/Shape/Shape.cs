@@ -18,7 +18,7 @@ namespace Nolt;
 /// <summary>
 /// Shapes are categorized in groups, each shape can return which group it belongs to through its Shape::GetType function.
 /// </summary>
-public enum EShapeType : uint8
+public enum ShapeType : uint8
 {
 	/// <summary>
 	/// Used by ConvexShape, all shapes that use the generic convex vs convex collision detection system (box, sphere, capsule, tapered capsule, cylinder, triangle)
@@ -48,7 +48,7 @@ public enum EShapeType : uint8
 }
 
 /// <summary>This enumerates all shape types, each shape can return its type through Shape::GetSubType</summary>
-public enum EShapeSubType : uint8
+public enum ShapeSubType : uint8
 {
 	// Convex shapes
 	Sphere,
@@ -102,10 +102,10 @@ public enum EShapeSubType : uint8
 public static partial class JPH
 {
 	// Sets of shape sub types
-	public static readonly EShapeSubType[] AllSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.StaticCompound, EShapeSubType.MutableCompound, EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass, EShapeSubType.Mesh, EShapeSubType.HeightField, EShapeSubType.SoftBody, EShapeSubType.User1, EShapeSubType.User2, EShapeSubType.User3, EShapeSubType.User4, EShapeSubType.User5, EShapeSubType.User6, EShapeSubType.User7, EShapeSubType.User8, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8, EShapeSubType.Plane, EShapeSubType.TaperedCylinder, EShapeSubType.Empty ];
-	public static readonly EShapeSubType[] ConvexSubShapeTypes = [ EShapeSubType.Sphere, EShapeSubType.Box, EShapeSubType.Triangle, EShapeSubType.Capsule, EShapeSubType.TaperedCapsule, EShapeSubType.Cylinder, EShapeSubType.ConvexHull, EShapeSubType.TaperedCylinder, EShapeSubType.UserConvex1, EShapeSubType.UserConvex2, EShapeSubType.UserConvex3, EShapeSubType.UserConvex4, EShapeSubType.UserConvex5, EShapeSubType.UserConvex6, EShapeSubType.UserConvex7, EShapeSubType.UserConvex8 ];
-	public static readonly EShapeSubType[] CompoundSubShapeTypes = [ EShapeSubType.StaticCompound, EShapeSubType.MutableCompound ];
-	public static readonly EShapeSubType[] DecoratorSubShapeTypes = [ EShapeSubType.RotatedTranslated, EShapeSubType.Scaled, EShapeSubType.OffsetCenterOfMass ];
+	public static readonly ShapeSubType[] AllSubShapeTypes = [ ShapeSubType.Sphere, ShapeSubType.Box, ShapeSubType.Triangle, ShapeSubType.Capsule, ShapeSubType.TaperedCapsule, ShapeSubType.Cylinder, ShapeSubType.ConvexHull, ShapeSubType.StaticCompound, ShapeSubType.MutableCompound, ShapeSubType.RotatedTranslated, ShapeSubType.Scaled, ShapeSubType.OffsetCenterOfMass, ShapeSubType.Mesh, ShapeSubType.HeightField, ShapeSubType.SoftBody, ShapeSubType.User1, ShapeSubType.User2, ShapeSubType.User3, ShapeSubType.User4, ShapeSubType.User5, ShapeSubType.User6, ShapeSubType.User7, ShapeSubType.User8, ShapeSubType.UserConvex1, ShapeSubType.UserConvex2, ShapeSubType.UserConvex3, ShapeSubType.UserConvex4, ShapeSubType.UserConvex5, ShapeSubType.UserConvex6, ShapeSubType.UserConvex7, ShapeSubType.UserConvex8, ShapeSubType.Plane, ShapeSubType.TaperedCylinder, ShapeSubType.Empty ];
+	public static readonly ShapeSubType[] ConvexSubShapeTypes = [ ShapeSubType.Sphere, ShapeSubType.Box, ShapeSubType.Triangle, ShapeSubType.Capsule, ShapeSubType.TaperedCapsule, ShapeSubType.Cylinder, ShapeSubType.ConvexHull, ShapeSubType.TaperedCylinder, ShapeSubType.UserConvex1, ShapeSubType.UserConvex2, ShapeSubType.UserConvex3, ShapeSubType.UserConvex4, ShapeSubType.UserConvex5, ShapeSubType.UserConvex6, ShapeSubType.UserConvex7, ShapeSubType.UserConvex8 ];
+	public static readonly ShapeSubType[] CompoundSubShapeTypes = [ ShapeSubType.StaticCompound, ShapeSubType.MutableCompound ];
+	public static readonly ShapeSubType[] DecoratorSubShapeTypes = [ ShapeSubType.RotatedTranslated, ShapeSubType.Scaled, ShapeSubType.OffsetCenterOfMass ];
 
 	/// <summary>How many shape types we support</summary>
 	public const int NumSubShapeTypes = 34;
@@ -155,7 +155,7 @@ public class ShapeFunctions
 	public Color mColor = Color.Black;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
-	public static ref ShapeFunctions Get(EShapeSubType subType) => ref s_registry[(int)subType];
+	public static ref ShapeFunctions Get(ShapeSubType subType) => ref s_registry[(int)subType];
 
 	private static readonly ShapeFunctions[] s_registry = CreateRegistry();
 
@@ -176,13 +176,13 @@ public abstract class Shape
 	// using ShapeResult = ShapeSettings::ShapeResult;
 
 	/// <summary>Constructor</summary>
-	public Shape(EShapeType type, EShapeSubType subType)
+	public Shape(ShapeType type, ShapeSubType subType)
 	{
 		_shapeType = type;
 		_shapeSubType = subType;
 	}
 
-	public Shape(EShapeType type, EShapeSubType subType, ShapeSettings settings, out Result<Shape> result)
+	public Shape(ShapeType type, ShapeSubType subType, ShapeSettings settings, out Result<Shape> result)
 	{
 		result = default;
 		_userData = settings.mUserData;
@@ -191,9 +191,9 @@ public abstract class Shape
 	}
 
 	/// <summary>Get type</summary>
-	public EShapeType GetType() => _shapeType;
+	public ShapeType GetType() => _shapeType;
 
-	public EShapeSubType GetSubType() => _shapeSubType;
+	public ShapeSubType GetSubType() => _shapeSubType;
 
 	/// <summary>User data (to be used freely by the application)</summary>
 	public uint64 GetUserData() => _userData;
@@ -508,7 +508,7 @@ public abstract class Shape
 		Result<Shape> result = new();
 
 		// Read the type of the shape
-		EShapeSubType shapeSubType = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+		ShapeSubType shapeSubType = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 		stream.Read(ref shapeSubType);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -761,7 +761,7 @@ public abstract class Shape
 
 			// Configure the raycast
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
 
 			// Cast a ray that's 10% longer than the height of our bounding box
 			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.AxisY()), settings, subShapeIDCreator, collector, shapeFilter);
@@ -773,6 +773,6 @@ public abstract class Shape
 	}
 
 	private uint64 _userData = 0;
-	private readonly EShapeType _shapeType;
-	private readonly EShapeSubType _shapeSubType;
+	private readonly ShapeType _shapeType;
+	private readonly ShapeSubType _shapeSubType;
 }

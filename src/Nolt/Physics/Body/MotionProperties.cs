@@ -12,7 +12,7 @@ namespace Nolt;
 /// <summary>
 /// Enum that determines if an object can go to sleep
 /// </summary>
-public enum ECanSleep
+public enum CanSleep
 {
 	/// <summary>
 	/// Object cannot go to sleep
@@ -73,12 +73,12 @@ public class MotionProperties
 	/// <summary>
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
-	public EMotionQuality GetMotionQuality() => _motionQuality;
+	public MotionQuality GetMotionQuality() => _motionQuality;
 
 	/// <summary>
 	/// Get the allowed degrees of freedom that this body has (this can be changed by calling SetMassProperties)
 	/// </summary>
-	public EAllowedDOFs GetAllowedDOFs() => _allowedDOFs;
+	public AllowedDOFs GetAllowedDOFs() => _allowedDOFs;
 
 	/// <summary>
 	/// If this body can go to sleep.
@@ -91,7 +91,7 @@ public class MotionProperties
 	public Vec3 GetLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.Read));
 #endif
 		return _linearVelocity;
 	}
@@ -104,7 +104,7 @@ public class MotionProperties
 	public void SetLinearVelocity(Vec3Arg linearVelocity)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 		JPH.Assert(linearVelocity.Length() <= _maxLinearVelocity);
 		_linearVelocity = LockTranslation(linearVelocity);
@@ -127,7 +127,7 @@ public class MotionProperties
 	public Vec3 GetAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.Read));
 #endif
 		return _angularVelocity;
 	}
@@ -140,7 +140,7 @@ public class MotionProperties
 	public void SetAngularVelocity(Vec3Arg angularVelocity)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 		JPH.Assert(angularVelocity.Length() <= _maxAngularVelocity);
 		_angularVelocity = LockAngular(angularVelocity);
@@ -165,16 +165,16 @@ public class MotionProperties
 	public void MoveKinematic(Vec3Arg deltaPosition, QuatArg deltaRotation, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
+		JPH.Assert(_cachedBodyType == BodyType.RigidBody);
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType != EMotionType.Static);
+		JPH.Assert(_cachedMotionType != MotionType.Static);
 #endif
 
 		// Calculate required linear velocity
@@ -218,7 +218,7 @@ public class MotionProperties
 	public void ClampLinearVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		float lenSq = _linearVelocity.LengthSq();
@@ -231,7 +231,7 @@ public class MotionProperties
 	public void ClampAngularVelocity()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		float lenSq = _angularVelocity.LengthSq();
@@ -272,7 +272,7 @@ public class MotionProperties
 	/// <summary>
 	/// Set the mass and inertia tensor
 	/// </summary>
-	public void SetMassProperties(EAllowedDOFs allowedDOFs, in MassProperties massProperties)
+	public void SetMassProperties(AllowedDOFs allowedDOFs, in MassProperties massProperties)
 	{
 		// Store allowed DOFs
 		_allowedDOFs = allowedDOFs;
@@ -329,7 +329,7 @@ public class MotionProperties
 	public float GetInverseMass()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 		return _invMass;
 	}
@@ -350,7 +350,7 @@ public class MotionProperties
 	public Vec3 GetInverseInertiaDiagonal()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 		return _invInertiaDiagonal;
 	}
@@ -392,7 +392,7 @@ public class MotionProperties
 	public Mat44 GetLocalSpaceInverseInertia()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 		return GetLocalSpaceInverseInertiaUnchecked();
 	}
@@ -442,7 +442,7 @@ public class MotionProperties
 	public Mat44 GetInverseInertiaForRotationInlined(Mat44Arg inRotation)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 
 		Mat44 rotation = inRotation.Multiply3x3(Mat44.Rotation(_inertiaRotation));
@@ -470,7 +470,7 @@ public class MotionProperties
 	public Vec3 MultiplyWorldSpaceInverseInertiaByVector(QuatArg bodyRotation, Vec3Arg inV)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 
 		// Mask out columns of DOFs that are not allowed
@@ -512,7 +512,7 @@ public class MotionProperties
 	public void ResetMotion()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 		_linearVelocity = _angularVelocity = Vec3.Zero();
 		_force = _torque = new Float3(0, 0, 0);
@@ -524,7 +524,7 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetLinearDOFsMask()
 	{
-		UVec4 mask = new((uint32)EAllowedDOFs.TranslationX, (uint32)EAllowedDOFs.TranslationY, (uint32)EAllowedDOFs.TranslationZ, 0);
+		UVec4 mask = new((uint32)AllowedDOFs.TranslationX, (uint32)AllowedDOFs.TranslationY, (uint32)AllowedDOFs.TranslationZ, 0);
 		return UVec4.sEquals(UVec4.And(UVec4.Replicate((uint32)_allowedDOFs), mask), mask);
 	}
 
@@ -540,7 +540,7 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetAngularDOFsMask()
 	{
-		UVec4 mask = new((uint32)EAllowedDOFs.RotationX, (uint32)EAllowedDOFs.RotationY, (uint32)EAllowedDOFs.RotationZ, 0);
+		UVec4 mask = new((uint32)AllowedDOFs.RotationX, (uint32)AllowedDOFs.RotationY, (uint32)AllowedDOFs.RotationZ, 0);
 		return UVec4.sEquals(UVec4.And(UVec4.Replicate((uint32)_allowedDOFs), mask), mask);
 	}
 
@@ -583,10 +583,10 @@ public class MotionProperties
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 		JPH.Assert(!linearVelocity.IsNaN());
 		_linearVelocity = LockTranslation(linearVelocity);
@@ -600,10 +600,10 @@ public class MotionProperties
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 		JPH.Assert(!angularVelocity.IsNaN());
 		_angularVelocity = angularVelocity;
@@ -620,13 +620,13 @@ public class MotionProperties
 	public void ApplyGyroscopicForceInternal(QuatArg bodyRotation, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
+		JPH.Assert(_cachedBodyType == BodyType.RigidBody);
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 
 		// Calculate local space inertia tensor (a diagonal in local space)
@@ -658,13 +658,13 @@ public class MotionProperties
 	public void ApplyForceTorqueAndDragInternal(QuatArg bodyRotation, Vec3Arg gravity, float deltaTime)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.VelocityAccess(), BodyAccess.Access.ReadWrite));
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedBodyType == EBodyType.RigidBody);
+		JPH.Assert(_cachedBodyType == BodyType.RigidBody);
 #endif
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(_cachedMotionType == EMotionType.Dynamic);
+		JPH.Assert(_cachedMotionType == MotionType.Dynamic);
 #endif
 
 		// Update linear velocity
@@ -733,10 +733,10 @@ public class MotionProperties
 	/// <summary>
 	/// Accumulate sleep time and return if a body can go to sleep
 	/// </summary>
-	public ECanSleep AccumulateSleepTime(float deltaTime, float timeBeforeSleep)
+	public CanSleep AccumulateSleepTime(float deltaTime, float timeBeforeSleep)
 	{
 		_sleepTestTimer += deltaTime;
-		return _sleepTestTimer >= timeBeforeSleep? ECanSleep.CanSleep : ECanSleep.CannotSleep;
+		return _sleepTestTimer >= timeBeforeSleep? CanSleep.CanSleep : CanSleep.CannotSleep;
 	}
 
 	/// <summary>
@@ -860,7 +860,7 @@ public class MotionProperties
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
 	[FieldOffset(69)]
-	internal EMotionQuality _motionQuality;
+	internal MotionQuality _motionQuality;
 	/// <summary>
 	/// If this body can go to sleep
 	/// </summary>
@@ -870,7 +870,7 @@ public class MotionProperties
 	/// Allowed degrees of freedom for this body
 	/// </summary>
 	[FieldOffset(68)]
-	internal EAllowedDOFs _allowedDOFs = EAllowedDOFs.All;
+	internal AllowedDOFs _allowedDOFs = AllowedDOFs.All;
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
@@ -907,11 +907,11 @@ public class MotionProperties
 	/// Copied from Body::mBodyType and cached for asserting purposes
 	/// </summary>
 	[FieldOffset(129)]
-	internal EBodyType _cachedBodyType;
+	internal BodyType _cachedBodyType;
 	/// <summary>
 	/// Copied from Body::mMotionType and cached for asserting purposes
 	/// </summary>
 	[FieldOffset(130)]
-	internal EMotionType _cachedMotionType;
+	internal MotionType _cachedMotionType;
 #endif
 }

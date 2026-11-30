@@ -109,7 +109,7 @@ public class CharacterBase
 	/// </summary>
 	public Shape GetShape() => mShape;
 
-	public enum EGroundState
+	public enum GroundState
 	{
 		/// <summary>
 		/// Character is on the ground and can move freely.
@@ -135,17 +135,17 @@ public class CharacterBase
 	/// <summary>
 	/// Debug function to convert enum values to string
 	/// </summary>
-	public static string sToString(EGroundState state)
+	public static string sToString(GroundState state)
 	{
 		switch (state)
 		{
-		case EGroundState.OnGround:
+		case GroundState.OnGround:
 			return "OnGround";
-		case EGroundState.OnSteepGround:
+		case GroundState.OnSteepGround:
 			return "OnSteepGround";
-		case EGroundState.NotSupported:
+		case GroundState.NotSupported:
 			return "NotSupported";
-		case EGroundState.InAir:
+		case GroundState.InAir:
 			return "InAir";
 		}
 
@@ -158,12 +158,12 @@ public class CharacterBase
 	/// <summary>
 	/// Current ground state
 	/// </summary>
-	public EGroundState GetGroundState() => mGroundState;
+	public GroundState GetGroundState() => mGroundState;
 
 	/// <summary>
 	/// Returns true if the player is supported by normal or steep ground
 	/// </summary>
-	public bool IsSupported() => mGroundState == EGroundState.OnGround || mGroundState == EGroundState.OnSteepGround;
+	public bool IsSupported() => mGroundState == GroundState.OnGround || mGroundState == GroundState.OnSteepGround;
 
 	/// <summary>
 	/// Get the contact point with the ground
@@ -243,7 +243,7 @@ public class CharacterBase
 	protected float mCosMaxSlopeAngle;
 
 	// Ground properties
-	protected EGroundState mGroundState = EGroundState.InAir;
+	protected GroundState mGroundState = GroundState.InAir;
 	protected BodyID mGroundBodyID = new();
 	protected SubShapeID mGroundBodySubShapeID;
 	protected RVec3 mGroundPosition = RVec3.Zero();

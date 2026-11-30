@@ -10,7 +10,7 @@ namespace Nolt;
 /// <summary>
 /// How to constrain the rotation of the body to a PathConstraint
 /// </summary>
-public enum EPathRotationConstraintType
+public enum PathRotationConstraintType
 {
 	/// <summary>
 	/// Do not constrain the rotation of the body at all
@@ -114,7 +114,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	/// How to constrain the rotation of the body to the path
 	/// </summary>
 	[Serialize(6)]
-	public EPathRotationConstraintType mRotationConstraintType = EPathRotationConstraintType.Free;
+	public PathRotationConstraintType mRotationConstraintType = PathRotationConstraintType.Free;
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
@@ -155,7 +155,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Path;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Path;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -185,18 +185,18 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 		switch (_rotationConstraintType)
 		{
-		case EPathRotationConstraintType.Free:
+		case PathRotationConstraintType.Free:
 			// No rotational limits
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundTangent:
-		case EPathRotationConstraintType.ConstrainAroundNormal:
-		case EPathRotationConstraintType.ConstrainAroundBinormal:
+		case PathRotationConstraintType.ConstrainAroundTangent:
+		case PathRotationConstraintType.ConstrainAroundNormal:
+		case PathRotationConstraintType.ConstrainAroundBinormal:
 			_hingeConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 			break;
 
-		case EPathRotationConstraintType.ConstrainToPath:
-		case EPathRotationConstraintType.FullyConstrained:
+		case PathRotationConstraintType.ConstrainToPath:
+		case PathRotationConstraintType.FullyConstrained:
 			_rotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 			break;
 		}
@@ -210,16 +210,16 @@ public sealed class PathConstraint : TwoBodyConstraint
 		{
 			switch (_positionMotorState)
 			{
-			case EMotorState.Off:
+			case MotorState.Off:
 				{
 					float maxLambda = _maxFrictionForce * deltaTime;
 					motor = _positionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, _pathTangent, -maxLambda, maxLambda);
 					break;
 				}
 
-			case EMotorState.Velocity:
-			case EMotorState.Position:
-			case EMotorState.PositionAndVelocity:
+			case MotorState.Velocity:
+			case MotorState.Position:
+			case MotorState.PositionAndVelocity:
 				motor = _positionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, _pathTangent, deltaTime * _positionMotorSettings.mMinForceLimit, deltaTime * _positionMotorSettings.mMaxForceLimit);
 				break;
 			}
@@ -248,18 +248,18 @@ public sealed class PathConstraint : TwoBodyConstraint
 		bool rot = false;
 		switch (_rotationConstraintType)
 		{
-		case EPathRotationConstraintType.Free:
+		case PathRotationConstraintType.Free:
 			// No rotational limits
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundTangent:
-		case EPathRotationConstraintType.ConstrainAroundNormal:
-		case EPathRotationConstraintType.ConstrainAroundBinormal:
+		case PathRotationConstraintType.ConstrainAroundTangent:
+		case PathRotationConstraintType.ConstrainAroundNormal:
+		case PathRotationConstraintType.ConstrainAroundBinormal:
 			rot = _hingeConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 			break;
 
-		case EPathRotationConstraintType.ConstrainToPath:
-		case EPathRotationConstraintType.FullyConstrained:
+		case PathRotationConstraintType.ConstrainToPath:
+		case PathRotationConstraintType.FullyConstrained:
 			rot = _rotationConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 			break;
 		}
@@ -292,18 +292,18 @@ public sealed class PathConstraint : TwoBodyConstraint
 		bool rot = false;
 		switch (_rotationConstraintType)
 		{
-		case EPathRotationConstraintType.Free:
+		case PathRotationConstraintType.Free:
 			// No rotational limits
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundTangent:
-		case EPathRotationConstraintType.ConstrainAroundNormal:
-		case EPathRotationConstraintType.ConstrainAroundBinormal:
+		case PathRotationConstraintType.ConstrainAroundTangent:
+		case PathRotationConstraintType.ConstrainAroundNormal:
+		case PathRotationConstraintType.ConstrainAroundBinormal:
 			rot = _hingeConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 			break;
 
-		case EPathRotationConstraintType.ConstrainToPath:
-		case EPathRotationConstraintType.FullyConstrained:
+		case PathRotationConstraintType.ConstrainToPath:
+		case PathRotationConstraintType.FullyConstrained:
 			rot = _rotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, _invInitialOrientation, baumgarte);
 			break;
 		}
@@ -417,7 +417,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			_pathToBody2 = (mBody2.GetInverseCenterOfMassTransform() * mBody1.GetCenterOfMassTransform()).ToMat44() * cpToBody1;
 
 			// Calculate initial orientation
-			if (_rotationConstraintType == EPathRotationConstraintType.FullyConstrained)
+			if (_rotationConstraintType == PathRotationConstraintType.FullyConstrained)
 				_invInitialOrientation = RotationEulerConstraintPart.GetInvInitialOrientation(mBody1, mBody2);
 		}
 	}
@@ -448,13 +448,13 @@ public sealed class PathConstraint : TwoBodyConstraint
 	// public ref readonly MotorSettings GetPositionMotorSettings() { return ref mPositionMotorSettings; }
 
 	// Position motor controls (drives body 2 along the path)
-	public void SetPositionMotorState(EMotorState state)
+	public void SetPositionMotorState(MotorState state)
 	{
-		JPH.Assert(state == EMotorState.Off || _positionMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _positionMotorSettings.IsValid());
 		_positionMotorState = state;
 	}
 
-	public EMotorState GetPositionMotorState() => _positionMotorState;
+	public MotorState GetPositionMotorState() => _positionMotorState;
 
 	public void SetTargetVelocity(float velocity) => _targetVelocity = velocity;
 
@@ -530,31 +530,31 @@ public sealed class PathConstraint : TwoBodyConstraint
 		// Prepare rotation constraint part
 		switch (_rotationConstraintType)
 		{
-		case EPathRotationConstraintType.Free:
+		case PathRotationConstraintType.Free:
 			// No rotational limits
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundTangent:
+		case PathRotationConstraintType.ConstrainAroundTangent:
 			_hingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), _pathTangent, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisX());
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundNormal:
+		case PathRotationConstraintType.ConstrainAroundNormal:
 			_hingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), _pathNormal, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisZ());
 			break;
 
-		case EPathRotationConstraintType.ConstrainAroundBinormal:
+		case PathRotationConstraintType.ConstrainAroundBinormal:
 			_hingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), _pathBinormal, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisY());
 			break;
 
-		case EPathRotationConstraintType.ConstrainToPath:
+		case PathRotationConstraintType.ConstrainToPath:
 			// We need to calculate the inverse of the rotation from body 1 to body 2 for the current path position (see: RotationEulerConstraintPart::sGetInvInitialOrientation)
 			// RotationBody2 = RotationBody1 * InitialOrientation <=> InitialOrientation^-1 = RotationBody2^-1 * RotationBody1
 			// We can express RotationBody2 in terms of RotationBody1: RotationBody2 = RotationBody1 * PathToBody1 * RotationClosestPointOnPath * PathToBody2^-1
 			// Combining these two: InitialOrientation^-1 = PathToBody2 * (PathToBody1 * RotationClosestPointOnPath)^-1
 			_invInitialOrientation = _pathToBody2.Multiply3x3RightTransposed(_pathToBody1.Multiply3x3(new Mat44(new Vec4(pathTangent, 0), new Vec4(pathBinormal, 0), new Vec4(pathNormal, 0), Vec4.Zero()))).GetQuaternion();
-			goto case EPathRotationConstraintType.FullyConstrained;
+			goto case PathRotationConstraintType.FullyConstrained;
 
-		case EPathRotationConstraintType.FullyConstrained:
+		case PathRotationConstraintType.FullyConstrained:
 			_rotationConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mBody2, transform2.GetRotation());
 			break;
 		}
@@ -562,25 +562,25 @@ public sealed class PathConstraint : TwoBodyConstraint
 		// Motor properties
 		switch (_positionMotorState)
 		{
-		case EMotorState.Off:
+		case MotorState.Off:
 			if (_maxFrictionForce > 0.0f)
 				_positionMotorConstraintPart.CalculateConstraintProperties(mBody1, _r1 + _u, mBody2, _r2, _pathTangent);
 			else
 				_positionMotorConstraintPart.Deactivate();
 			break;
 
-		case EMotorState.Velocity:
+		case MotorState.Velocity:
 			_positionMotorConstraintPart.CalculateConstraintProperties(mBody1, _r1 + _u, mBody2, _r2, _pathTangent, -_targetVelocity);
 			break;
 
-		case EMotorState.Position:
+		case MotorState.Position:
 			if (_positionMotorSettings.mSpringSettings.HasStiffness())
 				_positionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, _r1 + _u, mBody2, _r2, _pathTangent, 0.0f, CalculateConstraintValue(), _positionMotorSettings.mSpringSettings);
 			else
 				_positionMotorConstraintPart.Deactivate();
 			break;
 
-		case EMotorState.PositionAndVelocity:
+		case MotorState.PositionAndVelocity:
 			if (_positionMotorSettings.mSpringSettings.HasStiffnessOrDamping())
 				_positionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, _r1 + _u, mBody2, _r2, _pathTangent, -_targetVelocity, CalculateConstraintValue(), _positionMotorSettings.mSpringSettings);
 			else
@@ -628,14 +628,14 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// How to constrain the rotation of the path
 	/// </summary>
-	private readonly EPathRotationConstraintType _rotationConstraintType;
+	private readonly PathRotationConstraintType _rotationConstraintType;
 
 	// Friction
 	private float _maxFrictionForce;
 
 	// Motor controls
 	private MotorSettings _positionMotorSettings;
-	private EMotorState _positionMotorState = EMotorState.Off;
+	private MotorState _positionMotorState = MotorState.Off;
 	private float _targetVelocity = 0.0f;
 	private float _targetPathFraction = 0.0f;
 

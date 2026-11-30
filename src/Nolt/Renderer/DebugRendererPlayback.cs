@@ -48,13 +48,13 @@ public class DebugRendererPlayback
 		for (;;)
 		{
 			// Read the next command
-			DebugRendererRecorder.ECommand command = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+			DebugRendererRecorder.Command command = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 			stream.Read(ref command);
 
 			if (stream.IsEOF() || stream.IsFailed())
 				return;
 
-			if (command == DebugRendererRecorder.ECommand.CreateBatch)
+			if (command == DebugRendererRecorder.Command.CreateBatch)
 			{
 				uint32 id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 				stream.Read(ref id);
@@ -67,7 +67,7 @@ public class DebugRendererPlayback
 
 				_batches.insert((id, _renderer.CreateTriangleBatch(triangles)));
 			}
-			else if (command == DebugRendererRecorder.ECommand.CreateBatchIndexed)
+			else if (command == DebugRendererRecorder.Command.CreateBatchIndexed)
 			{
 				uint32 id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 				stream.Read(ref id);
@@ -91,7 +91,7 @@ public class DebugRendererPlayback
 					NativeMemory.Free(indices);
 				}
 			}
-			else if (command == DebugRendererRecorder.ECommand.CreateGeometry)
+			else if (command == DebugRendererRecorder.Command.CreateGeometry)
 			{
 				uint32 geometryId = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 				stream.Read(ref geometryId);
@@ -117,7 +117,7 @@ public class DebugRendererPlayback
 					geometry.mLODs.Add(lod);
 				}
 			}
-			else if (command == DebugRendererRecorder.ECommand.EndFrame)
+			else if (command == DebugRendererRecorder.Command.EndFrame)
 			{
 				_frames.Add(new DebugRendererRecorder.Frame());
 				DebugRendererRecorder.Frame frame = _frames[^1];

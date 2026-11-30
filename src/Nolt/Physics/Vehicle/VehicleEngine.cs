@@ -184,7 +184,7 @@ public class VehicleEngine : VehicleEngineSettings
 		// Function to draw part of a pie
 		void DrawPie(float minRPM, float maxRPM, Color color)
 		{
-			renderer.DrawPie(position, size, forward, up, ConvertRPMToAngle(minRPM), ConvertRPMToAngle(maxRPM), color, DebugRenderer.ECastShadow.Off);
+			renderer.DrawPie(position, size, forward, up, ConvertRPMToAngle(minRPM), ConvertRPMToAngle(maxRPM), color, DebugRenderer.CastShadow.Off);
 		}
 
 		// Draw segment under min RPM

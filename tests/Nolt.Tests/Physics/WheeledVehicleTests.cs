@@ -52,11 +52,11 @@ public class WheeledVehicleTests
 	{
 		// Create vehicle body
 		Shape carShape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -settings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(settings.mHalfVehicleWidth, settings.mHalfVehicleHeight, settings.mHalfVehicleLength))).Create().Get();
-		BodyCreationSettings carBodySettings = new(carShape, settings.mPosition, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
-		carBodySettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+		BodyCreationSettings carBodySettings = new(carShape, settings.mPosition, Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
+		carBodySettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 		carBodySettings.mMassPropertiesOverride.mMass = 1500.0f;
 		Body carBody = context.GetBodyInterface().CreateBody(carBodySettings);
-		context.GetBodyInterface().AddBody(carBody.GetID(), EActivation.Activate);
+		context.GetBodyInterface().AddBody(carBody.GetID(), Activation.Activate);
 
 		// Create vehicle constraint
 		VehicleConstraintSettings vehicle = new();
@@ -297,7 +297,7 @@ public class WheeledVehicleTests
 			BodyID floorId = c.CreateFloor().GetID();
 
 			// Box under left side of the vehicle, left wheels won't be touching the ground
-			Body box = c.CreateBox(t.mBlockPosition, Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, Vec3.Replicate(0.5f));
+			Body box = c.CreateBox(t.mBlockPosition, Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Vec3.Replicate(0.5f));
 			box.SetFriction(1.0f);
 
 			// Create vehicle

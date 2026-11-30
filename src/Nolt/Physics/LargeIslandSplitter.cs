@@ -22,7 +22,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Status code for retrieving a batch
 	/// </summary>
-	public enum EStatus
+	public enum Status
 	{
 		WaitingForBatch, // Work is expected to be available later
 		BatchRetrieved, // Work is being returned
@@ -83,7 +83,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		/// <summary>
 		/// Fetch the next batch to process
 		/// </summary>
-		public EStatus FetchNextBatch(out uint32 constraintsBegin, out uint32 constraintsEnd, out uint32 contactsBegin, out uint32 contactsEnd, out bool firstIteration)
+		public Status FetchNextBatch(out uint32 constraintsBegin, out uint32 constraintsEnd, out uint32 contactsBegin, out uint32 contactsEnd, out bool firstIteration)
 		{
 			constraintsBegin = default;
 			constraintsEnd = default;
@@ -99,12 +99,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 				// Check for special value that indicates that the splits are still being built
 				// (note we do not check for this condition again below as we reset all splits before kicking off jobs that fetch batches of work)
 				if (peekStatus == StatusItemMask)
-					return EStatus.WaitingForBatch;
+					return Status.WaitingForBatch;
 
 				// Next check if all items have been processed. Note that we do this after checking if the job can be started
 				// as mNumIterations is not initialized until the split is started.
 				if (GetIteration(peekStatus) >= mNumIterations)
-					return EStatus.AllBatchesDone;
+					return Status.AllBatchesDone;
 
 				uint item = GetItem(peekStatus);
 				uint peekSplitIndex = GetSplit(peekStatus);
@@ -112,7 +112,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 				{
 					// Non parallel split needs to be taken as a single batch, only the thread that takes element 0 will do it
 					if (item != 0)
-						return EStatus.WaitingForBatch;
+						return Status.WaitingForBatch;
 				}
 				else
 				{
@@ -120,7 +120,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 					JPH.Assert(peekSplitIndex < mNumSplits);
 					ref readonly Split peekSplit = ref mSplits[(int)peekSplitIndex];
 					if (item >= peekSplit.GetNumItems())
-						return EStatus.WaitingForBatch;
+						return Status.WaitingForBatch;
 				}
 			}
 
@@ -128,7 +128,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			uint64 status = Interlocked.Add(ref mStatus, BatchSize) - BatchSize;
 			int iteration = GetIteration(status);
 			if (iteration >= mNumIterations)
-				return EStatus.AllBatchesDone;
+				return Status.AllBatchesDone;
 
 			uint splitIndex = GetSplit(status);
 			JPH.Assert(splitIndex < mNumSplits || splitIndex == NonParallelSplitIdx);
@@ -144,12 +144,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 					contactsBegin = split.mContactBufferBegin;
 					contactsEnd = split.mContactBufferEnd;
 					firstIteration = iteration == 0;
-					return EStatus.BatchRetrieved;
+					return Status.BatchRetrieved;
 				}
 				else
 				{
 					// Otherwise we're done with this split
-					return EStatus.WaitingForBatch;
+					return Status.WaitingForBatch;
 				}
 			}
 
@@ -158,7 +158,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			uint numContacts = split.GetNumContacts();
 			uint numItems = numConstraints + numContacts;
 			if (itemBegin >= numItems)
-				return EStatus.WaitingForBatch;
+				return Status.WaitingForBatch;
 
 			uint itemEnd = numItems < itemBegin + BatchSize ? numItems : itemBegin + BatchSize;
 			if (itemEnd >= numConstraints)
@@ -190,7 +190,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			}
 
 			firstIteration = iteration == 0;
-			return EStatus.BatchRetrieved;
+			return Status.BatchRetrieved;
 		}
 
 		/// <summary>
@@ -251,7 +251,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			finalBatch = iteration >= mNumIterations;
 		}
 
-		public enum EIterationStatus : uint64
+		public enum IterationStatus : uint64
 		{
 			StatusIterationMask = 0xffff000000000000,
 			StatusIterationShift = 48,
@@ -623,7 +623,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Fetch the next batch to process, returns a handle in outSplitIslandIndex that must be provided to MarkBatchProcessed when complete
 	/// </summary>
-	public EStatus FetchNextBatch(out uint splitIslandIndex, out uint32* constraintsBegin, out uint32* constraintsEnd, out uint32* contactsBegin, out uint32* contactsEnd, out bool firstIteration)
+	public Status FetchNextBatch(out uint splitIslandIndex, out uint32* constraintsBegin, out uint32* constraintsEnd, out uint32* contactsBegin, out uint32* contactsEnd, out bool firstIteration)
 	{
 		splitIslandIndex = default;
 		constraintsBegin = default;
@@ -641,23 +641,23 @@ public unsafe class LargeIslandSplitter : IDisposable
 		for (Splits* s = _splitIslands; s < _splitIslands + numSplitsCreated; ++s)
 			switch (s->FetchNextBatch(out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out firstIteration))
 			{
-			case EStatus.AllBatchesDone:
+			case Status.AllBatchesDone:
 				break;
 
-			case EStatus.WaitingForBatch:
+			case Status.WaitingForBatch:
 				allDone = false;
 				break;
 
-			case EStatus.BatchRetrieved:
+			case Status.BatchRetrieved:
 				splitIslandIndex = (uint)(s - _splitIslands);
 				constraintsBegin = _contactAndConstraintIndices + constraints_begin;
 				constraintsEnd = _contactAndConstraintIndices + constraints_end;
 				contactsBegin = _contactAndConstraintIndices + contacts_begin;
 				contactsEnd = _contactAndConstraintIndices + contacts_end;
-				return EStatus.BatchRetrieved;
+				return Status.BatchRetrieved;
 			}
 
-		return allDone ? EStatus.AllBatchesDone : EStatus.WaitingForBatch;
+		return allDone ? Status.AllBatchesDone : Status.WaitingForBatch;
 	}
 
 	/// <summary>

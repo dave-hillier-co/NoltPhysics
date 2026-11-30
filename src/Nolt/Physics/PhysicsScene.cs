@@ -126,7 +126,7 @@ public class PhysicsScene
 		// Batch add bodies
 		BodyIDVector tempBodyIds = new(bodyIds); // Body ID's get shuffled by AddBodiesPrepare
 		object addState = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(tempBodyIds));
-		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(tempBodyIds), addState, EActivation.Activate);
+		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(tempBodyIds), addState, Activation.Activate);
 
 		// If not all bodies are created, creating constraints will be unreliable
 		if (bodyIds.Count != _bodies.Count + _softBodies.Count)
@@ -316,7 +316,7 @@ public class PhysicsScene
 		// Loop over all constraints
 		Constraints constraints = system.GetConstraints();
 		foreach (Constraint c in constraints)
-			if (c.GetType() == EConstraintType.TwoBodyConstraint)
+			if (c.GetType() == ConstraintType.TwoBodyConstraint)
 			{
 				// Cast to two body constraint
 				TwoBodyConstraint tbc = (TwoBodyConstraint)c;

@@ -39,7 +39,7 @@ public class MultithreadedTests
 			RagdollSettings.Part part = settings.mParts[p];
 			part.SetShape(new CapsuleShape(CapsuleHalfHeight, CapsuleRadius));
 			part.mPosition = new RVec3(0, p * CapsuleSpacing, 0);
-			part.mMotionType = EMotionType.Dynamic;
+			part.mMotionType = MotionType.Dynamic;
 			part.mObjectLayer = Layers.MOVING;
 
 			if (p > 0)
@@ -102,12 +102,12 @@ public class MultithreadedTests
 					RVec3 position = new(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random));
 					Quat orientation = Quat.Random(random);
 					Vec3 velocity = Vec3.Random(random);
-					Body body = bi.CreateBody(new BodyCreationSettings(new BoxShape(new Vec3(0.5f, 0.2f, 0.3f)), position, orientation, EMotionType.Dynamic, Layers.MOVING));
+					Body body = bi.CreateBody(new BodyCreationSettings(new BoxShape(new Vec3(0.5f, 0.2f, 0.3f)), position, orientation, MotionType.Dynamic, Layers.MOVING));
 					if (body != null)
 					{
 						body.SetLinearVelocity(velocity);
 						bodyId = body.GetID();
-						bi.AddBody(bodyId, EActivation.Activate);
+						bi.AddBody(bodyId, Activation.Activate);
 					}
 				});
 				if (bodyId.IsInvalid())
@@ -117,7 +117,7 @@ public class MultithreadedTests
 				{
 					// Undo/redo add to trigger more race conditions
 					bi.RemoveBody(bodyId);
-					bi.AddBody(bodyId, EActivation.Activate);
+					bi.AddBody(bodyId, Activation.Activate);
 				});
 
 				bodies.Add(bodyId);
@@ -192,13 +192,13 @@ public class MultithreadedTests
 				ragdoll.SetPose(ragdollPose);
 				ragdoll.DriveToPoseUsingMotors(ragdollPose);
 
-				Execute(jobSystem, ref random, "Activate", () => ragdoll.AddToPhysicsSystem(EActivation.Activate));
+				Execute(jobSystem, ref random, "Activate", () => ragdoll.AddToPhysicsSystem(Activation.Activate));
 
 				Execute(jobSystem, ref random, "Deactivate/Activate", () =>
 				{
 					// Undo/redo add to trigger more race conditions
 					ragdoll.RemoveFromPhysicsSystem();
-					ragdoll.AddToPhysicsSystem(EActivation.Activate);
+					ragdoll.AddToPhysicsSystem(Activation.Activate);
 				});
 
 				ragdolls.Add(ragdoll);

@@ -20,7 +20,7 @@ public class BroadPhaseTests
 		broadphase.Init(bodyManager, broadPhaseLayerInterface);
 
 		// Create a box
-		BodyCreationSettings settings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 		Body body = bodyManager.AllocateBody(settings);
 		bodyManager.AddBody(body);
 

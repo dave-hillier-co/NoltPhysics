@@ -31,7 +31,7 @@ public class ContactListenerTests
 
 		// Create sphere
 		Body floor = c.CreateFloor();
-		Body body = c.CreateSphere(initialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body = c.CreateSphere(initialPos, 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(1.0f);
 		CHECK(floor.GetID() < body.GetID());
 
@@ -103,7 +103,7 @@ public class ContactListenerTests
 
 		// Create sphere
 		Body floor = c.CreateFloor();
-		Body body = c.CreateSphere(initialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body = c.CreateSphere(initialPos, 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(0.0f);
 		body.SetAllowSleeping(false);
 		CHECK(floor.GetID() < body.GetID());
@@ -246,7 +246,7 @@ public class ContactListenerTests
 		listener.Clear();
 
 		// Move the sphere away from the floor
-		c.GetBodyInterface().SetPosition(body.GetID(), initialPos, EActivation.Activate);
+		c.GetBodyInterface().SetPosition(body.GetID(), initialPos, Activation.Activate);
 
 		// Simulate 10 steps
 		c.Simulate(10 * c.GetDeltaTime());
@@ -312,8 +312,8 @@ public class ContactListenerTests
 			StaticCompoundShapeSettings compoundShape = new();
 			compoundShape.AddShape(new Vec3(-2, 0, 0), Quat.Identity(), new SphereShape(1));
 			compoundShape.AddShape(new Vec3(2, 0, 0), Quat.Identity(), new SphereShape(1));
-			Body body = bi.CreateBody(new BodyCreationSettings(compoundShape, new RVec3(0, 0.999f, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING));
-			bi.AddBody(body.GetID(), EActivation.Activate);
+			Body body = bi.CreateBody(new BodyCreationSettings(compoundShape, new RVec3(0, 0.999f, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING));
+			bi.AddBody(body.GetID(), Activation.Activate);
 
 			// Set listener
 			TestWereBodiesInContact_ContactListenerImpl listener = new(s);
@@ -391,12 +391,12 @@ public class ContactListenerTests
 	{
 		PhysicsTestContext c = new();
 
-		Body floor = c.CreateBox(new RVec3(0, -1, 0), Quat.Rotation(Vec3.AxisY(), DegreesToRadians(10.0f)), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100.0f, 1.0f, 100.0f));
+		Body floor = c.CreateBox(new RVec3(0, -1, 0), Quat.Rotation(Vec3.AxisY(), DegreesToRadians(10.0f)), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100.0f, 1.0f, 100.0f));
 		floor.SetFriction(1.0f);
 
 		for (int iteration = 0; iteration < 2; ++iteration)
 		{
-			Body box = c.CreateBox(new RVec3(0, 0.999f, 0), Quat.Rotation(Vec3.AxisY(), DegreesToRadians(30.0f)), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One());
+			Body box = c.CreateBox(new RVec3(0, 0.999f, 0), Quat.Rotation(Vec3.AxisY(), DegreesToRadians(30.0f)), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.One());
 			box.SetFriction(1.0f);
 
 			// Set listener
@@ -445,20 +445,20 @@ public class ContactListenerTests
 	[Fact]
 	public void TestMassOverride()
 	{
-		for (EMotionType m1 = EMotionType.Static; m1 <= EMotionType.Dynamic; m1 = (EMotionType)((int)m1 + 1))
-			for (EMotionType m2 = EMotionType.Static; m2 <= EMotionType.Dynamic; m2 = (EMotionType)((int)m2 + 1))
-				if (m1 != EMotionType.Static || m2 != EMotionType.Static)
+		for (MotionType m1 = MotionType.Static; m1 <= MotionType.Dynamic; m1 = (MotionType)((int)m1 + 1))
+			for (MotionType m2 = MotionType.Static; m2 <= MotionType.Dynamic; m2 = (MotionType)((int)m2 + 1))
+				if (m1 != MotionType.Static || m2 != MotionType.Static)
 					for (int i = 0; i < 16; ++i)
 					{
 						PhysicsTestContext c = new();
 						c.ZeroGravity();
 
-						float initialVelocity1 = m1 != EMotionType.Static ? 3.0f : 0.0f;
-						float initialVelocity2 = m2 != EMotionType.Static ? -4.0f : 0.0f;
+						float initialVelocity1 = m1 != MotionType.Static ? 3.0f : 0.0f;
+						float initialVelocity2 = m2 != MotionType.Static ? -4.0f : 0.0f;
 
 						// Create two spheres on a collision course
-						BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), m1, m1 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
-						bcs.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+						BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), m1, m1 != MotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
+						bcs.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 						bcs.mMassPropertiesOverride.mMass = 1.0f;
 						bcs.mRestitution = 1.0f;
 						bcs.mLinearDamping = 0.0f;
@@ -466,16 +466,16 @@ public class ContactListenerTests
 						bcs.mLinearVelocity = new Vec3(initialVelocity1, 0, 0);
 						bcs.mUserData = (uint64)(i << 1);
 						Body body1 = c.GetBodyInterface().CreateBody(bcs);
-						c.GetBodyInterface().AddBody(body1.GetID(), EActivation.Activate);
+						c.GetBodyInterface().AddBody(body1.GetID(), Activation.Activate);
 
 						bcs.mMotionType = m2;
-						bcs.mObjectLayer = m2 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
+						bcs.mObjectLayer = m2 != MotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
 						bcs.mMassPropertiesOverride.mMass = 2.0f;
 						bcs.mPosition = new RVec3(2, 0, 0);
 						bcs.mLinearVelocity = new Vec3(initialVelocity2, 0, 0);
 						bcs.mUserData++;
 						Body body2 = c.GetBodyInterface().CreateBody(bcs);
-						c.GetBodyInterface().AddBody(body2.GetID(), EActivation.Activate);
+						c.GetBodyInterface().AddBody(body2.GetID(), Activation.Activate);
 
 						// Set listener
 						TestMassOverride_ContactListenerImpl listener = new();
@@ -485,8 +485,8 @@ public class ContactListenerTests
 						c.Simulate(1.0f);
 
 						// Calculate resulting inverse mass
-						float invM1 = body1.GetMotionType() == EMotionType.Dynamic ? GetInvMassScale(body1) * body1.GetMotionProperties().GetInverseMass() : 0.0f;
-						float invM2 = body2.GetMotionType() == EMotionType.Dynamic ? GetInvMassScale(body2) * body2.GetMotionProperties().GetInverseMass() : 0.0f;
+						float invM1 = body1.GetMotionType() == MotionType.Dynamic ? GetInvMassScale(body1) * body1.GetMotionProperties().GetInverseMass() : 0.0f;
+						float invM2 = body2.GetMotionType() == MotionType.Dynamic ? GetInvMassScale(body2) * body2.GetMotionProperties().GetInverseMass() : 0.0f;
 
 						float v1, v2;
 						if (invM1 == 0.0f && invM2 == 0.0f)
@@ -539,21 +539,21 @@ public class ContactListenerTests
 	public void TestInfiniteMassOverride()
 	{
 		foreach (bool doSwap in new bool[] { false, true })
-			foreach (EMotionQuality quality in new EMotionQuality[] { EMotionQuality.Discrete, EMotionQuality.LinearCast })
+			foreach (MotionQuality quality in new MotionQuality[] { MotionQuality.Discrete, MotionQuality.LinearCast })
 			{
 				PhysicsTestContext c = new();
 				c.ZeroGravity();
 
 				// Create a box
 				RVec3 initialBoxPos = new(0, 2, 0);
-				BodyCreationSettings boxSettings = new(new BoxShape(Vec3.Replicate(2)), initialBoxPos, Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
-				boxSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				BodyCreationSettings boxSettings = new(new BoxShape(Vec3.Replicate(2)), initialBoxPos, Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
+				boxSettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 				boxSettings.mMassPropertiesOverride.mMass = 1.0f;
 
 				// Create a sphere
-				BodyCreationSettings sphereSettings = new(new SphereShape(2), new RVec3(30, 2, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
+				BodyCreationSettings sphereSettings = new(new SphereShape(2), new RVec3(30, 2, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
 				sphereSettings.mLinearVelocity = new Vec3(-100, 0, 0);
-				sphereSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				sphereSettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 				sphereSettings.mMassPropertiesOverride.mMass = 10.0f;
 				sphereSettings.mRestitution = 0.1f;
 				sphereSettings.mLinearDamping = 0.0f;
@@ -563,13 +563,13 @@ public class ContactListenerTests
 				if (doSwap)
 				{
 					// Swap the bodies so that the contact listener will receive the bodies in the opposite order
-					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, EActivation.Activate);
-					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, EActivation.Activate);
+					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, Activation.Activate);
+					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, Activation.Activate);
 				}
 				else
 				{
-					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, EActivation.Activate);
-					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, EActivation.Activate);
+					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, Activation.Activate);
+					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, Activation.Activate);
 				}
 
 				// Add listener that will make the box have infinite mass
@@ -594,35 +594,35 @@ public class ContactListenerTests
 	[Fact]
 	public void TestCollideKinematicVsNonDynamic()
 	{
-		for (EMotionType m1 = EMotionType.Static; m1 <= EMotionType.Dynamic; m1 = (EMotionType)((int)m1 + 1))
+		for (MotionType m1 = MotionType.Static; m1 <= MotionType.Dynamic; m1 = (MotionType)((int)m1 + 1))
 			for (int allow1 = 0; allow1 < 2; ++allow1)
 				for (int active1 = 0; active1 < 2; ++active1)
-					for (EMotionType m2 = EMotionType.Static; m2 <= EMotionType.Dynamic; m2 = (EMotionType)((int)m2 + 1))
+					for (MotionType m2 = MotionType.Static; m2 <= MotionType.Dynamic; m2 = (MotionType)((int)m2 + 1))
 						for (int allow2 = 0; allow2 < 2; ++allow2)
 							for (int active2 = 0; active2 < 2; ++active2)
-								if ((m1 != EMotionType.Static && active1 != 0) || (m2 != EMotionType.Static && active2 != 0))
+								if ((m1 != MotionType.Static && active1 != 0) || (m2 != MotionType.Static && active2 != 0))
 								{
 									PhysicsTestContext c = new();
 									c.ZeroGravity();
 
-									Vec3 initialVelocity1 = new(m1 != EMotionType.Static && active1 != 0 ? 1.0f : 0.0f, 0, 0);
-									Vec3 initialVelocity2 = new(m2 != EMotionType.Static && active2 != 0 ? -1.0f : 0.0f, 0, 0);
+									Vec3 initialVelocity1 = new(m1 != MotionType.Static && active1 != 0 ? 1.0f : 0.0f, 0, 0);
+									Vec3 initialVelocity2 = new(m2 != MotionType.Static && active2 != 0 ? -1.0f : 0.0f, 0, 0);
 
 									// Create two spheres that are colliding initially
-									BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), m1, m1 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
+									BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), m1, m1 != MotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
 									bcs.mPosition = new RVec3((Real)(-0.5), 0, 0);
 									bcs.mLinearVelocity = initialVelocity1;
 									bcs.mCollideKinematicVsNonDynamic = allow1 != 0;
 									Body body1 = c.GetBodyInterface().CreateBody(bcs);
-									c.GetBodyInterface().AddBody(body1.GetID(), active1 != 0 ? EActivation.Activate : EActivation.DontActivate);
+									c.GetBodyInterface().AddBody(body1.GetID(), active1 != 0 ? Activation.Activate : Activation.DontActivate);
 
 									bcs.mMotionType = m2;
-									bcs.mObjectLayer = m2 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
+									bcs.mObjectLayer = m2 != MotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
 									bcs.mPosition = new RVec3((Real)(0.5), 0, 0);
 									bcs.mLinearVelocity = initialVelocity2;
 									bcs.mCollideKinematicVsNonDynamic = allow2 != 0;
 									Body body2 = c.GetBodyInterface().CreateBody(bcs);
-									c.GetBodyInterface().AddBody(body2.GetID(), active2 != 0 ? EActivation.Activate : EActivation.DontActivate);
+									c.GetBodyInterface().AddBody(body2.GetID(), active2 != 0 ? Activation.Activate : Activation.DontActivate);
 
 									// Set listener
 									LoggingContactListener listener = new();
@@ -632,7 +632,7 @@ public class ContactListenerTests
 									c.SimulateSingleStep();
 
 									if ((allow1 != 0 || allow2 != 0) // In this case we always get a callback
-										|| (m1 == EMotionType.Dynamic || m2 == EMotionType.Dynamic)) // Otherwise we only get a callback when one of the bodies is dynamic
+										|| (m1 == MotionType.Dynamic || m2 == MotionType.Dynamic)) // Otherwise we only get a callback when one of the bodies is dynamic
 									{
 										// Check that we received a callback
 										CHECK(listener.GetEntryCount() == 2);
@@ -646,7 +646,7 @@ public class ContactListenerTests
 									}
 
 									// Velocities should only change if the body is dynamic
-									if (m1 == EMotionType.Dynamic)
+									if (m1 == MotionType.Dynamic)
 									{
 										CHECK(body1.GetLinearVelocity() != initialVelocity1);
 										CHECK(body1.IsActive());
@@ -654,7 +654,7 @@ public class ContactListenerTests
 									else
 										CHECK(body1.GetLinearVelocity() == initialVelocity1);
 
-									if (m2 == EMotionType.Dynamic)
+									if (m2 == MotionType.Dynamic)
 									{
 										CHECK(body2.GetLinearVelocity() != initialVelocity2);
 										CHECK(body2.IsActive());
@@ -676,7 +676,7 @@ public class ContactListenerTests
 
 		// Create a sphere that intersects with the floor
 		Body floor = c.CreateFloor();
-		Body body1 = c.CreateSphere(RVec3.Zero(), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body1 = c.CreateSphere(RVec3.Zero(), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 
 		// Step with zero delta time
 		c.GetSystem().Update(0.0f, 1, c.GetTempAllocator(), c.GetJobSystem());
@@ -694,7 +694,7 @@ public class ContactListenerTests
 		listener.Clear();
 
 		// Create a 2nd sphere that intersects with the floor
-		Body body2 = c.CreateSphere(new RVec3(4, 0, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body2 = c.CreateSphere(new RVec3(4, 0, 0), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 
 		// Step with zero delta time
 		c.GetSystem().Update(0.0f, 1, c.GetTempAllocator(), c.GetJobSystem());

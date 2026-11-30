@@ -4,7 +4,7 @@
 
 namespace Nolt;
 
-public enum EMotorState
+public enum MotorState
 {
 	/// <summary>
 	/// Motor is off
@@ -27,8 +27,8 @@ public enum EMotorState
 public static partial class JPH
 {
 	// Ability to check if position/velocity is enabled for a motor state
-	public static bool IsVelocityMotor(EMotorState motorState) => ((int)motorState & (int)EMotorState.Velocity) != 0;
-	public static bool IsPositionMotor(EMotorState motorState) => ((int)motorState & (int)EMotorState.Position) != 0;
+	public static bool IsVelocityMotor(MotorState motorState) => ((int)motorState & (int)MotorState.Velocity) != 0;
+	public static bool IsPositionMotor(MotorState motorState) => ((int)motorState & (int)MotorState.Position) != 0;
 }
 
 // static_assert(!IsVelocityMotor(EMotorState::Off));
@@ -54,7 +54,7 @@ public struct MotorSettings
 	// MotorSettings(const MotorSettings &) = default;
 	// MotorSettings &operator = (const MotorSettings &) = default;
 
-	public MotorSettings(ESpringMode mode, float frequency, float damping)
+	public MotorSettings(SpringMode mode, float frequency, float damping)
 	{
 		mSpringSettings = new SpringSettings(mode, frequency, damping);
 		JPH.Assert(IsValid());
@@ -62,11 +62,11 @@ public struct MotorSettings
 
 	public MotorSettings(float frequency, float damping)
 	{
-		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, frequency, damping);
+		mSpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
 		JPH.Assert(IsValid());
 	}
 
-	public MotorSettings(ESpringMode mode, float frequency, float damping, float forceLimit, float torqueLimit)
+	public MotorSettings(SpringMode mode, float frequency, float damping, float forceLimit, float torqueLimit)
 	{
 		mSpringSettings = new SpringSettings(mode, frequency, damping);
 		mMinForceLimit = -forceLimit;
@@ -78,7 +78,7 @@ public struct MotorSettings
 
 	public MotorSettings(float frequency, float damping, float forceLimit, float torqueLimit)
 	{
-		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, frequency, damping);
+		mSpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
 		mMinForceLimit = -forceLimit;
 		mMaxForceLimit = forceLimit;
 		mMinTorqueLimit = -torqueLimit;
@@ -159,7 +159,7 @@ public struct MotorSettings
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library
 	[SerializeMember(0, nameof(SpringSettings.mMode), "mSpringMode"), SerializeMember(1, nameof(SpringSettings.mFrequency), "mFrequency"), SerializeMember(2, nameof(SpringSettings.mDamping), "mDamping")]
-	public SpringSettings mSpringSettings = new(ESpringMode.FrequencyAndDamping, 2.0f, 1.0f);
+	public SpringSettings mSpringSettings = new(SpringMode.FrequencyAndDamping, 2.0f, 1.0f);
 
 	/// <summary>
 	/// Minimum force to apply in case of a linear constraint (N). Usually this is -mMaxForceLimit unless you want a motor that can e.g. push but not pull. Not used when motor is an angular motor.

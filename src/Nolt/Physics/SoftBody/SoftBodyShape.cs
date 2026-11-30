@@ -12,7 +12,7 @@ public sealed class SoftBodyShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public SoftBodyShape() : base(EShapeType.SoftBody, EShapeSubType.SoftBody) { }
+	public SoftBodyShape() : base(ShapeType.SoftBody, ShapeSubType.SoftBody) { }
 
 	/// <summary>
 	/// Determine amount of bits needed to encode sub shape id
@@ -98,7 +98,7 @@ public sealed class SoftBodyShape : Shape
 			RVec3 x2 = centerOfMassTransform * vertices[(int)f.mVertex[1]].mPosition;
 			RVec3 x3 = centerOfMassTransform * vertices[(int)f.mVertex[2]].mPosition;
 
-			renderer.DrawTriangle(x1, x2, x3, color, DebugRenderer.ECastShadow.On);
+			renderer.DrawTriangle(x1, x2, x3, color, DebugRenderer.CastShadow.On);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -140,7 +140,7 @@ public sealed class SoftBodyShape : Shape
 			return;
 
 		uint numTriangleBits = GetSubShapeIDBits();
-		bool checkBackfaces = rayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && !_softBodyMotionProperties.GetFacesDoubleSided();
+		bool checkBackfaces = rayCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && !_softBodyMotionProperties.GetFacesDoubleSided();
 
 		List<SoftBodyVertex> vertices = _softBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = _softBodyMotionProperties.GetFaces();
@@ -176,30 +176,30 @@ public sealed class SoftBodyShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.SoftBody);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.SoftBody);
 		f.mConstruct = null; // Not supposed to be constructed by users!
 		f.mColor = Color.DarkGreen;
 
-		foreach (EShapeSubType s in ConvexSubShapeTypes)
+		foreach (ShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.SoftBody, &CollideConvexVsSoftBody);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.SoftBody, &CastConvexVsSoftBody);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.SoftBody, &CollideConvexVsSoftBody);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.SoftBody, &CastConvexVsSoftBody);
 
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.SoftBody, s, &CollisionDispatch.ReversedCollideShape);
-			CollisionDispatch.RegisterCastShape(EShapeSubType.SoftBody, s, &CollisionDispatch.ReversedCastShape);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.SoftBody, s, &CollisionDispatch.ReversedCollideShape);
+			CollisionDispatch.RegisterCastShape(ShapeSubType.SoftBody, s, &CollisionDispatch.ReversedCastShape);
 		}
 
 		// Specialized collision functions
-		CollisionDispatch.RegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.SoftBody, &CollideSphereVsSoftBody);
-		CollisionDispatch.RegisterCastShape(EShapeSubType.Sphere, EShapeSubType.SoftBody, &CastSphereVsSoftBody);
+		CollisionDispatch.RegisterCollideShape(ShapeSubType.Sphere, ShapeSubType.SoftBody, &CollideSphereVsSoftBody);
+		CollisionDispatch.RegisterCastShape(ShapeSubType.Sphere, ShapeSubType.SoftBody, &CastSphereVsSoftBody);
 	}
 
 	// Helper functions called by CollisionDispatch
 	internal static void CollideConvexVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
+		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.SoftBody);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.SoftBody);
 		SoftBodyShape shape2 = JPH.StaticCast<SoftBodyShape>(inShape2);
 
 		List<SoftBodyVertex> vertices = shape2._softBodyMotionProperties.GetVertices();
@@ -208,7 +208,7 @@ public sealed class SoftBodyShape : Shape
 
 		CollideShapeSettings settings = collideShapeSettings;
 		if (shape2._softBodyMotionProperties.GetFacesDoubleSided())
-			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+			settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 		CollideConvexVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), settings, collector);
 		try
 		{
@@ -230,9 +230,9 @@ public sealed class SoftBodyShape : Shape
 
 	internal static void CollideSphereVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.SoftBody);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.SoftBody);
 		SoftBodyShape shape2 = JPH.StaticCast<SoftBodyShape>(inShape2);
 
 		List<SoftBodyVertex> vertices = shape2._softBodyMotionProperties.GetVertices();
@@ -241,7 +241,7 @@ public sealed class SoftBodyShape : Shape
 
 		CollideShapeSettings settings = collideShapeSettings;
 		if (shape2._softBodyMotionProperties.GetFacesDoubleSided())
-			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+			settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 		CollideSphereVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), settings, collector);
 		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
 		{
@@ -255,7 +255,7 @@ public sealed class SoftBodyShape : Shape
 	}
 	internal static void CastConvexVsSoftBody(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.SoftBody);
 		SoftBodyShape shape = JPH.StaticCast<SoftBodyShape>(inShape);
 
 		List<SoftBodyVertex> vertices = shape._softBodyMotionProperties.GetVertices();
@@ -264,7 +264,7 @@ public sealed class SoftBodyShape : Shape
 
 		ShapeCastSettings settings = shapeCastSettings;
 		if (shape._softBodyMotionProperties.GetFacesDoubleSided())
-			settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
+			settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
 		CastConvexVsTriangles caster = new(shapeCast, settings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		try
 		{
@@ -286,7 +286,7 @@ public sealed class SoftBodyShape : Shape
 
 	internal static void CastSphereVsSoftBody(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.SoftBody);
 		SoftBodyShape shape = JPH.StaticCast<SoftBodyShape>(inShape);
 
 		List<SoftBodyVertex> vertices = shape._softBodyMotionProperties.GetVertices();
@@ -295,7 +295,7 @@ public sealed class SoftBodyShape : Shape
 
 		ShapeCastSettings settings = shapeCastSettings;
 		if (shape._softBodyMotionProperties.GetFacesDoubleSided())
-			settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
+			settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
 		CastSphereVsTriangles caster = new(shapeCast, settings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
 		{

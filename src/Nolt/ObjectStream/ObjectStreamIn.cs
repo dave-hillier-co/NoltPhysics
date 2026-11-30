@@ -83,11 +83,11 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		for (;;)
 		{
 			// Get type of next operation
-			EOSDataType dataType;
+			OSDataType dataType;
 			if (!ReadDataType(out dataType))
 				break;
 
-			if (dataType == EOSDataType.Declare)
+			if (dataType == OSDataType.Declare)
 			{
 				// Read type declaration
 				if (!ReadRTTI())
@@ -97,7 +97,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					break;
 				}
 			}
-			else if (dataType == EOSDataType.Object)
+			else if (dataType == OSDataType.Object)
 			{
 				System.Type? rtti;
 				object? @object = ReadObject(out rtti);
@@ -272,7 +272,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				return false;
 
 			// Read array depth
-			while (attribute.mSourceType == EOSDataType.Array)
+			while (attribute.mSourceType == OSDataType.Array)
 			{
 				++attribute.mArrayDepth;
 				if (!ReadDataType(out attribute.mSourceType))
@@ -280,7 +280,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 
 			// Read instance/pointer class name
-			if ((attribute.mSourceType == EOSDataType.Instance || attribute.mSourceType == EOSDataType.Pointer)
+			if ((attribute.mSourceType == OSDataType.Instance || attribute.mSourceType == OSDataType.Pointer)
 				&& !ReadName(out attribute.mClassName))
 				return false;
 
@@ -310,10 +310,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					else if (attribute.mArrayDepth == 0 && attribute.mClassName.Length == 0)
 					{
 						// Try to apply type conversions
-						if (attribute.mSourceType == EOSDataType.T_Vec3 && attr.IsType(0, EOSDataType.T_DVec3, ""))
-							attribute.mDestinationType = EOSDataType.T_DVec3;
-						else if (attribute.mSourceType == EOSDataType.T_DVec3 && attr.IsType(0, EOSDataType.T_Vec3, ""))
-							attribute.mDestinationType = EOSDataType.T_Vec3;
+						if (attribute.mSourceType == OSDataType.T_Vec3 && attr.IsType(0, OSDataType.T_DVec3, ""))
+							attribute.mDestinationType = OSDataType.T_DVec3;
+						else if (attribute.mSourceType == OSDataType.T_DVec3 && attr.IsType(0, OSDataType.T_Vec3, ""))
+							attribute.mDestinationType = OSDataType.T_Vec3;
 						else
 							attribute.mIndex = -1;
 					}
@@ -359,7 +359,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					continueReading = attr.ReadData(this, instance, instanceLocation);
 				}
-				else if (attrDesc.mSourceType == EOSDataType.T_Vec3 && attrDesc.mDestinationType == EOSDataType.T_DVec3)
+				else if (attrDesc.mSourceType == OSDataType.T_Vec3 && attrDesc.mDestinationType == OSDataType.T_DVec3)
 				{
 					// Vec3 to DVec3
 					Vec3 tmp;
@@ -367,7 +367,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					if (continueReading)
 						attr.SetMemberValue(instance, instanceLocation, new DVec3(tmp));
 				}
-				else if (attrDesc.mSourceType == EOSDataType.T_DVec3 && attrDesc.mDestinationType == EOSDataType.T_Vec3)
+				else if (attrDesc.mSourceType == OSDataType.T_DVec3 && attrDesc.mDestinationType == OSDataType.T_Vec3)
 				{
 					// DVec3 to Vec3
 					DVec3 tmp;
@@ -416,7 +416,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return false;
 	}
 
-	public bool SkipAttributeData(int arrayDepth, EOSDataType dataType, string className)
+	public bool SkipAttributeData(int arrayDepth, OSDataType dataType, string className)
 	{
 		bool continueReading = true;
 
@@ -441,7 +441,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// Read data for all items
 		if (continueReading)
 		{
-			if (dataType == EOSDataType.Instance)
+			if (dataType == OSDataType.Instance)
 			{
 				// Get the class description
 				if (_classDescriptionMap.TryGetValue(className, out ClassDescription? i))
@@ -461,151 +461,151 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					switch (dataType)
 					{
-					case EOSDataType.Pointer:
+					case OSDataType.Pointer:
 						{
 							uint32 temporary;
 							continueReading = ReadIdentifier(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_uint8:
+					case OSDataType.T_uint8:
 						{
 							uint8 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_uint16:
+					case OSDataType.T_uint16:
 						{
 							uint16 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_int:
+					case OSDataType.T_int:
 						{
 							int temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_uint32:
+					case OSDataType.T_uint32:
 						{
 							uint32 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_uint64:
+					case OSDataType.T_uint64:
 						{
 							uint64 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_float:
+					case OSDataType.T_float:
 						{
 							float temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_double:
+					case OSDataType.T_double:
 						{
 							double temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_bool:
+					case OSDataType.T_bool:
 						{
 							bool temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_String:
+					case OSDataType.T_String:
 						{
 							string temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Float3:
+					case OSDataType.T_Float3:
 						{
 							Float3 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Float4:
+					case OSDataType.T_Float4:
 						{
 							Float4 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Double3:
+					case OSDataType.T_Double3:
 						{
 							Double3 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Vec3:
+					case OSDataType.T_Vec3:
 						{
 							Vec3 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_DVec3:
+					case OSDataType.T_DVec3:
 						{
 							DVec3 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Vec4:
+					case OSDataType.T_Vec4:
 						{
 							Vec4 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_UVec4:
+					case OSDataType.T_UVec4:
 						{
 							UVec4 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Quat:
+					case OSDataType.T_Quat:
 						{
 							Quat temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_Mat44:
+					case OSDataType.T_Mat44:
 						{
 							Mat44 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.T_DMat44:
+					case OSDataType.T_DMat44:
 						{
 							DMat44 temporary;
 							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
-					case EOSDataType.Array:
-					case EOSDataType.Object:
-					case EOSDataType.Declare:
-					case EOSDataType.Instance:
-					case EOSDataType.Invalid:
+					case OSDataType.Array:
+					case OSDataType.Object:
+					case OSDataType.Declare:
+					case OSDataType.Instance:
+					case OSDataType.Invalid:
 					default:
 						continueReading = false;
 						break;
@@ -628,9 +628,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// <summary>
 	/// Determine the type and version of an object stream
 	/// </summary>
-	protected static bool GetInfo(Stream stream, out EStreamType type, out int version, out int revision)
+	protected static bool GetInfo(Stream stream, out StreamType type, out int version, out int revision)
 	{
-		type = EStreamType.Text;
+		type = StreamType.Text;
 		version = 0;
 		revision = 0;
 
@@ -650,8 +650,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			// Check if this is a binary or text objectfile
 			switch (header[0])
 			{
-			case (byte)'T':	type = ObjectStream.EStreamType.Text;		break;
-			case (byte)'B':	type = ObjectStream.EStreamType.Binary;		break;
+			case (byte)'T':	type = ObjectStream.StreamType.Text;		break;
+			case (byte)'B':	type = ObjectStream.StreamType.Binary;		break;
 			default:		Assert(false);									break;
 			}
 
@@ -673,7 +673,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	protected static ObjectStreamIn? Open(Stream stream)
 	{
 		// Check if file is an ObjectStream of the correct version and revision
-		EStreamType type;
+		StreamType type;
 		int version;
 		int revision;
 		if (GetInfo(stream, out type, out version, out revision))
@@ -683,8 +683,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				// Create an input stream of the correct type
 				switch (type)
 				{
-				case EStreamType.Text:		return new ObjectStreamTextIn(stream);
-				case EStreamType.Binary:	return new ObjectStreamBinaryIn(stream);
+				case StreamType.Text:		return new ObjectStreamTextIn(stream);
+				case StreamType.Binary:	return new ObjectStreamBinaryIn(stream);
 				default:					Assert(false); break;
 				}
 			}
@@ -805,8 +805,8 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	private sealed class AttributeDescription
 	{
 		public int mArrayDepth = 0;
-		public EOSDataType mSourceType = EOSDataType.Invalid;
-		public EOSDataType mDestinationType = EOSDataType.Invalid;
+		public OSDataType mSourceType = OSDataType.Invalid;
+		public OSDataType mDestinationType = OSDataType.Invalid;
 		public string mClassName = "";
 		public int mIndex = -1;
 	}

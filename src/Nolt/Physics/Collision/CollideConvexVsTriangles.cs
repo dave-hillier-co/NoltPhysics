@@ -71,7 +71,7 @@ public struct CollideConvexVsTriangles
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Get bounding box for triangle
@@ -93,19 +93,19 @@ public struct CollideConvexVsTriangles
 		Vec3 penetrationAxis = triangleDegenerate ? Vec3.AxisY() : -triangleNormal;
 		Vec3 point1, point2;
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth penDepth); penDepth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
-		EPAPenetrationDepth.EStatus status;
+		EPAPenetrationDepth.Status status;
 
 		// Get the support function
-		_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
+		_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 		// Perform GJK step
 		float maxSeparationDistance = _collideShapeSettings.mMaxSeparationDistance;
 		status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, _collideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 		// Check result of collision detection
-		if (status == EPAPenetrationDepth.EStatus.NotColliding)
+		if (status == EPAPenetrationDepth.Status.NotColliding)
 			return;
-		else if (status == EPAPenetrationDepth.EStatus.Indeterminate)
+		else if (status == EPAPenetrationDepth.Status.Indeterminate)
 		{
 			// Need to run expensive EPA algorithm
 
@@ -116,7 +116,7 @@ public struct CollideConvexVsTriangles
 			maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
 			// Get the support function
-			_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
+			_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
 
 			// Add convex radius
 			AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
@@ -137,7 +137,7 @@ public struct CollideConvexVsTriangles
 			point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 		// Check if we have enabled active edge detection
-		if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 		{
@@ -158,7 +158,7 @@ public struct CollideConvexVsTriangles
 		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of shape 1
 			_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);

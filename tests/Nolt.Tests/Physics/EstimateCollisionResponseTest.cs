@@ -36,7 +36,7 @@ public class EstimateCollisionResponseTests
 		Vec3 box2HalfExtents = new(0.2f, 3, 4);
 
 		// Test different motion types, restitution, positions and angular velocities
-		foreach (EMotionType mt in new EMotionType[] { EMotionType.Static, EMotionType.Kinematic, EMotionType.Dynamic })
+		foreach (MotionType mt in new MotionType[] { MotionType.Static, MotionType.Kinematic, MotionType.Dynamic })
 			foreach (float restitution in new float[] { 0.0f, 0.3f, 1.0f })
 				foreach (float friction in new float[] { 0.0f, 0.3f, 1.0f })
 					foreach (float y in new float[] { 0.0f, 0.5f, box2HalfExtents.GetY() })
@@ -56,16 +56,16 @@ public class EstimateCollisionResponseTests
 											RVec3 baseOffset = new(1, 2, 3);
 											const Real Epsilon = (Real)0.0001;
 
-											Body box1 = c.CreateBox(baseOffset, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, box1HalfExtents);
+											Body box1 = c.CreateBox(baseOffset, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, box1HalfExtents);
 											box1.SetFriction(friction);
 											box1.SetRestitution(restitution);
 											box1.SetLinearVelocity(new Vec3(1, 1, 0));
 											box1.SetAngularVelocity(new Vec3(0, w, 0));
 
-											Body box2 = c.CreateBox(baseOffset + new RVec3(box1HalfExtents.GetX() + box2HalfExtents.GetX() - Epsilon, y, z), Quat.Identity(), mt, EMotionQuality.Discrete, mt == EMotionType.Static ? Layers.NON_MOVING : Layers.MOVING, box2HalfExtents);
+											Body box2 = c.CreateBox(baseOffset + new RVec3(box1HalfExtents.GetX() + box2HalfExtents.GetX() - Epsilon, y, z), Quat.Identity(), mt, MotionQuality.Discrete, mt == MotionType.Static ? Layers.NON_MOVING : Layers.MOVING, box2HalfExtents);
 											box2.SetFriction(friction);
 											box2.SetRestitution(restitution);
-											if (mt != EMotionType.Static)
+											if (mt != MotionType.Static)
 												box2.SetLinearVelocity(new Vec3(-1, 0, 0));
 
 											// Step the simulation

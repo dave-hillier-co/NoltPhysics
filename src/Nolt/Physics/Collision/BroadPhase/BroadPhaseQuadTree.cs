@@ -68,7 +68,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// nothing else is locked this is safe. This is why BroadPhaseQuery should be the highest priority lock.
 		using var rootLock = new UniqueLock<SharedMutex>(_queryLocks[Volatile.Read(ref _queryLockIdx) ^ 1]
 #if JPH_ENABLE_ASSERTS
-			, _lockContext, EPhysicsLockTypes.BroadPhaseQuery
+			, _lockContext, PhysicsLockTypes.BroadPhaseQuery
 #endif
 		);
 
@@ -105,7 +105,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	public override void LockModifications() =>
 		// From this point on we prevent modifications to the tree
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sLock(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+		PhysicsLock.sLock(_updateMutex, _lockContext, PhysicsLockTypes.BroadPhaseUpdate);
 #else
 		PhysicsLock.sLock(_updateMutex);
 #endif
@@ -163,7 +163,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	public override void UnlockModifications() =>
 		// From this point on we allow modifications to the tree again
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.Unlock(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+		PhysicsLock.Unlock(_updateMutex, _lockContext, PhysicsLockTypes.BroadPhaseUpdate);
 #else
 		PhysicsLock.Unlock(_updateMutex);
 #endif
@@ -232,7 +232,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// This cannot run concurrently with UpdatePrepare()/UpdateFinalize()
 		using var @lock = new SharedLock<SharedMutex>(_updateMutex
 #if JPH_ENABLE_ASSERTS
-			, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate
+			, _lockContext, PhysicsLockTypes.BroadPhaseUpdate
 #endif
 		);
 
@@ -313,7 +313,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// This cannot run concurrently with UpdatePrepare()/UpdateFinalize()
 		using var @lock = new SharedLock<SharedMutex>(_updateMutex
 #if JPH_ENABLE_ASSERTS
-			, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate
+			, _lockContext, PhysicsLockTypes.BroadPhaseUpdate
 #endif
 		);
 
@@ -363,7 +363,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		// This cannot run concurrently with UpdatePrepare()/UpdateFinalize()
 		if (takeLock)
 #if JPH_ENABLE_ASSERTS
-			PhysicsLock.LockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+			PhysicsLock.LockShared(_updateMutex, _lockContext, PhysicsLockTypes.BroadPhaseUpdate);
 #else
 			PhysicsLock.LockShared(_updateMutex);
 #endif
@@ -396,7 +396,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		if (takeLock)
 #if JPH_ENABLE_ASSERTS
-			PhysicsLock.UnlockShared(_updateMutex, _lockContext, EPhysicsLockTypes.BroadPhaseUpdate);
+			PhysicsLock.UnlockShared(_updateMutex, _lockContext, PhysicsLockTypes.BroadPhaseUpdate);
 #else
 			PhysicsLock.UnlockShared(_updateMutex);
 #endif

@@ -200,7 +200,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				return;
 			}
 
-		SetMassProperties(EAllowedDOFs.All, mp);
+		SetMassProperties(AllowedDOFs.All, mp);
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -219,7 +219,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			renderer.DrawArrow(centerOfMassTransform * v.mPosition, centerOfMassTransform * (v.mPosition + v.mVelocity), Color.Yellow, 0.01f);
 	}
 
-	public void DrawEdgeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawEdgeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -232,7 +232,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.White);
 	}
 
-	public void DrawRods(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawRods(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -245,7 +245,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.White);
 	}
 
-	public void DrawRodStates(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawRodStates(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -268,7 +268,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.Orange);
 	}
 
-	public void DrawRodBendTwistConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawRodBendTwistConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -288,7 +288,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.Green);
 	}
 
-	public void DrawBendConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawBendConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -312,7 +312,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.Green);
 	}
 
-	public void DrawVolumeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawVolumeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -326,15 +326,15 @@ public class SoftBodyMotionProperties : MotionProperties
 				RVec3 x3 = centerOfMassTransform * _vertices[(int)v.mVertex[2]].mPosition;
 				RVec3 x4 = centerOfMassTransform * _vertices[(int)v.mVertex[3]].mPosition;
 
-				renderer.DrawTriangle(x1, x3, x2, color, DebugRenderer.ECastShadow.On);
-				renderer.DrawTriangle(x2, x3, x4, color, DebugRenderer.ECastShadow.On);
-				renderer.DrawTriangle(x1, x4, x3, color, DebugRenderer.ECastShadow.On);
-				renderer.DrawTriangle(x1, x2, x4, color, DebugRenderer.ECastShadow.On);
+				renderer.DrawTriangle(x1, x3, x2, color, DebugRenderer.CastShadow.On);
+				renderer.DrawTriangle(x2, x3, x4, color, DebugRenderer.CastShadow.On);
+				renderer.DrawTriangle(x1, x4, x3, color, DebugRenderer.CastShadow.On);
+				renderer.DrawTriangle(x1, x2, x4, color, DebugRenderer.CastShadow.On);
 			},
 			Color.Yellow);
 	}
 
-	public void DrawSkinConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawSkinConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -349,7 +349,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			Color.Orange);
 	}
 
-	public void DrawLRAConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
+	public void DrawLRAConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, SoftBodyConstraintColor constraintColor)
 	{
 		DrawConstraints(constraintColor,
 			(in SoftBodySharedSettings.UpdateGroup group) => {
@@ -606,18 +606,18 @@ public class SoftBodyMotionProperties : MotionProperties
 		DetermineCollidingShapes(context, system, system.GetBodyLockInterface());
 
 		// Call the internal update until it finishes
-		EStatus status;
+		Status status;
 		ref readonly PhysicsSettings settings = ref system.GetPhysicsSettings();
-		while ((status = ParallelUpdate(context, settings)) == EStatus.DidWork)
+		while ((status = ParallelUpdate(context, settings)) == Status.DidWork)
 			continue;
-		JPH.Assert(status == EStatus.Done);
+		JPH.Assert(status == Status.Done);
 
 		// Update the state of the bodies we've collided with
 		UpdateRigidBodyVelocities(context, system.GetBodyInterface());
 
 		// Update position of the soft body
 		if (_updatePosition)
-			system.GetBodyInterface().SetPosition(softBody.GetID(), softBody.GetPosition() + context.mDeltaPosition, EActivation.DontActivate);
+			system.GetBodyInterface().SetPosition(softBody.GetID(), softBody.GetPosition() + context.mDeltaPosition, Activation.DontActivate);
 	}
 
 	////////////////////////////////////////////////////////////
@@ -704,7 +704,7 @@ public class SoftBodyMotionProperties : MotionProperties
 						// Check if there will be any interaction
 						if (!settings.mIsSensor
 							&& settings.mInvMassScale1 == 0.0f
-							&& (body.GetMotionType() != EMotionType.Dynamic || settings.mInvMassScale2 == 0.0f))
+							&& (body.GetMotionType() != MotionType.Dynamic || settings.mInvMassScale2 == 0.0f))
 							return;
 					}
 
@@ -737,7 +737,7 @@ public class SoftBodyMotionProperties : MotionProperties
 						cs.mFriction = _combineFriction(softBody, new SubShapeID(), body, new SubShapeID());
 						cs.mRestitution = _combineRestitution(softBody, new SubShapeID(), body, new SubShapeID());
 						cs.mSoftBodyInvMassScale = settings.mInvMassScale1;
-						if (cs.mMotionType == EMotionType.Dynamic)
+						if (cs.mMotionType == MotionType.Dynamic)
 						{
 							MotionProperties mp = body.GetMotionProperties();
 							cs.mInvMass = settings.mInvMassScale2 * mp.GetInverseMass();
@@ -790,7 +790,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Return code for ParallelUpdate
 	/// </summary>
-	public enum EStatus
+	public enum Status
 	{
 		/// <summary>
 		/// No work was done because other threads were still working on a batch that cannot run concurrently
@@ -809,25 +809,25 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Update the soft body, will process a batch of work. Not part of the public API.
 	/// </summary>
-	public EStatus ParallelUpdate(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
+	public Status ParallelUpdate(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
 	{
-		switch ((SoftBodyUpdateContext.EState)Volatile.Read(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState)))
+		switch ((SoftBodyUpdateContext.State)Volatile.Read(ref Unsafe.As<SoftBodyUpdateContext.State, int>(ref context.mState)))
 		{
-		case SoftBodyUpdateContext.EState.DetermineCollisionPlanes:
+		case SoftBodyUpdateContext.State.DetermineCollisionPlanes:
 			return ParallelDetermineCollisionPlanes(context);
 
-		case SoftBodyUpdateContext.EState.DetermineSensorCollisions:
+		case SoftBodyUpdateContext.State.DetermineSensorCollisions:
 			return ParallelDetermineSensorCollisions(context);
 
-		case SoftBodyUpdateContext.EState.ApplyConstraints:
+		case SoftBodyUpdateContext.State.ApplyConstraints:
 			return ParallelApplyConstraints(context, physicsSettings);
 
-		case SoftBodyUpdateContext.EState.Done:
-			return EStatus.Done;
+		case SoftBodyUpdateContext.State.Done:
+			return Status.Done;
 
 		default:
 			JPH.Assert(false);
-			return EStatus.NoWork;
+			return Status.NoWork;
 		}
 	}
 
@@ -924,7 +924,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		/// <summary>
 		/// Motion type of the body we hit
 		/// </summary>
-		public EMotionType mMotionType;
+		public MotionType mMotionType;
 		/// <summary>
 		/// Inverse mass of the body we hit
 		/// </summary>
@@ -1561,7 +1561,7 @@ public class SoftBodyMotionProperties : MotionProperties
 						// v1 = v1 + p / m1
 						// v2 = v2 - p / m2 (no change when colliding with a static body)
 						// w2 = w2 - I^-1 (r2 x p) (no change when colliding with a static body)
-						if (cs.mMotionType == EMotionType.Dynamic)
+						if (cs.mMotionType == MotionType.Dynamic)
 						{
 							// Calculate normal and tangential velocity (equation 30)
 							Vec3 r2 = v.mPosition - cs.mCenterOfMassTransform.GetTranslation();
@@ -1718,13 +1718,13 @@ public class SoftBodyMotionProperties : MotionProperties
 			if (maxVSq > physicsSettings.mPointVelocitySleepThreshold)
 			{
 				ResetSleepTestTimer();
-				context.mCanSleep = ECanSleep.CannotSleep;
+				context.mCanSleep = CanSleep.CannotSleep;
 			}
 			else
 				context.mCanSleep = AccumulateSleepTime(dt, physicsSettings.mTimeBeforeSleep);
 		}
 		else
-			context.mCanSleep = ECanSleep.CannotSleep;
+			context.mCanSleep = CanSleep.CannotSleep;
 
 		// If SkinVertices is not called after this then don't use the previous position as the skin is static
 		_skinStatePreviousPositionValid = false;
@@ -1748,7 +1748,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		JPH.Assert(iteration == 0);
 #endif
 		StartNextIteration(context);
-		Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.ApplyConstraints);
+		Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.State, int>(ref context.mState), (int)SoftBodyUpdateContext.State.ApplyConstraints);
 	}
 
 	/// <summary>
@@ -1764,7 +1764,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on batches of collision planes
 	/// </summary>
-	internal EStatus ParallelDetermineCollisionPlanes(SoftBodyUpdateContext context)
+	internal Status ParallelDetermineCollisionPlanes(SoftBodyUpdateContext context)
 	{
 		// Do a relaxed read first to see if there is any work to do (this prevents us from doing expensive atomic operations and also prevents us from continuously incrementing the counter and overflowing it)
 		uint numVertices = (uint)_vertices.Count;
@@ -1784,19 +1784,19 @@ public class SoftBodyMotionProperties : MotionProperties
 					if (_collidingSensors.Count == 0)
 						StartFirstIteration(context);
 					else
-						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.DetermineSensorCollisions);
+						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.State, int>(ref context.mState), (int)SoftBodyUpdateContext.State.DetermineSensorCollisions);
 				}
-				return EStatus.DidWork;
+				return Status.DidWork;
 			}
 		}
 
-		return EStatus.NoWork;
+		return Status.NoWork;
 	}
 
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on sensor collisions
 	/// </summary>
-	internal EStatus ParallelDetermineSensorCollisions(SoftBodyUpdateContext context)
+	internal Status ParallelDetermineSensorCollisions(SoftBodyUpdateContext context)
 	{
 		// Do a relaxed read to see if there are more sensors to process
 		if (Volatile.Read(ref context.mNextSensorIndex) < _numSensors)
@@ -1812,17 +1812,17 @@ public class SoftBodyMotionProperties : MotionProperties
 				uint sensorsProcessed = Interlocked.Add(ref context.mNumSensorsProcessed, 1) - 1 + 1;
 				if (sensorsProcessed >= _numSensors)
 					StartFirstIteration(context);
-				return EStatus.DidWork;
+				return Status.DidWork;
 			}
 		}
 
-		return EStatus.NoWork;
+		return Status.NoWork;
 	}
 
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on batches of constraints
 	/// </summary>
-	internal EStatus ParallelApplyConstraints(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
+	internal Status ParallelApplyConstraints(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
 	{
 		uint numGroups = (uint)_settings._updateGroups.Count;
 		JPH.Assert(numGroups > 0, "SoftBodySharedSettings::Optimize should have been called!");
@@ -1870,15 +1870,15 @@ public class SoftBodyMotionProperties : MotionProperties
 						// On final iteration we update the state
 						UpdateSoftBodyState(context, physicsSettings);
 
-						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.Done);
-						return EStatus.Done;
+						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.State, int>(ref context.mState), (int)SoftBodyUpdateContext.State.Done);
+						return Status.Done;
 					}
 				}
 
-				return EStatus.DidWork;
+				return Status.DidWork;
 			}
 		}
-		return EStatus.NoWork;
+		return Status.NoWork;
 	}
 
 	/// <summary>
@@ -1933,7 +1933,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function to draw constraints
 	/// </summary>
-	internal void DrawConstraints(ESoftBodyConstraintColor constraintColor, GetEndIndex getEndIndex, Action<uint, Color> drawConstraint, ColorArg baseColor)
+	internal void DrawConstraints(SoftBodyConstraintColor constraintColor, GetEndIndex getEndIndex, Action<uint, Color> drawConstraint, ColorArg baseColor)
 	{
 		uint start = 0;
 		for (uint i = 0; i < (uint)_settings._updateGroups.Count; ++i)
@@ -1941,14 +1941,14 @@ public class SoftBodyMotionProperties : MotionProperties
 			uint end = getEndIndex(_settings._updateGroups[(int)i]);
 
 			Color base_color;
-			if (constraintColor != ESoftBodyConstraintColor.ConstraintType)
+			if (constraintColor != SoftBodyConstraintColor.ConstraintType)
 				base_color = Color.GetDistinctColor((int)((uint)_settings._updateGroups.Count - i - 1)); // Ensure that color 0 is always the last group
 			else
 				base_color = baseColor;
 
 			for (uint idx = start; idx < end; ++idx)
 			{
-				Color color = constraintColor == ESoftBodyConstraintColor.ConstraintOrder ? base_color * ((float)(idx - start) / (end - start)) : base_color;
+				Color color = constraintColor == SoftBodyConstraintColor.ConstraintOrder ? base_color * ((float)(idx - start) / (end - start)) : base_color;
 				drawConstraint(idx, color);
 			}
 

@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// How the swing limit behaves
 /// </summary>
-public enum ESwingType : uint8
+public enum SwingType : uint8
 {
 	/// <summary>
 	/// Swing is limited by a cone shape, note that this cone starts to deform for larger swing angles. Cone limits only support limits that are symmetric around 0.
@@ -42,12 +42,12 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Override the swing type
 	/// </summary>
-	public void SetSwingType(ESwingType swingType) => _swingType = swingType;
+	public void SetSwingType(SwingType swingType) => _swingType = swingType;
 
 	/// <summary>
 	/// Get the swing type for this part
 	/// </summary>
-	public readonly ESwingType GetSwingType() => _swingType;
+	public readonly SwingType GetSwingType() => _swingType;
 
 	/// <summary>
 	/// Set limits for this constraint (see description above for parameters)
@@ -297,7 +297,7 @@ public struct SwingTwistConstraintPart
 		else
 		{
 			// Two degrees of freedom
-			if (_swingType == ESwingType.Cone)
+			if (_swingType == SwingType.Cone)
 			{
 				// Use ellipse to solve limits
 				Ellipse ellipse = new(_sinSwingYHalfMaxAngle, _sinSwingZHalfMaxAngle);
@@ -567,7 +567,7 @@ public struct SwingTwistConstraintPart
 
 	// CONFIGURATION PROPERTIES FOLLOW
 
-	private enum ERotationFlags
+	private enum RotationFlags
 	{
 		/// <summary>
 		/// Indicates that axis is completely locked (cannot rotate around this axis)
@@ -596,7 +596,7 @@ public struct SwingTwistConstraintPart
 	private uint8 _rotationFlags;
 
 	// Constants
-	private ESwingType _swingType = ESwingType.Cone;
+	private SwingType _swingType = SwingType.Cone;
 	private float _sinTwistHalfMinAngle;
 	private float _sinTwistHalfMaxAngle;
 	private float _cosTwistHalfMinAngle;

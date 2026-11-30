@@ -150,7 +150,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Errors reported on this allocator
 		/// </summary>
-		public EPhysicsUpdateError mErrors = EPhysicsUpdateError.None;
+		public PhysicsUpdateError mErrors = PhysicsUpdateError.None;
 	}
 
 	/// <summary>
@@ -836,7 +836,7 @@ public class ContactConstraintManager : IDisposable
 					_contactListener.OnContactPersisted(body1, body2, manifold, ref settings);
 
 					// Mark contact as persisted so that we won't fire OnContactRemoved callbacks
-					PortAtomic.Or(ref oldManifoldKv->GetValue().mFlags, (uint16)CachedManifold.EFlags.ContactPersisted);
+					PortAtomic.Or(ref oldManifoldKv->GetValue().mFlags, (uint16)CachedManifold.Flags.ContactPersisted);
 				}
 
 				// Check if the cache is full
@@ -845,7 +845,7 @@ public class ContactConstraintManager : IDisposable
 					// We don't store any contact points in this manifold as it is not for caching impulses, we only need to know that the contact was created
 					ref CachedManifold newManifold = ref newManifoldKv->GetValue();
 					newManifold.mContactNormal = new Float3(0, 0, 0);
-					PortAtomic.Or(ref newManifold.mFlags, (uint16)CachedManifold.EFlags.CCDContact);
+					PortAtomic.Or(ref newManifold.mFlags, (uint16)CachedManifold.Flags.CCDContact);
 				}
 			}
 			else
@@ -997,7 +997,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Flags for this cached manifold
 		/// </summary>
-		public enum EFlags : uint16
+		public enum Flags : uint16
 		{
 			/// <summary>
 			/// If this cache entry was reused in the next simulation update
@@ -1183,7 +1183,7 @@ public class ContactConstraintManager : IDisposable
 			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = _cachedManifolds.Create(contactAllocator, key, keyHash, CachedManifold.GetRequiredExtraSize(numContactPoints), new CachedManifold());
 			if (kv == null)
 			{
-				contactAllocator.mErrors |= EPhysicsUpdateError.ManifoldCacheFull;
+				contactAllocator.mErrors |= PhysicsUpdateError.ManifoldCacheFull;
 				return null;
 			}
 			kv->GetValue().mNumContactPoints = (uint16)numContactPoints;
@@ -1237,7 +1237,7 @@ public class ContactConstraintManager : IDisposable
 			LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* kv = _cachedBodyPairs.Create(contactAllocator, key, keyHash, 0);
 			if (kv == null)
 			{
-				contactAllocator.mErrors |= EPhysicsUpdateError.BodyPairCacheFull;
+				contactAllocator.mErrors |= PhysicsUpdateError.BodyPairCacheFull;
 				return null;
 			}
 			++contactAllocator.mNumBodyPairs;
@@ -1277,7 +1277,7 @@ public class ContactConstraintManager : IDisposable
 			_cachedManifolds.GetAllKeyValues(all);
 
 			for (int i = (int)all.Count - 1; i >= 0; --i)
-				if ((Volatile.Read(ref all[i].GetValue().mFlags) & (uint16)CachedManifold.EFlags.CCDContact) == 0)
+				if ((Volatile.Read(ref all[i].GetValue().mFlags) & (uint16)CachedManifold.Flags.CCDContact) == 0)
 				{
 					all[i] = all[^1];
 					all.RemoveAt(all.Count - 1);
@@ -1290,7 +1290,7 @@ public class ContactConstraintManager : IDisposable
 		public readonly unsafe void ContactPointRemovedCallbacks(ContactListener listener)
 		{
 			foreach (ref LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue kv in _cachedManifolds)
-				if ((Volatile.Read(ref kv.GetValue().mFlags) & (uint16)CachedManifold.EFlags.ContactPersisted) == 0)
+				if ((Volatile.Read(ref kv.GetValue().mFlags) & (uint16)CachedManifold.Flags.ContactPersisted) == 0)
 					listener.OnContactRemoved(kv.GetKey());
 		}
 
@@ -1363,7 +1363,7 @@ public class ContactConstraintManager : IDisposable
 					// Write key
 					stream.Write(mKv.GetKey());
 					ref CachedManifold cm = ref mKv.GetValue();
-					JPH.Assert((Volatile.Read(ref cm.mFlags) & (uint16)CachedManifold.EFlags.CCDContact) == 0);
+					JPH.Assert((Volatile.Read(ref cm.mFlags) & (uint16)CachedManifold.Flags.CCDContact) == 0);
 
 					// Write amount of contacts
 					stream.Write(cm.mNumContactPoints);
@@ -1557,7 +1557,7 @@ public class ContactConstraintManager : IDisposable
 						break;
 					}
 					ref CachedManifold cm = ref mKv->GetValue();
-					PortAtomic.Or(ref cm.mFlags, (uint16)CachedManifold.EFlags.CCDContact);
+					PortAtomic.Or(ref cm.mFlags, (uint16)CachedManifold.Flags.CCDContact);
 				}
 			}
 
@@ -1645,18 +1645,18 @@ public class ContactConstraintManager : IDisposable
 		/// Calculate constraint properties for the non penetration constraint
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void CalculateNonPenetrationConstraintProperties(float deltaTime, Vec3Arg gravity, Body body1, Body body2, float invM1, float invM2, Mat44Arg invI1, Mat44Arg invI2, Vec3Arg r1, Vec3Arg r2, float penetration, Vec3Arg worldSpaceNormal, in ContactSettings settings, float minVelocityForRestitution, EMotionType Type1, EMotionType Type2)
+		public void CalculateNonPenetrationConstraintProperties(float deltaTime, Vec3Arg gravity, Body body1, Body body2, float invM1, float invM2, Mat44Arg invI1, Mat44Arg invI2, Vec3Arg r1, Vec3Arg r2, float penetration, Vec3Arg worldSpaceNormal, in ContactSettings settings, float minVelocityForRestitution, MotionType Type1, MotionType Type2)
 		{
 			MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 			MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 
 			// Calculate velocity of collision points
 			Vec3 relativeVelocity;
-			if (Type1 != EMotionType.Static && Type2 != EMotionType.Static)
+			if (Type1 != MotionType.Static && Type2 != MotionType.Static)
 				relativeVelocity = mp2.GetPointVelocityCOM(r2) - mp1.GetPointVelocityCOM(r1);
-			else if (Type1 != EMotionType.Static)
+			else if (Type1 != MotionType.Static)
 				relativeVelocity = -mp1.GetPointVelocityCOM(r1);
-			else if (Type2 != EMotionType.Static)
+			else if (Type2 != MotionType.Static)
 				relativeVelocity = mp2.GetPointVelocityCOM(r2);
 			else
 			{
@@ -1693,11 +1693,11 @@ public class ContactConstraintManager : IDisposable
 					Vec3 relativeAcceleration;
 
 					// Calculate effect of gravity
-					if (Type1 != EMotionType.Static && Type2 != EMotionType.Static)
+					if (Type1 != MotionType.Static && Type2 != MotionType.Static)
 						relativeAcceleration = gravity * (mp2.GetGravityFactor() - mp1.GetGravityFactor());
-					else if (Type1 != EMotionType.Static)
+					else if (Type1 != MotionType.Static)
 						relativeAcceleration = -gravity * mp1.GetGravityFactor();
-					else if (Type2 != EMotionType.Static)
+					else if (Type2 != MotionType.Static)
 						relativeAcceleration = gravity * mp2.GetGravityFactor();
 					else
 					{
@@ -1706,9 +1706,9 @@ public class ContactConstraintManager : IDisposable
 					}
 
 					// Calculate effect of accumulated forces
-					if (Type1 == EMotionType.Dynamic)
+					if (Type1 == MotionType.Dynamic)
 						relativeAcceleration -= mp1.GetAccumulatedForce() * mp1.GetInverseMass();
-					if (Type2 == EMotionType.Dynamic)
+					if (Type2 == MotionType.Dynamic)
 						relativeAcceleration += mp2.GetAccumulatedForce() * mp2.GetInverseMass();
 
 					// We only compensate forces towards the contact normal.
@@ -1837,7 +1837,7 @@ public class ContactConstraintManager : IDisposable
 		/// Calculate constraint properties for the friction constraint
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void CalculateFrictionConstraintProperties(float invM1, float invM2, Mat44Arg invI1, Mat44Arg invI2, ReadOnlySpan<Vec3> r1, ReadOnlySpan<Vec3> r2, Vec3Arg worldSpaceNormal, Vec3Arg worldSpaceTangent1, Vec3Arg worldSpaceTangent2, in ContactSettings settings, EMotionType Type1, EMotionType Type2)
+		public void CalculateFrictionConstraintProperties(float invM1, float invM2, Mat44Arg invI1, Mat44Arg invI2, ReadOnlySpan<Vec3> r1, ReadOnlySpan<Vec3> r2, Vec3Arg worldSpaceNormal, Vec3Arg worldSpaceTangent1, Vec3Arg worldSpaceTangent2, in ContactSettings settings, MotionType Type1, MotionType Type2)
 		{
 			// Calculate friction part
 			if (settings.mCombinedFriction > 0.0f)
@@ -2020,7 +2020,7 @@ public class ContactConstraintManager : IDisposable
 	/// </summary>
 	// Returns a reference to the constraint in mConstraints, a null reference (Unsafe.IsNullRef) where the source returns nullptr
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private unsafe ref ContactConstraint CreateConstraint(ref bool activateAndLinkBodies, Body body1, Body body2, uint64 sortKey, uint32 cachedManifoldHandle, Vec3Arg worldSpaceNormal, in ContactSettings settings, uint32 numContactPoints, EMotionType Type1, EMotionType Type2)
+	private unsafe ref ContactConstraint CreateConstraint(ref bool activateAndLinkBodies, Body body1, Body body2, uint64 sortKey, uint32 cachedManifoldHandle, Vec3Arg worldSpaceNormal, in ContactSettings settings, uint32 numContactPoints, MotionType Type1, MotionType Type2)
 	{
 		// Calculate the size of this constraint
 		uint32 constraintSize = ((uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + numContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + 7u) & ~7u; // AlignUp(, alignof(ContactConstraint))
@@ -2139,20 +2139,20 @@ public class ContactConstraintManager : IDisposable
 
 			JPH.Assert(settings.mIsSensor || !(body1.IsSensor() || body2.IsSensor()), "Sensors cannot be converted into regular bodies by a contact callback!");
 			if (!settings.mIsSensor // If one of the bodies is a sensor, don't actually create the constraint
-				&& ((Type1.Value == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
-					|| (Type2.Value == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
+				&& ((Type1.Value == MotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
+					|| (Type2.Value == MotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
 			{
 				// Create a new constraint
 				ref ContactConstraint constraint = ref CreateConstraint(ref linkBodies, body1, body2, inputHash, outputHandle, worldSpaceNormal, settings, outputCm.mNumContactPoints, Type1.Value, Type2.Value);
 				if (Unsafe.IsNullRef(ref constraint))
 				{
-					contactAllocator.mErrors |= EPhysicsUpdateError.ContactConstraintsFull;
+					contactAllocator.mErrors |= PhysicsUpdateError.ContactConstraintsFull;
 					break;
 				}
 
 				// Calculate scaled mass and inertia
 				Mat44 invI1;
-				if (Type1.Value == EMotionType.Dynamic)
+				if (Type1.Value == MotionType.Dynamic)
 				{
 					MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 					constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
@@ -2165,7 +2165,7 @@ public class ContactConstraintManager : IDisposable
 				}
 
 				Mat44 invI2;
-				if (Type2.Value == EMotionType.Dynamic)
+				if (Type2.Value == MotionType.Dynamic)
 				{
 					MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 					constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
@@ -2223,7 +2223,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			// Mark contact as persisted so that we won't fire OnContactRemoved callbacks
-			PortAtomic.Or(ref inputCm.mFlags, (uint16)CachedManifold.EFlags.ContactPersisted);
+			PortAtomic.Or(ref inputCm.mFlags, (uint16)CachedManifold.Flags.ContactPersisted);
 
 			// Fetch the next manifold
 			inputHandle = inputCm.mNextWithSameBodyPair;
@@ -2313,7 +2313,7 @@ public class ContactConstraintManager : IDisposable
 			ccpEnd = ccpStart.Length;
 
 			// Mark contact as persisted so that we won't fire OnContactRemoved callbacks
-			PortAtomic.Or(ref oldManifold.mFlags, (uint16)CachedManifold.EFlags.ContactPersisted);
+			PortAtomic.Or(ref oldManifold.mFlags, (uint16)CachedManifold.Flags.ContactPersisted);
 		}
 		else
 		{
@@ -2332,14 +2332,14 @@ public class ContactConstraintManager : IDisposable
 		// If one of the bodies is a sensor, don't actually create the constraint
 		JPH.Assert(settings.mIsSensor || !(body1.IsSensor() || body2.IsSensor()), "Sensors cannot be converted into regular bodies by a contact callback!");
 		if (!settings.mIsSensor
-			&& ((Type1.Value == EMotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
-				|| (Type2.Value == EMotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
+			&& ((Type1.Value == MotionType.Dynamic && settings.mInvMassScale1 != 0.0f) // One of the bodies must have mass to be able to create a contact constraint
+				|| (Type2.Value == MotionType.Dynamic && settings.mInvMassScale2 != 0.0f)))
 		{
 			// Create a new constraint
 			ref ContactConstraint constraint = ref CreateConstraint(ref activateAndLinkBodies, body1, body2, keyHash, newManifoldHandle, manifold.mWorldSpaceNormal, settings, (uint32)numContactPoints, Type1.Value, Type2.Value);
 			if (Unsafe.IsNullRef(ref constraint))
 			{
-				contactAllocator.mErrors |= EPhysicsUpdateError.ContactConstraintsFull;
+				contactAllocator.mErrors |= PhysicsUpdateError.ContactConstraintsFull;
 
 				// Manifold has been created already, we're not filling it in, so we need to reset the contact number of points.
 				// Note that we don't hook it up to the body pair cache so that it won't be used as a cache during the next simulation.
@@ -2353,7 +2353,7 @@ public class ContactConstraintManager : IDisposable
 
 			// Calculate scaled mass and inertia
 			Mat44 invI1;
-			if (Type1.Value == EMotionType.Dynamic)
+			if (Type1.Value == MotionType.Dynamic)
 			{
 				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 				constraint.mInvMass1 = settings.mInvMassScale1 * mp1.GetInverseMass();
@@ -2366,7 +2366,7 @@ public class ContactConstraintManager : IDisposable
 			}
 
 			Mat44 invI2;
-			if (Type2.Value == EMotionType.Dynamic)
+			if (Type2.Value == MotionType.Dynamic)
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				constraint.mInvMass2 = settings.mInvMassScale2 * mp2.GetInverseMass();
@@ -2479,14 +2479,14 @@ public class ContactConstraintManager : IDisposable
 	/// Read the velocities from the motion properties
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static void GetVelocities(MotionProperties motionProperties1, MotionProperties motionProperties2, out Vec3 linearVelocity1, out Vec3 angularVelocity1, out Vec3 linearVelocity2, out Vec3 angularVelocity2, EMotionType Type1, EMotionType Type2)
+	private static void GetVelocities(MotionProperties motionProperties1, MotionProperties motionProperties2, out Vec3 linearVelocity1, out Vec3 angularVelocity1, out Vec3 linearVelocity2, out Vec3 angularVelocity2, MotionType Type1, MotionType Type2)
 	{
 		linearVelocity1 = default;
 		angularVelocity1 = default;
 		linearVelocity2 = default;
 		angularVelocity2 = default;
 
-		if (Type1 != EMotionType.Static)
+		if (Type1 != MotionType.Static)
 		{
 			linearVelocity1 = motionProperties1.GetLinearVelocity();
 			angularVelocity1 = motionProperties1.GetAngularVelocity();
@@ -2501,7 +2501,7 @@ public class ContactConstraintManager : IDisposable
 #endif
 		}
 
-		if (Type2 != EMotionType.Static)
+		if (Type2 != MotionType.Static)
 		{
 			linearVelocity2 = motionProperties2.GetLinearVelocity();
 			angularVelocity2 = motionProperties2.GetAngularVelocity();
@@ -2521,15 +2521,15 @@ public class ContactConstraintManager : IDisposable
 	/// Apply changed velocities to the motion properties
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static void SetVelocities(MotionProperties motionProperties1, MotionProperties motionProperties2, Vec3Arg linearVelocity1, Vec3Arg angularVelocity1, Vec3Arg linearVelocity2, Vec3Arg angularVelocity2, EMotionType Type1, EMotionType Type2)
+	private static void SetVelocities(MotionProperties motionProperties1, MotionProperties motionProperties2, Vec3Arg linearVelocity1, Vec3Arg angularVelocity1, Vec3Arg linearVelocity2, Vec3Arg angularVelocity2, MotionType Type1, MotionType Type2)
 	{
-		if (Type1 == EMotionType.Dynamic)
+		if (Type1 == MotionType.Dynamic)
 		{
 			motionProperties1.ApplyLinearVelocityStep(linearVelocity1);
 			motionProperties1.ApplyAngularVelocityStep(angularVelocity1);
 		}
 
-		if (Type2 == EMotionType.Dynamic)
+		if (Type2 == MotionType.Dynamic)
 		{
 			motionProperties2.ApplyLinearVelocityStep(linearVelocity2);
 			motionProperties2.ApplyAngularVelocityStep(angularVelocity2);
@@ -2739,13 +2739,13 @@ public class ContactConstraintManager : IDisposable
 			{
 				// Calculate scaled inertia
 				Mat44 invI1;
-				if (Type1.Value == EMotionType.Dynamic)
+				if (Type1.Value == MotionType.Dynamic)
 					invI1 = body1.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotationInlined(rotation1, invInertiaScale1);
 				else
 					invI1 = Mat44.Zero();
 
 				Mat44 invI2;
-				if (Type2.Value == EMotionType.Dynamic)
+				if (Type2.Value == MotionType.Dynamic)
 					invI2 = body2.GetMotionPropertiesUnchecked().GetScaledInverseInertiaForRotationInlined(rotation2, invInertiaScale2);
 				else
 					invI2 = Mat44.Zero();

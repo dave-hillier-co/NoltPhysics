@@ -12,7 +12,7 @@ namespace Nolt;
 /// <summary>
 /// Defines how to color soft body constraints
 /// </summary>
-public enum ESoftBodyConstraintColor
+public enum SoftBodyConstraintColor
 {
 	/// <summary>Draw different types of constraints in different colors</summary>
 	ConstraintType,
@@ -45,7 +45,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -67,7 +67,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -102,7 +102,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -152,7 +152,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -173,17 +173,17 @@ public class BodyManager : IDisposable
 				{
 					switch (body.GetMotionType())
 					{
-					case EMotionType.Static:
+					case MotionType.Static:
 						stats.mNumBodiesStatic++;
 						break;
 
-					case EMotionType.Dynamic:
+					case MotionType.Dynamic:
 						stats.mNumBodiesDynamic++;
 						if (body.IsActive())
 							stats.mNumActiveBodiesDynamic++;
 						break;
 
-					case EMotionType.Kinematic:
+					case MotionType.Kinematic:
 						stats.mNumBodiesKinematic++;
 						if (body.IsActive())
 							stats.mNumActiveBodiesKinematic++;
@@ -212,7 +212,7 @@ public class BodyManager : IDisposable
 		{
 			body = new Body();
 		}
-		body._bodyType = EBodyType.RigidBody;
+		body._bodyType = BodyType.RigidBody;
 		body.ApplyBodyCreationSettings(bodyCreationSettings, _broadPhaseLayerInterface!);
 
 		return body;
@@ -229,7 +229,7 @@ public class BodyManager : IDisposable
 		SoftBodyShape shape = bmp.mShape;
 		Body body = bmp;
 		shape._softBodyMotionProperties = mp;
-		body._bodyType = EBodyType.SoftBody;
+		body._bodyType = BodyType.SoftBody;
 		body._motionProperties = mp;
 		body._shape = shape;
 		body.ApplySoftBodyCreationSettings(softBodyCreationSettings, _broadPhaseLayerInterface!);
@@ -261,7 +261,7 @@ public class BodyManager : IDisposable
 		{
 			using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-				, this, EPhysicsLockTypes.BodiesList
+				, this, PhysicsLockTypes.BodiesList
 #endif
 				);
 
@@ -312,7 +312,7 @@ public class BodyManager : IDisposable
 		{
 			using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-				, this, EPhysicsLockTypes.BodiesList
+				, this, PhysicsLockTypes.BodiesList
 #endif
 				);
 
@@ -394,7 +394,7 @@ public class BodyManager : IDisposable
 
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -434,7 +434,7 @@ public class BodyManager : IDisposable
 
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -468,7 +468,7 @@ public class BodyManager : IDisposable
 
 		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.ActiveBodiesList
+			, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
@@ -514,7 +514,7 @@ public class BodyManager : IDisposable
 
 		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.ActiveBodiesList
+			, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
@@ -553,14 +553,14 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Update the motion quality for a body
 	/// </summary>
-	public void SetMotionQuality(Body body, EMotionQuality motionQuality)
+	public void SetMotionQuality(Body body, MotionQuality motionQuality)
 	{
 		MotionProperties? mp = body.GetMotionPropertiesUnchecked();
 		if (mp != null && mp.GetMotionQuality() != motionQuality)
 		{
 			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-				, this, EPhysicsLockTypes.ActiveBodiesList
+				, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 				);
 
@@ -569,12 +569,12 @@ public class BodyManager : IDisposable
 #endif
 
 			bool isActive = body.IsActive();
-			if (isActive && mp.GetMotionQuality() == EMotionQuality.LinearCast)
+			if (isActive && mp.GetMotionQuality() == MotionQuality.LinearCast)
 				--_numActiveCCDBodies;
 
 			mp._motionQuality = motionQuality;
 
-			if (isActive && mp.GetMotionQuality() == EMotionQuality.LinearCast)
+			if (isActive && mp.GetMotionQuality() == MotionQuality.LinearCast)
 				++_numActiveCCDBodies;
 		}
 	}
@@ -582,11 +582,11 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get copy of the list of active bodies under protection of a lock.
 	/// </summary>
-	public void GetActiveBodies(EBodyType type, ref BodyIDVector bodyIDs)
+	public void GetActiveBodies(BodyType type, ref BodyIDVector bodyIDs)
 	{
 		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.ActiveBodiesList
+			, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
@@ -597,12 +597,12 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get the list of active bodies. Note: Not thread safe. The active bodies list can change at any moment.
 	/// </summary>
-	public BodyID[] GetActiveBodiesUnsafe(EBodyType type) => _activeBodies[(int)type];
+	public BodyID[] GetActiveBodiesUnsafe(BodyType type) => _activeBodies[(int)type];
 
 	/// <summary>
 	/// Get the number of active bodies.
 	/// </summary>
-	public uint32 GetNumActiveBodies(EBodyType type) => Volatile.Read(ref _numActiveBodies[(int)type]);
+	public uint32 GetNumActiveBodies(BodyType type) => Volatile.Read(ref _numActiveBodies[(int)type]);
 
 	/// <summary>
 	/// Get the number of active bodies that are using continuous collision detection
@@ -616,7 +616,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.ActiveBodiesList
+			, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
@@ -646,7 +646,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
@@ -740,7 +740,7 @@ public class BodyManager : IDisposable
 	public void LockRead(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, PhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -751,7 +751,7 @@ public class BodyManager : IDisposable
 	public void UnlockRead(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, PhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -762,7 +762,7 @@ public class BodyManager : IDisposable
 	public void LockWrite(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, PhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -773,7 +773,7 @@ public class BodyManager : IDisposable
 	public void UnlockWrite(uint64 mutexMask)
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, PhysicsLockTypes.PerBody);
 #endif
 
 		int index = 0;
@@ -789,13 +789,13 @@ public class BodyManager : IDisposable
 	public void LockAllBodies()
 	{
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckLock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckLock(this, PhysicsLockTypes.PerBody);
 #endif
 		_bodyMutexes.LockAll();
 
 		PhysicsLock.sLock(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 	}
@@ -807,12 +807,12 @@ public class BodyManager : IDisposable
 	{
 		PhysicsLock.Unlock(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.BodiesList
+			, this, PhysicsLockTypes.BodiesList
 #endif
 			);
 
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.CheckUnlock(this, EPhysicsLockTypes.PerBody);
+		PhysicsLock.CheckUnlock(this, PhysicsLockTypes.PerBody);
 #endif
 		_bodyMutexes.UnlockAll();
 	}
@@ -966,7 +966,7 @@ public class BodyManager : IDisposable
 		{
 			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-				, this, EPhysicsLockTypes.ActiveBodiesList
+				, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 				);
 
@@ -1010,7 +1010,7 @@ public class BodyManager : IDisposable
 		{
 			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-				, this, EPhysicsLockTypes.ActiveBodiesList
+				, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 				);
 
@@ -1026,7 +1026,7 @@ public class BodyManager : IDisposable
 	}
 
 #if JPH_DEBUG_RENDERER
-	public enum EShapeColor
+	public enum ShapeColor
 	{
 		/// <summary>Random color per instance</summary>
 		InstanceColor,
@@ -1070,7 +1070,7 @@ public class BodyManager : IDisposable
 		/// <summary>When mDrawShape is true and this is true, the shapes will be drawn in wireframe instead of solid.</summary>
 		public bool mDrawShapeWireframe = false;
 		/// <summary>Coloring scheme to use for shapes</summary>
-		public EShapeColor mDrawShapeColor = EShapeColor.MotionTypeColor;
+		public ShapeColor mDrawShapeColor = ShapeColor.MotionTypeColor;
 		/// <summary>Draw a bounding box per body</summary>
 		public bool mDrawBoundingBox = false;
 		/// <summary>Draw the center of mass for each body</summary>
@@ -1106,7 +1106,7 @@ public class BodyManager : IDisposable
 		/// <summary>Draw the predicted bounds of soft bodies</summary>
 		public bool mDrawSoftBodyPredictedBounds = false;
 		/// <summary>Coloring scheme to use for soft body constraints</summary>
-		public ESoftBodyConstraintColor mDrawSoftBodyConstraintColor = ESoftBodyConstraintColor.ConstraintType;
+		public SoftBodyConstraintColor mDrawSoftBodyConstraintColor = SoftBodyConstraintColor.ConstraintType;
 	}
 
 	/// <summary>
@@ -1130,28 +1130,28 @@ public class BodyManager : IDisposable
 				else
 					switch (drawSettings.mDrawShapeColor)
 					{
-					case EShapeColor.InstanceColor:
+					case ShapeColor.InstanceColor:
 						// Each instance has own color
 						color = Color.GetDistinctColor((int)body._id.GetIndex());
 						break;
 
-					case EShapeColor.ShapeTypeColor:
+					case ShapeColor.ShapeTypeColor:
 						color = ShapeFunctions.Get(body.GetShape().GetSubType()).mColor;
 						break;
 
-					case EShapeColor.MotionTypeColor:
+					case ShapeColor.MotionTypeColor:
 						// Determine color based on motion type
 						switch (body._motionType)
 						{
-						case EMotionType.Static:
+						case MotionType.Static:
 							color = Color.Grey;
 							break;
 
-						case EMotionType.Kinematic:
+						case MotionType.Kinematic:
 							color = Color.Green;
 							break;
 
-						case EMotionType.Dynamic:
+						case MotionType.Dynamic:
 							color = Color.GetDistinctColor((int)body._id.GetIndex());
 							break;
 
@@ -1162,19 +1162,19 @@ public class BodyManager : IDisposable
 						}
 						break;
 
-					case EShapeColor.SleepColor:
+					case ShapeColor.SleepColor:
 						// Determine color based on motion type
 						switch (body._motionType)
 						{
-						case EMotionType.Static:
+						case MotionType.Static:
 							color = Color.Grey;
 							break;
 
-						case EMotionType.Kinematic:
+						case MotionType.Kinematic:
 							color = body.IsActive() ? Color.Green : Color.Red;
 							break;
 
-						case EMotionType.Dynamic:
+						case MotionType.Dynamic:
 							color = body.IsActive() ? Color.Yellow : Color.Red;
 							break;
 
@@ -1185,16 +1185,16 @@ public class BodyManager : IDisposable
 						}
 						break;
 
-					case EShapeColor.IslandColor:
+					case ShapeColor.IslandColor:
 						// Determine color based on motion type
 						switch (body._motionType)
 						{
-						case EMotionType.Static:
+						case MotionType.Static:
 							color = Color.Grey;
 							break;
 
-						case EMotionType.Kinematic:
-						case EMotionType.Dynamic:
+						case MotionType.Kinematic:
+						case MotionType.Dynamic:
 							{
 								uint32 idx = body.GetMotionProperties().GetIslandIndexInternal();
 								color = idx != Body.InactiveIndex ? Color.GetDistinctColor((int)idx) : Color.LightGrey;
@@ -1208,7 +1208,7 @@ public class BodyManager : IDisposable
 						}
 						break;
 
-					case EShapeColor.MaterialColor:
+					case ShapeColor.MaterialColor:
 						color = Color.White;
 						break;
 
@@ -1228,7 +1228,7 @@ public class BodyManager : IDisposable
 
 				// Draw the shape
 				if (drawSettings.mDrawShape)
-					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawShapeColor == EShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
+					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawShapeColor == ShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
 
 				// Draw bounding box
 				if (drawSettings.mDrawBoundingBox)
@@ -1368,7 +1368,7 @@ public class BodyManager : IDisposable
 	{
 		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
-			, this, EPhysicsLockTypes.ActiveBodiesList
+			, this, PhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
@@ -1405,7 +1405,7 @@ public class BodyManager : IDisposable
 		Interlocked.Add(ref numActiveBodies, 1); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
 
 		// Count CCD bodies
-		if (mp.GetMotionQuality() == EMotionQuality.LinearCast)
+		if (mp.GetMotionQuality() == MotionQuality.LinearCast)
 			_numActiveCCDBodies++;
 	}
 
@@ -1443,7 +1443,7 @@ public class BodyManager : IDisposable
 		Interlocked.Add(ref numActiveBodies, unchecked((uint)-1));
 
 		// Count CCD bodies
-		if (mp.GetMotionQuality() == EMotionQuality.LinearCast)
+		if (mp.GetMotionQuality() == MotionQuality.LinearCast)
 			_numActiveCCDBodies--;
 	}
 

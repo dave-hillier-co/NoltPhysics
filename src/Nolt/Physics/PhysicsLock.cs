@@ -9,7 +9,7 @@ namespace Nolt;
 /// <summary>
 /// This is the list of locks used by the physics engine, they need to be locked in a particular order (from top of the list to bottom of the list) in order to prevent deadlocks
 /// </summary>
-public enum EPhysicsLockTypes
+public enum PhysicsLockTypes
 {
 	BroadPhaseQuery			= 1 << 0,
 	PerBody					= 1 << 1,
@@ -35,7 +35,7 @@ public struct PhysicsLock
 	/// <summary>
 	/// Call before taking the lock
 	/// </summary>
-	public static void CheckLock(PhysicsLockContext context, EPhysicsLockTypes type)
+	public static void CheckLock(PhysicsLockContext context, PhysicsLockTypes type)
 	{
 		ref uint32 mutexes = ref GetLockedMutexes(context);
 		JPH.Assert((uint32)type > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
@@ -45,7 +45,7 @@ public struct PhysicsLock
 	/// <summary>
 	/// Call after releasing the lock
 	/// </summary>
-	public static void CheckUnlock(PhysicsLockContext context, EPhysicsLockTypes type)
+	public static void CheckUnlock(PhysicsLockContext context, PhysicsLockTypes type)
 	{
 		ref uint32 mutexes = ref GetLockedMutexes(context);
 		JPH.Assert((mutexes & (uint32)type) != 0, "Mutex was not locked!");
@@ -55,7 +55,7 @@ public struct PhysicsLock
 
 	public static void sLock(Lock mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -67,7 +67,7 @@ public struct PhysicsLock
 
 	public static void sLock(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -79,7 +79,7 @@ public struct PhysicsLock
 
 	public static void Unlock(Lock mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -91,7 +91,7 @@ public struct PhysicsLock
 
 	public static void Unlock(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -103,7 +103,7 @@ public struct PhysicsLock
 
 	public static void LockShared(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -115,7 +115,7 @@ public struct PhysicsLock
 
 	public static void UnlockShared(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -190,7 +190,7 @@ public readonly ref struct UniqueLock<LockType>
 {
 	public UniqueLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -228,7 +228,7 @@ public readonly ref struct UniqueLock<LockType>
 	private readonly LockType _lock;
 #if JPH_ENABLE_ASSERTS
 	private readonly PhysicsLockContext _context;
-	private readonly EPhysicsLockTypes _type;
+	private readonly PhysicsLockTypes _type;
 #endif
 }
 
@@ -239,7 +239,7 @@ public readonly ref struct SharedLock<LockType>
 {
 	public SharedLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext context, EPhysicsLockTypes type
+		, PhysicsLockContext context, PhysicsLockTypes type
 #endif
 	)
 	{
@@ -264,6 +264,6 @@ public readonly ref struct SharedLock<LockType>
 	private readonly LockType _lock;
 #if JPH_ENABLE_ASSERTS
 	private readonly PhysicsLockContext _context;
-	private readonly EPhysicsLockTypes _type;
+	private readonly PhysicsLockTypes _type;
 #endif
 }

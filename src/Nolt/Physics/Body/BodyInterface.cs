@@ -142,7 +142,7 @@ public class BodyInterface
 	/// Adding many bodies, one at a time, results in a really inefficient broadphase until PhysicsSystem::OptimizeBroadPhase is called or when PhysicsSystem::Update rebuilds the tree!
 	/// After adding, to get a body by ID use the BodyLockRead or BodyLockWrite interface!
 	/// </summary>
-	public void AddBody(in BodyID bodyID, EActivation activationMode)
+	public void AddBody(in BodyID bodyID, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -155,7 +155,7 @@ public class BodyInterface
 			_broadPhase.AddBodiesFinalize(new Span<BodyID>(ref id), addState);
 
 			// Optionally activate body
-			if (activationMode == EActivation.Activate && !body.IsStatic())
+			if (activationMode == Activation.Activate && !body.IsStatic())
 				_bodyManager.ActivateBodies(new ReadOnlySpan<BodyID>(in bodyID));
 		}
 	}
@@ -193,7 +193,7 @@ public class BodyInterface
 	/// Combines CreateBody and AddBody
 	/// @return Created body ID or an invalid ID when out of bodies
 	/// </summary>
-	public BodyID CreateAndAddBody(BodyCreationSettings settings, EActivation activationMode)
+	public BodyID CreateAndAddBody(BodyCreationSettings settings, Activation activationMode)
 	{
 		Body? b = CreateBody(settings);
 		if (b == null)
@@ -206,7 +206,7 @@ public class BodyInterface
 	/// Combines CreateSoftBody and AddBody
 	/// @return Created body ID or an invalid ID when out of bodies
 	/// </summary>
-	public BodyID CreateAndAddSoftBody(in SoftBodyCreationSettings settings, EActivation activationMode)
+	public BodyID CreateAndAddSoftBody(in SoftBodyCreationSettings settings, Activation activationMode)
 	{
 		Body? b = CreateSoftBody(settings);
 		if (b == null)
@@ -234,7 +234,7 @@ public class BodyInterface
 	/// Finalize adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in inAddState.
 	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
-	public void AddBodiesFinalize(Span<BodyID> bodies, object? addState, EActivation activationMode)
+	public void AddBodiesFinalize(Span<BodyID> bodies, object? addState, Activation activationMode)
 	{
 		using var @lock = new BodyLockMultiWrite(_bodyLockInterface, bodies);
 
@@ -242,7 +242,7 @@ public class BodyInterface
 		_broadPhase.AddBodiesFinalize(bodies, addState);
 
 		// Optionally activate bodies
-		if (activationMode == EActivation.Activate)
+		if (activationMode == Activation.Activate)
 			_bodyManager.ActivateBodies(bodies);
 	}
 
@@ -391,7 +391,7 @@ public class BodyInterface
 	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// @param inActivationMode Whether or not to activate the body
 	/// </summary>
-	public void SetShape(in BodyID bodyID, Shape? shape, bool updateMassProperties, EActivation activationMode)
+	public void SetShape(in BodyID bodyID, Shape? shape, bool updateMassProperties, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -414,7 +414,7 @@ public class BodyInterface
 					_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 					// Optionally activate body
-					if (activationMode == EActivation.Activate && !body.IsStatic())
+					if (activationMode == Activation.Activate && !body.IsStatic())
 						ActivateBodyInternal(body);
 				}
 			}
@@ -428,7 +428,7 @@ public class BodyInterface
 	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// @param inActivationMode Whether or not to activate the body
 	/// </summary>
-	public void NotifyShapeChanged(in BodyID bodyID, Vec3Arg previousCenterOfMass, bool updateMassProperties, EActivation activationMode)
+	public void NotifyShapeChanged(in BodyID bodyID, Vec3Arg previousCenterOfMass, bool updateMassProperties, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -451,7 +451,7 @@ public class BodyInterface
 				_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 				// Optionally activate body
-				if (activationMode == EActivation.Activate && !body.IsStatic())
+				if (activationMode == Activation.Activate && !body.IsStatic())
 					ActivateBodyInternal(body);
 			}
 		}
@@ -510,7 +510,7 @@ public class BodyInterface
 	/// @name Position and rotation of a body
 	/// @{
 	/// </summary>
-	public void SetPositionAndRotation(in BodyID bodyID, RVec3Arg position, QuatArg rotation, EActivation activationMode)
+	public void SetPositionAndRotation(in BodyID bodyID, RVec3Arg position, QuatArg rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -527,7 +527,7 @@ public class BodyInterface
 				_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 				// Optionally activate body
-				if (activationMode == EActivation.Activate && !body.IsStatic())
+				if (activationMode == Activation.Activate && !body.IsStatic())
 					ActivateBodyInternal(body);
 			}
 		}
@@ -536,7 +536,7 @@ public class BodyInterface
 	/// <summary>
 	/// Will only update the position/rotation and activate the body when the difference is larger than a very small number. This avoids updating the broadphase/waking up a body when the resulting position/orientation doesn't really change.
 	/// </summary>
-	public void SetPositionAndRotationWhenChanged(in BodyID bodyID, RVec3Arg position, QuatArg rotation, EActivation activationMode)
+	public void SetPositionAndRotationWhenChanged(in BodyID bodyID, RVec3Arg position, QuatArg rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -557,7 +557,7 @@ public class BodyInterface
 					_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 					// Optionally activate body
-					if (activationMode == EActivation.Activate && !body.IsStatic())
+					if (activationMode == Activation.Activate && !body.IsStatic())
 						ActivateBodyInternal(body);
 				}
 			}
@@ -580,7 +580,7 @@ public class BodyInterface
 		}
 	}
 
-	public void SetPosition(in BodyID bodyID, RVec3Arg position, EActivation activationMode)
+	public void SetPosition(in BodyID bodyID, RVec3Arg position, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -597,7 +597,7 @@ public class BodyInterface
 				_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 				// Optionally activate body
-				if (activationMode == EActivation.Activate && !body.IsStatic())
+				if (activationMode == Activation.Activate && !body.IsStatic())
 					ActivateBodyInternal(body);
 			}
 		}
@@ -624,7 +624,7 @@ public class BodyInterface
 			return RVec3.Zero();
 	}
 
-	public void SetRotation(in BodyID bodyID, QuatArg rotation, EActivation activationMode)
+	public void SetRotation(in BodyID bodyID, QuatArg rotation, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -641,7 +641,7 @@ public class BodyInterface
 				_broadPhase.NotifyBodiesAABBChanged(new Span<BodyID>(ref id));
 
 				// Optionally activate body
-				if (activationMode == EActivation.Activate && !body.IsStatic())
+				if (activationMode == Activation.Activate && !body.IsStatic())
 					ActivateBodyInternal(body);
 			}
 		}
@@ -904,17 +904,17 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::AddForce
 	/// </summary>
-	public void AddForce(in BodyID bodyID, Vec3Arg force, EActivation activationMode = EActivation.Activate)
+	public void AddForce(in BodyID bodyID, Vec3Arg force, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
-			if (body.IsDynamic() && (activationMode == EActivation.Activate || body.IsActive()))
+			if (body.IsDynamic() && (activationMode == Activation.Activate || body.IsActive()))
 			{
 				body.AddForce(force);
 
-				if (activationMode == EActivation.Activate)
+				if (activationMode == Activation.Activate)
 					ActivateBodyInternal(body);
 			}
 		}
@@ -923,17 +923,17 @@ public class BodyInterface
 	/// <summary>
 	/// Applied at world space position inPoint. @see Body::AddForce
 	/// </summary>
-	public void AddForce(in BodyID bodyID, Vec3Arg force, RVec3Arg point, EActivation activationMode = EActivation.Activate)
+	public void AddForce(in BodyID bodyID, Vec3Arg force, RVec3Arg point, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
-			if (body.IsDynamic() && (activationMode == EActivation.Activate || body.IsActive()))
+			if (body.IsDynamic() && (activationMode == Activation.Activate || body.IsActive()))
 			{
 				body.AddForce(force, point);
 
-				if (activationMode == EActivation.Activate)
+				if (activationMode == Activation.Activate)
 					ActivateBodyInternal(body);
 			}
 		}
@@ -942,17 +942,17 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::AddTorque
 	/// </summary>
-	public void AddTorque(in BodyID bodyID, Vec3Arg torque, EActivation activationMode = EActivation.Activate)
+	public void AddTorque(in BodyID bodyID, Vec3Arg torque, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
-			if (body.IsDynamic() && (activationMode == EActivation.Activate || body.IsActive()))
+			if (body.IsDynamic() && (activationMode == Activation.Activate || body.IsActive()))
 			{
 				body.AddTorque(torque);
 
-				if (activationMode == EActivation.Activate)
+				if (activationMode == Activation.Activate)
 					ActivateBodyInternal(body);
 			}
 		}
@@ -961,18 +961,18 @@ public class BodyInterface
 	/// <summary>
 	/// A combination of Body::AddForce and Body::AddTorque
 	/// </summary>
-	public void AddForceAndTorque(in BodyID bodyID, Vec3Arg force, Vec3Arg torque, EActivation activationMode = EActivation.Activate)
+	public void AddForceAndTorque(in BodyID bodyID, Vec3Arg force, Vec3Arg torque, Activation activationMode = Activation.Activate)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
-			if (body.IsDynamic() && (activationMode == EActivation.Activate || body.IsActive()))
+			if (body.IsDynamic() && (activationMode == Activation.Activate || body.IsActive()))
 			{
 				body.AddForce(force);
 				body.AddTorque(torque);
 
-				if (activationMode == EActivation.Activate)
+				if (activationMode == Activation.Activate)
 					ActivateBodyInternal(body);
 			}
 		}
@@ -1074,13 +1074,13 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::GetBodyType
 	/// </summary>
-	public EBodyType GetBodyType(in BodyID bodyID)
+	public BodyType GetBodyType(in BodyID bodyID)
 	{
 		using var @lock = new BodyLockRead(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetBodyType();
 		else
-			return EBodyType.RigidBody;
+			return BodyType.RigidBody;
 	}
 	/// <summary>
 	/// @}
@@ -1094,7 +1094,7 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::SetMotionType
 	/// </summary>
-	public void SetMotionType(in BodyID bodyID, EMotionType motionType, EActivation activationMode)
+	public void SetMotionType(in BodyID bodyID, MotionType motionType, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1102,13 +1102,13 @@ public class BodyInterface
 			Body body = @lock.GetBody();
 
 			// Deactivate if we're making the body static
-			if (body.IsActive() && motionType == EMotionType.Static)
+			if (body.IsActive() && motionType == MotionType.Static)
 				_bodyManager.DeactivateBodies(new ReadOnlySpan<BodyID>(in bodyID));
 
 			body.SetMotionType(motionType);
 
 			// Activate body if requested
-			if (motionType != EMotionType.Static && activationMode == EActivation.Activate && body.IsInBroadPhase())
+			if (motionType != MotionType.Static && activationMode == Activation.Activate && body.IsInBroadPhase())
 				ActivateBodyInternal(body);
 		}
 	}
@@ -1116,13 +1116,13 @@ public class BodyInterface
 	/// <summary>
 	/// @see Body::GetMotionType
 	/// </summary>
-	public EMotionType GetMotionType(in BodyID bodyID)
+	public MotionType GetMotionType(in BodyID bodyID)
 	{
 		using var @lock = new BodyLockRead(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetMotionType();
 		else
-			return EMotionType.Static;
+			return MotionType.Static;
 	}
 	/// <summary>
 	/// @}
@@ -1136,7 +1136,7 @@ public class BodyInterface
 	/// <summary>
 	/// How well it detects collisions when it has a high velocity
 	/// </summary>
-	public void SetMotionQuality(in BodyID bodyID, EMotionQuality motionQuality)
+	public void SetMotionQuality(in BodyID bodyID, MotionQuality motionQuality)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded())
@@ -1146,13 +1146,13 @@ public class BodyInterface
 	/// <summary>
 	/// @see MotionProperties::GetMotionQuality
 	/// </summary>
-	public EMotionQuality GetMotionQuality(in BodyID bodyID)
+	public MotionQuality GetMotionQuality(in BodyID bodyID)
 	{
 		using var @lock = new BodyLockRead(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded() && !@lock.GetBody().IsStatic())
 			return @lock.GetBody().GetMotionProperties().GetMotionQuality();
 		else
-			return EMotionQuality.Discrete;
+			return MotionQuality.Discrete;
 	}
 	/// <summary>
 	/// @}

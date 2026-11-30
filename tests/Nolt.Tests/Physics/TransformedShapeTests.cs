@@ -28,7 +28,7 @@ public class TransformedShapeTests
 
 		// Create a body with this shape
 		PhysicsTestContext c = new();
-		Body body = c.CreateBody(rtshapeSettings, translation, rotation, EMotionType.Static, EMotionQuality.Discrete, 0, EActivation.DontActivate);
+		Body body = c.CreateBody(rtshapeSettings, translation, rotation, MotionType.Static, MotionQuality.Discrete, 0, Activation.DontActivate);
 
 		// Collect the leaf shape transform
 		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new();

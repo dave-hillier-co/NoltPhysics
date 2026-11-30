@@ -35,7 +35,7 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint reference frame (space determined by mSpace).
@@ -93,7 +93,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		_minDistance = settings.mMinDistance;
 		_maxDistance = settings.mMaxDistance;
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
@@ -132,7 +132,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Distance;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Distance;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -231,7 +231,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	{
 		DistanceConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)_localSpacePosition1;
 		settings.mPoint2 = (RVec3)_localSpacePosition2;
 		settings.mMinDistance = _minDistance;

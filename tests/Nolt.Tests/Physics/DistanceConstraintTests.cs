@@ -20,7 +20,7 @@ public class DistanceConstraintTests
 			// Create a sphere
 			PhysicsTestContext context = new();
 			context.ZeroGravity();
-			Body body = context.CreateSphere(initialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+			Body body = context.CreateSphere(initialPosition, 0.5f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 			body.GetMotionProperties().SetLinearDamping(0.0f);
 
 			// Calculate stiffness and damping of spring
@@ -35,14 +35,14 @@ public class DistanceConstraintTests
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
-				constraint.mLimitsSpringSettings.mMode = ESpringMode.StiffnessAndDamping;
+				constraint.mLimitsSpringSettings.mMode = SpringMode.StiffnessAndDamping;
 				constraint.mLimitsSpringSettings.mStiffness = k;
 				constraint.mLimitsSpringSettings.mDamping = c;
 			}
 			else
 			{
 				// Second iteration use frequency and damping
-				constraint.mLimitsSpringSettings.mMode = ESpringMode.FrequencyAndDamping;
+				constraint.mLimitsSpringSettings.mMode = SpringMode.FrequencyAndDamping;
 				constraint.mLimitsSpringSettings.mFrequency = Frequency;
 				constraint.mLimitsSpringSettings.mDamping = Damping;
 			}

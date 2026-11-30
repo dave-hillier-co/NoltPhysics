@@ -56,7 +56,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 		meshShapeSettings.mMaxTrianglesPerLeaf = 4;
 
 		// Create mesh shape creation settings
-		_meshSettings.mMotionType = EMotionType.Static;
+		_meshSettings.mMotionType = MotionType.Static;
 		_meshSettings.mObjectLayer = Layers.NON_MOVING;
 		_meshSettings.mPosition = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
 		_meshSettings.mFriction = 0.5f;
@@ -75,7 +75,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality)
 	{
 		// Reduce the solver iteration count, the scene doesn't have any constraints so we don't need the default amount of iterations
 		PhysicsSettings settings = physicsSystem.GetPhysicsSettings();
@@ -85,7 +85,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 
 		// Create background
 		BodyInterface bi = physicsSystem.GetBodyInterface();
-		bi.CreateAndAddBody(_meshSettings, EActivation.DontActivate);
+		bi.CreateAndAddBody(_meshSettings, Activation.DontActivate);
 
 		// Construct bodies
 		for (int x = -10; x <= 10; ++x)
@@ -93,14 +93,14 @@ public class ConvexVsMeshScene : PerformanceTestScene
 				for (int z = -10; z <= 10; ++z)
 				{
 					BodyCreationSettings creationSettings = new();
-					creationSettings.mMotionType = EMotionType.Dynamic;
+					creationSettings.mMotionType = MotionType.Dynamic;
 					creationSettings.mMotionQuality = motionQuality;
 					creationSettings.mObjectLayer = Layers.MOVING;
 					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
 					creationSettings.mFriction = 0.5f;
 					creationSettings.mRestitution = 0.6f;
 					creationSettings.SetShape(_shapes[y]);
-					bi.CreateAndAddBody(creationSettings, EActivation.Activate);
+					bi.CreateAndAddBody(creationSettings, Activation.Activate);
 				}
 	}
 

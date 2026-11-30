@@ -27,15 +27,15 @@ public struct Result<Type> : IDisposable
 
 		switch (rhs._state)
 		{
-		case EState.Valid:
+		case State.Valid:
 			_result = rhs._result;
 			break;
 
-		case EState.Error:
+		case State.Error:
 			_error = rhs._error;
 			break;
 
-		case EState.Invalid:
+		case State.Invalid:
 			break;
 		}
 	}
@@ -49,15 +49,15 @@ public struct Result<Type> : IDisposable
 
 		switch (rhs._state)
 		{
-		case EState.Valid:
+		case State.Valid:
 			_result = rhs._result;
 			break;
 
-		case EState.Error:
+		case State.Error:
 			_error = rhs._error;
 			break;
 
-		case EState.Invalid:
+		case State.Invalid:
 			break;
 		}
 
@@ -132,30 +132,30 @@ public struct Result<Type> : IDisposable
 	{
 		switch (_state)
 		{
-		case EState.Valid:
+		case State.Valid:
 			// mResult.~Type(): the stored value is managed and has no destructor to call
 			break;
 
-		case EState.Error:
+		case State.Error:
 			// mError.~String(): System.String is managed and has no destructor to call
 			break;
 
-		case EState.Invalid:
+		case State.Invalid:
 			break;
 		}
 
-		_state = EState.Invalid;
+		_state = State.Invalid;
 	}
 
 	/// <summary>
 	/// Checks if the result is still uninitialized
 	/// </summary>
-	public readonly bool IsEmpty() => _state == EState.Invalid;
+	public readonly bool IsEmpty() => _state == State.Invalid;
 
 	/// <summary>
 	/// Checks if the result is valid
 	/// </summary>
-	public readonly bool IsValid() => _state == EState.Valid;
+	public readonly bool IsValid() => _state == State.Valid;
 
 	/// <summary>
 	/// Get the result value
@@ -173,7 +173,7 @@ public struct Result<Type> : IDisposable
 	{
 		Clear();
 		_result = result;
-		_state = EState.Valid;
+		_state = State.Valid;
 	}
 
 	/// <summary>
@@ -183,13 +183,13 @@ public struct Result<Type> : IDisposable
 	{
 		Clear();
 		_result = result;
-		_state = EState.Valid;
+		_state = State.Valid;
 	}
 
 	/// <summary>
 	/// Check if we had an error
 	/// </summary>
-	public readonly bool HasError() => _state == EState.Error;
+	public readonly bool HasError() => _state == State.Error;
 
 	/// <summary>
 	/// Get the error value
@@ -207,7 +207,7 @@ public struct Result<Type> : IDisposable
 	{
 		Clear();
 		_error = error;
-		_state = EState.Error;
+		_state = State.Error;
 	}
 
 	// string_view and String&& both map to string, which duplicates SetError(string) above; kept as comments
@@ -238,12 +238,12 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// State of the result
 	/// </summary>
-	private enum EState : uint8
+	private enum State : uint8
 	{
 		Invalid,
 		Valid,
 		Error
 	}
 
-	private EState _state = EState.Invalid;
+	private State _state = State.Invalid;
 }

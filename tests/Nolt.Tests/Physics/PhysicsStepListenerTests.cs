@@ -50,7 +50,7 @@ public class StepListenerTest
 			CHECK(Volatile.Read(ref l.mCount) == collisionSteps);
 
 		// Adding an active body should have no effect, step listeners should still be called
-		c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One());
+		c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.One());
 
 		// Step the simulation
 		c.SimulateSingleStep();
@@ -119,7 +119,7 @@ public class StepListenerTest
 		c.ZeroGravity();
 
 		// Create a box
-		Body body = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.One(), EActivation.DontActivate);
+		Body body = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.One(), Activation.DontActivate);
 		body.GetMotionProperties().SetLinearDamping(0.0f);
 		BodyID bodyId = body.GetID();
 

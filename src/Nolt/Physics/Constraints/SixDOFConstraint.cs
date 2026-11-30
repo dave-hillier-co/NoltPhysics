@@ -12,7 +12,7 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Constraint is split up into translation/rotation around X, Y and Z axis.
 	/// </summary>
-	public enum EAxis
+	public enum Axis
 	{
 		TranslationX,
 		TranslationY,
@@ -26,14 +26,14 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 		NumTranslation = TranslationZ + 1,
 	}
 
-	public const EAxis TranslationX = EAxis.TranslationX;
-	public const EAxis TranslationY = EAxis.TranslationY;
-	public const EAxis TranslationZ = EAxis.TranslationZ;
-	public const EAxis RotationX = EAxis.RotationX;
-	public const EAxis RotationY = EAxis.RotationY;
-	public const EAxis RotationZ = EAxis.RotationZ;
-	public const EAxis Num = EAxis.Num;
-	public const EAxis NumTranslation = EAxis.NumTranslation;
+	public const Axis TranslationX = Axis.TranslationX;
+	public const Axis TranslationY = Axis.TranslationY;
+	public const Axis TranslationZ = Axis.TranslationZ;
+	public const Axis RotationX = Axis.RotationX;
+	public const Axis RotationY = Axis.RotationY;
+	public const Axis RotationZ = Axis.RotationZ;
+	public const Axis Num = Axis.Num;
+	public const Axis NumTranslation = Axis.NumTranslation;
 
 	// See: ConstraintSettings::SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
@@ -66,7 +66,7 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint reference frame (space determined by mSpace)
@@ -94,13 +94,13 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 	/// For rotation: Max friction torque in Nm. 0 = no friction.
 	/// </summary>
 	[Serialize(7)]
-	public float[] mMaxFriction = new float[(int)EAxis.Num] { 0, 0, 0, 0, 0, 0 };
+	public float[] mMaxFriction = new float[(int)Axis.Num] { 0, 0, 0, 0, 0, 0 };
 
 	/// <summary>
 	/// The type of swing constraint that we want to use.
 	/// </summary>
 	[Serialize(8)]
-	public ESwingType mSwingType = ESwingType.Cone;
+	public SwingType mSwingType = SwingType.Cone;
 
 	/// <summary>
 	/// Limits.
@@ -118,39 +118,39 @@ public sealed class SixDOFConstraintSettings : TwoBodyConstraintSettings
 	/// * For cone should be \f$\in [0, \pi]\f$ and needs to be symmetrical around zero (min limit is assumed to be -max limit).
 	/// </summary>
 	[Serialize(9)]
-	public float[] mLimitMin = new float[(int)EAxis.Num] { -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX };
+	public float[] mLimitMin = new float[(int)Axis.Num] { -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX, -FLT_MAX };
 	[Serialize(10)]
-	public float[] mLimitMax = new float[(int)EAxis.Num] { FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX };
+	public float[] mLimitMax = new float[(int)Axis.Num] { FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX };
 
 	/// <summary>
 	/// When enabled, this makes the limits soft. When the constraint exceeds the limits, a spring force will pull it back.
 	/// Only soft translation limits are supported, soft rotation limits are not currently supported.
 	/// </summary>
 	[Serialize(11)]
-	public SpringSettings[] mLimitsSpringSettings = new SpringSettings[(int)EAxis.NumTranslation];
+	public SpringSettings[] mLimitsSpringSettings = new SpringSettings[(int)Axis.NumTranslation];
 
 	/// <summary>
 	/// Make axis free (unconstrained)
 	/// </summary>
-	public void MakeFreeAxis(EAxis axis) { mLimitMin[(int)axis] = -FLT_MAX; mLimitMax[(int)axis] = FLT_MAX; }
-	public bool IsFreeAxis(EAxis axis) => mLimitMin[(int)axis] == -FLT_MAX && mLimitMax[(int)axis] == FLT_MAX;
+	public void MakeFreeAxis(Axis axis) { mLimitMin[(int)axis] = -FLT_MAX; mLimitMax[(int)axis] = FLT_MAX; }
+	public bool IsFreeAxis(Axis axis) => mLimitMin[(int)axis] == -FLT_MAX && mLimitMax[(int)axis] == FLT_MAX;
 
 	/// <summary>
 	/// Make axis fixed (fixed at value 0)
 	/// </summary>
-	public void MakeFixedAxis(EAxis axis) { mLimitMin[(int)axis] = FLT_MAX; mLimitMax[(int)axis] = -FLT_MAX; }
-	public bool IsFixedAxis(EAxis axis) => mLimitMin[(int)axis] >= mLimitMax[(int)axis];
+	public void MakeFixedAxis(Axis axis) { mLimitMin[(int)axis] = FLT_MAX; mLimitMax[(int)axis] = -FLT_MAX; }
+	public bool IsFixedAxis(Axis axis) => mLimitMin[(int)axis] >= mLimitMax[(int)axis];
 
 	/// <summary>
 	/// Set a valid range for the constraint (if inMax &lt; inMin, the axis will become fixed)
 	/// </summary>
-	public void SetLimitedAxis(EAxis axis, float min, float max) { mLimitMin[(int)axis] = min; mLimitMax[(int)axis] = max; }
+	public void SetLimitedAxis(Axis axis, float min, float max) { mLimitMin[(int)axis] = min; mLimitMax[(int)axis] = max; }
 
 	/// <summary>
 	/// Motor settings for each axis
 	/// </summary>
 	[Serialize(12)]
-	public MotorSettings[] mMotorSettings = Array.ConvertAll(new MotorSettings[(int)EAxis.Num], _ => new MotorSettings());
+	public MotorSettings[] mMotorSettings = Array.ConvertAll(new MotorSettings[(int)Axis.Num], _ => new MotorSettings());
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
@@ -202,7 +202,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		Mat44 cToB2 = new(new Vec4(settings.mAxisX2, 0), new Vec4(settings.mAxisY2, 0), new Vec4(axisZ2, 0), new Vec4(0, 0, 0, 1));
 		_constraintToBody2 = cToB2.GetQuaternion();
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPosition1);
@@ -230,7 +230,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		settings.mMaxFriction.AsSpan().CopyTo(_maxFriction);
 
 		// Store motor settings
-		for (int i = 0; i < (int)SixDOFConstraintSettings.EAxis.Num; ++i)
+		for (int i = 0; i < (int)SixDOFConstraintSettings.Axis.Num; ++i)
 			_motorSettings[i] = settings.mMotorSettings[i];
 
 		// Cache if motors are active (motors are off initially, but we may have friction)
@@ -241,7 +241,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Generic interface of a constraint
 	/// </summary>
-	public override EConstraintSubType GetSubType() => EConstraintSubType.SixDOF;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.SixDOF;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -279,7 +279,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			// Setup axis constraint parts
 			for (int i = 0; i < 3; ++i)
 			{
-				SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i);
+				SixDOFConstraintSettings.Axis axis = (SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.TranslationX + i);
 
 				Vec3 translationAxis = _translationAxis[i];
 
@@ -319,18 +319,18 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				// Setup motor constraint
 				switch (_motorState[i])
 				{
-				case EMotorState.Off:
+				case MotorState.Off:
 					if (HasFriction(axis))
 						_motorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1PlusU, mBody2, r2, translationAxis);
 					else
 						_motorTranslationConstraintPart[i].Deactivate();
 					break;
 
-				case EMotorState.Velocity:
+				case MotorState.Velocity:
 					_motorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1PlusU, mBody2, r2, translationAxis, -_targetVelocity[(uint)i]);
 					break;
 
-				case EMotorState.Position:
+				case MotorState.Position:
 					{
 						SpringSettings springSettings = _motorSettings[i].mSpringSettings;
 						if (springSettings.HasStiffness())
@@ -340,7 +340,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 						break;
 					}
 
-				case EMotorState.PositionAndVelocity:
+				case MotorState.PositionAndVelocity:
 					{
 						SpringSettings springSettings = _motorSettings[i].mSpringSettings;
 						if (springSettings.HasStiffnessOrDamping())
@@ -438,24 +438,24 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				// Setup motors
 				for (int i = 0; i < 3; ++i)
 				{
-					SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.RotationX + i);
+					SixDOFConstraintSettings.Axis axis = (SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.RotationX + i);
 
 					Vec3 rotationAxis = _rotationAxis[i];
 
 					switch (_motorState[(int)axis])
 					{
-					case EMotorState.Off:
+					case MotorState.Off:
 						if (HasFriction(axis))
 							_motorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotationAxis);
 						else
 							_motorRotationConstraintPart[i].Deactivate();
 						break;
 
-					case EMotorState.Velocity:
+					case MotorState.Velocity:
 						_motorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotationAxis, -_targetAngularVelocity[(uint)i]);
 						break;
 
-					case EMotorState.Position:
+					case MotorState.Position:
 						{
 							SpringSettings springSettings = _motorSettings[(int)axis].mSpringSettings;
 							if (springSettings.HasStiffness())
@@ -465,7 +465,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 							break;
 						}
 
-					case EMotorState.PositionAndVelocity:
+					case MotorState.PositionAndVelocity:
 						{
 							SpringSettings springSettings = _motorSettings[(int)axis].mSpringSettings;
 							if (springSettings.HasStiffnessOrDamping())
@@ -532,7 +532,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				if (_motorTranslationConstraintPart[i].IsActive())
 					switch (_motorState[i])
 					{
-					case EMotorState.Off:
+					case MotorState.Off:
 					{
 						// Apply friction only
 						float maxLambda = _maxFriction[i] * deltaTime;
@@ -540,9 +540,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 						break;
 					}
 
-					case EMotorState.Velocity:
-					case EMotorState.Position:
-					case EMotorState.PositionAndVelocity:
+					case MotorState.Velocity:
+					case MotorState.Position:
+					case MotorState.PositionAndVelocity:
 						// Drive motor
 						impulse |= _motorTranslationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, _translationAxis[i], deltaTime * _motorSettings[i].mMinForceLimit, deltaTime * _motorSettings[i].mMaxForceLimit);
 						break;
@@ -552,11 +552,11 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		if (_rotationMotorActive)
 			for (int i = 0; i < 3; ++i)
 			{
-				SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.RotationX + i);
+				SixDOFConstraintSettings.Axis axis = (SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.RotationX + i);
 				if (_motorRotationConstraintPart[i].IsActive())
 					switch (_motorState[(int)axis])
 					{
-					case EMotorState.Off:
+					case MotorState.Off:
 					{
 						// Apply friction only
 						float maxLambda = _maxFriction[(int)axis] * deltaTime;
@@ -564,9 +564,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 						break;
 					}
 
-					case EMotorState.Velocity:
-					case EMotorState.Position:
-					case EMotorState.PositionAndVelocity:
+					case MotorState.Velocity:
+					case MotorState.Position:
+					case MotorState.PositionAndVelocity:
 						// Drive motor
 						impulse |= _motorRotationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, _rotationAxis[i], deltaTime * _motorSettings[(int)axis].mMinTorqueLimit, deltaTime * _motorSettings[(int)axis].mMaxTorqueLimit);
 						break;
@@ -589,9 +589,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 					// If the axis is not fixed it must be limited (or else the constraint would not be active)
 					// Calculate the min and max constraint force based on on which side we're limited
 					float limitMin = -FLT_MAX, limitMax = FLT_MAX;
-					if (!IsFixedAxis((SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i)))
+					if (!IsFixedAxis((SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.TranslationX + i)))
 					{
-						JPH.Assert(!IsFreeAxis((SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i)));
+						JPH.Assert(!IsFreeAxis((SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.TranslationX + i)));
 						if (_displacement[i] <= _limitMin[i])
 							limitMin = 0;
 						else if (_displacement[i] >= _limitMax[i])
@@ -664,7 +664,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 					// Determine position error
 					float error = 0.0f;
-					SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i);
+					SixDOFConstraintSettings.Axis axis = (SixDOFConstraintSettings.Axis)(SixDOFConstraintSettings.Axis.TranslationX + i);
 					if (IsFixedAxis(axis))
 						error = u.Dot(translationAxis) - _limitMin[(int)axis];
 					else if (!IsFreeAxis(axis))
@@ -712,15 +712,15 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		// Draw target rotation
 		Quat mSwing, mTwist;
 		_targetOrientation.GetSwingTwist(out mSwing, out mTwist);
-		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX]))
+		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationX]))
 			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mTwist).RotateAxisY(), Color.Yellow);
-		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationY]) || IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationZ]))
+		if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationY]) || IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationZ]))
 			renderer.DrawLine(position1, position1 + _drawConstraintSize * (rotation1 * mSwing).RotateAxisX(), Color.Yellow);
 
 		// Draw target angular velocity
 		Vec3 targetAngularVelocity = Vec3.Zero();
 		for (int i = 0; i < 3; ++i)
-			if (IsVelocityMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX + i]))
+			if (IsVelocityMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationX + i]))
 				targetAngularVelocity.SetComponent((uint)i, _targetAngularVelocity[(uint)i]);
 		if (targetAngularVelocity != Vec3.Zero())
 			renderer.DrawArrow(position1, position1 + rotation2 * targetAngularVelocity, Color.Red, 0.1f);
@@ -732,11 +732,11 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		RMat44 constraintBody1ToWorld = RMat44.RotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
 
 		// Draw limits
-		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
-			renderer.DrawSwingPyramidLimits(constraintBody1ToWorld, _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
+		if (_swingTwistConstraintPart.GetSwingType() == SwingType.Pyramid)
+			renderer.DrawSwingPyramidLimits(constraintBody1ToWorld, _limitMin[(int)SixDOFConstraintSettings.Axis.RotationY], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationY], _limitMin[(int)SixDOFConstraintSettings.Axis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.CastShadow.Off);
 		else
-			renderer.DrawSwingConeLimits(constraintBody1ToWorld, _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.ECastShadow.Off);
-		renderer.DrawPie(constraintBody1ToWorld.GetTranslation(), _drawConstraintSize, constraintBody1ToWorld.GetAxisX(), constraintBody1ToWorld.GetAxisY(), _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], Color.Purple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingConeLimits(constraintBody1ToWorld, _limitMax[(int)SixDOFConstraintSettings.Axis.RotationY], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ], _drawConstraintSize, Color.Green, DebugRenderer.CastShadow.Off);
+		renderer.DrawPie(constraintBody1ToWorld.GetTranslation(), _drawConstraintSize, constraintBody1ToWorld.GetAxisX(), constraintBody1ToWorld.GetAxisY(), _limitMin[(int)SixDOFConstraintSettings.Axis.RotationX], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationX], Color.Purple, DebugRenderer.CastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -790,7 +790,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	{
 		SixDOFConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPosition1 = (RVec3)(_localSpacePosition1);
 		settings.mAxisX1 = _constraintToBody1.RotateAxisX();
 		settings.mAxisY1 = _constraintToBody1.RotateAxisY();
@@ -801,7 +801,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		_limitMin.AsSpan().CopyTo(settings.mLimitMin);
 		_limitMax.AsSpan().CopyTo(settings.mLimitMax);
 		_maxFriction.AsSpan().CopyTo(settings.mMaxFriction);
-		for (int i = 0; i < (int)SixDOFConstraintSettings.EAxis.Num; ++i)
+		for (int i = 0; i < (int)SixDOFConstraintSettings.Axis.Num; ++i)
 			settings.mMotorSettings[i] = _motorSettings[i];
 		return settings;
 	}
@@ -815,12 +815,12 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetTranslationLimits(Vec3Arg limitMin, Vec3Arg limitMax)
 	{
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationX] = limitMin.GetX();
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationY] = limitMin.GetY();
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationZ] = limitMin.GetZ();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationX] = limitMax.GetX();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationY] = limitMax.GetY();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationZ] = limitMax.GetZ();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.TranslationX] = limitMin.GetX();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.TranslationY] = limitMin.GetY();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.TranslationZ] = limitMin.GetZ();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.TranslationX] = limitMax.GetX();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.TranslationY] = limitMax.GetY();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.TranslationZ] = limitMax.GetZ();
 
 		UpdateTranslationLimits();
 		UpdateFixedFreeAxis();
@@ -831,12 +831,12 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetRotationLimits(Vec3Arg limitMin, Vec3Arg limitMax)
 	{
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX] = limitMin.GetX();
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY] = limitMin.GetY();
-		_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ] = limitMin.GetZ();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX] = limitMax.GetX();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY] = limitMax.GetY();
-		_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ] = limitMax.GetZ();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.RotationX] = limitMin.GetX();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.RotationY] = limitMin.GetY();
+		_limitMin[(int)SixDOFConstraintSettings.Axis.RotationZ] = limitMin.GetZ();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.RotationX] = limitMax.GetX();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.RotationY] = limitMax.GetY();
+		_limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ] = limitMax.GetZ();
 
 		UpdateRotationLimits();
 		UpdateFixedFreeAxis();
@@ -845,38 +845,38 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get constraint Limits
 	/// </summary>
-	public float GetLimitsMin(SixDOFConstraintSettings.EAxis axis) => _limitMin[(int)axis];
-	public float GetLimitsMax(SixDOFConstraintSettings.EAxis axis) => _limitMax[(int)axis];
-	public Vec3 GetTranslationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
-	public Vec3 GetTranslationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.TranslationX]));
-	public Vec3 GetRotationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX]));
-	public Vec3 GetRotationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX]));
+	public float GetLimitsMin(SixDOFConstraintSettings.Axis axis) => _limitMin[(int)axis];
+	public float GetLimitsMax(SixDOFConstraintSettings.Axis axis) => _limitMax[(int)axis];
+	public Vec3 GetTranslationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.Axis.TranslationX]));
+	public Vec3 GetTranslationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.Axis.TranslationX]));
+	public Vec3 GetRotationLimitsMin() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMin[(int)SixDOFConstraintSettings.Axis.RotationX]));
+	public Vec3 GetRotationLimitsMax() => Vec3.LoadFloat3Unsafe(Unsafe.As<float, Float3>(ref _limitMax[(int)SixDOFConstraintSettings.Axis.RotationX]));
 
 	/// <summary>
 	/// Check which axis are fixed/free
 	/// </summary>
-	public bool IsFixedAxis(SixDOFConstraintSettings.EAxis axis) => (_fixedAxis & (1 << (int)axis)) != 0;
-	public bool IsFreeAxis(SixDOFConstraintSettings.EAxis axis) => (_freeAxis & (1 << (int)axis)) != 0;
+	public bool IsFixedAxis(SixDOFConstraintSettings.Axis axis) => (_fixedAxis & (1 << (int)axis)) != 0;
+	public bool IsFreeAxis(SixDOFConstraintSettings.Axis axis) => (_freeAxis & (1 << (int)axis)) != 0;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
-	public ref readonly SpringSettings GetLimitsSpringSettings(SixDOFConstraintSettings.EAxis axis) { JPH.Assert(axis < SixDOFConstraintSettings.EAxis.NumTranslation); return ref _limitsSpringSettings[(int)axis]; }
-	public void SetLimitsSpringSettings(SixDOFConstraintSettings.EAxis axis, in SpringSettings limitsSpringSettings) { JPH.Assert(axis < SixDOFConstraintSettings.EAxis.NumTranslation); _limitsSpringSettings[(int)axis] = limitsSpringSettings; CacheHasSpringLimits(); }
+	public ref readonly SpringSettings GetLimitsSpringSettings(SixDOFConstraintSettings.Axis axis) { JPH.Assert(axis < SixDOFConstraintSettings.Axis.NumTranslation); return ref _limitsSpringSettings[(int)axis]; }
+	public void SetLimitsSpringSettings(SixDOFConstraintSettings.Axis axis, in SpringSettings limitsSpringSettings) { JPH.Assert(axis < SixDOFConstraintSettings.Axis.NumTranslation); _limitsSpringSettings[(int)axis] = limitsSpringSettings; CacheHasSpringLimits(); }
 
 	/// <summary>
 	/// Set the max friction for each axis
 	/// </summary>
-	public void SetMaxFriction(SixDOFConstraintSettings.EAxis axis, float friction)
+	public void SetMaxFriction(SixDOFConstraintSettings.Axis axis, float friction)
 	{
 		_maxFriction[(int)axis] = friction;
 
-		if (axis >= SixDOFConstraintSettings.EAxis.TranslationX && axis <= SixDOFConstraintSettings.EAxis.TranslationZ)
+		if (axis >= SixDOFConstraintSettings.Axis.TranslationX && axis <= SixDOFConstraintSettings.Axis.TranslationZ)
 			CacheTranslationMotorActive();
 		else
 			CacheRotationMotorActive();
 	}
-	public float GetMaxFriction(SixDOFConstraintSettings.EAxis axis) => _maxFriction[(int)axis];
+	public float GetMaxFriction(SixDOFConstraintSettings.Axis axis) => _maxFriction[(int)axis];
 
 	/// <summary>
 	/// Get rotation of constraint in constraint space
@@ -898,7 +898,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Motor settings
 	/// </summary>
-	public ref MotorSettings GetMotorSettings(SixDOFConstraintSettings.EAxis axis) => ref _motorSettings[(int)axis];
+	public ref MotorSettings GetMotorSettings(SixDOFConstraintSettings.Axis axis) => ref _motorSettings[(int)axis];
 	// public const MotorSettings & GetMotorSettings(EAxis inAxis) const { return mMotorSettings[inAxis]; }
 
 	/// <summary>
@@ -906,33 +906,33 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// Translation motors work in constraint space of body 1.
 	/// Rotation motors work in constraint space of body 2 (!).
 	/// </summary>
-	public void SetMotorState(SixDOFConstraintSettings.EAxis axis, EMotorState state)
+	public void SetMotorState(SixDOFConstraintSettings.Axis axis, MotorState state)
 	{
-		JPH.Assert(state == EMotorState.Off || _motorSettings[(int)axis].IsValid());
+		JPH.Assert(state == MotorState.Off || _motorSettings[(int)axis].IsValid());
 
 		if (_motorState[(int)axis] != state)
 		{
 			_motorState[(int)axis] = state;
 
 			// Ensure that warm starting next frame doesn't apply any impulses (motor parts are repurposed for different modes)
-			if (axis >= SixDOFConstraintSettings.EAxis.TranslationX && axis <= SixDOFConstraintSettings.EAxis.TranslationZ)
+			if (axis >= SixDOFConstraintSettings.Axis.TranslationX && axis <= SixDOFConstraintSettings.Axis.TranslationZ)
 			{
-				_motorTranslationConstraintPart[(int)axis - (int)SixDOFConstraintSettings.EAxis.TranslationX].Deactivate();
+				_motorTranslationConstraintPart[(int)axis - (int)SixDOFConstraintSettings.Axis.TranslationX].Deactivate();
 
 				CacheTranslationMotorActive();
 			}
 			else
 			{
-				JPH.Assert(axis >= SixDOFConstraintSettings.EAxis.RotationX && axis <= SixDOFConstraintSettings.EAxis.RotationZ);
+				JPH.Assert(axis >= SixDOFConstraintSettings.Axis.RotationX && axis <= SixDOFConstraintSettings.Axis.RotationZ);
 
-				_motorRotationConstraintPart[(int)axis - (int)SixDOFConstraintSettings.EAxis.RotationX].Deactivate();
+				_motorRotationConstraintPart[(int)axis - (int)SixDOFConstraintSettings.Axis.RotationX].Deactivate();
 
 				CacheRotationMotorActive();
 				CacheRotationPositionMotorActive();
 			}
 		}
 	}
-	public EMotorState GetMotorState(SixDOFConstraintSettings.EAxis axis) => _motorState[(int)axis];
+	public MotorState GetMotorState(SixDOFConstraintSettings.Axis axis) => _motorState[(int)axis];
 
 	/// <summary>
 	/// Set the target velocity in body 1 constraint space
@@ -998,7 +998,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private void UpdateTranslationLimits()
 	{
 		// Set to zero if the limits are inversed
-		for (int i = (int)SixDOFConstraintSettings.EAxis.TranslationX; i <= (int)SixDOFConstraintSettings.EAxis.TranslationZ; ++i)
+		for (int i = (int)SixDOFConstraintSettings.Axis.TranslationX; i <= (int)SixDOFConstraintSettings.Axis.TranslationZ; ++i)
 			if (_limitMin[i] > _limitMax[i])
 				_limitMin[i] = _limitMax[i] = 0.0f;
 	}
@@ -1006,18 +1006,18 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	// Propagate the rotation limits to the constraint part
 	private void UpdateRotationLimits()
 	{
-		if (_swingTwistConstraintPart.GetSwingType() == ESwingType.Cone)
+		if (_swingTwistConstraintPart.GetSwingType() == SwingType.Cone)
 		{
 			// Cone swing upper limit needs to be positive
-			_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY] = (0.0f < _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY] ? _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY] : 0.0f);
-			_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ] = (0.0f < _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ] ? _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ] : 0.0f);
+			_limitMax[(int)SixDOFConstraintSettings.Axis.RotationY] = (0.0f < _limitMax[(int)SixDOFConstraintSettings.Axis.RotationY] ? _limitMax[(int)SixDOFConstraintSettings.Axis.RotationY] : 0.0f);
+			_limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ] = (0.0f < _limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ] ? _limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ] : 0.0f);
 
 			// Cone swing limits only support symmetric ranges
-			_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY] = -_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY];
-			_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ] = -_limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ];
+			_limitMin[(int)SixDOFConstraintSettings.Axis.RotationY] = -_limitMax[(int)SixDOFConstraintSettings.Axis.RotationY];
+			_limitMin[(int)SixDOFConstraintSettings.Axis.RotationZ] = -_limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ];
 		}
 
-		for (int i = (int)SixDOFConstraintSettings.EAxis.RotationX; i <= (int)SixDOFConstraintSettings.EAxis.RotationZ; ++i)
+		for (int i = (int)SixDOFConstraintSettings.Axis.RotationX; i <= (int)SixDOFConstraintSettings.Axis.RotationZ; ++i)
 		{
 			// Clamp to [-PI, PI] range
 			_limitMin[i] = Clamp(_limitMin[i], -JPH_PI, JPH_PI);
@@ -1029,7 +1029,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		}
 
 		// Pass limits on to constraint part
-		_swingTwistConstraintPart.SetLimits(_limitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], _limitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ]);
+		_swingTwistConstraintPart.SetLimits(_limitMin[(int)SixDOFConstraintSettings.Axis.RotationX], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationX], _limitMin[(int)SixDOFConstraintSettings.Axis.RotationY], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationY], _limitMin[(int)SixDOFConstraintSettings.Axis.RotationZ], _limitMax[(int)SixDOFConstraintSettings.Axis.RotationZ]);
 	}
 
 	// Update the cached state of which axis are free and which ones are fixed
@@ -1041,9 +1041,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		// Cache which axis are fixed and which ones are free
 		_freeAxis = 0;
 		_fixedAxis = 0;
-		for (int a = 0; a < (int)SixDOFConstraintSettings.EAxis.Num; ++a)
+		for (int a = 0; a < (int)SixDOFConstraintSettings.Axis.Num; ++a)
 		{
-			float limit = a >= (int)SixDOFConstraintSettings.EAxis.RotationX? JPH_PI : FLT_MAX;
+			float limit = a >= (int)SixDOFConstraintSettings.Axis.RotationX? JPH_PI : FLT_MAX;
 
 			if (_limitMin[a] >= _limitMax[a])
 				_fixedAxis |= (uint8)(1 << a);
@@ -1069,23 +1069,23 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	// Cache the state of mTranslationMotorActive
 	private void CacheTranslationMotorActive()
 	{
-		_translationMotorActive = _motorState[(int)SixDOFConstraintSettings.EAxis.TranslationX] != EMotorState.Off
-			|| _motorState[(int)SixDOFConstraintSettings.EAxis.TranslationY] != EMotorState.Off
-			|| _motorState[(int)SixDOFConstraintSettings.EAxis.TranslationZ] != EMotorState.Off
-			|| HasFriction(SixDOFConstraintSettings.EAxis.TranslationX)
-			|| HasFriction(SixDOFConstraintSettings.EAxis.TranslationY)
-			|| HasFriction(SixDOFConstraintSettings.EAxis.TranslationZ);
+		_translationMotorActive = _motorState[(int)SixDOFConstraintSettings.Axis.TranslationX] != MotorState.Off
+			|| _motorState[(int)SixDOFConstraintSettings.Axis.TranslationY] != MotorState.Off
+			|| _motorState[(int)SixDOFConstraintSettings.Axis.TranslationZ] != MotorState.Off
+			|| HasFriction(SixDOFConstraintSettings.Axis.TranslationX)
+			|| HasFriction(SixDOFConstraintSettings.Axis.TranslationY)
+			|| HasFriction(SixDOFConstraintSettings.Axis.TranslationZ);
 	}
 
 	// Cache the state of mRotationMotorActive
 	private void CacheRotationMotorActive()
 	{
-		_rotationMotorActive = _motorState[(int)SixDOFConstraintSettings.EAxis.RotationX] != EMotorState.Off
-			|| _motorState[(int)SixDOFConstraintSettings.EAxis.RotationY] != EMotorState.Off
-			|| _motorState[(int)SixDOFConstraintSettings.EAxis.RotationZ] != EMotorState.Off
-			|| HasFriction(SixDOFConstraintSettings.EAxis.RotationX)
-			|| HasFriction(SixDOFConstraintSettings.EAxis.RotationY)
-			|| HasFriction(SixDOFConstraintSettings.EAxis.RotationZ);
+		_rotationMotorActive = _motorState[(int)SixDOFConstraintSettings.Axis.RotationX] != MotorState.Off
+			|| _motorState[(int)SixDOFConstraintSettings.Axis.RotationY] != MotorState.Off
+			|| _motorState[(int)SixDOFConstraintSettings.Axis.RotationZ] != MotorState.Off
+			|| HasFriction(SixDOFConstraintSettings.Axis.RotationX)
+			|| HasFriction(SixDOFConstraintSettings.Axis.RotationY)
+			|| HasFriction(SixDOFConstraintSettings.Axis.RotationZ);
 	}
 
 	// Cache the state of mRotationPositionMotorActive
@@ -1093,7 +1093,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	{
 		_rotationPositionMotorActive = 0;
 		for (int i = 0; i < 3; ++i)
-			if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.EAxis.RotationX + i]))
+			if (IsPositionMotor(_motorState[(int)SixDOFConstraintSettings.Axis.RotationX + i]))
 				_rotationPositionMotorActive |= (uint8)(1 << i);
 	}
 
@@ -1102,9 +1102,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	private void CacheHasSpringLimits()
 	{
-		_hasSpringLimits = _limitsSpringSettings[(int)SixDOFConstraintSettings.EAxis.TranslationX].mFrequency > 0.0f
-			|| _limitsSpringSettings[(int)SixDOFConstraintSettings.EAxis.TranslationY].mFrequency > 0.0f
-			|| _limitsSpringSettings[(int)SixDOFConstraintSettings.EAxis.TranslationZ].mFrequency > 0.0f;
+		_hasSpringLimits = _limitsSpringSettings[(int)SixDOFConstraintSettings.Axis.TranslationX].mFrequency > 0.0f
+			|| _limitsSpringSettings[(int)SixDOFConstraintSettings.Axis.TranslationY].mFrequency > 0.0f
+			|| _limitsSpringSettings[(int)SixDOFConstraintSettings.Axis.TranslationZ].mFrequency > 0.0f;
 	}
 
 	// Constraint settings helper functions
@@ -1112,7 +1112,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private bool IsTranslationFullyConstrained() => (_fixedAxis & 0b111) == 0b111 && !_hasSpringLimits;
 	private bool IsRotationConstrained() => (_freeAxis & 0b111000) != 0b111000;
 	private bool IsRotationFullyConstrained() => (_fixedAxis & 0b111000) == 0b111000;
-	private bool HasFriction(SixDOFConstraintSettings.EAxis axis) => !IsFixedAxis(axis) && _maxFriction[(int)axis] > 0.0f;
+	private bool HasFriction(SixDOFConstraintSettings.Axis axis) => !IsFixedAxis(axis) && _maxFriction[(int)axis] > 0.0f;
 
 	// CONFIGURATION PROPERTIES FOLLOW
 
@@ -1131,18 +1131,18 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	private bool _rotationMotorActive = false;								// If any of the rotational frictions / motors are active
 	private uint8 _rotationPositionMotorActive = 0;							// Bitmask of axis that have position motor active (bit 0 = RotationX)
 	private bool _hasSpringLimits = false;									// If any of the limit springs have a non-zero frequency/stiffness
-	private readonly float[] _limitMin = new float[(int)SixDOFConstraintSettings.EAxis.Num];
-	private readonly float[] _limitMax = new float[(int)SixDOFConstraintSettings.EAxis.Num];
-	private readonly SpringSettings[] _limitsSpringSettings = new SpringSettings[(int)SixDOFConstraintSettings.EAxis.NumTranslation];
+	private readonly float[] _limitMin = new float[(int)SixDOFConstraintSettings.Axis.Num];
+	private readonly float[] _limitMax = new float[(int)SixDOFConstraintSettings.Axis.Num];
+	private readonly SpringSettings[] _limitsSpringSettings = new SpringSettings[(int)SixDOFConstraintSettings.Axis.NumTranslation];
 
 	// Motor settings for each axis
-	private readonly MotorSettings[] _motorSettings = Array.ConvertAll(new MotorSettings[(int)SixDOFConstraintSettings.EAxis.Num], _ => new MotorSettings());
+	private readonly MotorSettings[] _motorSettings = Array.ConvertAll(new MotorSettings[(int)SixDOFConstraintSettings.Axis.Num], _ => new MotorSettings());
 
 	// Friction settings for each axis
-	private readonly float[] _maxFriction = new float[(int)SixDOFConstraintSettings.EAxis.Num];
+	private readonly float[] _maxFriction = new float[(int)SixDOFConstraintSettings.Axis.Num];
 
 	// Motor controls
-	private readonly EMotorState[] _motorState = new EMotorState[(int)SixDOFConstraintSettings.EAxis.Num] { EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off, EMotorState.Off };
+	private readonly MotorState[] _motorState = new MotorState[(int)SixDOFConstraintSettings.Axis.Num] { MotorState.Off, MotorState.Off, MotorState.Off, MotorState.Off, MotorState.Off, MotorState.Off };
 	private Vec3 _targetVelocity = Vec3.Zero();
 	private Vec3 _targetAngularVelocity = Vec3.Zero();
 	private Vec3 _targetPosition = Vec3.Zero();

@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used by AddBody to determine if the body needs to be initially active
 /// </summary>
-public enum EActivation
+public enum Activation
 {
 	/// <summary>
 	/// Activate the body, making it part of the simulation

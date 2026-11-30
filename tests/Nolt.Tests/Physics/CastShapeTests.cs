@@ -13,8 +13,8 @@ public class CastShapeTests
 	{
 		ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(position - direction), direction);
 		ShapeCastSettings castSettings = new();
-		castSettings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		castSettings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+		castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 		CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 1);
@@ -38,8 +38,8 @@ public class CastShapeTests
 			// Hit front face
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, 15)), new Vec3(0, 0, -30));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 			castSettings.mReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
@@ -57,16 +57,16 @@ public class CastShapeTests
 			// Hit back face -> ignored
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, -15)), new Vec3(0, 0, 30));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 			castSettings.mReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 
 			// Hit back face -> collision
-			castSettings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-			castSettings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+			castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+			castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
@@ -82,16 +82,16 @@ public class CastShapeTests
 			// Hit back face while starting in collision -> ignored
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, -0.1f)), new Vec3(0, 0, 15));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 			castSettings.mReturnDeepestPoint = true;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 
 			// Hit back face while starting in collision -> collision
-			castSettings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-			castSettings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+			castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+			castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
@@ -136,13 +136,13 @@ public class CastShapeTests
 		// The box is scaled up by a factor 10 in the X axis and then rotated so that the X axis is up
 		BoxShapeSettings box = new(Vec3.One());
 		ScaledShapeSettings scaledBox = new(box, new Vec3(10, 1, 1));
-		Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		// Set settings
 		ShapeCastSettings settings = new();
 		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 
 		{
 			// Create shape cast
@@ -189,7 +189,7 @@ public class CastShapeTests
 	{
 		PhysicsTestContext c = new();
 		CapsuleShapeSettings capsuleShapeSettings = new(2.03114343f, 7.19732189f);
-		c.CreateBody(capsuleShapeSettings, RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		c.CreateBody(capsuleShapeSettings, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
@@ -217,13 +217,13 @@ public class CastShapeTests
 		// Create 10 boxes that are 0.2 thick in the X axis and 4 in Y and Z, put them all next to each other on the X axis starting from X = 0 going to X = 2
 		List<Body> bodies = new();
 		for (int i = 0; i < 10; ++i)
-			bodies.Add(c.CreateBody(box, new RVec3(0.1f + 0.2f * i, 0, 0), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate));
+			bodies.Add(c.CreateBody(box, new RVec3(0.1f + 0.2f * i, 0, 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate));
 
 		// Set settings
 		ShapeCastSettings settings = new();
 		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 		settings.mCollisionTolerance = 1.0e-5f; // Increased precision
 		settings.mPenetrationTolerance = 1.0e-5f;
 
@@ -319,10 +319,10 @@ public class CastShapeTests
 
 		// Add it to the scene
 		PhysicsTestContext c = new();
-		c.CreateBody(compoundSettings, RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		c.CreateBody(compoundSettings, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		// Add the same compound a little bit lower (this will not result in the deepest penetration)
-		c.CreateBody(compoundSettings, new RVec3(0, (Real)(-0.1), 0), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		c.CreateBody(compoundSettings, new RVec3(0, (Real)(-0.1), 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		// We want the deepest hit
 		ShapeCastSettings castSettings = new();
@@ -516,8 +516,8 @@ public class CastShapeTests
 			compoundSettings.AddShape(new Vec3(0.1f * i - 0.45f, 0, 0), Quat.Identity(), new BoxShape(new Vec3(0.05f, 0.5f, 0.5f)));
 
 		// Create 2 instances
-		Body body1 = c.CreateBody(compoundSettings, RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
-		Body body2 = c.CreateBody(compoundSettings, new RVec3((Real)1.0, 0, 0), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body body1 = c.CreateBody(compoundSettings, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
+		Body body2 = c.CreateBody(compoundSettings, new RVec3((Real)1.0, 0, 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		ShapeCastSettings castSettings = new();
 
@@ -647,8 +647,8 @@ public class CastShapeTests
 		ShapeCastSettings settings = new();
 		settings.mExtraConvexRadius = 0.5f; // Add 0.5 extra radius
 		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 
 		// Create a scaled sphere: effective radius=0.5
 		Shape scaledSphere = new ScaledShape(new SphereShape(0.1f), Vec3.Replicate(5.0f));
@@ -664,7 +664,7 @@ public class CastShapeTests
 			// Create box to collide against, effective top of box is at y=11
 			BoxShapeSettings box = new(Vec3.One());
 			ScaledShapeSettings scaledBox = new(box, new Vec3(10, 1, 1));
-			Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			Body body2 = c.CreateBody(scaledBox, new RVec3(0, 1, 0), Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
@@ -685,7 +685,7 @@ public class CastShapeTests
 
 			// Create triangle to collide against, triangle is at y=11
 			TriangleShapeSettings triangle = new(new Vec3(50, 10, 0), new Vec3(-50, 10, 0), new Vec3(0, 10, 50));
-			Body body2 = c.CreateBody(triangle, new RVec3(0, 1, 0), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			Body body2 = c.CreateBody(triangle, new RVec3(0, 1, 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
@@ -707,7 +707,7 @@ public class CastShapeTests
 	public void TestCastShapeInitiallyIntersecting()
 	{
 		PhysicsTestContext c = new();
-		c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1.5f, 0.5f, 1.5f), EActivation.DontActivate);
+		c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1.5f, 0.5f, 1.5f), Activation.DontActivate);
 
 		Shape boxShape = new BoxShape(new Vec3(0.5f, 0.5f, 0.5f));
 		RShapeCast shapeCast = new(boxShape, Vec3.Replicate(1.0f), RMat44.RotationTranslation(Quat.Identity(), new RVec3((Real)0.01, (Real)0.95, 0)), new Vec3(0, -0.5f, 0));

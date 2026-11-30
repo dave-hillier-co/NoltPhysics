@@ -105,9 +105,9 @@ public class TaperedCapsuleShape : ConvexShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TaperedCapsuleShape() : base(EShapeSubType.TaperedCapsule) { }
+	public TaperedCapsuleShape() : base(ShapeSubType.TaperedCapsule) { }
 
-	public TaperedCapsuleShape(TaperedCapsuleShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.TaperedCapsule, settings, out result)
+	public TaperedCapsuleShape(TaperedCapsuleShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.TaperedCapsule, settings, out result)
 	{
 		_topRadius = settings.mTopRadius;
 		_bottomRadius = settings.mBottomRadius;
@@ -275,7 +275,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support? GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -291,11 +291,11 @@ public class TaperedCapsuleShape : ConvexShape
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
+		case SupportMode.IncludeConvexRadius:
 			return buffer.Construct<TaperedCapsule>().Init(scaledTopCenter, scaledBottomCenter, scaledTopRadius, scaledBottomRadius, 0.0f);
 
-		case ESupportMode.ExcludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.ExcludeConvexRadius:
+		case SupportMode.Default:
 			{
 				// Get radii reduced by convex radius
 				float tr = scaledTopRadius - scaledConvexRadius;
@@ -387,7 +387,7 @@ public class TaperedCapsuleShape : ConvexShape
 		if (_geometry == null)
 		{
 			SupportBuffer buffer = new SupportBuffer();
-			Support? support = GetSupportFunction(ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+			Support? support = GetSupportFunction(SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 			_geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg direction) => support.GetSupport(direction));
 		}
 
@@ -401,9 +401,9 @@ public class TaperedCapsuleShape : ConvexShape
 
 		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
 
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 
-		renderer.DrawGeometry(worldTransform, bounds, lodScaleSq, color, _geometry, DebugRenderer.ECullMode.CullBackFace, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawGeometry(worldTransform, bounds, lodScaleSq, color, _geometry, DebugRenderer.CullMode.CullBackFace, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -442,7 +442,7 @@ public class TaperedCapsuleShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.TaperedCapsule);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.TaperedCapsule);
 		f.mConstruct = () => new TaperedCapsuleShape();
 		f.mColor = Color.Green;
 	}

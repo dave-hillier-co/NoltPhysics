@@ -20,7 +20,7 @@ public class MaxBodiesScene : PerformanceTestScene
 
 	public override uint GetMaxContactConstraints() => PhysicsSystem.MaxContactConstraintsLimit;
 
-	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality)
 	{
 		BodyInterface bi = physicsSystem.GetBodyInterface();
 
@@ -37,8 +37,8 @@ public class MaxBodiesScene : PerformanceTestScene
 		bodyIds.EnsureCapacity((int)numBodies);
 		uint numPerAxis = (uint)MathF.Pow((float)numBodies, 1.0f / 3.0f) + 1;
 		Vec3 halfExtent = Vec3.Replicate(0.5f);
-		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
-		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
+		bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * halfExtent, 1000.0f);
 		for (uint z = 0; z < numPerAxis && bodyIds.Count < numBodies; ++z)
 			for (uint y = 0; y < numPerAxis && bodyIds.Count < numBodies; ++y)
@@ -55,6 +55,6 @@ public class MaxBodiesScene : PerformanceTestScene
 
 		// Add the bodies to the simulation
 		object state = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(bodyIds));
-		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(bodyIds), state, EActivation.Activate);
+		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(bodyIds), state, Activation.Activate);
 	}
 }

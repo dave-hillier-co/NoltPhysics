@@ -28,7 +28,7 @@ public abstract class PerformanceTestScene
 	public virtual bool Load(string assetPath) => true;
 
 	// Start a new test by adding objects to inPhysicsSystem
-	public abstract void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality);
+	public abstract void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality);
 
 	// Step the test
 	public virtual void UpdateTest(PhysicsSystem physicsSystem, TempAllocator tempAllocator, float deltaTime) { }

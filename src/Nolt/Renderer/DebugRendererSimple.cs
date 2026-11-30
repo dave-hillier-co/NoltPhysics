@@ -53,7 +53,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// <summary>
 	/// Fallback implementation that uses DrawLine to draw a triangle (override this if you have a version that renders solid triangles)
 	/// </summary>
-	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow)
 	{
 		DrawLine(v1, v2, color);
 		DrawLine(v2, v3, color);
@@ -92,7 +92,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 		return batch;
 	}
 
-	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
 	{
 		// Figure out which LOD to use
 		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.mLODs));
@@ -110,13 +110,13 @@ public abstract class DebugRendererSimple : DebugRenderer
 
 			switch (drawMode)
 			{
-			case EDrawMode.Wireframe:
+			case DrawMode.Wireframe:
 				DrawLine(v0, v1, color);
 				DrawLine(v1, v2, color);
 				DrawLine(v2, v0, color);
 				break;
 
-			case EDrawMode.Solid:
+			case DrawMode.Solid:
 				DrawTriangle(v0, v1, v2, color, castShadow);
 				break;
 			}

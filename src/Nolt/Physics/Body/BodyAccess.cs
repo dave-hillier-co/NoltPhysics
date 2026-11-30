@@ -14,7 +14,7 @@ public struct BodyAccess
 	/// <summary>
 	/// Access rules, used to detect race conditions during simulation
 	/// </summary>
-	public enum EAccess : uint8
+	public enum Access : uint8
 	{
 		None		= 0,
 		Read		= 1,
@@ -26,13 +26,13 @@ public struct BodyAccess
 	/// </summary>
 	public struct Grant : IDisposable
 	{
-		public Grant(EAccess inVelocity, EAccess inPosition)
+		public Grant(Access inVelocity, Access inPosition)
 		{
-			ref EAccess velocity = ref VelocityAccess();
-			ref EAccess position = ref PositionAccess();
+			ref Access velocity = ref VelocityAccess();
+			ref Access position = ref PositionAccess();
 
-			JPH.Assert(velocity == EAccess.ReadWrite);
-			JPH.Assert(position == EAccess.ReadWrite);
+			JPH.Assert(velocity == Access.ReadWrite);
+			JPH.Assert(position == Access.ReadWrite);
 
 			velocity = inVelocity;
 			position = inPosition;
@@ -40,30 +40,30 @@ public struct BodyAccess
 
 		public readonly void Dispose()
 		{
-			VelocityAccess() = EAccess.ReadWrite;
-			PositionAccess() = EAccess.ReadWrite;
+			VelocityAccess() = Access.ReadWrite;
+			PositionAccess() = Access.ReadWrite;
 		}
 	}
 
 	/// <summary>
 	/// Check if we have permission
 	/// </summary>
-	public static bool CheckRights(EAccess rights, EAccess desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
+	public static bool CheckRights(Access rights, Access desiredRights) => ((uint8)rights & (uint8)desiredRights) == (uint8)desiredRights;
 
 	[ThreadStatic]
 	private static bool t_velocityAccess_sInitialised;
 
 	[ThreadStatic]
-	private static EAccess t_velocityAccess_sAccess;
+	private static Access t_velocityAccess_sAccess;
 
 	/// <summary>
 	/// Access to read/write velocities
 	/// </summary>
-	public static ref EAccess VelocityAccess()
+	public static ref Access VelocityAccess()
 	{
 		if (!t_velocityAccess_sInitialised)
 		{
-			t_velocityAccess_sAccess = EAccess.ReadWrite;
+			t_velocityAccess_sAccess = Access.ReadWrite;
 			t_velocityAccess_sInitialised = true;
 		}
 		return ref t_velocityAccess_sAccess;
@@ -73,16 +73,16 @@ public struct BodyAccess
 	private static bool t_positionAccess_sInitialised;
 
 	[ThreadStatic]
-	private static EAccess t_positionAccess_sAccess;
+	private static Access t_positionAccess_sAccess;
 
 	/// <summary>
 	/// Access to read/write positions
 	/// </summary>
-	public static ref EAccess PositionAccess()
+	public static ref Access PositionAccess()
 	{
 		if (!t_positionAccess_sInitialised)
 		{
-			t_positionAccess_sAccess = EAccess.ReadWrite;
+			t_positionAccess_sAccess = Access.ReadWrite;
 			t_positionAccess_sInitialised = true;
 		}
 		return ref t_positionAccess_sAccess;

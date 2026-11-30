@@ -43,7 +43,7 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, specified properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint attachment point (space determined by mSpace).
@@ -120,7 +120,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 		_minLength = settings.mMinLength;
 		_maxLength = settings.mMaxLength;
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mBodyPoint1);
@@ -149,7 +149,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Pulley;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Pulley;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -254,7 +254,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	{
 		PulleyConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mBodyPoint1 = (RVec3)_localSpacePosition1;
 		settings.mFixedPoint1 = _fixedPosition1;
 		settings.mBodyPoint2 = (RVec3)_localSpacePosition2;

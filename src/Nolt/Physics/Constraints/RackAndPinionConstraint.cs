@@ -39,7 +39,7 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 (pinion) constraint reference frame (space determined by mSpace).
@@ -86,7 +86,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 		_localSpaceSliderAxis = settings.mSliderAxis;
 		_ratio = settings.mRatio;
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpaceHingeAxis = body1.GetInverseCenterOfMassTransform().Multiply3x3(_localSpaceHingeAxis).Normalized();
@@ -95,7 +95,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.RackAndPinion;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.RackAndPinion;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -124,7 +124,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 			return false;
 
 		float rotation;
-		if (_pinionConstraint.GetSubType() == EConstraintSubType.Hinge)
+		if (_pinionConstraint.GetSubType() == ConstraintSubType.Hinge)
 		{
 			rotation = ((HingeConstraint)_pinionConstraint).GetCurrentAngle();
 		}
@@ -135,7 +135,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 		}
 
 		float translation;
-		if (_rackConstraint.GetSubType() == EConstraintSubType.Slider)
+		if (_rackConstraint.GetSubType() == ConstraintSubType.Slider)
 		{
 			translation = ((SliderConstraint)_rackConstraint).GetCurrentPosition();
 		}
@@ -186,7 +186,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	{
 		RackAndPinionConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mHingeAxis = _localSpaceHingeAxis;
 		settings.mSliderAxis = _localSpaceSliderAxis;
 		settings.mRatio = _ratio;

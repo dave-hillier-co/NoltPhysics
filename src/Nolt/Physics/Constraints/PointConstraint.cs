@@ -28,7 +28,7 @@ public sealed class PointConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint position (space determined by mSpace).
@@ -65,7 +65,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public PointConstraint(Body body1, Body body2, PointConstraintSettings settings) :
 		base(body1, body2, settings)
 	{
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
@@ -79,7 +79,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 	}
 
 	// Generic interface of a constraint
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Point;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Point;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -134,7 +134,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 	{
 		PointConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)_localSpacePosition1;
 		settings.mPoint2 = (RVec3)_localSpacePosition2;
 		return settings;
@@ -143,9 +143,9 @@ public sealed class PointConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the attachment point for body 1
 	/// </summary>
-	public void SetPoint1(EConstraintSpace space, RVec3Arg point1)
+	public void SetPoint1(ConstraintSpace space, RVec3Arg point1)
 	{
-		if (space == EConstraintSpace.WorldSpace)
+		if (space == ConstraintSpace.WorldSpace)
 			_localSpacePosition1 = (Vec3)(mBody1.GetInverseCenterOfMassTransform() * point1);
 		else
 			_localSpacePosition1 = (Vec3)point1;
@@ -154,9 +154,9 @@ public sealed class PointConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the attachment point for body 2
 	/// </summary>
-	public void SetPoint2(EConstraintSpace space, RVec3Arg point2)
+	public void SetPoint2(ConstraintSpace space, RVec3Arg point2)
 	{
-		if (space == EConstraintSpace.WorldSpace)
+		if (space == ConstraintSpace.WorldSpace)
 			_localSpacePosition2 = (Vec3)(mBody2.GetInverseCenterOfMassTransform() * point2);
 		else
 			_localSpacePosition2 = (Vec3)point2;

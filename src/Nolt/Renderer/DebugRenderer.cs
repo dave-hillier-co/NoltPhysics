@@ -272,7 +272,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Enum that determines if a shadow should be cast or not
 	/// </summary>
-	public enum ECastShadow
+	public enum CastShadow
 	{
 		/// <summary>
 		/// This shape should cast a shadow
@@ -287,7 +287,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Determines how triangles are drawn
 	/// </summary>
-	public enum EDrawMode
+	public enum DrawMode
 	{
 		/// <summary>
 		/// Draw as a solid shape
@@ -302,45 +302,45 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Draw a single back face culled triangle
 	/// </summary>
-	public abstract void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow = ECastShadow.Off);
+	public abstract void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow = CastShadow.Off);
 
 	/// <summary>
 	/// Draw a box
 	/// </summary>
-	public void DrawBox(in AABox box, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawBox(in AABox box, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		RMat44 m = RMat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation((RVec3)box.GetCenter());
-		DrawGeometry(m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(m, color, _box, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
-	public void DrawBox(RMat44Arg matrix, in AABox box, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawBox(RMat44Arg matrix, in AABox box, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 m = Mat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation(box.GetCenter());
-		DrawGeometry(matrix * m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * m, color, _box, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
 	/// Draw a sphere
 	/// </summary>
-	public void DrawSphere(RVec3Arg center, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawSphere(RVec3Arg center, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		RMat44 matrix = RMat44.Translation(center) * Mat44.Scale(radius);
 
 		DrawUnitSphere(matrix, color, castShadow, drawMode);
 	}
 
-	public void DrawUnitSphere(RMat44Arg matrix, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawUnitSphere(RMat44Arg matrix, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
-		DrawGeometry(matrix, color, _sphere, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix, color, _sphere, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
 	/// Draw a capsule with one half sphere at (0, -inHalfHeightOfCylinder, 0) and the other half sphere at (0, inHalfHeightOfCylinder, 0) and radius inRadius.
 	/// The capsule will be transformed by inMatrix.
 	/// </summary>
-	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 scaleMatrix = Mat44.Scale(radius);
 
@@ -352,26 +352,26 @@ public abstract class DebugRenderer : IDisposable
 
 		// Draw bottom half sphere
 		RMat44 bottomMatrix = matrix * Mat44.Translation(new Vec3(0, -halfHeightOfCylinder, 0)) * scaleMatrix;
-		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, _capsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, _capsuleBottom, CullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw top half sphere
 		RMat44 topMatrix = matrix * Mat44.Translation(new Vec3(0, halfHeightOfCylinder, 0)) * scaleMatrix;
-		DrawGeometry(topMatrix, worldBounds, radiusSq, color, _capsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(topMatrix, worldBounds, radiusSq, color, _capsuleTop, CullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw middle part
-		DrawGeometry(matrix * Mat44.Scale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, _capsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, _capsuleMid, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
 	/// Draw a cylinder with top (0, inHalfHeight, 0) and bottom (0, -inHalfHeight, 0) and radius inRadius.
 	/// The cylinder will be transformed by inMatrix
 	/// </summary>
-	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		Mat44 localTransform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
 		RMat44 transform = matrix * localTransform;
 
-		DrawGeometry(transform, _cylinder.mBounds.Transformed(transform), Square(radius), color, _cylinder, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(transform, _cylinder.mBounds.Transformed(transform), Square(radius), color, _cylinder, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -385,7 +385,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawOpenCone(RVec3Arg top, Vec3Arg inAxis, Vec3Arg perpendicular, float halfAngle, float length, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawOpenCone(RVec3Arg top, Vec3Arg inAxis, Vec3Arg perpendicular, float halfAngle, float length, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		JPH.Assert(inAxis.IsNormalized(1.0e-4f));
 		JPH.Assert(perpendicular.IsNormalized(1.0e-4f));
@@ -398,7 +398,7 @@ public abstract class DebugRenderer : IDisposable
 			Vec3 perp1 = scale * perpendicular;
 			Vec3 perp2 = scale * inAxis.Cross(perpendicular);
 			RMat44 transform = new RMat44(new Vec4(perp1, 0), new Vec4(axis, 0), new Vec4(perp2, 0), top);
-			DrawGeometry(transform, color, _openCone, ECullMode.Off, castShadow, drawMode);
+			DrawGeometry(transform, color, _openCone, CullMode.Off, castShadow, drawMode);
 		}
 	}
 
@@ -412,7 +412,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawSwingConeLimits(RMat44Arg matrix, float swingYHalfAngle, float swingZHalfAngle, float edgeLength, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawSwingConeLimits(RMat44Arg matrix, float swingYHalfAngle, float swingZHalfAngle, float edgeLength, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
 		JPH.Assert(swingYHalfAngle >= 0.0f && swingYHalfAngle <= JPH_PI);
@@ -491,7 +491,7 @@ public abstract class DebugRenderer : IDisposable
 			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
-		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, CullMode.Off, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -506,7 +506,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawSwingPyramidLimits(RMat44Arg matrix, float minSwingYAngle, float maxSwingYAngle, float minSwingZAngle, float maxSwingZAngle, float edgeLength, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawSwingPyramidLimits(RMat44Arg matrix, float minSwingYAngle, float maxSwingYAngle, float minSwingZAngle, float maxSwingZAngle, float edgeLength, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
 		JPH.Assert(minSwingYAngle <= maxSwingYAngle && minSwingZAngle <= maxSwingZAngle);
@@ -552,7 +552,7 @@ public abstract class DebugRenderer : IDisposable
 			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
-		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.Scale(edgeLength), color, geometry, CullMode.Off, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -567,7 +567,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawPie(RVec3Arg inCenter, float radius, Vec3Arg inNormal, Vec3Arg axis, float minAngle, float maxAngle, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawPie(RVec3Arg inCenter, float radius, Vec3Arg inNormal, Vec3Arg axis, float minAngle, float maxAngle, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		if (minAngle >= maxAngle)
 			return;
@@ -633,7 +633,7 @@ public abstract class DebugRenderer : IDisposable
 		// Construct matrix that transforms pie into world space
 		RMat44 matrix = new RMat44(new Vec4(radius * axis, 0), new Vec4(radius * inNormal, 0), new Vec4(radius * inNormal.Cross(axis), 0), inCenter) * Mat44.RotationY(-minAngle);
 
-		DrawGeometry(matrix, color, geometry, ECullMode.Off, castShadow, drawMode);
+		DrawGeometry(matrix, color, geometry, CullMode.Off, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -647,7 +647,7 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, ColorArg color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		TaperedCylinder taperedCylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
 
@@ -667,7 +667,7 @@ public abstract class DebugRenderer : IDisposable
 				geometry.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), mDistance = s_lodDistanceForLevel[s_maxLevel - level] });
 		}
 
-		DrawGeometry(matrix, color, geometry, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix, color, geometry, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -928,7 +928,7 @@ public abstract class DebugRenderer : IDisposable
 	/// <summary>
 	/// Determines which polygons are culled
 	/// </summary>
-	public enum ECullMode
+	public enum CullMode
 	{
 		/// <summary>
 		/// Don't draw backfacing polygons
@@ -955,8 +955,8 @@ public abstract class DebugRenderer : IDisposable
 	/// @param inCastShadow determines if this geometry should cast a shadow or not.
 	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
-	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode = ECullMode.CullBackFace, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid);
-	public void DrawGeometry(RMat44Arg modelMatrix, ColorArg modelColor, Geometry geometry, ECullMode cullMode = ECullMode.CullBackFace, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
+	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid);
+	public void DrawGeometry(RMat44Arg modelMatrix, ColorArg modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		DrawGeometry(modelMatrix, geometry.mBounds.Transformed(modelMatrix),
 			// max(max(x, y), z) expanded as (a < b ? b : a) at each level

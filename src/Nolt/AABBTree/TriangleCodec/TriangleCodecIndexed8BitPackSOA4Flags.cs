@@ -34,38 +34,38 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	public const bool ChangesOffsetOnPack = false;
 
 	/// <summary>Amount of bits per component</summary>
-	public enum EComponentData : uint32
+	public enum ComponentData : uint32
 	{
 		COMPONENT_BITS = 21,
 		COMPONENT_MASK = (1 << (int)COMPONENT_BITS) - 1,
 	}
 
-	public const int COMPONENT_BITS = (int)EComponentData.COMPONENT_BITS;
-	public const int COMPONENT_MASK = (int)EComponentData.COMPONENT_MASK;
+	public const int COMPONENT_BITS = (int)ComponentData.COMPONENT_BITS;
+	public const int COMPONENT_MASK = (int)ComponentData.COMPONENT_MASK;
 
 	/// <summary>Packed X and Y coordinate</summary>
-	public enum EVertexXY : uint32
+	public enum VertexXY : uint32
 	{
 		COMPONENT_X = 0,
 		COMPONENT_Y1 = COMPONENT_BITS,
 		COMPONENT_Y1_BITS = 32 - COMPONENT_BITS,
 	}
 
-	public const int COMPONENT_X = (int)EVertexXY.COMPONENT_X;
-	public const int COMPONENT_Y1 = (int)EVertexXY.COMPONENT_Y1;
-	public const int COMPONENT_Y1_BITS = (int)EVertexXY.COMPONENT_Y1_BITS;
+	public const int COMPONENT_X = (int)VertexXY.COMPONENT_X;
+	public const int COMPONENT_Y1 = (int)VertexXY.COMPONENT_Y1;
+	public const int COMPONENT_Y1_BITS = (int)VertexXY.COMPONENT_Y1_BITS;
 
 	/// <summary>Packed Z and Y coordinate</summary>
-	public enum EVertexZY : uint32
+	public enum VertexZY : uint32
 	{
 		COMPONENT_Z = 0,
 		COMPONENT_Y2 = COMPONENT_BITS,
 		COMPONENT_Y2_BITS = 31 - COMPONENT_BITS,
 	}
 
-	public const int COMPONENT_Z = (int)EVertexZY.COMPONENT_Z;
-	public const int COMPONENT_Y2 = (int)EVertexZY.COMPONENT_Y2;
-	public const int COMPONENT_Y2_BITS = (int)EVertexZY.COMPONENT_Y2_BITS;
+	public const int COMPONENT_Z = (int)VertexZY.COMPONENT_Z;
+	public const int COMPONENT_Y2 = (int)VertexZY.COMPONENT_Y2;
+	public const int COMPONENT_Y2_BITS = (int)VertexZY.COMPONENT_Y2_BITS;
 
 	/// <summary>A single packed vertex</summary>
 	public struct VertexData
@@ -98,7 +98,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 	// static_assert(sizeof(TriangleBlock) == 16, "Compiler added padding");
 
-	public enum ETriangleBlockHeaderFlags : uint32
+	public enum TriangleBlockHeaderFlags : uint32
 	{
 		/// <summary>Offset from current block to start of vertices in bytes</summary>
 		OFFSET_TO_VERTICES_BITS = 29,
@@ -111,12 +111,12 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		OFFSET_TO_USERDATA_MASK = (1 << (int)OFFSET_TO_USERDATA_BITS) - 1,
 	}
 
-	public const int OFFSET_TO_VERTICES_BITS = (int)ETriangleBlockHeaderFlags.OFFSET_TO_VERTICES_BITS;
-	public const int OFFSET_TO_VERTICES_MASK = (int)ETriangleBlockHeaderFlags.OFFSET_TO_VERTICES_MASK;
-	public const int OFFSET_NON_SIGNIFICANT_BITS = (int)ETriangleBlockHeaderFlags.OFFSET_NON_SIGNIFICANT_BITS;
-	public const int OFFSET_NON_SIGNIFICANT_MASK = (int)ETriangleBlockHeaderFlags.OFFSET_NON_SIGNIFICANT_MASK;
-	public const int OFFSET_TO_USERDATA_BITS = (int)ETriangleBlockHeaderFlags.OFFSET_TO_USERDATA_BITS;
-	public const int OFFSET_TO_USERDATA_MASK = (int)ETriangleBlockHeaderFlags.OFFSET_TO_USERDATA_MASK;
+	public const int OFFSET_TO_VERTICES_BITS = (int)TriangleBlockHeaderFlags.OFFSET_TO_VERTICES_BITS;
+	public const int OFFSET_TO_VERTICES_MASK = (int)TriangleBlockHeaderFlags.OFFSET_TO_VERTICES_MASK;
+	public const int OFFSET_NON_SIGNIFICANT_BITS = (int)TriangleBlockHeaderFlags.OFFSET_NON_SIGNIFICANT_BITS;
+	public const int OFFSET_NON_SIGNIFICANT_MASK = (int)TriangleBlockHeaderFlags.OFFSET_NON_SIGNIFICANT_MASK;
+	public const int OFFSET_TO_USERDATA_BITS = (int)TriangleBlockHeaderFlags.OFFSET_TO_USERDATA_BITS;
+	public const int OFFSET_TO_USERDATA_MASK = (int)TriangleBlockHeaderFlags.OFFSET_TO_USERDATA_MASK;
 
 	/// <summary>A triangle header, will be followed by one or more TriangleBlocks</summary>
 	public struct TriangleBlockHeader

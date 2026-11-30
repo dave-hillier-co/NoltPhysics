@@ -44,7 +44,7 @@ public class ShapeFilterTests
 
 			// Platform
 			BodyInterface bi = c.GetBodyInterface();
-			shapeFilter.mPlatformID = bi.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(10, 0.5f, 10)), new RVec3(0, 3.5f, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);
+			shapeFilter.mPlatformID = bi.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(10, 0.5f, 10)), new RVec3(0, 3.5f, 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
 
 			// Compound shape that starts above platform
 			Shape sphere = new SphereShape(0.5f);
@@ -54,14 +54,14 @@ public class ShapeFilterTests
 			compoundSettings.AddShape(new Vec3(0, -2, 0), Quat.Identity(), sphere);
 			compoundSettings.AddShape(new Vec3(0, 2, 0), Quat.Identity(), sphere2);
 			StaticCompoundShape compound = (StaticCompoundShape)compoundSettings.Create().Get();
-			BodyCreationSettings bcs = new(compound, new RVec3(0, 7, 0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
+			BodyCreationSettings bcs = new(compound, new RVec3(0, 7, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
 			if (q == 1)
 			{
 				// For the 2nd iteration activate CCD
-				bcs.mMotionQuality = EMotionQuality.LinearCast;
+				bcs.mMotionQuality = MotionQuality.LinearCast;
 				bcs.mLinearVelocity = new Vec3(0, -50, 0);
 			}
-			shapeFilter.mCompoundID = bi.CreateAndAddBody(bcs, EActivation.Activate);
+			shapeFilter.mCompoundID = bi.CreateAndAddBody(bcs, Activation.Activate);
 
 			// Get sub shape IDs
 			SubShapeID sphereId = compound.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID();

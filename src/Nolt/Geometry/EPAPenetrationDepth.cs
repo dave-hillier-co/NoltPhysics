@@ -114,7 +114,7 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// Return code for GetPenetrationDepthStepGJK
 	/// </summary>
-	public enum EStatus
+	public enum Status
 	{
 		/// <summary>
 		/// Returned if the objects don't collide, in this case outPointA/outPointB are invalid
@@ -143,7 +143,7 @@ public struct EPAPenetrationDepth
 	/// @param outPointB Position on B that has the least amount of penetration.
 	/// Use |outPointB - outPointA| to get the distance of penetration.
 	/// </summary>
-	public EStatus GetPenetrationDepthStepGJK<AE, BE>(ref AE aExcludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
+	public Status GetPenetrationDepthStepGJK<AE, BE>(ref AE aExcludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AE : ISupport, allows ref struct
 		where BE : ISupport, allows ref struct
 	{
@@ -168,7 +168,7 @@ public struct EPAPenetrationDepth
 		if (closestPointsDistSq > combinedRadiusSq)
 		{
 			// No collision
-			return EStatus.NotColliding;
+			return Status.NotColliding;
 		}
 		if (closestPointsDistSq > 0.0f)
 		{
@@ -176,14 +176,14 @@ public struct EPAPenetrationDepth
 			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
 			pointA += v * (convexRadiusA / vLen);
 			pointB -= v * (convexRadiusB / vLen);
-			return EStatus.Colliding;
+			return Status.Colliding;
 		}
 
-		return EStatus.Indeterminate;
+		return Status.Indeterminate;
 	}
 
 	// Port: GetPenetrationDepthStepGJK for a ConvexShape.Support vs a triangle, calling the GJK GetClosestPoints specialised for them
-	public EStatus GetPenetrationDepthStepGJK(ConvexShape.Support aExcludingConvexRadius, float convexRadiusA, ref TriangleConvexSupport bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
+	public Status GetPenetrationDepthStepGJK(ConvexShape.Support aExcludingConvexRadius, float convexRadiusA, ref TriangleConvexSupport bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 	{
 		pointA = default;
 		pointB = default;
@@ -206,7 +206,7 @@ public struct EPAPenetrationDepth
 		if (closestPointsDistSq > combinedRadiusSq)
 		{
 			// No collision
-			return EStatus.NotColliding;
+			return Status.NotColliding;
 		}
 		if (closestPointsDistSq > 0.0f)
 		{
@@ -214,10 +214,10 @@ public struct EPAPenetrationDepth
 			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
 			pointA += v * (convexRadiusA / vLen);
 			pointB -= v * (convexRadiusB / vLen);
-			return EStatus.Colliding;
+			return Status.Colliding;
 		}
 
-		return EStatus.Indeterminate;
+		return Status.Indeterminate;
 	}
 
 	/// <summary>
@@ -534,13 +534,13 @@ public struct EPAPenetrationDepth
 		// Check result of collision detection
 		switch (GetPenetrationDepthStepGJK(ref aExcludingConvexRadius, convexRadiusA, ref bExcludingConvexRadius, convexRadiusB, collisionToleranceSq, ref v, out pointA, out pointB))
 		{
-		case EPAPenetrationDepth.EStatus.Colliding:
+		case EPAPenetrationDepth.Status.Colliding:
 			return true;
 
-		case EPAPenetrationDepth.EStatus.NotColliding:
+		case EPAPenetrationDepth.Status.NotColliding:
 			return false;
 
-		case EPAPenetrationDepth.EStatus.Indeterminate:
+		case EPAPenetrationDepth.Status.Indeterminate:
 			return GetPenetrationDepthStepEPA(ref aIncludingConvexRadius, ref bIncludingConvexRadius, penetrationTolerance, out v, out pointA, out pointB);
 		}
 

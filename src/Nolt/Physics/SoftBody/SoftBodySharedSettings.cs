@@ -39,7 +39,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Which type of bend constraint should be created
 	/// </summary>
-	public enum EBendType
+	public enum BendType
 	{
 		/// <summary>
 		/// No bend constraints will be created
@@ -58,7 +58,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// The type of long range attachment constraint to create
 	/// </summary>
-	public enum ELRAType
+	public enum LRAType
 	{
 		/// <summary>
 		/// Don't create a LRA constraint
@@ -88,7 +88,7 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public VertexAttributes(float compliance, float shearCompliance, float bendCompliance, ELRAType lraType = ELRAType.None, float lraMaxDistanceMultiplier = 1.0f)
+		public VertexAttributes(float compliance, float shearCompliance, float bendCompliance, LRAType lraType = LRAType.None, float lraMaxDistanceMultiplier = 1.0f)
 		{
 			mCompliance = compliance;
 			mShearCompliance = shearCompliance;
@@ -112,7 +112,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// The type of long range attachment constraint to create.
 		/// </summary>
-		public ELRAType mLRAType = ELRAType.None;
+		public LRAType mLRAType = LRAType.None;
 		/// <summary>
 		/// Multiplier for the max distance of the LRA constraint, e.g. 1.01 means the max distance is 1% longer than the calculated distance in the rest pose.
 		/// </summary>
@@ -128,9 +128,9 @@ public class SoftBodySharedSettings
 	/// @param inBendType The type of bend constraint to create
 	/// @param inAngleTolerance Shear edges are created when two connected triangles form a quad (are roughly in the same plane and form a square with roughly 90 degree angles). This defines the tolerance (in radians).
 	/// </summary>
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes) => CreateConstraints(vertexAttributes, EBendType.Distance, DegreesToRadians(8.0f));
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes) => CreateConstraints(vertexAttributes, BendType.Distance, DegreesToRadians(8.0f));
 
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, EBendType bendType) => CreateConstraints(vertexAttributes, bendType, DegreesToRadians(8.0f));
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, BendType bendType) => CreateConstraints(vertexAttributes, bendType, DegreesToRadians(8.0f));
 
 	private struct CreateConstraints_EdgeHelper
 	{
@@ -144,7 +144,7 @@ public class SoftBodySharedSettings
 		public uint32 mEdgeIdx;
 	}
 
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, EBendType bendType, float angleTolerance)
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, BendType bendType, float angleTolerance)
 	{
 		// Create list of all edges
 		List<CreateConstraints_EdgeHelper> edges = new();
@@ -242,18 +242,18 @@ public class SoftBodySharedSettings
 					// Bend constraint
 					switch (bendType)
 					{
-					case EBendType.None:
+					case BendType.None:
 						// Do nothing
 						break;
 
-					case EBendType.Distance:
+					case BendType.Distance:
 						// Create an edge constraint to represent the bend constraint
 						// Use the bend compliance of the shared edge
 						if (!isShear)
 							addEdge(vopposite0, vopposite1, a0.mBendCompliance, a1.mBendCompliance);
 						break;
 
-					case EBendType.Dihedral:
+					case BendType.Dihedral:
 						// Test if both opposite vertices are free to move
 						if ((mVertices[(int)vopposite0].mInvMass > 0.0f || mVertices[(int)vopposite1].mInvMass > 0.0f)
 							&& a0.mBendCompliance < FLT_MAX && a1.mBendCompliance < FLT_MAX)
@@ -284,7 +284,7 @@ public class SoftBodySharedSettings
 		// Check if any vertices have LRA constraints
 		bool hasLraConstraints = false;
 		for (int vaIdx = 0; vaIdx < vertexAttributes.Length; ++vaIdx)
-			if (vertexAttributes[vaIdx].mLRAType != ELRAType.None)
+			if (vertexAttributes[vaIdx].mLRAType != LRAType.None)
 			{
 				hasLraConstraints = true;
 				break;
@@ -306,14 +306,14 @@ public class SoftBodySharedSettings
 						VertexAttributes va = attr(vertexAttributes, v);
 						switch (va.mLRAType)
 						{
-						case ELRAType.None:
+						case LRAType.None:
 							break;
 
-						case ELRAType.EuclideanDistance:
+						case LRAType.EuclideanDistance:
 							mLRAConstraints.Add(new LRA(closest, v, va.mLRAMaxDistanceMultiplier * (new Vec3(mVertices[(int)closest].mPosition) - new Vec3(mVertices[(int)v].mPosition)).Length()));
 							break;
 
-						case ELRAType.GeodesicDistance:
+						case LRAType.GeodesicDistance:
 							mLRAConstraints.Add(new LRA(closest, v, va.mLRAMaxDistanceMultiplier * _closestKinematic[(int)v].mDistance));
 							break;
 						}

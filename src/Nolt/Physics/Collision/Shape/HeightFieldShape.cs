@@ -292,7 +292,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public HeightFieldShape() : base(EShapeType.HeightField, EShapeSubType.HeightField) { }
+	public HeightFieldShape() : base(ShapeType.HeightField, ShapeSubType.HeightField) { }
 
 	// Temporary data structure used during creating of a hierarchy of grids
 	private struct HeightFieldShape_Range
@@ -301,7 +301,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public uint16 mMax;
 	}
 
-	public HeightFieldShape(HeightFieldShapeSettings settings, ref Result<Shape> result) : base(EShapeType.HeightField, EShapeSubType.HeightField, settings, out result)
+	public HeightFieldShape(HeightFieldShapeSettings settings, ref Result<Shape> result) : base(ShapeType.HeightField, ShapeSubType.HeightField, settings, out result)
 	{
 		_offset = settings.mOffset;
 		_scale = settings.mScale;
@@ -963,14 +963,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		RMat44 transform = centerOfMassTransform.PreScaled(scale);
 
 		// Test if the shape is scaled inside out
-		DebugRenderer.ECullMode cullMode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.ECullMode.CullFrontFace : DebugRenderer.ECullMode.CullBackFace;
+		DebugRenderer.CullMode cullMode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.CullMode.CullFrontFace : DebugRenderer.CullMode.CullBackFace;
 
 		// Determine the draw mode
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 
 		// Draw the geometry
 		foreach (DebugRenderer.Geometry b in _geometry)
-			renderer.DrawGeometry(transform, inColor, b, cullMode, DebugRenderer.ECastShadow.On, drawMode);
+			renderer.DrawGeometry(transform, inColor, b, cullMode, DebugRenderer.CastShadow.On, drawMode);
 
 		if (DrawTriangleOutlines)
 		{
@@ -1079,7 +1079,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public readonly void VisitTriangle(uint x, uint y, uint triangle, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2)
 		{
 			// Back facing check
-			if (mBackFaceMode == EBackFaceMode.IgnoreBackFaces && (v2 - v0).Cross(v1 - v0).Dot(mRayDirection) < 0)
+			if (mBackFaceMode == BackFaceMode.IgnoreBackFaces && (v2 - v0).Cross(v1 - v0).Dot(mRayDirection) < 0)
 				return;
 
 			// Check the triangle
@@ -1098,7 +1098,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public Vec3 mRayOrigin;
 		public Vec3 mRayDirection;
 		public RayInvDirection mRayInvDirection;
-		public EBackFaceMode mBackFaceMode;
+		public BackFaceMode mBackFaceMode;
 		public HeightFieldShape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
 		[System.Runtime.CompilerServices.InlineArray(StackSize)]
@@ -2048,7 +2048,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	internal static int ObjectSizeEstimate()
 	{
 		return 2 * IntPtr.Size
-			+ sizeof(uint64) + sizeof(EShapeType) + sizeof(EShapeSubType)
+			+ sizeof(uint64) + sizeof(ShapeType) + sizeof(ShapeSubType)
 			+ 2 * sizeof(Vec3)
 			+ 5 * sizeof(uint32)
 			+ sizeof(uint8)
@@ -2069,22 +2069,22 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.HeightField);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.HeightField);
 		f.mConstruct = () => new HeightFieldShape();
 		f.mColor = Color.Purple;
 
-		foreach (EShapeSubType s in ConvexSubShapeTypes)
+		foreach (ShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.HeightField, &CollideConvexVsHeightField);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.HeightField, &CastConvexVsHeightField);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.HeightField, &CollideConvexVsHeightField);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.HeightField, &CastConvexVsHeightField);
 
-			CollisionDispatch.RegisterCastShape(EShapeSubType.HeightField, s, &CollisionDispatch.ReversedCastShape);
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.HeightField, s, &CollisionDispatch.ReversedCollideShape);
+			CollisionDispatch.RegisterCastShape(ShapeSubType.HeightField, s, &CollisionDispatch.ReversedCastShape);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.HeightField, s, &CollisionDispatch.ReversedCollideShape);
 		}
 
 		// Specialized collision functions
-		CollisionDispatch.RegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.HeightField, &CollideSphereVsHeightField);
-		CollisionDispatch.RegisterCastShape(EShapeSubType.Sphere, EShapeSubType.HeightField, &CastSphereVsHeightField);
+		CollisionDispatch.RegisterCollideShape(ShapeSubType.Sphere, ShapeSubType.HeightField, &CollideSphereVsHeightField);
+		CollisionDispatch.RegisterCastShape(ShapeSubType.Sphere, ShapeSubType.HeightField, &CastSphereVsHeightField);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -3028,7 +3028,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-			if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (mCollideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Get bounding box for triangle
@@ -3058,19 +3058,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			Vec3 penetrationAxis = triangleDegenerate ? Vec3.AxisY() : -triangleNormal;
 			Vec3 point1, point2;
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth penDepth); penDepth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
-			EPAPenetrationDepth.EStatus status;
+			EPAPenetrationDepth.Status status;
 
 			// Get the support function
-			_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
+			_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 			// Perform GJK step
 			float maxSeparationDistance = mCollideShapeSettings.mMaxSeparationDistance;
 			status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 			// Check result of collision detection
-			if (status == EPAPenetrationDepth.EStatus.NotColliding)
+			if (status == EPAPenetrationDepth.Status.NotColliding)
 				return;
-			else if (status == EPAPenetrationDepth.EStatus.Indeterminate)
+			else if (status == EPAPenetrationDepth.Status.Indeterminate)
 			{
 				// Need to run expensive EPA algorithm
 
@@ -3081,7 +3081,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
 				// Get the support function
-				_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
+				_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
 
 				// Add convex radius
 				AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
@@ -3102,7 +3102,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 			// Check if we have enabled active edge detection
-			if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (mCollideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 			{
@@ -3123,7 +3123,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Gather faces
-			if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (mCollideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
 				_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);
@@ -3262,8 +3262,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void CollideConvexVsHeightField(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
+		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
+		JPH.Assert(inShape2.GetType() == ShapeType.HeightField);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		HeightFieldShape shape2 = JPH.StaticCast<HeightFieldShape>(inShape2);
 
@@ -3349,7 +3349,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-			if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Check if we collide with the sphere
@@ -3372,7 +3372,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Check if we have enabled active edge detection
 			JPH.Assert(closestFeature != 0);
-			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 				&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
@@ -3395,7 +3395,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Gather faces
-			if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// The sphere doesn't have a supporting face
 
@@ -3498,8 +3498,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void CollideSphereVsHeightField(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
-		JPH.Assert(inShape2.GetType() == EShapeType.HeightField);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
+		JPH.Assert(inShape2.GetType() == ShapeType.HeightField);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
 		HeightFieldShape shape2 = JPH.StaticCast<HeightFieldShape>(inShape2);
 
@@ -3531,7 +3531,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			_subShapeIDCreator1 = subShapeIDCreator1;
 			_collector = collector;
 
-			JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
+			JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -3557,7 +3557,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(_shapeCast.mDirection) > 0.0f;
-			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Create triangle support function
@@ -3567,7 +3567,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			if (_support == null)
 			{
 				// Determine if we want to use the actual shape or a shrunken shape with convex radius
-				ConvexShape.ESupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+				ConvexShape.SupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
 
 				// Create support function
 				_support = (JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
@@ -3580,7 +3580,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			if (epa.CastShape(_shapeCast.mCenterOfMassStart, _shapeCast.mDirection, _shapeCastSettings.mCollisionTolerance, _shapeCastSettings.mPenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.mExtraConvexRadius, 0.0f, _shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 			{
 				// Check if we have enabled active edge detection
-				if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+				if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 					&& activeEdges != 0b111
 					&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 				{
@@ -3605,7 +3605,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					return;
 
 				// Gather faces
-				if (_shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+				if (_shapeCastSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 				{
 					// Get supporting face of shape 1
 					Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;
@@ -3709,7 +3709,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastConvexVsHeightField(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.HeightField);
 		HeightFieldShape shape = JPH.StaticCast<HeightFieldShape>(inShape);
 
 		sCastConvexVsHeightField_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
@@ -3752,7 +3752,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			_collector = collector;
 
 			// Cast to sphere shape
-			JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
+			JPH.Assert(shapeCast.mShape.GetSubType() == ShapeSubType.Sphere);
 			SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.mShape);
 
 			// Scale the radius
@@ -3787,7 +3787,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			// Backface check
 			float normalDotDirection = triangleNormal.Dot(_direction);
 			bool backFacing = normalDotDirection > 0.0f;
-			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
@@ -3922,7 +3922,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// Check if we have enabled active edge detection
 			Vec3 contact_normal = contactNormal;
-			if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
@@ -4038,7 +4038,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastSphereVsHeightField(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.HeightField);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.HeightField);
 		HeightFieldShape shape = JPH.StaticCast<HeightFieldShape>(inShape);
 
 		sCastSphereVsHeightField_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);

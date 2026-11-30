@@ -179,7 +179,7 @@ public class GJKTests
 	{
 		SphereShape sphereShape = new(1.1f);
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = sphereShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = sphereShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 		TestRay<ConvexShape.Support, SphereShape>(support, sphereShape, (SphereShape sphere, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RaySphere(rayOrigin, rayDirection, Vec3.Zero(), sphere.GetRadius()));
 	}
 
@@ -198,7 +198,7 @@ public class GJKTests
 	{
 		BoxShape boxShape = new(new Vec3(0.9f, 1.0f, 1.1f), 0.0f);
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = boxShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = boxShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 		TestRay<ConvexShape.Support, BoxShape>(support, boxShape, (BoxShape box, Vec3Arg rayOrigin, Vec3Arg rayDirection) => {
 			float fraction = RayAABox(rayOrigin, new RayInvDirection(rayDirection), -box.GetHalfExtent(), box.GetHalfExtent());
 			return (fraction < 0.0f ? 0.0f : fraction);
@@ -210,7 +210,7 @@ public class GJKTests
 	{
 		CapsuleShape capsuleShape = new(1.1f, 0.6f);
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = capsuleShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = capsuleShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 		TestRay<ConvexShape.Support, CapsuleShape>(support, capsuleShape, (CapsuleShape capsule, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RayCapsule(rayOrigin, rayDirection, capsule.GetHalfHeightOfCylinder(), capsule.GetRadius()));
 	}
 
@@ -219,7 +219,7 @@ public class GJKTests
 	{
 		CylinderShape cylinderShape = new(1.5f, 0.6f, 0.0f);
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = cylinderShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = cylinderShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 		TestRay<ConvexShape.Support, CylinderShape>(support, cylinderShape, (CylinderShape cylinder, Vec3Arg rayOrigin, Vec3Arg rayDirection) => RayCylinder(rayOrigin, rayDirection, cylinder.GetHalfHeight(), cylinder.GetRadius()));
 	}
 

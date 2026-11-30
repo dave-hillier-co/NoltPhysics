@@ -141,17 +141,17 @@ public struct RayCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
+	public void SetBackFaceMode(BackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
 
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report back facing hits for triangle based shapes, e.g. MeshShape/HeightFieldShape?)
 	/// </summary>
-	public EBackFaceMode mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
+	public BackFaceMode mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// How backfacing convex objects should be treated (should we report back facing hits for convex shapes?)
 	/// </summary>
-	public EBackFaceMode mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+	public BackFaceMode mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// If convex shapes should be treated as solid. When true, a ray starting inside a convex shape will generate a hit at fraction 0.

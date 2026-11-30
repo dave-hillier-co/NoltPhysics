@@ -14,7 +14,7 @@ namespace Nolt;
 /// <summary>
 /// Data type
 /// </summary>
-public enum EOSDataType
+public enum OSDataType
 {
 	/// Control codes
 	Declare,																		///< Used to declare the attributes of a new object type
@@ -81,9 +81,9 @@ public sealed class SerializableAttribute
 		_field = field;
 		_name = field.Name;
 		FieldInfo marked = field.Member ?? field.Field;
-		EOSClassMode mode = marked.GetCustomAttribute<SerializePointerAttribute>(false) != null ? EOSClassMode.Pointer
-			: marked.GetCustomAttribute<SerializeInstanceAttribute>(false) != null ? EOSClassMode.Instance
-			: EOSClassMode.Reference;
+		OSClassMode mode = marked.GetCustomAttribute<SerializePointerAttribute>(false) != null ? OSClassMode.Pointer
+			: marked.GetCustomAttribute<SerializeInstanceAttribute>(false) != null ? OSClassMode.Instance
+			: OSClassMode.Reference;
 		_type = OSType.Get(field.FieldType, mode);
 	}
 
@@ -106,7 +106,7 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// Check if this attribute is of a specific type
 	/// </summary>
-	public bool IsType(int arrayDepth, EOSDataType dataType, string className) => _type.IsType(arrayDepth, dataType, className);
+	public bool IsType(int arrayDepth, OSDataType dataType, string className) => _type.IsType(arrayDepth, dataType, className);
 
 	/// <summary>
 	/// Read the data for this attribute into attribute containing class inObject (a class instance, or a boxed struct that is modified in place)

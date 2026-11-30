@@ -44,9 +44,9 @@ public sealed class TriangleShapeSettings : ConvexShapeSettings
 public sealed class TriangleShape : ConvexShape
 {
 	/// Constructor
-	public TriangleShape() : base(EShapeSubType.Triangle) { }
+	public TriangleShape() : base(ShapeSubType.Triangle) { }
 
-	public TriangleShape(TriangleShapeSettings settings, out Result<Shape> result) : base(EShapeSubType.Triangle, settings, out result)
+	public TriangleShape(TriangleShapeSettings settings, out Result<Shape> result) : base(ShapeSubType.Triangle, settings, out result)
 	{
 		_v1 = settings.mV1;
 		_v2 = settings.mV2;
@@ -64,7 +64,7 @@ public sealed class TriangleShape : ConvexShape
 
 	/// Create a triangle with points (inV1, inV2, inV3) (counter clockwise) and convex radius inConvexRadius.
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
-	public TriangleShape(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(EShapeSubType.Triangle, material)
+	public TriangleShape(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(ShapeSubType.Triangle, material)
 	{
 		_v1 = v1;
 		_v2 = v2;
@@ -159,20 +159,20 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support? GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Calculate scaled convex radius
 		float convexRadius = MathF.Abs(scale.GetX()) * _convexRadius;
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
+		case SupportMode.IncludeConvexRadius:
 			if (convexRadius > 0.0f)
 				return buffer.Construct<TriangleWithConvex>().Init(scale * _v1, scale * _v2, scale * _v3, convexRadius);
-			goto case ESupportMode.ExcludeConvexRadius;
+			goto case SupportMode.ExcludeConvexRadius;
 
-		case ESupportMode.ExcludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.ExcludeConvexRadius:
+		case SupportMode.Default:
 			return buffer.Construct<TriangleNoConvex>().Init(scale * _v1, scale * _v2, scale * _v3, convexRadius);
 		}
 
@@ -231,7 +231,7 @@ public sealed class TriangleShape : ConvexShape
 			return;
 
 		// Back facing check
-		if (rayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && (_v2 - _v1).Cross(_v3 - _v1).Dot(ray.mDirection) > 0.0f)
+		if (rayCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && (_v2 - _v1).Cross(_v3 - _v1).Dot(ray.mDirection) > 0.0f)
 			return;
 
 		// Test ray against triangle
@@ -338,26 +338,26 @@ public sealed class TriangleShape : ConvexShape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Triangle);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Triangle);
 		f.mConstruct = () => new TriangleShape();
 		f.mColor = Color.Green;
 
-		foreach (EShapeSubType s in ConvexSubShapeTypes)
+		foreach (ShapeSubType s in ConvexSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.Triangle, &CollideConvexVsTriangle);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.Triangle, &CastConvexVsTriangle);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.Triangle, &CollideConvexVsTriangle);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.Triangle, &CastConvexVsTriangle);
 
 			// Avoid registering triangle vs triangle as a reversed test to prevent infinite recursion
-			if (s != EShapeSubType.Triangle)
+			if (s != ShapeSubType.Triangle)
 			{
-				CollisionDispatch.RegisterCollideShape(EShapeSubType.Triangle, s, &CollisionDispatch.ReversedCollideShape);
-				CollisionDispatch.RegisterCastShape(EShapeSubType.Triangle, s, &CollisionDispatch.ReversedCastShape);
+				CollisionDispatch.RegisterCollideShape(ShapeSubType.Triangle, s, &CollisionDispatch.ReversedCollideShape);
+				CollisionDispatch.RegisterCastShape(ShapeSubType.Triangle, s, &CollisionDispatch.ReversedCastShape);
 			}
 		}
 
 		// Specialized collision functions
-		CollisionDispatch.RegisterCollideShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &CollideSphereVsTriangle);
-		CollisionDispatch.RegisterCastShape(EShapeSubType.Sphere, EShapeSubType.Triangle, &CastSphereVsTriangle);
+		CollisionDispatch.RegisterCollideShape(ShapeSubType.Sphere, ShapeSubType.Triangle, &CollideSphereVsTriangle);
+		CollisionDispatch.RegisterCastShape(ShapeSubType.Sphere, ShapeSubType.Triangle, &CastSphereVsTriangle);
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -374,9 +374,9 @@ public sealed class TriangleShape : ConvexShape
 	// Helper functions called by CollisionDispatch
 	private static void CollideConvexVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
+		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.Triangle);
 		TriangleShape shape2 = JPH.StaticCast<TriangleShape>(inShape2);
 
 		CollideConvexVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
@@ -392,9 +392,9 @@ public sealed class TriangleShape : ConvexShape
 
 	private static void CollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.Triangle);
 		TriangleShape shape2 = JPH.StaticCast<TriangleShape>(inShape2);
 
 		CollideSphereVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
@@ -403,7 +403,7 @@ public sealed class TriangleShape : ConvexShape
 
 	private static void CastConvexVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.Triangle);
 		TriangleShape shape = JPH.StaticCast<TriangleShape>(inShape);
 
 		CastConvexVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
@@ -419,7 +419,7 @@ public sealed class TriangleShape : ConvexShape
 
 	private static void CastSphereVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.Triangle);
 		TriangleShape shape = JPH.StaticCast<TriangleShape>(inShape);
 
 		CastSphereVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);

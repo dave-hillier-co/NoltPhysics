@@ -53,11 +53,11 @@ public class RagdollSettings
 			bool hasMassProperties = p.HasMassProperties();
 			visited[(int)v] = !hasMassProperties;
 
-			if (hasMassProperties && p.mOverrideMassProperties != EOverrideMassProperties.MassAndInertiaProvided)
+			if (hasMassProperties && p.mOverrideMassProperties != OverrideMassProperties.MassAndInertiaProvided)
 			{
 				// Mass properties not yet calculated, do it now
 				p.mMassPropertiesOverride = p.GetMassProperties();
-				p.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+				p.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 			}
 		}
 
@@ -254,8 +254,8 @@ public class RagdollSettings
 
 						// Collision settings
 						CollideShapeSettings settings = new();
-						settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-						settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+						settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+						settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 						settings.mMaxSeparationDistance = minSeparationDistance;
 
 						// Only check if one of the two bodies can become dynamic
@@ -665,7 +665,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Add bodies and constraints to the system and optionally activate the bodies
 	/// </summary>
-	public void AddToPhysicsSystem(EActivation activationMode, bool lockBodies = true)
+	public void AddToPhysicsSystem(Activation activationMode, bool lockBodies = true)
 	{
 		// Scope for JPH_STACK_ALLOC
 		{
@@ -777,7 +777,7 @@ public class Ragdoll : IDisposable
 		for (int i = 0; i < (int)_bodyIDs.Count; ++i)
 		{
 			ref readonly Mat44 joint = ref jointMatrices[i];
-			bi.SetPositionAndRotation(_bodyIDs[i], rootOffset + joint.GetTranslation(), joint.GetQuaternion(), EActivation.DontActivate);
+			bi.SetPositionAndRotation(_bodyIDs[i], rootOffset + joint.GetTranslation(), joint.GetQuaternion(), Activation.DontActivate);
 		}
 	}
 
@@ -873,18 +873,18 @@ public class Ragdoll : IDisposable
 
 				// Drive constraint to target
 				TwoBodyConstraint constraint = _constraints[constraintIdx];
-				EConstraintSubType subType = constraint.GetSubType();
-				if (subType == EConstraintSubType.SwingTwist)
+				ConstraintSubType subType = constraint.GetSubType();
+				if (subType == ConstraintSubType.SwingTwist)
 				{
 					SwingTwistConstraint stConstraint = (SwingTwistConstraint)constraint;
-					stConstraint.SetSwingMotorState(EMotorState.Position);
-					stConstraint.SetTwistMotorState(EMotorState.Position);
+					stConstraint.SetSwingMotorState(MotorState.Position);
+					stConstraint.SetTwistMotorState(MotorState.Position);
 					stConstraint.SetTargetOrientationBS(jointState.mRotation);
 				}
-				else if (subType == EConstraintSubType.Hinge)
+				else if (subType == ConstraintSubType.Hinge)
 				{
 					HingeConstraint hConstraint = (HingeConstraint)constraint;
-					hConstraint.SetMotorState(EMotorState.Position);
+					hConstraint.SetMotorState(MotorState.Position);
 					hConstraint.SetTargetOrientationBS(jointState.mRotation);
 				}
 				else
@@ -920,20 +920,20 @@ public class Ragdoll : IDisposable
 
 				// Drive constraint to target
 				TwoBodyConstraint constraint = _constraints[constraintIdx];
-				EConstraintSubType subType = constraint.GetSubType();
-				if (subType == EConstraintSubType.SwingTwist)
+				ConstraintSubType subType = constraint.GetSubType();
+				if (subType == ConstraintSubType.SwingTwist)
 				{
 					SwingTwistConstraint stConstraint = (SwingTwistConstraint)constraint;
-					stConstraint.SetSwingMotorState(EMotorState.PositionAndVelocity);
-					stConstraint.SetTwistMotorState(EMotorState.PositionAndVelocity);
+					stConstraint.SetSwingMotorState(MotorState.PositionAndVelocity);
+					stConstraint.SetTwistMotorState(MotorState.PositionAndVelocity);
 					Quat body1ToBody2 = constraint.GetBody2().GetRotation().Conjugated() * constraint.GetBody1().GetRotation();
 					stConstraint.SetTargetAngularVelocityBS(body1ToBody2 * angularVelocity);
 					stConstraint.SetTargetOrientationBS(jointState.mRotation);
 				}
-				else if (subType == EConstraintSubType.Hinge)
+				else if (subType == ConstraintSubType.Hinge)
 				{
 					HingeConstraint hConstraint = (HingeConstraint)constraint;
-					hConstraint.SetMotorState(EMotorState.PositionAndVelocity);
+					hConstraint.SetMotorState(MotorState.PositionAndVelocity);
 					hConstraint.SetTargetAngularVelocity(hConstraint.GetLocalSpaceHingeAxis1().Dot(angularVelocity));
 					hConstraint.SetTargetOrientationBS(jointState.mRotation);
 				}

@@ -77,7 +77,7 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public StaticCompoundShape() : base(EShapeSubType.StaticCompound) { }
+	public StaticCompoundShape() : base(ShapeSubType.StaticCompound) { }
 
 	/// <summary>
 	/// Hoisted local struct of the constructor: the algorithm is a recursive tree build, but to avoid the call overhead we keep track of a stack
@@ -100,7 +100,7 @@ public class StaticCompoundShape : CompoundShape
 	/// Constructor
 	/// </summary>
 	public unsafe StaticCompoundShape(StaticCompoundShapeSettings settings, TempAllocator tempAllocator, ref Result<Shape> result) :
-		base(EShapeSubType.StaticCompound, settings, out result)
+		base(ShapeSubType.StaticCompound, settings, out result)
 	{
 		// Check that there's at least 1 shape
 		uint numSubshapes = (uint)settings.mSubShapes.Count;
@@ -723,15 +723,15 @@ public class StaticCompoundShape : CompoundShape
 	/// </summary>
 	public static unsafe void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.StaticCompound);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.StaticCompound);
 		f.mConstruct = () => new StaticCompoundShape();
 		f.mColor = Color.Orange;
 
-		foreach (EShapeSubType s in AllSubShapeTypes)
+		foreach (ShapeSubType s in AllSubShapeTypes)
 		{
-			CollisionDispatch.RegisterCollideShape(EShapeSubType.StaticCompound, s, &CollideCompoundVsShape);
-			CollisionDispatch.RegisterCollideShape(s, EShapeSubType.StaticCompound, &CollideShapeVsCompound);
-			CollisionDispatch.RegisterCastShape(s, EShapeSubType.StaticCompound, &CastShapeVsCompound);
+			CollisionDispatch.RegisterCollideShape(ShapeSubType.StaticCompound, s, &CollideCompoundVsShape);
+			CollisionDispatch.RegisterCollideShape(s, ShapeSubType.StaticCompound, &CollideShapeVsCompound);
+			CollisionDispatch.RegisterCastShape(s, ShapeSubType.StaticCompound, &CastShapeVsCompound);
 		}
 	}
 
@@ -1020,7 +1020,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
+		JPH.Assert(inShape1.GetSubType() == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape1 = JPH.StaticCast<StaticCompoundShape>(inShape1);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
@@ -1136,7 +1136,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
+		JPH.Assert(inShape2.GetSubType() == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape2 = JPH.StaticCast<StaticCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
@@ -1267,7 +1267,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
+		JPH.Assert(inShape.GetSubType() == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape = JPH.StaticCast<StaticCompoundShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller

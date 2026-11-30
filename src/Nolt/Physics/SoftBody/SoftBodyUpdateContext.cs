@@ -48,7 +48,7 @@ public class SoftBodyUpdateContext
 	public float mSubStepDeltaTime;
 
 	/// <summary>Describes progress in the current update</summary>
-	public enum EState
+	public enum State
 	{
 		/// <summary>Determine collision planes for vertices in parallel</summary>
 		DetermineCollisionPlanes,
@@ -66,7 +66,7 @@ public class SoftBodyUpdateContext
 	// State of the update
 
 	/// <summary>Current state of the update</summary>
-	public EState mState = EState.DetermineCollisionPlanes;
+	public State mState = State.DetermineCollisionPlanes;
 
 	/// <summary>Next vertex to process for DetermineCollisionPlanes</summary>
 	public uint mNextCollisionVertex = 0;
@@ -95,6 +95,6 @@ public class SoftBodyUpdateContext
 	public Vec3 mDeltaPosition;
 
 	/// <summary>Can the body sleep? Should be applied after the update</summary>
-	public ECanSleep mCanSleep;
+	public CanSleep mCanSleep;
 }
 // @endcond

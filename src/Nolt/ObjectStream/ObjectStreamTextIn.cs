@@ -21,61 +21,61 @@ public class ObjectStreamTextIn : ObjectStreamIn
 	}
 
 	///@name Input type specific operations
-	public override bool ReadDataType(out EOSDataType type)
+	public override bool ReadDataType(out OSDataType type)
 	{
-		type = EOSDataType.Invalid;
+		type = OSDataType.Invalid;
 		string token;
 		if (ReadWord(out token))
 		{
 			token = ToLower(token);
 			if (token == "declare")
-				type = EOSDataType.Declare;
+				type = OSDataType.Declare;
 			else if (token == "object")
-				type = EOSDataType.Object;
+				type = OSDataType.Object;
 			else if (token == "instance")
-				type = EOSDataType.Instance;
+				type = OSDataType.Instance;
 			else if (token == "pointer")
-				type = EOSDataType.Pointer;
+				type = OSDataType.Pointer;
 			else if (token == "array")
-				type = EOSDataType.Array;
+				type = OSDataType.Array;
 			else if (token == "uint8")
-				type = EOSDataType.T_uint8;
+				type = OSDataType.T_uint8;
 			else if (token == "uint16")
-				type = EOSDataType.T_uint16;
+				type = OSDataType.T_uint16;
 			else if (token == "int")
-				type = EOSDataType.T_int;
+				type = OSDataType.T_int;
 			else if (token == "uint32")
-				type = EOSDataType.T_uint32;
+				type = OSDataType.T_uint32;
 			else if (token == "uint64")
-				type = EOSDataType.T_uint64;
+				type = OSDataType.T_uint64;
 			else if (token == "float")
-				type = EOSDataType.T_float;
+				type = OSDataType.T_float;
 			else if (token == "double")
-				type = EOSDataType.T_double;
+				type = OSDataType.T_double;
 			else if (token == "bool")
-				type = EOSDataType.T_bool;
+				type = OSDataType.T_bool;
 			else if (token == "string")
-				type = EOSDataType.T_String;
+				type = OSDataType.T_String;
 			else if (token == "float3")
-				type = EOSDataType.T_Float3;
+				type = OSDataType.T_Float3;
 			else if (token == "float4")
-				type = EOSDataType.T_Float4;
+				type = OSDataType.T_Float4;
 			else if (token == "double3")
-				type = EOSDataType.T_Double3;
+				type = OSDataType.T_Double3;
 			else if (token == "vec3")
-				type = EOSDataType.T_Vec3;
+				type = OSDataType.T_Vec3;
 			else if (token == "dvec3")
-				type = EOSDataType.T_DVec3;
+				type = OSDataType.T_DVec3;
 			else if (token == "vec4")
-				type = EOSDataType.T_Vec4;
+				type = OSDataType.T_Vec4;
 			else if (token == "uvec4")
-				type = EOSDataType.T_UVec4;
+				type = OSDataType.T_UVec4;
 			else if (token == "quat")
-				type = EOSDataType.T_Quat;
+				type = OSDataType.T_Quat;
 			else if (token == "mat44")
-				type = EOSDataType.T_Mat44;
+				type = OSDataType.T_Mat44;
 			else if (token == "dmat44")
-				type = EOSDataType.T_DMat44;
+				type = OSDataType.T_DMat44;
 			else
 			{
 				Trace("ObjectStreamTextIn: Found unknown data type.");

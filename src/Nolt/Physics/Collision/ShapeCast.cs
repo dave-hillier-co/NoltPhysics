@@ -294,12 +294,12 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public EActiveEdgeMode mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public ECollectFacesMode mCollectFacesMode = ECollectFacesMode.NoFaces;
+	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
@@ -343,7 +343,7 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
+	public void SetBackFaceMode(BackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
 
 	/// <summary>
 	/// When &gt; 0 the query shape is inflated by an extra convex radius, this makes it bigger in every direction by this margin. (unit: meter)
@@ -353,12 +353,12 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report moving from back to front for triangle based shapes, e.g. for MeshShape/HeightFieldShape?)
 	/// </summary>
-	public EBackFaceMode mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
+	public BackFaceMode mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// How backfacing convex objects should be treated (should we report starting inside an object and moving out?)
 	/// </summary>
-	public EBackFaceMode mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+	public BackFaceMode mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// Indicates if we want to shrink the shape by the convex radius and then expand it again. This speeds up collision detection and gives a more accurate normal at the cost of a more 'rounded' shape.

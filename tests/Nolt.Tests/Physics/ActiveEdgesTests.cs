@@ -98,7 +98,7 @@ public class ActiveEdgesTest
 	private static void TestCollideShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
 	{
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = activeEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+		settings.mActiveEdgeMode = activeEdgesOnly ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;
 
 		Shape test_shape = testShape.Create().Get();
 		Shape capsule = CreateProbeCapsule();
@@ -159,7 +159,7 @@ public class ActiveEdgesTest
 	private static void TestCastShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
 	{
 		ShapeCastSettings settings = new();
-		settings.mActiveEdgeMode = activeEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+		settings.mActiveEdgeMode = activeEdgesOnly ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;
 		settings.mReturnDeepestPoint = true;
 
 		Shape test_shape = testShape.Create().Get();
@@ -217,13 +217,13 @@ public class ActiveEdgesTest
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		// Create frictionless floor
-		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 		floor.SetFriction(0.0f);
 
 		// Create box sliding over the floor
 		RVec3 initialPosition = new(-3, 0.1f - penetrationSlop, 0);
 		Vec3 initialVelocity = new(3, 0, 0);
-		Body box = c.CreateBox(initialPosition, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.1f));
+		Body box = c.CreateBox(initialPosition, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.1f));
 		box.SetLinearVelocity(initialVelocity);
 		box.SetFriction(0.0f);
 		box.GetMotionProperties().SetLinearDamping(0.0f);
@@ -290,14 +290,14 @@ public class ActiveEdgesTest
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		// Create frictionless floor
-		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 		floor.SetFriction(0.0f);
 
 		// Create box starting a little bit above the floor and ending 0.5 * cPenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
 		// Note that we need the vertical velocity or else back face culling will ignore the face
 		RVec3 initialPosition = new(-3, 0.1f + penetrationSlop, 0);
 		Vec3 initialVelocity = new(6 * 60, -1.5f * penetrationSlop * 60, 0);
-		Body box = c.CreateBox(initialPosition, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(0.1f));
+		Body box = c.CreateBox(initialPosition, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(0.1f));
 		box.SetLinearVelocity(initialVelocity);
 		box.SetFriction(0.0f);
 		box.GetMotionProperties().SetLinearDamping(0.0f);
@@ -368,7 +368,7 @@ public class ActiveEdgesTest
 		ShapeRefC sphere = new SphereShape(0.1f);
 
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 		// Collide a sphere on both sides of the active edge so that a 45 degree normal will be found then the edge is active.
 		// An inactive edge will return a normal that is perpendicular to the plane.

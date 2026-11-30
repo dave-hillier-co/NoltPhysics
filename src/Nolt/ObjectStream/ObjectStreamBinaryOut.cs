@@ -27,7 +27,7 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 	// The source writes the bytes of each value in memory order; every platform it supports is little endian, so this writes little endian
 
 	///@name Output type specific operations
-	public override void WriteDataType(EOSDataType type)
+	public override void WriteDataType(OSDataType type)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
 		BinaryPrimitives.WriteUInt32LittleEndian(b, (uint32)type);

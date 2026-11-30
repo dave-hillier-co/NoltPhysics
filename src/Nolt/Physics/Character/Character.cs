@@ -50,7 +50,7 @@ public class CharacterSettings : CharacterBaseSettings
 	/// <summary>
 	/// Allowed degrees of freedom for this character
 	/// </summary>
-	public EAllowedDOFs mAllowedDOFs = EAllowedDOFs.TranslationX | EAllowedDOFs.TranslationY | EAllowedDOFs.TranslationZ;
+	public AllowedDOFs mAllowedDOFs = AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
 }
 
 /// <summary>
@@ -75,10 +75,10 @@ public class Character : CharacterBase, IDisposable
 		_layer = inSettings.mLayer;
 
 		// Construct rigid body
-		BodyCreationSettings settings = new(mShape, position, rotation, EMotionType.Dynamic, _layer);
+		BodyCreationSettings settings = new(mShape, position, rotation, MotionType.Dynamic, _layer);
 		settings.mAllowedDOFs = inSettings.mAllowedDOFs;
 		settings.mEnhancedInternalEdgeRemoval = inSettings.mEnhancedInternalEdgeRemoval;
-		settings.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+		settings.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 		settings.mMassPropertiesOverride.mMass = inSettings.mMass;
 		settings.mFriction = inSettings.mFriction;
 		settings.mGravityFactor = inSettings.mGravityFactor;
@@ -98,7 +98,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Add bodies and constraints to the system and optionally activate the bodies
 	/// </summary>
-	public void AddToPhysicsSystem(EActivation activationMode = EActivation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddBody(_bodyID, activationMode);
+	public void AddToPhysicsSystem(Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).AddBody(_bodyID, activationMode);
 
 	/// <summary>
 	/// Remove bodies and constraints from the system
@@ -182,11 +182,11 @@ public class Character : CharacterBase, IDisposable
 				// Update ground state
 				RMat44 invTransform = RMat44.InverseRotationTranslation(charRot, charPos);
 				if (mSupportingVolume.SignedDistance((Vec3)(invTransform * mGroundPosition)) > 0.0f)
-					mGroundState = EGroundState.NotSupported;
+					mGroundState = GroundState.NotSupported;
 				else if (IsSlopeTooSteep(mGroundNormal))
-					mGroundState = EGroundState.OnSteepGround;
+					mGroundState = GroundState.OnSteepGround;
 				else
-					mGroundState = EGroundState.OnGround;
+					mGroundState = GroundState.OnGround;
 
 				// Copy other body properties
 				mGroundMaterial = body.GetShape().GetMaterial(mGroundBodySubShapeID);
@@ -195,7 +195,7 @@ public class Character : CharacterBase, IDisposable
 			}
 			else
 			{
-				mGroundState = EGroundState.InAir;
+				mGroundState = GroundState.InAir;
 				mGroundMaterial = PhysicsMaterial.Default;
 				mGroundVelocity = Vec3.Zero();
 				mGroundUserData = 0;
@@ -241,7 +241,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the position / rotation of the body, optionally activating it.
 	/// </summary>
-	public void SetPositionAndRotation(RVec3Arg position, QuatArg rotation, EActivation activationMode = EActivation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPositionAndRotation(_bodyID, position, rotation, activationMode);
+	public void SetPositionAndRotation(RVec3Arg position, QuatArg rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPositionAndRotation(_bodyID, position, rotation, activationMode);
 
 	/// <summary>
 	/// Get the position of the character
@@ -251,7 +251,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the position of the character, optionally activating it.
 	/// </summary>
-	public void SetPosition(RVec3Arg position, EActivation activationMode = EActivation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPosition(_bodyID, position, activationMode);
+	public void SetPosition(RVec3Arg position, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetPosition(_bodyID, position, activationMode);
 
 	/// <summary>
 	/// Get the rotation of the character
@@ -261,7 +261,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Set the rotation of the character, optionally activating it.
 	/// </summary>
-	public void SetRotation(QuatArg rotation, EActivation activationMode = EActivation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetRotation(_bodyID, rotation, activationMode);
+	public void SetRotation(QuatArg rotation, Activation activationMode = Activation.Activate, bool lockBodies = true) => CharacterGetBodyInterface(mSystem, lockBodies).SetRotation(_bodyID, rotation, activationMode);
 
 	/// <summary>
 	/// Position of the center of mass of the underlying rigid body
@@ -326,7 +326,7 @@ public class Character : CharacterBase, IDisposable
 
 		// Switch the shape
 		mShape = shape;
-		CharacterGetBodyInterface(mSystem, lockBodies).SetShape(_bodyID, mShape, false, EActivation.Activate);
+		CharacterGetBodyInterface(mSystem, lockBodies).SetShape(_bodyID, mShape, false, Activation.Activate);
 		return true;
 	}
 
@@ -402,9 +402,9 @@ public class Character : CharacterBase, IDisposable
 		// Settings for collide shape
 		CollideShapeSettings settings = new();
 		settings.mMaxSeparationDistance = maxSeparationDistance;
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 		settings.mActiveEdgeMovementDirection = movementDirection;
-		settings.mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
+		settings.mBackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 		CharacterGetNarrowPhaseQuery(mSystem, lockBodies).CollideShape(shape, Vec3.One(), centerOfMassTransform, settings, baseOffset, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 	}

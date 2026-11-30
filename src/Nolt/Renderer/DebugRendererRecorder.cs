@@ -30,7 +30,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_currentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
 	}
 
-	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, CastShadow castShadow)
 	{
 		using var @lock = _mutex.EnterScope();
 
@@ -44,7 +44,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		using var @lock = _mutex.EnterScope();
 
-		_stream.Write(ECommand.CreateBatch);
+		_stream.Write(Command.CreateBatch);
 
 		uint32 batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
@@ -62,7 +62,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		using var @lock = _mutex.EnterScope();
 
-		_stream.Write(ECommand.CreateBatchIndexed);
+		_stream.Write(Command.CreateBatchIndexed);
 
 		uint32 batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
@@ -75,7 +75,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		return new BatchImpl(batchId);
 	}
 
-	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
 	{
 		using var @lock = _mutex.EnterScope();
 
@@ -83,7 +83,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		ref uint32 geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(_geometries, geometry, out _);
 		if (geometryId == 0)
 		{
-			_stream.Write(ECommand.CreateGeometry);
+			_stream.Write(Command.CreateGeometry);
 
 			// Create a new ID
 			geometryId = _nextGeometryID++;
@@ -120,7 +120,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	{
 		using var @lock = _mutex.EnterScope();
 
-		_stream.Write(ECommand.EndFrame);
+		_stream.Write(Command.EndFrame);
 
 		// Write all lines
 		_stream.Write((uint32)_currentFrame.mLines.Count);
@@ -172,7 +172,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Control commands written into the stream
 	/// </summary>
-	public enum ECommand : uint8
+	public enum Command : uint8
 	{
 		CreateBatch,
 		CreateBatchIndexed,
@@ -199,7 +199,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		public RVec3 mV2;
 		public RVec3 mV3;
 		public Color mColor;
-		public ECastShadow mCastShadow;
+		public CastShadow mCastShadow;
 	}
 
 	/// <summary>
@@ -229,9 +229,9 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		public RMat44 mModelMatrix;
 		public Color mModelColor;
 		public uint32 mGeometryID;
-		public ECullMode mCullMode;
-		public ECastShadow mCastShadow;
-		public EDrawMode mDrawMode;
+		public CullMode mCullMode;
+		public CastShadow mCastShadow;
+		public DrawMode mDrawMode;
 	}
 
 	/// <summary>

@@ -65,7 +65,7 @@ public class ConvexVsTrianglesTest
 		{
 			// Create the triangle shape
 			PhysicsTestContext context = new();
-			context.CreateBody(new TriangleShapeSettings(v1, v2, v3), RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			context.CreateBody(new TriangleShapeSettings(v1, v2, v3), RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -80,7 +80,7 @@ public class ConvexVsTrianglesTest
 			TriangleList triangles = new();
 			triangles.Add(new Triangle(v1, v2, v3));
 			PhysicsTestContext context = new();
-			context.CreateBody(new MeshShapeSettings(triangles), RVec3.Zero(), Quat.Identity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			context.CreateBody(new MeshShapeSettings(triangles), RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -144,7 +144,7 @@ public class ConvexVsTrianglesTest
 		{
 			// Create the triangle shape
 			PhysicsTestContext context = new();
-			Body body = context.CreateBody(new TriangleShapeSettings(v1, v2, v3), translation, rotation, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			Body body = context.CreateBody(new TriangleShapeSettings(v1, v2, v3), translation, rotation, MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -173,7 +173,7 @@ public class ConvexVsTrianglesTest
 			TriangleList triangles = new();
 			triangles.Add(new Triangle(v1, v2, v3));
 			PhysicsTestContext context = new();
-			Body body = context.CreateBody(new MeshShapeSettings(triangles), translation, rotation, EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+			Body body = context.CreateBody(new MeshShapeSettings(triangles), translation, rotation, MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
@@ -212,15 +212,15 @@ public class ConvexVsTrianglesTest
 		{
 			// Create settings
 			CollideShapeSettings settings = new();
-			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+			settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 			// Settings with ignore back faces
 			CollideShapeSettings settingsNoBf = new();
-			settingsNoBf.mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
+			settingsNoBf.mBackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 			// Settings with max separation distance
 			CollideShapeSettings settingsMaxDistance = new();
-			settingsMaxDistance.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+			settingsMaxDistance.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 			settingsMaxDistance.mMaxSeparationDistance = MaxSeparationDistance;
 
 			{

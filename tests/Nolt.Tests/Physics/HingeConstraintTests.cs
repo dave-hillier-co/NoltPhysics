@@ -19,7 +19,7 @@ public class HingeConstraintTests
 		{
 			// Create a sphere
 			PhysicsTestContext context = new();
-			Body body = context.CreateBody(new SphereShapeSettings(0.5f), RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, EActivation.Activate);
+			Body body = context.CreateBody(new SphereShapeSettings(0.5f), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.Activate);
 			body.GetMotionProperties().SetAngularDamping(0.0f);
 			body.SetAllowSleeping(false);
 
@@ -34,14 +34,14 @@ public class HingeConstraintTests
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
-				constraint.mLimitsSpringSettings.mMode = ESpringMode.StiffnessAndDamping;
+				constraint.mLimitsSpringSettings.mMode = SpringMode.StiffnessAndDamping;
 				constraint.mLimitsSpringSettings.mStiffness = k;
 				constraint.mLimitsSpringSettings.mDamping = c;
 			}
 			else
 			{
 				// Second iteration use frequency and damping
-				constraint.mLimitsSpringSettings.mMode = ESpringMode.FrequencyAndDamping;
+				constraint.mLimitsSpringSettings.mMode = SpringMode.FrequencyAndDamping;
 				constraint.mLimitsSpringSettings.mFrequency = frequency;
 				constraint.mLimitsSpringSettings.mDamping = damping;
 			}
@@ -49,7 +49,7 @@ public class HingeConstraintTests
 			context.CreateConstraint<HingeConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Rotate the body to the initial angle
-			context.GetBodyInterface().SetRotation(body.GetID(), Quat.Rotation(Vec3.AxisY(), initialAngle), EActivation.Activate);
+			context.GetBodyInterface().SetRotation(body.GetID(), Quat.Rotation(Vec3.AxisY(), initialAngle), Activation.Activate);
 
 			// Simulate angular spring
 			float angle = initialAngle;

@@ -94,11 +94,11 @@ public sealed class CapsuleShape : ConvexShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public CapsuleShape() : base(EShapeSubType.Capsule)
+	public CapsuleShape() : base(ShapeSubType.Capsule)
 	{
 	}
 
-	public CapsuleShape(CapsuleShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Capsule, settings, out result)
+	public CapsuleShape(CapsuleShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Capsule, settings, out result)
 	{
 		_radius = settings.mRadius;
 		_halfHeightOfCylinder = settings.mHalfHeightOfCylinder;
@@ -121,7 +121,7 @@ public sealed class CapsuleShape : ConvexShape
 	/// <summary>
 	/// Create a capsule centered around the origin with one sphere cap at (0, -inHalfHeightOfCylinder, 0) and the other at (0, inHalfHeightOfCylinder, 0)
 	/// </summary>
-	public CapsuleShape(float halfHeightOfCylinder, float radius, PhysicsMaterial? material = null) : base(EShapeSubType.Capsule, material)
+	public CapsuleShape(float halfHeightOfCylinder, float radius, PhysicsMaterial? material = null) : base(ShapeSubType.Capsule, material)
 	{
 		_radius = radius;
 		_halfHeightOfCylinder = halfHeightOfCylinder;
@@ -252,7 +252,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg inScale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg inScale)
 	{
 		JPH.Assert(IsValidScale(inScale));
 
@@ -264,11 +264,11 @@ public sealed class CapsuleShape : ConvexShape
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
+		case SupportMode.IncludeConvexRadius:
 			return buffer.Construct<CapsuleWithConvex>().Init(scaledHalfHeightOfCylinder, scaledRadius);
 
-		case ESupportMode.ExcludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.ExcludeConvexRadius:
+		case SupportMode.Default:
 			return buffer.Construct<CapsuleNoConvex>().Init(scaledHalfHeightOfCylinder, scaledRadius);
 		}
 
@@ -280,8 +280,8 @@ public sealed class CapsuleShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
+		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -436,7 +436,7 @@ public sealed class CapsuleShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Capsule);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Capsule);
 		f.mConstruct = () => new CapsuleShape();
 		f.mColor = Color.Green;
 	}

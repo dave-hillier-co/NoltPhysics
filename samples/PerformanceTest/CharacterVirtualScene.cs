@@ -55,14 +55,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 			}
 
 		// Create mesh
-		BodyCreationSettings mesh = new(new MeshShapeSettings(vertices, indices), new RVec3((Real)(-center), 0, (Real)(-center)), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings mesh = new(new MeshShapeSettings(vertices, indices), new RVec3((Real)(-center), 0, (Real)(-center)), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 		_world.Add(new BodyCreationSettings(mesh));
 
 		// Create pyramid stairs
 		for (int i = 0; i < 10; ++i)
 		{
 			float width = 4.0f - 0.4f * i;
-			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * StairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * StairsStepHeight), 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * StairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * StairsStepHeight), 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 			_world.Add(new BodyCreationSettings(step));
 		}
 
@@ -70,7 +70,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 		Shape wall = new BoxShape(new Vec3(0.1f, 2.5f, 0.1f), 0.0f);
 		for (int z = 0; z < 10; ++z)
 		{
-			BodyCreationSettings bcs = new(wall, new RVec3((Real)2.0, (Real)1.0, (Real)2.0 + (Real)0.2 * z), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings bcs = new(wall, new RVec3((Real)2.0, (Real)1.0, (Real)2.0 + (Real)0.2 * z), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 			_world.Add(new BodyCreationSettings(bcs));
 		}
 
@@ -79,8 +79,8 @@ public class CharacterVirtualScene : PerformanceTestScene
 		for (int x = 0; x < 10; ++x)
 			for (int z = 0; z < 10; ++z)
 			{
-				BodyCreationSettings bcs = new(box, new RVec3((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * z - (Real)20.0), Quat.Identity(), EMotionType.Dynamic, Layers.MOVING);
-				bcs.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				BodyCreationSettings bcs = new(box, new RVec3((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * z - (Real)20.0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
+				bcs.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 				bcs.mMassPropertiesOverride.mMass = 1.0f;
 				_world.Add(new BodyCreationSettings(bcs));
 			}
@@ -88,18 +88,18 @@ public class CharacterVirtualScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality)
 	{
 		// Construct bodies
 		BodyInterface bi = physicsSystem.GetBodyInterface();
 		foreach (BodyCreationSettings bcs in _world)
-			if (bcs.mMotionType == EMotionType.Dynamic)
+			if (bcs.mMotionType == MotionType.Dynamic)
 			{
 				bcs.mMotionQuality = motionQuality;
-				bi.CreateAndAddBody(bcs, EActivation.Activate);
+				bi.CreateAndAddBody(bcs, Activation.Activate);
 			}
 			else
-				bi.CreateAndAddBody(bcs, EActivation.DontActivate);
+				bi.CreateAndAddBody(bcs, Activation.DontActivate);
 
 		// Construct characters
 		CharacterID.SetNextCharacterID();
@@ -135,7 +135,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 		{
 			// Calculate new vertical velocity
 			Vec3 newVelocity;
-			if (ch.GetGroundState() == CharacterVirtual.EGroundState.OnGround	// If on ground
+			if (ch.GetGroundState() == CharacterVirtual.GroundState.OnGround	// If on ground
 				&& ch.GetLinearVelocity().GetY() < 0.1f)						// And not moving away from ground
 				newVelocity = Vec3.Zero();
 			else

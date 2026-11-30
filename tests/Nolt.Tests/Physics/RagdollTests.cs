@@ -19,7 +19,7 @@ public class RagdollTests
 	// 3 -- 0 -- 1 -- 2
 	//
 	// 0 is the root, 1 and 3 are connected to 0 with a swing twist constraint, 2 is connected to 1 with a hinge constraint
-	private static RagdollSettings CreateRagdollSettings(EMotionType motionType, ReadOnlySpan<float> densities = default)
+	private static RagdollSettings CreateRagdollSettings(MotionType motionType, ReadOnlySpan<float> densities = default)
 	{
 		Skeleton skeleton = new();
 		skeleton.AddJoint("Root");
@@ -39,7 +39,7 @@ public class RagdollTests
 			part.mObjectLayer = Layers.MOVING;
 			if (!densities.IsEmpty)
 			{
-				part.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				part.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
 				part.mMassPropertiesOverride.mMass = densities[p] * Cubed(2.0f * HalfExtent);
 			}
 		}
@@ -84,7 +84,7 @@ public class RagdollTests
 	{
 		// Create a ragdoll with large mass differences
 		Span<float> densities = [1000.0f, 10.0f, 1000.0f, 500.0f];
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic, densities);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic, densities);
 
 		// Calculate the original mass properties
 		float originalTotalMass = 0.0f;
@@ -101,7 +101,7 @@ public class RagdollTests
 		float totalMass = 0.0f;
 		foreach (RagdollSettings.Part p in settings.mParts)
 		{
-			CHECK(p.mOverrideMassProperties == EOverrideMassProperties.MassAndInertiaProvided);
+			CHECK(p.mOverrideMassProperties == OverrideMassProperties.MassAndInertiaProvided);
 			totalMass += p.mMassPropertiesOverride.mMass;
 		}
 
@@ -138,17 +138,17 @@ public class RagdollTests
 	public void TestRagdollStabilizeStaticRoot()
 	{
 		Span<float> densities = [1000.0f, 10.0f, 1000.0f, 500.0f];
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic, densities);
-		settings.mParts[0].mMotionType = EMotionType.Static;
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic, densities);
+		settings.mParts[0].mMotionType = MotionType.Static;
 		MassProperties part3 = settings.mParts[3].GetMassProperties();
 
 		CHECK(settings.Stabilize());
 
 		// The static root should not have been touched
-		CHECK(settings.mParts[0].mOverrideMassProperties == EOverrideMassProperties.CalculateInertia);
+		CHECK(settings.mParts[0].mOverrideMassProperties == OverrideMassProperties.CalculateInertia);
 
 		// Part 3 forms a chain on its own and cannot redistribute mass
-		CHECK(settings.mParts[3].mOverrideMassProperties == EOverrideMassProperties.MassAndInertiaProvided);
+		CHECK(settings.mParts[3].mOverrideMassProperties == OverrideMassProperties.MassAndInertiaProvided);
 		CHECK_APPROX_EQUAL(settings.mParts[3].mMassPropertiesOverride.mMass, part3.mMass);
 		CHECK_APPROX_EQUAL(settings.mParts[3].mMassPropertiesOverride.mInertia, part3.mInertia);
 
@@ -160,7 +160,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollCalculateConstraintPriorities()
 	{
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(1, 3, new DistanceConstraintSettings()));
 
 		uint32 basePriority = 10;
@@ -192,7 +192,7 @@ public class RagdollTests
 
 		{
 			// Without a pose, only parent / child collisions should be disabled
-			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 			settings.DisableParentChildCollisions();
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(!filter.IsCollisionEnabled(0, 1));
@@ -214,7 +214,7 @@ public class RagdollTests
 
 		{
 			// Overlapping parts should get their collision disabled
-			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+			RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 			settings.DisableParentChildCollisions(jointMatrices, 0.0f);
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(!filter.IsCollisionEnabled(0, 1));
@@ -228,8 +228,8 @@ public class RagdollTests
 		{
 			// Parts that are closer than the separation distance should get their collision disabled too.
 			// Make the root static to test static vs dynamic.
-			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
-			settings.mParts[0].mMotionType = EMotionType.Static;
+			RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
+			settings.mParts[0].mMotionType = MotionType.Static;
 			settings.DisableParentChildCollisions(jointMatrices, 0.2f);
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(!filter.IsCollisionEnabled(0, 1));
@@ -242,7 +242,7 @@ public class RagdollTests
 
 		{
 			// When both parts are static, no collision test is done
-			RagdollSettings settings = CreateRagdollSettings(EMotionType.Static);
+			RagdollSettings settings = CreateRagdollSettings(MotionType.Static);
 			settings.DisableParentChildCollisions(jointMatrices, 0.2f);
 			GroupFilterTable filter = getFilter(settings);
 			CHECK(filter.IsCollisionEnabled(0, 2));
@@ -253,7 +253,7 @@ public class RagdollTests
 	[Fact]
 	public void TestRagdollSaveRestore()
 	{
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(2, 3, new DistanceConstraintSettings()));
 		settings.DisableParentChildCollisions();
 
@@ -287,7 +287,7 @@ public class RagdollTests
 			RagdollSettings.Part restoredPart = restored.mParts[p];
 			CHECK(restoredPart.mPosition == originalPart.mPosition);
 			CHECK(restoredPart.mMotionType == originalPart.mMotionType);
-			CHECK(restoredPart.GetShape().GetSubType() == EShapeSubType.Box);
+			CHECK(restoredPart.GetShape().GetSubType() == ShapeSubType.Box);
 			CHECK(restoredPart.mCollisionGroup.GetSubGroupID() == originalPart.mCollisionGroup.GetSubGroupID());
 			CHECK(restoredPart.mCollisionGroup.GetGroupFilter() != null);
 			CHECK(restoredPart.mCollisionGroup.GetGroupFilter() == restored.mParts[0].mCollisionGroup.GetGroupFilter());
@@ -324,7 +324,7 @@ public class RagdollTests
 		PhysicsTestContext c = new(1.0f / 60.0f, 1, 0, 2);
 
 		// Creating a ragdoll with 4 bodies should fail
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
 		CHECK(ragdoll == null);
 		CHECK(c.GetSystem().GetNumBodies() == 0);
@@ -338,7 +338,7 @@ public class RagdollTests
 		PhysicsSystem system = c.GetSystem();
 		BodyInterface bi = c.GetBodyInterface();
 
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		settings.mAdditionalConstraints.Add(new RagdollSettings.AdditionalConstraint(2, 3, new DistanceConstraintSettings()));
 		settings.CalculateConstraintIndexToBodyIdxPair();
 
@@ -367,7 +367,7 @@ public class RagdollTests
 			CHECK(constraint.GetBody1().GetID() == ragdoll.GetBodyID(pair.Item1));
 			CHECK(constraint.GetBody2().GetID() == ragdoll.GetBodyID(pair.Item2));
 		}
-		CHECK(ragdoll.GetConstraint(1).GetSubType() == EConstraintSubType.Hinge);
+		CHECK(ragdoll.GetConstraint(1).GetSubType() == ConstraintSubType.Hinge);
 
 		// Check group ID
 		{
@@ -387,7 +387,7 @@ public class RagdollTests
 		}
 
 		// Add without activating
-		ragdoll.AddToPhysicsSystem(EActivation.DontActivate);
+		ragdoll.AddToPhysicsSystem(Activation.DontActivate);
 		foreach (BodyID id in ragdoll.GetBodyIDs())
 			CHECK(bi.IsAdded(id));
 		CHECK(system.GetConstraints().Count == NumParts);
@@ -446,7 +446,7 @@ public class RagdollTests
 		CHECK(system.GetConstraints().Count == 0);
 
 		// Add and remove again without locking
-		ragdoll.AddToPhysicsSystem(EActivation.Activate, false);
+		ragdoll.AddToPhysicsSystem(Activation.Activate, false);
 		CHECK(ragdoll.IsActive());
 		ragdoll.RemoveFromPhysicsSystem(false);
 		CHECK(system.GetConstraints().Count == 0);
@@ -461,9 +461,9 @@ public class RagdollTests
 	public void TestRagdollSetGetPose()
 	{
 		PhysicsTestContext c = new();
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
-		ragdoll.AddToPhysicsSystem(EActivation.DontActivate);
+		ragdoll.AddToPhysicsSystem(Activation.DontActivate);
 
 		// Create a pose
 		SkeletonPose pose = new();
@@ -517,9 +517,9 @@ public class RagdollTests
 	public void TestRagdollDriveToPoseUsingKinematics()
 	{
 		PhysicsTestContext c = new();
-		RagdollSettings settings = CreateRagdollSettings(EMotionType.Kinematic);
+		RagdollSettings settings = CreateRagdollSettings(MotionType.Kinematic);
 		Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
-		ragdoll.AddToPhysicsSystem(EActivation.Activate);
+		ragdoll.AddToPhysicsSystem(Activation.Activate);
 
 		// Create a pose that moves and rotates the ragdoll
 		SkeletonPose pose = new();
@@ -566,8 +566,8 @@ public class RagdollTests
 			c.ZeroGravity();
 
 			// Create ragdoll with a static root
-			RagdollSettings settings = CreateRagdollSettings(EMotionType.Dynamic);
-			settings.mParts[0].mMotionType = EMotionType.Static;
+			RagdollSettings settings = CreateRagdollSettings(MotionType.Dynamic);
+			settings.mParts[0].mMotionType = MotionType.Static;
 			settings.DisableParentChildCollisions();
 
 			// Default motor settings are too weak to drive the ragdoll to the target pose, so we increase them
@@ -585,7 +585,7 @@ public class RagdollTests
 			}
 
 			Ragdoll ragdoll = settings.CreateRagdoll(0, 0, c.GetSystem());
-			ragdoll.AddToPhysicsSystem(EActivation.Activate);
+			ragdoll.AddToPhysicsSystem(Activation.Activate);
 
 			// Create the target pose
 			SkeletonPose target = new();
@@ -621,7 +621,7 @@ public class RagdollTests
 
 			// Check that the motors have been turned on
 			SwingTwistConstraint swingTwist = (SwingTwistConstraint)ragdoll.GetConstraint(settings.GetConstraintIndexForBodyIndex(1));
-			EMotorState expectedState = useVelocity ? EMotorState.PositionAndVelocity : EMotorState.Position;
+			MotorState expectedState = useVelocity ? MotorState.PositionAndVelocity : MotorState.Position;
 			CHECK(swingTwist.GetSwingMotorState() == expectedState);
 			CHECK(swingTwist.GetTwistMotorState() == expectedState);
 			HingeConstraint hinge = (HingeConstraint)ragdoll.GetConstraint(settings.GetConstraintIndexForBodyIndex(2));

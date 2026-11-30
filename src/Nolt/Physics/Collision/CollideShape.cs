@@ -114,12 +114,12 @@ public struct CollideSettingsBase
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public EActiveEdgeMode mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public ECollectFacesMode mCollectFacesMode = ECollectFacesMode.NoFaces;
+	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
@@ -147,12 +147,12 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public EActiveEdgeMode mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public ECollectFacesMode mCollectFacesMode = ECollectFacesMode.NoFaces;
+	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
@@ -193,7 +193,7 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// How backfacing triangles should be treated
 	/// </summary>
-	public EBackFaceMode mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
+	public BackFaceMode mBackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// Max squared distance to consider a vertex to be the same as another vertex, used by the internal edge removal algorithm to determine if two edges are shared. (unit: meter^2)

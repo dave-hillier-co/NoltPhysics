@@ -59,7 +59,7 @@ public class CharacterVirtualSettings : CharacterBaseSettings
 	/// @name Movement settings
 	/// When colliding with back faces, the character will not be able to move through back facing triangles. Use this if you have triangles that need to collide on both sides.
 	/// </summary>
-	public EBackFaceMode mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+	public BackFaceMode mBackFaceMode = BackFaceMode.CollideWithBackFaces;
 	/// <summary>How far to scan outside of the shape for predictive contacts. A value of 0 will most likely cause the character to get stuck as it cannot properly calculate a sliding direction anymore. A value that's too high will cause ghost collisions.</summary>
 	public float mPredictiveContactDistance = 0.1f;
 	/// <summary>Max amount of collision loops</summary>
@@ -322,7 +322,7 @@ public struct CharacterContact : IHashable
 	/// <summary>Fraction along the path where this contact takes place</summary>
 	public float mFraction;
 	/// <summary>Motion type of B, used to determine the priority of the contact</summary>
-	public EMotionType mMotionTypeB;
+	public MotionType mMotionTypeB;
 	/// <summary>If B is a sensor</summary>
 	public bool mIsSensorB;
 	/// <summary>Character we're colliding with (if not nullptr). Note that this may be a dangling pointer when accessed through GetActiveContacts(), use mCharacterIDB instead.</summary>
@@ -628,7 +628,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Create an inner rigid body if requested
 		if (inSettings.mInnerBodyShape != null)
 		{
-			BodyCreationSettings settings = new(inSettings.mInnerBodyShape, GetInnerBodyPosition(), _rotation, EMotionType.Kinematic, inSettings.mInnerBodyLayer);
+			BodyCreationSettings settings = new(inSettings.mInnerBodyShape, GetInnerBodyPosition(), _rotation, MotionType.Kinematic, inSettings.mInnerBodyLayer);
 			settings.mAllowSleeping = false; // Disable sleeping so that we will receive sensor callbacks
 			settings.mUserData = userData;
 
@@ -641,7 +641,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (innerBody != null)
 			{
 				_innerBodyID = innerBody.GetID();
-				bi.AddBody(_innerBodyID, EActivation.Activate);
+				bi.AddBody(_innerBodyID, Activation.Activate);
 			}
 		}
 	}
@@ -808,8 +808,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		// If we're not pushing against a steep slope, return the desired velocity
 		// Note: This is important as WalkStairs overrides the ground state to OnGround when its first check fails but the second succeeds
-		if (mGroundState == CharacterVirtual.EGroundState.OnGround
-			|| mGroundState == CharacterVirtual.EGroundState.InAir)
+		if (mGroundState == CharacterVirtual.GroundState.OnGround
+			|| mGroundState == CharacterVirtual.GroundState.InAir)
 			return desiredVelocity;
 
 		Vec3 desired_velocity = desiredVelocity;
@@ -1158,7 +1158,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			MoveToContact(finalPosition, contact, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 
 			// Override ground state to 'on ground', it is possible that the contact normal is too steep, but in this case the inStepForwardTest has found a contact normal that is not too steep
-			mGroundState = EGroundState.OnGround;
+			mGroundState = GroundState.OnGround;
 
 			return true;
 		}
@@ -1426,7 +1426,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Updates the shape of the inner rigid body. Should be called after a successful call to SetShape.
 	/// </summary>
-	public void SetInnerBodyShape(Shape shape) => mSystem.GetBodyInterface().SetShape(_innerBodyID, shape, false, EActivation.DontActivate);
+	public void SetInnerBodyShape(Shape shape) => mSystem.GetBodyInterface().SetShape(_innerBodyID, shape, false, Activation.DontActivate);
 
 	/// <summary>
 	/// Get the transformed shape that represents the volume of the character, can be used for collision checks.
@@ -1458,7 +1458,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		settings.mBackFaceMode = _backFaceMode;
 		settings.mActiveEdgeMovementDirection = movementDirection;
 		settings.mMaxSeparationDistance = _characterPadding + maxSeparationDistance;
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 		// Body filter
 		IgnoreSingleBodyFilterChained body_filter = new(_innerBodyID, bodyFilter);
@@ -1941,7 +1941,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact.mCharacterIDB = otherCharacter.GetID();
 		contact.mCharacterB = otherCharacter;
 		contact.mSubShapeIDB = subShapeID2;
-		contact.mMotionTypeB = EMotionType.Kinematic; // Other character is kinematic, we can't directly move it
+		contact.mMotionTypeB = MotionType.Kinematic; // Other character is kinematic, we can't directly move it
 		contact.mIsSensorB = false;
 		contact.mUserData = otherCharacter.GetUserData();
 		contact.mMaterial = PhysicsMaterial.Default;
@@ -2599,7 +2599,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return false;
 
 		// If body B cannot receive an impulse, we're done
-		if (!settings.mCanReceiveImpulses || contact.mMotionTypeB != EMotionType.Dynamic)
+		if (!settings.mCanReceiveImpulses || contact.mMotionTypeB != MotionType.Dynamic)
 			return true;
 
 		// Lock the body we're colliding with
@@ -2651,14 +2651,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 	private static bool CorrectFractionForCharacterPadding<T>(Shape shape, Mat44Arg start, Vec3Arg displacement, Vec3Arg scale, ref T polygon, ref float fraction) where T : ISupport, allows ref struct
 	{
-		if (shape.GetType() == EShapeType.Convex)
+		if (shape.GetType() == ShapeType.Convex)
 		{
 			// Get the support function for the shape we're casting
 			ConvexShape convexShape = JPH.StaticCast<ConvexShape>(shape);
 			ConvexShape.SupportBuffer buffer = ConvexShape.SupportBuffer.FromThreadPool();
 			try
 			{
-				ConvexShape.Support support = convexShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale);
+				ConvexShape.Support support = convexShape.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, scale);
 
 				// Cast the shape against the polygon
 				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
@@ -2669,17 +2669,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				buffer.Release(); // Port: end of scope of the C++ buffer
 			}
 		}
-		else if (shape.GetSubType() == EShapeSubType.RotatedTranslated)
+		else if (shape.GetSubType() == ShapeSubType.RotatedTranslated)
 		{
 			RotatedTranslatedShape rtShape = JPH.StaticCast<RotatedTranslatedShape>(shape);
 			return CorrectFractionForCharacterPadding(rtShape.GetInnerShape(), start * Mat44.Rotation(rtShape.GetRotation()), displacement, rtShape.TransformScale(scale), ref polygon, ref fraction);
 		}
-		else if (shape.GetSubType() == EShapeSubType.Scaled)
+		else if (shape.GetSubType() == ShapeSubType.Scaled)
 		{
 			ScaledShape scaledShape = JPH.StaticCast<ScaledShape>(shape);
 			return CorrectFractionForCharacterPadding(scaledShape.GetInnerShape(), start, displacement, scale * scaledShape.GetScale(), ref polygon, ref fraction);
 		}
-		else if (shape.GetType() == EShapeType.Compound)
+		else if (shape.GetType() == ShapeType.Compound)
 		{
 			CompoundShape compound = JPH.StaticCast<CompoundShape>(shape);
 			bool returnValue = false;
@@ -2712,8 +2712,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Settings for the cast
 		ShapeCastSettings settings = new();
 		settings.mBackFaceModeTriangles = _backFaceMode;
-		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+		settings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = false;
 
@@ -2809,8 +2809,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		ShapeCastSettings settings = new();
 		settings.mExtraConvexRadius = _characterPadding;
 		settings.mBackFaceModeTriangles = _backFaceMode;
-		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
+		settings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = false;
 
@@ -2929,7 +2929,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					numAvgNormal++;
 
 					// For static or dynamic objects or for contacts that don't support us just take the contact velocity
-					if (c.mMotionTypeB != EMotionType.Kinematic || !isSupported)
+					if (c.mMotionTypeB != MotionType.Kinematic || !isSupported)
 						avgVelocity += c.mLinearVelocity;
 					else
 					{
@@ -2998,14 +2998,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		if (numSupported > 0)
 		{
 			// We made contact with something that supports us
-			mGroundState = EGroundState.OnGround;
+			mGroundState = GroundState.OnGround;
 		}
 		else if (numSliding > 0)
 		{
 			if ((_linearVelocity - _activeContacts[deepestContact].mLinearVelocity).Dot(mUp) > 1.0e-4f)
 			{
 				// We cannot be on ground if we're moving upwards relative to the ground
-				mGroundState = EGroundState.OnSteepGround;
+				mGroundState = GroundState.OnSteepGround;
 			}
 			else
 			{
@@ -3027,15 +3027,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// If we're blocked then we're supported, otherwise we're sliding
 				float minRequiredDisplacementSq = Square(0.6f * _lastDeltaTime);
 				if (timeSimulated < 0.001f || displacement.LengthSq() < minRequiredDisplacementSq)
-					mGroundState = EGroundState.OnGround;
+					mGroundState = GroundState.OnGround;
 				else
-					mGroundState = EGroundState.OnSteepGround;
+					mGroundState = GroundState.OnSteepGround;
 			}
 		}
 		else
 		{
 			// Not supported by anything
-			mGroundState = bestContact != -1? EGroundState.NotSupported : EGroundState.InAir;
+			mGroundState = bestContact != -1? GroundState.NotSupported : GroundState.InAir;
 		}
 	}
 
@@ -3075,7 +3075,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		StoreActiveContacts(contacts, allocator);
 		contacts.Clear();
 		_scratchContacts = contacts;
-		JPH.Assert(mGroundState != EGroundState.InAir);
+		JPH.Assert(mGroundState != GroundState.InAir);
 
 		// Ensure that the rigid body ends up at the new position
 		UpdateInnerBodyTransform();
@@ -3091,7 +3091,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private void UpdateInnerBodyTransform()
 	{
 		if (!_innerBodyID.IsInvalid())
-			mSystem.GetBodyInterface().SetPositionAndRotation(_innerBodyID, GetInnerBodyPosition(), _rotation, EActivation.DontActivate);
+			mSystem.GetBodyInterface().SetPositionAndRotation(_innerBodyID, GetInnerBodyPosition(), _rotation, Activation.DontActivate);
 	}
 
 	// ID
@@ -3104,7 +3104,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private CharacterVsCharacterCollision _characterVsCharacterCollision = null;
 
 	// Movement settings
-	private readonly EBackFaceMode _backFaceMode;											// When colliding with back faces, the character will not be able to move through back facing triangles. Use this if you have triangles that need to collide on both sides.
+	private readonly BackFaceMode _backFaceMode;											// When colliding with back faces, the character will not be able to move through back facing triangles. Use this if you have triangles that need to collide on both sides.
 	private readonly float _predictiveContactDistance;								// How far to scan outside of the shape for predictive contacts. A value of 0 will most likely cause the character to get stuck as it cannot properly calculate a sliding direction anymore. A value that's too high will cause ghost collisions.
 	private readonly uint _maxCollisionIterations;								// Max amount of collision loops
 	private readonly uint _maxConstraintIterations;								// How often to try stepping in the constraint solving

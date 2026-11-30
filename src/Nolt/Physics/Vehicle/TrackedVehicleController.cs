@@ -190,7 +190,7 @@ public class TrackedVehicleControllerSettings : VehicleControllerSettings
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(2)]
-	public VehicleTrackSettings[] mTracks = new VehicleTrackSettings[(int)ETrackSide.Num];
+	public VehicleTrackSettings[] mTracks = new VehicleTrackSettings[(int)TrackSide.Num];
 }
 
 /// <summary>
@@ -203,7 +203,7 @@ public class TrackedVehicleController : VehicleController
 	/// </summary>
 	public TrackedVehicleController(TrackedVehicleControllerSettings settings, VehicleConstraint constraint) : base(constraint)
 	{
-		mTracks = new VehicleTrack[(int)ETrackSide.Num];
+		mTracks = new VehicleTrack[(int)TrackSide.Num];
 		for (int i = 0; i < mTracks.Length; ++i)
 			mTracks[i] = new VehicleTrack();
 
@@ -238,7 +238,7 @@ public class TrackedVehicleController : VehicleController
 #endif // JPH_ENABLE_ASSERTS
 		JPH.Assert(settings.mTransmission.mSwitchTime >= 0.0f);
 		JPH.Assert(settings.mTransmission.mShiftDownRPM > 0.0f);
-		JPH.Assert(settings.mTransmission.mMode != ETransmissionMode.Auto || settings.mTransmission.mShiftUpRPM < settings.mEngine.mMaxRPM);
+		JPH.Assert(settings.mTransmission.mMode != TransmissionMode.Auto || settings.mTransmission.mShiftUpRPM < settings.mEngine.mMaxRPM);
 		JPH.Assert(settings.mTransmission.mShiftUpRPM > settings.mTransmission.mShiftDownRPM);
 
 		// Copy track settings
@@ -363,8 +363,8 @@ public class TrackedVehicleController : VehicleController
 	protected void SyncLeftRightTracks()
 	{
 		// Apply left to right ratio according to track inertias
-		VehicleTrack tl = mTracks[(int)ETrackSide.Left];
-		VehicleTrack tr = mTracks[(int)ETrackSide.Right];
+		VehicleTrack tl = mTracks[(int)TrackSide.Left];
+		VehicleTrack tr = mTracks[(int)TrackSide.Right];
 
 		if (mLeftRatio * mRightRatio > 0.0f)
 		{
@@ -458,7 +458,7 @@ public class TrackedVehicleController : VehicleController
 			mEngine.ApplyDamping(deltaTime);
 
 			// In auto transmission mode, don't accelerate the engine when switching gears
-			float forwardInput = mTransmission.mMode == ETransmissionMode.Manual? MathF.Abs(mForwardInput) : 0.0f;
+			float forwardInput = mTransmission.mMode == TransmissionMode.Manual? MathF.Abs(mForwardInput) : 0.0f;
 
 			// Engine not connected to wheels, update RPM based on engine inertia alone
 			mEngine.ApplyTorque(mEngine.GetTorque(forwardInput), deltaTime);
@@ -725,7 +725,7 @@ public class TrackedVehicleController : VehicleController
 			// Draw wheel
 			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
 			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.RotationY(-w.GetRotationAngle()));
-			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
+			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.CastShadow.Off, DebugRenderer.DrawMode.Wireframe);
 
 			if (w.HasContact())
 			{

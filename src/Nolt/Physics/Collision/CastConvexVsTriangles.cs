@@ -34,7 +34,7 @@ public struct CastConvexVsTriangles
 		_subShapeIDCreator1 = subShapeIDCreator1;
 		_collector = collector;
 
-		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
+		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
 
 		// Determine if shape is inside out or not
 		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -60,7 +60,7 @@ public struct CastConvexVsTriangles
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(_shapeCast.mDirection) > 0.0f;
-		if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Create triangle support function
@@ -70,7 +70,7 @@ public struct CastConvexVsTriangles
 		if (_support == null)
 		{
 			// Determine if we want to use the actual shape or a shrunken shape with convex radius
-			ConvexShape.ESupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+			ConvexShape.SupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
 
 			// Create support function
 			_support = (JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
@@ -82,7 +82,7 @@ public struct CastConvexVsTriangles
 		if (epa.CastShape(_shapeCast.mCenterOfMassStart, _shapeCast.mDirection, _shapeCastSettings.mCollisionTolerance, _shapeCastSettings.mPenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.mExtraConvexRadius, 0.0f, _shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 		{
 			// Check if we have enabled active edge detection
-			if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
@@ -107,7 +107,7 @@ public struct CastConvexVsTriangles
 				return;
 
 			// Gather faces
-			if (_shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (_shapeCastSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
 				Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;

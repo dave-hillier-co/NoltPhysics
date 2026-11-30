@@ -65,9 +65,9 @@ public sealed class TaperedCylinderShape : ConvexShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TaperedCylinderShape() : base(EShapeSubType.TaperedCylinder) { }
+	public TaperedCylinderShape() : base(ShapeSubType.TaperedCylinder) { }
 
-	public TaperedCylinderShape(TaperedCylinderShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.TaperedCylinder, settings, out result)
+	public TaperedCylinderShape(TaperedCylinderShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.TaperedCylinder, settings, out result)
 	{
 		_topRadius = settings.mTopRadius;
 		_bottomRadius = settings.mBottomRadius;
@@ -299,7 +299,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		JPH.Assert(IsValidScale(scale));
 
@@ -309,11 +309,11 @@ public sealed class TaperedCylinderShape : ConvexShape
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.IncludeConvexRadius:
+		case SupportMode.Default:
 			return buffer.Construct<TaperedCylinder>().Init(top, bottom, topRadius, bottomRadius, 0.0f);
 
-		case ESupportMode.ExcludeConvexRadius:
+		case SupportMode.ExcludeConvexRadius:
 			return buffer.Construct<TaperedCylinder>().Init(top - convexRadius, bottom + convexRadius, topRadius - convexRadius, bottomRadius - convexRadius, convexRadius);
 		}
 
@@ -580,8 +580,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
 		RMat44 worldTransform = centerOfMassTransform * Mat44.Scale(scale);
 
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawTaperedCylinder(worldTransform, _top, _bottom, _topRadius, _bottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
+		renderer.DrawTaperedCylinder(worldTransform, _top, _bottom, _topRadius, _bottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -619,7 +619,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.TaperedCylinder);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.TaperedCylinder);
 		f.mConstruct = () => new TaperedCylinderShape();
 		f.mColor = Color.Green;
 	}

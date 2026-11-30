@@ -35,7 +35,7 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public override EConstraintType GetType() => EConstraintType.TwoBodyConstraint;
+	public override ConstraintType GetType() => ConstraintType.TwoBodyConstraint;
 
 	/// <summary>
 	/// Solver interface

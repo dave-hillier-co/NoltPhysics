@@ -25,7 +25,7 @@ public class SixDOFConstraintTests
 				// Create a sphere
 				PhysicsTestContext context = new();
 				context.ZeroGravity();
-				Body body = context.CreateSphere(initialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+				Body body = context.CreateSphere(initialPosition, 0.5f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 				body.GetMotionProperties().SetLinearDamping(0.0f);
 
 				// Calculate stiffness and damping of spring
@@ -45,14 +45,14 @@ public class SixDOFConstraintTests
 						if (mode == 0)
 						{
 							// First iteration use stiffness and damping
-							constraint.mLimitsSpringSettings[axis].mMode = ESpringMode.StiffnessAndDamping;
+							constraint.mLimitsSpringSettings[axis].mMode = SpringMode.StiffnessAndDamping;
 							constraint.mLimitsSpringSettings[axis].mStiffness = k;
 							constraint.mLimitsSpringSettings[axis].mDamping = c;
 						}
 						else
 						{
 							// Second iteration use frequency and damping
-							constraint.mLimitsSpringSettings[axis].mMode = ESpringMode.FrequencyAndDamping;
+							constraint.mLimitsSpringSettings[axis].mMode = SpringMode.FrequencyAndDamping;
 							constraint.mLimitsSpringSettings[axis].mFrequency = Frequency;
 							constraint.mLimitsSpringSettings[axis].mDamping = Damping;
 						}
@@ -102,15 +102,15 @@ public class SixDOFConstraintTests
 			{
 				PhysicsTestContext context = new();
 				context.ZeroGravity();
-				Body body = context.CreateSphere(RVec3.Zero(), radius, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+				Body body = context.CreateSphere(RVec3.Zero(), radius, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 				body.GetMotionProperties().SetLinearDamping(0.0f);
 				body.GetMotionProperties().SetAngularDamping(0.0f);
 
 				SixDOFConstraintSettings settings = new();
 				settings.mPosition1 = settings.mPosition2 = RVec3.Zero();
-				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(ESpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
+				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(SpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
 				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, settings);
-				constraint.SetMotorState((SixDOFConstraintSettings.EAxis)axis, EMotorState.PositionAndVelocity);
+				constraint.SetMotorState((SixDOFConstraintSettings.Axis)axis, MotorState.PositionAndVelocity);
 				Vec3 target = Vec3.Zero();
 				target.SetComponent((uint)(axis % 3), TargetVelocity);
 				if (isRotation)
@@ -147,26 +147,26 @@ public class SixDOFConstraintTests
 		Shape boxShape = new BoxShape(Vec3.Replicate(1.0f));
 
 		// Static 'anchor' body
-		BodyCreationSettings settings1 = new(boxShape, RVec3.Zero(), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings settings1 = new(boxShape, RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 		Body body1 = bi.CreateBody(settings1);
-		bi.AddBody(body1.GetID(), EActivation.Activate);
+		bi.AddBody(body1.GetID(), Activation.Activate);
 
 		// Dynamic body that cannot rotate around X and Y
 		RVec3 position2 = new(3, 0, 0);
 		Quat rotation2 = Quat.Identity();
-		BodyCreationSettings settings2 = new(boxShape, position2, rotation2, EMotionType.Dynamic, Layers.MOVING);
-		settings2.mAllowedDOFs = EAllowedDOFs.RotationZ | EAllowedDOFs.TranslationX | EAllowedDOFs.TranslationY | EAllowedDOFs.TranslationZ;
+		BodyCreationSettings settings2 = new(boxShape, position2, rotation2, MotionType.Dynamic, Layers.MOVING);
+		settings2.mAllowedDOFs = AllowedDOFs.RotationZ | AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
 		Body body2 = bi.CreateBody(settings2);
-		bi.AddBody(body2.GetID(), EActivation.Activate);
+		bi.AddBody(body2.GetID(), Activation.Activate);
 
 		// Lock all 6 axis with a 6DOF constraint
 		SixDOFConstraintSettings sixDof = new();
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationX);
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationY);
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.TranslationZ);
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.RotationX);
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.RotationY);
-		sixDof.MakeFixedAxis(SixDOFConstraintSettings.EAxis.RotationZ);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.TranslationX);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.TranslationY);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.TranslationZ);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.RotationX);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.RotationY);
+		sixDof.MakeFixedAxis(SixDOFConstraintSettings.Axis.RotationZ);
 		system.AddConstraint(sixDof.Create(body1, body2));
 
 		context.Simulate(1.0f);

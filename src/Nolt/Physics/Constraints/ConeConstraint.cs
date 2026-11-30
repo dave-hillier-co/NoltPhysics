@@ -31,7 +31,7 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
 	[Serialize(0)]
-	public EConstraintSpace mSpace = EConstraintSpace.WorldSpace;
+	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint reference frame (space determined by mSpace)
@@ -110,7 +110,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		// Initialize rotation axis to perpendicular of twist axis in case the angle between the twist axis is 0 in the first frame
 		_worldSpaceRotationAxis = settings.mTwistAxis1.GetNormalizedPerpendicular();
 
-		if (settings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
 			RMat44 invTransform1 = body1.GetInverseCenterOfMassTransform();
@@ -134,7 +134,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		}
 	}
 
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Cone;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Cone;
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
@@ -240,7 +240,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		Vec3 twistAxis1 = transform1.Multiply3x3(_localSpaceTwistAxis1);
 		Vec3 normalAxis1 = transform1.Multiply3x3(_localSpaceTwistAxis1.GetNormalizedPerpendicular());
 
-		renderer.DrawOpenCone(position1, twistAxis1, normalAxis1, ACos(_cosHalfConeAngle), _drawConstraintSize * _cosHalfConeAngle, Color.Purple, DebugRenderer.ECastShadow.Off);
+		renderer.DrawOpenCone(position1, twistAxis1, normalAxis1, ACos(_cosHalfConeAngle), _drawConstraintSize * _cosHalfConeAngle, Color.Purple, DebugRenderer.CastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -266,7 +266,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 	{
 		ConeConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
+		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
 		settings.mPoint1 = (RVec3)_localSpacePosition1;
 		settings.mTwistAxis1 = _localSpaceTwistAxis1;
 		settings.mPoint2 = (RVec3)_localSpacePosition2;

@@ -22,25 +22,25 @@ public class Body : IDisposable
 	public ref readonly BodyID GetID() => ref _id;
 
 	/// <summary>Get the type of body (rigid or soft)</summary>
-	public EBodyType GetBodyType() => _bodyType;
+	public BodyType GetBodyType() => _bodyType;
 
 	/// <summary>Check if this body is a rigid body</summary>
-	public bool IsRigidBody() => _bodyType == EBodyType.RigidBody;
+	public bool IsRigidBody() => _bodyType == BodyType.RigidBody;
 
 	/// <summary>Check if this body is a soft body</summary>
-	public bool IsSoftBody() => _bodyType == EBodyType.SoftBody;
+	public bool IsSoftBody() => _bodyType == BodyType.SoftBody;
 
 	/// <summary>If this body is currently actively simulating (true) or sleeping (false)</summary>
 	public bool IsActive() => _motionProperties != null && _motionProperties.GetIndexInActiveBodiesInternal() != InactiveIndex;
 
 	/// <summary>Check if this body is static (not movable)</summary>
-	public bool IsStatic() => _motionType == EMotionType.Static;
+	public bool IsStatic() => _motionType == MotionType.Static;
 
 	/// <summary>Check if this body is kinematic (keyframed), which means that it will move according to its current velocity, but forces don't affect it</summary>
-	public bool IsKinematic() => _motionType == EMotionType.Kinematic;
+	public bool IsKinematic() => _motionType == MotionType.Kinematic;
 
 	/// <summary>Check if this body is dynamic, which means that it moves and forces can act on it</summary>
-	public bool IsDynamic() => _motionType == EMotionType.Dynamic;
+	public bool IsDynamic() => _motionType == MotionType.Dynamic;
 
 	/// <summary>Check if a body could be made kinematic or dynamic (if it was created dynamic or with mAllowDynamicOrKinematic set to true)</summary>
 	public bool CanBeKinematicOrDynamic() => _motionProperties != null;
@@ -57,16 +57,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (isSensor)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.IsSensor);
+			PortAtomic.Or(ref _flags, (uint8)Flags.IsSensor);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.IsSensor));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.IsSensor));
 		}
 	}
 
 	/// <summary>Check if this body is a sensor.</summary>
-	public bool IsSensor() => (Volatile.Read(ref _flags) & (uint8)EFlags.IsSensor) != 0;
+	public bool IsSensor() => (Volatile.Read(ref _flags) & (uint8)Flags.IsSensor) != 0;
 
 	/// <summary>
 	/// If kinematic objects can generate contact points against other kinematic or static objects.
@@ -78,16 +78,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (collide)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.CollideKinematicVsNonDynamic);
+			PortAtomic.Or(ref _flags, (uint8)Flags.CollideKinematicVsNonDynamic);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.CollideKinematicVsNonDynamic));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.CollideKinematicVsNonDynamic));
 		}
 	}
 
 	/// <summary>Check if kinematic objects can generate contact points against other kinematic or static objects.</summary>
-	public bool GetCollideKinematicVsNonDynamic() => (Volatile.Read(ref _flags) & (uint8)EFlags.CollideKinematicVsNonDynamic) != 0;
+	public bool GetCollideKinematicVsNonDynamic() => (Volatile.Read(ref _flags) & (uint8)Flags.CollideKinematicVsNonDynamic) != 0;
 
 	/// <summary>
 	/// If PhysicsSettings::mUseManifoldReduction is true, this allows turning off manifold reduction for this specific body.
@@ -100,19 +100,19 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (useReduction)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.UseManifoldReduction);
+			PortAtomic.Or(ref _flags, (uint8)Flags.UseManifoldReduction);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.UseManifoldReduction));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.UseManifoldReduction));
 		}
 	}
 
 	/// <summary>Check if this body can use manifold reduction.</summary>
-	public bool GetUseManifoldReduction() => (Volatile.Read(ref _flags) & (uint8)EFlags.UseManifoldReduction) != 0;
+	public bool GetUseManifoldReduction() => (Volatile.Read(ref _flags) & (uint8)Flags.UseManifoldReduction) != 0;
 
 	/// <summary>Checks if the combination of this body and inBody2 should use manifold reduction</summary>
-	public bool GetUseManifoldReductionWithBody(Body body2) => ((Volatile.Read(ref _flags) & Volatile.Read(ref body2._flags)) & (uint8)EFlags.UseManifoldReduction) != 0;
+	public bool GetUseManifoldReductionWithBody(Body body2) => ((Volatile.Read(ref _flags) & Volatile.Read(ref body2._flags)) & (uint8)Flags.UseManifoldReduction) != 0;
 
 	/// <summary>Set to indicate that the gyroscopic force should be applied to this body (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)</summary>
 	public void SetApplyGyroscopicForce(bool apply)
@@ -120,16 +120,16 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (apply)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.ApplyGyroscopicForce);
+			PortAtomic.Or(ref _flags, (uint8)Flags.ApplyGyroscopicForce);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.ApplyGyroscopicForce));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.ApplyGyroscopicForce));
 		}
 	}
 
 	/// <summary>Check if the gyroscopic force is being applied for this body</summary>
-	public bool GetApplyGyroscopicForce() => (Volatile.Read(ref _flags) & (uint8)EFlags.ApplyGyroscopicForce) != 0;
+	public bool GetApplyGyroscopicForce() => (Volatile.Read(ref _flags) & (uint8)Flags.ApplyGyroscopicForce) != 0;
 
 	/// <summary>Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.</summary>
 	public void SetEnhancedInternalEdgeRemoval(bool apply)
@@ -137,33 +137,33 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody());
 		if (apply)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.EnhancedInternalEdgeRemoval);
+			PortAtomic.Or(ref _flags, (uint8)Flags.EnhancedInternalEdgeRemoval);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.EnhancedInternalEdgeRemoval));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.EnhancedInternalEdgeRemoval));
 		}
 	}
 
 	/// <summary>Check if enhanced internal edge removal is turned on</summary>
-	public bool GetEnhancedInternalEdgeRemoval() => (Volatile.Read(ref _flags) & (uint8)EFlags.EnhancedInternalEdgeRemoval) != 0;
+	public bool GetEnhancedInternalEdgeRemoval() => (Volatile.Read(ref _flags) & (uint8)Flags.EnhancedInternalEdgeRemoval) != 0;
 
 	/// <summary>Checks if the combination of this body and inBody2 should use enhanced internal edge removal</summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: called per body pair
-	public bool GetEnhancedInternalEdgeRemovalWithBody(Body body2) => ((Volatile.Read(ref _flags) | Volatile.Read(ref body2._flags)) & (uint8)EFlags.EnhancedInternalEdgeRemoval) != 0;
+	public bool GetEnhancedInternalEdgeRemovalWithBody(Body body2) => ((Volatile.Read(ref _flags) | Volatile.Read(ref body2._flags)) & (uint8)Flags.EnhancedInternalEdgeRemoval) != 0;
 
 	/// <summary>Get the bodies motion type.</summary>
-	public EMotionType GetMotionType() => _motionType;
+	public MotionType GetMotionType() => _motionType;
 
 	/// <summary>Set the motion type of this body. Consider using BodyInterface::SetMotionType instead of this function if the body may be active or if it needs to be activated.</summary>
-	public void SetMotionType(EMotionType motionType)
+	public void SetMotionType(MotionType motionType)
 	{
 		if (_motionType == motionType)
 			return;
 
-		JPH.Assert(motionType == EMotionType.Static || _motionProperties != null, "Body needs to be created with mAllowDynamicOrKinematic set to true");
-		JPH.Assert(motionType != EMotionType.Static || !IsActive(), "Deactivate body first");
-		JPH.Assert(motionType == EMotionType.Dynamic || !IsSoftBody(), "Soft bodies can only be dynamic, you can make individual vertices kinematic by setting their inverse mass to 0");
+		JPH.Assert(motionType == MotionType.Static || _motionProperties != null, "Body needs to be created with mAllowDynamicOrKinematic set to true");
+		JPH.Assert(motionType != MotionType.Static || !IsActive(), "Deactivate body first");
+		JPH.Assert(motionType == MotionType.Dynamic || !IsSoftBody(), "Soft bodies can only be dynamic, you can make individual vertices kinematic by setting their inverse mass to 0");
 
 		// Store new motion type
 		_motionType = motionType;
@@ -177,19 +177,19 @@ public class Body : IDisposable
 
 			switch (motionType)
 			{
-			case EMotionType.Static:
+			case MotionType.Static:
 				// Stop the object
 				_motionProperties._linearVelocity = Vec3.Zero();
 				_motionProperties._angularVelocity = Vec3.Zero();
-				goto case EMotionType.Kinematic;
+				goto case MotionType.Kinematic;
 
-			case EMotionType.Kinematic:
+			case MotionType.Kinematic:
 				// Cancel forces
 				_motionProperties.ResetForce();
 				_motionProperties.ResetTorque();
 				break;
 
-			case EMotionType.Dynamic:
+			case MotionType.Dynamic:
 				break;
 			}
 		}
@@ -296,7 +296,7 @@ public class Body : IDisposable
 	public Vec3 GetPointVelocity(RVec3Arg point)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 		return GetPointVelocityCOM((Vec3)(point - _position));
 	}
@@ -422,7 +422,7 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 		JPH.Assert(!IsStatic());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 
 		// Calculate center of mass at end situation
@@ -583,10 +583,10 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Check if this body has been added to the physics system</summary>
-	public bool IsInBroadPhase() => (Volatile.Read(ref _flags) & (uint8)EFlags.IsInBroadPhase) != 0;
+	public bool IsInBroadPhase() => (Volatile.Read(ref _flags) & (uint8)Flags.IsInBroadPhase) != 0;
 
 	/// <summary>Check if this body has been changed in such a way that the collision cache should be considered invalid for any body interacting with this body</summary>
-	public bool IsCollisionCacheInvalid() => (Volatile.Read(ref _flags) & (uint8)EFlags.InvalidateContactCache) != 0;
+	public bool IsCollisionCacheInvalid() => (Volatile.Read(ref _flags) & (uint8)Flags.InvalidateContactCache) != 0;
 
 	/// <summary>Get the shape of this body</summary>
 	public Shape GetShape() => _shape;
@@ -595,7 +595,7 @@ public class Body : IDisposable
 	public RVec3 GetPosition()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 		return _position - _rotation * _shape.GetCenterOfMass();
 	}
@@ -604,7 +604,7 @@ public class Body : IDisposable
 	public Quat GetRotation()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 		return _rotation;
 	}
@@ -613,7 +613,7 @@ public class Body : IDisposable
 	public RMat44 GetWorldTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 
 		return RMat44.RotationTranslation(_rotation, _position).PreTranslated(-_shape.GetCenterOfMass());
@@ -623,7 +623,7 @@ public class Body : IDisposable
 	public RVec3 GetCenterOfMassPosition()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 		return _position;
 	}
@@ -632,7 +632,7 @@ public class Body : IDisposable
 	public RMat44 GetCenterOfMassTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 
 		return RMat44.RotationTranslation(_rotation, _position);
@@ -642,7 +642,7 @@ public class Body : IDisposable
 	public RMat44 GetInverseCenterOfMassTransform()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 
 		return RMat44.InverseRotationTranslation(_rotation, _position);
@@ -717,7 +717,7 @@ public class Body : IDisposable
 	public TransformedShape GetTransformedShape()
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 		return new TransformedShape(_position, _rotation, _shape, _id);
 	}
@@ -737,13 +737,13 @@ public class Body : IDisposable
 		result.mUserData = _userData;
 		result.mCollisionGroup = GetCollisionGroup();
 		result.mMotionType = GetMotionType();
-		result.mAllowedDOFs = _motionProperties != null ? _motionProperties.GetAllowedDOFs() : EAllowedDOFs.All;
+		result.mAllowedDOFs = _motionProperties != null ? _motionProperties.GetAllowedDOFs() : AllowedDOFs.All;
 		result.mAllowDynamicOrKinematic = _motionProperties != null;
 		result.mIsSensor = IsSensor();
 		result.mCollideKinematicVsNonDynamic = GetCollideKinematicVsNonDynamic();
 		result.mUseManifoldReduction = GetUseManifoldReduction();
 		result.mApplyGyroscopicForce = GetApplyGyroscopicForce();
-		result.mMotionQuality = _motionProperties != null ? _motionProperties.GetMotionQuality() : EMotionQuality.Discrete;
+		result.mMotionQuality = _motionProperties != null ? _motionProperties.GetMotionQuality() : MotionQuality.Discrete;
 		result.mEnhancedInternalEdgeRemoval = GetEnhancedInternalEdgeRemoval();
 		result.mAllowSleeping = _motionProperties == null || GetAllowSleeping();
 		result.mFriction = GetFriction();
@@ -755,7 +755,7 @@ public class Body : IDisposable
 		result.mGravityFactor = _motionProperties != null ? _motionProperties.GetGravityFactor() : 1.0f;
 		result.mNumVelocityStepsOverride = _motionProperties != null ? _motionProperties.GetNumVelocityStepsOverride() : 0;
 		result.mNumPositionStepsOverride = _motionProperties != null ? _motionProperties.GetNumPositionStepsOverride() : 0;
-		result.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+		result.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 
 		// Invert inertia and mass
 		if (_motionProperties != null)
@@ -872,7 +872,7 @@ public class Body : IDisposable
 		_userData = softBodyCreationSettings.mUserData;
 		SetFriction(softBodyCreationSettings.mFriction);
 		SetRestitution(softBodyCreationSettings.mRestitution);
-		_motionType = EMotionType.Dynamic;
+		_motionType = MotionType.Dynamic;
 		SetObjectLayerInternal(softBodyCreationSettings.mObjectLayer, bplInterface);
 		_collisionGroup = softBodyCreationSettings.mCollisionGroup;
 
@@ -884,7 +884,7 @@ public class Body : IDisposable
 		mp.SetLinearVelocity(Vec3.Zero());
 		mp.SetAngularVelocity(Vec3.Zero());
 		mp.SetGravityFactor(softBodyCreationSettings.mGravityFactor);
-		mp._motionQuality = EMotionQuality.Discrete;
+		mp._motionQuality = MotionQuality.Discrete;
 		mp._allowSleeping = softBodyCreationSettings.mAllowSleeping;
 #if JPH_ENABLE_ASSERTS
 		mp._cachedBodyType = _bodyType;
@@ -965,7 +965,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 		_position += _motionProperties.LockTranslation(linearVelocityTimesDeltaTime);
 		JPH.Assert(!_position.IsNaN());
@@ -976,7 +976,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 		_position -= _motionProperties.LockTranslation(linearVelocityTimesDeltaTime);
 		JPH.Assert(!_position.IsNaN());
@@ -987,7 +987,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		// This used to use the equation: d/dt R(t) = 1/2 * w(t) * R(t) so that R(t + dt) = R(t) + 1/2 * w(t) * R(t) * dt
@@ -1009,7 +1009,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		// See comment at Body::AddRotationStep
@@ -1028,7 +1028,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		// See comment at AddRotationStep
@@ -1053,7 +1053,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody());
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		// See comment at Body::AddRotationStep
@@ -1083,25 +1083,25 @@ public class Body : IDisposable
 	{
 		if (inBroadPhase)
 		{
-			PortAtomic.Or(ref _flags, (uint8)EFlags.IsInBroadPhase);
+			PortAtomic.Or(ref _flags, (uint8)Flags.IsInBroadPhase);
 		}
 		else
 		{
-			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.IsInBroadPhase));
+			PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.IsInBroadPhase));
 		}
 	}
 
 	/// <summary>Invalidate the contact cache (should only be called by the BodyManager), will be reset the next simulation step. Returns true if the contact cache was still valid.</summary>
-	public bool InvalidateContactCacheInternal() => (PortAtomic.Or(ref _flags, (uint8)EFlags.InvalidateContactCache) & (uint8)EFlags.InvalidateContactCache) == 0;
+	public bool InvalidateContactCacheInternal() => (PortAtomic.Or(ref _flags, (uint8)Flags.InvalidateContactCache) & (uint8)Flags.InvalidateContactCache) == 0;
 
 	/// <summary>Reset the collision cache invalid flag (should only be called by the BodyManager).</summary>
 	public void ValidateContactCacheInternal()
 	{
 #if JPH_ENABLE_ASSERTS
-		uint8 oldVal = PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.InvalidateContactCache));
-		JPH.Assert((oldVal & (uint8)EFlags.InvalidateContactCache) != 0);
+		uint8 oldVal = PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.InvalidateContactCache));
+		JPH.Assert((oldVal & (uint8)Flags.InvalidateContactCache) != 0);
 #else
-		PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)EFlags.InvalidateContactCache));
+		PortAtomic.And(ref _flags, unchecked((uint8)~(uint8)Flags.InvalidateContactCache));
 #endif
 	}
 
@@ -1112,7 +1112,7 @@ public class Body : IDisposable
 	public void SetPositionAndRotationInternal(RVec3Arg position, QuatArg rotation, bool resetSleepTimer = true)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		_position = position + rotation * _shape.GetCenterOfMass();
@@ -1150,7 +1150,7 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.ReadWrite));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
 		// Get the old center of mass
@@ -1170,11 +1170,11 @@ public class Body : IDisposable
 	public uint32 GetIndexInActiveBodiesInternal() => _motionProperties != null ? _motionProperties.GetIndexInActiveBodiesInternal() : InactiveIndex;
 
 	/// <summary>Update eligibility for sleeping</summary>
-	public ECanSleep UpdateSleepStateInternal(float deltaTime, float maxMovement, float timeBeforeSleep)
+	public CanSleep UpdateSleepStateInternal(float deltaTime, float maxMovement, float timeBeforeSleep)
 	{
 		// Check override & sensors will never go to sleep (they would stop detecting collisions with sleeping bodies)
 		if (!_motionProperties._allowSleeping || IsSensor())
-			return ECanSleep.CannotSleep;
+			return CanSleep.CannotSleep;
 
 		// Get the points to test
 		Span<RVec3> points = stackalloc RVec3[3];
@@ -1204,7 +1204,7 @@ public class Body : IDisposable
 			{
 				// Body is not sleeping, reset test
 				_motionProperties.ResetSleepTestSpheres(points);
-				return ECanSleep.CannotSleep;
+				return CanSleep.CannotSleep;
 			}
 		}
 
@@ -1266,7 +1266,7 @@ public class Body : IDisposable
 		_friction = 0.0f;
 		_restitution = 0.0f;
 		_objectLayer = ObjectLayerInvalid;
-		_motionType = EMotionType.Static;
+		_motionType = MotionType.Static;
 		// sFixedToWorldShape.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 	}
 
@@ -1297,7 +1297,7 @@ public class Body : IDisposable
 	internal void GetSleepTestPoints(Span<RVec3> points)
 	{
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.EAccess.Read));
+		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
 
 		// Center of mass is the first position
@@ -1331,7 +1331,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Flags for the body (see EFlags)</summary>
-	internal enum EFlags : uint8
+	internal enum Flags : uint8
 	{
 		IsSensor = 1 << 0, // If this object is a sensor. A sensor will receive collision callbacks, but will not cause any collision responses and can be used as a trigger volume.
 		CollideKinematicVsNonDynamic = 1 << 1, // If kinematic objects can generate contact points against other kinematic or static objects.
@@ -1362,9 +1362,9 @@ public class Body : IDisposable
 	internal ObjectLayer _objectLayer; // The collision layer this body belongs to (determines if two objects can collide)
 
 	// 1 byte aligned
-	internal EBodyType _bodyType; // Type of body (rigid or soft)
+	internal BodyType _bodyType; // Type of body (rigid or soft)
 	internal BroadPhaseLayer _broadPhaseLayer; // The broad phase layer this body belongs to
-	internal EMotionType _motionType; // Type of motion (static, dynamic or kinematic)
+	internal MotionType _motionType; // Type of motion (static, dynamic or kinematic)
 	internal uint8 _flags = 0; // See EFlags for possible flags
 
 	// 122 bytes up to here (64-bit mode, single precision, 16-bit ObjectLayer)

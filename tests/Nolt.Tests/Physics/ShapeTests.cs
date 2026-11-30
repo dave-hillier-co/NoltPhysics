@@ -103,7 +103,7 @@ public class ShapeTests
 
 		// Extract support points
 		ConvexShape.SupportBuffer buffer = new();
-		ConvexShape.Support support = capsule.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
+		ConvexShape.Support support = capsule.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, Vec3.One());
 		List<Vec3> capsulePoints = new();
 		capsulePoints.EnsureCapacity(Vec3.UnitSphere.Count);
 		foreach (Vec3 v in Vec3.UnitSphere)
@@ -766,8 +766,8 @@ public class ShapeTests
 		}
 
 		// Check that the sphere and its user data was preserved
-		CHECK(sphere.GetType() == EShapeType.Convex);
-		CHECK(sphere.GetSubType() == EShapeSubType.Sphere);
+		CHECK(sphere.GetType() == ShapeType.Convex);
+		CHECK(sphere.GetSubType() == ShapeSubType.Sphere);
 		CHECK(sphere.GetUserData() == 0x5678123443218765);
 		CHECK(((SphereShape)sphere).GetRadius() == Radius);
 	}
@@ -978,7 +978,7 @@ public class ShapeTests
 		Shape box = new BoxShape(Vec3.Replicate(100.0f));
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollideShapeSettings settings = new();
-		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
+		settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
 		CollisionDispatch.CollideShapeVsShape(box, compound, Vec3.One(), Vec3.One(), Mat44.Translation(new Vec3(100.0f, 0, 100.0f)), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 		CHECK(collector.mHits.Count == triangles[0].Count + triangles[1].Count);
 		foreach (CollideShapeResult r in collector.mHits)
@@ -999,7 +999,7 @@ public class ShapeTests
 			// Get the leaf shape (mesh shape in this case)
 			SubShapeID remainder = new();
 			Shape shape = compound.GetLeafShape(r.mSubShapeID2, out remainder);
-			JPH.Assert(shape.GetType() == EShapeType.Mesh);
+			JPH.Assert(shape.GetType() == ShapeType.Mesh);
 
 			// Get user data from the triangle that was hit
 			uint32 userData = ((MeshShape)shape).GetTriangleUserData(remainder);
@@ -1048,15 +1048,15 @@ public class ShapeTests
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(box);
-			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
 			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
 			bcs.mPosition = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
-			Body body1 = c.CreateBody(bcs, EActivation.Activate);
+			Body body1 = c.CreateBody(bcs, Activation.Activate);
 			bcs.mPosition = new RVec3(1, 1, 0);
 			bcs.SetShape(box2);
-			Body body2 = c.CreateBody(bcs, EActivation.Activate);
+			Body body2 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
 			CHECK_APPROX_EQUAL(body1.GetPosition(), RVec3.Zero());
 			CHECK_APPROX_EQUAL(body2.GetPosition(), new RVec3(1, 0, 0));
@@ -1109,15 +1109,15 @@ public class ShapeTests
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
-			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
 			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
 			bcs.mPosition = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
-			Body body1 = c.CreateBody(bcs, EActivation.Activate);
+			Body body1 = c.CreateBody(bcs, Activation.Activate);
 			bcs.mPosition = new RVec3(1, 1, 0);
 			bcs.SetShape(cylinder2);
-			Body body2 = c.CreateBody(bcs, EActivation.Activate);
+			Body body2 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
 			CHECK_APPROX_EQUAL(body1.GetPosition(), RVec3.Zero());
 			CHECK_APPROX_EQUAL(body2.GetPosition(), new RVec3(1, 0, 0));
@@ -1172,12 +1172,12 @@ public class ShapeTests
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
-			bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
+			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 			bcs.mMassPropertiesOverride.mMass = 1.0f;
 			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
 			bcs.mPosition = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
-			Body body1 = c.CreateBody(bcs, EActivation.Activate);
+			Body body1 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
 			CHECK_APPROX_EQUAL(body1.GetPosition(), RVec3.Zero());
 		}
@@ -1202,17 +1202,17 @@ public class ShapeTests
 			ConvexShape.SupportBuffer buffer = new();
 
 			// Including the convex radius: support point should include the radius and convex radius should be 0
-			ConvexShape.Support support = triangle.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale3);
+			ConvexShape.Support support = triangle.GetSupportFunction(ConvexShape.SupportMode.IncludeConvexRadius, ref buffer, scale3);
 			CHECK(support.GetConvexRadius() == 0.0f);
 			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up), scaledRadius);
 
 			// Excluding the convex radius: support point should not include the radius and convex radius should be returned separately
-			support = triangle.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer, scale3);
+			support = triangle.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref buffer, scale3);
 			CHECK_APPROX_EQUAL(support.GetConvexRadius(), scaledRadius);
 			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up), 0.0f);
 
 			// Default: support point + convex radius should match the shape
-			support = triangle.GetSupportFunction(ConvexShape.ESupportMode.Default, ref buffer, scale3);
+			support = triangle.GetSupportFunction(ConvexShape.SupportMode.Default, ref buffer, scale3);
 			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up) + support.GetConvexRadius(), scaledRadius);
 		}
 

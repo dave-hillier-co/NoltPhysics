@@ -65,9 +65,9 @@ public sealed class BoxShape : ConvexShape
 		new(-1, 1, -1),	new(1, -1, -1),	new(-1, -1, -1)
 	};
 
-	public BoxShape() : base(EShapeSubType.Box) { }
+	public BoxShape() : base(ShapeSubType.Box) { }
 
-	public BoxShape(BoxShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Box, settings, out result)
+	public BoxShape(BoxShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Box, settings, out result)
 	{
 		_halfExtent = settings.mHalfExtent;
 		_convexRadius = (settings.mHalfExtent.ReduceMin() < settings.mConvexRadius ? settings.mHalfExtent.ReduceMin() : settings.mConvexRadius);
@@ -94,7 +94,7 @@ public sealed class BoxShape : ConvexShape
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShape(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Box, material)
+	public BoxShape(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(ShapeSubType.Box, material)
 	{
 		_halfExtent = halfExtent;
 		_convexRadius = (halfExtent.ReduceMin() < convexRadius ? halfExtent.ReduceMin() : convexRadius);
@@ -151,15 +151,15 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Scale our half extents
 		Vec3 scaledHalfExtent = scale.Abs() * _halfExtent;
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.IncludeConvexRadius:
+		case SupportMode.Default:
 			{
 				// Make box out of our half extents
 				AABox box = new(-scaledHalfExtent, scaledHalfExtent);
@@ -167,7 +167,7 @@ public sealed class BoxShape : ConvexShape
 				return buffer.Construct<Box>().Init(box, 0.0f);
 			}
 
-		case ESupportMode.ExcludeConvexRadius:
+		case SupportMode.ExcludeConvexRadius:
 			{
 				// Reduce the box by our convex radius
 				float convexRadius = ScaleHelpers.ScaleConvexRadius(_convexRadius, scale);
@@ -187,8 +187,8 @@ public sealed class BoxShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
+		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -234,7 +234,7 @@ public sealed class BoxShape : ConvexShape
 			}
 
 			// Check back side hit
-			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 				&& maxFraction < collector.GetEarlyOutFraction())
 			{
 				hit.mFraction = maxFraction;
@@ -337,7 +337,7 @@ public sealed class BoxShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Box);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Box);
 		f.mConstruct = () => new BoxShape();
 		f.mColor = Color.Green;
 	}

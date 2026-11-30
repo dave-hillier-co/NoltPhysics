@@ -316,7 +316,7 @@ public class WheeledVehicleController : VehicleController
 #endif // JPH_ENABLE_ASSERTS
 		JPH.Assert(settings.mTransmission.mSwitchTime >= 0.0f);
 		JPH.Assert(settings.mTransmission.mShiftDownRPM > 0.0f);
-		JPH.Assert(settings.mTransmission.mMode != ETransmissionMode.Auto || settings.mTransmission.mShiftUpRPM < settings.mEngine.mMaxRPM);
+		JPH.Assert(settings.mTransmission.mMode != TransmissionMode.Auto || settings.mTransmission.mShiftUpRPM < settings.mEngine.mMaxRPM);
 		JPH.Assert(settings.mTransmission.mShiftUpRPM > settings.mTransmission.mShiftDownRPM);
 		JPH.Assert(settings.mTransmission.mClutchStrength > 0.0f);
 
@@ -537,7 +537,7 @@ public class WheeledVehicleController : VehicleController
 
 		// In auto transmission mode, don't accelerate the engine when switching gears
 		float forwardInput = MathF.Abs(mForwardInput);
-		if (mTransmission.mMode == ETransmissionMode.Auto)
+		if (mTransmission.mMode == TransmissionMode.Auto)
 			forwardInput *= mTransmission.GetClutchFriction();
 
 		// Apply engine damping
@@ -1040,7 +1040,7 @@ public class WheeledVehicleController : VehicleController
 			// Draw wheel
 			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
 			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.RotationY(-w.GetRotationAngle()));
-			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
+			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.CastShadow.Off, DebugRenderer.DrawMode.Wireframe);
 
 			if (w.HasContact())
 			{

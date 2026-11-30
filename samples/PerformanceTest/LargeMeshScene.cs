@@ -17,7 +17,7 @@ public class LargeMeshScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		// Create mesh shape creation settings
-		_meshCreationSettings.mMotionType = EMotionType.Static;
+		_meshCreationSettings.mMotionType = MotionType.Static;
 		_meshCreationSettings.mObjectLayer = Layers.NON_MOVING;
 		_meshCreationSettings.mPosition = RVec3.Zero();
 		_meshCreationSettings.mFriction = 0.5f;
@@ -79,15 +79,15 @@ public class LargeMeshScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality)
 	{
 		// Create background
 		BodyInterface bi = physicsSystem.GetBodyInterface();
-		bi.CreateAndAddBody(_meshCreationSettings, EActivation.DontActivate);
+		bi.CreateAndAddBody(_meshCreationSettings, Activation.DontActivate);
 
 		// Construct bodies
 		BodyCreationSettings creationSettings = new();
-		creationSettings.mMotionType = EMotionType.Dynamic;
+		creationSettings.mMotionType = MotionType.Dynamic;
 		creationSettings.mMotionQuality = motionQuality;
 		creationSettings.mObjectLayer = Layers.MOVING;
 		creationSettings.mFriction = 0.5f;
@@ -98,7 +98,7 @@ public class LargeMeshScene : PerformanceTestScene
 				for (int z = -10; z <= 10; ++z)
 				{
 					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)55.0 + (Real)2.0 * y, (Real)7.5 * z);
-					bi.CreateAndAddBody(creationSettings, EActivation.Activate);
+					bi.CreateAndAddBody(creationSettings, Activation.Activate);
 				}
 	}
 

@@ -242,8 +242,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		// The C++ default argument is a default constructed ShapeFilter
 		shapeFilter ??= new ShapeFilter();
 
-		JPH.Assert(collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
-		JPH.Assert(collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces); // Won't work without collecting faces
+		JPH.Assert(collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
+		JPH.Assert(collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces); // Won't work without collecting faces
 
 		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShapeCollector wrapperCollector = wrapper;

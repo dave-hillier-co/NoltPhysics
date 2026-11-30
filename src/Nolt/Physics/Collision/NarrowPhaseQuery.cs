@@ -336,8 +336,8 @@ public class NarrowPhaseQuery
 	{
 		// We require these settings for internal edge removal to work
 		CollideShapeSettings settings = collideShapeSettings;
-		settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
-		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
+		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
 
 		InternalEdgeRemovingCollector wrapper = new(collector, settings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShape(shape, shapeScale, centerOfMassTransform, settings, baseOffset, wrapper, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);

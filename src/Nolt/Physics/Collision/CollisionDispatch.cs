@@ -101,12 +101,12 @@ public unsafe struct CollisionDispatch
 	/// <summary>
 	/// Register a collide shape function in the collision table
 	/// </summary>
-	public static void RegisterCollideShape(EShapeSubType type1, EShapeSubType type2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> function) => s_collideShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
+	public static void RegisterCollideShape(ShapeSubType type1, ShapeSubType type2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> function) => s_collideShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	/// <summary>
 	/// Register a cast shape function in the collision table
 	/// </summary>
-	public static void RegisterCastShape(EShapeSubType type1, EShapeSubType type2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> function) => s_castShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
+	public static void RegisterCastShape(ShapeSubType type1, ShapeSubType type2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> function) => s_castShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	// A collision collector that flips the collision results
 	private class sReversedCollideShape_ReversedCollector : CollideShapeCollector

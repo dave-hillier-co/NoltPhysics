@@ -143,13 +143,13 @@ public struct SpringPart
 
 		switch (springSettings.mMode)
 		{
-		case ESpringMode.FrequencyAndDamping:
+		case SpringMode.FrequencyAndDamping:
 			CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mFrequency, springSettings.mDamping, out effectiveMass);
 			break;
-		case ESpringMode.StiffnessAndDamping:
+		case SpringMode.StiffnessAndDamping:
 			CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
 			break;
-		case ESpringMode.MassNormalizedStiffnessAndDamping:
+		case SpringMode.MassNormalizedStiffnessAndDamping:
 			CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
 			break;
 		}

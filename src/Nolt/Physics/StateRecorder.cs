@@ -9,7 +9,7 @@ namespace Nolt;
 /// <summary>
 /// A bit field that determines which aspects of the simulation to save
 /// </summary>
-public enum EStateRecorderState : uint8
+public enum StateRecorderState : uint8
 {
 	/// <summary>
 	/// Save nothing

@@ -323,7 +323,7 @@ public class ConstraintManager
 	{
 		PhysicsLock.sLock(_constraintsMutex
 #if JPH_ENABLE_ASSERTS
-			, _lockContext, EPhysicsLockTypes.ConstraintsList
+			, _lockContext, PhysicsLockTypes.ConstraintsList
 #endif
 		);
 	}
@@ -332,7 +332,7 @@ public class ConstraintManager
 	{
 		PhysicsLock.Unlock(_constraintsMutex
 #if JPH_ENABLE_ASSERTS
-			, _lockContext, EPhysicsLockTypes.ConstraintsList
+			, _lockContext, PhysicsLockTypes.ConstraintsList
 #endif
 		);
 	}

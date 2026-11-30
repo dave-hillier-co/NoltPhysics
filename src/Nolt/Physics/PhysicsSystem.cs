@@ -203,7 +203,7 @@ public class PhysicsSystem : IDisposable
 		if (body1.GetEnhancedInternalEdgeRemovalWithBody(body2))
 		{
 			// Collide with enhanced internal edge removal
-			collideShapeSettings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
+			collideShapeSettings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
 			InternalEdgeRemovingCollector.CollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.One(), Vec3.One(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, ref collector, shapeFilter
 			);
 		}
@@ -315,7 +315,7 @@ public class PhysicsSystem : IDisposable
 	/// The temp allocator is used, for example, to store the list of bodies that are in contact, how they form islands together
 	/// and data to solve the contacts between bodies. At the end of the Update call, all allocated memory will have been freed.
 	/// </summary>
-	public unsafe EPhysicsUpdateError Update(float deltaTime, int collisionSteps, TempAllocator tempAllocator, JobSystem jobSystem)
+	public unsafe PhysicsUpdateError Update(float deltaTime, int collisionSteps, TempAllocator tempAllocator, JobSystem jobSystem)
 	{
 		JPH.Assert(collisionSteps > 0);
 		JPH.Assert(deltaTime >= 0.0f);
@@ -324,8 +324,8 @@ public class PhysicsSystem : IDisposable
 		_broadPhase.FrameSync();
 
 		// If there are no active bodies (and no step listener to wake them up) or there's no time delta
-		uint32 numActiveRigidBodies = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
-		uint32 numActiveSoftBodies = _bodyManager.GetNumActiveBodies(EBodyType.SoftBody);
+		uint32 numActiveRigidBodies = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
+		uint32 numActiveSoftBodies = _bodyManager.GetNumActiveBodies(BodyType.SoftBody);
 		if ((numActiveRigidBodies == 0 && numActiveSoftBodies == 0 && _stepListeners.Count == 0) || deltaTime <= 0.0f)
 		{
 			_bodyManager.LockAllBodies();
@@ -341,7 +341,7 @@ public class PhysicsSystem : IDisposable
 				_contactManager.FinalizeContactCacheAndCallContactPointRemovedCallbacks(0, 0);
 
 			_bodyManager.UnlockAllBodies();
-			return EPhysicsUpdateError.None;
+			return PhysicsUpdateError.None;
 		}
 
 
@@ -476,7 +476,7 @@ public class PhysicsSystem : IDisposable
 				#endif
 
 					// Store the number of active bodies at the start of the step
-					step.mNumActiveBodiesAtStepStart = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
+					step.mNumActiveBodiesAtStepStart = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
 
 					// Allocate memory for storing the active constraints
 					JPH.Assert(context.mActiveConstraints == null);
@@ -609,7 +609,7 @@ public class PhysicsSystem : IDisposable
 
 
 							// Store the number of active bodies at the start of the step
-							nextStep.mNumActiveBodiesAtStepStart = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
+							nextStep.mNumActiveBodiesAtStepStart = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
 
 							// Clear the large island splitter
 							TempAllocator temp_allocator = nextStep.mContext.mTempAllocator;
@@ -838,31 +838,31 @@ public class PhysicsSystem : IDisposable
 		_stepListenersMutex.Exit();
 
 		// Return any errors
-		EPhysicsUpdateError errors = (EPhysicsUpdateError)Volatile.Read(ref context.mErrors);
-		JPH.Assert(errors == EPhysicsUpdateError.None, "An error occurred during the physics update, see EPhysicsUpdateError for more information");
+		PhysicsUpdateError errors = (PhysicsUpdateError)Volatile.Read(ref context.mErrors);
+		JPH.Assert(errors == PhysicsUpdateError.None, "An error occurred during the physics update, see EPhysicsUpdateError for more information");
 		return errors;
 	}
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder stream, EStateRecorderState state = EStateRecorderState.All, StateRecorderFilter? filter = null)
+	public void SaveState(StateRecorder stream, StateRecorderState state = StateRecorderState.All, StateRecorderFilter? filter = null)
 	{
 		stream.Write(state);
 
-		if (((uint8)state & (uint8)EStateRecorderState.Global) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Global) != 0)
 		{
 			stream.Write(_previousStepDeltaTime);
 			stream.Write(_gravity);
 		}
 
-		if (((uint8)state & (uint8)EStateRecorderState.Bodies) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Bodies) != 0)
 			_bodyManager.SaveState(stream, filter);
 
-		if (((uint8)state & (uint8)EStateRecorderState.Contacts) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Contacts) != 0)
 			_contactManager.SaveState(stream, filter);
 
-		if (((uint8)state & (uint8)EStateRecorderState.Constraints) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Constraints) != 0)
 			_constraintManager.SaveState(stream, filter);
 	}
 
@@ -871,16 +871,16 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	public bool RestoreState(StateRecorder stream, StateRecorderFilter? filter = null)
 	{
-		EStateRecorderState state = EStateRecorderState.All; // Set this value for validation. If a partial state is saved, validation will not work anyway.
+		StateRecorderState state = StateRecorderState.All; // Set this value for validation. If a partial state is saved, validation will not work anyway.
 		stream.Read(ref state);
 
-		if (((uint8)state & (uint8)EStateRecorderState.Global) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Global) != 0)
 		{
 			stream.Read(ref _previousStepDeltaTime);
 			stream.Read(ref _gravity);
 		}
 
-		if (((uint8)state & (uint8)EStateRecorderState.Bodies) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Bodies) != 0)
 		{
 			if (!_bodyManager.RestoreState(stream))
 				return false;
@@ -897,13 +897,13 @@ public class PhysicsSystem : IDisposable
 			}
 		}
 
-		if (((uint8)state & (uint8)EStateRecorderState.Contacts) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Contacts) != 0)
 		{
 			if (!_contactManager.RestoreState(stream, filter))
 				return false;
 		}
 
-		if (((uint8)state & (uint8)EStateRecorderState.Constraints) != 0)
+		if (((uint8)state & (uint8)StateRecorderState.Constraints) != 0)
 		{
 			if (!_constraintManager.RestoreState(stream))
 				return false;
@@ -1005,7 +1005,7 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Gets the current amount of active bodies that are in the body manager
 	/// </summary>
-	public uint32 GetNumActiveBodies(EBodyType type) => _bodyManager.GetNumActiveBodies(type);
+	public uint32 GetNumActiveBodies(BodyType type) => _bodyManager.GetNumActiveBodies(type);
 
 	/// <summary>
 	/// Get the maximum amount of bodies that this physics system supports
@@ -1033,13 +1033,13 @@ public class PhysicsSystem : IDisposable
 	/// @param inType The type of bodies to get
 	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	/// </summary>
-	public void GetActiveBodies(EBodyType type, ref BodyIDVector bodyIDs) => _bodyManager.GetActiveBodies(type, ref bodyIDs);
+	public void GetActiveBodies(BodyType type, ref BodyIDVector bodyIDs) => _bodyManager.GetActiveBodies(type, ref bodyIDs);
 
 	/// <summary>
 	/// Get the list of active bodies, use GetNumActiveBodies() to find out how long the list is.
 	/// Note: Not thread safe. The active bodies list can change at any moment when other threads are doing work. Use GetActiveBodies() if you need a thread safe version.
 	/// </summary>
-	public BodyID[] GetActiveBodiesUnsafe(EBodyType type) => _bodyManager.GetActiveBodiesUnsafe(type);
+	public BodyID[] GetActiveBodiesUnsafe(BodyType type) => _bodyManager.GetActiveBodiesUnsafe(type);
 
 	/// <summary>
 	/// Check if 2 bodies were in contact during the last simulation step. Since contacts are only detected between active bodies, so at least one of the bodies must be active in order for this function to work.
@@ -1073,7 +1073,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// Read positions (broadphase updates concurrently so we can't write), read/write velocities
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.Read);
 
 		// Can activate bodies only (we cache the amount of active bodies at the beginning of the step in mNumActiveBodiesAtStepStart so we cannot deactivate here)
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, false);
@@ -1103,7 +1103,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// No body access
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.None);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.None);
 #endif
 
 		uint32 numConstraints = _constraintManager.GetNumConstraints();
@@ -1142,14 +1142,14 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We update velocities and need the rotation to do so
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.Read);
 #endif
 
 		// Get list of active bodies that we had at the start of the physics update.
 		// Any body that is activated as part of the simulation step does not receive gravity this frame.
 		// Note that bodies may be activated during this job but not deactivated, this means that only elements
 		// will be added to the array. Since the array is made to not reallocate, this is a safe operation.
-		BodyID[] activeBodies = _bodyManager.GetActiveBodiesUnsafe(EBodyType.RigidBody);
+		BodyID[] activeBodies = _bodyManager.GetActiveBodiesUnsafe(BodyType.RigidBody);
 		uint32 numActiveBodiesAtStepStart = step.mNumActiveBodiesAtStepStart;
 
 		// Fetch delta time once outside the loop
@@ -1189,7 +1189,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We only read positions
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.Read);
 #endif
 
 		uint32 numConstraints = Volatile.Read(ref step.mNumActiveConstraints);
@@ -1209,7 +1209,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We read constraints and positions
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.Read, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.Read, BodyAccess.Access.Read);
 
 		// Can only activate bodies
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, false);
@@ -1295,7 +1295,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We read positions and read velocities (for elastic collisions)
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.Read, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.Read, BodyAccess.Access.Read);
 
 		// Can only activate bodies
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, false);
@@ -1318,7 +1318,7 @@ public class PhysicsSystem : IDisposable
 		{
 			// Check if there are active bodies to be processed
 			uint32 activeBodiesReadIdx = Volatile.Read(ref step.mActiveBodyReadIdx);
-			uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
+			uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
 			if (activeBodiesReadIdx < numActiveBodies)
 			{
 				// Take a batch of active bodies
@@ -1330,7 +1330,7 @@ public class PhysicsSystem : IDisposable
 
 					// Copy active bodies to temporary array, broadphase will reorder them
 					uint32 batchSize = activeBodiesReadIdxEnd - activeBodiesReadIdx;
-					new ReadOnlySpan<BodyID>(_bodyManager.GetActiveBodiesUnsafe(EBodyType.RigidBody), (int)activeBodiesReadIdx, (int)batchSize).CopyTo(activeBodies);
+					new ReadOnlySpan<BodyID>(_bodyManager.GetActiveBodiesUnsafe(BodyType.RigidBody), (int)activeBodiesReadIdx, (int)batchSize).CopyTo(activeBodies);
 
 					// Find pairs in the broadphase
 					_broadPhase.FindCollidingPairs(activeBodies.Slice(0, (int)batchSize), _physicsSettings.mSpeculativeContactDistance, _objectVsBroadPhaseLayerFilter, _objectLayerPairFilter, ref addPair);
@@ -1398,22 +1398,22 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We only touch island data
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.None);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.None);
 #endif
 
 		// Finish collecting the islands, at this point the active body list doesn't change so it's safe to access
-		_islandBuilder.Finalize(new ReadOnlySpan<BodyID>(_bodyManager.GetActiveBodiesUnsafe(EBodyType.RigidBody), 0, (int)_bodyManager.GetNumActiveBodies(EBodyType.RigidBody)), _contactManager.GetNumConstraints(), context.mTempAllocator);
+		_islandBuilder.Finalize(new ReadOnlySpan<BodyID>(_bodyManager.GetActiveBodiesUnsafe(BodyType.RigidBody), 0, (int)_bodyManager.GetNumActiveBodies(BodyType.RigidBody)), _contactManager.GetNumConstraints(), context.mTempAllocator);
 
 		// Prepare the large island splitter
 		if (_physicsSettings.mUseLargeIslandSplitter)
-			_largeIslandSplitter.Prepare(_islandBuilder, _bodyManager.GetNumActiveBodies(EBodyType.RigidBody), context.mTempAllocator);
+			_largeIslandSplitter.Prepare(_islandBuilder, _bodyManager.GetNumActiveBodies(BodyType.RigidBody), context.mTempAllocator);
 	}
 
 	private unsafe void JobBodySetIslandIndex()
 	{
 #if JPH_ENABLE_ASSERTS
 		// We only touch island data
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.None);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.None);
 #endif
 
 		// Loop through the result and tag all bodies with an island index
@@ -1432,7 +1432,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We update velocities and need to read positions to do so
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.Read);
 #endif
 
 		float deltaTime = context.mStepDeltaTime;
@@ -1452,7 +1452,7 @@ public class PhysicsSystem : IDisposable
 				uint32* constraintsBegin, constraintsEnd, contactsBegin, contactsEnd;
 				switch (_largeIslandSplitter.FetchNextBatch(out splitIslandIndex, out constraintsBegin, out constraintsEnd, out contactsBegin, out contactsEnd, out firstIteration))
 				{
-				case LargeIslandSplitter.EStatus.BatchRetrieved:
+				case LargeIslandSplitter.Status.BatchRetrieved:
 					{
 						// The callees of the island builder and the contact manager take the begin/end pair as a span
 						Span<uint32> constraints = new(constraintsBegin, (int)(constraintsEnd - constraintsBegin));
@@ -1485,10 +1485,10 @@ public class PhysicsSystem : IDisposable
 						continue;
 					}
 
-				case LargeIslandSplitter.EStatus.WaitingForBatch:
+				case LargeIslandSplitter.Status.WaitingForBatch:
 					break;
 
-				case LargeIslandSplitter.EStatus.AllBatchesDone:
+				case LargeIslandSplitter.Status.AllBatchesDone:
 					checkSplitIslands = false;
 					break;
 				}
@@ -1598,7 +1598,7 @@ public class PhysicsSystem : IDisposable
 
 		// Initialize the mapping table between active body and CCD body
 		JPH.Assert(step.mActiveBodyToCCDBody == null);
-		step.mNumActiveBodyToCCDBody = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
+		step.mNumActiveBodyToCCDBody = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
 		step.mActiveBodyToCCDBody = System.Buffers.ArrayPool<int>.Shared.Rent((int)step.mNumActiveBodyToCCDBody);
 
 		// Prepare the split island builder for solving the position constraints
@@ -1609,12 +1609,12 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We update positions and need velocity to do so, we also clamp velocities so need to write to them
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.ReadWrite);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.ReadWrite);
 #endif
 
 		float deltaTime = context.mStepDeltaTime;
-		BodyID[] activeBodies = _bodyManager.GetActiveBodiesUnsafe(EBodyType.RigidBody);
-		uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody);
+		BodyID[] activeBodies = _bodyManager.GetActiveBodiesUnsafe(BodyType.RigidBody);
+		uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(BodyType.RigidBody);
 
 		for (;;)
 		{
@@ -1665,11 +1665,11 @@ public class PhysicsSystem : IDisposable
 
 				switch (mp.GetMotionQuality())
 				{
-				case EMotionQuality.Discrete:
+				case MotionQuality.Discrete:
 					// No additional collision checking to be done
 					break;
 
-				case EMotionQuality.LinearCast:
+				case MotionQuality.LinearCast:
 					if (body.IsDynamic() // Kinematic bodies cannot be stopped
 						&& !body.IsSensor()) // We don't support CCD sensors
 					{
@@ -1744,7 +1744,7 @@ public class PhysicsSystem : IDisposable
 	private static Vec3 CalculateBodyMotion(Body body, float deltaTime)
 	{
 		// If the body is linear casting, the body has not yet moved so we need to calculate its motion
-		if (body.IsDynamic() && body.GetMotionProperties().GetMotionQuality() == EMotionQuality.LinearCast)
+		if (body.IsDynamic() && body.GetMotionProperties().GetMotionQuality() == MotionQuality.LinearCast)
 			return deltaTime * body.GetLinearVelocity();
 
 		// Body has already moved, so we don't need to correct for anything
@@ -2035,7 +2035,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We only read positions, but the validate callback may read body positions and velocities
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.Read, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.Read, BodyAccess.Access.Read);
 #endif
 
 		// Allocation context for allocating new contact points
@@ -2044,11 +2044,11 @@ public class PhysicsSystem : IDisposable
 		// Settings
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
-		settings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+		settings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+		settings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 		settings.mReturnDeepestPoint = true;
-		settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
-		settings.mActiveEdgeMode = _physicsSettings.mCheckActiveEdges ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+		settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
+		settings.mActiveEdgeMode = _physicsSettings.mCheckActiveEdges ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;
 
 		// Perf: the collectors, the shape filter and the cast result are objects of the job, reused for every body (the source has them on the stack of the loop body)
 		ShapeCastResult castShapeResult = new();
@@ -2163,9 +2163,9 @@ public class PhysicsSystem : IDisposable
 	private delegate void JobResolveCCDContacts_DispatchFunc(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings);
 
 	private static readonly JobResolveCCDContacts_DispatchFunc[] JobResolveCCDContacts_table = [
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Static),
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Kinematic),
-		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, EMotionType.Dynamic)
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, MotionType.Static),
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, MotionType.Kinematic),
+		(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings) => SolveCCDContact(body1, invM1, invI1, r1PlusU, body2, r2, contactNormal, normalVelocityBias, frictionDirection, contactSettings, MotionType.Dynamic)
 	];
 
 	private const int JobResolveCCDContacts_cBodiesBatch = 64;
@@ -2174,7 +2174,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// Read/write body access
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.ReadWrite);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.ReadWrite);
 
 		// We activate bodies that we collide with
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, false);
@@ -2405,7 +2405,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We don't touch any bodies
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.None);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.None);
 #endif
 
 		// Reset the Body::EFlags::InvalidateContactCache flag for all bodies
@@ -2420,7 +2420,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// We fix up position errors
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.ReadWrite);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.ReadWrite);
 
 		// Can only deactivate bodies
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(false, true);
@@ -2447,7 +2447,7 @@ public class PhysicsSystem : IDisposable
 					uint32* constraintsBegin, constraintsEnd, contactsBegin, contactsEnd;
 					switch (_largeIslandSplitter.FetchNextBatch(out splitIslandIndex, out constraintsBegin, out constraintsEnd, out contactsBegin, out contactsEnd, out firstIteration))
 					{
-					case LargeIslandSplitter.EStatus.BatchRetrieved:
+					case LargeIslandSplitter.Status.BatchRetrieved:
 						{
 							// The callees of the island builder and the contact manager take the begin/end pair as a span
 							Span<uint32> constraints = new(constraintsBegin, (int)(constraintsEnd - constraintsBegin));
@@ -2470,10 +2470,10 @@ public class PhysicsSystem : IDisposable
 							continue;
 						}
 
-					case LargeIslandSplitter.EStatus.WaitingForBatch:
+					case LargeIslandSplitter.Status.WaitingForBatch:
 						break;
 
-					case LargeIslandSplitter.EStatus.AllBatchesDone:
+					case LargeIslandSplitter.Status.AllBatchesDone:
 						checkSplitIslands = false;
 						break;
 					}
@@ -2550,12 +2550,12 @@ public class PhysicsSystem : IDisposable
 		{
 		#if JPH_ENABLE_ASSERTS
 			// Reading soft body positions
-			using var grant = new BodyAccess.Grant(BodyAccess.EAccess.None, BodyAccess.EAccess.Read);
+			using var grant = new BodyAccess.Grant(BodyAccess.Access.None, BodyAccess.Access.Read);
 		#endif
 
 			// Get the active soft bodies
 			BodyIDVector activeBodies = new();
-			_bodyManager.GetActiveBodies(EBodyType.SoftBody, ref activeBodies);
+			_bodyManager.GetActiveBodies(BodyType.SoftBody, ref activeBodies);
 
 			// Quit if there are no active soft bodies
 			if (activeBodies.Count == 0)
@@ -2637,7 +2637,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// Reading rigid body positions and velocities
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.Read, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.Read, BodyAccess.Access.Read);
 #endif
 
 		for (;;)
@@ -2657,7 +2657,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// Updating velocities of soft bodies, allow the contact listener to read the soft body state
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.Read);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.Read);
 #endif
 
 		// Calculate at which body we start to distribute the workload across the threads
@@ -2683,16 +2683,16 @@ public class PhysicsSystem : IDisposable
 				{
 					sbStatus = (uint)sbCtx.mMotionProperties.ParallelUpdate(sbCtx, _physicsSettings);
 					status |= sbStatus;
-				} while (sbStatus == (uint)SoftBodyMotionProperties.EStatus.DidWork);
+				} while (sbStatus == (uint)SoftBodyMotionProperties.Status.DidWork);
 			}
 
 			// If we didn't perform any work, yield the thread so that something else can run
-			if ((status & (uint)SoftBodyMotionProperties.EStatus.DidWork) == 0)
+			if ((status & (uint)SoftBodyMotionProperties.Status.DidWork) == 0)
 			{
 				Thread.Yield();
 			}
 		}
-		while (status != (uint)SoftBodyMotionProperties.EStatus.Done);
+		while (status != (uint)SoftBodyMotionProperties.Status.Done);
 	}
 
 	private const int JobSoftBodyFinalize_cBodiesBatch = 64;
@@ -2701,7 +2701,7 @@ public class PhysicsSystem : IDisposable
 	{
 #if JPH_ENABLE_ASSERTS
 		// Updating rigid body velocities and soft body positions / velocities
-		using var grant = new BodyAccess.Grant(BodyAccess.EAccess.ReadWrite, BodyAccess.EAccess.ReadWrite);
+		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.ReadWrite);
 
 		// Can activate and deactivate bodies
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, true);
@@ -2731,7 +2731,7 @@ public class PhysicsSystem : IDisposable
 				numBodiesToUpdateBounds = 0;
 			}
 
-			if (sbCtx.mCanSleep == ECanSleep.CanSleep)
+			if (sbCtx.mCanSleep == CanSleep.CanSleep)
 			{
 				// This body should go to sleep
 				bodiesToPutToSleep[numBodiesToPutToSleep++] = id;
@@ -2771,7 +2771,7 @@ public class PhysicsSystem : IDisposable
 			numBodyPairs += Volatile.Read(ref Unsafe.AsRef(in queue.mWriteIdx)) - Volatile.Read(ref Unsafe.AsRef(in queue.mReadIdx));
 
 		// Count how many active bodies we have waiting
-		uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody) - Volatile.Read(ref step.mActiveBodyReadIdx);
+		uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(BodyType.RigidBody) - Volatile.Read(ref step.mActiveBodyReadIdx);
 
 		// Calculate how many jobs we would like
 		uint desiredNumJobs = (maxJobs < (numBodyPairs + NarrowPhaseBatchSize - 1) / NarrowPhaseBatchSize + (numActiveBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize ? maxJobs : (numBodyPairs + NarrowPhaseBatchSize - 1) / NarrowPhaseBatchSize + (numActiveBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize);
@@ -3236,8 +3236,8 @@ public class PhysicsSystem : IDisposable
 
 			// Create the query settings
 			CollideShapeSettings settings = new();
-			settings.mCollectFacesMode = ECollectFacesMode.CollectFaces;
-			settings.mActiveEdgeMode = _physicsSettings.mCheckActiveEdges ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+			settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
+			settings.mActiveEdgeMode = _physicsSettings.mCheckActiveEdges ? ActiveEdgeMode.CollideOnlyWithActive : ActiveEdgeMode.CollideWithAll;
 			settings.mMaxSeparationDistance = body1.IsSensor() || body2.IsSensor() ? 0.0f : _physicsSettings.mSpeculativeContactDistance;
 			settings.mActiveEdgeMovementDirection = body1.GetLinearVelocity() - body2.GetLinearVelocity();
 			settings.mInternalEdgeRemovalVertexToleranceSq = _physicsSettings.mInternalEdgeRemovalVertexToleranceSq;
@@ -3381,7 +3381,7 @@ public class PhysicsSystem : IDisposable
 		if (step.mIsLast)
 		{
 			// static_assert(int(ECanSleep::CannotSleep) == 0 && int(ECanSleep::CanSleep) == 1, "Loop below makes this assumption");
-			int allCanSleep = _physicsSettings.mAllowSleeping ? (int)ECanSleep.CanSleep : (int)ECanSleep.CannotSleep;
+			int allCanSleep = _physicsSettings.mAllowSleeping ? (int)CanSleep.CanSleep : (int)CanSleep.CannotSleep;
 
 			float timeBeforeSleep = _physicsSettings.mTimeBeforeSleep;
 			float maxMovement = _physicsSettings.mPointVelocitySleepThreshold * timeBeforeSleep;
@@ -3403,7 +3403,7 @@ public class PhysicsSystem : IDisposable
 			}
 
 			// If all bodies indicate they can sleep we can deactivate them
-			if (allCanSleep == (int)ECanSleep.CanSleep)
+			if (allCanSleep == (int)CanSleep.CanSleep)
 				bodiesToSleep.PutToSleep(bodiesBegin, bodiesEnd);
 		}
 		else
@@ -3424,14 +3424,14 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Helper function that solves the velocity of a CCD contact
 	/// </summary>
-	private static void SolveCCDContact(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings, EMotionType Type2)
+	private static void SolveCCDContact(Body body1, float invM1, Mat44Arg invI1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg contactNormal, float normalVelocityBias, Vec3Arg frictionDirection, in ContactSettings contactSettings, MotionType Type2)
 	{
 		MotionProperties bodyMp = body1.GetMotionProperties();
 
 		// Get inverse mass of body 2
 		float invM2;
 		Mat44 invI2;
-		if (Type2 == EMotionType.Dynamic)
+		if (Type2 == MotionType.Dynamic)
 		{
 			invM2 = contactSettings.mInvMassScale2 * body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
 			invI2 = contactSettings.mInvInertiaScale2 * body2.GetInverseInertia();
@@ -3446,7 +3446,7 @@ public class PhysicsSystem : IDisposable
 		Vec3 linearVelocity1 = bodyMp.GetLinearVelocity();
 		Vec3 angularVelocity1 = bodyMp.GetAngularVelocity();
 		Vec3 linearVelocity2, angularVelocity2;
-		if (Type2 != EMotionType.Static)
+		if (Type2 != MotionType.Static)
 		{
 			MotionProperties body2Mp = body2.GetMotionPropertiesUnchecked();
 			linearVelocity2 = body2Mp.GetLinearVelocity();
@@ -3462,8 +3462,8 @@ public class PhysicsSystem : IDisposable
 		// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: the non-type template arguments are passed as the trailing parameters Type1 and Type2 of each method that takes them
 		ContactConstraintPart contactConstraint = new();
 		contactConstraint.SetTotalLambda(0.0f);
-		contactConstraint.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, contactNormal, EMotionType.Dynamic, EMotionType.Dynamic, normalVelocityBias);
-		contactConstraint.SolveVelocityConstraint(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invM1, invM2, contactNormal, -FLT_MAX, FLT_MAX, EMotionType.Dynamic, EMotionType.Dynamic);
+		contactConstraint.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, contactNormal, MotionType.Dynamic, MotionType.Dynamic, normalVelocityBias);
+		contactConstraint.SolveVelocityConstraint(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invM1, invM2, contactNormal, -FLT_MAX, FLT_MAX, MotionType.Dynamic, MotionType.Dynamic);
 
 		// Apply friction
 		if (contactSettings.mCombinedFriction > 0.0f)
@@ -3481,15 +3481,15 @@ public class PhysicsSystem : IDisposable
 				// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: see above
 				ContactConstraintPart friction = new();
 				friction.SetTotalLambda(0.0f);
-				friction.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, friction_direction, EMotionType.Dynamic, EMotionType.Dynamic, 0.0f);
-				friction.SolveVelocityConstraint(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invM1, invM2, friction_direction, -maxLambdaF, maxLambdaF, EMotionType.Dynamic, EMotionType.Dynamic);
+				friction.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, friction_direction, MotionType.Dynamic, MotionType.Dynamic, 0.0f);
+				friction.SolveVelocityConstraint(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invM1, invM2, friction_direction, -maxLambdaF, maxLambdaF, MotionType.Dynamic, MotionType.Dynamic);
 			}
 		}
 
 		// Write back velocities
 		bodyMp.SetLinearVelocityClamped(linearVelocity1);
 		bodyMp.SetAngularVelocityClamped(angularVelocity1);
-		if (Type2 != EMotionType.Static)
+		if (Type2 != MotionType.Static)
 		{
 			MotionProperties body2Mp = body2.GetMotionProperties();
 			body2Mp.SetLinearVelocityClamped(linearVelocity2);

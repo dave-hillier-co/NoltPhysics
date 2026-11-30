@@ -23,12 +23,12 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 	// The source reads the bytes of each value in memory order; every platform it supports is little endian, so this reads little endian
 
 	///@name Input type specific operations
-	public override bool ReadDataType(out EOSDataType outType)
+	public override bool ReadDataType(out OSDataType outType)
 	{
-		outType = EOSDataType.Invalid;
+		outType = OSDataType.Invalid;
 		uint32 type;
 		if (!ReadUInt32(out type)) return false;
-		outType = (EOSDataType)type;
+		outType = (OSDataType)type;
 		return true;
 	}
 

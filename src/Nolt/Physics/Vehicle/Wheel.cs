@@ -110,7 +110,7 @@ public class WheelSettings : SerializableObject
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library (source lines 25 and 26)
 	[SerializeMember(9, nameof(SpringSettings.mMode), "mSuspensionSpringMode"), SerializeMember(10, nameof(SpringSettings.mFrequency), "mSuspensionFrequency"), SerializeMember(11, nameof(SpringSettings.mDamping), "mSuspensionDamping")]
-	public SpringSettings mSuspensionSpring = new(ESpringMode.FrequencyAndDamping, 1.5f, 0.5f);
+	public SpringSettings mSuspensionSpring = new(SpringMode.FrequencyAndDamping, 1.5f, 0.5f);
 
 	/// <summary>
 	/// Radius of the wheel (m)

@@ -47,9 +47,9 @@ public sealed class SphereShape : ConvexShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public SphereShape() : base(EShapeSubType.Sphere) { }
+	public SphereShape() : base(ShapeSubType.Sphere) { }
 
-	public SphereShape(SphereShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Sphere, settings, out result)
+	public SphereShape(SphereShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Sphere, settings, out result)
 	{
 		_radius = settings.mRadius;
 
@@ -65,7 +65,7 @@ public sealed class SphereShape : ConvexShape
 	/// <summary>
 	/// Create a sphere with radius inRadius
 	/// </summary>
-	public SphereShape(float radius, PhysicsMaterial? material = null) : base(EShapeSubType.Sphere, material)
+	public SphereShape(float radius, PhysicsMaterial? material = null) : base(ShapeSubType.Sphere, material)
 	{
 		_radius = radius;
 		JPH.Assert(radius > 0.0f);
@@ -129,17 +129,17 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
+	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
 
 		switch (mode)
 		{
-		case ESupportMode.IncludeConvexRadius:
+		case SupportMode.IncludeConvexRadius:
 			return buffer.Construct<SphereWithConvex>().Init(scaledRadius);
 
-		case ESupportMode.ExcludeConvexRadius:
-		case ESupportMode.Default:
+		case SupportMode.ExcludeConvexRadius:
+		case SupportMode.Default:
 			return buffer.Construct<SphereNoConvex>().Init(scaledRadius);
 		}
 
@@ -188,7 +188,7 @@ public sealed class SphereShape : ConvexShape
 			{
 				Vec3 circleCenter = centerOfMassTransform.GetTranslation() - distanceToSurface * surface.GetNormal();
 				float circleRadius = Sqrt(Square(scaledRadius) - Square(distanceToSurface));
-				DebugRenderer.Instance.DrawPie(baseOffset + circleCenter, circleRadius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.Green, DebugRenderer.ECastShadow.Off);
+				DebugRenderer.Instance.DrawPie(baseOffset + circleCenter, circleRadius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.Green, DebugRenderer.CastShadow.Off);
 			}
 #endif // JPH_DEBUG_RENDERER
 		}
@@ -204,8 +204,8 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.Scale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.Scale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -249,7 +249,7 @@ public sealed class SphereShape : ConvexShape
 			}
 
 			// Check back side hit
-			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 				&& numResults > 1 // Ray should have 2 intersections
 				&& maxFraction < collector.GetEarlyOutFraction()) // End of ray should be before early out fraction
 			{
@@ -335,7 +335,7 @@ public sealed class SphereShape : ConvexShape
 	// Register shape functions with the registry
 	public static void Register()
 	{
-		ref ShapeFunctions f = ref ShapeFunctions.Get(EShapeSubType.Sphere);
+		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Sphere);
 		f.mConstruct = () => new SphereShape();
 		f.mColor = Color.Green;
 	}

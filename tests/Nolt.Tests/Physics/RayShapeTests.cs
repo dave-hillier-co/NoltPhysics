@@ -85,7 +85,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
@@ -121,7 +121,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
@@ -168,7 +168,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = false;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
@@ -205,7 +205,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = false;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
@@ -263,7 +263,7 @@ public class RayShapeTests
 		ObjectLayerPairFilter objectVsObjectLayerFilter = new();
 		PhysicsSystem system = new();
 		system.Init(1, 0, 4, 4, broadPhaseLayerInterface, objectVsBroadphaseLayerFilter, objectVsObjectLayerFilter);
-		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(shape, (RVec3)shapePosition, shapeRotation, EMotionType.Static, 0), EActivation.DontActivate);
+		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(shape, (RVec3)shapePosition, shapeRotation, MotionType.Static, 0), Activation.DontActivate);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
@@ -303,7 +303,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.IgnoreBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
@@ -337,7 +337,7 @@ public class RayShapeTests
 
 			// Ray cast settings
 			RayCastSettings settings = new();
-			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
+			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
 			settings.mTreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();

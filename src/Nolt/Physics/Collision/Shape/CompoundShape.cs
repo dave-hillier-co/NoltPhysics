@@ -92,9 +92,9 @@ public abstract partial class CompoundShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public CompoundShape(EShapeSubType subType) : base(EShapeType.Compound, subType) { }
+	public CompoundShape(ShapeSubType subType) : base(ShapeType.Compound, subType) { }
 
-	public CompoundShape(EShapeSubType subType, ShapeSettings settings, out Result<Shape> result) : base(EShapeType.Compound, subType, settings, out result) { }
+	public CompoundShape(ShapeSubType subType, ShapeSettings settings, out Result<Shape> result) : base(ShapeType.Compound, subType, settings, out result) { }
 
 	// See Shape::GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => mCenterOfMass;
@@ -693,8 +693,8 @@ public abstract partial class CompoundShape : Shape
 	// Register shape functions with the registry
 	public static unsafe void Register()
 	{
-		foreach (EShapeSubType s1 in CompoundSubShapeTypes)
-			foreach (EShapeSubType s2 in AllSubShapeTypes)
+		foreach (ShapeSubType s1 in CompoundSubShapeTypes)
+			foreach (ShapeSubType s2 in AllSubShapeTypes)
 				CollisionDispatch.RegisterCastShape(s1, s2, &CastCompoundVsShape);
 	}
 
@@ -770,7 +770,7 @@ public abstract partial class CompoundShape : Shape
 	private static void CastCompoundVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch compound shape from cast shape
-		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Compound);
+		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Compound);
 		CompoundShape compound = JPH.StaticCast<CompoundShape>(shapeCast.mShape);
 
 		// Number of sub shapes

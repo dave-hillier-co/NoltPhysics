@@ -75,7 +75,7 @@ public struct CollideSphereVsTriangles
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Check if we collide with the sphere
@@ -98,7 +98,7 @@ public struct CollideSphereVsTriangles
 
 		// Check if we have enabled active edge detection
 		JPH.Assert(closestFeature != 0);
-		if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 			&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
@@ -121,7 +121,7 @@ public struct CollideSphereVsTriangles
 		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
 		{
 			// The sphere doesn't have a supporting face
 

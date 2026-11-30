@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum used in BodyCreationSettings and MotionProperties to indicate which degrees of freedom a body has
 /// </summary>
-public enum EAllowedDOFs : uint8
+public enum AllowedDOFs : uint8
 {
 	/// <summary>
 	/// No degrees of freedom are allowed. Note that this is not valid and will crash. Use a static body instead.

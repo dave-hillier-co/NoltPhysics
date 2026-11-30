@@ -29,7 +29,7 @@ public struct CastSphereVsTriangles
 		_collector = collector;
 
 		// Cast to sphere shape
-		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
+		JPH.Assert(shapeCast.mShape.GetSubType() == ShapeSubType.Sphere);
 		SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.mShape);
 
 		// Scale the radius
@@ -64,7 +64,7 @@ public struct CastSphereVsTriangles
 		// Backface check
 		float normalDotDirection = triangleNormal.Dot(_direction);
 		bool backFacing = normalDotDirection > 0.0f;
-		if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
@@ -199,7 +199,7 @@ public struct CastSphereVsTriangles
 	{
 		// Check if we have enabled active edge detection
 		Vec3 contact_normal = contactNormal;
-		if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{

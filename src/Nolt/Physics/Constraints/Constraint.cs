@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Enum to identify constraint type
 /// </summary>
-public enum EConstraintType
+public enum ConstraintType
 {
 	Constraint,
 	TwoBodyConstraint,
@@ -16,7 +16,7 @@ public enum EConstraintType
 /// <summary>
 /// Enum to identify constraint sub type
 /// </summary>
-public enum EConstraintSubType
+public enum ConstraintSubType
 {
 	Fixed,
 	Point,
@@ -44,7 +44,7 @@ public enum EConstraintSubType
 /// <summary>
 /// Certain constraints support setting them up in local or world space. This governs what is used.
 /// </summary>
-public enum EConstraintSpace
+public enum ConstraintSpace
 {
 	/// <summary>
 	/// All constraint properties are specified in local space to center of mass of the bodies that are being constrained (so e.g. 'constraint position 1' will be local to body 1 COM, 'constraint position 2' will be local to body 2 COM). Note that this means you need to subtract Shape::GetCenterOfMass() from positions!
@@ -177,12 +177,12 @@ public abstract class Constraint
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public new virtual EConstraintType GetType() => EConstraintType.Constraint;
+	public new virtual ConstraintType GetType() => ConstraintType.Constraint;
 
 	/// <summary>
 	/// Get the sub type of a constraint
 	/// </summary>
-	public abstract EConstraintSubType GetSubType();
+	public abstract ConstraintSubType GetSubType();
 
 	/// <summary>
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.

@@ -23,13 +23,13 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
 		// Test that the inner radius of the box makes sense (used internally by linear cast)
 		CHECK_APPROX_EQUAL(box1.GetShape().GetInnerRadius(), BoxExtent);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
@@ -57,11 +57,11 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 		box1.SetRestitution(1.0f);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box2.SetLinearVelocity(-Velocity);
 		box2.SetRestitution(1.0f);
 
@@ -119,10 +119,10 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
@@ -177,10 +177,10 @@ public class MotionQualityLinearCastTests
 		LoggingBodyActivationListener activation = new();
 		c.GetSystem().SetBodyActivationListener(activation);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent), Activation.DontActivate);
 		CHECK(!box2.IsActive());
 
 		c.SimulateSingleStep();
@@ -229,10 +229,10 @@ public class MotionQualityLinearCastTests
 		LoggingBodyActivationListener activation = new();
 		c.GetSystem().SetBodyActivationListener(activation);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), Activation.DontActivate);
 		CHECK(!box2.IsActive());
 
 		c.SimulateSingleStep();
@@ -286,12 +286,12 @@ public class MotionQualityLinearCastTests
 
 		// Make sure box1 exactly hits the face of box2 in the center
 		RVec3 pos1 = new RVec3(2.0f * BoxExtent, 0, 0) + angledOffset1;
-		Body box1 = c.CreateBox(pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(angledVelocity);
 		box1.SetRestitution(1.0f);
 		box1.SetFriction(0.0f);
 
-		Body box2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), Activation.DontActivate);
 		box2.SetRestitution(1.0f);
 		box2.SetFriction(0.0f);
 		CHECK(!box2.IsActive());
@@ -325,10 +325,10 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
@@ -356,13 +356,13 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(Pos1, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box1 = c.CreateBox(Pos1, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box1.SetLinearVelocity(Velocity);
 
 		// In 1 step it should move -0.1 meter on the X axis
 		Vec3 box2Velocity = new(-0.1f * Frequency, 0, 0);
 
-		Body box2 = c.CreateBox(Pos2, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box2.SetLinearVelocity(box2Velocity);
 
 		c.SimulateSingleStep();
@@ -399,16 +399,16 @@ public class MotionQualityLinearCastTests
 		{
 			Vec3 offset = new(0, 0, 2.0f * i);
 
-			Body box1 = c.CreateBox(Pos1 + offset, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+			Body box1 = c.CreateBox(Pos1 + offset, Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 			box1.SetLinearVelocity(Velocity);
 
-			Body box2 = c.CreateBox(Pos2 + offset, Quat.Identity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), EActivation.DontActivate);
+			Body box2 = c.CreateBox(Pos2 + offset, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(BoxExtent), Activation.DontActivate);
 			CHECK(!box2.IsActive());
 			inactive.Add(box2);
 		}
 
 		// A linear cast box that hits the first of them from the other side later in the step, when it has already been activated
-		Body box3 = c.CreateBox(Pos2 + new Vec3(2.5f, 0, 0), Quat.Identity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
+		Body box3 = c.CreateBox(Pos2 + new Vec3(2.5f, 0, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.LinearCast, Layers.MOVING, Vec3.Replicate(BoxExtent));
 		box3.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
@@ -445,25 +445,25 @@ public class MotionQualityLinearCastTests
 			BodyInterface bi = c.GetBodyInterface();
 
 			// A large floor and a narrow strip lying in it, both with their top at Y = 0
-			BodyCreationSettings floor = new(new BoxShape(new Vec3(100.0f, 1.0f, 100.0f)), new RVec3(0, -1, 0), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
-			BodyCreationSettings strip = new(new BoxShape(new Vec3(8.0f, 1.0f, 0.5f)), new RVec3(0, -1, (Real)0.5), Quat.Identity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings floor = new(new BoxShape(new Vec3(100.0f, 1.0f, 100.0f)), new RVec3(0, -1, 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings strip = new(new BoxShape(new Vec3(8.0f, 1.0f, 0.5f)), new RVec3(0, -1, (Real)0.5), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 			if (floorFirst)
 			{
-				bi.AddBody(bi.CreateBodyWithID(floorID, floor).GetID(), EActivation.DontActivate);
-				bi.AddBody(bi.CreateBodyWithID(stripID, strip).GetID(), EActivation.DontActivate);
+				bi.AddBody(bi.CreateBodyWithID(floorID, floor).GetID(), Activation.DontActivate);
+				bi.AddBody(bi.CreateBodyWithID(stripID, strip).GetID(), Activation.DontActivate);
 			}
 			else
 			{
-				bi.AddBody(bi.CreateBodyWithID(stripID, strip).GetID(), EActivation.DontActivate);
-				bi.AddBody(bi.CreateBodyWithID(floorID, floor).GetID(), EActivation.DontActivate);
+				bi.AddBody(bi.CreateBodyWithID(stripID, strip).GetID(), Activation.DontActivate);
+				bi.AddBody(bi.CreateBodyWithID(floorID, floor).GetID(), Activation.DontActivate);
 			}
 
 			// A flat box that lies across the edge of the strip, moving down fast enough to be cast
-			BodyCreationSettings box = new(new BoxShape(new Vec3(1.0f, 0.1f, 0.3f)), new RVec3(0, (Real)3.75, 1),Quat.Rotation(Vec3.AxisY(), 0.6f), EMotionType.Dynamic, Layers.MOVING);
-			box.mMotionQuality = EMotionQuality.LinearCast;
+			BodyCreationSettings box = new(new BoxShape(new Vec3(1.0f, 0.1f, 0.3f)), new RVec3(0, (Real)3.75, 1),Quat.Rotation(Vec3.AxisY(), 0.6f), MotionType.Dynamic, Layers.MOVING);
+			box.mMotionQuality = MotionQuality.LinearCast;
 			box.mLinearVelocity = new Vec3(0, -9.0f, 0);
 			Body body = bi.CreateBodyWithID(boxID, box);
-			bi.AddBody(body.GetID(), EActivation.Activate);
+			bi.AddBody(body.GetID(), Activation.Activate);
 
 			c.Simulate(2.0f);
 

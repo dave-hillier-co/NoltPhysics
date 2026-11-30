@@ -56,16 +56,16 @@ public abstract class DecoratedShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DecoratedShape(EShapeSubType subType) : base(EShapeType.Decorated, subType)
+	public DecoratedShape(ShapeSubType subType) : base(ShapeType.Decorated, subType)
 	{
 	}
 
-	public DecoratedShape(EShapeSubType subType, Shape innerShape) : base(EShapeType.Decorated, subType)
+	public DecoratedShape(ShapeSubType subType, Shape innerShape) : base(ShapeType.Decorated, subType)
 	{
 		mInnerShape = innerShape;
 	}
 
-	public DecoratedShape(EShapeSubType subType, DecoratedShapeSettings settings, out Result<Shape> result) : base(EShapeType.Decorated, subType, settings, out result)
+	public DecoratedShape(ShapeSubType subType, DecoratedShapeSettings settings, out Result<Shape> result) : base(ShapeType.Decorated, subType, settings, out result)
 	{
 		// Check that there's a shape
 		if (settings.mInnerShape == null && settings.mInnerShapePtr == null)

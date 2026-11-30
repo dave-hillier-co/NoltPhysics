@@ -42,7 +42,7 @@ public static partial class HalfFloatConversion
 	/// <summary>
 	/// Define half-float rounding modes
 	/// </summary>
-	public enum ERoundingMode
+	public enum RoundingMode
 	{
 		/// <summary>Round to negative infinity</summary>
 		ROUND_TO_NEG_INF,
@@ -52,9 +52,9 @@ public static partial class HalfFloatConversion
 		ROUND_TO_NEAREST,
 	}
 
-	public const int ROUND_TO_NEG_INF = (int)ERoundingMode.ROUND_TO_NEG_INF;
-	public const int ROUND_TO_POS_INF = (int)ERoundingMode.ROUND_TO_POS_INF;
-	public const int ROUND_TO_NEAREST = (int)ERoundingMode.ROUND_TO_NEAREST;
+	public const int ROUND_TO_NEG_INF = (int)RoundingMode.ROUND_TO_NEG_INF;
+	public const int ROUND_TO_POS_INF = (int)RoundingMode.ROUND_TO_POS_INF;
+	public const int ROUND_TO_NEAREST = (int)RoundingMode.ROUND_TO_NEAREST;
 
 	/// <summary>
 	/// Convert a float (32-bits) to a half float (16-bits), fallback version when no intrinsics available

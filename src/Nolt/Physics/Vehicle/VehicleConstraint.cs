@@ -192,7 +192,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the type of a constraint
 	/// </summary>
-	public override EConstraintSubType GetSubType() => EConstraintSubType.Vehicle;
+	public override ConstraintSubType GetSubType() => ConstraintSubType.Vehicle;
 
 	/// <summary>
 	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
@@ -425,8 +425,8 @@ public class VehicleConstraint : Constraint, IDisposable
 				if (settings.mSuspensionMaxLength > settings.mSuspensionMinLength)
 				{
 					float stiffness, damping;
-					ESpringMode mode = settings.mSuspensionSpring.mMode;
-					if (mode == ESpringMode.FrequencyAndDamping || mode == ESpringMode.MassNormalizedStiffnessAndDamping)
+					SpringMode mode = settings.mSuspensionSpring.mMode;
+					if (mode == SpringMode.FrequencyAndDamping || mode == SpringMode.MassNormalizedStiffnessAndDamping)
 					{
 						// Calculate effective mass based on vehicle configuration (the stiffness of the spring should not be affected by the dynamics of the vehicle): K = 1 / (J M^-1 J^T)
 						// Note that if no suspension force point is supplied we don't know where the force is applied so we assume it is applied at average suspension length
@@ -435,7 +435,7 @@ public class VehicleConstraint : Constraint, IDisposable
 						MotionProperties mp = _body.GetMotionProperties();
 						float effectiveMass = 1.0f / (mp.GetInverseMass() + forcePointXNegUp.Dot(mp.GetLocalSpaceInverseInertia().Multiply3x3(forcePointXNegUp)));
 
-						if (mode == ESpringMode.FrequencyAndDamping)
+						if (mode == SpringMode.FrequencyAndDamping)
 						{
 							// Convert frequency and damping to stiffness and damping
 							float omega = 2.0f * JPH_PI * settings.mSuspensionSpring.mFrequency;

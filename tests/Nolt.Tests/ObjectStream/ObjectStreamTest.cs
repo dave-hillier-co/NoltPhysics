@@ -272,7 +272,7 @@ public class ObjectStreamTest
 		TestSerializable test = CreateTestObject();
 
 		var stream = new StringBuilder();
-		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.EStreamType.Text, test));
+		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.StreamType.Text, test));
 
 		TestSerializable? testOut = null;
 		CHECK(ObjectStreamIn.sReadObject(stream, out testOut));
@@ -296,7 +296,7 @@ public class ObjectStreamTest
 		TestSerializable test = CreateTestObject();
 
 		var stream = new StringBuilder();
-		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.EStreamType.Binary, test));
+		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.StreamType.Binary, test));
 
 		TestSerializable? testOut = null;
 		CHECK(ObjectStreamIn.sReadObject(stream, out testOut));
