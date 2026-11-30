@@ -506,7 +506,9 @@ public class ContactConstraintManager : IDisposable
 			return;
 
 		ref Body bodies = ref GetBodiesBase();
-		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the offsets are read through a reference: the loop is guarded by the length, as the source's pointer loop is unchecked.
+		ref uint32 offsets = ref MemoryMarshal.GetReference(inConstraintOffsetBegin);
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, offsets);
 		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
 		var dispatch_table = WarmStartVelocityConstraints_table;
 		uint prefetched = 0;
@@ -515,7 +517,7 @@ public class ContactConstraintManager : IDisposable
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
+				next_constraint = ref sConstraintAt(mConstraints, Unsafe.Add(ref offsets, next_constraint_offset));
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
@@ -595,7 +597,9 @@ public class ContactConstraintManager : IDisposable
 		bool any_impulse_applied = false;
 
 		ref Body bodies = ref GetBodiesBase();
-		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the offsets are read through a reference: the loop is guarded by the length, as the source's pointer loop is unchecked.
+		ref uint32 offsets = ref MemoryMarshal.GetReference(inConstraintOffsetBegin);
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, offsets);
 		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
 		var dispatch_table = SolveVelocityConstraints_table;
 		uint prefetched = 0;
@@ -604,7 +608,7 @@ public class ContactConstraintManager : IDisposable
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
+				next_constraint = ref sConstraintAt(mConstraints, Unsafe.Add(ref offsets, next_constraint_offset));
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
@@ -646,23 +650,27 @@ public class ContactConstraintManager : IDisposable
 
 		// Copy back total applied impulse to cache for the next frame
 		ref Body bodies = ref GetBodiesBase();
-		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the offsets are read through a reference: the loop is guarded by the length, as the source's pointer loop is unchecked.
+		ref uint32 offsets = ref MemoryMarshal.GetReference(inConstraintOffsetBegin);
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, offsets);
 		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
 		var dispatch_table = StoreAppliedImpulses_table;
+		// Port: the write cache is the same for every constraint, so it is looked up once.
+		ref ManifoldCache cache = ref mCache[mWriteCache];
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
+				next_constraint = ref sConstraintAt(mConstraints, Unsafe.Add(ref offsets, next_constraint_offset));
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
 				next_constraint = ref Unsafe.NullRef<ContactConstraint>();
 
 			// Dispatch to the correct templated form
-			dispatch_table[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref mCache[mWriteCache]);
+			dispatch_table[(int)Unsafe.Add(ref bodies, (int)constraint.mBodyID1.GetIndex()).GetMotionType() * 3 + (int)Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex()).GetMotionType()](ref constraint, ref cache);
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 	}
@@ -709,16 +717,20 @@ public class ContactConstraintManager : IDisposable
 		bool any_impulse_applied = false;
 
 		ref Body bodies = ref GetBodiesBase();
-		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[0]);
+		// Port: the offsets are read through a reference: the loop is guarded by the length, as the source's pointer loop is unchecked.
+		ref uint32 offsets = ref MemoryMarshal.GetReference(inConstraintOffsetBegin);
+		ref ContactConstraint next_constraint = ref sConstraintAt(mConstraints, offsets);
 		// Port: the dispatch table is read once, so the loop has no static base lookup or reload per constraint.
 		var dispatch_table = SolvePositionConstraints_table;
+		// Port: the write cache is the same for every constraint, so it is looked up once.
+		ref ManifoldCache cache = ref mCache[mWriteCache];
 		uint prefetched = 0;
 		for (int next_constraint_offset = 1; !Unsafe.IsNullRef(ref next_constraint); ++next_constraint_offset)
 		{
 			ref ContactConstraint constraint = ref next_constraint;
 			if (next_constraint_offset < inConstraintOffsetBegin.Length)
 			{
-				next_constraint = ref sConstraintAt(mConstraints, inConstraintOffsetBegin[next_constraint_offset]);
+				next_constraint = ref sConstraintAt(mConstraints, Unsafe.Add(ref offsets, next_constraint_offset));
 				prefetched += PrefetchL1(next_constraint);
 			}
 			else
@@ -729,7 +741,7 @@ public class ContactConstraintManager : IDisposable
 			Body body2 = Unsafe.Add(ref bodies, (int)constraint.mBodyID2.GetIndex());
 
 			// Dispatch to the correct templated form
-			any_impulse_applied |= dispatch_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, mCache[mWriteCache]);
+			any_impulse_applied |= dispatch_table[(int)body1.GetMotionType() * 3 + (int)body2.GetMotionType()](ref constraint, body1, body2, mPhysicsSettings, cache);
 		}
 		sKeepPrefetches = prefetched; // Port: keeps the prefetch loads, see PrefetchL1
 
