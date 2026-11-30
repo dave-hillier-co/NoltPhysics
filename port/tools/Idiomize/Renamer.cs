@@ -73,6 +73,7 @@ static class Renamer
 				await ws.OpenProjectAsync(Path.Combine(sRepo, "tests/Nolt.Tests/Nolt.Tests.csproj"));
 				await ws.OpenProjectAsync(Path.Combine(sRepo, "samples/PerformanceTest/PerformanceTest.csproj"));
 				await ws.OpenProjectAsync(Path.Combine(sRepo, "samples/HelloWorld/HelloWorld.csproj"));
+				await ws.OpenProjectAsync(Path.Combine(sRepo, "samples/WrapperBenchmark/Nolt.WrapperBench/Nolt.WrapperBench.csproj"));
 			}
 			foreach (string f in failures.Distinct().Take(5))
 				Console.WriteLine($"  [{config.Name}] workspace: {f}");
@@ -183,8 +184,9 @@ static class Renamer
 				return (Camel(n[2..]), "params");
 			case IParameterSymbol when IsSnake(n):
 				return (SnakeToCamel(n), "params");
-			case ILocalSymbol l when Prefixed(n, "c"):
-				return (l.IsConst ? n[1..] : Camel(n[1..]), "locals");
+			// Only constants: a cX that is not constant may be camelCase already (c_to_b1 became cToB1)
+			case ILocalSymbol { IsConst: true } when Prefixed(n, "c"):
+				return (n[1..], "locals");
 			case ILocalSymbol l when IsSnake(n):
 				return (l.IsConst ? Pascal(SnakeToCamel(n)) : SnakeToCamel(n), "locals");
 			case INamedTypeSymbol t when t.TypeKind == TypeKind.Enum && Prefixed(n, "E"):

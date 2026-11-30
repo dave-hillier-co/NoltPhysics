@@ -37,57 +37,57 @@ public static class Program
 		Factory.sInstance = new Factory();
 		RegisterTypes();
 
-		PerformanceTestScene test_scene = new PyramidScene();
-		using var temp_allocator = new TempAllocatorImpl(test_scene.GetTempAllocatorSizeMB() * 1024 * 1024);
+		PerformanceTestScene testScene = new PyramidScene();
+		using var tempAllocator = new TempAllocatorImpl(testScene.GetTempAllocatorSizeMB() * 1024 * 1024);
 
 		// One thread of work: JobSystemSingleThreaded runs every job inline in the calling thread; pool0 is JobSystemThreadPool with no workers
-		JobSystem job_system = jobs == "pool0"
+		JobSystem jobSystem = jobs == "pool0"
 			? new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, 0)
 			: new JobSystemSingleThreaded(cMaxPhysicsJobs);
 
-		BPLayerInterfaceImpl broad_phase_layer_interface = new BPLayerInterfaceImpl();
-		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new ObjectVsBroadPhaseLayerFilterImpl();
-		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new ObjectLayerPairFilterImpl();
+		BPLayerInterfaceImpl broadPhaseLayerInterface = new BPLayerInterfaceImpl();
+		ObjectVsBroadPhaseLayerFilterImpl objectVsBroadphaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
+		ObjectLayerPairFilterImpl objectVsObjectLayerFilter = new ObjectLayerPairFilterImpl();
 
-		using var physics_system = new PhysicsSystem();
-		physics_system.Init(test_scene.GetMaxBodies(), 0, test_scene.GetMaxBodyPairs(), test_scene.GetMaxContactConstraints(), broad_phase_layer_interface, object_vs_broadphase_layer_filter, object_vs_object_layer_filter);
+		using var physicsSystem = new PhysicsSystem();
+		physicsSystem.Init(testScene.GetMaxBodies(), 0, testScene.GetMaxBodyPairs(), testScene.GetMaxContactConstraints(), broadPhaseLayerInterface, objectVsBroadphaseLayerFilter, objectVsObjectLayerFilter);
 
 		BenchListener listener = new BenchListener();
 		if (scene == "pyramid-listener")
-			physics_system.SetContactListener(listener);
+			physicsSystem.SetContactListener(listener);
 
-		test_scene.StartTest(physics_system, EMotionQuality.Discrete);
-		physics_system.OptimizeBroadPhase();
+		testScene.StartTest(physicsSystem, EMotionQuality.Discrete);
+		physicsSystem.OptimizeBroadPhase();
 
-		RayHits ray_hits = new RayHits();
-		NarrowPhaseQuery query = physics_system.GetNarrowPhaseQuery();
-		RRayCast[] ray_set = scene == "raycasts" ? MakeRays(rays) : null;
-		RayCastSettings ray_settings = new RayCastSettings();
-		ray_settings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
-		ray_settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
-		ray_settings.mTreatConvexAsSolid = true;
+		RayHits rayHits = new RayHits();
+		NarrowPhaseQuery query = physicsSystem.GetNarrowPhaseQuery();
+		RRayCast[] raySet = scene == "raycasts" ? MakeRays(rays) : null;
+		RayCastSettings raySettings = new RayCastSettings();
+		raySettings.mBackFaceModeTriangles = EBackFaceMode.IgnoreBackFaces;
+		raySettings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
+		raySettings.mTreatConvexAsSolid = true;
 
 		long start = Stopwatch.GetTimestamp();
 		for (int step = 0; step < steps; ++step)
 		{
-			physics_system.Update(cDeltaTime, 1, temp_allocator, job_system);
-			if (ray_set != null)
-				for (int i = 0; i < ray_set.Length; ++i)
+			physicsSystem.Update(cDeltaTime, 1, tempAllocator, jobSystem);
+			if (raySet != null)
+				for (int i = 0; i < raySet.Length; ++i)
 				{
-					ray_hits.Reset();
-					query.CastRay(ray_set[i], ray_settings, ray_hits);
+					rayHits.Reset();
+					query.CastRay(raySet[i], raySettings, rayHits);
 				}
 		}
 		double seconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
 
 		Console.WriteLine("side=nolt scene=" + scene + " steps=" + steps + " seconds=" + F(seconds, "F6") + " steps_per_s=" + F(steps / seconds, "F2"));
-		Console.WriteLine("hash=" + PerformanceTestHash(physics_system));
-		Console.WriteLine("bodies=" + physics_system.GetNumBodies() + " active=" + physics_system.GetNumActiveBodies(EBodyType.RigidBody));
+		Console.WriteLine("hash=" + PerformanceTestHash(physicsSystem));
+		Console.WriteLine("bodies=" + physicsSystem.GetNumBodies() + " active=" + physicsSystem.GetNumActiveBodies(EBodyType.RigidBody));
 		if (scene == "pyramid-listener")
 			Console.WriteLine("validate=" + listener.mValidate + " added=" + listener.mAdded + " persisted=" + listener.mPersisted + " removed=" + listener.mRemoved
 				+ " depth_sum=" + F(listener.mDepthSum, "F4") + " point_sum=" + F(listener.mPointSum, "F2") + " checksum=" + listener.mChecksum);
 		if (scene == "raycasts")
-			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + ray_hits.mTotalHits + " fraction_sum=" + F(ray_hits.mFractionSum, "F4") + " checksum=" + ray_hits.mChecksum);
+			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + rayHits.mTotalHits + " fraction_sum=" + F(rayHits.mFractionSum, "F4") + " checksum=" + rayHits.mChecksum);
 
 		Factory.sInstance = null;
 		return 0;
@@ -95,13 +95,13 @@ public static class Program
 
 	// The hash PerformanceTest prints (PerformanceTest.cpp): FNV-1a over the position (3 floats) then the rotation (x, y, z, w) of every
 	// body in GetBodies order, seeded with the empty hash. The scene's own UpdateHash adds nothing for the pyramid.
-	private static string PerformanceTestHash(PhysicsSystem inPhysicsSystem)
+	private static string PerformanceTestHash(PhysicsSystem physicsSystem)
 	{
 		uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty);
-		BodyInterface bi = inPhysicsSystem.GetBodyInterfaceNoLock();
-		BodyIDVector body_ids = new BodyIDVector();
-		inPhysicsSystem.GetBodies(ref body_ids);
-		foreach (BodyID id in body_ids)
+		BodyInterface bi = physicsSystem.GetBodyInterfaceNoLock();
+		BodyIDVector bodyIds = new BodyIDVector();
+		physicsSystem.GetBodies(ref bodyIds);
+		foreach (BodyID id in bodyIds)
 		{
 			RVec3 pos = bi.GetPosition(id);
 			hash = HashBytes(MemoryMarshal.AsBytes(new Span<RVec3>(ref pos)).Slice(0, 3 * sizeof(Real)), hash);
@@ -136,39 +136,39 @@ public static class Program
 		public double mDepthSum, mPointSum;
 		public ulong mChecksum;
 
-		public override ValidateResult OnContactValidate(Body inBody1, Body inBody2, RVec3Arg inBaseOffset, in CollideShapeResult inCollisionResult)
+		public override ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult)
 		{
 			++mValidate;
-			mDepthSum += inCollisionResult.mPenetrationDepth;
-			mChecksum += (ulong)(uint)(inCollisionResult.mPenetrationDepth * 1000.0f) * 3;
+			mDepthSum += collisionResult.mPenetrationDepth;
+			mChecksum += (ulong)(uint)(collisionResult.mPenetrationDepth * 1000.0f) * 3;
 			return ValidateResult.AcceptAllContactsForThisBodyPair;
 		}
 
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			++mAdded;
-			Work(inManifold, 5);
+			Work(manifold, 5);
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			++mPersisted;
-			Work(inManifold, 7);
+			Work(manifold, 7);
 		}
 
-		public override void OnContactRemoved(in SubShapeIDPair inSubShapePair)
+		public override void OnContactRemoved(in SubShapeIDPair subShapePair)
 		{
 			++mRemoved;
-			mChecksum += (ulong)(inSubShapePair.GetBody1ID().GetIndex() + inSubShapePair.GetBody2ID().GetIndex()) * 11;
+			mChecksum += (ulong)(subShapePair.GetBody1ID().GetIndex() + subShapePair.GetBody2ID().GetIndex()) * 11;
 		}
 
-		private void Work(in ContactManifold inManifold, ulong inSalt)
+		private void Work(in ContactManifold manifold, ulong salt)
 		{
-			float depth = inManifold.mPenetrationDepth;
-			RVec3 point = inManifold.GetWorldSpaceContactPointOn1(0);
+			float depth = manifold.mPenetrationDepth;
+			RVec3 point = manifold.GetWorldSpaceContactPointOn1(0);
 			mDepthSum += depth;
 			mPointSum += point.GetX() + point.GetY() + point.GetZ();
-			mChecksum += (ulong)(uint)(depth * 1000.0f) * inSalt;
+			mChecksum += (ulong)(uint)(depth * 1000.0f) * salt;
 		}
 	}
 
@@ -179,11 +179,11 @@ public static class Program
 		public double mFractionSum;
 		public ulong mChecksum;
 
-		public override void AddHit(in RayCastResult inResult)
+		public override void AddHit(in RayCastResult result)
 		{
 			++mTotalHits;
-			mFractionSum += inResult.mFraction;
-			mChecksum += (ulong)(uint)(inResult.mFraction * 1.0e6f);
+			mFractionSum += result.mFraction;
+			mChecksum += (ulong)(uint)(result.mFraction * 1.0e6f);
 		}
 	}
 }
