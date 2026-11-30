@@ -51,7 +51,7 @@ public struct Matrix_2_2 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_2_2 Zero()															{ Matrix_2_2 m = new(); m.SetZero(); return m; }
@@ -62,7 +62,7 @@ public struct Matrix_2_2 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -78,7 +78,7 @@ public struct Matrix_2_2 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_2_2 Identity()														{ Matrix_2_2 m = new(); m.SetIdentity(); return m; }
@@ -98,7 +98,7 @@ public struct Matrix_2_2 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_2_2 Diagonal(in Vector_2 v)
@@ -115,7 +115,7 @@ public struct Matrix_2_2 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -127,7 +127,7 @@ public struct Matrix_2_2 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -141,7 +141,7 @@ public struct Matrix_2_2 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -154,7 +154,7 @@ public struct Matrix_2_2 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -164,7 +164,7 @@ public struct Matrix_2_2 : IMatrix
 	public static bool operator ==(in Matrix_2_2 lhs, in Matrix_2_2 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -172,7 +172,7 @@ public struct Matrix_2_2 : IMatrix
 	public static bool operator !=(in Matrix_2_2 lhs, in Matrix_2_2 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -193,8 +193,8 @@ public struct Matrix_2_2 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -209,8 +209,8 @@ public struct Matrix_2_2 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -222,7 +222,7 @@ public struct Matrix_2_2 : IMatrix
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -235,7 +235,7 @@ public struct Matrix_2_2 : IMatrix
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -246,7 +246,7 @@ public struct Matrix_2_2 : IMatrix
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -258,7 +258,7 @@ public struct Matrix_2_2 : IMatrix
 		Matrix_2_2 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
-				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
+				m.Col[(int)r].F32[(int)c] = Col[(int)c].F32[(int)r];
 		return m;
 	}
 
@@ -269,10 +269,10 @@ public struct Matrix_2_2 : IMatrix
 	public bool SetInversed(in Matrix_2_2 m)
 	{
 		// Fetch elements
-		float a = m.mCol[0].mF32[0];
-		float b = m.mCol[1].mF32[0];
-		float c = m.mCol[0].mF32[1];
-		float d = m.mCol[1].mF32[1];
+		float a = m.Col[0].F32[0];
+		float b = m.Col[1].F32[0];
+		float c = m.Col[0].F32[1];
+		float d = m.Col[1].F32[1];
 
 		// Calculate determinant
 		float det = DifferenceOfProducts(a, d, b, c);
@@ -280,10 +280,10 @@ public struct Matrix_2_2 : IMatrix
 			return false;
 
 		// Construct inverse
-		mCol[0].mF32[0] = d / det;
-		mCol[1].mF32[0] = -b / det;
-		mCol[0].mF32[1] = -c / det;
-		mCol[1].mF32[1] = a / det;
+		Col[0].F32[0] = d / det;
+		Col[1].F32[0] = -b / det;
+		Col[0].F32[1] = -c / det;
+		Col[1].F32[1] = a / det;
 		return true;
 	}
 
@@ -301,8 +301,8 @@ public struct Matrix_2_2 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -310,9 +310,9 @@ public struct Matrix_2_2 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_2 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_2 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }
 
 /// <summary>
@@ -347,7 +347,7 @@ public struct Matrix_3_3 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_3_3 Zero()															{ Matrix_3_3 m = new(); m.SetZero(); return m; }
@@ -358,7 +358,7 @@ public struct Matrix_3_3 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -374,7 +374,7 @@ public struct Matrix_3_3 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_3_3 Identity()														{ Matrix_3_3 m = new(); m.SetIdentity(); return m; }
@@ -394,7 +394,7 @@ public struct Matrix_3_3 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_3_3 Diagonal(in Vector_3 v)
@@ -411,7 +411,7 @@ public struct Matrix_3_3 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -423,7 +423,7 @@ public struct Matrix_3_3 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -437,7 +437,7 @@ public struct Matrix_3_3 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -450,7 +450,7 @@ public struct Matrix_3_3 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -460,7 +460,7 @@ public struct Matrix_3_3 : IMatrix
 	public static bool operator ==(in Matrix_3_3 lhs, in Matrix_3_3 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -468,7 +468,7 @@ public struct Matrix_3_3 : IMatrix
 	public static bool operator !=(in Matrix_3_3 lhs, in Matrix_3_3 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -489,8 +489,8 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -507,8 +507,8 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -525,8 +525,8 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -541,8 +541,8 @@ public struct Matrix_3_3 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -554,7 +554,7 @@ public struct Matrix_3_3 : IMatrix
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -567,7 +567,7 @@ public struct Matrix_3_3 : IMatrix
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -578,7 +578,7 @@ public struct Matrix_3_3 : IMatrix
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -590,7 +590,7 @@ public struct Matrix_3_3 : IMatrix
 		Matrix_3_3 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
-				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
+				m.Col[(int)r].F32[(int)c] = Col[(int)c].F32[(int)r];
 		return m;
 	}
 
@@ -623,8 +623,8 @@ public struct Matrix_3_3 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -632,9 +632,9 @@ public struct Matrix_3_3 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_3 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }
 
 /// <summary>
@@ -669,7 +669,7 @@ public struct Matrix_3_4 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_3_4 Zero()															{ Matrix_3_4 m = new(); m.SetZero(); return m; }
@@ -680,7 +680,7 @@ public struct Matrix_3_4 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -696,7 +696,7 @@ public struct Matrix_3_4 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_3_4 Identity()														{ Matrix_3_4 m = new(); m.SetIdentity(); return m; }
@@ -716,7 +716,7 @@ public struct Matrix_3_4 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_3_4 Diagonal(in Vector_3 v)
@@ -733,7 +733,7 @@ public struct Matrix_3_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -745,7 +745,7 @@ public struct Matrix_3_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -759,7 +759,7 @@ public struct Matrix_3_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -772,7 +772,7 @@ public struct Matrix_3_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -782,7 +782,7 @@ public struct Matrix_3_4 : IMatrix
 	public static bool operator ==(in Matrix_3_4 lhs, in Matrix_3_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -790,7 +790,7 @@ public struct Matrix_3_4 : IMatrix
 	public static bool operator !=(in Matrix_3_4 lhs, in Matrix_3_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -811,8 +811,8 @@ public struct Matrix_3_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -827,8 +827,8 @@ public struct Matrix_3_4 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -840,7 +840,7 @@ public struct Matrix_3_4 : IMatrix
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -853,7 +853,7 @@ public struct Matrix_3_4 : IMatrix
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -864,7 +864,7 @@ public struct Matrix_3_4 : IMatrix
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -900,8 +900,8 @@ public struct Matrix_3_4 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -909,9 +909,9 @@ public struct Matrix_3_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_3 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }
 
 /// <summary>
@@ -946,7 +946,7 @@ public struct Matrix_3_5 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_3_5 Zero()															{ Matrix_3_5 m = new(); m.SetZero(); return m; }
@@ -957,7 +957,7 @@ public struct Matrix_3_5 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -973,7 +973,7 @@ public struct Matrix_3_5 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_3_5 Identity()														{ Matrix_3_5 m = new(); m.SetIdentity(); return m; }
@@ -993,7 +993,7 @@ public struct Matrix_3_5 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_3_5 Diagonal(in Vector_3 v)
@@ -1010,7 +1010,7 @@ public struct Matrix_3_5 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1022,7 +1022,7 @@ public struct Matrix_3_5 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1036,7 +1036,7 @@ public struct Matrix_3_5 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -1049,7 +1049,7 @@ public struct Matrix_3_5 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -1059,7 +1059,7 @@ public struct Matrix_3_5 : IMatrix
 	public static bool operator ==(in Matrix_3_5 lhs, in Matrix_3_5 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -1067,7 +1067,7 @@ public struct Matrix_3_5 : IMatrix
 	public static bool operator !=(in Matrix_3_5 lhs, in Matrix_3_5 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -1088,8 +1088,8 @@ public struct Matrix_3_5 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -1104,8 +1104,8 @@ public struct Matrix_3_5 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -1117,7 +1117,7 @@ public struct Matrix_3_5 : IMatrix
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -1130,7 +1130,7 @@ public struct Matrix_3_5 : IMatrix
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -1141,7 +1141,7 @@ public struct Matrix_3_5 : IMatrix
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -1177,8 +1177,8 @@ public struct Matrix_3_5 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -1186,9 +1186,9 @@ public struct Matrix_3_5 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_3 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }
 
 /// <summary>
@@ -1223,7 +1223,7 @@ public struct Matrix_4_4 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_4_4 Zero()															{ Matrix_4_4 m = new(); m.SetZero(); return m; }
@@ -1234,7 +1234,7 @@ public struct Matrix_4_4 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -1250,7 +1250,7 @@ public struct Matrix_4_4 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_4_4 Identity()														{ Matrix_4_4 m = new(); m.SetIdentity(); return m; }
@@ -1270,7 +1270,7 @@ public struct Matrix_4_4 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_4_4 Diagonal(in Vector_4 v)
@@ -1287,7 +1287,7 @@ public struct Matrix_4_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1299,7 +1299,7 @@ public struct Matrix_4_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1313,7 +1313,7 @@ public struct Matrix_4_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -1326,7 +1326,7 @@ public struct Matrix_4_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -1336,7 +1336,7 @@ public struct Matrix_4_4 : IMatrix
 	public static bool operator ==(in Matrix_4_4 lhs, in Matrix_4_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -1344,7 +1344,7 @@ public struct Matrix_4_4 : IMatrix
 	public static bool operator !=(in Matrix_4_4 lhs, in Matrix_4_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -1365,8 +1365,8 @@ public struct Matrix_4_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -1381,8 +1381,8 @@ public struct Matrix_4_4 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -1394,7 +1394,7 @@ public struct Matrix_4_4 : IMatrix
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -1407,7 +1407,7 @@ public struct Matrix_4_4 : IMatrix
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -1418,7 +1418,7 @@ public struct Matrix_4_4 : IMatrix
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -1430,7 +1430,7 @@ public struct Matrix_4_4 : IMatrix
 		Matrix_4_4 m = new();
 		for (uint r = 0; r < Rows; ++r)
 			for (uint c = 0; c < Cols; ++c)
-				m.mCol[(int)r].mF32[(int)c] = mCol[(int)c].mF32[(int)r];
+				m.Col[(int)r].F32[(int)c] = Col[(int)c].F32[(int)r];
 		return m;
 	}
 
@@ -1463,8 +1463,8 @@ public struct Matrix_4_4 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -1472,9 +1472,9 @@ public struct Matrix_4_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_4 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_4 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }
 
 /// <summary>
@@ -1509,7 +1509,7 @@ public struct Matrix_5_4 : IMatrix
 	public void SetZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			mCol[(int)c].SetZero();
+			Col[(int)c].SetZero();
 	}
 
 	public static Matrix_5_4 Zero()															{ Matrix_5_4 m = new(); m.SetZero(); return m; }
@@ -1520,7 +1520,7 @@ public struct Matrix_5_4 : IMatrix
 	public readonly bool IsZero()
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (!mCol[(int)c].IsZero())
+			if (!Col[(int)c].IsZero())
 				return false;
 
 		return true;
@@ -1536,7 +1536,7 @@ public struct Matrix_5_4 : IMatrix
 
 		// Set diagonal to 1
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = 1.0f;
+			Col[(int)rc].F32[(int)rc] = 1.0f;
 	}
 
 	public static Matrix_5_4 Identity()														{ Matrix_5_4 m = new(); m.SetIdentity(); return m; }
@@ -1556,7 +1556,7 @@ public struct Matrix_5_4 : IMatrix
 
 		// Set diagonal
 		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = v[rc];
+			Col[(int)rc].F32[(int)rc] = v[rc];
 	}
 
 	public static Matrix_5_4 Diagonal(in Vector_4 v)
@@ -1573,7 +1573,7 @@ public struct Matrix_5_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1585,7 +1585,7 @@ public struct Matrix_5_4 : IMatrix
 	{
 		for (uint c = 0; c < numCols; ++c)
 			for (uint r = 0; r < numRows; ++r)
-				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
+				Col[(int)(destCol + c)].F32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1599,7 +1599,7 @@ public struct Matrix_5_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref mCol[(int)column].mF32[(int)row];
+			return ref Col[(int)column].F32[(int)row];
 		}
 	}
 
@@ -1612,7 +1612,7 @@ public struct Matrix_5_4 : IMatrix
 		{
 			Assert(row < Rows);
 			Assert(column < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in Col)), (int)(column * Rows + row));
 		}
 	}
 
@@ -1622,7 +1622,7 @@ public struct Matrix_5_4 : IMatrix
 	public static bool operator ==(in Matrix_5_4 lhs, in Matrix_5_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return false;
 		return true;
 	}
@@ -1630,7 +1630,7 @@ public struct Matrix_5_4 : IMatrix
 	public static bool operator !=(in Matrix_5_4 lhs, in Matrix_5_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
+			if (lhs.Col[(int)c] != m2.Col[(int)c])
 				return true;
 		return false;
 	}
@@ -1651,8 +1651,8 @@ public struct Matrix_5_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
-				m.mCol[(int)c].mF32[(int)r] = dot;
+					dot += lhs.Col[(int)i].F32[(int)r] * inM.Col[(int)c].F32[(int)i];
+				m.Col[(int)c].F32[(int)r] = dot;
 			}
 		return m;
 	}
@@ -1667,8 +1667,8 @@ public struct Matrix_5_4 : IMatrix
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
-			v.mF32[(int)r] = dot;
+				dot += lhs.Col[(int)c].F32[(int)r] * inV.F32[(int)c];
+			v.F32[(int)r] = dot;
 		}
 		return v;
 	}
@@ -1680,7 +1680,7 @@ public struct Matrix_5_4 : IMatrix
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
+			m.Col[(int)c] = lhs.Col[(int)c] * v;
 		return m;
 	}
 
@@ -1693,7 +1693,7 @@ public struct Matrix_5_4 : IMatrix
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] + inM.Col[(int)c];
 		return m;
 	}
 
@@ -1704,7 +1704,7 @@ public struct Matrix_5_4 : IMatrix
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
+			m.Col[(int)c] = lhs.Col[(int)c] - inM.Col[(int)c];
 		return m;
 	}
 
@@ -1740,8 +1740,8 @@ public struct Matrix_5_4 : IMatrix
 	{
 		StringBuilder inStream = new();
 		for (uint i = 0; i < Cols - 1; ++i)
-			inStream.Append(mCol[(int)i].ToString()).Append(", ");
-		inStream.Append(mCol[(int)(Cols - 1)].ToString());
+			inStream.Append(Col[(int)i].ToString()).Append(", ");
+		inStream.Append(Col[(int)(Cols - 1)].ToString());
 		return inStream.ToString();
 	}
 
@@ -1749,7 +1749,7 @@ public struct Matrix_5_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_5 GetColumn(int idx) => ref mCol[idx];
+	public ref Vector_5 GetColumn(int idx) => ref Col[idx];
 
-	public ColArray mCol;																///< Column
+	public ColArray Col;																///< Column
 }

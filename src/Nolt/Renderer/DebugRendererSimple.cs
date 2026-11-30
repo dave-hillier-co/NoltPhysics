@@ -69,7 +69,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 		if (triangles.IsEmpty)
 			return batch;
 
-		batch.mTriangles.Assign(triangles);
+		batch.Triangles.Assign(triangles);
 		return batch;
 	}
 
@@ -80,13 +80,13 @@ public abstract class DebugRendererSimple : DebugRenderer
 			return batch;
 
 		// Convert indexed triangle list to triangle list
-		batch.mTriangles.Resize(indices.Length / 3);
-		for (nuint t = 0; t < (nuint)batch.mTriangles.Count; ++t)
+		batch.Triangles.Resize(indices.Length / 3);
+		for (nuint t = 0; t < (nuint)batch.Triangles.Count; ++t)
 		{
-			ref Triangle triangle = ref CollectionsMarshal.AsSpan(batch.mTriangles)[(int)t];
-			triangle.mV[0] = vertices[(int)indices[(int)(t * 3 + 0)]];
-			triangle.mV[1] = vertices[(int)indices[(int)(t * 3 + 1)]];
-			triangle.mV[2] = vertices[(int)indices[(int)(t * 3 + 2)]];
+			ref Triangle triangle = ref CollectionsMarshal.AsSpan(batch.Triangles)[(int)t];
+			triangle.V[0] = vertices[(int)indices[(int)(t * 3 + 0)]];
+			triangle.V[1] = vertices[(int)indices[(int)(t * 3 + 1)]];
+			triangle.V[2] = vertices[(int)indices[(int)(t * 3 + 2)]];
 		}
 
 		return batch;
@@ -95,18 +95,18 @@ public abstract class DebugRendererSimple : DebugRenderer
 	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode, CastShadow castShadow, DrawMode drawMode)
 	{
 		// Figure out which LOD to use
-		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.mLODs));
+		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.LODs));
 		if (_cameraPosSet)
 			lod = geometry.GetLOD((Vec3)_cameraPos, worldSpaceBounds, lodScaleSq);
 
 		// Draw the batch
-		BatchImpl batch = (BatchImpl)lod.mTriangleBatch;
-		foreach (Triangle triangle in batch.mTriangles)
+		BatchImpl batch = (BatchImpl)lod.TriangleBatch;
+		foreach (Triangle triangle in batch.Triangles)
 		{
-			RVec3 v0 = modelMatrix * new Vec3(triangle.mV[0].mPosition);
-			RVec3 v1 = modelMatrix * new Vec3(triangle.mV[1].mPosition);
-			RVec3 v2 = modelMatrix * new Vec3(triangle.mV[2].mPosition);
-			Color color = modelColor * triangle.mV[0].mColor;
+			RVec3 v0 = modelMatrix * new Vec3(triangle.V[0].Position);
+			RVec3 v1 = modelMatrix * new Vec3(triangle.V[1].Position);
+			RVec3 v2 = modelMatrix * new Vec3(triangle.V[2].Position);
+			Color color = modelColor * triangle.V[0].Color;
 
 			switch (drawMode)
 			{
@@ -128,7 +128,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// </summary>
 	private class BatchImpl : RefTargetVirtual
 	{
-		public List<Triangle> mTriangles = new List<Triangle>();
+		public List<Triangle> Triangles = new List<Triangle>();
 	}
 
 	/// <summary>

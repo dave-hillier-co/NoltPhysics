@@ -24,36 +24,36 @@ public class LoggingCharacterContactListener : CharacterContactListener
 	{
 		public LogEntry() { }
 
-		public EType mType;
-		public CharacterVirtual mCharacter;
-		public BodyID mBody2 = new();
-		public CharacterID mCharacterID2 = new();
-		public SubShapeID mSubShapeID2;
+		public EType Type;
+		public CharacterVirtual Character;
+		public BodyID Body2 = new();
+		public CharacterID CharacterID2 = new();
+		public SubShapeID SubShapeID2;
 	}
 
 	public override bool OnContactValidate(CharacterVirtual character, in CharacterContact contact)
 	{
-		_log.Add(new LogEntry { mType = EType.ValidateBody, mCharacter = character, mBody2 = contact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = contact.mSubShapeIDB });
+		_log.Add(new LogEntry { Type = EType.ValidateBody, Character = character, Body2 = contact.BodyB, CharacterID2 = new CharacterID(), SubShapeID2 = contact.SubShapeIDB });
 		return true;
 	}
 
 	public override bool OnCharacterContactValidate(CharacterVirtual character, in CharacterContact contact)
 	{
-		_log.Add(new LogEntry { mType = EType.ValidateCharacter, mCharacter = character, mBody2 = new BodyID(), mCharacterID2 = contact.mCharacterB.GetID(), mSubShapeID2 = contact.mSubShapeIDB });
+		_log.Add(new LogEntry { Type = EType.ValidateCharacter, Character = character, Body2 = new BodyID(), CharacterID2 = contact.CharacterB.GetID(), SubShapeID2 = contact.SubShapeIDB });
 		return true;
 	}
 
-	public override void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { mType = EType.AddBody, mCharacter = character, mBody2 = contact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = contact.mSubShapeIDB });
+	public override void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { Type = EType.AddBody, Character = character, Body2 = contact.BodyB, CharacterID2 = new CharacterID(), SubShapeID2 = contact.SubShapeIDB });
 
-	public override void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { mType = EType.PersistBody, mCharacter = character, mBody2 = contact.mBodyB, mCharacterID2 = new CharacterID(), mSubShapeID2 = contact.mSubShapeIDB });
+	public override void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { Type = EType.PersistBody, Character = character, Body2 = contact.BodyB, CharacterID2 = new CharacterID(), SubShapeID2 = contact.SubShapeIDB });
 
-	public override void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2) => _log.Add(new LogEntry { mType = EType.RemoveBody, mCharacter = character, mBody2 = bodyID2, mCharacterID2 = new CharacterID(), mSubShapeID2 = subShapeID2 });
+	public override void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2) => _log.Add(new LogEntry { Type = EType.RemoveBody, Character = character, Body2 = bodyID2, CharacterID2 = new CharacterID(), SubShapeID2 = subShapeID2 });
 
-	public override void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { mType = EType.AddCharacter, mCharacter = character, mBody2 = new BodyID(), mCharacterID2 = contact.mCharacterB.GetID(), mSubShapeID2 = contact.mSubShapeIDB });
+	public override void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { Type = EType.AddCharacter, Character = character, Body2 = new BodyID(), CharacterID2 = contact.CharacterB.GetID(), SubShapeID2 = contact.SubShapeIDB });
 
-	public override void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { mType = EType.PersistCharacter, mCharacter = character, mBody2 = new BodyID(), mCharacterID2 = contact.mCharacterB.GetID(), mSubShapeID2 = contact.mSubShapeIDB });
+	public override void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => _log.Add(new LogEntry { Type = EType.PersistCharacter, Character = character, Body2 = new BodyID(), CharacterID2 = contact.CharacterB.GetID(), SubShapeID2 = contact.SubShapeIDB });
 
-	public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => _log.Add(new LogEntry { mType = EType.RemoveCharacter, mCharacter = character, mBody2 = new BodyID(), mCharacterID2 = otherCharacterID, mSubShapeID2 = subShapeID2 });
+	public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => _log.Add(new LogEntry { Type = EType.RemoveCharacter, Character = character, Body2 = new BodyID(), CharacterID2 = otherCharacterID, SubShapeID2 = subShapeID2 });
 
 	public void Clear() => _log.Clear();
 
@@ -67,7 +67,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && e.mCharacter == character && e.mBody2 == body2 && e.mCharacterID2.IsInvalid())
+			if (e.Type == type && e.Character == character && e.Body2 == body2 && e.CharacterID2.IsInvalid())
 				return (int)i;
 		}
 
@@ -83,7 +83,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && e.mCharacter == character && e.mBody2.IsInvalid() && e.mCharacterID2 == otherCharacterID)
+			if (e.Type == type && e.Character == character && e.Body2.IsInvalid() && e.CharacterID2 == otherCharacterID)
 				return (int)i;
 		}
 
@@ -99,7 +99,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && e.mCharacter == character && e.mBody2 == body2 && e.mCharacterID2.IsInvalid() && e.mSubShapeID2 == subShapeID2)
+			if (e.Type == type && e.Character == character && e.Body2 == body2 && e.CharacterID2.IsInvalid() && e.SubShapeID2 == subShapeID2)
 				return (int)i;
 		}
 
@@ -115,7 +115,7 @@ public class LoggingCharacterContactListener : CharacterContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && e.mCharacter == character && e.mBody2.IsInvalid() && e.mCharacterID2 == otherCharacterID && e.mSubShapeID2 == subShapeID2)
+			if (e.Type == type && e.Character == character && e.Body2.IsInvalid() && e.CharacterID2 == otherCharacterID && e.SubShapeID2 == subShapeID2)
 				return (int)i;
 		}
 

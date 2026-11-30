@@ -133,21 +133,21 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			HashSet<object> referencedObjects = new(ReferenceEqualityComparer.Instance);
 			foreach (Link link in _unresolvedLinks)
 			{
-				if (_identifierMap.TryGetValue(link.mIdentifier, out ObjectInfo objInfo) && objInfo.mRTTI.IsAssignableTo(link.mRTTI))
+				if (_identifierMap.TryGetValue(link.Identifier, out ObjectInfo objInfo) && objInfo.RTTI.IsAssignableTo(link.RTTI))
 				{
 					// Set pointer
-					link.mPointer(objInfo.mInstance);
+					link.Pointer(objInfo.Instance);
 
 					// Increment refcount if it was a referencing pointer: there is no reference count in C#
 
 					// Add referenced object to the list
-					referencedObjects.Add(objInfo.mInstance);
+					referencedObjects.Add(objInfo.Instance);
 				}
 				else
 				{
 					// Referenced object not found, set pointer to nullptr
-					Trace($"ObjectStreamIn: Setting incorrect pointer to class of type {OSType.GetClassName(link.mRTTI)} to nullptr.");
-					link.mPointer(null);
+					Trace($"ObjectStreamIn: Setting incorrect pointer to class of type {OSType.GetClassName(link.RTTI)} to nullptr.");
+					link.Pointer(null);
 				}
 			}
 
@@ -156,11 +156,11 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			{
 				ObjectInfo objInfo = j.Value;
 
-				if (objInfo.mInstance != mainObject)
+				if (objInfo.Instance != mainObject)
 				{
-					if (!referencedObjects.Contains(objInfo.mInstance))
+					if (!referencedObjects.Contains(objInfo.Instance))
 					{
-						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.GetClassName(objInfo.mRTTI)}.");
+						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.GetClassName(objInfo.RTTI)}.");
 						// obj_info.mRTTI->DestructObject(obj_info.mInstance): the garbage collector releases it
 					}
 				}
@@ -193,12 +193,12 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					// Check if this object can be read or must be skipped
 					if (identifier != NullIdentifier
-						&& classDesc.mRTTI != null
-						&& !classDesc.mRTTI.IsAbstract
-						&& !classDesc.mRTTI.IsInterface)
+						&& classDesc.RTTI != null
+						&& !classDesc.RTTI.IsAbstract
+						&& !classDesc.RTTI.IsInterface)
 					{
 						// Create object instance
-						rtti = classDesc.mRTTI;
+						rtti = classDesc.RTTI;
 						@object = PortRTTI.CreateObject(rtti)!;
 
 						// Read object attributes
@@ -257,7 +257,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			return false;
 
 		// Read the entries
-		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.GetAttributes(classDesc.mRTTI) : null;
+		SerializableAttribute[]? attributes = classDesc.RTTI != null ? SerializableAttribute.GetAttributes(classDesc.RTTI) : null;
 		for (uint i = 0; i < count; ++i)
 		{
 			AttributeDescription attribute = new();
@@ -268,20 +268,20 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				return false;
 
 			// Read type
-			if (!ReadDataType(out attribute.mSourceType))
+			if (!ReadDataType(out attribute.SourceType))
 				return false;
 
 			// Read array depth
-			while (attribute.mSourceType == OSDataType.Array)
+			while (attribute.SourceType == OSDataType.Array)
 			{
-				++attribute.mArrayDepth;
-				if (!ReadDataType(out attribute.mSourceType))
+				++attribute.ArrayDepth;
+				if (!ReadDataType(out attribute.SourceType))
 					return false;
 			}
 
 			// Read instance/pointer class name
-			if ((attribute.mSourceType == OSDataType.Instance || attribute.mSourceType == OSDataType.Pointer)
-				&& !ReadName(out attribute.mClassName))
+			if ((attribute.SourceType == OSDataType.Instance || attribute.SourceType == OSDataType.Pointer)
+				&& !ReadName(out attribute.ClassName))
 				return false;
 
 			// Find attribute in rtti
@@ -293,40 +293,40 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					SerializableAttribute attr = attributes[idx];
 					if (string.CompareOrdinal(attributeName, attr.GetName()) == 0)
 					{
-						attribute.mIndex = idx;
+						attribute.Index = idx;
 						break;
 					}
 				}
 
 				// Check if attribute is of expected type
-				if (attribute.mIndex >= 0)
+				if (attribute.Index >= 0)
 				{
-					SerializableAttribute attr = attributes[attribute.mIndex];
-					if (attr.IsType(attribute.mArrayDepth, attribute.mSourceType, attribute.mClassName))
+					SerializableAttribute attr = attributes[attribute.Index];
+					if (attr.IsType(attribute.ArrayDepth, attribute.SourceType, attribute.ClassName))
 					{
 						// No conversion needed
-						attribute.mDestinationType = attribute.mSourceType;
+						attribute.DestinationType = attribute.SourceType;
 					}
-					else if (attribute.mArrayDepth == 0 && attribute.mClassName.Length == 0)
+					else if (attribute.ArrayDepth == 0 && attribute.ClassName.Length == 0)
 					{
 						// Try to apply type conversions
-						if (attribute.mSourceType == OSDataType.T_Vec3 && attr.IsType(0, OSDataType.T_DVec3, ""))
-							attribute.mDestinationType = OSDataType.T_DVec3;
-						else if (attribute.mSourceType == OSDataType.T_DVec3 && attr.IsType(0, OSDataType.T_Vec3, ""))
-							attribute.mDestinationType = OSDataType.T_Vec3;
+						if (attribute.SourceType == OSDataType.T_Vec3 && attr.IsType(0, OSDataType.T_DVec3, ""))
+							attribute.DestinationType = OSDataType.T_DVec3;
+						else if (attribute.SourceType == OSDataType.T_DVec3 && attr.IsType(0, OSDataType.T_Vec3, ""))
+							attribute.DestinationType = OSDataType.T_Vec3;
 						else
-							attribute.mIndex = -1;
+							attribute.Index = -1;
 					}
 					else
 					{
 						// No conversion exists
-						attribute.mIndex = -1;
+						attribute.Index = -1;
 					}
 				}
 			}
 
 			// Add attribute to the class description
-			classDesc.mAttributes.Add(attribute);
+			classDesc.Attributes.Add(attribute);
 		}
 
 		return true;
@@ -348,18 +348,18 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// Read data for this class
 		bool continueReading = true;
 
-		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.GetAttributes(classDesc.mRTTI) : null;
-		foreach (AttributeDescription attrDesc in classDesc.mAttributes)
+		SerializableAttribute[]? attributes = classDesc.RTTI != null ? SerializableAttribute.GetAttributes(classDesc.RTTI) : null;
+		foreach (AttributeDescription attrDesc in classDesc.Attributes)
 		{
 			// Read or skip the attribute data
-			if (attrDesc.mIndex >= 0 && instance != null)
+			if (attrDesc.Index >= 0 && instance != null)
 			{
-				SerializableAttribute attr = attributes![attrDesc.mIndex];
-				if (attrDesc.mSourceType == attrDesc.mDestinationType)
+				SerializableAttribute attr = attributes![attrDesc.Index];
+				if (attrDesc.SourceType == attrDesc.DestinationType)
 				{
 					continueReading = attr.ReadData(this, instance, instanceLocation);
 				}
-				else if (attrDesc.mSourceType == OSDataType.T_Vec3 && attrDesc.mDestinationType == OSDataType.T_DVec3)
+				else if (attrDesc.SourceType == OSDataType.T_Vec3 && attrDesc.DestinationType == OSDataType.T_DVec3)
 				{
 					// Vec3 to DVec3
 					Vec3 tmp;
@@ -367,7 +367,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					if (continueReading)
 						attr.SetMemberValue(instance, instanceLocation, new DVec3(tmp));
 				}
-				else if (attrDesc.mSourceType == OSDataType.T_DVec3 && attrDesc.mDestinationType == OSDataType.T_Vec3)
+				else if (attrDesc.SourceType == OSDataType.T_DVec3 && attrDesc.DestinationType == OSDataType.T_Vec3)
 				{
 					// DVec3 to Vec3
 					DVec3 tmp;
@@ -378,11 +378,11 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				else
 				{
 					Assert(false); // Unknown conversion
-					continueReading = SkipAttributeData(attrDesc.mArrayDepth, attrDesc.mSourceType, attrDesc.mClassName);
+					continueReading = SkipAttributeData(attrDesc.ArrayDepth, attrDesc.SourceType, attrDesc.ClassName);
 				}
 			}
 			else
-				continueReading = SkipAttributeData(attrDesc.mArrayDepth, attrDesc.mSourceType, attrDesc.mClassName);
+				continueReading = SkipAttributeData(attrDesc.ArrayDepth, attrDesc.SourceType, attrDesc.ClassName);
 
 			if (!continueReading)
 				break;
@@ -404,9 +404,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			{
 				// Put pointer on the list to be resolved later on
 				Link link = new();
-				link.mPointer = pointer;
-				link.mIdentifier = identifier;
-				link.mRTTI = rtti;
+				link.Pointer = pointer;
+				link.Identifier = identifier;
+				link.RTTI = rtti;
 				_unresolvedLinks.Add(link);
 			}
 
@@ -622,7 +622,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// </summary>
 	protected ObjectStreamIn(Stream stream)
 	{
-		mStream = stream;
+		Stream = stream;
 	}
 
 	/// <summary>
@@ -697,7 +697,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return null;
 	}
 
-	protected Stream mStream;
+	protected Stream Stream;
 
 	// The source's istream fail state: .NET streams throw or return short counts instead
 	private bool _fail;
@@ -711,7 +711,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			return false;
 		try
 		{
-			if (mStream.ReadAtLeast(data, data.Length, false) == data.Length)
+			if (Stream.ReadAtLeast(data, data.Length, false) == data.Length)
 				return true;
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
@@ -732,7 +732,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		int b;
 		try
 		{
-			b = mStream.ReadByte();
+			b = Stream.ReadByte();
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
@@ -804,41 +804,41 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// Class descriptions
 	private sealed class AttributeDescription
 	{
-		public int mArrayDepth = 0;
-		public OSDataType mSourceType = OSDataType.Invalid;
-		public OSDataType mDestinationType = OSDataType.Invalid;
-		public string mClassName = "";
-		public int mIndex = -1;
+		public int ArrayDepth = 0;
+		public OSDataType SourceType = OSDataType.Invalid;
+		public OSDataType DestinationType = OSDataType.Invalid;
+		public string ClassName = "";
+		public int Index = -1;
 	}
 
 	private sealed class ClassDescription
 	{
 		public ClassDescription(System.Type? rtti)
 		{
-			mRTTI = rtti;
+			RTTI = rtti;
 		}
 
-		public System.Type? mRTTI = null;
-		public List<AttributeDescription> mAttributes = new();
+		public System.Type? RTTI = null;
+		public List<AttributeDescription> Attributes = new();
 	}
 
 	private struct ObjectInfo
 	{
 		public ObjectInfo(object instance, System.Type rtti)
 		{
-			mInstance = instance;
-			mRTTI = rtti;
+			Instance = instance;
+			RTTI = rtti;
 		}
 
-		public object mInstance;
-		public System.Type mRTTI;
+		public object Instance;
+		public System.Type RTTI;
 	}
 
 	private struct Link
 	{
-		public Action<object?> mPointer;
-		public uint mIdentifier;
-		public System.Type mRTTI;
+		public Action<object?> Pointer;
+		public uint Identifier;
+		public System.Type RTTI;
 	}
 
 	// using IdentifierMap = UnorderedMap<Identifier, ObjectInfo>;

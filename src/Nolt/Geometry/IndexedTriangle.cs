@@ -14,15 +14,15 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public IndexedTriangleNoMaterial(uint i1, uint i2, uint i3)
 	{
-		mIdx[0] = i1;
-		mIdx[1] = i2;
-		mIdx[2] = i3;
+		Idx[0] = i1;
+		Idx[1] = i2;
+		Idx[2] = i3;
 	}
 
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangleNoMaterial lhs, in IndexedTriangleNoMaterial rhs) => lhs.mIdx[0] == rhs.mIdx[0] && lhs.mIdx[1] == rhs.mIdx[1] && lhs.mIdx[2] == rhs.mIdx[2];
+	public static bool operator ==(in IndexedTriangleNoMaterial lhs, in IndexedTriangleNoMaterial rhs) => lhs.Idx[0] == rhs.Idx[0] && lhs.Idx[1] == rhs.Idx[1] && lhs.Idx[2] == rhs.Idx[2];
 
 	// Required by C#: not in the source
 	public static bool operator !=(in IndexedTriangleNoMaterial lhs, in IndexedTriangleNoMaterial rhs) => !(lhs == rhs);
@@ -38,9 +38,9 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[2])
-			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[0])
-			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[1]);
+		return (Idx[0] == rhs.Idx[0] && Idx[1] == rhs.Idx[1] && Idx[2] == rhs.Idx[2])
+			|| (Idx[0] == rhs.Idx[1] && Idx[1] == rhs.Idx[2] && Idx[2] == rhs.Idx[0])
+			|| (Idx[0] == rhs.Idx[2] && Idx[1] == rhs.Idx[0] && Idx[2] == rhs.Idx[1]);
 	}
 
 	/// <summary>
@@ -48,9 +48,9 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public readonly bool IsOpposite(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[1])
-			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[2])
-			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[0]);
+		return (Idx[0] == rhs.Idx[0] && Idx[1] == rhs.Idx[2] && Idx[2] == rhs.Idx[1])
+			|| (Idx[0] == rhs.Idx[1] && Idx[1] == rhs.Idx[0] && Idx[2] == rhs.Idx[2])
+			|| (Idx[0] == rhs.Idx[2] && Idx[1] == rhs.Idx[1] && Idx[2] == rhs.Idx[0]);
 	}
 
 	/// <summary>
@@ -58,9 +58,9 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public readonly bool IsDegenerate(VertexList vertices)
 	{
-		Vec3 v0 = new(vertices[(int)mIdx[0]]);
-		Vec3 v1 = new(vertices[(int)mIdx[1]]);
-		Vec3 v2 = new(vertices[(int)mIdx[2]]);
+		Vec3 v0 = new(vertices[(int)Idx[0]]);
+		Vec3 v1 = new(vertices[(int)Idx[1]]);
+		Vec3 v2 = new(vertices[(int)Idx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}
@@ -70,16 +70,16 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// </summary>
 	public void Rotate()
 	{
-		uint tmp = mIdx[0];
-		mIdx[0] = mIdx[1];
-		mIdx[1] = mIdx[2];
-		mIdx[2] = tmp;
+		uint tmp = Idx[0];
+		Idx[0] = Idx[1];
+		Idx[1] = Idx[2];
+		Idx[2] = tmp;
 	}
 
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)mIdx[0]]) + new Vec3(vertices[(int)mIdx[1]]) + new Vec3(vertices[(int)mIdx[2]])) / 3.0f;
+	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)Idx[0]]) + new Vec3(vertices[(int)Idx[1]]) + new Vec3(vertices[(int)Idx[2]])) / 3.0f;
 
 	/// <summary>
 	/// Get the hash value of this structure
@@ -94,7 +94,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 		private uint _element0;
 	}
 
-	public mIdx_Array mIdx;
+	public mIdx_Array Idx;
 }
 
 /// <summary>
@@ -109,9 +109,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[2])
-			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[0])
-			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[1]);
+		return (Idx[0] == rhs.Idx[0] && Idx[1] == rhs.Idx[1] && Idx[2] == rhs.Idx[2])
+			|| (Idx[0] == rhs.Idx[1] && Idx[1] == rhs.Idx[2] && Idx[2] == rhs.Idx[0])
+			|| (Idx[0] == rhs.Idx[2] && Idx[1] == rhs.Idx[0] && Idx[2] == rhs.Idx[1]);
 	}
 
 	/// <summary>
@@ -119,9 +119,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public readonly bool IsOpposite(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[1])
-			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[2])
-			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[0]);
+		return (Idx[0] == rhs.Idx[0] && Idx[1] == rhs.Idx[2] && Idx[2] == rhs.Idx[1])
+			|| (Idx[0] == rhs.Idx[1] && Idx[1] == rhs.Idx[0] && Idx[2] == rhs.Idx[2])
+			|| (Idx[0] == rhs.Idx[2] && Idx[1] == rhs.Idx[1] && Idx[2] == rhs.Idx[0]);
 	}
 
 	/// <summary>
@@ -129,9 +129,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public readonly bool IsDegenerate(VertexList vertices)
 	{
-		Vec3 v0 = new(vertices[(int)mIdx[0]]);
-		Vec3 v1 = new(vertices[(int)mIdx[1]]);
-		Vec3 v2 = new(vertices[(int)mIdx[2]]);
+		Vec3 v0 = new(vertices[(int)Idx[0]]);
+		Vec3 v1 = new(vertices[(int)Idx[1]]);
+		Vec3 v2 = new(vertices[(int)Idx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}
@@ -141,16 +141,16 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public void Rotate()
 	{
-		uint tmp = mIdx[0];
-		mIdx[0] = mIdx[1];
-		mIdx[1] = mIdx[2];
-		mIdx[2] = tmp;
+		uint tmp = Idx[0];
+		Idx[0] = Idx[1];
+		Idx[1] = Idx[2];
+		Idx[2] = tmp;
 	}
 
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)mIdx[0]]) + new Vec3(vertices[(int)mIdx[1]]) + new Vec3(vertices[(int)mIdx[2]])) / 3.0f;
+	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)Idx[0]]) + new Vec3(vertices[(int)Idx[1]]) + new Vec3(vertices[(int)Idx[2]])) / 3.0f;
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
@@ -158,9 +158,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 		private uint _element0;
 	}
 
-	public mIdx_Array mIdx;
+	public mIdx_Array Idx;
 
-	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle value) => new IndexedTriangleNoMaterial(value.mIdx[0], value.mIdx[1], value.mIdx[2]);
+	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle value) => new IndexedTriangleNoMaterial(value.Idx[0], value.Idx[1], value.Idx[2]);
 
 	// Members of IndexedTriangle
 
@@ -173,9 +173,9 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public IndexedTriangle(uint i1, uint i2, uint i3)
 	{
-		mIdx[0] = i1;
-		mIdx[1] = i2;
-		mIdx[2] = i3;
+		Idx[0] = i1;
+		Idx[1] = i2;
+		Idx[2] = i3;
 	}
 
 	/// <summary>
@@ -183,17 +183,17 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public IndexedTriangle(uint i1, uint i2, uint i3, uint materialIndex, uint userData = 0)
 	{
-		mIdx[0] = i1;
-		mIdx[1] = i2;
-		mIdx[2] = i3;
-		mMaterialIndex = materialIndex;
-		mUserData = userData;
+		Idx[0] = i1;
+		Idx[1] = i2;
+		Idx[2] = i3;
+		MaterialIndex = materialIndex;
+		UserData = userData;
 	}
 
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangle lhs, in IndexedTriangle rhs) => lhs.mMaterialIndex == rhs.mMaterialIndex && lhs.mUserData == rhs.mUserData && (IndexedTriangleNoMaterial)lhs == (IndexedTriangleNoMaterial)rhs;
+	public static bool operator ==(in IndexedTriangle lhs, in IndexedTriangle rhs) => lhs.MaterialIndex == rhs.MaterialIndex && lhs.UserData == rhs.UserData && (IndexedTriangleNoMaterial)lhs == (IndexedTriangleNoMaterial)rhs;
 
 	// Required by C#: not in the source
 	public static bool operator !=(in IndexedTriangle lhs, in IndexedTriangle rhs) => !(lhs == rhs);
@@ -212,19 +212,19 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public readonly IndexedTriangle GetLowestIndexFirst()
 	{
-		if (mIdx[0] < mIdx[1])
+		if (Idx[0] < Idx[1])
 		{
-			if (mIdx[0] < mIdx[2])
-				return new IndexedTriangle(mIdx[0], mIdx[1], mIdx[2], mMaterialIndex, mUserData); // 0 is smallest
+			if (Idx[0] < Idx[2])
+				return new IndexedTriangle(Idx[0], Idx[1], Idx[2], MaterialIndex, UserData); // 0 is smallest
 			else
-				return new IndexedTriangle(mIdx[2], mIdx[0], mIdx[1], mMaterialIndex, mUserData); // 2 is smallest
+				return new IndexedTriangle(Idx[2], Idx[0], Idx[1], MaterialIndex, UserData); // 2 is smallest
 		}
 		else
 		{
-			if (mIdx[1] < mIdx[2])
-				return new IndexedTriangle(mIdx[1], mIdx[2], mIdx[0], mMaterialIndex, mUserData); // 1 is smallest
+			if (Idx[1] < Idx[2])
+				return new IndexedTriangle(Idx[1], Idx[2], Idx[0], MaterialIndex, UserData); // 1 is smallest
 			else
-				return new IndexedTriangle(mIdx[2], mIdx[0], mIdx[1], mMaterialIndex, mUserData); // 2 is smallest
+				return new IndexedTriangle(Idx[2], Idx[0], Idx[1], MaterialIndex, UserData); // 2 is smallest
 		}
 	}
 
@@ -235,12 +235,12 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 		// static_assert(sizeof(IndexedTriangle) == 5 * sizeof(uint32), "Class should have no padding");
 		HashBytes(in this);
 
-	public uint mMaterialIndex = 0;
+	public uint MaterialIndex = 0;
 
 	/// <summary>
 	/// User data that can be used for anything by the application, e.g. for tracking the original index of the triangle
 	/// </summary>
-	public uint mUserData = 0;
+	public uint UserData = 0;
 }
 
 // using IndexedTriangleNoMaterialList = Array<IndexedTriangleNoMaterial>;

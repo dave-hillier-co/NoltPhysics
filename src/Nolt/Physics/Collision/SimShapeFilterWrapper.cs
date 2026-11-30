@@ -37,7 +37,7 @@ public class SimShapeFilterWrapper : ShapeFilter
 		}
 		_body1 = body1;
 		_body2 = null;
-		_default.mBodyID2 = new BodyID();
+		_default.BodyID2 = new BodyID();
 	}
 
 	/// <summary>Perf: drops the references when the source's stack object goes out of scope, so a wrapper that is kept for reuse keeps nothing alive</summary>

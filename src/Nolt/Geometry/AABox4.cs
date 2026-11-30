@@ -14,12 +14,12 @@ public static partial class JPH
 	public static UVec4 AABox4VsBox(in AABox box1, Vec4 box2MinX, Vec4 box2MinY, Vec4 box2MinZ, Vec4 box2MaxX, Vec4 box2MaxY, Vec4 box2MaxZ)
 	{
 		// Splat values of box 1
-		Vec4 box1Minx = box1.mMin.SplatX();
-		Vec4 box1Miny = box1.mMin.SplatY();
-		Vec4 box1Minz = box1.mMin.SplatZ();
-		Vec4 box1Maxx = box1.mMax.SplatX();
-		Vec4 box1Maxy = box1.mMax.SplatY();
-		Vec4 box1Maxz = box1.mMax.SplatZ();
+		Vec4 box1Minx = box1.Min.SplatX();
+		Vec4 box1Miny = box1.Min.SplatY();
+		Vec4 box1Minz = box1.Min.SplatZ();
+		Vec4 box1Maxx = box1.Max.SplatX();
+		Vec4 box1Maxy = box1.Max.SplatY();
+		Vec4 box1Maxz = box1.Max.SplatZ();
 
 		// Test separation over each axis
 		UVec4 nooverlapx = UVec4.Or(Vec4.Greater(box1Minx, box2MaxX), Vec4.Greater(box2MinX, box1Maxx));
@@ -204,7 +204,7 @@ public static partial class JPH
 	/// Convenience function that tests 4 AABoxes vs OrientedBox
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static UVec4 AABox4VsBox(in OrientedBox box, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ, float epsilon = 1.0e-6f) => AABox4VsBox(box.mOrientation, box.mHalfExtents, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ, epsilon);
+	public static UVec4 AABox4VsBox(in OrientedBox box, Vec4 boxMinX, Vec4 boxMinY, Vec4 boxMinZ, Vec4 boxMaxX, Vec4 boxMaxY, Vec4 boxMaxZ, float epsilon = 1.0e-6f) => AABox4VsBox(box.Orientation, box.HalfExtents, boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ, epsilon);
 
 	/// <summary>
 	/// Get the squared distance between 4 AABoxes and a point

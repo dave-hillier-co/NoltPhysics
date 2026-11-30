@@ -37,12 +37,12 @@ public class ShapeTests
 		reference.SetMassAndInertiaOfSolidBox(new Vec3(5, 6, 7), Density);
 
 		// Mass is easy to calculate, double check if SetMassAndInertiaOfSolidBox calculated it correctly
-		CHECK_APPROX_EQUAL(5.0f * 6.0f * 7.0f * Density, reference.mMass, 1.0e-6f);
+		CHECK_APPROX_EQUAL(5.0f * 6.0f * 7.0f * Density, reference.Mass, 1.0e-6f);
 
 		// Get calculated inertia tensor
 		MassProperties m = shape.GetMassProperties();
-		CHECK_APPROX_EQUAL(reference.mMass, m.mMass, 1.0e-6f);
-		CHECK_APPROX_EQUAL(reference.mInertia, m.mInertia, 1.0e-4f);
+		CHECK_APPROX_EQUAL(reference.Mass, m.Mass, 1.0e-6f);
+		CHECK_APPROX_EQUAL(reference.Inertia, m.Inertia, 1.0e-4f);
 
 		// Check inner radius
 		CHECK_APPROX_EQUAL(shape.GetInnerRadius(), 2.5f);
@@ -62,7 +62,7 @@ public class ShapeTests
 			for (int i = 0; i < 40; ++i)
 				points.Add(new Vec3(0.15f * coordinate.Invoke(random), 0.05f * coordinate.Invoke(random), 0.075f * coordinate.Invoke(random)));
 			ConvexHullShapeSettings shapeSettings = new(points);
-			shapeSettings.mHullTolerance = 1.0e-5f; // Hull should closely match the points, otherwise we can't use the original points to check the supporting face
+			shapeSettings.HullTolerance = 1.0e-5f; // Hull should closely match the points, otherwise we can't use the original points to check the supporting face
 			ConvexHullShape shape = (ConvexHullShape)shapeSettings.Create().Get();
 			Vec3 center = shape.GetCenterOfMass();
 
@@ -99,7 +99,7 @@ public class ShapeTests
 		// Verify mass
 		float massCylinder = 2.0f * HalfHeight * JPH_PI * Square(radius) * capsule.GetDensity();
 		float massSphere = 4.0f / 3.0f * JPH_PI * Cubed(radius) * capsule.GetDensity();
-		CHECK_APPROX_EQUAL(mpCapsule.mMass, massCylinder + massSphere);
+		CHECK_APPROX_EQUAL(mpCapsule.Mass, massCylinder + massSphere);
 
 		// Extract support points
 		ConvexShape.SupportBuffer buffer = new();
@@ -116,7 +116,7 @@ public class ShapeTests
 		MassProperties mpCapsuleHull = capsuleHullShape.GetMassProperties();
 
 		// Check that the mass and inertia of the convex hull match that of the capsule (within certain tolerance since the convex hull is an approximation)
-		float massError = (mpCapsuleHull.mMass - mpCapsule.mMass) / mpCapsule.mMass;
+		float massError = (mpCapsuleHull.Mass - mpCapsule.Mass) / mpCapsule.Mass;
 		CHECK(massError > -0.05f);
 		CHECK(massError < 0.0f); // Mass is smaller since the convex hull is smaller
 		for (int i = 0; i < 3; ++i)
@@ -124,14 +124,14 @@ public class ShapeTests
 			{
 				if (i == j)
 				{
-					float inertiaError = (mpCapsuleHull.mInertia[(uint)i, (uint)j] - mpCapsule.mInertia[(uint)i, (uint)j]) / mpCapsule.mInertia[(uint)i, (uint)j];
+					float inertiaError = (mpCapsuleHull.Inertia[(uint)i, (uint)j] - mpCapsule.Inertia[(uint)i, (uint)j]) / mpCapsule.Inertia[(uint)i, (uint)j];
 					CHECK(inertiaError > -0.05f);
 					CHECK(inertiaError < 0.0f); // Inertia is smaller since the convex hull is smaller
 				}
 				else
 				{
-					CHECK(mpCapsule.mInertia[(uint)i, (uint)j] == 0.0f);
-					float scaledInertia = mpCapsuleHull.mInertia[(uint)i, (uint)j] / mpCapsuleHull.mMass;
+					CHECK(mpCapsule.Inertia[(uint)i, (uint)j] == 0.0f);
+					float scaledInertia = mpCapsuleHull.Inertia[(uint)i, (uint)j] / mpCapsuleHull.Mass;
 					CHECK_APPROX_EQUAL(scaledInertia, 0.0f, 1.0e-3f);
 				}
 			}
@@ -424,10 +424,10 @@ public class ShapeTests
 		{
 			// Test shape constructed on stack, where shape construction succeeds
 			ConvexHullShapeSettings settings = new();
-			settings.mPoints.Add(new Vec3(0, 0, 0));
-			settings.mPoints.Add(new Vec3(1, 0, 0));
-			settings.mPoints.Add(new Vec3(0, 1, 0));
-			settings.mPoints.Add(new Vec3(0, 0, 1));
+			settings.Points.Add(new Vec3(0, 0, 0));
+			settings.Points.Add(new Vec3(1, 0, 0));
+			settings.Points.Add(new Vec3(0, 1, 0));
+			settings.Points.Add(new Vec3(0, 0, 1));
 			Result<Shape> result = new();
 			ConvexHullShape shape = new(settings, ref result);
 			CHECK(result.IsValid());
@@ -436,9 +436,9 @@ public class ShapeTests
 			// Test CollidePoint for this shape
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(Vec3.Replicate(-0.1f) - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 0);
+			CHECK(collector.Hits.Count == 0);
 			shape.CollidePoint(Vec3.Replicate(0.1f) - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 1);
+			CHECK(collector.Hits.Count == 1);
 		}
 
 		{
@@ -460,7 +460,7 @@ public class ShapeTests
 		CHECK(sphere1.GetRadius() == 1.0f);
 
 		// Modify radius and check that creating the shape again returns the cached result
-		sphereSettings.mRadius = 2.0f;
+		sphereSettings.Radius = 2.0f;
 		SphereShape sphere2 = (SphereShape)sphereSettings.Create().Get();
 		CHECK(sphere2 == sphere1);
 
@@ -738,7 +738,7 @@ public class ShapeTests
 
 		// Create a sphere with user data
 		SphereShapeSettings sphereSettings = new(Radius);
-		sphereSettings.mUserData = 0x1234567887654321;
+		sphereSettings.UserData = 0x1234567887654321;
 		Shape sphere = sphereSettings.Create().Get();
 		CHECK(sphere.GetUserData() == 0x1234567887654321);
 
@@ -899,7 +899,7 @@ public class ShapeTests
 		// Calculate expected bounds
 		AABox expectedBounds = new();
 		foreach (Triangle t in triangles)
-			foreach (Float3 v in t.mV)
+			foreach (Float3 v in t.V)
 				expectedBounds.Encapsulate(new Vec3(v));
 
 		MemoryStream stream = new();
@@ -921,7 +921,7 @@ public class ShapeTests
 
 			// Test if it contains the same amount of triangles
 			Shape.Stats stats = meshShape.GetStats();
-			CHECK(stats.mNumTriangles == triangles.Count);
+			CHECK(stats.NumTriangles == triangles.Count);
 
 			// Check bounding box
 			CHECK(meshShape.GetLocalBounds() == expectedBounds);
@@ -930,8 +930,8 @@ public class ShapeTests
 			RayCastResult hit = new();
 			RayCast ray = new(new Vec3(0.5f * s, 1, 0.25f * s), new Vec3(0, -2, 0)); // Hit in the center of a triangle
 			CHECK(meshShape.CastRay(ray, new SubShapeIDCreator(), ref hit));
-			CHECK(hit.mFraction == 0.5f);
-			CHECK(meshShape.GetSurfaceNormal(hit.mSubShapeID2, ray.GetPointOnRay(hit.mFraction)) == Vec3.AxisY());
+			CHECK(hit.Fraction == 0.5f);
+			CHECK(meshShape.GetSurfaceNormal(hit.SubShapeID2, ray.GetPointOnRay(hit.Fraction)) == Vec3.AxisY());
 		}
 	}
 
@@ -969,7 +969,7 @@ public class ShapeTests
 
 			// Create mesh
 			MeshShapeSettings meshSettings = new(t);
-			meshSettings.mPerTriangleUserData = true;
+			meshSettings.PerTriangleUserData = true;
 			compoundSettings.AddShape(Vec3.Zero(), Quat.Identity(), meshSettings.Create().Get());
 		}
 		Shape compound = compoundSettings.Create().Get();
@@ -978,14 +978,14 @@ public class ShapeTests
 		Shape box = new BoxShape(Vec3.Replicate(100.0f));
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollideShapeSettings settings = new();
-		settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
+		settings.CollectFacesMode = CollectFacesMode.CollectFaces;
 		CollisionDispatch.CollideShapeVsShape(box, compound, Vec3.One(), Vec3.One(), Mat44.Translation(new Vec3(100.0f, 0, 100.0f)), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
-		CHECK(collector.mHits.Count == triangles[0].Count + triangles[1].Count);
-		foreach (CollideShapeResult r in collector.mHits)
+		CHECK(collector.Hits.Count == triangles[0].Count + triangles[1].Count);
+		foreach (CollideShapeResult r in collector.Hits)
 		{
 			// Get average vertex
 			Vec3 avg = Vec3.Zero();
-			foreach (Vec3 v in r.mShape2Face)
+			foreach (Vec3 v in r.Shape2Face)
 				avg += v;
 
 			// Calculate the expected user data
@@ -998,7 +998,7 @@ public class ShapeTests
 
 			// Get the leaf shape (mesh shape in this case)
 			SubShapeID remainder = new();
-			Shape shape = compound.GetLeafShape(r.mSubShapeID2, out remainder);
+			Shape shape = compound.GetLeafShape(r.SubShapeID2, out remainder);
 			JPH.Assert(shape.GetType() == ShapeType.Mesh);
 
 			// Get user data from the triangle that was hit
@@ -1041,20 +1041,20 @@ public class ShapeTests
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
 			PhysicsSettings settings = new();
-			settings.mSpeculativeContactDistance = 0.0f;
-			settings.mPenetrationSlop = 0.0f;
+			settings.SpeculativeContactDistance = 0.0f;
+			settings.PenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(box);
-			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-			bcs.mMassPropertiesOverride.mMass = 1.0f;
-			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
-			bcs.mPosition = new RVec3(0, 1, 0);
+			bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+			bcs.MassPropertiesOverride.Mass = 1.0f;
+			bcs.MassPropertiesOverride.Inertia = Mat44.Identity();
+			bcs.Position = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
 			Body body1 = c.CreateBody(bcs, Activation.Activate);
-			bcs.mPosition = new RVec3(1, 1, 0);
+			bcs.Position = new RVec3(1, 1, 0);
 			bcs.SetShape(box2);
 			Body body2 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
@@ -1102,20 +1102,20 @@ public class ShapeTests
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
 			PhysicsSettings settings = new();
-			settings.mSpeculativeContactDistance = 0.0f;
-			settings.mPenetrationSlop = 0.0f;
+			settings.SpeculativeContactDistance = 0.0f;
+			settings.PenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
-			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-			bcs.mMassPropertiesOverride.mMass = 1.0f;
-			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
-			bcs.mPosition = new RVec3(0, 1, 0);
+			bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+			bcs.MassPropertiesOverride.Mass = 1.0f;
+			bcs.MassPropertiesOverride.Inertia = Mat44.Identity();
+			bcs.Position = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
 			Body body1 = c.CreateBody(bcs, Activation.Activate);
-			bcs.mPosition = new RVec3(1, 1, 0);
+			bcs.Position = new RVec3(1, 1, 0);
 			bcs.SetShape(cylinder2);
 			Body body2 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
@@ -1165,17 +1165,17 @@ public class ShapeTests
 
 			// Override speculative contact distance and penetration slop to 0 so that we land exactly at (0, 0, 0)
 			PhysicsSettings settings = new();
-			settings.mSpeculativeContactDistance = 0.0f;
-			settings.mPenetrationSlop = 0.0f;
+			settings.SpeculativeContactDistance = 0.0f;
+			settings.PenetrationSlop = 0.0f;
 			c.GetSystem().SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
 			bcs.SetShape(cylinder);
-			bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-			bcs.mMassPropertiesOverride.mMass = 1.0f;
-			bcs.mMassPropertiesOverride.mInertia = Mat44.Identity();
-			bcs.mPosition = new RVec3(0, 1, 0);
+			bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+			bcs.MassPropertiesOverride.Mass = 1.0f;
+			bcs.MassPropertiesOverride.Inertia = Mat44.Identity();
+			bcs.Position = new RVec3(0, 1, 0);
 			bcs.mObjectLayer = Layers.MOVING;
 			Body body1 = c.CreateBody(bcs, Activation.Activate);
 			c.Simulate(1.0f);
@@ -1192,7 +1192,7 @@ public class ShapeTests
 
 		// Triangle in the XZ plane
 		TriangleShape triangle = (TriangleShape)new TriangleShapeSettings(new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(0, 0, 1), Radius).Create().Get();
-		CHECK(triangle.GetLocalBounds().mMax.GetY() == Radius);
+		CHECK(triangle.GetLocalBounds().Max.GetY() == Radius);
 
 		foreach (float scale in new float[] { 1.0f, 2.0f, -2.0f })
 		{
@@ -1224,7 +1224,7 @@ public class ShapeTests
 			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.CollideShapeVsShape(triangle, plane, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 			if (collector.HadHit())
-				outHit = collector.mHit;
+				outHit = collector.Hit;
 			return collector.HadHit();
 		};
 
@@ -1235,9 +1235,9 @@ public class ShapeTests
 
 		// Plane is 0.01 above the lowest point of the inflated triangle
 		CHECK(collideVsPlane(-0.02f, out hit));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0.01f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1.GetY(), -Radius);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2.GetY(), -0.02f);
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0.01f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1.GetY(), -Radius);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2.GetY(), -0.02f);
 	}
 
 	// Test that a RotatedTranslatedShape correctly passes the scale to its inner shape when colliding with soft body vertices
@@ -1251,18 +1251,18 @@ public class ShapeTests
 		Shape rt = new RotatedTranslatedShape(Vec3.Zero(), Quat.Rotation(Vec3.AxisY(), 0.5f * JPH_PI), box);
 		Vec3 scale = new(2, 1, 1);
 		AABox bounds = rt.GetWorldSpaceBounds(Mat44.Identity(), scale);
-		CHECK_APPROX_EQUAL(bounds.mMin, new Vec3(-2, -1, -1));
-		CHECK_APPROX_EQUAL(bounds.mMax, new Vec3(2, 1, 1));
+		CHECK_APPROX_EQUAL(bounds.Min, new Vec3(-2, -1, -1));
+		CHECK_APPROX_EQUAL(bounds.Max, new Vec3(2, 1, 1));
 
 		// Vertex inside the scaled shape, 0.5 from the +X face
 		SoftBodyVertex v = new();
-		v.mPreviousPosition = v.mPosition = new Vec3(1.5f, 0, 0);
-		v.mVelocity = Vec3.Zero();
-		v.mInvMass = 1.0f;
+		v.PreviousPosition = v.Position = new Vec3(1.5f, 0, 0);
+		v.Velocity = Vec3.Zero();
+		v.InvMass = 1.0f;
 		v.ResetCollision();
 		rt.CollideSoftBodyVertices(Mat44.Identity(), scale, new CollideSoftBodyVertexIterator(ref v), 1, CollidingShapeIndex);
-		CHECK(v.mCollidingShapeIndex == CollidingShapeIndex);
-		CHECK_APPROX_EQUAL(v.mLargestPenetration, 0.5f);
-		CHECK_APPROX_EQUAL(v.mCollisionPlane.GetNormal(), Vec3.AxisX());
+		CHECK(v.CollidingShapeIndex == CollidingShapeIndex);
+		CHECK_APPROX_EQUAL(v.LargestPenetration, 0.5f);
+		CHECK_APPROX_EQUAL(v.CollisionPlane.GetNormal(), Vec3.AxisX());
 	}
 }

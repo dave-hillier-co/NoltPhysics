@@ -35,9 +35,9 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 
 	private void StartThreads()
 	{
-		mStopping = false;
-		mDisposed = false;
-		_threads = new Thread[mNumWorkers];
+		Stopping = false;
+		Disposed = false;
+		_threads = new Thread[NumWorkers];
 		for (int i = 0; i < _threads.Length; ++i)
 		{
 			int index = i;
@@ -54,7 +54,7 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 
 	protected override void OnJobsQueued(int count)
 	{
-		if (mNumWorkers != 0)
+		if (NumWorkers != 0)
 			_readySignal.Release(count);
 	}
 
@@ -66,9 +66,9 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 			for (;;)
 			{
 				_readySignal.Wait();
-				if (mReadyJobs.TryDequeue(out Job job))
+				if (ReadyJobs.TryDequeue(out Job job))
 					job.Execute();
-				else if (Volatile.Read(ref mStopping))
+				else if (Volatile.Read(ref Stopping))
 					return;
 			}
 		}
@@ -81,11 +81,11 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 	private void StopThreads()
 	{
 		EnsureNotExecuting();
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
-			if (mDisposed)
+			if (Disposed)
 				return;
-			Volatile.Write(ref mStopping, true);
+			Volatile.Write(ref Stopping, true);
 			if (_threads.Length != 0)
 				_readySignal.Release(_threads.Length);
 		}
@@ -93,9 +93,9 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 			thread.Join();
 		// With zero workers shutdown itself executes ready jobs; unresolved dependencies stay pending.
 		DrainReadyJobs();
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
-			mDisposed = true;
+			Disposed = true;
 			_threads = Array.Empty<Thread>();
 			while (_readySignal.Wait(0)) { }
 		}

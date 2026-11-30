@@ -34,7 +34,7 @@ public class PyramidScene : PerformanceTestScene
 				{
 					RVec3 position = new((Real)(-PyramidHeight + BoxSize * j + ((i & 1) != 0 ? HalfBoxSize : 0.0f)), (Real)(1.0f + (BoxSize + BoxSeparation) * i), (Real)(-PyramidHeight + BoxSize * k + ((i & 1) != 0 ? HalfBoxSize : 0.0f)));
 					BodyCreationSettings settings = new(boxShape, position, Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-					settings.mAllowSleeping = false; // No sleeping to force the large island to stay awake
+					settings.AllowSleeping = false; // No sleeping to force the large island to stay awake
 					bi.CreateAndAddBody(settings, Activation.Activate);
 				}
 	}

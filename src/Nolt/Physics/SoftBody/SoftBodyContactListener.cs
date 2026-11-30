@@ -24,18 +24,18 @@ public struct SoftBodyContactSettings
 	/// <summary>
 	/// Scale factor for the inverse mass of the soft body (0 = infinite mass, 1 = use original mass, 2 = body has half the mass). For the same contact pair, you should strive to keep the value the same over time.
 	/// </summary>
-	public float mInvMassScale1 = 1.0f;
+	public float InvMassScale1 = 1.0f;
 
 	/// <summary>
 	/// Scale factor for the inverse mass of the other body (0 = infinite mass, 1 = use original mass, 2 = body has half the mass). For the same contact pair, you should strive to keep the value the same over time.
 	/// </summary>
-	public float mInvMassScale2 = 1.0f;
+	public float InvMassScale2 = 1.0f;
 
 	/// <summary>Scale factor for the inverse inertia of the other body (usually same as mInvMassScale2)</summary>
-	public float mInvInertiaScale2 = 1.0f;
+	public float InvInertiaScale2 = 1.0f;
 
 	/// <summary>If the contact should be treated as a sensor vs body contact (no collision response)</summary>
-	public bool mIsSensor;
+	public bool IsSensor;
 
 	// Struct has default member initialisers, so an explicit parameterless constructor is emitted
 	public SoftBodyContactSettings()

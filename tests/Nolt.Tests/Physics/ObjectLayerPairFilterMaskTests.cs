@@ -127,7 +127,7 @@ public class ObjectLayerPairFilterMaskTests
 		CHECK(!listener.Contains(LoggingContactListener.EType.Add, dynamicFloor1, floor2));
 		CHECK(!listener.Contains(LoggingContactListener.EType.Add, dynamicFloor1, floor3));
 		CHECK(!listener.Contains(LoggingContactListener.EType.Add, dynamicFloor1, ground));
-		float tolerance = 1.1f * system.GetPhysicsSettings().mPenetrationSlop;
+		float tolerance = 1.1f * system.GetPhysicsSettings().PenetrationSlop;
 		CHECK_APPROX_EQUAL(bodyInterface.GetPosition(dynamicFloor1), new RVec3(0, (Real)2.6, 0), tolerance);
 
 		// Dynamic 2 should rest on floor 2

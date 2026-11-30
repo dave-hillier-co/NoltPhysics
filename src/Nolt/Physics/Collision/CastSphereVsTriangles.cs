@@ -20,8 +20,8 @@ public struct CastSphereVsTriangles
 	/// </summary>
 	public CastSphereVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
-		_start = shapeCast.mCenterOfMassStart.GetTranslation();
-		_direction = shapeCast.mDirection;
+		_start = shapeCast.CenterOfMassStart.GetTranslation();
+		_direction = shapeCast.Direction;
 		_shapeCastSettings = shapeCastSettings;
 		_centerOfMassTransform2 = centerOfMassTransform2;
 		_scale = scale;
@@ -29,11 +29,11 @@ public struct CastSphereVsTriangles
 		_collector = collector;
 
 		// Cast to sphere shape
-		JPH.Assert(shapeCast.mShape.GetSubType() == ShapeSubType.Sphere);
-		SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.mShape);
+		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.Sphere);
+		SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.Shape);
 
 		// Scale the radius
-		_radius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
+		_radius = sphere.GetRadius() * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
 
 		// Determine if shape is inside out or not
 		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -64,7 +64,7 @@ public struct CastSphereVsTriangles
 		// Backface check
 		float normalDotDirection = triangleNormal.Dot(_direction);
 		bool backFacing = normalDotDirection > 0.0f;
-		if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
+		if (_shapeCastSettings.BackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
@@ -199,12 +199,12 @@ public struct CastSphereVsTriangles
 	{
 		// Check if we have enabled active edge detection
 		Vec3 contact_normal = contactNormal;
-		if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
+		if (_shapeCastSettings.ActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.ActiveEdgeMovementDirection);
 
 			// Update the contact normal to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away

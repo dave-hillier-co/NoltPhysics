@@ -15,9 +15,9 @@ public struct VehicleAntiRollBar
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mLeftWheel);
-		stream.Write(mRightWheel);
-		stream.Write(mStiffness);
+		stream.Write(LeftWheel);
+		stream.Write(RightWheel);
+		stream.Write(Stiffness);
 	}
 
 	/// <summary>
@@ -25,34 +25,34 @@ public struct VehicleAntiRollBar
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mLeftWheel);
-		stream.Read(ref mRightWheel);
-		stream.Read(ref mStiffness);
+		stream.Read(ref LeftWheel);
+		stream.Read(ref RightWheel);
+		stream.Read(ref Stiffness);
 	}
 
 	/// <summary>
 	/// Index (in mWheels) that represents the left wheel of this anti-rollbar
 	/// </summary>
-	[Serialize(0)]
-	public int mLeftWheel;
+	[Serialize(0, "mLeftWheel")]
+	public int LeftWheel;
 
 	/// <summary>
 	/// Index (in mWheels) that represents the right wheel of this anti-rollbar
 	/// </summary>
-	[Serialize(1)]
-	public int mRightWheel;
+	[Serialize(1, "mRightWheel")]
+	public int RightWheel;
 
 	/// <summary>
 	/// Stiffness (spring constant in N/m) of anti rollbar, can be 0 to disable the anti-rollbar
 	/// </summary>
-	[Serialize(2)]
-	public float mStiffness;
+	[Serialize(2, "mStiffness")]
+	public float Stiffness;
 
 	public VehicleAntiRollBar()
 	{
-		mLeftWheel = 0;
-		mRightWheel = 1;
-		mStiffness = 1000.0f;
+		LeftWheel = 0;
+		RightWheel = 1;
+		Stiffness = 1000.0f;
 	}
 }
 

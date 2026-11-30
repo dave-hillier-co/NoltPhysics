@@ -14,30 +14,30 @@ public sealed class TriangleShapeSettings : ConvexShapeSettings
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
 	public TriangleShapeSettings(Vec3 v1, Vec3 v2, Vec3 v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(material)
 	{
-		mV1 = v1;
-		mV2 = v2;
-		mV3 = v3;
-		mConvexRadius = convexRadius;
+		V1 = v1;
+		V2 = v2;
+		V3 = v3;
+		ConvexRadius = convexRadius;
 	}
 
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
-			Shape shape = new TriangleShape(this, out mCachedResult);
+			Shape shape = new TriangleShape(this, out CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
-	[Serialize(0)]
-	public Vec3 mV1;
-	[Serialize(1)]
-	public Vec3 mV2;
-	[Serialize(2)]
-	public Vec3 mV3;
-	[Serialize(3)]
-	public float mConvexRadius = 0.0f;
+	[Serialize(0, "mV1")]
+	public Vec3 V1;
+	[Serialize(1, "mV2")]
+	public Vec3 V2;
+	[Serialize(2, "mV3")]
+	public Vec3 V3;
+	[Serialize(3, "mConvexRadius")]
+	public float ConvexRadius = 0.0f;
 }
 
 /// A single triangle, not the most efficient way of creating a world filled with triangles but can be used as a query shape for example.
@@ -48,12 +48,12 @@ public sealed class TriangleShape : ConvexShape
 
 	public TriangleShape(TriangleShapeSettings settings, out Result<Shape> result) : base(ShapeSubType.Triangle, settings, out result)
 	{
-		_v1 = settings.mV1;
-		_v2 = settings.mV2;
-		_v3 = settings.mV3;
-		_convexRadius = settings.mConvexRadius;
+		_v1 = settings.V1;
+		_v2 = settings.V2;
+		_v3 = settings.V3;
+		_convexRadius = settings.ConvexRadius;
 
-		if (settings.mConvexRadius < 0.0f)
+		if (settings.ConvexRadius < 0.0f)
 		{
 			result.SetError("Invalid convex radius");
 			return;
@@ -213,11 +213,11 @@ public sealed class TriangleShape : ConvexShape
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RayTriangle(ray.mOrigin, ray.mDirection, _v1, _v2, _v3);
-		if (fraction < hit.mFraction)
+		float fraction = RayTriangle(ray.Origin, ray.Direction, _v1, _v2, _v3);
+		if (fraction < hit.Fraction)
 		{
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
@@ -231,18 +231,18 @@ public sealed class TriangleShape : ConvexShape
 			return;
 
 		// Back facing check
-		if (rayCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && (_v2 - _v1).Cross(_v3 - _v1).Dot(ray.mDirection) > 0.0f)
+		if (rayCastSettings.BackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && (_v2 - _v1).Cross(_v3 - _v1).Dot(ray.Direction) > 0.0f)
 			return;
 
 		// Test ray against triangle
-		float fraction = RayTriangle(ray.mOrigin, ray.mDirection, _v1, _v2, _v3);
+		float fraction = RayTriangle(ray.Origin, ray.Direction, _v1, _v2, _v3);
 		if (fraction < collector.GetEarlyOutFraction())
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			collector.AddHit(hit);
 		}
 	}
@@ -276,7 +276,7 @@ public sealed class TriangleShape : ConvexShape
 		Mat44 m = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 
 		// new (&ioContext) TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
-		context.mData = new TSGetTrianglesContext(m * _v1, m * _v2, m * _v3);
+		context.Data = new TSGetTrianglesContext(m * _v1, m * _v2, m * _v3);
 	}
 
 	// See Shape::GetTrianglesNext
@@ -285,17 +285,17 @@ public sealed class TriangleShape : ConvexShape
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 3, "cGetTrianglesMinTrianglesRequested is too small");
 		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
-		ref TSGetTrianglesContext context = ref Unsafe.Unbox<TSGetTrianglesContext>(ioContext.mData);
+		ref TSGetTrianglesContext context = ref Unsafe.Unbox<TSGetTrianglesContext>(ioContext.Data);
 
 		// Only return the triangle the 1st time
-		if (context.mIsDone)
+		if (context.IsDone)
 			return 0;
-		context.mIsDone = true;
+		context.IsDone = true;
 
 		// Store triangle
-		context.mV1.StoreFloat3(out triangleVertices[0]);
-		context.mV2.StoreFloat3(out triangleVertices[1]);
-		context.mV3.StoreFloat3(out triangleVertices[2]);
+		context.V1.StoreFloat3(out triangleVertices[0]);
+		context.V2.StoreFloat3(out triangleVertices[1]);
+		context.V3.StoreFloat3(out triangleVertices[2]);
 
 		// Store material
 		if (!materials.IsEmpty)
@@ -339,8 +339,8 @@ public sealed class TriangleShape : ConvexShape
 	public static unsafe void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Triangle);
-		f.mConstruct = () => new TriangleShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new TriangleShape();
+		f.Color = Color.Green;
 
 		foreach (ShapeSubType s in ConvexSubShapeTypes)
 		{
@@ -429,15 +429,15 @@ public sealed class TriangleShape : ConvexShape
 	// Context for GetTrianglesStart/Next
 	private struct TSGetTrianglesContext
 	{
-		public TSGetTrianglesContext(Vec3 v1, Vec3 v2, Vec3 v3) { mV1 = v1; mV2 = v2; mV3 = v3; }
+		public TSGetTrianglesContext(Vec3 v1, Vec3 v2, Vec3 v3) { V1 = v1; V2 = v2; V3 = v3; }
 
 		public TSGetTrianglesContext() { }
 
-		public Vec3 mV1;
-		public Vec3 mV2;
-		public Vec3 mV3;
+		public Vec3 V1;
+		public Vec3 V2;
+		public Vec3 V3;
 
-		public bool mIsDone = false;
+		public bool IsDone = false;
 	}
 
 	// Classes for GetSupportFunction

@@ -26,15 +26,15 @@ public class VehicleTransmissionSettings
 
 	public VehicleTransmissionSettings(VehicleTransmissionSettings rhs)
 	{
-		mMode = rhs.mMode;
-		mGearRatios = new List<float>(rhs.mGearRatios);
-		mReverseGearRatios = new List<float>(rhs.mReverseGearRatios);
-		mSwitchTime = rhs.mSwitchTime;
-		mClutchReleaseTime = rhs.mClutchReleaseTime;
-		mSwitchLatency = rhs.mSwitchLatency;
-		mShiftUpRPM = rhs.mShiftUpRPM;
-		mShiftDownRPM = rhs.mShiftDownRPM;
-		mClutchStrength = rhs.mClutchStrength;
+		Mode = rhs.Mode;
+		GearRatios = new List<float>(rhs.GearRatios);
+		ReverseGearRatios = new List<float>(rhs.ReverseGearRatios);
+		SwitchTime = rhs.SwitchTime;
+		ClutchReleaseTime = rhs.ClutchReleaseTime;
+		SwitchLatency = rhs.SwitchLatency;
+		ShiftUpRPM = rhs.ShiftUpRPM;
+		ShiftDownRPM = rhs.ShiftDownRPM;
+		ClutchStrength = rhs.ClutchStrength;
 	}
 
 	/// <summary>
@@ -42,15 +42,15 @@ public class VehicleTransmissionSettings
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mMode);
-		stream.Write(mGearRatios);
-		stream.Write(mReverseGearRatios);
-		stream.Write(mSwitchTime);
-		stream.Write(mClutchReleaseTime);
-		stream.Write(mSwitchLatency);
-		stream.Write(mShiftUpRPM);
-		stream.Write(mShiftDownRPM);
-		stream.Write(mClutchStrength);
+		stream.Write(Mode);
+		stream.Write(GearRatios);
+		stream.Write(ReverseGearRatios);
+		stream.Write(SwitchTime);
+		stream.Write(ClutchReleaseTime);
+		stream.Write(SwitchLatency);
+		stream.Write(ShiftUpRPM);
+		stream.Write(ShiftDownRPM);
+		stream.Write(ClutchStrength);
 	}
 
 	/// <summary>
@@ -58,52 +58,52 @@ public class VehicleTransmissionSettings
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mMode);
-		stream.Read(ref mGearRatios);
-		stream.Read(ref mReverseGearRatios);
-		stream.Read(ref mSwitchTime);
-		stream.Read(ref mClutchReleaseTime);
-		stream.Read(ref mSwitchLatency);
-		stream.Read(ref mShiftUpRPM);
-		stream.Read(ref mShiftDownRPM);
-		stream.Read(ref mClutchStrength);
+		stream.Read(ref Mode);
+		stream.Read(ref GearRatios);
+		stream.Read(ref ReverseGearRatios);
+		stream.Read(ref SwitchTime);
+		stream.Read(ref ClutchReleaseTime);
+		stream.Read(ref SwitchLatency);
+		stream.Read(ref ShiftUpRPM);
+		stream.Read(ref ShiftDownRPM);
+		stream.Read(ref ClutchStrength);
 	}
 
 	/// <summary>How to switch gears</summary>
-	[Serialize(0)]
-	public TransmissionMode mMode = TransmissionMode.Auto;
+	[Serialize(0, "mMode")]
+	public TransmissionMode Mode = TransmissionMode.Auto;
 
 	/// <summary>Ratio in rotation rate between engine and gear box, first element is 1st gear, 2nd element 2nd gear etc.</summary>
-	[Serialize(1)]
-	public List<float> mGearRatios = [2.66f, 1.78f, 1.3f, 1.0f, 0.74f];
+	[Serialize(1, "mGearRatios")]
+	public List<float> GearRatios = [2.66f, 1.78f, 1.3f, 1.0f, 0.74f];
 
 	/// <summary>Ratio in rotation rate between engine and gear box when driving in reverse</summary>
-	[Serialize(2)]
-	public List<float> mReverseGearRatios = [-2.90f];
+	[Serialize(2, "mReverseGearRatios")]
+	public List<float> ReverseGearRatios = [-2.90f];
 
 	/// <summary>How long it takes to switch gears (s), only used in auto mode</summary>
-	[Serialize(3)]
-	public float mSwitchTime = 0.5f;
+	[Serialize(3, "mSwitchTime")]
+	public float SwitchTime = 0.5f;
 
 	/// <summary>How long it takes to release the clutch (go to full friction), only used in auto mode</summary>
-	[Serialize(4)]
-	public float mClutchReleaseTime = 0.3f;
+	[Serialize(4, "mClutchReleaseTime")]
+	public float ClutchReleaseTime = 0.3f;
 
 	/// <summary>How long to wait after releasing the clutch before another switch is attempted (s), only used in auto mode</summary>
-	[Serialize(5)]
-	public float mSwitchLatency = 0.5f;
+	[Serialize(5, "mSwitchLatency")]
+	public float SwitchLatency = 0.5f;
 
 	/// <summary>If RPM of engine is bigger then this we will shift a gear up, only used in auto mode</summary>
-	[Serialize(6)]
-	public float mShiftUpRPM = 4000.0f;
+	[Serialize(6, "mShiftUpRPM")]
+	public float ShiftUpRPM = 4000.0f;
 
 	/// <summary>If RPM of engine is smaller then this we will shift a gear down, only used in auto mode</summary>
-	[Serialize(7)]
-	public float mShiftDownRPM = 2000.0f;
+	[Serialize(7, "mShiftDownRPM")]
+	public float ShiftDownRPM = 2000.0f;
 
 	/// <summary>Strength of the clutch when fully engaged. Total torque a clutch applies is Torque = ClutchStrength * (Velocity Engine - Avg Velocity Wheels At Clutch) (units: k m^2 s^-1)</summary>
-	[Serialize(8)]
-	public float mClutchStrength = 10.0f;
+	[Serialize(8, "mClutchStrength")]
+	public float ClutchStrength = 10.0f;
 }
 
 /// <summary>
@@ -132,7 +132,7 @@ public class VehicleTransmission : VehicleTransmissionSettings
 	public void Update(float deltaTime, float currentRPM, float forwardInput, bool canShiftUp)
 	{
 		// Update current gear and calculate clutch friction
-		if (mMode == TransmissionMode.Auto)
+		if (Mode == TransmissionMode.Auto)
 		{
 			// Switch gears based on rpm
 			int oldGear = _currentGear;
@@ -144,22 +144,22 @@ public class VehicleTransmission : VehicleTransmissionSettings
 			}
 			else if (_gearSwitchLatencyTimeLeft == 0.0f) // If not in the timout after switching gears
 			{
-				if (canShiftUp && currentRPM > mShiftUpRPM)
+				if (canShiftUp && currentRPM > ShiftUpRPM)
 				{
 					if (_currentGear < 0)
 					{
 						// Shift up, reverse
-						if (_currentGear > -(int)mReverseGearRatios.Count)
+						if (_currentGear > -(int)ReverseGearRatios.Count)
 							_currentGear--;
 					}
 					else
 					{
 						// Shift up, forward
-						if (_currentGear < (int)mGearRatios.Count)
+						if (_currentGear < (int)GearRatios.Count)
 							_currentGear++;
 					}
 				}
-				else if (currentRPM < mShiftDownRPM)
+				else if (currentRPM < ShiftDownRPM)
 				{
 					if (_currentGear < 0)
 					{
@@ -181,9 +181,9 @@ public class VehicleTransmission : VehicleTransmissionSettings
 			if (oldGear != _currentGear)
 			{
 				// We've shifted gear, start switch countdown
-				_gearSwitchTimeLeft = oldGear != 0 ? mSwitchTime : 0.0f;
-				_clutchReleaseTimeLeft = mClutchReleaseTime;
-				_gearSwitchLatencyTimeLeft = mSwitchLatency;
+				_gearSwitchTimeLeft = oldGear != 0 ? SwitchTime : 0.0f;
+				_clutchReleaseTimeLeft = ClutchReleaseTime;
+				_gearSwitchLatencyTimeLeft = SwitchLatency;
 				_clutchFriction = 0.0f;
 			}
 			else if (_gearSwitchTimeLeft > 0.0f)
@@ -196,7 +196,7 @@ public class VehicleTransmission : VehicleTransmissionSettings
 			{
 				// After switching the gears we slowly release the clutch
 				_clutchReleaseTimeLeft = (0.0f < (_clutchReleaseTimeLeft - deltaTime) ? (_clutchReleaseTimeLeft - deltaTime) : 0.0f);
-				_clutchFriction = 1.0f - _clutchReleaseTimeLeft / mClutchReleaseTime;
+				_clutchFriction = 1.0f - _clutchReleaseTimeLeft / ClutchReleaseTime;
 			}
 			else
 			{
@@ -222,11 +222,11 @@ public class VehicleTransmission : VehicleTransmissionSettings
 	public float GetCurrentRatio()
 	{
 		if (_currentGear < 0)
-			return mReverseGearRatios[-_currentGear - 1];
+			return ReverseGearRatios[-_currentGear - 1];
 		else if (_currentGear == 0)
 			return 0.0f;
 		else
-			return mGearRatios[_currentGear - 1];
+			return GearRatios[_currentGear - 1];
 	}
 
 	/// <summary>Only allow sleeping when the transmission is idle</summary>

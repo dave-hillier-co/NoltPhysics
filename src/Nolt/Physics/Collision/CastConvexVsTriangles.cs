@@ -34,7 +34,7 @@ public struct CastConvexVsTriangles
 		_subShapeIDCreator1 = subShapeIDCreator1;
 		_collector = collector;
 
-		JPH.Assert(shapeCast.mShape.GetType() == ShapeType.Convex);
+		JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
 
 		// Determine if shape is inside out or not
 		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -59,8 +59,8 @@ public struct CastConvexVsTriangles
 		Vec3 triangleNormal = _scaleSign * (v1 - v0).Cross(v2 - v0);
 
 		// Backface check
-		bool backFacing = triangleNormal.Dot(_shapeCast.mDirection) > 0.0f;
-		if (_shapeCastSettings.mBackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
+		bool backFacing = triangleNormal.Dot(_shapeCast.Direction) > 0.0f;
+		if (_shapeCastSettings.BackFaceModeTriangles == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Create triangle support function
@@ -70,24 +70,24 @@ public struct CastConvexVsTriangles
 		if (_support == null)
 		{
 			// Determine if we want to use the actual shape or a shrunken shape with convex radius
-			ConvexShape.SupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
+			ConvexShape.SupportMode supportMode = _shapeCastSettings.UseShrunkenShapeAndConvexRadius ? ConvexShape.SupportMode.ExcludeConvexRadius : ConvexShape.SupportMode.Default;
 
 			// Create support function
-			_support = (JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
+			_support = (JPH.StaticCast<ConvexShape>(_shapeCast.Shape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.Scale);
 		}
 
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		float fraction = _collector.GetEarlyOutFraction();
 		Vec3 contactPointA = new(), contactPointB = new(), contactNormal = new();
-		if (epa.CastShape(_shapeCast.mCenterOfMassStart, _shapeCast.mDirection, _shapeCastSettings.mCollisionTolerance, _shapeCastSettings.mPenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.mExtraConvexRadius, 0.0f, _shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
+		if (epa.CastShape(_shapeCast.CenterOfMassStart, _shapeCast.Direction, _shapeCastSettings.CollisionTolerance, _shapeCastSettings.PenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.ExtraConvexRadius, 0.0f, _shapeCastSettings.ReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 		{
 			// Check if we have enabled active edge detection
-			if (_shapeCastSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
+			if (_shapeCastSettings.ActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
-				Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.mActiveEdgeMovementDirection);
+				Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.ActiveEdgeMovementDirection);
 
 				// Update the contact normal to account for active edges
 				// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -103,26 +103,26 @@ public struct CastConvexVsTriangles
 			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
-			if (fraction == 0.0f && -result.mPenetrationDepth >= _collector.GetEarlyOutFraction())
+			if (fraction == 0.0f && -result.PenetrationDepth >= _collector.GetEarlyOutFraction())
 				return;
 
 			// Gather faces
-			if (_shapeCastSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
+			if (_shapeCastSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
-				Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;
-				transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * _shapeCast.mDirection);
-				(JPH.StaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), _shapeCast.mScale, _centerOfMassTransform2 * transform1To2, ref result.mShape1Face);
+				Mat44 transform1To2 = _shapeCast.CenterOfMassStart;
+				transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * _shapeCast.Direction);
+				(JPH.StaticCast<ConvexShape>(_shapeCast.Shape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), _shapeCast.Scale, _centerOfMassTransform2 * transform1To2, ref result.Shape1Face);
 
 				// Get face of the triangle
-				result.mShape2Face.resize(3);
-				result.mShape2Face[0] = _centerOfMassTransform2 * v0;
-				result.mShape2Face[1] = _centerOfMassTransform2 * v1;
-				result.mShape2Face[2] = _centerOfMassTransform2 * v2;
+				result.Shape2Face.resize(3);
+				result.Shape2Face[0] = _centerOfMassTransform2 * v0;
+				result.Shape2Face[1] = _centerOfMassTransform2 * v1;
+				result.Shape2Face[2] = _centerOfMassTransform2 * v2;
 
 				// When inside out, we need to swap the triangle winding
 				if (_scaleSign < 0.0f)
-					(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
+					(result.Shape2Face[1], result.Shape2Face[2]) = (result.Shape2Face[2], result.Shape2Face[1]);
 			}
 
 			_collector.AddHit(result);

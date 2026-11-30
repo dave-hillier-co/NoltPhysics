@@ -38,38 +38,38 @@ public struct RayCast
 	/// </summary>
 	public readonly RayCast Transformed(Mat44 transform)
 	{
-		Vec3 rayOrigin = transform * mOrigin;
-		Vec3 rayDirection = transform * (mOrigin + mDirection) - rayOrigin;
+		Vec3 rayOrigin = transform * Origin;
+		Vec3 rayDirection = transform * (Origin + Direction) - rayOrigin;
 		return new RayCast(rayOrigin, rayDirection);
 	}
 
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RayCast Translated(Vec3 translation) => new RayCast(translation + mOrigin, mDirection);
+	public readonly RayCast Translated(Vec3 translation) => new RayCast(translation + Origin, Direction);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float fraction) => mOrigin + fraction * mDirection;
+	public readonly Vec3 GetPointOnRay(float fraction) => Origin + fraction * Direction;
 
 	/// <summary>
 	/// Origin of the ray
 	/// </summary>
-	public Vec3 mOrigin;
+	public Vec3 Origin;
 
 	/// <summary>
 	/// Direction and length of the ray (anything beyond this length will not be reported as a hit)
 	/// </summary>
-	public Vec3 mDirection;
+	public Vec3 Direction;
 
 	// Members of RayCast
 
 	// using RayCastT<Vec3, Mat44, RayCast>::RayCastT;
 	public RayCast(Vec3 origin, Vec3 direction)
 	{
-		mOrigin = origin;
-		mDirection = direction;
+		Origin = origin;
+		Direction = direction;
 	}
 }
 
@@ -82,51 +82,51 @@ public struct RRayCast
 	/// </summary>
 	public readonly RRayCast Transformed(RMat44Arg transform)
 	{
-		RVec3 rayOrigin = transform * mOrigin;
-		Vec3 rayDirection = (Vec3)(transform * (mOrigin + mDirection) - rayOrigin);
+		RVec3 rayOrigin = transform * Origin;
+		Vec3 rayDirection = (Vec3)(transform * (Origin + Direction) - rayOrigin);
 		return new RRayCast(rayOrigin, rayDirection);
 	}
 
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RRayCast Translated(RVec3Arg translation) => new RRayCast(translation + mOrigin, mDirection);
+	public readonly RRayCast Translated(RVec3Arg translation) => new RRayCast(translation + Origin, Direction);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float fraction) => mOrigin + fraction * mDirection;
+	public readonly RVec3 GetPointOnRay(float fraction) => Origin + fraction * Direction;
 
 	/// <summary>
 	/// Origin of the ray
 	/// </summary>
-	public RVec3 mOrigin;
+	public RVec3 Origin;
 
 	/// <summary>
 	/// Direction and length of the ray (anything beyond this length will not be reported as a hit)
 	/// </summary>
-	public Vec3 mDirection;
+	public Vec3 Direction;
 
 	// Members of RRayCast
 
 	// using RayCastT<RVec3, RMat44, RRayCast>::RayCastT;
 	public RRayCast(RVec3Arg origin, Vec3 direction)
 	{
-		mOrigin = origin;
-		mDirection = direction;
+		Origin = origin;
+		Direction = direction;
 	}
 
 	/// <summary>
 	/// Convert from RayCast, converts single to double precision
 	/// </summary>
-	public RRayCast(in RayCast ray) : this((RVec3)ray.mOrigin, ray.mDirection)
+	public RRayCast(in RayCast ray) : this((RVec3)ray.Origin, ray.Direction)
 	{
 	}
 
 	/// <summary>
 	/// Convert to RayCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator RayCast(in RRayCast lhs) => new RayCast((Vec3)lhs.mOrigin, lhs.mDirection);
+	public static explicit operator RayCast(in RRayCast lhs) => new RayCast((Vec3)lhs.Origin, lhs.Direction);
 }
 
 /// <summary>
@@ -141,20 +141,20 @@ public struct RayCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(BackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
+	public void SetBackFaceMode(BackFaceMode mode) => BackFaceModeTriangles = BackFaceModeConvex = mode;
 
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report back facing hits for triangle based shapes, e.g. MeshShape/HeightFieldShape?)
 	/// </summary>
-	public BackFaceMode mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+	public BackFaceMode BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// How backfacing convex objects should be treated (should we report back facing hits for convex shapes?)
 	/// </summary>
-	public BackFaceMode mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+	public BackFaceMode BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// If convex shapes should be treated as solid. When true, a ray starting inside a convex shape will generate a hit at fraction 0.
 	/// </summary>
-	public bool mTreatConvexAsSolid = true;
+	public bool TreatConvexAsSolid = true;
 }

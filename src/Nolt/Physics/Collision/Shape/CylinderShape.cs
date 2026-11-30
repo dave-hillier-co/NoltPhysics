@@ -22,27 +22,27 @@ public sealed class CylinderShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public CylinderShapeSettings(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
-		mHalfHeight = halfHeight;
-		mRadius = radius;
-		mConvexRadius = convexRadius;
+		HalfHeight = halfHeight;
+		Radius = radius;
+		ConvexRadius = convexRadius;
 	}
 
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
-			Shape shape = new CylinderShape(this, ref mCachedResult);
+			Shape shape = new CylinderShape(this, ref CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
-	[Serialize(0)]
-	public float mHalfHeight = 0.0f;
-	[Serialize(1)]
-	public float mRadius = 0.0f;
-	[Serialize(2)]
-	public float mConvexRadius = 0.0f;
+	[Serialize(0, "mHalfHeight")]
+	public float HalfHeight = 0.0f;
+	[Serialize(1, "mRadius")]
+	public float Radius = 0.0f;
+	[Serialize(2, "mConvexRadius")]
+	public float ConvexRadius = 0.0f;
 }
 
 /// <summary>
@@ -109,25 +109,25 @@ public sealed class CylinderShape : ConvexShape
 
 	public CylinderShape(CylinderShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Cylinder, settings, out result)
 	{
-		_halfHeight = settings.mHalfHeight;
-		_radius = settings.mRadius;
-		_convexRadius = (settings.mRadius < settings.mHalfHeight ? settings.mRadius : settings.mHalfHeight) < settings.mConvexRadius
-			? (settings.mRadius < settings.mHalfHeight ? settings.mRadius : settings.mHalfHeight)
-			: settings.mConvexRadius;
+		_halfHeight = settings.HalfHeight;
+		_radius = settings.Radius;
+		_convexRadius = (settings.Radius < settings.HalfHeight ? settings.Radius : settings.HalfHeight) < settings.ConvexRadius
+			? (settings.Radius < settings.HalfHeight ? settings.Radius : settings.HalfHeight)
+			: settings.ConvexRadius;
 
-		if (settings.mHalfHeight < 0.0f)
+		if (settings.HalfHeight < 0.0f)
 		{
 			result.SetError("Invalid height");
 			return;
 		}
 
-		if (settings.mRadius < 0.0f)
+		if (settings.Radius < 0.0f)
 		{
 			result.SetError("Invalid radius");
 			return;
 		}
 
-		if (settings.mConvexRadius < 0.0f)
+		if (settings.ConvexRadius < 0.0f)
 		{
 			result.SetError("Invalid convex radius");
 			return;
@@ -181,15 +181,15 @@ public sealed class CylinderShape : ConvexShape
 		// Mass is surface of circle * height
 		float radiusSq = Square(_radius);
 		float height = 2.0f * _halfHeight;
-		p.mMass = JPH_PI * radiusSq * height * GetDensity();
+		p.Mass = JPH_PI * radiusSq * height * GetDensity();
 
 		// Inertia according to https://en.wikipedia.org/wiki/List_of_moments_of_inertia:
-		float inertiaY = radiusSq * p.mMass * 0.5f;
-		float inertiaX = inertiaY * 0.5f + p.mMass * height * height / 12.0f;
+		float inertiaY = radiusSq * p.Mass * 0.5f;
+		float inertiaX = inertiaY * 0.5f + p.Mass * height * height / 12.0f;
 		float inertiaZ = inertiaX;
 
 		// Set inertia
-		p.mInertia = Mat44.Scale(new Vec3(inertiaX, inertiaY, inertiaZ));
+		p.Inertia = Mat44.Scale(new Vec3(inertiaX, inertiaY, inertiaZ));
 
 		return p;
 	}
@@ -305,11 +305,11 @@ public sealed class CylinderShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test ray against capsule
-		float fraction = RayCylinder(ray.mOrigin, ray.mDirection, _halfHeight, _radius);
-		if (fraction < hit.mFraction)
+		float fraction = RayCylinder(ray.Origin, ray.Direction, _halfHeight, _radius);
+		if (fraction < hit.Fraction)
 		{
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
@@ -328,7 +328,7 @@ public sealed class CylinderShape : ConvexShape
 		// Check if the point is in the cylinder
 		if (MathF.Abs(point.GetY()) <= _halfHeight											// Within the height
 			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_radius))		// Within the radius
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -389,11 +389,11 @@ public sealed class CylinderShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		Mat44 unitCylinderTransform = new(new Vec4(_radius, 0, 0, 0), new Vec4(0, _halfHeight, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, 0, 0, 1));
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), GetMaterial());
+		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.Data).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut stream)
@@ -431,8 +431,8 @@ public sealed class CylinderShape : ConvexShape
 	public static void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Cylinder);
-		f.mConstruct = () => new CylinderShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new CylinderShape();
+		f.Color = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

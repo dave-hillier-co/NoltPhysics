@@ -16,7 +16,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		int numPoints = (int)_points.Count;
 
 		// Start with last point on the path, in the non-looping case we won't be visiting this point
-		float bestDistSq = (_points[numPoints - 1].mPosition - inPosition).LengthSq();
+		float bestDistSq = (_points[numPoints - 1].Position - inPosition).LengthSq();
 		float bestT = (float)(numPoints - 1);
 
 		// Loop over all points
@@ -26,8 +26,8 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			ref readonly Point p2 = ref CollectionsMarshal.AsSpan(_points)[(i + 1) % numPoints];
 
 			// Make the curve relative to inPosition
-			Vec3 p1Pos = p1.mPosition - inPosition;
-			Vec3 p2Pos = p2.mPosition - inPosition;
+			Vec3 p1Pos = p1.Position - inPosition;
+			Vec3 p2Pos = p2.Position - inPosition;
 
 			// Get distance to p1
 			float distSq = p1Pos.LengthSq();
@@ -39,13 +39,13 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 			// First find an interval for the closest point so that we can start doing Newton Raphson steps
 			float tMin, tMax;
-			CalculateClosestPointThroughBisection(p1Pos, p1.mTangent, p2Pos, p2.mTangent, out tMin, out tMax);
+			CalculateClosestPointThroughBisection(p1Pos, p1.Tangent, p2Pos, p2.Tangent, out tMin, out tMax);
 
 			if (tMin == tMax)
 			{
 				// If the function above returned no interval then it found the root already and we can just calculate the distance
 				Vec3 position, tangent;
-				CalculatePositionAndTangent(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, out position, out tangent);
+				CalculatePositionAndTangent(p1Pos, p1.Tangent, p2Pos, p2.Tangent, tMin, out position, out tangent);
 				distSq = position.LengthSq();
 				if (distSq < bestDistSq)
 				{
@@ -56,7 +56,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			else
 			{
 				// Get closest distance along curve segment
-				float t = CalculateClosestPointThroughNewtonRaphson(p1Pos, p1.mTangent, p2Pos, p2.mTangent, tMin, tMax, out distSq);
+				float t = CalculateClosestPointThroughNewtonRaphson(p1Pos, p1.Tangent, p2Pos, p2.Tangent, tMin, tMax, out distSq);
 				if (t >= 0.0f && t <= 1.0f && distSq < bestDistSq)
 				{
 					bestT = (float)i + t;
@@ -82,11 +82,11 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 		// Calculate the position and tangent on the path
 		Vec3 tangent;
-		CalculatePositionAndTangent(p1.mPosition, p1.mTangent, p2.mPosition, p2.mTangent, t, out pathPosition, out tangent);
+		CalculatePositionAndTangent(p1.Position, p1.Tangent, p2.Position, p2.Tangent, t, out pathPosition, out tangent);
 		pathTangent = tangent.Normalized();
 
 		// Just linearly interpolate the normal
-		Vec3 normal = (1.0f - t) * p1.mNormal + t * p2.mNormal;
+		Vec3 normal = (1.0f - t) * p1.Normal + t * p2.Normal;
 
 		// Calculate binormal
 		pathBinormal = normal.Cross(pathTangent).Normalized();
@@ -97,7 +97,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	/// <summary>Adds a point to the path</summary>
-	public void AddPoint(Vec3 position, Vec3 tangent, Vec3 normal) => _points.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
+	public void AddPoint(Vec3 position, Vec3 tangent, Vec3 normal) => _points.Add(new Point { Position = position, Tangent = tangent, Normal = normal });
 
 	// See: PathConstraintPath::SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
@@ -109,17 +109,17 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 	public struct Point
 	{
-		[Serialize(0)]
+		[Serialize(0, "mPosition")]
 		/// <summary>Position on the path</summary>
-		public Vec3 mPosition;
+		public Vec3 Position;
 
-		[Serialize(1)]
+		[Serialize(1, "mTangent")]
 		/// <summary>Tangent of the path, does not need to be normalized (in the direction of the path)</summary>
-		public Vec3 mTangent;
+		public Vec3 Tangent;
 
-		[Serialize(2)]
+		[Serialize(2, "mNormal")]
 		/// <summary>Normal of the path (together with the tangent along the curve this forms a basis for the constraint)</summary>
-		public Vec3 mNormal;
+		public Vec3 Normal;
 	}
 
 	// See: PathConstraintPath::RestoreBinaryState
@@ -141,7 +141,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 		if (IsLooping())
 		{
-			JPH.Assert(!_points[0].mPosition.IsClose(_points[^1].mPosition), "A looping path should have a different first and last point!");
+			JPH.Assert(!_points[0].Position.IsClose(_points[^1].Position), "A looping path should have a different first and last point!");
 
 			// Make sure index is positive by adding a multiple of num_points
 			if (index < 0)

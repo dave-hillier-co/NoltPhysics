@@ -74,11 +74,11 @@ public class ConstraintSettings : SerializableObject
 	protected void SaveBinaryStateConstraintSettings(StreamOut stream)
 	{
 		stream.Write(PortRTTI.GetHash(GetType()));
-		stream.Write(mEnabled);
-		stream.Write(mDrawConstraintSize);
-		stream.Write(mConstraintPriority);
-		stream.Write(mNumVelocityStepsOverride);
-		stream.Write(mNumPositionStepsOverride);
+		stream.Write(Enabled);
+		stream.Write(DrawConstraintSize);
+		stream.Write(ConstraintPriority);
+		stream.Write(NumVelocityStepsOverride);
+		stream.Write(NumPositionStepsOverride);
 	}
 
 	/// <summary>
@@ -89,39 +89,39 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// If this constraint is enabled initially. Use Constraint::SetEnabled to toggle after creation.
 	/// </summary>
-	[Serialize(0)]
-	public bool mEnabled = true;
+	[Serialize(0, "mEnabled")]
+	public bool Enabled = true;
 
 	/// <summary>
 	/// Priority of the constraint when solving. Higher numbers are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	[Serialize(2)]
-	public uint mConstraintPriority = 0;
+	[Serialize(2, "mConstraintPriority")]
+	public uint ConstraintPriority = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	[Serialize(3)]
-	public uint mNumVelocityStepsOverride = 0;
+	[Serialize(3, "mNumVelocityStepsOverride")]
+	public uint NumVelocityStepsOverride = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	[Serialize(4)]
-	public uint mNumPositionStepsOverride = 0;
+	[Serialize(4, "mNumPositionStepsOverride")]
+	public uint NumPositionStepsOverride = 0;
 
 	/// <summary>
 	/// Size of constraint when drawing it through the debug renderer
 	/// </summary>
-	[Serialize(1)]
-	public float mDrawConstraintSize = 1.0f;
+	[Serialize(1, "mDrawConstraintSize")]
+	public float DrawConstraintSize = 1.0f;
 
 	/// <summary>
 	/// User data value (can be used by application)
 	/// </summary>
-	[Serialize(5)]
-	public ulong mUserData = 0;
+	[Serialize(5, "mUserData")]
+	public ulong UserData = 0;
 
 	/// <summary>
 	/// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
@@ -141,11 +141,11 @@ public class ConstraintSettings : SerializableObject
 	protected void RestoreBinaryStateConstraintSettings(StreamIn stream)
 	{
 		// Type hash read by sRestoreFromBinaryState
-		stream.Read(ref mEnabled);
-		stream.Read(ref mDrawConstraintSize);
-		stream.Read(ref mConstraintPriority);
-		stream.Read(ref mNumVelocityStepsOverride);
-		stream.Read(ref mNumPositionStepsOverride);
+		stream.Read(ref Enabled);
+		stream.Read(ref DrawConstraintSize);
+		stream.Read(ref ConstraintPriority);
+		stream.Read(ref NumVelocityStepsOverride);
+		stream.Read(ref NumPositionStepsOverride);
 	}
 }
 
@@ -160,16 +160,16 @@ public abstract class Constraint
 	public Constraint(ConstraintSettings settings)
 	{
 #if JPH_DEBUG_RENDERER
-		_drawConstraintSize = settings.mDrawConstraintSize;
+		_drawConstraintSize = settings.DrawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
-		_constraintPriority = settings.mConstraintPriority;
-		_numVelocityStepsOverride = (byte)settings.mNumVelocityStepsOverride;
-		_numPositionStepsOverride = (byte)settings.mNumPositionStepsOverride;
-		_enabled = settings.mEnabled;
-		_userData = settings.mUserData;
+		_constraintPriority = settings.ConstraintPriority;
+		_numVelocityStepsOverride = (byte)settings.NumVelocityStepsOverride;
+		_numPositionStepsOverride = (byte)settings.NumPositionStepsOverride;
+		_enabled = settings.Enabled;
+		_userData = settings.UserData;
 
-		JPH.Assert(settings.mNumVelocityStepsOverride < 256);
-		JPH.Assert(settings.mNumPositionStepsOverride < 256);
+		JPH.Assert(settings.NumVelocityStepsOverride < 256);
+		JPH.Assert(settings.NumPositionStepsOverride < 256);
 	}
 
 	// Virtual destructor
@@ -322,13 +322,13 @@ public abstract class Constraint
 	/// </summary>
 	internal void ToConstraintSettings(ConstraintSettings settings)
 	{
-		settings.mEnabled = _enabled;
-		settings.mConstraintPriority = _constraintPriority;
-		settings.mNumVelocityStepsOverride = _numVelocityStepsOverride;
-		settings.mNumPositionStepsOverride = _numPositionStepsOverride;
-		settings.mUserData = _userData;
+		settings.Enabled = _enabled;
+		settings.ConstraintPriority = _constraintPriority;
+		settings.NumVelocityStepsOverride = _numVelocityStepsOverride;
+		settings.NumPositionStepsOverride = _numPositionStepsOverride;
+		settings.UserData = _userData;
 #if JPH_DEBUG_RENDERER
-		settings.mDrawConstraintSize = _drawConstraintSize;
+		settings.DrawConstraintSize = _drawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
 	}
 

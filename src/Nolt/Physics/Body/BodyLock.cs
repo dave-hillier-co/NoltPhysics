@@ -18,9 +18,9 @@ public interface IBodyLockBase
 {
 	static abstract bool Write { get; }
 
-	[UnscopedRef] ref BodyLockInterface mBodyLockInterface { get; }
-	[UnscopedRef] ref SharedMutex? mBodyLockMutex { get; }
-	[UnscopedRef] ref Body? mBody { get; }
+	[UnscopedRef] ref BodyLockInterface BodyLockInterface { get; }
+	[UnscopedRef] ref SharedMutex? BodyLockMutex { get; }
+	[UnscopedRef] ref Body? Body { get; }
 }
 
 /// <summary>
@@ -33,35 +33,35 @@ public static class BodyLockBaseExtensions
 	/// </summary>
 	public static void ReleaseLock<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct
 	{
-		if (inThis.mBodyLockMutex != null)
+		if (inThis.BodyLockMutex != null)
 		{
 			if (T.Write)
-				inThis.mBodyLockInterface.UnlockWrite(inThis.mBodyLockMutex);
+				inThis.BodyLockInterface.UnlockWrite(inThis.BodyLockMutex);
 			else
-				inThis.mBodyLockInterface.UnlockRead(inThis.mBodyLockMutex);
+				inThis.BodyLockInterface.UnlockRead(inThis.BodyLockMutex);
 
-			inThis.mBodyLockMutex = null;
-			inThis.mBody = null;
+			inThis.BodyLockMutex = null;
+			inThis.Body = null;
 		}
 	}
 
 	/// <summary>
 	/// Test if the lock was successful (if the body ID was valid)
 	/// </summary>
-	public static bool Succeeded<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.mBody != null;
+	public static bool Succeeded<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.Body != null;
 
 	/// <summary>
 	/// Test if the lock was successful (if the body ID was valid) and the body is still in the broad phase
 	/// </summary>
-	public static bool SucceededAndIsInBroadPhase<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.mBody != null && inThis.mBody.IsInBroadPhase();
+	public static bool SucceededAndIsInBroadPhase<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct => inThis.Body != null && inThis.Body.IsInBroadPhase();
 
 	/// <summary>
 	/// Access the body
 	/// </summary>
 	public static Body GetBody<T>(this ref T inThis) where T : struct, IBodyLockBase, allows ref struct
 	{
-		JPH.Assert(inThis.mBody != null, "Should check Succeeded() first");
-		return inThis.mBody;
+		JPH.Assert(inThis.Body != null, "Should check Succeeded() first");
+		return inThis.Body;
 	}
 }
 
@@ -93,9 +93,9 @@ public ref struct BodyLockRead : IBodyLockBase
 	private Body? _body;
 
 	static bool IBodyLockBase.Write => false;
-	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref _bodyLockMutex;
-	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref _body;
+	[UnscopedRef] ref BodyLockInterface IBodyLockBase.BodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref SharedMutex? IBodyLockBase.BodyLockMutex => ref _bodyLockMutex;
+	[UnscopedRef] ref Body? IBodyLockBase.Body => ref _body;
 
 	// using BodyLockBase::BodyLockBase;
 	/// <summary>
@@ -144,9 +144,9 @@ public ref struct BodyLockWrite : IBodyLockBase
 	private Body? _body;
 
 	static bool IBodyLockBase.Write => true;
-	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref _bodyLockMutex;
-	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref _body;
+	[UnscopedRef] ref BodyLockInterface IBodyLockBase.BodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref SharedMutex? IBodyLockBase.BodyLockMutex => ref _bodyLockMutex;
+	[UnscopedRef] ref Body? IBodyLockBase.Body => ref _body;
 
 	// using BodyLockBase::BodyLockBase;
 	/// <summary>

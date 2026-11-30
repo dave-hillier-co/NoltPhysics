@@ -136,23 +136,23 @@ public abstract class ShapeSettings : SerializableObject
 	/// When creating a shape, the result is cached so that calling Create() again will return the same shape.
 	/// If you make changes to the ShapeSettings you need to call this function to clear the cached result to allow Create() to build a new shape.
 	/// </summary>
-	public void ClearCachedResult() => mCachedResult.Clear();
+	public void ClearCachedResult() => CachedResult.Clear();
 
 	/// <summary>User data (to be used freely by the application)</summary>
-	[Serialize(0)]
-	public ulong mUserData = 0;
+	[Serialize(0, "mUserData")]
+	public ulong UserData = 0;
 
-	protected Result<Shape> mCachedResult;
+	protected Result<Shape> CachedResult;
 }
 
 /// <summary>Function table for functions on shapes</summary>
 public class ShapeFunctions
 {
 	/// <summary>Construct a shape</summary>
-	public Func<Shape> mConstruct = null;
+	public Func<Shape> Construct = null;
 
 	/// <summary>Color of the shape when drawing</summary>
-	public Color mColor = Color.Black;
+	public Color Color = Color.Black;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
 	public static ref ShapeFunctions Get(ShapeSubType subType) => ref s_registry[(int)subType];
@@ -185,7 +185,7 @@ public abstract class Shape
 	public Shape(ShapeType type, ShapeSubType subType, ShapeSettings settings, out Result<Shape> result)
 	{
 		result = default;
-		_userData = settings.mUserData;
+		_userData = settings.UserData;
 		_shapeType = type;
 		_shapeSubType = subType;
 	}
@@ -402,9 +402,9 @@ public abstract class Shape
 
 	private class ScaleShape_Collector : TransformedShapeCollector
 	{
-		public override void AddHit(in TransformedShape result) => mShapes.Add(result);
+		public override void AddHit(in TransformedShape result) => Shapes.Add(result);
 
-		public List<TransformedShape> mShapes = new();
+		public List<TransformedShape> Shapes = new();
 	}
 
 	/// <summary>
@@ -440,10 +440,10 @@ public abstract class Shape
 
 		// Construct a compound shape
 		StaticCompoundShapeSettings compound = new();
-		compound.mSubShapes.EnsureCapacity(collector.mShapes.Count);
-		foreach (TransformedShape ts in collector.mShapes)
+		compound.SubShapes.EnsureCapacity(collector.Shapes.Count);
+		foreach (TransformedShape ts in collector.Shapes)
 		{
-			Shape shape = ts.mShape;
+			Shape shape = ts.Shape;
 
 			// Construct a scaled shape if scale is not unit
 			Vec3 scale = ts.GetShapeScale();
@@ -451,7 +451,7 @@ public abstract class Shape
 				shape = new ScaledShape(shape, scale);
 
 			// Add the shape
-			compound.AddShape((Vec3)ts.mShapePositionCOM - ts.mShapeRotation * shape.GetCenterOfMass(), ts.mShapeRotation, shape);
+			compound.AddShape((Vec3)ts.ShapePositionCOM - ts.ShapeRotation * shape.GetCenterOfMass(), ts.ShapeRotation, shape);
 		}
 
 		return compound.Create();
@@ -463,7 +463,7 @@ public abstract class Shape
 		// The source reserves 4288 bytes here and each shape placement-news its own iteration state into them.
 		// That state holds object references, which a byte buffer would hide from the garbage collector, so the
 		// state is one object: a boxed struct (reached in place with Unsafe.Unbox) or a class instance.
-		public object mData;
+		public object Data;
 	}
 
 	/// <summary>This is the minimum amount of triangles that should be requested through GetTrianglesNext.</summary>
@@ -517,7 +517,7 @@ public abstract class Shape
 		}
 
 		// Construct and read the data of the shape
-		Shape shape = ShapeFunctions.Get(shapeSubType).mConstruct();
+		Shape shape = ShapeFunctions.Get(shapeSubType).Construct();
 		shape.RestoreBinaryState(stream);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -667,15 +667,15 @@ public abstract class Shape
 	{
 		public Stats(nuint sizeBytes, uint numTriangles)
 		{
-			mSizeBytes = sizeBytes;
-			mNumTriangles = numTriangles;
+			SizeBytes = sizeBytes;
+			NumTriangles = numTriangles;
 		}
 
 		/// <summary>Amount of memory used by this shape (size in bytes)</summary>
-		public nuint mSizeBytes;
+		public nuint SizeBytes;
 
 		/// <summary>Number of triangles in this shape (when applicable)</summary>
-		public uint mNumTriangles;
+		public uint NumTriangles;
 	}
 
 	/// <summary>Get stats of this shape. Use for logging / data collection purposes only. Does not add values from child shapes, use GetStatsRecursive for this.</summary>
@@ -693,7 +693,7 @@ public abstract class Shape
 
 		// If shape is already visited, don't count its size again
 		if (!visitedShapes.Add(this))
-			stats.mSizeBytes = 0;
+			stats.SizeBytes = 0;
 
 		return stats;
 	}
@@ -741,13 +741,13 @@ public abstract class Shape
 		public override void AddHit(in RayCastResult result)
 		{
 			// Store the last sub shape ID so that we can provide something to our outer hit collector
-			mSubShapeID = result.mSubShapeID2;
+			SubShapeID = result.SubShapeID2;
 
-			++mHitCount;
+			++HitCount;
 		}
 
-		public int mHitCount = 0;
-		public SubShapeID mSubShapeID = new();
+		public int HitCount = 0;
+		public SubShapeID SubShapeID = new();
 	}
 
 	/// <summary>A fallback version of CollidePoint that uses a ray cast and counts the number of hits to determine if the point is inside the shape. Odd number of hits means inside, even number of hits means outside.</summary>
@@ -767,8 +767,8 @@ public abstract class Shape
 			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.AxisY()), settings, subShapeIDCreator, collector, shapeFilter);
 
 			// Odd amount of hits means inside
-			if ((collector.mHitCount & 1) == 1)
-				ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(ioCollector.GetContext()), mSubShapeID2 = collector.mSubShapeID });
+			if ((collector.HitCount & 1) == 1)
+				ioCollector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(ioCollector.GetContext()), SubShapeID2 = collector.SubShapeID });
 		}
 	}
 

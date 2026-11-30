@@ -17,7 +17,7 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public BodyLockInterface(BodyManager bodyManager) { mBodyManager = bodyManager; }
+	public BodyLockInterface(BodyManager bodyManager) { BodyManager = bodyManager; }
 
 	// @name Locking functions
 	// @{
@@ -30,7 +30,7 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Get the mask needed to lock all bodies
 	/// </summary>
-	public ulong GetAllBodiesMutexMask() => mBodyManager.GetAllBodiesMutexMask();
+	public ulong GetAllBodiesMutexMask() => BodyManager.GetAllBodiesMutexMask();
 
 	// @name Batch locking functions
 	// @{
@@ -44,9 +44,9 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Convert body ID to body
 	/// </summary>
-	public Body? TryGetBody(in BodyID bodyID) => mBodyManager.TryGetBody(bodyID);
+	public Body? TryGetBody(in BodyID bodyID) => BodyManager.TryGetBody(bodyID);
 
-	protected BodyManager mBodyManager;
+	protected BodyManager BodyManager;
 }
 
 /// <summary>
@@ -85,10 +85,10 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	// @name Locking functions
 	public override SharedMutex? LockRead(in BodyID bodyID)
 	{
-		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
+		SharedMutex mutex = BodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.LockShared(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, PhysicsLockTypes.PerBody
+			, BodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 		return mutex;
@@ -98,17 +98,17 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	{
 		PhysicsLock.UnlockShared(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, PhysicsLockTypes.PerBody
+			, BodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 	}
 
 	public override SharedMutex? LockWrite(in BodyID bodyID)
 	{
-		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
+		SharedMutex mutex = BodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.sLock(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, PhysicsLockTypes.PerBody
+			, BodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 		return mutex;
@@ -118,19 +118,19 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	{
 		PhysicsLock.Unlock(mutex
 #if JPH_ENABLE_ASSERTS
-			, mBodyManager, PhysicsLockTypes.PerBody
+			, BodyManager, PhysicsLockTypes.PerBody
 #endif
 		);
 	}
 
 	// @name Batch locking functions
-	public override ulong GetMutexMask(ReadOnlySpan<BodyID> bodies) => mBodyManager.GetMutexMask(bodies);
+	public override ulong GetMutexMask(ReadOnlySpan<BodyID> bodies) => BodyManager.GetMutexMask(bodies);
 
-	public override void LockRead(ulong mutexMask) => mBodyManager.LockRead(mutexMask);
+	public override void LockRead(ulong mutexMask) => BodyManager.LockRead(mutexMask);
 
-	public override void UnlockRead(ulong mutexMask) => mBodyManager.UnlockRead(mutexMask);
+	public override void UnlockRead(ulong mutexMask) => BodyManager.UnlockRead(mutexMask);
 
-	public override void LockWrite(ulong mutexMask) => mBodyManager.LockWrite(mutexMask);
+	public override void LockWrite(ulong mutexMask) => BodyManager.LockWrite(mutexMask);
 
-	public override void UnlockWrite(ulong mutexMask) => mBodyManager.UnlockWrite(mutexMask);
+	public override void UnlockWrite(ulong mutexMask) => BodyManager.UnlockWrite(mutexMask);
 }

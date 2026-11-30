@@ -14,22 +14,22 @@ public struct BroadPhaseCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() => mFraction;
+	public readonly float GetEarlyOutFraction() => Fraction;
 
 	/// <summary>
 	/// Reset this result so it can be reused for a new cast.
 	/// </summary>
-	public void Reset() { mBodyID = new BodyID(); mFraction = 1.0f + FLT_EPSILON; }
+	public void Reset() { BodyID = new BodyID(); Fraction = 1.0f + FLT_EPSILON; }
 
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID = new();
+	public BodyID BodyID = new();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)
 	/// </summary>
-	public float mFraction = 1.0f + FLT_EPSILON;
+	public float Fraction = 1.0f + FLT_EPSILON;
 }
 
 /// <summary>
@@ -41,22 +41,22 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() => mFraction;
+	public readonly float GetEarlyOutFraction() => Fraction;
 
 	/// <summary>
 	/// Reset this result so it can be reused for a new cast.
 	/// </summary>
-	public void Reset() { mBodyID = new BodyID(); mFraction = 1.0f + FLT_EPSILON; }
+	public void Reset() { BodyID = new BodyID(); Fraction = 1.0f + FLT_EPSILON; }
 
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID = new();
+	public BodyID BodyID = new();
 
 	/// <summary>
 	/// Hit fraction of the ray/object [0, 1], HitPoint = Start + mFraction * (End - Start)
 	/// </summary>
-	public float mFraction = 1.0f + FLT_EPSILON;
+	public float Fraction = 1.0f + FLT_EPSILON;
 
 	// Members of RayCastResult
 	public RayCastResult() { }
@@ -64,10 +64,10 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Sub shape ID of shape that we collided against
 	/// </summary>
-	public SubShapeID mSubShapeID2;
+	public SubShapeID SubShapeID2;
 
 	/// <summary>
 	/// Copies the members of BroadPhaseCastResult, as slicing does in the source
 	/// </summary>
-	public static implicit operator BroadPhaseCastResult(in RayCastResult value) => new() { mBodyID = value.mBodyID, mFraction = value.mFraction };
+	public static implicit operator BroadPhaseCastResult(in RayCastResult value) => new() { BodyID = value.BodyID, Fraction = value.Fraction };
 }

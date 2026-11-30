@@ -297,7 +297,7 @@ static class Renamer
 	static void Collect(List<Compilation> inCompilations)
 	{
 		var global_type_names = new HashSet<string>(); // types reachable by simple name through global usings
-		var simple_type_refs = new HashSet<string>(); // names used as simple names that bind to types or namespaces
+		var simple_type_refs = new Dictionary<string, HashSet<INamedTypeSymbol>>(); // simple names that bind to types or namespaces -> innermost types they appear in
 
 		var trees = new List<(SemanticModel Model, SyntaxTree Tree)>();
 		var seen = new HashSet<string>();
@@ -363,8 +363,15 @@ static class Renamer
 			{
 				if (id.Parent is MemberAccessExpressionSyntax ma && ma.Name == id || id.Parent is QualifiedNameSyntax qn && qn.Right == id)
 					continue;
-				if (model.GetSymbolInfo(id).Symbol is INamedTypeSymbol or INamespaceSymbol)
-					simple_type_refs.Add(id.Identifier.ValueText);
+				if (model.GetSymbolInfo(id).Symbol is INamedTypeSymbol or INamespaceSymbol && model.GetEnclosingSymbol(id.SpanStart) is ISymbol enclosing)
+				{
+					INamedTypeSymbol? where = enclosing as INamedTypeSymbol ?? enclosing.ContainingType;
+					if (where == null)
+						continue;
+					if (!simple_type_refs.TryGetValue(id.Identifier.ValueText, out var set))
+						simple_type_refs[id.Identifier.ValueText] = set = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+					set.Add(where.OriginalDefinition);
+				}
 			}
 		}
 
@@ -418,7 +425,17 @@ static class Renamer
 		return outKey != null && sRenames.ContainsKey(outKey) && !sBlocked.ContainsKey(outKey);
 	}
 
-	static void CheckMembers(INamedTypeSymbol inType, HashSet<string> inSimpleTypeRefs)
+	// True if member lookup from code in inWhere can find members of inType: inWhere is inType, nested in it, or derived from it
+	static bool SeesMembersOf(INamedTypeSymbol inWhere, INamedTypeSymbol inType)
+	{
+		for (INamedTypeSymbol? c = inWhere; c != null; c = c.ContainingType)
+			for (INamedTypeSymbol? b = c; b != null; b = b.BaseType)
+				if (SymbolEqualityComparer.Default.Equals(b.OriginalDefinition, inType.OriginalDefinition))
+					return true;
+		return false;
+	}
+
+	static void CheckMembers(INamedTypeSymbol inType, Dictionary<string, HashSet<INamedTypeSymbol>> inSimpleTypeRefs)
 	{
 		var entries = new List<(ISymbol Symbol, string Old, string Final)>();
 		void Add(ISymbol s)
@@ -429,6 +446,13 @@ static class Renamer
 		}
 		foreach (ISymbol m in inType.GetMembers())
 			Add(m);
+		// Type parameters, and members of containing types: a nested type's member hides them from code inside it
+		for (INamedTypeSymbol? c = inType; c != null; c = c.ContainingType)
+			foreach (ITypeParameterSymbol tp in c.TypeParameters)
+				entries.Add((tp, tp.Name, tp.Name));
+		for (INamedTypeSymbol? c = inType.ContainingType; c != null; c = c.ContainingType)
+			foreach (ISymbol m in c.GetMembers())
+				Add(m);
 		for (INamedTypeSymbol? b = inType.BaseType; b != null; b = b.BaseType)
 			foreach (ISymbol m in b.GetMembers())
 				if (m.DeclaredAccessibility != Accessibility.Private)
@@ -450,7 +474,7 @@ static class Renamer
 					Block(key, $"member clash in {inType.Name}: {string.Join(", ", group.Select(x => x.Old).Distinct())} -> {group.Key}");
 				else if (e.Final == type_final)
 					Block(key, $"same name as enclosing type {type_final}");
-				else if (inSimpleTypeRefs.Contains(e.Final))
+				else if (inSimpleTypeRefs.TryGetValue(e.Final, out var where) && where.Any(w => SeesMembersOf(w, inType)))
 				{
 					// A member named like a type hides the type inside its type, unless the member is of that type (Color Color)
 					ITypeSymbol? member_type = e.Symbol switch { IFieldSymbol f => f.Type, IPropertySymbol p => p.Type, _ => null };

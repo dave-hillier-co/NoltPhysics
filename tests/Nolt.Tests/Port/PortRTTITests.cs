@@ -7,14 +7,14 @@ public class PortRTTITests
 {
 	public class Shape
 	{
-		[Serialize(1)] public int mSecond;
-		[Serialize(0)] public float mFirst;
-		public int mNotSerialized;
+		[Serialize(1, "mSecond")] public int Second;
+		[Serialize(0, "mFirst")] public float First;
+		public int NotSerialized;
 	}
 
 	public class BoxShapeSettings : Shape
 	{
-		[Serialize(1, "Extent")] public float mHalfExtent;
+		[Serialize(1, "Extent")] public float HalfExtent;
 		[Serialize(0, "mDerivedFirst")] private readonly int _derivedFirst = 0;
 
 		public int DerivedFirst => _derivedFirst;
@@ -22,38 +22,38 @@ public class PortRTTITests
 
 	public class MoreDerived : BoxShapeSettings
 	{
-		[Serialize(0)] public int mLeaf;
+		[Serialize(0, "mLeaf")] public int Leaf;
 	}
 
 	public struct Spring
 	{
-		public int mMode;
-		public float mFrequency;
-		public double mDamping;
+		public int Mode;
+		public float Frequency;
+		public double Damping;
 	}
 
 	public class SpringBox
 	{
-		public int mMode;
-		public float mFrequency;
+		public int Mode;
+		public float Frequency;
 	}
 
 	public class StructOuter
 	{
-		[Serialize(0)] public int mFirst;
-		[SerializeMember(1, nameof(Spring.mMode), "mSpringMode")]
-		[SerializeMember(2, nameof(Spring.mFrequency), "mFrequency")]
-		[SerializeMember(4, nameof(Spring.mDamping), "mDamping")]
+		[Serialize(0, "mFirst")] public int First;
+		[SerializeMember(1, nameof(Spring.Mode), "mSpringMode")]
+		[SerializeMember(2, nameof(Spring.Frequency), "mFrequency")]
+		[SerializeMember(4, nameof(Spring.Damping), "mDamping")]
 		public Spring mSpring;
-		[Serialize(3)] public int mThird;
+		[Serialize(3, "mThird")] public int Third;
 	}
 
 	public class ClassOuter
 	{
-		[SerializeMember(1, nameof(SpringBox.mFrequency), "mFrequency")]
-		[SerializeMember(0, nameof(SpringBox.mMode), "mMode")]
-		public SpringBox mBox = new();
-		[Serialize(2)] public int mAfter;
+		[SerializeMember(1, nameof(SpringBox.Frequency), "mFrequency")]
+		[SerializeMember(0, nameof(SpringBox.Mode), "mMode")]
+		public SpringBox Box = new();
+		[Serialize(2, "mAfter")] public int After;
 	}
 
 	static PortRTTITests()
@@ -75,8 +75,8 @@ public class PortRTTITests
 		Xunit.Assert.Equal(new[] { 0, 1, 2, 3, 4 }, attrs.Select(a => a.Order).ToArray());
 		Xunit.Assert.Equal(new[] { typeof(int), typeof(int), typeof(float), typeof(int), typeof(double) }, attrs.Select(a => a.FieldType).ToArray());
 		Xunit.Assert.All(attrs, a => Xunit.Assert.Equal(typeof(StructOuter), a.DeclaringType));
-		Xunit.Assert.Equal("mSpring", attrs[1].Field.Name);
-		Xunit.Assert.Equal("mFrequency", attrs[2].Member!.Name);
+		Xunit.Assert.Equal(nameof(StructOuter.mSpring), attrs[1].Field.Name);
+		Xunit.Assert.Equal(nameof(Spring.Frequency), attrs[2].Member!.Name);
 		Xunit.Assert.Null(attrs[0].Member);
 		Xunit.Assert.Equal(new[] { "mMode", "mFrequency", "mAfter" }, PortRTTI.GetAttributes(typeof(ClassOuter)).Select(a => a.Name).ToArray());
 	}
@@ -85,13 +85,13 @@ public class PortRTTITests
 	public void SetValueChangesNestedValueOfStructOuter()
 	{
 		var attrs = PortRTTI.GetAttributes(typeof(StructOuter));
-		var o = new StructOuter { mSpring = new Spring { mMode = 1, mFrequency = 2, mDamping = 3 } };
+		var o = new StructOuter { mSpring = new Spring { Mode = 1, Frequency = 2, Damping = 3 } };
 		attrs[1].SetValue(o, 9);
 		attrs[2].SetValue(o, 8.5f);
 		attrs[4].SetValue(o, 7.25);
-		Xunit.Assert.Equal(9, o.mSpring.mMode);
-		Xunit.Assert.Equal(8.5f, o.mSpring.mFrequency);
-		Xunit.Assert.Equal(7.25, o.mSpring.mDamping);
+		Xunit.Assert.Equal(9, o.mSpring.Mode);
+		Xunit.Assert.Equal(8.5f, o.mSpring.Frequency);
+		Xunit.Assert.Equal(7.25, o.mSpring.Damping);
 		Xunit.Assert.Equal(9, attrs[1].GetValue(o));
 		Xunit.Assert.Equal(8.5f, attrs[2].GetValue(o));
 		Xunit.Assert.Equal(7.25, attrs[4].GetValue(o));
@@ -102,12 +102,12 @@ public class PortRTTITests
 	{
 		var attrs = PortRTTI.GetAttributes(typeof(ClassOuter));
 		var o = new ClassOuter();
-		SpringBox box = o.mBox;
+		SpringBox box = o.Box;
 		attrs[0].SetValue(o, 4);
 		attrs[1].SetValue(o, 1.5f);
-		Xunit.Assert.Same(box, o.mBox);
-		Xunit.Assert.Equal(4, box.mMode);
-		Xunit.Assert.Equal(1.5f, box.mFrequency);
+		Xunit.Assert.Same(box, o.Box);
+		Xunit.Assert.Equal(4, box.Mode);
+		Xunit.Assert.Equal(1.5f, box.Frequency);
 		Xunit.Assert.Equal(1.5f, attrs[1].GetValue(o));
 	}
 
@@ -139,12 +139,12 @@ public class PortRTTITests
 		Xunit.Assert.Equal(4, attrs.Length);
 		Xunit.Assert.Equal(typeof(Shape), attrs[0].DeclaringType);
 		Xunit.Assert.Equal(typeof(float), attrs[0].FieldType);
-		Xunit.Assert.Equal("mHalfExtent", attrs[3].Field.Name);
+		Xunit.Assert.Equal(nameof(BoxShapeSettings.HalfExtent), attrs[3].Field.Name);
 
 		var o = new BoxShapeSettings();
 		attrs[3].SetValue(o, 2.5f);
 		attrs[2].SetValue(o, 7);
-		Xunit.Assert.Equal(2.5f, o.mHalfExtent);
+		Xunit.Assert.Equal(2.5f, o.HalfExtent);
 		Xunit.Assert.Equal(7, o.DerivedFirst);
 		Xunit.Assert.Equal(2.5f, attrs[3].GetValue(o));
 		Xunit.Assert.Same(attrs, PortRTTI.GetAttributes(typeof(BoxShapeSettings)));

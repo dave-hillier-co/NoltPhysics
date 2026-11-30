@@ -155,22 +155,22 @@ public struct DMat44
 		{
 			for (int i = 0; i < 3; ++i)
 			{
-				Vector128<float> c = m.GetColumn4((uint)i).mValue;
-				Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-				t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-				t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-				result._col[i].mValue = t;
+				Vector128<float> c = m.GetColumn4((uint)i).Value;
+				Vector128<float> t = Sse.Multiply(lhs._col[0].Value, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[1].Value, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[2].Value, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+				result._col[i].Value = t;
 			}
 		}
 #elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 3; ++i)
 			{
-				Vector128<float> c = m.GetColumn4((uint)i).mValue;
-				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].mValue, c, 0);
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, c, 1));
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, c, 2));
-				result._col[i].mValue = t;
+				Vector128<float> c = m.GetColumn4((uint)i).Value;
+				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].Value, c, 0);
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].Value, c, 1));
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].Value, c, 2));
+				result._col[i].Value = t;
 			}
 		}
 #else
@@ -178,7 +178,7 @@ public struct DMat44
 			for (int i = 0; i < 3; ++i)
 			{
 				Vec4 coli = m.GetColumn4((uint)i);
-				result._col[i] = lhs._col[0] * coli.mValue.GetElement(0) + lhs._col[1] * coli.mValue.GetElement(1) + lhs._col[2] * coli.mValue.GetElement(2);
+				result._col[i] = lhs._col[0] * coli.Value.GetElement(0) + lhs._col[1] * coli.Value.GetElement(1) + lhs._col[2] * coli.Value.GetElement(2);
 			}
 		}
 #endif
@@ -202,22 +202,22 @@ public struct DMat44
 		{
 			for (int i = 0; i < 3; ++i)
 			{
-				Vector128<float> c = m._col[i].mValue;
-				Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-				t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-				t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-				result._col[i].mValue = t;
+				Vector128<float> c = m._col[i].Value;
+				Vector128<float> t = Sse.Multiply(lhs._col[0].Value, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[1].Value, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[2].Value, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+				result._col[i].Value = t;
 			}
 		}
 #elif JPH_USE_NEON
 		{
 			for (int i = 0; i < 3; ++i)
 			{
-				Vector128<float> c = m.GetColumn4((uint)i).mValue;
-				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].mValue, c, 0);
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, c, 1));
-				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, c, 2));
-				result._col[i].mValue = t;
+				Vector128<float> c = m.GetColumn4((uint)i).Value;
+				Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].Value, c, 0);
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].Value, c, 1));
+				t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].Value, c, 2));
+				result._col[i].Value = t;
 			}
 		}
 #else
@@ -225,7 +225,7 @@ public struct DMat44
 			for (int i = 0; i < 3; ++i)
 			{
 				Vec4 coli = m._col[i];
-				result._col[i] = lhs._col[0] * coli.mValue.GetElement(0) + lhs._col[1] * coli.mValue.GetElement(1) + lhs._col[2] * coli.mValue.GetElement(2);
+				result._col[i] = lhs._col[0] * coli.Value.GetElement(0) + lhs._col[1] * coli.Value.GetElement(1) + lhs._col[2] * coli.Value.GetElement(2);
 			}
 		}
 #endif
@@ -244,35 +244,35 @@ public struct DMat44
 	{
 #if JPH_USE_AVX
 		{
-			Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			return DVec3.FixW(Avx.Add(lhs._col3.mValue, Avx.ConvertToVector256Double(t)));
+			Vector128<float> t = Sse.Multiply(lhs._col[0].Value, Sse.Shuffle(v.Value, v.Value, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[1].Value, Sse.Shuffle(v.Value, v.Value, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[2].Value, Sse.Shuffle(v.Value, v.Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			return DVec3.FixW(Avx.Add(lhs._col3.Value, Avx.ConvertToVector256Double(t)));
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			Vector128<double> low = Sse2.Add(lhs._col3.mValue.GetLower(), Sse2.ConvertToVector128Double(t));
-			Vector128<double> high = Sse2.Add(lhs._col3.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(t, t, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			Vector128<float> t = Sse.Multiply(lhs._col[0].Value, Sse.Shuffle(v.Value, v.Value, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[1].Value, Sse.Shuffle(v.Value, v.Value, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[2].Value, Sse.Shuffle(v.Value, v.Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			Vector128<double> low = Sse2.Add(lhs._col3.Value.GetLower(), Sse2.ConvertToVector128Double(t));
+			Vector128<double> high = Sse2.Add(lhs._col3.Value.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(t, t, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			return new DVec3(Vector256.Create(low, high));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].mValue, v.mValue, 0);
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, v.mValue, 1));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, v.mValue, 2));
-			Vector128<double> low = AdvSimd.Arm64.Add(lhs._col3.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(t.GetLower()));
-			Vector128<double> high = AdvSimd.Arm64.Add(lhs._col3.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(t));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].Value, v.Value, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].Value, v.Value, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].Value, v.Value, 2));
+			Vector128<double> low = AdvSimd.Arm64.Add(lhs._col3.Value.GetLower(), AdvSimd.Arm64.ConvertToDouble(t.GetLower()));
+			Vector128<double> high = AdvSimd.Arm64.Add(lhs._col3.Value.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(t));
 			return DVec3.FixW(Vector256.Create(low, high));
 		}
 #else
 		{
 			return new DVec3(
-				lhs._col3.mValue.GetElement(0) + (double)(lhs._col[0].mValue.GetElement(0) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(0) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(0) * v.mValue.GetElement(2)),
-				lhs._col3.mValue.GetElement(1) + (double)(lhs._col[0].mValue.GetElement(1) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(1) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(1) * v.mValue.GetElement(2)),
-				lhs._col3.mValue.GetElement(2) + (double)(lhs._col[0].mValue.GetElement(2) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(2) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(2) * v.mValue.GetElement(2)));
+				lhs._col3.Value.GetElement(0) + (double)(lhs._col[0].Value.GetElement(0) * v.Value.GetElement(0) + lhs._col[1].Value.GetElement(0) * v.Value.GetElement(1) + lhs._col[2].Value.GetElement(0) * v.Value.GetElement(2)),
+				lhs._col3.Value.GetElement(1) + (double)(lhs._col[0].Value.GetElement(1) * v.Value.GetElement(0) + lhs._col[1].Value.GetElement(1) * v.Value.GetElement(1) + lhs._col[2].Value.GetElement(1) * v.Value.GetElement(2)),
+				lhs._col3.Value.GetElement(2) + (double)(lhs._col[0].Value.GetElement(2) * v.Value.GetElement(0) + lhs._col[1].Value.GetElement(2) * v.Value.GetElement(1) + lhs._col[2].Value.GetElement(2) * v.Value.GetElement(2)));
 		}
 #endif
 	}
@@ -285,39 +285,39 @@ public struct DMat44
 	{
 #if JPH_USE_AVX
 		{
-			Vector256<double> t = Avx.Add(lhs._col3.mValue, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[0].mValue), Vector256.Create(v.mValue.GetElement(0))));
-			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[1].mValue), Vector256.Create(v.mValue.GetElement(1))));
-			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[2].mValue), Vector256.Create(v.mValue.GetElement(2))));
+			Vector256<double> t = Avx.Add(lhs._col3.Value, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[0].Value), Vector256.Create(v.Value.GetElement(0))));
+			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[1].Value), Vector256.Create(v.Value.GetElement(1))));
+			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(lhs._col[2].Value), Vector256.Create(v.Value.GetElement(2))));
 			return DVec3.FixW(t);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> xxxx = Vector128.Create(v.mValue.GetElement(0));
-			Vector128<double> yyyy = Vector128.Create(v.mValue.GetElement(1));
-			Vector128<double> zzzz = Vector128.Create(v.mValue.GetElement(2));
-			Vector128<float> col0 = lhs._col[0].mValue;
-			Vector128<float> col1 = lhs._col[1].mValue;
-			Vector128<float> col2 = lhs._col[2].mValue;
-			Vector128<double> tLow = Sse2.Add(lhs._col3.mValue.GetLower(), Sse2.Multiply(Sse2.ConvertToVector128Double(col0), xxxx));
+			Vector128<double> xxxx = Vector128.Create(v.Value.GetElement(0));
+			Vector128<double> yyyy = Vector128.Create(v.Value.GetElement(1));
+			Vector128<double> zzzz = Vector128.Create(v.Value.GetElement(2));
+			Vector128<float> col0 = lhs._col[0].Value;
+			Vector128<float> col1 = lhs._col[1].Value;
+			Vector128<float> col2 = lhs._col[2].Value;
+			Vector128<double> tLow = Sse2.Add(lhs._col3.Value.GetLower(), Sse2.Multiply(Sse2.ConvertToVector128Double(col0), xxxx));
 			tLow = Sse2.Add(tLow, Sse2.Multiply(Sse2.ConvertToVector128Double(col1), yyyy));
 			tLow = Sse2.Add(tLow, Sse2.Multiply(Sse2.ConvertToVector128Double(col2), zzzz));
-			Vector128<double> tHigh = Sse2.Add(lhs._col3.mValue.GetUpper(), Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col0, col0, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), xxxx));
+			Vector128<double> tHigh = Sse2.Add(lhs._col3.Value.GetUpper(), Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col0, col0, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), xxxx));
 			tHigh = Sse2.Add(tHigh, Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col1, col1, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), yyyy));
 			tHigh = Sse2.Add(tHigh, Sse2.Multiply(Sse2.ConvertToVector128Double(Sse.Shuffle(col2, col2, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))), zzzz));
 			return new DVec3(Vector256.Create(tLow, tHigh));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetLower(), 0);
-			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetLower(), 1);
-			Vector128<double> zzzz = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetUpper(), 0);
-			Vector128<float> col0 = lhs._col[0].mValue;
-			Vector128<float> col1 = lhs._col[1].mValue;
-			Vector128<float> col2 = lhs._col[2].mValue;
-			Vector128<double> tLow = AdvSimd.Arm64.Add(lhs._col3.mValue.GetLower(), AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col0.GetLower()), xxxx));
+			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetLower(), 0);
+			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetLower(), 1);
+			Vector128<double> zzzz = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetUpper(), 0);
+			Vector128<float> col0 = lhs._col[0].Value;
+			Vector128<float> col1 = lhs._col[1].Value;
+			Vector128<float> col2 = lhs._col[2].Value;
+			Vector128<double> tLow = AdvSimd.Arm64.Add(lhs._col3.Value.GetLower(), AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col0.GetLower()), xxxx));
 			tLow = AdvSimd.Arm64.Add(tLow, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col1.GetLower()), yyyy));
 			tLow = AdvSimd.Arm64.Add(tLow, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col2.GetLower()), zzzz));
-			Vector128<double> tHigh = AdvSimd.Arm64.Add(lhs._col3.mValue.GetUpper(), AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col0), xxxx));
+			Vector128<double> tHigh = AdvSimd.Arm64.Add(lhs._col3.Value.GetUpper(), AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col0), xxxx));
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col1), yyyy));
 			tHigh = AdvSimd.Arm64.Add(tHigh, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDoubleUpper(col2), zzzz));
 			return DVec3.FixW(Vector256.Create(tLow, tHigh));
@@ -325,9 +325,9 @@ public struct DMat44
 #else
 		{
 			return new DVec3(
-				lhs._col3.mValue.GetElement(0) + (double)(lhs._col[0].mValue.GetElement(0)) * v.mValue.GetElement(0) + (double)(lhs._col[1].mValue.GetElement(0)) * v.mValue.GetElement(1) + (double)(lhs._col[2].mValue.GetElement(0)) * v.mValue.GetElement(2),
-				lhs._col3.mValue.GetElement(1) + (double)(lhs._col[0].mValue.GetElement(1)) * v.mValue.GetElement(0) + (double)(lhs._col[1].mValue.GetElement(1)) * v.mValue.GetElement(1) + (double)(lhs._col[2].mValue.GetElement(1)) * v.mValue.GetElement(2),
-				lhs._col3.mValue.GetElement(2) + (double)(lhs._col[0].mValue.GetElement(2)) * v.mValue.GetElement(0) + (double)(lhs._col[1].mValue.GetElement(2)) * v.mValue.GetElement(1) + (double)(lhs._col[2].mValue.GetElement(2)) * v.mValue.GetElement(2));
+				lhs._col3.Value.GetElement(0) + (double)(lhs._col[0].Value.GetElement(0)) * v.Value.GetElement(0) + (double)(lhs._col[1].Value.GetElement(0)) * v.Value.GetElement(1) + (double)(lhs._col[2].Value.GetElement(0)) * v.Value.GetElement(2),
+				lhs._col3.Value.GetElement(1) + (double)(lhs._col[0].Value.GetElement(1)) * v.Value.GetElement(0) + (double)(lhs._col[1].Value.GetElement(1)) * v.Value.GetElement(1) + (double)(lhs._col[2].Value.GetElement(1)) * v.Value.GetElement(2),
+				lhs._col3.Value.GetElement(2) + (double)(lhs._col[0].Value.GetElement(2)) * v.Value.GetElement(0) + (double)(lhs._col[1].Value.GetElement(2)) * v.Value.GetElement(1) + (double)(lhs._col[2].Value.GetElement(2)) * v.Value.GetElement(2));
 		}
 #endif
 	}
@@ -346,19 +346,19 @@ public struct DMat44
 	{
 #if JPH_USE_AVX
 		{
-			Vector256<double> t = Avx.Multiply(Avx.ConvertToVector256Double(_col[0].mValue), Vector256.Create(v.mValue.GetElement(0)));
-			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[1].mValue), Vector256.Create(v.mValue.GetElement(1))));
-			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[2].mValue), Vector256.Create(v.mValue.GetElement(2))));
+			Vector256<double> t = Avx.Multiply(Avx.ConvertToVector256Double(_col[0].Value), Vector256.Create(v.Value.GetElement(0)));
+			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[1].Value), Vector256.Create(v.Value.GetElement(1))));
+			t = Avx.Add(t, Avx.Multiply(Avx.ConvertToVector256Double(_col[2].Value), Vector256.Create(v.Value.GetElement(2))));
 			return DVec3.FixW(t);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> xxxx = Vector128.Create(v.mValue.GetElement(0));
-			Vector128<double> yyyy = Vector128.Create(v.mValue.GetElement(1));
-			Vector128<double> zzzz = Vector128.Create(v.mValue.GetElement(2));
-			Vector128<float> col0 = _col[0].mValue;
-			Vector128<float> col1 = _col[1].mValue;
-			Vector128<float> col2 = _col[2].mValue;
+			Vector128<double> xxxx = Vector128.Create(v.Value.GetElement(0));
+			Vector128<double> yyyy = Vector128.Create(v.Value.GetElement(1));
+			Vector128<double> zzzz = Vector128.Create(v.Value.GetElement(2));
+			Vector128<float> col0 = _col[0].Value;
+			Vector128<float> col1 = _col[1].Value;
+			Vector128<float> col2 = _col[2].Value;
 			Vector128<double> tLow = Sse2.Multiply(Sse2.ConvertToVector128Double(col0), xxxx);
 			tLow = Sse2.Add(tLow, Sse2.Multiply(Sse2.ConvertToVector128Double(col1), yyyy));
 			tLow = Sse2.Add(tLow, Sse2.Multiply(Sse2.ConvertToVector128Double(col2), zzzz));
@@ -369,12 +369,12 @@ public struct DMat44
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetLower(), 0);
-			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetLower(), 1);
-			Vector128<double> zzzz = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.mValue.GetUpper(), 0);
-			Vector128<float> col0 = _col[0].mValue;
-			Vector128<float> col1 = _col[1].mValue;
-			Vector128<float> col2 = _col[2].mValue;
+			Vector128<double> xxxx = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetLower(), 0);
+			Vector128<double> yyyy = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetLower(), 1);
+			Vector128<double> zzzz = AdvSimd.Arm64.DuplicateSelectedScalarToVector128(v.Value.GetUpper(), 0);
+			Vector128<float> col0 = _col[0].Value;
+			Vector128<float> col1 = _col[1].Value;
+			Vector128<float> col2 = _col[2].Value;
 			Vector128<double> tLow = AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col0.GetLower()), xxxx);
 			tLow = AdvSimd.Arm64.Add(tLow, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col1.GetLower()), yyyy));
 			tLow = AdvSimd.Arm64.Add(tLow, AdvSimd.Arm64.Multiply(AdvSimd.Arm64.ConvertToDouble(col2.GetLower()), zzzz));
@@ -386,9 +386,9 @@ public struct DMat44
 #else
 		{
 			return new DVec3(
-				(double)(_col[0].mValue.GetElement(0)) * v.mValue.GetElement(0) + (double)(_col[1].mValue.GetElement(0)) * v.mValue.GetElement(1) + (double)(_col[2].mValue.GetElement(0)) * v.mValue.GetElement(2),
-				(double)(_col[0].mValue.GetElement(1)) * v.mValue.GetElement(0) + (double)(_col[1].mValue.GetElement(1)) * v.mValue.GetElement(1) + (double)(_col[2].mValue.GetElement(1)) * v.mValue.GetElement(2),
-				(double)(_col[0].mValue.GetElement(2)) * v.mValue.GetElement(0) + (double)(_col[1].mValue.GetElement(2)) * v.mValue.GetElement(1) + (double)(_col[2].mValue.GetElement(2)) * v.mValue.GetElement(2));
+				(double)(_col[0].Value.GetElement(0)) * v.Value.GetElement(0) + (double)(_col[1].Value.GetElement(0)) * v.Value.GetElement(1) + (double)(_col[2].Value.GetElement(0)) * v.Value.GetElement(2),
+				(double)(_col[0].Value.GetElement(1)) * v.Value.GetElement(0) + (double)(_col[1].Value.GetElement(1)) * v.Value.GetElement(1) + (double)(_col[2].Value.GetElement(1)) * v.Value.GetElement(2),
+				(double)(_col[0].Value.GetElement(2)) * v.Value.GetElement(0) + (double)(_col[1].Value.GetElement(2)) * v.Value.GetElement(1) + (double)(_col[2].Value.GetElement(2)) * v.Value.GetElement(2));
 		}
 #endif
 	}

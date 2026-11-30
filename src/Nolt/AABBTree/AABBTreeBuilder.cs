@@ -8,43 +8,43 @@ public struct AABBTreeBuilderStats
 {
 	/// <summary>@name Splitter stats</summary>
 	/// <summary>Stats returned by the triangle splitter algorithm</summary>
-	public TriangleSplitter.Stats mSplitterStats;
+	public TriangleSplitter.Stats SplitterStats;
 
 	/// <summary>@name Tree structure</summary>
 	/// <summary>Surface Area Heuristic cost of this tree</summary>
-	public float mSAHCost;
+	public float SAHCost;
 	/// <summary>Minimal depth of tree (number of nodes)</summary>
-	public int mMinDepth;
+	public int MinDepth;
 	/// <summary>Maximum depth of tree (number of nodes)</summary>
-	public int mMaxDepth;
+	public int MaxDepth;
 	/// <summary>Number of nodes in the tree</summary>
-	public int mNodeCount;
+	public int NodeCount;
 	/// <summary>Number of leaf nodes (that contain triangles)</summary>
-	public int mLeafNodeCount;
+	public int LeafNodeCount;
 
 	/// <summary>@name Configured stats</summary>
 	/// <summary>Configured max triangles per leaf</summary>
-	public int mMaxTrianglesPerLeaf;
+	public int MaxTrianglesPerLeaf;
 
 	/// <summary>@name Actual stats</summary>
 	/// <summary>Minimal amount of triangles in a leaf</summary>
-	public int mTreeMinTrianglesPerLeaf;
+	public int TreeMinTrianglesPerLeaf;
 	/// <summary>Maximal amount of triangles in a leaf</summary>
-	public int mTreeMaxTrianglesPerLeaf;
+	public int TreeMaxTrianglesPerLeaf;
 	/// <summary>Average amount of triangles in leaf nodes</summary>
-	public float mTreeAvgTrianglesPerLeaf;
+	public float TreeAvgTrianglesPerLeaf;
 
 	public AABBTreeBuilderStats()
 	{
-		mSAHCost = 0.0f;
-		mMinDepth = 0;
-		mMaxDepth = 0;
-		mNodeCount = 0;
-		mLeafNodeCount = 0;
-		mMaxTrianglesPerLeaf = 0;
-		mTreeMinTrianglesPerLeaf = 0;
-		mTreeMaxTrianglesPerLeaf = 0;
-		mTreeAvgTrianglesPerLeaf = 0.0f;
+		SAHCost = 0.0f;
+		MinDepth = 0;
+		MaxDepth = 0;
+		NodeCount = 0;
+		LeafNodeCount = 0;
+		MaxTrianglesPerLeaf = 0;
+		TreeMinTrianglesPerLeaf = 0;
+		TreeMaxTrianglesPerLeaf = 0;
+		TreeAvgTrianglesPerLeaf = 0.0f;
 	}
 }
 
@@ -62,22 +62,22 @@ public class AABBTreeBuilder
 		public const uint InvalidNodeIndex = ~(uint)0;
 
 		/// <summary>Get number of triangles in this node</summary>
-		public readonly uint GetTriangleCount() => mNumTriangles;
+		public readonly uint GetTriangleCount() => NumTriangles;
 
 		/// <summary>Check if this node has any children</summary>
-		public readonly bool HasChildren() => mChild[0] != InvalidNodeIndex || mChild[1] != InvalidNodeIndex;
+		public readonly bool HasChildren() => Child[0] != InvalidNodeIndex || Child[1] != InvalidNodeIndex;
 
 		/// <summary>Get child node</summary>
 		// The const Node * result is the node index in inNodes, cInvalidNodeIndex stands for nullptr
-		public readonly uint GetChild(uint idx, List<Node> nodes) => mChild[(int)idx] != InvalidNodeIndex ? mChild[(int)idx] : InvalidNodeIndex;
+		public readonly uint GetChild(uint idx, List<Node> nodes) => Child[(int)idx] != InvalidNodeIndex ? Child[(int)idx] : InvalidNodeIndex;
 
 		/// <summary>Min depth of tree</summary>
 		public readonly uint GetMinDepth(List<Node> nodes)
 		{
 			if (HasChildren())
 			{
-				uint left = nodes[(int)mChild[0]].GetMinDepth(nodes);
-				uint right = nodes[(int)mChild[1]].GetMinDepth(nodes);
+				uint left = nodes[(int)Child[0]].GetMinDepth(nodes);
+				uint right = nodes[(int)Child[1]].GetMinDepth(nodes);
 				return (right < left ? right : left) + 1;
 			}
 			else
@@ -89,8 +89,8 @@ public class AABBTreeBuilder
 		{
 			if (HasChildren())
 			{
-				uint left = nodes[(int)mChild[0]].GetMaxDepth(nodes);
-				uint right = nodes[(int)mChild[1]].GetMaxDepth(nodes);
+				uint left = nodes[(int)Child[0]].GetMaxDepth(nodes);
+				uint right = nodes[(int)Child[1]].GetMaxDepth(nodes);
 				return (left < right ? right : left) + 1;
 			}
 			else
@@ -101,7 +101,7 @@ public class AABBTreeBuilder
 		public readonly uint GetNodeCount(List<Node> nodes)
 		{
 			if (HasChildren())
-				return nodes[(int)mChild[0]].GetNodeCount(nodes) + nodes[(int)mChild[1]].GetNodeCount(nodes) + 1;
+				return nodes[(int)Child[0]].GetNodeCount(nodes) + nodes[(int)Child[1]].GetNodeCount(nodes) + 1;
 			else
 				return 1;
 		}
@@ -110,7 +110,7 @@ public class AABBTreeBuilder
 		public readonly uint GetLeafNodeCount(List<Node> nodes)
 		{
 			if (HasChildren())
-				return nodes[(int)mChild[0]].GetLeafNodeCount(nodes) + nodes[(int)mChild[1]].GetLeafNodeCount(nodes);
+				return nodes[(int)Child[0]].GetLeafNodeCount(nodes) + nodes[(int)Child[1]].GetLeafNodeCount(nodes);
 			else
 				return 1;
 		}
@@ -119,7 +119,7 @@ public class AABBTreeBuilder
 		public readonly uint GetTriangleCountInTree(List<Node> nodes)
 		{
 			if (HasChildren())
-				return nodes[(int)mChild[0]].GetTriangleCountInTree(nodes) + nodes[(int)mChild[1]].GetTriangleCountInTree(nodes);
+				return nodes[(int)Child[0]].GetTriangleCountInTree(nodes) + nodes[(int)Child[1]].GetTriangleCountInTree(nodes);
 			else
 				return GetTriangleCount();
 		}
@@ -139,7 +139,7 @@ public class AABBTreeBuilder
 		/// <summary>Calculate the total cost of the tree using the surface area heuristic</summary>
 		public readonly float CalculateSAHCost(List<Node> nodes, float costTraversal, float costLeaf)
 		{
-			float surfaceArea = mBounds.GetSurfaceArea();
+			float surfaceArea = Bounds.GetSurfaceArea();
 			return surfaceArea > 0.0f ? CalculateSAHCostInternal(nodes, costTraversal / surfaceArea, costLeaf / surfaceArea) : 0.0f;
 		}
 
@@ -154,8 +154,8 @@ public class AABBTreeBuilder
 				return;
 
 			// Start with the children of this node
-			children.Add(mChild[0]);
-			children.Add(mChild[1]);
+			children.Add(Child[0]);
+			children.Add(Child[1]);
 
 			nuint next = 0;
 			bool allTriangles = true;
@@ -176,8 +176,8 @@ public class AABBTreeBuilder
 				if (toExpand.HasChildren())
 				{
 					children.RemoveAt((int)next);
-					children.Add(toExpand.mChild[0]);
-					children.Add(toExpand.mChild[1]);
+					children.Add(toExpand.Child[0]);
+					children.Add(toExpand.Child[1]);
 					allTriangles = false;
 				}
 				else
@@ -188,33 +188,33 @@ public class AABBTreeBuilder
 		}
 
 		/// <summary>Bounding box</summary>
-		public AABox mBounds = new();
+		public AABox Bounds = new();
 
 		/// <summary>Triangles (if no child nodes)</summary>
-		public uint mTrianglesBegin; // Index into mTriangles
-		public uint mNumTriangles;
+		public uint TrianglesBegin; // Index into mTriangles
+		public uint NumTriangles;
 
 		/// <summary>Child node indices (if no triangles)</summary>
 		[System.Runtime.CompilerServices.InlineArray(2)] public struct mChild_Array { private uint _element0; }
-		public mChild_Array mChild;
+		public mChild_Array Child;
 
 		public Node()
 		{
-			mBounds = new AABox();
-			mNumTriangles = 0;
-			mChild[0] = InvalidNodeIndex;
-			mChild[1] = InvalidNodeIndex;
+			Bounds = new AABox();
+			NumTriangles = 0;
+			Child[0] = InvalidNodeIndex;
+			Child[1] = InvalidNodeIndex;
 		}
 
 		/// <summary>Recursive helper function to calculate cost of the tree</summary>
 		internal readonly float CalculateSAHCostInternal(List<Node> nodes, float costTraversalDivSurfaceArea, float costLeafDivSurfaceArea)
 		{
 			if (HasChildren())
-				return costTraversalDivSurfaceArea * mBounds.GetSurfaceArea()
-					+ nodes[(int)mChild[0]].CalculateSAHCostInternal(nodes, costTraversalDivSurfaceArea, costLeafDivSurfaceArea)
-					+ nodes[(int)mChild[1]].CalculateSAHCostInternal(nodes, costTraversalDivSurfaceArea, costLeafDivSurfaceArea);
+				return costTraversalDivSurfaceArea * Bounds.GetSurfaceArea()
+					+ nodes[(int)Child[0]].CalculateSAHCostInternal(nodes, costTraversalDivSurfaceArea, costLeafDivSurfaceArea)
+					+ nodes[(int)Child[1]].CalculateSAHCostInternal(nodes, costTraversalDivSurfaceArea, costLeafDivSurfaceArea);
 			else
-				return costLeafDivSurfaceArea * mBounds.GetSurfaceArea() * GetTriangleCount();
+				return costLeafDivSurfaceArea * Bounds.GetSurfaceArea() * GetTriangleCount();
 		}
 
 		/// <summary>Recursive helper function to calculate min and max triangles per node</summary>
@@ -222,8 +222,8 @@ public class AABBTreeBuilder
 		{
 			if (HasChildren())
 			{
-				nodes[(int)mChild[0]].GetTriangleCountPerNodeInternal(nodes, ref average, ref averageDivisor, ref min, ref max);
-				nodes[(int)mChild[1]].GetTriangleCountPerNodeInternal(nodes, ref average, ref averageDivisor, ref min, ref max);
+				nodes[(int)Child[0]].GetTriangleCountPerNodeInternal(nodes, ref average, ref averageDivisor, ref min, ref max);
+				nodes[(int)Child[1]].GetTriangleCountPerNodeInternal(nodes, ref average, ref averageDivisor, ref min, ref max);
 			}
 			else
 			{
@@ -271,17 +271,17 @@ public class AABBTreeBuilder
 		uint minTrianglesPerLeaf, maxTrianglesPerLeaf;
 		root.GetTriangleCountPerNode(_nodes, out avgTrianglesPerLeaf, out minTrianglesPerLeaf, out maxTrianglesPerLeaf);
 
-		_triangleSplitter.GetStats(ref stats.mSplitterStats);
+		_triangleSplitter.GetStats(ref stats.SplitterStats);
 
-		stats.mSAHCost = root.CalculateSAHCost(_nodes, 1.0f, 1.0f);
-		stats.mMinDepth = (int)root.GetMinDepth(_nodes);
-		stats.mMaxDepth = (int)root.GetMaxDepth(_nodes);
-		stats.mNodeCount = (int)root.GetNodeCount(_nodes);
-		stats.mLeafNodeCount = (int)root.GetLeafNodeCount(_nodes);
-		stats.mMaxTrianglesPerLeaf = (int)_maxTrianglesPerLeaf;
-		stats.mTreeMinTrianglesPerLeaf = (int)minTrianglesPerLeaf;
-		stats.mTreeMaxTrianglesPerLeaf = (int)maxTrianglesPerLeaf;
-		stats.mTreeAvgTrianglesPerLeaf = avgTrianglesPerLeaf;
+		stats.SAHCost = root.CalculateSAHCost(_nodes, 1.0f, 1.0f);
+		stats.MinDepth = (int)root.GetMinDepth(_nodes);
+		stats.MaxDepth = (int)root.GetMaxDepth(_nodes);
+		stats.NodeCount = (int)root.GetNodeCount(_nodes);
+		stats.LeafNodeCount = (int)root.GetLeafNodeCount(_nodes);
+		stats.MaxTrianglesPerLeaf = (int)_maxTrianglesPerLeaf;
+		stats.TreeMinTrianglesPerLeaf = (int)minTrianglesPerLeaf;
+		stats.TreeMaxTrianglesPerLeaf = (int)maxTrianglesPerLeaf;
+		stats.TreeAvgTrianglesPerLeaf = avgTrianglesPerLeaf;
 
 		return rootIndex;
 	}
@@ -320,8 +320,8 @@ public class AABBTreeBuilder
 #endif
 				int half = (int)(triangles.Count() / 2);
 				JPH.Assert(half > 0);
-				left = new TriangleSplitter.Range(triangles.mBegin, triangles.mBegin + (uint)half);
-				right = new TriangleSplitter.Range(triangles.mBegin + (uint)half, triangles.mEnd);
+				left = new TriangleSplitter.Range(triangles.Begin, triangles.Begin + (uint)half);
+				right = new TriangleSplitter.Range(triangles.Begin + (uint)half, triangles.End);
 			}
 
 			// Recursively build
@@ -330,10 +330,10 @@ public class AABBTreeBuilder
 			uint leftIndex = BuildInternal(left);
 			uint rightIndex = BuildInternal(right);
 			ref Node node = ref CollectionsMarshal.AsSpan(_nodes)[(int)nodeIndex];
-			node.mChild[0] = leftIndex;
-			node.mChild[1] = rightIndex;
-			node.mBounds = _nodes[(int)node.mChild[0]].mBounds;
-			node.mBounds.Encapsulate(_nodes[(int)node.mChild[1]].mBounds);
+			node.Child[0] = leftIndex;
+			node.Child[1] = rightIndex;
+			node.Bounds = _nodes[(int)node.Child[0]].Bounds;
+			node.Bounds.Encapsulate(_nodes[(int)node.Child[1]].Bounds);
 			return nodeIndex;
 		}
 
@@ -341,14 +341,14 @@ public class AABBTreeBuilder
 		uint leafNodeIndex = (uint)_nodes.Count;
 		_nodes.Add(new Node());
 		ref Node leaf = ref CollectionsMarshal.AsSpan(_nodes)[^1];
-		leaf.mTrianglesBegin = (uint)_triangles.Count;
-		leaf.mNumTriangles = triangles.mEnd - triangles.mBegin;
+		leaf.TrianglesBegin = (uint)_triangles.Count;
+		leaf.NumTriangles = triangles.End - triangles.Begin;
 		VertexList v = _triangleSplitter.GetVertices();
-		for (uint i = triangles.mBegin; i < triangles.mEnd; ++i)
+		for (uint i = triangles.Begin; i < triangles.End; ++i)
 		{
 			IndexedTriangle t = _triangleSplitter.GetTriangle(i);
 			_triangles.Add(t);
-			leaf.mBounds.Encapsulate(v, t);
+			leaf.Bounds.Encapsulate(v, t);
 		}
 
 		return leafNodeIndex;

@@ -25,8 +25,8 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	{
 		JPH.Assert((byte)broadPhaseLayer < (uint)_mapping.Count);
 		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(byte)broadPhaseLayer];
-		m.mGroupsToInclude = groupsToInclude;
-		m.mGroupsToExclude = groupsToExclude;
+		m.GroupsToInclude = groupsToInclude;
+		m.GroupsToExclude = groupsToExclude;
 	}
 
 	public override uint GetNumBroadPhaseLayers() => (uint)_mapping.Count;
@@ -38,7 +38,7 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		for (int i = 0; i < _mapping.Count; i++)
 		{
 			Mapping m = _mapping[i];
-			if ((group & m.mGroupsToInclude) != 0 && (group & m.mGroupsToExclude) == 0)
+			if ((group & m.GroupsToInclude) != 0 && (group & m.GroupsToExclude) == 0)
 				return new BroadPhaseLayer((byte)i);
 		}
 
@@ -54,13 +54,13 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		uint mask = ObjectLayerPairFilterMask.GetMask(layer1);
 		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(byte)layer2];
 		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(_mapping)[^1]) // Last layer may collide with anything
-			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
+			|| (m.GroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
 	}
 
 	private struct Mapping
 	{
-		public uint mGroupsToInclude = 0;
-		public uint mGroupsToExclude = ~(uint)0;
+		public uint GroupsToInclude = 0;
+		public uint GroupsToExclude = ~(uint)0;
 
 		public Mapping() { }
 	}

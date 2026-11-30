@@ -62,9 +62,9 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	{
 		// If we have a default velocity/position step count, take the max of the default and the overrides
 		if (_applyDefaultVelocity)
-			_numVelocitySteps = (_numVelocitySteps < _settings.mNumVelocitySteps ? _settings.mNumVelocitySteps : _numVelocitySteps);
+			_numVelocitySteps = (_numVelocitySteps < _settings.NumVelocitySteps ? _settings.NumVelocitySteps : _numVelocitySteps);
 		if (_applyDefaultPosition)
-			_numPositionSteps = (_numPositionSteps < _settings.mNumPositionSteps ? _settings.mNumPositionSteps : _numPositionSteps);
+			_numPositionSteps = (_numPositionSteps < _settings.NumPositionSteps ? _settings.NumPositionSteps : _numPositionSteps);
 	}
 
 	/// <summary>

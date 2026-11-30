@@ -23,7 +23,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 	}
 
 	// See TriangleSplitter::GetStats
-	public override void GetStats(ref Stats stats) => stats.mSplitterName = "TriangleSplitterBinning";
+	public override void GetStats(ref Stats stats) => stats.SplitterName = "TriangleSplitterBinning";
 
 	// See TriangleSplitter::Split
 	public override bool Split(in Range triangles, out Range left, out Range right)
@@ -31,19 +31,19 @@ public class TriangleSplitterBinning : TriangleSplitter
 		left = default;
 		right = default;
 
-		int begin = (int)triangles.mBegin;
-		int end = (int)triangles.mEnd;
+		int begin = (int)triangles.Begin;
+		int end = (int)triangles.End;
 
 		// Calculate bounds for this range
 		AABox centroidBounds = new();
 		for (int t = begin; t < end; ++t)
-			centroidBounds.Encapsulate(Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]));
+			centroidBounds.Encapsulate(Vec3.LoadFloat3Unsafe(Centroids[(int)SortedTriangleIdx[t]]));
 
 		// Convert bounds to min coordinate and size
 		// Prevent division by zero if one of the dimensions is zero
 		const float MinSize = 1.0e-5f;
-		Vec3 boundsMin = centroidBounds.mMin;
-		Vec3 boundsSize = Vec3.Max(centroidBounds.mMax - boundsMin, Vec3.Replicate(MinSize));
+		Vec3 boundsMin = centroidBounds.Min;
+		Vec3 boundsSize = Vec3.Max(centroidBounds.Max - boundsMin, Vec3.Replicate(MinSize));
 
 		float bestCp = FLT_MAX;
 		uint bestDim = 0xffffffff;
@@ -65,18 +65,18 @@ public class TriangleSplitterBinning : TriangleSplitter
 			for (uint b = 0; b < numBins; ++b)
 			{
 				ref Bin bin = ref binsDim[(int)b];
-				bin.mBounds.SetEmpty();
-				bin.mMinCentroid = boundsMinDim + boundsSizeDim * (b + 1) / numBins;
-				bin.mNumTriangles = 0;
+				bin.Bounds.SetEmpty();
+				bin.MinCentroid = boundsMinDim + boundsSizeDim * (b + 1) / numBins;
+				bin.NumTriangles = 0;
 			}
 		}
 
 		// Bin all triangles in all dimensions at once
 		for (int t = begin; t < end; ++t)
 		{
-			Vec3 centroidPos = Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
+			Vec3 centroidPos = Vec3.LoadFloat3Unsafe(Centroids[(int)SortedTriangleIdx[t]]);
 
-			AABox triangleBounds = AABox.FromTriangle(mVertices, mTriangles[(int)mSortedTriangleIdx[t]]);
+			AABox triangleBounds = AABox.FromTriangle(Vertices, Triangles[(int)SortedTriangleIdx[t]]);
 
 			Vec3 binNoF = (centroidPos - boundsMin) / boundsSize * (float)numBins;
 			UVec4 binNo = UVec4.Min(binNoF.ToInt(), UVec4.Replicate(numBins - 1));
@@ -87,9 +87,9 @@ public class TriangleSplitterBinning : TriangleSplitter
 				ref Bin bin = ref CollectionsMarshal.AsSpan(_bins)[(int)(numBins * dim + binNo[dim])];
 
 				// Accumulate triangle in bin
-				bin.mBounds.Encapsulate(triangleBounds);
-				bin.mMinCentroid = centroidPos[dim] < bin.mMinCentroid ? centroidPos[dim] : bin.mMinCentroid;
-				bin.mNumTriangles++;
+				bin.Bounds.Encapsulate(triangleBounds);
+				bin.MinCentroid = centroidPos[dim] < bin.MinCentroid ? centroidPos[dim] : bin.MinCentroid;
+				bin.NumTriangles++;
 			}
 		}
 
@@ -108,10 +108,10 @@ public class TriangleSplitterBinning : TriangleSplitter
 			for (uint b = 0; b < numBins; ++b)
 			{
 				ref Bin bin = ref binsDim[(int)b];
-				bin.mBoundsAccumulatedLeft = prevBounds; // Don't include this node as we'll take a split on the left side of the bin
-				bin.mNumTrianglesAccumulatedLeft = (uint)prevTriangles;
-				prevBounds.Encapsulate(bin.mBounds);
-				prevTriangles += (int)bin.mNumTriangles;
+				bin.BoundsAccumulatedLeft = prevBounds; // Don't include this node as we'll take a split on the left side of the bin
+				bin.NumTrianglesAccumulatedLeft = (uint)prevTriangles;
+				prevBounds.Encapsulate(bin.Bounds);
+				prevTriangles += (int)bin.NumTriangles;
 			}
 
 			// Calculate totals right to left
@@ -120,10 +120,10 @@ public class TriangleSplitterBinning : TriangleSplitter
 			for (int b = (int)(numBins - 1); b >= 0; --b)
 			{
 				ref Bin bin = ref binsDim[b];
-				prevBounds.Encapsulate(bin.mBounds);
-				prevTriangles += (int)bin.mNumTriangles;
-				bin.mBoundsAccumulatedRight = prevBounds;
-				bin.mNumTrianglesAccumulatedRight = (uint)prevTriangles;
+				prevBounds.Encapsulate(bin.Bounds);
+				prevTriangles += (int)bin.NumTriangles;
+				bin.BoundsAccumulatedRight = prevBounds;
+				bin.NumTrianglesAccumulatedRight = (uint)prevTriangles;
 			}
 
 			// Get best splitting plane
@@ -131,12 +131,12 @@ public class TriangleSplitterBinning : TriangleSplitter
 			{
 				// Calculate surface area heuristic and see if it is better than the current best
 				ref readonly Bin bin = ref binsDim[(int)b];
-				float cp = bin.mBoundsAccumulatedLeft.GetSurfaceArea() * bin.mNumTrianglesAccumulatedLeft + bin.mBoundsAccumulatedRight.GetSurfaceArea() * bin.mNumTrianglesAccumulatedRight;
+				float cp = bin.BoundsAccumulatedLeft.GetSurfaceArea() * bin.NumTrianglesAccumulatedLeft + bin.BoundsAccumulatedRight.GetSurfaceArea() * bin.NumTrianglesAccumulatedRight;
 				if (cp < bestCp)
 				{
 					bestCp = cp;
 					bestDim = dim;
-					bestSplit = bin.mMinCentroid;
+					bestSplit = bin.MinCentroid;
 				}
 			}
 		}
@@ -158,15 +158,15 @@ public class TriangleSplitterBinning : TriangleSplitter
 		public Bin() { }
 
 		// Properties of this bin
-		public AABox mBounds = new();
-		public float mMinCentroid;
-		public uint mNumTriangles;
+		public AABox Bounds = new();
+		public float MinCentroid;
+		public uint NumTriangles;
 
 		// Accumulated data from left most / right most bin to current (including this bin)
-		public AABox mBoundsAccumulatedLeft = new();
-		public AABox mBoundsAccumulatedRight = new();
-		public uint mNumTrianglesAccumulatedLeft;
-		public uint mNumTrianglesAccumulatedRight;
+		public AABox BoundsAccumulatedLeft = new();
+		public AABox BoundsAccumulatedRight = new();
+		public uint NumTrianglesAccumulatedLeft;
+		public uint NumTrianglesAccumulatedRight;
 	}
 
 	// Scratch area to store the bins

@@ -49,7 +49,7 @@ public struct Vector_2 : IVector
 	public void SetZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			mF32[(int)r] = 0.0f;
+			F32[(int)r] = 0.0f;
 	}
 
 	public static Vector_2 Zero()															{ Vector_2 v = new(); v.SetZero(); return v; }
@@ -60,7 +60,7 @@ public struct Vector_2 : IVector
 	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
 		for (uint r = 0; r < numRows; ++r)
-			mF32[(int)(destRow + r)] = v[sourceRow + r];
+			F32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
@@ -72,7 +72,7 @@ public struct Vector_2 : IVector
 		get
 		{
 			Assert(coordinate < Rows);
-			return ref mF32[(int)coordinate];
+			return ref F32[(int)coordinate];
 		}
 	}
 
@@ -84,7 +84,7 @@ public struct Vector_2 : IVector
 		get
 		{
 			Assert(index < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in F32)), (int)index);
 		}
 	}
 
@@ -94,7 +94,7 @@ public struct Vector_2 : IVector
 	public static bool operator ==(in Vector_2 lhs, in Vector_2 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return false;
 		return true;
 	}
@@ -102,7 +102,7 @@ public struct Vector_2 : IVector
 	public static bool operator !=(in Vector_2 lhs, in Vector_2 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return true;
 		return false;
 	}
@@ -117,7 +117,7 @@ public struct Vector_2 : IVector
 	public readonly bool IsZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (mF32[(int)r] != 0.0f)
+			if (F32[(int)r] != 0.0f)
 				return false;
 		return true;
 	}
@@ -139,7 +139,7 @@ public struct Vector_2 : IVector
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
+			v.F32[(int)r] = lhs.F32[(int)r] * v2;
 		return v;
 	}
 
@@ -155,7 +155,7 @@ public struct Vector_2 : IVector
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
+			v.F32[(int)r] = lhs.F32[(int)r] / v2;
 		return v;
 	}
 
@@ -166,7 +166,7 @@ public struct Vector_2 : IVector
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] + v2.F32[(int)r];
 		return v;
 	}
 
@@ -177,7 +177,7 @@ public struct Vector_2 : IVector
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -lhs.mF32[(int)r];
+			v.F32[(int)r] = -lhs.F32[(int)r];
 		return v;
 	}
 
@@ -188,7 +188,7 @@ public struct Vector_2 : IVector
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] - v2.F32[(int)r];
 		return v;
 	}
 
@@ -199,7 +199,7 @@ public struct Vector_2 : IVector
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * v2.mF32[(int)r];
+			dot += F32[(int)r] * v2.F32[(int)r];
 		return dot;
 	}
 
@@ -231,12 +231,12 @@ public struct Vector_2 : IVector
 		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
-			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
-		inStream.Append(mF32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
+			inStream.Append(F32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
+		inStream.Append(F32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
 		return inStream.ToString();
 	}
 
-	public F32Array mF32;
+	public F32Array F32;
 }
 
 /// <summary>
@@ -269,7 +269,7 @@ public struct Vector_3 : IVector
 	public void SetZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			mF32[(int)r] = 0.0f;
+			F32[(int)r] = 0.0f;
 	}
 
 	public static Vector_3 Zero()															{ Vector_3 v = new(); v.SetZero(); return v; }
@@ -280,7 +280,7 @@ public struct Vector_3 : IVector
 	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
 		for (uint r = 0; r < numRows; ++r)
-			mF32[(int)(destRow + r)] = v[sourceRow + r];
+			F32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
@@ -292,7 +292,7 @@ public struct Vector_3 : IVector
 		get
 		{
 			Assert(coordinate < Rows);
-			return ref mF32[(int)coordinate];
+			return ref F32[(int)coordinate];
 		}
 	}
 
@@ -304,7 +304,7 @@ public struct Vector_3 : IVector
 		get
 		{
 			Assert(index < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in F32)), (int)index);
 		}
 	}
 
@@ -314,7 +314,7 @@ public struct Vector_3 : IVector
 	public static bool operator ==(in Vector_3 lhs, in Vector_3 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return false;
 		return true;
 	}
@@ -322,7 +322,7 @@ public struct Vector_3 : IVector
 	public static bool operator !=(in Vector_3 lhs, in Vector_3 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return true;
 		return false;
 	}
@@ -337,7 +337,7 @@ public struct Vector_3 : IVector
 	public readonly bool IsZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (mF32[(int)r] != 0.0f)
+			if (F32[(int)r] != 0.0f)
 				return false;
 		return true;
 	}
@@ -359,7 +359,7 @@ public struct Vector_3 : IVector
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
+			v.F32[(int)r] = lhs.F32[(int)r] * v2;
 		return v;
 	}
 
@@ -375,7 +375,7 @@ public struct Vector_3 : IVector
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
+			v.F32[(int)r] = lhs.F32[(int)r] / v2;
 		return v;
 	}
 
@@ -386,7 +386,7 @@ public struct Vector_3 : IVector
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] + v2.F32[(int)r];
 		return v;
 	}
 
@@ -397,7 +397,7 @@ public struct Vector_3 : IVector
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -lhs.mF32[(int)r];
+			v.F32[(int)r] = -lhs.F32[(int)r];
 		return v;
 	}
 
@@ -408,7 +408,7 @@ public struct Vector_3 : IVector
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] - v2.F32[(int)r];
 		return v;
 	}
 
@@ -419,7 +419,7 @@ public struct Vector_3 : IVector
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * v2.mF32[(int)r];
+			dot += F32[(int)r] * v2.F32[(int)r];
 		return dot;
 	}
 
@@ -451,12 +451,12 @@ public struct Vector_3 : IVector
 		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
-			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
-		inStream.Append(mF32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
+			inStream.Append(F32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
+		inStream.Append(F32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
 		return inStream.ToString();
 	}
 
-	public F32Array mF32;
+	public F32Array F32;
 }
 
 /// <summary>
@@ -489,7 +489,7 @@ public struct Vector_4 : IVector
 	public void SetZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			mF32[(int)r] = 0.0f;
+			F32[(int)r] = 0.0f;
 	}
 
 	public static Vector_4 Zero()															{ Vector_4 v = new(); v.SetZero(); return v; }
@@ -500,7 +500,7 @@ public struct Vector_4 : IVector
 	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
 		for (uint r = 0; r < numRows; ++r)
-			mF32[(int)(destRow + r)] = v[sourceRow + r];
+			F32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
@@ -512,7 +512,7 @@ public struct Vector_4 : IVector
 		get
 		{
 			Assert(coordinate < Rows);
-			return ref mF32[(int)coordinate];
+			return ref F32[(int)coordinate];
 		}
 	}
 
@@ -524,7 +524,7 @@ public struct Vector_4 : IVector
 		get
 		{
 			Assert(index < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in F32)), (int)index);
 		}
 	}
 
@@ -534,7 +534,7 @@ public struct Vector_4 : IVector
 	public static bool operator ==(in Vector_4 lhs, in Vector_4 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return false;
 		return true;
 	}
@@ -542,7 +542,7 @@ public struct Vector_4 : IVector
 	public static bool operator !=(in Vector_4 lhs, in Vector_4 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return true;
 		return false;
 	}
@@ -557,7 +557,7 @@ public struct Vector_4 : IVector
 	public readonly bool IsZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (mF32[(int)r] != 0.0f)
+			if (F32[(int)r] != 0.0f)
 				return false;
 		return true;
 	}
@@ -579,7 +579,7 @@ public struct Vector_4 : IVector
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
+			v.F32[(int)r] = lhs.F32[(int)r] * v2;
 		return v;
 	}
 
@@ -595,7 +595,7 @@ public struct Vector_4 : IVector
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
+			v.F32[(int)r] = lhs.F32[(int)r] / v2;
 		return v;
 	}
 
@@ -606,7 +606,7 @@ public struct Vector_4 : IVector
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] + v2.F32[(int)r];
 		return v;
 	}
 
@@ -617,7 +617,7 @@ public struct Vector_4 : IVector
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -lhs.mF32[(int)r];
+			v.F32[(int)r] = -lhs.F32[(int)r];
 		return v;
 	}
 
@@ -628,7 +628,7 @@ public struct Vector_4 : IVector
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] - v2.F32[(int)r];
 		return v;
 	}
 
@@ -639,7 +639,7 @@ public struct Vector_4 : IVector
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * v2.mF32[(int)r];
+			dot += F32[(int)r] * v2.F32[(int)r];
 		return dot;
 	}
 
@@ -671,12 +671,12 @@ public struct Vector_4 : IVector
 		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
-			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
-		inStream.Append(mF32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
+			inStream.Append(F32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
+		inStream.Append(F32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
 		return inStream.ToString();
 	}
 
-	public F32Array mF32;
+	public F32Array F32;
 }
 
 /// <summary>
@@ -709,7 +709,7 @@ public struct Vector_5 : IVector
 	public void SetZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			mF32[(int)r] = 0.0f;
+			F32[(int)r] = 0.0f;
 	}
 
 	public static Vector_5 Zero()															{ Vector_5 v = new(); v.SetZero(); return v; }
@@ -720,7 +720,7 @@ public struct Vector_5 : IVector
 	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
 		for (uint r = 0; r < numRows; ++r)
-			mF32[(int)(destRow + r)] = v[sourceRow + r];
+			F32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
@@ -732,7 +732,7 @@ public struct Vector_5 : IVector
 		get
 		{
 			Assert(coordinate < Rows);
-			return ref mF32[(int)coordinate];
+			return ref F32[(int)coordinate];
 		}
 	}
 
@@ -744,7 +744,7 @@ public struct Vector_5 : IVector
 		get
 		{
 			Assert(index < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in F32)), (int)index);
 		}
 	}
 
@@ -754,7 +754,7 @@ public struct Vector_5 : IVector
 	public static bool operator ==(in Vector_5 lhs, in Vector_5 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return false;
 		return true;
 	}
@@ -762,7 +762,7 @@ public struct Vector_5 : IVector
 	public static bool operator !=(in Vector_5 lhs, in Vector_5 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
+			if (lhs.F32[(int)r] != v2.F32[(int)r])
 				return true;
 		return false;
 	}
@@ -777,7 +777,7 @@ public struct Vector_5 : IVector
 	public readonly bool IsZero()
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (mF32[(int)r] != 0.0f)
+			if (F32[(int)r] != 0.0f)
 				return false;
 		return true;
 	}
@@ -799,7 +799,7 @@ public struct Vector_5 : IVector
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
+			v.F32[(int)r] = lhs.F32[(int)r] * v2;
 		return v;
 	}
 
@@ -815,7 +815,7 @@ public struct Vector_5 : IVector
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
+			v.F32[(int)r] = lhs.F32[(int)r] / v2;
 		return v;
 	}
 
@@ -826,7 +826,7 @@ public struct Vector_5 : IVector
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] + v2.F32[(int)r];
 		return v;
 	}
 
@@ -837,7 +837,7 @@ public struct Vector_5 : IVector
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -lhs.mF32[(int)r];
+			v.F32[(int)r] = -lhs.F32[(int)r];
 		return v;
 	}
 
@@ -848,7 +848,7 @@ public struct Vector_5 : IVector
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
+			v.F32[(int)r] = lhs.F32[(int)r] - v2.F32[(int)r];
 		return v;
 	}
 
@@ -859,7 +859,7 @@ public struct Vector_5 : IVector
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * v2.mF32[(int)r];
+			dot += F32[(int)r] * v2.F32[(int)r];
 		return dot;
 	}
 
@@ -891,10 +891,10 @@ public struct Vector_5 : IVector
 		StringBuilder inStream = new();
 		inStream.Append('[');
 		for (uint i = 0; i < Rows - 1; ++i)
-			inStream.Append(mF32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
-		inStream.Append(mF32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
+			inStream.Append(F32[(int)i].ToString(CultureInfo.InvariantCulture)).Append(", ");
+		inStream.Append(F32[(int)(Rows - 1)].ToString(CultureInfo.InvariantCulture)).Append(']');
 		return inStream.ToString();
 	}
 
-	public F32Array mF32;
+	public F32Array F32;
 }

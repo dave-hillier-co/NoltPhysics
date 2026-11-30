@@ -29,11 +29,11 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	{
 		base.Reset();
 
-		mHits.Clear();
+		Hits.Clear();
 	}
 
 	// See: CollectorType::AddHit
-	public override void AddHit(in ResultType result) => mHits.Add(result);
+	public override void AddHit(in ResultType result) => Hits.Add(result);
 
 	/// <summary>
 	/// Order hits on closest first
@@ -43,9 +43,9 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// <summary>
 	/// Check if any hits were collected
 	/// </summary>
-	public bool HadHit() => !(mHits.Count == 0);
+	public bool HadHit() => !(Hits.Count == 0);
 
-	public List<ResultType> mHits = new();
+	public List<ResultType> Hits = new();
 }
 
 // Required by C#: not in the source
@@ -54,7 +54,7 @@ public static class AllHitCollisionCollectorExtensions
 	/// <summary>
 	/// Order hits on closest first
 	/// </summary>
-	public static void Sort<ResultType, TraitsType>(this AllHitCollisionCollector<ResultType, TraitsType> collector) where ResultType : ICollisionCollectorResult where TraitsType : ICollisionCollectorTraits => QuickSort(CollectionsMarshal.AsSpan(collector.mHits), 0, collector.mHits.Count, (ResultType lhs, ResultType rhs) => lhs.GetEarlyOutFraction() < rhs.GetEarlyOutFraction());
+	public static void Sort<ResultType, TraitsType>(this AllHitCollisionCollector<ResultType, TraitsType> collector) where ResultType : ICollisionCollectorResult where TraitsType : ICollisionCollectorTraits => QuickSort(CollectionsMarshal.AsSpan(collector.Hits), 0, collector.Hits.Count, (ResultType lhs, ResultType rhs) => lhs.GetEarlyOutFraction() < rhs.GetEarlyOutFraction());
 }
 
 /// <summary>
@@ -80,13 +80,13 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	public override void AddHit(in ResultType result)
 	{
 		float earlyOut = result.GetEarlyOutFraction();
-		if (!_hadHit || earlyOut < mHit.GetEarlyOutFraction())
+		if (!_hadHit || earlyOut < Hit.GetEarlyOutFraction())
 		{
 			// Update early out fraction
 			base.UpdateEarlyOutFraction(earlyOut);
 
 			// Store hit
-			mHit = result;
+			Hit = result;
 			_hadHit = true;
 		}
 	}
@@ -96,7 +96,7 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	/// </summary>
 	public bool HadHit() => _hadHit;
 
-	public ResultType mHit = new();
+	public ResultType Hit = new();
 
 	private bool _hadHit = false;
 }
@@ -117,7 +117,7 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	{
 		base.Reset();
 
-		mHits.Clear();
+		Hits.Clear();
 		_hadHit = false;
 	}
 
@@ -138,13 +138,13 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 			if (!_hadHit)
 			{
 				// First time we have a hit we append it to the array
-				mHits.Add(result);
+				Hits.Add(result);
 				_hadHit = true;
 			}
 			else
 			{
 				// Closer hits will override the previous one
-				mHits[^1] = result;
+				Hits[^1] = result;
 			}
 		}
 	}
@@ -170,14 +170,14 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	/// <summary>
 	/// Order hits on closest first
 	/// </summary>
-	public void Sort() => QuickSort(CollectionsMarshal.AsSpan(mHits), 0, mHits.Count, (ResultType lhs, ResultType rhs) => lhs.GetEarlyOutFraction() < rhs.GetEarlyOutFraction());
+	public void Sort() => QuickSort(CollectionsMarshal.AsSpan(Hits), 0, Hits.Count, (ResultType lhs, ResultType rhs) => lhs.GetEarlyOutFraction() < rhs.GetEarlyOutFraction());
 
 	/// <summary>
 	/// Check if any hits were collected
 	/// </summary>
-	public bool HadHit() => !(mHits.Count == 0);
+	public bool HadHit() => !(Hits.Count == 0);
 
-	public List<ResultType> mHits = new();
+	public List<ResultType> Hits = new();
 
 	// Store early out fraction that was initially configured for the collector
 	private float _previousEarlyOutFraction = -FLT_MAX;
@@ -215,7 +215,7 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 		base.ForceEarlyOut();
 
 		// Store hit
-		mHit = result;
+		Hit = result;
 		_hadHit = true;
 	}
 
@@ -224,7 +224,7 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// </summary>
 	public bool HadHit() => _hadHit;
 
-	public ResultType mHit = new();
+	public ResultType Hit = new();
 
 	private bool _hadHit = false;
 }

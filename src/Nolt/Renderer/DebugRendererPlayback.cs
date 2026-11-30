@@ -30,10 +30,10 @@ public class DebugRendererPlayback
 		_frames = rhs._frames.ConvertAll(f =>
 		{
 			DebugRendererRecorder.Frame copy = new DebugRendererRecorder.Frame();
-			copy.mLines = new List<DebugRendererRecorder.LineBlob>(f.mLines);
-			copy.mTriangles = new List<DebugRendererRecorder.TriangleBlob>(f.mTriangles);
-			copy.mTexts = new List<DebugRendererRecorder.TextBlob>(f.mTexts);
-			copy.mGeometries = new List<DebugRendererRecorder.GeometryBlob>(f.mGeometries);
+			copy.Lines = new List<DebugRendererRecorder.LineBlob>(f.Lines);
+			copy.Triangles = new List<DebugRendererRecorder.TriangleBlob>(f.Triangles);
+			copy.Texts = new List<DebugRendererRecorder.TextBlob>(f.Texts);
+			copy.Geometries = new List<DebugRendererRecorder.GeometryBlob>(f.Geometries);
 			return copy;
 		});
 	}
@@ -97,8 +97,8 @@ public class DebugRendererPlayback
 				stream.Read(ref geometryId);
 
 				AABox bounds = new AABox();
-				stream.Read(ref bounds.mMin);
-				stream.Read(ref bounds.mMax);
+				stream.Read(ref bounds.Min);
+				stream.Read(ref bounds.Max);
 
 				DebugRenderer.Geometry geometry = new DebugRenderer.Geometry(bounds);
 				_geometries[geometryId] = geometry;
@@ -108,13 +108,13 @@ public class DebugRendererPlayback
 				for (uint l = 0; l < numLods; ++l)
 				{
 					DebugRenderer.LOD lod = new DebugRenderer.LOD();
-					stream.Read(ref lod.mDistance);
+					stream.Read(ref lod.Distance);
 
 					uint batchId = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 					stream.Read(ref batchId);
-					lod.mTriangleBatch = _batches.find(batchId).GetValue().Item2;
+					lod.TriangleBatch = _batches.find(batchId).GetValue().Item2;
 
-					geometry.mLODs.Add(lod);
+					geometry.LODs.Add(lod);
 				}
 			}
 			else if (command == DebugRendererRecorder.Command.EndFrame)
@@ -125,51 +125,51 @@ public class DebugRendererPlayback
 				// Read all lines
 				uint numLines = 0;
 				stream.Read(ref numLines);
-				frame.mLines.Resize((int)numLines);
-				foreach (ref DebugRendererRecorder.LineBlob line in CollectionsMarshal.AsSpan(frame.mLines))
+				frame.Lines.Resize((int)numLines);
+				foreach (ref DebugRendererRecorder.LineBlob line in CollectionsMarshal.AsSpan(frame.Lines))
 				{
-					stream.Read(ref line.mFrom);
-					stream.Read(ref line.mTo);
-					stream.Read(ref line.mColor);
+					stream.Read(ref line.From);
+					stream.Read(ref line.To);
+					stream.Read(ref line.Color);
 				}
 
 				// Read all triangles
 				uint numTriangles = 0;
 				stream.Read(ref numTriangles);
-				frame.mTriangles.Resize((int)numTriangles);
-				foreach (ref DebugRendererRecorder.TriangleBlob triangle in CollectionsMarshal.AsSpan(frame.mTriangles))
+				frame.Triangles.Resize((int)numTriangles);
+				foreach (ref DebugRendererRecorder.TriangleBlob triangle in CollectionsMarshal.AsSpan(frame.Triangles))
 				{
-					stream.Read(ref triangle.mV1);
-					stream.Read(ref triangle.mV2);
-					stream.Read(ref triangle.mV3);
-					stream.Read(ref triangle.mColor);
-					stream.Read(ref triangle.mCastShadow);
+					stream.Read(ref triangle.V1);
+					stream.Read(ref triangle.V2);
+					stream.Read(ref triangle.V3);
+					stream.Read(ref triangle.Color);
+					stream.Read(ref triangle.CastShadow);
 				}
 
 				// Read all texts
 				uint numTexts = 0;
 				stream.Read(ref numTexts);
-				frame.mTexts.Resize((int)numTexts);
-				foreach (ref DebugRendererRecorder.TextBlob text in CollectionsMarshal.AsSpan(frame.mTexts))
+				frame.Texts.Resize((int)numTexts);
+				foreach (ref DebugRendererRecorder.TextBlob text in CollectionsMarshal.AsSpan(frame.Texts))
 				{
-					stream.Read(ref text.mPosition);
-					stream.Read(ref text.mString);
-					stream.Read(ref text.mColor);
-					stream.Read(ref text.mHeight);
+					stream.Read(ref text.Position);
+					stream.Read(ref text.String);
+					stream.Read(ref text.Color);
+					stream.Read(ref text.Height);
 				}
 
 				// Read all geometries
 				uint numGeometries = 0;
 				stream.Read(ref numGeometries);
-				frame.mGeometries.Resize((int)numGeometries);
-				foreach (ref DebugRendererRecorder.GeometryBlob geom in CollectionsMarshal.AsSpan(frame.mGeometries))
+				frame.Geometries.Resize((int)numGeometries);
+				foreach (ref DebugRendererRecorder.GeometryBlob geom in CollectionsMarshal.AsSpan(frame.Geometries))
 				{
-					stream.Read(ref geom.mModelMatrix);
-					stream.Read(ref geom.mModelColor);
-					stream.Read(ref geom.mGeometryID);
-					stream.Read(ref geom.mCullMode);
-					stream.Read(ref geom.mCastShadow);
-					stream.Read(ref geom.mDrawMode);
+					stream.Read(ref geom.ModelMatrix);
+					stream.Read(ref geom.ModelColor);
+					stream.Read(ref geom.GeometryID);
+					stream.Read(ref geom.CullMode);
+					stream.Read(ref geom.CastShadow);
+					stream.Read(ref geom.DrawMode);
 				}
 			}
 			else
@@ -192,18 +192,18 @@ public class DebugRendererPlayback
 	{
 		DebugRendererRecorder.Frame frame = _frames[(int)frameNumber];
 
-		foreach (DebugRendererRecorder.LineBlob line in frame.mLines)
-			_renderer.DrawLine(line.mFrom, line.mTo, line.mColor);
+		foreach (DebugRendererRecorder.LineBlob line in frame.Lines)
+			_renderer.DrawLine(line.From, line.To, line.Color);
 
-		foreach (DebugRendererRecorder.TriangleBlob triangle in frame.mTriangles)
-			_renderer.DrawTriangle(triangle.mV1, triangle.mV2, triangle.mV3, triangle.mColor, triangle.mCastShadow);
+		foreach (DebugRendererRecorder.TriangleBlob triangle in frame.Triangles)
+			_renderer.DrawTriangle(triangle.V1, triangle.V2, triangle.V3, triangle.Color, triangle.CastShadow);
 
-		foreach (DebugRendererRecorder.TextBlob text in frame.mTexts)
-			_renderer.DrawText3D(text.mPosition, text.mString, text.mColor, text.mHeight);
+		foreach (DebugRendererRecorder.TextBlob text in frame.Texts)
+			_renderer.DrawText3D(text.Position, text.String, text.Color, text.Height);
 
-		foreach (DebugRendererRecorder.GeometryBlob geom in frame.mGeometries)
+		foreach (DebugRendererRecorder.GeometryBlob geom in frame.Geometries)
 		{
-			_renderer.DrawGeometry(geom.mModelMatrix, geom.mModelColor, _geometries.find(geom.mGeometryID).GetValue().Item2, geom.mCullMode, geom.mCastShadow, geom.mDrawMode);
+			_renderer.DrawGeometry(geom.ModelMatrix, geom.ModelColor, _geometries.find(geom.GeometryID).GetValue().Item2, geom.CullMode, geom.CastShadow, geom.DrawMode);
 		}
 	}
 

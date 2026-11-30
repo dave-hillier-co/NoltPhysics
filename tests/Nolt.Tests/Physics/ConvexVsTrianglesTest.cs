@@ -110,7 +110,7 @@ public class ConvexVsTrianglesTest
 
 		// Transform incoming settings
 		CollideShapeSettings settings = inSettings;
-		settings.mActiveEdgeMovementDirection = transform.Multiply3x3(inSettings.mActiveEdgeMovementDirection);
+		settings.ActiveEdgeMovementDirection = transform.Multiply3x3(inSettings.ActiveEdgeMovementDirection);
 
 		// Test the specified collider
 		{
@@ -124,19 +124,19 @@ public class ConvexVsTrianglesTest
 			collider.Collide(v1, v2, v3, activeEdges, subShapeId2);
 
 			// Test result
-			CHECK(collector.mHits.Count == 1);
-			CollideShapeResult hit = collector.mHits[0];
-			CHECK(hit.mBodyID2 == new BodyID());
-			CHECK(hit.mSubShapeID1.GetValue() == subShapeId1.GetValue());
-			CHECK(hit.mSubShapeID2.GetValue() == subShapeId2.GetValue());
-			Vec3 contact1 = invTransform * hit.mContactPointOn1;
-			Vec3 contact2 = invTransform * hit.mContactPointOn2;
-			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			CHECK(collector.Hits.Count == 1);
+			CollideShapeResult hit = collector.Hits[0];
+			CHECK(hit.BodyID2 == new BodyID());
+			CHECK(hit.SubShapeID1.GetValue() == subShapeId1.GetValue());
+			CHECK(hit.SubShapeID2.GetValue() == subShapeId2.GetValue());
+			Vec3 contact1 = invTransform * hit.ContactPointOn1;
+			Vec3 contact2 = invTransform * hit.ContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
 			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.PenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
 		// A triangle shape has all edges active, so only test if all edges are active
@@ -151,19 +151,19 @@ public class ConvexVsTrianglesTest
 			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
 
 			// Test result
-			CHECK(collector.mHits.Count == 1);
-			CollideShapeResult hit = collector.mHits[0];
-			CHECK(hit.mBodyID2 == body.GetID());
-			CHECK(hit.mSubShapeID1.GetValue() == new SubShapeID().GetValue());
-			CHECK(hit.mSubShapeID2.GetValue() == new SubShapeID().GetValue());
-			Vec3 contact1 = invTransform * hit.mContactPointOn1;
-			Vec3 contact2 = invTransform * hit.mContactPointOn2;
-			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			CHECK(collector.Hits.Count == 1);
+			CollideShapeResult hit = collector.Hits[0];
+			CHECK(hit.BodyID2 == body.GetID());
+			CHECK(hit.SubShapeID1.GetValue() == new SubShapeID().GetValue());
+			CHECK(hit.SubShapeID2.GetValue() == new SubShapeID().GetValue());
+			Vec3 contact1 = invTransform * hit.ContactPointOn1;
+			Vec3 contact2 = invTransform * hit.ContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
 			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.PenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
 		// A mesh shape with a single triangle has all edges active, so only test if all edges are active
@@ -180,19 +180,19 @@ public class ConvexVsTrianglesTest
 			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
 
 			// Test result
-			CHECK(collector.mHits.Count == 1);
-			CollideShapeResult hit = collector.mHits[0];
-			CHECK(hit.mBodyID2 == body.GetID());
-			CHECK(hit.mSubShapeID1.GetValue() == new SubShapeID().GetValue());
-			CHECK(hit.mSubShapeID2.GetValue() != new SubShapeID().GetValue()); // We don't really know what SubShapeID a triangle in the mesh will get, but it should not be invalid
-			Vec3 contact1 = invTransform * hit.mContactPointOn1;
-			Vec3 contact2 = invTransform * hit.mContactPointOn2;
-			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			CHECK(collector.Hits.Count == 1);
+			CollideShapeResult hit = collector.Hits[0];
+			CHECK(hit.BodyID2 == body.GetID());
+			CHECK(hit.SubShapeID1.GetValue() == new SubShapeID().GetValue());
+			CHECK(hit.SubShapeID2.GetValue() != new SubShapeID().GetValue()); // We don't really know what SubShapeID a triangle in the mesh will get, but it should not be invalid
+			Vec3 contact1 = invTransform * hit.ContactPointOn1;
+			Vec3 contact2 = invTransform * hit.ContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
 			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.PenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 	}
 
@@ -212,16 +212,16 @@ public class ConvexVsTrianglesTest
 		{
 			// Create settings
 			CollideShapeSettings settings = new();
-			settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
+			settings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 			// Settings with ignore back faces
 			CollideShapeSettings settingsNoBf = new();
-			settingsNoBf.mBackFaceMode = BackFaceMode.IgnoreBackFaces;
+			settingsNoBf.BackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 			// Settings with max separation distance
 			CollideShapeSettings settingsMaxDistance = new();
-			settingsMaxDistance.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
-			settingsMaxDistance.mMaxSeparationDistance = MaxSeparationDistance;
+			settingsMaxDistance.BackFaceMode = BackFaceMode.CollideWithBackFaces;
+			settingsMaxDistance.MaxSeparationDistance = MaxSeparationDistance;
 
 			{
 				// There should be no hit in front of the triangle
@@ -294,17 +294,17 @@ public class ConvexVsTrianglesTest
 				{
 				case 0:
 					// Disable the system
-					settings.mActiveEdgeMovementDirection = Vec3.Zero();
+					settings.ActiveEdgeMovementDirection = Vec3.Zero();
 					break;
 
 				case 1:
 					// Move into the triangle, this should always give us the normal from the edge
-					settings.mActiveEdgeMovementDirection = new Vec3(0, -1, 0);
+					settings.ActiveEdgeMovementDirection = new Vec3(0, -1, 0);
 					break;
 
 				case 2:
 					// Move out of the triangle, we should always get the normal of the triangle
-					settings.mActiveEdgeMovementDirection = new Vec3(0, 1, 0);
+					settings.ActiveEdgeMovementDirection = new Vec3(0, 1, 0);
 					break;
 				}
 
@@ -396,17 +396,17 @@ public class ConvexVsTrianglesTest
 		CollideConvexVsTriangles collider = new(capsule, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Identity(), new SubShapeID(), settings, collector);
 		collider.Collide(v0, v1, v2, 0b11, new SubShapeID());
 
-		CHECK(collector.mHits.Count == 1);
+		CHECK(collector.Hits.Count == 1);
 
 		// Without the fix, point2 snaps to a far triangle vertex ~100 m from point1,
 		// giving mPenetrationDepth ~ -100 m. With the fix the contact must lie within
 		// the radius of the capsule.
-		CollideShapeResult hit = collector.mHits[0];
-		CHECK(hit.mPenetrationDepth > 0.0f);
-		CHECK(hit.mPenetrationDepth < capsule.GetRadius());
+		CollideShapeResult hit = collector.Hits[0];
+		CHECK(hit.PenetrationDepth > 0.0f);
+		CHECK(hit.PenetrationDepth < capsule.GetRadius());
 
 		// point2 must be close to point1, not 100 m away.
-		float dist = (hit.mContactPointOn2 - hit.mContactPointOn1).Length();
+		float dist = (hit.ContactPointOn2 - hit.ContactPointOn1).Length();
 		CHECK(dist < capsule.GetRadius());
 
 		// The penetration axis must point from the capsule towards the triangle, i.e.
@@ -414,6 +414,6 @@ public class ConvexVsTrianglesTest
 		// positive-normal side of the triangle plane). Guards the contact normal that
 		// feeds collision response from coming out backwards.
 		Vec3 triangleNormal = (v1 - v0).Cross(v2 - v0);
-		CHECK(hit.mPenetrationAxis.Dot(triangleNormal) < 0.0f);
+		CHECK(hit.PenetrationAxis.Dot(triangleNormal) < 0.0f);
 	}
 }

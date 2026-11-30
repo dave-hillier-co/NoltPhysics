@@ -12,7 +12,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = _mutex.WriteScope();
 
-		BodyVector bodies = mBodyManager.GetBodies();
+		BodyVector bodies = BodyManager.GetBodies();
 
 		// Allocate space
 		uint idx = (uint)_bodyIDs.Count;
@@ -43,7 +43,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = _mutex.WriteScope();
 
-		BodyVector bodies = mBodyManager.GetBodies();
+		BodyVector bodies = BodyManager.GetBodies();
 
 		JPH.Assert((int)_bodyIDs.Count >= ioBodies.Length);
 
@@ -83,25 +83,25 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		using var @lock = _mutex.ReadScope();
 
 		// Load ray
-		Vec3 origin = ray.mOrigin;
-		RayInvDirection invDirection = new(ray.mDirection);
+		Vec3 origin = ray.Origin;
+		RayInvDirection invDirection = new(ray.Direction);
 
 		// For all bodies
 		float earlyOutFraction = collector.GetEarlyOutFraction();
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				float fraction = RayAABox(origin, invDirection, bounds.mMin, bounds.mMax);
+				float fraction = RayAABox(origin, invDirection, bounds.Min, bounds.Max);
 				if (fraction < earlyOutFraction)
 				{
 					// Store hit
-					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
+					BroadPhaseCastResult result = new() { BodyID = b, Fraction = fraction };
 					collector.AddHit(result);
 					if (collector.ShouldEarlyOut())
 						break;
@@ -118,7 +118,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// For all bodies
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
@@ -145,7 +145,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// For all bodies
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
@@ -170,7 +170,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// For all bodies
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
@@ -195,7 +195,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// For all bodies
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
@@ -218,26 +218,26 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		using var @lock = _mutex.ReadScope();
 
 		// Load box
-		Vec3 origin = box.mBox.GetCenter();
-		Vec3 extent = box.mBox.GetExtent();
-		RayInvDirection invDirection = new(box.mDirection);
+		Vec3 origin = box.Box.GetCenter();
+		Vec3 extent = box.Box.GetExtent();
+		RayInvDirection invDirection = new(box.Direction);
 
 		// For all bodies
 		float earlyOutFraction = collector.GetPositiveEarlyOutFraction();
 		foreach (BodyID b in _bodyIDs)
 		{
-			Body body = mBodyManager.GetBody(b);
+			Body body = BodyManager.GetBody(b);
 
 			// Test layer
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				float fraction = RayAABox(origin, invDirection, bounds.mMin - extent, bounds.mMax + extent);
+				float fraction = RayAABox(origin, invDirection, bounds.Min - extent, bounds.Max + extent);
 				if (fraction < earlyOutFraction)
 				{
 					// Store hit
-					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
+					BroadPhaseCastResult result = new() { BodyID = b, Fraction = fraction };
 					collector.AddHit(result);
 					if (collector.ShouldEarlyOut())
 						break;
@@ -258,7 +258,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		for (int b1 = 0; b1 < activeBodies.Length; ++b1)
 		{
 			BodyID b1Id = activeBodies[b1];
-			Body body1 = mBodyManager.GetBody(b1Id);
+			Body body1 = BodyManager.GetBody(b1Id);
 			ObjectLayer layer1 = body1.GetObjectLayer();
 
 			// Expand the bounding box by the speculative contact distance
@@ -270,7 +270,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			{
 				// Check if bodies can collide
 				BodyID b2Id = _bodyIDs[(int)b2];
-				Body body2 = mBodyManager.GetBody(b2Id);
+				Body body2 = BodyManager.GetBody(b2Id);
 				if (!Body.FindCollidingPairsCanCollide(body1, body2))
 					continue;
 
@@ -296,7 +296,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		AABox bounds = new();
 		foreach (BodyID b in _bodyIDs)
-			bounds.Encapsulate(mBodyManager.GetBody(b).GetWorldSpaceBounds());
+			bounds.Encapsulate(BodyManager.GetBody(b).GetWorldSpaceBounds());
 		return bounds;
 	}
 

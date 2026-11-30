@@ -46,8 +46,8 @@ public struct PhysicsTestContext : IDisposable
 	{
 		BodyCreationSettings settings = new();
 		settings.SetShape(new BoxShape(new Vec3(100.0f, 1.0f, 100.0f), 0.0f));
-		settings.mPosition = new RVec3(0.0f, -1.0f, 0.0f);
-		settings.mMotionType = MotionType.Static;
+		settings.Position = new RVec3(0.0f, -1.0f, 0.0f);
+		settings.MotionType = MotionType.Static;
 		settings.mObjectLayer = Layers.NON_MOVING;
 
 		Body floor = _system.GetBodyInterface().CreateBody(settings);
@@ -72,14 +72,14 @@ public struct PhysicsTestContext : IDisposable
 	{
 		BodyCreationSettings settings = new();
 		settings.SetShapeSettings(shapeSettings);
-		settings.mPosition = position;
-		settings.mRotation = rotation;
-		settings.mMotionType = motionType;
-		settings.mMotionQuality = motionQuality;
+		settings.Position = position;
+		settings.Rotation = rotation;
+		settings.MotionType = motionType;
+		settings.MotionQuality = motionQuality;
 		settings.mObjectLayer = layer;
-		settings.mLinearDamping = 0.0f;
-		settings.mAngularDamping = 0.0f;
-		settings.mCollisionGroup.SetGroupID(0);
+		settings.LinearDamping = 0.0f;
+		settings.AngularDamping = 0.0f;
+		settings.CollisionGroup.SetGroupID(0);
 		return CreateBody(settings, activation);
 	}
 

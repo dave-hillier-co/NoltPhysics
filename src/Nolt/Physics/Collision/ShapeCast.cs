@@ -96,38 +96,38 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Shape that's being cast (cannot be mesh shape). Note that this structure does not assume ownership over the shape for performance reasons.
 	/// </summary>
-	public readonly Shape mShape;
+	public readonly Shape Shape;
 
 	/// <summary>
 	/// Scale in local space of the shape being cast (scales relative to its center of mass)
 	/// </summary>
-	public readonly Vec3 mScale;
+	public readonly Vec3 Scale;
 
 	/// <summary>
 	/// Start position and orientation of the center of mass of the shape (construct using sFromWorldTransform if you have a world transform for your shape)
 	/// </summary>
-	public readonly Mat44 mCenterOfMassStart;
+	public readonly Mat44 CenterOfMassStart;
 
 	/// <summary>
 	/// Direction and length of the cast (anything beyond this length will not be reported as a hit)
 	/// </summary>
-	public readonly Vec3 mDirection;
+	public readonly Vec3 Direction;
 
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds = new();
+	public readonly AABox ShapeWorldBounds = new();
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
 	public ShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction, in AABox worldSpaceBounds)
 	{
-		mShape = shape;
-		mScale = scale;
-		mCenterOfMassStart = centerOfMassStart;
-		mDirection = direction;
-		mShapeWorldBounds = worldSpaceBounds;
+		Shape = shape;
+		Scale = scale;
+		CenterOfMassStart = centerOfMassStart;
+		Direction = direction;
+		ShapeWorldBounds = worldSpaceBounds;
 	}
 
 	/// <summary>
@@ -136,11 +136,11 @@ public readonly struct ShapeCast
 	public ShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
-		mShape = shape;
-		mScale = scale;
-		mCenterOfMassStart = centerOfMassStart;
-		mDirection = direction;
-		mShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
+		Shape = shape;
+		Scale = scale;
+		CenterOfMassStart = centerOfMassStart;
+		Direction = direction;
+		ShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
 	}
 
 	/// <summary>
@@ -148,20 +148,20 @@ public readonly struct ShapeCast
 	/// </summary>
 	public readonly ShapeCast PostTransformed(Mat44 transform)
 	{
-		Mat44 start = transform * mCenterOfMassStart;
-		Vec3 direction = transform.Multiply3x3(mDirection);
-		return new ShapeCast(mShape, mScale, start, direction);
+		Mat44 start = transform * CenterOfMassStart;
+		Vec3 direction = transform.Multiply3x3(Direction);
+		return new ShapeCast(Shape, Scale, start, direction);
 	}
 
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly ShapeCast PostTranslated(Vec3 translation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
+	public readonly ShapeCast PostTranslated(Vec3 translation) => new ShapeCast(Shape, Scale, CenterOfMassStart.PostTranslated(translation), Direction);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float fraction) => mCenterOfMassStart.GetTranslation() + fraction * mDirection;
+	public readonly Vec3 GetPointOnRay(float fraction) => CenterOfMassStart.GetTranslation() + fraction * Direction;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
@@ -186,38 +186,38 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Shape that's being cast (cannot be mesh shape). Note that this structure does not assume ownership over the shape for performance reasons.
 	/// </summary>
-	public readonly Shape mShape;
+	public readonly Shape Shape;
 
 	/// <summary>
 	/// Scale in local space of the shape being cast (scales relative to its center of mass)
 	/// </summary>
-	public readonly RVec3 mScale;
+	public readonly RVec3 Scale;
 
 	/// <summary>
 	/// Start position and orientation of the center of mass of the shape (construct using sFromWorldTransform if you have a world transform for your shape)
 	/// </summary>
-	public readonly RMat44 mCenterOfMassStart;
+	public readonly RMat44 CenterOfMassStart;
 
 	/// <summary>
 	/// Direction and length of the cast (anything beyond this length will not be reported as a hit)
 	/// </summary>
-	public readonly RVec3 mDirection;
+	public readonly RVec3 Direction;
 
 	/// <summary>
 	/// Cached shape's world bounds, calculated in constructor
 	/// </summary>
-	public readonly AABox mShapeWorldBounds = new();
+	public readonly AABox ShapeWorldBounds = new();
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
 	public RShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction, in AABox worldSpaceBounds)
 	{
-		mShape = shape;
-		mScale = scale;
-		mCenterOfMassStart = centerOfMassStart;
-		mDirection = direction;
-		mShapeWorldBounds = worldSpaceBounds;
+		Shape = shape;
+		Scale = scale;
+		CenterOfMassStart = centerOfMassStart;
+		Direction = direction;
+		ShapeWorldBounds = worldSpaceBounds;
 	}
 
 	/// <summary>
@@ -226,11 +226,11 @@ public readonly struct RShapeCast
 	public RShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
-		mShape = shape;
-		mScale = scale;
-		mCenterOfMassStart = centerOfMassStart;
-		mDirection = direction;
-		mShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
+		Shape = shape;
+		Scale = scale;
+		CenterOfMassStart = centerOfMassStart;
+		Direction = direction;
+		ShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
 	}
 
 	/// <summary>
@@ -238,20 +238,20 @@ public readonly struct RShapeCast
 	/// </summary>
 	public readonly RShapeCast PostTransformed(Mat44 transform)
 	{
-		Mat44 start = transform * mCenterOfMassStart;
-		Vec3 direction = transform.Multiply3x3(mDirection);
-		return new RShapeCast(mShape, mScale, start, direction);
+		Mat44 start = transform * CenterOfMassStart;
+		Vec3 direction = transform.Multiply3x3(Direction);
+		return new RShapeCast(Shape, Scale, start, direction);
 	}
 
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly RShapeCast PostTranslated(Vec3 translation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
+	public readonly RShapeCast PostTranslated(Vec3 translation) => new RShapeCast(Shape, Scale, CenterOfMassStart.PostTranslated(translation), Direction);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float fraction) => mCenterOfMassStart.GetTranslation() + fraction * mDirection;
+	public readonly RVec3 GetPointOnRay(float fraction) => CenterOfMassStart.GetTranslation() + fraction * Direction;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
@@ -274,14 +274,14 @@ public readonly struct RShapeCast
 	/// Convert from ShapeCast, converts single to double precision
 	/// </summary>
 	public RShapeCast(in ShapeCast cast) :
-		this(cast.mShape, cast.mScale, (RMat44)cast.mCenterOfMassStart, cast.mDirection, cast.mShapeWorldBounds)
+		this(cast.Shape, cast.Scale, (RMat44)cast.CenterOfMassStart, cast.Direction, cast.ShapeWorldBounds)
 	{
 	}
 
 	/// <summary>
 	/// Convert to ShapeCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator ShapeCast(in RShapeCast lhs) => new ShapeCast(lhs.mShape, lhs.mScale, lhs.mCenterOfMassStart.ToMat44(), lhs.mDirection, lhs.mShapeWorldBounds);
+	public static explicit operator ShapeCast(in RShapeCast lhs) => new ShapeCast(lhs.Shape, lhs.Scale, lhs.CenterOfMassStart.ToMat44(), lhs.Direction, lhs.ShapeWorldBounds);
 }
 
 /// <summary>
@@ -294,27 +294,27 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode ActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
+	public CollectFacesMode CollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public float mCollisionTolerance = DefaultCollisionTolerance;
+	public float CollisionTolerance = DefaultCollisionTolerance;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public float mPenetrationTolerance = DefaultPenetrationTolerance;
+	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
+	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 
 	/// <summary>
 	/// Implicit conversion to the flattened base CollideSettingsBase, a copy of the repeated fields
@@ -323,11 +323,11 @@ public struct ShapeCastSettings
 	{
 		return new CollideSettingsBase
 		{
-			mActiveEdgeMode = value.mActiveEdgeMode,
-			mCollectFacesMode = value.mCollectFacesMode,
-			mCollisionTolerance = value.mCollisionTolerance,
-			mPenetrationTolerance = value.mPenetrationTolerance,
-			mActiveEdgeMovementDirection = value.mActiveEdgeMovementDirection
+			ActiveEdgeMode = value.ActiveEdgeMode,
+			CollectFacesMode = value.CollectFacesMode,
+			CollisionTolerance = value.CollisionTolerance,
+			PenetrationTolerance = value.PenetrationTolerance,
+			ActiveEdgeMovementDirection = value.ActiveEdgeMovementDirection
 		};
 	}
 
@@ -343,32 +343,32 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(BackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
+	public void SetBackFaceMode(BackFaceMode mode) => BackFaceModeTriangles = BackFaceModeConvex = mode;
 
 	/// <summary>
 	/// When &gt; 0 the query shape is inflated by an extra convex radius, this makes it bigger in every direction by this margin. (unit: meter)
 	/// </summary>
-	public float mExtraConvexRadius = 0.0f;
+	public float ExtraConvexRadius = 0.0f;
 
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report moving from back to front for triangle based shapes, e.g. for MeshShape/HeightFieldShape?)
 	/// </summary>
-	public BackFaceMode mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+	public BackFaceMode BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// How backfacing convex objects should be treated (should we report starting inside an object and moving out?)
 	/// </summary>
-	public BackFaceMode mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+	public BackFaceMode BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// Indicates if we want to shrink the shape by the convex radius and then expand it again. This speeds up collision detection and gives a more accurate normal at the cost of a more 'rounded' shape.
 	/// </summary>
-	public bool mUseShrunkenShapeAndConvexRadius = false;
+	public bool UseShrunkenShapeAndConvexRadius = false;
 
 	/// <summary>
 	/// When true, and the shape is intersecting at the beginning of the cast (fraction = 0) then this will calculate the deepest penetration point (costing additional CPU time)
 	/// </summary>
-	public bool mReturnDeepestPoint = false;
+	public bool ReturnDeepestPoint = false;
 }
 
 /// <summary>
@@ -381,47 +381,47 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Contact point on the surface of shape 1 (in world space or relative to base offset)
 	/// </summary>
-	public Vec3 mContactPointOn1;
+	public Vec3 ContactPointOn1;
 
 	/// <summary>
 	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as mContactPointOn1.
 	/// </summary>
-	public Vec3 mContactPointOn2;
+	public Vec3 ContactPointOn2;
 
 	/// <summary>
 	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -mPenetrationAxis.Normalized() as contact normal.
 	/// </summary>
-	public Vec3 mPenetrationAxis;
+	public Vec3 PenetrationAxis;
 
 	/// <summary>
 	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings::mMaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -mPenetrationDepth. The contact points are the closest points in that case.
 	/// </summary>
-	public float mPenetrationDepth;
+	public float PenetrationDepth;
 
 	/// <summary>
 	/// Sub shape ID that identifies the face on shape 1
 	/// </summary>
-	public SubShapeID mSubShapeID1;
+	public SubShapeID SubShapeID1;
 
 	/// <summary>
 	/// Sub shape ID that identifies the face on shape 2
 	/// </summary>
-	public SubShapeID mSubShapeID2;
+	public SubShapeID SubShapeID2;
 
 	/// <summary>
 	/// BodyID to which shape 2 belongs to
 	/// </summary>
-	public BodyID mBodyID2 = new();
+	public BodyID BodyID2 = new();
 
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray<Vec3, Storage_32<Vec3>> mShape1Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> Shape1Face;
 
 	/// <summary>
 	/// Colliding face on shape 2 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray<Vec3, Storage_32<Vec3>> mShape2Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> Shape2Face;
 
 	// using Face = StaticArray<Vec3, Storage_32<Vec3>>;  (alias written at each use above)
 
@@ -452,24 +452,24 @@ public struct ShapeCastResult : ICollisionCollectorResult
 		// struct is not cleared (1 KB per cast otherwise): the face storage is left uninitialised and only the face sizes are set. The IDs are
 		// taken by value, as in CollideShapeResult: with `in` parameters the result is built in a temporary and copied.
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
-		mShape1Face.InitUninitialized();
-		mShape2Face.InitUninitialized();
+		Shape1Face.InitUninitialized();
+		Shape2Face.InitUninitialized();
 		// Inlined from CollideShapeResult(inContactPoint1, inContactPoint2, inContactNormalOrPenetrationDepth, (inContactPoint2 - inContactPoint1).Length(), inSubShapeID1, inSubShapeID2, inBodyID2)
-		mContactPointOn1 = contactPoint1;
-		mContactPointOn2 = contactPoint2;
-		mPenetrationAxis = contactNormalOrPenetrationDepth;
-		mPenetrationDepth = (contactPoint2 - contactPoint1).Length();
-		mSubShapeID1 = subShapeID1;
-		mSubShapeID2 = subShapeID2;
-		mBodyID2 = bodyID2;
-		mFraction = fraction;
-		mIsBackFaceHit = backFaceHit;
+		ContactPointOn1 = contactPoint1;
+		ContactPointOn2 = contactPoint2;
+		PenetrationAxis = contactNormalOrPenetrationDepth;
+		PenetrationDepth = (contactPoint2 - contactPoint1).Length();
+		SubShapeID1 = subShapeID1;
+		SubShapeID2 = subShapeID2;
+		BodyID2 = bodyID2;
+		Fraction = fraction;
+		IsBackFaceHit = backFaceHit;
 	}
 
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. For rays/cast shapes we can just use the collision fraction. The fraction and penetration depth are combined in such a way that deeper hits at fraction 0 go first.
 	/// </summary>
-	public readonly float GetEarlyOutFraction() => mFraction > 0.0f ? mFraction : -mPenetrationDepth;
+	public readonly float GetEarlyOutFraction() => Fraction > 0.0f ? Fraction : -PenetrationDepth;
 
 	/// <summary>
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.
@@ -478,26 +478,26 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	public readonly ShapeCastResult Reversed(Vec3 worldSpaceCastDirection)
 	{
 		// Calculate by how much to shift the contact points
-		Vec3 delta = mFraction * worldSpaceCastDirection;
+		Vec3 delta = Fraction * worldSpaceCastDirection;
 
 		ShapeCastResult result = new();
-		result.mContactPointOn2 = mContactPointOn1 - delta;
-		result.mContactPointOn1 = mContactPointOn2 - delta;
-		result.mPenetrationAxis = -mPenetrationAxis;
-		result.mPenetrationDepth = mPenetrationDepth;
-		result.mSubShapeID2 = mSubShapeID1;
-		result.mSubShapeID1 = mSubShapeID2;
-		result.mBodyID2 = mBodyID2;
-		result.mFraction = mFraction;
-		result.mIsBackFaceHit = mIsBackFaceHit;
+		result.ContactPointOn2 = ContactPointOn1 - delta;
+		result.ContactPointOn1 = ContactPointOn2 - delta;
+		result.PenetrationAxis = -PenetrationAxis;
+		result.PenetrationDepth = PenetrationDepth;
+		result.SubShapeID2 = SubShapeID1;
+		result.SubShapeID1 = SubShapeID2;
+		result.BodyID2 = BodyID2;
+		result.Fraction = Fraction;
+		result.IsBackFaceHit = IsBackFaceHit;
 
-		result.mShape2Face.resize(mShape1Face.size());
-		for (uint i = 0; i < mShape1Face.size(); ++i)
-			result.mShape2Face[i] = mShape1Face[i] - delta;
+		result.Shape2Face.resize(Shape1Face.size());
+		for (uint i = 0; i < Shape1Face.size(); ++i)
+			result.Shape2Face[i] = Shape1Face[i] - delta;
 
-		result.mShape1Face.resize(mShape2Face.size());
-		for (uint i = 0; i < mShape2Face.size(); ++i)
-			result.mShape1Face[i] = mShape2Face[i] - delta;
+		result.Shape1Face.resize(Shape2Face.size());
+		for (uint i = 0; i < Shape2Face.size(); ++i)
+			result.Shape1Face[i] = Shape2Face[i] - delta;
 
 		return result;
 	}
@@ -505,12 +505,12 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// This is the fraction where the shape hit the other shape: CenterOfMassOnHit = Start + value * (End - Start)
 	/// </summary>
-	public float mFraction;
+	public float Fraction;
 
 	/// <summary>
 	/// True if the shape was hit from the back side
 	/// </summary>
-	public bool mIsBackFaceHit;
+	public bool IsBackFaceHit;
 
 	/// <summary>
 	/// Implicit conversion to the flattened base CollideShapeResult, a copy of the repeated fields
@@ -519,15 +519,15 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	{
 		return new CollideShapeResult
 		{
-			mContactPointOn1 = value.mContactPointOn1,
-			mContactPointOn2 = value.mContactPointOn2,
-			mPenetrationAxis = value.mPenetrationAxis,
-			mPenetrationDepth = value.mPenetrationDepth,
-			mSubShapeID1 = value.mSubShapeID1,
-			mSubShapeID2 = value.mSubShapeID2,
-			mBodyID2 = value.mBodyID2,
-			mShape1Face = value.mShape1Face,
-			mShape2Face = value.mShape2Face
+			ContactPointOn1 = value.ContactPointOn1,
+			ContactPointOn2 = value.ContactPointOn2,
+			PenetrationAxis = value.PenetrationAxis,
+			PenetrationDepth = value.PenetrationDepth,
+			SubShapeID1 = value.SubShapeID1,
+			SubShapeID2 = value.SubShapeID2,
+			BodyID2 = value.BodyID2,
+			Shape1Face = value.Shape1Face,
+			Shape2Face = value.Shape2Face
 		};
 	}
 }

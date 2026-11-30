@@ -18,14 +18,14 @@ public class PhysicsUpdateContext : IDisposable
 	public PhysicsUpdateContext(TempAllocator tempAllocator, List<Step> steps)
 	{
 		JPH.Assert(steps.Count == 0);
-		mTempAllocator = tempAllocator;
-		mSteps = steps;
+		TempAllocator = tempAllocator;
+		Steps = steps;
 	}
 
 	public void Dispose()
 	{
-		JPH.Assert(mBodyPairs == null);
-		JPH.Assert(mActiveConstraints == null);
+		JPH.Assert(BodyPairs == null);
+		JPH.Assert(ActiveConstraints == null);
 	}
 
 	/// <summary>Maximum supported amount of concurrent jobs</summary>
@@ -47,14 +47,14 @@ public class PhysicsUpdateContext : IDisposable
 		public BodyPairQueue() { }
 
 		/// <summary>Next index to write in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
-		public uint mWriteIdx = 0;
+		public uint WriteIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with consumer jobs</summary>
-		public CacheLinePadding mPadding1;
+		public CacheLinePadding Padding1;
 
 		/// <summary>Next index to read in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
-		public uint mReadIdx = 0;
+		public uint ReadIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with producer/consumer jobs</summary>
-		public CacheLinePadding mPadding2;
+		public CacheLinePadding Padding2;
 	}
 
 	// using BodyPairQueues = StaticArray<BodyPairQueue, cMaxConcurrency>;
@@ -74,18 +74,18 @@ public class PhysicsUpdateContext : IDisposable
 		}
 
 		/// <summary>The physics update context</summary>
-		public PhysicsUpdateContext mContext;
+		public PhysicsUpdateContext Context;
 
 		/// <summary>If this is the first step</summary>
-		public bool mIsFirst;
+		public bool IsFirst;
 		/// <summary>If this is the last step</summary>
-		public bool mIsLast;
+		public bool IsLast;
 
 		/// <summary>Handle returned by Broadphase::UpdatePrepare</summary>
-		public BroadPhase.UpdateState mBroadPhaseUpdateState;
+		public BroadPhase.UpdateState BroadPhaseUpdateState;
 
 		/// <summary>Number of bodies that were active at the start of the physics update step. Only these bodies will receive gravity (they are the first N in the active body list).</summary>
-		public uint mNumActiveBodiesAtStepStart;
+		public uint NumActiveBodiesAtStepStart;
 
 		// Port: Step holds references, so the runtime lays its fields out automatically and would pack these six counters next
 		// to each other, defeating the source's padding. They are kept with their padding in one sequential block without
@@ -93,63 +93,63 @@ public class PhysicsUpdateContext : IDisposable
 		public struct PaddedAtomics
 		{
 			/// <summary>Next constraint for determine active constraints</summary>
-			public uint mDetermineActiveConstraintReadIdx;
+			public uint DetermineActiveConstraintReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding1;
+			public CacheLinePadding Padding1;
 
 			/// <summary>Number of constraints in the mActiveConstraints array</summary>
-			public uint mNumActiveConstraints;
+			public uint NumActiveConstraints;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding2;
+			public CacheLinePadding Padding2;
 
 			/// <summary>Next constraint for setting up velocity constraints</summary>
-			public uint mSetupVelocityConstraintsReadIdx;
+			public uint SetupVelocityConstraintsReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding3;
+			public CacheLinePadding Padding3;
 
 			/// <summary>Next step listener to call</summary>
-			public uint mStepListenerReadIdx;
+			public uint StepListenerReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding4;
+			public CacheLinePadding Padding4;
 
 			/// <summary>Next body to apply gravity to</summary>
-			public uint mApplyGravityReadIdx;
+			public uint ApplyGravityReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding5;
+			public CacheLinePadding Padding5;
 
 			/// <summary>Index of fist active body that has not yet been processed by the broadphase</summary>
-			public uint mActiveBodyReadIdx;
+			public uint ActiveBodyReadIdx;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
-			public CacheLinePadding mPadding6;
+			public CacheLinePadding Padding6;
 		}
 
 		private PaddedAtomics _paddedAtomics;
 
-		[UnscopedRef] public ref uint mDetermineActiveConstraintReadIdx => ref _paddedAtomics.mDetermineActiveConstraintReadIdx;
-		[UnscopedRef] public ref uint mNumActiveConstraints => ref _paddedAtomics.mNumActiveConstraints;
-		[UnscopedRef] public ref uint mSetupVelocityConstraintsReadIdx => ref _paddedAtomics.mSetupVelocityConstraintsReadIdx;
-		[UnscopedRef] public ref uint mStepListenerReadIdx => ref _paddedAtomics.mStepListenerReadIdx;
-		[UnscopedRef] public ref uint mApplyGravityReadIdx => ref _paddedAtomics.mApplyGravityReadIdx;
-		[UnscopedRef] public ref uint mActiveBodyReadIdx => ref _paddedAtomics.mActiveBodyReadIdx;
+		[UnscopedRef] public ref uint DetermineActiveConstraintReadIdx => ref _paddedAtomics.DetermineActiveConstraintReadIdx;
+		[UnscopedRef] public ref uint NumActiveConstraints => ref _paddedAtomics.NumActiveConstraints;
+		[UnscopedRef] public ref uint SetupVelocityConstraintsReadIdx => ref _paddedAtomics.SetupVelocityConstraintsReadIdx;
+		[UnscopedRef] public ref uint StepListenerReadIdx => ref _paddedAtomics.StepListenerReadIdx;
+		[UnscopedRef] public ref uint ApplyGravityReadIdx => ref _paddedAtomics.ApplyGravityReadIdx;
+		[UnscopedRef] public ref uint ActiveBodyReadIdx => ref _paddedAtomics.ActiveBodyReadIdx;
 
 		/// <summary>Queues in which to put body pairs that need to be tested by the narrowphase</summary>
-		public StaticArray<BodyPairQueue, Storage_32<BodyPairQueue>> mBodyPairQueues;
+		public StaticArray<BodyPairQueue, Storage_32<BodyPairQueue>> BodyPairQueues;
 
 		/// <summary>Amount of body pairs that we can queue per queue</summary>
-		public uint mMaxBodyPairsPerQueue;
+		public uint MaxBodyPairsPerQueue;
 
 		/// <summary>A bitmask that indicates which jobs are still active</summary>
-		public uint mActiveFindCollisionJobs;
+		public uint ActiveFindCollisionJobs;
 
 		/// <summary>The number of body pairs found in this step (used to size the contact cache in the next step)</summary>
-		public uint mNumBodyPairs = 0;
+		public uint NumBodyPairs = 0;
 		/// <summary>The number of manifolds found in this step (used to size the contact cache in the next step)</summary>
-		public uint mNumManifolds = 0;
+		public uint NumManifolds = 0;
 
 		/// <summary>Next island that needs to be processed for the solve velocity constraints step (doesn't need own cache line since position jobs don't run at same time)</summary>
-		public uint mSolveVelocityConstraintsNextIsland = 0;
+		public uint SolveVelocityConstraintsNextIsland = 0;
 		/// <summary>Next island that needs to be processed for the solve position constraints step (doesn't need own cache line since velocity jobs don't run at same time)</summary>
-		public uint mSolvePositionConstraintsNextIsland = 0;
+		public uint SolvePositionConstraintsNextIsland = 0;
 
 		/// <summary>Contains the information needed to cast a body through the scene to do continuous collision detection</summary>
 		public struct CCDBody
@@ -158,96 +158,96 @@ public class PhysicsUpdateContext : IDisposable
 
 			public CCDBody(BodyID bodyID1, Vec3 deltaPosition, float linearCastThresholdSq, float maxPenetration)
 			{
-				mDeltaPosition = deltaPosition;
-				mBodyID1 = bodyID1;
-				mLinearCastThresholdSq = linearCastThresholdSq;
-				mMaxPenetration = maxPenetration;
+				DeltaPosition = deltaPosition;
+				BodyID1 = bodyID1;
+				LinearCastThresholdSq = linearCastThresholdSq;
+				MaxPenetration = maxPenetration;
 			}
 
 			/// <summary>Desired position step</summary>
-			public Vec3 mDeltaPosition;
+			public Vec3 DeltaPosition;
 			/// <summary>World space normal of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
-			public Vec3 mContactNormal;
+			public Vec3 ContactNormal;
 			/// <summary>World space contact point on body 2 of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
-			public RVec3 mContactPointOn2;
+			public RVec3 ContactPointOn2;
 			/// <summary>Body 1 (the body that is performing collision detection)</summary>
-			public BodyID mBodyID1 = new();
+			public BodyID BodyID1 = new();
 			/// <summary>Body 2 (the body of the closest hit, only valid if mFractionPlusSlop &lt; 1)</summary>
-			public BodyID mBodyID2 = new();
+			public BodyID BodyID2 = new();
 			/// <summary>Sub shape of body 2 that was hit (only valid if mFractionPlusSlop &lt; 1)</summary>
-			public SubShapeID mSubShapeID2 = new();
+			public SubShapeID SubShapeID2 = new();
 			/// <summary>Fraction at which the hit occurred</summary>
-			public float mFraction = 1.0f;
+			public float Fraction = 1.0f;
 			/// <summary>Fraction at which the hit occurred + extra delta to allow body to penetrate by mMaxPenetration</summary>
-			public float mFractionPlusSlop = 1.0f;
+			public float FractionPlusSlop = 1.0f;
 			/// <summary>Maximum allowed squared movement before doing a linear cast (determined by inner radius of shape)</summary>
-			public float mLinearCastThresholdSq;
+			public float LinearCastThresholdSq;
 			/// <summary>Maximum allowed penetration (determined by inner radius of shape)</summary>
-			public float mMaxPenetration;
+			public float MaxPenetration;
 			/// <summary>The contact settings for this contact</summary>
-			public ContactSettings mContactSettings = new();
+			public ContactSettings ContactSettings = new();
 		}
 
 		/// <summary>Next active body index to take when integrating velocities</summary>
-		public uint mIntegrateVelocityReadIdx = 0;
+		public uint IntegrateVelocityReadIdx = 0;
 		/// <summary>List of bodies that need to do continuous collision detection</summary>
-		public CCDBody[]? mCCDBodies = null;
+		public CCDBody[]? CCDBodies = null;
 		/// <summary>Capacity of the mCCDBodies list</summary>
-		public uint mCCDBodiesCapacity = 0;
+		public uint CCDBodiesCapacity = 0;
 		/// <summary>Number of CCD bodies in mCCDBodies</summary>
-		public uint mNumCCDBodies = 0;
+		public uint NumCCDBodies = 0;
 		/// <summary>Next unprocessed body index in mCCDBodies</summary>
-		public uint mNextCCDBody = 0;
+		public uint NextCCDBody = 0;
 		/// <summary>A mapping between an index in BodyManager::mActiveBodies and the index in mCCDBodies</summary>
-		public int[]? mActiveBodyToCCDBody = null;
+		public int[]? ActiveBodyToCCDBody = null;
 		/// <summary>Number of indices in mActiveBodyToCCDBody</summary>
-		public uint mNumActiveBodyToCCDBody = 0;
+		public uint NumActiveBodyToCCDBody = 0;
 
 		// Jobs in order of execution (some run in parallel)
 		/// <summary>Prepares the new tree in the background</summary>
-		public JobHandle mBroadPhasePrepare;
+		public JobHandle BroadPhasePrepare;
 		/// <summary>Listeners to notify of the beginning of a physics step</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mStepListeners;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> StepListeners;
 		/// <summary>Determine which constraints will be active during this step</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mDetermineActiveConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> DetermineActiveConstraints;
 		/// <summary>Update velocities of bodies with gravity</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mApplyGravity;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> ApplyGravity;
 		/// <summary>Find all collisions between active bodies an the world</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mFindCollisions;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> FindCollisions;
 		/// <summary>Swap the newly built tree with the current tree</summary>
-		public JobHandle mUpdateBroadphaseFinalize;
+		public JobHandle UpdateBroadphaseFinalize;
 		/// <summary>Calculate properties for all constraints in the constraint manager</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mSetupVelocityConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> SetupVelocityConstraints;
 		/// <summary>Go over all constraints and assign the bodies they're attached to to an island</summary>
-		public JobHandle mBuildIslandsFromConstraints;
+		public JobHandle BuildIslandsFromConstraints;
 		/// <summary>Finalize calculation simulation islands</summary>
-		public JobHandle mFinalizeIslands;
+		public JobHandle FinalizeIslands;
 		/// <summary>Set the current island index on each body (not used by the simulation, only for drawing purposes)</summary>
-		public JobHandle mBodySetIslandIndex;
+		public JobHandle BodySetIslandIndex;
 		/// <summary>Solve the constraints in the velocity domain</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mSolveVelocityConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> SolveVelocityConstraints;
 		/// <summary>Setup integration of all body positions</summary>
-		public JobHandle mPreIntegrateVelocity;
+		public JobHandle PreIntegrateVelocity;
 		/// <summary>Integrate all body positions</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mIntegrateVelocity;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> IntegrateVelocity;
 		/// <summary>Finalize integration of all body positions</summary>
-		public JobHandle mPostIntegrateVelocity;
+		public JobHandle PostIntegrateVelocity;
 		/// <summary>Updates the positions and velocities for all bodies that need continuous collision detection</summary>
-		public JobHandle mResolveCCDContacts;
+		public JobHandle ResolveCCDContacts;
 		/// <summary>Solve all constraints in the position domain</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mSolvePositionConstraints;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> SolvePositionConstraints;
 		/// <summary>Calls the contact removed callbacks</summary>
-		public JobHandle mContactRemovedCallbacks;
+		public JobHandle ContactRemovedCallbacks;
 		/// <summary>Prepares updating the soft bodies</summary>
-		public JobHandle mSoftBodyPrepare;
+		public JobHandle SoftBodyPrepare;
 		/// <summary>Finds all colliding shapes for soft bodies</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mSoftBodyCollide;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> SoftBodyCollide;
 		/// <summary>Simulates all particles</summary>
-		public StaticArray<JobHandle, Storage_32<JobHandle>> mSoftBodySimulate;
+		public StaticArray<JobHandle, Storage_32<JobHandle>> SoftBodySimulate;
 		/// <summary>Finalizes the soft body update</summary>
-		public JobHandle mSoftBodyFinalize;
+		public JobHandle SoftBodyFinalize;
 		/// <summary>Job that kicks the next step (empty for the last step)</summary>
-		public JobHandle mStartNextStep;
+		public JobHandle StartNextStep;
 	}
 
 	// using Steps = Array<Step, STLTempAllocator<Step>>;
@@ -256,43 +256,43 @@ public class PhysicsUpdateContext : IDisposable
 	public int GetMaxConcurrency()
 	{
 		const int MaxConcurrency = PhysicsUpdateContext.MaxConcurrency;
-		return (mJobSystem.GetMaxConcurrency() < MaxConcurrency ? mJobSystem.GetMaxConcurrency() : MaxConcurrency);
+		return (JobSystem.GetMaxConcurrency() < MaxConcurrency ? JobSystem.GetMaxConcurrency() : MaxConcurrency);
 	}
 
 	/// <summary>The physics system we belong to</summary>
-	public PhysicsSystem mPhysicsSystem;
+	public PhysicsSystem PhysicsSystem;
 	/// <summary>Temporary allocator used during the update</summary>
-	public TempAllocator mTempAllocator;
+	public TempAllocator TempAllocator;
 	/// <summary>Job system that processes jobs</summary>
-	public JobSystem mJobSystem;
+	public JobSystem JobSystem;
 	/// <summary>Barrier used to wait for all physics jobs to complete</summary>
-	public JobSystem.Barrier mBarrier;
+	public JobSystem.Barrier Barrier;
 
 	/// <summary>Delta time for a simulation step (collision step)</summary>
-	public float mStepDeltaTime;
+	public float StepDeltaTime;
 	/// <summary>Ratio of this step delta time vs last step</summary>
-	public float mWarmStartImpulseRatio;
+	public float WarmStartImpulseRatio;
 	/// <summary>Errors that occurred during the update, actual type is EPhysicsUpdateError</summary>
-	public uint mErrors = 0;
+	public uint Errors = 0;
 
 	/// <summary>Constraints that were active at the start of the physics update step (activating bodies can activate constraints and we need a consistent snapshot). Only these constraints will be resolved.</summary>
-	public Constraint[]? mActiveConstraints = null;
+	public Constraint[]? ActiveConstraints = null;
 
 	/// <summary>A list of body pairs found by the broadphase</summary>
-	public BodyPair[]? mBodyPairs = null;
+	public BodyPair[]? BodyPairs = null;
 
 	/// <summary>Keeps track of all bodies in the simulation</summary>
-	public BodyManager mBodyManager;
+	public BodyManager BodyManager;
 	/// <summary>Keeps track of connected bodies and builds islands for multithreaded velocity/position update</summary>
-	public IslandBuilder mIslandBuilder;
+	public IslandBuilder IslandBuilder;
 
-	public List<Step> mSteps;
+	public List<Step> Steps;
 
 	/// <summary>Number of active soft bodies in the simulation</summary>
-	public uint mNumSoftBodies;
+	public uint NumSoftBodies;
 	/// <summary>Contexts for updating soft bodies</summary>
-	public SoftBodyUpdateContext[]? mSoftBodyUpdateContexts = null;
+	public SoftBodyUpdateContext[]? SoftBodyUpdateContexts = null;
 	/// <summary>Next soft body to take when running SoftBodyCollide jobs</summary>
-	public uint mSoftBodyToCollide = 0;
+	public uint SoftBodyToCollide = 0;
 }
 // @endcond

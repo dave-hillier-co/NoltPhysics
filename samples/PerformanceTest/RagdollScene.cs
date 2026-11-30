@@ -27,7 +27,7 @@ public class RagdollScene : PerformanceTestScene
 			Console.Error.WriteLine("Unable to load ragdoll");
 			return false;
 		}
-		foreach (BodyCreationSettings body in _ragdollSettings.mParts)
+		foreach (BodyCreationSettings body in _ragdollSettings.Parts)
 			body.mObjectLayer = Layers.MOVING;
 
 		// Init ragdoll
@@ -66,8 +66,8 @@ public class RagdollScene : PerformanceTestScene
 		const Real HorizontalSeparation = (Real)4.0;
 
 		// Set motion quality on ragdoll
-		foreach (BodyCreationSettings body in _ragdollSettings.mParts)
-			body.mMotionQuality = motionQuality;
+		foreach (BodyCreationSettings body in _ragdollSettings.Parts)
+			body.MotionQuality = motionQuality;
 
 		// Add background geometry
 		_background.CreateBodies(physicsSystem);
@@ -85,7 +85,7 @@ public class RagdollScene : PerformanceTestScene
 				Vec3 rayDirection = new(0, -200, 0);
 				RRayCast ray = new(start, rayDirection);
 				if (physicsSystem.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING), new SpecifiedObjectLayerFilter(Layers.NON_MOVING)))
-					start = ray.GetPointOnRay(hit.mFraction);
+					start = ray.GetPointOnRay(hit.Fraction);
 
 				for (int i = 0; i < _pileSize; ++i)
 				{
@@ -96,9 +96,9 @@ public class RagdollScene : PerformanceTestScene
 					SkeletonPose poseCopy = new(_pose);
 					poseCopy.SetRootOffset(start);
 					ref SkeletalAnimation.JointState root = ref poseCopy.GetJoint(0);
-					root.mTranslation = new Vec3(0, _verticalSeparation * (i + 1), 0);
+					root.Translation = new Vec3(0, _verticalSeparation * (i + 1), 0);
 					float angle = 2.0f * JPH_PI * (float)i / (float)_pileSize;
-					root.mRotation = Quat.Rotation(Vec3.AxisY(), angle) * root.mRotation;
+					root.Rotation = Quat.Rotation(Vec3.AxisY(), angle) * root.Rotation;
 					poseCopy.CalculateJointMatrices();
 
 					// Drive to pose

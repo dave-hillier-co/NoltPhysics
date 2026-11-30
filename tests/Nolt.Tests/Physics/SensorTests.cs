@@ -21,7 +21,7 @@ public class SensorTests
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		BodyID sensorId = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.DontActivate);
 
 		// Dynamic body moving downwards
@@ -60,7 +60,7 @@ public class SensorTests
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		BodyID sensorId = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.DontActivate);
 
 		// Kinematic body moving downwards
@@ -101,7 +101,7 @@ public class SensorTests
 
 		// Kinematic sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		BodyID sensorId = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.Activate);
 
 		// Kinematic body moving downwards
@@ -146,7 +146,7 @@ public class SensorTests
 
 		// Kinematic sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		BodyID sensorId = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.Activate);
 
 		// After a single step the kinematic object should not have touched the sensor yet
@@ -181,7 +181,7 @@ public class SensorTests
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
 		c.GetBodyInterface().AddBody(sensor.GetID(), Activation.DontActivate);
 
@@ -189,7 +189,7 @@ public class SensorTests
 		Body floor = c.CreateFloor();
 
 		// Dynamic body on floor (make them penetrate)
-		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().mMaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
+		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
 
 		// After a single step (because the object is sleeping) there should not be a contact
 		c.SimulateSingleStep();
@@ -237,7 +237,7 @@ public class SensorTests
 
 		// Kinematic sensor that is active (so will keep detecting contacts with sleeping bodies)
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
 		c.GetBodyInterface().AddBody(sensor.GetID(), Activation.Activate);
 
@@ -245,7 +245,7 @@ public class SensorTests
 		Body floor = c.CreateFloor();
 
 		// Dynamic body on floor (make them penetrate)
-		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().mMaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
+		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
 
 		// After a single step, there should be a contact with the sensor only (the sensor is active)
 		c.SimulateSingleStep();
@@ -324,14 +324,14 @@ public class SensorTests
 
 			// Sensor 1
 			BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, layer);
-			sensorSettings.mIsSensor = true;
+			sensorSettings.IsSensor = true;
 			BodyID sensorId1 = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.DontActivate);
 
 			// Sensor 2 moving downwards
-			sensorSettings.mMotionType = MotionType.Kinematic;
-			sensorSettings.mPosition = new RVec3(0, 3, 0);
-			sensorSettings.mIsSensor = true;
-			sensorSettings.mLinearVelocity = new Vec3(0, -2, 0);
+			sensorSettings.MotionType = MotionType.Kinematic;
+			sensorSettings.Position = new RVec3(0, 3, 0);
+			sensorSettings.IsSensor = true;
+			sensorSettings.LinearVelocity = new Vec3(0, -2, 0);
 			BodyID sensorId2 = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.Activate);
 
 			// After a single step the sensors should not touch yet
@@ -363,7 +363,7 @@ public class SensorTests
 				CHECK(listener.Contains(LoggingContactListener.EType.Remove, sensorId1, sensorId2));
 			else
 				CHECK(listener.GetEntryCount() == 0);
-			CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(sensorId2), sensorSettings.mPosition + sensorSettings.mLinearVelocity * (2.5f + 3.0f * c.GetDeltaTime()), 1.0e-4f);
+			CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(sensorId2), sensorSettings.Position + sensorSettings.LinearVelocity * (2.5f + 3.0f * c.GetDeltaTime()), 1.0e-4f);
 		}
 	}
 
@@ -374,21 +374,21 @@ public class SensorTests
 		{
 			base.OnContactAdded(body1, body2, manifold, ref settings);
 
-			JPH.Assert(settings.mIsSensor == false);
-			if (body1.GetID() == mBodyThatSeesSensorID || body2.GetID() == mBodyThatSeesSensorID)
-				settings.mIsSensor = true;
+			JPH.Assert(settings.IsSensor == false);
+			if (body1.GetID() == BodyThatSeesSensorID || body2.GetID() == BodyThatSeesSensorID)
+				settings.IsSensor = true;
 		}
 
 		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
-			JPH.Assert(settings.mIsSensor == false);
-			if (body1.GetID() == mBodyThatSeesSensorID || body2.GetID() == mBodyThatSeesSensorID)
-				settings.mIsSensor = true;
+			JPH.Assert(settings.IsSensor == false);
+			if (body1.GetID() == BodyThatSeesSensorID || body2.GetID() == BodyThatSeesSensorID)
+				settings.IsSensor = true;
 		}
 
-		public BodyID mBodyThatSeesSensorID = new();
+		public BodyID BodyThatSeesSensorID = new();
 	}
 
 	[Fact]
@@ -413,7 +413,7 @@ public class SensorTests
 		Body dynamic2 = c.CreateBox(new RVec3(2, 2, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f));
 		dynamic2.SetAllowSleeping(false);
 		dynamic2.SetLinearVelocity(new Vec3(0, -1, 0));
-		listener.mBodyThatSeesSensorID = dynamic2.GetID();
+		listener.BodyThatSeesSensorID = dynamic2.GetID();
 
 		// After a single step the dynamic object should not have touched the sensor yet
 		c.SimulateSingleStep();
@@ -449,21 +449,21 @@ public class SensorTests
 		{
 			base.OnContactAdded(body1, body2, manifold, ref settings);
 
-			JPH.Assert(settings.mIsSensor == false);
-			if (body1.GetID() == mBodyThatBecomesSensor || body2.GetID() == mBodyThatBecomesSensor)
-				settings.mIsSensor = true;
+			JPH.Assert(settings.IsSensor == false);
+			if (body1.GetID() == BodyThatBecomesSensor || body2.GetID() == BodyThatBecomesSensor)
+				settings.IsSensor = true;
 		}
 
 		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
-			JPH.Assert(settings.mIsSensor == false);
-			if (body1.GetID() == mBodyThatBecomesSensor || body2.GetID() == mBodyThatBecomesSensor)
-				settings.mIsSensor = true;
+			JPH.Assert(settings.IsSensor == false);
+			if (body1.GetID() == BodyThatBecomesSensor || body2.GetID() == BodyThatBecomesSensor)
+				settings.IsSensor = true;
 		}
 
-		public BodyID mBodyThatBecomesSensor = new();
+		public BodyID BodyThatBecomesSensor = new();
 	}
 
 	[Fact]
@@ -472,7 +472,7 @@ public class SensorTests
 		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		TestContactListenerMakesSensorCCD_SensorOverridingListener listener = new();
@@ -495,7 +495,7 @@ public class SensorTests
 		dynamic2.SetAllowSleeping(false);
 		dynamic2.SetLinearVelocity(initialVelocity);
 		dynamic2.SetRestitution(1.0f);
-		listener.mBodyThatBecomesSensor = dynamic2.GetID();
+		listener.BodyThatBecomesSensor = dynamic2.GetID();
 
 		// After a single step the we should have contact added callbacks for both bodies
 		c.SimulateSingleStep();
@@ -529,8 +529,8 @@ public class SensorTests
 	private struct TestSensorVsSubShapes_Expected
 	{
 
-		public LoggingContactListener.EType		mType;
-		public TestSensorVsSubShapes_EUserData	mUserData;
+		public LoggingContactListener.EType		Type;
+		public TestSensorVsSubShapes_EUserData	UserData;
 	};
 
 	[Fact]
@@ -545,7 +545,7 @@ public class SensorTests
 
 		// Create sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(5.0f)), new RVec3(0, 10, 0), Quat.Identity(), MotionType.Static, Layers.SENSOR);
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		BodyID sensorId = bi.CreateAndAddBody(sensorSettings, Activation.DontActivate);
 
 		// We will be testing if we receive callbacks from the individual sub shapes
@@ -553,16 +553,16 @@ public class SensorTests
 		// Create compound with 3 sub shapes
 		StaticCompoundShapeSettings shapeSettings = new();
 		BoxShapeSettings shape1 = new(Vec3.Replicate(0.4f));
-		shape1.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Bottom;
+		shape1.UserData = (ulong)TestSensorVsSubShapes_EUserData.Bottom;
 		BoxShapeSettings shape2 = new(Vec3.Replicate(0.4f));
-		shape2.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Middle;
+		shape2.UserData = (ulong)TestSensorVsSubShapes_EUserData.Middle;
 		BoxShapeSettings shape3 = new(Vec3.Replicate(0.4f));
-		shape3.mUserData = (ulong)TestSensorVsSubShapes_EUserData.Top;
+		shape3.UserData = (ulong)TestSensorVsSubShapes_EUserData.Top;
 		shapeSettings.AddShape(new Vec3(0, -1.0f, 0), Quat.Identity(), shape1);
 		shapeSettings.AddShape(new Vec3(0, 0.0f, 0), Quat.Identity(), shape2);
 		shapeSettings.AddShape(new Vec3(0, 1.0f, 0), Quat.Identity(), shape3);
 		BodyCreationSettings compoundBodySettings = new(shapeSettings, new RVec3(0, 20, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		compoundBodySettings.mUseManifoldReduction = false; // Turn off manifold reduction for this body so that we can get proper callbacks for individual sub shapes
+		compoundBodySettings.UseManifoldReduction = false; // Turn off manifold reduction for this body so that we can get proper callbacks for individual sub shapes
 		BodyID compoundBody = bi.CreateAndAddBody(compoundBodySettings, Activation.Activate);
 
 		// Simulate until the body passes the origin
@@ -572,12 +572,12 @@ public class SensorTests
 		// The expected events
 		TestSensorVsSubShapes_Expected[] expected = new TestSensorVsSubShapes_Expected[]
 		{
-			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
-			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Middle },
-			new() { mType = LoggingContactListener.EType.Add, mUserData = TestSensorVsSubShapes_EUserData.Top },
-			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Bottom },
-			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Middle },
-			new() { mType = LoggingContactListener.EType.Remove, mUserData = TestSensorVsSubShapes_EUserData.Top }
+			new() { Type = LoggingContactListener.EType.Add, UserData = TestSensorVsSubShapes_EUserData.Bottom },
+			new() { Type = LoggingContactListener.EType.Add, UserData = TestSensorVsSubShapes_EUserData.Middle },
+			new() { Type = LoggingContactListener.EType.Add, UserData = TestSensorVsSubShapes_EUserData.Top },
+			new() { Type = LoggingContactListener.EType.Remove, UserData = TestSensorVsSubShapes_EUserData.Bottom },
+			new() { Type = LoggingContactListener.EType.Remove, UserData = TestSensorVsSubShapes_EUserData.Middle },
+			new() { Type = LoggingContactListener.EType.Remove, UserData = TestSensorVsSubShapes_EUserData.Top }
 		};
 		// Source pointers next and end become indices into expected
 		int next = 0;
@@ -589,7 +589,7 @@ public class SensorTests
 			LoggingContactListener.LogEntry entry = listener.GetEntry(e);
 
 			// Only interested in adds/removes
-			if (entry.mType != LoggingContactListener.EType.Add && entry.mType != LoggingContactListener.EType.Remove)
+			if (entry.Type != LoggingContactListener.EType.Add && entry.Type != LoggingContactListener.EType.Remove)
 				continue;
 
 			// Check if we have more expected events
@@ -600,12 +600,12 @@ public class SensorTests
 			}
 
 			// Check if it is of expected type
-			CHECK(entry.mType == expected[next].mType);
-			CHECK(entry.mBody1 == sensorId);
-			CHECK(entry.mManifold.mSubShapeID1 == new SubShapeID());
-			CHECK(entry.mBody2 == compoundBody);
-			TestSensorVsSubShapes_EUserData userData = (TestSensorVsSubShapes_EUserData)bi.GetShape(compoundBody).GetSubShapeUserData(entry.mManifold.mSubShapeID2);
-			CHECK(userData == expected[next].mUserData);
+			CHECK(entry.Type == expected[next].Type);
+			CHECK(entry.Body1 == sensorId);
+			CHECK(entry.Manifold.SubShapeID1 == new SubShapeID());
+			CHECK(entry.Body2 == compoundBody);
+			TestSensorVsSubShapes_EUserData userData = (TestSensorVsSubShapes_EUserData)bi.GetShape(compoundBody).GetSubShapeUserData(entry.Manifold.SubShapeID2);
+			CHECK(userData == expected[next].UserData);
 
 			// Next expected event
 			++next;
@@ -629,7 +629,7 @@ public class SensorTests
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.MOVING); // Put in layer that collides with static
-		sensorSettings.mIsSensor = true;
+		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
 		BodyID sensorId = sensor.GetID();
 		c.GetBodyInterface().AddBody(sensorId, Activation.Activate);
@@ -666,7 +666,7 @@ public class SensorTests
 	private static void CollideBodyVsBodyAll(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Override the back face mode so we get hits with all triangles
-		collideShapeSettings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
+		collideShapeSettings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
 		PhysicsSystem.DefaultSimCollideBodyVsBody(body1, body2, centerOfMassTransform1, centerOfMassTransform2, ref collideShapeSettings, collector, shapeFilter);
 	}
 
@@ -678,7 +678,7 @@ public class SensorTests
 		SubShapeIDCreator part2 = new();
 		CollisionDispatch.CollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.One(), Vec3.One(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, collector);
 		if (collector.HadHit())
-			ioCollector.AddHit(collector.mHit);
+			ioCollector.AddHit(collector.Hit);
 	}
 
 	private static void CollideBodyVsBodyPerLeaf(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
@@ -694,8 +694,8 @@ public class SensorTests
 	{
 		// Create pyramid with flat top
 		MeshShapeSettings pyramid = new();
-		pyramid.mTriangleVertices = [new Float3(1, 0, 1), new Float3(1, 0, -1), new Float3(-1, 0, -1), new Float3(-1, 0, 1), new Float3(0.1f, 1, 0.1f), new Float3(0.1f, 1, -0.1f), new Float3(-0.1f, 1, -0.1f), new Float3(-0.1f, 1, 0.1f)];
-		pyramid.mIndexedTriangles = [new IndexedTriangle(0, 1, 4), new IndexedTriangle(4, 1, 5), new IndexedTriangle(1, 2, 5), new IndexedTriangle(2, 6, 5), new IndexedTriangle(2, 3, 6), new IndexedTriangle(3, 7, 6), new IndexedTriangle(3, 0, 7), new IndexedTriangle(0, 4, 7), new IndexedTriangle(4, 5, 6), new IndexedTriangle(4, 6, 7)];
+		pyramid.TriangleVertices = [new Float3(1, 0, 1), new Float3(1, 0, -1), new Float3(-1, 0, -1), new Float3(-1, 0, 1), new Float3(0.1f, 1, 0.1f), new Float3(0.1f, 1, -0.1f), new Float3(-0.1f, 1, -0.1f), new Float3(-0.1f, 1, 0.1f)];
+		pyramid.IndexedTriangles = [new IndexedTriangle(0, 1, 4), new IndexedTriangle(4, 1, 5), new IndexedTriangle(1, 2, 5), new IndexedTriangle(2, 6, 5), new IndexedTriangle(2, 3, 6), new IndexedTriangle(3, 7, 6), new IndexedTriangle(3, 0, 7), new IndexedTriangle(0, 4, 7), new IndexedTriangle(4, 5, 6), new IndexedTriangle(4, 6, 7)];
 
 		// Create floor of many pyramids
 		StaticCompoundShapeSettings compound = new();
@@ -717,9 +717,9 @@ public class SensorTests
 			// A kinematic sensor that also detects static bodies
 			// Note that the size has been picked so that it is slightly smaller than 11 x 11 pyramids and incorporates all triangles in those pyramids
 			BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(10.99f)), new RVec3(0, 5, 0), Quat.Identity(), MotionType.Kinematic, Layers.MOVING); // Put in a layer that collides with static
-			sensorSettings.mIsSensor = true;
-			sensorSettings.mCollideKinematicVsNonDynamic = true;
-			sensorSettings.mUseManifoldReduction = false;
+			sensorSettings.IsSensor = true;
+			sensorSettings.CollideKinematicVsNonDynamic = true;
+			sensorSettings.UseManifoldReduction = false;
 			BodyID sensorId = c.GetBodyInterface().CreateAndAddBody(sensorSettings, Activation.Activate);
 
 			// Select the body vs body collision function
@@ -746,7 +746,7 @@ public class SensorTests
 			for (nuint i = 0; i < listener.GetEntryCount(); ++i)
 			{
 				LoggingContactListener.LogEntry entry = listener.GetEntry(i);
-				if (entry.mType == LoggingContactListener.EType.Add && entry.mBody1 == floorId && entry.mBody2 == sensorId)
+				if (entry.Type == LoggingContactListener.EType.Add && entry.Body1 == floorId && entry.Body2 == sensorId)
 					++count;
 			}
 
@@ -755,7 +755,7 @@ public class SensorTests
 			{
 			case 0:
 				// All hits
-				CHECK(count == (nuint)(11 * 11 * pyramid.mIndexedTriangles.Count));
+				CHECK(count == (nuint)(11 * 11 * pyramid.IndexedTriangles.Count));
 				break;
 
 			case 1:

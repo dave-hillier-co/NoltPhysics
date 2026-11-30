@@ -8,8 +8,8 @@ public class SubShapeIDTest
 {
 	public struct SSPair
 	{
-		public uint mValue;
-		public uint mNumBits;
+		public uint Value;
+		public uint NumBits;
 	}
 
 	// using SSPairs = Array<SSPair>;  (written as List<SSPair> at every use)
@@ -22,8 +22,8 @@ public class SubShapeIDTest
 		int totalBits = 0;
 		foreach (SSPair p in pairs)
 		{
-			creator = creator.PushID(p.mValue, p.mNumBits);
-			totalBits += (int)p.mNumBits;
+			creator = creator.PushID(p.Value, p.NumBits);
+			totalBits += (int)p.NumBits;
 		}
 		CHECK(creator.GetNumBitsWritten() == totalBits);
 
@@ -36,10 +36,10 @@ public class SubShapeIDTest
 
 			// Pop the part
 			SubShapeID remainder;
-			uint value = id.PopID(p.mNumBits, out remainder);
+			uint value = id.PopID(p.NumBits, out remainder);
 
 			// Check value
-			CHECK(value == p.mValue);
+			CHECK(value == p.Value);
 
 			// Continue with the remainder
 			id = remainder;
@@ -52,24 +52,24 @@ public class SubShapeIDTest
 	public void SubShapeIDTest_2()
 	{
 		// Test storing some values
-		TestPushPop([ new SSPair { mValue = 0b110101010, mNumBits = 9 }, new SSPair { mValue = 0b0101010101, mNumBits = 10 }, new SSPair { mValue = 0b10110101010, mNumBits = 11 } ]);
+		TestPushPop([ new SSPair { Value = 0b110101010, NumBits = 9 }, new SSPair { Value = 0b0101010101, NumBits = 10 }, new SSPair { Value = 0b10110101010, NumBits = 11 } ]);
 
 		// Test storing some values with a different pattern
-		TestPushPop([ new SSPair { mValue = 0b001010101, mNumBits = 9 }, new SSPair { mValue = 0b1010101010, mNumBits = 10 }, new SSPair { mValue = 0b01001010101, mNumBits = 11 } ]);
+		TestPushPop([ new SSPair { Value = 0b001010101, NumBits = 9 }, new SSPair { Value = 0b1010101010, NumBits = 10 }, new SSPair { Value = 0b01001010101, NumBits = 11 } ]);
 
 		// Test storing up to 32 bits
-		TestPushPop([ new SSPair { mValue = 0b10, mNumBits = 2 }, new SSPair { mValue = 0b1110101010, mNumBits = 10 }, new SSPair { mValue = 0b0101010101, mNumBits = 10 }, new SSPair { mValue = 0b1010101010, mNumBits = 10 } ]);
+		TestPushPop([ new SSPair { Value = 0b10, NumBits = 2 }, new SSPair { Value = 0b1110101010, NumBits = 10 }, new SSPair { Value = 0b0101010101, NumBits = 10 }, new SSPair { Value = 0b1010101010, NumBits = 10 } ]);
 
 		// Test storing up to 32 bits with a different pattern
-		TestPushPop([ new SSPair { mValue = 0b0001010101, mNumBits = 10 }, new SSPair { mValue = 0b1010101010, mNumBits = 10 }, new SSPair { mValue = 0b0101010101, mNumBits = 10 }, new SSPair { mValue = 0b01, mNumBits = 2 } ]);
+		TestPushPop([ new SSPair { Value = 0b0001010101, NumBits = 10 }, new SSPair { Value = 0b1010101010, NumBits = 10 }, new SSPair { Value = 0b0101010101, NumBits = 10 }, new SSPair { Value = 0b01, NumBits = 2 } ]);
 
 		// Test storing 0 bits
-		TestPushPop([ new SSPair { mValue = 0b10, mNumBits = 2 }, new SSPair { mValue = 0b1110101010, mNumBits = 10 }, new SSPair { mValue = 0, mNumBits = 0 }, new SSPair { mValue = 0b0101010101, mNumBits = 10 }, new SSPair { mValue = 0, mNumBits = 0 }, new SSPair { mValue = 0b1010101010, mNumBits = 10 } ]);
+		TestPushPop([ new SSPair { Value = 0b10, NumBits = 2 }, new SSPair { Value = 0b1110101010, NumBits = 10 }, new SSPair { Value = 0, NumBits = 0 }, new SSPair { Value = 0b0101010101, NumBits = 10 }, new SSPair { Value = 0, NumBits = 0 }, new SSPair { Value = 0b1010101010, NumBits = 10 } ]);
 
 		// Test 32 bits at once
-		TestPushPop([ new SSPair { mValue = 0b10101010101010101010101010101010, mNumBits = 32 } ]);
+		TestPushPop([ new SSPair { Value = 0b10101010101010101010101010101010, NumBits = 32 } ]);
 
 		// Test 32 bits at once with a different pattern
-		TestPushPop([ new SSPair { mValue = 0b01010101010101010101010101010101, mNumBits = 32 } ]);
+		TestPushPop([ new SSPair { Value = 0b01010101010101010101010101010101, NumBits = 32 } ]);
 	}
 }

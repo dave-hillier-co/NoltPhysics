@@ -128,13 +128,13 @@ public struct PhysicsLock
 #if JPH_ENABLE_ASSERTS
 	private struct LockData
 	{
-		public uint mLockedMutexes;
-		public PhysicsLockContext mContext;
+		public uint LockedMutexes;
+		public PhysicsLockContext Context;
 
 		public LockData()
 		{
-			mLockedMutexes = 0;
-			mContext = null;
+			LockedMutexes = 0;
+			Context = null;
 		}
 	}
 
@@ -162,23 +162,23 @@ public struct PhysicsLock
 		for (int i = 0; i < sLocks.Length; ++i)
 		{
 			ref LockData l = ref sLocks[i];
-			if (l.mContext == context)
-				return ref l.mLockedMutexes;
+			if (l.Context == context)
+				return ref l.LockedMutexes;
 		}
 
 		// Otherwise we look for an entry that is not in use
 		for (int i = 0; i < sLocks.Length; ++i)
 		{
 			ref LockData l = ref sLocks[i];
-			if (l.mLockedMutexes == 0)
+			if (l.LockedMutexes == 0)
 			{
-				l.mContext = context;
-				return ref l.mLockedMutexes;
+				l.Context = context;
+				return ref l.LockedMutexes;
 			}
 		}
 
 		JPH.Assert(false, "Too many physics systems locked at the same time!");
-		return ref sLocks[0].mLockedMutexes;
+		return ref sLocks[0].LockedMutexes;
 	}
 #endif // !JPH_ENABLE_ASSERTS
 }

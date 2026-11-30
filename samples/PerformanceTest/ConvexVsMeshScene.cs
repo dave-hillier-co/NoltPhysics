@@ -40,27 +40,27 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			{
 				int start = (n + 1) * z + x;
 
-				next[0].mIdx[0] = (uint)start;
-				next[0].mIdx[1] = (uint)(start + n + 1);
-				next[0].mIdx[2] = (uint)(start + 1);
+				next[0].Idx[0] = (uint)start;
+				next[0].Idx[1] = (uint)(start + n + 1);
+				next[0].Idx[2] = (uint)(start + 1);
 				next = next[1..];
 
-				next[0].mIdx[0] = (uint)(start + 1);
-				next[0].mIdx[1] = (uint)(start + n + 1);
-				next[0].mIdx[2] = (uint)(start + n + 2);
+				next[0].Idx[0] = (uint)(start + 1);
+				next[0].Idx[1] = (uint)(start + n + 1);
+				next[0].Idx[2] = (uint)(start + n + 2);
 				next = next[1..];
 			}
 
 		// Create mesh shape settings
 		MeshShapeSettings meshShapeSettings = new(vertices, indices);
-		meshShapeSettings.mMaxTrianglesPerLeaf = 4;
+		meshShapeSettings.MaxTrianglesPerLeaf = 4;
 
 		// Create mesh shape creation settings
-		_meshSettings.mMotionType = MotionType.Static;
+		_meshSettings.MotionType = MotionType.Static;
 		_meshSettings.mObjectLayer = Layers.NON_MOVING;
-		_meshSettings.mPosition = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
-		_meshSettings.mFriction = 0.5f;
-		_meshSettings.mRestitution = 0.6f;
+		_meshSettings.Position = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
+		_meshSettings.Friction = 0.5f;
+		_meshSettings.Restitution = 0.6f;
 		_meshSettings.SetShapeSettings(meshShapeSettings);
 
 		// Create other shapes
@@ -79,8 +79,8 @@ public class ConvexVsMeshScene : PerformanceTestScene
 	{
 		// Reduce the solver iteration count, the scene doesn't have any constraints so we don't need the default amount of iterations
 		PhysicsSettings settings = physicsSystem.GetPhysicsSettings();
-		settings.mNumVelocitySteps = 4;
-		settings.mNumPositionSteps = 1;
+		settings.NumVelocitySteps = 4;
+		settings.NumPositionSteps = 1;
 		physicsSystem.SetPhysicsSettings(settings);
 
 		// Create background
@@ -93,12 +93,12 @@ public class ConvexVsMeshScene : PerformanceTestScene
 				for (int z = -10; z <= 10; ++z)
 				{
 					BodyCreationSettings creationSettings = new();
-					creationSettings.mMotionType = MotionType.Dynamic;
-					creationSettings.mMotionQuality = motionQuality;
+					creationSettings.MotionType = MotionType.Dynamic;
+					creationSettings.MotionQuality = motionQuality;
 					creationSettings.mObjectLayer = Layers.MOVING;
-					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
-					creationSettings.mFriction = 0.5f;
-					creationSettings.mRestitution = 0.6f;
+					creationSettings.Position = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
+					creationSettings.Friction = 0.5f;
+					creationSettings.Restitution = 0.6f;
 					creationSettings.SetShape(_shapes[y]);
 					bi.CreateAndAddBody(creationSettings, Activation.Activate);
 				}

@@ -30,7 +30,7 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public BVec16(Vector128<byte> rhs)
 	{
-		mValue = rhs;
+		Value = rhs;
 	}
 
 	public static implicit operator BVec16(Vector128<byte> v) => new(v);
@@ -43,32 +43,32 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			mValue = Vector128.Create(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15);
+			Value = Vector128.Create(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector64<byte> v1 = Vector64.Create((ulong)b0 | ((ulong)b1 << 8) | ((ulong)b2 << 16) | ((ulong)b3 << 24) | ((ulong)b4 << 32) | ((ulong)b5 << 40) | ((ulong)b6 << 48) | ((ulong)b7 << 56)).AsByte();
 			Vector64<byte> v2 = Vector64.Create((ulong)b8 | ((ulong)b9 << 8) | ((ulong)b10 << 16) | ((ulong)b11 << 24) | ((ulong)b12 << 32) | ((ulong)b13 << 40) | ((ulong)b14 << 48) | ((ulong)b15 << 56)).AsByte();
-			mValue = Vector128.Create(v1, v2);
+			Value = Vector128.Create(v1, v2);
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, b0);
-			mValue = mValue.WithElement(1, b1);
-			mValue = mValue.WithElement(2, b2);
-			mValue = mValue.WithElement(3, b3);
-			mValue = mValue.WithElement(4, b4);
-			mValue = mValue.WithElement(5, b5);
-			mValue = mValue.WithElement(6, b6);
-			mValue = mValue.WithElement(7, b7);
-			mValue = mValue.WithElement(8, b8);
-			mValue = mValue.WithElement(9, b9);
-			mValue = mValue.WithElement(10, b10);
-			mValue = mValue.WithElement(11, b11);
-			mValue = mValue.WithElement(12, b12);
-			mValue = mValue.WithElement(13, b13);
-			mValue = mValue.WithElement(14, b14);
-			mValue = mValue.WithElement(15, b15);
+			Value = Value.WithElement(0, b0);
+			Value = Value.WithElement(1, b1);
+			Value = Value.WithElement(2, b2);
+			Value = Value.WithElement(3, b3);
+			Value = Value.WithElement(4, b4);
+			Value = Value.WithElement(5, b5);
+			Value = Value.WithElement(6, b6);
+			Value = Value.WithElement(7, b7);
+			Value = Value.WithElement(8, b8);
+			Value = Value.WithElement(9, b9);
+			Value = Value.WithElement(10, b10);
+			Value = Value.WithElement(11, b11);
+			Value = Value.WithElement(12, b12);
+			Value = Value.WithElement(13, b13);
+			Value = Value.WithElement(14, b14);
+			Value = Value.WithElement(15, b15);
 		}
 #endif
 	}
@@ -79,8 +79,8 @@ public struct BVec16
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public BVec16(ulong v0, ulong v1)
 	{
-		mValue = mValue.AsUInt64().WithElement(0, v0).AsByte();
-		mValue = mValue.AsUInt64().WithElement(1, v1).AsByte();
+		Value = Value.AsUInt64().WithElement(0, v0).AsByte();
+		Value = Value.AsUInt64().WithElement(1, v1).AsByte();
 	}
 
 	/// <summary>
@@ -171,11 +171,11 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return new BVec16(Sse2.CompareEqual(v1.mValue, v2.mValue));
+			return new BVec16(Sse2.CompareEqual(v1.Value, v2.Value));
 		}
 #elif JPH_USE_NEON
 		{
-			return new BVec16(AdvSimd.CompareEqual(v1.mValue, v2.mValue));
+			return new BVec16(AdvSimd.CompareEqual(v1.Value, v2.Value));
 		}
 #else
 		{
@@ -187,7 +187,7 @@ public struct BVec16
 				r &= 0x8080808080808080UL; // Keep only the highest bit of each byte
 				return r;
 			};
-			return new BVec16(equals(v1.mValue.AsUInt64().GetElement(0), v2.mValue.AsUInt64().GetElement(0)), equals(v1.mValue.AsUInt64().GetElement(1), v2.mValue.AsUInt64().GetElement(1)));
+			return new BVec16(equals(v1.Value.AsUInt64().GetElement(0), v2.Value.AsUInt64().GetElement(0)), equals(v1.Value.AsUInt64().GetElement(1), v2.Value.AsUInt64().GetElement(1)));
 		}
 #endif
 	}
@@ -200,15 +200,15 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return new BVec16(Sse2.Or(v1.mValue, v2.mValue));
+			return new BVec16(Sse2.Or(v1.Value, v2.Value));
 		}
 #elif JPH_USE_NEON
 		{
-			return new BVec16(AdvSimd.Or(v1.mValue, v2.mValue));
+			return new BVec16(AdvSimd.Or(v1.Value, v2.Value));
 		}
 #else
 		{
-			return new BVec16(v1.mValue.AsUInt64().GetElement(0) | v2.mValue.AsUInt64().GetElement(0), v1.mValue.AsUInt64().GetElement(1) | v2.mValue.AsUInt64().GetElement(1));
+			return new BVec16(v1.Value.AsUInt64().GetElement(0) | v2.Value.AsUInt64().GetElement(0), v1.Value.AsUInt64().GetElement(1) | v2.Value.AsUInt64().GetElement(1));
 		}
 #endif
 	}
@@ -221,15 +221,15 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return new BVec16(Sse2.Xor(v1.mValue, v2.mValue));
+			return new BVec16(Sse2.Xor(v1.Value, v2.Value));
 		}
 #elif JPH_USE_NEON
 		{
-			return new BVec16(AdvSimd.Xor(v1.mValue, v2.mValue));
+			return new BVec16(AdvSimd.Xor(v1.Value, v2.Value));
 		}
 #else
 		{
-			return new BVec16(v1.mValue.AsUInt64().GetElement(0) ^ v2.mValue.AsUInt64().GetElement(0), v1.mValue.AsUInt64().GetElement(1) ^ v2.mValue.AsUInt64().GetElement(1));
+			return new BVec16(v1.Value.AsUInt64().GetElement(0) ^ v2.Value.AsUInt64().GetElement(0), v1.Value.AsUInt64().GetElement(1) ^ v2.Value.AsUInt64().GetElement(1));
 		}
 #endif
 	}
@@ -242,15 +242,15 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return new BVec16(Sse2.And(v1.mValue, v2.mValue));
+			return new BVec16(Sse2.And(v1.Value, v2.Value));
 		}
 #elif JPH_USE_NEON
 		{
-			return new BVec16(AdvSimd.And(v1.mValue, v2.mValue));
+			return new BVec16(AdvSimd.And(v1.Value, v2.Value));
 		}
 #else
 		{
-			return new BVec16(v1.mValue.AsUInt64().GetElement(0) & v2.mValue.AsUInt64().GetElement(0), v1.mValue.AsUInt64().GetElement(1) & v2.mValue.AsUInt64().GetElement(1));
+			return new BVec16(v1.Value.AsUInt64().GetElement(0) & v2.Value.AsUInt64().GetElement(0), v1.Value.AsUInt64().GetElement(1) & v2.Value.AsUInt64().GetElement(1));
 		}
 #endif
 	}
@@ -267,11 +267,11 @@ public struct BVec16
 		}
 #elif JPH_USE_NEON
 		{
-			return new BVec16(AdvSimd.Not(v1.mValue));
+			return new BVec16(AdvSimd.Not(v1.Value));
 		}
 #else
 		{
-			return new BVec16(~v1.mValue.AsUInt64().GetElement(0), ~v1.mValue.AsUInt64().GetElement(1));
+			return new BVec16(~v1.Value.AsUInt64().GetElement(0), ~v1.Value.AsUInt64().GetElement(1));
 		}
 #endif
 	}
@@ -282,9 +282,9 @@ public struct BVec16
 	public byte this[uint coordinate]
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		readonly get { JPH.Assert(coordinate < 16); return mValue.GetElement((int)coordinate); }
+		readonly get { JPH.Assert(coordinate < 16); return Value.GetElement((int)coordinate); }
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		set { JPH.Assert(coordinate < 16); mValue = mValue.WithElement((int)coordinate, value); }
+		set { JPH.Assert(coordinate < 16); Value = Value.WithElement((int)coordinate, value); }
 	}
 
 	/// <summary>
@@ -295,11 +295,11 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return Sse2.MoveMask(mValue) != 0;
+			return Sse2.MoveMask(Value) != 0;
 		}
 #else
 		{
-			return ((mValue.AsUInt64().GetElement(0) | mValue.AsUInt64().GetElement(1)) & 0x8080808080808080UL) != 0;
+			return ((Value.AsUInt64().GetElement(0) | Value.AsUInt64().GetElement(1)) & 0x8080808080808080UL) != 0;
 		}
 #endif
 	}
@@ -312,11 +312,11 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return Sse2.MoveMask(mValue) == 0b1111111111111111;
+			return Sse2.MoveMask(Value) == 0b1111111111111111;
 		}
 #else
 		{
-			return ((mValue.AsUInt64().GetElement(0) & mValue.AsUInt64().GetElement(1)) & 0x8080808080808080UL) == 0x8080808080808080UL;
+			return ((Value.AsUInt64().GetElement(0) & Value.AsUInt64().GetElement(1)) & 0x8080808080808080UL) == 0x8080808080808080UL;
 		}
 #endif
 	}
@@ -329,13 +329,13 @@ public struct BVec16
 	{
 #if JPH_USE_SSE
 		{
-			return Sse2.MoveMask(mValue);
+			return Sse2.MoveMask(Value);
 		}
 #else
 		{
 			int result = 0;
 			for (int i = 0; i < 16; ++i)
-				result |= (int)(mValue.GetElement(i) >> 7) << i;
+				result |= (int)(Value.GetElement(i) >> 7) << i;
 			return result;
 		}
 #endif
@@ -355,7 +355,7 @@ public struct BVec16
 	}
 
 	// Union of mValue, mU8[16] and mU64[2]: stored as mValue, mU8[i] and mU64[i] are accessed through it
-	public Vector128<byte> mValue;
+	public Vector128<byte> Value;
 }
 
 // static_assert(std::is_trivially_default_constructible<BVec16>() && std::is_trivially_copyable<BVec16>(), "Is supposed to be a trivial type!");

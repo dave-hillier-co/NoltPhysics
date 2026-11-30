@@ -15,23 +15,23 @@ public sealed class EmptyShapeSettings : ShapeSettings
 
 	public EmptyShapeSettings(Vec3 centerOfMass)
 	{
-		mCenterOfMass = centerOfMass;
+		CenterOfMass = centerOfMass;
 	}
 
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
-			Shape shape = new EmptyShape(this, ref mCachedResult);
+			Shape shape = new EmptyShape(this, ref CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
 	/// <summary>
 	/// Determines the center of mass for this shape
 	/// </summary>
-	[Serialize(0)]
-	public Vec3 mCenterOfMass = Vec3.Zero();
+	[Serialize(0, "mCenterOfMass")]
+	public Vec3 CenterOfMass = Vec3.Zero();
 }
 
 /// <summary>
@@ -58,7 +58,7 @@ public sealed class EmptyShape : Shape
 
 	public EmptyShape(EmptyShapeSettings settings, ref Result<Shape> result) : base(ShapeType.Empty, ShapeSubType.Empty, settings, out result)
 	{
-		_centerOfMass = settings.mCenterOfMass;
+		_centerOfMass = settings.CenterOfMass;
 		result.Set(this);
 	}
 
@@ -74,8 +74,8 @@ public sealed class EmptyShape : Shape
 	public override MassProperties GetMassProperties()
 	{
 		MassProperties massProperties = new();
-		massProperties.mMass = 1.0f;
-		massProperties.mInertia = Mat44.Identity();
+		massProperties.Mass = 1.0f;
+		massProperties.Inertia = Mat44.Identity();
 		return massProperties;
 	}
 
@@ -135,8 +135,8 @@ public sealed class EmptyShape : Shape
 	public static unsafe void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Empty);
-		f.mConstruct = () => new EmptyShape();
-		f.mColor = Color.Black;
+		f.Construct = () => new EmptyShape();
+		f.Color = Color.Black;
 
 		static void CollideEmpty(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
 		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }

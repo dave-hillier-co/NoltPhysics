@@ -18,11 +18,11 @@ namespace Nolt;
 /// </summary>
 public abstract class JobSystemManaged : JobSystemWithBarrier
 {
-	protected readonly ConcurrentQueue<Job> mReadyJobs = new();
-	protected readonly object mLifecycleLock = new();
-	protected bool mStopping;
-	protected bool mDisposed;
-	protected int mNumWorkers;
+	protected readonly ConcurrentQueue<Job> ReadyJobs = new();
+	protected readonly object LifecycleLock = new();
+	protected bool Stopping;
+	protected bool Disposed;
+	protected int NumWorkers;
 	private System.Threading.SemaphoreSlim _executionSlots;
 	private bool _initialized;
 
@@ -45,12 +45,12 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	{
 		if (numThreads < -1)
 			throw new ArgumentOutOfRangeException(nameof(numThreads));
-		mNumWorkers = numThreads < 0 ? Math.Max(0, Environment.ProcessorCount - 1) : numThreads;
+		NumWorkers = numThreads < 0 ? Math.Max(0, Environment.ProcessorCount - 1) : numThreads;
 		_executionSlots?.Dispose();
-		_executionSlots = new System.Threading.SemaphoreSlim(checked(mNumWorkers + 1));
+		_executionSlots = new System.Threading.SemaphoreSlim(checked(NumWorkers + 1));
 	}
 
-	public override int GetMaxConcurrency() => mNumWorkers + 1;
+	public override int GetMaxConcurrency() => NumWorkers + 1;
 
 	private void CheckAcceptingWork()
 	{
@@ -58,20 +58,20 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 			throw new InvalidOperationException("The job system is not initialized.");
 		// Existing jobs can finish their dependency graph during shutdown. External producers must
 		// be stopped before disposal; reject them once shutdown has begun.
-		ObjectDisposedException.ThrowIf(mDisposed || (mStopping && t_executingSystem != this), this);
+		ObjectDisposedException.ThrowIf(Disposed || (Stopping && t_executingSystem != this), this);
 	}
 
 	public override JobHandle CreateJob(string name, Color color, Action jobFunction, uint numDependencies = 0)
 	{
 		ArgumentNullException.ThrowIfNull(jobFunction);
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
 			CheckAcceptingWork();
 			Job job = new(name, color, this, jobFunction, numDependencies);
 			JobHandle handle = new(job);
-			if (numDependencies == 0 && mNumWorkers != 0)
+			if (numDependencies == 0 && NumWorkers != 0)
 			{
-				mReadyJobs.Enqueue(job);
+				ReadyJobs.Enqueue(job);
 				OnJobsQueued(1);
 			}
 			return handle;
@@ -81,42 +81,42 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	public override void CreateJobs(string name, Color color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0)
 	{
 		ArgumentNullException.ThrowIfNull(jobFunction);
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
 			CheckAcceptingWork();
 			for (int i = 0; i < jobs.Length; ++i)
 			{
 				Job job = new(name, color, this, jobFunction, numDependencies);
 				jobs[i] = new JobHandle(job);
-				if (numDependencies == 0 && mNumWorkers != 0)
-					mReadyJobs.Enqueue(job);
+				if (numDependencies == 0 && NumWorkers != 0)
+					ReadyJobs.Enqueue(job);
 			}
-			if (numDependencies == 0 && mNumWorkers != 0 && jobs.Length != 0)
+			if (numDependencies == 0 && NumWorkers != 0 && jobs.Length != 0)
 				OnJobsQueued(jobs.Length);
 		}
 	}
 
 	protected override void QueueJob(Job job)
 	{
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
 			CheckAcceptingWork();
-			if (mNumWorkers == 0)
+			if (NumWorkers == 0)
 				return;
-			mReadyJobs.Enqueue(job);
+			ReadyJobs.Enqueue(job);
 			OnJobsQueued(1);
 		}
 	}
 
 	protected override void QueueJobs(Span<Job> jobs)
 	{
-		lock (mLifecycleLock)
+		lock (LifecycleLock)
 		{
 			CheckAcceptingWork();
-			if (mNumWorkers == 0)
+			if (NumWorkers == 0)
 				return;
 			foreach (Job job in jobs)
-				mReadyJobs.Enqueue(job);
+				ReadyJobs.Enqueue(job);
 			if (jobs.Length != 0)
 				OnJobsQueued(jobs.Length);
 		}
@@ -147,7 +147,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 
 	protected void DrainReadyJobs()
 	{
-		while (mReadyJobs.TryDequeue(out Job job))
+		while (ReadyJobs.TryDequeue(out Job job))
 			job.Execute();
 	}
 

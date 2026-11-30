@@ -56,33 +56,33 @@ public struct MotorSettings
 
 	public MotorSettings(SpringMode mode, float frequency, float damping)
 	{
-		mSpringSettings = new SpringSettings(mode, frequency, damping);
+		SpringSettings = new SpringSettings(mode, frequency, damping);
 		JPH.Assert(IsValid());
 	}
 
 	public MotorSettings(float frequency, float damping)
 	{
-		mSpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
+		SpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
 		JPH.Assert(IsValid());
 	}
 
 	public MotorSettings(SpringMode mode, float frequency, float damping, float forceLimit, float torqueLimit)
 	{
-		mSpringSettings = new SpringSettings(mode, frequency, damping);
-		mMinForceLimit = -forceLimit;
-		mMaxForceLimit = forceLimit;
-		mMinTorqueLimit = -torqueLimit;
-		mMaxTorqueLimit = torqueLimit;
+		SpringSettings = new SpringSettings(mode, frequency, damping);
+		MinForceLimit = -forceLimit;
+		MaxForceLimit = forceLimit;
+		MinTorqueLimit = -torqueLimit;
+		MaxTorqueLimit = torqueLimit;
 		JPH.Assert(IsValid());
 	}
 
 	public MotorSettings(float frequency, float damping, float forceLimit, float torqueLimit)
 	{
-		mSpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
-		mMinForceLimit = -forceLimit;
-		mMaxForceLimit = forceLimit;
-		mMinTorqueLimit = -torqueLimit;
-		mMaxTorqueLimit = torqueLimit;
+		SpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
+		MinForceLimit = -forceLimit;
+		MaxForceLimit = forceLimit;
+		MinTorqueLimit = -torqueLimit;
+		MaxTorqueLimit = torqueLimit;
 		JPH.Assert(IsValid());
 	}
 
@@ -92,8 +92,8 @@ public struct MotorSettings
 	public void SetForceLimits(float min, float max)
 	{
 		JPH.Assert(min <= max);
-		mMinForceLimit = min;
-		mMaxForceLimit = max;
+		MinForceLimit = min;
+		MaxForceLimit = max;
 	}
 
 	/// <summary>
@@ -102,8 +102,8 @@ public struct MotorSettings
 	public void SetTorqueLimits(float min, float max)
 	{
 		JPH.Assert(min <= max);
-		mMinTorqueLimit = min;
-		mMaxTorqueLimit = max;
+		MinTorqueLimit = min;
+		MaxTorqueLimit = max;
 	}
 
 	/// <summary>
@@ -111,8 +111,8 @@ public struct MotorSettings
 	/// </summary>
 	public void SetForceLimit(float limit)
 	{
-		mMinForceLimit = -limit;
-		mMaxForceLimit = limit;
+		MinForceLimit = -limit;
+		MaxForceLimit = limit;
 	}
 
 	/// <summary>
@@ -120,25 +120,25 @@ public struct MotorSettings
 	/// </summary>
 	public void SetTorqueLimit(float limit)
 	{
-		mMinTorqueLimit = -limit;
-		mMaxTorqueLimit = limit;
+		MinTorqueLimit = -limit;
+		MaxTorqueLimit = limit;
 	}
 
 	/// <summary>
 	/// Check if settings are valid
 	/// </summary>
-	public readonly bool IsValid() => mSpringSettings.mFrequency >= 0.0f && mSpringSettings.mDamping >= 0.0f && mMinForceLimit <= mMaxForceLimit && mMinTorqueLimit <= mMaxTorqueLimit;
+	public readonly bool IsValid() => SpringSettings.Frequency >= 0.0f && SpringSettings.Damping >= 0.0f && MinForceLimit <= MaxForceLimit && MinTorqueLimit <= MaxTorqueLimit;
 
 	/// <summary>
 	/// Saves the contents of the motor settings in binary form to inStream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		mSpringSettings.SaveBinaryState(stream);
-		stream.Write(mMinForceLimit);
-		stream.Write(mMaxForceLimit);
-		stream.Write(mMinTorqueLimit);
-		stream.Write(mMaxTorqueLimit);
+		SpringSettings.SaveBinaryState(stream);
+		stream.Write(MinForceLimit);
+		stream.Write(MaxForceLimit);
+		stream.Write(MinTorqueLimit);
+		stream.Write(MaxTorqueLimit);
 	}
 
 	/// <summary>
@@ -146,11 +146,11 @@ public struct MotorSettings
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		mSpringSettings.RestoreBinaryState(stream);
-		stream.Read(ref mMinForceLimit);
-		stream.Read(ref mMaxForceLimit);
-		stream.Read(ref mMinTorqueLimit);
-		stream.Read(ref mMaxTorqueLimit);
+		SpringSettings.RestoreBinaryState(stream);
+		stream.Read(ref MinForceLimit);
+		stream.Read(ref MaxForceLimit);
+		stream.Read(ref MinTorqueLimit);
+		stream.Read(ref MaxTorqueLimit);
 	}
 
 	// Settings
@@ -158,30 +158,30 @@ public struct MotorSettings
 	/// Settings for the spring that is used to drive to the position target (not used when motor is a velocity motor).
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library
-	[SerializeMember(0, nameof(SpringSettings.mMode), "mSpringMode"), SerializeMember(1, nameof(SpringSettings.mFrequency), "mFrequency"), SerializeMember(2, nameof(SpringSettings.mDamping), "mDamping")]
-	public SpringSettings mSpringSettings = new(SpringMode.FrequencyAndDamping, 2.0f, 1.0f);
+	[SerializeMember(0, nameof(SpringSettings.Mode), "mSpringMode"), SerializeMember(1, nameof(SpringSettings.Frequency), "mFrequency"), SerializeMember(2, nameof(SpringSettings.Damping), "mDamping")]
+	public SpringSettings SpringSettings = new(SpringMode.FrequencyAndDamping, 2.0f, 1.0f);
 
 	/// <summary>
 	/// Minimum force to apply in case of a linear constraint (N). Usually this is -mMaxForceLimit unless you want a motor that can e.g. push but not pull. Not used when motor is an angular motor.
 	/// </summary>
-	[Serialize(3)]
-	public float mMinForceLimit = -FLT_MAX;
+	[Serialize(3, "mMinForceLimit")]
+	public float MinForceLimit = -FLT_MAX;
 
 	/// <summary>
 	/// Maximum force to apply in case of a linear constraint (N). Not used when motor is an angular motor.
 	/// </summary>
-	[Serialize(4)]
-	public float mMaxForceLimit = FLT_MAX;
+	[Serialize(4, "mMaxForceLimit")]
+	public float MaxForceLimit = FLT_MAX;
 
 	/// <summary>
 	/// Minimum torque to apply in case of a angular constraint (N m). Usually this is -mMaxTorqueLimit unless you want a motor that can e.g. push but not pull. Not used when motor is a linear motor.
 	/// </summary>
-	[Serialize(5)]
-	public float mMinTorqueLimit = -FLT_MAX;
+	[Serialize(5, "mMinTorqueLimit")]
+	public float MinTorqueLimit = -FLT_MAX;
 
 	/// <summary>
 	/// Maximum torque to apply in case of a angular constraint (N m). Not used when motor is a linear motor.
 	/// </summary>
-	[Serialize(6)]
-	public float mMaxTorqueLimit = FLT_MAX;
+	[Serialize(6, "mMaxTorqueLimit")]
+	public float MaxTorqueLimit = FLT_MAX;
 }

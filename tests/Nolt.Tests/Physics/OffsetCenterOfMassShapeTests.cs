@@ -23,7 +23,7 @@ public class OffsetCenterOfMassShapeTests
 		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
-		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
+		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.Density;
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseMass(), 1.0f / mass);
 		float inertiaY = mass / 12.0f * (Square(2.0f * halfExtent.GetX()) + Square(2.0f * halfExtent.GetZ())); // See: https://en.wikipedia.org/wiki/List_of_moments_of_inertia
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.Identity())[1, 1], 1.0f / inertiaY);
@@ -59,7 +59,7 @@ public class OffsetCenterOfMassShapeTests
 		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
-		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
+		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.Density;
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseMass(), 1.0f / mass);
 		float inertiaY = mass / 12.0f * (Square(2.0f * halfExtent.GetX()) + Square(2.0f * halfExtent.GetZ())) + mass * Square(comOffset.GetX()); // See: https://en.wikipedia.org/wiki/List_of_moments_of_inertia & https://en.wikipedia.org/wiki/Parallel_axis_theorem
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.Identity())[1, 1], 1.0f / inertiaY);
@@ -94,7 +94,7 @@ public class OffsetCenterOfMassShapeTests
 		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
-		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
+		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.Density;
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseMass(), 1.0f / mass);
 		float inertiaY = mass / 12.0f * (Square(2.0f * halfExtent.GetX()) + Square(2.0f * halfExtent.GetZ())); // See: https://en.wikipedia.org/wiki/List_of_moments_of_inertia
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.Identity())[1, 1], 1.0f / inertiaY);
@@ -132,7 +132,7 @@ public class OffsetCenterOfMassShapeTests
 		Body body = c.CreateBody(com, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.DontActivate);
 
 		// Check mass and inertia calculated correctly
-		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.mDensity;
+		float mass = (8.0f * halfExtent.GetX() * halfExtent.GetY() * halfExtent.GetZ()) * box.Density;
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseMass(), 1.0f / mass);
 		float inertiaY = mass / 12.0f * (Square(2.0f * halfExtent.GetX()) + Square(2.0f * halfExtent.GetZ())) + mass * Square(comOffset.GetX()); // See: https://en.wikipedia.org/wiki/List_of_moments_of_inertia & https://en.wikipedia.org/wiki/Parallel_axis_theorem
 		CHECK_APPROX_EQUAL(body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.Identity())[1, 1], 1.0f / inertiaY);
@@ -168,15 +168,15 @@ public class OffsetCenterOfMassShapeTests
 
 			// Dynamic panel: 0.1 m thick, center of mass moved inCOMOffset away from the box center
 			BodyCreationSettings s = new(new OffsetCenterOfMassShapeSettings(comOffset, new BoxShape(new Vec3(2, TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight, 2))), new RVec3(0, 0.5f, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-			s.mMotionQuality = MotionQuality.LinearCast;
-			s.mLinearVelocity = new Vec3(0, -60, 0); // 1 m per step
+			s.MotionQuality = MotionQuality.LinearCast;
+			s.LinearVelocity = new Vec3(0, -60, 0); // 1 m per step
 			BodyID panelId = c.GetBodyInterface().CreateAndAddBody(s, Activation.Activate);
 
 			c.SimulateSingleStep();
 
 			// Check that the panel is resting on the floor and not below it (which would indicate that CCD failed)
 			RVec3 position = c.GetBodyInterface().GetPosition(panelId);
-			RVec3 expectedPosition = new(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.GetSystem().GetPhysicsSettings().mLinearCastMaxPenetration), 0);
+			RVec3 expectedPosition = new(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.GetSystem().GetPhysicsSettings().LinearCastMaxPenetration), 0);
 			CHECK_APPROX_EQUAL(position, expectedPosition);
 		}
 	}

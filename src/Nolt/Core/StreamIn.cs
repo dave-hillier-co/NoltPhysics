@@ -113,10 +113,10 @@ public abstract class StreamIn
 	{
 		// ReadBytes(&outVec, 3 * sizeof(float));
 		Span<float> lanes = stackalloc float[4];
-		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
+		vec.Value.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
-		vec.mValue = Vector128.Create<float>(lanes);
-		vec = Vec3.FixW(vec.mValue);
+		vec.Value = Vector128.Create<float>(lanes);
+		vec = Vec3.FixW(vec.Value);
 	}
 
 	/// <summary>
@@ -126,10 +126,10 @@ public abstract class StreamIn
 	{
 		// ReadBytes(&outVec, 3 * sizeof(double));
 		Span<double> lanes = stackalloc double[4];
-		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
+		vec.Value.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
-		vec.mValue = Vector256.Create<double>(lanes);
-		vec = DVec3.FixW(vec.mValue);
+		vec.Value = Vector256.Create<double>(lanes);
+		vec = DVec3.FixW(vec.Value);
 	}
 
 	/// <summary>

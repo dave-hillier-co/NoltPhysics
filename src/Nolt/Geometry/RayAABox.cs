@@ -20,21 +20,21 @@ public struct RayInvDirection
 	public void Set(Vec3 direction)
 	{
 		// if (abs(inDirection) <= Epsilon) the ray is nearly parallel to the slab.
-		mIsParallel = Vec3.LessOrEqual(direction.Abs(), Vec3.Replicate(1.0e-20f));
+		IsParallel = Vec3.LessOrEqual(direction.Abs(), Vec3.Replicate(1.0e-20f));
 
 		// Calculate 1 / direction while avoiding division by zero
-		mInvDirection = Vec3.Select(direction, Vec3.One(), mIsParallel).Reciprocal();
+		InvDirection = Vec3.Select(direction, Vec3.One(), IsParallel).Reciprocal();
 	}
 
 	/// <summary>
 	/// 1 / ray direction
 	/// </summary>
-	public Vec3 mInvDirection;
+	public Vec3 InvDirection;
 
 	/// <summary>
 	/// for each component if it is parallel to the coordinate axis
 	/// </summary>
-	public UVec4 mIsParallel;
+	public UVec4 IsParallel;
 }
 
 public static partial class JPH
@@ -51,13 +51,13 @@ public static partial class JPH
 		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
-		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
-		Vec3 t2 = (boundsMax - origin) * invDirection.mInvDirection;
+		Vec3 t1 = (boundsMin - origin) * invDirection.InvDirection;
+		Vec3 t2 = (boundsMax - origin) * invDirection.InvDirection;
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.IsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.IsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
 		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
@@ -75,7 +75,7 @@ public static partial class JPH
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return FLT_MAX; else return t_min;
 		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
-		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.IsParallel, noParallelOverlap));
 		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatY());
 		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatZ());
 		return Vec3.Select(tMin, fltMax, noIntersection).GetX();
@@ -98,14 +98,14 @@ public static partial class JPH
 		Vec4 originz = origin.SplatZ();
 
 		// Parallel
-		UVec4 parallelx = invDirection.mIsParallel.SplatX();
-		UVec4 parallely = invDirection.mIsParallel.SplatY();
-		UVec4 parallelz = invDirection.mIsParallel.SplatZ();
+		UVec4 parallelx = invDirection.IsParallel.SplatX();
+		UVec4 parallely = invDirection.IsParallel.SplatY();
+		UVec4 parallelz = invDirection.IsParallel.SplatZ();
 
 		// Inverse direction
-		Vec4 invdirx = invDirection.mInvDirection.SplatX();
-		Vec4 invdiry = invDirection.mInvDirection.SplatY();
-		Vec4 invdirz = invDirection.mInvDirection.SplatZ();
+		Vec4 invdirx = invDirection.InvDirection.SplatX();
+		Vec4 invdiry = invDirection.InvDirection.SplatY();
+		Vec4 invdirz = invDirection.InvDirection.SplatZ();
 
 		// Test against all three axes simultaneously.
 		Vec4 t1x = (boundsMinX - originx) * invdirx;
@@ -160,13 +160,13 @@ public static partial class JPH
 		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
-		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
-		Vec3 t2 = (boundsMax - origin) * invDirection.mInvDirection;
+		Vec3 t1 = (boundsMin - origin) * invDirection.InvDirection;
+		Vec3 t2 = (boundsMax - origin) * invDirection.InvDirection;
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.IsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.IsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
 		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
@@ -184,7 +184,7 @@ public static partial class JPH
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return FLT_MAX; else return t_min;
 		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
-		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.IsParallel, noParallelOverlap));
 		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatY());
 		noIntersection = UVec4.Or(noIntersection, noIntersection.SplatZ());
 		min = Vec3.Select(tMin, fltMax, noIntersection).GetX();
@@ -202,13 +202,13 @@ public static partial class JPH
 		Vec3 fltMax = Vec3.Replicate(FLT_MAX);
 
 		// Test against all three axes simultaneously.
-		Vec3 t1 = (boundsMin - origin) * invDirection.mInvDirection;
-		Vec3 t2 = (boundsMax - origin) * invDirection.mInvDirection;
+		Vec3 t1 = (boundsMin - origin) * invDirection.InvDirection;
+		Vec3 t2 = (boundsMax - origin) * invDirection.InvDirection;
 
 		// Compute the max of min(t1,t2) and the min of max(t1,t2) ensuring we don't
 		// use the results from any directions parallel to the slab.
-		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.mIsParallel);
-		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.mIsParallel);
+		Vec3 tMin = Vec3.Select(Vec3.Min(t1, t2), fltMin, invDirection.IsParallel);
+		Vec3 tMax = Vec3.Select(Vec3.Max(t1, t2), fltMax, invDirection.IsParallel);
 
 		// t_min.xyz = maximum(t_min.x, t_min.y, t_min.z);
 		tMin = Vec3.Max(tMin, tMin.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X));
@@ -229,7 +229,7 @@ public static partial class JPH
 
 		// if (inInvDirection.mIsParallel && !(Min <= inOrigin && inOrigin <= Max)) return false; else return true;
 		UVec4 noParallelOverlap = UVec4.Or(Vec3.Less(origin, boundsMin), Vec3.Greater(origin, boundsMax));
-		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.mIsParallel, noParallelOverlap));
+		noIntersection = UVec4.Or(noIntersection, UVec4.And(invDirection.IsParallel, noParallelOverlap));
 
 		return !noIntersection.TestAnyXYZTrue();
 	}

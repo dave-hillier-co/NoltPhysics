@@ -81,12 +81,12 @@ public class ConvexHullBuilder2D : IDisposable
 		Edge e1 = new(idx1);
 		Edge e2 = new(idx2);
 		Edge e3 = new(idx3);
-		e1.mNextEdge = e2;
-		e1.mPrevEdge = e3;
-		e2.mNextEdge = e3;
-		e2.mPrevEdge = e1;
-		e3.mNextEdge = e1;
-		e3.mPrevEdge = e2;
+		e1.NextEdge = e2;
+		e1.PrevEdge = e3;
+		e2.NextEdge = e3;
+		e2.PrevEdge = e1;
+		e3.NextEdge = e1;
+		e3.PrevEdge = e2;
 		_firstEdge = e1;
 		_numEdges = 3;
 
@@ -118,12 +118,12 @@ public class ConvexHullBuilder2D : IDisposable
 			Edge? edge = _firstEdge;
 			do
 			{
-				if (edge.mFurthestPointDistanceSq > furthestDistSq)
+				if (edge.FurthestPointDistanceSq > furthestDistSq)
 				{
-					furthestDistSq = edge.mFurthestPointDistanceSq;
+					furthestDistSq = edge.FurthestPointDistanceSq;
 					edgeWithFurthestPoint = edge;
 				}
-				edge = edge.mNextEdge;
+				edge = edge.NextEdge;
 			} while (edge != _firstEdge);
 
 			// If there is none closer than our tolerance value, we're done
@@ -131,15 +131,15 @@ public class ConvexHullBuilder2D : IDisposable
 				break;
 
 			// Take the furthest point
-			int furthestPointIdx = edgeWithFurthestPoint.mConflictList[^1];
-			edgeWithFurthestPoint.mConflictList.RemoveAt(edgeWithFurthestPoint.mConflictList.Count - 1);
+			int furthestPointIdx = edgeWithFurthestPoint.ConflictList[^1];
+			edgeWithFurthestPoint.ConflictList.RemoveAt(edgeWithFurthestPoint.ConflictList.Count - 1);
 			Vec3 furthestPoint = _positions[furthestPointIdx];
 
 			// Find the horizon of edges that need to be removed
 			Edge firstEdge = edgeWithFurthestPoint;
 			do
 			{
-				Edge prev = firstEdge.mPrevEdge;
+				Edge prev = firstEdge.PrevEdge;
 				if (!prev.IsFacing(furthestPoint))
 					break;
 				firstEdge = prev;
@@ -148,21 +148,21 @@ public class ConvexHullBuilder2D : IDisposable
 			Edge lastEdge = edgeWithFurthestPoint;
 			do
 			{
-				Edge next = lastEdge.mNextEdge;
+				Edge next = lastEdge.NextEdge;
 				if (!next.IsFacing(furthestPoint))
 					break;
 				lastEdge = next;
 			} while (lastEdge != edgeWithFurthestPoint);
 
 			// Create new edges
-			e1 = new Edge(firstEdge.mStartIdx);
+			e1 = new Edge(firstEdge.StartIdx);
 			e2 = new Edge(furthestPointIdx);
-			e1.mNextEdge = e2;
-			e1.mPrevEdge = firstEdge.mPrevEdge;
-			e2.mPrevEdge = e1;
-			e2.mNextEdge = lastEdge.mNextEdge;
-			e1.mPrevEdge.mNextEdge = e1;
-			e2.mNextEdge.mPrevEdge = e2;
+			e1.NextEdge = e2;
+			e1.PrevEdge = firstEdge.PrevEdge;
+			e2.PrevEdge = e1;
+			e2.NextEdge = lastEdge.NextEdge;
+			e1.PrevEdge.NextEdge = e1;
+			e2.NextEdge.PrevEdge = e2;
 			_firstEdge = e1; // We could delete mFirstEdge so just update it to the newly created edge
 			_numEdges += 2;
 
@@ -174,10 +174,10 @@ public class ConvexHullBuilder2D : IDisposable
 			// Delete the old edges
 			for (;;)
 			{
-				Edge next = firstEdge.mNextEdge;
+				Edge next = firstEdge.NextEdge;
 
 				// Redistribute points in conflict list
-				foreach (int idx in firstEdge.mConflictList)
+				foreach (int idx in firstEdge.ConflictList)
 					AssignPointToEdge(idx, newEdges);
 
 				// Delete the old edge
@@ -199,8 +199,8 @@ public class ConvexHullBuilder2D : IDisposable
 			Edge edge = _firstEdge;
 			do
 			{
-				outEdges.Add(edge.mStartIdx);
-				edge = edge.mNextEdge;
+				outEdges.Add(edge.StartIdx);
+				edge = edge.NextEdge;
 			} while (edge != _firstEdge);
 		}
 
@@ -215,7 +215,7 @@ public class ConvexHullBuilder2D : IDisposable
 		Edge? edge = _firstEdge;
 		do
 		{
-			Edge next = edge.mNextEdge;
+			Edge next = edge.NextEdge;
 			edge = next;
 		} while (edge != _firstEdge);
 
@@ -239,10 +239,10 @@ public class ConvexHullBuilder2D : IDisposable
 		foreach (Edge edge in edges)
 		{
 			// Determine distance to edge
-			float dot = edge.mNormal.Dot(point - edge.mCenter);
+			float dot = edge.Normal.Dot(point - edge.Center);
 			if (dot > 0.0f)
 			{
-				float distSq = dot * dot / edge.mNormal.LengthSq();
+				float distSq = dot * dot / edge.Normal.LengthSq();
 				if (distSq > bestDistSq)
 				{
 					bestEdge = edge;
@@ -254,16 +254,16 @@ public class ConvexHullBuilder2D : IDisposable
 		// If this point is in front of the edge, add it to the conflict list
 		if (bestEdge != null)
 		{
-			if (bestDistSq > bestEdge.mFurthestPointDistanceSq)
+			if (bestDistSq > bestEdge.FurthestPointDistanceSq)
 			{
 				// This point is further away than any others, update the distance and add point as last point
-				bestEdge.mFurthestPointDistanceSq = bestDistSq;
-				bestEdge.mConflictList.Add(positionIdx);
+				bestEdge.FurthestPointDistanceSq = bestDistSq;
+				bestEdge.ConflictList.Add(positionIdx);
 			}
 			else
 			{
 				// Not the furthest point, add it as the before last point
-				bestEdge.mConflictList.Insert(bestEdge.mConflictList.Count - 1, positionIdx);
+				bestEdge.ConflictList.Insert(bestEdge.ConflictList.Count - 1, positionIdx);
 			}
 		}
 	}
@@ -286,11 +286,11 @@ public class ConvexHullBuilder2D : IDisposable
 		do
 		{
 			// Validate connectivity
-			JPH.Assert(edge.mNextEdge.mPrevEdge == edge);
-			JPH.Assert(edge.mPrevEdge.mNextEdge == edge);
+			JPH.Assert(edge.NextEdge.PrevEdge == edge);
+			JPH.Assert(edge.PrevEdge.NextEdge == edge);
 
 			++count;
-			edge = edge.mNextEdge;
+			edge = edge.NextEdge;
 		} while (edge != _firstEdge);
 
 		// Validate that count matches
@@ -310,7 +310,7 @@ public class ConvexHullBuilder2D : IDisposable
 		/// </summary>
 		public Edge(int startIdx)
 		{
-			mStartIdx = startIdx;
+			StartIdx = startIdx;
 		}
 
 		/// <summary>
@@ -318,11 +318,11 @@ public class ConvexHullBuilder2D : IDisposable
 		/// </summary>
 		public void CalculateNormalAndCenter(ReadOnlySpan<Vec3> positions)
 		{
-			Vec3 p1 = positions[mStartIdx];
-			Vec3 p2 = positions[mNextEdge.mStartIdx];
+			Vec3 p1 = positions[StartIdx];
+			Vec3 p2 = positions[NextEdge.StartIdx];
 
 			// Center of edge
-			mCenter = 0.5f * (p1 + p2);
+			Center = 0.5f * (p1 + p2);
 
 			// Create outward pointing normal.
 			// We have two choices for the normal (which satisfies normal . edge = 0):
@@ -330,48 +330,48 @@ public class ConvexHullBuilder2D : IDisposable
 			// normal2 = (edge.y, -edge.x, 0)
 			// We want (normal x edge).z > 0 so that the normal points out of the polygon. Only normal2 satisfies this condition.
 			Vec3 edge = p2 - p1;
-			mNormal = new Vec3(edge.GetY(), -edge.GetX(), 0);
+			Normal = new Vec3(edge.GetY(), -edge.GetX(), 0);
 		}
 
 		/// <summary>
 		/// Check if this edge is facing inPosition
 		/// </summary>
-		public bool IsFacing(Vec3 position) => mNormal.Dot(position - mCenter) > 0.0f;
+		public bool IsFacing(Vec3 position) => Normal.Dot(position - Center) > 0.0f;
 
 		/// <summary>
 		/// Normal of the edge (not normalized)
 		/// </summary>
-		public Vec3 mNormal;
+		public Vec3 Normal;
 
 		/// <summary>
 		/// Center of the edge
 		/// </summary>
-		public Vec3 mCenter;
+		public Vec3 Center;
 
 		/// <summary>
 		/// Positions associated with this edge (that are closest to this edge). Last entry is the one furthest away from the edge, remainder is unsorted.
 		/// </summary>
-		public List<int> mConflictList = new();
+		public List<int> ConflictList = new();
 
 		/// <summary>
 		/// Previous edge in circular list
 		/// </summary>
-		public Edge? mPrevEdge = null;
+		public Edge? PrevEdge = null;
 
 		/// <summary>
 		/// Next edge in circular list
 		/// </summary>
-		public Edge? mNextEdge = null;
+		public Edge? NextEdge = null;
 
 		/// <summary>
 		/// Position index of start of this edge
 		/// </summary>
-		public int mStartIdx;
+		public int StartIdx;
 
 		/// <summary>
 		/// Squared distance of furthest point from the conflict list to the edge
 		/// </summary>
-		public float mFurthestPointDistanceSq = 0.0f;
+		public float FurthestPointDistanceSq = 0.0f;
 	}
 
 	/// <summary>

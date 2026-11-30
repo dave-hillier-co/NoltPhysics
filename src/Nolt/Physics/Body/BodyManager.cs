@@ -122,27 +122,27 @@ public class BodyManager : IDisposable
 		public BodyStats() { }
 
 		/// <summary>Total number of bodies in the body manager</summary>
-		public uint mNumBodies = 0;
+		public uint NumBodies = 0;
 		/// <summary>Max allowed number of bodies in the body manager (as configured in Init(...))</summary>
-		public uint mMaxBodies = 0;
+		public uint MaxBodies = 0;
 
 		/// <summary>Number of static bodies</summary>
-		public uint mNumBodiesStatic = 0;
+		public uint NumBodiesStatic = 0;
 
 		/// <summary>Number of dynamic bodies</summary>
-		public uint mNumBodiesDynamic = 0;
+		public uint NumBodiesDynamic = 0;
 		/// <summary>Number of dynamic bodies that are currently active</summary>
-		public uint mNumActiveBodiesDynamic = 0;
+		public uint NumActiveBodiesDynamic = 0;
 
 		/// <summary>Number of kinematic bodies</summary>
-		public uint mNumBodiesKinematic = 0;
+		public uint NumBodiesKinematic = 0;
 		/// <summary>Number of kinematic bodies that are currently active</summary>
-		public uint mNumActiveBodiesKinematic = 0;
+		public uint NumActiveBodiesKinematic = 0;
 
 		/// <summary>Number of soft bodies</summary>
-		public uint mNumSoftBodies = 0;
+		public uint NumSoftBodies = 0;
 		/// <summary>Number of soft bodies that are currently active</summary>
-		public uint mNumActiveSoftBodies = 0;
+		public uint NumActiveSoftBodies = 0;
 	}
 
 	/// <summary>
@@ -157,36 +157,36 @@ public class BodyManager : IDisposable
 			);
 
 		BodyStats stats = new();
-		stats.mNumBodies = _numBodies;
-		stats.mMaxBodies = (uint)_bodiesCapacity;
+		stats.NumBodies = _numBodies;
+		stats.MaxBodies = (uint)_bodiesCapacity;
 
 		foreach (Body body in _bodies)
 			if (IsValidBodyPointer(body))
 			{
 				if (body.IsSoftBody())
 				{
-					stats.mNumSoftBodies++;
+					stats.NumSoftBodies++;
 					if (body.IsActive())
-						stats.mNumActiveSoftBodies++;
+						stats.NumActiveSoftBodies++;
 				}
 				else
 				{
 					switch (body.GetMotionType())
 					{
 					case MotionType.Static:
-						stats.mNumBodiesStatic++;
+						stats.NumBodiesStatic++;
 						break;
 
 					case MotionType.Dynamic:
-						stats.mNumBodiesDynamic++;
+						stats.NumBodiesDynamic++;
 						if (body.IsActive())
-							stats.mNumActiveBodiesDynamic++;
+							stats.NumActiveBodiesDynamic++;
 						break;
 
 					case MotionType.Kinematic:
-						stats.mNumBodiesKinematic++;
+						stats.NumBodiesKinematic++;
 						if (body.IsActive())
-							stats.mNumActiveBodiesKinematic++;
+							stats.NumActiveBodiesKinematic++;
 						break;
 					}
 				}
@@ -206,7 +206,7 @@ public class BodyManager : IDisposable
 		{
 			BodyWithMotionProperties bmp = new();
 			body = bmp;
-			body._motionProperties = bmp.mMotionProperties;
+			body._motionProperties = bmp.MotionProperties;
 		}
 		else
 		{
@@ -225,8 +225,8 @@ public class BodyManager : IDisposable
 	{
 		// Fill in basic properties
 		SoftBodyWithMotionPropertiesAndShape bmp = new();
-		SoftBodyMotionProperties mp = bmp.mMotionProperties;
-		SoftBodyShape shape = bmp.mShape;
+		SoftBodyMotionProperties mp = bmp.MotionProperties;
+		SoftBodyShape shape = bmp.Shape;
 		Body body = bmp;
 		shape._softBodyMotionProperties = mp;
 		body._bodyType = BodyType.SoftBody;
@@ -1060,53 +1060,53 @@ public class BodyManager : IDisposable
 		public DrawSettings() { }
 
 		/// <summary>Draw the GetSupport() function, used for convex collision detection</summary>
-		public bool mDrawGetSupportFunction = false;
+		public bool DrawGetSupportFunction = false;
 		/// <summary>When drawing the support function, also draw which direction mapped to a specific support point</summary>
-		public bool mDrawSupportDirection = false;
+		public bool DrawSupportDirection = false;
 		/// <summary>Draw the faces that were found colliding during collision detection</summary>
-		public bool mDrawGetSupportingFace = false;
+		public bool DrawGetSupportingFace = false;
 		/// <summary>Draw the shapes of all bodies</summary>
-		public bool mDrawShape = true;
+		public bool DrawShape = true;
 		/// <summary>When mDrawShape is true and this is true, the shapes will be drawn in wireframe instead of solid.</summary>
-		public bool mDrawShapeWireframe = false;
+		public bool DrawShapeWireframe = false;
 		/// <summary>Coloring scheme to use for shapes</summary>
-		public ShapeColor mDrawShapeColor = ShapeColor.MotionTypeColor;
+		public ShapeColor DrawShapeColor = ShapeColor.MotionTypeColor;
 		/// <summary>Draw a bounding box per body</summary>
-		public bool mDrawBoundingBox = false;
+		public bool DrawBoundingBox = false;
 		/// <summary>Draw the center of mass for each body</summary>
-		public bool mDrawCenterOfMassTransform = false;
+		public bool DrawCenterOfMassTransform = false;
 		/// <summary>Draw the world transform (which can be different than the center of mass) for each body</summary>
-		public bool mDrawWorldTransform = false;
+		public bool DrawWorldTransform = false;
 		/// <summary>Draw the velocity vector for each body</summary>
-		public bool mDrawVelocity = false;
+		public bool DrawVelocity = false;
 		/// <summary>Draw the mass and inertia (as the box equivalent) for each body</summary>
-		public bool mDrawMassAndInertia = false;
+		public bool DrawMassAndInertia = false;
 		/// <summary>Draw stats regarding the sleeping algorithm of each body</summary>
-		public bool mDrawSleepStats = false;
+		public bool DrawSleepStats = false;
 		/// <summary>Draw the vertices of soft bodies</summary>
-		public bool mDrawSoftBodyVertices = false;
+		public bool DrawSoftBodyVertices = false;
 		/// <summary>Draw the velocities of the vertices of soft bodies</summary>
-		public bool mDrawSoftBodyVertexVelocities = false;
+		public bool DrawSoftBodyVertexVelocities = false;
 		/// <summary>Draw the edge constraints of soft bodies</summary>
-		public bool mDrawSoftBodyEdgeConstraints = false;
+		public bool DrawSoftBodyEdgeConstraints = false;
 		/// <summary>Draw the bend constraints of soft bodies</summary>
-		public bool mDrawSoftBodyBendConstraints = false;
+		public bool DrawSoftBodyBendConstraints = false;
 		/// <summary>Draw the volume constraints of soft bodies</summary>
-		public bool mDrawSoftBodyVolumeConstraints = false;
+		public bool DrawSoftBodyVolumeConstraints = false;
 		/// <summary>Draw the skin constraints of soft bodies</summary>
-		public bool mDrawSoftBodySkinConstraints = false;
+		public bool DrawSoftBodySkinConstraints = false;
 		/// <summary>Draw the LRA constraints of soft bodies</summary>
-		public bool mDrawSoftBodyLRAConstraints = false;
+		public bool DrawSoftBodyLRAConstraints = false;
 		/// <summary>Draw the rods of soft bodies</summary>
-		public bool mDrawSoftBodyRods = false;
+		public bool DrawSoftBodyRods = false;
 		/// <summary>Draw the rod states (orientation and angular velocity) of soft bodies</summary>
-		public bool mDrawSoftBodyRodStates = false;
+		public bool DrawSoftBodyRodStates = false;
 		/// <summary>Draw the rod bend twist constraints of soft bodies</summary>
-		public bool mDrawSoftBodyRodBendTwistConstraints = false;
+		public bool DrawSoftBodyRodBendTwistConstraints = false;
 		/// <summary>Draw the predicted bounds of soft bodies</summary>
-		public bool mDrawSoftBodyPredictedBounds = false;
+		public bool DrawSoftBodyPredictedBounds = false;
 		/// <summary>Coloring scheme to use for soft body constraints</summary>
-		public SoftBodyConstraintColor mDrawSoftBodyConstraintColor = SoftBodyConstraintColor.ConstraintType;
+		public SoftBodyConstraintColor DrawSoftBodyConstraintColor = SoftBodyConstraintColor.ConstraintType;
 	}
 
 	/// <summary>
@@ -1128,7 +1128,7 @@ public class BodyManager : IDisposable
 				if (isSensor)
 					color = Color.Yellow;
 				else
-					switch (drawSettings.mDrawShapeColor)
+					switch (drawSettings.DrawShapeColor)
 					{
 					case ShapeColor.InstanceColor:
 						// Each instance has own color
@@ -1136,7 +1136,7 @@ public class BodyManager : IDisposable
 						break;
 
 					case ShapeColor.ShapeTypeColor:
-						color = ShapeFunctions.Get(body.GetShape().GetSubType()).mColor;
+						color = ShapeFunctions.Get(body.GetShape().GetSubType()).Color;
 						break;
 
 					case ShapeColor.MotionTypeColor:
@@ -1219,38 +1219,38 @@ public class BodyManager : IDisposable
 					}
 
 				// Draw the results of GetSupportFunction
-				if (drawSettings.mDrawGetSupportFunction)
-					body._shape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawSupportDirection);
+				if (drawSettings.DrawGetSupportFunction)
+					body._shape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.DrawSupportDirection);
 
 				// Draw the results of GetSupportingFace
-				if (drawSettings.mDrawGetSupportingFace)
+				if (drawSettings.DrawGetSupportingFace)
 					body._shape.DrawGetSupportingFace(renderer, body.GetCenterOfMassTransform(), Vec3.One());
 
 				// Draw the shape
-				if (drawSettings.mDrawShape)
-					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.mDrawShapeColor == ShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
+				if (drawSettings.DrawShape)
+					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.One(), color, drawSettings.DrawShapeColor == ShapeColor.MaterialColor, drawSettings.DrawShapeWireframe || isSensor);
 
 				// Draw bounding box
-				if (drawSettings.mDrawBoundingBox)
+				if (drawSettings.DrawBoundingBox)
 					renderer.DrawWireBox(body._bounds, color);
 
 				// Draw center of mass transform
-				if (drawSettings.mDrawCenterOfMassTransform)
+				if (drawSettings.DrawCenterOfMassTransform)
 					renderer.DrawCoordinateSystem(body.GetCenterOfMassTransform(), 0.2f);
 
 				// Draw world transform
-				if (drawSettings.mDrawWorldTransform)
+				if (drawSettings.DrawWorldTransform)
 					renderer.DrawCoordinateSystem(body.GetWorldTransform(), 0.2f);
 
 				// Draw world space linear and angular velocity
-				if (drawSettings.mDrawVelocity)
+				if (drawSettings.DrawVelocity)
 				{
 					RVec3 pos = body.GetCenterOfMassPosition();
 					renderer.DrawArrow(pos, pos + body.GetLinearVelocity(), Color.Green, 0.1f);
 					renderer.DrawArrow(pos, pos + body.GetAngularVelocity(), Color.Red, 0.1f);
 				}
 
-				if (drawSettings.mDrawMassAndInertia && body.IsDynamic())
+				if (drawSettings.DrawMassAndInertia && body.IsDynamic())
 				{
 					MotionProperties mp = body.GetMotionProperties();
 					if (mp.GetInverseMass() > 0.0f
@@ -1273,11 +1273,11 @@ public class BodyManager : IDisposable
 					}
 				}
 
-				if (drawSettings.mDrawSleepStats && body.IsDynamic() && body.IsActive())
+				if (drawSettings.DrawSleepStats && body.IsDynamic() && body.IsActive())
 				{
 					// Draw stats to know which bodies could go to sleep
 					string text = string.Create(CultureInfo.InvariantCulture, $"t: {(double)body._motionProperties._sleepTestTimer:F1}");
-					byte g = (byte)Clamp(255.0f * body._motionProperties._sleepTestTimer / physicsSettings.mTimeBeforeSleep, 0.0f, 255.0f);
+					byte g = (byte)Clamp(255.0f * body._motionProperties._sleepTestTimer / physicsSettings.TimeBeforeSleep, 0.0f, 255.0f);
 					Color sleepColor = new Color(0, (byte)(255 - g), g);
 					renderer.DrawText3D(body.GetCenterOfMassPosition(), text, sleepColor, 0.2f);
 					for (int i = 0; i < 3; ++i)
@@ -1293,37 +1293,37 @@ public class BodyManager : IDisposable
 					SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
 					RMat44 com = body.GetCenterOfMassTransform();
 
-					if (drawSettings.mDrawSoftBodyVertices)
+					if (drawSettings.DrawSoftBodyVertices)
 						mp.DrawVertices(renderer, com);
 
-					if (drawSettings.mDrawSoftBodyVertexVelocities)
+					if (drawSettings.DrawSoftBodyVertexVelocities)
 						mp.DrawVertexVelocities(renderer, com);
 
-					if (drawSettings.mDrawSoftBodyEdgeConstraints)
-						mp.DrawEdgeConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyEdgeConstraints)
+						mp.DrawEdgeConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyRods)
-						mp.DrawRods(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyRods)
+						mp.DrawRods(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyRodStates)
-						mp.DrawRodStates(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyRodStates)
+						mp.DrawRodStates(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyRodBendTwistConstraints)
-						mp.DrawRodBendTwistConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyRodBendTwistConstraints)
+						mp.DrawRodBendTwistConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyBendConstraints)
-						mp.DrawBendConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyBendConstraints)
+						mp.DrawBendConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyVolumeConstraints)
-						mp.DrawVolumeConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyVolumeConstraints)
+						mp.DrawVolumeConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodySkinConstraints)
-						mp.DrawSkinConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodySkinConstraints)
+						mp.DrawSkinConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyLRAConstraints)
-						mp.DrawLRAConstraints(renderer, com, drawSettings.mDrawSoftBodyConstraintColor);
+					if (drawSettings.DrawSoftBodyLRAConstraints)
+						mp.DrawLRAConstraints(renderer, com, drawSettings.DrawSoftBodyConstraintColor);
 
-					if (drawSettings.mDrawSoftBodyPredictedBounds)
+					if (drawSettings.DrawSoftBodyPredictedBounds)
 						mp.DrawPredictedBounds(renderer, com);
 				}
 			}
@@ -1634,7 +1634,7 @@ public class BodyManager : IDisposable
 /// </summary>
 public class BodyWithMotionProperties : Body
 {
-	public new MotionProperties mMotionProperties = new();
+	public new MotionProperties MotionProperties = new();
 }
 // @endcond
 
@@ -1649,7 +1649,7 @@ public class SoftBodyWithMotionPropertiesAndShape : Body
 		// mShape.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 	}
 
-	public new SoftBodyMotionProperties mMotionProperties = new();
-	public new SoftBodyShape mShape = new();
+	public new SoftBodyMotionProperties MotionProperties = new();
+	public new SoftBodyShape Shape = new();
 }
 // @endcond

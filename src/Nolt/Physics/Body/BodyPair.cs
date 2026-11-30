@@ -14,8 +14,8 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// </summary>
 	public BodyPair(BodyID a, BodyID b)
 	{
-		mBodyA = a;
-		mBodyB = b;
+		BodyA = a;
+		BodyB = b;
 	}
 
 	/// <summary>
@@ -49,8 +49,8 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly ulong GetHash() => Hash64(Unsafe.As<BodyPair, ulong>(ref Unsafe.AsRef(in this)));
 
-	public BodyID mBodyA = new();
-	public BodyID mBodyB = new();
+	public BodyID BodyA = new();
+	public BodyID BodyB = new();
 }
 
 // static_assert(sizeof(BodyPair) == sizeof(uint64), "Mismatch in class size");

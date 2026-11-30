@@ -11,18 +11,18 @@ public class EstimateCollisionResponseTests
 	{
 		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			settings.mRelativeLinearSurfaceVelocity = mLinearSurfaceVelocity;
-			settings.mRelativeAngularSurfaceVelocity = mAngularSurfaceVelocity;
-			settings.mInvMassScale1 = mInvMassScale1;
-			settings.mInvInertiaScale1 = mInvMassScale1;
+			settings.RelativeLinearSurfaceVelocity = LinearSurfaceVelocity;
+			settings.RelativeAngularSurfaceVelocity = AngularSurfaceVelocity;
+			settings.InvMassScale1 = InvMassScale1;
+			settings.InvInertiaScale1 = InvMassScale1;
 
-			EstimateCollisionResponse(body1, body2, manifold, ref mResult, settings);
+			EstimateCollisionResponse(body1, body2, manifold, ref Result, settings);
 		}
 
-		public float mInvMassScale1;
-		public Vec3 mLinearSurfaceVelocity;
-		public Vec3 mAngularSurfaceVelocity;
-		public CollisionEstimationResult mResult;
+		public float InvMassScale1;
+		public Vec3 LinearSurfaceVelocity;
+		public Vec3 AngularSurfaceVelocity;
+		public CollisionEstimationResult Result;
 	}
 
 	// Test CastShape ordering according to penetration depth
@@ -48,9 +48,9 @@ public class EstimateCollisionResponseTests
 										{
 											// Install a listener that predicts the collision response
 											TestEstimateCollisionResponse_MyListener listener = new();
-											listener.mInvMassScale1 = invM1;
-											listener.mLinearSurfaceVelocity = linearSurfaceVelocity;
-											listener.mAngularSurfaceVelocity = angularSurfaceVelocity;
+											listener.InvMassScale1 = invM1;
+											listener.LinearSurfaceVelocity = linearSurfaceVelocity;
+											listener.AngularSurfaceVelocity = angularSurfaceVelocity;
 											c.GetSystem().SetContactListener(listener);
 
 											RVec3 baseOffset = new(1, 2, 3);
@@ -72,10 +72,10 @@ public class EstimateCollisionResponseTests
 											c.SimulateSingleStep();
 
 											// Check that the predicted velocities are correct
-											CHECK_APPROX_EQUAL(listener.mResult.mLinearVelocity1, box1.GetLinearVelocity(), 2.0e-6f);
-											CHECK_APPROX_EQUAL(listener.mResult.mAngularVelocity1, box1.GetAngularVelocity());
-											CHECK_APPROX_EQUAL(listener.mResult.mLinearVelocity2, box2.GetLinearVelocity());
-											CHECK_APPROX_EQUAL(listener.mResult.mAngularVelocity2, box2.GetAngularVelocity());
+											CHECK_APPROX_EQUAL(listener.Result.LinearVelocity1, box1.GetLinearVelocity(), 2.0e-6f);
+											CHECK_APPROX_EQUAL(listener.Result.AngularVelocity1, box1.GetAngularVelocity());
+											CHECK_APPROX_EQUAL(listener.Result.LinearVelocity2, box2.GetLinearVelocity());
+											CHECK_APPROX_EQUAL(listener.Result.AngularVelocity2, box2.GetAngularVelocity());
 
 											// Remove the bodies in reverse order
 											BodyInterface bi = c.GetBodyInterface();

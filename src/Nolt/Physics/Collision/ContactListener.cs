@@ -25,13 +25,13 @@ public struct ContactManifold
 		// return { mBaseOffset, -mWorldSpaceNormal, mPenetrationDepth, mSubShapeID2, mSubShapeID1, mRelativeContactPointsOn2, mRelativeContactPointsOn1 };
 		return new ContactManifold
 		{
-			mBaseOffset = mBaseOffset,
-			mWorldSpaceNormal = -mWorldSpaceNormal,
-			mPenetrationDepth = mPenetrationDepth,
-			mSubShapeID1 = mSubShapeID2,
-			mSubShapeID2 = mSubShapeID1,
-			mRelativeContactPointsOn1 = mRelativeContactPointsOn2,
-			mRelativeContactPointsOn2 = mRelativeContactPointsOn1
+			BaseOffset = BaseOffset,
+			WorldSpaceNormal = -WorldSpaceNormal,
+			PenetrationDepth = PenetrationDepth,
+			SubShapeID1 = SubShapeID2,
+			SubShapeID2 = SubShapeID1,
+			RelativeContactPointsOn1 = RelativeContactPointsOn2,
+			RelativeContactPointsOn2 = RelativeContactPointsOn1
 		};
 	}
 
@@ -44,53 +44,53 @@ public struct ContactManifold
 		// Perf: the source builds the result with the StaticArray copy constructor, which copies only the used contact points;
 		// ContactManifold is unmanaged, so the arrays are copied with InitCopy into the uninitialised result instead of whole
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out manifold);
-		manifold.mBaseOffset = mBaseOffset;
-		manifold.mWorldSpaceNormal = -mWorldSpaceNormal;
-		manifold.mPenetrationDepth = mPenetrationDepth;
-		manifold.mSubShapeID1 = mSubShapeID2;
-		manifold.mSubShapeID2 = mSubShapeID1;
-		manifold.mRelativeContactPointsOn1.InitCopy(mRelativeContactPointsOn2);
-		manifold.mRelativeContactPointsOn2.InitCopy(mRelativeContactPointsOn1);
+		manifold.BaseOffset = BaseOffset;
+		manifold.WorldSpaceNormal = -WorldSpaceNormal;
+		manifold.PenetrationDepth = PenetrationDepth;
+		manifold.SubShapeID1 = SubShapeID2;
+		manifold.SubShapeID2 = SubShapeID1;
+		manifold.RelativeContactPointsOn1.InitCopy(RelativeContactPointsOn2);
+		manifold.RelativeContactPointsOn2.InitCopy(RelativeContactPointsOn1);
 	}
 
-	public readonly RVec3 GetWorldSpaceContactPointOn1(uint index) => mBaseOffset + mRelativeContactPointsOn1[index];
+	public readonly RVec3 GetWorldSpaceContactPointOn1(uint index) => BaseOffset + RelativeContactPointsOn1[index];
 
 	/// <summary>
 	/// Access to the world space contact positions
 	/// </summary>
-	public readonly RVec3 GetWorldSpaceContactPointOn2(uint index) => mBaseOffset + mRelativeContactPointsOn2[index];
+	public readonly RVec3 GetWorldSpaceContactPointOn2(uint index) => BaseOffset + RelativeContactPointsOn2[index];
 
 	/// <summary>
 	/// Offset to which all the contact points are relative
 	/// </summary>
-	public RVec3 mBaseOffset;
+	public RVec3 BaseOffset;
 
 	/// <summary>
 	/// Normal for this manifold, direction along which to move body 2 out of collision along the shortest path
 	/// </summary>
-	public Vec3 mWorldSpaceNormal;
+	public Vec3 WorldSpaceNormal;
 
 	/// <summary>
 	/// Penetration depth (move shape 2 by this distance to resolve the collision). If this value is negative, this is a speculative contact point and may not actually result in a velocity change as during solving the bodies may not actually collide.
 	/// </summary>
-	public float mPenetrationDepth;
+	public float PenetrationDepth;
 
 	/// <summary>
 	/// Sub shapes that formed this manifold (note that when multiple manifolds are combined because they're coplanar, we lose some information here because we only keep track of one sub shape pair that we encounter, see description at Body::SetUseManifoldReduction)
 	/// </summary>
-	public SubShapeID mSubShapeID1;
+	public SubShapeID SubShapeID1;
 
-	public SubShapeID mSubShapeID2;
+	public SubShapeID SubShapeID2;
 
 	/// <summary>
 	/// Contact points on the surface of shape 1 relative to mBaseOffset.
 	/// </summary>
-	public ContactPoints mRelativeContactPointsOn1;
+	public ContactPoints RelativeContactPointsOn1;
 
 	/// <summary>
 	/// Contact points on the surface of shape 2 relative to mBaseOffset. If there's no penetration, this will be the same as mRelativeContactPointsOn1. If there is penetration they will be different.
 	/// </summary>
-	public ContactPoints mRelativeContactPointsOn2;
+	public ContactPoints RelativeContactPointsOn2;
 }
 
 /// <summary>
@@ -102,47 +102,47 @@ public struct ContactSettings
 	/// <summary>
 	/// Combined friction for the body pair (see: PhysicsSystem::SetCombineFriction)
 	/// </summary>
-	public float mCombinedFriction;
+	public float CombinedFriction;
 
 	/// <summary>
 	/// Combined restitution for the body pair (see: PhysicsSystem::SetCombineRestitution)
 	/// </summary>
-	public float mCombinedRestitution;
+	public float CombinedRestitution;
 
 	/// <summary>
 	/// Scale factor for the inverse mass of body 1 (0 = infinite mass, 1 = use original mass, 2 = body has half the mass). For the same contact pair, you should strive to keep the value the same over time.
 	/// </summary>
-	public float mInvMassScale1 = 1.0f;
+	public float InvMassScale1 = 1.0f;
 
 	/// <summary>
 	/// Scale factor for the inverse inertia of body 1 (usually same as mInvMassScale1)
 	/// </summary>
-	public float mInvInertiaScale1 = 1.0f;
+	public float InvInertiaScale1 = 1.0f;
 
 	/// <summary>
 	/// Scale factor for the inverse mass of body 2 (0 = infinite mass, 1 = use original mass, 2 = body has half the mass). For the same contact pair, you should strive to keep the value the same over time.
 	/// </summary>
-	public float mInvMassScale2 = 1.0f;
+	public float InvMassScale2 = 1.0f;
 
 	/// <summary>
 	/// Scale factor for the inverse inertia of body 2 (usually same as mInvMassScale2)
 	/// </summary>
-	public float mInvInertiaScale2 = 1.0f;
+	public float InvInertiaScale2 = 1.0f;
 
 	/// <summary>
 	/// If the contact should be treated as a sensor vs body contact (no collision response)
 	/// </summary>
-	public bool mIsSensor;
+	public bool IsSensor;
 
 	/// <summary>
 	/// Relative linear surface velocity between the bodies (world space surface velocity of body 2 - world space surface velocity of body 1), can be used to create a conveyor belt effect
 	/// </summary>
-	public Vec3 mRelativeLinearSurfaceVelocity = Vec3.Zero();
+	public Vec3 RelativeLinearSurfaceVelocity = Vec3.Zero();
 
 	/// <summary>
 	/// Relative angular surface velocity between the bodies (world space angular surface velocity of body 2 - world space angular surface velocity of body 1). Note that this angular velocity is relative to the center of mass of body 1, so if you want it relative to body 2's center of mass you need to add body 2 angular velocity x (body 1 world space center of mass - body 2 world space center of mass) to mRelativeLinearSurfaceVelocity.
 	/// </summary>
-	public Vec3 mRelativeAngularSurfaceVelocity = Vec3.Zero();
+	public Vec3 RelativeAngularSurfaceVelocity = Vec3.Zero();
 
 	// Default member initialisers in the source: explicit parameterless constructor
 	public ContactSettings() { }

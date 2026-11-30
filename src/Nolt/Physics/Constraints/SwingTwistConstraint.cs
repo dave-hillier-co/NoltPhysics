@@ -18,21 +18,21 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mSpace);
-		stream.Write(mPosition1);
-		stream.Write(mTwistAxis1);
-		stream.Write(mPlaneAxis1);
-		stream.Write(mPosition2);
-		stream.Write(mTwistAxis2);
-		stream.Write(mPlaneAxis2);
-		stream.Write(mSwingType);
-		stream.Write(mNormalHalfConeAngle);
-		stream.Write(mPlaneHalfConeAngle);
-		stream.Write(mTwistMinAngle);
-		stream.Write(mTwistMaxAngle);
-		stream.Write(mMaxFrictionTorque);
-		mSwingMotorSettings.SaveBinaryState(stream);
-		mTwistMotorSettings.SaveBinaryState(stream);
+		stream.Write(Space);
+		stream.Write(Position1);
+		stream.Write(TwistAxis1);
+		stream.Write(PlaneAxis1);
+		stream.Write(Position2);
+		stream.Write(TwistAxis2);
+		stream.Write(PlaneAxis2);
+		stream.Write(SwingType);
+		stream.Write(NormalHalfConeAngle);
+		stream.Write(PlaneHalfConeAngle);
+		stream.Write(TwistMinAngle);
+		stream.Write(TwistMaxAngle);
+		stream.Write(MaxFrictionTorque);
+		SwingMotorSettings.SaveBinaryState(stream);
+		TwistMotorSettings.SaveBinaryState(stream);
 	}
 
 	/// <summary>
@@ -43,34 +43,34 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
 	/// </summary>
-	[Serialize(0)]
-	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
+	[Serialize(0, "mSpace")]
+	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// @name Body 1 constraint reference frame (space determined by mSpace)
 	/// </summary>
-	[Serialize(1)]
-	public RVec3 mPosition1 = RVec3.Zero();
-	[Serialize(2)]
-	public Vec3 mTwistAxis1 = Vec3.AxisX();
-	[Serialize(3)]
-	public Vec3 mPlaneAxis1 = Vec3.AxisY();
+	[Serialize(1, "mPosition1")]
+	public RVec3 Position1 = RVec3.Zero();
+	[Serialize(2, "mTwistAxis1")]
+	public Vec3 TwistAxis1 = Vec3.AxisX();
+	[Serialize(3, "mPlaneAxis1")]
+	public Vec3 PlaneAxis1 = Vec3.AxisY();
 
 	/// <summary>
 	/// @name Body 2 constraint reference frame (space determined by mSpace)
 	/// </summary>
-	[Serialize(4)]
-	public RVec3 mPosition2 = RVec3.Zero();
-	[Serialize(5)]
-	public Vec3 mTwistAxis2 = Vec3.AxisX();
-	[Serialize(6)]
-	public Vec3 mPlaneAxis2 = Vec3.AxisY();
+	[Serialize(4, "mPosition2")]
+	public RVec3 Position2 = RVec3.Zero();
+	[Serialize(5, "mTwistAxis2")]
+	public Vec3 TwistAxis2 = Vec3.AxisX();
+	[Serialize(6, "mPlaneAxis2")]
+	public Vec3 PlaneAxis2 = Vec3.AxisY();
 
 	/// <summary>
 	/// The type of swing constraint that we want to use.
 	/// </summary>
-	[Serialize(7)]
-	public SwingType mSwingType = SwingType.Cone;
+	[Serialize(7, "mSwingType")]
+	public SwingType SwingType = SwingType.Cone;
 
 	/// <summary>
 	/// @name Swing rotation limits
@@ -78,13 +78,13 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// See image at Detailed Description. Angle in radians.
 	/// </summary>
-	[Serialize(8)]
-	public float mNormalHalfConeAngle = 0.0f;
+	[Serialize(8, "mNormalHalfConeAngle")]
+	public float NormalHalfConeAngle = 0.0f;
 	/// <summary>
 	/// See image at Detailed Description. Angle in radians.
 	/// </summary>
-	[Serialize(9)]
-	public float mPlaneHalfConeAngle = 0.0f;
+	[Serialize(9, "mPlaneHalfConeAngle")]
+	public float PlaneHalfConeAngle = 0.0f;
 
 	/// <summary>
 	/// @name Twist rotation limits
@@ -92,13 +92,13 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// See image at Detailed Description. Angle in radians. Should be \f$\in [-\pi, \pi]\f$.
 	/// </summary>
-	[Serialize(10)]
-	public float mTwistMinAngle = 0.0f;
+	[Serialize(10, "mTwistMinAngle")]
+	public float TwistMinAngle = 0.0f;
 	/// <summary>
 	/// See image at Detailed Description. Angle in radians. Should be \f$\in [-\pi, \pi]\f$.
 	/// </summary>
-	[Serialize(11)]
-	public float mTwistMaxAngle = 0.0f;
+	[Serialize(11, "mTwistMaxAngle")]
+	public float TwistMaxAngle = 0.0f;
 
 	/// <summary>
 	/// @name Friction
@@ -106,37 +106,37 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Maximum amount of torque (N m) to apply as friction when the constraint is not powered by a motor
 	/// </summary>
-	[Serialize(12)]
-	public float mMaxFrictionTorque = 0.0f;
+	[Serialize(12, "mMaxFrictionTorque")]
+	public float MaxFrictionTorque = 0.0f;
 
 	/// <summary>
 	/// @name In case the constraint is powered, this determines the motor settings around the swing and twist axis
 	/// </summary>
-	[Serialize(13)]
-	public MotorSettings mSwingMotorSettings = new();
-	[Serialize(14)]
-	public MotorSettings mTwistMotorSettings = new();
+	[Serialize(13, "mSwingMotorSettings")]
+	public MotorSettings SwingMotorSettings = new();
+	[Serialize(14, "mTwistMotorSettings")]
+	public MotorSettings TwistMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mSpace);
-		stream.Read(ref mPosition1);
-		stream.Read(ref mTwistAxis1);
-		stream.Read(ref mPlaneAxis1);
-		stream.Read(ref mPosition2);
-		stream.Read(ref mTwistAxis2);
-		stream.Read(ref mPlaneAxis2);
-		stream.Read(ref mSwingType);
-		stream.Read(ref mNormalHalfConeAngle);
-		stream.Read(ref mPlaneHalfConeAngle);
-		stream.Read(ref mTwistMinAngle);
-		stream.Read(ref mTwistMaxAngle);
-		stream.Read(ref mMaxFrictionTorque);
-		mSwingMotorSettings.RestoreBinaryState(stream);
-		mTwistMotorSettings.RestoreBinaryState(stream);
+		stream.Read(ref Space);
+		stream.Read(ref Position1);
+		stream.Read(ref TwistAxis1);
+		stream.Read(ref PlaneAxis1);
+		stream.Read(ref Position2);
+		stream.Read(ref TwistAxis2);
+		stream.Read(ref PlaneAxis2);
+		stream.Read(ref SwingType);
+		stream.Read(ref NormalHalfConeAngle);
+		stream.Read(ref PlaneHalfConeAngle);
+		stream.Read(ref TwistMinAngle);
+		stream.Read(ref TwistMaxAngle);
+		stream.Read(ref MaxFrictionTorque);
+		SwingMotorSettings.RestoreBinaryState(stream);
+		TwistMotorSettings.RestoreBinaryState(stream);
 	}
 }
 
@@ -152,40 +152,40 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// </summary>
 	public SwingTwistConstraint(Body body1, Body body2, SwingTwistConstraintSettings settings) : base(body1, body2, settings)
 	{
-		_normalHalfConeAngle = settings.mNormalHalfConeAngle;
-		_planeHalfConeAngle = settings.mPlaneHalfConeAngle;
-		_twistMinAngle = settings.mTwistMinAngle;
-		_twistMaxAngle = settings.mTwistMaxAngle;
-		_maxFrictionTorque = settings.mMaxFrictionTorque;
-		_swingMotorSettings = settings.mSwingMotorSettings;
-		_twistMotorSettings = settings.mTwistMotorSettings;
+		_normalHalfConeAngle = settings.NormalHalfConeAngle;
+		_planeHalfConeAngle = settings.PlaneHalfConeAngle;
+		_twistMinAngle = settings.TwistMinAngle;
+		_twistMaxAngle = settings.TwistMaxAngle;
+		_maxFrictionTorque = settings.MaxFrictionTorque;
+		_swingMotorSettings = settings.SwingMotorSettings;
+		_twistMotorSettings = settings.TwistMotorSettings;
 
 		// Override swing type
-		_swingTwistConstraintPart.SetSwingType(settings.mSwingType);
+		_swingTwistConstraintPart.SetSwingType(settings.SwingType);
 
 		// Calculate rotation needed to go from constraint space to body1 local space
-		Vec3 normalAxis1 = settings.mPlaneAxis1.Cross(settings.mTwistAxis1);
-		Mat44 cToB1 = new(new Vec4(settings.mTwistAxis1, 0), new Vec4(normalAxis1, 0), new Vec4(settings.mPlaneAxis1, 0), new Vec4(0, 0, 0, 1));
+		Vec3 normalAxis1 = settings.PlaneAxis1.Cross(settings.TwistAxis1);
+		Mat44 cToB1 = new(new Vec4(settings.TwistAxis1, 0), new Vec4(normalAxis1, 0), new Vec4(settings.PlaneAxis1, 0), new Vec4(0, 0, 0, 1));
 		_constraintToBody1 = cToB1.GetQuaternion();
 
 		// Calculate rotation needed to go from constraint space to body2 local space
-		Vec3 normalAxis2 = settings.mPlaneAxis2.Cross(settings.mTwistAxis2);
-		Mat44 cToB2 = new(new Vec4(settings.mTwistAxis2, 0), new Vec4(normalAxis2, 0), new Vec4(settings.mPlaneAxis2, 0), new Vec4(0, 0, 0, 1));
+		Vec3 normalAxis2 = settings.PlaneAxis2.Cross(settings.TwistAxis2);
+		Mat44 cToB2 = new(new Vec4(settings.TwistAxis2, 0), new Vec4(normalAxis2, 0), new Vec4(settings.PlaneAxis2, 0), new Vec4(0, 0, 0, 1));
 		_constraintToBody2 = cToB2.GetQuaternion();
 
-		if (settings.mSpace == ConstraintSpace.WorldSpace)
+		if (settings.Space == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPosition1);
+			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.Position1);
 			_constraintToBody1 = body1.GetRotation().Conjugated() * _constraintToBody1;
 
-			_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPosition2);
+			_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.Position2);
 			_constraintToBody2 = body2.GetRotation().Conjugated() * _constraintToBody2;
 		}
 		else
 		{
-			_localSpacePosition1 = (Vec3)settings.mPosition1;
-			_localSpacePosition2 = (Vec3)settings.mPosition2;
+			_localSpacePosition1 = (Vec3)settings.Position1;
+			_localSpacePosition2 = (Vec3)settings.Position2;
 		}
 
 		UpdateLimits();
@@ -198,26 +198,26 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (mBody1.GetID() == bodyID)
+		if (Body1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (mBody2.GetID() == bodyID)
+		else if (Body2.GetID() == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Setup point constraint
-		Mat44 rotation1 = Mat44.Rotation(mBody1.GetRotation());
-		Mat44 rotation2 = Mat44.Rotation(mBody2.GetRotation());
-		_pointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, _localSpacePosition1, mBody2, rotation2, _localSpacePosition2);
+		Mat44 rotation1 = Mat44.Rotation(Body1.GetRotation());
+		Mat44 rotation2 = Mat44.Rotation(Body2.GetRotation());
+		_pointConstraintPart.CalculateConstraintProperties(Body1, rotation1, _localSpacePosition1, Body2, rotation2, _localSpacePosition2);
 
 		// GetRotationInConstraintSpace written out since we reuse the sub expressions
-		Quat constraintBody1ToWorld = mBody1.GetRotation() * _constraintToBody1;
-		Quat constraintBody2ToWorld = mBody2.GetRotation() * _constraintToBody2;
+		Quat constraintBody1ToWorld = Body1.GetRotation() * _constraintToBody1;
+		Quat constraintBody2ToWorld = Body2.GetRotation() * _constraintToBody2;
 		Quat q = constraintBody1ToWorld.Conjugated() * constraintBody2ToWorld;
 
 		// Calculate constraint properties for the swing twist limit
-		_swingTwistConstraintPart.CalculateConstraintProperties(mBody1, mBody2, q, constraintBody1ToWorld);
+		_swingTwistConstraintPart.CalculateConstraintProperties(Body1, Body2, q, constraintBody1ToWorld);
 
 		if (_swingMotorState != MotorState.Off || _twistMotorState != MotorState.Off || _maxFrictionTorque > 0.0f)
 		{
@@ -269,7 +269,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				{
 					// Enable friction
 					for (int i = 1; i < 3; ++i)
-						MotorPart(i).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(i), 0.0f);
+						MotorPart(i).CalculateConstraintProperties(Body1, Body2, MotorAxis(i), 0.0f);
 				}
 				else
 				{
@@ -282,15 +282,15 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			case MotorState.Velocity:
 				// Use motor to create angular velocity around desired axis
 				for (int i = 1; i < 3; ++i)
-					MotorPart(i).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(i), -_targetAngularVelocity[(uint)i]);
+					MotorPart(i).CalculateConstraintProperties(Body1, Body2, MotorAxis(i), -_targetAngularVelocity[(uint)i]);
 				break;
 
 			case MotorState.Position:
 				// Use motor to drive rotation error to zero
-				if (_swingMotorSettings.mSpringSettings.HasStiffness())
+				if (_swingMotorSettings.SpringSettings.HasStiffness())
 				{
 					for (int i = 1; i < 3; ++i)
-						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(i), 0.0f, rotationError[(uint)i], _swingMotorSettings.mSpringSettings);
+						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(i), 0.0f, rotationError[(uint)i], _swingMotorSettings.SpringSettings);
 				}
 				else
 				{
@@ -301,10 +301,10 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
-				if (_swingMotorSettings.mSpringSettings.HasStiffnessOrDamping())
+				if (_swingMotorSettings.SpringSettings.HasStiffnessOrDamping())
 				{
 					for (int i = 1; i < 3; ++i)
-						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(i), -_targetAngularVelocity[(uint)i], rotationError[(uint)i], _swingMotorSettings.mSpringSettings);
+						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(i), -_targetAngularVelocity[(uint)i], rotationError[(uint)i], _swingMotorSettings.SpringSettings);
 				}
 				else
 				{
@@ -321,7 +321,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				if (_maxFrictionTorque > 0.0f)
 				{
 					// Enable friction
-					MotorPart(0).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(0), 0.0f);
+					MotorPart(0).CalculateConstraintProperties(Body1, Body2, MotorAxis(0), 0.0f);
 				}
 				else
 				{
@@ -332,21 +332,21 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.Velocity:
 				// Use motor to create angular velocity around desired axis
-				MotorPart(0).CalculateConstraintProperties(mBody1, mBody2, MotorAxis(0), -_targetAngularVelocity[0]);
+				MotorPart(0).CalculateConstraintProperties(Body1, Body2, MotorAxis(0), -_targetAngularVelocity[0]);
 				break;
 
 			case MotorState.Position:
 				// Use motor to drive rotation error to zero
-				if (_twistMotorSettings.mSpringSettings.HasStiffness())
-					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(0), 0.0f, rotationError[0], _twistMotorSettings.mSpringSettings);
+				if (_twistMotorSettings.SpringSettings.HasStiffness())
+					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(0), 0.0f, rotationError[0], _twistMotorSettings.SpringSettings);
 				else
 					MotorPart(0).Deactivate();
 				break;
 
 			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
-				if (_twistMotorSettings.mSpringSettings.HasStiffnessOrDamping())
-					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, MotorAxis(0), -_targetAngularVelocity[0], rotationError[0], _twistMotorSettings.mSpringSettings);
+				if (_twistMotorSettings.SpringSettings.HasStiffnessOrDamping())
+					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(0), -_targetAngularVelocity[0], rotationError[0], _twistMotorSettings.SpringSettings);
 				else
 					MotorPart(0).Deactivate();
 				break;
@@ -372,9 +372,9 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	{
 		// Warm starting: Apply previous frame impulse
 		for (int i = 0; i < 3; ++i)
-			MotorPart(i).WarmStart(mBody1, mBody2, warmStartImpulseRatio);
-		_swingTwistConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
-		_pointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+			MotorPart(i).WarmStart(Body1, Body2, warmStartImpulseRatio);
+		_swingTwistConstraintPart.WarmStart(Body1, Body2, warmStartImpulseRatio);
+		_pointConstraintPart.WarmStart(Body1, Body2, warmStartImpulseRatio);
 	}
 
 	public override bool SolveVelocityConstraint(float deltaTime)
@@ -393,11 +393,11 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			}
 			else
 			{
-				minTwistLimit = deltaTime * _twistMotorSettings.mMinTorqueLimit;
-				maxTwistLimit = deltaTime * _twistMotorSettings.mMaxTorqueLimit;
+				minTwistLimit = deltaTime * _twistMotorSettings.MinTorqueLimit;
+				maxTwistLimit = deltaTime * _twistMotorSettings.MaxTorqueLimit;
 			}
 
-			impulse |= MotorPart(0).SolveVelocityConstraint(mBody1, mBody2, MotorAxis(0), minTwistLimit, maxTwistLimit);
+			impulse |= MotorPart(0).SolveVelocityConstraint(Body1, Body2, MotorAxis(0), minTwistLimit, maxTwistLimit);
 		}
 
 		// Solve swing rotation motor
@@ -415,12 +415,12 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			}
 			else
 			{
-				minSwingLimit = deltaTime * _swingMotorSettings.mMinTorqueLimit;
-				maxSwingLimit = deltaTime * _swingMotorSettings.mMaxTorqueLimit;
+				minSwingLimit = deltaTime * _swingMotorSettings.MinTorqueLimit;
+				maxSwingLimit = deltaTime * _swingMotorSettings.MaxTorqueLimit;
 			}
 
 			for (int i = 1; i < 3; ++i)
-				impulse |= MotorPart(i).SolveVelocityConstraint(mBody1, mBody2, MotorAxis(i), minSwingLimit, maxSwingLimit);
+				impulse |= MotorPart(i).SolveVelocityConstraint(Body1, Body2, MotorAxis(i), minSwingLimit, maxSwingLimit);
 		}
 		else
 		{
@@ -429,10 +429,10 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 
 		// Solve rotation limits
-		impulse |= _swingTwistConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
+		impulse |= _swingTwistConstraintPart.SolveVelocityConstraint(Body1, Body2);
 
 		// Solve position constraint
-		impulse |= _pointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
+		impulse |= _pointConstraintPart.SolveVelocityConstraint(Body1, Body2);
 
 		return impulse;
 	}
@@ -443,11 +443,11 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 		// Solve rotation violations
 		Quat q = GetRotationInConstraintSpace();
-		impulse |= _swingTwistConstraintPart.SolvePositionConstraint(mBody1, mBody2, q, _constraintToBody1, _constraintToBody2, baumgarte);
+		impulse |= _swingTwistConstraintPart.SolvePositionConstraint(Body1, Body2, q, _constraintToBody1, _constraintToBody2, baumgarte);
 
 		// Solve position violations
-		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.Rotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.Rotation(mBody2.GetRotation()), _localSpacePosition2);
-		impulse |= _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
+		_pointConstraintPart.CalculateConstraintProperties(Body1, Mat44.Rotation(Body1.GetRotation()), _localSpacePosition1, Body2, Mat44.Rotation(Body2.GetRotation()), _localSpacePosition2);
+		impulse |= _pointConstraintPart.SolvePositionConstraint(Body1, Body2, baumgarte);
 
 		return impulse;
 	}
@@ -456,10 +456,10 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Get constraint properties in world space
-		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
+		RMat44 transform1 = Body1.GetCenterOfMassTransform();
 		RVec3 position1 = transform1 * _localSpacePosition1;
-		Quat rotation1 = mBody1.GetRotation() * _constraintToBody1;
-		Quat rotation2 = mBody2.GetRotation() * _constraintToBody2;
+		Quat rotation1 = Body1.GetRotation() * _constraintToBody1;
+		Quat rotation2 = Body2.GetRotation() * _constraintToBody2;
 
 		// Draw constraint orientation
 		renderer.DrawCoordinateSystem(RMat44.RotationTranslation(rotation1, position1), _drawConstraintSize);
@@ -489,7 +489,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		// Get matrix that transforms from constraint space to world space
-		RMat44 constraintToWorld = RMat44.RotationTranslation(mBody1.GetRotation() * _constraintToBody1, mBody1.GetCenterOfMassTransform() * _localSpacePosition1);
+		RMat44 constraintToWorld = RMat44.RotationTranslation(Body1.GetRotation() * _constraintToBody1, Body1.GetCenterOfMassTransform() * _localSpacePosition1);
 
 		// Draw limits
 		if (_swingTwistConstraintPart.GetSwingType() == SwingType.Pyramid)
@@ -534,21 +534,21 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	{
 		SwingTwistConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
-		settings.mPosition1 = (RVec3)_localSpacePosition1;
-		settings.mTwistAxis1 = _constraintToBody1.RotateAxisX();
-		settings.mPlaneAxis1 = _constraintToBody1.RotateAxisZ();
-		settings.mPosition2 = (RVec3)_localSpacePosition2;
-		settings.mTwistAxis2 = _constraintToBody2.RotateAxisX();
-		settings.mPlaneAxis2 = _constraintToBody2.RotateAxisZ();
-		settings.mSwingType = _swingTwistConstraintPart.GetSwingType();
-		settings.mNormalHalfConeAngle = _normalHalfConeAngle;
-		settings.mPlaneHalfConeAngle = _planeHalfConeAngle;
-		settings.mTwistMinAngle = _twistMinAngle;
-		settings.mTwistMaxAngle = _twistMaxAngle;
-		settings.mMaxFrictionTorque = _maxFrictionTorque;
-		settings.mSwingMotorSettings = _swingMotorSettings;
-		settings.mTwistMotorSettings = _twistMotorSettings;
+		settings.Space = ConstraintSpace.LocalToBodyCOM;
+		settings.Position1 = (RVec3)_localSpacePosition1;
+		settings.TwistAxis1 = _constraintToBody1.RotateAxisX();
+		settings.PlaneAxis1 = _constraintToBody1.RotateAxisZ();
+		settings.Position2 = (RVec3)_localSpacePosition2;
+		settings.TwistAxis2 = _constraintToBody2.RotateAxisX();
+		settings.PlaneAxis2 = _constraintToBody2.RotateAxisZ();
+		settings.SwingType = _swingTwistConstraintPart.GetSwingType();
+		settings.NormalHalfConeAngle = _normalHalfConeAngle;
+		settings.PlaneHalfConeAngle = _planeHalfConeAngle;
+		settings.TwistMinAngle = _twistMinAngle;
+		settings.TwistMaxAngle = _twistMaxAngle;
+		settings.MaxFrictionTorque = _maxFrictionTorque;
+		settings.SwingMotorSettings = _swingMotorSettings;
+		settings.TwistMotorSettings = _twistMotorSettings;
 		return settings;
 	}
 
@@ -709,8 +709,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		// b1 goes from body 1 local space to world space
 		// So when the body rotations are given, q = (b1 * c1)^-1 * b2 c2
 		// Or: q = (q1 * c1)^-1 * (q2 * c2) if we're only interested in rotations
-		Quat constraintBody1ToWorld = mBody1.GetRotation() * _constraintToBody1;
-		Quat constraintBody2ToWorld = mBody2.GetRotation() * _constraintToBody2;
+		Quat constraintBody1ToWorld = Body1.GetRotation() * _constraintToBody1;
+		Quat constraintBody2ToWorld = Body2.GetRotation() * _constraintToBody2;
 		return constraintBody1ToWorld.Conjugated() * constraintBody2ToWorld;
 	}
 

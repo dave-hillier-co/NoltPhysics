@@ -141,16 +141,16 @@ public struct SpringPart
 	{
 		effectiveMass = default;
 
-		switch (springSettings.mMode)
+		switch (springSettings.Mode)
 		{
 		case SpringMode.FrequencyAndDamping:
-			CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mFrequency, springSettings.mDamping, out effectiveMass);
+			CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.Frequency, springSettings.Damping, out effectiveMass);
 			break;
 		case SpringMode.StiffnessAndDamping:
-			CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
+			CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.Stiffness, springSettings.Damping, out effectiveMass);
 			break;
 		case SpringMode.MassNormalizedStiffnessAndDamping:
-			CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
+			CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.Stiffness, springSettings.Damping, out effectiveMass);
 			break;
 		}
 	}

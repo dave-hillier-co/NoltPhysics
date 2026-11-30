@@ -35,11 +35,11 @@ public class TransformedShapeTests
 		c.GetSystem().GetNarrowPhaseQuery().CollectTransformedShapes(AABox.Biggest(), collector);
 
 		// Check that there is exactly 1 shape
-		CHECK(collector.mHits.Count == 1);
-		ref TransformedShape ts = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
+		CHECK(collector.Hits.Count == 1);
+		ref TransformedShape ts = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
 
 		// Check that we got the leaf shape: box
-		CHECK(ts.mShape == boxSettings.Create().Get());
+		CHECK(ts.Shape == boxSettings.Create().Get());
 
 		// Check that its transform matches the transform that we provided
 		RMat44 calcTransform = RMat44.RotationTranslation(rotation, translation) * Mat44.RotationTranslation(rtshapeRotation, rtshapeTranslation) * RMat44.Scale(scale);
@@ -79,10 +79,10 @@ public class TransformedShapeTests
 		ts.CastRay(rayInWorld, ref hit);
 
 		// Check the hit result
-		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
-		CHECK(hit.mBodyID == body.GetID());
-		CHECK(ts.GetMaterial(hit.mSubShapeID2) == material);
-		Vec3 worldSpaceNormal = ts.GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, rayInWorld.GetPointOnRay(hit.mFraction));
+		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
+		CHECK(hit.BodyID == body.GetID());
+		CHECK(ts.GetMaterial(hit.SubShapeID2) == material);
+		Vec3 worldSpaceNormal = ts.GetWorldSpaceSurfaceNormal(hit.SubShapeID2, rayInWorld.GetPointOnRay(hit.Fraction));
 		Vec3 expectedNormal = (calcTransform.GetDirectionPreservingMatrix() * normalOnBox).Normalized();
 		CHECK_APPROX_EQUAL(worldSpaceNormal, expectedNormal);
 

@@ -47,23 +47,23 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			mValue = Avx.ConvertToVector256Double(rhs.mValue);
+			Value = Avx.ConvertToVector256Double(rhs.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithLower(Sse2.ConvertToVector128Double(rhs.mValue));
-			mValue = mValue.WithUpper(Sse2.ConvertToVector128Double(Sse.Shuffle(rhs.mValue, rhs.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			Value = Value.WithLower(Sse2.ConvertToVector128Double(rhs.Value));
+			Value = Value.WithUpper(Sse2.ConvertToVector128Double(Sse.Shuffle(rhs.Value, rhs.Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithLower(AdvSimd.Arm64.ConvertToDouble(rhs.mValue.GetLower()));
-			mValue = mValue.WithUpper(AdvSimd.Arm64.ConvertToDoubleUpper(rhs.mValue));
+			Value = Value.WithLower(AdvSimd.Arm64.ConvertToDouble(rhs.Value.GetLower()));
+			Value = Value.WithUpper(AdvSimd.Arm64.ConvertToDoubleUpper(rhs.Value));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, (double)rhs.GetX());
-			mValue = mValue.WithElement(1, (double)rhs.GetY());
-			mValue = mValue.WithElement(2, (double)rhs.GetZ());
+			Value = Value.WithElement(0, (double)rhs.GetX());
+			Value = Value.WithElement(1, (double)rhs.GetY());
+			Value = Value.WithElement(2, (double)rhs.GetZ());
 		}
 #endif
 	}
@@ -77,7 +77,7 @@ public struct DVec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public DVec3(Vector256<double> rhs)
 	{
-		mValue = rhs;
+		Value = rhs;
 		CheckW();
 	}
 
@@ -91,23 +91,23 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			mValue = Vector256.Create(x, y, z, z); // Assure Z and W are the same
+			Value = Vector256.Create(x, y, z, z); // Assure Z and W are the same
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithLower(Vector128.Create(x, y));
-			mValue = mValue.WithUpper(Vector128.Create(z));
+			Value = Value.WithLower(Vector128.Create(x, y));
+			Value = Value.WithUpper(Vector128.Create(z));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithLower(Vector128.Create(Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x))), Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(y)))));
-			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(z));
+			Value = Value.WithLower(Vector128.Create(Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x))), Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(y)))));
+			Value = Value.WithUpper(AdvSimd.Arm64.DuplicateToVector128(z));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, x);
-			mValue = mValue.WithElement(1, y);
-			mValue = mValue.WithElement(2, z);
+			Value = Value.WithElement(0, x);
+			Value = Value.WithElement(1, y);
+			Value = Value.WithElement(2, z);
 		}
 #endif
 	}
@@ -120,27 +120,27 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			mValue = mValue.WithElement(0, v.x);
-			mValue = mValue.WithElement(1, v.y);
-			mValue = mValue.WithElement(2, v.z);
+			Value = Value.WithElement(0, v.x);
+			Value = Value.WithElement(1, v.y);
+			Value = Value.WithElement(2, v.z);
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithElement(0, v.x);
-			mValue = mValue.WithElement(1, v.y);
-			mValue = mValue.WithUpper(Vector128.Create(v.z));
+			Value = Value.WithElement(0, v.x);
+			Value = Value.WithElement(1, v.y);
+			Value = Value.WithUpper(Vector128.Create(v.z));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithElement(0, v.x);
-			mValue = mValue.WithElement(1, v.y);
-			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(v.z));
+			Value = Value.WithElement(0, v.x);
+			Value = Value.WithElement(1, v.y);
+			Value = Value.WithUpper(AdvSimd.Arm64.DuplicateToVector128(v.z));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, v.x);
-			mValue = mValue.WithElement(1, v.y);
-			mValue = mValue.WithElement(2, v.z);
+			Value = Value.WithElement(0, v.x);
+			Value = Value.WithElement(1, v.y);
+			Value = Value.WithElement(2, v.z);
 		}
 #endif
 	}
@@ -259,27 +259,27 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			v.x = mValue.GetElement(0);
-			v.y = mValue.GetElement(1);
-			v.z = mValue.GetElement(2);
+			v.x = Value.GetElement(0);
+			v.y = Value.GetElement(1);
+			v.z = Value.GetElement(2);
 		}
 #elif JPH_USE_SSE
 		{
-			v.x = mValue.GetElement(0);
-			v.y = mValue.GetElement(1);
-			v.z = mValue.GetElement(2);
+			v.x = Value.GetElement(0);
+			v.y = Value.GetElement(1);
+			v.z = Value.GetElement(2);
 		}
 #elif JPH_USE_NEON
 		{
-			v.x = mValue.GetElement(0);
-			v.y = mValue.GetElement(1);
-			v.z = mValue.GetElement(2);
+			v.x = Value.GetElement(0);
+			v.y = Value.GetElement(1);
+			v.z = Value.GetElement(2);
 		}
 #else
 		{
-			v.x = mValue.GetElement(0);
-			v.y = mValue.GetElement(1);
-			v.z = mValue.GetElement(2);
+			v.x = Value.GetElement(0);
+			v.y = Value.GetElement(1);
+			v.z = Value.GetElement(2);
 		}
 #endif
 	}
@@ -292,17 +292,17 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.ConvertToVector128Single(lhs.mValue);
+			return Avx.ConvertToVector128Single(lhs.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> low = Sse2.ConvertToVector128Single(lhs.mValue.GetLower());
-			Vector128<float> high = Sse2.ConvertToVector128Single(lhs.mValue.GetUpper());
+			Vector128<float> low = Sse2.ConvertToVector128Single(lhs.Value.GetLower());
+			Vector128<float> high = Sse2.ConvertToVector128Single(lhs.Value.GetUpper());
 			return Sse.Shuffle(low, high, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.ConvertToSingleUpper(AdvSimd.Arm64.ConvertToSingleLower(lhs.mValue.GetLower()), lhs.mValue.GetUpper());
+			return AdvSimd.Arm64.ConvertToSingleUpper(AdvSimd.Arm64.ConvertToSingleLower(lhs.Value.GetLower()), lhs.Value.GetUpper());
 		}
 #else
 		{
@@ -322,24 +322,24 @@ public struct DVec3 : IHashable
 
 #if JPH_USE_AVX
 		{
-			return Avx.And(mValue, Vector256.Create(unchecked((long)~DoubleToFloatMantissaLoss)).AsDouble());
+			return Avx.And(Value, Vector256.Create(unchecked((long)~DoubleToFloatMantissaLoss)).AsDouble());
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> mask = Vector128.Create(unchecked((long)~DoubleToFloatMantissaLoss)).AsDouble();
-			return new DVec3(Vector256.Create(Sse2.And(mValue.GetLower(), mask), Sse2.And(mValue.GetUpper(), mask)));
+			return new DVec3(Vector256.Create(Sse2.And(Value.GetLower(), mask), Sse2.And(Value.GetUpper(), mask)));
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<ulong> mask = AdvSimd.Arm64.DuplicateToVector128(~DoubleToFloatMantissaLoss);
-			return new DVec3(Vector256.Create(AdvSimd.And(mValue.GetLower().AsUInt64(), mask).AsDouble(),
-											  AdvSimd.And(mValue.GetUpper().AsUInt64(), mask).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.And(Value.GetLower().AsUInt64(), mask).AsDouble(),
+											  AdvSimd.And(Value.GetUpper().AsUInt64(), mask).AsDouble()));
 		}
 #else
 		{
-			double x = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(0)) & ~DoubleToFloatMantissaLoss);
-			double y = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(1)) & ~DoubleToFloatMantissaLoss);
-			double z = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(2)) & ~DoubleToFloatMantissaLoss);
+			double x = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(Value.GetElement(0)) & ~DoubleToFloatMantissaLoss);
+			double y = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(Value.GetElement(1)) & ~DoubleToFloatMantissaLoss);
+			double z = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(Value.GetElement(2)) & ~DoubleToFloatMantissaLoss);
 
 			return new DVec3(x, y, z);
 		}
@@ -358,9 +358,9 @@ public struct DVec3 : IHashable
 		// Test in the integer domain, the masked value is a denormal which would compare equal to zero when flushing denormals to zero
 #if JPH_USE_AVX512
 		{
-			ulong ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
-			ulong uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
-			ulong uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
+			ulong ux = BitConverter.DoubleToUInt64Bits(Value.GetElement(0));
+			ulong uy = BitConverter.DoubleToUInt64Bits(Value.GetElement(1));
+			ulong uz = BitConverter.DoubleToUInt64Bits(Value.GetElement(2));
 
 			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
 			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
@@ -371,19 +371,19 @@ public struct DVec3 : IHashable
 #elif JPH_USE_AVX
 		{
 			Vector256<long> mantissaLoss = Vector256.Create((long)DoubleToFloatMantissaLoss);
-			Vector256<double> valueAndMantissaLoss = Avx.And(mValue, mantissaLoss.AsDouble());
+			Vector256<double> valueAndMantissaLoss = Avx.And(Value, mantissaLoss.AsDouble());
 			Vector256<double> one = Vector256.Create(1.0);
 			Vector256<double> lossOrOne = Avx.Or(valueAndMantissaLoss, one); // Add one to avoid comparing denormals, integer compare unavailable on AVX
 			Vector256<double> isZero = Avx.Compare(lossOrOne, one, FloatComparisonMode.OrderedEqualNonSignaling);
-			Vector256<double> valueOrMantissaLoss = Avx.Or(mValue, mantissaLoss.AsDouble());
-			return Avx.BlendVariable(valueOrMantissaLoss, mValue, isZero);
+			Vector256<double> valueOrMantissaLoss = Avx.Or(Value, mantissaLoss.AsDouble());
+			return Avx.BlendVariable(valueOrMantissaLoss, Value, isZero);
 		}
 #elif JPH_USE_SSE4_1
 		{
 			Vector128<long> mantissaLoss = Vector128.Create((long)DoubleToFloatMantissaLoss);
 			Vector128<long> zero = Vector128<long>.Zero;
-			Vector128<long> valueLow = mValue.GetLower().AsInt64();
-			Vector128<long> valueHigh = mValue.GetUpper().AsInt64();
+			Vector128<long> valueLow = Value.GetLower().AsInt64();
+			Vector128<long> valueHigh = Value.GetUpper().AsInt64();
 			Vector128<long> isZeroLow = Sse41.CompareEqual(Sse2.And(valueLow, mantissaLoss), zero);
 			Vector128<long> isZeroHigh = Sse41.CompareEqual(Sse2.And(valueHigh, mantissaLoss), zero);
 			valueLow = Sse2.Or(valueLow, Sse2.AndNot(isZeroLow, mantissaLoss));
@@ -393,8 +393,8 @@ public struct DVec3 : IHashable
 #elif JPH_USE_NEON
 		{
 			Vector128<ulong> mantissaLoss = AdvSimd.Arm64.DuplicateToVector128(DoubleToFloatMantissaLoss);
-			Vector128<ulong> valueLow = mValue.GetLower().AsUInt64();
-			Vector128<ulong> valueHigh = mValue.GetUpper().AsUInt64();
+			Vector128<ulong> valueLow = Value.GetLower().AsUInt64();
+			Vector128<ulong> valueHigh = Value.GetUpper().AsUInt64();
 			Vector128<ulong> hasLossLow = AdvSimd.Arm64.CompareTest(valueLow, mantissaLoss);
 			Vector128<ulong> hasLossHigh = AdvSimd.Arm64.CompareTest(valueHigh, mantissaLoss);
 			valueLow = AdvSimd.Or(valueLow, AdvSimd.And(hasLossLow, mantissaLoss));
@@ -403,9 +403,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			ulong ux = BitConverter.DoubleToUInt64Bits(mValue.GetElement(0));
-			ulong uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
-			ulong uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
+			ulong ux = BitConverter.DoubleToUInt64Bits(Value.GetElement(0));
+			ulong uy = BitConverter.DoubleToUInt64Bits(Value.GetElement(1));
+			ulong uz = BitConverter.DoubleToUInt64Bits(Value.GetElement(2));
 
 			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
 			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
@@ -446,21 +446,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Min(v1.mValue, v2.mValue);
+			return Avx.Min(v1.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Min(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Min(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Min(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.Min(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Min(v1.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Min(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Min(v1.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Min(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(v2.mValue.GetElement(0) < v1.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0),
-							 v2.mValue.GetElement(1) < v1.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1),
-							 v2.mValue.GetElement(2) < v1.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2));
+			return new DVec3(v2.Value.GetElement(0) < v1.Value.GetElement(0) ? v2.Value.GetElement(0) : v1.Value.GetElement(0),
+							 v2.Value.GetElement(1) < v1.Value.GetElement(1) ? v2.Value.GetElement(1) : v1.Value.GetElement(1),
+							 v2.Value.GetElement(2) < v1.Value.GetElement(2) ? v2.Value.GetElement(2) : v1.Value.GetElement(2));
 		}
 #endif
 	}
@@ -473,21 +473,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Max(v1.mValue, v2.mValue);
+			return Avx.Max(v1.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Max(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Max(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Max(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.Max(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Max(v1.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Max(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Max(v1.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Max(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0),
-							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1),
-							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2));
+			return new DVec3(v1.Value.GetElement(0) < v2.Value.GetElement(0) ? v2.Value.GetElement(0) : v1.Value.GetElement(0),
+							 v1.Value.GetElement(1) < v2.Value.GetElement(1) ? v2.Value.GetElement(1) : v1.Value.GetElement(1),
+							 v1.Value.GetElement(2) < v2.Value.GetElement(2) ? v2.Value.GetElement(2) : v1.Value.GetElement(2));
 		}
 #endif
 	}
@@ -506,21 +506,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedEqualNonSignaling);
+			return Avx.Compare(v1.Value, v2.Value, FloatComparisonMode.OrderedEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareEqual(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.CompareEqual(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareEqual(v1.Value.GetLower(), v2.Value.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareEqual(v1.Value.GetUpper(), v2.Value.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) == v2.mValue.GetElement(0) ? True : False,
-							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1) ? True : False,
-							 v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? True : False);
+			return new DVec3(v1.Value.GetElement(0) == v2.Value.GetElement(0) ? True : False,
+							 v1.Value.GetElement(1) == v2.Value.GetElement(1) ? True : False,
+							 v1.Value.GetElement(2) == v2.Value.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -533,21 +533,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedLessThanNonSignaling);
+			return Avx.Compare(v1.Value, v2.Value, FloatComparisonMode.OrderedLessThanNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareLessThan(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareLessThan(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareLessThan(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.CompareLessThan(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThan(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThan(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThan(v1.Value.GetLower(), v2.Value.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThan(v1.Value.GetUpper(), v2.Value.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? True : False,
-							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? True : False,
-							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? True : False);
+			return new DVec3(v1.Value.GetElement(0) < v2.Value.GetElement(0) ? True : False,
+							 v1.Value.GetElement(1) < v2.Value.GetElement(1) ? True : False,
+							 v1.Value.GetElement(2) < v2.Value.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -560,21 +560,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling);
+			return Avx.Compare(v1.Value, v2.Value, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareLessThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareLessThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareLessThanOrEqual(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.CompareLessThanOrEqual(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThanOrEqual(v1.Value.GetLower(), v2.Value.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThanOrEqual(v1.Value.GetUpper(), v2.Value.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0) ? True : False,
-							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1) ? True : False,
-							 v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? True : False);
+			return new DVec3(v1.Value.GetElement(0) <= v2.Value.GetElement(0) ? True : False,
+							 v1.Value.GetElement(1) <= v2.Value.GetElement(1) ? True : False,
+							 v1.Value.GetElement(2) <= v2.Value.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -587,21 +587,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedGreaterThanNonSignaling);
+			return Avx.Compare(v1.Value, v2.Value, FloatComparisonMode.OrderedGreaterThanNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareGreaterThan(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareGreaterThan(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareGreaterThan(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.CompareGreaterThan(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThan(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThan(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThan(v1.Value.GetLower(), v2.Value.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThan(v1.Value.GetUpper(), v2.Value.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) > v2.mValue.GetElement(0) ? True : False,
-							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1) ? True : False,
-							 v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? True : False);
+			return new DVec3(v1.Value.GetElement(0) > v2.Value.GetElement(0) ? True : False,
+							 v1.Value.GetElement(1) > v2.Value.GetElement(1) ? True : False,
+							 v1.Value.GetElement(2) > v2.Value.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -614,21 +614,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedGreaterThanOrEqualNonSignaling);
+			return Avx.Compare(v1.Value, v2.Value, FloatComparisonMode.OrderedGreaterThanOrEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareGreaterThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareGreaterThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareGreaterThanOrEqual(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.CompareGreaterThanOrEqual(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.Value.GetLower(), v2.Value.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.Value.GetUpper(), v2.Value.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0) ? True : False,
-							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1) ? True : False,
-							 v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? True : False);
+			return new DVec3(v1.Value.GetElement(0) >= v2.Value.GetElement(0) ? True : False,
+							 v1.Value.GetElement(1) >= v2.Value.GetElement(1) ? True : False,
+							 v1.Value.GetElement(2) >= v2.Value.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -642,17 +642,17 @@ public struct DVec3 : IHashable
 #if JPH_USE_FMADD
 #if JPH_USE_AVX
 		{
-			return Fma.MultiplyAdd(mul1.mValue, mul2.mValue, add.mValue);
+			return Fma.MultiplyAdd(mul1.Value, mul2.Value, add.Value);
 		}
 #elif JPH_USE_NEON
 		{
 			// Port: vfmaq_f64(add, mul1, mul2) is AdvSimd.Arm64.FusedMultiplyAdd(add, mul1, mul2)
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.FusedMultiplyAdd(add.mValue.GetLower(), mul1.mValue.GetLower(), mul2.mValue.GetLower()), AdvSimd.Arm64.FusedMultiplyAdd(add.mValue.GetUpper(), mul1.mValue.GetUpper(), mul2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.FusedMultiplyAdd(add.Value.GetLower(), mul1.Value.GetLower(), mul2.Value.GetLower()), AdvSimd.Arm64.FusedMultiplyAdd(add.Value.GetUpper(), mul1.Value.GetUpper(), mul2.Value.GetUpper())));
 		}
 #else
 		{
 			// Port: fuses per component without the vector instruction, as Vec3.sFusedMultiplyAdd
-			return new DVec3(Math.FusedMultiplyAdd(mul1.mValue.GetElement(0), mul2.mValue.GetElement(0), add.mValue.GetElement(0)), Math.FusedMultiplyAdd(mul1.mValue.GetElement(1), mul2.mValue.GetElement(1), add.mValue.GetElement(1)), Math.FusedMultiplyAdd(mul1.mValue.GetElement(2), mul2.mValue.GetElement(2), add.mValue.GetElement(2)));
+			return new DVec3(Math.FusedMultiplyAdd(mul1.Value.GetElement(0), mul2.Value.GetElement(0), add.Value.GetElement(0)), Math.FusedMultiplyAdd(mul1.Value.GetElement(1), mul2.Value.GetElement(1), add.Value.GetElement(1)), Math.FusedMultiplyAdd(mul1.Value.GetElement(2), mul2.Value.GetElement(2), add.Value.GetElement(2)));
 		}
 #endif
 #else
@@ -670,24 +670,24 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.BlendVariable(notSet.mValue, set.mValue, control.mValue);
+			return Avx.BlendVariable(notSet.Value, set.Value, control.Value);
 		}
 #elif JPH_USE_SSE4_1
 		{
-			Vector256<double> v = Vector256.Create(Sse41.BlendVariable(notSet.mValue.GetLower(), set.mValue.GetLower(), control.mValue.GetLower()), Sse41.BlendVariable(notSet.mValue.GetUpper(), set.mValue.GetUpper(), control.mValue.GetUpper()));
+			Vector256<double> v = Vector256.Create(Sse41.BlendVariable(notSet.Value.GetLower(), set.Value.GetLower(), control.Value.GetLower()), Sse41.BlendVariable(notSet.Value.GetUpper(), set.Value.GetUpper(), control.Value.GetUpper()));
 			return FixW(v);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector256<double> v = Vector256.Create(AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetLower().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetLower(), notSet.mValue.GetLower()),
-												   AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetUpper().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetUpper(), notSet.mValue.GetUpper()));
+			Vector256<double> v = Vector256.Create(AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.Value.GetLower().AsInt64(), 63).AsUInt64().AsDouble(), set.Value.GetLower(), notSet.Value.GetLower()),
+												   AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.Value.GetUpper().AsInt64(), 63).AsUInt64().AsDouble(), set.Value.GetUpper(), notSet.Value.GetUpper()));
 			return FixW(v);
 		}
 #else
 		{
 			DVec3 result = new DVec3();
 			for (int i = 0; i < 3; i++)
-				result.mValue = result.mValue.WithElement(i, (BitConverter.DoubleToUInt64Bits(control.mValue.GetElement(i)) & ((ulong)1 << 63)) != 0 ? set.mValue.GetElement(i) : notSet.mValue.GetElement(i));
+				result.Value = result.Value.WithElement(i, (BitConverter.DoubleToUInt64Bits(control.Value.GetElement(i)) & ((ulong)1 << 63)) != 0 ? set.Value.GetElement(i) : notSet.Value.GetElement(i));
 			return result;
 		}
 #endif
@@ -701,22 +701,22 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Or(v1.mValue, v2.mValue);
+			return Avx.Or(v1.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Or(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Or(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Or(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.Or(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Or(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.Or(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Or(v1.Value.GetLower().AsUInt64(), v2.Value.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.Or(v1.Value.GetUpper().AsUInt64(), v2.Value.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(0)) | BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(1)) | BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(2)) | BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(2))));
 		}
 #endif
 	}
@@ -729,22 +729,22 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Xor(v1.mValue, v2.mValue);
+			return Avx.Xor(v1.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Xor(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Xor(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Xor(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.Xor(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Xor(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.Xor(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Xor(v1.Value.GetLower().AsUInt64(), v2.Value.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.Xor(v1.Value.GetUpper().AsUInt64(), v2.Value.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(0)) ^ BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(1)) ^ BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(2)) ^ BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(2))));
 		}
 #endif
 	}
@@ -757,22 +757,22 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.And(v1.mValue, v2.mValue);
+			return Avx.And(v1.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.And(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.And(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.And(v1.Value.GetLower(), v2.Value.GetLower()), Sse2.And(v1.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.And(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.And(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.And(v1.Value.GetLower().AsUInt64(), v2.Value.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.And(v1.Value.GetUpper().AsUInt64(), v2.Value.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(0)) & BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(1)) & BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.Value.GetElement(2)) & BitConverter.DoubleToUInt64Bits(v2.Value.GetElement(2))));
 		}
 #endif
 	}
@@ -785,15 +785,15 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.MoveMask(mValue) & 0x7;
+			return Avx.MoveMask(Value) & 0x7;
 		}
 #elif JPH_USE_SSE
 		{
-			return (Sse2.MoveMask(mValue.GetLower()) + (Sse2.MoveMask(mValue.GetUpper()) << 2)) & 0x7;
+			return (Sse2.MoveMask(Value.GetLower()) + (Sse2.MoveMask(Value.GetUpper()) << 2)) & 0x7;
 		}
 #else
 		{
-			return (int)((BitConverter.DoubleToUInt64Bits(mValue.GetElement(0)) >> 63) | ((BitConverter.DoubleToUInt64Bits(mValue.GetElement(1)) >> 63) << 1) | ((BitConverter.DoubleToUInt64Bits(mValue.GetElement(2)) >> 63) << 2));
+			return (int)((BitConverter.DoubleToUInt64Bits(Value.GetElement(0)) >> 63) | ((BitConverter.DoubleToUInt64Bits(Value.GetElement(1)) >> 63) << 1) | ((BitConverter.DoubleToUInt64Bits(Value.GetElement(2)) >> 63) << 2));
 		}
 #endif
 	}
@@ -818,19 +818,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return mValue.GetLower().ToScalar();
+			return Value.GetLower().ToScalar();
 		}
 #elif JPH_USE_SSE
 		{
-			return mValue.GetLower().ToScalar();
+			return Value.GetLower().ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			return mValue.GetLower().GetElement(0);
+			return Value.GetLower().GetElement(0);
 		}
 #else
 		{
-			return mValue.GetElement(0);
+			return Value.GetElement(0);
 		}
 #endif
 	}
@@ -840,19 +840,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return mValue.GetElement(1);
+			return Value.GetElement(1);
 		}
 #elif JPH_USE_SSE
 		{
-			return mValue.GetElement(1);
+			return Value.GetElement(1);
 		}
 #elif JPH_USE_NEON
 		{
-			return mValue.GetLower().GetElement(1);
+			return Value.GetLower().GetElement(1);
 		}
 #else
 		{
-			return mValue.GetElement(1);
+			return Value.GetElement(1);
 		}
 #endif
 	}
@@ -862,19 +862,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return mValue.GetElement(2);
+			return Value.GetElement(2);
 		}
 #elif JPH_USE_SSE
 		{
-			return mValue.GetUpper().ToScalar();
+			return Value.GetUpper().ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			return mValue.GetUpper().GetElement(0);
+			return Value.GetUpper().GetElement(0);
 		}
 #else
 		{
-			return mValue.GetElement(2);
+			return Value.GetElement(2);
 		}
 #endif
 	}
@@ -883,11 +883,11 @@ public struct DVec3 : IHashable
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(double x) => mValue = mValue.WithElement(0, x);
+	public void SetX(double x) => Value = Value.WithElement(0, x);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(double y) => mValue = mValue.WithElement(1, y);
+	public void SetY(double y) => Value = Value.WithElement(1, y);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(double z) { mValue = mValue.WithElement(3, z); mValue = mValue.WithElement(2, z); } // Assure Z and W are the same
+	public void SetZ(double z) { Value = Value.WithElement(3, z); Value = Value.WithElement(2, z); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Set all components
@@ -901,14 +901,14 @@ public struct DVec3 : IHashable
 	public readonly double this[uint coordinate]
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get { JPH.Assert(coordinate < 3); return mValue.GetElement((int)coordinate); }
+		get { JPH.Assert(coordinate < 3); return Value.GetElement((int)coordinate); }
 	}
 
 	/// <summary>
 	/// Set double component by index
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetComponent(uint coordinate, double value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = FixW(mValue); } // Assure Z and W are the same
+	public void SetComponent(uint coordinate, double value) { JPH.Assert(coordinate < 3); Value = Value.WithElement((int)coordinate, value); Value = FixW(Value); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Comparison
@@ -949,19 +949,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX512
 		{
-			return double.IsNaN(mValue.GetElement(0)) || double.IsNaN(mValue.GetElement(1)) || double.IsNaN(mValue.GetElement(2));
+			return double.IsNaN(Value.GetElement(0)) || double.IsNaN(Value.GetElement(1)) || double.IsNaN(Value.GetElement(2));
 		}
 #elif JPH_USE_AVX
 		{
-			return (Avx.MoveMask(Avx.Compare(mValue, mValue, FloatComparisonMode.UnorderedNonSignaling)) & 0x7) != 0;
+			return (Avx.MoveMask(Avx.Compare(Value, Value, FloatComparisonMode.UnorderedNonSignaling)) & 0x7) != 0;
 		}
 #elif JPH_USE_SSE
 		{
-			return ((Sse2.MoveMask(Sse2.CompareUnordered(mValue.GetLower(), mValue.GetLower())) + (Sse2.MoveMask(Sse2.CompareUnordered(mValue.GetUpper(), mValue.GetUpper())) << 2)) & 0x7) != 0;
+			return ((Sse2.MoveMask(Sse2.CompareUnordered(Value.GetLower(), Value.GetLower())) + (Sse2.MoveMask(Sse2.CompareUnordered(Value.GetUpper(), Value.GetUpper())) << 2)) & 0x7) != 0;
 		}
 #else
 		{
-			return double.IsNaN(mValue.GetElement(0)) || double.IsNaN(mValue.GetElement(1)) || double.IsNaN(mValue.GetElement(2));
+			return double.IsNaN(Value.GetElement(0)) || double.IsNaN(Value.GetElement(1)) || double.IsNaN(Value.GetElement(2));
 		}
 #endif
 	}
@@ -974,19 +974,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(lhs.mValue, v2.mValue);
+			return Avx.Multiply(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Multiply(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.Value.GetLower(), v2.Value.GetLower()), Sse2.Multiply(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Multiply(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Multiply(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Multiply(lhs.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Multiply(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) * v2.mValue.GetElement(0), lhs.mValue.GetElement(1) * v2.mValue.GetElement(1), lhs.mValue.GetElement(2) * v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) * v2.Value.GetElement(0), lhs.Value.GetElement(1) * v2.Value.GetElement(1), lhs.Value.GetElement(2) * v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -999,20 +999,20 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(lhs.mValue, Vector256.Create(v2));
+			return Avx.Multiply(lhs.Value, Vector256.Create(v2));
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> v = Vector128.Create(v2);
-			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.mValue.GetLower(), v), Sse2.Multiply(lhs.mValue.GetUpper(), v)));
+			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.Value.GetLower(), v), Sse2.Multiply(lhs.Value.GetUpper(), v)));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(lhs.mValue.GetLower(), Vector64.Create(v2)), AdvSimd.Arm64.MultiplyByScalar(lhs.mValue.GetUpper(), Vector64.Create(v2))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(lhs.Value.GetLower(), Vector64.Create(v2)), AdvSimd.Arm64.MultiplyByScalar(lhs.Value.GetUpper(), Vector64.Create(v2))));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) * v2, lhs.mValue.GetElement(1) * v2, lhs.mValue.GetElement(2) * v2);
+			return new DVec3(lhs.Value.GetElement(0) * v2, lhs.Value.GetElement(1) * v2, lhs.Value.GetElement(2) * v2);
 		}
 #endif
 	}
@@ -1025,20 +1025,20 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(Vector256.Create(v1), v2.mValue);
+			return Avx.Multiply(Vector256.Create(v1), v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> v = Vector128.Create(v1);
-			return new DVec3(Vector256.Create(Sse2.Multiply(v, v2.mValue.GetLower()), Sse2.Multiply(v, v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Multiply(v, v2.Value.GetLower()), Sse2.Multiply(v, v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(v2.mValue.GetLower(), Vector64.Create(v1)), AdvSimd.Arm64.MultiplyByScalar(v2.mValue.GetUpper(), Vector64.Create(v1))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(v2.Value.GetLower(), Vector64.Create(v1)), AdvSimd.Arm64.MultiplyByScalar(v2.Value.GetUpper(), Vector64.Create(v1))));
 		}
 #else
 		{
-			return new DVec3(v1 * v2.mValue.GetElement(0), v1 * v2.mValue.GetElement(1), v1 * v2.mValue.GetElement(2));
+			return new DVec3(v1 * v2.Value.GetElement(0), v1 * v2.Value.GetElement(1), v1 * v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1051,21 +1051,21 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Divide(lhs.mValue, Vector256.Create(v2));
+			return Avx.Divide(lhs.Value, Vector256.Create(v2));
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> v = Vector128.Create(v2);
-			return new DVec3(Vector256.Create(Sse2.Divide(lhs.mValue.GetLower(), v), Sse2.Divide(lhs.mValue.GetUpper(), v)));
+			return new DVec3(Vector256.Create(Sse2.Divide(lhs.Value.GetLower(), v), Sse2.Divide(lhs.Value.GetUpper(), v)));
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<double> v = AdvSimd.Arm64.DuplicateToVector128(v2);
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.mValue.GetLower(), v), AdvSimd.Arm64.Divide(lhs.mValue.GetUpper(), v)));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.Value.GetLower(), v), AdvSimd.Arm64.Divide(lhs.Value.GetUpper(), v)));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) / v2, lhs.mValue.GetElement(1) / v2, lhs.mValue.GetElement(2) / v2);
+			return new DVec3(lhs.Value.GetElement(0) / v2, lhs.Value.GetElement(1) / v2, lhs.Value.GetElement(2) / v2);
 		}
 #endif
 	}
@@ -1087,19 +1087,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Add(lhs.mValue, Avx.ConvertToVector256Double(v2.mValue));
+			return Avx.Add(lhs.Value, Avx.ConvertToVector256Double(v2.Value));
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Add(lhs.mValue.GetLower(), Sse2.ConvertToVector128Double(v2.mValue)), Sse2.Add(lhs.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.mValue, v2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
+			return new DVec3(Vector256.Create(Sse2.Add(lhs.Value.GetLower(), Sse2.ConvertToVector128Double(v2.Value)), Sse2.Add(lhs.Value.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.Value, v2.Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.mValue.GetLower())), AdvSimd.Arm64.Add(lhs.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.mValue))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.Value.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.Value.GetLower())), AdvSimd.Arm64.Add(lhs.Value.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.Value))));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) + v2.mValue.GetElement(0), lhs.mValue.GetElement(1) + v2.mValue.GetElement(1), lhs.mValue.GetElement(2) + v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) + v2.Value.GetElement(0), lhs.Value.GetElement(1) + v2.Value.GetElement(1), lhs.Value.GetElement(2) + v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1112,19 +1112,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Add(lhs.mValue, v2.mValue);
+			return Avx.Add(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Add(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Add(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Add(lhs.Value.GetLower(), v2.Value.GetLower()), Sse2.Add(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Add(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Add(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) + v2.mValue.GetElement(0), lhs.mValue.GetElement(1) + v2.mValue.GetElement(1), lhs.mValue.GetElement(2) + v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) + v2.Value.GetElement(0), lhs.Value.GetElement(1) + v2.Value.GetElement(1), lhs.Value.GetElement(2) + v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1143,23 +1143,23 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(Vector256<double>.Zero, lhs.mValue);
+			return Avx.Subtract(Vector256<double>.Zero, lhs.Value);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> zero = Vector128<double>.Zero;
-			return new DVec3(Vector256.Create(Sse2.Subtract(zero, lhs.mValue.GetLower()), Sse2.Subtract(zero, lhs.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Subtract(zero, lhs.Value.GetLower()), Sse2.Subtract(zero, lhs.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
 				Vector128<double> zero = AdvSimd.Arm64.DuplicateToVector128(0.0);
-				return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, lhs.mValue.GetLower()), AdvSimd.Arm64.Subtract(zero, lhs.mValue.GetUpper())));
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, lhs.Value.GetLower()), AdvSimd.Arm64.Subtract(zero, lhs.Value.GetUpper())));
 			}
 #else
 			{
-				return new DVec3(Vector256.Create(AdvSimd.Arm64.Negate(lhs.mValue.GetLower()), AdvSimd.Arm64.Negate(lhs.mValue.GetUpper())));
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Negate(lhs.Value.GetLower()), AdvSimd.Arm64.Negate(lhs.Value.GetUpper())));
 			}
 #endif
 		}
@@ -1167,11 +1167,11 @@ public struct DVec3 : IHashable
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
-				return new DVec3(0.0 - lhs.mValue.GetElement(0), 0.0 - lhs.mValue.GetElement(1), 0.0 - lhs.mValue.GetElement(2));
+				return new DVec3(0.0 - lhs.Value.GetElement(0), 0.0 - lhs.Value.GetElement(1), 0.0 - lhs.Value.GetElement(2));
 			}
 #else
 			{
-				return new DVec3(-lhs.mValue.GetElement(0), -lhs.mValue.GetElement(1), -lhs.mValue.GetElement(2));
+				return new DVec3(-lhs.Value.GetElement(0), -lhs.Value.GetElement(1), -lhs.Value.GetElement(2));
 			}
 #endif
 		}
@@ -1186,19 +1186,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(lhs.mValue, Avx.ConvertToVector256Double(v2.mValue));
+			return Avx.Subtract(lhs.Value, Avx.ConvertToVector256Double(v2.Value));
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.mValue.GetLower(), Sse2.ConvertToVector128Double(v2.mValue)), Sse2.Subtract(lhs.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.mValue, v2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
+			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.Value.GetLower(), Sse2.ConvertToVector128Double(v2.Value)), Sse2.Subtract(lhs.Value.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.Value, v2.Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.mValue.GetLower())), AdvSimd.Arm64.Subtract(lhs.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.mValue))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.Value.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.Value.GetLower())), AdvSimd.Arm64.Subtract(lhs.Value.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.Value))));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) - v2.mValue.GetElement(0), lhs.mValue.GetElement(1) - v2.mValue.GetElement(1), lhs.mValue.GetElement(2) - v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) - v2.Value.GetElement(0), lhs.Value.GetElement(1) - v2.Value.GetElement(1), lhs.Value.GetElement(2) - v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1211,19 +1211,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(lhs.mValue, v2.mValue);
+			return Avx.Subtract(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Subtract(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.Value.GetLower(), v2.Value.GetLower()), Sse2.Subtract(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Subtract(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Subtract(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) - v2.mValue.GetElement(0), lhs.mValue.GetElement(1) - v2.mValue.GetElement(1), lhs.mValue.GetElement(2) - v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) - v2.Value.GetElement(0), lhs.Value.GetElement(1) - v2.Value.GetElement(1), lhs.Value.GetElement(2) - v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1243,19 +1243,19 @@ public struct DVec3 : IHashable
 		v2.CheckW();
 #if JPH_USE_AVX
 		{
-			return Avx.Divide(lhs.mValue, v2.mValue);
+			return Avx.Divide(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Divide(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Divide(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Divide(lhs.Value.GetLower(), v2.Value.GetLower()), Sse2.Divide(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Divide(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.Value.GetLower(), v2.Value.GetLower()), AdvSimd.Arm64.Divide(lhs.Value.GetUpper(), v2.Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(lhs.mValue.GetElement(0) / v2.mValue.GetElement(0), lhs.mValue.GetElement(1) / v2.mValue.GetElement(1), lhs.mValue.GetElement(2) / v2.mValue.GetElement(2));
+			return new DVec3(lhs.Value.GetElement(0) / v2.Value.GetElement(0), lhs.Value.GetElement(1) / v2.Value.GetElement(1), lhs.Value.GetElement(2) / v2.Value.GetElement(2));
 		}
 #endif
 	}
@@ -1268,24 +1268,24 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX512
 		{
-			return Avx512DQ.VL.Range(mValue, mValue, 0b1000);
+			return Avx512DQ.VL.Range(Value, Value, 0b1000);
 		}
 #elif JPH_USE_AVX
 		{
-			return Avx.Max(Avx.Subtract(Vector256<double>.Zero, mValue), mValue);
+			return Avx.Max(Avx.Subtract(Vector256<double>.Zero, Value), Value);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> zero = Vector128<double>.Zero;
-			return new DVec3(Vector256.Create(Sse2.Max(Sse2.Subtract(zero, mValue.GetLower()), mValue.GetLower()), Sse2.Max(Sse2.Subtract(zero, mValue.GetUpper()), mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Max(Sse2.Subtract(zero, Value.GetLower()), Value.GetLower()), Sse2.Max(Sse2.Subtract(zero, Value.GetUpper()), Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Abs(mValue.GetLower()), AdvSimd.Arm64.Abs(mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Abs(Value.GetLower()), AdvSimd.Arm64.Abs(Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(Math.Abs(mValue.GetElement(0)), Math.Abs(mValue.GetElement(1)), Math.Abs(mValue.GetElement(2)));
+			return new DVec3(Math.Abs(Value.GetElement(0)), Math.Abs(Value.GetElement(1)), Math.Abs(Value.GetElement(2)));
 		}
 #endif
 	}
@@ -1294,7 +1294,7 @@ public struct DVec3 : IHashable
 	/// Reciprocal vector (1 / value) for each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Reciprocal() => One() / mValue;
+	public readonly DVec3 Reciprocal() => One() / Value;
 
 	/// <summary>
 	/// Cross product
@@ -1304,18 +1304,18 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX2
 		{
-			Vector256<double> t1 = Avx2.Permute4x64(v2.mValue, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
-			t1 = Avx.Multiply(t1, mValue);
-			Vector256<double> t2 = Avx2.Permute4x64(mValue, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
-			t2 = Avx.Multiply(t2, v2.mValue);
+			Vector256<double> t1 = Avx2.Permute4x64(v2.Value, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
+			t1 = Avx.Multiply(t1, Value);
+			Vector256<double> t2 = Avx2.Permute4x64(Value, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
+			t2 = Avx.Multiply(t2, v2.Value);
 			Vector256<double> t3 = Avx.Subtract(t1, t2);
 			return Avx2.Permute4x64(t3, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
 		}
 #else
 		{
-			return new DVec3(mValue.GetElement(1) * v2.mValue.GetElement(2) - mValue.GetElement(2) * v2.mValue.GetElement(1),
-							 mValue.GetElement(2) * v2.mValue.GetElement(0) - mValue.GetElement(0) * v2.mValue.GetElement(2),
-							 mValue.GetElement(0) * v2.mValue.GetElement(1) - mValue.GetElement(1) * v2.mValue.GetElement(0));
+			return new DVec3(Value.GetElement(1) * v2.Value.GetElement(2) - Value.GetElement(2) * v2.Value.GetElement(1),
+							 Value.GetElement(2) * v2.Value.GetElement(0) - Value.GetElement(0) * v2.Value.GetElement(2),
+							 Value.GetElement(0) * v2.Value.GetElement(1) - Value.GetElement(1) * v2.Value.GetElement(0));
 		}
 #endif
 	}
@@ -1328,7 +1328,7 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			Vector256<double> mul = Avx.Multiply(mValue, v2.mValue);
+			Vector256<double> mul = Avx.Multiply(Value, v2.Value);
 			Vector128<double> xy = mul.GetLower();
 			Vector128<double> yx = Sse2.Shuffle(xy, xy, 1);
 			Vector128<double> sum = Sse2.Add(xy, yx);
@@ -1338,24 +1338,24 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> xy = Sse2.Multiply(mValue.GetLower(), v2.mValue.GetLower());
+			Vector128<double> xy = Sse2.Multiply(Value.GetLower(), v2.Value.GetLower());
 			Vector128<double> yx = Sse2.Shuffle(xy, xy, 1);
 			Vector128<double> sum = Sse2.Add(xy, yx);
-			Vector128<double> z = Sse2.MultiplyScalar(mValue.GetUpper(), v2.mValue.GetUpper());
+			Vector128<double> z = Sse2.MultiplyScalar(Value.GetUpper(), v2.Value.GetUpper());
 			sum = Sse2.Add(sum, z);
 			return sum.ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> mulLow = AdvSimd.Arm64.Multiply(mValue.GetLower(), v2.mValue.GetLower());
-			Vector128<double> mulHigh = AdvSimd.Arm64.Multiply(mValue.GetUpper(), v2.mValue.GetUpper());
+			Vector128<double> mulLow = AdvSimd.Arm64.Multiply(Value.GetLower(), v2.Value.GetLower());
+			Vector128<double> mulHigh = AdvSimd.Arm64.Multiply(Value.GetUpper(), v2.Value.GetUpper());
 			return AdvSimd.Arm64.AddPairwiseScalar(mulLow).ToScalar() + mulHigh.GetElement(0);
 		}
 #else
 		{
 			double dot = 0.0;
 			for (int i = 0; i < 3; i++)
-				dot += mValue.GetElement(i) * v2.mValue.GetElement(i);
+				dot += Value.GetElement(i) * v2.Value.GetElement(i);
 			return dot;
 		}
 #endif
@@ -1387,19 +1387,19 @@ public struct DVec3 : IHashable
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Sqrt(mValue);
+			return Avx.Sqrt(Value);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Sqrt(mValue.GetLower()), Sse2.Sqrt(mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Sqrt(Value.GetLower()), Sse2.Sqrt(Value.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Sqrt(mValue.GetLower()), AdvSimd.Arm64.Sqrt(mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Sqrt(Value.GetLower()), AdvSimd.Arm64.Sqrt(Value.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(JPH.Sqrt(mValue.GetElement(0)), JPH.Sqrt(mValue.GetElement(1)), JPH.Sqrt(mValue.GetElement(2)));
+			return new DVec3(JPH.Sqrt(Value.GetElement(0)), JPH.Sqrt(Value.GetElement(1)), JPH.Sqrt(Value.GetElement(2)));
 		}
 #endif
 	}
@@ -1413,32 +1413,32 @@ public struct DVec3 : IHashable
 #if JPH_USE_AVX512
 		{
 			Vector256<double> one = Vector256.Create(1.0);
-			return Avx.Or(Avx512F.VL.Fixup(mValue, mValue, Vector256.Create(unchecked((int)0xA9A90100)).AsInt64(), 0), one);
+			return Avx.Or(Avx512F.VL.Fixup(Value, Value, Vector256.Create(unchecked((int)0xA9A90100)).AsInt64(), 0), one);
 		}
 #elif JPH_USE_AVX
 		{
 			Vector256<double> minusOne = Vector256.Create(-1.0);
 			Vector256<double> one = Vector256.Create(1.0);
-			return Avx.Or(Avx.And(mValue, minusOne), one);
+			return Avx.Or(Avx.And(Value, minusOne), one);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> minusOne = Vector128.Create(-1.0);
 			Vector128<double> one = Vector128.Create(1.0);
-			return new DVec3(Vector256.Create(Sse2.Or(Sse2.And(mValue.GetLower(), minusOne), one), Sse2.Or(Sse2.And(mValue.GetUpper(), minusOne), one)));
+			return new DVec3(Vector256.Create(Sse2.Or(Sse2.And(Value.GetLower(), minusOne), one), Sse2.Or(Sse2.And(Value.GetUpper(), minusOne), one)));
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<ulong> minusOne = AdvSimd.Arm64.DuplicateToVector128(-1.0f).AsUInt64();
 			Vector128<ulong> one = AdvSimd.Arm64.DuplicateToVector128(1.0f).AsUInt64();
-			return new DVec3(Vector256.Create(AdvSimd.Or(AdvSimd.And(mValue.GetLower().AsUInt64(), minusOne), one).AsDouble(),
-											  AdvSimd.Or(AdvSimd.And(mValue.GetUpper().AsUInt64(), minusOne), one).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Or(AdvSimd.And(Value.GetLower().AsUInt64(), minusOne), one).AsDouble(),
+											  AdvSimd.Or(AdvSimd.And(Value.GetUpper().AsUInt64(), minusOne), one).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(double.IsNegative(mValue.GetElement(0)) ? -1.0 : 1.0,
-							 double.IsNegative(mValue.GetElement(1)) ? -1.0 : 1.0,
-							 double.IsNegative(mValue.GetElement(2)) ? -1.0 : 1.0);
+			return new DVec3(double.IsNegative(Value.GetElement(0)) ? -1.0 : 1.0,
+							 double.IsNegative(Value.GetElement(1)) ? -1.0 : 1.0,
+							 double.IsNegative(Value.GetElement(2)) ? -1.0 : 1.0);
 		}
 #endif
 	}
@@ -1448,11 +1448,11 @@ public struct DVec3 : IHashable
 	/// </summary>
 	public static TextWriter WriteToStream(TextWriter stream, in DVec3 v)
 	{
-		stream.Write(v.mValue.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
 		stream.Write(", ");
-		stream.Write(v.mValue.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
 		stream.Write(", ");
-		stream.Write(v.mValue.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
 		return stream;
 	}
 
@@ -1485,7 +1485,7 @@ public struct DVec3 : IHashable
 
 	// union { Type mValue; double mF64[4]; }
 	// mF64[i] is read as mValue.GetElement(i) and written as mValue = mValue.WithElement(i, v)
-	public Vector256<double> mValue;
+	public Vector256<double> Value;
 
 	// static_assert(std::is_trivially_default_constructible<DVec3>() && std::is_trivially_copyable<DVec3>(), "Is supposed to be a trivial type!");
 

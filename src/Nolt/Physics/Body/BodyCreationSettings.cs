@@ -37,19 +37,19 @@ public class BodyCreationSettings
 
 	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, Quat rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
-		mPosition = position;
-		mRotation = rotation;
+		Position = position;
+		Rotation = rotation;
 		mObjectLayer = objectLayer;
-		mMotionType = motionType;
+		MotionType = motionType;
 		_shape = shape;
 	}
 
 	public BodyCreationSettings(Shape? shape, RVec3Arg position, Quat rotation, MotionType motionType, ObjectLayer objectLayer)
 	{
-		mPosition = position;
-		mRotation = rotation;
+		Position = position;
+		Rotation = rotation;
 		mObjectLayer = objectLayer;
-		mMotionType = motionType;
+		MotionType = motionType;
 		_shapePtr = shape;
 	}
 
@@ -58,35 +58,35 @@ public class BodyCreationSettings
 	/// </summary>
 	public BodyCreationSettings(BodyCreationSettings rhs)
 	{
-		mPosition = rhs.mPosition;
-		mRotation = rhs.mRotation;
-		mLinearVelocity = rhs.mLinearVelocity;
-		mAngularVelocity = rhs.mAngularVelocity;
-		mUserData = rhs.mUserData;
+		Position = rhs.Position;
+		Rotation = rhs.Rotation;
+		LinearVelocity = rhs.LinearVelocity;
+		AngularVelocity = rhs.AngularVelocity;
+		UserData = rhs.UserData;
 		mObjectLayer = rhs.mObjectLayer;
-		mCollisionGroup = rhs.mCollisionGroup;
-		mMotionType = rhs.mMotionType;
-		mAllowedDOFs = rhs.mAllowedDOFs;
-		mAllowDynamicOrKinematic = rhs.mAllowDynamicOrKinematic;
-		mIsSensor = rhs.mIsSensor;
-		mCollideKinematicVsNonDynamic = rhs.mCollideKinematicVsNonDynamic;
-		mUseManifoldReduction = rhs.mUseManifoldReduction;
-		mApplyGyroscopicForce = rhs.mApplyGyroscopicForce;
-		mMotionQuality = rhs.mMotionQuality;
-		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
-		mAllowSleeping = rhs.mAllowSleeping;
-		mFriction = rhs.mFriction;
-		mRestitution = rhs.mRestitution;
-		mLinearDamping = rhs.mLinearDamping;
-		mAngularDamping = rhs.mAngularDamping;
-		mMaxLinearVelocity = rhs.mMaxLinearVelocity;
-		mMaxAngularVelocity = rhs.mMaxAngularVelocity;
-		mGravityFactor = rhs.mGravityFactor;
-		mNumVelocityStepsOverride = rhs.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = rhs.mNumPositionStepsOverride;
-		mOverrideMassProperties = rhs.mOverrideMassProperties;
-		mInertiaMultiplier = rhs.mInertiaMultiplier;
-		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
+		CollisionGroup = rhs.CollisionGroup;
+		MotionType = rhs.MotionType;
+		AllowedDOFs = rhs.AllowedDOFs;
+		AllowDynamicOrKinematic = rhs.AllowDynamicOrKinematic;
+		IsSensor = rhs.IsSensor;
+		CollideKinematicVsNonDynamic = rhs.CollideKinematicVsNonDynamic;
+		UseManifoldReduction = rhs.UseManifoldReduction;
+		ApplyGyroscopicForce = rhs.ApplyGyroscopicForce;
+		MotionQuality = rhs.MotionQuality;
+		EnhancedInternalEdgeRemoval = rhs.EnhancedInternalEdgeRemoval;
+		AllowSleeping = rhs.AllowSleeping;
+		Friction = rhs.Friction;
+		Restitution = rhs.Restitution;
+		LinearDamping = rhs.LinearDamping;
+		AngularDamping = rhs.AngularDamping;
+		MaxLinearVelocity = rhs.MaxLinearVelocity;
+		MaxAngularVelocity = rhs.MaxAngularVelocity;
+		GravityFactor = rhs.GravityFactor;
+		NumVelocityStepsOverride = rhs.NumVelocityStepsOverride;
+		NumPositionStepsOverride = rhs.NumPositionStepsOverride;
+		OverrideMassProperties = rhs.OverrideMassProperties;
+		InertiaMultiplier = rhs.InertiaMultiplier;
+		MassPropertiesOverride = rhs.MassPropertiesOverride;
 		_shape = rhs._shape;
 		_shapePtr = rhs._shapePtr;
 	}
@@ -96,35 +96,35 @@ public class BodyCreationSettings
 	/// </summary>
 	public void CopyFrom(BodyCreationSettings rhs)
 	{
-		mPosition = rhs.mPosition;
-		mRotation = rhs.mRotation;
-		mLinearVelocity = rhs.mLinearVelocity;
-		mAngularVelocity = rhs.mAngularVelocity;
-		mUserData = rhs.mUserData;
+		Position = rhs.Position;
+		Rotation = rhs.Rotation;
+		LinearVelocity = rhs.LinearVelocity;
+		AngularVelocity = rhs.AngularVelocity;
+		UserData = rhs.UserData;
 		mObjectLayer = rhs.mObjectLayer;
-		mCollisionGroup = rhs.mCollisionGroup;
-		mMotionType = rhs.mMotionType;
-		mAllowedDOFs = rhs.mAllowedDOFs;
-		mAllowDynamicOrKinematic = rhs.mAllowDynamicOrKinematic;
-		mIsSensor = rhs.mIsSensor;
-		mCollideKinematicVsNonDynamic = rhs.mCollideKinematicVsNonDynamic;
-		mUseManifoldReduction = rhs.mUseManifoldReduction;
-		mApplyGyroscopicForce = rhs.mApplyGyroscopicForce;
-		mMotionQuality = rhs.mMotionQuality;
-		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
-		mAllowSleeping = rhs.mAllowSleeping;
-		mFriction = rhs.mFriction;
-		mRestitution = rhs.mRestitution;
-		mLinearDamping = rhs.mLinearDamping;
-		mAngularDamping = rhs.mAngularDamping;
-		mMaxLinearVelocity = rhs.mMaxLinearVelocity;
-		mMaxAngularVelocity = rhs.mMaxAngularVelocity;
-		mGravityFactor = rhs.mGravityFactor;
-		mNumVelocityStepsOverride = rhs.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = rhs.mNumPositionStepsOverride;
-		mOverrideMassProperties = rhs.mOverrideMassProperties;
-		mInertiaMultiplier = rhs.mInertiaMultiplier;
-		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
+		CollisionGroup = rhs.CollisionGroup;
+		MotionType = rhs.MotionType;
+		AllowedDOFs = rhs.AllowedDOFs;
+		AllowDynamicOrKinematic = rhs.AllowDynamicOrKinematic;
+		IsSensor = rhs.IsSensor;
+		CollideKinematicVsNonDynamic = rhs.CollideKinematicVsNonDynamic;
+		UseManifoldReduction = rhs.UseManifoldReduction;
+		ApplyGyroscopicForce = rhs.ApplyGyroscopicForce;
+		MotionQuality = rhs.MotionQuality;
+		EnhancedInternalEdgeRemoval = rhs.EnhancedInternalEdgeRemoval;
+		AllowSleeping = rhs.AllowSleeping;
+		Friction = rhs.Friction;
+		Restitution = rhs.Restitution;
+		LinearDamping = rhs.LinearDamping;
+		AngularDamping = rhs.AngularDamping;
+		MaxLinearVelocity = rhs.MaxLinearVelocity;
+		MaxAngularVelocity = rhs.MaxAngularVelocity;
+		GravityFactor = rhs.GravityFactor;
+		NumVelocityStepsOverride = rhs.NumVelocityStepsOverride;
+		NumPositionStepsOverride = rhs.NumPositionStepsOverride;
+		OverrideMassProperties = rhs.OverrideMassProperties;
+		InertiaMultiplier = rhs.InertiaMultiplier;
+		MassPropertiesOverride = rhs.MassPropertiesOverride;
 		_shape = rhs._shape;
 		_shapePtr = rhs._shapePtr;
 	}
@@ -134,35 +134,35 @@ public class BodyCreationSettings
 	/// </summary>
 	public static bool operator ==(BodyCreationSettings lhs, BodyCreationSettings rhs)
 	{
-		return lhs.mPosition == rhs.mPosition
-			&& lhs.mRotation == rhs.mRotation
-			&& lhs.mLinearVelocity == rhs.mLinearVelocity
-			&& lhs.mAngularVelocity == rhs.mAngularVelocity
-			&& lhs.mUserData == rhs.mUserData
+		return lhs.Position == rhs.Position
+			&& lhs.Rotation == rhs.Rotation
+			&& lhs.LinearVelocity == rhs.LinearVelocity
+			&& lhs.AngularVelocity == rhs.AngularVelocity
+			&& lhs.UserData == rhs.UserData
 			&& lhs.mObjectLayer == rhs.mObjectLayer
-			&& lhs.mCollisionGroup == rhs.mCollisionGroup
-			&& lhs.mMotionType == rhs.mMotionType
-			&& lhs.mAllowedDOFs == rhs.mAllowedDOFs
-			&& lhs.mAllowDynamicOrKinematic == rhs.mAllowDynamicOrKinematic
-			&& lhs.mIsSensor == rhs.mIsSensor
-			&& lhs.mCollideKinematicVsNonDynamic == rhs.mCollideKinematicVsNonDynamic
-			&& lhs.mUseManifoldReduction == rhs.mUseManifoldReduction
-			&& lhs.mApplyGyroscopicForce == rhs.mApplyGyroscopicForce
-			&& lhs.mMotionQuality == rhs.mMotionQuality
-			&& lhs.mEnhancedInternalEdgeRemoval == rhs.mEnhancedInternalEdgeRemoval
-			&& lhs.mAllowSleeping == rhs.mAllowSleeping
-			&& lhs.mFriction == rhs.mFriction
-			&& lhs.mRestitution == rhs.mRestitution
-			&& lhs.mLinearDamping == rhs.mLinearDamping
-			&& lhs.mAngularDamping == rhs.mAngularDamping
-			&& lhs.mMaxLinearVelocity == rhs.mMaxLinearVelocity
-			&& lhs.mMaxAngularVelocity == rhs.mMaxAngularVelocity
-			&& lhs.mGravityFactor == rhs.mGravityFactor
-			&& lhs.mNumVelocityStepsOverride == rhs.mNumVelocityStepsOverride
-			&& lhs.mNumPositionStepsOverride == rhs.mNumPositionStepsOverride
-			&& lhs.mOverrideMassProperties == rhs.mOverrideMassProperties
-			&& lhs.mInertiaMultiplier == rhs.mInertiaMultiplier
-			&& lhs.mMassPropertiesOverride == rhs.mMassPropertiesOverride
+			&& lhs.CollisionGroup == rhs.CollisionGroup
+			&& lhs.MotionType == rhs.MotionType
+			&& lhs.AllowedDOFs == rhs.AllowedDOFs
+			&& lhs.AllowDynamicOrKinematic == rhs.AllowDynamicOrKinematic
+			&& lhs.IsSensor == rhs.IsSensor
+			&& lhs.CollideKinematicVsNonDynamic == rhs.CollideKinematicVsNonDynamic
+			&& lhs.UseManifoldReduction == rhs.UseManifoldReduction
+			&& lhs.ApplyGyroscopicForce == rhs.ApplyGyroscopicForce
+			&& lhs.MotionQuality == rhs.MotionQuality
+			&& lhs.EnhancedInternalEdgeRemoval == rhs.EnhancedInternalEdgeRemoval
+			&& lhs.AllowSleeping == rhs.AllowSleeping
+			&& lhs.Friction == rhs.Friction
+			&& lhs.Restitution == rhs.Restitution
+			&& lhs.LinearDamping == rhs.LinearDamping
+			&& lhs.AngularDamping == rhs.AngularDamping
+			&& lhs.MaxLinearVelocity == rhs.MaxLinearVelocity
+			&& lhs.MaxAngularVelocity == rhs.MaxAngularVelocity
+			&& lhs.GravityFactor == rhs.GravityFactor
+			&& lhs.NumVelocityStepsOverride == rhs.NumVelocityStepsOverride
+			&& lhs.NumPositionStepsOverride == rhs.NumPositionStepsOverride
+			&& lhs.OverrideMassProperties == rhs.OverrideMassProperties
+			&& lhs.InertiaMultiplier == rhs.InertiaMultiplier
+			&& lhs.MassPropertiesOverride == rhs.MassPropertiesOverride
 			&& lhs._shape == rhs._shape
 			&& lhs._shapePtr == rhs._shapePtr;
 	}
@@ -250,7 +250,7 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Check if the mass properties of this body will be calculated (only relevant for kinematic or dynamic objects that need a MotionProperties object)
 	/// </summary>
-	public bool HasMassProperties() => mAllowDynamicOrKinematic || mMotionType != MotionType.Static;
+	public bool HasMassProperties() => AllowDynamicOrKinematic || MotionType != MotionType.Static;
 
 	/// <summary>
 	/// Calculate (or return when overridden) the mass and inertia for this body
@@ -259,21 +259,21 @@ public class BodyCreationSettings
 	{
 		// Calculate mass properties
 		MassProperties massProperties = new();
-		switch (mOverrideMassProperties)
+		switch (OverrideMassProperties)
 		{
 		case OverrideMassProperties.CalculateMassAndInertia:
 			massProperties = GetShape().GetMassProperties();
-			massProperties.mInertia *= mInertiaMultiplier;
-			massProperties.mInertia[3, 3] = 1.0f;
+			massProperties.Inertia *= InertiaMultiplier;
+			massProperties.Inertia[3, 3] = 1.0f;
 			break;
 		case OverrideMassProperties.CalculateInertia:
 			massProperties = GetShape().GetMassProperties();
-			massProperties.ScaleToMass(mMassPropertiesOverride.mMass);
-			massProperties.mInertia *= mInertiaMultiplier;
-			massProperties.mInertia[3, 3] = 1.0f;
+			massProperties.ScaleToMass(MassPropertiesOverride.Mass);
+			massProperties.Inertia *= InertiaMultiplier;
+			massProperties.Inertia[3, 3] = 1.0f;
 			break;
 		case OverrideMassProperties.MassAndInertiaProvided:
-			massProperties = mMassPropertiesOverride;
+			massProperties = MassPropertiesOverride;
 			break;
 		}
 		return massProperties;
@@ -284,34 +284,34 @@ public class BodyCreationSettings
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mPosition);
-		stream.Write(mRotation);
-		stream.Write(mLinearVelocity);
-		stream.Write(mAngularVelocity);
-		mCollisionGroup.SaveBinaryState(stream);
+		stream.Write(Position);
+		stream.Write(Rotation);
+		stream.Write(LinearVelocity);
+		stream.Write(AngularVelocity);
+		CollisionGroup.SaveBinaryState(stream);
 		stream.Write(mObjectLayer);
-		stream.Write(mMotionType);
-		stream.Write(mAllowedDOFs);
-		stream.Write(mAllowDynamicOrKinematic);
-		stream.Write(mIsSensor);
-		stream.Write(mCollideKinematicVsNonDynamic);
-		stream.Write(mUseManifoldReduction);
-		stream.Write(mApplyGyroscopicForce);
-		stream.Write(mMotionQuality);
-		stream.Write(mEnhancedInternalEdgeRemoval);
-		stream.Write(mAllowSleeping);
-		stream.Write(mFriction);
-		stream.Write(mRestitution);
-		stream.Write(mLinearDamping);
-		stream.Write(mAngularDamping);
-		stream.Write(mMaxLinearVelocity);
-		stream.Write(mMaxAngularVelocity);
-		stream.Write(mGravityFactor);
-		stream.Write(mNumVelocityStepsOverride);
-		stream.Write(mNumPositionStepsOverride);
-		stream.Write(mOverrideMassProperties);
-		stream.Write(mInertiaMultiplier);
-		mMassPropertiesOverride.SaveBinaryState(stream);
+		stream.Write(MotionType);
+		stream.Write(AllowedDOFs);
+		stream.Write(AllowDynamicOrKinematic);
+		stream.Write(IsSensor);
+		stream.Write(CollideKinematicVsNonDynamic);
+		stream.Write(UseManifoldReduction);
+		stream.Write(ApplyGyroscopicForce);
+		stream.Write(MotionQuality);
+		stream.Write(EnhancedInternalEdgeRemoval);
+		stream.Write(AllowSleeping);
+		stream.Write(Friction);
+		stream.Write(Restitution);
+		stream.Write(LinearDamping);
+		stream.Write(AngularDamping);
+		stream.Write(MaxLinearVelocity);
+		stream.Write(MaxAngularVelocity);
+		stream.Write(GravityFactor);
+		stream.Write(NumVelocityStepsOverride);
+		stream.Write(NumPositionStepsOverride);
+		stream.Write(OverrideMassProperties);
+		stream.Write(InertiaMultiplier);
+		MassPropertiesOverride.SaveBinaryState(stream);
 	}
 
 	/// <summary>
@@ -319,34 +319,34 @@ public class BodyCreationSettings
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mPosition);
-		stream.Read(ref mRotation);
-		stream.Read(ref mLinearVelocity);
-		stream.Read(ref mAngularVelocity);
-		mCollisionGroup.RestoreBinaryState(stream);
+		stream.Read(ref Position);
+		stream.Read(ref Rotation);
+		stream.Read(ref LinearVelocity);
+		stream.Read(ref AngularVelocity);
+		CollisionGroup.RestoreBinaryState(stream);
 		stream.Read(ref mObjectLayer);
-		stream.Read(ref mMotionType);
-		stream.Read(ref mAllowedDOFs);
-		stream.Read(ref mAllowDynamicOrKinematic);
-		stream.Read(ref mIsSensor);
-		stream.Read(ref mCollideKinematicVsNonDynamic);
-		stream.Read(ref mUseManifoldReduction);
-		stream.Read(ref mApplyGyroscopicForce);
-		stream.Read(ref mMotionQuality);
-		stream.Read(ref mEnhancedInternalEdgeRemoval);
-		stream.Read(ref mAllowSleeping);
-		stream.Read(ref mFriction);
-		stream.Read(ref mRestitution);
-		stream.Read(ref mLinearDamping);
-		stream.Read(ref mAngularDamping);
-		stream.Read(ref mMaxLinearVelocity);
-		stream.Read(ref mMaxAngularVelocity);
-		stream.Read(ref mGravityFactor);
-		stream.Read(ref mNumVelocityStepsOverride);
-		stream.Read(ref mNumPositionStepsOverride);
-		stream.Read(ref mOverrideMassProperties);
-		stream.Read(ref mInertiaMultiplier);
-		mMassPropertiesOverride.RestoreBinaryState(stream);
+		stream.Read(ref MotionType);
+		stream.Read(ref AllowedDOFs);
+		stream.Read(ref AllowDynamicOrKinematic);
+		stream.Read(ref IsSensor);
+		stream.Read(ref CollideKinematicVsNonDynamic);
+		stream.Read(ref UseManifoldReduction);
+		stream.Read(ref ApplyGyroscopicForce);
+		stream.Read(ref MotionQuality);
+		stream.Read(ref EnhancedInternalEdgeRemoval);
+		stream.Read(ref AllowSleeping);
+		stream.Read(ref Friction);
+		stream.Read(ref Restitution);
+		stream.Read(ref LinearDamping);
+		stream.Read(ref AngularDamping);
+		stream.Read(ref MaxLinearVelocity);
+		stream.Read(ref MaxAngularVelocity);
+		stream.Read(ref GravityFactor);
+		stream.Read(ref NumVelocityStepsOverride);
+		stream.Read(ref NumPositionStepsOverride);
+		stream.Read(ref OverrideMassProperties);
+		stream.Read(ref InertiaMultiplier);
+		MassPropertiesOverride.RestoreBinaryState(stream);
 	}
 
 	// using GroupFilterToIDMap = StreamUtils::ObjectToIDMap<GroupFilter>;
@@ -373,7 +373,7 @@ public class BodyCreationSettings
 			stream.Write(~(uint)0);
 
 		// Save group filter
-		StreamUtils.SaveObjectReference(stream, mCollisionGroup.GetGroupFilter(), groupFilterMap);
+		StreamUtils.SaveObjectReference(stream, CollisionGroup.GetGroupFilter(), groupFilterMap);
 	}
 
 	// using BCSResult = Result<BodyCreationSettings>;
@@ -410,7 +410,7 @@ public class BodyCreationSettings
 			result.SetError(gfresult.GetError());
 			return result;
 		}
-		settings.mCollisionGroup.SetGroupFilter(gfresult.Get());
+		settings.CollisionGroup.SetGroupFilter(gfresult.Get());
 
 		result.Set(settings);
 		return result;
@@ -421,32 +421,32 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Position of the body (not of the center of mass)
 	/// </summary>
-	[Serialize(0)]
-	public RVec3 mPosition = RVec3.Zero();
+	[Serialize(0, "mPosition")]
+	public RVec3 Position = RVec3.Zero();
 
 	/// <summary>
 	/// Rotation of the body
 	/// </summary>
-	[Serialize(1)]
-	public Quat mRotation = Quat.Identity();
+	[Serialize(1, "mRotation")]
+	public Quat Rotation = Quat.Identity();
 
 	/// <summary>
 	/// World space linear velocity of the center of mass (m/s)
 	/// </summary>
-	[Serialize(2)]
-	public Vec3 mLinearVelocity = Vec3.Zero();
+	[Serialize(2, "mLinearVelocity")]
+	public Vec3 LinearVelocity = Vec3.Zero();
 
 	/// <summary>
 	/// World space angular velocity (rad/s)
 	/// </summary>
-	[Serialize(3)]
-	public Vec3 mAngularVelocity = Vec3.Zero();
+	[Serialize(3, "mAngularVelocity")]
+	public Vec3 AngularVelocity = Vec3.Zero();
 
 	/// <summary>
 	/// User data value (can be used by application)
 	/// </summary>
-	[Serialize(4)]
-	public ulong mUserData = 0;
+	[Serialize(4, "mUserData")]
+	public ulong UserData = 0;
 
 	/// <summary>
 	/// The collision layer this body belongs to (determines if two objects can collide)
@@ -457,144 +457,144 @@ public class BodyCreationSettings
 	/// <summary>
 	/// The collision group this body belongs to (determines if two objects can collide)
 	/// </summary>
-	[Serialize(6)]
-	public CollisionGroup mCollisionGroup = new();
+	[Serialize(6, "mCollisionGroup")]
+	public CollisionGroup CollisionGroup = new();
 
 	// @name Simulation properties
 
 	/// <summary>
 	/// Motion type, determines if the object is static, dynamic or kinematic
 	/// </summary>
-	[Serialize(8)]
-	public MotionType mMotionType = MotionType.Dynamic;
+	[Serialize(8, "mMotionType")]
+	public MotionType MotionType = MotionType.Dynamic;
 
 	/// <summary>
 	/// Which degrees of freedom this body has (can be used to limit simulation to 2D)
 	/// </summary>
-	[Serialize(9)]
-	public AllowedDOFs mAllowedDOFs = AllowedDOFs.All;
+	[Serialize(9, "mAllowedDOFs")]
+	public AllowedDOFs AllowedDOFs = AllowedDOFs.All;
 
 	/// <summary>
 	/// When this body is created as static, this setting tells the system to create a MotionProperties object so that the object can be switched to kinematic or dynamic
 	/// </summary>
-	[Serialize(10)]
-	public bool mAllowDynamicOrKinematic = false;
+	[Serialize(10, "mAllowDynamicOrKinematic")]
+	public bool AllowDynamicOrKinematic = false;
 
 	/// <summary>
 	/// If this body is a sensor. A sensor will receive collision callbacks, but will not cause any collision responses and can be used as a trigger volume. See description at Body::SetIsSensor.
 	/// </summary>
-	[Serialize(11)]
-	public bool mIsSensor = false;
+	[Serialize(11, "mIsSensor")]
+	public bool IsSensor = false;
 
 	/// <summary>
 	/// If kinematic objects can generate contact points against other kinematic or static objects. See description at Body::SetCollideKinematicVsNonDynamic.
 	/// </summary>
 	[Serialize(12, "mSensorDetectsStatic")] // This is the old name to keep backwards compatibility
-	public bool mCollideKinematicVsNonDynamic = false;
+	public bool CollideKinematicVsNonDynamic = false;
 
 	/// <summary>
 	/// If this body should use manifold reduction (see description at Body::SetUseManifoldReduction)
 	/// </summary>
-	[Serialize(13)]
-	public bool mUseManifoldReduction = true;
+	[Serialize(13, "mUseManifoldReduction")]
+	public bool UseManifoldReduction = true;
 
 	/// <summary>
 	/// Set to indicate that the gyroscopic force should be applied to this body (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)
 	/// </summary>
-	[Serialize(14)]
-	public bool mApplyGyroscopicForce = false;
+	[Serialize(14, "mApplyGyroscopicForce")]
+	public bool ApplyGyroscopicForce = false;
 
 	/// <summary>
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
-	[Serialize(15)]
-	public MotionQuality mMotionQuality = MotionQuality.Discrete;
+	[Serialize(15, "mMotionQuality")]
+	public MotionQuality MotionQuality = MotionQuality.Discrete;
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	[Serialize(16)]
-	public bool mEnhancedInternalEdgeRemoval = false;
+	[Serialize(16, "mEnhancedInternalEdgeRemoval")]
+	public bool EnhancedInternalEdgeRemoval = false;
 
 	/// <summary>
 	/// If this body can go to sleep or not
 	/// </summary>
-	[Serialize(17)]
-	public bool mAllowSleeping = true;
+	[Serialize(17, "mAllowSleeping")]
+	public bool AllowSleeping = true;
 
 	/// <summary>
 	/// Friction of the body (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.
 	/// </summary>
-	[Serialize(18)]
-	public float mFriction = 0.2f;
+	[Serialize(18, "mFriction")]
+	public float Friction = 0.2f;
 
 	/// <summary>
 	/// Restitution of body (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.
 	/// </summary>
-	[Serialize(19)]
-	public float mRestitution = 0.0f;
+	[Serialize(19, "mRestitution")]
+	public float Restitution = 0.0f;
 
 	/// <summary>
 	/// Linear damping: dv/dt = -c * v. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	[Serialize(20)]
-	public float mLinearDamping = 0.05f;
+	[Serialize(20, "mLinearDamping")]
+	public float LinearDamping = 0.05f;
 
 	/// <summary>
 	/// Angular damping: dw/dt = -c * w. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	[Serialize(21)]
-	public float mAngularDamping = 0.05f;
+	[Serialize(21, "mAngularDamping")]
+	public float AngularDamping = 0.05f;
 
 	/// <summary>
 	/// Maximum linear velocity that this body can reach (m/s)
 	/// </summary>
-	[Serialize(22)]
-	public float mMaxLinearVelocity = 500.0f;
+	[Serialize(22, "mMaxLinearVelocity")]
+	public float MaxLinearVelocity = 500.0f;
 
 	/// <summary>
 	/// Maximum angular velocity that this body can reach (rad/s)
 	/// </summary>
-	[Serialize(23)]
-	public float mMaxAngularVelocity = 0.25f * JPH_PI * 60.0f;
+	[Serialize(23, "mMaxAngularVelocity")]
+	public float MaxAngularVelocity = 0.25f * JPH_PI * 60.0f;
 
 	/// <summary>
 	/// Value to multiply gravity with for this body
 	/// </summary>
-	[Serialize(24)]
-	public float mGravityFactor = 1.0f;
+	[Serialize(24, "mGravityFactor")]
+	public float GravityFactor = 1.0f;
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	[Serialize(25)]
-	public uint mNumVelocityStepsOverride = 0;
+	[Serialize(25, "mNumVelocityStepsOverride")]
+	public uint NumVelocityStepsOverride = 0;
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	[Serialize(26)]
-	public uint mNumPositionStepsOverride = 0;
+	[Serialize(26, "mNumPositionStepsOverride")]
+	public uint NumPositionStepsOverride = 0;
 
 	// @name Mass properties of the body (by default calculated by the shape)
 
 	/// <summary>
 	/// Determines how mMassPropertiesOverride will be used
 	/// </summary>
-	[Serialize(27)]
-	public OverrideMassProperties mOverrideMassProperties = OverrideMassProperties.CalculateMassAndInertia;
+	[Serialize(27, "mOverrideMassProperties")]
+	public OverrideMassProperties OverrideMassProperties = OverrideMassProperties.CalculateMassAndInertia;
 
 	/// <summary>
 	/// When calculating the inertia (not when it is provided) the calculated inertia will be multiplied by this value
 	/// </summary>
-	[Serialize(28)]
-	public float mInertiaMultiplier = 1.0f;
+	[Serialize(28, "mInertiaMultiplier")]
+	public float InertiaMultiplier = 1.0f;
 
 	/// <summary>
 	/// Contains replacement mass settings which override the automatically calculated values
 	/// </summary>
-	[Serialize(29)]
-	public MassProperties mMassPropertiesOverride = new();
+	[Serialize(29, "mMassPropertiesOverride")]
+	public MassProperties MassPropertiesOverride = new();
 
 	/// <summary>
 	/// Collision volume for the body. Shape settings, can be serialized. Mutually exclusive with mShapePtr

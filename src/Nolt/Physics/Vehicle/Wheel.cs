@@ -16,19 +16,19 @@ public class WheelSettings : SerializableObject
 	/// </summary>
 	public virtual void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mSuspensionForcePoint);
-		stream.Write(mPosition);
-		stream.Write(mSuspensionDirection);
-		stream.Write(mSteeringAxis);
-		stream.Write(mWheelForward);
-		stream.Write(mWheelUp);
-		stream.Write(mSuspensionMinLength);
-		stream.Write(mSuspensionMaxLength);
-		stream.Write(mSuspensionPreloadLength);
-		mSuspensionSpring.SaveBinaryState(stream);
-		stream.Write(mRadius);
-		stream.Write(mWidth);
-		stream.Write(mEnableSuspensionForcePoint);
+		stream.Write(SuspensionForcePoint);
+		stream.Write(Position);
+		stream.Write(SuspensionDirection);
+		stream.Write(SteeringAxis);
+		stream.Write(WheelForward);
+		stream.Write(WheelUp);
+		stream.Write(SuspensionMinLength);
+		stream.Write(SuspensionMaxLength);
+		stream.Write(SuspensionPreloadLength);
+		SuspensionSpring.SaveBinaryState(stream);
+		stream.Write(Radius);
+		stream.Write(Width);
+		stream.Write(EnableSuspensionForcePoint);
 	}
 
 	/// <summary>
@@ -36,99 +36,99 @@ public class WheelSettings : SerializableObject
 	/// </summary>
 	public virtual void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mSuspensionForcePoint);
-		stream.Read(ref mPosition);
-		stream.Read(ref mSuspensionDirection);
-		stream.Read(ref mSteeringAxis);
-		stream.Read(ref mWheelForward);
-		stream.Read(ref mWheelUp);
-		stream.Read(ref mSuspensionMinLength);
-		stream.Read(ref mSuspensionMaxLength);
-		stream.Read(ref mSuspensionPreloadLength);
-		mSuspensionSpring.RestoreBinaryState(stream);
-		stream.Read(ref mRadius);
-		stream.Read(ref mWidth);
-		stream.Read(ref mEnableSuspensionForcePoint);
+		stream.Read(ref SuspensionForcePoint);
+		stream.Read(ref Position);
+		stream.Read(ref SuspensionDirection);
+		stream.Read(ref SteeringAxis);
+		stream.Read(ref WheelForward);
+		stream.Read(ref WheelUp);
+		stream.Read(ref SuspensionMinLength);
+		stream.Read(ref SuspensionMaxLength);
+		stream.Read(ref SuspensionPreloadLength);
+		SuspensionSpring.RestoreBinaryState(stream);
+		stream.Read(ref Radius);
+		stream.Read(ref Width);
+		stream.Read(ref EnableSuspensionForcePoint);
 	}
 
 	/// <summary>
 	/// Attachment point of wheel suspension in local space of the body
 	/// </summary>
-	[Serialize(1)]
-	public Vec3 mPosition = new(0, 0, 0);
+	[Serialize(1, "mPosition")]
+	public Vec3 Position = new(0, 0, 0);
 
 	/// <summary>
 	/// Where tire forces (suspension and traction) are applied, in local space of the body. A good default is the center of the wheel in its neutral pose. See mEnableSuspensionForcePoint.
 	/// </summary>
-	[Serialize(0)]
-	public Vec3 mSuspensionForcePoint = new(0, 0, 0);
+	[Serialize(0, "mSuspensionForcePoint")]
+	public Vec3 SuspensionForcePoint = new(0, 0, 0);
 
 	/// <summary>
 	/// Direction of the suspension in local space of the body, should point down
 	/// </summary>
-	[Serialize(2)]
-	public Vec3 mSuspensionDirection = new(0, -1, 0);
+	[Serialize(2, "mSuspensionDirection")]
+	public Vec3 SuspensionDirection = new(0, -1, 0);
 
 	/// <summary>
 	/// Direction of the steering axis in local space of the body, should point up (e.g. for a bike would be -mSuspensionDirection)
 	/// </summary>
-	[Serialize(3)]
-	public Vec3 mSteeringAxis = new(0, 1, 0);
+	[Serialize(3, "mSteeringAxis")]
+	public Vec3 SteeringAxis = new(0, 1, 0);
 
 	/// <summary>
 	/// Up direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mUp but can be used to give the wheel camber or for a bike would be -mSuspensionDirection)
 	/// </summary>
-	[Serialize(5)]
-	public Vec3 mWheelUp = new(0, 1, 0);
+	[Serialize(5, "mWheelUp")]
+	public Vec3 WheelUp = new(0, 1, 0);
 
 	/// <summary>
 	/// Forward direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mForward but can be used to give the wheel toe, does not need to be perpendicular to mWheelUp)
 	/// </summary>
-	[Serialize(4)]
-	public Vec3 mWheelForward = new(0, 0, 1);
+	[Serialize(4, "mWheelForward")]
+	public Vec3 WheelForward = new(0, 0, 1);
 
 	/// <summary>
 	/// How long the suspension is in max raised position relative to the attachment point (m)
 	/// </summary>
-	[Serialize(6)]
-	public float mSuspensionMinLength = 0.3f;
+	[Serialize(6, "mSuspensionMinLength")]
+	public float SuspensionMinLength = 0.3f;
 
 	/// <summary>
 	/// How long the suspension is in max droop position relative to the attachment point (m)
 	/// </summary>
-	[Serialize(7)]
-	public float mSuspensionMaxLength = 0.5f;
+	[Serialize(7, "mSuspensionMaxLength")]
+	public float SuspensionMaxLength = 0.5f;
 
 	/// <summary>
 	/// The natural length (m) of the suspension spring is defined as mSuspensionMaxLength + mSuspensionPreloadLength. Can be used to preload the suspension as the spring is compressed by mSuspensionPreloadLength when the suspension is in max droop position. Note that this means when the vehicle touches the ground there is a discontinuity so it will also make the vehicle more bouncy as we're updating with discrete time steps.
 	/// </summary>
-	[Serialize(8)]
-	public float mSuspensionPreloadLength = 0.0f;
+	[Serialize(8, "mSuspensionPreloadLength")]
+	public float SuspensionPreloadLength = 0.0f;
 
 	/// <summary>
 	/// Settings for the suspension spring
 	/// </summary>
 	// Renaming attributes to stay compatible with old versions of the library (source lines 25 and 26)
-	[SerializeMember(9, nameof(SpringSettings.mMode), "mSuspensionSpringMode"), SerializeMember(10, nameof(SpringSettings.mFrequency), "mSuspensionFrequency"), SerializeMember(11, nameof(SpringSettings.mDamping), "mSuspensionDamping")]
-	public SpringSettings mSuspensionSpring = new(SpringMode.FrequencyAndDamping, 1.5f, 0.5f);
+	[SerializeMember(9, nameof(SpringSettings.Mode), "mSuspensionSpringMode"), SerializeMember(10, nameof(SpringSettings.Frequency), "mSuspensionFrequency"), SerializeMember(11, nameof(SpringSettings.Damping), "mSuspensionDamping")]
+	public SpringSettings SuspensionSpring = new(SpringMode.FrequencyAndDamping, 1.5f, 0.5f);
 
 	/// <summary>
 	/// Radius of the wheel (m)
 	/// </summary>
-	[Serialize(12)]
-	public float mRadius = 0.3f;
+	[Serialize(12, "mRadius")]
+	public float Radius = 0.3f;
 
 	/// <summary>
 	/// Width of the wheel (m)
 	/// </summary>
-	[Serialize(13)]
-	public float mWidth = 0.1f;
+	[Serialize(13, "mWidth")]
+	public float Width = 0.1f;
 
 	/// <summary>
 	/// Enables mSuspensionForcePoint, if disabled, the forces are applied at the collision contact point. This leads to a more accurate simulation when interacting with dynamic objects but makes the vehicle less stable. When setting this to true, all forces will be applied to a fixed point on the vehicle body.
 	/// </summary>
-	[Serialize(14)]
-	public bool mEnableSuspensionForcePoint = false;
+	[Serialize(14, "mEnableSuspensionForcePoint")]
+	public bool EnableSuspensionForcePoint = false;
 }
 
 /// <summary>
@@ -142,19 +142,19 @@ public class Wheel
 	public Wheel(WheelSettings settings)
 	{
 		_settings = settings;
-		_suspensionLength = settings.mSuspensionMaxLength;
+		_suspensionLength = settings.SuspensionMaxLength;
 
-		JPH.Assert(settings.mSuspensionDirection.IsNormalized());
-		JPH.Assert(settings.mSteeringAxis.IsNormalized());
-		JPH.Assert(settings.mWheelForward.IsNormalized());
-		JPH.Assert(settings.mWheelUp.IsNormalized());
-		JPH.Assert(settings.mSuspensionMinLength >= 0.0f);
-		JPH.Assert(settings.mSuspensionMaxLength >= settings.mSuspensionMinLength);
-		JPH.Assert(settings.mSuspensionPreloadLength >= 0.0f);
-		JPH.Assert(settings.mSuspensionSpring.mFrequency > 0.0f);
-		JPH.Assert(settings.mSuspensionSpring.mDamping >= 0.0f);
-		JPH.Assert(settings.mRadius > 0.0f);
-		JPH.Assert(settings.mWidth >= 0.0f);
+		JPH.Assert(settings.SuspensionDirection.IsNormalized());
+		JPH.Assert(settings.SteeringAxis.IsNormalized());
+		JPH.Assert(settings.WheelForward.IsNormalized());
+		JPH.Assert(settings.WheelUp.IsNormalized());
+		JPH.Assert(settings.SuspensionMinLength >= 0.0f);
+		JPH.Assert(settings.SuspensionMaxLength >= settings.SuspensionMinLength);
+		JPH.Assert(settings.SuspensionPreloadLength >= 0.0f);
+		JPH.Assert(settings.SuspensionSpring.Frequency > 0.0f);
+		JPH.Assert(settings.SuspensionSpring.Damping >= 0.0f);
+		JPH.Assert(settings.Radius > 0.0f);
+		JPH.Assert(settings.Width >= 0.0f);
 	}
 
 	/// <summary>

@@ -28,7 +28,7 @@ public struct MortonCode
 	public static uint GetMortonCode(Vec3 vector, in AABox vectorBounds)
 	{
 		// Convert to 10 bit fixed point
-		Vec3 scaled = (vector - vectorBounds.mMin) / vectorBounds.GetSize();
+		Vec3 scaled = (vector - vectorBounds.Min) / vectorBounds.GetSize();
 		uint x = ExpandBits(scaled.GetX());
 		uint y = ExpandBits(scaled.GetY());
 		uint z = ExpandBits(scaled.GetZ());

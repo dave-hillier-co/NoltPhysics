@@ -24,21 +24,21 @@ public class NarrowPhaseQuery
 		public CastRay_MyCollector(in RRayCast ray, ref RayCastResult hit, BodyLockInterface bodyLockInterface, BodyFilter bodyFilter)
 		{
 			_ray = ray;
-			mHit = hit;
+			Hit = hit;
 			_bodyLockInterface = bodyLockInterface;
 			_bodyFilter = bodyFilter;
-			ResetEarlyOutFraction(hit.mFraction);
+			ResetEarlyOutFraction(hit.Fraction);
 		}
 
 		public override void AddHit(in BroadPhaseCastResult result)
 		{
-			JPH.Assert(result.mFraction < mHit.mFraction, "This hit should not have been passed on to the collector");
+			JPH.Assert(result.Fraction < Hit.Fraction, "This hit should not have been passed on to the collector");
 
 			// Only test shape if it passes the body filter
-			if (_bodyFilter.ShouldCollide(result.mBodyID))
+			if (_bodyFilter.ShouldCollide(result.BodyID))
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(_bodyLockInterface, result.mBodyID);
+				using var @lock = new BodyLockRead(_bodyLockInterface, result.BodyID);
 				if (@lock.SucceededAndIsInBroadPhase()) // Race condition: body could have been removed since it has been found in the broadphase, ensures body is in the broadphase while we call the callbacks
 				{
 					Body body = @lock.GetBody();
@@ -53,13 +53,13 @@ public class NarrowPhaseQuery
 						@lock.ReleaseLock();
 
 						// Do narrow phase collision check
-						if (ts.CastRay(_ray, ref mHit))
+						if (ts.CastRay(_ray, ref Hit))
 						{
 							// Test that we didn't find a further hit by accident
-							JPH.Assert(mHit.mFraction >= 0.0f && mHit.mFraction < GetEarlyOutFraction());
+							JPH.Assert(Hit.Fraction >= 0.0f && Hit.Fraction < GetEarlyOutFraction());
 
 							// Update early out fraction based on narrow phase collector
-							UpdateEarlyOutFraction(mHit.mFraction);
+							UpdateEarlyOutFraction(Hit.Fraction);
 						}
 					}
 				}
@@ -67,7 +67,7 @@ public class NarrowPhaseQuery
 		}
 
 		RRayCast _ray;
-		public RayCastResult mHit;
+		public RayCastResult Hit;
 		readonly BodyLockInterface _bodyLockInterface;
 		readonly BodyFilter _bodyFilter;
 	}
@@ -86,8 +86,8 @@ public class NarrowPhaseQuery
 		// Do broadphase test, note that the broadphase uses floats so we drop precision here
 		CastRay_MyCollector collector = new(ray, ref hit, _bodyLockInterface, bodyFilter);
 		_broadPhaseQuery.CastRay((RayCast)ray, collector, broadPhaseLayerFilter, objectLayerFilter);
-		hit = collector.mHit;
-		return hit.mFraction <= 1.0f;
+		hit = collector.Hit;
+		return hit.Fraction <= 1.0f;
 	}
 
 	private class CastRay_MyCollector_2 : RayCastBodyCollector
@@ -104,13 +104,13 @@ public class NarrowPhaseQuery
 
 		public override void AddHit(in BroadPhaseCastResult result)
 		{
-			JPH.Assert(result.mFraction < _collector.GetEarlyOutFraction(), "This hit should not have been passed on to the collector");
+			JPH.Assert(result.Fraction < _collector.GetEarlyOutFraction(), "This hit should not have been passed on to the collector");
 
 			// Only test shape if it passes the body filter
-			if (_bodyFilter.ShouldCollide(result.mBodyID))
+			if (_bodyFilter.ShouldCollide(result.BodyID))
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(_bodyLockInterface, result.mBodyID);
+				using var @lock = new BodyLockRead(_bodyLockInterface, result.BodyID);
 				if (@lock.SucceededAndIsInBroadPhase()) // Race condition: body could have been removed since it has been found in the broadphase, ensures body is in the broadphase while we call the callbacks
 				{
 					Body body = @lock.GetBody();
@@ -322,7 +322,7 @@ public class NarrowPhaseQuery
 
 		// Calculate bounds for shape and expand by max separation distance
 		AABox bounds = shape.GetWorldSpaceBounds(centerOfMassTransform, shapeScale);
-		bounds.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
+		bounds.ExpandBy(Vec3.Replicate(collideShapeSettings.MaxSeparationDistance));
 
 		// Do broadphase test
 		CollideShape_MyCollector collector = new(shape, shapeScale, centerOfMassTransform, collideShapeSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
@@ -336,10 +336,10 @@ public class NarrowPhaseQuery
 	{
 		// We require these settings for internal edge removal to work
 		CollideShapeSettings settings = collideShapeSettings;
-		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
-		settings.mCollectFacesMode = CollectFacesMode.CollectFaces;
+		settings.ActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.CollectFacesMode = CollectFacesMode.CollectFaces;
 
-		InternalEdgeRemovingCollector wrapper = new(collector, settings.mInternalEdgeRemovalVertexToleranceSq);
+		InternalEdgeRemovingCollector wrapper = new(collector, settings.InternalEdgeRemovalVertexToleranceSq);
 		CollideShape(shape, shapeScale, centerOfMassTransform, settings, baseOffset, wrapper, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 	}
 
@@ -358,13 +358,13 @@ public class NarrowPhaseQuery
 
 		public override void AddHit(in BroadPhaseCastResult result)
 		{
-			JPH.Assert(result.mFraction <= (0.0f < _collector.GetEarlyOutFraction() ? _collector.GetEarlyOutFraction() : 0.0f), "This hit should not have been passed on to the collector");
+			JPH.Assert(result.Fraction <= (0.0f < _collector.GetEarlyOutFraction() ? _collector.GetEarlyOutFraction() : 0.0f), "This hit should not have been passed on to the collector");
 
 			// Only test shape if it passes the body filter
-			if (_bodyFilter.ShouldCollide(result.mBodyID))
+			if (_bodyFilter.ShouldCollide(result.BodyID))
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(_bodyLockInterface, result.mBodyID);
+				using var @lock = new BodyLockRead(_bodyLockInterface, result.BodyID);
 				if (@lock.SucceededAndIsInBroadPhase()) // Race condition: body could have been removed since it has been found in the broadphase, ensures body is in the broadphase while we call the callbacks
 				{
 					Body body = @lock.GetBody();
@@ -423,12 +423,12 @@ public class NarrowPhaseQuery
 		shapeFilter ??= new ShapeFilter();
 
 		// Calculate bounds for shape and expand by extra convex radius
-		AABox bounds = shapeCast.mShapeWorldBounds;
-		bounds.ExpandBy(Vec3.Replicate(shapeCastSettings.mExtraConvexRadius));
+		AABox bounds = shapeCast.ShapeWorldBounds;
+		bounds.ExpandBy(Vec3.Replicate(shapeCastSettings.ExtraConvexRadius));
 
 		// Do broadphase test
 		CastShape_MyCollector collector = new(shapeCast, shapeCastSettings, baseOffset, ioCollector, _bodyLockInterface, bodyFilter, shapeFilter);
-		_broadPhaseQuery.CastAABox(new AABoxCast { mBox = bounds, mDirection = shapeCast.mDirection }, collector, broadPhaseLayerFilter, objectLayerFilter);
+		_broadPhaseQuery.CastAABox(new AABoxCast { Box = bounds, Direction = shapeCast.Direction }, collector, broadPhaseLayerFilter, objectLayerFilter);
 	}
 
 	private class CollectTransformedShapes_MyCollector : CollideShapeBodyCollector

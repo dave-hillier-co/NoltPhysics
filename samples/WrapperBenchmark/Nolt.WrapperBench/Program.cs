@@ -63,9 +63,9 @@ public static class Program
 		NarrowPhaseQuery query = physicsSystem.GetNarrowPhaseQuery();
 		RRayCast[] raySet = scene == "raycasts" ? MakeRays(rays) : null;
 		RayCastSettings raySettings = new RayCastSettings();
-		raySettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
-		raySettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
-		raySettings.mTreatConvexAsSolid = true;
+		raySettings.BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+		raySettings.BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+		raySettings.TreatConvexAsSolid = true;
 
 		long start = Stopwatch.GetTimestamp();
 		for (int step = 0; step < steps; ++step)
@@ -84,10 +84,10 @@ public static class Program
 		Console.WriteLine("hash=" + PerformanceTestHash(physicsSystem));
 		Console.WriteLine("bodies=" + physicsSystem.GetNumBodies() + " active=" + physicsSystem.GetNumActiveBodies(BodyType.RigidBody));
 		if (scene == "pyramid-listener")
-			Console.WriteLine("validate=" + listener.mValidate + " added=" + listener.mAdded + " persisted=" + listener.mPersisted + " removed=" + listener.mRemoved
-				+ " depth_sum=" + F(listener.mDepthSum, "F4") + " point_sum=" + F(listener.mPointSum, "F2") + " checksum=" + listener.mChecksum);
+			Console.WriteLine("validate=" + listener.Validate + " added=" + listener.Added + " persisted=" + listener.Persisted + " removed=" + listener.Removed
+				+ " depth_sum=" + F(listener.DepthSum, "F4") + " point_sum=" + F(listener.PointSum, "F2") + " checksum=" + listener.Checksum);
 		if (scene == "raycasts")
-			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + rayHits.mTotalHits + " fraction_sum=" + F(rayHits.mFractionSum, "F4") + " checksum=" + rayHits.mChecksum);
+			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + rayHits.TotalHits + " fraction_sum=" + F(rayHits.FractionSum, "F4") + " checksum=" + rayHits.Checksum);
 
 		Factory.Instance = null;
 		return 0;
@@ -132,58 +132,58 @@ public static class Program
 	// Contact listener doing a little real work per callback: counts, penetration depth, one contact point, a checksum
 	private sealed class BenchListener : ContactListener
 	{
-		public long mValidate, mAdded, mPersisted, mRemoved;
-		public double mDepthSum, mPointSum;
-		public ulong mChecksum;
+		public long Validate, Added, Persisted, Removed;
+		public double DepthSum, PointSum;
+		public ulong Checksum;
 
 		public override ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult)
 		{
-			++mValidate;
-			mDepthSum += collisionResult.mPenetrationDepth;
-			mChecksum += (ulong)(uint)(collisionResult.mPenetrationDepth * 1000.0f) * 3;
+			++Validate;
+			DepthSum += collisionResult.PenetrationDepth;
+			Checksum += (ulong)(uint)(collisionResult.PenetrationDepth * 1000.0f) * 3;
 			return ValidateResult.AcceptAllContactsForThisBodyPair;
 		}
 
 		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			++mAdded;
+			++Added;
 			Work(manifold, 5);
 		}
 
 		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			++mPersisted;
+			++Persisted;
 			Work(manifold, 7);
 		}
 
 		public override void OnContactRemoved(in SubShapeIDPair subShapePair)
 		{
-			++mRemoved;
-			mChecksum += (ulong)(subShapePair.GetBody1ID().GetIndex() + subShapePair.GetBody2ID().GetIndex()) * 11;
+			++Removed;
+			Checksum += (ulong)(subShapePair.GetBody1ID().GetIndex() + subShapePair.GetBody2ID().GetIndex()) * 11;
 		}
 
 		private void Work(in ContactManifold manifold, ulong salt)
 		{
-			float depth = manifold.mPenetrationDepth;
+			float depth = manifold.PenetrationDepth;
 			RVec3 point = manifold.GetWorldSpaceContactPointOn1(0);
-			mDepthSum += depth;
-			mPointSum += point.GetX() + point.GetY() + point.GetZ();
-			mChecksum += (ulong)(uint)(depth * 1000.0f) * salt;
+			DepthSum += depth;
+			PointSum += point.GetX() + point.GetY() + point.GetZ();
+			Checksum += (ulong)(uint)(depth * 1000.0f) * salt;
 		}
 	}
 
 	// All-hits collector: AddHit is the managed callback for every hit of every ray
 	private sealed class RayHits : CastRayCollector
 	{
-		public long mTotalHits;
-		public double mFractionSum;
-		public ulong mChecksum;
+		public long TotalHits;
+		public double FractionSum;
+		public ulong Checksum;
 
 		public override void AddHit(in RayCastResult result)
 		{
-			++mTotalHits;
-			mFractionSum += result.mFraction;
-			mChecksum += (ulong)(uint)(result.mFraction * 1.0e6f);
+			++TotalHits;
+			FractionSum += result.Fraction;
+			Checksum += (ulong)(uint)(result.Fraction * 1.0e6f);
 		}
 	}
 }

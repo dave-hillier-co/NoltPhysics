@@ -9,18 +9,18 @@ public class FixedSizeFreeListTests
 {
 	private struct TestNode
 	{
-		public TestNode(int a, long b) { mA = a; mB = b; }
+		public TestNode(int a, long b) { A = a; B = b; }
 
-		public int mA;
-		public long mB;
+		public int A;
+		public long B;
 	}
 
 	private class TestJob
 	{
-		public TestJob(int owner, int value) { mOwner = owner; mValue = value; }
+		public TestJob(int owner, int value) { Owner = owner; Value = value; }
 
-		public int mOwner;
-		public int mValue;
+		public int Owner;
+		public int Value;
 	}
 
 	[Fact]
@@ -35,7 +35,7 @@ public class FixedSizeFreeListTests
 			uint index = list.ConstructObject(new TestNode(i, 100 + i));
 			Xunit.Assert.NotEqual(FixedSizeFreeList<TestNode>.InvalidObjectIndex, index);
 			Xunit.Assert.True(indices.Add(index));
-			Xunit.Assert.Equal(i, list.Get(index).mA);
+			Xunit.Assert.Equal(i, list.Get(index).A);
 			Xunit.Assert.Equal(index, list.GetObjectIndex(list.Get(index)));
 		}
 
@@ -44,8 +44,8 @@ public class FixedSizeFreeListTests
 
 		// Write through the returned reference
 		ref TestNode node = ref list.Get(5);
-		node.mB = 12345;
-		Xunit.Assert.Equal(12345, list.Get(5).mB);
+		node.B = 12345;
+		Xunit.Assert.Equal(12345, list.Get(5).B);
 
 		// Free one by index and one by object, they are reused
 		list.DestructObject(3);
@@ -56,7 +56,7 @@ public class FixedSizeFreeListTests
 
 		// Plain data is not touched by destruction
 		list.DestructObject(5);
-		Xunit.Assert.Equal(12345, list.Get(5).mB);
+		Xunit.Assert.Equal(12345, list.Get(5).B);
 	}
 
 	[Fact]
@@ -70,11 +70,11 @@ public class FixedSizeFreeListTests
 			indices[i] = list.ConstructObject(new TestNode(i, i));
 
 		FixedSizeFreeList<TestNode>.Batch batch = new();
-		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, batch.mFirstObjectIndex);
+		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, batch.FirstObjectIndex);
 		list.AddObjectToBatch(ref batch, indices[1]);
 		list.AddObjectToBatch(ref batch, indices[4]);
 		list.AddObjectToBatch(ref batch, indices[6]);
-		Xunit.Assert.Equal(3u, batch.mNumObjects);
+		Xunit.Assert.Equal(3u, batch.NumObjects);
 		list.DestructObjectBatch(ref batch);
 
 		HashSet<uint> reused = new();
@@ -188,7 +188,7 @@ public class FixedSizeFreeListTests
 		const int MaxObjects = 256;
 		FixedSizeFreeList<TestNode> list = new();
 		list.Init(MaxObjects, 16);
-		Stress(list, MaxObjects, (t, i) => new TestNode(t, i), n => n.mA, n => (int)n.mB);
+		Stress(list, MaxObjects, (t, i) => new TestNode(t, i), n => n.A, n => (int)n.B);
 	}
 
 	[Fact]
@@ -197,6 +197,6 @@ public class FixedSizeFreeListTests
 		const int MaxObjects = 256;
 		FixedSizeFreeList<TestJob> list = new();
 		list.Init(MaxObjects, 16);
-		Stress(list, MaxObjects, (t, i) => new TestJob(t, i), j => j.mOwner, j => j.mValue);
+		Stress(list, MaxObjects, (t, i) => new TestJob(t, i), j => j.Owner, j => j.Value);
 	}
 }

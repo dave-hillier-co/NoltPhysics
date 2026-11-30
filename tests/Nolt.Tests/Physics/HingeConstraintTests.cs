@@ -34,18 +34,18 @@ public class HingeConstraintTests
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.StiffnessAndDamping;
-				constraint.mLimitsSpringSettings.mStiffness = k;
-				constraint.mLimitsSpringSettings.mDamping = c;
+				constraint.LimitsSpringSettings.Mode = SpringMode.StiffnessAndDamping;
+				constraint.LimitsSpringSettings.Stiffness = k;
+				constraint.LimitsSpringSettings.Damping = c;
 			}
 			else
 			{
 				// Second iteration use frequency and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = frequency;
-				constraint.mLimitsSpringSettings.mDamping = damping;
+				constraint.LimitsSpringSettings.Mode = SpringMode.FrequencyAndDamping;
+				constraint.LimitsSpringSettings.Frequency = frequency;
+				constraint.LimitsSpringSettings.Damping = damping;
 			}
-			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
+			constraint.LimitsMin = constraint.LimitsMax = 0.0f;
 			context.CreateConstraint<HingeConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Rotate the body to the initial angle

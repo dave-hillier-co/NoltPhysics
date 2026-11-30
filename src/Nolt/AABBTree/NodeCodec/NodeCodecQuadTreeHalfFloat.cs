@@ -16,25 +16,25 @@ public struct NodeCodecQuadTreeHalfFloat
 	/// </summary>
 	public struct Header
 	{
-		public Float3 mRootBoundsMin;
-		public Float3 mRootBoundsMax;
-		public uint mRootProperties;
+		public Float3 RootBoundsMin;
+		public Float3 RootBoundsMax;
+		public uint RootProperties;
 		/// <summary>
 		/// Number of bits to address a triangle block
 		/// </summary>
-		public byte mBlockIDBits;
+		public byte BlockIDBits;
 		[InlineArray(3)]
 		public struct mPadding_Array
 		{
 			private byte _element0;
 		}
-		public mPadding_Array mPadding;
+		public mPadding_Array Padding;
 
 		public Header()
 		{
-			mPadding[0] = 0;
-			mPadding[1] = 0;
-			mPadding[2] = 0;
+			Padding[0] = 0;
+			Padding[1] = 0;
+			Padding[2] = 0;
 		}
 	}
 
@@ -72,42 +72,42 @@ public struct NodeCodecQuadTreeHalfFloat
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMinX_Array mBoundsMinX;
+		public mBoundsMinX_Array BoundsMinX;
 
 		[InlineArray(4)]
 		public struct mBoundsMinY_Array
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMinY_Array mBoundsMinY;
+		public mBoundsMinY_Array BoundsMinY;
 
 		[InlineArray(4)]
 		public struct mBoundsMinZ_Array
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMinZ_Array mBoundsMinZ;
+		public mBoundsMinZ_Array BoundsMinZ;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxX_Array
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMaxX_Array mBoundsMaxX;
+		public mBoundsMaxX_Array BoundsMaxX;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxY_Array
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMaxY_Array mBoundsMaxY;
+		public mBoundsMaxY_Array BoundsMaxY;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxZ_Array
 		{
 			private HalfFloat _element0;
 		}
-		public mBoundsMaxZ_Array mBoundsMaxZ;
+		public mBoundsMaxZ_Array BoundsMaxZ;
 
 		/// <summary>
 		/// 4 child node properties
@@ -117,7 +117,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		{
 			private uint _element0;
 		}
-		public mNodeProperties_Array mNodeProperties;
+		public mNodeProperties_Array NodeProperties;
 	}
 
 	// static_assert(sizeof(Node) == 64, "Node should be 64 bytes");
@@ -170,15 +170,15 @@ public struct NodeCodecQuadTreeHalfFloat
 					AABBTreeBuilder.Node thisNode = nodes[(int)children[(int)i]];
 
 					// Copy bounding box
-					node.mBoundsMinX[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMinY[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMinZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMaxX[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
-					node.mBoundsMaxY[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
-					node.mBoundsMaxZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.BoundsMinX[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Min.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.BoundsMinY[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Min.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.BoundsMinZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Min.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.BoundsMaxX[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Max.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.BoundsMaxY[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Max.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.BoundsMaxZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Max.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
 
 					// Store triangle count
-					node.mNodeProperties[(int)i] = thisNode.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
+					node.NodeProperties[(int)i] = thisNode.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
 					if (thisNode.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 					{
 						error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
@@ -188,15 +188,15 @@ public struct NodeCodecQuadTreeHalfFloat
 				else
 				{
 					// Make this an invalid triangle node
-					node.mNodeProperties[(int)i] = (uint)TRIANGLE_COUNT_MASK << TRIANGLE_COUNT_SHIFT;
+					node.NodeProperties[(int)i] = (uint)TRIANGLE_COUNT_MASK << TRIANGLE_COUNT_SHIFT;
 
 					// Make bounding box invalid
-					node.mBoundsMinX[(int)i] = HALF_FLT_MAX;
-					node.mBoundsMinY[(int)i] = HALF_FLT_MAX;
-					node.mBoundsMinZ[(int)i] = HALF_FLT_MAX;
-					node.mBoundsMaxX[(int)i] = HALF_FLT_MAX;
-					node.mBoundsMaxY[(int)i] = HALF_FLT_MAX;
-					node.mBoundsMaxZ[(int)i] = HALF_FLT_MAX;
+					node.BoundsMinX[(int)i] = HALF_FLT_MAX;
+					node.BoundsMinY[(int)i] = HALF_FLT_MAX;
+					node.BoundsMinZ[(int)i] = HALF_FLT_MAX;
+					node.BoundsMaxX[(int)i] = HALF_FLT_MAX;
+					node.BoundsMaxY[(int)i] = HALF_FLT_MAX;
+					node.BoundsMaxZ[(int)i] = HALF_FLT_MAX;
 				}
 			}
 
@@ -224,7 +224,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			for (uint i = 0; i < numChildren; ++i)
 			{
 				nuint offset;
-				if (node.mNodeProperties[(int)i] != 0)
+				if (node.NodeProperties[(int)i] != 0)
 				{
 					// This is a triangle block
 					offset = childrenTrianglesStart[(int)i];
@@ -250,7 +250,7 @@ public struct NodeCodecQuadTreeHalfFloat
 					error = "NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.";
 					return false;
 				}
-				node.mNodeProperties[(int)i] |= (uint)offset;
+				node.NodeProperties[(int)i] |= (uint)offset;
 			}
 
 			return true;
@@ -281,10 +281,10 @@ public struct NodeCodecQuadTreeHalfFloat
 			nuint highestTriangleBlock = rootTrianglesStart != unchecked((nuint)(-1)) ? rootTrianglesStart : _highestTriangleBlock;
 			highestTriangleBlock >>= OFFSET_NON_SIGNIFICANT_BITS;
 
-			root.mBounds.mMin.StoreFloat3(out header.mRootBoundsMin);
-			root.mBounds.mMax.StoreFloat3(out header.mRootBoundsMax);
-			header.mRootProperties = (uint)offset + (root.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
-			header.mBlockIDBits = (byte)(32 - CountLeadingZeros((uint)highestTriangleBlock));
+			root.Bounds.Min.StoreFloat3(out header.RootBoundsMin);
+			root.Bounds.Max.StoreFloat3(out header.RootBoundsMax);
+			header.RootProperties = (uint)offset + (root.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
+			header.BlockIDBits = (byte)(32 - CountLeadingZeros((uint)highestTriangleBlock));
 			if (root.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 			{
 				error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
@@ -305,7 +305,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Get the amount of bits needed to store an ID to a triangle block
 		/// </summary>
-		public static uint TriangleBlockIDBits(in Header header) => header.mBlockIDBits;
+		public static uint TriangleBlockIDBits(in Header header) => header.BlockIDBits;
 
 		/// <summary>
 		/// Convert a triangle block ID to the start of the triangle buffer
@@ -327,7 +327,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			_top = 0;
 
 			// Start with the root node on the stack
-			_nodeStack[0] = header.mRootProperties;
+			_nodeStack[0] = header.RootProperties;
 		}
 
 		/// <summary>

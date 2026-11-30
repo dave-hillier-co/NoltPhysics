@@ -729,33 +729,33 @@ public class Body : IDisposable
 
 		BodyCreationSettings result = new();
 
-		result.mPosition = GetPosition();
-		result.mRotation = GetRotation();
-		result.mLinearVelocity = _motionProperties != null ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
-		result.mAngularVelocity = _motionProperties != null ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
+		result.Position = GetPosition();
+		result.Rotation = GetRotation();
+		result.LinearVelocity = _motionProperties != null ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
+		result.AngularVelocity = _motionProperties != null ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
 		result.mObjectLayer = GetObjectLayer();
-		result.mUserData = _userData;
-		result.mCollisionGroup = GetCollisionGroup();
-		result.mMotionType = GetMotionType();
-		result.mAllowedDOFs = _motionProperties != null ? _motionProperties.GetAllowedDOFs() : AllowedDOFs.All;
-		result.mAllowDynamicOrKinematic = _motionProperties != null;
-		result.mIsSensor = IsSensor();
-		result.mCollideKinematicVsNonDynamic = GetCollideKinematicVsNonDynamic();
-		result.mUseManifoldReduction = GetUseManifoldReduction();
-		result.mApplyGyroscopicForce = GetApplyGyroscopicForce();
-		result.mMotionQuality = _motionProperties != null ? _motionProperties.GetMotionQuality() : MotionQuality.Discrete;
-		result.mEnhancedInternalEdgeRemoval = GetEnhancedInternalEdgeRemoval();
-		result.mAllowSleeping = _motionProperties == null || GetAllowSleeping();
-		result.mFriction = GetFriction();
-		result.mRestitution = GetRestitution();
-		result.mLinearDamping = _motionProperties != null ? _motionProperties.GetLinearDamping() : 0.0f;
-		result.mAngularDamping = _motionProperties != null ? _motionProperties.GetAngularDamping() : 0.0f;
-		result.mMaxLinearVelocity = _motionProperties != null ? _motionProperties.GetMaxLinearVelocity() : 0.0f;
-		result.mMaxAngularVelocity = _motionProperties != null ? _motionProperties.GetMaxAngularVelocity() : 0.0f;
-		result.mGravityFactor = _motionProperties != null ? _motionProperties.GetGravityFactor() : 1.0f;
-		result.mNumVelocityStepsOverride = _motionProperties != null ? _motionProperties.GetNumVelocityStepsOverride() : 0;
-		result.mNumPositionStepsOverride = _motionProperties != null ? _motionProperties.GetNumPositionStepsOverride() : 0;
-		result.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		result.UserData = _userData;
+		result.CollisionGroup = GetCollisionGroup();
+		result.MotionType = GetMotionType();
+		result.AllowedDOFs = _motionProperties != null ? _motionProperties.GetAllowedDOFs() : AllowedDOFs.All;
+		result.AllowDynamicOrKinematic = _motionProperties != null;
+		result.IsSensor = IsSensor();
+		result.CollideKinematicVsNonDynamic = GetCollideKinematicVsNonDynamic();
+		result.UseManifoldReduction = GetUseManifoldReduction();
+		result.ApplyGyroscopicForce = GetApplyGyroscopicForce();
+		result.MotionQuality = _motionProperties != null ? _motionProperties.GetMotionQuality() : MotionQuality.Discrete;
+		result.EnhancedInternalEdgeRemoval = GetEnhancedInternalEdgeRemoval();
+		result.AllowSleeping = _motionProperties == null || GetAllowSleeping();
+		result.Friction = GetFriction();
+		result.Restitution = GetRestitution();
+		result.LinearDamping = _motionProperties != null ? _motionProperties.GetLinearDamping() : 0.0f;
+		result.AngularDamping = _motionProperties != null ? _motionProperties.GetAngularDamping() : 0.0f;
+		result.MaxLinearVelocity = _motionProperties != null ? _motionProperties.GetMaxLinearVelocity() : 0.0f;
+		result.MaxAngularVelocity = _motionProperties != null ? _motionProperties.GetMaxAngularVelocity() : 0.0f;
+		result.GravityFactor = _motionProperties != null ? _motionProperties.GetGravityFactor() : 1.0f;
+		result.NumVelocityStepsOverride = _motionProperties != null ? _motionProperties.GetNumVelocityStepsOverride() : 0;
+		result.NumPositionStepsOverride = _motionProperties != null ? _motionProperties.GetNumPositionStepsOverride() : 0;
+		result.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 
 		// Invert inertia and mass
 		if (_motionProperties != null)
@@ -764,26 +764,26 @@ public class Body : IDisposable
 			Mat44 invInertia = _motionProperties.GetLocalSpaceInverseInertiaUnchecked();
 
 			// Get mass
-			result.mMassPropertiesOverride.mMass = invMass != 0.0f ? 1.0f / invMass : FLT_MAX;
+			result.MassPropertiesOverride.Mass = invMass != 0.0f ? 1.0f / invMass : FLT_MAX;
 
 			// Get inertia
 			Mat44 inertia = new();
 			if (inertia.SetInversed3x3(invInertia))
 			{
 				// Inertia was invertible, we can use it
-				result.mMassPropertiesOverride.mInertia = inertia;
+				result.MassPropertiesOverride.Inertia = inertia;
 			}
 			else
 			{
 				// Prevent division by zero
 				Vec3 diagonal = Vec3.Max(invInertia.GetDiagonal3(), Vec3.Replicate(FLT_MIN));
-				result.mMassPropertiesOverride.mInertia = Mat44.Scale(diagonal.Reciprocal());
+				result.MassPropertiesOverride.Inertia = Mat44.Scale(diagonal.Reciprocal());
 			}
 		}
 		else
 		{
-			result.mMassPropertiesOverride.mMass = FLT_MAX;
-			result.mMassPropertiesOverride.mInertia = Mat44.Scale(Vec3.Replicate(FLT_MAX));
+			result.MassPropertiesOverride.Mass = FLT_MAX;
+			result.MassPropertiesOverride.Inertia = Mat44.Scale(Vec3.Replicate(FLT_MAX));
 		}
 
 		result.SetShape(GetShape());
@@ -798,41 +798,41 @@ public class Body : IDisposable
 		JPH.Assert(IsRigidBody() && !IsInBroadPhase());
 
 		_shape = bodyCreationSettings.GetShape();
-		_userData = bodyCreationSettings.mUserData;
-		SetFriction(bodyCreationSettings.mFriction);
-		SetRestitution(bodyCreationSettings.mRestitution);
-		_motionType = bodyCreationSettings.mMotionType;
-		SetIsSensor(bodyCreationSettings.mIsSensor);
-		SetCollideKinematicVsNonDynamic(bodyCreationSettings.mCollideKinematicVsNonDynamic);
-		SetUseManifoldReduction(bodyCreationSettings.mUseManifoldReduction);
-		SetApplyGyroscopicForce(bodyCreationSettings.mApplyGyroscopicForce);
-		SetEnhancedInternalEdgeRemoval(bodyCreationSettings.mEnhancedInternalEdgeRemoval);
+		_userData = bodyCreationSettings.UserData;
+		SetFriction(bodyCreationSettings.Friction);
+		SetRestitution(bodyCreationSettings.Restitution);
+		_motionType = bodyCreationSettings.MotionType;
+		SetIsSensor(bodyCreationSettings.IsSensor);
+		SetCollideKinematicVsNonDynamic(bodyCreationSettings.CollideKinematicVsNonDynamic);
+		SetUseManifoldReduction(bodyCreationSettings.UseManifoldReduction);
+		SetApplyGyroscopicForce(bodyCreationSettings.ApplyGyroscopicForce);
+		SetEnhancedInternalEdgeRemoval(bodyCreationSettings.EnhancedInternalEdgeRemoval);
 		SetObjectLayerInternal(bodyCreationSettings.mObjectLayer, bplInterface);
-		_collisionGroup = bodyCreationSettings.mCollisionGroup;
+		_collisionGroup = bodyCreationSettings.CollisionGroup;
 
 		if (bodyCreationSettings.HasMassProperties())
 		{
 			MotionProperties? mp = _motionProperties;
 			JPH.Assert(mp != null, "Body was created without MotionProperties, ApplyBodyCreationSettings can't create one!");
-			mp.SetLinearDamping(bodyCreationSettings.mLinearDamping);
-			mp.SetAngularDamping(bodyCreationSettings.mAngularDamping);
-			mp.SetMaxLinearVelocity(bodyCreationSettings.mMaxLinearVelocity);
-			mp.SetMaxAngularVelocity(bodyCreationSettings.mMaxAngularVelocity);
-			mp.SetMassProperties(bodyCreationSettings.mAllowedDOFs, bodyCreationSettings.GetMassProperties());
-			mp.SetLinearVelocity(bodyCreationSettings.mLinearVelocity); // Needs to happen after setting the max linear/angular velocity and setting allowed DOFs
-			mp.SetAngularVelocity(bodyCreationSettings.mAngularVelocity);
-			mp.SetGravityFactor(bodyCreationSettings.mGravityFactor);
-			mp.SetNumVelocityStepsOverride(bodyCreationSettings.mNumVelocityStepsOverride);
-			mp.SetNumPositionStepsOverride(bodyCreationSettings.mNumPositionStepsOverride);
-			mp._motionQuality = bodyCreationSettings.mMotionQuality;
-			mp._allowSleeping = bodyCreationSettings.mAllowSleeping;
+			mp.SetLinearDamping(bodyCreationSettings.LinearDamping);
+			mp.SetAngularDamping(bodyCreationSettings.AngularDamping);
+			mp.SetMaxLinearVelocity(bodyCreationSettings.MaxLinearVelocity);
+			mp.SetMaxAngularVelocity(bodyCreationSettings.MaxAngularVelocity);
+			mp.SetMassProperties(bodyCreationSettings.AllowedDOFs, bodyCreationSettings.GetMassProperties());
+			mp.SetLinearVelocity(bodyCreationSettings.LinearVelocity); // Needs to happen after setting the max linear/angular velocity and setting allowed DOFs
+			mp.SetAngularVelocity(bodyCreationSettings.AngularVelocity);
+			mp.SetGravityFactor(bodyCreationSettings.GravityFactor);
+			mp.SetNumVelocityStepsOverride(bodyCreationSettings.NumVelocityStepsOverride);
+			mp.SetNumPositionStepsOverride(bodyCreationSettings.NumPositionStepsOverride);
+			mp._motionQuality = bodyCreationSettings.MotionQuality;
+			mp._allowSleeping = bodyCreationSettings.AllowSleeping;
 #if JPH_ENABLE_ASSERTS
 			mp._cachedBodyType = _bodyType;
 			mp._cachedMotionType = _motionType;
 #endif
 		}
 
-		SetPositionAndRotationInternal(bodyCreationSettings.mPosition, bodyCreationSettings.mRotation);
+		SetPositionAndRotationInternal(bodyCreationSettings.Position, bodyCreationSettings.Rotation);
 	}
 
 	/// <summary>Function to convert a soft body back to a body creation settings object to be able to save/recreate the body later. Can e.g. be used to move a body from one PhysicsSystem to another.</summary>
@@ -842,24 +842,24 @@ public class Body : IDisposable
 
 		SoftBodyCreationSettings result = new();
 
-		result.mPosition = GetPosition();
-		result.mRotation = GetRotation();
-		result.mUserData = _userData;
+		result.Position = GetPosition();
+		result.Rotation = GetRotation();
+		result.UserData = _userData;
 		result.mObjectLayer = GetObjectLayer();
-		result.mCollisionGroup = GetCollisionGroup();
-		result.mFriction = GetFriction();
-		result.mRestitution = GetRestitution();
+		result.CollisionGroup = GetCollisionGroup();
+		result.Friction = GetFriction();
+		result.Restitution = GetRestitution();
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)_motionProperties;
-		result.mNumIterations = mp.GetNumIterations();
-		result.mLinearDamping = mp.GetLinearDamping();
-		result.mMaxLinearVelocity = mp.GetMaxLinearVelocity();
-		result.mGravityFactor = mp.GetGravityFactor();
-		result.mPressure = mp.GetPressure();
-		result.mUpdatePosition = mp.GetUpdatePosition();
-		result.mVertexRadius = mp.GetVertexRadius();
-		result.mAllowSleeping = mp.GetAllowSleeping();
-		result.mFacesDoubleSided = mp.GetFacesDoubleSided();
-		result.mSettings = mp.GetSettings();
+		result.NumIterations = mp.GetNumIterations();
+		result.LinearDamping = mp.GetLinearDamping();
+		result.MaxLinearVelocity = mp.GetMaxLinearVelocity();
+		result.GravityFactor = mp.GetGravityFactor();
+		result.Pressure = mp.GetPressure();
+		result.UpdatePosition = mp.GetUpdatePosition();
+		result.VertexRadius = mp.GetVertexRadius();
+		result.AllowSleeping = mp.GetAllowSleeping();
+		result.FacesDoubleSided = mp.GetFacesDoubleSided();
+		result.Settings = mp.GetSettings();
 
 		return result;
 	}
@@ -869,30 +869,30 @@ public class Body : IDisposable
 	{
 		JPH.Assert(IsSoftBody() && !IsInBroadPhase());
 
-		_userData = softBodyCreationSettings.mUserData;
-		SetFriction(softBodyCreationSettings.mFriction);
-		SetRestitution(softBodyCreationSettings.mRestitution);
+		_userData = softBodyCreationSettings.UserData;
+		SetFriction(softBodyCreationSettings.Friction);
+		SetRestitution(softBodyCreationSettings.Restitution);
 		_motionType = MotionType.Dynamic;
 		SetObjectLayerInternal(softBodyCreationSettings.mObjectLayer, bplInterface);
-		_collisionGroup = softBodyCreationSettings.mCollisionGroup;
+		_collisionGroup = softBodyCreationSettings.CollisionGroup;
 
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)_motionProperties;
-		mp.SetLinearDamping(softBodyCreationSettings.mLinearDamping);
+		mp.SetLinearDamping(softBodyCreationSettings.LinearDamping);
 		mp.SetAngularDamping(0);
-		mp.SetMaxLinearVelocity(softBodyCreationSettings.mMaxLinearVelocity);
+		mp.SetMaxLinearVelocity(softBodyCreationSettings.MaxLinearVelocity);
 		mp.SetMaxAngularVelocity(FLT_MAX);
 		mp.SetLinearVelocity(Vec3.Zero());
 		mp.SetAngularVelocity(Vec3.Zero());
-		mp.SetGravityFactor(softBodyCreationSettings.mGravityFactor);
+		mp.SetGravityFactor(softBodyCreationSettings.GravityFactor);
 		mp._motionQuality = MotionQuality.Discrete;
-		mp._allowSleeping = softBodyCreationSettings.mAllowSleeping;
+		mp._allowSleeping = softBodyCreationSettings.AllowSleeping;
 #if JPH_ENABLE_ASSERTS
 		mp._cachedBodyType = _bodyType;
 		mp._cachedMotionType = _motionType;
 #endif
 		mp.Initialize(softBodyCreationSettings);
 
-		SetPositionAndRotationInternal(softBodyCreationSettings.mPosition, softBodyCreationSettings.mMakeRotationIdentity ? Quat.Identity() : softBodyCreationSettings.mRotation);
+		SetPositionAndRotationInternal(softBodyCreationSettings.Position, softBodyCreationSettings.MakeRotationIdentity ? Quat.Identity() : softBodyCreationSettings.Rotation);
 	}
 
 	// static const EmptyShape sFixedToWorldShape; (from the .cpp; declared before sFixedToWorld so it is initialised first)

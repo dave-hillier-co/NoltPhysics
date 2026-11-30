@@ -13,17 +13,17 @@ public class CastShapeTests
 	{
 		ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(position - direction), direction);
 		ShapeCastSettings castSettings = new();
-		castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-		castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+		castSettings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		castSettings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 		CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-		CHECK(collector.mHits.Count == 1);
-		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
-		CHECK_APPROX_EQUAL(result.mFraction, 1.0f - 0.2f / direction.Length(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), direction.Normalized(), 1.0e-3f);
-		CHECK_APPROX_EQUAL(result.mPenetrationDepth, 0.0f, 1.0e-3f);
-		CHECK_APPROX_EQUAL(result.mContactPointOn1, position, 1.0e-3f);
-		CHECK_APPROX_EQUAL(result.mContactPointOn2, position, 1.0e-3f);
+		CHECK(collector.Hits.Count == 1);
+		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[^1];
+		CHECK_APPROX_EQUAL(result.Fraction, 1.0f - 0.2f / direction.Length(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), direction.Normalized(), 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.PenetrationDepth, 0.0f, 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.ContactPointOn1, position, 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.ContactPointOn2, position, 1.0e-3f);
 	}
 
 	/// <summary>
@@ -38,69 +38,69 @@ public class CastShapeTests
 			// Hit front face
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, 15)), new Vec3(0, 0, -30));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
-			castSettings.mReturnDeepestPoint = false;
+			castSettings.BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+			castSettings.ReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
-			CHECK_APPROX_EQUAL(result.mFraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, 0, -1), 1.0e-3f);
-			CHECK(result.mPenetrationDepth == 0.0f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, Vec3.Zero(), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, Vec3.Zero(), 1.0e-3f);
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[^1];
+			CHECK_APPROX_EQUAL(result.Fraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, 0, -1), 1.0e-3f);
+			CHECK(result.PenetrationDepth == 0.0f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, Vec3.Zero(), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, Vec3.Zero(), 1.0e-3f);
+			CHECK(!result.IsBackFaceHit);
 		}
 
 		{
 			// Hit back face -> ignored
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, -15)), new Vec3(0, 0, 30));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
-			castSettings.mReturnDeepestPoint = false;
+			castSettings.BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+			castSettings.ReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 0);
+			CHECK(collector.Hits.Count == 0);
 
 			// Hit back face -> collision
-			castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-			castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+			castSettings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+			castSettings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
-			CHECK_APPROX_EQUAL(result.mFraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, 0, 1), 1.0e-3f);
-			CHECK(result.mPenetrationDepth == 0.0f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, Vec3.Zero(), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, Vec3.Zero(), 1.0e-3f);
-			CHECK(result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[^1];
+			CHECK_APPROX_EQUAL(result.Fraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, 0, 1), 1.0e-3f);
+			CHECK(result.PenetrationDepth == 0.0f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, Vec3.Zero(), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, Vec3.Zero(), 1.0e-3f);
+			CHECK(result.IsBackFaceHit);
 		}
 
 		{
 			// Hit back face while starting in collision -> ignored
 			ShapeCast shapeCast = new(sphere, Vec3.One(), Mat44.Translation(new Vec3(0, 0, -0.1f)), new Vec3(0, 0, 15));
 			ShapeCastSettings castSettings = new();
-			castSettings.mBackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
-			castSettings.mBackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
-			castSettings.mReturnDeepestPoint = true;
+			castSettings.BackFaceModeTriangles = BackFaceMode.IgnoreBackFaces;
+			castSettings.BackFaceModeConvex = BackFaceMode.IgnoreBackFaces;
+			castSettings.ReturnDeepestPoint = true;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 0);
+			CHECK(collector.Hits.Count == 0);
 
 			// Hit back face while starting in collision -> collision
-			castSettings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-			castSettings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+			castSettings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+			castSettings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, castSettings, triangle, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
-			CHECK_APPROX_EQUAL(result.mFraction, 0.0f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, 0, 1), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 0.1f, 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 0, 0.1f), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, Vec3.Zero(), 1.0e-3f);
-			CHECK(result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[^1];
+			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, 0, 1), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 0.1f, 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 0, 0.1f), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, Vec3.Zero(), 1.0e-3f);
+			CHECK(result.IsBackFaceHit);
 		}
 
 		// Hit vertex 1, 2 and 3
@@ -140,9 +140,9 @@ public class CastShapeTests
 
 		// Set settings
 		ShapeCastSettings settings = new();
-		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+		settings.ReturnDeepestPoint = true;
+		settings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 
 		{
 			// Create shape cast
@@ -152,15 +152,15 @@ public class CastShapeTests
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mFraction, 0.0f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 1.0f, 1.0e-5f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 10, 0), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0), 1.0e-3f);
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-3f);
+			CHECK(!result.IsBackFaceHit);
 		}
 
 		{
@@ -171,15 +171,15 @@ public class CastShapeTests
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mFraction, 0.0f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 1.0f, 1.0e-5f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 10, 0), 1.0e-3f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0), 1.0e-3f);
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-3f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-3f);
+			CHECK(!result.IsBackFaceHit);
 		}
 	}
 
@@ -192,17 +192,17 @@ public class CastShapeTests
 		c.CreateBody(capsuleShapeSettings, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 
 		ShapeCastSettings settings = new();
-		settings.mUseShrunkenShapeAndConvexRadius = true;
+		settings.UseShrunkenShapeAndConvexRadius = true;
 
 		Shape cylinderShape = new CylinderShape(0.3f, 0.4975f);
 		RShapeCast shapeCast = new(cylinderShape, Vec3.One(), RMat44.Translation(new RVec3(-0.951660156f, -2.09155273f, -7.63574218f)), new Vec3(0.00244140625f, -0.0068359375f, 0.0029296875f));
 
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
-		CHECK(collector.mHits.Count == 1);
-		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK(result.mFraction == 0.0f);
-		CHECK(result.mPenetrationDepth < 1.0e-4f);
+		CHECK(collector.Hits.Count == 1);
+		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK(result.Fraction == 0.0f);
+		CHECK(result.PenetrationDepth < 1.0e-4f);
 	}
 
 	// Test CastShape ordering according to penetration depth
@@ -221,11 +221,11 @@ public class CastShapeTests
 
 		// Set settings
 		ShapeCastSettings settings = new();
-		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
-		settings.mCollisionTolerance = 1.0e-5f; // Increased precision
-		settings.mPenetrationTolerance = 1.0e-5f;
+		settings.ReturnDeepestPoint = true;
+		settings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+		settings.CollisionTolerance = 1.0e-5f; // Increased precision
+		settings.PenetrationTolerance = 1.0e-5f;
 
 		{
 			// Create shape cast in X from -5 to 5
@@ -236,13 +236,13 @@ public class CastShapeTests
 			ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.HadHit());
-			CHECK(collector.mHit.mBodyID2 == bodies[0].GetID());
-			CHECK_APPROX_EQUAL(collector.mHit.mFraction, 4.0f / 10.0f);
-			CHECK(collector.mHit.mPenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
-			CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.0f);
-			CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(0, 0, 0), 2.0e-3f);
-			CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn2, new Vec3(0, 0, 0), 2.0e-3f);
-			CHECK(!collector.mHit.mIsBackFaceHit);
+			CHECK(collector.Hit.BodyID2 == bodies[0].GetID());
+			CHECK_APPROX_EQUAL(collector.Hit.Fraction, 4.0f / 10.0f);
+			CHECK(collector.Hit.PenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
+			CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.0f);
+			CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(0, 0, 0), 2.0e-3f);
+			CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn2, new Vec3(0, 0, 0), 2.0e-3f);
+			CHECK(!collector.Hit.IsBackFaceHit);
 		}
 
 		{
@@ -254,13 +254,13 @@ public class CastShapeTests
 			ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.HadHit());
-			CHECK(collector.mHit.mBodyID2 == bodies[^1].GetID());
-			CHECK_APPROX_EQUAL(collector.mHit.mFraction, 2.0f / 10.0f, 1.0e-4f);
-			CHECK(collector.mHit.mPenetrationAxis.Normalized().Dot(new Vec3(-1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
-			CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.0f);
-			CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(2, 0, 0), 4.0e-4f);
-			CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn2, new Vec3(2, 0, 0), 4.0e-4f);
-			CHECK(!collector.mHit.mIsBackFaceHit);
+			CHECK(collector.Hit.BodyID2 == bodies[^1].GetID());
+			CHECK_APPROX_EQUAL(collector.Hit.Fraction, 2.0f / 10.0f, 1.0e-4f);
+			CHECK(collector.Hit.PenetrationAxis.Normalized().Dot(new Vec3(-1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
+			CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.0f);
+			CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(2, 0, 0), 4.0e-4f);
+			CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn2, new Vec3(2, 0, 0), 4.0e-4f);
+			CHECK(!collector.Hit.IsBackFaceHit);
 		}
 
 		{
@@ -272,15 +272,15 @@ public class CastShapeTests
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			collector.Sort();
-			CHECK(collector.mHits.Count == 10);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == bodies[5].GetID());
-			CHECK_APPROX_EQUAL(result.mFraction, 0.0f);
-			CHECK(result.mPenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 1.05f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(2.05f, 0, 0), 2.0e-5f); // Box starts at 1.0, center of sphere adds 0.05, radius of sphere is 1
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(1.0f, 0, 0), 2.0e-5f); // Box starts at 1.0
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 10);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == bodies[5].GetID());
+			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
+			CHECK(result.PenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.05f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(2.05f, 0, 0), 2.0e-5f); // Box starts at 1.0, center of sphere adds 0.05, radius of sphere is 1
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(1.0f, 0, 0), 2.0e-5f); // Box starts at 1.0
+			CHECK(!result.IsBackFaceHit);
 		}
 	}
 
@@ -289,11 +289,11 @@ public class CastShapeTests
 	{
 		public override void AddHit(in ShapeCastResult result)
 		{
-			++mNumHits;
+			++NumHits;
 			ForceEarlyOut();
 		}
 
-		public int mNumHits = 0;
+		public int NumHits = 0;
 	}
 
 	[Fact]
@@ -326,7 +326,7 @@ public class CastShapeTests
 
 		// We want the deepest hit
 		ShapeCastSettings castSettings = new();
-		castSettings.mReturnDeepestPoint = true;
+		castSettings.ReturnDeepestPoint = true;
 
 		// Create capsule to test
 		const float CapsuleHalfHeight = 2.0f;
@@ -344,17 +344,17 @@ public class CastShapeTests
 
 		// Check that it indeed found a hit at fraction 0 with the deepest penetration of all triangles
 		CHECK(collector.HadHit());
-		CHECK(collector.mHit.mFraction == 0.0f);
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, CapsuleRadius - CapsuleOffset, 1.0e-4f);
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn2, Vec3.Zero());
+		CHECK(collector.Hit.Fraction == 0.0f);
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, CapsuleRadius - CapsuleOffset, 1.0e-4f);
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationAxis.Normalized(), new Vec3(0, -1, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn2, Vec3.Zero());
 
 		// Cast again while triggering a force early out after the first hit
 		TestDeepestPenetrationAtFraction0_MyCollector collector2 = new();
 		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), collector2);
 
 		// Ensure that we indeed stopped after the first hit
-		CHECK(collector2.mNumHits == 1);
+		CHECK(collector2.NumHits == 1);
 	}
 
 	// Test a problem case where a sphere cast would incorrectly hit a degenerate triangle (see: https://github.com/jrouwe/JoltPhysics/issues/886)
@@ -381,13 +381,13 @@ public class CastShapeTests
 		CastConvexVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(2, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(0, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(0, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(0, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(0, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Test casting a box against a degenerate triangle (a point)
@@ -401,13 +401,13 @@ public class CastShapeTests
 		CastConvexVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(1, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), -Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), -Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Test casting a box with zero movement against a degenerate triangle (a point)
@@ -418,17 +418,17 @@ public class CastShapeTests
 		BoxShape box = new(Vec3.Replicate(1.0f));
 		ShapeCast cast = new(box, Vec3.One(), Mat44.Translation(new Vec3(1.5f, 0, 0)), Vec3.Zero());
 		ShapeCastSettings settings = new();
-		settings.mReturnDeepestPoint = true;
+		settings.ReturnDeepestPoint = true;
 		CastConvexVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(1, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK(hit.mFraction == 0.0f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(0.5f, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), -Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK(hit.Fraction == 0.0f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(0.5f, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), -Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Test casting a sphere against a degenerate triangle (a line)
@@ -442,13 +442,13 @@ public class CastShapeTests
 		CastSphereVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(2, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(0, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(0, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(0, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(0, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Test casting a sphere against a degenerate triangle (a point)
@@ -462,13 +462,13 @@ public class CastShapeTests
 		CastSphereVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(1, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), -Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), -Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Test casting a sphere with zero movement against a degenerate triangle (a point)
@@ -482,13 +482,13 @@ public class CastShapeTests
 		CastSphereVsTriangles caster = new(cast, settings, Vec3.One(), Mat44.Identity(), new SubShapeIDCreator(), collector);
 		caster.Cast(new Vec3(1, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 0), 0, new SubShapeID());
 		CHECK(collector.HadHit());
-		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		CHECK(hit.mFraction == 0.0f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1, new Vec3(0.5f, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mContactPointOn2, new Vec3(1, 0, 0));
-		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(hit.mPenetrationAxis.Normalized(), -Vec3.AxisX());
-		CHECK(!hit.mIsBackFaceHit);
+		ref ShapeCastResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		CHECK(hit.Fraction == 0.0f);
+		CHECK_APPROX_EQUAL(hit.ContactPointOn1, new Vec3(0.5f, 0, 0));
+		CHECK_APPROX_EQUAL(hit.ContactPointOn2, new Vec3(1, 0, 0));
+		CHECK_APPROX_EQUAL(hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(hit.PenetrationAxis.Normalized(), -Vec3.AxisX());
+		CHECK(!hit.IsBackFaceHit);
 	}
 
 	// Override ClosestHitPerBodyCollisionCollector so that we can count the number of calls to AddHit
@@ -498,10 +498,10 @@ public class CastShapeTests
 		{
 			base.AddHit(result);
 
-			++mNumCalls;
+			++NumCalls;
 		}
 
-		public int mNumCalls = 0;
+		public int NumCalls = 0;
 	}
 
 	// Test ClosestHitPerBodyCollisionCollector
@@ -530,28 +530,28 @@ public class CastShapeTests
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> allCollector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
 			allCollector.Sort();
-			CHECK(allCollector.mHits.Count == 20);
+			CHECK(allCollector.Hits.Count == 20);
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.mHits[i].mBodyID2 == body1.GetID());
-				CHECK_APPROX_EQUAL(allCollector.mHits[i].mContactPointOn1, new Vec3(-0.5f + 0.1f * i, 0, 0));
+				CHECK(allCollector.Hits[i].BodyID2 == body1.GetID());
+				CHECK_APPROX_EQUAL(allCollector.Hits[i].ContactPointOn1, new Vec3(-0.5f + 0.1f * i, 0, 0));
 			}
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.mHits[10 + i].mBodyID2 == body2.GetID());
-				CHECK_APPROX_EQUAL(allCollector.mHits[10 + i].mContactPointOn1, new Vec3(0.5f + 0.1f * i, 0, 0));
+				CHECK(allCollector.Hits[10 + i].BodyID2 == body2.GetID());
+				CHECK_APPROX_EQUAL(allCollector.Hits[10 + i].ContactPointOn1, new Vec3(0.5f + 0.1f * i, 0, 0));
 			}
 
 			// Check that the closest hit per body collector only finds 2
 			TestClosestHitPerBodyCollisionCollector_MyClosestHitPerBodyCollisionCollector closestCollector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
-			CHECK(closestCollector.mNumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
+			CHECK(closestCollector.NumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
 			closestCollector.Sort();
-			CHECK(closestCollector.mHits.Count == 2);
-			CHECK(closestCollector.mHits[0].mBodyID2 == body1.GetID());
-			CHECK_APPROX_EQUAL(closestCollector.mHits[0].mContactPointOn1, new Vec3(-0.5f, 0, 0));
-			CHECK(closestCollector.mHits[1].mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(closestCollector.mHits[1].mContactPointOn1, new Vec3(0.5f, 0, 0));
+			CHECK(closestCollector.Hits.Count == 2);
+			CHECK(closestCollector.Hits[0].BodyID2 == body1.GetID());
+			CHECK_APPROX_EQUAL(closestCollector.Hits[0].ContactPointOn1, new Vec3(-0.5f, 0, 0));
+			CHECK(closestCollector.Hits[1].BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(closestCollector.Hits[1].ContactPointOn1, new Vec3(0.5f, 0, 0));
 		}
 
 		{
@@ -562,28 +562,28 @@ public class CastShapeTests
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> allCollector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
 			allCollector.Sort();
-			CHECK(allCollector.mHits.Count == 20);
+			CHECK(allCollector.Hits.Count == 20);
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.mHits[i].mBodyID2 == body2.GetID());
-				CHECK_APPROX_EQUAL(allCollector.mHits[i].mContactPointOn1, new Vec3(1.5f - 0.1f * i, 0, 0));
+				CHECK(allCollector.Hits[i].BodyID2 == body2.GetID());
+				CHECK_APPROX_EQUAL(allCollector.Hits[i].ContactPointOn1, new Vec3(1.5f - 0.1f * i, 0, 0));
 			}
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.mHits[10 + i].mBodyID2 == body1.GetID());
-				CHECK_APPROX_EQUAL(allCollector.mHits[10 + i].mContactPointOn1, new Vec3(0.5f - 0.1f * i, 0, 0));
+				CHECK(allCollector.Hits[10 + i].BodyID2 == body1.GetID());
+				CHECK_APPROX_EQUAL(allCollector.Hits[10 + i].ContactPointOn1, new Vec3(0.5f - 0.1f * i, 0, 0));
 			}
 
 			// Check that the closest hit per body collector only finds 2
 			TestClosestHitPerBodyCollisionCollector_MyClosestHitPerBodyCollisionCollector closestCollector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
-			CHECK(closestCollector.mNumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
+			CHECK(closestCollector.NumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
 			closestCollector.Sort();
-			CHECK(closestCollector.mHits.Count == 2);
-			CHECK(closestCollector.mHits[0].mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(closestCollector.mHits[0].mContactPointOn1, new Vec3(1.5f, 0, 0));
-			CHECK(closestCollector.mHits[1].mBodyID2 == body1.GetID());
-			CHECK_APPROX_EQUAL(closestCollector.mHits[1].mContactPointOn1, new Vec3(0.5f, 0, 0));
+			CHECK(closestCollector.Hits.Count == 2);
+			CHECK(closestCollector.Hits[0].BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(closestCollector.Hits[0].ContactPointOn1, new Vec3(1.5f, 0, 0));
+			CHECK(closestCollector.Hits[1].BodyID2 == body1.GetID());
+			CHECK_APPROX_EQUAL(closestCollector.Hits[1].ContactPointOn1, new Vec3(0.5f, 0, 0));
 		}
 	}
 
@@ -606,7 +606,7 @@ public class CastShapeTests
 				new Vec3(-size, size, -thickness),
 			];
 			ConvexHullShapeSettings boxShapeSettings = new(points);
-			boxShapeSettings.mMaxConvexRadius = 0.0f;
+			boxShapeSettings.MaxConvexRadius = 0.0f;
 			boxShape = boxShapeSettings.Create().Get();
 		}
 
@@ -620,23 +620,23 @@ public class CastShapeTests
 				new Vec3(-size, size, 0),
 			];
 			ConvexHullShapeSettings castShapeSettings = new(points);
-			castShapeSettings.mMaxConvexRadius = 0.0f;
+			castShapeSettings.MaxConvexRadius = 0.0f;
 			castShape = castShapeSettings.Create().Get();
 		}
 
 		// The 2d box cast touches the surface of the box at the start and moves into it
 		ShapeCastSettings settings = new();
-		settings.mReturnDeepestPoint = true;
+		settings.ReturnDeepestPoint = true;
 		ShapeCast shapeCast = new(castShape, Vec3.One(), Mat44.Translation(new Vec3(0, 0, 1)), new Vec3(0, 0, -10));
 		ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> castShapeCollector = new();
 		CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, settings, boxShape, Vec3.One(), new ShapeFilter(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), castShapeCollector);
 
 		CHECK(castShapeCollector.HadHit());
-		CHECK(castShapeCollector.mHit.mFraction == 0.0f);
-		CHECK_APPROX_EQUAL(castShapeCollector.mHit.mPenetrationAxis.Normalized(), new Vec3(0, 0, -1));
-		CHECK_APPROX_EQUAL(castShapeCollector.mHit.mPenetrationDepth, 0.0f);
-		CHECK_APPROX_EQUAL(castShapeCollector.mHit.mContactPointOn1, new Vec3(0, 0, 1), 1.0e-4f);
-		CHECK_APPROX_EQUAL(castShapeCollector.mHit.mContactPointOn2, new Vec3(0, 0, 1), 1.0e-4f);
+		CHECK(castShapeCollector.Hit.Fraction == 0.0f);
+		CHECK_APPROX_EQUAL(castShapeCollector.Hit.PenetrationAxis.Normalized(), new Vec3(0, 0, -1));
+		CHECK_APPROX_EQUAL(castShapeCollector.Hit.PenetrationDepth, 0.0f);
+		CHECK_APPROX_EQUAL(castShapeCollector.Hit.ContactPointOn1, new Vec3(0, 0, 1), 1.0e-4f);
+		CHECK_APPROX_EQUAL(castShapeCollector.Hit.ContactPointOn2, new Vec3(0, 0, 1), 1.0e-4f);
 	}
 
 	// Test CastShape with extra convex radius
@@ -645,10 +645,10 @@ public class CastShapeTests
 	{
 		// Set settings
 		ShapeCastSettings settings = new();
-		settings.mExtraConvexRadius = 0.5f; // Add 0.5 extra radius
-		settings.mReturnDeepestPoint = true;
-		settings.mBackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
-		settings.mBackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
+		settings.ExtraConvexRadius = 0.5f; // Add 0.5 extra radius
+		settings.ReturnDeepestPoint = true;
+		settings.BackFaceModeTriangles = BackFaceMode.CollideWithBackFaces;
+		settings.BackFaceModeConvex = BackFaceMode.CollideWithBackFaces;
 
 		// Create a scaled sphere: effective radius=0.5
 		Shape scaledSphere = new ScaledShape(new SphereShape(0.1f), Vec3.Replicate(5.0f));
@@ -669,15 +669,15 @@ public class CastShapeTests
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mFraction, 0.5f / 0.8f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0));
-			CHECK(result.mPenetrationDepth == 0);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 11, 0));
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0));
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.Fraction, 0.5f / 0.8f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0));
+			CHECK(result.PenetrationDepth == 0);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 11, 0));
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0));
+			CHECK(!result.IsBackFaceHit);
 		}
 
 		{
@@ -690,15 +690,15 @@ public class CastShapeTests
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mFraction, 0.5f / 0.8f);
-			CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0));
-			CHECK(result.mPenetrationDepth == 0);
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 11, 0));
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0));
-			CHECK(!result.mIsBackFaceHit);
+			CHECK(collector.Hits.Count == 1);
+			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.Fraction, 0.5f / 0.8f);
+			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0));
+			CHECK(result.PenetrationDepth == 0);
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 11, 0));
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0));
+			CHECK(!result.IsBackFaceHit);
 		}
 	}
 
@@ -717,7 +717,7 @@ public class CastShapeTests
 		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 
 		CHECK(collector.HadHit());
-		CHECK(collector.mHit.mFraction == 0.0f);
-		CHECK(!collector.mHit.mIsBackFaceHit);
+		CHECK(collector.Hit.Fraction == 0.0f);
+		CHECK(!collector.Hit.IsBackFaceHit);
 	}
 }

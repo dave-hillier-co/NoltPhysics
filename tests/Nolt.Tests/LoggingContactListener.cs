@@ -21,10 +21,10 @@ public class LoggingContactListener : ContactListener
 	{
 		public LogEntry() { }
 
-		public EType mType;
-		public BodyID mBody1 = new();
-		public BodyID mBody2 = new();
-		public ContactManifold mManifold;
+		public EType Type;
+		public BodyID Body1 = new();
+		public BodyID Body2 = new();
+		public ContactManifold Manifold;
 	}
 
 	public override ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult)
@@ -35,7 +35,7 @@ public class LoggingContactListener : ContactListener
 		CHECK(contract);
 
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { mType = EType.Validate, mBody1 = body1.GetID(), mBody2 = body2.GetID(), mManifold = new ContactManifold() });
+		_log.Add(new LogEntry { Type = EType.Validate, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = new ContactManifold() });
 		return ValidateResult.AcceptContact;
 	}
 
@@ -45,9 +45,9 @@ public class LoggingContactListener : ContactListener
 		CHECK(body1.GetID() < body2.GetID());
 
 		using var @lock = _logMutex.EnterScope();
-		SubShapeIDPair key = new(body1.GetID(), manifold.mSubShapeID1, body2.GetID(), manifold.mSubShapeID2);
+		SubShapeIDPair key = new(body1.GetID(), manifold.SubShapeID1, body2.GetID(), manifold.SubShapeID2);
 		CHECK(_existingContacts.Add(key)); // Validate that contact does not exist yet
-		_log.Add(new LogEntry { mType = EType.Add, mBody1 = body1.GetID(), mBody2 = body2.GetID(), mManifold = manifold });
+		_log.Add(new LogEntry { Type = EType.Add, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = manifold });
 	}
 
 	public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
@@ -56,9 +56,9 @@ public class LoggingContactListener : ContactListener
 		CHECK(body1.GetID() < body2.GetID());
 
 		using var @lock = _logMutex.EnterScope();
-		SubShapeIDPair key = new(body1.GetID(), manifold.mSubShapeID1, body2.GetID(), manifold.mSubShapeID2);
+		SubShapeIDPair key = new(body1.GetID(), manifold.SubShapeID1, body2.GetID(), manifold.SubShapeID2);
 		CHECK(_existingContacts.Contains(key)); // Validate that OnContactAdded was called
-		_log.Add(new LogEntry { mType = EType.Persist, mBody1 = body1.GetID(), mBody2 = body2.GetID(), mManifold = manifold });
+		_log.Add(new LogEntry { Type = EType.Persist, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = manifold });
 	}
 
 	public override void OnContactRemoved(in SubShapeIDPair subShapePair)
@@ -69,9 +69,9 @@ public class LoggingContactListener : ContactListener
 		using var @lock = _logMutex.EnterScope();
 		CHECK((_existingContacts.Remove(subShapePair) ? 1 : 0) == 1); // Validate that OnContactAdded was called
 		ContactManifold manifold = new();
-		manifold.mSubShapeID1 = subShapePair.GetSubShapeID1();
-		manifold.mSubShapeID2 = subShapePair.GetSubShapeID2();
-		_log.Add(new LogEntry { mType = EType.Remove, mBody1 = subShapePair.GetBody1ID(), mBody2 = subShapePair.GetBody2ID(), mManifold = manifold });
+		manifold.SubShapeID1 = subShapePair.GetSubShapeID1();
+		manifold.SubShapeID2 = subShapePair.GetSubShapeID2();
+		_log.Add(new LogEntry { Type = EType.Remove, Body1 = subShapePair.GetBody1ID(), Body2 = subShapePair.GetBody2ID(), Manifold = manifold });
 	}
 
 	public void Clear() => _log.Clear();
@@ -86,7 +86,7 @@ public class LoggingContactListener : ContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && ((e.mBody1 == body1 && e.mBody2 == body2) || (e.mBody1 == body2 && e.mBody2 == body1)))
+			if (e.Type == type && ((e.Body1 == body1 && e.Body2 == body2) || (e.Body1 == body2 && e.Body2 == body1)))
 				return (int)i;
 		}
 
@@ -102,9 +102,9 @@ public class LoggingContactListener : ContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type
-				&& ((e.mBody1 == body1 && e.mManifold.mSubShapeID1 == subShapeID1 && e.mBody2 == body2 && e.mManifold.mSubShapeID2 == subShapeID2)
-					|| (e.mBody1 == body2 && e.mManifold.mSubShapeID1 == subShapeID2 && e.mBody2 == body1 && e.mManifold.mSubShapeID2 == subShapeID1)))
+			if (e.Type == type
+				&& ((e.Body1 == body1 && e.Manifold.SubShapeID1 == subShapeID1 && e.Body2 == body2 && e.Manifold.SubShapeID2 == subShapeID2)
+					|| (e.Body1 == body2 && e.Manifold.SubShapeID1 == subShapeID2 && e.Body2 == body1 && e.Manifold.SubShapeID2 == subShapeID1)))
 				return (int)i;
 		}
 

@@ -17,11 +17,11 @@ public class LargeMeshScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		// Create mesh shape creation settings
-		_meshCreationSettings.mMotionType = MotionType.Static;
+		_meshCreationSettings.MotionType = MotionType.Static;
 		_meshCreationSettings.mObjectLayer = Layers.NON_MOVING;
-		_meshCreationSettings.mPosition = RVec3.Zero();
-		_meshCreationSettings.mFriction = 0.5f;
-		_meshCreationSettings.mRestitution = 0.6f;
+		_meshCreationSettings.Position = RVec3.Zero();
+		_meshCreationSettings.Friction = 0.5f;
+		_meshCreationSettings.Restitution = 0.6f;
 
 		Trace("Finding the largest possible mesh, this will take some time!");
 		Trace("N, Num Triangles, Mesh Size, Size / Triangle, SubShapeID Bits, Time");
@@ -34,18 +34,18 @@ public class LargeMeshScene : PerformanceTestScene
 			// Create heights
 			MeshShapeSettings settings = new();
 			float center = n * CellSize / 2;
-			settings.mTriangleVertices.EnsureCapacity((n + 1)*(n + 1));
+			settings.TriangleVertices.EnsureCapacity((n + 1)*(n + 1));
 			for (int x = 0; x <= n; ++x)
 				for (int z = 0; z <= n; ++z)
-					settings.mTriangleVertices.Add(new Float3(CellSize * x - center, MaxHeight * Sin((float)x * 50.0f / n) * Cos((float)z * 50.0f / n), CellSize * z - center));
+					settings.TriangleVertices.Add(new Float3(CellSize * x - center, MaxHeight * Sin((float)x * 50.0f / n) * Cos((float)z * 50.0f / n), CellSize * z - center));
 
 			// Create regular grid of triangles
-			settings.mIndexedTriangles.EnsureCapacity(2 * n * n);
+			settings.IndexedTriangles.EnsureCapacity(2 * n * n);
 			for (int x = 0; x < n; ++x)
 				for (int z = 0; z < n; ++z)
 				{
-					settings.mIndexedTriangles.Add(new IndexedTriangle((uint)(x + z * (n + 1)), (uint)(x + 1 + z * (n + 1)), (uint)(x + (z + 1)*(n + 1))));
-					settings.mIndexedTriangles.Add(new IndexedTriangle((uint)(x + 1 + z * (n + 1)), (uint)(x + 1 + (z + 1)*(n + 1)), (uint)(x + (z + 1)*(n + 1))));
+					settings.IndexedTriangles.Add(new IndexedTriangle((uint)(x + z * (n + 1)), (uint)(x + 1 + z * (n + 1)), (uint)(x + (z + 1)*(n + 1))));
+					settings.IndexedTriangles.Add(new IndexedTriangle((uint)(x + 1 + z * (n + 1)), (uint)(x + 1 + (z + 1)*(n + 1)), (uint)(x + (z + 1)*(n + 1))));
 				}
 
 			// Start measuring
@@ -69,7 +69,7 @@ public class LargeMeshScene : PerformanceTestScene
 				// Trace stats
 				Shape shape = result.Get();
 				Shape.Stats stats = shape.GetStats();
-				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.mNumTriangles}, {(ulong)stats.mSizeBytes}, {(double)stats.mSizeBytes / (double)stats.mNumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
+				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.NumTriangles}, {(ulong)stats.SizeBytes}, {(double)stats.SizeBytes / (double)stats.NumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
 
 				// Set this shape as the best shape so far
 				_meshCreationSettings.SetShape(shape);
@@ -87,17 +87,17 @@ public class LargeMeshScene : PerformanceTestScene
 
 		// Construct bodies
 		BodyCreationSettings creationSettings = new();
-		creationSettings.mMotionType = MotionType.Dynamic;
-		creationSettings.mMotionQuality = motionQuality;
+		creationSettings.MotionType = MotionType.Dynamic;
+		creationSettings.MotionQuality = motionQuality;
 		creationSettings.mObjectLayer = Layers.MOVING;
-		creationSettings.mFriction = 0.5f;
-		creationSettings.mRestitution = 0.6f;
+		creationSettings.Friction = 0.5f;
+		creationSettings.Restitution = 0.6f;
 		creationSettings.SetShape(new BoxShape(new Vec3(0.5f, 0.75f, 1.0f)));
 		for (int x = -10; x <= 10; ++x)
 			for (int y = 0; y < 10; ++y)
 				for (int z = -10; z <= 10; ++z)
 				{
-					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)55.0 + (Real)2.0 * y, (Real)7.5 * z);
+					creationSettings.Position = new RVec3((Real)7.5 * x, (Real)55.0 + (Real)2.0 * y, (Real)7.5 * z);
 					bi.CreateAndAddBody(creationSettings, Activation.Activate);
 				}
 	}

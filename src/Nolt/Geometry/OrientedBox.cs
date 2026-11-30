@@ -18,8 +18,8 @@ public struct OrientedBox
 	/// </summary>
 	public OrientedBox(Mat44 orientation, Vec3 halfExtents)
 	{
-		mOrientation = orientation;
-		mHalfExtents = halfExtents;
+		Orientation = orientation;
+		HalfExtents = halfExtents;
 	}
 
 	/// <summary>
@@ -35,8 +35,8 @@ public struct OrientedBox
 	public readonly bool Overlaps(in AABox box, float epsilon = 1.0e-6f)
 	{
 		// Note that the code is swapped around: A is the aabox and B is the oriented box (this saves us from having to invert the orientation of the oriented box)
-		Mat44 rot = new(mOrientation.GetColumn4(0), mOrientation.GetColumn4(1), mOrientation.GetColumn4(2), mOrientation.GetColumn4(3) - new Vec4(box.GetCenter(), 0));
-		return sOverlaps(rot, box.GetExtent(), mHalfExtents, epsilon);
+		Mat44 rot = new(Orientation.GetColumn4(0), Orientation.GetColumn4(1), Orientation.GetColumn4(2), Orientation.GetColumn4(3) - new Vec4(box.GetCenter(), 0));
+		return sOverlaps(rot, box.GetExtent(), HalfExtents, epsilon);
 	}
 
 	/// <summary>
@@ -44,17 +44,17 @@ public struct OrientedBox
 	/// </summary>
 	public readonly bool Overlaps(in OrientedBox box, float epsilon = 1.0e-6f) =>
 		// Note that A is this, B is inBox
-		sOverlaps(mOrientation.InversedRotationTranslation() * box.mOrientation, mHalfExtents, box.mHalfExtents, epsilon);
+		sOverlaps(Orientation.InversedRotationTranslation() * box.Orientation, HalfExtents, box.HalfExtents, epsilon);
 
 	/// <summary>
 	/// Transform that positions and rotates the local space axis aligned box into world space
 	/// </summary>
-	public Mat44 mOrientation;
+	public Mat44 Orientation;
 
 	/// <summary>
 	/// Half extents (half the size of the edge) of the local space axis aligned box
 	/// </summary>
-	public Vec3 mHalfExtents;
+	public Vec3 HalfExtents;
 
 	/// <summary>
 	/// Separating axis test between box A (axis aligned, centered at the origin) and box B (positioned by inRot in A's space).

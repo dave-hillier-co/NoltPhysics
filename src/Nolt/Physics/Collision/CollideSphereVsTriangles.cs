@@ -51,7 +51,7 @@ public struct CollideSphereVsTriangles
 		// Check that the sphere is uniformly scaled
 		JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
 		_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
-		_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.mMaxSeparationDistance);
+		_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.MaxSeparationDistance);
 	}
 
 	/// <summary>
@@ -75,7 +75,7 @@ public struct CollideSphereVsTriangles
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.BackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Check if we collide with the sphere
@@ -98,13 +98,13 @@ public struct CollideSphereVsTriangles
 
 		// Check if we have enabled active edge detection
 		JPH.Assert(closestFeature != 0);
-		if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.ActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 			&& (activeEdges & s_closestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = _transform2.Multiply3x3Transposed(_collideShapeSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _transform2.Multiply3x3Transposed(_collideShapeSettings.ActiveEdgeMovementDirection);
 
 			// See ActiveEdges::FixNormal. If penetration_axis affects the movement less than the triangle normal we keep penetration_axis.
 			Vec3 newPenetrationAxis = backFacing ? triangleNormal : -triangleNormal;
@@ -121,19 +121,19 @@ public struct CollideSphereVsTriangles
 		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
 		{
 			// The sphere doesn't have a supporting face
 
 			// Get face of triangle 2
-			result.mShape2Face.resize(3);
-			result.mShape2Face[0] = _transform2 * (_sphereCenterIn2 + v0);
-			result.mShape2Face[1] = _transform2 * (_sphereCenterIn2 + v1);
-			result.mShape2Face[2] = _transform2 * (_sphereCenterIn2 + v2);
+			result.Shape2Face.resize(3);
+			result.Shape2Face[0] = _transform2 * (_sphereCenterIn2 + v0);
+			result.Shape2Face[1] = _transform2 * (_sphereCenterIn2 + v1);
+			result.Shape2Face[2] = _transform2 * (_sphereCenterIn2 + v2);
 
 			// When inside out, we need to swap the triangle winding
 			if (_scaleSign2 < 0.0f)
-				(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
+				(result.Shape2Face[1], result.Shape2Face[2]) = (result.Shape2Face[2], result.Shape2Face[1]);
 		}
 
 		// Notify the collector

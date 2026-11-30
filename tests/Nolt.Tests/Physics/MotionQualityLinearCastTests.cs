@@ -51,7 +51,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -113,7 +113,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -169,7 +169,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -221,7 +221,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -276,7 +276,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -350,7 +350,7 @@ public class MotionQualityLinearCastTests
 		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -424,10 +424,10 @@ public class MotionQualityLinearCastTests
 
 	private struct TestLinearCastHitIndependentOfBodyAddOrder_Result
 	{
-		public RVec3 mPosition;
-		public Quat mRotation;
-		public Vec3 mLinearVelocity;
-		public Vec3 mAngularVelocity;
+		public RVec3 Position;
+		public Quat Rotation;
+		public Vec3 LinearVelocity;
+		public Vec3 AngularVelocity;
 	}
 
 	// A box that lands flat on two static bodies with level tops hits both at the same fraction.
@@ -460,26 +460,26 @@ public class MotionQualityLinearCastTests
 
 			// A flat box that lies across the edge of the strip, moving down fast enough to be cast
 			BodyCreationSettings box = new(new BoxShape(new Vec3(1.0f, 0.1f, 0.3f)), new RVec3(0, (Real)3.75, 1),Quat.Rotation(Vec3.AxisY(), 0.6f), MotionType.Dynamic, Layers.MOVING);
-			box.mMotionQuality = MotionQuality.LinearCast;
-			box.mLinearVelocity = new Vec3(0, -9.0f, 0);
+			box.MotionQuality = MotionQuality.LinearCast;
+			box.LinearVelocity = new Vec3(0, -9.0f, 0);
 			Body body = bi.CreateBodyWithID(boxID, box);
 			bi.AddBody(body.GetID(), Activation.Activate);
 
 			c.Simulate(2.0f);
 
-			return new TestLinearCastHitIndependentOfBodyAddOrder_Result { mPosition = body.GetPosition(), mRotation = body.GetRotation(), mLinearVelocity = body.GetLinearVelocity(), mAngularVelocity = body.GetAngularVelocity() };
+			return new TestLinearCastHitIndependentOfBodyAddOrder_Result { Position = body.GetPosition(), Rotation = body.GetRotation(), LinearVelocity = body.GetLinearVelocity(), AngularVelocity = body.GetAngularVelocity() };
 		};
 
 		TestLinearCastHitIndependentOfBodyAddOrder_Result floor_first = simulate(true);
 		TestLinearCastHitIndependentOfBodyAddOrder_Result stripFirst = simulate(false);
 
 		// The box has landed
-		CHECK(floor_first.mPosition.GetY() < (Real)0.2);
+		CHECK(floor_first.Position.GetY() < (Real)0.2);
 
 		// The results must be bitwise identical
-		CHECK(floor_first.mPosition == stripFirst.mPosition);
-		CHECK(floor_first.mRotation == stripFirst.mRotation);
-		CHECK(floor_first.mLinearVelocity == stripFirst.mLinearVelocity);
-		CHECK(floor_first.mAngularVelocity == stripFirst.mAngularVelocity);
+		CHECK(floor_first.Position == stripFirst.Position);
+		CHECK(floor_first.Rotation == stripFirst.Rotation);
+		CHECK(floor_first.LinearVelocity == stripFirst.LinearVelocity);
+		CHECK(floor_first.AngularVelocity == stripFirst.AngularVelocity);
 	}
 }

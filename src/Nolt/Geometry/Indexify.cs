@@ -7,7 +7,7 @@ namespace Nolt;
 public static partial class JPH
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static Float3 IndexifyGetFloat3(TriangleList triangles, uint vertexIndex) => triangles[(int)(vertexIndex / 3)].mV[(int)(vertexIndex % 3)];
+	private static Float3 IndexifyGetFloat3(TriangleList triangles, uint vertexIndex) => triangles[(int)(vertexIndex / 3)].V[(int)(vertexIndex % 3)];
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static Vec3 IndexifyGetVec3(TriangleList triangles, uint vertexIndex) => Vec3.LoadFloat3Unsafe(IndexifyGetFloat3(triangles, vertexIndex));
@@ -193,10 +193,10 @@ public static partial class JPH
 		for (uint t = 0; t < numTriangles; ++t)
 		{
 			IndexedTriangle it = new();
-			it.mMaterialIndex = inTriangles[(int)t].mMaterialIndex;
-			it.mUserData = inTriangles[(int)t].mUserData;
+			it.MaterialIndex = inTriangles[(int)t].MaterialIndex;
+			it.UserData = inTriangles[(int)t].UserData;
 			for (int v = 0; v < 3; ++v)
-				it.mIdx[v] = weldedVertices[(int)(t * 3 + (uint)v)];
+				it.Idx[v] = weldedVertices[(int)(t * 3 + (uint)v)];
 			if (!it.IsDegenerate(vertices))
 				outTriangles.Add(it);
 		}
@@ -212,10 +212,10 @@ public static partial class JPH
 		{
 			ref readonly IndexedTriangle @in = ref CollectionsMarshal.AsSpan(inTriangles)[(int)t];
 			ref Triangle @out = ref CollectionsMarshal.AsSpan(outTriangles)[(int)t];
-			@out.mMaterialIndex = @in.mMaterialIndex;
-			@out.mUserData = @in.mUserData;
+			@out.MaterialIndex = @in.MaterialIndex;
+			@out.UserData = @in.UserData;
 			for (int v = 0; v < 3; ++v)
-				@out.mV[v] = vertices[(int)@in.mIdx[v]];
+				@out.V[v] = vertices[(int)@in.Idx[v]];
 		}
 	}
 }

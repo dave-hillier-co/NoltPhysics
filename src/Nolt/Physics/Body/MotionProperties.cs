@@ -289,10 +289,10 @@ public class MotionProperties
 		}
 		else
 		{
-			JPH.Assert(massProperties.mMass > 0.0f, "Invalid mass. " +
+			JPH.Assert(massProperties.Mass > 0.0f, "Invalid mass. " +
 				"Some shapes like MeshShape or TriangleShape cannot calculate mass automatically, " +
 				"in this case you need to provide it by setting BodyCreationSettings::mOverrideMassProperties and mMassPropertiesOverride.");
-			_invMass = 1.0f / massProperties.mMass;
+			_invMass = 1.0f / massProperties.Mass;
 		}
 
 		if (allowedRotationAxis == 0)
@@ -307,7 +307,7 @@ public class MotionProperties
 			Mat44 rotation;
 			Vec3 diagonal = new();
 			if (massProperties.DecomposePrincipalMomentsOfInertia(out rotation, ref diagonal)
-				&& !(diagonal / (massProperties.mMass < 1.0e-12f ? 1.0e-12f : massProperties.mMass)).IsNearZero()) // Inertia scales linearly with mass, so make the check relative to the mass (diagonal / mass has unit m^2)
+				&& !(diagonal / (massProperties.Mass < 1.0e-12f ? 1.0e-12f : massProperties.Mass)).IsNearZero()) // Inertia scales linearly with mass, so make the check relative to the mass (diagonal / mass has unit m^2)
 			{
 				_invInertiaDiagonal = diagonal.Reciprocal();
 				_inertiaRotation = rotation.GetQuaternion();
@@ -405,7 +405,7 @@ public class MotionProperties
 		Mat44 rotation = Mat44.Rotation(_inertiaRotation);
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, _invInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, _invInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, _invInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).Value, _invInertiaDiagonal.Value, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).Value, _invInertiaDiagonal.Value, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).Value, _invInertiaDiagonal.Value, 2), new Vec4(0, 0, 0, 1));
 #else
 		Mat44 rotationMulScaleTransposed = new Mat44(_invInertiaDiagonal.SplatX() * rotation.GetColumn4(0), _invInertiaDiagonal.SplatY() * rotation.GetColumn4(1), _invInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif
@@ -448,7 +448,7 @@ public class MotionProperties
 		Mat44 rotation = inRotation.Multiply3x3(Mat44.Rotation(_inertiaRotation));
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, _invInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, _invInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, _invInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).Value, _invInertiaDiagonal.Value, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).Value, _invInertiaDiagonal.Value, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).Value, _invInertiaDiagonal.Value, 2), new Vec4(0, 0, 0, 1));
 #else
 		Mat44 rotationMulScaleTransposed = new Mat44(_invInertiaDiagonal.SplatX() * rotation.GetColumn4(0), _invInertiaDiagonal.SplatY() * rotation.GetColumn4(1), _invInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif

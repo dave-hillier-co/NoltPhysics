@@ -21,31 +21,31 @@ public class SoftBodyUpdateContext
 	// Input
 
 	/// <summary>Body that is being updated</summary>
-	public Body mBody;
+	public Body Body;
 
 	/// <summary>Motion properties of that body</summary>
-	public SoftBodyMotionProperties mMotionProperties;
+	public SoftBodyMotionProperties MotionProperties;
 
 	/// <summary>Contact listener to fire callbacks to</summary>
-	public SoftBodyContactListener mContactListener;
+	public SoftBodyContactListener ContactListener;
 
 	/// <summary>Shape filter to use for collision detection</summary>
-	public SimShapeFilter mSimShapeFilter;
+	public SimShapeFilter SimShapeFilter;
 
 	/// <summary>Transform of the body relative to the soft body</summary>
-	public RMat44 mCenterOfMassTransform;
+	public RMat44 CenterOfMassTransform;
 
 	/// <summary>Gravity vector in local space of the soft body</summary>
-	public Vec3 mGravity;
+	public Vec3 Gravity;
 
 	/// <summary>Displacement of the center of mass due to gravity in the current time step</summary>
-	public Vec3 mDisplacementDueToGravity;
+	public Vec3 DisplacementDueToGravity;
 
 	/// <summary>Delta time for the current time step</summary>
-	public float mDeltaTime;
+	public float DeltaTime;
 
 	/// <summary>Delta time for each sub step</summary>
-	public float mSubStepDeltaTime;
+	public float SubStepDeltaTime;
 
 	/// <summary>Describes progress in the current update</summary>
 	public enum State
@@ -69,32 +69,32 @@ public class SoftBodyUpdateContext
 	public State mState = State.DetermineCollisionPlanes;
 
 	/// <summary>Next vertex to process for DetermineCollisionPlanes</summary>
-	public uint mNextCollisionVertex = 0;
+	public uint NextCollisionVertex = 0;
 
 	/// <summary>Number of vertices processed by DetermineCollisionPlanes, used to determine if we can go to the next step</summary>
-	public uint mNumCollisionVerticesProcessed = 0;
+	public uint NumCollisionVerticesProcessed = 0;
 
 	/// <summary>Next sensor to process for DetermineCollisionPlanes</summary>
-	public uint mNextSensorIndex = 0;
+	public uint NextSensorIndex = 0;
 
 	/// <summary>Number of sensors processed by DetermineSensorCollisions, used to determine if we can go to the next step</summary>
-	public uint mNumSensorsProcessed = 0;
+	public uint NumSensorsProcessed = 0;
 
 	/// <summary>Next simulation iteration to process</summary>
-	public uint mNextIteration = 0;
+	public uint NextIteration = 0;
 
 	/// <summary>Next constraint group to process</summary>
-	public uint mNextConstraintGroup = 0;
+	public uint NextConstraintGroup = 0;
 
 	/// <summary>Number of groups processed, used to determine if we can go to the next iteration</summary>
-	public uint mNumConstraintGroupsProcessed = 0;
+	public uint NumConstraintGroupsProcessed = 0;
 
 	// Output
 
 	/// <summary>Delta position of the body in the current time step, should be applied after the update</summary>
-	public Vec3 mDeltaPosition;
+	public Vec3 DeltaPosition;
 
 	/// <summary>Can the body sleep? Should be applied after the update</summary>
-	public CanSleep mCanSleep;
+	public CanSleep CanSleep;
 }
 // @endcond

@@ -30,10 +30,10 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
-		s.mLimitsMin = LimitMin;
-		s.mLimitsMax = 0.0f;
+		s.LimitsMin = LimitMin;
+		s.LimitsMax = 0.0f;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Simulate
@@ -43,7 +43,7 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(Vec3.Zero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		CHECK_APPROX_EQUAL(initialPos + LimitMin * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(initialPos + LimitMin * s.SliderAxis1, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, test that the body doesn't move beyond the max limit
@@ -63,10 +63,10 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
-		s.mLimitsMin = 0.0f;
-		s.mLimitsMax = LimitMax;
+		s.LimitsMin = 0.0f;
+		s.LimitsMax = LimitMax;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Simulate
@@ -76,7 +76,7 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(Vec3.Zero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		CHECK_APPROX_EQUAL(initialPos + LimitMax * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(initialPos + LimitMax * s.SliderAxis1, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, test that a motor can drive it to a specific velocity
@@ -93,10 +93,10 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
+		s.MotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(MotorState.Velocity);
 		constraint.SetTargetVelocity(1.5f * MotorAcceleration);
@@ -105,18 +105,18 @@ public class SliderConstraintTests
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		Vec3 expectedVel = MotorAcceleration * s.mSliderAxis1;
+		Vec3 expectedVel = MotorAcceleration * s.SliderAxis1;
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate (after 0.5 seconds it should reach the target velocity)
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		expectedVel = 1.5f * MotorAcceleration * s.mSliderAxis1;
+		expectedVel = 1.5f * MotorAcceleration * s.SliderAxis1;
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expectedPos = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		RVec3 expectedPos = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.SliderAxis1, 1.5f) + 0.5f * expectedVel;
 		CHECK_APPROX_EQUAL(expectedPos, body2.GetPosition(), 1.0e-4f);
 	}
 
@@ -135,10 +135,10 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
+		s.MotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(MotorState.Velocity);
 		constraint.SetTargetVelocity(3.0f * MotorAcceleration);
@@ -147,7 +147,7 @@ public class SliderConstraintTests
 		c.Simulate(1.0f);
 
 		// Test resulting velocity (both boxes move in opposite directions with the same force, so the resulting velocity difference is 2x as big as the previous test)
-		Vec3 expectedVel = MotorAcceleration * s.mSliderAxis1;
+		Vec3 expectedVel = MotorAcceleration * s.SliderAxis1;
 		CHECK_APPROX_EQUAL(-expectedVel, body1.GetLinearVelocity(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
@@ -155,13 +155,13 @@ public class SliderConstraintTests
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		expectedVel = 1.5f * MotorAcceleration * s.mSliderAxis1;
+		expectedVel = 1.5f * MotorAcceleration * s.SliderAxis1;
 		CHECK_APPROX_EQUAL(-expectedVel, body1.GetLinearVelocity(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expectedPos1 = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), -MotorAcceleration * s.mSliderAxis1, 1.5f) - 0.5f * expectedVel;
-		RVec3 expectedPos2 = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		RVec3 expectedPos1 = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), -MotorAcceleration * s.SliderAxis1, 1.5f) - 0.5f * expectedVel;
+		RVec3 expectedPos2 = c.PredictPosition(initialPos, Vec3.Zero(), MotorAcceleration * s.SliderAxis1, 1.5f) + 0.5f * expectedVel;
 		CHECK_APPROX_EQUAL(expectedPos1, body1.GetPosition(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(expectedPos2, body2.GetPosition(), 1.0e-4f);
 	}
@@ -180,11 +180,11 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(MotorState.Position);
-		constraint.SetTargetPosition(((Vec3)(motorPos - initialPos)).Dot(s.mSliderAxis1));
+		constraint.SetTargetPosition(((Vec3)(motorPos - initialPos)).Dot(s.SliderAxis1));
 
 		// Simulate
 		c.Simulate(2.0f);
@@ -213,21 +213,21 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMaxFrictionForce = mass * FrictionAcceleration;
+		s.MaxFrictionForce = mass * FrictionAcceleration;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Simulate while applying friction
 		c.Simulate(SimulationTime);
 
 		// Test resulting velocity
-		Vec3 expectedVel = initialVelocity - FrictionAcceleration * SimulationTime * s.mSliderAxis1;
+		Vec3 expectedVel = initialVelocity - FrictionAcceleration * SimulationTime * s.SliderAxis1;
 		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expectedPos = c.PredictPosition(initialPos, initialVelocity, -FrictionAcceleration * s.mSliderAxis1, SimulationTime);
+		RVec3 expectedPos = c.PredictPosition(initialPos, initialVelocity, -FrictionAcceleration * s.SliderAxis1, SimulationTime);
 		CHECK_APPROX_EQUAL(expectedPos, body2.GetPosition(), 1.0e-4f);
 	}
 
@@ -242,7 +242,7 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -277,7 +277,7 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -312,7 +312,7 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -347,7 +347,7 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -382,7 +382,7 @@ public class SliderConstraintTests
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
-		s.mAutoDetectPoint = true;
+		s.AutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.AxisX());
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -427,12 +427,12 @@ public class SliderConstraintTests
 
 		// Create slider constraint so that slider connects the bodies at their center of mass and rotated XY -> YZ
 		SliderConstraintSettings s = new();
-		s.mPoint1 = t1.GetTranslation();
-		s.mSliderAxis1 = t1.GetColumn3(0);
-		s.mNormalAxis1 = t1.GetColumn3(1);
-		s.mPoint2 = t2.GetTranslation();
-		s.mSliderAxis2 = t2.GetColumn3(1);
-		s.mNormalAxis2 = t2.GetColumn3(2);
+		s.Point1 = t1.GetTranslation();
+		s.SliderAxis1 = t1.GetColumn3(0);
+		s.NormalAxis1 = t1.GetColumn3(1);
+		s.Point2 = t2.GetTranslation();
+		s.SliderAxis2 = t2.GetColumn3(1);
+		s.NormalAxis2 = t2.GetColumn3(2);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Activate the motor to drive to 0
@@ -475,22 +475,22 @@ public class SliderConstraintTests
 
 			// Create spring
 			SliderConstraintSettings constraint = new();
-			constraint.mPoint2 = initialPosition;
+			constraint.Point2 = initialPosition;
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.StiffnessAndDamping;
-				constraint.mLimitsSpringSettings.mStiffness = k;
-				constraint.mLimitsSpringSettings.mDamping = c;
+				constraint.LimitsSpringSettings.Mode = SpringMode.StiffnessAndDamping;
+				constraint.LimitsSpringSettings.Stiffness = k;
+				constraint.LimitsSpringSettings.Damping = c;
 			}
 			else
 			{
 				// Second iteration use frequency and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = Frequency;
-				constraint.mLimitsSpringSettings.mDamping = Damping;
+				constraint.LimitsSpringSettings.Mode = SpringMode.FrequencyAndDamping;
+				constraint.LimitsSpringSettings.Frequency = Frequency;
+				constraint.LimitsSpringSettings.Damping = Damping;
 			}
-			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
+			constraint.LimitsMin = constraint.LimitsMax = 0.0f;
 			context.CreateConstraint<SliderConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Simulate spring
@@ -531,7 +531,7 @@ public class SliderConstraintTests
 
 					// Constrain b1 to b2 and b2 to b3
 					SliderConstraintSettings s = new();
-					s.mAutoDetectPoint = true;
+					s.AutoDetectPoint = true;
 					c.GetSystem().AddConstraint(s.Create(b1, b2));
 					c.GetSystem().AddConstraint(s.Create(b2, b3));
 

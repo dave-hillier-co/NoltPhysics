@@ -21,20 +21,20 @@ public class LoggingBodyActivationListener : BodyActivationListener
 	{
 		public LogEntry() { }
 
-		public EType mType;
-		public BodyID mBodyID = new();
+		public EType Type;
+		public BodyID BodyID = new();
 	}
 
 	public override void OnBodyActivated(in BodyID bodyID, ulong bodyUserData)
 	{
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { mType = EType.Activated, mBodyID = bodyID });
+		_log.Add(new LogEntry { Type = EType.Activated, BodyID = bodyID });
 	}
 
 	public override void OnBodyDeactivated(in BodyID bodyID, ulong bodyUserData)
 	{
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { mType = EType.Deactivated, mBodyID = bodyID });
+		_log.Add(new LogEntry { Type = EType.Deactivated, BodyID = bodyID });
 	}
 
 	public void Clear() => _log.Clear();
@@ -45,7 +45,7 @@ public class LoggingBodyActivationListener : BodyActivationListener
 	public bool Contains(EType type, in BodyID bodyID)
 	{
 		foreach (LogEntry e in _log)
-			if (e.mType == type && e.mBodyID == bodyID)
+			if (e.Type == type && e.BodyID == bodyID)
 				return true;
 
 		return false;

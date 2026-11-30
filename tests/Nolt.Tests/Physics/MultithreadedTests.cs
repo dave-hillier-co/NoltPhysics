@@ -32,26 +32,26 @@ public class MultithreadedTests
 			skeleton.AddJoint("Part" + ConvertToString(p), p - 1);
 
 		RagdollSettings settings = new();
-		settings.mSkeleton = skeleton;
-		settings.mParts.Resize(NumRagdollParts);
+		settings.Skeleton = skeleton;
+		settings.Parts.Resize(NumRagdollParts);
 		for (int p = 0; p < NumRagdollParts; ++p)
 		{
-			RagdollSettings.Part part = settings.mParts[p];
+			RagdollSettings.Part part = settings.Parts[p];
 			part.SetShape(new CapsuleShape(CapsuleHalfHeight, CapsuleRadius));
-			part.mPosition = new RVec3(0, p * CapsuleSpacing, 0);
-			part.mMotionType = MotionType.Dynamic;
+			part.Position = new RVec3(0, p * CapsuleSpacing, 0);
+			part.MotionType = MotionType.Dynamic;
 			part.mObjectLayer = Layers.MOVING;
 
 			if (p > 0)
 			{
 				// Connect to the previous capsule with a hinge
 				HingeConstraintSettings hinge = new();
-				hinge.mPoint1 = hinge.mPoint2 = new RVec3(0, (p - 0.5f) * CapsuleSpacing, 0);
-				hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.AxisZ();
-				hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.AxisX();
-				hinge.mLimitsMin = -0.5f * JPH_PI;
-				hinge.mLimitsMax = 0.5f * JPH_PI;
-				part.mToParent = hinge;
+				hinge.Point1 = hinge.Point2 = new RVec3(0, (p - 0.5f) * CapsuleSpacing, 0);
+				hinge.HingeAxis1 = hinge.HingeAxis2 = Vec3.AxisZ();
+				hinge.NormalAxis1 = hinge.NormalAxis2 = Vec3.AxisX();
+				hinge.LimitsMin = -0.5f * JPH_PI;
+				hinge.LimitsMax = 0.5f * JPH_PI;
+				part.ToParent = hinge;
 			}
 		}
 
@@ -184,7 +184,7 @@ public class MultithreadedTests
 
 				// Randomize root
 				ref SkeletalAnimation.JointState root = ref ragdollPose.GetJoint(0);
-				root.mRotation = Quat.Random(random);
+				root.Rotation = Quat.Random(random);
 				ragdollPose.SetRootOffset(new RVec3(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random)));
 				ragdollPose.CalculateJointMatrices();
 
@@ -247,13 +247,13 @@ public class MultithreadedTests
 				if (system.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.MOVING), new SpecifiedObjectLayerFilter(Layers.MOVING)))
 				{
 					// Get the surface normal at the hit
-					RVec3 hitPositionWorld = ray.GetPointOnRay(hit.mFraction);
-					using var @lock = new BodyLockRead(system.GetBodyLockInterface(), hit.mBodyID);
+					RVec3 hitPositionWorld = ray.GetPointOnRay(hit.Fraction);
+					using var @lock = new BodyLockRead(system.GetBodyLockInterface(), hit.BodyID);
 					if (@lock.SucceededAndIsInBroadPhase())
 					{
 						Body hitBody = @lock.GetBody();
 						RMat44 invCom = hitBody.GetInverseCenterOfMassTransform();
-						Vec3 normal = invCom.Multiply3x3Transposed(hitBody.GetShape().GetSurfaceNormal(hit.mSubShapeID2, (Vec3)(invCom * hitPositionWorld)));
+						Vec3 normal = invCom.Multiply3x3Transposed(hitBody.GetShape().GetSurfaceNormal(hit.SubShapeID2, (Vec3)(invCom * hitPositionWorld)));
 						CHECK(normal.IsNormalized(1.0e-3f));
 					}
 				}

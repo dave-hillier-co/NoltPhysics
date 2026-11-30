@@ -21,21 +21,21 @@ public sealed class SphereShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public SphereShapeSettings(float radius, PhysicsMaterial? material = null) : base(material)
 	{
-		mRadius = radius;
+		Radius = radius;
 	}
 
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
-			Shape shape = new SphereShape(this, ref mCachedResult);
+			Shape shape = new SphereShape(this, ref CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
-	[Serialize(0)]
-	public float mRadius = 0.0f;
+	[Serialize(0, "mRadius")]
+	public float Radius = 0.0f;
 }
 
 /// <summary>
@@ -51,9 +51,9 @@ public sealed class SphereShape : ConvexShape
 
 	public SphereShape(SphereShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Sphere, settings, out result)
 	{
-		_radius = settings.mRadius;
+		_radius = settings.Radius;
 
-		if (settings.mRadius <= 0.0f)
+		if (settings.Radius <= 0.0f)
 		{
 			result.SetError("Invalid radius");
 			return;
@@ -104,11 +104,11 @@ public sealed class SphereShape : ConvexShape
 
 		// Calculate mass
 		float r2 = _radius * _radius;
-		p.mMass = (4.0f / 3.0f * JPH_PI) * _radius * r2 * GetDensity();
+		p.Mass = (4.0f / 3.0f * JPH_PI) * _radius * r2 * GetDensity();
 
 		// Calculate inertia
-		float inertia = (2.0f / 5.0f) * p.mMass * r2;
-		p.mInertia = Mat44.Scale(inertia);
+		float inertia = (2.0f / 5.0f) * p.Mass * r2;
+		p.Inertia = Mat44.Scale(inertia);
 
 		return p;
 	}
@@ -212,11 +212,11 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.Zero(), _radius);
-		if (fraction < hit.mFraction)
+		float fraction = RaySphere(ray.Origin, ray.Direction, Vec3.Zero(), _radius);
+		if (fraction < hit.Fraction)
 		{
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
@@ -231,29 +231,29 @@ public sealed class SphereShape : ConvexShape
 			return;
 
 		float minFraction, maxFraction;
-		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.Zero(), _radius, out minFraction, out maxFraction);
+		int numResults = RaySphere(ray.Origin, ray.Direction, Vec3.Zero(), _radius, out minFraction, out maxFraction);
 		if (numResults > 0 // Ray should intersect
 			&& maxFraction >= 0.0f // End of ray should be inside sphere
 			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
-			if (rayCastSettings.mTreatConvexAsSolid || minFraction > 0.0f)
+			if (rayCastSettings.TreatConvexAsSolid || minFraction > 0.0f)
 			{
-				hit.mFraction = (0.0f < minFraction ? minFraction : 0.0f);
+				hit.Fraction = (0.0f < minFraction ? minFraction : 0.0f);
 				collector.AddHit(hit);
 			}
 
 			// Check back side hit
-			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.BackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 				&& numResults > 1 // Ray should have 2 intersections
 				&& maxFraction < collector.GetEarlyOutFraction()) // End of ray should be before early out fraction
 			{
-				hit.mFraction = maxFraction;
+				hit.Fraction = maxFraction;
 				collector.AddHit(hit);
 			}
 		}
@@ -269,7 +269,7 @@ public sealed class SphereShape : ConvexShape
 			return;
 
 		if (point.LengthSq() <= Square(_radius))
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -301,11 +301,11 @@ public sealed class SphereShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.One(), Mat44.Scale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
+		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.One(), Mat44.Scale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.Data).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut stream)
@@ -336,8 +336,8 @@ public sealed class SphereShape : ConvexShape
 	public static void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Sphere);
-		f.mConstruct = () => new SphereShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new SphereShape();
+		f.Color = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

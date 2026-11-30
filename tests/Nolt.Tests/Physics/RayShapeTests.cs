@@ -52,14 +52,14 @@ public class RayShapeTests
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= shape.GetCenterOfMass();
+			ray.Origin -= shape.GetCenterOfMass();
 
 			RayCastResult hit = new();
 			SubShapeIDCreator idCreator = new();
 			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(shape.CastRay(ray, idCreator, ref hit));
-				CHECK_APPROX_EQUAL(hit.mFraction, expectedFraction1, 1.0e-5f);
+				CHECK_APPROX_EQUAL(hit.Fraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
@@ -81,12 +81,12 @@ public class RayShapeTests
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= shape.GetCenterOfMass();
+			ray.Origin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
-			settings.mTreatConvexAsSolid = true;
+			settings.TreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator idCreator = new();
@@ -94,12 +94,12 @@ public class RayShapeTests
 
 			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
+				CHECK(collector.Hits.Count == 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 		};
 
@@ -117,12 +117,12 @@ public class RayShapeTests
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= shape.GetCenterOfMass();
+			ray.Origin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
-			settings.mTreatConvexAsSolid = true;
+			settings.TreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator idCreator = new();
@@ -130,23 +130,23 @@ public class RayShapeTests
 
 			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
+				CHECK(collector.Hits.Count >= 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
 				JPH.Assert(expectedFraction2 == FLT_MAX);
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 
 			if (expectedFraction2 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 1.0e-5f);
+				CHECK(collector.Hits.Count >= 2);
+				CHECK_APPROX_EQUAL(collector.Hits[1].Fraction, expectedFraction2, 1.0e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count < 2);
+				CHECK(collector.Hits.Count < 2);
 			}
 		};
 
@@ -164,12 +164,12 @@ public class RayShapeTests
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= shape.GetCenterOfMass();
+			ray.Origin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
-			settings.mTreatConvexAsSolid = false;
+			settings.TreatConvexAsSolid = false;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator idCreator = new();
@@ -178,12 +178,12 @@ public class RayShapeTests
 			// A fraction of 0 means that the ray starts in solid, we treat this as a non-hit
 			if (expectedFraction1 != 0.0f && expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
+				CHECK(collector.Hits.Count == 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 		};
 
@@ -201,12 +201,12 @@ public class RayShapeTests
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= shape.GetCenterOfMass();
+			ray.Origin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
-			settings.mTreatConvexAsSolid = false;
+			settings.TreatConvexAsSolid = false;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator idCreator = new();
@@ -221,23 +221,23 @@ public class RayShapeTests
 
 			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
+				CHECK(collector.Hits.Count >= 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
 				JPH.Assert(expectedFraction2 == FLT_MAX);
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 
 			if (expectedFraction2 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 1.0e-5f);
+				CHECK(collector.Hits.Count >= 2);
+				CHECK_APPROX_EQUAL(collector.Hits[1].Fraction, expectedFraction2, 1.0e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count < 2);
+				CHECK(collector.Hits.Count < 2);
 			}
 		};
 
@@ -278,7 +278,7 @@ public class RayShapeTests
 			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), ref hit));
-				CHECK_APPROX_EQUAL(hit.mFraction, expectedFraction1, 2.5e-5f);
+				CHECK_APPROX_EQUAL(hit.Fraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
@@ -304,19 +304,19 @@ public class RayShapeTests
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.IgnoreBackFaces);
-			settings.mTreatConvexAsSolid = true;
+			settings.TreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
 
 			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 2.5e-5f);
+				CHECK(collector.Hits.Count == 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 		};
 
@@ -338,7 +338,7 @@ public class RayShapeTests
 			// Ray cast settings
 			RayCastSettings settings = new();
 			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
-			settings.mTreatConvexAsSolid = true;
+			settings.TreatConvexAsSolid = true;
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
@@ -346,23 +346,23 @@ public class RayShapeTests
 
 			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 2.5e-5f);
+				CHECK(collector.Hits.Count >= 1);
+				CHECK_APPROX_EQUAL(collector.Hits[0].Fraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
 				JPH.Assert(expectedFraction2 == FLT_MAX);
-				CHECK(collector.mHits.Count == 0);
+				CHECK(collector.Hits.Count == 0);
 			}
 
 			if (expectedFraction2 != FLT_MAX)
 			{
-				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 2.5e-5f);
+				CHECK(collector.Hits.Count >= 2);
+				CHECK_APPROX_EQUAL(collector.Hits[1].Fraction, expectedFraction2, 2.5e-5f);
 			}
 			else
 			{
-				CHECK(collector.mHits.Count < 2);
+				CHECK(collector.Hits.Count < 2);
 			}
 		};
 

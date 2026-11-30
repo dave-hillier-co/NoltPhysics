@@ -11,54 +11,54 @@ public struct CollideSoftBodyVerticesVsTriangles
 {
 	public CollideSoftBodyVerticesVsTriangles(Mat44 centerOfMassTransform, Vec3 scale)
 	{
-		mTransform = centerOfMassTransform;
-		mInvTransform = mTransform.InversedRotationTranslation();
-		mScale = scale;
-		mNormalSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
+		Transform = centerOfMassTransform;
+		InvTransform = Transform.InversedRotationTranslation();
+		Scale = scale;
+		NormalSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void StartVertex(in CollideSoftBodyVertexIterator vertex)
 	{
-		mLocalPosition = mInvTransform * vertex.GetPosition();
-		mClosestDistanceSq = FLT_MAX;
+		LocalPosition = InvTransform * vertex.GetPosition();
+		ClosestDistanceSq = FLT_MAX;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void ProcessTriangle(Vec3 inV0, Vec3 inV1, Vec3 inV2)
 	{
 		// Apply the scale to the triangle
-		Vec3 v0 = mScale * inV0;
-		Vec3 v1 = mScale * inV1;
-		Vec3 v2 = mScale * inV2;
+		Vec3 v0 = Scale * inV0;
+		Vec3 v1 = Scale * inV1;
+		Vec3 v2 = Scale * inV2;
 
 		// Get the closest point from the vertex to the triangle
 		uint set;
-		Vec3 closestPoint = ClosestPoint.GetClosestPointOnTriangle(v0 - mLocalPosition, v1 - mLocalPosition, v2 - mLocalPosition, out set);
+		Vec3 closestPoint = ClosestPoint.GetClosestPointOnTriangle(v0 - LocalPosition, v1 - LocalPosition, v2 - LocalPosition, out set);
 		float distSq = closestPoint.LengthSq();
-		if (distSq < mClosestDistanceSq)
+		if (distSq < ClosestDistanceSq)
 		{
-			mV0 = v0;
-			mV1 = v1;
-			mV2 = v2;
+			V0 = v0;
+			V1 = v1;
+			V2 = v2;
 			mClosestPoint = closestPoint;
-			mClosestDistanceSq = distSq;
-			mSet = set;
+			ClosestDistanceSq = distSq;
+			Set = set;
 		}
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void FinishVertex(in CollideSoftBodyVertexIterator vertex, int collidingShapeIndex)
 	{
-		if (mClosestDistanceSq < FLT_MAX)
+		if (ClosestDistanceSq < FLT_MAX)
 		{
 			// Convert triangle to world space
-			Vec3 v0 = mTransform * mV0;
-			Vec3 v1 = mTransform * mV1;
-			Vec3 v2 = mTransform * mV2;
-			Vec3 triangleNormal = mNormalSign * (v1 - v0).Cross(v2 - v0).NormalizedOr(Vec3.AxisY());
+			Vec3 v0 = Transform * V0;
+			Vec3 v1 = Transform * V1;
+			Vec3 v2 = Transform * V2;
+			Vec3 triangleNormal = NormalSign * (v1 - v0).Cross(v2 - v0).NormalizedOr(Vec3.AxisY());
 
-			if (mSet == 0b111)
+			if (Set == 0b111)
 			{
 				// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
@@ -69,7 +69,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 			else
 			{
 				// Closest point is on an edge or vertex, use closest point as collision plane
-				Vec3 closestPoint = mTransform * (mLocalPosition + mClosestPoint);
+				Vec3 closestPoint = Transform * (LocalPosition + mClosestPoint);
 				Vec3 normal = vertex.GetPosition() - closestPoint;
 				if (normal.Dot(triangleNormal) > 0.0f) // Ignore back facing edges
 				{
@@ -89,13 +89,13 @@ public struct CollideSoftBodyVerticesVsTriangles
 	/// </summary>
 	public static float TriangleThickness = 0.1f;
 
-	public Mat44 mTransform;
-	public Mat44 mInvTransform;
-	public Vec3 mScale;
-	public Vec3 mLocalPosition;
-	public Vec3 mV0, mV1, mV2;
+	public Mat44 Transform;
+	public Mat44 InvTransform;
+	public Vec3 Scale;
+	public Vec3 LocalPosition;
+	public Vec3 V0, V1, V2;
 	public Vec3 mClosestPoint;
-	public float mNormalSign;
-	public float mClosestDistanceSq;
-	public uint mSet;
+	public float NormalSign;
+	public float ClosestDistanceSq;
+	public uint Set;
 }

@@ -17,9 +17,9 @@ public struct SoftBodyVertex
 	/// </summary>
 	public void ResetCollision()
 	{
-		mLargestPenetration = -FLT_MAX;
-		mCollidingShapeIndex = -1;
-		mHasContact = false;
+		LargestPenetration = -FLT_MAX;
+		CollidingShapeIndex = -1;
+		HasContact = false;
 	}
 
 	/// <summary>
@@ -27,48 +27,48 @@ public struct SoftBodyVertex
 	/// </summary>
 	public void MarkCCDContact(in BodyID bodyID, in Plane contactPlane)
 	{
-		mCollisionPlane = contactPlane;
-		mCollidingShapeIndex = (int)(bodyID.GetIndexAndSequenceNumber() | BodyID.BroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
-		mHasContact = true;
+		CollisionPlane = contactPlane;
+		CollidingShapeIndex = (int)(bodyID.GetIndexAndSequenceNumber() | BodyID.BroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
+		HasContact = true;
 	}
 
 	/// <summary>
 	/// Internal use only. Position at the previous time step
 	/// </summary>
-	public Vec3 mPreviousPosition;
+	public Vec3 PreviousPosition;
 
 	/// <summary>
 	/// Position, relative to the center of mass of the soft body
 	/// </summary>
-	public Vec3 mPosition;
+	public Vec3 Position;
 
 	/// <summary>
 	/// Velocity, relative to the center of mass of the soft body
 	/// </summary>
-	public Vec3 mVelocity;
+	public Vec3 Velocity;
 
 	/// <summary>
 	/// Internal use only. Nearest collision plane, relative to the center of mass of the soft body
 	/// </summary>
-	public Plane mCollisionPlane;
+	public Plane CollisionPlane;
 
 	/// <summary>
 	/// Internal use only. Index in the colliding shapes list of the body we may collide with
 	/// </summary>
-	public int mCollidingShapeIndex;
+	public int CollidingShapeIndex;
 
 	/// <summary>
 	/// True if the vertex has collided with anything in the last update
 	/// </summary>
-	public bool mHasContact;
+	public bool HasContact;
 
 	/// <summary>
 	/// Internal use only. Used while finding the collision plane, stores the largest penetration found so far
 	/// </summary>
-	public float mLargestPenetration;
+	public float LargestPenetration;
 
 	/// <summary>
 	/// Inverse mass (1 / mass)
 	/// </summary>
-	public float mInvMass;
+	public float InvMass;
 }

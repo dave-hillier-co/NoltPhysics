@@ -40,25 +40,25 @@ public class HighSpeedScene : PerformanceTestScene
 
 		// Create hollow box to enclose the objects
 		BodyCreationSettings bodySettings = new(new BoxShape(new Vec3(HalfBoxSize, WallThickness, HalfBoxSize)), new RVec3(0, -(Real)HalfBoxSize, 0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
-		bodySettings.mRestitution = 1.0f;
-		bodySettings.mFriction = 1.0f;
+		bodySettings.Restitution = 1.0f;
+		bodySettings.Friction = 1.0f;
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
-		bodySettings.mPosition = new RVec3(0, (Real)HalfBoxSize, 0);
+		bodySettings.Position = new RVec3(0, (Real)HalfBoxSize, 0);
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
-		bodySettings.mPosition = new RVec3(0, 0, -(Real)HalfBoxSize);
-		bodySettings.mRotation = Quat.Rotation(Vec3.AxisX(), 0.5f * JPH_PI);
+		bodySettings.Position = new RVec3(0, 0, -(Real)HalfBoxSize);
+		bodySettings.Rotation = Quat.Rotation(Vec3.AxisX(), 0.5f * JPH_PI);
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
-		bodySettings.mPosition = new RVec3(0, 0, (Real)HalfBoxSize);
+		bodySettings.Position = new RVec3(0, 0, (Real)HalfBoxSize);
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
-		bodySettings.mPosition = new RVec3(-(Real)HalfBoxSize, 0, 0);
-		bodySettings.mRotation = Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI);
+		bodySettings.Position = new RVec3(-(Real)HalfBoxSize, 0, 0);
+		bodySettings.Rotation = Quat.Rotation(Vec3.AxisZ(), 0.5f * JPH_PI);
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
-		bodySettings.mPosition = new RVec3((Real)HalfBoxSize, 0, 0);
+		bodySettings.Position = new RVec3((Real)HalfBoxSize, 0, 0);
 		bi.CreateAndAddBody(bodySettings, Activation.DontActivate);
 
 		// Create dynamic box
 		BodyCreationSettings dynamicBodySettings = new(_shapes[0], RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		dynamicBodySettings.mMotionQuality = MotionQuality.LinearCast;
+		dynamicBodySettings.MotionQuality = MotionQuality.LinearCast;
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
 		Mt19937 rnd = new();
@@ -71,11 +71,11 @@ public class HighSpeedScene : PerformanceTestScene
 			Real z = (Real)randomFloat(rnd, -PosRange, PosRange);
 
 			dynamicBodySettings.SetShape(_shapes[i % _shapes.Count]);
-			dynamicBodySettings.mPosition = new RVec3(x, y, z);
-			dynamicBodySettings.mRotation = Quat.Random(rnd);
-			dynamicBodySettings.mFriction = randomFloat(rnd, 0.5f, 1.0f);
-			dynamicBodySettings.mRestitution = randomFloat(rnd, 0.9f, 1.0f);
-			dynamicBodySettings.mLinearVelocity = speed * Vec3.Random(rnd);
+			dynamicBodySettings.Position = new RVec3(x, y, z);
+			dynamicBodySettings.Rotation = Quat.Random(rnd);
+			dynamicBodySettings.Friction = randomFloat(rnd, 0.5f, 1.0f);
+			dynamicBodySettings.Restitution = randomFloat(rnd, 0.9f, 1.0f);
+			dynamicBodySettings.LinearVelocity = speed * Vec3.Random(rnd);
 			bi.CreateAndAddBody(dynamicBodySettings, Activation.Activate);
 		}
 	}

@@ -17,62 +17,62 @@ public class MotorcycleControllerSettings : WheeledVehicleControllerSettings
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mMaxLeanAngle);
-		stream.Write(mLeanSpringConstant);
-		stream.Write(mLeanSpringDamping);
-		stream.Write(mLeanSpringIntegrationCoefficient);
-		stream.Write(mLeanSpringIntegrationCoefficientDecay);
-		stream.Write(mLeanSmoothingFactor);
+		stream.Write(MaxLeanAngle);
+		stream.Write(LeanSpringConstant);
+		stream.Write(LeanSpringDamping);
+		stream.Write(LeanSpringIntegrationCoefficient);
+		stream.Write(LeanSpringIntegrationCoefficientDecay);
+		stream.Write(LeanSmoothingFactor);
 	}
 
 	public override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mMaxLeanAngle);
-		stream.Read(ref mLeanSpringConstant);
-		stream.Read(ref mLeanSpringDamping);
-		stream.Read(ref mLeanSpringIntegrationCoefficient);
-		stream.Read(ref mLeanSpringIntegrationCoefficientDecay);
-		stream.Read(ref mLeanSmoothingFactor);
+		stream.Read(ref MaxLeanAngle);
+		stream.Read(ref LeanSpringConstant);
+		stream.Read(ref LeanSpringDamping);
+		stream.Read(ref LeanSpringIntegrationCoefficient);
+		stream.Read(ref LeanSpringIntegrationCoefficientDecay);
+		stream.Read(ref LeanSmoothingFactor);
 	}
 
 	/// <summary>
 	/// How far we're willing to make the bike lean over in turns (in radians)
 	/// </summary>
-	[Serialize(0)]
-	public float mMaxLeanAngle = DegreesToRadians(45.0f);
+	[Serialize(0, "mMaxLeanAngle")]
+	public float MaxLeanAngle = DegreesToRadians(45.0f);
 
 	/// <summary>
 	/// Spring constant for the lean spring
 	/// </summary>
-	[Serialize(1)]
-	public float mLeanSpringConstant = 5000.0f;
+	[Serialize(1, "mLeanSpringConstant")]
+	public float LeanSpringConstant = 5000.0f;
 
 	/// <summary>
 	/// Spring damping constant for the lean spring
 	/// </summary>
-	[Serialize(2)]
-	public float mLeanSpringDamping = 1000.0f;
+	[Serialize(2, "mLeanSpringDamping")]
+	public float LeanSpringDamping = 1000.0f;
 
 	/// <summary>
 	/// The lean spring applies an additional force equal to this coefficient * Integral(delta angle, 0, t), this effectively makes the lean spring a PID controller
 	/// </summary>
-	[Serialize(3)]
-	public float mLeanSpringIntegrationCoefficient = 0.0f;
+	[Serialize(3, "mLeanSpringIntegrationCoefficient")]
+	public float LeanSpringIntegrationCoefficient = 0.0f;
 
 	/// <summary>
 	/// How much to decay the angle integral when the wheels are not touching the floor: new_value = e^(-decay * t) * initial_value
 	/// </summary>
-	[Serialize(4)]
-	public float mLeanSpringIntegrationCoefficientDecay = 4.0f;
+	[Serialize(4, "mLeanSpringIntegrationCoefficientDecay")]
+	public float LeanSpringIntegrationCoefficientDecay = 4.0f;
 
 	/// <summary>
 	/// How much to smooth the lean angle (0 = no smoothing, 1 = lean angle never changes)
 	/// Note that this is frame rate dependent because the formula is: smoothing_factor * previous + (1 - smoothing_factor) * current
 	/// </summary>
-	[Serialize(5)]
-	public float mLeanSmoothingFactor = 0.8f;
+	[Serialize(5, "mLeanSmoothingFactor")]
+	public float LeanSmoothingFactor = 0.8f;
 }
 
 /// <summary>
@@ -85,12 +85,12 @@ public class MotorcycleController : WheeledVehicleController
 	/// </summary>
 	public MotorcycleController(MotorcycleControllerSettings settings, VehicleConstraint constraint) : base(settings, constraint)
 	{
-		mMaxLeanAngle = settings.mMaxLeanAngle;
-		mLeanSpringConstant = settings.mLeanSpringConstant;
-		mLeanSpringDamping = settings.mLeanSpringDamping;
-		mLeanSpringIntegrationCoefficient = settings.mLeanSpringIntegrationCoefficient;
-		mLeanSpringIntegrationCoefficientDecay = settings.mLeanSpringIntegrationCoefficientDecay;
-		mLeanSmoothingFactor = settings.mLeanSmoothingFactor;
+		MaxLeanAngle = settings.MaxLeanAngle;
+		LeanSpringConstant = settings.LeanSpringConstant;
+		LeanSpringDamping = settings.LeanSpringDamping;
+		LeanSpringIntegrationCoefficient = settings.LeanSpringIntegrationCoefficient;
+		LeanSpringIntegrationCoefficientDecay = settings.LeanSpringIntegrationCoefficientDecay;
+		LeanSmoothingFactor = settings.LeanSmoothingFactor;
 	}
 
 	/// <summary>
@@ -107,7 +107,7 @@ public class MotorcycleController : WheeledVehicleController
 
 			// Measure distance along the forward axis by looking at the fully extended suspension.
 			// If the suspension force point is active, use that instead.
-			Vec3 forcePoint = s.mEnableSuspensionForcePoint ? s.mSuspensionForcePoint : s.mPosition + s.mSuspensionDirection * s.mSuspensionMaxLength;
+			Vec3 forcePoint = s.EnableSuspensionForcePoint ? s.SuspensionForcePoint : s.Position + s.SuspensionDirection * s.SuspensionMaxLength;
 			float value = forcePoint.Dot(_constraint.GetLocalForward());
 
 			// Update min and max
@@ -138,50 +138,50 @@ public class MotorcycleController : WheeledVehicleController
 	/// <summary>
 	/// Spring constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringConstant(float constant) => mLeanSpringConstant = constant;
+	public void SetLeanSpringConstant(float constant) => LeanSpringConstant = constant;
 
-	public float GetLeanSpringConstant() => mLeanSpringConstant;
+	public float GetLeanSpringConstant() => LeanSpringConstant;
 
 	/// <summary>
 	/// Spring damping constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringDamping(float damping) => mLeanSpringDamping = damping;
+	public void SetLeanSpringDamping(float damping) => LeanSpringDamping = damping;
 
-	public float GetLeanSpringDamping() => mLeanSpringDamping;
+	public float GetLeanSpringDamping() => LeanSpringDamping;
 
 	/// <summary>
 	/// The lean spring applies an additional force equal to this coefficient * Integral(delta angle, 0, t), this effectively makes the lean spring a PID controller
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficient(float coefficient) => mLeanSpringIntegrationCoefficient = coefficient;
+	public void SetLeanSpringIntegrationCoefficient(float coefficient) => LeanSpringIntegrationCoefficient = coefficient;
 
-	public float GetLeanSpringIntegrationCoefficient() => mLeanSpringIntegrationCoefficient;
+	public float GetLeanSpringIntegrationCoefficient() => LeanSpringIntegrationCoefficient;
 
 	/// <summary>
 	/// How much to decay the angle integral when the wheels are not touching the floor: new_value = e^(-decay * t) * initial_value
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficientDecay(float decay) => mLeanSpringIntegrationCoefficientDecay = decay;
+	public void SetLeanSpringIntegrationCoefficientDecay(float decay) => LeanSpringIntegrationCoefficientDecay = decay;
 
-	public float GetLeanSpringIntegrationCoefficientDecay() => mLeanSpringIntegrationCoefficientDecay;
+	public float GetLeanSpringIntegrationCoefficientDecay() => LeanSpringIntegrationCoefficientDecay;
 
 	/// <summary>
 	/// How much to smooth the lean angle (0 = no smoothing, 1 = lean angle never changes)
 	/// Note that this is frame rate dependent because the formula is: smoothing_factor * previous + (1 - smoothing_factor) * current
 	/// </summary>
-	public void SetLeanSmoothingFactor(float factor) => mLeanSmoothingFactor = factor;
+	public void SetLeanSmoothingFactor(float factor) => LeanSmoothingFactor = factor;
 
-	public float GetLeanSmoothingFactor() => mLeanSmoothingFactor;
+	public float GetLeanSmoothingFactor() => LeanSmoothingFactor;
 
 	// See: VehicleController
 	public override VehicleControllerSettings GetSettings()
 	{
 		MotorcycleControllerSettings settings = new();
 		ToSettings(settings);
-		settings.mMaxLeanAngle = mMaxLeanAngle;
-		settings.mLeanSpringConstant = mLeanSpringConstant;
-		settings.mLeanSpringDamping = settings.mLeanSpringDamping;
-		settings.mLeanSpringIntegrationCoefficient = mLeanSpringIntegrationCoefficient;
-		settings.mLeanSpringIntegrationCoefficientDecay = mLeanSpringIntegrationCoefficientDecay;
-		settings.mLeanSmoothingFactor = mLeanSmoothingFactor;
+		settings.MaxLeanAngle = MaxLeanAngle;
+		settings.LeanSpringConstant = LeanSpringConstant;
+		settings.LeanSpringDamping = settings.LeanSpringDamping;
+		settings.LeanSpringIntegrationCoefficient = LeanSpringIntegrationCoefficient;
+		settings.LeanSpringIntegrationCoefficientDecay = LeanSpringIntegrationCoefficientDecay;
+		settings.LeanSmoothingFactor = LeanSmoothingFactor;
 		return settings;
 	}
 
@@ -207,31 +207,31 @@ public class MotorcycleController : WheeledVehicleController
 			targetLean = targetLean.NormalizedOr(worldUp);
 
 			// Smooth the impulse to avoid jittery behavior
-			mTargetLean = mLeanSmoothingFactor * mTargetLean + (1.0f - mLeanSmoothingFactor) * targetLean;
+			TargetLean = LeanSmoothingFactor * TargetLean + (1.0f - LeanSmoothingFactor) * targetLean;
 
 			// Remove forward component, we can only lean sideways
-			mTargetLean -= forward * mTargetLean.Dot(forward);
-			mTargetLean = mTargetLean.NormalizedOr(worldUp);
+			TargetLean -= forward * TargetLean.Dot(forward);
+			TargetLean = TargetLean.NormalizedOr(worldUp);
 
 			// Clamp the target lean against the max lean angle
 			Vec3 adjustedWorldUp = worldUp - forward * worldUp.Dot(forward);
 			adjustedWorldUp = adjustedWorldUp.NormalizedOr(worldUp);
-			float wAngle = -Sign(mTargetLean.Cross(adjustedWorldUp).Dot(forward)) * ACos(mTargetLean.Dot(adjustedWorldUp));
-			if (MathF.Abs(wAngle) > mMaxLeanAngle)
-				mTargetLean = Quat.Rotation(forward, Sign(wAngle) * mMaxLeanAngle) * adjustedWorldUp;
+			float wAngle = -Sign(TargetLean.Cross(adjustedWorldUp).Dot(forward)) * ACos(TargetLean.Dot(adjustedWorldUp));
+			if (MathF.Abs(wAngle) > MaxLeanAngle)
+				TargetLean = Quat.Rotation(forward, Sign(wAngle) * MaxLeanAngle) * adjustedWorldUp;
 
 			// Integrate the delta angle
 			Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
-			float dAngle = -Sign(mTargetLean.Cross(up).Dot(forward)) * ACos(mTargetLean.Dot(up));
-			mLeanSpringIntegratedDeltaAngle += dAngle * deltaTime;
+			float dAngle = -Sign(TargetLean.Cross(up).Dot(forward)) * ACos(TargetLean.Dot(up));
+			LeanSpringIntegratedDeltaAngle += dAngle * deltaTime;
 		}
 		else
 		{
 			// Controller not enabled, reset target lean
-			mTargetLean = worldUp;
+			TargetLean = worldUp;
 
 			// Reset integrated delta angle
-			mLeanSpringIntegratedDeltaAngle = 0;
+			LeanSpringIntegratedDeltaAngle = 0;
 		}
 
 		// Calculate max steering angle based on the max lean angle we're willing to take
@@ -242,15 +242,15 @@ public class MotorcycleController : WheeledVehicleController
 		// TurnRadius = WheelBase / (Sin(SteerAngle) * Cos(CasterAngle))
 		// => SteerAngle = ASin(WheelBase * Tan(LeanAngle) * Gravity / (Velocity^2 * Cos(CasterAngle))
 		// The caster angle is different for each wheel so we can only calculate part of the equation here
-		float maxSteerAngleFactor = wheelBase * Tan(mMaxLeanAngle) * (_constraint.IsGravityOverridden() ? _constraint.GetGravityOverride() : physicsSystem.GetGravity()).Length();
+		float maxSteerAngleFactor = wheelBase * Tan(MaxLeanAngle) * (_constraint.IsGravityOverridden() ? _constraint.GetGravityOverride() : physicsSystem.GetGravity()).Length();
 
 		// Calculate forward velocity
 		float velocity = body.GetLinearVelocity().Dot(forward);
 		float velocitySq = Square(velocity);
 
 		// Decompose steering into sign and direction
-		float steerStrength = MathF.Abs(mRightInput);
-		float steerSign = -Sign(mRightInput);
+		float steerStrength = MathF.Abs(RightInput);
+		float steerSign = -Sign(RightInput);
 
 		foreach (Wheel wBase in _constraint.GetWheels())
 		{
@@ -258,13 +258,13 @@ public class MotorcycleController : WheeledVehicleController
 			WheelSettingsWV s = w.GetSettings();
 
 			// Check if this wheel can steer
-			if (s.mMaxSteerAngle != 0.0f)
+			if (s.MaxSteerAngle != 0.0f)
 			{
 				// Calculate cos(caster angle), the angle between the steering axis and the up vector
-				float cosCasterAngle = s.mSteeringAxis.Dot(_constraint.GetLocalUp());
+				float cosCasterAngle = s.SteeringAxis.Dot(_constraint.GetLocalUp());
 
 				// Calculate steer angle
-				float steerAngle = steerStrength * w.GetSettings().mMaxSteerAngle;
+				float steerAngle = steerStrength * w.GetSettings().MaxSteerAngle;
 
 				// Clamp to max steering angle
 				if (mEnableLeanSteeringLimit
@@ -280,7 +280,7 @@ public class MotorcycleController : WheeledVehicleController
 		}
 
 		// Reset applied impulse
-		mAppliedImpulse = 0;
+		AppliedImpulse = 0;
 	}
 
 	internal override bool SolveLongitudinalAndLateralConstraints(float deltaTime)
@@ -307,19 +307,19 @@ public class MotorcycleController : WheeledVehicleController
 				Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
 
 				// Calculate delta to target angle and derivative
-				float dAngle = -Sign(mTargetLean.Cross(up).Dot(forward)) * ACos(mTargetLean.Dot(up));
+				float dAngle = -Sign(TargetLean.Cross(up).Dot(forward)) * ACos(TargetLean.Dot(up));
 				float ddtAngle = body.GetAngularVelocity().Dot(forward);
 
 				// Calculate impulse to apply to get to target lean angle
-				float totalImpulse = (mLeanSpringConstant * dAngle - mLeanSpringDamping * ddtAngle + mLeanSpringIntegrationCoefficient * mLeanSpringIntegratedDeltaAngle) * deltaTime;
+				float totalImpulse = (LeanSpringConstant * dAngle - LeanSpringDamping * ddtAngle + LeanSpringIntegrationCoefficient * LeanSpringIntegratedDeltaAngle) * deltaTime;
 
 				// Remember angular velocity pre angular impulse
 				Vec3 oldW = mp.GetAngularVelocity();
 
 				// Apply impulse taking into account the impulse we've applied earlier
-				float deltaImpulse = totalImpulse - mAppliedImpulse;
+				float deltaImpulse = totalImpulse - AppliedImpulse;
 				body.AddAngularImpulse(deltaImpulse * forward);
-				mAppliedImpulse = totalImpulse;
+				AppliedImpulse = totalImpulse;
 
 				// Calculate delta angular velocity due to angular impulse
 				Vec3 dw = mp.GetAngularVelocity() - oldW;
@@ -349,7 +349,7 @@ public class MotorcycleController : WheeledVehicleController
 			{
 				// Decay the integrated angle because we won't be applying a torque this frame
 				// Uses 1st order Taylor approximation of e^(-decay * dt) = 1 - decay * dt
-				mLeanSpringIntegratedDeltaAngle *= (0.0f < (1.0f - mLeanSpringIntegrationCoefficientDecay * deltaTime) ? (1.0f - mLeanSpringIntegrationCoefficientDecay * deltaTime) : 0.0f);
+				LeanSpringIntegratedDeltaAngle *= (0.0f < (1.0f - LeanSpringIntegrationCoefficientDecay * deltaTime) ? (1.0f - LeanSpringIntegrationCoefficientDecay * deltaTime) : 0.0f);
 			}
 		}
 
@@ -360,14 +360,14 @@ public class MotorcycleController : WheeledVehicleController
 	{
 		base.SaveState(stream);
 
-		stream.Write(mTargetLean);
+		stream.Write(TargetLean);
 	}
 
 	internal override void RestoreState(StateRecorder stream)
 	{
 		base.RestoreState(stream);
 
-		stream.Read(ref mTargetLean);
+		stream.Read(ref TargetLean);
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -380,26 +380,26 @@ public class MotorcycleController : WheeledVehicleController
 		RVec3 centerOfMass = body.GetCenterOfMassPosition();
 		Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
 		renderer.DrawArrow(centerOfMass, centerOfMass + up, Color.Yellow, 0.1f);
-		renderer.DrawArrow(centerOfMass, centerOfMass + mTargetLean, Color.Red, 0.1f);
+		renderer.DrawArrow(centerOfMass, centerOfMass + TargetLean, Color.Red, 0.1f);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// Configuration properties
 	protected bool mEnableLeanController = true;
 	protected bool mEnableLeanSteeringLimit = true;
-	protected float mMaxLeanAngle;
-	protected float mLeanSpringConstant;
-	protected float mLeanSpringDamping;
-	protected float mLeanSpringIntegrationCoefficient;
-	protected float mLeanSpringIntegrationCoefficientDecay;
-	protected float mLeanSmoothingFactor;
+	protected float MaxLeanAngle;
+	protected float LeanSpringConstant;
+	protected float LeanSpringDamping;
+	protected float LeanSpringIntegrationCoefficient;
+	protected float LeanSpringIntegrationCoefficientDecay;
+	protected float LeanSmoothingFactor;
 
 	// Run-time calculated target lean vector
-	protected Vec3 mTargetLean = Vec3.Zero();
+	protected Vec3 TargetLean = Vec3.Zero();
 
 	// Integrated error for the lean spring
-	protected float mLeanSpringIntegratedDeltaAngle = 0.0f;
+	protected float LeanSpringIntegratedDeltaAngle = 0.0f;
 
 	// Run-time total angular impulse applied to turn the cycle towards the target lean angle
-	protected float mAppliedImpulse = 0.0f;
+	protected float AppliedImpulse = 0.0f;
 }

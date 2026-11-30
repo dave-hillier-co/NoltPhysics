@@ -62,7 +62,7 @@ public class FixedSizeFreeList<Object>
 		/// When the object is freed (or in the process of being freed as a batch) this will contain the next free object
 		/// When an object is in use it will contain the object's index in the free list
 		/// </summary>
-		public uint mNextFreeObject;
+		public uint NextFreeObject;
 	}
 #pragma warning restore CS0649
 
@@ -332,9 +332,9 @@ public class FixedSizeFreeList<Object>
 	{
 		public Batch() { }
 
-		public uint mFirstObjectIndex = InvalidObjectIndex;
-		public uint mLastObjectIndex = InvalidObjectIndex;
-		public uint mNumObjects = 0;
+		public uint FirstObjectIndex = InvalidObjectIndex;
+		public uint LastObjectIndex = InvalidObjectIndex;
+		public uint NumObjects = 0;
 	}
 
 	/// <summary>
@@ -344,7 +344,7 @@ public class FixedSizeFreeList<Object>
 	/// </summary>
 	public void AddObjectToBatch(ref Batch batch, uint objectIndex)
 	{
-		Assert(batch.mNumObjects != unchecked((uint)(-1)), "Trying to reuse a batch that has already been freed");
+		Assert(batch.NumObjects != unchecked((uint)(-1)), "Trying to reuse a batch that has already been freed");
 
 		// Reset next index
 		ref uint nextFreeObject = ref GetStorageNextFreeObject(objectIndex);
@@ -352,12 +352,12 @@ public class FixedSizeFreeList<Object>
 		Volatile.Write(ref nextFreeObject, InvalidObjectIndex);
 
 		// Link object in batch to free
-		if (batch.mFirstObjectIndex == InvalidObjectIndex)
-			batch.mFirstObjectIndex = objectIndex;
+		if (batch.FirstObjectIndex == InvalidObjectIndex)
+			batch.FirstObjectIndex = objectIndex;
 		else
-			Volatile.Write(ref GetStorageNextFreeObject(batch.mLastObjectIndex), objectIndex);
-		batch.mLastObjectIndex = objectIndex;
-		batch.mNumObjects++;
+			Volatile.Write(ref GetStorageNextFreeObject(batch.LastObjectIndex), objectIndex);
+		batch.LastObjectIndex = objectIndex;
+		batch.NumObjects++;
 	}
 
 	/// <summary>
@@ -365,12 +365,12 @@ public class FixedSizeFreeList<Object>
 	/// </summary>
 	public void DestructObjectBatch(ref Batch batch)
 	{
-		if (batch.mFirstObjectIndex != InvalidObjectIndex)
+		if (batch.FirstObjectIndex != InvalidObjectIndex)
 		{
 			// Call destructors
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<Object>())
 			{
-				uint objectIdx = batch.mFirstObjectIndex;
+				uint objectIdx = batch.FirstObjectIndex;
 				do
 				{
 					DestructAt(objectIdx);
@@ -380,7 +380,7 @@ public class FixedSizeFreeList<Object>
 			}
 
 			// Add to objects free list
-			ref uint storageNextFreeObject = ref GetStorageNextFreeObject(batch.mLastObjectIndex);
+			ref uint storageNextFreeObject = ref GetStorageNextFreeObject(batch.LastObjectIndex);
 			for (;;)
 			{
 				// Get first object from the list
@@ -391,19 +391,19 @@ public class FixedSizeFreeList<Object>
 				Volatile.Write(ref storageNextFreeObject, firstFree);
 
 				// Construct a new first free object tag
-				ulong newFirstFreeObjectAndTag = (ulong)batch.mFirstObjectIndex + ((ulong)(Interlocked.Increment(ref _allocationTag) - 1) << 32);
+				ulong newFirstFreeObjectAndTag = (ulong)batch.FirstObjectIndex + ((ulong)(Interlocked.Increment(ref _allocationTag) - 1) << 32);
 
 				// Compare and swap
 				if (PortAtomic.CompareExchange(ref _firstFreeObjectAndTag, ref firstFreeObjectAndTag, newFirstFreeObjectAndTag))
 				{
 					// Free successful
 #if JPH_ENABLE_ASSERTS
-					Interlocked.Add(ref _numFreeObjects, batch.mNumObjects);
+					Interlocked.Add(ref _numFreeObjects, batch.NumObjects);
 #endif
 
 					// Mark the batch as freed
 #if JPH_ENABLE_ASSERTS
-					batch.mNumObjects = unchecked((uint)(-1));
+					batch.NumObjects = unchecked((uint)(-1));
 #endif
 					return;
 				}

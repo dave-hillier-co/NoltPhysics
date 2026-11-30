@@ -21,11 +21,11 @@ public class CollideShapeTests
 		Vec3 expectedPenetrationAxis = delta / len;
 
 		// Get actual results
-		Vec3 penetrationAxis = result.mPenetrationAxis.Normalized();
+		Vec3 penetrationAxis = result.PenetrationAxis.Normalized();
 
 		// Compare
-		CHECK_APPROX_EQUAL(expectedPoint1, result.mContactPointOn1);
-		CHECK_APPROX_EQUAL(expectedPoint2, result.mContactPointOn2);
+		CHECK_APPROX_EQUAL(expectedPoint1, result.ContactPointOn1);
+		CHECK_APPROX_EQUAL(expectedPoint2, result.ContactPointOn2);
 		CHECK_APPROX_EQUAL(expectedPenetrationAxis, penetrationAxis);
 	}
 
@@ -55,12 +55,12 @@ public class CollideShapeTests
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(_body2.GetID() == GetContext().mBodyID);
+			CHECK(_body2.GetID() == GetContext().BodyID);
 			CompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1A, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, result);
-			mWasHit = true;
+			WasHit = true;
 		}
 
-		public bool mWasHit = false;
+		public bool WasHit = false;
 
 		private readonly Body _body2;
 	}
@@ -77,17 +77,17 @@ public class CollideShapeTests
 		{
 			base.Reset();
 
-			mWasHit = false;
+			WasHit = false;
 		}
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(_body2.GetID() == GetContext().mBodyID);
+			CHECK(_body2.GetID() == GetContext().BodyID);
 			CompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1B, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2B, TestCollideShapeSphere_cRadius2, result);
-			mWasHit = true;
+			WasHit = true;
 		}
 
-		public bool mWasHit = false;
+		public bool WasHit = false;
 
 		private readonly Body _body2;
 	}
@@ -115,8 +115,8 @@ public class CollideShapeTests
 
 		// Set settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
+		settings.ActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 		// Test against wrong layer
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
@@ -124,9 +124,9 @@ public class CollideShapeTests
 		TestCollideShapeSphere_PositionACollideShapeCollector positionACollector = new(body2);
 
 		// Test collision against correct layer
-		CHECK(!positionACollector.mWasHit);
+		CHECK(!positionACollector.WasHit);
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionACollector, broadphaseNonMovingFilter, objectNonMovingFilter);
-		CHECK(positionACollector.mWasHit);
+		CHECK(positionACollector.WasHit);
 
 		// Now move body to position B
 		c.GetSystem().GetBodyInterface().SetPositionAndRotation(body2.GetID(), TestCollideShapeSphere_cPosition2B, Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI), Activation.DontActivate);
@@ -143,9 +143,9 @@ public class CollideShapeTests
 		TestCollideShapeSphere_PositionBCollideShapeCollector positionBCollector = new(body2);
 
 		// Test collision
-		CHECK(!positionBCollector.mWasHit);
+		CHECK(!positionBCollector.WasHit);
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
-		CHECK(positionBCollector.mWasHit);
+		CHECK(positionBCollector.WasHit);
 
 		// Update the physics system (optimizes the broadphase)
 		c.Simulate(c.GetDeltaTime());
@@ -155,9 +155,9 @@ public class CollideShapeTests
 
 		// Test collision again
 		positionBCollector.Reset();
-		CHECK(!positionBCollector.mWasHit);
+		CHECK(!positionBCollector.WasHit);
 		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
-		CHECK(positionBCollector.mWasHit);
+		CHECK(positionBCollector.WasHit);
 	}
 
 	// Test CollideShape function for a (scaled) sphere vs box
@@ -174,8 +174,8 @@ public class CollideShapeTests
 
 		// Set settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
+		settings.ActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 		{
 			// Create sphere
@@ -184,14 +184,14 @@ public class CollideShapeTests
 			// Collect hit with normal sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CollideShape(normalSphere, Vec3.One(), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
-			Vec3 penAxis = result.mPenetrationAxis.Normalized();
+			CHECK(collector.Hits.Count == 1);
+			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
+			Vec3 penAxis = result.PenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(penAxis, new Vec3(0, -1, 0), 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 1.0f, 1.0e-5f);
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
 		}
 
 		{
@@ -201,14 +201,14 @@ public class CollideShapeTests
 			// Collect hit with scaled sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			c.GetSystem().GetNarrowPhaseQuery().CollideShape(scaledSphere, Vec3.Replicate(2.0f), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
-			CHECK(collector.mHits.Count == 1);
-			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-			CHECK(result.mBodyID2 == body2.GetID());
-			CHECK_APPROX_EQUAL(result.mContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
-			Vec3 penAxis = result.mPenetrationAxis.Normalized();
+			CHECK(collector.Hits.Count == 1);
+			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+			CHECK(result.BodyID2 == body2.GetID());
+			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
+			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
+			Vec3 penAxis = result.PenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(penAxis, new Vec3(0, -1, 0), 1.0e-4f);
-			CHECK_APPROX_EQUAL(result.mPenetrationDepth, 1.0f, 1.0e-5f);
+			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
 		}
 	}
 
@@ -233,20 +233,20 @@ public class CollideShapeTests
 
 		// Collision settings
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
-		settings.mBackFaceMode = BackFaceMode.CollideWithBackFaces;
-		settings.mCollectFacesMode = CollectFacesMode.NoFaces;
+		settings.ActiveEdgeMode = ActiveEdgeMode.CollideWithAll;
+		settings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
+		settings.CollectFacesMode = CollectFacesMode.NoFaces;
 
 		// Collide the two shapes
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.CollideShapeVsShape(capsuleShape, boxShape, Vec3.One(), Vec3.One(), capsuleTransform, boxTransform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		// Check that there was a hit
-		CHECK(collector.mHits.Count == 1);
-		ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
+		CHECK(collector.Hits.Count == 1);
+		ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
 
 		// Now move the box 1% further than the returned penetration depth and check that it is no longer in collision
-		Vec3 distanceToMoveBox = result.mPenetrationAxis.Normalized() * result.mPenetrationDepth;
+		Vec3 distanceToMoveBox = result.PenetrationAxis.Normalized() * result.PenetrationDepth;
 		collector.Reset();
 		CHECK(!collector.HadHit());
 		CollisionDispatch.CollideShapeVsShape(capsuleShape, boxShape, Vec3.One(), Vec3.One(), capsuleTransform, Mat44.Translation(1.01f * distanceToMoveBox) * boxTransform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
@@ -254,7 +254,7 @@ public class CollideShapeTests
 
 		// Now check that moving 1% less than the penetration distance makes the shapes still overlap
 		CollisionDispatch.CollideShapeVsShape(capsuleShape, boxShape, Vec3.One(), Vec3.One(), capsuleTransform, Mat44.Translation(0.99f * distanceToMoveBox) * boxTransform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
-		CHECK(collector.mHits.Count == 1);
+		CHECK(collector.Hits.Count == 1);
 	}
 
 	// Another test case found in practice of a very large oriented box (convex hull) vs a small triangle outside the hull. This should not report a collision
@@ -322,10 +322,10 @@ public class CollideShapeTests
 		Vec3 expectedPenetrationAxis = -capsuleCenterToTriangleV2V3 / capsuleCenterToTriangleV2V3Len;
 		float expectedPenetrationDepth = capsuleRadius - capsuleCenterToTriangleV2V3Len;
 
-		CHECK(collector.mHits.Count == 1);
-		ref readonly CollideShapeResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		Vec3 actualPenetrationAxis = hit.mPenetrationAxis.Normalized();
-		float actualPenetrationDepth = hit.mPenetrationDepth;
+		CHECK(collector.Hits.Count == 1);
+		ref readonly CollideShapeResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		Vec3 actualPenetrationAxis = hit.PenetrationAxis.Normalized();
+		float actualPenetrationDepth = hit.PenetrationDepth;
 
 		CHECK_APPROX_EQUAL(actualPenetrationAxis, expectedPenetrationAxis);
 		CHECK_APPROX_EQUAL(actualPenetrationDepth, expectedPenetrationDepth);
@@ -352,10 +352,10 @@ public class CollideShapeTests
 		Vec3 expectedPenetrationAxis = new(0, 0, -1); // Triangle is in the XY plane so the normal is Z
 		float expectedPenetrationDepth = capsuleRadius - v1.GetZ();
 
-		CHECK(collector.mHits.Count == 1);
-		ref readonly CollideShapeResult hit = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
-		Vec3 actualPenetrationAxis = hit.mPenetrationAxis.Normalized();
-		float actualPenetrationDepth = hit.mPenetrationDepth;
+		CHECK(collector.Hits.Count == 1);
+		ref readonly CollideShapeResult hit = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
+		Vec3 actualPenetrationAxis = hit.PenetrationAxis.Normalized();
+		float actualPenetrationDepth = hit.PenetrationDepth;
 
 		CHECK_APPROX_EQUAL(actualPenetrationAxis, expectedPenetrationAxis);
 		CHECK_APPROX_EQUAL(actualPenetrationDepth, expectedPenetrationDepth);
@@ -375,16 +375,16 @@ public class CollideShapeTests
 		CapsuleShape capsule = new(capsuleHalfHeight, capsuleRadius);
 
 		CollideShapeSettings settings = new();
-		settings.mMaxSeparationDistance = 0.120000005f;
+		settings.MaxSeparationDistance = 0.120000005f;
 		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollisionDispatch.CollideShapeVsShape(capsule, triangle, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 		CHECK(collector.HadHit());
 		Vec3 expectedNormal = (v2 - v1).Cross(v3 - v1).Normalized();
-		Vec3 actualNormal = -collector.mHit.mPenetrationAxis.Normalized();
+		Vec3 actualNormal = -collector.Hit.PenetrationAxis.Normalized();
 		CHECK_APPROX_EQUAL(actualNormal, expectedNormal, 1.0e-6f);
 		float expectedPenetrationDepth = capsule.GetRadius() + v1.Dot(expectedNormal);
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-6f);
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, expectedPenetrationDepth, 1.0e-6f);
 	}
 
 	// A test case of a triangle that's nearly parallel to a cylinder and is just penetrating it. This one was causing numerical issues. See issue #1008.
@@ -396,7 +396,7 @@ public class CollideShapeTests
 		Mat44 cylinderTransform = Mat44.Translation(new Vec3(-42.8155518f, -4.32299995f, 12.1734285f));
 
 		CollideShapeSettings settings = new();
-		settings.mMaxSeparationDistance = 0.001f;
+		settings.MaxSeparationDistance = 0.001f;
 		ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		CollideConvexVsTriangles c = new(cylinder, Vec3.One(), Vec3.One(), cylinderTransform, Mat44.Identity(), new SubShapeID(), settings, collector);
 
@@ -407,8 +407,8 @@ public class CollideShapeTests
 
 		// Check there was a hit
 		CHECK(collector.HadHit());
-		CHECK(collector.mHit.mPenetrationDepth < 1.0e-4f);
-		CHECK(collector.mHit.mPenetrationAxis.Normalized().IsClose(Vec3.AxisZ()));
+		CHECK(collector.Hit.PenetrationDepth < 1.0e-4f);
+		CHECK(collector.Hit.PenetrationAxis.Normalized().IsClose(Vec3.AxisZ()));
 	}
 
 	// Test case of a degenerate triangle (a line) overlapping with a box
@@ -426,10 +426,10 @@ public class CollideShapeTests
 
 		// Check there was a hit
 		CHECK(collector.HadHit());
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(1.5f, 0, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(1.5f, 0, 0));
-		CHECK(collector.mHit.mPenetrationAxis.Normalized().IsClose(-Vec3.AxisX()));
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(1.5f, 0, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(1.5f, 0, 0));
+		CHECK(collector.Hit.PenetrationAxis.Normalized().IsClose(-Vec3.AxisX()));
 	}
 
 	// Test case of a degenerate triangle (a point) overlapping with a box
@@ -447,10 +447,10 @@ public class CollideShapeTests
 
 		// Check there was a hit
 		CHECK(collector.HadHit());
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(3.5f, 0, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(3.5f, 0, 0));
-		CHECK(collector.mHit.mPenetrationAxis.Normalized().IsClose(Vec3.AxisX()));
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(3.5f, 0, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(3.5f, 0, 0));
+		CHECK(collector.Hit.PenetrationAxis.Normalized().IsClose(Vec3.AxisX()));
 	}
 
 	// Test case of a degenerate triangle (a line) overlapping with a sphere
@@ -468,10 +468,10 @@ public class CollideShapeTests
 
 		// Check there was a hit
 		CHECK(collector.HadHit());
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(1.5f, 0, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(1.5f, 0, 0));
-		CHECK(collector.mHit.mPenetrationAxis.Normalized().IsClose(-Vec3.AxisX()));
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(1.5f, 0, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(1.5f, 0, 0));
+		CHECK(collector.Hit.PenetrationAxis.Normalized().IsClose(-Vec3.AxisX()));
 	}
 
 	// Test case of a degenerate triangle (a point) overlapping with a sphere
@@ -489,10 +489,10 @@ public class CollideShapeTests
 
 		// Check there was a hit
 		CHECK(collector.HadHit());
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, 0.5f);
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(3.5f, 0, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, new Vec3(3.5f, 0, 0));
-		CHECK(collector.mHit.mPenetrationAxis.Normalized().IsClose(Vec3.AxisX()));
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.5f);
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(3.5f, 0, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, new Vec3(3.5f, 0, 0));
+		CHECK(collector.Hit.PenetrationAxis.Normalized().IsClose(Vec3.AxisX()));
 	}
 
 	// A test case of a box and a convex hull that are nearly touching and that should return a contact with correct normal because the collision settings specify a max separation distance. This was producing the wrong normal.
@@ -534,16 +534,16 @@ public class CollideShapeTests
 			Mat44 boxTransform = hullTransform * boxLocalTransform;
 
 			CollideShapeSettings settings = new();
-			settings.mMaxSeparationDistance = SeparationDistance;
+			settings.MaxSeparationDistance = SeparationDistance;
 			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.CollideShapeVsShape(boxShape, hullShape, Vec3.One(), Vec3.One(), boxTransform, hullTransform, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
 			// Check that there was a hit and that the contact normal is correct
 			CHECK(collector.HadHit());
-			ref readonly CollideShapeResult hit = ref collector.mHit;
-			CHECK_APPROX_EQUAL(hit.mContactPointOn1.GetY(), HullHeight + BoxSeparationFromHull, 1.0e-3f);
-			CHECK_APPROX_EQUAL(hit.mContactPointOn2.GetY(), HullHeight);
-			CHECK_APPROX_EQUAL(hit.mPenetrationAxis.NormalizedOr(Vec3.Zero()), -Vec3.AxisY(), 1.0e-3f);
+			ref readonly CollideShapeResult hit = ref collector.Hit;
+			CHECK_APPROX_EQUAL(hit.ContactPointOn1.GetY(), HullHeight + BoxSeparationFromHull, 1.0e-3f);
+			CHECK_APPROX_EQUAL(hit.ContactPointOn2.GetY(), HullHeight);
+			CHECK_APPROX_EQUAL(hit.PenetrationAxis.NormalizedOr(Vec3.Zero()), -Vec3.AxisY(), 1.0e-3f);
 		}
 
 		CHECK(angle >= 2.0f * JPH_PI);
@@ -563,13 +563,13 @@ public class CollideShapeTests
 			foreach (float maxSeparation in distances)
 			{
 				CollideShapeSettings collideSettings = new();
-				collideSettings.mMaxSeparationDistance = maxSeparation;
+				collideSettings.MaxSeparationDistance = maxSeparation;
 				ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 				CollisionDispatch.CollideShapeVsShape(boxShape, sphereShape, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Translation(new Vec3(x, 0, 0)), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 
 				float expectedPenetration = halfExtent - (x - radius);
 				if (collector.HadHit())
-					CHECK_APPROX_EQUAL(expectedPenetration, collector.mHit.mPenetrationDepth, 1.0e-3f);
+					CHECK_APPROX_EQUAL(expectedPenetration, collector.Hit.PenetrationDepth, 1.0e-3f);
 				else
 					CHECK(expectedPenetration < -maxSeparation);
 			}
@@ -591,17 +591,17 @@ public class CollideShapeTests
 			foreach (float maxSeparation in distances)
 			{
 				CollideShapeSettings collideSettings = new();
-				collideSettings.mMaxSeparationDistance = maxSeparation;
+				collideSettings.MaxSeparationDistance = maxSeparation;
 				collector.Reset();
 				CollisionDispatch.CollideShapeVsShape(triangleShape, boxShape, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Translation(new Vec3(x, 0, 0)), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 
 				float expectedPenetration = triangleX - (x - halfExtent);
 				if (collector.HadHit())
-					CHECK_APPROX_EQUAL(expectedPenetration, collector.mHit.mPenetrationDepth, 1.0e-3f);
+					CHECK_APPROX_EQUAL(expectedPenetration, collector.Hit.PenetrationDepth, 1.0e-3f);
 				else
 				{
 					CHECK(expectedPenetration < -maxSeparation);
-					CHECK_APPROX_EQUAL(collector.mHit.mPenetrationAxis.NormalizedOr(Vec3.Zero()), Vec3.AxisX(), 1.0e-5f);
+					CHECK_APPROX_EQUAL(collector.Hit.PenetrationAxis.NormalizedOr(Vec3.Zero()), Vec3.AxisX(), 1.0e-5f);
 				}
 			}
 	}
@@ -622,9 +622,9 @@ public class CollideShapeTests
 		CollisionDispatch.CollideShapeVsShape(t1, t2, Vec3.One(), Vec3.One(), Mat44.Identity(), Mat44.Identity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collideSettings, collector);
 
 		CHECK(collector.HadHit());
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn1, Vec3.Zero());
-		CHECK_APPROX_EQUAL(collector.mHit.mContactPointOn2, new Vec3(0, -penetration, 0));
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationDepth, penetration);
-		CHECK_APPROX_EQUAL(collector.mHit.mPenetrationAxis.Normalized(), new Vec3(0, 1, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn1, Vec3.Zero());
+		CHECK_APPROX_EQUAL(collector.Hit.ContactPointOn2, new Vec3(0, -penetration, 0));
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, penetration);
+		CHECK_APPROX_EQUAL(collector.Hit.PenetrationAxis.Normalized(), new Vec3(0, 1, 0));
 	}
 }

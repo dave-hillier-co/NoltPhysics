@@ -19,26 +19,26 @@ public class SkeletalAnimation
 		/// </summary>
 		public void FromMatrix(Mat44 matrix)
 		{
-			mRotation = matrix.GetQuaternion();
-			mTranslation = matrix.GetTranslation();
+			Rotation = matrix.GetQuaternion();
+			Translation = matrix.GetTranslation();
 		}
 
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(mRotation, mTranslation);
+		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(Rotation, Translation);
 
 		/// <summary>
 		/// Local space rotation of the joint
 		/// </summary>
-		[Serialize(0)]
-		public Quat mRotation = Quat.Identity();
+		[Serialize(0, "mRotation")]
+		public Quat Rotation = Quat.Identity();
 
 		/// <summary>
 		/// Local space translation of the joint
 		/// </summary>
-		[Serialize(1)]
-		public Vec3 mTranslation = Vec3.Zero();
+		[Serialize(1, "mTranslation")]
+		public Vec3 Translation = Vec3.Zero();
 
 		public JointState()
 		{
@@ -57,37 +57,37 @@ public class SkeletalAnimation
 		/// </summary>
 		public void FromMatrix(Mat44 matrix)
 		{
-			mRotation = matrix.GetQuaternion();
-			mTranslation = matrix.GetTranslation();
+			Rotation = matrix.GetQuaternion();
+			Translation = matrix.GetTranslation();
 		}
 
 		/// <summary>
 		/// Convert to matrix representation
 		/// </summary>
-		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(mRotation, mTranslation);
+		public readonly Mat44 ToMatrix() => Mat44.RotationTranslation(Rotation, Translation);
 
 		/// <summary>
 		/// Local space rotation of the joint
 		/// </summary>
-		[Serialize(0)]
-		public Quat mRotation = Quat.Identity();
+		[Serialize(0, "mRotation")]
+		public Quat Rotation = Quat.Identity();
 
 		/// <summary>
 		/// Local space translation of the joint
 		/// </summary>
-		[Serialize(1)]
-		public Vec3 mTranslation = Vec3.Zero();
+		[Serialize(1, "mTranslation")]
+		public Vec3 Translation = Vec3.Zero();
 
 		// Members of Keyframe
 
 		/// <summary>
 		/// Time of keyframe in seconds
 		/// </summary>
-		[Serialize(2)]
-		public float mTime = 0.0f;
+		[Serialize(2, "mTime")]
+		public float Time = 0.0f;
 
 		// Slicing copy to the base, as in the source
-		public static implicit operator JointState(in Keyframe value) => new JointState { mRotation = value.mRotation, mTranslation = value.mTranslation };
+		public static implicit operator JointState(in Keyframe value) => new JointState { Rotation = value.Rotation, Translation = value.Translation };
 
 		public Keyframe()
 		{
@@ -104,14 +104,14 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Name of the joint
 		/// </summary>
-		[Serialize(0)]
-		public string mJointName = "";
+		[Serialize(0, "mJointName")]
+		public string JointName = "";
 
 		/// <summary>
 		/// List of keyframes over time
 		/// </summary>
-		[Serialize(1)]
-		public List<Keyframe> mKeyframes = new();
+		[Serialize(1, "mKeyframes")]
+		public List<Keyframe> Keyframes = new();
 
 		public AnimatedJoint()
 		{
@@ -125,8 +125,8 @@ public class SkeletalAnimation
 	/// </summary>
 	public float GetDuration()
 	{
-		if (_animatedJoints.Count != 0 && _animatedJoints[0].mKeyframes.Count != 0)
-			return _animatedJoints[0].mKeyframes[^1].mTime;
+		if (_animatedJoints.Count != 0 && _animatedJoints[0].Keyframes.Count != 0)
+			return _animatedJoints[0].Keyframes[^1].Time;
 		else
 			return 0.0f;
 	}
@@ -137,8 +137,8 @@ public class SkeletalAnimation
 	public void ScaleJoints(float scale)
 	{
 		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(_animatedJoints))
-			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.mKeyframes))
-				k.mTranslation *= scale;
+			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.Keyframes))
+				k.Translation *= scale;
 	}
 
 	/// <summary>
@@ -161,42 +161,42 @@ public class SkeletalAnimation
 		foreach (AnimatedJoint aj in _animatedJoints)
 		{
 			// Do binary search for keyframe
-			int high = (int)aj.mKeyframes.Count, low = -1;
+			int high = (int)aj.Keyframes.Count, low = -1;
 			while (high - low > 1)
 			{
 				int probe = (high + low) / 2;
-				if (aj.mKeyframes[probe].mTime < time)
+				if (aj.Keyframes[probe].Time < time)
 					low = probe;
 				else
 					high = probe;
 			}
 
-			ref JointState state = ref pose.GetJoint(pose.GetSkeleton().GetJointIndex(aj.mJointName));
+			ref JointState state = ref pose.GetJoint(pose.GetSkeleton().GetJointIndex(aj.JointName));
 
 			if (low == -1)
 			{
 				// Before first key, return first key
-				state = (JointState)aj.mKeyframes[0];
+				state = (JointState)aj.Keyframes[0];
 			}
-			else if (high == (int)aj.mKeyframes.Count)
+			else if (high == (int)aj.Keyframes.Count)
 			{
 				// Beyond last key, return last key
-				state = (JointState)aj.mKeyframes[^1];
+				state = (JointState)aj.Keyframes[^1];
 			}
 			else
 			{
 				// Interpolate
-				Keyframe s1 = aj.mKeyframes[low];
-				Keyframe s2 = aj.mKeyframes[low + 1];
+				Keyframe s1 = aj.Keyframes[low];
+				Keyframe s2 = aj.Keyframes[low + 1];
 
-				float fraction = (time - s1.mTime) / (s2.mTime - s1.mTime);
+				float fraction = (time - s1.Time) / (s2.Time - s1.Time);
 				JPH.Assert(fraction >= 0.0f && fraction <= 1.0f);
 
-				state.mTranslation = (1.0f - fraction) * s1.mTranslation + fraction * s2.mTranslation;
-				JPH.Assert(s1.mRotation.IsNormalized());
-				JPH.Assert(s2.mRotation.IsNormalized());
-				state.mRotation = s1.mRotation.SLERP(s2.mRotation, fraction);
-				JPH.Assert(state.mRotation.IsNormalized());
+				state.Translation = (1.0f - fraction) * s1.Translation + fraction * s2.Translation;
+				JPH.Assert(s1.Rotation.IsNormalized());
+				JPH.Assert(s2.Rotation.IsNormalized());
+				state.Rotation = s1.Rotation.SLERP(s2.Rotation, fraction);
+				JPH.Assert(state.Rotation.IsNormalized());
 			}
 		}
 	}
@@ -216,13 +216,13 @@ public class SkeletalAnimation
 		foreach (AnimatedJoint j in _animatedJoints)
 		{
 			// Write Joint name and number of keyframes
-			stream.Write(j.mJointName);
-			stream.Write((uint)j.mKeyframes.Count);
-			foreach (Keyframe k in j.mKeyframes)
+			stream.Write(j.JointName);
+			stream.Write((uint)j.Keyframes.Count);
+			foreach (Keyframe k in j.Keyframes)
 			{
-				stream.Write(k.mTime);
-				stream.Write(k.mRotation);
-				stream.Write(k.mTranslation);
+				stream.Write(k.Time);
+				stream.Write(k.Rotation);
+				stream.Write(k.Translation);
 			}
 		}
 
@@ -248,17 +248,17 @@ public class SkeletalAnimation
 		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(animation._animatedJoints))
 		{
 			// Read joint name
-			stream.Read(ref j.mJointName);
+			stream.Read(ref j.JointName);
 
 			// Read keyframes
 			len = 0;
 			stream.Read(ref len);
-			j.mKeyframes.Resize((int)len);
-			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.mKeyframes))
+			j.Keyframes.Resize((int)len);
+			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.Keyframes))
 			{
-				stream.Read(ref k.mTime);
-				stream.Read(ref k.mRotation);
-				stream.Read(ref k.mTranslation);
+				stream.Read(ref k.Time);
+				stream.Read(ref k.Rotation);
+				stream.Read(ref k.Translation);
 			}
 		}
 

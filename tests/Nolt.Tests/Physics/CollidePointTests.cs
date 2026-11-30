@@ -60,29 +60,29 @@ public class CollidePointTests
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-		CHECK(collector.mHits.Count == 1);
+		CHECK(collector.Hits.Count == 1);
 	}
 
 	private static void TestHit(NarrowPhaseQuery narrowPhase, RVec3Arg position, in BodyID bodyID)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		narrowPhase.CollidePoint(position, collector);
-		CHECK(collector.mHits.Count == 1);
-		CHECK(collector.mHits[0].mBodyID == bodyID);
+		CHECK(collector.Hits.Count == 1);
+		CHECK(collector.Hits[0].BodyID == bodyID);
 	}
 
 	private static void TestMiss(Shape shape, Vec3 position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-		CHECK(collector.mHits.Count == 0);
+		CHECK(collector.Hits.Count == 0);
 	}
 
 	private static void TestMiss(NarrowPhaseQuery narrowPhase, RVec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 		narrowPhase.CollidePoint(position, collector);
-		CHECK(collector.mHits.Count == 0);
+		CHECK(collector.Hits.Count == 0);
 	}
 
 	[Fact]
@@ -200,7 +200,7 @@ public class CollidePointTests
 
 		ConvexHullShapeSettings settings = new();
 		for (uint i = 0; i < cube_vertices.Length; ++i)
-			settings.mPoints.Add(offset + cube_vertices[i] * halfBoxSize);
+			settings.Points.Add(offset + cube_vertices[i] * halfBoxSize);
 		ShapeRefC shape = settings.Create().Get();
 
 		// Hits
@@ -365,8 +365,8 @@ public class CollidePointTests
 		MeshShapeSettings settings = new();
 		// settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 		int numCubes = Cubed(2 * GridSize + 1);
-		settings.mTriangleVertices.EnsureCapacity(numCubes * cube_vertices.Length);
-		settings.mIndexedTriangles.EnsureCapacity(numCubes * indices.Length);
+		settings.TriangleVertices.EnsureCapacity(numCubes * cube_vertices.Length);
+		settings.IndexedTriangles.EnsureCapacity(numCubes * indices.Length);
 		for (int x = -GridSize; x <= GridSize; ++x)
 			for (int y = -GridSize; y <= GridSize; ++y)
 				for (int z = -GridSize; z <= GridSize; ++z)
@@ -374,22 +374,22 @@ public class CollidePointTests
 					Vec3 center = new((float)x, (float)y, (float)z);
 
 					// Create vertices with randomness
-					uint vtx = (uint)settings.mTriangleVertices.Count;
-					CollectionsMarshal.SetCount(settings.mTriangleVertices, (int)(vtx + cube_vertices.Length));
+					uint vtx = (uint)settings.TriangleVertices.Count;
+					CollectionsMarshal.SetCount(settings.TriangleVertices, (int)(vtx + cube_vertices.Length));
 					for (uint i = 0; i < cube_vertices.Length; ++i)
 					{
 						Vec3 vertex = center + cube_vertices[i] * new Vec3(range.Invoke(random), range.Invoke(random), range.Invoke(random));
-						vertex.StoreFloat3(out CollectionsMarshal.AsSpan(settings.mTriangleVertices)[(int)(vtx + i)]);
+						vertex.StoreFloat3(out CollectionsMarshal.AsSpan(settings.TriangleVertices)[(int)(vtx + i)]);
 					}
 
 					// Flip inside out? (inside out shapes should act the same as normal shapes for CollidePoint)
 					bool flip = (y & 1) == 0;
 
 					// Create face indices
-					uint idx = (uint)settings.mIndexedTriangles.Count;
-					CollectionsMarshal.SetCount(settings.mIndexedTriangles, (int)(idx + indices.Length));
+					uint idx = (uint)settings.IndexedTriangles.Count;
+					CollectionsMarshal.SetCount(settings.IndexedTriangles, (int)(idx + indices.Length));
 					for (uint i = 0; i < indices.Length; ++i)
-						settings.mIndexedTriangles[(int)(idx + i)] = new IndexedTriangle(vtx + (uint)indices[i][0], vtx + (uint)indices[i][flip? 2 : 1], vtx + (uint)indices[i][flip? 1 : 2]);
+						settings.IndexedTriangles[(int)(idx + i)] = new IndexedTriangle(vtx + (uint)indices[i][0], vtx + (uint)indices[i][flip? 2 : 1], vtx + (uint)indices[i][flip? 1 : 2]);
 				}
 
 		// Create body with random orientation

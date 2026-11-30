@@ -31,22 +31,22 @@ public class DistanceConstraintTests
 
 			// Create spring
 			DistanceConstraintSettings constraint = new();
-			constraint.mPoint2 = initialPosition;
+			constraint.Point2 = initialPosition;
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.StiffnessAndDamping;
-				constraint.mLimitsSpringSettings.mStiffness = k;
-				constraint.mLimitsSpringSettings.mDamping = c;
+				constraint.LimitsSpringSettings.Mode = SpringMode.StiffnessAndDamping;
+				constraint.LimitsSpringSettings.Stiffness = k;
+				constraint.LimitsSpringSettings.Damping = c;
 			}
 			else
 			{
 				// Second iteration use frequency and damping
-				constraint.mLimitsSpringSettings.mMode = SpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = Frequency;
-				constraint.mLimitsSpringSettings.mDamping = Damping;
+				constraint.LimitsSpringSettings.Mode = SpringMode.FrequencyAndDamping;
+				constraint.LimitsSpringSettings.Frequency = Frequency;
+				constraint.LimitsSpringSettings.Damping = Damping;
 			}
-			constraint.mMinDistance = constraint.mMaxDistance = 0.0f;
+			constraint.MinDistance = constraint.MaxDistance = 0.0f;
 			context.CreateConstraint<DistanceConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Simulate spring

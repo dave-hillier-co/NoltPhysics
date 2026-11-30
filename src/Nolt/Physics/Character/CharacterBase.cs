@@ -16,11 +16,11 @@ public class CharacterBaseSettings
 
 	public CharacterBaseSettings(CharacterBaseSettings rhs)
 	{
-		mUp = rhs.mUp;
-		mSupportingVolume = rhs.mSupportingVolume;
-		mMaxSlopeAngle = rhs.mMaxSlopeAngle;
-		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
-		mShape = rhs.mShape;
+		Up = rhs.Up;
+		SupportingVolume = rhs.SupportingVolume;
+		MaxSlopeAngle = rhs.MaxSlopeAngle;
+		EnhancedInternalEdgeRemoval = rhs.EnhancedInternalEdgeRemoval;
+		Shape = rhs.Shape;
 	}
 
 	// Virtual destructor
@@ -28,30 +28,30 @@ public class CharacterBaseSettings
 	/// <summary>
 	/// Vector indicating the up direction of the character
 	/// </summary>
-	public Vec3 mUp = Vec3.AxisY();
+	public Vec3 Up = Vec3.AxisY();
 
 	/// <summary>
 	/// Plane, defined in local space relative to the character. Every contact behind this plane can support the
 	/// character, every contact in front of this plane is treated as only colliding with the player.
 	/// Default: Accept any contact.
 	/// </summary>
-	public Plane mSupportingVolume = new(Vec3.AxisY(), -1.0e10f);
+	public Plane SupportingVolume = new(Vec3.AxisY(), -1.0e10f);
 
 	/// <summary>
 	/// Maximum angle of slope that character can still walk on (radians).
 	/// </summary>
-	public float mMaxSlopeAngle = DegreesToRadians(50.0f);
+	public float MaxSlopeAngle = DegreesToRadians(50.0f);
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	public bool mEnhancedInternalEdgeRemoval = false;
+	public bool EnhancedInternalEdgeRemoval = false;
 
 	/// <summary>
 	/// Initial shape that represents the character's volume.
 	/// Usually this is a capsule, make sure the shape is made so that the bottom of the shape is at (0, 0, 0).
 	/// </summary>
-	public Shape mShape;
+	public Shape Shape;
 
 	// CharacterBaseSettings &operator = (const CharacterBaseSettings &) = default;
 }
@@ -67,12 +67,12 @@ public class CharacterBase
 	public CharacterBase(CharacterBaseSettings settings, PhysicsSystem system)
 	{
 		mSystem = system;
-		mShape = settings.mShape;
-		mUp = settings.mUp;
-		mSupportingVolume = settings.mSupportingVolume;
+		Shape = settings.Shape;
+		Up = settings.Up;
+		SupportingVolume = settings.SupportingVolume;
 
 		// Initialize max slope angle
-		SetMaxSlopeAngle(settings.mMaxSlopeAngle);
+		SetMaxSlopeAngle(settings.MaxSlopeAngle);
 	}
 
 	// Virtual destructor
@@ -80,21 +80,21 @@ public class CharacterBase
 	/// <summary>
 	/// Set the maximum angle of slope that character can still walk on (radians)
 	/// </summary>
-	public void SetMaxSlopeAngle(float maxSlopeAngle) => mCosMaxSlopeAngle = Cos(maxSlopeAngle);
+	public void SetMaxSlopeAngle(float maxSlopeAngle) => CosMaxSlopeAngle = Cos(maxSlopeAngle);
 
-	public float GetCosMaxSlopeAngle() => mCosMaxSlopeAngle;
+	public float GetCosMaxSlopeAngle() => CosMaxSlopeAngle;
 
 	/// <summary>
 	/// Set the up vector for the character
 	/// </summary>
-	public void SetUp(Vec3 up) => mUp = up;
+	public void SetUp(Vec3 up) => Up = up;
 
-	public Vec3 GetUp() => mUp;
+	public Vec3 GetUp() => Up;
 
 	// Every contact behind this plane can support the character
-	public ref readonly Plane GetSupportingVolume() => ref mSupportingVolume;
+	public ref readonly Plane GetSupportingVolume() => ref SupportingVolume;
 
-	public void SetSupportingVolume(in Plane plane) => mSupportingVolume = plane;
+	public void SetSupportingVolume(in Plane plane) => SupportingVolume = plane;
 
 	/// <summary>
 	/// Check if the normal of the ground surface is too steep to walk on
@@ -102,12 +102,12 @@ public class CharacterBase
 	public bool IsSlopeTooSteep(Vec3 normal) =>
 		// If cos max slope angle is close to one the system is turned off,
 		// otherwise check the angle between the up and normal vector
-		mCosMaxSlopeAngle < NoMaxSlopeAngle && normal.Dot(mUp) < mCosMaxSlopeAngle;
+		CosMaxSlopeAngle < NoMaxSlopeAngle && normal.Dot(Up) < CosMaxSlopeAngle;
 
 	/// <summary>
 	/// Get the current shape that the character is using.
 	/// </summary>
-	public Shape GetShape() => mShape;
+	public Shape GetShape() => Shape;
 
 	public enum GroundState
 	{
@@ -168,87 +168,87 @@ public class CharacterBase
 	/// <summary>
 	/// Get the contact point with the ground
 	/// </summary>
-	public RVec3 GetGroundPosition() => mGroundPosition;
+	public RVec3 GetGroundPosition() => GroundPosition;
 
 	/// <summary>
 	/// Get the contact normal with the ground
 	/// </summary>
-	public Vec3 GetGroundNormal() => mGroundNormal;
+	public Vec3 GetGroundNormal() => GroundNormal;
 
 	/// <summary>
 	/// Velocity in world space of ground
 	/// </summary>
-	public Vec3 GetGroundVelocity() => mGroundVelocity;
+	public Vec3 GetGroundVelocity() => GroundVelocity;
 
 	/// <summary>
 	/// Material that the character is standing on
 	/// </summary>
-	public PhysicsMaterial GetGroundMaterial() => mGroundMaterial;
+	public PhysicsMaterial GetGroundMaterial() => GroundMaterial;
 
 	/// <summary>
 	/// BodyID of the object the character is standing on. Note may have been removed!
 	/// </summary>
-	public BodyID GetGroundBodyID() => mGroundBodyID;
+	public BodyID GetGroundBodyID() => GroundBodyID;
 
 	/// <summary>
 	/// Sub part of the body that we're standing on.
 	/// </summary>
-	public SubShapeID GetGroundSubShapeID() => mGroundBodySubShapeID;
+	public SubShapeID GetGroundSubShapeID() => GroundBodySubShapeID;
 
 	/// <summary>
 	/// User data value of the body that we're standing on
 	/// </summary>
-	public ulong GetGroundUserData() => mGroundUserData;
+	public ulong GetGroundUserData() => GroundUserData;
 
 	// Saving / restoring state for replay
 	public virtual void SaveState(StateRecorder stream)
 	{
 		stream.Write(mGroundState);
-		stream.Write(mGroundBodyID);
-		stream.Write(mGroundBodySubShapeID);
-		stream.Write(mGroundPosition);
-		stream.Write(mGroundNormal);
-		stream.Write(mGroundVelocity);
+		stream.Write(GroundBodyID);
+		stream.Write(GroundBodySubShapeID);
+		stream.Write(GroundPosition);
+		stream.Write(GroundNormal);
+		stream.Write(GroundVelocity);
 		// Can't save user data (may be a pointer) and material
 	}
 
 	public virtual void RestoreState(StateRecorder stream)
 	{
 		stream.Read(ref mGroundState);
-		stream.Read(ref mGroundBodyID);
-		stream.Read(ref mGroundBodySubShapeID);
-		stream.Read(ref mGroundPosition);
-		stream.Read(ref mGroundNormal);
-		stream.Read(ref mGroundVelocity);
-		mGroundUserData = 0; // Cannot restore user data
-		mGroundMaterial = PhysicsMaterial.Default; // Cannot restore material
+		stream.Read(ref GroundBodyID);
+		stream.Read(ref GroundBodySubShapeID);
+		stream.Read(ref GroundPosition);
+		stream.Read(ref GroundNormal);
+		stream.Read(ref GroundVelocity);
+		GroundUserData = 0; // Cannot restore user data
+		GroundMaterial = PhysicsMaterial.Default; // Cannot restore material
 	}
 
 	// Cached physics system
 	protected PhysicsSystem mSystem;
 
 	// The shape that the body currently has
-	protected Shape mShape;
+	protected Shape Shape;
 
 	// The character's world space up axis
-	protected Vec3 mUp;
+	protected Vec3 Up;
 
 	// Every contact behind this plane can support the character
-	protected Plane mSupportingVolume;
+	protected Plane SupportingVolume;
 
 	// Beyond this value there is no max slope
 	protected const float NoMaxSlopeAngle = 0.9999f;
 
 	// Cosine of the maximum angle of slope that character can still walk on
-	protected float mCosMaxSlopeAngle;
+	protected float CosMaxSlopeAngle;
 
 	// Ground properties
 	protected GroundState mGroundState = GroundState.InAir;
-	protected BodyID mGroundBodyID = new();
-	protected SubShapeID mGroundBodySubShapeID;
-	protected RVec3 mGroundPosition = RVec3.Zero();
-	protected Vec3 mGroundNormal = Vec3.Zero();
-	protected Vec3 mGroundVelocity = Vec3.Zero();
-	protected PhysicsMaterial mGroundMaterial = PhysicsMaterial.Default;
-	protected ulong mGroundUserData = 0;
+	protected BodyID GroundBodyID = new();
+	protected SubShapeID GroundBodySubShapeID;
+	protected RVec3 GroundPosition = RVec3.Zero();
+	protected Vec3 GroundNormal = Vec3.Zero();
+	protected Vec3 GroundVelocity = Vec3.Zero();
+	protected PhysicsMaterial GroundMaterial = PhysicsMaterial.Default;
+	protected ulong GroundUserData = 0;
 }

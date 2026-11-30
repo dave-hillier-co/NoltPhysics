@@ -28,8 +28,8 @@ public abstract class TwoBodyConstraint : Constraint
 	/// </summary>
 	public TwoBodyConstraint(Body body1, Body body2, TwoBodyConstraintSettings settings) : base(settings)
 	{
-		mBody1 = body1;
-		mBody2 = body2;
+		Body1 = body1;
+		Body2 = body2;
 	}
 
 	/// <summary>
@@ -40,12 +40,12 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Solver interface
 	/// </summary>
-	public override bool IsActive() => base.IsActive() && (mBody1.IsActive() || mBody2.IsActive()) && (mBody2.IsDynamic() || mBody1.IsDynamic());
+	public override bool IsActive() => base.IsActive() && (Body1.IsActive() || Body2.IsActive()) && (Body2.IsDynamic() || Body1.IsDynamic());
 #if JPH_DEBUG_RENDERER
 	public override void DrawConstraintReferenceFrame(DebugRenderer renderer)
 	{
-		RMat44 transform1 = mBody1.GetCenterOfMassTransform() * GetConstraintToBody1Matrix();
-		RMat44 transform2 = mBody2.GetCenterOfMassTransform() * GetConstraintToBody2Matrix();
+		RMat44 transform1 = Body1.GetCenterOfMassTransform() * GetConstraintToBody1Matrix();
+		RMat44 transform2 = Body2.GetCenterOfMassTransform() * GetConstraintToBody2Matrix();
 		renderer.DrawCoordinateSystem(transform1, 1.1f * _drawConstraintSize);
 		renderer.DrawCoordinateSystem(transform2, _drawConstraintSize);
 	}
@@ -54,12 +54,12 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Access to the connected bodies
 	/// </summary>
-	public Body GetBody1() => mBody1;
+	public Body GetBody1() => Body1;
 
 	/// <summary>
 	/// Access to the connected bodies
 	/// </summary>
-	public Body GetBody2() => mBody2;
+	public Body GetBody2() => Body2;
 
 	/// <summary>
 	/// Calculates the transform that transforms from constraint space to body 1 space. The first column of the matrix is the primary constraint axis (e.g. the hinge axis / slider direction), second column the secondary etc.
@@ -78,46 +78,46 @@ public abstract class TwoBodyConstraint : Constraint
 	{
 #if JPH_ENABLE_ASSERTS
 		// Validates that a body that is sleeping has zero velocity.
-		mBody1.ValidateMotion();
-		mBody2.ValidateMotion();
+		Body1.ValidateMotion();
+		Body2.ValidateMotion();
 #endif
 
-		bool body1Dynamic = mBody1.IsDynamic();
-		bool body2Dynamic = mBody2.IsDynamic();
+		bool body1Dynamic = Body1.IsDynamic();
+		bool body2Dynamic = Body2.IsDynamic();
 
 		// Activate bodies
 		Span<BodyID> bodyIds = stackalloc BodyID[2];
 		int numBodies = 0;
-		if (body1Dynamic && !mBody1.IsActive())
-			bodyIds[numBodies++] = mBody1.GetID();
-		if (body2Dynamic && !mBody2.IsActive())
-			bodyIds[numBodies++] = mBody2.GetID();
+		if (body1Dynamic && !Body1.IsActive())
+			bodyIds[numBodies++] = Body1.GetID();
+		if (body2Dynamic && !Body2.IsActive())
+			bodyIds[numBodies++] = Body2.GetID();
 		if (numBodies > 0)
 			bodyManager.ActivateBodies(bodyIds[..numBodies]);
 
 		// Link the two bodies only if both are dynamic. If one of them is static or kinematic they don't need to go into
 		// the same simulation island as a constraint cannot affect the velocity of a kinematic body.
 		if (body1Dynamic && body2Dynamic)
-			builder.LinkBodies(mBody1.GetIndexInActiveBodiesInternal(), mBody2.GetIndexInActiveBodiesInternal());
+			builder.LinkBodies(Body1.GetIndexInActiveBodiesInternal(), Body2.GetIndexInActiveBodiesInternal());
 
 		// Link the constraint to the first dynamic body
 		if (body1Dynamic)
-			builder.LinkConstraint(constraintIndex, mBody1.GetIndexInActiveBodiesInternal());
+			builder.LinkConstraint(constraintIndex, Body1.GetIndexInActiveBodiesInternal());
 		else
 		{
 			JPH.Assert(body2Dynamic);
-			builder.LinkConstraint(constraintIndex, mBody2.GetIndexInActiveBodiesInternal());
+			builder.LinkConstraint(constraintIndex, Body2.GetIndexInActiveBodiesInternal());
 		}
 	}
 
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the same split. Returns the split index.
 	/// </summary>
-	public override uint BuildIslandSplits(LargeIslandSplitter splitter) => splitter.AssignSplit(mBody1, mBody2);
+	public override uint BuildIslandSplits(LargeIslandSplitter splitter) => splitter.AssignSplit(Body1, Body2);
 
 	/// <summary>
 	/// The two bodies involved
 	/// </summary>
-	protected Body mBody1;
-	protected Body mBody2;
+	protected Body Body1;
+	protected Body Body2;
 }

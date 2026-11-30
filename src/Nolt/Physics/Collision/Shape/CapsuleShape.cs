@@ -21,19 +21,19 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public CapsuleShapeSettings(float halfHeightOfCylinder, float radius, PhysicsMaterial? material = null) : base(material)
 	{
-		mRadius = radius;
-		mHalfHeightOfCylinder = halfHeightOfCylinder;
+		Radius = radius;
+		HalfHeightOfCylinder = halfHeightOfCylinder;
 	}
 
 	/// <summary>
 	/// Check if this is a valid capsule shape
 	/// </summary>
-	public bool IsValid() => mRadius > 0.0f && mHalfHeightOfCylinder >= 0.0f;
+	public bool IsValid() => Radius > 0.0f && HalfHeightOfCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this capsule make this shape a sphere
 	/// </summary>
-	public bool IsSphere() => mHalfHeightOfCylinder == 0.0f;
+	public bool IsSphere() => HalfHeightOfCylinder == 0.0f;
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
@@ -41,26 +41,26 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
 			Shape shape = null;
 			if (IsValid() && IsSphere())
 			{
 				// If the capsule has no height, use a sphere instead
-				shape = new SphereShape(mRadius, mMaterial);
-				mCachedResult.Set(shape);
+				shape = new SphereShape(Radius, Material);
+				CachedResult.Set(shape);
 			}
 			else
-				shape = new CapsuleShape(this, ref mCachedResult);
+				shape = new CapsuleShape(this, ref CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
-	[Serialize(0)]
-	public float mRadius = 0.0f;
+	[Serialize(0, "mRadius")]
+	public float Radius = 0.0f;
 
-	[Serialize(1)]
-	public float mHalfHeightOfCylinder = 0.0f;
+	[Serialize(1, "mHalfHeightOfCylinder")]
+	public float HalfHeightOfCylinder = 0.0f;
 }
 
 /// <summary>
@@ -100,16 +100,16 @@ public sealed class CapsuleShape : ConvexShape
 
 	public CapsuleShape(CapsuleShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Capsule, settings, out result)
 	{
-		_radius = settings.mRadius;
-		_halfHeightOfCylinder = settings.mHalfHeightOfCylinder;
+		_radius = settings.Radius;
+		_halfHeightOfCylinder = settings.HalfHeightOfCylinder;
 
-		if (settings.mHalfHeightOfCylinder <= 0.0f)
+		if (settings.HalfHeightOfCylinder <= 0.0f)
 		{
 			result.SetError("Invalid height");
 			return;
 		}
 
-		if (settings.mRadius <= 0.0f)
+		if (settings.Radius <= 0.0f)
 		{
 			result.SetError("Invalid radius");
 			return;
@@ -190,10 +190,10 @@ public sealed class CapsuleShape : ConvexShape
 		inertiaXz += temp + hemisphereMass * (0.5f * heightSq + (3.0f / 4.0f) * height * _radius);
 
 		// Mass is cylinder + hemispheres
-		p.mMass = cylinderMass + hemisphereMass * 2.0f;
+		p.Mass = cylinderMass + hemisphereMass * 2.0f;
 
 		// Set inertia
-		p.mInertia = Mat44.Scale(new Vec3(inertiaXz, inertiaY, inertiaXz));
+		p.Inertia = Mat44.Scale(new Vec3(inertiaXz, inertiaY, inertiaXz));
 
 		return p;
 	}
@@ -290,11 +290,11 @@ public sealed class CapsuleShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test ray against capsule
-		float fraction = RayCapsule(ray.mOrigin, ray.mDirection, _halfHeightOfCylinder, _radius);
-		if (fraction < hit.mFraction)
+		float fraction = RayCapsule(ray.Origin, ray.Direction, _halfHeightOfCylinder, _radius);
+		if (fraction < hit.Fraction)
 		{
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
@@ -324,7 +324,7 @@ public sealed class CapsuleShape : ConvexShape
 		bool inCylinder = deltaY <= 0.0f && xzSq <= radiusSq;
 
 		if (inSphere || inCylinder)
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -389,8 +389,8 @@ public sealed class CapsuleShape : ConvexShape
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
 
-		ioContext.mData = new GetTrianglesContextMultiVertexList(false, GetMaterial());
-		ref GetTrianglesContextMultiVertexList context = ref Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.mData);
+		ioContext.Data = new GetTrianglesContextMultiVertexList(false, GetMaterial());
+		ref GetTrianglesContextMultiVertexList context = ref Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.Data);
 
 		Mat44 worldMatrix = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
 
@@ -405,7 +405,7 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextMultiVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextMultiVertexList>(context.Data).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut stream)
@@ -437,8 +437,8 @@ public sealed class CapsuleShape : ConvexShape
 	public static void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Capsule);
-		f.mConstruct = () => new CapsuleShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new CapsuleShape();
+		f.Color = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

@@ -150,15 +150,15 @@ public sealed class SerializableAttribute
 		PortSerializableField[] fields = PortRTTI.GetAttributes(rtti);
 
 		// Types registered by TypeDeclarations.cpp, whose attribute list the translated units do not carry
-		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && s_typeDeclarations.TryGetValue(rtti.Name, out string[]? names)
+		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && s_typeDeclarations.TryGetValue(rtti.Name, out (string Name, string Field)[]? names)
 			&& PortRTTI.FindDeclared(rtti) is PortDeclaredType declaredType)
 		{
 			var declared = new List<PortSerializableField>();
 			for (int i = 0; i < names.Length; ++i)
 			{
-				FieldInfo? f = declaredType.mType.GetField(names[i], BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+				FieldInfo? f = declaredType.Type.GetField(names[i].Field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 				if (f != null)
-					declared.Add(new PortSerializableField(f, i, names[i]) { DeclarationIndex = i });
+					declared.Add(new PortSerializableField(f, i, names[i].Name) { DeclarationIndex = i });
 			}
 			fields = declared.ToArray();
 		}
@@ -221,15 +221,16 @@ public sealed class SerializableAttribute
 		return result.ToArray();
 	}
 
-	// JPH_IMPLEMENT_SERIALIZABLE_OUTSIDE_CLASS blocks of TypeDeclarations.cpp (IndexedTriangle repeats the members of IndexedTriangleNoMaterial first)
-	private static readonly Dictionary<string, string[]> s_typeDeclarations = new()
+	// JPH_IMPLEMENT_SERIALIZABLE_OUTSIDE_CLASS blocks of TypeDeclarations.cpp (IndexedTriangle repeats the members of IndexedTriangleNoMaterial first):
+	// the name each attribute is written under, and the field that holds it
+	private static readonly Dictionary<string, (string Name, string Field)[]> s_typeDeclarations = new()
 	{
-		{ "Color", new[] { "r", "g", "b", "a" } },
-		{ "AABox", new[] { "mMin", "mMax" } },
-		{ "Triangle", new[] { "mV", "mMaterialIndex", "mUserData" } },
-		{ "IndexedTriangleNoMaterial", new[] { "mIdx" } },
-		{ "IndexedTriangle", new[] { "mIdx", "mMaterialIndex", "mUserData" } },
-		{ "Plane", new[] { "mNormalAndConstant" } },
+		{ "Color", new[] { ("r", nameof(Color.r)), ("g", nameof(Color.g)), ("b", nameof(Color.b)), ("a", nameof(Color.a)) } },
+		{ "AABox", new[] { ("mMin", nameof(AABox.Min)), ("mMax", nameof(AABox.Max)) } },
+		{ "Triangle", new[] { ("mV", nameof(Triangle.V)), ("mMaterialIndex", nameof(Triangle.MaterialIndex)), ("mUserData", nameof(Triangle.UserData)) } },
+		{ "IndexedTriangleNoMaterial", new[] { ("mIdx", nameof(IndexedTriangleNoMaterial.Idx)) } },
+		{ "IndexedTriangle", new[] { ("mIdx", nameof(IndexedTriangle.Idx)), ("mMaterialIndex", nameof(IndexedTriangle.MaterialIndex)), ("mUserData", nameof(IndexedTriangle.UserData)) } },
+		{ "Plane", new[] { ("mNormalAndConstant", nameof(Plane._normalAndConstant)) } },
 	};
 
 	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> s_attributes = new();

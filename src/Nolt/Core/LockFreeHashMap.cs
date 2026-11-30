@@ -338,18 +338,18 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// </summary>
 	public readonly struct KeyValuePtr
 	{
-		public KeyValuePtr(KeyValue *ptr)						{ mPtr = ptr; }
+		public KeyValuePtr(KeyValue *ptr)						{ Ptr = ptr; }
 
-		public static implicit operator KeyValue*(KeyValuePtr ptr) => ptr.mPtr;
+		public static implicit operator KeyValue*(KeyValuePtr ptr) => ptr.Ptr;
 		public static implicit operator KeyValuePtr(KeyValue* ptr) => new KeyValuePtr(ptr);
 
 		/// <summary>
 		/// Forward to the entry, so that `p->GetKey()` on an element is `p.GetKey()`
 		/// </summary>
-		public Key GetKey() => mPtr->GetKey();
-		public ref Value GetValue() => ref mPtr->GetValue();
+		public Key GetKey() => Ptr->GetKey();
+		public ref Value GetValue() => ref Ptr->GetValue();
 
-		public readonly KeyValue *mPtr;
+		public readonly KeyValue *Ptr;
 	}
 
 	/// <summary>
@@ -493,7 +493,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		/// <summary>
 		/// Comparison
 		/// </summary>
-		public static bool operator ==(in Iterator lhs, in Iterator rhs) => lhs.mMap == rhs.mMap && lhs.mBucket == rhs.mBucket && lhs.mOffset == rhs.mOffset;
+		public static bool operator ==(in Iterator lhs, in Iterator rhs) => lhs.Map == rhs.Map && lhs.Bucket == rhs.Bucket && lhs.Offset == rhs.Offset;
 		public static bool operator !=(in Iterator lhs, in Iterator rhs) => !(lhs == rhs);
 
 		public override readonly bool Equals(object obj) => obj is Iterator other && this == other;
@@ -505,9 +505,9 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		/// <remarks>Port: operator *</remarks>
 		public readonly ref KeyValue Dereference()
 		{
-			Assert(mOffset != InvalidHandle);
+			Assert(Offset != InvalidHandle);
 
-			return ref *mMap._allocator.FromOffset<KeyValue>(mOffset);
+			return ref *Map._allocator.FromOffset<KeyValue>(Offset);
 		}
 
 		/// <summary>
@@ -515,14 +515,14 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		/// </summary>
 		public static Iterator operator ++(Iterator lhs)
 		{
-			Assert(lhs.mBucket < lhs.mMap._numBuckets);
+			Assert(lhs.Bucket < lhs.Map._numBuckets);
 
 			// Find the next key value in this bucket
-			if (lhs.mOffset != InvalidHandle)
+			if (lhs.Offset != InvalidHandle)
 			{
-				KeyValue *kv = lhs.mMap._allocator.FromOffset<KeyValue>(lhs.mOffset);
-				lhs.mOffset = kv->_nextOffset;
-				if (lhs.mOffset != InvalidHandle)
+				KeyValue *kv = lhs.Map._allocator.FromOffset<KeyValue>(lhs.Offset);
+				lhs.Offset = kv->_nextOffset;
+				if (lhs.Offset != InvalidHandle)
 					return lhs;
 			}
 
@@ -530,20 +530,20 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 			for (;;)
 			{
 				// Next bucket
-				++lhs.mBucket;
-				if (lhs.mBucket >= lhs.mMap._numBuckets)
+				++lhs.Bucket;
+				if (lhs.Bucket >= lhs.Map._numBuckets)
 					return lhs;
 
 				// Fetch the first entry in the bucket
-				lhs.mOffset = Volatile.Read(ref lhs.mMap._buckets[lhs.mBucket]);
-				if (lhs.mOffset != InvalidHandle)
+				lhs.Offset = Volatile.Read(ref lhs.Map._buckets[lhs.Bucket]);
+				if (lhs.Offset != InvalidHandle)
 					return lhs;
 			}
 		}
 
-		public LockFreeHashMap<Key, Value> mMap;
-		public uint mBucket;
-		public uint mOffset;
+		public LockFreeHashMap<Key, Value> Map;
+		public uint Bucket;
+		public uint Offset;
 	}
 
 	/// <summary>
@@ -553,16 +553,16 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	public Iterator begin()
 	{
 		// Start with the first bucket
-		Iterator it = new() { mMap = this, mBucket = 0, mOffset = Volatile.Read(ref _buckets[0]) };
+		Iterator it = new() { Map = this, Bucket = 0, Offset = Volatile.Read(ref _buckets[0]) };
 
 		// If it doesn't contain a valid entry, use the ++ operator to find the first valid entry
-		if (it.mOffset == InvalidHandle)
+		if (it.Offset == InvalidHandle)
 			++it;
 
 		return it;
 	}
 
-	public Iterator end() => new Iterator { mMap = this, mBucket = _numBuckets, mOffset = InvalidHandle };
+	public Iterator end() => new Iterator { Map = this, Bucket = _numBuckets, Offset = InvalidHandle };
 
 	/// <summary>
 	/// Port: range-for support, foreach (ref KeyValue kv in map) walks begin() to end()

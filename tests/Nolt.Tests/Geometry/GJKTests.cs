@@ -188,7 +188,7 @@ public class GJKTests
 	{
 		AABox box = new(new Vec3(-0.9f, -1.0f, -1.1f), new Vec3(0.8f, 0.9f, 1.0f));
 		TestRay<AABox, AABox>(box, box, (AABox inBox, Vec3 rayOrigin, Vec3 rayDirection) => {
-			float fraction = RayAABox(rayOrigin, new RayInvDirection(rayDirection), inBox.mMin, inBox.mMax);
+			float fraction = RayAABox(rayOrigin, new RayInvDirection(rayDirection), inBox.Min, inBox.Max);
 			return (fraction < 0.0f ? 0.0f : fraction);
 		});
 	}
@@ -227,6 +227,6 @@ public class GJKTests
 	public void TestGJKRayTriangle()
 	{
 		TriangleConvexSupport triangle = new(new Vec3(0.1f, 0.9f, 0.3f), new Vec3(-0.9f, -0.5f, 0.2f), new Vec3(0.7f, -0.3f, -0.1f));
-		TestRay<TriangleConvexSupport, TriangleConvexSupport>(triangle, triangle, (TriangleConvexSupport inTriangle, Vec3 rayOrigin, Vec3 rayDirection) => RayTriangle(rayOrigin, rayDirection, inTriangle.mV1, inTriangle.mV2, inTriangle.mV3));
+		TestRay<TriangleConvexSupport, TriangleConvexSupport>(triangle, triangle, (TriangleConvexSupport inTriangle, Vec3 rayOrigin, Vec3 rayDirection) => RayTriangle(rayOrigin, rayDirection, inTriangle.V1, inTriangle.V2, inTriangle.V3));
 	}
 }

@@ -10,12 +10,12 @@ public class PhysicsDeterminismTests
 	{
 		public BodyProperties() { }
 
-		public RVec3	mPositionCOM;
-		public Quat	mRotation;
-		public Vec3	mLinearVelocity;
-		public Vec3	mAngularVelocity;
-		public AABox	mBounds = new();
-		public bool	mIsActive;
+		public RVec3	PositionCOM;
+		public Quat	Rotation;
+		public Vec3	LinearVelocity;
+		public Vec3	AngularVelocity;
+		public AABox	Bounds = new();
+		public bool	IsActive;
 	}
 
 	/// <summary>
@@ -28,12 +28,12 @@ public class PhysicsDeterminismTests
 		if (@lock.SucceededAndIsInBroadPhase())
 		{
 			Body body = @lock.GetBody();
-			properties.mIsActive = body.IsActive();
-			properties.mPositionCOM = body.GetCenterOfMassPosition();
-			properties.mRotation = body.GetRotation();
-			properties.mLinearVelocity = body.GetLinearVelocity();
-			properties.mAngularVelocity = body.GetAngularVelocity();
-			properties.mBounds = body.GetWorldSpaceBounds();
+			properties.IsActive = body.IsActive();
+			properties.PositionCOM = body.GetCenterOfMassPosition();
+			properties.Rotation = body.GetRotation();
+			properties.LinearVelocity = body.GetLinearVelocity();
+			properties.AngularVelocity = body.GetAngularVelocity();
+			properties.Bounds = body.GetWorldSpaceBounds();
 		}
 		else
 		{
@@ -73,13 +73,13 @@ public class PhysicsDeterminismTests
 				BodyProperties properties1 = new(), properties2 = new();
 				GetBodyProperties(ref context1, b1Id, out properties1);
 				GetBodyProperties(ref context2, b2Id, out properties2);
-				CHECK(properties1.mIsActive == properties2.mIsActive);
-				CHECK(properties1.mPositionCOM == properties2.mPositionCOM);
-				CHECK(properties1.mRotation == properties2.mRotation);
-				CHECK(properties1.mLinearVelocity == properties2.mLinearVelocity);
-				CHECK(properties1.mAngularVelocity == properties2.mAngularVelocity);
-				CHECK(properties1.mBounds.mMin == properties2.mBounds.mMin);
-				CHECK(properties1.mBounds.mMax == properties2.mBounds.mMax);
+				CHECK(properties1.IsActive == properties2.IsActive);
+				CHECK(properties1.PositionCOM == properties2.PositionCOM);
+				CHECK(properties1.Rotation == properties2.Rotation);
+				CHECK(properties1.LinearVelocity == properties2.LinearVelocity);
+				CHECK(properties1.AngularVelocity == properties2.AngularVelocity);
+				CHECK(properties1.Bounds.Min == properties2.Bounds.Min);
+				CHECK(properties1.Bounds.Max == properties2.Bounds.Max);
 			}
 		}
 	}
@@ -171,13 +171,13 @@ public class PhysicsDeterminismTests
 				if (prevBody != null)
 				{
 					SwingTwistConstraintSettings st = new();
-					st.mPosition1 = st.mPosition2 = bodyPos - new Vec3(0, 0, 0.1f);
-					st.mTwistAxis1 = st.mTwistAxis2 = Vec3.AxisZ();
-					st.mPlaneAxis1 = st.mPlaneAxis2 = Vec3.AxisX();
-					st.mNormalHalfConeAngle = DegreesToRadians(45.0f);
-					st.mPlaneHalfConeAngle = DegreesToRadians(30.0f);
-					st.mTwistMinAngle = DegreesToRadians(-15.0f);
-					st.mTwistMaxAngle = DegreesToRadians(15.0f);
+					st.Position1 = st.Position2 = bodyPos - new Vec3(0, 0, 0.1f);
+					st.TwistAxis1 = st.TwistAxis2 = Vec3.AxisZ();
+					st.PlaneAxis1 = st.PlaneAxis2 = Vec3.AxisX();
+					st.NormalHalfConeAngle = DegreesToRadians(45.0f);
+					st.PlaneHalfConeAngle = DegreesToRadians(30.0f);
+					st.TwistMinAngle = DegreesToRadians(-15.0f);
+					st.TwistMaxAngle = DegreesToRadians(15.0f);
 					Constraint constraint = st.Create(prevBody, body);
 					context.GetSystem().AddConstraint(constraint);
 				}

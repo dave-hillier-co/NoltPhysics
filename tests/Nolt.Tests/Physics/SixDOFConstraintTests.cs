@@ -36,7 +36,7 @@ public class SixDOFConstraintTests
 
 				// Create spring
 				SixDOFConstraintSettings constraint = new();
-				constraint.mPosition2 = initialPosition;
+				constraint.Position2 = initialPosition;
 				for (int axis = 0; axis < 3; ++axis)
 				{
 					// Check if this axis is supposed to be a spring
@@ -45,18 +45,18 @@ public class SixDOFConstraintTests
 						if (mode == 0)
 						{
 							// First iteration use stiffness and damping
-							constraint.mLimitsSpringSettings[axis].mMode = SpringMode.StiffnessAndDamping;
-							constraint.mLimitsSpringSettings[axis].mStiffness = k;
-							constraint.mLimitsSpringSettings[axis].mDamping = c;
+							constraint.LimitsSpringSettings[axis].Mode = SpringMode.StiffnessAndDamping;
+							constraint.LimitsSpringSettings[axis].Stiffness = k;
+							constraint.LimitsSpringSettings[axis].Damping = c;
 						}
 						else
 						{
 							// Second iteration use frequency and damping
-							constraint.mLimitsSpringSettings[axis].mMode = SpringMode.FrequencyAndDamping;
-							constraint.mLimitsSpringSettings[axis].mFrequency = Frequency;
-							constraint.mLimitsSpringSettings[axis].mDamping = Damping;
+							constraint.LimitsSpringSettings[axis].Mode = SpringMode.FrequencyAndDamping;
+							constraint.LimitsSpringSettings[axis].Frequency = Frequency;
+							constraint.LimitsSpringSettings[axis].Damping = Damping;
 						}
-						constraint.mLimitMin[axis] = constraint.mLimitMax[axis] = 0.0f;
+						constraint.LimitMin[axis] = constraint.LimitMax[axis] = 0.0f;
 					}
 				}
 				context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, constraint);
@@ -107,8 +107,8 @@ public class SixDOFConstraintTests
 				body.GetMotionProperties().SetAngularDamping(0.0f);
 
 				SixDOFConstraintSettings settings = new();
-				settings.mPosition1 = settings.mPosition2 = RVec3.Zero();
-				settings.mMotorSettings[axis].mSpringSettings = new SpringSettings(SpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
+				settings.Position1 = settings.Position2 = RVec3.Zero();
+				settings.mMotorSettings[axis].SpringSettings = new SpringSettings(SpringMode.MassNormalizedStiffnessAndDamping, 0.0f, Damping);
 				SixDOFConstraint constraint = context.CreateConstraint<SixDOFConstraint>(Body.FixedToWorld, body, settings);
 				constraint.SetMotorState((SixDOFConstraintSettings.Axis)axis, MotorState.PositionAndVelocity);
 				Vec3 target = Vec3.Zero();
@@ -155,7 +155,7 @@ public class SixDOFConstraintTests
 		RVec3 position2 = new(3, 0, 0);
 		Quat rotation2 = Quat.Identity();
 		BodyCreationSettings settings2 = new(boxShape, position2, rotation2, MotionType.Dynamic, Layers.MOVING);
-		settings2.mAllowedDOFs = AllowedDOFs.RotationZ | AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
+		settings2.AllowedDOFs = AllowedDOFs.RotationZ | AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
 		Body body2 = bi.CreateBody(settings2);
 		bi.AddBody(body2.GetID(), Activation.Activate);
 

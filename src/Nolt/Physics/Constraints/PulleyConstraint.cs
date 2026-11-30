@@ -42,50 +42,50 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// This determines in which space the constraint is setup, specified properties below should be in the specified space
 	/// </summary>
-	[Serialize(0)]
-	public ConstraintSpace mSpace = ConstraintSpace.WorldSpace;
+	[Serialize(0, "mSpace")]
+	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
 	/// Body 1 constraint attachment point (space determined by mSpace).
 	/// </summary>
-	[Serialize(1)]
-	public RVec3 mBodyPoint1 = RVec3.Zero();
+	[Serialize(1, "mBodyPoint1")]
+	public RVec3 BodyPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Fixed world point to which body 1 is connected (always world space)
 	/// </summary>
-	[Serialize(2)]
-	public RVec3 mFixedPoint1 = RVec3.Zero();
+	[Serialize(2, "mFixedPoint1")]
+	public RVec3 FixedPoint1 = RVec3.Zero();
 
 	/// <summary>
 	/// Body 2 constraint attachment point (space determined by mSpace)
 	/// </summary>
-	[Serialize(3)]
-	public RVec3 mBodyPoint2 = RVec3.Zero();
+	[Serialize(3, "mBodyPoint2")]
+	public RVec3 BodyPoint2 = RVec3.Zero();
 
 	/// <summary>
 	/// Fixed world point to which body 2 is connected (always world space)
 	/// </summary>
-	[Serialize(4)]
-	public RVec3 mFixedPoint2 = RVec3.Zero();
+	[Serialize(4, "mFixedPoint2")]
+	public RVec3 FixedPoint2 = RVec3.Zero();
 
 	/// <summary>
 	/// Ratio between the two line segments (see formula above), can be used to create a block and tackle
 	/// </summary>
-	[Serialize(5)]
-	public float mRatio = 1.0f;
+	[Serialize(5, "mRatio")]
+	public float Ratio = 1.0f;
 
 	/// <summary>
 	/// The minimum length of the line segments (see formula above), use -1 to calculate the length based on the positions of the objects when the constraint is created.
 	/// </summary>
-	[Serialize(6)]
-	public float mMinLength = 0.0f;
+	[Serialize(6, "mMinLength")]
+	public float MinLength = 0.0f;
 
 	/// <summary>
 	/// The maximum length of the line segments (see formula above), use -1 to calculate the length based on the positions of the objects when the constraint is created.
 	/// </summary>
-	[Serialize(7)]
-	public float mMaxLength = -1.0f;
+	[Serialize(7, "mMaxLength")]
+	public float MaxLength = -1.0f;
 
 	// See: ConstraintSettings::RestoreBinaryState
 	// protected override void RestoreBinaryState(StreamIn &inStream);
@@ -114,27 +114,27 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// </summary>
 	public PulleyConstraint(Body body1, Body body2, PulleyConstraintSettings settings) : base(body1, body2, settings)
 	{
-		_fixedPosition1 = settings.mFixedPoint1;
-		_fixedPosition2 = settings.mFixedPoint2;
-		_ratio = settings.mRatio;
-		_minLength = settings.mMinLength;
-		_maxLength = settings.mMaxLength;
+		_fixedPosition1 = settings.FixedPoint1;
+		_fixedPosition2 = settings.FixedPoint2;
+		_ratio = settings.Ratio;
+		_minLength = settings.MinLength;
+		_maxLength = settings.MaxLength;
 
-		if (settings.mSpace == ConstraintSpace.WorldSpace)
+		if (settings.Space == ConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mBodyPoint1);
-			_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mBodyPoint2);
-			_worldSpacePosition1 = settings.mBodyPoint1;
-			_worldSpacePosition2 = settings.mBodyPoint2;
+			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.BodyPoint1);
+			_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.BodyPoint2);
+			_worldSpacePosition1 = settings.BodyPoint1;
+			_worldSpacePosition2 = settings.BodyPoint2;
 		}
 		else
 		{
 			// If properties were specified in local space, we need to calculate world space positions
-			_localSpacePosition1 = (Vec3)settings.mBodyPoint1;
-			_localSpacePosition2 = (Vec3)settings.mBodyPoint2;
-			_worldSpacePosition1 = body1.GetCenterOfMassTransform() * settings.mBodyPoint1;
-			_worldSpacePosition2 = body2.GetCenterOfMassTransform() * settings.mBodyPoint2;
+			_localSpacePosition1 = (Vec3)settings.BodyPoint1;
+			_localSpacePosition2 = (Vec3)settings.BodyPoint2;
+			_worldSpacePosition1 = body1.GetCenterOfMassTransform() * settings.BodyPoint1;
+			_worldSpacePosition2 = body2.GetCenterOfMassTransform() * settings.BodyPoint2;
 		}
 
 		// Calculate min/max length if it was not provided
@@ -153,9 +153,9 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (mBody1.GetID() == bodyID)
+		if (Body1.GetID() == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (mBody2.GetID() == bodyID)
+		else if (Body2.GetID() == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -179,12 +179,12 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override void ResetWarmStart() => _independentAxisConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) => _independentAxisConstraintPart.WarmStart(ref mBody1, ref mBody2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, warmStartImpulseRatio);
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) => _independentAxisConstraintPart.WarmStart(ref Body1, ref Body2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, warmStartImpulseRatio);
 
 	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		if (_independentAxisConstraintPart.IsActive())
-			return _independentAxisConstraintPart.SolveVelocityConstraint(ref mBody1, ref mBody2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, _minLambda, _maxLambda);
+			return _independentAxisConstraintPart.SolveVelocityConstraint(ref Body1, ref Body2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, _minLambda, _maxLambda);
 		else
 			return false;
 	}
@@ -205,7 +205,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			// Update constraint properties (bodies may have moved)
 			CalculateConstraintProperties();
 
-			return _independentAxisConstraintPart.SolvePositionConstraint(ref mBody1, ref mBody2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, positionError, baumgarte);
+			return _independentAxisConstraintPart.SolvePositionConstraint(ref Body1, ref Body2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, positionError, baumgarte);
 		}
 
 		return false;
@@ -254,14 +254,14 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	{
 		PulleyConstraintSettings settings = new();
 		ToConstraintSettings(settings);
-		settings.mSpace = ConstraintSpace.LocalToBodyCOM;
-		settings.mBodyPoint1 = (RVec3)_localSpacePosition1;
-		settings.mFixedPoint1 = _fixedPosition1;
-		settings.mBodyPoint2 = (RVec3)_localSpacePosition2;
-		settings.mFixedPoint2 = _fixedPosition2;
-		settings.mRatio = _ratio;
-		settings.mMinLength = _minLength;
-		settings.mMaxLength = _maxLength;
+		settings.Space = ConstraintSpace.LocalToBodyCOM;
+		settings.BodyPoint1 = (RVec3)_localSpacePosition1;
+		settings.FixedPoint1 = _fixedPosition1;
+		settings.BodyPoint2 = (RVec3)_localSpacePosition2;
+		settings.FixedPoint2 = _fixedPosition2;
+		settings.Ratio = _ratio;
+		settings.MinLength = _minLength;
+		settings.MaxLength = _maxLength;
 		return settings;
 	}
 
@@ -290,8 +290,8 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	private float CalculatePositionsNormalsAndLength()
 	{
 		// Update world space positions (the bodies may have moved)
-		_worldSpacePosition1 = mBody1.GetCenterOfMassTransform() * _localSpacePosition1;
-		_worldSpacePosition2 = mBody2.GetCenterOfMassTransform() * _localSpacePosition2;
+		_worldSpacePosition1 = Body1.GetCenterOfMassTransform() * _localSpacePosition1;
+		_worldSpacePosition2 = Body2.GetCenterOfMassTransform() * _localSpacePosition2;
 
 		// Calculate world space normals
 		Vec3 delta1 = (Vec3)(_worldSpacePosition1 - _fixedPosition1);
@@ -312,10 +312,10 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	private void CalculateConstraintProperties()
 	{
 		// Calculate attachment points relative to COM
-		Vec3 r1 = (Vec3)(_worldSpacePosition1 - mBody1.GetCenterOfMassPosition());
-		Vec3 r2 = (Vec3)(_worldSpacePosition2 - mBody2.GetCenterOfMassPosition());
+		Vec3 r1 = (Vec3)(_worldSpacePosition1 - Body1.GetCenterOfMassPosition());
+		Vec3 r2 = (Vec3)(_worldSpacePosition2 - Body2.GetCenterOfMassPosition());
 
-		_independentAxisConstraintPart.CalculateConstraintProperties(mBody1, mBody2, r1, _worldSpaceNormal1, r2, _worldSpaceNormal2, _ratio);
+		_independentAxisConstraintPart.CalculateConstraintProperties(Body1, Body2, r1, _worldSpaceNormal1, r2, _worldSpaceNormal2, _ratio);
 	}
 
 	// CONFIGURATION PROPERTIES FOLLOW

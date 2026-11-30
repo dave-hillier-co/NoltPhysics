@@ -29,7 +29,7 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec4(Vec3 rhs)
 	{
-		mValue = rhs.mValue;
+		Value = rhs.Value;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -37,17 +37,17 @@ public struct Vec4
 	{
 #if JPH_USE_SSE4_1
 		{
-			mValue = Sse41.Blend(rhs.mValue, Vector128.Create(w), 8);
+			Value = Sse41.Blend(rhs.Value, Vector128.Create(w), 8);
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = AdvSimd.Insert(rhs.mValue, 3, w);
+			Value = AdvSimd.Insert(rhs.Value, 3, w);
 		}
 #else
 		{
 			for (int i = 0; i < 3; i++)
-				mValue = mValue.WithElement(i, rhs.mValue.GetElement(i));
-			mValue = mValue.WithElement(3, w);
+				Value = Value.WithElement(i, rhs.Value.GetElement(i));
+			Value = Value.WithElement(3, w);
 		}
 #endif
 	}
@@ -55,7 +55,7 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec4(Vector128<float> rhs)
 	{
-		mValue = rhs;
+		Value = rhs;
 	}
 
 	public static implicit operator Vec4(Vector128<float> rhs) => new(rhs);
@@ -66,20 +66,20 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			mValue = Vector128.Create(x, y, z, w);
+			Value = Vector128.Create(x, y, z, w);
 		}
 #elif JPH_USE_NEON
 		{
 			// Perf: the source packs the lanes in integer registers (vcreate_u32 of the bit patterns, then vcombine_u32), which
 			// clang compiles to lane inserts and the JIT compiles literally; Vector128.Create puts the same bits in the same lanes
-			mValue = Vector128.Create(x, y, z, w);
+			Value = Vector128.Create(x, y, z, w);
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, x);
-			mValue = mValue.WithElement(1, y);
-			mValue = mValue.WithElement(2, z);
-			mValue = mValue.WithElement(3, w);
+			Value = Value.WithElement(0, x);
+			Value = Value.WithElement(1, y);
+			Value = Value.WithElement(2, z);
+			Value = Value.WithElement(3, w);
 		}
 #endif
 	}
@@ -212,18 +212,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Min(v1.mValue, v2.mValue);
+			return Sse.Min(v1.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Min(v1.mValue, v2.mValue);
+			return AdvSimd.Min(v1.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4((v2.mValue.GetElement(0) < v1.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0)),
-							(v2.mValue.GetElement(1) < v1.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1)),
-							(v2.mValue.GetElement(2) < v1.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2)),
-							(v2.mValue.GetElement(3) < v1.mValue.GetElement(3) ? v2.mValue.GetElement(3) : v1.mValue.GetElement(3)));
+			return new Vec4((v2.Value.GetElement(0) < v1.Value.GetElement(0) ? v2.Value.GetElement(0) : v1.Value.GetElement(0)),
+							(v2.Value.GetElement(1) < v1.Value.GetElement(1) ? v2.Value.GetElement(1) : v1.Value.GetElement(1)),
+							(v2.Value.GetElement(2) < v1.Value.GetElement(2) ? v2.Value.GetElement(2) : v1.Value.GetElement(2)),
+							(v2.Value.GetElement(3) < v1.Value.GetElement(3) ? v2.Value.GetElement(3) : v1.Value.GetElement(3)));
 		}
 #endif
 	}
@@ -234,18 +234,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Max(v1.mValue, v2.mValue);
+			return Sse.Max(v1.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Max(v1.mValue, v2.mValue);
+			return AdvSimd.Max(v1.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4((v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0)),
-							(v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1)),
-							(v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2)),
-							(v1.mValue.GetElement(3) < v2.mValue.GetElement(3) ? v2.mValue.GetElement(3) : v1.mValue.GetElement(3)));
+			return new Vec4((v1.Value.GetElement(0) < v2.Value.GetElement(0) ? v2.Value.GetElement(0) : v1.Value.GetElement(0)),
+							(v1.Value.GetElement(1) < v2.Value.GetElement(1) ? v2.Value.GetElement(1) : v1.Value.GetElement(1)),
+							(v1.Value.GetElement(2) < v2.Value.GetElement(2) ? v2.Value.GetElement(2) : v1.Value.GetElement(2)),
+							(v1.Value.GetElement(3) < v2.Value.GetElement(3) ? v2.Value.GetElement(3) : v1.Value.GetElement(3)));
 		}
 #endif
 	}
@@ -260,18 +260,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.CompareEqual(v1.mValue, v2.mValue).AsUInt32();
+			return Sse.CompareEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.CompareEqual(v1.mValue, v2.mValue).AsUInt32();
+			return AdvSimd.CompareEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #else
 		{
-			return new UVec4(v1.mValue.GetElement(0) == v2.mValue.GetElement(0)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(2) == v2.mValue.GetElement(2)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(3) == v2.mValue.GetElement(3)? 0xffffffffu : 0);
+			return new UVec4(v1.Value.GetElement(0) == v2.Value.GetElement(0)? 0xffffffffu : 0,
+							 v1.Value.GetElement(1) == v2.Value.GetElement(1)? 0xffffffffu : 0,
+							 v1.Value.GetElement(2) == v2.Value.GetElement(2)? 0xffffffffu : 0,
+							 v1.Value.GetElement(3) == v2.Value.GetElement(3)? 0xffffffffu : 0);
 		}
 #endif
 	}
@@ -282,18 +282,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.CompareLessThan(v1.mValue, v2.mValue).AsUInt32();
+			return Sse.CompareLessThan(v1.Value, v2.Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.CompareLessThan(v1.mValue, v2.mValue).AsUInt32();
+			return AdvSimd.CompareLessThan(v1.Value, v2.Value).AsUInt32();
 		}
 #else
 		{
-			return new UVec4(v1.mValue.GetElement(0) < v2.mValue.GetElement(0)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(3) < v2.mValue.GetElement(3)? 0xffffffffu : 0);
+			return new UVec4(v1.Value.GetElement(0) < v2.Value.GetElement(0)? 0xffffffffu : 0,
+							 v1.Value.GetElement(1) < v2.Value.GetElement(1)? 0xffffffffu : 0,
+							 v1.Value.GetElement(2) < v2.Value.GetElement(2)? 0xffffffffu : 0,
+							 v1.Value.GetElement(3) < v2.Value.GetElement(3)? 0xffffffffu : 0);
 		}
 #endif
 	}
@@ -304,18 +304,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.CompareLessThanOrEqual(v1.mValue, v2.mValue).AsUInt32();
+			return Sse.CompareLessThanOrEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.CompareLessThanOrEqual(v1.mValue, v2.mValue).AsUInt32();
+			return AdvSimd.CompareLessThanOrEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #else
 		{
-			return new UVec4(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(2) <= v2.mValue.GetElement(2)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(3) <= v2.mValue.GetElement(3)? 0xffffffffu : 0);
+			return new UVec4(v1.Value.GetElement(0) <= v2.Value.GetElement(0)? 0xffffffffu : 0,
+							 v1.Value.GetElement(1) <= v2.Value.GetElement(1)? 0xffffffffu : 0,
+							 v1.Value.GetElement(2) <= v2.Value.GetElement(2)? 0xffffffffu : 0,
+							 v1.Value.GetElement(3) <= v2.Value.GetElement(3)? 0xffffffffu : 0);
 		}
 #endif
 	}
@@ -326,18 +326,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.CompareGreaterThan(v1.mValue, v2.mValue).AsUInt32();
+			return Sse.CompareGreaterThan(v1.Value, v2.Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.CompareGreaterThan(v1.mValue, v2.mValue).AsUInt32();
+			return AdvSimd.CompareGreaterThan(v1.Value, v2.Value).AsUInt32();
 		}
 #else
 		{
-			return new UVec4(v1.mValue.GetElement(0) > v2.mValue.GetElement(0)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(2) > v2.mValue.GetElement(2)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(3) > v2.mValue.GetElement(3)? 0xffffffffu : 0);
+			return new UVec4(v1.Value.GetElement(0) > v2.Value.GetElement(0)? 0xffffffffu : 0,
+							 v1.Value.GetElement(1) > v2.Value.GetElement(1)? 0xffffffffu : 0,
+							 v1.Value.GetElement(2) > v2.Value.GetElement(2)? 0xffffffffu : 0,
+							 v1.Value.GetElement(3) > v2.Value.GetElement(3)? 0xffffffffu : 0);
 		}
 #endif
 	}
@@ -348,18 +348,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.CompareGreaterThanOrEqual(v1.mValue, v2.mValue).AsUInt32();
+			return Sse.CompareGreaterThanOrEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.CompareGreaterThanOrEqual(v1.mValue, v2.mValue).AsUInt32();
+			return AdvSimd.CompareGreaterThanOrEqual(v1.Value, v2.Value).AsUInt32();
 		}
 #else
 		{
-			return new UVec4(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(2) >= v2.mValue.GetElement(2)? 0xffffffffu : 0,
-							 v1.mValue.GetElement(3) >= v2.mValue.GetElement(3)? 0xffffffffu : 0);
+			return new UVec4(v1.Value.GetElement(0) >= v2.Value.GetElement(0)? 0xffffffffu : 0,
+							 v1.Value.GetElement(1) >= v2.Value.GetElement(1)? 0xffffffffu : 0,
+							 v1.Value.GetElement(2) >= v2.Value.GetElement(2)? 0xffffffffu : 0,
+							 v1.Value.GetElement(3) >= v2.Value.GetElement(3)? 0xffffffffu : 0);
 		}
 #endif
 	}
@@ -371,17 +371,17 @@ public struct Vec4
 #if JPH_USE_FMADD
 #if JPH_USE_AVX2
 		{
-			return Fma.MultiplyAdd(mul1.mValue, mul2.mValue, add.mValue);
+			return Fma.MultiplyAdd(mul1.Value, mul2.Value, add.Value);
 		}
 #elif JPH_USE_NEON
 		{
 			// Port: vfmaq_f32(add, mul1, mul2) is AdvSimd.FusedMultiplyAdd(add, mul1, mul2)
-			return AdvSimd.FusedMultiplyAdd(add.mValue, mul1.mValue, mul2.mValue);
+			return AdvSimd.FusedMultiplyAdd(add.Value, mul1.Value, mul2.Value);
 		}
 #else
 		{
 			// Port: the source falls back to a separate multiply and add here (its JPH_USE_FMADD implies the instruction); a build without the vector instruction fuses per component so that JPH_USE_FMADD always means fused
-			return new Vec4(MathF.FusedMultiplyAdd(mul1.mValue.GetElement(0), mul2.mValue.GetElement(0), add.mValue.GetElement(0)), MathF.FusedMultiplyAdd(mul1.mValue.GetElement(1), mul2.mValue.GetElement(1), add.mValue.GetElement(1)), MathF.FusedMultiplyAdd(mul1.mValue.GetElement(2), mul2.mValue.GetElement(2), add.mValue.GetElement(2)), MathF.FusedMultiplyAdd(mul1.mValue.GetElement(3), mul2.mValue.GetElement(3), add.mValue.GetElement(3)));
+			return new Vec4(MathF.FusedMultiplyAdd(mul1.Value.GetElement(0), mul2.Value.GetElement(0), add.Value.GetElement(0)), MathF.FusedMultiplyAdd(mul1.Value.GetElement(1), mul2.Value.GetElement(1), add.Value.GetElement(1)), MathF.FusedMultiplyAdd(mul1.Value.GetElement(2), mul2.Value.GetElement(2), add.Value.GetElement(2)), MathF.FusedMultiplyAdd(mul1.Value.GetElement(3), mul2.Value.GetElement(3), add.Value.GetElement(3)));
 		}
 #endif
 #else
@@ -397,7 +397,7 @@ public struct Vec4
 	{
 #if JPH_USE_SSE4_1
 		{
-			return Sse41.BlendVariable(notSet.mValue, set.mValue, control.mValue.AsSingle());
+			return Sse41.BlendVariable(notSet.Value, set.Value, control.Value.AsSingle());
 		}
 #elif JPH_USE_SSE
 		{
@@ -406,13 +406,13 @@ public struct Vec4
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.AsInt32(), 31).AsUInt32().AsSingle(), set.mValue, notSet.mValue);
+			return AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.Value.AsInt32(), 31).AsUInt32().AsSingle(), set.Value, notSet.Value);
 		}
 #else
 		{
 			Vec4 result = new Vec4();
 			for (int i = 0; i < 4; i++)
-				result.mValue = result.mValue.WithElement(i, (control.mValue.GetElement(i) & 0x80000000u) != 0 ? set.mValue.GetElement(i) : notSet.mValue.GetElement(i));
+				result.Value = result.Value.WithElement(i, (control.Value.GetElement(i) & 0x80000000u) != 0 ? set.Value.GetElement(i) : notSet.Value.GetElement(i));
 			return result;
 		}
 #endif
@@ -424,11 +424,11 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Or(v1.mValue, v2.mValue);
+			return Sse.Or(v1.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Or(v1.mValue.AsUInt32(), v2.mValue.AsUInt32()).AsSingle();
+			return AdvSimd.Or(v1.Value.AsUInt32(), v2.Value.AsUInt32()).AsSingle();
 		}
 #else
 		{
@@ -443,11 +443,11 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Xor(v1.mValue, v2.mValue);
+			return Sse.Xor(v1.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Xor(v1.mValue.AsUInt32(), v2.mValue.AsUInt32()).AsSingle();
+			return AdvSimd.Xor(v1.Value.AsUInt32(), v2.Value.AsUInt32()).AsSingle();
 		}
 #else
 		{
@@ -462,11 +462,11 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.And(v1.mValue, v2.mValue);
+			return Sse.And(v1.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.And(v1.mValue.AsUInt32(), v2.mValue.AsUInt32()).AsSingle();
+			return AdvSimd.And(v1.Value.AsUInt32(), v2.Value.AsUInt32()).AsSingle();
 		}
 #else
 		{
@@ -535,15 +535,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return mValue.ToScalar();
+			return Value.ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Extract(mValue, 0);
+			return AdvSimd.Extract(Value, 0);
 		}
 #else
 		{
-			return mValue.GetElement(0);
+			return Value.GetElement(0);
 		}
 #endif
 	}
@@ -553,15 +553,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return mValue.GetElement(1);
+			return Value.GetElement(1);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Extract(mValue, 1);
+			return AdvSimd.Extract(Value, 1);
 		}
 #else
 		{
-			return mValue.GetElement(1);
+			return Value.GetElement(1);
 		}
 #endif
 	}
@@ -571,15 +571,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return mValue.GetElement(2);
+			return Value.GetElement(2);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Extract(mValue, 2);
+			return AdvSimd.Extract(Value, 2);
 		}
 #else
 		{
-			return mValue.GetElement(2);
+			return Value.GetElement(2);
 		}
 #endif
 	}
@@ -589,31 +589,31 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return mValue.GetElement(3);
+			return Value.GetElement(3);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Extract(mValue, 3);
+			return AdvSimd.Extract(Value, 3);
 		}
 #else
 		{
-			return mValue.GetElement(3);
+			return Value.GetElement(3);
 		}
 #endif
 	}
 
 	/// <summary>Set individual components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(float x) => mValue = mValue.WithElement(0, x);
+	public void SetX(float x) => Value = Value.WithElement(0, x);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(float y) => mValue = mValue.WithElement(1, y);
+	public void SetY(float y) => Value = Value.WithElement(1, y);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(float z) => mValue = mValue.WithElement(2, z);
+	public void SetZ(float z) => Value = Value.WithElement(2, z);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetW(float w) => mValue = mValue.WithElement(3, w);
+	public void SetW(float w) => Value = Value.WithElement(3, w);
 
 	/// <summary>Set all components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -623,9 +623,9 @@ public struct Vec4
 	public float this[uint coordinate]
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		readonly get { JPH.Assert(coordinate < 4); return mValue.GetElement((int)coordinate); }
+		readonly get { JPH.Assert(coordinate < 4); return Value.GetElement((int)coordinate); }
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		set { JPH.Assert(coordinate < 4); mValue = mValue.WithElement((int)coordinate, value); }
+		set { JPH.Assert(coordinate < 4); Value = Value.WithElement((int)coordinate, value); }
 	}
 
 	/// <summary>Comparison</summary>
@@ -657,20 +657,20 @@ public struct Vec4
 	{
 #if JPH_USE_AVX512
 		{
-			return float.IsNaN(mValue.GetElement(0)) || float.IsNaN(mValue.GetElement(1)) || float.IsNaN(mValue.GetElement(2)) || float.IsNaN(mValue.GetElement(3));
+			return float.IsNaN(Value.GetElement(0)) || float.IsNaN(Value.GetElement(1)) || float.IsNaN(Value.GetElement(2)) || float.IsNaN(Value.GetElement(3));
 		}
 #elif JPH_USE_SSE
 		{
-			return Sse.MoveMask(Sse.CompareUnordered(mValue, mValue)) != 0;
+			return Sse.MoveMask(Sse.CompareUnordered(Value, Value)) != 0;
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint> isEqual = AdvSimd.CompareEqual(mValue, mValue).AsUInt32(); // If a number is not equal to itself it's a NaN
+			Vector128<uint> isEqual = AdvSimd.CompareEqual(Value, Value).AsUInt32(); // If a number is not equal to itself it's a NaN
 			return AdvSimd.Arm64.AddAcross(AdvSimd.ShiftRightLogical(isEqual, 31)).ToScalar() != 4;
 		}
 #else
 		{
-			return float.IsNaN(mValue.GetElement(0)) || float.IsNaN(mValue.GetElement(1)) || float.IsNaN(mValue.GetElement(2)) || float.IsNaN(mValue.GetElement(3));
+			return float.IsNaN(Value.GetElement(0)) || float.IsNaN(Value.GetElement(1)) || float.IsNaN(Value.GetElement(2)) || float.IsNaN(Value.GetElement(3));
 		}
 #endif
 	}
@@ -681,18 +681,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Multiply(lhs.mValue, v2.mValue);
+			return Sse.Multiply(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Multiply(lhs.mValue, v2.mValue);
+			return AdvSimd.Multiply(lhs.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) * v2.mValue.GetElement(0),
-							lhs.mValue.GetElement(1) * v2.mValue.GetElement(1),
-							lhs.mValue.GetElement(2) * v2.mValue.GetElement(2),
-							lhs.mValue.GetElement(3) * v2.mValue.GetElement(3));
+			return new Vec4(lhs.Value.GetElement(0) * v2.Value.GetElement(0),
+							lhs.Value.GetElement(1) * v2.Value.GetElement(1),
+							lhs.Value.GetElement(2) * v2.Value.GetElement(2),
+							lhs.Value.GetElement(3) * v2.Value.GetElement(3));
 		}
 #endif
 	}
@@ -703,15 +703,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Multiply(lhs.mValue, Vector128.Create(v2));
+			return Sse.Multiply(lhs.Value, Vector128.Create(v2));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.MultiplyByScalar(lhs.mValue, Vector64.CreateScalarUnsafe(v2));
+			return AdvSimd.MultiplyByScalar(lhs.Value, Vector64.CreateScalarUnsafe(v2));
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) * v2, lhs.mValue.GetElement(1) * v2, lhs.mValue.GetElement(2) * v2, lhs.mValue.GetElement(3) * v2);
+			return new Vec4(lhs.Value.GetElement(0) * v2, lhs.Value.GetElement(1) * v2, lhs.Value.GetElement(2) * v2, lhs.Value.GetElement(3) * v2);
 		}
 #endif
 	}
@@ -722,18 +722,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Multiply(Vector128.Create(v1), v2.mValue);
+			return Sse.Multiply(Vector128.Create(v1), v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.MultiplyByScalar(v2.mValue, Vector64.CreateScalarUnsafe(v1));
+			return AdvSimd.MultiplyByScalar(v2.Value, Vector64.CreateScalarUnsafe(v1));
 		}
 #else
 		{
-			return new Vec4(v1 * v2.mValue.GetElement(0),
-							v1 * v2.mValue.GetElement(1),
-							v1 * v2.mValue.GetElement(2),
-							v1 * v2.mValue.GetElement(3));
+			return new Vec4(v1 * v2.Value.GetElement(0),
+							v1 * v2.Value.GetElement(1),
+							v1 * v2.Value.GetElement(2),
+							v1 * v2.Value.GetElement(3));
 		}
 #endif
 	}
@@ -744,15 +744,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Divide(lhs.mValue, Vector128.Create(v2));
+			return Sse.Divide(lhs.Value, Vector128.Create(v2));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.Divide(lhs.mValue, AdvSimd.DuplicateToVector128(v2));
+			return AdvSimd.Arm64.Divide(lhs.Value, AdvSimd.DuplicateToVector128(v2));
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) / v2, lhs.mValue.GetElement(1) / v2, lhs.mValue.GetElement(2) / v2, lhs.mValue.GetElement(3) / v2);
+			return new Vec4(lhs.Value.GetElement(0) / v2, lhs.Value.GetElement(1) / v2, lhs.Value.GetElement(2) / v2, lhs.Value.GetElement(3) / v2);
 		}
 #endif
 	}
@@ -772,18 +772,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Add(lhs.mValue, v2.mValue);
+			return Sse.Add(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Add(lhs.mValue, v2.mValue);
+			return AdvSimd.Add(lhs.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) + v2.mValue.GetElement(0),
-							lhs.mValue.GetElement(1) + v2.mValue.GetElement(1),
-							lhs.mValue.GetElement(2) + v2.mValue.GetElement(2),
-							lhs.mValue.GetElement(3) + v2.mValue.GetElement(3));
+			return new Vec4(lhs.Value.GetElement(0) + v2.Value.GetElement(0),
+							lhs.Value.GetElement(1) + v2.Value.GetElement(1),
+							lhs.Value.GetElement(2) + v2.Value.GetElement(2),
+							lhs.Value.GetElement(3) + v2.Value.GetElement(3));
 		}
 #endif
 	}
@@ -797,17 +797,17 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Subtract(Vector128<float>.Zero, lhs.mValue);
+			return Sse.Subtract(Vector128<float>.Zero, lhs.Value);
 		}
 #elif JPH_USE_NEON
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
-				return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0f), lhs.mValue);
+				return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0f), lhs.Value);
 			}
 #else
 			{
-				return AdvSimd.Negate(lhs.mValue);
+				return AdvSimd.Negate(lhs.Value);
 			}
 #endif
 		}
@@ -815,11 +815,11 @@ public struct Vec4
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
-				return new Vec4(0.0f - lhs.mValue.GetElement(0), 0.0f - lhs.mValue.GetElement(1), 0.0f - lhs.mValue.GetElement(2), 0.0f - lhs.mValue.GetElement(3));
+				return new Vec4(0.0f - lhs.Value.GetElement(0), 0.0f - lhs.Value.GetElement(1), 0.0f - lhs.Value.GetElement(2), 0.0f - lhs.Value.GetElement(3));
 			}
 #else
 			{
-				return new Vec4(-lhs.mValue.GetElement(0), -lhs.mValue.GetElement(1), -lhs.mValue.GetElement(2), -lhs.mValue.GetElement(3));
+				return new Vec4(-lhs.Value.GetElement(0), -lhs.Value.GetElement(1), -lhs.Value.GetElement(2), -lhs.Value.GetElement(3));
 			}
 #endif
 		}
@@ -832,18 +832,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Subtract(lhs.mValue, v2.mValue);
+			return Sse.Subtract(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Subtract(lhs.mValue, v2.mValue);
+			return AdvSimd.Subtract(lhs.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) - v2.mValue.GetElement(0),
-							lhs.mValue.GetElement(1) - v2.mValue.GetElement(1),
-							lhs.mValue.GetElement(2) - v2.mValue.GetElement(2),
-							lhs.mValue.GetElement(3) - v2.mValue.GetElement(3));
+			return new Vec4(lhs.Value.GetElement(0) - v2.Value.GetElement(0),
+							lhs.Value.GetElement(1) - v2.Value.GetElement(1),
+							lhs.Value.GetElement(2) - v2.Value.GetElement(2),
+							lhs.Value.GetElement(3) - v2.Value.GetElement(3));
 		}
 #endif
 	}
@@ -857,18 +857,18 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Divide(lhs.mValue, v2.mValue);
+			return Sse.Divide(lhs.Value, v2.Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.Divide(lhs.mValue, v2.mValue);
+			return AdvSimd.Arm64.Divide(lhs.Value, v2.Value);
 		}
 #else
 		{
-			return new Vec4(lhs.mValue.GetElement(0) / v2.mValue.GetElement(0),
-							lhs.mValue.GetElement(1) / v2.mValue.GetElement(1),
-							lhs.mValue.GetElement(2) / v2.mValue.GetElement(2),
-							lhs.mValue.GetElement(3) / v2.mValue.GetElement(3));
+			return new Vec4(lhs.Value.GetElement(0) / v2.Value.GetElement(0),
+							lhs.Value.GetElement(1) / v2.Value.GetElement(1),
+							lhs.Value.GetElement(2) / v2.Value.GetElement(2),
+							lhs.Value.GetElement(3) / v2.Value.GetElement(3));
 		}
 #endif
 	}
@@ -884,15 +884,15 @@ public struct Vec4
 
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((SwizzleW << 6) | (SwizzleZ << 4) | (SwizzleY << 2) | SwizzleX));
+			return Sse.Shuffle(Value, Value, (byte)((SwizzleW << 6) | (SwizzleZ << 4) | (SwizzleY << 2) | SwizzleX));
 		}
 #elif JPH_USE_NEON
 		{
-			return new Vec4(Vector128.Shuffle(mValue, Vector128.Create((int)SwizzleX, (int)SwizzleY, (int)SwizzleZ, (int)SwizzleW)));
+			return new Vec4(Vector128.Shuffle(Value, Vector128.Create((int)SwizzleX, (int)SwizzleY, (int)SwizzleZ, (int)SwizzleW)));
 		}
 #else
 		{
-			return new Vec4(mValue.GetElement((int)SwizzleX), mValue.GetElement((int)SwizzleY), mValue.GetElement((int)SwizzleZ), mValue.GetElement((int)SwizzleW));
+			return new Vec4(Value.GetElement((int)SwizzleX), Value.GetElement((int)SwizzleY), Value.GetElement((int)SwizzleZ), Value.GetElement((int)SwizzleW));
 		}
 #endif
 	}
@@ -903,15 +903,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
+			return Sse.Shuffle(Value, Value, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 0);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 0);
 		}
 #else
 		{
-			return new Vec4(mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0));
+			return new Vec4(Value.GetElement(0), Value.GetElement(0), Value.GetElement(0), Value.GetElement(0));
 		}
 #endif
 	}
@@ -922,15 +922,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
+			return Sse.Shuffle(Value, Value, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 1);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 1);
 		}
 #else
 		{
-			return new Vec4(mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1));
+			return new Vec4(Value.GetElement(1), Value.GetElement(1), Value.GetElement(1), Value.GetElement(1));
 		}
 #endif
 	}
@@ -941,15 +941,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
+			return Sse.Shuffle(Value, Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 2);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 2);
 		}
 #else
 		{
-			return new Vec4(mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2));
+			return new Vec4(Value.GetElement(2), Value.GetElement(2), Value.GetElement(2), Value.GetElement(2));
 		}
 #endif
 	}
@@ -960,15 +960,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
+			return Sse.Shuffle(Value, Value, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 3);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 3);
 		}
 #else
 		{
-			return new Vec4(mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3));
+			return new Vec4(Value.GetElement(3), Value.GetElement(3), Value.GetElement(3), Value.GetElement(3));
 		}
 #endif
 	}
@@ -979,15 +979,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
+			return Sse.Shuffle(Value, Value, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 0);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 0);
 		}
 #else
 		{
-			return new Vec3(mValue.GetElement(0), mValue.GetElement(0), mValue.GetElement(0));
+			return new Vec3(Value.GetElement(0), Value.GetElement(0), Value.GetElement(0));
 		}
 #endif
 	}
@@ -998,15 +998,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
+			return Sse.Shuffle(Value, Value, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 1);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 1);
 		}
 #else
 		{
-			return new Vec3(mValue.GetElement(1), mValue.GetElement(1), mValue.GetElement(1));
+			return new Vec3(Value.GetElement(1), Value.GetElement(1), Value.GetElement(1));
 		}
 #endif
 	}
@@ -1017,15 +1017,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
+			return Sse.Shuffle(Value, Value, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 2);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 2);
 		}
 #else
 		{
-			return new Vec3(mValue.GetElement(2), mValue.GetElement(2), mValue.GetElement(2));
+			return new Vec3(Value.GetElement(2), Value.GetElement(2), Value.GetElement(2));
 		}
 #endif
 	}
@@ -1036,15 +1036,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Shuffle(mValue, mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
+			return Sse.Shuffle(Value, Value, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.DuplicateSelectedScalarToVector128(mValue, 3);
+			return AdvSimd.DuplicateSelectedScalarToVector128(Value, 3);
 		}
 #else
 		{
-			return new Vec3(mValue.GetElement(3), mValue.GetElement(3), mValue.GetElement(3));
+			return new Vec3(Value.GetElement(3), Value.GetElement(3), Value.GetElement(3));
 		}
 #endif
 	}
@@ -1079,26 +1079,26 @@ public struct Vec4
 	{
 #if JPH_USE_AVX512
 		{
-			return Avx512DQ.VL.Range(mValue, mValue, 0b1000);
+			return Avx512DQ.VL.Range(Value, Value, 0b1000);
 		}
 #elif JPH_USE_SSE
 		{
-			return Sse.Max(Sse.Subtract(Vector128<float>.Zero, mValue), mValue);
+			return Sse.Max(Sse.Subtract(Vector128<float>.Zero, Value), Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Abs(mValue);
+			return AdvSimd.Abs(Value);
 		}
 #else
 		{
-			return new Vec4(Math.Abs(mValue.GetElement(0)), Math.Abs(mValue.GetElement(1)), Math.Abs(mValue.GetElement(2)), Math.Abs(mValue.GetElement(3)));
+			return new Vec4(Math.Abs(Value.GetElement(0)), Math.Abs(Value.GetElement(1)), Math.Abs(Value.GetElement(2)), Math.Abs(Value.GetElement(3)));
 		}
 #endif
 	}
 
 	/// <summary>Reciprocal vector (1 / value) for each of the components</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 Reciprocal() => One() / mValue;
+	public readonly Vec4 Reciprocal() => One() / Value;
 
 	/// <summary>Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1146,18 +1146,18 @@ public struct Vec4
 		Unsafe.SkipInit(out v);
 #if JPH_USE_SSE
 		{
-			mValue.StoreUnsafe(ref Unsafe.As<Float4, float>(ref v));
+			Value.StoreUnsafe(ref Unsafe.As<Float4, float>(ref v));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue.StoreUnsafe(ref Unsafe.As<Float4, float>(ref v));
+			Value.StoreUnsafe(ref Unsafe.As<Float4, float>(ref v));
 		}
 #else
 		{
-			v.x = mValue.GetElement(0);
-			v.y = mValue.GetElement(1);
-			v.z = mValue.GetElement(2);
-			v.w = mValue.GetElement(3);
+			v.x = Value.GetElement(0);
+			v.y = Value.GetElement(1);
+			v.z = Value.GetElement(2);
+			v.w = Value.GetElement(3);
 		}
 #endif
 	}
@@ -1168,15 +1168,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse2.ConvertToVector128Int32WithTruncation(mValue).AsUInt32();
+			return Sse2.ConvertToVector128Int32WithTruncation(Value).AsUInt32();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.ConvertToUInt32RoundToZero(mValue);
+			return AdvSimd.ConvertToUInt32RoundToZero(Value);
 		}
 #else
 		{
-			return new UVec4((uint)mValue.GetElement(0), (uint)mValue.GetElement(1), (uint)mValue.GetElement(2), (uint)mValue.GetElement(3));
+			return new UVec4((uint)Value.GetElement(0), (uint)Value.GetElement(1), (uint)Value.GetElement(2), (uint)Value.GetElement(3));
 		}
 #endif
 	}
@@ -1187,15 +1187,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return new UVec4(mValue.AsUInt32());
+			return new UVec4(Value.AsUInt32());
 		}
 #elif JPH_USE_NEON
 		{
-			return mValue.AsUInt32();
+			return Value.AsUInt32();
 		}
 #else
 		{
-			return new UVec4(mValue.AsUInt32());
+			return new UVec4(Value.AsUInt32());
 		}
 #endif
 	}
@@ -1206,16 +1206,16 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.MoveMask(mValue);
+			return Sse.MoveMask(Value);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<int> shift = Vector128.Create(0, 1, 2, 3);
-			return (int)AdvSimd.Arm64.AddAcross(AdvSimd.ShiftLogical(AdvSimd.ShiftRightLogical(mValue.AsUInt32(), 31), shift)).ToScalar();
+			return (int)AdvSimd.Arm64.AddAcross(AdvSimd.ShiftLogical(AdvSimd.ShiftRightLogical(Value.AsUInt32(), 31), shift)).ToScalar();
 		}
 #else
 		{
-			return (float.IsNegative(mValue.GetElement(0))? 1 : 0) | (float.IsNegative(mValue.GetElement(1))? 2 : 0) | (float.IsNegative(mValue.GetElement(2))? 4 : 0) | (float.IsNegative(mValue.GetElement(3))? 8 : 0);
+			return (float.IsNegative(Value.GetElement(0))? 1 : 0) | (float.IsNegative(Value.GetElement(1))? 2 : 0) | (float.IsNegative(Value.GetElement(2))? 4 : 0) | (float.IsNegative(Value.GetElement(3))? 8 : 0);
 		}
 #endif
 	}
@@ -1226,11 +1226,11 @@ public struct Vec4
 	{
 #if JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.MinAcross(mValue).ToScalar();
+			return AdvSimd.Arm64.MinAcross(Value).ToScalar();
 		}
 #else
 		{
-			Vec4 v = Min(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
+			Vec4 v = Min(Value, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
 			v = Min(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
@@ -1243,11 +1243,11 @@ public struct Vec4
 	{
 #if JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.MaxAcross(mValue).ToScalar();
+			return AdvSimd.Arm64.MaxAcross(Value).ToScalar();
 		}
 #else
 		{
-			Vec4 v = Max(mValue, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
+			Vec4 v = Max(Value, Swizzle(SWIZZLE_Y, SWIZZLE_UNUSED, SWIZZLE_W, SWIZZLE_UNUSED));
 			v = Max(v, v.Swizzle(SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED, SWIZZLE_UNUSED));
 			return v.GetX();
 		}
@@ -1260,21 +1260,21 @@ public struct Vec4
 	{
 #if JPH_USE_SSE4_1
 		{
-			Vector128<float> shuf = Sse3.MoveHighAndDuplicate(mValue); // [y, y, w, w]
-			Vector128<float> sums = Sse.Add(mValue, shuf); // [x + y, y + y, z + w, w + w]
+			Vector128<float> shuf = Sse3.MoveHighAndDuplicate(Value); // [y, y, w, w]
+			Vector128<float> sums = Sse.Add(Value, shuf); // [x + y, y + y, z + w, w + w]
 			shuf = Sse.MoveHighToLow(sums, sums); // [z + w, w + w, z + w, w + w]
 			sums = Sse.Add(sums, shuf); // [(x + y) + (z + w), ...]
 			return sums.ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(mValue, mValue); // [x + y, z + w, x + y, z + w]
+			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(Value, Value); // [x + y, z + w, x + y, z + w]
 			return AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar();
 		}
 #else
 		{
 			// Brackets placed so that the order is consistent with the vectorized version
-			return (mValue.GetElement(0) + mValue.GetElement(1)) + (mValue.GetElement(2) + mValue.GetElement(3));
+			return (Value.GetElement(0) + Value.GetElement(1)) + (Value.GetElement(2) + Value.GetElement(3));
 		}
 #endif
 	}
@@ -1285,15 +1285,15 @@ public struct Vec4
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.Sqrt(mValue);
+			return Sse.Sqrt(Value);
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.Sqrt(mValue);
+			return AdvSimd.Arm64.Sqrt(Value);
 		}
 #else
 		{
-			return new Vec4(JPH.Sqrt(mValue.GetElement(0)), JPH.Sqrt(mValue.GetElement(1)), JPH.Sqrt(mValue.GetElement(2)), JPH.Sqrt(mValue.GetElement(3)));
+			return new Vec4(JPH.Sqrt(Value.GetElement(0)), JPH.Sqrt(Value.GetElement(1)), JPH.Sqrt(Value.GetElement(2)), JPH.Sqrt(Value.GetElement(3)));
 		}
 #endif
 	}
@@ -1305,26 +1305,26 @@ public struct Vec4
 #if JPH_USE_AVX512
 		{
 			Vector128<float> one = Vector128.Create(1.0f);
-			return Sse.Or(Avx512F.VL.Fixup(mValue, mValue, Vector128.Create(unchecked((int)0xA9A90100)), 0), one);
+			return Sse.Or(Avx512F.VL.Fixup(Value, Value, Vector128.Create(unchecked((int)0xA9A90100)), 0), one);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<float> minusOne = Vector128.Create(-1.0f);
 			Vector128<float> one = Vector128.Create(1.0f);
-			return Sse.Or(Sse.And(mValue, minusOne), one);
+			return Sse.Or(Sse.And(Value, minusOne), one);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<float> minusOne = AdvSimd.DuplicateToVector128(-1.0f);
 			Vector128<float> one = AdvSimd.DuplicateToVector128(1.0f);
-			return AdvSimd.Or(AdvSimd.And(mValue.AsUInt32(), minusOne.AsUInt32()), one.AsUInt32()).AsSingle();
+			return AdvSimd.Or(AdvSimd.And(Value.AsUInt32(), minusOne.AsUInt32()), one.AsUInt32()).AsSingle();
 		}
 #else
 		{
-			return new Vec4(float.IsNegative(mValue.GetElement(0))? -1.0f : 1.0f,
-							float.IsNegative(mValue.GetElement(1))? -1.0f : 1.0f,
-							float.IsNegative(mValue.GetElement(2))? -1.0f : 1.0f,
-							float.IsNegative(mValue.GetElement(3))? -1.0f : 1.0f);
+			return new Vec4(float.IsNegative(Value.GetElement(0))? -1.0f : 1.0f,
+							float.IsNegative(Value.GetElement(1))? -1.0f : 1.0f,
+							float.IsNegative(Value.GetElement(2))? -1.0f : 1.0f,
+							float.IsNegative(Value.GetElement(3))? -1.0f : 1.0f);
 		}
 #endif
 	}
@@ -1644,13 +1644,13 @@ public struct Vec4
 	/// <summary>To String</summary>
 	public static TextWriter WriteToStream(TextWriter stream, in Vec4 v)
 	{
-		stream.Write(v.mValue.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
 		stream.Write(", ");
-		stream.Write(v.mValue.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
 		stream.Write(", ");
-		stream.Write(v.mValue.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
 		stream.Write(", ");
-		stream.Write(v.mValue.GetElement(3).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(v.Value.GetElement(3).ToString("R", CultureInfo.InvariantCulture));
 		return stream;
 	}
 
@@ -1662,5 +1662,5 @@ public struct Vec4
 	}
 
 	// union { Type mValue; float mF32[4]; }: mF32[i] is mValue.GetElement(i)
-	public Vector128<float> mValue;
+	public Vector128<float> Value;
 }

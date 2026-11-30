@@ -6,9 +6,9 @@ public unsafe class StridedPtrTests
 {
 	private struct Vertex
 	{
-		public float mPosition;
-		public float mInvMass;
-		public int mIndex;
+		public float Position;
+		public float InvMass;
+		public int Index;
 	}
 
 	[Fact]
@@ -27,10 +27,10 @@ public unsafe class StridedPtrTests
 	{
 		Vertex* v = stackalloc Vertex[3];
 		for (int i = 0; i < 3; ++i)
-			v[i] = new Vertex { mPosition = i, mInvMass = i * 10, mIndex = i * 100 };
+			v[i] = new Vertex { Position = i, InvMass = i * 10, Index = i * 100 };
 
-		var pos = new StridedPtr<float>(&v[0].mPosition, sizeof(Vertex));
-		var mass = new StridedPtr<float>(&v[0].mInvMass, sizeof(Vertex));
+		var pos = new StridedPtr<float>(&v[0].Position, sizeof(Vertex));
+		var mass = new StridedPtr<float>(&v[0].InvMass, sizeof(Vertex));
 		Xunit.Assert.Equal(12, pos.GetStride());
 
 		++pos;
@@ -61,12 +61,12 @@ public unsafe class StridedPtrTests
 	public void WritesGoThroughToTheOwner()
 	{
 		Vertex* v = stackalloc Vertex[2];
-		var idx = new StridedPtr<int>(&v[0].mIndex, sizeof(Vertex));
+		var idx = new StridedPtr<int>(&v[0].Index, sizeof(Vertex));
 		idx.Value = 5;
 		(idx + 1).Value = 6;
 		idx[1] += 1;
-		Xunit.Assert.Equal(5, v[0].mIndex);
-		Xunit.Assert.Equal(7, v[1].mIndex);
+		Xunit.Assert.Equal(5, v[0].Index);
+		Xunit.Assert.Equal(7, v[1].Index);
 	}
 
 	[Fact]

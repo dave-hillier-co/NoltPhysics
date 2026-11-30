@@ -205,7 +205,7 @@ public class ConvexHullShapeTests
 			{
 				RayCastResult hit = new();
 				CHECK(hull.CastRay(new RayCast(xz + new Vec3(0, y, 0), new Vec3(0, -2.0f * y, 0)), new SubShapeIDCreator(), ref hit));
-				CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
+				CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
 			}
 
 		// Miss because the ray is outside of the polygon
@@ -236,7 +236,7 @@ public class ConvexHullShapeTests
 		foreach (ConvexHullShape hull in new ConvexHullShape[] { CreateBoxHull(halfExtent, 0.0f), CreateSphereHull(2.0f) })
 		{
 			Shape.Stats stats = hull.GetStats();
-			CHECK(stats.mSizeBytes > (nuint)Unsafe.SizeOf<ConvexHullShape>());
+			CHECK(stats.SizeBytes > (nuint)Unsafe.SizeOf<ConvexHullShape>());
 
 			foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			{
@@ -272,7 +272,7 @@ public class ConvexHullShapeTests
 				}
 
 				// Check that we got all triangles
-				CHECK(totalTriangles == stats.mNumTriangles);
+				CHECK(totalTriangles == stats.NumTriangles);
 
 				// Compare the area against the box area
 				if (hull.GetNumPoints() == 8)
@@ -299,7 +299,7 @@ public class ConvexHullShapeTests
 				points.Add(new Vec3(Sin(angle), 0, Cos(angle)));
 			}
 			ConvexHullShapeSettings settings = new(points);
-			settings.mHullTolerance = 0; // Ensure we get all points
+			settings.HullTolerance = 0; // Ensure we get all points
 			Result<Shape> result = settings.Create();
 			CHECK(result.IsValid());
 			ConvexHullShape hull = (ConvexHullShape)result.Get();
@@ -308,7 +308,7 @@ public class ConvexHullShapeTests
 			Shape.Stats stats = hull.GetStats();
 			int trianglesPerFace = numPoints - 2;
 			int numTriangles = 2 * trianglesPerFace;
-			CHECK(stats.mNumTriangles == numTriangles);
+			CHECK(stats.NumTriangles == numTriangles);
 			CHECK(hull.GetNumFaces() == 2);
 			CHECK(hull.GetNumPoints() == numPoints);
 			for (uint i = 0; i < hull.GetNumFaces(); ++i)
@@ -367,7 +367,7 @@ public class ConvexHullShapeTests
 		CHECK(restored.GetConvexRadius() == hull.GetConvexRadius());
 		CHECK(restored.GetVolume() == hull.GetVolume());
 		CHECK(restored.GetInnerRadius() == hull.GetInnerRadius());
-		CHECK(restored.GetMassProperties().mInertia == hull.GetMassProperties().mInertia);
+		CHECK(restored.GetMassProperties().Inertia == hull.GetMassProperties().Inertia);
 		CHECK(restored.GetPlanes().Count == hull.GetPlanes().Count);
 		CHECK(restored.GetNumPoints() == hull.GetNumPoints());
 		for (uint p = 0; p < hull.GetNumPoints(); ++p)

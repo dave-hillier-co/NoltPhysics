@@ -296,7 +296,7 @@ public class BodyInterface
 	{
 		AllHitCollisionCollector<BodyID, CollisionCollectorTraitsCollideShape> collector = new();
 		_broadPhase.CollideAABox(box, collector, broadPhaseLayerFilter, objectLayerFilter);
-		ActivateBodies(CollectionsMarshal.AsSpan(collector.mHits));
+		ActivateBodies(CollectionsMarshal.AsSpan(collector.Hits));
 	}
 
 	public void DeactivateBody(in BodyID bodyID)

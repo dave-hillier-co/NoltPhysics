@@ -15,16 +15,16 @@ public class CharacterVirtualTests
 		public void Create()
 		{
 			// Create capsule
-			Shape capsule = new CapsuleShape(0.5f * mHeightStanding, mRadiusStanding);
-			mCharacterSettings.mShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * mHeightStanding + mRadiusStanding, 0), Quat.Identity(), capsule).Create().Get();
+			Shape capsule = new CapsuleShape(0.5f * HeightStanding, RadiusStanding);
+			CharacterSettings.Shape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * HeightStanding + RadiusStanding, 0), Quat.Identity(), capsule).Create().Get();
 
 			// Configure supporting volume
-			mCharacterSettings.mSupportingVolume = new Plane(Vec3.AxisY(), -mHeightStanding); // Accept contacts that touch the lower sphere of the capsule
+			CharacterSettings.SupportingVolume = new Plane(Vec3.AxisY(), -HeightStanding); // Accept contacts that touch the lower sphere of the capsule
 
 			// Create character
-			mCharacter = new CharacterVirtual(mCharacterSettings, mInitialPosition, Quat.Identity(), 0, _context.GetSystem());
+			mCharacter = new CharacterVirtual(CharacterSettings, InitialPosition, Quat.Identity(), 0, _context.GetSystem());
 			mCharacter.SetListener(this);
-			mCharacter.SetCharacterVsCharacterCollision(mCharacterVsCharacter);
+			mCharacter.SetCharacterVsCharacterCollision(CharacterVsCharacter);
 		}
 
 		// Step the character and the world
@@ -44,8 +44,8 @@ public class CharacterVirtualTests
 				newVelocity = groundVelocity;
 
 				// Jump
-				newVelocity += new Vec3(0, mJumpSpeed, 0);
-				mJumpSpeed = 0.0f;
+				newVelocity += new Vec3(0, JumpSpeed, 0);
+				JumpSpeed = 0.0f;
 			}
 			else
 				newVelocity = currentVerticalVelocity;
@@ -56,7 +56,7 @@ public class CharacterVirtualTests
 			newVelocity += system.GetGravity() * deltaTime;
 
 			// Player input
-			newVelocity += mHorizontalSpeed;
+			newVelocity += HorizontalSpeed;
 
 			// Update character velocity
 			mCharacter.SetLinearVelocity(newVelocity);
@@ -67,7 +67,7 @@ public class CharacterVirtualTests
 			TempAllocatorMalloc allocator = new();
 			mCharacter.ExtendedUpdate(deltaTime,
 				system.GetGravity(),
-				mUpdateSettings,
+				UpdateSettings,
 				system.GetDefaultBroadPhaseLayerFilter(Layers.MOVING),
 				system.GetDefaultLayerFilter(Layers.MOVING),
 				new(),
@@ -75,7 +75,7 @@ public class CharacterVirtualTests
 				allocator);
 
 			// Calculate effective velocity in this step
-			mEffectiveVelocity = (GetPosition() - startPos) / deltaTime;
+			EffectiveVelocity = (GetPosition() - startPos) / deltaTime;
 		}
 
 		// Simulate a longer period of time
@@ -99,49 +99,49 @@ public class CharacterVirtualTests
 		public RVec3 GetPosition() => mCharacter.GetPosition();
 
 		// Configuration
-		public RVec3 mInitialPosition = RVec3.Zero();
-		public float mHeightStanding = 1.35f;
-		public float mRadiusStanding = 0.3f;
-		public CharacterVirtualSettings mCharacterSettings = new();
-		public CharacterVirtual.ExtendedUpdateSettings mUpdateSettings = new();
+		public RVec3 InitialPosition = RVec3.Zero();
+		public float HeightStanding = 1.35f;
+		public float RadiusStanding = 0.3f;
+		public CharacterVirtualSettings CharacterSettings = new();
+		public CharacterVirtual.ExtendedUpdateSettings UpdateSettings = new();
 
 		// Character movement settings (update to control the movement of the character)
-		public Vec3 mHorizontalSpeed = Vec3.Zero();
-		public float mJumpSpeed = 0.0f; // Character will jump when not 0, will auto reset
+		public Vec3 HorizontalSpeed = Vec3.Zero();
+		public float JumpSpeed = 0.0f; // Character will jump when not 0, will auto reset
 
 		// The character
 		public CharacterVirtual mCharacter;
 
 		// Character vs character
-		public CharacterVsCharacterCollisionSimple mCharacterVsCharacter = new();
+		public CharacterVsCharacterCollisionSimple CharacterVsCharacter = new();
 
 		// Calculated effective velocity after a step
-		public Vec3 mEffectiveVelocity = Vec3.Zero();
+		public Vec3 EffectiveVelocity = Vec3.Zero();
 
 		// Log of contact events
-		public LoggingCharacterContactListener mContactLog = new();
+		public LoggingCharacterContactListener ContactLog = new();
 
 		// CharacterContactListener callback
-		public override bool OnContactValidate(CharacterVirtual character, in CharacterContact contact) => mContactLog.OnContactValidate(character, contact);
+		public override bool OnContactValidate(CharacterVirtual character, in CharacterContact contact) => ContactLog.OnContactValidate(character, contact);
 
-		public override bool OnCharacterContactValidate(CharacterVirtual character, in CharacterContact contact) => mContactLog.OnCharacterContactValidate(character, contact);
+		public override bool OnCharacterContactValidate(CharacterVirtual character, in CharacterContact contact) => ContactLog.OnCharacterContactValidate(character, contact);
 
-		public override void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mContactLog.OnContactAdded(character, contact, ref settings);
+		public override void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => ContactLog.OnContactAdded(character, contact, ref settings);
 
-		public override void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mContactLog.OnContactPersisted(character, contact, ref settings);
+		public override void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => ContactLog.OnContactPersisted(character, contact, ref settings);
 
-		public override void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2) => mContactLog.OnContactRemoved(character, bodyID2, subShapeID2);
+		public override void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2) => ContactLog.OnContactRemoved(character, bodyID2, subShapeID2);
 
-		public override void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mContactLog.OnCharacterContactAdded(character, contact, ref settings);
+		public override void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => ContactLog.OnCharacterContactAdded(character, contact, ref settings);
 
-		public override void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mContactLog.OnCharacterContactPersisted(character, contact, ref settings);
+		public override void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => ContactLog.OnCharacterContactPersisted(character, contact, ref settings);
 
-		public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => mContactLog.OnCharacterContactRemoved(character, otherCharacterID, subShapeID2);
+		public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => ContactLog.OnCharacterContactRemoved(character, otherCharacterID, subShapeID2);
 
 		public override void OnContactSolve(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2, RVec3Arg contactPosition, Vec3 contactNormal, Vec3 contactVelocity, PhysicsMaterial contactMaterial, Vec3 characterVelocity, ref Vec3 newCharacterVelocity)
 		{
 			// Don't allow sliding if the character doesn't want to move
-			if (mHorizontalSpeed.IsNearZero() && contactVelocity.IsNearZero() && !character.IsSlopeTooSteep(contactNormal))
+			if (HorizontalSpeed.IsNearZero() && contactVelocity.IsNearZero() && !character.IsSlopeTooSteep(contactNormal))
 				newCharacterVelocity = Vec3.Zero();
 		}
 
@@ -157,7 +157,7 @@ public class CharacterVirtualTests
 
 		// Create character
 		Character character = new(c);
-		character.mInitialPosition = new RVec3(0, 2, 0);
+		character.InitialPosition = new RVec3(0, 2, 0);
 		character.Create();
 
 		// After 1 step we should still be in air
@@ -168,21 +168,21 @@ public class CharacterVirtualTests
 		character.Simulate(1.0f);
 		CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
 		CHECK_APPROX_EQUAL(character.GetPosition(), RVec3.Zero());
-		CHECK_APPROX_EQUAL(character.mEffectiveVelocity, Vec3.Zero());
+		CHECK_APPROX_EQUAL(character.EffectiveVelocity, Vec3.Zero());
 
 		// Jump
-		character.mJumpSpeed = 1.0f;
+		character.JumpSpeed = 1.0f;
 		character.Step();
 		Vec3 velocity = new(0, 1.0f + c.GetDeltaTime() * c.GetSystem().GetGravity().GetY(), 0);
 		CHECK_APPROX_EQUAL(character.GetPosition(), (velocity * c.GetDeltaTime()));
-		CHECK_APPROX_EQUAL(character.mEffectiveVelocity, velocity);
+		CHECK_APPROX_EQUAL(character.EffectiveVelocity, velocity);
 		CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.InAir);
 
 		// After some time we should be on the floor again
 		character.Simulate(1.0f);
 		CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
 		CHECK_APPROX_EQUAL(character.GetPosition(), RVec3.Zero());
-		CHECK_APPROX_EQUAL(character.mEffectiveVelocity, Vec3.Zero());
+		CHECK_APPROX_EQUAL(character.EffectiveVelocity, Vec3.Zero());
 	}
 
 	[Fact]
@@ -201,12 +201,12 @@ public class CharacterVirtualTests
 
 			// Create character so that it is touching the slope
 			Character character = new(c);
-			float radiusAndPadding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
-			character.mInitialPosition = new RVec3(0, (radiusAndPadding + floorHalfHeight) / Cos(slopeAngle) - radiusAndPadding, 0);
+			float radiusAndPadding = character.RadiusStanding + character.CharacterSettings.CharacterPadding;
+			character.InitialPosition = new RVec3(0, (radiusAndPadding + floorHalfHeight) / Cos(slopeAngle) - radiusAndPadding, 0);
 			character.Create();
 
 			// Determine if the slope is too steep for the character
-			bool tooSteep = slopeAngle > character.mCharacterSettings.mMaxSlopeAngle;
+			bool tooSteep = slopeAngle > character.CharacterSettings.MaxSlopeAngle;
 			CharacterBase.GroundState expectedGroundState = (tooSteep ? CharacterBase.GroundState.OnSteepGround : CharacterBase.GroundState.OnGround);
 
 			Vec3 gravity = c.GetSystem().GetGravity();
@@ -214,7 +214,7 @@ public class CharacterVirtualTests
 			Vec3 slopeNormal = slopeRotation.RotateAxisY();
 
 			// Calculate expected position after 1 time step
-			RVec3 positionAfter1Step = character.mInitialPosition;
+			RVec3 positionAfter1Step = character.InitialPosition;
 			if (tooSteep)
 			{
 				// Apply 1 frame of gravity and cancel movement in the slope normal direction
@@ -234,7 +234,7 @@ public class CharacterVirtualTests
 			RVec3 startPos = character.GetPosition();
 
 			// Start moving in X direction
-			character.mHorizontalSpeed = new Vec3(2.0f, 0, 0);
+			character.HorizontalSpeed = new Vec3(2.0f, 0, 0);
 			character.Simulate(movementTime);
 			CHECK(character.mCharacter.GetGroundState() == expectedGroundState);
 
@@ -258,7 +258,7 @@ public class CharacterVirtualTests
 			else
 			{
 				// Every frame we apply 1 delta time * gravity which gets reset on the next update, add this to the horizontal speed
-				expectedTranslation = (character.mHorizontalSpeed + gravity * timeStep) * movementTime;
+				expectedTranslation = (character.HorizontalSpeed + gravity * timeStep) * movementTime;
 			}
 
 			// Cancel movement in slope direction
@@ -288,18 +288,18 @@ public class CharacterVirtualTests
 
 			// Create character so that it is touching the slope
 			Character character = new(c);
-			float radiusAndPadding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
-			character.mInitialPosition = new RVec3(0, (radiusAndPadding + floorHalfHeight) / Cos(slopeAngle) - radiusAndPadding, 0);
-			character.mUpdateSettings.mStickToFloorStepDown = stickToFloor ? new Vec3(0, -0.5f, 0) : Vec3.Zero();
+			float radiusAndPadding = character.RadiusStanding + character.CharacterSettings.CharacterPadding;
+			character.InitialPosition = new RVec3(0, (radiusAndPadding + floorHalfHeight) / Cos(slopeAngle) - radiusAndPadding, 0);
+			character.UpdateSettings.StickToFloorStepDown = stickToFloor ? new Vec3(0, -0.5f, 0) : Vec3.Zero();
 			character.Create();
 
 			// After 1 step we should be on the slope
 			character.Step();
 			CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
-			CHECK(character.mContactLog.GetEntryCount() == 2);
-			CHECK(character.mContactLog.Contains(LoggingCharacterContactListener.EType.ValidateBody, character.mCharacter, floor.GetID()));
-			CHECK(character.mContactLog.Contains(LoggingCharacterContactListener.EType.AddBody, character.mCharacter, floor.GetID()));
-			character.mContactLog.Clear();
+			CHECK(character.ContactLog.GetEntryCount() == 2);
+			CHECK(character.ContactLog.Contains(LoggingCharacterContactListener.EType.ValidateBody, character.mCharacter, floor.GetID()));
+			CHECK(character.ContactLog.Contains(LoggingCharacterContactListener.EType.AddBody, character.mCharacter, floor.GetID()));
+			character.ContactLog.Clear();
 
 			// Cancel any velocity to make the calculation below easier (otherwise we have to take gravity for 1 time step into account)
 			character.mCharacter.SetLinearVelocity(Vec3.Zero());
@@ -312,7 +312,7 @@ public class CharacterVirtualTests
 			for (int i = 0; i < numSteps; ++i)
 			{
 				// Start moving down the slope at a speed high enough so that gravity will not keep us on the floor
-				character.mHorizontalSpeed = new Vec3(-10.0f, 0, 0);
+				character.HorizontalSpeed = new Vec3(-10.0f, 0, 0);
 				character.Step();
 
 				if (stickToFloor)
@@ -321,10 +321,10 @@ public class CharacterVirtualTests
 					CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
 
 					// Should have received callbacks
-					CHECK(character.mContactLog.GetEntryCount() == 2);
-					CHECK(character.mContactLog.Contains(LoggingCharacterContactListener.EType.ValidateBody, character.mCharacter, floor.GetID()));
-					CHECK(character.mContactLog.Contains(LoggingCharacterContactListener.EType.PersistBody, character.mCharacter, floor.GetID()));
-					character.mContactLog.Clear();
+					CHECK(character.ContactLog.GetEntryCount() == 2);
+					CHECK(character.ContactLog.Contains(LoggingCharacterContactListener.EType.ValidateBody, character.mCharacter, floor.GetID()));
+					CHECK(character.ContactLog.Contains(LoggingCharacterContactListener.EType.PersistBody, character.mCharacter, floor.GetID()));
+					character.ContactLog.Clear();
 				}
 				else
 				{
@@ -332,8 +332,8 @@ public class CharacterVirtualTests
 					CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.InAir);
 
 					// Remove callbacks
-					CHECK(character.mContactLog.GetEntryCount() == 1);
-					CHECK(character.mContactLog.Contains(LoggingCharacterContactListener.EType.RemoveBody, character.mCharacter, floor.GetID()));
+					CHECK(character.ContactLog.GetEntryCount() == 1);
+					CHECK(character.ContactLog.Contains(LoggingCharacterContactListener.EType.RemoveBody, character.mCharacter, floor.GetID()));
 				}
 			}
 
@@ -345,13 +345,13 @@ public class CharacterVirtualTests
 			if (stickToFloor)
 			{
 				// We should stick to the floor, so the vertical translation follows the slope perfectly
-				expectedTranslation = character.mHorizontalSpeed * movementTime;
+				expectedTranslation = character.HorizontalSpeed * movementTime;
 				expectedTranslation.SetY(expectedTranslation.GetX() * Tan(slopeAngle));
 			}
 			else
 			{
 				// If too steep, we're just falling. Integrate using an Euler integrator.
-				Vec3 velocity = character.mHorizontalSpeed;
+				Vec3 velocity = character.HorizontalSpeed;
 				expectedTranslation = Vec3.Zero();
 				Vec3 gravity = c.GetSystem().GetGravity();
 				for (int i = 0; i < numSteps; ++i)
@@ -377,15 +377,15 @@ public class CharacterVirtualTests
 		float height = 2.0f * (HalfHeight + Radius);
 
 		CharacterVirtualSettings s = new();
-		s.mShape = new RotatedTranslatedShape(new Vec3(0, 0.5f * height, 0), Quat.Identity(), new CapsuleShape(HalfHeight, Radius));
-		s.mSupportingVolume = new Plane(Vec3.AxisY(), -Radius);
+		s.Shape = new RotatedTranslatedShape(new Vec3(0, 0.5f * height, 0), Quat.Identity(), new CapsuleShape(HalfHeight, Radius));
+		s.SupportingVolume = new Plane(Vec3.AxisY(), -Radius);
 		CharacterContactListener listener = new();
 		CharacterVsCharacterCollisionSimple cvc = new();
-		CharacterVirtual a = new(s, new RVec3(0, height + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.Identity(), 0, ctx.GetSystem()); // 5 cm above B's head
-		s.mID = CharacterID.NextCharacterID();
+		CharacterVirtual a = new(s, new RVec3(0, height + 2.0f * s.CharacterPadding + 0.05f, 0), Quat.Identity(), 0, ctx.GetSystem()); // 5 cm above B's head
+		s.ID = CharacterID.NextCharacterID();
 		CharacterVirtual b = new(s, new RVec3(0, 0, 0), Quat.Identity(), 0, ctx.GetSystem()); // Below A
-		s.mID = CharacterID.NextCharacterID();
-		CharacterVirtual c = new(s, new RVec3(0.61f, height + 2.0f * s.mCharacterPadding + 0.05f, 0), Quat.Identity(), 0, ctx.GetSystem()); // 1 cm beside A, should not affect A's position when sticking to floor
+		s.ID = CharacterID.NextCharacterID();
+		CharacterVirtual c = new(s, new RVec3(0.61f, height + 2.0f * s.CharacterPadding + 0.05f, 0), Quat.Identity(), 0, ctx.GetSystem()); // 1 cm beside A, should not affect A's position when sticking to floor
 		foreach (CharacterVirtual ch in new[] { a, b, c })
 		{
 			cvc.Add(ch);
@@ -395,7 +395,7 @@ public class CharacterVirtualTests
 
 		a.StickToFloor(new Vec3(0, -0.5f, 0), new(), new(), new(), new(), ctx.GetTempAllocator());
 
-		CHECK_APPROX_EQUAL(a.GetPosition(), new RVec3(0, height + 2.0f * s.mCharacterPadding, 0), 1.0e-6f);
+		CHECK_APPROX_EQUAL(a.GetPosition(), new RVec3(0, height + 2.0f * s.CharacterPadding, 0), 1.0e-6f);
 	}
 
 	[Fact]
@@ -444,24 +444,24 @@ public class CharacterVirtualTests
 
 			// Create character so that it is touching the slope
 			Character character = new(c);
-			character.mInitialPosition = new RVec3(0, 0, -2.0f); // Start in front of the stairs
-			character.mUpdateSettings.mWalkStairsStepUp = Vec3.Zero(); // No stair walking
+			character.InitialPosition = new RVec3(0, 0, -2.0f); // Start in front of the stairs
+			character.UpdateSettings.WalkStairsStepUp = Vec3.Zero(); // No stair walking
 			character.Create();
 
 			// Start moving towards the stairs
-			character.mHorizontalSpeed = new Vec3(0, 0, 4.0f);
+			character.HorizontalSpeed = new Vec3(0, 0, 4.0f);
 			character.Simulate(1.0f);
 
 			// We should have gotten stuck at the start of the stairs (can't move up)
 			CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
-			float radiusAndPadding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
+			float radiusAndPadding = character.RadiusStanding + character.CharacterSettings.CharacterPadding;
 			CHECK_APPROX_EQUAL(character.GetPosition(), new RVec3(0, 0, -radiusAndPadding), 1.1e-2f);
 
 			// Enable stair walking
-			character.mUpdateSettings.mWalkStairsStepUp = new Vec3(0, 0.4f, 0);
+			character.UpdateSettings.WalkStairsStepUp = new Vec3(0, 0.4f, 0);
 
 			// Calculate time it should take to move up the stairs at constant speed
-			float movementTime = (NumSteps * StepHeight + radiusAndPadding) / character.mHorizontalSpeed.GetZ();
+			float movementTime = (NumSteps * StepHeight + radiusAndPadding) / character.HorizontalSpeed.GetZ();
 			int maxSteps = (int)(1.5f * MathF.Round(movementTime / timeStep, MidpointRounding.AwayFromZero)); // In practice there is a bit of slowdown while stair stepping, so add a bit of slack
 
 			// Step until we reach the top of the stairs
@@ -507,7 +507,7 @@ public class CharacterVirtualTests
 
 		// Create character so that it is touching the box at the
 		Character character = new(c);
-		character.mInitialPosition = new RVec3(characterPosition, floorHalfHeight, 0);
+		character.InitialPosition = new RVec3(characterPosition, floorHalfHeight, 0);
 		character.Create();
 
 		// Step to ensure the character is on the box
@@ -525,7 +525,7 @@ public class CharacterVirtualTests
 
 			// Note that the character moves according to the ground velocity and the ground velocity is updated at the end of the step
 			// so the character is always 1 time step behind the platform. This is why we use t and not t + 1 to calculate the expected position.
-			RVec3 expectedPosition = RMat44.Rotation(Quat.Rotation(Vec3.AxisY(), (float)t * c.GetDeltaTime() * angularVelocity)) * character.mInitialPosition;
+			RVec3 expectedPosition = RMat44.Rotation(Quat.Rotation(Vec3.AxisY(), (float)t * c.GetDeltaTime() * angularVelocity)) * character.InitialPosition;
 			CHECK_APPROX_EQUAL(character.GetPosition(), expectedPosition, 1.0e-4f);
 		}
 	}
@@ -545,7 +545,7 @@ public class CharacterVirtualTests
 
 		// Create character so that it is touching the box at the
 		Character character = new(c);
-		character.mInitialPosition = new RVec3(0, floorHalfHeight, 0);
+		character.InitialPosition = new RVec3(0, floorHalfHeight, 0);
 		character.Create();
 
 		// Step to ensure the character is on the box
@@ -560,7 +560,7 @@ public class CharacterVirtualTests
 		{
 			character.Step();
 			CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
-			RVec3 expectedPosition = box.GetPosition() + character.mInitialPosition;
+			RVec3 expectedPosition = box.GetPosition() + character.InitialPosition;
 			CHECK_APPROX_EQUAL(character.GetPosition(), expectedPosition, 1.0e-2f);
 		}
 
@@ -576,7 +576,7 @@ public class CharacterVirtualTests
 		{
 			character.Step();
 			CHECK(character.mCharacter.GetGroundState() == CharacterBase.GroundState.OnGround);
-			RVec3 expectedPosition = box.GetPosition() + character.mInitialPosition;
+			RVec3 expectedPosition = box.GetPosition() + character.InitialPosition;
 			CHECK_APPROX_EQUAL(character.GetPosition(), expectedPosition, 1.0e-2f);
 		}
 	}
@@ -589,13 +589,13 @@ public class CharacterVirtualTests
 
 		// Create character at the origin
 		Character character = new(ctx);
-		character.mInitialPosition = new RVec3(0, 1, 0);
-		character.mUpdateSettings.mStickToFloorStepDown = Vec3.Zero();
-		character.mUpdateSettings.mWalkStairsStepUp = Vec3.Zero();
+		character.InitialPosition = new RVec3(0, 1, 0);
+		character.UpdateSettings.StickToFloorStepDown = Vec3.Zero();
+		character.UpdateSettings.WalkStairsStepUp = Vec3.Zero();
 		character.Create();
 
 		// Radius including padding
-		float characterRadius = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
+		float characterRadius = character.RadiusStanding + character.CharacterSettings.CharacterPadding;
 
 		// Create a half cylinder with caps for testing contact point limit
 		VertexList vertices = new();
@@ -637,7 +637,7 @@ public class CharacterVirtualTests
 		// Create test body
 		MeshShapeSettings mesh = new(vertices, triangles);
 		// mesh.SetEmbedded(); (RefTarget ownership is dropped in C#)
-		BodyCreationSettings meshCylinder = new(mesh, character.mInitialPosition, Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
+		BodyCreationSettings meshCylinder = new(mesh, character.InitialPosition, Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 		BodyID cylinderId = ctx.GetBodyInterface().CreateAndAddBody(meshCylinder, Activation.DontActivate);
 
 		// End positions that can be reached by character
@@ -645,7 +645,7 @@ public class CharacterVirtualTests
 		RVec3 negEnd = new(-(Real)0.5 * CylinderLength + characterRadius, 1, 0);
 
 		// Move towards positive cap and test if we hit the end
-		character.mHorizontalSpeed = new Vec3(CylinderLength, 0, 0);
+		character.HorizontalSpeed = new Vec3(CylinderLength, 0, 0);
 		for (int t = 0; t < 60; ++t)
 		{
 			character.Step();
@@ -657,7 +657,7 @@ public class CharacterVirtualTests
 		CHECK_APPROX_EQUAL(character.GetPosition(), posEnd, 1.0e-4f);
 
 		// Move towards negative cap and test if we hit the end
-		character.mHorizontalSpeed = new Vec3(-CylinderLength, 0, 0);
+		character.HorizontalSpeed = new Vec3(-CylinderLength, 0, 0);
 		for (int t = 0; t < 60; ++t)
 		{
 			character.Step();
@@ -672,7 +672,7 @@ public class CharacterVirtualTests
 		character.mCharacter.SetHitReductionCosMaxAngle(-1.0f);
 
 		// Move towards positive cap and test that we did not reach the end
-		character.mHorizontalSpeed = new Vec3(CylinderLength, 0, 0);
+		character.HorizontalSpeed = new Vec3(CylinderLength, 0, 0);
 		for (int t = 0; t < 60; ++t)
 		{
 			character.Step();
@@ -683,7 +683,7 @@ public class CharacterVirtualTests
 		CHECK((posEnd - curPos).Length() > (Real)0.01);
 
 		// Move towards negative cap and test that we got stuck
-		character.mHorizontalSpeed = new Vec3(-CylinderLength, 0, 0);
+		character.HorizontalSpeed = new Vec3(-CylinderLength, 0, 0);
 		for (int t = 0; t < 60; ++t)
 		{
 			character.Step();
@@ -696,7 +696,7 @@ public class CharacterVirtualTests
 		character.mCharacter.SetPosition(new RVec3(0, 0, 1));
 
 		// Move in positive X and check that we did not exceed max hits and that we were able to move unimpeded
-		character.mHorizontalSpeed = new Vec3(CylinderLength, 0, 0);
+		character.HorizontalSpeed = new Vec3(CylinderLength, 0, 0);
 		for (int t = 0; t < 60; ++t)
 		{
 			character.Step();
@@ -726,10 +726,10 @@ public class CharacterVirtualTests
 
 			// Create a wall
 			const float WallHalfThickness = 0.05f;
-			c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50.0f, 1.0f, WallHalfThickness)), new RVec3(0, (Real)1.0, (Real)(-character.mRadiusStanding - character.mCharacter.GetCharacterPadding() - WallHalfThickness)), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
+			c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50.0f, 1.0f, WallHalfThickness)), new RVec3(0, (Real)1.0, (Real)(-character.RadiusStanding - character.mCharacter.GetCharacterPadding() - WallHalfThickness)), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
 
 			// Start moving along the wall, if the stair stepping algorithm is working correctly it should not trigger and not apply extra speed to the character
-			character.mHorizontalSpeed = new Vec3(5.0f, 0, -1.0f);
+			character.HorizontalSpeed = new Vec3(5.0f, 0, -1.0f);
 			character.Simulate(1.0f);
 
 			// We should have moved along the wall at the desired speed
@@ -752,12 +752,12 @@ public class CharacterVirtualTests
 		{
 			// Create character
 			Character character = new(c);
-			character.mCharacterSettings.mPenetrationRecoverySpeed = penetrationRecovery;
+			character.CharacterSettings.PenetrationRecoverySpeed = penetrationRecovery;
 			character.Create();
 			CHECK_APPROX_EQUAL(character.GetPosition(), RVec3.Zero());
 
 			// Total radius of character
-			float radiusAndPadding = character.mRadiusStanding + character.mCharacterSettings.mCharacterPadding;
+			float radiusAndPadding = character.RadiusStanding + character.CharacterSettings.CharacterPadding;
 
 			float x = 0.0f;
 			for (int step = 0; step < 3; ++step)
@@ -788,7 +788,7 @@ public class CharacterVirtualTests
 		Shape box = new BoxShape(new Vec3(Size, Thickness, Size));
 		BodyCreationSettings settings = new(box, new RVec3(0, 0, 0), Quat.Rotation(Vec3.AxisZ(), slopeAngle), MotionType.Static, Layers.NON_MOVING);
 		c.GetBodyInterface().CreateAndAddBody(settings, Activation.DontActivate);
-		settings.mRotation = Quat.Rotation(Vec3.AxisZ(), -slopeAngle);
+		settings.Rotation = Quat.Rotation(Vec3.AxisZ(), -slopeAngle);
 		c.GetBodyInterface().CreateAndAddBody(settings, Activation.DontActivate);
 
 		// Create character
@@ -810,12 +810,12 @@ public class CharacterVirtualTests
 		CHECK(MathF.Abs(character.GetPosition().GetZ()) < (Real)1.0e-3);
 
 		// When moving along the to sloped floors, check that we are not stuck and fall back on the floor when we've passed them
-		character.mHorizontalSpeed = 2.0f * Vec3.AxisX();
+		character.HorizontalSpeed = 2.0f * Vec3.AxisX();
 		int numSteps = 60; // 1 second
 		RVec3 startingPosition = character.GetPosition();
 		for (int step = 0; step < numSteps; ++step)
 			character.Step();
-		RVec3 expectedPosition = startingPosition + character.mHorizontalSpeed * numSteps * c.GetDeltaTime();
+		RVec3 expectedPosition = startingPosition + character.HorizontalSpeed * numSteps * c.GetDeltaTime();
 		expectedPosition.SetY(0);
 		CHECK_APPROX_EQUAL(character.GetPosition(), expectedPosition, 0.05f);
 	}
@@ -828,45 +828,45 @@ public class CharacterVirtualTests
 
 		// Create characters with different radii and padding
 		Character character1 = new(c);
-		character1.mInitialPosition = RVec3.Zero();
-		character1.mRadiusStanding = 0.2f;
-		character1.mCharacterSettings.mCharacterPadding = 0.04f;
+		character1.InitialPosition = RVec3.Zero();
+		character1.RadiusStanding = 0.2f;
+		character1.CharacterSettings.CharacterPadding = 0.04f;
 		character1.Create();
 
 		Character character2 = new(c);
-		character2.mInitialPosition = new RVec3(1, 0, 0);
-		character2.mRadiusStanding = 0.3f;
-		character2.mCharacterSettings.mCharacterPadding = 0.03f;
+		character2.InitialPosition = new RVec3(1, 0, 0);
+		character2.RadiusStanding = 0.3f;
+		character2.CharacterSettings.CharacterPadding = 0.03f;
 		character2.Create();
 
 		// Make both collide
-		character1.mCharacterVsCharacter.Add(character2.mCharacter);
-		character2.mCharacterVsCharacter.Add(character1.mCharacter);
+		character1.CharacterVsCharacter.Add(character2.mCharacter);
+		character2.CharacterVsCharacter.Add(character1.mCharacter);
 
 		// Add a box behind character 2, we should never hit this
 		Vec3 boxExtent = new(0.1f, 1.0f, 1.0f);
 		c.CreateBox(new RVec3(1.5f, 0, 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, boxExtent, Activation.DontActivate);
 
 		// Move character 1 towards character 2 so that in 1 step it will hit both character 2 and the box
-		character1.mHorizontalSpeed = new Vec3(600.0f, 0, 0);
+		character1.HorizontalSpeed = new Vec3(600.0f, 0, 0);
 		character1.Step();
 
 		// Character 1 should have stopped at character 2
-		float character1Radius = character1.mRadiusStanding + character1.mCharacterSettings.mCharacterPadding;
-		float character2Radius = character2.mRadiusStanding + character2.mCharacterSettings.mCharacterPadding;
+		float character1Radius = character1.RadiusStanding + character1.CharacterSettings.CharacterPadding;
+		float character2Radius = character2.RadiusStanding + character2.CharacterSettings.CharacterPadding;
 		float separation = character1Radius + character2Radius;
-		RVec3 expectedCollidingWithCharacter = character2.mInitialPosition - new Vec3(separation, 0, 0);
+		RVec3 expectedCollidingWithCharacter = character2.InitialPosition - new Vec3(separation, 0, 0);
 		CHECK_APPROX_EQUAL(character1.GetPosition(), expectedCollidingWithCharacter);
 		CHECK(character1.GetNumContacts() == 2);
 		CHECK(character1.HasCollidedWith(floorId));
 		CHECK(character1.HasCollidedWith(character2.mCharacter));
 
 		// Move character 1 back to its initial position
-		character1.mCharacter.SetPosition(character1.mInitialPosition);
+		character1.mCharacter.SetPosition(character1.InitialPosition);
 		character1.mCharacter.SetLinearVelocity(Vec3.Zero());
 
 		// Now move slowly so that we will detect the collision during the normal collide shape step
-		character1.mHorizontalSpeed = new Vec3(1.0f, 0, 0);
+		character1.HorizontalSpeed = new Vec3(1.0f, 0, 0);
 		character1.Step();
 		CHECK(character1.GetNumContacts() == 1);
 		CHECK(character1.HasCollidedWith(floorId));
@@ -879,7 +879,7 @@ public class CharacterVirtualTests
 		CHECK(character1.HasCollidedWith(character2.mCharacter));
 
 		// Move character 1 back to its initial position
-		character1.mCharacter.SetPosition(character1.mInitialPosition);
+		character1.mCharacter.SetPosition(character1.InitialPosition);
 		character1.mCharacter.SetLinearVelocity(Vec3.Zero());
 
 		// Add a box in between the characters
@@ -887,7 +887,7 @@ public class CharacterVirtualTests
 		BodyID boxId = c.CreateBox(boxPosition, Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, boxExtent, Activation.DontActivate).GetID();
 
 		// Move character 1 so that it will step through both the box and the character in 1 time step
-		character1.mHorizontalSpeed = new Vec3(600.0f, 0, 0);
+		character1.HorizontalSpeed = new Vec3(600.0f, 0, 0);
 		character1.Step();
 
 		// Expect that it ends up at the box
@@ -898,11 +898,11 @@ public class CharacterVirtualTests
 		CHECK(character1.HasCollidedWith(boxId));
 
 		// Move character 1 back to its initial position
-		character1.mCharacter.SetPosition(character1.mInitialPosition);
+		character1.mCharacter.SetPosition(character1.InitialPosition);
 		character1.mCharacter.SetLinearVelocity(Vec3.Zero());
 
 		// Now move slowly so that we will detect the collision during the normal collide shape step
-		character1.mHorizontalSpeed = new Vec3(1.0f, 0, 0);
+		character1.HorizontalSpeed = new Vec3(1.0f, 0, 0);
 		character1.Step();
 		CHECK(character1.GetNumContacts() == 1);
 		CHECK(character1.HasCollidedWith(floorId));

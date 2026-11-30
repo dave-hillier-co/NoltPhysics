@@ -43,14 +43,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 			{
 				int start = (n + 1) * z + x;
 
-				nextSpan[next].mIdx[0] = (uint)start;
-				nextSpan[next].mIdx[1] = (uint)(start + n + 1);
-				nextSpan[next].mIdx[2] = (uint)(start + 1);
+				nextSpan[next].Idx[0] = (uint)start;
+				nextSpan[next].Idx[1] = (uint)(start + n + 1);
+				nextSpan[next].Idx[2] = (uint)(start + 1);
 				next++;
 
-				nextSpan[next].mIdx[0] = (uint)(start + 1);
-				nextSpan[next].mIdx[1] = (uint)(start + n + 1);
-				nextSpan[next].mIdx[2] = (uint)(start + n + 2);
+				nextSpan[next].Idx[0] = (uint)(start + 1);
+				nextSpan[next].Idx[1] = (uint)(start + n + 1);
+				nextSpan[next].Idx[2] = (uint)(start + n + 2);
 				next++;
 			}
 
@@ -80,8 +80,8 @@ public class CharacterVirtualScene : PerformanceTestScene
 			for (int z = 0; z < 10; ++z)
 			{
 				BodyCreationSettings bcs = new(box, new RVec3((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * z - (Real)20.0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-				bcs.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
-				bcs.mMassPropertiesOverride.mMass = 1.0f;
+				bcs.OverrideMassProperties = OverrideMassProperties.CalculateInertia;
+				bcs.MassPropertiesOverride.Mass = 1.0f;
 				_world.Add(new BodyCreationSettings(bcs));
 			}
 
@@ -93,9 +93,9 @@ public class CharacterVirtualScene : PerformanceTestScene
 		// Construct bodies
 		BodyInterface bi = physicsSystem.GetBodyInterface();
 		foreach (BodyCreationSettings bcs in _world)
-			if (bcs.mMotionType == MotionType.Dynamic)
+			if (bcs.MotionType == MotionType.Dynamic)
 			{
-				bcs.mMotionQuality = motionQuality;
+				bcs.MotionQuality = motionQuality;
 				bi.CreateAndAddBody(bcs, Activation.Activate);
 			}
 			else
@@ -109,10 +109,10 @@ public class CharacterVirtualScene : PerformanceTestScene
 			for (int x = 0; x < NumCharactersX; ++x)
 			{
 				CharacterVirtualSettings settings = new();
-				settings.mShape = standingShape;
-				settings.mSupportingVolume = new Plane(Vec3.AxisY(), -CharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
-				settings.mInnerBodyShape = innerStandingShape;
-				settings.mInnerBodyLayer = Layers.MOVING;
+				settings.Shape = standingShape;
+				settings.SupportingVolume = new Plane(Vec3.AxisY(), -CharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
+				settings.InnerBodyShape = innerStandingShape;
+				settings.InnerBodyLayer = Layers.MOVING;
 				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.Identity(), 0, physicsSystem);
 				character.SetCharacterVsCharacterCollision(_characterVsCharacterCollision);
 				character.SetListener(_listener);
@@ -194,19 +194,19 @@ public class CharacterVirtualScene : PerformanceTestScene
 	{
 		HashCombine(ref _hash, 1);
 		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.mBodyB);
-		HashCombine(ref _hash, contact.mSubShapeIDB.GetValue());
-		HashCombine(ref _hash, contact.mPosition);
-		HashCombine(ref _hash, contact.mContactNormal);
+		HashCombine(ref _hash, contact.BodyB);
+		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.Position);
+		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 2);
 		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.mBodyB);
-		HashCombine(ref _hash, contact.mSubShapeIDB.GetValue());
-		HashCombine(ref _hash, contact.mPosition);
-		HashCombine(ref _hash, contact.mContactNormal);
+		HashCombine(ref _hash, contact.BodyB);
+		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.Position);
+		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2)
 	{
@@ -219,19 +219,19 @@ public class CharacterVirtualScene : PerformanceTestScene
 	{
 		HashCombine(ref _hash, 4);
 		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.mCharacterB.GetID());
-		HashCombine(ref _hash, contact.mSubShapeIDB.GetValue());
-		HashCombine(ref _hash, contact.mPosition);
-		HashCombine(ref _hash, contact.mContactNormal);
+		HashCombine(ref _hash, contact.CharacterB.GetID());
+		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.Position);
+		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 5);
 		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.mCharacterB.GetID());
-		HashCombine(ref _hash, contact.mSubShapeIDB.GetValue());
-		HashCombine(ref _hash, contact.mPosition);
-		HashCombine(ref _hash, contact.mContactNormal);
+		HashCombine(ref _hash, contact.CharacterB.GetID());
+		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.Position);
+		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2)
 	{

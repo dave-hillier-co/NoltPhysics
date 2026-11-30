@@ -62,8 +62,8 @@ public class TaperedCylinderShapeTests
 		MassProperties m2 = cylinder2.GetMassProperties();
 
 		// Mass/inertia is the same for both shapes because they are mirrored versions (inertia is calculated from COM)
-		CHECK_APPROX_EQUAL(m1.mMass, m2.mMass);
-		CHECK_APPROX_EQUAL(m1.mInertia, m2.mInertia);
+		CHECK_APPROX_EQUAL(m1.Mass, m2.Mass);
+		CHECK_APPROX_EQUAL(m1.Inertia, m2.Inertia);
 
 		// Center of mass for a cone is at 1/4 h (if cone runs from -h/2 to h/2)
 		// See: https://www.miniphysics.com/uy1-centre-of-mass-of-a-cone.html
@@ -74,14 +74,14 @@ public class TaperedCylinderShapeTests
 
 		// Mass of cone
 		float expectedMass = Density * JPH_PI * Square(Radius) * Height / 3.0f;
-		CHECK_APPROX_EQUAL(expectedMass, m1.mMass);
+		CHECK_APPROX_EQUAL(expectedMass, m1.Mass);
 
 		// Inertia of cone (according to https://en.wikipedia.org/wiki/List_of_moments_of_inertia)
 		float expectedInertiaXx = expectedMass * (3.0f / 20.0f * Square(Radius) + 3.0f / 80.0f * Square(Height));
 		float expectedInertiaYy = expectedMass * (3.0f / 10.0f * Square(Radius));
-		CHECK_APPROX_EQUAL(expectedInertiaXx, m1.mInertia[0, 0], 1.0e-3f);
-		CHECK_APPROX_EQUAL(expectedInertiaYy, m1.mInertia[1, 1], 1.0e-3f);
-		CHECK_APPROX_EQUAL(expectedInertiaXx, m1.mInertia[2, 2], 1.0e-3f);
+		CHECK_APPROX_EQUAL(expectedInertiaXx, m1.Inertia[0, 0], 1.0e-3f);
+		CHECK_APPROX_EQUAL(expectedInertiaYy, m1.Inertia[1, 1], 1.0e-3f);
+		CHECK_APPROX_EQUAL(expectedInertiaXx, m1.Inertia[2, 2], 1.0e-3f);
 	}
 
 	[Fact]
@@ -97,14 +97,14 @@ public class TaperedCylinderShapeTests
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(point - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 1);
+			CHECK(collector.Hits.Count == 1);
 		};
 
 		Action<Vec3> testOutside = (Vec3 point) =>
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
 			shape.CollidePoint(point - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
-			CHECK(collector.mHits.Count == 0);
+			CHECK(collector.Hits.Count == 0);
 		};
 
 		float epsilon = 1.0e-3f;

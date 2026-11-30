@@ -23,27 +23,27 @@ public class Skeleton
 
 		public Joint(string name, string parentName, int parentJointIndex)
 		{
-			mName = name;
-			mParentName = parentName;
-			mParentJointIndex = parentJointIndex;
+			Name = name;
+			ParentName = parentName;
+			ParentJointIndex = parentJointIndex;
 		}
 
 		/// <summary>
 		/// Name of the joint
 		/// </summary>
-		[Serialize(0)]
-		public string mName;
+		[Serialize(0, "mName")]
+		public string Name;
 
 		/// <summary>
 		/// Name of parent joint
 		/// </summary>
-		[Serialize(1)]
-		public string mParentName;
+		[Serialize(1, "mParentName")]
+		public string ParentName;
 
 		/// <summary>
 		/// Index of parent joint (in mJoints) or -1 if it has no parent
 		/// </summary>
-		public int mParentJointIndex = -1;
+		public int ParentJointIndex = -1;
 	}
 
 	// using JointVector = Array<Joint>;
@@ -58,7 +58,7 @@ public class Skeleton
 	// const Joint & GetJoint(int inJoint) const { return mJoints[inJoint]; }
 	public ref Joint GetJoint(int joint) => ref CollectionsMarshal.AsSpan(_joints)[joint];
 	public uint AddJoint(string name, string parentName = "") { _joints.Add(new Joint(name, parentName, -1)); return (uint)_joints.Count - 1; }
-	public uint AddJoint(string name, int parentIndex) { _joints.Add(new Joint(name, parentIndex >= 0 ? _joints[parentIndex].mName : "", parentIndex)); return (uint)_joints.Count - 1; }
+	public uint AddJoint(string name, int parentIndex) { _joints.Add(new Joint(name, parentIndex >= 0 ? _joints[parentIndex].Name : "", parentIndex)); return (uint)_joints.Count - 1; }
 	/// <summary>
 	/// @}
 	/// </summary>
@@ -69,7 +69,7 @@ public class Skeleton
 	public int GetJointIndex(string name)
 	{
 		for (int i = 0; i < (int)_joints.Count; ++i)
-			if (_joints[i].mName == name)
+			if (_joints[i].Name == name)
 				return i;
 
 		return -1;
@@ -81,7 +81,7 @@ public class Skeleton
 	public void CalculateParentJointIndices()
 	{
 		foreach (ref Joint j in CollectionsMarshal.AsSpan(_joints))
-			j.mParentJointIndex = GetJointIndex(j.mParentName);
+			j.ParentJointIndex = GetJointIndex(j.ParentName);
 	}
 
 	/// <summary>
@@ -91,7 +91,7 @@ public class Skeleton
 	public bool AreJointsCorrectlyOrdered()
 	{
 		for (int i = 0; i < (int)_joints.Count; ++i)
-			if (_joints[i].mParentJointIndex >= i)
+			if (_joints[i].ParentJointIndex >= i)
 				return false;
 
 		return true;
@@ -105,9 +105,9 @@ public class Skeleton
 		stream.Write((uint)_joints.Count);
 		foreach (Joint j in _joints)
 		{
-			stream.Write(j.mName);
-			stream.Write(j.mParentJointIndex);
-			stream.Write(j.mParentName);
+			stream.Write(j.Name);
+			stream.Write(j.ParentJointIndex);
+			stream.Write(j.ParentName);
 		}
 	}
 
@@ -123,9 +123,9 @@ public class Skeleton
 		skeleton._joints.Resize((int)len);
 		foreach (ref Joint j in CollectionsMarshal.AsSpan(skeleton._joints))
 		{
-			stream.Read(ref j.mName);
-			stream.Read(ref j.mParentJointIndex);
-			stream.Read(ref j.mParentName);
+			stream.Read(ref j.Name);
+			stream.Read(ref j.ParentJointIndex);
+			stream.Read(ref j.ParentName);
 		}
 
 		Result<Skeleton> result = new();

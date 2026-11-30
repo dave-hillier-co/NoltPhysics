@@ -30,11 +30,11 @@ public struct CollideSoftBodyVertexIterator
 	/// </summary>
 	public unsafe CollideSoftBodyVertexIterator(ref SoftBodyVertex vertices)
 	{
-		_position = new StridedPtr<Vec3>((Vec3*)Unsafe.AsPointer(ref vertices.mPosition), Unsafe.SizeOf<SoftBodyVertex>());
-		_invMass = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.mInvMass), Unsafe.SizeOf<SoftBodyVertex>());
-		_collisionPlane = new StridedPtr<Plane>((Plane*)Unsafe.AsPointer(ref vertices.mCollisionPlane), Unsafe.SizeOf<SoftBodyVertex>());
-		_largestPenetration = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.mLargestPenetration), Unsafe.SizeOf<SoftBodyVertex>());
-		_collidingShapeIndex = new StridedPtr<int>((int*)Unsafe.AsPointer(ref vertices.mCollidingShapeIndex), Unsafe.SizeOf<SoftBodyVertex>());
+		_position = new StridedPtr<Vec3>((Vec3*)Unsafe.AsPointer(ref vertices.Position), Unsafe.SizeOf<SoftBodyVertex>());
+		_invMass = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.InvMass), Unsafe.SizeOf<SoftBodyVertex>());
+		_collisionPlane = new StridedPtr<Plane>((Plane*)Unsafe.AsPointer(ref vertices.CollisionPlane), Unsafe.SizeOf<SoftBodyVertex>());
+		_largestPenetration = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.LargestPenetration), Unsafe.SizeOf<SoftBodyVertex>());
+		_collidingShapeIndex = new StridedPtr<int>((int*)Unsafe.AsPointer(ref vertices.CollidingShapeIndex), Unsafe.SizeOf<SoftBodyVertex>());
 	}
 
 	// Default assignment: CollideSoftBodyVertexIterator &operator = (const CollideSoftBodyVertexIterator &) = default; (C# assignment copies the fields)

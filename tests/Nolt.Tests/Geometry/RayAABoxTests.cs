@@ -18,7 +18,7 @@ public class RayAABoxTests
 				Vec3 origin = Vec3.Zero();
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK_APPROX_EQUAL(-1.0f, fraction, 1.0e-6f);
 			}
 
@@ -27,7 +27,7 @@ public class RayAABoxTests
 				Vec3 origin = Vec3.Zero();
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK_APPROX_EQUAL(-1.0f, fraction, 1.0e-6f);
 			}
 
@@ -37,7 +37,7 @@ public class RayAABoxTests
 				origin.SetComponent((uint)axis,1.1f);
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK_APPROX_EQUAL(0.1f, fraction, 1.0e-6f);
 			}
 
@@ -47,7 +47,7 @@ public class RayAABoxTests
 				origin.SetComponent((uint)axis,1.1f);
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK(fraction == FLT_MAX);
 			}
 
@@ -57,7 +57,7 @@ public class RayAABoxTests
 				origin.SetComponent((uint)axis,-1.1f);
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK_APPROX_EQUAL(0.1f, fraction, 1.0e-6f);
 			}
 
@@ -67,7 +67,7 @@ public class RayAABoxTests
 				origin.SetComponent((uint)axis,-1.1f);
 				Vec3 direction = Vec3.Zero();
 				direction.SetComponent((uint)axis,-1.0f);
-				float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+				float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 				CHECK(fraction == FLT_MAX);
 			}
 		}
@@ -78,7 +78,7 @@ public class RayAABoxTests
 			float expectedFraction = 0.123f;
 			Vec3 direction = new(4, -4, 0);
 			Vec3 origin = expectedHit - expectedFraction * direction;
-			float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
+			float fraction = RayAABox(origin, new RayInvDirection(direction), box.Min, box.Max);
 			CHECK_APPROX_EQUAL(expectedFraction, fraction, 1.0e-6f);
 		}
 	}

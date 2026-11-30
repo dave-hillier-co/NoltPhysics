@@ -92,14 +92,14 @@ public class StaticArrayTests
 
 	private struct Item
 	{
-		public int mValue;
-		public Item(int value) { mValue = value; }
+		public int Value;
+		public Item(int value) { Value = value; }
 	}
 
 	private class Node
 	{
-		public int mValue;
-		public Node(int value) { mValue = value; }
+		public int Value;
+		public Node(int value) { Value = value; }
 	}
 
 	[Fact]
@@ -109,11 +109,11 @@ public class StaticArrayTests
 		a.push_back(new Item(1));
 		a.push_back(new Item(2));
 		var b = a;
-		b[0].mValue = 100;
+		b[0].Value = 100;
 		b.push_back(new Item(3));
-		Xunit.Assert.Equal(1, a[0].mValue);
+		Xunit.Assert.Equal(1, a[0].Value);
 		Xunit.Assert.Equal(2u, a.size());
-		Xunit.Assert.Equal(100, b[0].mValue);
+		Xunit.Assert.Equal(100, b[0].Value);
 		Xunit.Assert.Equal(3u, b.size());
 	}
 
@@ -125,10 +125,10 @@ public class StaticArrayTests
 		var b = a;
 		b[0] = new Node(5);
 		b.push_back(new Node(6));
-		Xunit.Assert.Equal(1, a[0].mValue);
+		Xunit.Assert.Equal(1, a[0].Value);
 		Xunit.Assert.Equal(1u, a.size());
-		Xunit.Assert.Equal(5, b[0].mValue);
-		a[0].mValue = 9; // shared reference semantics of a class element
+		Xunit.Assert.Equal(5, b[0].Value);
+		a[0].Value = 9; // shared reference semantics of a class element
 		Xunit.Assert.Equal(1u, a.size());
 		Xunit.Assert.Equal(2u, b.size());
 	}
@@ -195,17 +195,17 @@ public class StaticArrayTests
 	{
 		// A value type that is not trivially constructible in the source keeps default(T) for new elements
 		var a = new StaticArray<Point2, Storage_10<Point2>>();
-		a.push_back(new Point2 { mX = 5, mY = 6 });
+		a.push_back(new Point2 { X = 5, Y = 6 });
 		a.resize(0);
 		a.resize(2);
-		Xunit.Assert.Equal(0, a[0].mX);
-		Xunit.Assert.Equal(0, a[1].mY);
+		Xunit.Assert.Equal(0, a[0].X);
+		Xunit.Assert.Equal(0, a[1].Y);
 	}
 
 	private struct Point2
 	{
-		public int mX;
-		public int mY;
+		public int X;
+		public int Y;
 	}
 
 	[Fact]

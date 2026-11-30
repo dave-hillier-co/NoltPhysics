@@ -14,26 +14,26 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CastRayVisitor(in RayCast ray, CompoundShape shape, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 		{
-			mRay = ray;
-			mHit = ref hit;
-			mSubShapeIDCreator = subShapeIDCreator;
-			mSubShapeBits = shape.GetSubShapeIDBits();
+			Ray = ray;
+			Hit = ref hit;
+			SubShapeIDCreator = subShapeIDCreator;
+			SubShapeBits = shape.GetSubShapeIDBits();
 
 			// Determine ray properties of cast
-			mInvDirection.Set(ray.mDirection);
+			InvDirection.Set(ray.Direction);
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mHit.mFraction <= 0.0f;
+		public readonly bool ShouldAbort() => Hit.Fraction <= 0.0f;
 
 		/// <summary>
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+		public readonly Vec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => RayAABox4(Ray.Origin, InvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
@@ -42,21 +42,21 @@ public partial class CompoundShape
 		public void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = SubShapeIDCreator.PushID(subShapeIndex, SubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
-			RayCast ray = mRay.Transformed(transform);
-			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
-				mReturnValue = true;
+			RayCast ray = Ray.Transformed(transform);
+			if (subShape.Shape.CastRay(ray, shape2SubShapeId, ref Hit))
+				ReturnValue = true;
 		}
 
-		public RayInvDirection		mInvDirection;
-		public RayCast				mRay;
-		public ref RayCastResult	mHit;
-		public SubShapeIDCreator	mSubShapeIDCreator;
-		public uint					mSubShapeBits;
-		public bool					mReturnValue = false;
+		public RayInvDirection		InvDirection;
+		public RayCast				Ray;
+		public ref RayCastResult	Hit;
+		public SubShapeIDCreator	SubShapeIDCreator;
+		public uint					SubShapeBits;
+		public bool					ReturnValue = false;
 	}
 
 	/// <summary>
@@ -67,28 +67,28 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CastRayVisitorCollector(in RayCast ray, in RayCastSettings rayCastSettings, CompoundShape shape, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 		{
-			mRay = ray;
-			mCollector = collector;
-			mSubShapeIDCreator = subShapeIDCreator;
-			mSubShapeBits = shape.GetSubShapeIDBits();
-			mRayCastSettings = rayCastSettings;
-			mShapeFilter = shapeFilter;
+			Ray = ray;
+			Collector = collector;
+			SubShapeIDCreator = subShapeIDCreator;
+			SubShapeBits = shape.GetSubShapeIDBits();
+			RayCastSettings = rayCastSettings;
+			ShapeFilter = shapeFilter;
 
 			// Determine ray properties of cast
-			mInvDirection.Set(ray.mDirection);
+			InvDirection.Set(ray.Direction);
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+		public readonly Vec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => RayAABox4(Ray.Origin, InvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
@@ -97,21 +97,21 @@ public partial class CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = SubShapeIDCreator.PushID(subShapeIndex, SubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
-			RayCast ray = mRay.Transformed(transform);
-			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
+			RayCast ray = Ray.Transformed(transform);
+			subShape.Shape.CastRay(ray, RayCastSettings, shape2SubShapeId, Collector, ShapeFilter);
 		}
 
-		public RayInvDirection		mInvDirection;
-		public RayCast				mRay;
-		public CastRayCollector		mCollector;
-		public SubShapeIDCreator	mSubShapeIDCreator;
-		public uint					mSubShapeBits;
-		public RayCastSettings		mRayCastSettings;
-		public ShapeFilter			mShapeFilter;
+		public RayInvDirection		InvDirection;
+		public RayCast				Ray;
+		public CastRayCollector		Collector;
+		public SubShapeIDCreator	SubShapeIDCreator;
+		public uint					SubShapeBits;
+		public RayCastSettings		RayCastSettings;
+		public ShapeFilter			ShapeFilter;
 	}
 
 	/// <summary>
@@ -122,24 +122,24 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollidePointVisitor(Vec3 point, CompoundShape shape, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 		{
-			mPoint = point;
-			mSubShapeIDCreator = subShapeIDCreator;
-			mCollector = collector;
-			mSubShapeBits = shape.GetSubShapeIDBits();
-			mShapeFilter = shapeFilter;
+			Point = point;
+			SubShapeIDCreator = subShapeIDCreator;
+			Collector = collector;
+			SubShapeBits = shape.GetSubShapeIDBits();
+			ShapeFilter = shapeFilter;
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Test if point overlaps with 4 boxes, returns true for the ones that do
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => AABox4VsPoint(mPoint, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+		public readonly UVec4 TestBounds(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => AABox4VsPoint(Point, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the point against a single subshape
@@ -148,18 +148,18 @@ public partial class CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = SubShapeIDCreator.PushID(subShapeIndex, SubShapeBits);
 
 			// Transform the point
 			Mat44 transform = Mat44.InverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
-			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
+			subShape.Shape.CollidePoint(transform * Point, shape2SubShapeId, Collector, ShapeFilter);
 		}
 
-		public Vec3					mPoint;
-		public SubShapeIDCreator	mSubShapeIDCreator;
-		public CollidePointCollector mCollector;
-		public uint					mSubShapeBits;
-		public ShapeFilter			mShapeFilter;
+		public Vec3					Point;
+		public SubShapeIDCreator	SubShapeIDCreator;
+		public CollidePointCollector Collector;
+		public uint					SubShapeBits;
+		public ShapeFilter			ShapeFilter;
 	}
 
 	/// <summary>
@@ -170,27 +170,27 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CastShapeVisitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, CompoundShape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
-			mBoxCenter = shapeCast.mShapeWorldBounds.GetCenter();
-			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.mExtraConvexRadius);
-			mScale = scale;
-			mShapeCast = shapeCast;
-			mShapeCastSettings = shapeCastSettings;
-			mShapeFilter = shapeFilter;
-			mCollector = collector;
-			mCenterOfMassTransform2 = centerOfMassTransform2;
-			mSubShapeIDCreator1 = subShapeIDCreator1;
-			mSubShapeIDCreator2 = subShapeIDCreator2;
-			mSubShapeBits = shape.GetSubShapeIDBits();
+			BoxCenter = shapeCast.ShapeWorldBounds.GetCenter();
+			BoxExtent = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+			Scale = scale;
+			ShapeCast = shapeCast;
+			ShapeCastSettings = shapeCastSettings;
+			ShapeFilter = shapeFilter;
+			Collector = collector;
+			CenterOfMassTransform2 = centerOfMassTransform2;
+			SubShapeIDCreator1 = subShapeIDCreator1;
+			SubShapeIDCreator2 = subShapeIDCreator2;
+			SubShapeBits = shape.GetSubShapeIDBits();
 
 			// Determine ray properties of cast
-			mInvDirection.Set(shapeCast.mDirection);
+			InvDirection.Set(shapeCast.Direction);
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the shape cast against 4 bounding boxes, returns the distance along the shape cast where the shape first enters the bounding box
@@ -200,13 +200,13 @@ public partial class CompoundShape
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(Scale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Enlarge them by the casted shape's box extents
-			AABox4EnlargeWithExtent(mBoxExtent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
+			AABox4EnlargeWithExtent(BoxExtent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
 
 			// Test ray against the bounding boxes
-			return RayAABox4(mBoxCenter, mInvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			return RayAABox4(BoxCenter, InvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 		}
 
 		/// <summary>
@@ -215,35 +215,35 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
-			JPH.Assert(subShape.IsValidScale(mScale));
+			JPH.Assert(subShape.IsValidScale(Scale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = SubShapeIDCreator2.PushID(subShapeIndex, SubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 localTransform = Mat44.RotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.RotationTranslation(subShape.GetRotation(), Scale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
-			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
+			Mat44 centerOfMassTransform2 = CenterOfMassTransform2 * localTransform;
 
 			// Transform the shape cast
-			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
+			ShapeCast shapeCast = ShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
+			CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, ShapeCastSettings, subShape.Shape, subShape.TransformScale(Scale), ShapeFilter, centerOfMassTransform2, SubShapeIDCreator1, shape2SubShapeId, Collector);
 		}
 
-		public RayInvDirection				mInvDirection;
-		public Vec3							mBoxCenter;
-		public Vec3							mBoxExtent;
-		public Vec3							mScale;
-		public ShapeCast					mShapeCast;
-		public ShapeCastSettings			mShapeCastSettings;
-		public ShapeFilter					mShapeFilter;
-		public CastShapeCollector			mCollector;
-		public Mat44						mCenterOfMassTransform2;
-		public SubShapeIDCreator			mSubShapeIDCreator1;
-		public SubShapeIDCreator			mSubShapeIDCreator2;
-		public uint							mSubShapeBits;
+		public RayInvDirection				InvDirection;
+		public Vec3							BoxCenter;
+		public Vec3							BoxExtent;
+		public Vec3							Scale;
+		public ShapeCast					ShapeCast;
+		public ShapeCastSettings			ShapeCastSettings;
+		public ShapeFilter					ShapeFilter;
+		public CastShapeCollector			Collector;
+		public Mat44						CenterOfMassTransform2;
+		public SubShapeIDCreator			SubShapeIDCreator1;
+		public SubShapeIDCreator			SubShapeIDCreator2;
+		public uint							SubShapeBits;
 	}
 
 	/// <summary>
@@ -254,22 +254,22 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollectTransformedShapesVisitor(in AABox box, CompoundShape shape, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mBox = box;
-			mLocalBox = new OrientedBox(Mat44.InverseRotationTranslation(rotation, positionCOM), box);
-			mPositionCOM = positionCOM;
-			mRotation = rotation;
-			mScale = scale;
-			mSubShapeIDCreator = subShapeIDCreator;
-			mCollector = collector;
-			mSubShapeBits = shape.GetSubShapeIDBits();
-			mShapeFilter = shapeFilter;
+			Box = box;
+			LocalBox = new OrientedBox(Mat44.InverseRotationTranslation(rotation, positionCOM), box);
+			PositionCOM = positionCOM;
+			Rotation = rotation;
+			Scale = scale;
+			SubShapeIDCreator = subShapeIDCreator;
+			Collector = collector;
+			SubShapeBits = shape.GetSubShapeIDBits();
+			ShapeFilter = shapeFilter;
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests 4 bounding boxes against the query box, returns true for the ones that collide
@@ -279,10 +279,10 @@ public partial class CompoundShape
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(Scale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which nodes collide
-			return AABox4VsBox(mLocalBox, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			return AABox4VsBox(LocalBox, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 		}
 
 		/// <summary>
@@ -291,28 +291,28 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
-			JPH.Assert(subShape.IsValidScale(mScale));
+			JPH.Assert(subShape.IsValidScale(Scale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator subShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator subShapeId = SubShapeIDCreator.PushID(subShapeIndex, SubShapeBits);
 
 			// Calculate world transform for sub shape
-			Vec3 position = mPositionCOM + mRotation * (mScale * subShape.GetPositionCOM());
-			Quat rotation = mRotation * subShape.GetRotation();
+			Vec3 position = PositionCOM + Rotation * (Scale * subShape.GetPositionCOM());
+			Quat rotation = Rotation * subShape.GetRotation();
 
 			// Recurse to sub shape
-			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), subShapeId, mCollector, mShapeFilter);
+			subShape.Shape.CollectTransformedShapes(Box, position, rotation, subShape.TransformScale(Scale), subShapeId, Collector, ShapeFilter);
 		}
 
-		public AABox						mBox = new();
-		public OrientedBox					mLocalBox;
-		public Vec3							mPositionCOM;
-		public Quat							mRotation;
-		public Vec3							mScale;
-		public SubShapeIDCreator			mSubShapeIDCreator;
-		public TransformedShapeCollector	mCollector;
-		public uint							mSubShapeBits;
-		public ShapeFilter					mShapeFilter;
+		public AABox						Box = new();
+		public OrientedBox					LocalBox;
+		public Vec3							PositionCOM;
+		public Quat							Rotation;
+		public Vec3							Scale;
+		public SubShapeIDCreator			SubShapeIDCreator;
+		public TransformedShapeCollector	Collector;
+		public uint							SubShapeBits;
+		public ShapeFilter					ShapeFilter;
 	}
 
 	/// <summary>
@@ -323,31 +323,31 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollideCompoundVsShapeVisitor(CompoundShape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mCollideShapeSettings = collideShapeSettings;
-			mCollector = collector;
-			mShape2 = shape2;
-			mScale1 = scale1;
-			mScale2 = scale2;
-			mTransform1 = centerOfMassTransform1;
-			mTransform2 = centerOfMassTransform2;
-			mSubShapeIDCreator1 = subShapeIDCreator1;
-			mSubShapeIDCreator2 = subShapeIDCreator2;
-			mSubShapeBits = shape1.GetSubShapeIDBits();
-			mShapeFilter = shapeFilter;
+			CollideShapeSettings = collideShapeSettings;
+			Collector = collector;
+			Shape2 = shape2;
+			Scale1 = scale1;
+			Scale2 = scale2;
+			Transform1 = centerOfMassTransform1;
+			Transform2 = centerOfMassTransform2;
+			SubShapeIDCreator1 = subShapeIDCreator1;
+			SubShapeIDCreator2 = subShapeIDCreator2;
+			SubShapeBits = shape1.GetSubShapeIDBits();
+			ShapeFilter = shapeFilter;
 
 			// Get transform from shape 2 to shape 1
 			Mat44 transform2To1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
 
 			// Convert bounding box of 2 into space of 1
-			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
-			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
+			BoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
+			BoundsOf2InSpaceOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.MaxSeparationDistance));
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the bounds of shape 2 vs 4 bounding boxes, returns true for the ones that intersect
@@ -357,10 +357,10 @@ public partial class CompoundShape
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale1, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(Scale1, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which boxes collide
-			return AABox4VsBox(mBoundsOf2InSpaceOf1, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			return AABox4VsBox(BoundsOf2InSpaceOf1, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 		}
 
 		/// <summary>
@@ -370,26 +370,26 @@ public partial class CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
 			// Get world transform of 1
-			Mat44 transform1 = mTransform1 * subShape.GetLocalTransformNoScale(mScale1);
+			Mat44 transform1 = Transform1 * subShape.GetLocalTransformNoScale(Scale1);
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape1SubShapeId = SubShapeIDCreator1.PushID(subShapeIndex, SubShapeBits);
 
-			CollisionDispatch.CollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(subShape.Shape, Shape2, subShape.TransformScale(Scale1), Scale2, transform1, Transform2, shape1SubShapeId, SubShapeIDCreator2, CollideShapeSettings, Collector, ShapeFilter);
 		}
 
-		public CollideShapeSettings			mCollideShapeSettings;
-		public CollideShapeCollector		mCollector;
-		public Shape						mShape2;
-		public Vec3							mScale1;
-		public Vec3							mScale2;
-		public Mat44						mTransform1;
-		public Mat44						mTransform2;
-		public AABox						mBoundsOf2InSpaceOf1 = new();
-		public SubShapeIDCreator			mSubShapeIDCreator1;
-		public SubShapeIDCreator			mSubShapeIDCreator2;
-		public uint							mSubShapeBits;
-		public ShapeFilter					mShapeFilter;
+		public CollideShapeSettings			CollideShapeSettings;
+		public CollideShapeCollector		Collector;
+		public Shape						Shape2;
+		public Vec3							Scale1;
+		public Vec3							Scale2;
+		public Mat44						Transform1;
+		public Mat44						Transform2;
+		public AABox						BoundsOf2InSpaceOf1 = new();
+		public SubShapeIDCreator			SubShapeIDCreator1;
+		public SubShapeIDCreator			SubShapeIDCreator2;
+		public uint							SubShapeBits;
+		public ShapeFilter					ShapeFilter;
 	}
 
 	/// <summary>
@@ -400,31 +400,31 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollideShapeVsCompoundVisitor(Shape shape1, CompoundShape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mCollideShapeSettings = collideShapeSettings;
-			mCollector = collector;
-			mShape1 = shape1;
-			mScale1 = scale1;
-			mScale2 = scale2;
-			mTransform1 = centerOfMassTransform1;
-			mTransform2 = centerOfMassTransform2;
-			mSubShapeIDCreator1 = subShapeIDCreator1;
-			mSubShapeIDCreator2 = subShapeIDCreator2;
-			mSubShapeBits = shape2.GetSubShapeIDBits();
-			mShapeFilter = shapeFilter;
+			CollideShapeSettings = collideShapeSettings;
+			Collector = collector;
+			Shape1 = shape1;
+			Scale1 = scale1;
+			Scale2 = scale2;
+			Transform1 = centerOfMassTransform1;
+			Transform2 = centerOfMassTransform2;
+			SubShapeIDCreator1 = subShapeIDCreator1;
+			SubShapeIDCreator2 = subShapeIDCreator2;
+			SubShapeBits = shape2.GetSubShapeIDBits();
+			ShapeFilter = shapeFilter;
 
 			// Get transform from shape 1 to shape 2
 			Mat44 transform1To2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
 
 			// Convert bounding box of 1 into space of 2
-			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
-			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
+			BoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
+			BoundsOf1InSpaceOf2.ExpandBy(Vec3.Replicate(collideShapeSettings.MaxSeparationDistance));
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because it's not possible to find a better hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => Collector.ShouldEarlyOut();
 
 		/// <summary>
 		/// Tests the bounds of shape 1 vs 4 bounding boxes, returns true for the ones that intersect
@@ -434,10 +434,10 @@ public partial class CompoundShape
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(Scale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which bounding boxes collide
-			return AABox4VsBox(mBoundsOf1InSpaceOf2, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			return AABox4VsBox(BoundsOf1InSpaceOf2, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 		}
 
 		/// <summary>
@@ -447,26 +447,26 @@ public partial class CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = SubShapeIDCreator2.PushID(subShapeIndex, SubShapeBits);
 
 			// Get world transform of 2
-			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
+			Mat44 transform2 = Transform2 * subShape.GetLocalTransformNoScale(Scale2);
 
-			CollisionDispatch.CollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.CollideShapeVsShape(Shape1, subShape.Shape, Scale1, subShape.TransformScale(Scale2), Transform1, transform2, SubShapeIDCreator1, shape2SubShapeId, CollideShapeSettings, Collector, ShapeFilter);
 		}
 
-		public CollideShapeSettings			mCollideShapeSettings;
-		public CollideShapeCollector		mCollector;
-		public Shape						mShape1;
-		public Vec3							mScale1;
-		public Vec3							mScale2;
-		public Mat44						mTransform1;
-		public Mat44						mTransform2;
-		public AABox						mBoundsOf1InSpaceOf2 = new();
-		public SubShapeIDCreator			mSubShapeIDCreator1;
-		public SubShapeIDCreator			mSubShapeIDCreator2;
-		public uint							mSubShapeBits;
-		public ShapeFilter					mShapeFilter;
+		public CollideShapeSettings			CollideShapeSettings;
+		public CollideShapeCollector		Collector;
+		public Shape						Shape1;
+		public Vec3							Scale1;
+		public Vec3							Scale2;
+		public Mat44						Transform1;
+		public Mat44						Transform2;
+		public AABox						BoundsOf1InSpaceOf2 = new();
+		public SubShapeIDCreator			SubShapeIDCreator1;
+		public SubShapeIDCreator			SubShapeIDCreator2;
+		public uint							SubShapeBits;
+		public ShapeFilter					ShapeFilter;
 	}
 
 	/// <summary>

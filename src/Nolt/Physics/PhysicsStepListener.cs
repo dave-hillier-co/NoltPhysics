@@ -14,22 +14,22 @@ public struct PhysicsStepListenerContext
 	/// <summary>
 	/// Delta time of the current step
 	/// </summary>
-	public float mDeltaTime;
+	public float DeltaTime;
 
 	/// <summary>
 	/// True if this is the first step
 	/// </summary>
-	public bool mIsFirstStep;
+	public bool IsFirstStep;
 
 	/// <summary>
 	/// True if this is the last step
 	/// </summary>
-	public bool mIsLastStep;
+	public bool IsLastStep;
 
 	/// <summary>
 	/// The physics system that is being stepped
 	/// </summary>
-	public PhysicsSystem mPhysicsSystem;
+	public PhysicsSystem PhysicsSystem;
 }
 
 /// <summary>

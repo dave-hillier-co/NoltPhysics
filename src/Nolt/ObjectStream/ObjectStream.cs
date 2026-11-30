@@ -169,11 +169,11 @@ internal enum OSKind
 /// </summary>
 internal sealed class OSType
 {
-	public readonly System.Type mType;
-	public readonly OSKind mKind;
-	public readonly OSDataType mDataType = OSDataType.Invalid;					///< Primitive or enum: the type on the stream
-	public readonly OSType? mElement;												///< Arrays: the element
-	public readonly int mFixedCount;												///< InlineArray: length
+	public readonly System.Type Type;
+	public readonly OSKind Kind;
+	public readonly OSDataType DataType = OSDataType.Invalid;					///< Primitive or enum: the type on the stream
+	public readonly OSType? Element;												///< Arrays: the element
+	public readonly int FixedCount;												///< InlineArray: length
 	private readonly PortDeclaredType? _declared;									///< The declaration of the type, if it has one
 	private readonly OSElementAccess? _access;										///< Values of the type in contiguous storage and in a List<T>
 	private readonly OSSpanAccessor? _spanAccessor;									///< InlineArray and StaticArray: element access in a box
@@ -261,56 +261,56 @@ internal sealed class OSType
 
 	private OSType(System.Type type, OSClassMode mode)
 	{
-		mType = type;
+		Type = type;
 		_declared = PortRTTI.FindDeclared(type);
-		_access = _declared?.mAccess;
+		_access = _declared?.Access;
 
 		OSDataType primitive = GetPrimitiveDataType(type);
 		if (primitive != OSDataType.Invalid)
 		{
-			mKind = OSKind.Primitive;
-			mDataType = primitive;
+			Kind = OSKind.Primitive;
+			DataType = primitive;
 			_access = s_primitiveAccess[type];
 		}
 		else if (type.IsEnum)
 		{
-			mKind = OSKind.Enum;
+			Kind = OSKind.Enum;
 			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(type));
-			mDataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? OSDataType.T_uint64 : OSDataType.T_uint32;
+			DataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? OSDataType.T_uint64 : OSDataType.T_uint32;
 		}
 		else if (GetListBase(type) is System.Type listType)
 		{
 			// Array<T> is List<T>, or a class derived from List<T> where the element needs construction on resize (RagdollSettings::PartVector)
-			mKind = OSKind.DynamicArray;
-			mElement = Get(listType.GetGenericArguments()[0], mode);
+			Kind = OSKind.DynamicArray;
+			Element = Get(listType.GetGenericArguments()[0], mode);
 		}
 		else if (type.IsArray && type.GetArrayRank() == 1)
 		{
-			mKind = OSKind.CArray;
-			mElement = Get(type.GetElementType()!, mode);
+			Kind = OSKind.CArray;
+			Element = Get(type.GetElementType()!, mode);
 		}
-		else if (_declared?.mInlineArray is OSInlineArrayAccess inlineArray)
+		else if (_declared?.InlineArray is OSInlineArrayAccess inlineArray)
 		{
 			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
-			mFixedCount = inlineArray.mLength;
-			mElement = Get(inlineArray.mElementType, mode);
-			if (mElement._access != null)
+			FixedCount = inlineArray.Length;
+			Element = Get(inlineArray.ElementType, mode);
+			if (Element._access != null)
 			{
-				mKind = OSKind.InlineArray;
-				_spanAccessor = new OSInlineArrayAccessor(inlineArray, mElement._access);
+				Kind = OSKind.InlineArray;
+				_spanAccessor = new OSInlineArrayAccessor(inlineArray, Element._access);
 			}
 			else
-				mKind = OSKind.Unsupported;
+				Kind = OSKind.Unsupported;
 		}
 		else if (type.IsValueType && type.IsGenericType && typeof(IStaticArray).IsAssignableFrom(type))
 		{
-			mKind = OSKind.StaticArray;
-			mElement = Get(type.GetGenericArguments()[0], mode);
+			Kind = OSKind.StaticArray;
+			Element = Get(type.GetGenericArguments()[0], mode);
 			_spanAccessor = OSStaticArrayAccessor.Instance;
 		}
 		else if (type.IsClass && !type.IsArray && type != typeof(string) && !typeof(Delegate).IsAssignableFrom(type))
 		{
-			mKind = mode switch
+			Kind = mode switch
 			{
 				OSClassMode.Pointer => OSKind.Pointer,
 				OSClassMode.Instance => OSKind.Instance,
@@ -319,28 +319,28 @@ internal sealed class OSType
 		}
 		else if (type.IsValueType && !type.IsPrimitive && SerializableAttribute.GetAttributes(type).Length > 0)
 		{
-			mKind = OSKind.Instance;
+			Kind = OSKind.Instance;
 		}
 		else
 		{
-			mKind = OSKind.Unsupported;
+			Kind = OSKind.Unsupported;
 		}
 	}
 
 	/// <summary>
 	/// The message for a type that the stream cannot handle
 	/// </summary>
-	private string GetUnsupportedMessage() => "ObjectStream: type " + mType.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
+	private string GetUnsupportedMessage() => "ObjectStream: type " + Type.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
 
 	/// <summary>
 	/// GetPrimitiveTypeOfType: the class this type refers to or contains (the element of an array), null for primitives and enums
 	/// </summary>
 	public System.Type? GetPrimitiveTypeOfType()
 	{
-		return mKind switch
+		return Kind switch
 		{
-			OSKind.DynamicArray or OSKind.CArray or OSKind.InlineArray or OSKind.StaticArray => mElement!.GetPrimitiveTypeOfType(),
-			OSKind.Reference or OSKind.Pointer or OSKind.Instance => mType,
+			OSKind.DynamicArray or OSKind.CArray or OSKind.InlineArray or OSKind.StaticArray => Element!.GetPrimitiveTypeOfType(),
+			OSKind.Reference or OSKind.Pointer or OSKind.Instance => Type,
 			_ => null,
 		};
 	}
@@ -350,12 +350,12 @@ internal sealed class OSType
 	/// </summary>
 	public bool IsType(int arrayDepth, OSDataType dataType, string className)
 	{
-		return mKind switch
+		return Kind switch
 		{
-			OSKind.Primitive or OSKind.Enum => arrayDepth == 0 && dataType == mDataType,
-			OSKind.DynamicArray or OSKind.CArray or OSKind.InlineArray or OSKind.StaticArray => arrayDepth > 0 && mElement!.IsType(arrayDepth - 1, dataType, className),
-			OSKind.Reference or OSKind.Instance => arrayDepth == 0 && dataType == OSDataType.Instance && className == GetClassName(mType),
-			OSKind.Pointer => arrayDepth == 0 && dataType == OSDataType.Pointer && className == GetClassName(mType),
+			OSKind.Primitive or OSKind.Enum => arrayDepth == 0 && dataType == DataType,
+			OSKind.DynamicArray or OSKind.CArray or OSKind.InlineArray or OSKind.StaticArray => arrayDepth > 0 && Element!.IsType(arrayDepth - 1, dataType, className),
+			OSKind.Reference or OSKind.Instance => arrayDepth == 0 && dataType == OSDataType.Instance && className == GetClassName(Type),
+			OSKind.Pointer => arrayDepth == 0 && dataType == OSDataType.Pointer && className == GetClassName(Type),
 			_ => false,
 		};
 	}
@@ -365,11 +365,11 @@ internal sealed class OSType
 	/// </summary>
 	public void WriteDataType(IObjectStreamOut stream)
 	{
-		switch (mKind)
+		switch (Kind)
 		{
 		case OSKind.Primitive:
 		case OSKind.Enum:
-			stream.WriteDataType(mDataType);
+			stream.WriteDataType(DataType);
 			break;
 
 		case OSKind.DynamicArray:
@@ -377,19 +377,19 @@ internal sealed class OSType
 		case OSKind.InlineArray:
 		case OSKind.StaticArray:
 			stream.WriteDataType(OSDataType.Array);
-			mElement!.WriteDataType(stream);
+			Element!.WriteDataType(stream);
 			break;
 
 		case OSKind.Reference:
 			// OSWriteDataType(Ref<T> *) forwards to OSWriteDataType(T *), which writes Instance
 		case OSKind.Instance:
 			stream.WriteDataType(OSDataType.Instance);
-			stream.WriteName(GetClassName(mType));
+			stream.WriteName(GetClassName(Type));
 			break;
 
 		case OSKind.Pointer:
 			stream.WriteDataType(OSDataType.Pointer);
-			stream.WriteName(GetClassName(mType));
+			stream.WriteName(GetClassName(Type));
 			break;
 
 		case OSKind.Unsupported:
@@ -404,7 +404,7 @@ internal sealed class OSType
 	/// </summary>
 	public void WriteData(IObjectStreamOut stream, object? value)
 	{
-		switch (mKind)
+		switch (Kind)
 		{
 		case OSKind.Primitive:
 			stream.HintNextItem();
@@ -415,7 +415,7 @@ internal sealed class OSType
 			{
 				ulong temporary = EnumToUInt64(value!);
 				stream.HintNextItem();
-				if (mDataType == OSDataType.T_uint32)
+				if (DataType == OSDataType.T_uint32)
 					stream.WritePrimitiveData((uint)temporary);
 				else
 					stream.WritePrimitiveData(temporary);
@@ -434,7 +434,7 @@ internal sealed class OSType
 				stream.HintIndentUp();
 				if (array != null)
 					foreach (object? v in array)
-						mElement!.WriteData(stream, v);
+						Element!.WriteData(stream, v);
 				stream.HintIndentDown();
 				break;
 			}
@@ -451,7 +451,7 @@ internal sealed class OSType
 				stream.HintIndentUp();
 				if (array != null)
 					foreach (object? v in array)
-						mElement!.WriteData(stream, v);
+						Element!.WriteData(stream, v);
 				stream.HintIndentDown();
 				break;
 			}
@@ -460,7 +460,7 @@ internal sealed class OSType
 		case OSKind.StaticArray:
 			{
 				object box = value ?? CreateDefault()!;
-				int count = mKind == OSKind.InlineArray ? mFixedCount : (int)((IStaticArray)box).size();
+				int count = Kind == OSKind.InlineArray ? FixedCount : (int)((IStaticArray)box).size();
 
 				// Write size of array
 				stream.HintNextItem();
@@ -469,7 +469,7 @@ internal sealed class OSType
 				// Write data in array
 				stream.HintIndentUp();
 				for (int i = 0; i < count; ++i)
-					mElement!.WriteData(stream, _spanAccessor!.Get(box, i));
+					Element!.WriteData(stream, _spanAccessor!.Get(box, i));
 				stream.HintIndentDown();
 				break;
 			}
@@ -483,7 +483,7 @@ internal sealed class OSType
 			break;
 
 		case OSKind.Instance:
-			stream.WriteClassData(mType, value ?? CreateDefault()!);
+			stream.WriteClassData(Type, value ?? CreateDefault()!);
 			break;
 
 		case OSKind.Unsupported:
@@ -498,17 +498,17 @@ internal sealed class OSType
 	/// </summary>
 	public bool ReadData(IObjectStreamIn stream, OSLocation location)
 	{
-		switch (mKind)
+		switch (Kind)
 		{
 		case OSKind.Primitive:
 			return ReadPrimitive(stream, location);
 
 		case OSKind.Enum:
-			if (mDataType == OSDataType.T_uint32)
+			if (DataType == OSDataType.T_uint32)
 			{
 				if (stream.ReadPrimitiveData(out uint temporary))
 				{
-					location.Set(Enum.ToObject(mType, (ulong)temporary));
+					location.Set(Enum.ToObject(Type, (ulong)temporary));
 					return true;
 				}
 			}
@@ -516,7 +516,7 @@ internal sealed class OSType
 			{
 				if (stream.ReadPrimitiveData(out ulong temporary))
 				{
-					location.Set(Enum.ToObject(mType, temporary));
+					location.Set(Enum.ToObject(Type, temporary));
 					return true;
 				}
 			}
@@ -536,10 +536,10 @@ internal sealed class OSType
 					IList array = location.Get() as IList ?? (IList)CreateDefault()!;
 					array.Clear();
 					for (uint el = 0; el < arrayLength; ++el)
-						array.Add(mElement!.CreateDefault());
+						array.Add(Element!.CreateDefault());
 					location.Set(array);
 					for (uint el = 0; el < arrayLength && continueReading; ++el)
-						continueReading = mElement!.ReadData(stream, new OSListElementLocation(array, (int)el));
+						continueReading = Element!.ReadData(stream, new OSListElementLocation(array, (int)el));
 				}
 
 				return continueReading;
@@ -556,9 +556,9 @@ internal sealed class OSType
 					// The length of a C array is part of its type in the source; here it is the length of the array the field holds
 					if (location.Get() is not Array array)
 					{
-						array = Array.CreateInstanceFromArrayType(mType, (int)arrayLength);
+						array = Array.CreateInstanceFromArrayType(Type, (int)arrayLength);
 						for (int el = 0; el < array.Length; ++el)
-							array.SetValue(mElement.CreateDefault(), el);
+							array.SetValue(Element.CreateDefault(), el);
 						location.Set(array);
 					}
 					if (arrayLength != (uint)array.Length)
@@ -566,7 +566,7 @@ internal sealed class OSType
 
 				// Read array items
 				for (uint el = 0; el < arrayLength && continueReading; ++el)
-					continueReading = mElement!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
+					continueReading = Element!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
 
 				return continueReading;
 			}
@@ -578,13 +578,13 @@ internal sealed class OSType
 				// Read array length
 				uint arrayLength;
 				continueReading = stream.ReadCount(out arrayLength);
-				if (arrayLength != (uint)mFixedCount)
+				if (arrayLength != (uint)FixedCount)
 					return false;
 
 				// Read array items
 				object box = location.Get() ?? CreateDefault()!;
-				for (int el = 0; el < mFixedCount && continueReading; ++el)
-					continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
+				for (int el = 0; el < FixedCount && continueReading; ++el)
+					continueReading = Element!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
 				location.Set(box);
 
 				return continueReading;
@@ -610,9 +610,9 @@ internal sealed class OSType
 					staticArray.clear();
 					staticArray.resize(arrayLength);
 					for (int el = 0; el < (int)arrayLength; ++el)
-						_spanAccessor!.Set(box, el, mElement!.CreateDefault());
+						_spanAccessor!.Set(box, el, Element!.CreateDefault());
 					for (int el = 0; el < (int)arrayLength && continueReading; ++el)
-						continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
+						continueReading = Element!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
 					location.Set(box);
 				}
 
@@ -621,7 +621,7 @@ internal sealed class OSType
 
 		case OSKind.Reference:
 		case OSKind.Pointer:
-			return stream.ReadPointerData(mType, location);
+			return stream.ReadPointerData(Type, location);
 
 		case OSKind.Instance:
 			{
@@ -629,11 +629,11 @@ internal sealed class OSType
 				if (instance == null)
 				{
 					instance = CreateDefault()!;
-					if (!mType.IsValueType)
+					if (!Type.IsValueType)
 						location.Set(instance);
 				}
-				bool result = stream.ReadClassData(GetClassName(mType), instance, mType.IsValueType ? location : null);
-				if (mType.IsValueType)
+				bool result = stream.ReadClassData(GetClassName(Type), instance, Type.IsValueType ? location : null);
+				if (Type.IsValueType)
 					location.Set(instance);
 				return result;
 			}
@@ -650,21 +650,21 @@ internal sealed class OSType
 	public object? CreateDefault()
 	{
 		object? result;
-		switch (mKind)
+		switch (Kind)
 		{
 		case OSKind.Primitive:
 			return _access!.CreateDefault();
 
 		case OSKind.Enum:
-			return Enum.ToObject(mType, 0);
+			return Enum.ToObject(Type, 0);
 
 		case OSKind.DynamicArray:
 			// List<T> comes from the element, a class derived from it (RagdollSettings::PartVector) from its own declaration
-			result = mType.IsGenericType && mType.GetGenericTypeDefinition() == typeof(List<>) ? mElement!._access?.CreateList() : _declared?.CreateObject();
+			result = Type.IsGenericType && Type.GetGenericTypeDefinition() == typeof(List<>) ? Element!._access?.CreateList() : _declared?.CreateObject();
 			break;
 
 		case OSKind.CArray:
-			return Array.CreateInstanceFromArrayType(mType, 0);
+			return Array.CreateInstanceFromArrayType(Type, 0);
 
 		case OSKind.InlineArray:
 		case OSKind.StaticArray:
@@ -694,7 +694,7 @@ internal sealed class OSType
 
 	private void WritePrimitive(IObjectStreamOut stream, object? value)
 	{
-		switch (mDataType)
+		switch (DataType)
 		{
 		case OSDataType.T_uint8:		stream.WritePrimitiveData((byte)value!);				break;
 		case OSDataType.T_uint16:		stream.WritePrimitiveData((ushort)value!);				break;
@@ -721,7 +721,7 @@ internal sealed class OSType
 
 	private bool ReadPrimitive(IObjectStreamIn stream, OSLocation location)
 	{
-		switch (mDataType)
+		switch (DataType)
 		{
 		case OSDataType.T_uint8:		{ if (!stream.ReadPrimitiveData(out byte v)) return false; location.Set(v); return true; }
 		case OSDataType.T_uint16:		{ if (!stream.ReadPrimitiveData(out ushort v)) return false; location.Set(v); return true; }
@@ -894,15 +894,15 @@ internal sealed class OSSpanElementLocation : OSLocation
 /// </summary>
 internal sealed class OSValueLocation : OSLocation
 {
-	public object? mValue;
+	public object? Value;
 
 	public OSValueLocation(object? value)
 	{
-		mValue = value;
+		Value = value;
 	}
 
-	public override object? Get() => mValue;
-	public override void Set(object? value) => mValue = value;
+	public override object? Get() => Value;
+	public override void Set(object? value) => Value = value;
 	public override void SetDeferred(object? value) => Set(value);
 }
 
@@ -931,13 +931,13 @@ internal sealed class OSInlineArrayAccessor : OSSpanAccessor
 
 	public override object? Get(object box, int index)
 	{
-		Assert((uint)index < (uint)_array.mLength);
+		Assert((uint)index < (uint)_array.Length);
 		return _element.Get(ref _array.GetStorage(box), index);
 	}
 
 	public override void Set(object box, int index, object? value)
 	{
-		Assert((uint)index < (uint)_array.mLength);
+		Assert((uint)index < (uint)_array.Length);
 		_element.Set(ref _array.GetStorage(box), index, value);
 	}
 }
@@ -980,13 +980,13 @@ internal sealed class OSElementAccess<T> : OSElementAccess
 /// </summary>
 internal abstract class OSInlineArrayAccess
 {
-	public readonly System.Type mElementType;
-	public readonly int mLength;
+	public readonly System.Type ElementType;
+	public readonly int Length;
 
 	protected OSInlineArrayAccess(System.Type elementType, int length)
 	{
-		mElementType = elementType;
-		mLength = length;
+		ElementType = elementType;
+		Length = length;
 	}
 
 	/// The first element of the array in the box, modified in place

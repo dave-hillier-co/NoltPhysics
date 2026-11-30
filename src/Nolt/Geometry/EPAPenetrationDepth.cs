@@ -73,21 +73,21 @@ public struct EPAPenetrationDepth
 		/// List of support points
 		/// </summary>
 		// Perf: the per-thread instance, released by the EPAConvexHullBuilder.ScopedRelease in GetPenetrationDepthStepEPA
-		public EPAConvexHullBuilder.Points mY = EPAConvexHullBuilder.Points.Acquire();
+		public EPAConvexHullBuilder.Points Y = EPAConvexHullBuilder.Points.Acquire();
 
 		[System.Runtime.CompilerServices.InlineArray(MaxPoints)]
 		public struct mP_Array
 		{
 			private Vec3 _element0;
 		}
-		public mP_Array mP;
+		public mP_Array P;
 
 		[System.Runtime.CompilerServices.InlineArray(MaxPoints)]
 		public struct mQ_Array
 		{
 			private Vec3 _element0;
 		}
-		public mQ_Array mQ;
+		public mQ_Array Q;
 
 		/// <summary>
 		/// Calculate and add new support point to the list of points
@@ -102,10 +102,10 @@ public struct EPAPenetrationDepth
 			Vec3 w = p - q;
 
 			// Store new point
-			index = (int)mY.mBase.size();
-			mY.mBase.push_back(w);
-			mP[index] = p;
-			mQ[index] = q;
+			index = (int)Y.Base.size();
+			Y.Base.push_back(w);
+			P[index] = p;
+			Q[index] = q;
 
 			return w;
 		}
@@ -250,23 +250,23 @@ public struct EPAPenetrationDepth
 		// Fetch the simplex from GJK algorithm
 		SupportPoints supportPoints = new();
 		// Perf: returns support_points.mY to its thread slot on every exit, see EPAConvexHullBuilder.Points.sAcquire
-		using EPAConvexHullBuilder.ScopedRelease pointsRelease = new(null, supportPoints.mY);
+		using EPAConvexHullBuilder.ScopedRelease pointsRelease = new(null, supportPoints.Y);
 		// StaticArray.AsSpan() only spans the used elements (size 0 here), while C++ writes into the raw storage, so receive into a full capacity buffer and push
 		SupportPoints.mP_Array simplexY = default;
-		_gjk.GetClosestPointsSimplex(simplexY, supportPoints.mP, supportPoints.mQ, out uint simplexSize);
+		_gjk.GetClosestPointsSimplex(simplexY, supportPoints.P, supportPoints.Q, out uint simplexSize);
 		for (uint i = 0; i < simplexSize; ++i)
-			supportPoints.mY.mBase.push_back(simplexY[(int)i]);
+			supportPoints.Y.Base.push_back(simplexY[(int)i]);
 
 		// Fill up the amount of support points to 4
-		switch (supportPoints.mY.mBase.size())
+		switch (supportPoints.Y.Base.size())
 		{
 		case 1:
 			{
 				// 1 vertex, which must be at the origin, which is useless for our purpose
 #if JPH_ENABLE_ASSERTS
-				JPH.Assert(supportPoints.mY.mBase[0].IsNearZero(Square(_gjkTolerance)));
+				JPH.Assert(supportPoints.Y.Base[0].IsNearZero(Square(_gjkTolerance)));
 #endif
-				supportPoints.mY.mBase.pop_back();
+				supportPoints.Y.Base.pop_back();
 
 				// Add support points in 4 directions to form a tetrahedron around the origin
 				int idx1, idx2, idx3, idx4;
@@ -284,7 +284,7 @@ public struct EPAPenetrationDepth
 		case 2:
 			{
 				// Two vertices, create 3 extra by taking perpendicular axis and rotating it around in 120 degree increments
-				Vec3 axis = (supportPoints.mY.mBase[1] - supportPoints.mY.mBase[0]).Normalized();
+				Vec3 axis = (supportPoints.Y.Base[1] - supportPoints.Y.Base[0]).Normalized();
 				Mat44 rotation = Mat44.Rotation(axis, DegreesToRadians(120.0f));
 				Vec3 dir1 = axis.GetNormalizedPerpendicular();
 				Vec3 dir2 = rotation * dir1;
@@ -306,16 +306,16 @@ public struct EPAPenetrationDepth
 		}
 
 		// Create hull out of the initial points
-		JPH.Assert(supportPoints.mY.mBase.size() >= 3);
+		JPH.Assert(supportPoints.Y.Base.size() >= 3);
 		// Perf: per-thread instance returned on every exit, see EPAConvexHullBuilder.sAcquire
-		EPAConvexHullBuilder hull = EPAConvexHullBuilder.Acquire(supportPoints.mY);
+		EPAConvexHullBuilder hull = EPAConvexHullBuilder.Acquire(supportPoints.Y);
 		using EPAConvexHullBuilder.ScopedRelease hullRelease = new(hull, null);
 		hull.Initialize(0, 1, 2);
 		// The loop index has the unsigned size type of the points list, as the source's size_type is unsigned
-		for (uint i = 3; i < supportPoints.mY.mBase.size(); ++i)
+		for (uint i = 3; i < supportPoints.Y.Base.size(); ++i)
 		{
 			float distSq;
-			int t = hull.FindFacingTriangle(supportPoints.mY.mBase[i], out distSq); // Port: triangles are block indices, -1 is the source's nullptr
+			int t = hull.FindFacingTriangle(supportPoints.Y.Base[i], out distSq); // Port: triangles are block indices, -1 is the source's nullptr
 			if (t != -1)
 			{
 				ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
@@ -338,7 +338,7 @@ public struct EPAPenetrationDepth
 			ref EPAConvexHullBuilder.Triangle t = ref hull.GetTriangle(tIdx);
 
 			// Don't process removed triangles, just free them (because they're in a heap we don't remove them earlier since we would have to rebuild the sorted heap)
-			if (t.mRemoved)
+			if (t.Removed)
 			{
 				hull.PopClosestTriangleFromQueue();
 
@@ -351,7 +351,7 @@ public struct EPAPenetrationDepth
 			}
 
 			// If the closest to the triangle is zero or positive, the origin is in the hull and we can proceed to the main algorithm
-			if (t.mClosestLenSq >= 0.0f)
+			if (t.ClosestLenSq >= 0.0f)
 				break;
 
 
@@ -360,7 +360,7 @@ public struct EPAPenetrationDepth
 
 			// Add a support point to get the origin inside the hull
 			int newIndex;
-			Vec3 w = supportPoints.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.mNormal, out newIndex);
+			Vec3 w = supportPoints.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.Normal, out newIndex);
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
@@ -370,11 +370,11 @@ public struct EPAPenetrationDepth
 				return false;
 
 			// The triangle is facing the support point "w" and can now be safely removed
-			JPH.Assert(t.mRemoved);
+			JPH.Assert(t.Removed);
 			hull.FreeTriangle(tIdx);
 
 			// If we run out of triangles or points, we couldn't include the origin in the hull so there must be very little penetration and we report no collision.
-			if (!hull.HasNextTriangle() || (int)supportPoints.mY.mBase.size() >= MaxPointsToIncludeOriginInHull)
+			if (!hull.HasNextTriangle() || (int)supportPoints.Y.Base.size() >= MaxPointsToIncludeOriginInHull)
 				return false;
 		}
 
@@ -396,14 +396,14 @@ public struct EPAPenetrationDepth
 			ref EPAConvexHullBuilder.Triangle t = ref hull.GetTriangle(tIdx);
 
 			// Don't process removed triangles, just free them (because they're in a heap we don't remove them earlier since we would have to rebuild the sorted heap)
-			if (t.mRemoved)
+			if (t.Removed)
 			{
 				hull.FreeTriangle(tIdx);
 				continue;
 			}
 
 			// Check if next triangle is further away than closest point, we've found the closest point
-			if (t.mClosestLenSq >= closestDistSq)
+			if (t.ClosestLenSq >= closestDistSq)
 				break;
 
 			// Replace last good with this triangle
@@ -415,10 +415,10 @@ public struct EPAPenetrationDepth
 			// Note that the article uses the closest point between the origin and plane, but this always has the exact same direction as the normal (if the origin is behind the plane)
 			// and this way we do less calculations and lose less precision
 			int newIndex;
-			Vec3 w = supportPoints.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.mNormal, out newIndex);
+			Vec3 w = supportPoints.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.Normal, out newIndex);
 
 			// Project w onto the triangle normal
-			float dot = t.mNormal.Dot(w);
+			float dot = t.Normal.Dot(w);
 
 			// Check if we just found a separating axis. This can happen if the shape shrunk by convex radius and then expanded by
 			// convex radius is bigger then the original shape due to inaccuracies in the shrinking process.
@@ -426,11 +426,11 @@ public struct EPAPenetrationDepth
 				return false;
 
 			// Get the distance squared (along normal) to the support point
-			float distSq = Square(dot) / t.mNormal.LengthSq();
+			float distSq = Square(dot) / t.Normal.LengthSq();
 
 
 			// If the error became small enough, we've converged
-			if (distSq - t.mClosestLenSq < t.mClosestLenSq * tolerance)
+			if (distSq - t.ClosestLenSq < t.ClosestLenSq * tolerance)
 			{
 				break;
 			}
@@ -465,14 +465,14 @@ public struct EPAPenetrationDepth
 				// When the hull has defects it is possible that the origin has been classified on the wrong side of the triangle
 				// so we do an additional check to see if the penetration in the -triangle normal direction is smaller than
 				// the penetration in the triangle normal direction. If so we must flip the sign of the penetration depth.
-				Vec3 w2 = aIncludingConvexRadius.GetSupport(-t.mNormal) - bIncludingConvexRadius.GetSupport(t.mNormal);
-				float dot2 = -t.mNormal.Dot(w2);
+				Vec3 w2 = aIncludingConvexRadius.GetSupport(-t.Normal) - bIncludingConvexRadius.GetSupport(t.Normal);
+				float dot2 = -t.Normal.Dot(w2);
 				if (dot2 < dot)
 					flipVSign = true;
 				break;
 			}
 		}
-		while (hull.HasNextTriangle() && (int)supportPoints.mY.mBase.size() < MaxPoints);
+		while (hull.HasNextTriangle() && (int)supportPoints.Y.Base.size() < MaxPoints);
 
 		// Determine closest points, if last == null it means the hull was a plane so there's no penetration
 		if (last == -1)
@@ -482,7 +482,7 @@ public struct EPAPenetrationDepth
 
 		// Calculate penetration by getting the vector from the origin to the closest point on the triangle:
 		// distance = (centroid - origin) . normal / |normal|, closest = origin + distance * normal / |normal|
-		v = (lastTriangle.mCentroid.Dot(lastTriangle.mNormal) / lastTriangle.mNormal.LengthSq()) * lastTriangle.mNormal;
+		v = (lastTriangle.Centroid.Dot(lastTriangle.Normal) / lastTriangle.Normal.LengthSq()) * lastTriangle.Normal;
 
 		// If penetration is near zero, treat this as a non collision since we cannot find a good normal
 		if (v.IsNearZero())
@@ -493,25 +493,25 @@ public struct EPAPenetrationDepth
 			v = -v;
 
 		// Use the barycentric coordinates for the closest point to the origin to find the contact points on A and B
-		Vec3 p0 = supportPoints.mP[lastTriangle.mEdge[0].mStartIdx];
-		Vec3 p1 = supportPoints.mP[lastTriangle.mEdge[1].mStartIdx];
-		Vec3 p2 = supportPoints.mP[lastTriangle.mEdge[2].mStartIdx];
+		Vec3 p0 = supportPoints.P[lastTriangle.mEdge[0].StartIdx];
+		Vec3 p1 = supportPoints.P[lastTriangle.mEdge[1].StartIdx];
+		Vec3 p2 = supportPoints.P[lastTriangle.mEdge[2].StartIdx];
 
-		Vec3 q0 = supportPoints.mQ[lastTriangle.mEdge[0].mStartIdx];
-		Vec3 q1 = supportPoints.mQ[lastTriangle.mEdge[1].mStartIdx];
-		Vec3 q2 = supportPoints.mQ[lastTriangle.mEdge[2].mStartIdx];
+		Vec3 q0 = supportPoints.Q[lastTriangle.mEdge[0].StartIdx];
+		Vec3 q1 = supportPoints.Q[lastTriangle.mEdge[1].StartIdx];
+		Vec3 q2 = supportPoints.Q[lastTriangle.mEdge[2].StartIdx];
 
-		if (lastTriangle.mLambdaRelativeTo0)
+		if (lastTriangle.LambdaRelativeTo0)
 		{
 			// y0 was the reference vertex
-			pointA = p0 + lastTriangle.mLambda[0] * (p1 - p0) + lastTriangle.mLambda[1] * (p2 - p0);
-			pointB = q0 + lastTriangle.mLambda[0] * (q1 - q0) + lastTriangle.mLambda[1] * (q2 - q0);
+			pointA = p0 + lastTriangle.Lambda[0] * (p1 - p0) + lastTriangle.Lambda[1] * (p2 - p0);
+			pointB = q0 + lastTriangle.Lambda[0] * (q1 - q0) + lastTriangle.Lambda[1] * (q2 - q0);
 		}
 		else
 		{
 			// y1 was the reference vertex
-			pointA = p1 + lastTriangle.mLambda[0] * (p0 - p1) + lastTriangle.mLambda[1] * (p2 - p1);
-			pointB = q1 + lastTriangle.mLambda[0] * (q0 - q1) + lastTriangle.mLambda[1] * (q2 - q1);
+			pointA = p1 + lastTriangle.Lambda[0] * (p0 - p1) + lastTriangle.Lambda[1] * (p2 - p1);
+			pointB = q1 + lastTriangle.Lambda[0] * (q0 - q1) + lastTriangle.Lambda[1] * (q2 - q1);
 		}
 
 		return true;

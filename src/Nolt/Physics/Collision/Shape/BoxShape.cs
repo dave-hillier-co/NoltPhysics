@@ -20,28 +20,28 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public BoxShapeSettings(Vec3 halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
-		mHalfExtent = halfExtent;
-		mConvexRadius = convexRadius;
+		HalfExtent = halfExtent;
+		ConvexRadius = convexRadius;
 	}
 
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
-			Shape shape = new BoxShape(this, ref mCachedResult);
+			Shape shape = new BoxShape(this, ref CachedResult);
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
 	/// <summary>
 	/// Half the size of the box (including convex radius)
 	/// </summary>
-	[Serialize(0)]
-	public Vec3 mHalfExtent = Vec3.Zero();
+	[Serialize(0, "mHalfExtent")]
+	public Vec3 HalfExtent = Vec3.Zero();
 
-	[Serialize(1)]
-	public float mConvexRadius = 0.0f;
+	[Serialize(1, "mConvexRadius")]
+	public float ConvexRadius = 0.0f;
 }
 
 /// <summary>
@@ -69,18 +69,18 @@ public sealed class BoxShape : ConvexShape
 
 	public BoxShape(BoxShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.Box, settings, out result)
 	{
-		_halfExtent = settings.mHalfExtent;
-		_convexRadius = (settings.mHalfExtent.ReduceMin() < settings.mConvexRadius ? settings.mHalfExtent.ReduceMin() : settings.mConvexRadius);
+		_halfExtent = settings.HalfExtent;
+		_convexRadius = (settings.HalfExtent.ReduceMin() < settings.ConvexRadius ? settings.HalfExtent.ReduceMin() : settings.ConvexRadius);
 
 		// Check half extents
-		if (settings.mHalfExtent.ReduceMin() < 0.0f)
+		if (settings.HalfExtent.ReduceMin() < 0.0f)
 		{
 			result.SetError("Invalid half extent");
 			return;
 		}
 
 		// Check convex radius
-		if (settings.mConvexRadius < 0.0f)
+		if (settings.ConvexRadius < 0.0f)
 		{
 			result.SetError("Invalid convex radius");
 			return;
@@ -196,12 +196,12 @@ public sealed class BoxShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test hit against box
-		float rayAaboxResult = RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -_halfExtent, _halfExtent);
+		float rayAaboxResult = RayAABox(ray.Origin, new RayInvDirection(ray.Direction), -_halfExtent, _halfExtent);
 		float fraction = (rayAaboxResult < 0.0f ? 0.0f : rayAaboxResult);
-		if (fraction < hit.mFraction)
+		if (fraction < hit.Fraction)
 		{
-			hit.mFraction = fraction;
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.Fraction = fraction;
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
@@ -216,28 +216,28 @@ public sealed class BoxShape : ConvexShape
 			return;
 
 		float minFraction, maxFraction;
-		RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -_halfExtent, _halfExtent, out minFraction, out maxFraction);
+		RayAABox(ray.Origin, new RayInvDirection(ray.Direction), -_halfExtent, _halfExtent, out minFraction, out maxFraction);
 		if (minFraction <= maxFraction // Ray should intersect
 			&& maxFraction >= 0.0f // End of ray should be inside box
 			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
+			hit.SubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side
-			if (rayCastSettings.mTreatConvexAsSolid || minFraction > 0.0f)
+			if (rayCastSettings.TreatConvexAsSolid || minFraction > 0.0f)
 			{
-				hit.mFraction = (0.0f < minFraction ? minFraction : 0.0f);
+				hit.Fraction = (0.0f < minFraction ? minFraction : 0.0f);
 				collector.AddHit(hit);
 			}
 
 			// Check back side hit
-			if (rayCastSettings.mBackFaceModeConvex == BackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.BackFaceModeConvex == BackFaceMode.CollideWithBackFaces
 				&& maxFraction < collector.GetEarlyOutFraction())
 			{
-				hit.mFraction = maxFraction;
+				hit.Fraction = maxFraction;
 				collector.AddHit(hit);
 			}
 		}
@@ -253,7 +253,7 @@ public sealed class BoxShape : ConvexShape
 			return;
 
 		if (Vec3.LessOrEqual(point.Abs(), _halfExtent).TestAllXYZTrue())
-			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.GetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -309,10 +309,10 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.Data).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
 	public override void SaveBinaryState(StreamOut stream)
@@ -338,8 +338,8 @@ public sealed class BoxShape : ConvexShape
 	public static void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.Box);
-		f.mConstruct = () => new BoxShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new BoxShape();
+		f.Color = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState

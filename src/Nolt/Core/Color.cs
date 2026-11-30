@@ -24,7 +24,7 @@ public struct Color
 
 	public Color(uint color)
 	{
-		mU32 = color;
+		U32 = color;
 	}
 
 	public Color(byte red, byte green, byte blue, byte alpha = 255)
@@ -46,9 +46,9 @@ public struct Color
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(Color lhs, Color rhs) => lhs.mU32 == rhs.mU32;
+	public static bool operator ==(Color lhs, Color rhs) => lhs.U32 == rhs.U32;
 
-	public static bool operator !=(Color lhs, Color rhs) => lhs.mU32 != rhs.mU32;
+	public static bool operator !=(Color lhs, Color rhs) => lhs.U32 != rhs.U32;
 
 	public override readonly bool Equals(object? inObject) => inObject is Color other && this == other;
 
@@ -57,7 +57,7 @@ public struct Color
 	/// <summary>
 	/// Convert to uint32
 	/// </summary>
-	public readonly uint GetUInt32() => mU32;
+	public readonly uint GetUInt32() => U32;
 
 	/// <summary>
 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
@@ -158,7 +158,7 @@ public struct Color
 	/// Combined value for red, green, blue and alpha
 	/// </summary>
 	[FieldOffset(0)]
-	public uint mU32;
+	public uint U32;
 
 	/// <summary>
 	/// Red channel

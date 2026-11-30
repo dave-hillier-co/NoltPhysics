@@ -43,7 +43,7 @@ public struct CollideConvexVsTriangles
 
 		// Calculate bounds
 		_boundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
-		_boundsOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.mMaxSeparationDistance));
+		_boundsOf1.ExpandBy(Vec3.Replicate(collideShapeSettings.MaxSeparationDistance));
 		_boundsOf1InSpaceOf2 = _boundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
 
 		// Determine if shape 2 is inside out or not
@@ -71,7 +71,7 @@ public struct CollideConvexVsTriangles
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (_collideShapeSettings.mBackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.BackFaceMode == BackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Get bounding box for triangle
@@ -99,8 +99,8 @@ public struct CollideConvexVsTriangles
 		_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.SupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 		// Perform GJK step
-		float maxSeparationDistance = _collideShapeSettings.mMaxSeparationDistance;
-		status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, _collideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
+		float maxSeparationDistance = _collideShapeSettings.MaxSeparationDistance;
+		status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, _collideShapeSettings.CollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 		// Check result of collision detection
 		if (status == EPAPenetrationDepth.Status.NotColliding)
@@ -122,7 +122,7 @@ public struct CollideConvexVsTriangles
 			AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
 
 			// Perform EPA step
-			if (!penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref triangle, _collideShapeSettings.mPenetrationTolerance, out penetrationAxis, out point1, out point2))
+			if (!penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref triangle, _collideShapeSettings.PenetrationTolerance, out penetrationAxis, out point1, out point2))
 				return;
 		}
 
@@ -137,12 +137,12 @@ public struct CollideConvexVsTriangles
 			point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 		// Check if we have enabled active edge detection
-		if (_collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.ActiveEdgeMode == ActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = _transform1.Multiply3x3Transposed(_collideShapeSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _transform1.Multiply3x3Transposed(_collideShapeSettings.ActiveEdgeMovementDirection);
 
 			// Update the penetration axis to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -158,20 +158,20 @@ public struct CollideConvexVsTriangles
 		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (_collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of shape 1
-			_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);
+			_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.Shape1Face);
 
 			// Get face of the triangle
-			result.mShape2Face.resize(3);
-			result.mShape2Face[0] = _transform1 * v0;
-			result.mShape2Face[1] = _transform1 * v1;
-			result.mShape2Face[2] = _transform1 * v2;
+			result.Shape2Face.resize(3);
+			result.Shape2Face[0] = _transform1 * v0;
+			result.Shape2Face[1] = _transform1 * v1;
+			result.Shape2Face[2] = _transform1 * v2;
 
 			// When inside out, we need to swap the triangle winding
 			if (_scaleSign2 < 0.0f)
-				(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
+				(result.Shape2Face[1], result.Shape2Face[2]) = (result.Shape2Face[2], result.Shape2Face[1]);
 		}
 
 		// Notify the collector

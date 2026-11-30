@@ -24,8 +24,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	private bool IsVoided(in SubShapeID subShapeID, Vec3 v)
 	{
 		foreach (Voided vf in _voidedFeatures)
-			if (vf.mSubShapeID == subShapeID
-				&& v.IsClose(Vec3.LoadFloat3Unsafe(vf.mFeature), _vertexToleranceSq))
+			if (vf.SubShapeID == subShapeID
+				&& v.IsClose(Vec3.LoadFloat3Unsafe(vf.Feature), _vertexToleranceSq))
 				return true;
 		return false;
 	}
@@ -35,12 +35,12 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// </summary>
 	private void VoidFeatures(in CollideShapeResult result)
 	{
-		foreach (Vec3 v in result.mShape2Face)
-			if (!IsVoided(result.mSubShapeID1, v))
+		foreach (Vec3 v in result.Shape2Face)
+			if (!IsVoided(result.SubShapeID1, v))
 			{
 				Voided vf = new();
-				v.StoreFloat3(out vf.mFeature);
-				vf.mSubShapeID = result.mSubShapeID1;
+				v.StoreFloat3(out vf.Feature);
+				vf.SubShapeID = result.SubShapeID1;
 				_voidedFeatures.Add(vf);
 			}
 	}
@@ -106,14 +106,14 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	public override void AddHit(in CollideShapeResult result)
 	{
 		// We only support welding when the shape is a triangle or has more vertices so that we can calculate a normal
-		if (result.mShape2Face.Count < 3)
+		if (result.Shape2Face.Count < 3)
 		{
 			ChainAndVoid(result);
 			return;
 		}
 
 		// Get the triangle normal of shape 2 face
-		Vec3 triangleNormal = (result.mShape2Face[1] - result.mShape2Face[0]).Cross(result.mShape2Face[2] - result.mShape2Face[0]);
+		Vec3 triangleNormal = (result.Shape2Face[1] - result.Shape2Face[0]).Cross(result.Shape2Face[2] - result.Shape2Face[0]);
 		float triangleNormalLen = triangleNormal.Length();
 		if (triangleNormalLen < 1e-6f)
 		{
@@ -123,8 +123,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 
 		// If the triangle normal matches the contact normal within 1 degree, we can process the contact immediately
 		// We make the assumption here that if the contact normal and the triangle normal align that the we're dealing with a 'face contact'
-		Vec3 contactNormal = -result.mPenetrationAxis;
-		float contactNormalLen = result.mPenetrationAxis.Length();
+		Vec3 contactNormal = -result.PenetrationAxis;
+		float contactNormalLen = result.PenetrationAxis.Length();
 		if (triangleNormal.Dot(contactNormal) > 0.999848f * contactNormalLen * triangleNormalLen) // cos(1 degree)
 		{
 			ChainAndVoid(result);
@@ -145,7 +145,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		sortedIndices.Resize(_delayedResults.Count);
 		for (uint i = 0; i < (uint)_delayedResults.Count; ++i)
 			sortedIndices[(int)i] = i;
-		QuickSort(sortedIndices.AsSpan(), 0, sortedIndices.Count, (uint lhs, uint rhs) => _delayedResults[(int)lhs].mPenetrationDepth > _delayedResults[(int)rhs].mPenetrationDepth);
+		QuickSort(sortedIndices.AsSpan(), 0, sortedIndices.Count, (uint lhs, uint rhs) => _delayedResults[(int)lhs].PenetrationDepth > _delayedResults[(int)rhs].PenetrationDepth);
 
 		// Loop over all results
 		for (uint i = 0; i < (uint)_delayedResults.Count; ++i)
@@ -156,12 +156,12 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 			float bestDistSq = FLT_MAX;
 			uint bestV1Idx = 0;
 			uint bestV2Idx = 0;
-			uint numV = (uint)r.mShape2Face.Count;
+			uint numV = (uint)r.Shape2Face.Count;
 			uint v1Idx = numV - 1;
-			Vec3 v1 = r.mShape2Face[(int)v1Idx] - r.mContactPointOn2;
+			Vec3 v1 = r.Shape2Face[(int)v1Idx] - r.ContactPointOn2;
 			for (uint v2Idx = 0; v2Idx < numV; ++v2Idx)
 			{
-				Vec3 v2 = r.mShape2Face[(int)v2Idx] - r.mContactPointOn2;
+				Vec3 v2 = r.Shape2Face[(int)v2Idx] - r.ContactPointOn2;
 				Vec3 v1V2 = v2 - v1;
 				float denominator = v1V2.LengthSq();
 				if (denominator < Square(FLT_EPSILON))
@@ -210,8 +210,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 			}
 
 			// Check if this vertex/edge is voided
-			bool voided = IsVoided(r.mSubShapeID1, r.mShape2Face[(int)bestV1Idx])
-				&& (bestV1Idx == bestV2Idx || IsVoided(r.mSubShapeID1, r.mShape2Face[(int)bestV2Idx]));
+			bool voided = IsVoided(r.SubShapeID1, r.Shape2Face[(int)bestV1Idx])
+				&& (bestV1Idx == bestV2Idx || IsVoided(r.SubShapeID1, r.Shape2Face[(int)bestV2Idx]));
 
 
 			// No voided features, accept the contact
@@ -242,10 +242,10 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		// The C++ default argument is a default constructed ShapeFilter
 		shapeFilter ??= new ShapeFilter();
 
-		JPH.Assert(collideShapeSettings.mActiveEdgeMode == ActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
-		JPH.Assert(collideShapeSettings.mCollectFacesMode == CollectFacesMode.CollectFaces); // Won't work without collecting faces
+		JPH.Assert(collideShapeSettings.ActiveEdgeMode == ActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
+		JPH.Assert(collideShapeSettings.CollectFacesMode == CollectFacesMode.CollectFaces); // Won't work without collecting faces
 
-		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
+		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.InternalEdgeRemovalVertexToleranceSq);
 		CollideShapeCollector wrapperCollector = wrapper;
 		CollisionDispatch.CollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapperCollector, shapeFilter);
 		wrapper.Flush();
@@ -256,8 +256,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	// store the sub shape ID and ignore voided features that belong to another sub shape ID.
 	private struct Voided
 	{
-		public Float3 mFeature;	// Feature that is voided (of shape 2). Read with Vec3::sLoadFloat3Unsafe so must not be the last member.
-		public SubShapeID mSubShapeID;	// Sub shape ID of the shape that is colliding against the feature (of shape 1).
+		public Float3 Feature;	// Feature that is voided (of shape 2). Read with Vec3::sLoadFloat3Unsafe so must not be the last member.
+		public SubShapeID SubShapeID;	// Sub shape ID of the shape that is colliding against the feature (of shape 1).
 	}
 
 	private readonly CollideShapeCollector _chainedCollector;

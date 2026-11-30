@@ -19,8 +19,8 @@ public struct OSHandStruct
 	{
 	}
 
-	[Serialize(0)]
-	public float mX = 0;
+	[Serialize(0, "mX")]
+	public float X = 0;
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
@@ -28,56 +28,56 @@ public struct OSHandStruct
 		private uint _element0;
 	}
 
-	[Serialize(1)]
-	public mIdx_Array mIdx;
+	[Serialize(1, "mIdx")]
+	public mIdx_Array Idx;
 }
 
 public class OSHandValueClass
 {
-	[Serialize(0)]
-	public string mName = "";
+	[Serialize(0, "mName")]
+	public string Name = "";
 }
 
 public class OSHandBase
 {
-	[Serialize(0)]
-	public byte mUInt8 = 0;
-	[Serialize(1)]
-	public ushort mUInt16 = 0;
-	[Serialize(2)]
-	public int mInt = 0;
-	[Serialize(3)]
-	public uint mUInt32 = 0;
-	[Serialize(4)]
-	public ulong mUInt64 = 0;
-	[Serialize(5)]
-	public float mFloat = 0;
-	[Serialize(6)]
-	public double mDouble = 0;
-	[Serialize(7)]
-	public bool mBool = false;
-	[Serialize(8)]
-	public string mString = "";
-	[Serialize(9)]
-	public Float3 mFloat3 = new();
-	[Serialize(10)]
-	public Float4 mFloat4 = new();
-	[Serialize(11)]
-	public Double3 mDouble3 = new();
-	[Serialize(12)]
-	public Vec3 mVec3 = Vec3.Zero();
-	[Serialize(13)]
-	public DVec3 mDVec3 = DVec3.Zero();
-	[Serialize(14)]
-	public Vec4 mVec4 = Vec4.Zero();
-	[Serialize(15)]
-	public UVec4 mUVec4 = UVec4.Zero();
-	[Serialize(16)]
-	public Quat mQuat = Quat.Identity();
-	[Serialize(17)]
-	public Mat44 mMat44 = Mat44.Identity();
-	[Serialize(18)]
-	public DMat44 mDMat44 = DMat44.Identity();
+	[Serialize(0, "mUInt8")]
+	public byte UInt8 = 0;
+	[Serialize(1, "mUInt16")]
+	public ushort UInt16 = 0;
+	[Serialize(2, "mInt")]
+	public int Int = 0;
+	[Serialize(3, "mUInt32")]
+	public uint UInt32 = 0;
+	[Serialize(4, "mUInt64")]
+	public ulong UInt64 = 0;
+	[Serialize(5, "mFloat")]
+	public float Float = 0;
+	[Serialize(6, "mDouble")]
+	public double Double = 0;
+	[Serialize(7, "mBool")]
+	public bool Bool = false;
+	[Serialize(8, "mString")]
+	public string String = "";
+	[Serialize(9, "mFloat3")]
+	public Float3 Float3 = new();
+	[Serialize(10, "mFloat4")]
+	public Float4 Float4 = new();
+	[Serialize(11, "mDouble3")]
+	public Double3 Double3 = new();
+	[Serialize(12, "mVec3")]
+	public Vec3 Vec3 = Vec3.Zero();
+	[Serialize(13, "mDVec3")]
+	public DVec3 DVec3 = DVec3.Zero();
+	[Serialize(14, "mVec4")]
+	public Vec4 Vec4 = Vec4.Zero();
+	[Serialize(15, "mUVec4")]
+	public UVec4 UVec4 = UVec4.Zero();
+	[Serialize(16, "mQuat")]
+	public Quat Quat = Quat.Identity();
+	[Serialize(17, "mMat44")]
+	public Mat44 Mat44 = Mat44.Identity();
+	[Serialize(18, "mDMat44")]
+	public DMat44 DMat44 = DMat44.Identity();
 }
 
 public class OSHandDerived : OSHandBase
@@ -88,46 +88,46 @@ public class OSHandDerived : OSHandBase
 		{
 		}
 
-		[Serialize(0)]
-		public int mValue = 0;
+		[Serialize(0, "mValue")]
+		public int Value = 0;
 	}
 
-	[Serialize(0)]
-	public OSHandEnum mEnum = OSHandEnum.A;
-	[Serialize(1)]
-	public List<int> mInts = new();
-	[Serialize(2)]
-	public StaticArray<bool, Storage_10<bool>> mBools = new();
-	[Serialize(3)]
-	public float[] mFloats = new float[3];
-	[Serialize(4)]
-	public List<List<int>> mNested = new();
-	[Serialize(5)]
-	public OSHandStruct mStruct = new();
-	[Serialize(6)]
-	public List<OSHandStruct> mStructs = new();
+	[Serialize(0, "mEnum")]
+	public OSHandEnum Enum = OSHandEnum.A;
+	[Serialize(1, "mInts")]
+	public List<int> Ints = new();
+	[Serialize(2, "mBools")]
+	public StaticArray<bool, Storage_10<bool>> Bools = new();
+	[Serialize(3, "mFloats")]
+	public float[] Floats = new float[3];
+	[Serialize(4, "mNested")]
+	public List<List<int>> Nested = new();
+	[Serialize(5, "mStruct")]
+	public OSHandStruct Struct = new();
+	[Serialize(6, "mStructs")]
+	public List<OSHandStruct> Structs = new();
 	[Serialize(7)]
 	public Inner mInner = new();
-	[Serialize(8), SerializeInstance]
-	public List<OSHandValueClass> mValueClasses = new();
-	[Serialize(9)]
-	public OSHandBase? mRef = null;
-	[Serialize(10)]
-	public OSHandBase? mRefConst = null;
-	[Serialize(11), SerializePointer]
-	public OSHandDerived? mPointer = null;
-	[Serialize(12)]
-	public List<OSHandBase?> mRefs = new();
+	[Serialize(8, "mValueClasses"), SerializeInstance]
+	public List<OSHandValueClass> ValueClasses = new();
+	[Serialize(9, "mRef")]
+	public OSHandBase? Ref = null;
+	[Serialize(10, "mRefConst")]
+	public OSHandBase? RefConst = null;
+	[Serialize(11, "mPointer"), SerializePointer]
+	public OSHandDerived? Pointer = null;
+	[Serialize(12, "mRefs")]
+	public List<OSHandBase?> Refs = new();
 }
 
 public class OSHandSmall
 {
-	[Serialize(0)]
-	public uint mA = 0;
-	[Serialize(1)]
-	public string mName = "";
-	[Serialize(2)]
-	public OSHandSmall? mNext = null;
+	[Serialize(0, "mA")]
+	public uint A = 0;
+	[Serialize(1, "mName")]
+	public string Name = "";
+	[Serialize(2, "mNext")]
+	public OSHandSmall? Next = null;
 }
 
 // C#-only types: a pointer inside a struct inside a struct inside a list or StaticArray, which is resolved after the struct was copied to its owner
@@ -137,8 +137,8 @@ public struct OSHandLinkInner
 	{
 	}
 
-	[Serialize(0)]
-	public OSHandSmall? mTarget = null;
+	[Serialize(0, "mTarget")]
+	public OSHandSmall? Target = null;
 }
 
 public struct OSHandLink
@@ -147,20 +147,20 @@ public struct OSHandLink
 	{
 	}
 
-	[Serialize(0)]
-	public int mId = 0;
-	[Serialize(1)]
-	public OSHandLinkInner mInner = new();
+	[Serialize(0, "mId")]
+	public int Id = 0;
+	[Serialize(1, "mInner")]
+	public OSHandLinkInner Inner = new();
 }
 
 public class OSHandHolder
 {
-	[Serialize(0)]
-	public List<OSHandLink> mLinks = new();
-	[Serialize(1)]
-	public StaticArray<OSHandLink, Storage_4<OSHandLink>> mFixed = new();
-	[Serialize(2)]
-	public OSHandSmall? mOwner = null;
+	[Serialize(0, "mLinks")]
+	public List<OSHandLink> Links = new();
+	[Serialize(1, "mFixed")]
+	public StaticArray<OSHandLink, Storage_4<OSHandLink>> Fixed = new();
+	[Serialize(2, "mOwner")]
+	public OSHandSmall? Owner = null;
 }
 
 // A struct that derives from another in the source, flattened: the base's members are repeated first, with the base's numbers
@@ -171,34 +171,34 @@ public struct OSHandKeyframe
 	}
 
 	// Members of OSHandJointState
-	[Serialize(0)]
-	public Quat mRotation = Quat.Identity();
-	[Serialize(1)]
-	public Vec3 mTranslation = Vec3.Zero();
+	[Serialize(0, "mRotation")]
+	public Quat Rotation = Quat.Identity();
+	[Serialize(1, "mTranslation")]
+	public Vec3 Translation = Vec3.Zero();
 
 	// Members of OSHandKeyframe
-	[Serialize(0)]
-	public float mTime = 0;
+	[Serialize(0, "mTime")]
+	public float Time = 0;
 }
 
 // Members of members registered under an alias, as MotorSettings does with mSpringSettings.mMode, interleaved with ordinary attributes
 public struct OSHandSpring
 {
-	public OSHandEnum mMode;
-	public float mFrequency;
-	public float mDamping;
+	public OSHandEnum Mode;
+	public float Frequency;
+	public float Damping;
 }
 
 public class OSHandMotor
 {
-	[Serialize(0)]
-	public float mMinForce = 0;
-	[SerializeMember(1, nameof(OSHandSpring.mMode), "mSpringMode")]
-	[SerializeMember(2, nameof(OSHandSpring.mFrequency), "mFrequency")]
-	[SerializeMember(4, nameof(OSHandSpring.mDamping), "mDamping")]
-	public OSHandSpring mSpring;
-	[Serialize(3)]
-	public float mMaxForce = 0;
+	[Serialize(0, "mMinForce")]
+	public float MinForce = 0;
+	[SerializeMember(1, nameof(OSHandSpring.Mode), "mSpringMode")]
+	[SerializeMember(2, nameof(OSHandSpring.Frequency), "mFrequency")]
+	[SerializeMember(4, nameof(OSHandSpring.Damping), "mDamping")]
+	public OSHandSpring Spring;
+	[Serialize(3, "mMaxForce")]
+	public float MaxForce = 0;
 }
 
 public class ObjectStreamHandTests
@@ -235,123 +235,123 @@ public class ObjectStreamHandTests
 		OSHandDerived a = new();
 		OSHandDerived b = new();
 		OSHandBase c = new();
-		a.mUInt8 = 0xab;
-		a.mUInt16 = 0xbeef;
-		a.mInt = -123456;
-		a.mUInt32 = 0xf1f2f3f4;
-		a.mUInt64 = 0xf5f6f7f8f9fafbfc;
-		a.mFloat = 0.12345f;
-		a.mDouble = DBL_EPSILON;
-		a.mBool = true;
-		a.mString = "line\n\t\"quoted\" \\ end";
-		a.mFloat3 = new Float3(1.5f, -2.25f, 1.0e-10f);
-		a.mFloat4 = new Float4(3.14159274f, 100000000.0f, 1.0e-5f, -0.0f);
-		a.mDouble3 = new Double3(0.1, 1.0e300, -2.5);
-		a.mVec3 = new Vec3(6, 7, 8);
-		a.mDVec3 = new DVec3(7.000000001, 8, 9);
-		a.mVec4 = new Vec4(9, 10, 11, 12);
-		a.mUVec4 = new UVec4(12, 11, 9, 0xffffffff);
-		a.mQuat = new Quat(0.1f, 0.2f, 0.3f, 0.9f);
-		a.mMat44 = new Mat44(new Vec4(1.1f, 2, 3, 4), new Vec4(5, 6.5f, 7, 8), new Vec4(9, 10, 11.25f, 12), new Vec4(13, 14, 15, 16.125f));
-		a.mDMat44 = new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 0.5f, 0, 0), new Vec4(0, 0, 2, 0), new DVec3(20.5, 21, 1.0e10 + 0.5));
-		a.mEnum = OSHandEnum.C;
-		a.mInts = [1, 2, 3, -4, 5];
-		a.mBools.push_back(true);
-		a.mBools.push_back(false);
-		a.mBools.push_back(true);
-		a.mFloats[0] = 1.0f;
-		a.mFloats[1] = 2.5f;
-		a.mFloats[2] = -3.0f;
-		a.mNested = [[10, 11], [], [12, 13, 14]];
-		a.mStruct.mX = 0.5f;
-		a.mStruct.mIdx[0] = 1; a.mStruct.mIdx[1] = 2; a.mStruct.mIdx[2] = 3;
-		OSHandStruct s1 = new(); s1.mX = 1.25f; s1.mIdx[0] = 4; s1.mIdx[1] = 5; s1.mIdx[2] = 6;
-		OSHandStruct s2 = new(); s2.mX = 2.5f; s2.mIdx[0] = 7; s2.mIdx[1] = 8; s2.mIdx[2] = 9;
-		a.mStructs = [s1, s2];
-		a.mInner.mValue = 42;
-		a.mValueClasses = [new OSHandValueClass { mName = "a" }, new OSHandValueClass { mName = "value" }];
-		a.mRef = b;
-		a.mRefConst = c;
-		a.mPointer = b;
-		a.mRefs = [b, c, null, a];
+		a.UInt8 = 0xab;
+		a.UInt16 = 0xbeef;
+		a.Int = -123456;
+		a.UInt32 = 0xf1f2f3f4;
+		a.UInt64 = 0xf5f6f7f8f9fafbfc;
+		a.Float = 0.12345f;
+		a.Double = DBL_EPSILON;
+		a.Bool = true;
+		a.String = "line\n\t\"quoted\" \\ end";
+		a.Float3 = new Float3(1.5f, -2.25f, 1.0e-10f);
+		a.Float4 = new Float4(3.14159274f, 100000000.0f, 1.0e-5f, -0.0f);
+		a.Double3 = new Double3(0.1, 1.0e300, -2.5);
+		a.Vec3 = new Vec3(6, 7, 8);
+		a.DVec3 = new DVec3(7.000000001, 8, 9);
+		a.Vec4 = new Vec4(9, 10, 11, 12);
+		a.UVec4 = new UVec4(12, 11, 9, 0xffffffff);
+		a.Quat = new Quat(0.1f, 0.2f, 0.3f, 0.9f);
+		a.Mat44 = new Mat44(new Vec4(1.1f, 2, 3, 4), new Vec4(5, 6.5f, 7, 8), new Vec4(9, 10, 11.25f, 12), new Vec4(13, 14, 15, 16.125f));
+		a.DMat44 = new DMat44(new Vec4(1, 0, 0, 0), new Vec4(0, 0.5f, 0, 0), new Vec4(0, 0, 2, 0), new DVec3(20.5, 21, 1.0e10 + 0.5));
+		a.Enum = OSHandEnum.C;
+		a.Ints = [1, 2, 3, -4, 5];
+		a.Bools.push_back(true);
+		a.Bools.push_back(false);
+		a.Bools.push_back(true);
+		a.Floats[0] = 1.0f;
+		a.Floats[1] = 2.5f;
+		a.Floats[2] = -3.0f;
+		a.Nested = [[10, 11], [], [12, 13, 14]];
+		a.Struct.X = 0.5f;
+		a.Struct.Idx[0] = 1; a.Struct.Idx[1] = 2; a.Struct.Idx[2] = 3;
+		OSHandStruct s1 = new(); s1.X = 1.25f; s1.Idx[0] = 4; s1.Idx[1] = 5; s1.Idx[2] = 6;
+		OSHandStruct s2 = new(); s2.X = 2.5f; s2.Idx[0] = 7; s2.Idx[1] = 8; s2.Idx[2] = 9;
+		a.Structs = [s1, s2];
+		a.mInner.Value = 42;
+		a.ValueClasses = [new OSHandValueClass { Name = "a" }, new OSHandValueClass { Name = "value" }];
+		a.Ref = b;
+		a.RefConst = c;
+		a.Pointer = b;
+		a.Refs = [b, c, null, a];
 
-		b.mFloat = 4.5f;
-		b.mString = "value";
-		b.mRef = a;
+		b.Float = 4.5f;
+		b.String = "value";
+		b.Ref = a;
 
-		c.mInt = 7;
+		c.Int = 7;
 		return a;
 	}
 
 	private static void CompareBase(OSHandBase expected, OSHandBase actual)
 	{
 		Xunit.Assert.Equal(expected.GetType(), actual.GetType());
-		Xunit.Assert.Equal(expected.mUInt8, actual.mUInt8);
-		Xunit.Assert.Equal(expected.mUInt16, actual.mUInt16);
-		Xunit.Assert.Equal(expected.mInt, actual.mInt);
-		Xunit.Assert.Equal(expected.mUInt32, actual.mUInt32);
-		Xunit.Assert.Equal(expected.mUInt64, actual.mUInt64);
-		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.mFloat), BitConverter.SingleToUInt32Bits(actual.mFloat));
-		Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(expected.mDouble), BitConverter.DoubleToUInt64Bits(actual.mDouble));
-		Xunit.Assert.Equal(expected.mBool, actual.mBool);
-		Xunit.Assert.Equal(expected.mString, actual.mString);
-		Xunit.Assert.True(expected.mFloat3 == actual.mFloat3);
-		Xunit.Assert.True(expected.mFloat4 == actual.mFloat4);
-		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.mFloat4.w), BitConverter.SingleToUInt32Bits(actual.mFloat4.w)); // -0
-		Xunit.Assert.True(expected.mDouble3 == actual.mDouble3);
-		Xunit.Assert.True(expected.mVec3 == actual.mVec3);
-		Xunit.Assert.True(expected.mDVec3 == actual.mDVec3);
-		Xunit.Assert.True(expected.mVec4 == actual.mVec4);
-		Xunit.Assert.True(expected.mUVec4 == actual.mUVec4);
-		Xunit.Assert.True(expected.mQuat == actual.mQuat);
-		Xunit.Assert.True(expected.mMat44 == actual.mMat44);
-		Xunit.Assert.True(expected.mDMat44 == actual.mDMat44);
+		Xunit.Assert.Equal(expected.UInt8, actual.UInt8);
+		Xunit.Assert.Equal(expected.UInt16, actual.UInt16);
+		Xunit.Assert.Equal(expected.Int, actual.Int);
+		Xunit.Assert.Equal(expected.UInt32, actual.UInt32);
+		Xunit.Assert.Equal(expected.UInt64, actual.UInt64);
+		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.Float), BitConverter.SingleToUInt32Bits(actual.Float));
+		Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(expected.Double), BitConverter.DoubleToUInt64Bits(actual.Double));
+		Xunit.Assert.Equal(expected.Bool, actual.Bool);
+		Xunit.Assert.Equal(expected.String, actual.String);
+		Xunit.Assert.True(expected.Float3 == actual.Float3);
+		Xunit.Assert.True(expected.Float4 == actual.Float4);
+		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.Float4.w), BitConverter.SingleToUInt32Bits(actual.Float4.w)); // -0
+		Xunit.Assert.True(expected.Double3 == actual.Double3);
+		Xunit.Assert.True(expected.Vec3 == actual.Vec3);
+		Xunit.Assert.True(expected.DVec3 == actual.DVec3);
+		Xunit.Assert.True(expected.Vec4 == actual.Vec4);
+		Xunit.Assert.True(expected.UVec4 == actual.UVec4);
+		Xunit.Assert.True(expected.Quat == actual.Quat);
+		Xunit.Assert.True(expected.Mat44 == actual.Mat44);
+		Xunit.Assert.True(expected.DMat44 == actual.DMat44);
 	}
 
 	private static void CompareFull(OSHandDerived expected, OSHandDerived actual)
 	{
 		CompareBase(expected, actual);
-		Xunit.Assert.Equal(expected.mEnum, actual.mEnum);
-		Xunit.Assert.Equal(expected.mInts, actual.mInts);
-		Xunit.Assert.True(expected.mBools == actual.mBools);
-		Xunit.Assert.Equal(expected.mFloats, actual.mFloats);
-		Xunit.Assert.Equal(expected.mNested.Count, actual.mNested.Count);
-		for (int i = 0; i < expected.mNested.Count; ++i)
-			Xunit.Assert.Equal(expected.mNested[i], actual.mNested[i]);
-		CompareStruct(expected.mStruct, actual.mStruct);
-		Xunit.Assert.Equal(expected.mStructs.Count, actual.mStructs.Count);
-		for (int i = 0; i < expected.mStructs.Count; ++i)
-			CompareStruct(expected.mStructs[i], actual.mStructs[i]);
-		Xunit.Assert.Equal(expected.mInner.mValue, actual.mInner.mValue);
-		Xunit.Assert.Equal(expected.mValueClasses.Count, actual.mValueClasses.Count);
-		for (int i = 0; i < expected.mValueClasses.Count; ++i)
-			Xunit.Assert.Equal(expected.mValueClasses[i].mName, actual.mValueClasses[i].mName);
+		Xunit.Assert.Equal(expected.Enum, actual.Enum);
+		Xunit.Assert.Equal(expected.Ints, actual.Ints);
+		Xunit.Assert.True(expected.Bools == actual.Bools);
+		Xunit.Assert.Equal(expected.Floats, actual.Floats);
+		Xunit.Assert.Equal(expected.Nested.Count, actual.Nested.Count);
+		for (int i = 0; i < expected.Nested.Count; ++i)
+			Xunit.Assert.Equal(expected.Nested[i], actual.Nested[i]);
+		CompareStruct(expected.Struct, actual.Struct);
+		Xunit.Assert.Equal(expected.Structs.Count, actual.Structs.Count);
+		for (int i = 0; i < expected.Structs.Count; ++i)
+			CompareStruct(expected.Structs[i], actual.Structs[i]);
+		Xunit.Assert.Equal(expected.mInner.Value, actual.mInner.Value);
+		Xunit.Assert.Equal(expected.ValueClasses.Count, actual.ValueClasses.Count);
+		for (int i = 0; i < expected.ValueClasses.Count; ++i)
+			Xunit.Assert.Equal(expected.ValueClasses[i].Name, actual.ValueClasses[i].Name);
 	}
 
 	private static void CompareStruct(in OSHandStruct expected, in OSHandStruct actual)
 	{
-		Xunit.Assert.Equal(expected.mX, actual.mX);
+		Xunit.Assert.Equal(expected.X, actual.X);
 		for (int i = 0; i < 3; ++i)
-			Xunit.Assert.Equal(expected.mIdx[i], actual.mIdx[i]);
+			Xunit.Assert.Equal(expected.Idx[i], actual.Idx[i]);
 	}
 
 	// The object graph of CreateFull: a -> b (mRef, mPointer, mRefs[0]), b -> a (cycle), a -> c (mRefConst, mRefs[1]), a -> a (mRefs[3])
 	private static void CompareGraph(OSHandDerived expected, OSHandDerived actual)
 	{
 		CompareFull(expected, actual);
-		OSHandDerived b = Xunit.Assert.IsType<OSHandDerived>(actual.mRef);
-		Xunit.Assert.NotSame(expected.mRef, b);
-		CompareFull((OSHandDerived)expected.mRef!, b);
-		Xunit.Assert.Same(b, actual.mPointer);
-		Xunit.Assert.Same(actual, b.mRef);
-		Xunit.Assert.Null(b.mPointer);
-		OSHandBase c = Xunit.Assert.IsType<OSHandBase>(actual.mRefConst);
-		CompareBase(expected.mRefConst!, c);
-		Xunit.Assert.Equal(4, actual.mRefs.Count);
-		Xunit.Assert.Same(b, actual.mRefs[0]);
-		Xunit.Assert.Same(c, actual.mRefs[1]);
-		Xunit.Assert.Null(actual.mRefs[2]);
-		Xunit.Assert.Same(actual, actual.mRefs[3]);
+		OSHandDerived b = Xunit.Assert.IsType<OSHandDerived>(actual.Ref);
+		Xunit.Assert.NotSame(expected.Ref, b);
+		CompareFull((OSHandDerived)expected.Ref!, b);
+		Xunit.Assert.Same(b, actual.Pointer);
+		Xunit.Assert.Same(actual, b.Ref);
+		Xunit.Assert.Null(b.Pointer);
+		OSHandBase c = Xunit.Assert.IsType<OSHandBase>(actual.RefConst);
+		CompareBase(expected.RefConst!, c);
+		Xunit.Assert.Equal(4, actual.Refs.Count);
+		Xunit.Assert.Same(b, actual.Refs[0]);
+		Xunit.Assert.Same(c, actual.Refs[1]);
+		Xunit.Assert.Null(actual.Refs[2]);
+		Xunit.Assert.Same(actual, actual.Refs[3]);
 	}
 
 	private static byte[] Write<T>(T inObject, ObjectStream.StreamType type)
@@ -422,8 +422,8 @@ public class ObjectStreamHandTests
 
 	private static OSHandSmall CreateSmall()
 	{
-		OSHandSmall b = new() { mA = 2, mName = "ab" };
-		return new OSHandSmall { mA = 1, mName = "ab", mNext = b };
+		OSHandSmall b = new() { A = 2, Name = "ab" };
+		return new OSHandSmall { A = 1, Name = "ab", Next = b };
 	}
 
 	// What ObjectStreamTextOut writes for CreateSmall, derived from ObjectStreamOut.cpp and ObjectStreamTextOut.cpp
@@ -547,9 +547,9 @@ public class ObjectStreamHandTests
 			"\r\n  \"hello\"" +
 			"\r\n  18446744073709551615";
 		OSHandSmall r = Read<OSHandSmall>(Encoding.ASCII.GetBytes(text));
-		Xunit.Assert.Equal(5u, r.mA);
-		Xunit.Assert.Equal("hello", r.mName);
-		Xunit.Assert.Null(r.mNext);
+		Xunit.Assert.Equal(5u, r.A);
+		Xunit.Assert.Equal("hello", r.Name);
+		Xunit.Assert.Null(r.Next);
 
 		// An attribute with a type that does not match is skipped, the member keeps its default
 		string mismatch =
@@ -561,8 +561,8 @@ public class ObjectStreamHandTests
 			"\r\n  5.5" +
 			"\r\n  \"x\"";
 		OSHandSmall m = Read<OSHandSmall>(Encoding.ASCII.GetBytes(mismatch));
-		Xunit.Assert.Equal(0u, m.mA);
-		Xunit.Assert.Equal("x", m.mName);
+		Xunit.Assert.Equal(0u, m.A);
+		Xunit.Assert.Equal("x", m.Name);
 	}
 
 	[Fact]
@@ -586,22 +586,22 @@ public class ObjectStreamHandTests
 	{
 		Register();
 		OSHandSmall owner = CreateSmall();
-		OSHandHolder holder = new() { mOwner = owner };
-		holder.mLinks.Add(new OSHandLink { mId = 1, mInner = new OSHandLinkInner { mTarget = owner.mNext } });
-		holder.mLinks.Add(new OSHandLink { mId = 2, mInner = new OSHandLinkInner { mTarget = owner } });
-		holder.mFixed.push_back(new OSHandLink { mId = 3, mInner = new OSHandLinkInner { mTarget = owner } });
+		OSHandHolder holder = new() { Owner = owner };
+		holder.Links.Add(new OSHandLink { Id = 1, Inner = new OSHandLinkInner { Target = owner.Next } });
+		holder.Links.Add(new OSHandLink { Id = 2, Inner = new OSHandLinkInner { Target = owner } });
+		holder.Fixed.push_back(new OSHandLink { Id = 3, Inner = new OSHandLinkInner { Target = owner } });
 
 		foreach (ObjectStream.StreamType type in new[] { ObjectStream.StreamType.Text, ObjectStream.StreamType.Binary })
 		{
 			OSHandHolder r = Read<OSHandHolder>(Write(holder, type));
-			OSHandSmall o = r.mOwner!;
-			Xunit.Assert.Equal(2, r.mLinks.Count);
-			Xunit.Assert.Equal(1, r.mLinks[0].mId);
-			Xunit.Assert.Same(o.mNext, r.mLinks[0].mInner.mTarget);
-			Xunit.Assert.Same(o, r.mLinks[1].mInner.mTarget);
-			Xunit.Assert.Equal(1u, r.mFixed.size());
-			Xunit.Assert.Equal(3, r.mFixed[0].mId);
-			Xunit.Assert.Same(o, r.mFixed[0].mInner.mTarget);
+			OSHandSmall o = r.Owner!;
+			Xunit.Assert.Equal(2, r.Links.Count);
+			Xunit.Assert.Equal(1, r.Links[0].Id);
+			Xunit.Assert.Same(o.Next, r.Links[0].Inner.Target);
+			Xunit.Assert.Same(o, r.Links[1].Inner.Target);
+			Xunit.Assert.Equal(1u, r.Fixed.size());
+			Xunit.Assert.Equal(3, r.Fixed[0].Id);
+			Xunit.Assert.Same(o, r.Fixed[0].Inner.Target);
 		}
 	}
 
@@ -610,6 +610,21 @@ public class ObjectStreamHandTests
 	{
 		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(typeof(OSHandKeyframe));
 		Xunit.Assert.Equal(new[] { "mRotation", "mTranslation", "mTime" }, Array.ConvertAll(attributes, a => a.GetName()));
+	}
+
+	// The types TypeDeclarations.cpp declares carry their attribute lists in SerializableAttribute, by stream name and field
+	[Theory]
+	[InlineData(typeof(Color), new[] { "r", "g", "b", "a" })]
+	[InlineData(typeof(AABox), new[] { "mMin", "mMax" })]
+	[InlineData(typeof(Triangle), new[] { "mV", "mMaterialIndex", "mUserData" })]
+	[InlineData(typeof(IndexedTriangleNoMaterial), new[] { "mIdx" })]
+	[InlineData(typeof(IndexedTriangle), new[] { "mIdx", "mMaterialIndex", "mUserData" })]
+	[InlineData(typeof(Plane), new[] { "mNormalAndConstant" })]
+	public void TypeDeclarationsResolveEveryField(System.Type type, string[] names)
+	{
+		RegisterTypes();
+		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(type);
+		Xunit.Assert.Equal(names, Array.ConvertAll(attributes, a => a.GetName()));
 	}
 
 	[Fact]
@@ -664,10 +679,10 @@ public class ObjectStreamHandTests
 		uint[] bits = [0x00000001, 0x007fffff, 0x00800000, 0x3f800001, 0x7f7fffff, 0x80000000, 0xbf9d70a4, 0x3dcccccd, 0x4e6e6b28];
 		foreach (uint b in bits)
 		{
-			OSHandBase o = new() { mFloat = BitConverter.UInt32BitsToSingle(b), mDouble = BitConverter.UInt32BitsToSingle(b) / 3.0 };
+			OSHandBase o = new() { Float = BitConverter.UInt32BitsToSingle(b), Double = BitConverter.UInt32BitsToSingle(b) / 3.0 };
 			OSHandBase r = Read<OSHandBase>(Write(o, ObjectStream.StreamType.Text));
-			Xunit.Assert.Equal(b, BitConverter.SingleToUInt32Bits(r.mFloat));
-			Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(o.mDouble), BitConverter.DoubleToUInt64Bits(r.mDouble));
+			Xunit.Assert.Equal(b, BitConverter.SingleToUInt32Bits(r.Float));
+			Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(o.Double), BitConverter.DoubleToUInt64Bits(r.Double));
 		}
 	}
 
@@ -901,15 +916,15 @@ public class ObjectStreamHandTests
 		"AAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8A" +
 		"AAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
 
-	private static OSHandMotor CreateMotor() => new OSHandMotor { mMinForce = -1.5f, mMaxForce = 2.5f, mSpring = new OSHandSpring { mMode = OSHandEnum.C, mFrequency = 3.25f, mDamping = 0.5f } };
+	private static OSHandMotor CreateMotor() => new OSHandMotor { MinForce = -1.5f, MaxForce = 2.5f, Spring = new OSHandSpring { Mode = OSHandEnum.C, Frequency = 3.25f, Damping = 0.5f } };
 
 	private static void CompareMotor(OSHandMotor expected, OSHandMotor actual)
 	{
-		Xunit.Assert.Equal(expected.mMinForce, actual.mMinForce);
-		Xunit.Assert.Equal(expected.mMaxForce, actual.mMaxForce);
-		Xunit.Assert.Equal(expected.mSpring.mMode, actual.mSpring.mMode);
-		Xunit.Assert.Equal(expected.mSpring.mFrequency, actual.mSpring.mFrequency);
-		Xunit.Assert.Equal(expected.mSpring.mDamping, actual.mSpring.mDamping);
+		Xunit.Assert.Equal(expected.MinForce, actual.MinForce);
+		Xunit.Assert.Equal(expected.MaxForce, actual.MaxForce);
+		Xunit.Assert.Equal(expected.Spring.Mode, actual.Spring.Mode);
+		Xunit.Assert.Equal(expected.Spring.Frequency, actual.Spring.Frequency);
+		Xunit.Assert.Equal(expected.Spring.Damping, actual.Spring.Damping);
 	}
 
 	[Fact]

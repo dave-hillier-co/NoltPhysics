@@ -89,7 +89,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		Assert(found);
 
 		// Write class description and associated descriptions
-		QueueRTTI(i.mRTTI);
+		QueueRTTI(i.RTTI);
 		int cur = 0;
 		for (; cur < _classQueue.Count && !_fail; ++cur)
 			WriteRTTI(_classQueue[cur]);
@@ -100,11 +100,11 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 		// Write object header.
 		WriteDataType(OSDataType.Object);
-		WriteName(OSType.GetClassName(i.mRTTI));
-		WriteIdentifier(i.mIdentifier);
+		WriteName(OSType.GetClassName(i.RTTI));
+		WriteIdentifier(i.Identifier);
 
 		// Write attribute data
-		WriteClassData(i.mRTTI, inObject);
+		WriteClassData(i.RTTI, inObject);
 	}
 
 	public void QueueRTTI(System.Type rtti)
@@ -175,7 +175,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 			if (_identifierMap.TryGetValue(pointer, out ObjectInfo i))
 			{
 				// Object already has an identifier
-				identifier = i.mIdentifier;
+				identifier = i.Identifier;
 			}
 			else
 			{
@@ -215,12 +215,12 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// </summary>
 	protected ObjectStreamOut(Stream stream)
 	{
-		mStream = stream;
+		Stream = stream;
 
 		// Add all primitives to the class set: the primitives have no class here, GetMemberPrimitiveType returns null for them
 	}
 
-	protected Stream mStream;
+	protected Stream Stream;
 
 	// The source's ostream fail state: .NET streams throw instead
 	private bool _fail;
@@ -234,7 +234,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 			return;
 		try
 		{
-			mStream.Write(data);
+			Stream.Write(data);
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
@@ -246,12 +246,12 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	{
 		public ObjectInfo(uint identifier, System.Type rtti)
 		{
-			mIdentifier = identifier;
-			mRTTI = rtti;
+			Identifier = identifier;
+			RTTI = rtti;
 		}
 
-		public uint mIdentifier;
-		public System.Type mRTTI;
+		public uint Identifier;
+		public System.Type RTTI;
 	}
 
 	// using IdentifierMap = UnorderedMap<const void *, ObjectInfo>;

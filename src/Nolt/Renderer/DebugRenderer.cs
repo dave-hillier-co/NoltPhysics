@@ -74,14 +74,14 @@ public abstract class DebugRenderer : IDisposable
 	public void DrawWireBox(in AABox box, Color color)
 	{
 		// 8 vertices
-		RVec3 v1 = new RVec3((Real)box.mMin.GetX(), (Real)box.mMin.GetY(), (Real)box.mMin.GetZ());
-		RVec3 v2 = new RVec3((Real)box.mMin.GetX(), (Real)box.mMin.GetY(), (Real)box.mMax.GetZ());
-		RVec3 v3 = new RVec3((Real)box.mMin.GetX(), (Real)box.mMax.GetY(), (Real)box.mMin.GetZ());
-		RVec3 v4 = new RVec3((Real)box.mMin.GetX(), (Real)box.mMax.GetY(), (Real)box.mMax.GetZ());
-		RVec3 v5 = new RVec3((Real)box.mMax.GetX(), (Real)box.mMin.GetY(), (Real)box.mMin.GetZ());
-		RVec3 v6 = new RVec3((Real)box.mMax.GetX(), (Real)box.mMin.GetY(), (Real)box.mMax.GetZ());
-		RVec3 v7 = new RVec3((Real)box.mMax.GetX(), (Real)box.mMax.GetY(), (Real)box.mMin.GetZ());
-		RVec3 v8 = new RVec3((Real)box.mMax.GetX(), (Real)box.mMax.GetY(), (Real)box.mMax.GetZ());
+		RVec3 v1 = new RVec3((Real)box.Min.GetX(), (Real)box.Min.GetY(), (Real)box.Min.GetZ());
+		RVec3 v2 = new RVec3((Real)box.Min.GetX(), (Real)box.Min.GetY(), (Real)box.Max.GetZ());
+		RVec3 v3 = new RVec3((Real)box.Min.GetX(), (Real)box.Max.GetY(), (Real)box.Min.GetZ());
+		RVec3 v4 = new RVec3((Real)box.Min.GetX(), (Real)box.Max.GetY(), (Real)box.Max.GetZ());
+		RVec3 v5 = new RVec3((Real)box.Max.GetX(), (Real)box.Min.GetY(), (Real)box.Min.GetZ());
+		RVec3 v6 = new RVec3((Real)box.Max.GetX(), (Real)box.Min.GetY(), (Real)box.Max.GetZ());
+		RVec3 v7 = new RVec3((Real)box.Max.GetX(), (Real)box.Max.GetY(), (Real)box.Min.GetZ());
+		RVec3 v8 = new RVec3((Real)box.Max.GetX(), (Real)box.Max.GetY(), (Real)box.Max.GetZ());
 
 		// 12 edges
 		DrawLine(v1, v2, color);
@@ -101,14 +101,14 @@ public abstract class DebugRenderer : IDisposable
 	public void DrawWireBox(in OrientedBox box, Color color)
 	{
 		// 8 vertices
-		RVec3 v1 = box.mOrientation * new Vec3(-box.mHalfExtents.GetX(), -box.mHalfExtents.GetY(), -box.mHalfExtents.GetZ());
-		RVec3 v2 = box.mOrientation * new Vec3(-box.mHalfExtents.GetX(), -box.mHalfExtents.GetY(), box.mHalfExtents.GetZ());
-		RVec3 v3 = box.mOrientation * new Vec3(-box.mHalfExtents.GetX(), box.mHalfExtents.GetY(), -box.mHalfExtents.GetZ());
-		RVec3 v4 = box.mOrientation * new Vec3(-box.mHalfExtents.GetX(), box.mHalfExtents.GetY(), box.mHalfExtents.GetZ());
-		RVec3 v5 = box.mOrientation * new Vec3(box.mHalfExtents.GetX(), -box.mHalfExtents.GetY(), -box.mHalfExtents.GetZ());
-		RVec3 v6 = box.mOrientation * new Vec3(box.mHalfExtents.GetX(), -box.mHalfExtents.GetY(), box.mHalfExtents.GetZ());
-		RVec3 v7 = box.mOrientation * new Vec3(box.mHalfExtents.GetX(), box.mHalfExtents.GetY(), -box.mHalfExtents.GetZ());
-		RVec3 v8 = box.mOrientation * new Vec3(box.mHalfExtents.GetX(), box.mHalfExtents.GetY(), box.mHalfExtents.GetZ());
+		RVec3 v1 = box.Orientation * new Vec3(-box.HalfExtents.GetX(), -box.HalfExtents.GetY(), -box.HalfExtents.GetZ());
+		RVec3 v2 = box.Orientation * new Vec3(-box.HalfExtents.GetX(), -box.HalfExtents.GetY(), box.HalfExtents.GetZ());
+		RVec3 v3 = box.Orientation * new Vec3(-box.HalfExtents.GetX(), box.HalfExtents.GetY(), -box.HalfExtents.GetZ());
+		RVec3 v4 = box.Orientation * new Vec3(-box.HalfExtents.GetX(), box.HalfExtents.GetY(), box.HalfExtents.GetZ());
+		RVec3 v5 = box.Orientation * new Vec3(box.HalfExtents.GetX(), -box.HalfExtents.GetY(), -box.HalfExtents.GetZ());
+		RVec3 v6 = box.Orientation * new Vec3(box.HalfExtents.GetX(), -box.HalfExtents.GetY(), box.HalfExtents.GetZ());
+		RVec3 v7 = box.Orientation * new Vec3(box.HalfExtents.GetX(), box.HalfExtents.GetY(), -box.HalfExtents.GetZ());
+		RVec3 v8 = box.Orientation * new Vec3(box.HalfExtents.GetX(), box.HalfExtents.GetY(), box.HalfExtents.GetZ());
 
 		// 12 edges
 		DrawLine(v1, v2, color);
@@ -128,14 +128,14 @@ public abstract class DebugRenderer : IDisposable
 	public void DrawWireBox(RMat44Arg matrix, in AABox box, Color color)
 	{
 		// 8 vertices
-		RVec3 v1 = matrix * new Vec3(box.mMin.GetX(), box.mMin.GetY(), box.mMin.GetZ());
-		RVec3 v2 = matrix * new Vec3(box.mMin.GetX(), box.mMin.GetY(), box.mMax.GetZ());
-		RVec3 v3 = matrix * new Vec3(box.mMin.GetX(), box.mMax.GetY(), box.mMin.GetZ());
-		RVec3 v4 = matrix * new Vec3(box.mMin.GetX(), box.mMax.GetY(), box.mMax.GetZ());
-		RVec3 v5 = matrix * new Vec3(box.mMax.GetX(), box.mMin.GetY(), box.mMin.GetZ());
-		RVec3 v6 = matrix * new Vec3(box.mMax.GetX(), box.mMin.GetY(), box.mMax.GetZ());
-		RVec3 v7 = matrix * new Vec3(box.mMax.GetX(), box.mMax.GetY(), box.mMin.GetZ());
-		RVec3 v8 = matrix * new Vec3(box.mMax.GetX(), box.mMax.GetY(), box.mMax.GetZ());
+		RVec3 v1 = matrix * new Vec3(box.Min.GetX(), box.Min.GetY(), box.Min.GetZ());
+		RVec3 v2 = matrix * new Vec3(box.Min.GetX(), box.Min.GetY(), box.Max.GetZ());
+		RVec3 v3 = matrix * new Vec3(box.Min.GetX(), box.Max.GetY(), box.Min.GetZ());
+		RVec3 v4 = matrix * new Vec3(box.Min.GetX(), box.Max.GetY(), box.Max.GetZ());
+		RVec3 v5 = matrix * new Vec3(box.Max.GetX(), box.Min.GetY(), box.Min.GetZ());
+		RVec3 v6 = matrix * new Vec3(box.Max.GetX(), box.Min.GetY(), box.Max.GetZ());
+		RVec3 v7 = matrix * new Vec3(box.Max.GetX(), box.Max.GetY(), box.Min.GetZ());
+		RVec3 v8 = matrix * new Vec3(box.Max.GetX(), box.Max.GetY(), box.Max.GetZ());
 
 		// 12 edges
 		DrawLine(v1, v2, color);
@@ -371,7 +371,7 @@ public abstract class DebugRenderer : IDisposable
 		Mat44 localTransform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
 		RMat44 transform = matrix * localTransform;
 
-		DrawGeometry(transform, _cylinder.mBounds.Transformed(transform), Square(radius), color, _cylinder, CullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(transform, _cylinder.Bounds.Transformed(transform), Square(radius), color, _cylinder, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -420,7 +420,7 @@ public abstract class DebugRenderer : IDisposable
 		JPH.Assert(edgeLength > 0.0f);
 
 		// Check cache
-		SwingConeLimits limits = new SwingConeLimits { mSwingYHalfAngle = swingYHalfAngle, mSwingZHalfAngle = swingZHalfAngle };
+		SwingConeLimits limits = new SwingConeLimits { SwingYHalfAngle = swingYHalfAngle, SwingZHalfAngle = swingZHalfAngle };
 		ref Geometry geometry = ref _swingConeLimits[limits];
 		if (geometry == null)
 		{
@@ -513,7 +513,7 @@ public abstract class DebugRenderer : IDisposable
 		JPH.Assert(edgeLength > 0.0f);
 
 		// Check cache
-		SwingPyramidLimits limits = new SwingPyramidLimits { mMinSwingYAngle = minSwingYAngle, mMaxSwingYAngle = maxSwingYAngle, mMinSwingZAngle = minSwingZAngle, mMaxSwingZAngle = maxSwingZAngle };
+		SwingPyramidLimits limits = new SwingPyramidLimits { MinSwingYAngle = minSwingYAngle, MaxSwingYAngle = maxSwingYAngle, MinSwingZAngle = minSwingZAngle, MaxSwingZAngle = maxSwingZAngle };
 		ref Geometry geometry = ref _swingPyramidLimits[limits];
 		if (geometry == null)
 		{
@@ -598,7 +598,7 @@ public abstract class DebugRenderer : IDisposable
 			Span<Vertex> vertices = verticesStart;
 
 			// Center of circle
-			vertices[0] = new Vertex { mPosition = center, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.White };
+			vertices[0] = new Vertex { Position = center, Normal = normal, UV = new Float2(0, 0), Color = Color.White };
 			vertices = vertices.Slice(1);
 
 			// Outer edge of pie
@@ -607,7 +607,7 @@ public abstract class DebugRenderer : IDisposable
 				float angle = (float)i / (float)numParts * deltaAngle;
 
 				Float3 pos = new Float3(Cos(angle), 0, Sin(angle));
-				vertices[0] = new Vertex { mPosition = pos, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.White };
+				vertices[0] = new Vertex { Position = pos, Normal = normal, UV = new Float2(0, 0), Color = Color.White };
 				vertices = vertices.Slice(1);
 			}
 
@@ -649,7 +649,7 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
-		TaperedCylinder taperedCylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
+		TaperedCylinder taperedCylinder = new TaperedCylinder { Top = top, Bottom = bottom, TopRadius = topRadius, BottomRadius = bottomRadius };
 
 		ref Geometry geometry = ref _taperedCylinders[taperedCylinder];
 		if (geometry == null)
@@ -664,7 +664,7 @@ public abstract class DebugRenderer : IDisposable
 			geometry = new Geometry(new AABox(new Vec3(-maxRadius, bottom, -maxRadius), new Vec3(maxRadius, top, maxRadius)));
 
 			for (int level = s_maxLevel; level >= 1; --level)
-				geometry.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), mDistance = s_lodDistanceForLevel[s_maxLevel - level] });
+				geometry.LODs.Add(new LOD { TriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), Distance = s_lodDistanceForLevel[s_maxLevel - level] });
 		}
 
 		DrawGeometry(matrix, color, geometry, CullMode.CullBackFace, castShadow, drawMode);
@@ -686,10 +686,10 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public struct Vertex
 	{
-		public Float3 mPosition;
-		public Float3 mNormal;
-		public Float2 mUV;
-		public Color mColor;
+		public Float3 Position;
+		public Float3 Normal;
+		public Float2 UV;
+		public Color Color;
 	}
 
 	/// <summary>
@@ -700,12 +700,12 @@ public abstract class DebugRenderer : IDisposable
 		public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, Color color)
 		{
 			// Set position
-			v1.StoreFloat3(out mV[0].mPosition);
-			v2.StoreFloat3(out mV[1].mPosition);
-			v3.StoreFloat3(out mV[2].mPosition);
+			v1.StoreFloat3(out V[0].Position);
+			v2.StoreFloat3(out V[1].Position);
+			v3.StoreFloat3(out V[2].Position);
 
 			// Set color
-			mV[0].mColor = mV[1].mColor = mV[2].mColor = color;
+			V[0].Color = V[1].Color = V[2].Color = color;
 
 			// Calculate normal
 			Vec3 normal = (v2 - v1).Cross(v3 - v1);
@@ -714,36 +714,36 @@ public abstract class DebugRenderer : IDisposable
 				normal /= normalLen;
 			Float3 normal3;
 			normal.StoreFloat3(out normal3);
-			mV[0].mNormal = mV[1].mNormal = mV[2].mNormal = normal3;
+			V[0].Normal = V[1].Normal = V[2].Normal = normal3;
 
 			// Reset UV's
-			mV[0].mUV = mV[1].mUV = mV[2].mUV = new Float2(0, 0);
+			V[0].UV = V[1].UV = V[2].UV = new Float2(0, 0);
 		}
 
 		public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, Color color, Vec3 uvOrigin, Vec3 uvDirection)
 		{
 			// Set position
-			v1.StoreFloat3(out mV[0].mPosition);
-			v2.StoreFloat3(out mV[1].mPosition);
-			v3.StoreFloat3(out mV[2].mPosition);
+			v1.StoreFloat3(out V[0].Position);
+			v2.StoreFloat3(out V[1].Position);
+			v3.StoreFloat3(out V[2].Position);
 
 			// Set color
-			mV[0].mColor = mV[1].mColor = mV[2].mColor = color;
+			V[0].Color = V[1].Color = V[2].Color = color;
 
 			// Calculate normal
 			Vec3 normal = (v2 - v1).Cross(v3 - v1).Normalized();
 			Float3 normal3;
 			normal.StoreFloat3(out normal3);
-			mV[0].mNormal = mV[1].mNormal = mV[2].mNormal = normal3;
+			V[0].Normal = V[1].Normal = V[2].Normal = normal3;
 
 			// Set UV's
 			Vec3 uv1 = v1 - uvOrigin;
 			Vec3 uv2 = v2 - uvOrigin;
 			Vec3 uv3 = v3 - uvOrigin;
 			Vec3 axis2 = normal.Cross(uvDirection);
-			mV[0].mUV = new Float2(uvDirection.Dot(uv1), axis2.Dot(uv1));
-			mV[1].mUV = new Float2(uvDirection.Dot(uv2), axis2.Dot(uv2));
-			mV[2].mUV = new Float2(uvDirection.Dot(uv3), axis2.Dot(uv3));
+			V[0].UV = new Float2(uvDirection.Dot(uv1), axis2.Dot(uv1));
+			V[1].UV = new Float2(uvDirection.Dot(uv2), axis2.Dot(uv2));
+			V[2].UV = new Float2(uvDirection.Dot(uv3), axis2.Dot(uv3));
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(3)]
@@ -751,7 +751,7 @@ public abstract class DebugRenderer : IDisposable
 		{
 			private Vertex _element0;
 		}
-		public mV_Array mV;
+		public mV_Array V;
 	}
 
 	// Handle for a batch of triangles
@@ -762,8 +762,8 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public struct LOD
 	{
-		public RefTargetVirtual mTriangleBatch;
-		public float mDistance;
+		public RefTargetVirtual TriangleBatch;
+		public float Distance;
 	}
 
 	/// <summary>
@@ -776,13 +776,13 @@ public abstract class DebugRenderer : IDisposable
 		/// </summary>
 		public Geometry(in AABox bounds)
 		{
-			mBounds = bounds;
+			Bounds = bounds;
 		}
 
 		public Geometry(RefTargetVirtual batch, in AABox bounds)
 		{
-			mBounds = bounds;
-			mLODs.Add(new LOD { mTriangleBatch = batch, mDistance = LargeFloat });
+			Bounds = bounds;
+			LODs.Add(new LOD { TriangleBatch = batch, Distance = LargeFloat });
 		}
 
 		/// <summary>
@@ -795,28 +795,28 @@ public abstract class DebugRenderer : IDisposable
 		public ref readonly LOD GetLOD(Vec3 cameraPosition, in AABox worldSpaceBounds, float lodScaleSq)
 		{
 			float distSq = worldSpaceBounds.GetSqDistanceTo(cameraPosition);
-			foreach (ref readonly LOD lod in CollectionsMarshal.AsSpan(mLODs))
-				if (distSq <= lodScaleSq * Square(lod.mDistance))
+			foreach (ref readonly LOD lod in CollectionsMarshal.AsSpan(LODs))
+				if (distSq <= lodScaleSq * Square(lod.Distance))
 					return ref lod;
 
-			return ref CollectionsMarshal.AsSpan(mLODs)[^1];
+			return ref CollectionsMarshal.AsSpan(LODs)[^1];
 		}
 
 		/// <summary>
 		/// All level of details for this mesh
 		/// </summary>
-		public List<LOD> mLODs = new List<LOD>();
+		public List<LOD> LODs = new List<LOD>();
 
 		/// <summary>
 		/// Bounding box that encapsulates all LODs
 		/// </summary>
-		public AABox mBounds = new AABox();
+		public AABox Bounds = new AABox();
 
 		// Memberwise copy constructor required by the conventions for a class kind without virtual methods
 		public Geometry(Geometry rhs)
 		{
-			mLODs = new List<LOD>(rhs.mLODs);
-			mBounds = rhs.mBounds;
+			LODs = new List<LOD>(rhs.LODs);
+			Bounds = rhs.Bounds;
 		}
 	}
 
@@ -830,7 +830,7 @@ public abstract class DebugRenderer : IDisposable
 	{
 		AABox bounds = new AABox();
 		for (int v = 0, vEnd = vertices.Length; v < vEnd; ++v)
-			bounds.Encapsulate(new Vec3(vertices[v].mPosition));
+			bounds.Encapsulate(new Vec3(vertices[v].Position));
 		return bounds;
 	}
 
@@ -849,10 +849,10 @@ public abstract class DebugRenderer : IDisposable
 		vertices.Resize(inVertices.Length);
 		for (int v = 0; v < inVertices.Length; ++v)
 		{
-			CollectionsMarshal.AsSpan(vertices)[v].mPosition = inVertices[v];
-			CollectionsMarshal.AsSpan(vertices)[v].mNormal = new Float3(0, 0, 0);
-			CollectionsMarshal.AsSpan(vertices)[v].mUV = new Float2(0, 0);
-			CollectionsMarshal.AsSpan(vertices)[v].mColor = Color.White;
+			CollectionsMarshal.AsSpan(vertices)[v].Position = inVertices[v];
+			CollectionsMarshal.AsSpan(vertices)[v].Normal = new Float3(0, 0, 0);
+			CollectionsMarshal.AsSpan(vertices)[v].UV = new Float2(0, 0);
+			CollectionsMarshal.AsSpan(vertices)[v].Color = Color.White;
 		}
 
 		// Calculate normals
@@ -863,17 +863,17 @@ public abstract class DebugRenderer : IDisposable
 			// Calculate normal of face
 			Span<Vec3> vtx = stackalloc Vec3[3];
 			for (int j = 0; j < 3; ++j)
-				vtx[j] = Vec3.LoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mPosition);
+				vtx[j] = Vec3.LoadFloat3Unsafe(vertices[(int)tri.Idx[j]].Position);
 			Vec3 normal = ((vtx[1] - vtx[0]).Cross(vtx[2] - vtx[0])).Normalized();
 
 			// Add normal to all vertices in face
 			for (int j = 0; j < 3; ++j)
-				(Vec3.LoadFloat3Unsafe(vertices[(int)tri.mIdx[j]].mNormal) + normal).StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)tri.mIdx[j]].mNormal);
+				(Vec3.LoadFloat3Unsafe(vertices[(int)tri.Idx[j]].Normal) + normal).StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)tri.Idx[j]].Normal);
 		}
 
 		// Renormalize vertex normals
 		for (nuint i = 0; i < (nuint)vertices.Count; ++i)
-			Vec3.LoadFloat3Unsafe(vertices[(int)i].mNormal).Normalized().StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)i].mNormal);
+			Vec3.LoadFloat3Unsafe(vertices[(int)i].Normal).Normalized().StoreFloat3(out CollectionsMarshal.AsSpan(vertices)[(int)i].Normal);
 
 		return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), MemoryMarshal.Cast<IndexedTriangleNoMaterial, uint>(triangles));
 	}
@@ -919,7 +919,7 @@ public abstract class DebugRenderer : IDisposable
 				geometry = new Geometry(bounds);
 
 			// Add the LOD
-			geometry.mLODs.Add(new LOD { mTriangleBatch = batch, mDistance = distance });
+			geometry.LODs.Add(new LOD { TriangleBatch = batch, Distance = distance });
 		}
 
 		return geometry;
@@ -958,7 +958,7 @@ public abstract class DebugRenderer : IDisposable
 	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid);
 	public void DrawGeometry(RMat44Arg modelMatrix, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
-		DrawGeometry(modelMatrix, geometry.mBounds.Transformed(modelMatrix),
+		DrawGeometry(modelMatrix, geometry.Bounds.Transformed(modelMatrix),
 			// max(max(x, y), z) expanded as (a < b ? b : a) at each level
 			(((modelMatrix.GetAxisX().LengthSq() < modelMatrix.GetAxisY().LengthSq() ? modelMatrix.GetAxisY().LengthSq() : modelMatrix.GetAxisX().LengthSq()) < modelMatrix.GetAxisZ().LengthSq())
 				? modelMatrix.GetAxisZ().LengthSq()
@@ -1029,7 +1029,7 @@ public abstract class DebugRenderer : IDisposable
 			float distance = s_lodDistanceForLevel[s_maxLevel - level];
 
 			// Sphere
-			_sphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
+			_sphere.LODs.Add(new LOD { TriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), Distance = distance });
 
 			// Capsule bottom half sphere
 			{
@@ -1039,7 +1039,7 @@ public abstract class DebugRenderer : IDisposable
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisY(), Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.AxisX(), -Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.AxisY(), -Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				_capsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), mDistance = distance });
+				_capsuleBottom.LODs.Add(new LOD { TriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), Distance = distance });
 			}
 
 			// Capsule top half sphere
@@ -1050,7 +1050,7 @@ public abstract class DebugRenderer : IDisposable
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), -Vec3.AxisX(), Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.AxisY(), Vec3.AxisX(), -Vec3.AxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, -Vec3.AxisX(), Vec3.AxisY(), -Vec3.AxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				_capsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), mDistance = distance });
+				_capsuleTop.LODs.Add(new LOD { TriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), Distance = distance });
 			}
 
 			// Capsule middle part
@@ -1073,8 +1073,8 @@ public abstract class DebugRenderer : IDisposable
 						Float3 vb = new Float3(s, -1.0f, c);
 						Float3 n = new Float3(s, 0, c);
 
-						capsuleMidVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
-						capsuleMidVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
+						capsuleMidVertices.Add(new Vertex { Position = vt, Normal = n, UV = uv, Color = Color.White });
+						capsuleMidVertices.Add(new Vertex { Position = vb, Normal = n, UV = uv, Color = Color.White });
 					}
 
 					for (int i = 0; i < numParts; ++i)
@@ -1090,7 +1090,7 @@ public abstract class DebugRenderer : IDisposable
 						capsuleMidIndices.Add(start + 2);
 					}
 				}
-				_capsuleMid.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleMidVertices, capsuleMidIndices), mDistance = distance });
+				_capsuleMid.LODs.Add(new LOD { TriangleBatch = CreateTriangleBatch(capsuleMidVertices, capsuleMidIndices), Distance = distance });
 			}
 
 			// Open cone
@@ -1119,8 +1119,8 @@ public abstract class DebugRenderer : IDisposable
 						Vec3 normal = new Vec3(s, -Square(s) - Square(c), c).Normalized();
 						Float3 n; normal.StoreFloat3(out n);
 
-						openConeVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
-						openConeVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
+						openConeVertices.Add(new Vertex { Position = vt, Normal = n, UV = uv, Color = Color.White });
+						openConeVertices.Add(new Vertex { Position = vb, Normal = n, UV = uv, Color = Color.White });
 					}
 
 					for (int i = 0; i < numParts; ++i)
@@ -1132,11 +1132,11 @@ public abstract class DebugRenderer : IDisposable
 						openConeIndices.Add(start + 3);
 					}
 				}
-				_openCone.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(openConeVertices, openConeIndices), mDistance = distance });
+				_openCone.LODs.Add(new LOD { TriangleBatch = CreateTriangleBatch(openConeVertices, openConeIndices), Distance = distance });
 			}
 
 			// Cylinder
-			_cylinder.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(1.0f, -1.0f, 1.0f, 1.0f, level), mDistance = distance });
+			_cylinder.LODs.Add(new LOD { TriangleBatch = CreateCylinder(1.0f, -1.0f, 1.0f, 1.0f, level), Distance = distance });
 		}
 	}
 
@@ -1179,25 +1179,25 @@ public abstract class DebugRenderer : IDisposable
 		Span<Vertex> vertices = CollectionsMarshal.AsSpan(ioVertices).Slice((int)startIdx);
 
 		// Set position
-		v1.StoreFloat3(out vertices[0].mPosition);
-		v2.StoreFloat3(out vertices[1].mPosition);
-		v3.StoreFloat3(out vertices[2].mPosition);
-		v4.StoreFloat3(out vertices[3].mPosition);
+		v1.StoreFloat3(out vertices[0].Position);
+		v2.StoreFloat3(out vertices[1].Position);
+		v3.StoreFloat3(out vertices[2].Position);
+		v4.StoreFloat3(out vertices[3].Position);
 
 		// Set color
-		vertices[0].mColor = vertices[1].mColor = vertices[2].mColor = vertices[3].mColor = Color.White;
+		vertices[0].Color = vertices[1].Color = vertices[2].Color = vertices[3].Color = Color.White;
 
 		// Calculate normal
 		Vec3 normal = (v2 - v1).Cross(v3 - v1).Normalized();
 		Float3 normal3;
 		normal.StoreFloat3(out normal3);
-		vertices[0].mNormal = vertices[1].mNormal = vertices[2].mNormal = vertices[3].mNormal = normal3;
+		vertices[0].Normal = vertices[1].Normal = vertices[2].Normal = vertices[3].Normal = normal3;
 
 		// Set UV's
-		vertices[0].mUV = new Float2(0, 0);
-		vertices[1].mUV = new Float2(2, 0);
-		vertices[2].mUV = new Float2(2, 2);
-		vertices[3].mUV = new Float2(0, 2);
+		vertices[0].UV = new Float2(0, 0);
+		vertices[1].UV = new Float2(2, 0);
+		vertices[2].UV = new Float2(2, 2);
+		vertices[3].UV = new Float2(0, 2);
 
 		// Set indices
 		indices.Add(startIdx);
@@ -1222,7 +1222,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir1).StoreFloat3(out position);
 				dir1.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
+				vertices.Add(new Vertex { Position = position, Normal = normal, UV = uv, Color = Color.White });
 			}
 
 			if (ioIdx2 == 0xffffffff)
@@ -1231,7 +1231,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir2).StoreFloat3(out position);
 				dir2.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
+				vertices.Add(new Vertex { Position = position, Normal = normal, UV = uv, Color = Color.White });
 			}
 
 			if (ioIdx3 == 0xffffffff)
@@ -1240,7 +1240,7 @@ public abstract class DebugRenderer : IDisposable
 				Float3 position, normal;
 				getSupport(dir3).StoreFloat3(out position);
 				dir3.StoreFloat3(out normal);
-				vertices.Add(new Vertex { mPosition = position, mNormal = normal, mUV = uv, mColor = Color.White });
+				vertices.Add(new Vertex { Position = position, Normal = normal, UV = uv, Color = Color.White });
 			}
 
 			indices.Add(ioIdx1);
@@ -1289,8 +1289,8 @@ public abstract class DebugRenderer : IDisposable
 
 			Float3 nt = new Float3(0.0f, 1.0f, 0.0f);
 			Float3 nb = new Float3(0.0f, -1.0f, 0.0f);
-			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.White });
-			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.White });
+			cylinderVertices.Add(new Vertex { Position = new Float3(0.0f, top, 0.0f), Normal = nt, UV = uv, Color = Color.White });
+			cylinderVertices.Add(new Vertex { Position = new Float3(0.0f, bottom, 0.0f), Normal = nb, UV = uv, Color = Color.White });
 
 			uint vtxStartIdx = (uint)cylinderVertices.Count;
 
@@ -1309,10 +1309,10 @@ public abstract class DebugRenderer : IDisposable
 				Float3 n;
 				edge.Cross(new Vec3(s, 0, c).Cross(edge)).Normalized().StoreFloat3(out n);
 
-				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = nt, mUV = uv, mColor = Color.White });
-				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = nb, mUV = uv, mColor = Color.White });
-				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.White });
-				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.White });
+				cylinderVertices.Add(new Vertex { Position = vt, Normal = nt, UV = uv, Color = Color.White });
+				cylinderVertices.Add(new Vertex { Position = vb, Normal = nb, UV = uv, Color = Color.White });
+				cylinderVertices.Add(new Vertex { Position = vt, Normal = n, UV = uv, Color = Color.White });
+				cylinderVertices.Add(new Vertex { Position = vb, Normal = n, UV = uv, Color = Color.White });
 			}
 
 			for (int i = 0; i < numParts; ++i)
@@ -1370,16 +1370,16 @@ public abstract class DebugRenderer : IDisposable
 			Vec3 normal = 0.5f * (nextPos.Cross(pos).NormalizedOr(Vec3.Zero()) + pos.Cross(prevPos).NormalizedOr(Vec3.Zero()));
 
 			// Store top vertex
-			top.mPosition = new Float3(0, 0, 0);
-			normal.StoreFloat3(out top.mNormal);
-			top.mColor = Color.White;
-			top.mUV = new Float2(0, 0);
+			top.Position = new Float3(0, 0, 0);
+			normal.StoreFloat3(out top.Normal);
+			top.Color = Color.White;
+			top.UV = new Float2(0, 0);
 
 			// Store bottom vertex
-			pos.StoreFloat3(out bottom.mPosition);
-			normal.StoreFloat3(out bottom.mNormal);
-			bottom.mColor = Color.White;
-			bottom.mUV = new Float2(0, 0);
+			pos.StoreFloat3(out bottom.Position);
+			normal.StoreFloat3(out bottom.Normal);
+			bottom.Color = Color.White;
+			bottom.UV = new Float2(0, 0);
 		}
 
 		// Allocate space for indices
@@ -1420,8 +1420,8 @@ public abstract class DebugRenderer : IDisposable
 	{
 		public static bool operator ==(in SwingConeLimits lhs, in SwingConeLimits rhs)
 		{
-			return lhs.mSwingYHalfAngle == rhs.mSwingYHalfAngle
-				&& lhs.mSwingZHalfAngle == rhs.mSwingZHalfAngle;
+			return lhs.SwingYHalfAngle == rhs.SwingYHalfAngle
+				&& lhs.SwingZHalfAngle == rhs.SwingZHalfAngle;
 		}
 
 		public static bool operator !=(in SwingConeLimits lhs, in SwingConeLimits rhs)
@@ -1445,11 +1445,11 @@ public abstract class DebugRenderer : IDisposable
 			return (int)new SwingConeLimitsHasher().Invoke(in this);
 		}
 
-		public float mSwingYHalfAngle;
-		public float mSwingZHalfAngle;
+		public float SwingYHalfAngle;
+		public float SwingZHalfAngle;
 	}
 
-	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public ulong Invoke(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); } }
+	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public ulong Invoke(in SwingConeLimits t) { return HashCombineArgs(t.SwingYHalfAngle, t.SwingZHalfAngle); } }
 
 	// using SwingConeBatches = UnorderedMap<SwingConeLimits, GeometryRef, SwingConeLimitsHasher>;
 	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _swingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
@@ -1459,10 +1459,10 @@ public abstract class DebugRenderer : IDisposable
 	{
 		public static bool operator ==(in SwingPyramidLimits lhs, in SwingPyramidLimits rhs)
 		{
-			return lhs.mMinSwingYAngle == rhs.mMinSwingYAngle
-				&& lhs.mMaxSwingYAngle == rhs.mMaxSwingYAngle
-				&& lhs.mMinSwingZAngle == rhs.mMinSwingZAngle
-				&& lhs.mMaxSwingZAngle == rhs.mMaxSwingZAngle;
+			return lhs.MinSwingYAngle == rhs.MinSwingYAngle
+				&& lhs.MaxSwingYAngle == rhs.MaxSwingYAngle
+				&& lhs.MinSwingZAngle == rhs.MinSwingZAngle
+				&& lhs.MaxSwingZAngle == rhs.MaxSwingZAngle;
 		}
 
 		public static bool operator !=(in SwingPyramidLimits lhs, in SwingPyramidLimits rhs)
@@ -1486,13 +1486,13 @@ public abstract class DebugRenderer : IDisposable
 			return (int)new SwingPyramidLimitsHasher().Invoke(in this);
 		}
 
-		public float mMinSwingYAngle;
-		public float mMaxSwingYAngle;
-		public float mMinSwingZAngle;
-		public float mMaxSwingZAngle;
+		public float MinSwingYAngle;
+		public float MaxSwingYAngle;
+		public float MinSwingZAngle;
+		public float MaxSwingZAngle;
 	}
 
-	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public ulong Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); } }
+	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public ulong Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.MinSwingYAngle, t.MaxSwingYAngle, t.MinSwingZAngle, t.MaxSwingZAngle); } }
 
 	// using SwingPyramidBatches = UnorderedMap<SwingPyramidLimits, GeometryRef, SwingPyramidLimitsHasher>;
 	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _swingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
@@ -1506,10 +1506,10 @@ public abstract class DebugRenderer : IDisposable
 	{
 		public static bool operator ==(in TaperedCylinder lhs, in TaperedCylinder rhs)
 		{
-			return lhs.mTop == rhs.mTop
-				&& lhs.mBottom == rhs.mBottom
-				&& lhs.mTopRadius == rhs.mTopRadius
-				&& lhs.mBottomRadius == rhs.mBottomRadius;
+			return lhs.Top == rhs.Top
+				&& lhs.Bottom == rhs.Bottom
+				&& lhs.TopRadius == rhs.TopRadius
+				&& lhs.BottomRadius == rhs.BottomRadius;
 		}
 
 		public static bool operator !=(in TaperedCylinder lhs, in TaperedCylinder rhs)
@@ -1533,13 +1533,13 @@ public abstract class DebugRenderer : IDisposable
 			return (int)new TaperedCylinderHasher().Invoke(in this);
 		}
 
-		public float mTop;
-		public float mBottom;
-		public float mTopRadius;
-		public float mBottomRadius;
+		public float Top;
+		public float Bottom;
+		public float TopRadius;
+		public float BottomRadius;
 	}
 
-	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public ulong Invoke(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); } }
+	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public ulong Invoke(in TaperedCylinder t) { return HashCombineArgs(t.Top, t.Bottom, t.TopRadius, t.BottomRadius); } }
 
 	// using TaperedCylinderBatces = UnorderedMap<TaperedCylinder, GeometryRef, TaperedCylinderHasher>;
 	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _taperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();

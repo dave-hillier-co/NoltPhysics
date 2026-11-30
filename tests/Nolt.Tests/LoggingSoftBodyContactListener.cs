@@ -19,15 +19,15 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	{
 		public LogEntry() { }
 
-		public EType mType;
+		public EType Type;
 		/// <summary>
 		/// The soft body involved in the contact
 		/// </summary>
-		public BodyID mSoftBodyID = new();
+		public BodyID SoftBodyID = new();
 		/// <summary>
 		/// The rigid body involved in the contact
 		/// </summary>
-		public BodyID mOtherBodyID = new();
+		public BodyID OtherBodyID = new();
 	}
 
 	// Value to return from the OnSoftBodyContactValidate callback
@@ -36,7 +36,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	public override SoftBodyValidateResult OnSoftBodyContactValidate(Body softBody, Body otherBody, ref SoftBodyContactSettings settings)
 	{
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { mType = EType.Validate, mSoftBodyID = softBody.GetID(), mOtherBodyID = otherBody.GetID() });
+		_log.Add(new LogEntry { Type = EType.Validate, SoftBodyID = softBody.GetID(), OtherBodyID = otherBody.GetID() });
 		return _validateValueToReturn;
 	}
 
@@ -54,7 +54,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 
 		using var @lock = _logMutex.EnterScope();
 		foreach (BodyID entry in bodiesInContact)
-			_log.Add(new LogEntry { mType = EType.Add, mSoftBodyID = softBody.GetID(), mOtherBodyID = entry });
+			_log.Add(new LogEntry { Type = EType.Add, SoftBodyID = softBody.GetID(), OtherBodyID = entry });
 	}
 
 	public void Clear() => _log.Clear();
@@ -69,7 +69,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 		for (nuint i = 0; i < (nuint)_log.Count; ++i)
 		{
 			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
-			if (e.mType == type && e.mSoftBodyID == softBodyID && e.mOtherBodyID == otherBodyID)
+			if (e.Type == type && e.SoftBodyID == softBodyID && e.OtherBodyID == otherBodyID)
 				return (int)i;
 		}
 		return -1;

@@ -19,10 +19,10 @@ public struct CollidePointResult : ICollisionCollectorResult
 	/// <summary>
 	/// Body that was hit
 	/// </summary>
-	public BodyID mBodyID = new();
+	public BodyID BodyID = new();
 
 	/// <summary>
 	/// Sub shape ID of shape that we collided against
 	/// </summary>
-	public SubShapeID mSubShapeID2;
+	public SubShapeID SubShapeID2;
 }

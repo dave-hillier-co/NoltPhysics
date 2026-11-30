@@ -43,9 +43,9 @@ public struct SpringSettings
 
 	public SpringSettings(SpringMode mode, float frequencyOrStiffness, float damping)
 	{
-		mMode = mode;
-		mFrequency = frequencyOrStiffness;
-		mDamping = damping;
+		Mode = mode;
+		Frequency = frequencyOrStiffness;
+		Damping = damping;
 	}
 
 	/// <summary>
@@ -53,9 +53,9 @@ public struct SpringSettings
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mMode);
-		stream.Write(mFrequency);
-		stream.Write(mDamping);
+		stream.Write(Mode);
+		stream.Write(Frequency);
+		stream.Write(Damping);
 	}
 
 	/// <summary>
@@ -63,36 +63,36 @@ public struct SpringSettings
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mMode);
-		stream.Read(ref mFrequency);
-		stream.Read(ref mDamping);
+		stream.Read(ref Mode);
+		stream.Read(ref Frequency);
+		stream.Read(ref Damping);
 	}
 
 	/// <summary>
 	/// Check if the spring has a valid frequency / stiffness, if not the spring will be hard
 	/// </summary>
-	public readonly bool HasStiffness() => mFrequency > 0.0f;
+	public readonly bool HasStiffness() => Frequency > 0.0f;
 
 	/// <summary>
 	/// Check if this spring has stiffness or damping (making it active), if not the constraint will be hard
 	/// </summary>
-	public readonly bool HasStiffnessOrDamping() => mFrequency > 0.0f || (mMode != SpringMode.FrequencyAndDamping && mDamping > 0.0f);
+	public readonly bool HasStiffnessOrDamping() => Frequency > 0.0f || (Mode != SpringMode.FrequencyAndDamping && Damping > 0.0f);
 
 	/// <summary>
 	/// Selects the way in which the spring is defined. See the descriptions of the mFrequency, mStiffness and mDamping properties.
 	/// </summary>
-	[Serialize(0)]
+	[Serialize(0, "mMode")]
 	[FieldOffset(0)]
-	public SpringMode mMode = SpringMode.FrequencyAndDamping;
+	public SpringMode Mode = SpringMode.FrequencyAndDamping;
 
 	/// <summary>
 	/// Valid when mMode = ESpringMode::FrequencyAndDamping.
 	/// If &gt; 0 the constraint will be soft and this specifies the oscillation frequency in Hz.
 	/// If &lt;= 0, mDamping is ignored and the constraint will have hard limits (as hard as the time step / the number of velocity / position solver steps allows).
 	/// </summary>
-	[Serialize(1)]
+	[Serialize(1, "mFrequency")]
 	[FieldOffset(4)]
-	public float mFrequency = 0.0f;
+	public float Frequency = 0.0f;
 
 	/// <summary>
 	/// When mMode = ESpringMode::StiffnessAndDamping:
@@ -111,7 +111,7 @@ public struct SpringSettings
 	/// Since the stiffness is multiplied by the effective mass / inertia of the constraint, you can use much smaller stiffness values and they will be mass independent.
 	/// </summary>
 	[FieldOffset(4)]
-	public float mStiffness;
+	public float Stiffness;
 
 	/// <summary>
 	/// When mMode = ESpringMode::FrequencyAndDamping this is the damping ratio (0 = no damping, 1 = critical damping).
@@ -126,7 +126,7 @@ public struct SpringSettings
 	/// Note that if you set this to 0, you will not get an infinite oscillation. Because we integrate physics using an explicit Euler scheme, there is always energy loss.
 	/// This is done to keep the simulation from exploding, because with a damping of 0 and even the slightest rounding error, the oscillation could become bigger and bigger until the simulation explodes.
 	/// </summary>
-	[Serialize(2)]
+	[Serialize(2, "mDamping")]
 	[FieldOffset(8)]
-	public float mDamping = 0.0f;
+	public float Damping = 0.0f;
 }

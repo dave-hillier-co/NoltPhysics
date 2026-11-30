@@ -41,21 +41,21 @@ public struct AABBTreeToBuffer
 	// Child arrays are managed arrays: NumChildrenPerNode is not a C# constant in this generic struct, so InlineArray cannot take it
 	private struct Convert_NodeData
 	{
-		public uint mNode;							// Index into inNodes of the node that this entry belongs to
-		public Vec3 mNodeBoundsMin;								// Quantized node bounds
-		public Vec3 mNodeBoundsMax;
-		public nuint mNodeStart = unchecked((nuint)(-1));					// Start of node in mTree
-		public nuint mTriangleStart = unchecked((nuint)(-1));				// Start of the triangle data in mTree
-		public nuint[] mChildNodeStart;		// Start of the children of the node in mTree
-		public nuint[] mChildTrianglesStart;	// Start of the triangle data in mTree
-		public int mParentIndex = -1;						// Index in node_list of the parent that stores mNodeStart (to patch mChildNodeStart of my parent), -1 for the root
-		public int mParentSlot;								// Child slot in the parent that stores mNodeStart and mTriangleStart
-		public uint mNumChildren = 0;							// Number of children
+		public uint Node;							// Index into inNodes of the node that this entry belongs to
+		public Vec3 NodeBoundsMin;								// Quantized node bounds
+		public Vec3 NodeBoundsMax;
+		public nuint NodeStart = unchecked((nuint)(-1));					// Start of node in mTree
+		public nuint TriangleStart = unchecked((nuint)(-1));				// Start of the triangle data in mTree
+		public nuint[] ChildNodeStart;		// Start of the children of the node in mTree
+		public nuint[] ChildTrianglesStart;	// Start of the triangle data in mTree
+		public int ParentIndex = -1;						// Index in node_list of the parent that stores mNodeStart (to patch mChildNodeStart of my parent), -1 for the root
+		public int ParentSlot;								// Child slot in the parent that stores mNodeStart and mTriangleStart
+		public uint NumChildren = 0;							// Number of children
 
 		public Convert_NodeData()
 		{
-			mChildNodeStart = new nuint[NumChildrenPerNode];
-			mChildTrianglesStart = new nuint[NumChildrenPerNode];
+			ChildNodeStart = new nuint[NumChildrenPerNode];
+			ChildTrianglesStart = new nuint[NumChildrenPerNode];
 		}
 	}
 
@@ -126,7 +126,7 @@ public struct AABBTreeToBuffer
 					else
 					{
 						// Update total size
-						triCtx.PreparePack(CollectionsMarshal.AsSpan(triangles).Slice((int)node.mTrianglesBegin, (int)node.mNumTriangles), storeUserData, ref totalSize);
+						triCtx.PreparePack(CollectionsMarshal.AsSpan(triangles).Slice((int)node.TrianglesBegin, (int)node.NumTriangles), storeUserData, ref totalSize);
 					}
 				}
 
@@ -164,9 +164,9 @@ public struct AABBTreeToBuffer
 		nodeList.EnsureCapacity((int)nodeCount); // Needed to ensure that array is not reallocated, so we can keep pointers in the array
 
 		Convert_NodeData root = new();
-		root.mNode = inRoot;
-		root.mNodeBoundsMin = nodes[(int)inRoot].mBounds.mMin;
-		root.mNodeBoundsMax = nodes[(int)inRoot].mBounds.mMax;
+		root.Node = inRoot;
+		root.NodeBoundsMin = nodes[(int)inRoot].Bounds.Min;
+		root.NodeBoundsMax = nodes[(int)inRoot].Bounds.Max;
 		nodeList.Add(root);
 		toProcess.Add(nodeList.Count - 1);
 
@@ -184,19 +184,19 @@ public struct AABBTreeToBuffer
 				ref Convert_NodeData nodeData = ref CollectionsMarshal.AsSpan(nodeList)[nodeDataIndex];
 
 				// Due to quantization box could have become bigger, not smaller
-				JPH.Assert(new AABox(nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax).Contains(nodes[(int)nodeData.mNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+				JPH.Assert(new AABox(nodeData.NodeBoundsMin, nodeData.NodeBoundsMax).Contains(nodes[(int)nodeData.Node].Bounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 				// Collect the first NumChildrenPerNode sub-nodes in the tree
 				childNodes.Clear(); // Won't free the memory
-				nodes[(int)nodeData.mNode].GetNChildren(nodes, (uint)NumChildrenPerNode, ref childNodes);
-				nodeData.mNumChildren = (uint)childNodes.Count;
+				nodes[(int)nodeData.Node].GetNChildren(nodes, (uint)NumChildrenPerNode, ref childNodes);
+				nodeData.NumChildren = (uint)childNodes.Count;
 
 				// Fill in default child bounds
 				for (nuint i = 0; i < (nuint)NumChildrenPerNode; ++i)
 					if (i < (nuint)childNodes.Count)
 					{
-						childBoundsMin[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMin;
-						childBoundsMax[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMax;
+						childBoundsMin[(int)i] = nodes[(int)childNodes[(int)i]].Bounds.Min;
+						childBoundsMax[(int)i] = nodes[(int)childNodes[(int)i]].Bounds.Max;
 					}
 					else
 					{
@@ -205,11 +205,11 @@ public struct AABBTreeToBuffer
 					}
 
 				// Start a new node
-				nodeData.mNodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.mNode], nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref _tree, out error);
-				if (nodeData.mNodeStart == unchecked((nuint)(-1)))
+				nodeData.NodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.Node], nodeData.NodeBoundsMin, nodeData.NodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref _tree, out error);
+				if (nodeData.NodeStart == unchecked((nuint)(-1)))
 					return false;
 
-				if (nodes[(int)nodeData.mNode].HasChildren())
+				if (nodes[(int)nodeData.Node].HasChildren())
 				{
 					// Insert in reverse order so we process left child first when taking nodes from the back
 					for (int idx = (int)childNodes.Count - 1; idx >= 0; --idx)
@@ -217,15 +217,15 @@ public struct AABBTreeToBuffer
 						uint childNode = childNodes[idx];
 
 						// Due to quantization box could have become bigger, not smaller
-						JPH.Assert(new AABox(childBoundsMin[idx], childBoundsMax[idx]).Contains(nodes[(int)childNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+						JPH.Assert(new AABox(childBoundsMin[idx], childBoundsMax[idx]).Contains(nodes[(int)childNode].Bounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 						// Add child to list of nodes to be processed
 						Convert_NodeData child = new();
-						child.mNode = childNode;
-						child.mNodeBoundsMin = childBoundsMin[idx];
-						child.mNodeBoundsMax = childBoundsMax[idx];
-						child.mParentIndex = nodeDataIndex;
-						child.mParentSlot = idx;
+						child.Node = childNode;
+						child.NodeBoundsMin = childBoundsMin[idx];
+						child.NodeBoundsMax = childBoundsMax[idx];
+						child.ParentIndex = nodeDataIndex;
+						child.ParentSlot = idx;
 						nodeList.Add(child);
 
 						// Store triangles in separate list so we process them last
@@ -238,17 +238,17 @@ public struct AABBTreeToBuffer
 				else
 				{
 					// Add triangles
-					nodeData.mTriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.mNode].mTrianglesBegin, (int)nodes[(int)nodeData.mNode].mNumTriangles), storeUserData, ref _tree, out error);
-					if (nodeData.mTriangleStart == unchecked((nuint)(-1)))
+					nodeData.TriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.Node].TrianglesBegin, (int)nodes[(int)nodeData.Node].NumTriangles), storeUserData, ref _tree, out error);
+					if (nodeData.TriangleStart == unchecked((nuint)(-1)))
 						return false;
 				}
 
 				// Patch offset into parent
-				if (nodeData.mParentIndex >= 0)
+				if (nodeData.ParentIndex >= 0)
 				{
-					ref Convert_NodeData parent = ref CollectionsMarshal.AsSpan(nodeList)[nodeData.mParentIndex];
-					parent.mChildNodeStart[nodeData.mParentSlot] = nodeData.mNodeStart;
-					parent.mChildTrianglesStart[nodeData.mParentSlot] = nodeData.mTriangleStart;
+					ref Convert_NodeData parent = ref CollectionsMarshal.AsSpan(nodeList)[nodeData.ParentIndex];
+					parent.ChildNodeStart[nodeData.ParentSlot] = nodeData.NodeStart;
+					parent.ChildTrianglesStart[nodeData.ParentSlot] = nodeData.TriangleStart;
 				}
 			}
 
@@ -265,7 +265,7 @@ public struct AABBTreeToBuffer
 
 		// Finalize all nodes
 		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(nodeList))
-			if (!nodeCtx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref _tree, out error))
+			if (!nodeCtx.NodeFinalize(nodes[(int)n.Node], n.NodeStart, n.NumChildren, n.ChildNodeStart, n.ChildTrianglesStart, ref _tree, out error))
 				return false;
 
 		// Finalize the triangles
@@ -284,7 +284,7 @@ public struct AABBTreeToBuffer
 		}
 
 		// Finalize the nodes
-		return nodeCtx.Finalize(ref header, nodes[(int)inRoot], nodeList[0].mNodeStart, nodeList[0].mTriangleStart, out error);
+		return nodeCtx.Finalize(ref header, nodes[(int)inRoot], nodeList[0].NodeStart, nodeList[0].TriangleStart, out error);
 	}
 
 	/// <summary>

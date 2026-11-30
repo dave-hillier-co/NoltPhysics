@@ -22,21 +22,21 @@ public struct CollideShapeResult : ICollisionCollectorResult
 		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are
 		// unmanaged; the face storage is left uninitialised and only the face sizes are set, below.
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
-		mShape1Face.InitUninitialized();
-		mShape2Face.InitUninitialized();
-		mContactPointOn1 = contactPointOn1;
-		mContactPointOn2 = contactPointOn2;
-		mPenetrationAxis = penetrationAxis;
-		mPenetrationDepth = penetrationDepth;
-		mSubShapeID1 = subShapeID1;
-		mSubShapeID2 = subShapeID2;
-		mBodyID2 = bodyID2;
+		Shape1Face.InitUninitialized();
+		Shape2Face.InitUninitialized();
+		ContactPointOn1 = contactPointOn1;
+		ContactPointOn2 = contactPointOn2;
+		PenetrationAxis = penetrationAxis;
+		PenetrationDepth = penetrationDepth;
+		SubShapeID1 = subShapeID1;
+		SubShapeID2 = subShapeID2;
+		BodyID2 = bodyID2;
 	}
 
 	/// <summary>
 	/// Function required by the CollisionCollector. A smaller fraction is considered to be a 'better hit'. We use -penetration depth to get the hit with the biggest penetration depth
 	/// </summary>
-	public readonly float GetEarlyOutFraction() => -mPenetrationDepth;
+	public readonly float GetEarlyOutFraction() => -PenetrationDepth;
 
 	/// <summary>
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.
@@ -44,15 +44,15 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	public readonly CollideShapeResult Reversed()
 	{
 		CollideShapeResult result = new();
-		result.mContactPointOn2 = mContactPointOn1;
-		result.mContactPointOn1 = mContactPointOn2;
-		result.mPenetrationAxis = -mPenetrationAxis;
-		result.mPenetrationDepth = mPenetrationDepth;
-		result.mSubShapeID2 = mSubShapeID1;
-		result.mSubShapeID1 = mSubShapeID2;
-		result.mBodyID2 = mBodyID2;
-		result.mShape2Face = mShape1Face;
-		result.mShape1Face = mShape2Face;
+		result.ContactPointOn2 = ContactPointOn1;
+		result.ContactPointOn1 = ContactPointOn2;
+		result.PenetrationAxis = -PenetrationAxis;
+		result.PenetrationDepth = PenetrationDepth;
+		result.SubShapeID2 = SubShapeID1;
+		result.SubShapeID1 = SubShapeID2;
+		result.BodyID2 = BodyID2;
+		result.Shape2Face = Shape1Face;
+		result.Shape1Face = Shape2Face;
 		return result;
 	}
 
@@ -61,47 +61,47 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// <summary>
 	/// Contact point on the surface of shape 1 (in world space or relative to base offset)
 	/// </summary>
-	public Vec3 mContactPointOn1;
+	public Vec3 ContactPointOn1;
 
 	/// <summary>
 	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as mContactPointOn1.
 	/// </summary>
-	public Vec3 mContactPointOn2;
+	public Vec3 ContactPointOn2;
 
 	/// <summary>
 	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -mPenetrationAxis.Normalized() as contact normal.
 	/// </summary>
-	public Vec3 mPenetrationAxis;
+	public Vec3 PenetrationAxis;
 
 	/// <summary>
 	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings::mMaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -mPenetrationDepth. The contact points are the closest points in that case.
 	/// </summary>
-	public float mPenetrationDepth;
+	public float PenetrationDepth;
 
 	/// <summary>
 	/// Sub shape ID that identifies the face on shape 1
 	/// </summary>
-	public SubShapeID mSubShapeID1;
+	public SubShapeID SubShapeID1;
 
 	/// <summary>
 	/// Sub shape ID that identifies the face on shape 2
 	/// </summary>
-	public SubShapeID mSubShapeID2;
+	public SubShapeID SubShapeID2;
 
 	/// <summary>
 	/// BodyID to which shape 2 belongs to
 	/// </summary>
-	public BodyID mBodyID2 = new();
+	public BodyID BodyID2 = new();
 
 	/// <summary>
 	/// Colliding face on shape 1 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray<Vec3, Storage_32<Vec3>> mShape1Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> Shape1Face;
 
 	/// <summary>
 	/// Colliding face on shape 2 (optional result, in world space or relative to base offset)
 	/// </summary>
-	public StaticArray<Vec3, Storage_32<Vec3>> mShape2Face;
+	public StaticArray<Vec3, Storage_32<Vec3>> Shape2Face;
 }
 
 /// <summary>
@@ -114,27 +114,27 @@ public struct CollideSettingsBase
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode ActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
+	public CollectFacesMode CollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public float mCollisionTolerance = DefaultCollisionTolerance;
+	public float CollisionTolerance = DefaultCollisionTolerance;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public float mPenetrationTolerance = DefaultPenetrationTolerance;
+	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
+	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 }
 
 /// <summary>
@@ -147,27 +147,27 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// How active edges (edges that a moving object should bump into) are handled
 	/// </summary>
-	public ActiveEdgeMode mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
+	public ActiveEdgeMode ActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
 
 	/// <summary>
 	/// If colliding faces should be collected or only the collision point
 	/// </summary>
-	public CollectFacesMode mCollectFacesMode = CollectFacesMode.NoFaces;
+	public CollectFacesMode CollectFacesMode = CollectFacesMode.NoFaces;
 
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public float mCollisionTolerance = DefaultCollisionTolerance;
+	public float CollisionTolerance = DefaultCollisionTolerance;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public float mPenetrationTolerance = DefaultPenetrationTolerance;
+	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
-	public Vec3 mActiveEdgeMovementDirection = Vec3.Zero();
+	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 
 	// Members of CollideShapeSettings
 
@@ -176,11 +176,11 @@ public struct CollideShapeSettings
 	public static implicit operator CollideSettingsBase(in CollideShapeSettings value)
 	{
 		CollideSettingsBase result = new();
-		result.mActiveEdgeMode = value.mActiveEdgeMode;
-		result.mCollectFacesMode = value.mCollectFacesMode;
-		result.mCollisionTolerance = value.mCollisionTolerance;
-		result.mPenetrationTolerance = value.mPenetrationTolerance;
-		result.mActiveEdgeMovementDirection = value.mActiveEdgeMovementDirection;
+		result.ActiveEdgeMode = value.ActiveEdgeMode;
+		result.CollectFacesMode = value.CollectFacesMode;
+		result.CollisionTolerance = value.CollisionTolerance;
+		result.PenetrationTolerance = value.PenetrationTolerance;
+		result.ActiveEdgeMovementDirection = value.ActiveEdgeMovementDirection;
 		return result;
 	}
 
@@ -188,15 +188,15 @@ public struct CollideShapeSettings
 	/// When &gt; 0 contacts in the vicinity of the query shape can be found. All nearest contacts that are not further away than this distance will be found.
 	/// Note that in this case CollideShapeResult::mPenetrationDepth can become negative to indicate that objects are not overlapping. (unit: meter)
 	/// </summary>
-	public float mMaxSeparationDistance = 0.0f;
+	public float MaxSeparationDistance = 0.0f;
 
 	/// <summary>
 	/// How backfacing triangles should be treated
 	/// </summary>
-	public BackFaceMode mBackFaceMode = BackFaceMode.IgnoreBackFaces;
+	public BackFaceMode BackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 	/// <summary>
 	/// Max squared distance to consider a vertex to be the same as another vertex, used by the internal edge removal algorithm to determine if two edges are shared. (unit: meter^2)
 	/// </summary>
-	public float mInternalEdgeRemovalVertexToleranceSq = DefaultInternalEdgeRemovalVertexToleranceSq;
+	public float InternalEdgeRemovalVertexToleranceSq = DefaultInternalEdgeRemovalVertexToleranceSq;
 }

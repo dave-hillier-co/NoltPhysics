@@ -197,7 +197,7 @@ public static partial class HalfFloatConversion
 	/// keeping their mantissa as vcvt does; the sign is put back. Results are bit-identical to ToFloatFallback for every input.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 ToFloatNeon(UVec4 value) => ToFloatNeonExpanded(value.Expand4Uint16Lo().mValue);
+	public static Vec4 ToFloatNeon(UVec4 value) => ToFloatNeonExpanded(value.Expand4Uint16Lo().Value);
 
 	/// <summary>
 	/// The conversion of ToFloatNeon for four half floats already widened to uint32
@@ -224,7 +224,7 @@ public static partial class HalfFloatConversion
 	{
 #if JPH_USE_NEON && !JPH_USE_F16C
 		{
-			return ToFloatNeonExpanded(AdvSimd.ZeroExtendWideningUpper(value.mValue.AsUInt16()));
+			return ToFloatNeonExpanded(AdvSimd.ZeroExtendWideningUpper(value.Value.AsUInt16()));
 		}
 #else
 		{
@@ -244,7 +244,7 @@ public static partial class HalfFloatConversion
 	{
 #if JPH_USE_NEON && !JPH_USE_F16C
 		{
-			Vector128<ushort> value = inValue.mValue.AsUInt16();
+			Vector128<ushort> value = inValue.Value.AsUInt16();
 			Vector128<ushort> exponentMantissa = value & Vector128.Create((ushort)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
 			Vector128<ushort> nanInf = Vector128.GreaterThan(exponentMantissa, Vector128.Create((ushort)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
 				& Vector128.Create((ushort)((FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS) >> 16));

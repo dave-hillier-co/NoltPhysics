@@ -18,25 +18,25 @@ public class TriangleSplitterMean : TriangleSplitter
 	}
 
 	// See TriangleSplitter::GetStats
-	public override void GetStats(ref Stats stats) => stats.mSplitterName = "TriangleSplitterMean";
+	public override void GetStats(ref Stats stats) => stats.SplitterName = "TriangleSplitterMean";
 
 	// See TriangleSplitter::Split
 	public override bool Split(in Range triangles, out Range left, out Range right)
 	{
-		int begin = (int)triangles.mBegin;
-		int end = (int)triangles.mEnd;
+		int begin = (int)triangles.Begin;
+		int end = (int)triangles.End;
 
 		// Calculate mean value for these triangles
 		Vec3 mean = Vec3.Zero();
 		for (int t = begin; t < end; ++t)
-			mean += Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]);
+			mean += Vec3.LoadFloat3Unsafe(Centroids[(int)SortedTriangleIdx[t]]);
 		mean *= 1.0f / triangles.Count();
 
 		// Calculate deviation
 		Vec3 deviation = Vec3.Zero();
 		for (int t = begin; t < end; ++t)
 		{
-			Vec3 delta = Vec3.LoadFloat3Unsafe(mCentroids[(int)mSortedTriangleIdx[t]]) - mean;
+			Vec3 delta = Vec3.LoadFloat3Unsafe(Centroids[(int)SortedTriangleIdx[t]]) - mean;
 			deviation += delta * delta;
 		}
 		deviation *= 1.0f / triangles.Count();

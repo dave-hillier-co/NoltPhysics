@@ -31,11 +31,11 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	/// </summary>
 	public TransformedConvexObject(Mat44 transform, in ConvexObject inObject)
 	{
-		mTransform = transform;
+		Transform = transform;
 		// Port: the source's Multiply3x3Transposed transposes the matrix on every call and clang hoists that out of the GJK loop;
 		// RyuJIT does not hoist the shuffles, so the transpose is done once here. Same values, same operations.
-		mTransformTransposed3x3 = transform.Transposed3x3();
-		mObject = inObject;
+		TransformTransposed3x3 = transform.Transposed3x3();
+		Object = inObject;
 	}
 
 	/// <summary>
@@ -45,17 +45,17 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	{
 		// Port: the object's support is evaluated into a local first so the matrix columns are read after the call rather than
 		// held in registers across it (the source's expression evaluates the matrix first, which costs spills around the call)
-		Vec3 support = mObject.GetSupport(mTransformTransposed3x3.Multiply3x3(direction));
-		return mTransform * support;
+		Vec3 support = Object.GetSupport(TransformTransposed3x3.Multiply3x3(direction));
+		return Transform * support;
 	}
 
 	// GetSupportingFace is declared in TransformedConvexObject_GetSupportingFace below: it needs ConvexObject to
 	// implement ISupportingFace, which C# can only require on an extension, not on this member.
 
-	public Mat44 mTransform;
+	public Mat44 Transform;
 	// Port: mTransform.Transposed3x3(), see the constructor
-	public Mat44 mTransformTransposed3x3;
-	public ConvexObject mObject;
+	public Mat44 TransformTransposed3x3;
+	public ConvexObject Object;
 }
 
 // Not in the source: holds TransformedConvexObject::GetSupportingFace as an extension member, because it calls
@@ -73,12 +73,12 @@ public static class TransformedConvexObject_GetSupportingFace
 		public void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 			where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 		{
-			self.mObject.GetSupportingFace(self.mTransformTransposed3x3.Multiply3x3(direction), ref vertices);
+			self.Object.GetSupportingFace(self.TransformTransposed3x3.Multiply3x3(direction), ref vertices);
 
 			for (int vIndex = 0; vIndex < vertices.Count; ++vIndex)
 			{
 				Vec3 v = vertices[vIndex];
-				vertices[vIndex] = self.mTransform * v;
+				vertices[vIndex] = self.Transform * v;
 			}
 		}
 	}
@@ -93,8 +93,8 @@ public ref struct AddConvexRadius<ConvexObject> : ISupport
 {
 	public AddConvexRadius(in ConvexObject inObject, float radius)
 	{
-		mObject = inObject;
-		mRadius = radius;
+		Object = inObject;
+		Radius = radius;
 	}
 
 	/// <summary>
@@ -103,11 +103,11 @@ public ref struct AddConvexRadius<ConvexObject> : ISupport
 	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		float length = direction.Length();
-		return length > 0.0f ? mObject.GetSupport(direction) + (mRadius / length) * direction : mObject.GetSupport(direction);
+		return length > 0.0f ? Object.GetSupport(direction) + (Radius / length) * direction : Object.GetSupport(direction);
 	}
 
-	public ConvexObject mObject;
-	public float mRadius;
+	public ConvexObject Object;
+	public float Radius;
 }
 
 /// <summary>
@@ -120,17 +120,17 @@ public ref struct MinkowskiDifference<ConvexObjectA, ConvexObjectB> : ISupport
 {
 	public MinkowskiDifference(in ConvexObjectA objectA, in ConvexObjectB objectB)
 	{
-		mObjectA = objectA;
-		mObjectB = objectB;
+		ObjectA = objectA;
+		ObjectB = objectB;
 	}
 
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3 direction) => mObjectA.GetSupport(direction) - mObjectB.GetSupport(-direction);
+	public readonly Vec3 GetSupport(Vec3 direction) => ObjectA.GetSupport(direction) - ObjectB.GetSupport(-direction);
 
-	public ConvexObjectA mObjectA;
-	public ConvexObjectB mObjectB;
+	public ConvexObjectA ObjectA;
+	public ConvexObjectB ObjectB;
 }
 
 /// <summary>
@@ -141,9 +141,9 @@ public struct PointConvexSupport : ISupport
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3 direction) => mPoint;
+	public readonly Vec3 GetSupport(Vec3 direction) => Point;
 
-	public Vec3 mPoint;
+	public Vec3 Point;
 }
 
 /// <summary>
@@ -156,9 +156,9 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	/// </summary>
 	public TriangleConvexSupport(Vec3 v1, Vec3 v2, Vec3 v3)
 	{
-		mV1 = v1;
-		mV2 = v2;
-		mV3 = v3;
+		V1 = v1;
+		V2 = v2;
+		V3 = v3;
 	}
 
 	/// <summary>
@@ -168,19 +168,19 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		// Project vertices on inDirection
-		float d1 = mV1.Dot(direction);
-		float d2 = mV2.Dot(direction);
-		float d3 = mV3.Dot(direction);
+		float d1 = V1.Dot(direction);
+		float d2 = V2.Dot(direction);
+		float d3 = V3.Dot(direction);
 
 		// Return vertex with biggest projection
 		// Port: the C++ if/else tree as compare masks and bitwise selects (no data-dependent branch); same choice, including ties and NaN
 		Vector128<float> dv1 = Vector128.Create(d1);
 		Vector128<float> dv2 = Vector128.Create(d2);
 		Vector128<float> d1Bigger = Vector128.GreaterThan(dv1, dv2);
-		Vector128<float> v12 = Vector128.ConditionalSelect(d1Bigger, mV1.mValue, mV2.mValue);
+		Vector128<float> v12 = Vector128.ConditionalSelect(d1Bigger, V1.Value, V2.Value);
 		Vector128<float> d12 = Vector128.ConditionalSelect(d1Bigger, dv1, dv2);
 		Vector128<float> d12Bigger = Vector128.GreaterThan(d12, Vector128.Create(d3));
-		return Vector128.ConditionalSelect(d12Bigger, v12, mV3.mValue);
+		return Vector128.ConditionalSelect(d12Bigger, v12, V3.Value);
 	}
 
 	/// <summary>
@@ -189,17 +189,17 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	public readonly void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 		where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
-		vertices.Add(mV1);
-		vertices.Add(mV2);
-		vertices.Add(mV3);
+		vertices.Add(V1);
+		vertices.Add(V2);
+		vertices.Add(V3);
 	}
 
 	/// <summary>
 	/// The three vertices of the triangle
 	/// </summary>
-	public Vec3 mV1;
-	public Vec3 mV2;
-	public Vec3 mV3;
+	public Vec3 V1;
+	public Vec3 V2;
+	public Vec3 V3;
 }
 
 /// <summary>
@@ -213,7 +213,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	/// </summary>
 	public PolygonConvexSupport(in VERTEX_ARRAY vertices)
 	{
-		mVertices = vertices;
+		Vertices = vertices;
 	}
 
 	/// <summary>
@@ -222,16 +222,16 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	public readonly Vec3 GetSupport(Vec3 direction)
 	{
 		// Port: branch-free compare mask and selects instead of "if (dot > best_dot)", see ConvexHullShape.HullNoConvex
-		Vector128<float> supportPoint = mVertices[0].mValue;
-		Vector128<float> bestDot = Vector128.Create(mVertices[0].Dot(direction));
+		Vector128<float> supportPoint = Vertices[0].Value;
+		Vector128<float> bestDot = Vector128.Create(Vertices[0].Dot(direction));
 
-		for (int vIndex = 1; vIndex < mVertices.Count; ++vIndex)
+		for (int vIndex = 1; vIndex < Vertices.Count; ++vIndex)
 		{
-			Vec3 v = mVertices[vIndex];
+			Vec3 v = Vertices[vIndex];
 			Vector128<float> dot = Vector128.Create(v.Dot(direction));
 			Vector128<float> better = Vector128.GreaterThan(dot, bestDot);
 			bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
-			supportPoint = Vector128.ConditionalSelect(better, v.mValue, supportPoint);
+			supportPoint = Vector128.ConditionalSelect(better, v.Value, supportPoint);
 		}
 
 		return supportPoint;
@@ -243,7 +243,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	public readonly void GetSupportingFace<VERTEX_ARRAY_ARG>(Vec3 direction, ref VERTEX_ARRAY_ARG vertices)
 		where VERTEX_ARRAY_ARG : IList<Vec3>, allows ref struct
 	{
-		foreach (Vec3 v in mVertices)
+		foreach (Vec3 v in Vertices)
 			vertices.Add(v);
 	}
 
@@ -252,5 +252,5 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	/// </summary>
 	// Deviation: C++ holds a const reference to the vertex array; the field holds a copy (a reference copy for
 	// List<Vec3>, a value copy for StaticArray), which is equivalent because the array is const for the wrapper's lifetime.
-	public VERTEX_ARRAY mVertices;
+	public VERTEX_ARRAY Vertices;
 }

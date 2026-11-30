@@ -160,17 +160,17 @@ public struct PolyhedronSubmergedVolumeCalculator
 		/// <summary>
 		/// World space position of vertex
 		/// </summary>
-		public Vec3 mPosition;
+		public Vec3 Position;
 
 		/// <summary>
 		/// Signed distance to the surface (&gt; 0 is above, &lt; 0 is below)
 		/// </summary>
-		public float mDistanceToSurface;
+		public float DistanceToSurface;
 
 		/// <summary>
 		/// If the point is above the surface (mDistanceToSurface &gt; 0)
 		/// </summary>
-		public bool mAboveSurface;
+		public bool AboveSurface;
 	}
 
 	/// <summary>
@@ -219,9 +219,9 @@ public struct PolyhedronSubmergedVolumeCalculator
 			}
 
 			// Store values
-			buffer[ioBufferIdx].mPosition = transformedPoint;
-			buffer[ioBufferIdx].mDistanceToSurface = dist;
-			buffer[ioBufferIdx].mAboveSurface = above;
+			buffer[ioBufferIdx].Position = transformedPoint;
+			buffer[ioBufferIdx].DistanceToSurface = dist;
+			buffer[ioBufferIdx].AboveSurface = above;
 			++ioBufferIdx;
 		}
 	}
@@ -255,7 +255,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 		ref readonly Point p3 = ref _points[idx3];
 
 		// Determine which vertices are submerged
-		uint code = (uint)((p1.mAboveSurface? 0 : 0b001) | (p2.mAboveSurface? 0 : 0b010) | (p3.mAboveSurface? 0 : 0b100));
+		uint code = (uint)((p1.AboveSurface? 0 : 0b001) | (p2.AboveSurface? 0 : 0b010) | (p3.AboveSurface? 0 : 0b100));
 
 		float volume;
 		Vec3 center;
@@ -263,42 +263,42 @@ public struct PolyhedronSubmergedVolumeCalculator
 		{
 		case 0b000:
 			// One point submerged
-			TetrahedronVolume1(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume1(@ref.Position, @ref.DistanceToSurface, p3.Position, p3.DistanceToSurface, p2.Position, p2.DistanceToSurface, p1.Position, p1.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b001:
 			// Two points submerged
-			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.Position, @ref.DistanceToSurface, p1.Position, p1.DistanceToSurface, p3.Position, p3.DistanceToSurface, p2.Position, p2.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b010:
 			// Two points submerged
-			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.Position, @ref.DistanceToSurface, p2.Position, p2.DistanceToSurface, p1.Position, p1.DistanceToSurface, p3.Position, p3.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b100:
 			// Two points submerged
-			TetrahedronVolume2(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume2(@ref.Position, @ref.DistanceToSurface, p3.Position, p3.DistanceToSurface, p2.Position, p2.DistanceToSurface, p1.Position, p1.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b011:
 			// Three points submerged
-			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.Position, @ref.DistanceToSurface, p2.Position, p2.DistanceToSurface, p1.Position, p1.DistanceToSurface, p3.Position, p3.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b101:
 			// Three points submerged
-			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.Position, @ref.DistanceToSurface, p1.Position, p1.DistanceToSurface, p3.Position, p3.DistanceToSurface, p2.Position, p2.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b110:
 			// Three points submerged
-			TetrahedronVolume3(@ref.mPosition, @ref.mDistanceToSurface, p3.mPosition, p3.mDistanceToSurface, p2.mPosition, p2.mDistanceToSurface, p1.mPosition, p1.mDistanceToSurface, out volume, out center);
+			TetrahedronVolume3(@ref.Position, @ref.DistanceToSurface, p3.Position, p3.DistanceToSurface, p2.Position, p2.DistanceToSurface, p1.Position, p1.DistanceToSurface, out volume, out center);
 			break;
 
 		case 0b111:
 			// Four points submerged
-			TetrahedronVolume4(@ref.mPosition, p3.mPosition, p2.mPosition, p1.mPosition, out volume, out center);
+			TetrahedronVolume4(@ref.Position, p3.Position, p2.Position, p1.Position, out volume, out center);
 			break;
 
 		default:

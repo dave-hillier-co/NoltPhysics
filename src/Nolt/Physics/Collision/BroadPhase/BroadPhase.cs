@@ -22,7 +22,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// @param inLayerInterface Interface that maps object layers to broadphase layers.
 	/// Note that the broadphase takes a pointer to the data inside inObjectToBroadPhaseLayer so this object should remain static.
 	/// </summary>
-	public virtual void Init(BodyManager bodyManager, BroadPhaseLayerInterface layerInterface) => mBodyManager = bodyManager;
+	public virtual void Init(BodyManager bodyManager, BroadPhaseLayerInterface layerInterface) => BodyManager = bodyManager;
 
 	/// <summary>
 	/// Should be called after many objects have been inserted to make the broadphase more efficient, usually done on startup only
@@ -50,7 +50,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 			private object? _element0;
 		}
 
-		public UpdateState_Data mData;
+		public UpdateState_Data Data;
 	}
 
 	/// <summary>
@@ -133,5 +133,5 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// <summary>
 	/// Link to the body manager that manages the bodies in this broadphase
 	/// </summary>
-	protected BodyManager? mBodyManager = null;
+	protected BodyManager? BodyManager = null;
 }

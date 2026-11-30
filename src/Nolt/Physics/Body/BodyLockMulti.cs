@@ -23,10 +23,10 @@ public interface IBodyLockMultiBase
 
 	static abstract bool Write { get; }
 
-	[UnscopedRef] ref BodyLockInterface mBodyLockInterface { get; }
-	[UnscopedRef] ref ulong mMutexMask { get; }
-	[UnscopedRef] ref ReadOnlySpan<BodyID> mBodyIDs { get; }
-	[UnscopedRef] ref int mNumBodyIDs { get; }
+	[UnscopedRef] ref BodyLockInterface BodyLockInterface { get; }
+	[UnscopedRef] ref ulong MutexMask { get; }
+	[UnscopedRef] ref ReadOnlySpan<BodyID> BodyIDs { get; }
+	[UnscopedRef] ref int NumBodyIDs { get; }
 }
 
 /// <summary>
@@ -39,23 +39,23 @@ public static class BodyLockMultiBaseExtensions
 	/// </summary>
 	public static void ReleaseLocks<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
-		if (inThis.mMutexMask != 0)
+		if (inThis.MutexMask != 0)
 		{
 			if (T.Write)
-				inThis.mBodyLockInterface.UnlockWrite(inThis.mMutexMask);
+				inThis.BodyLockInterface.UnlockWrite(inThis.MutexMask);
 			else
-				inThis.mBodyLockInterface.UnlockRead(inThis.mMutexMask);
+				inThis.BodyLockInterface.UnlockRead(inThis.MutexMask);
 
-			inThis.mMutexMask = 0;
-			inThis.mBodyIDs = null;
-			inThis.mNumBodyIDs = 0;
+			inThis.MutexMask = 0;
+			inThis.BodyIDs = null;
+			inThis.NumBodyIDs = 0;
 		}
 	}
 
 	/// <summary>
 	/// Returns the number of bodies that were locked
 	/// </summary>
-	public static int GetNumBodies<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct => inThis.mNumBodyIDs;
+	public static int GetNumBodies<T>(this ref T inThis) where T : struct, IBodyLockMultiBase, allows ref struct => inThis.NumBodyIDs;
 
 	/// <summary>
 	/// Access the body (returns null if body was not properly locked)
@@ -63,15 +63,15 @@ public static class BodyLockMultiBaseExtensions
 	public static Body? GetBody<T>(this ref T inThis, int bodyIndex) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
 		// Range check
-		JPH.Assert(bodyIndex >= 0 && bodyIndex < inThis.mNumBodyIDs);
+		JPH.Assert(bodyIndex >= 0 && bodyIndex < inThis.NumBodyIDs);
 
 		// Get body ID
-		ref readonly BodyID bodyId = ref inThis.mBodyIDs[bodyIndex];
+		ref readonly BodyID bodyId = ref inThis.BodyIDs[bodyIndex];
 		if (bodyId.IsInvalid())
 			return null;
 
 		// Get a reference to the body or nullptr when it is no longer valid
-		return inThis.mBodyLockInterface.TryGetBody(bodyId);
+		return inThis.BodyLockInterface.TryGetBody(bodyId);
 	}
 }
 
@@ -109,10 +109,10 @@ public ref struct BodyLockMultiRead : IBodyLockMultiBase
 	private int _numBodyIDs;
 
 	static bool IBodyLockMultiBase.Write => false;
-	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref ulong IBodyLockMultiBase.mMutexMask => ref _mutexMask;
-	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref _bodyIDs;
-	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref _numBodyIDs;
+	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.BodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref ulong IBodyLockMultiBase.MutexMask => ref _mutexMask;
+	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.BodyIDs => ref _bodyIDs;
+	[UnscopedRef] ref int IBodyLockMultiBase.NumBodyIDs => ref _numBodyIDs;
 
 	// using BodyLockMultiBase::BodyLockMultiBase;
 	/// <summary>
@@ -155,10 +155,10 @@ public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 	private int _numBodyIDs;
 
 	static bool IBodyLockMultiBase.Write => true;
-	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.mBodyLockInterface => ref _bodyLockInterface;
-	[UnscopedRef] ref ulong IBodyLockMultiBase.mMutexMask => ref _mutexMask;
-	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.mBodyIDs => ref _bodyIDs;
-	[UnscopedRef] ref int IBodyLockMultiBase.mNumBodyIDs => ref _numBodyIDs;
+	[UnscopedRef] ref BodyLockInterface IBodyLockMultiBase.BodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref ulong IBodyLockMultiBase.MutexMask => ref _mutexMask;
+	[UnscopedRef] ref ReadOnlySpan<BodyID> IBodyLockMultiBase.BodyIDs => ref _bodyIDs;
+	[UnscopedRef] ref int IBodyLockMultiBase.NumBodyIDs => ref _numBodyIDs;
 
 	// using BodyLockMultiBase::BodyLockMultiBase;
 	/// <summary>

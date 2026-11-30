@@ -14,31 +14,31 @@ public abstract class TriangleSplitter
 	/// </summary>
 	public TriangleSplitter(VertexList vertices, IndexedTriangleList triangles)
 	{
-		mVertices = vertices;
-		mTriangles = triangles;
-		mSortedTriangleIdx.Resize(triangles.Count);
-		mCentroids.Resize(triangles.Count + 1); // Add 1 so we can load with Vec3::sLoadFloat3Unsafe
+		Vertices = vertices;
+		Triangles = triangles;
+		SortedTriangleIdx.Resize(triangles.Count);
+		Centroids.Resize(triangles.Count + 1); // Add 1 so we can load with Vec3::sLoadFloat3Unsafe
 
 		for (uint t = 0; t < (uint)triangles.Count; ++t)
 		{
 			// Initially triangles start unsorted
-			mSortedTriangleIdx[(int)t] = t;
+			SortedTriangleIdx[(int)t] = t;
 
 			// Calculate centroid
-			ref Float3 centroid = ref CollectionsMarshal.AsSpan(mCentroids)[(int)t];
+			ref Float3 centroid = ref CollectionsMarshal.AsSpan(Centroids)[(int)t];
 			triangles[(int)t].GetCentroid(vertices).StoreFloat3(out centroid);
 		}
 
 		// Make sure Vec3::sLoatFloat3Unsafe doesn't read uninitialized data
-		mCentroids[^1] = new Float3(0, 0, 0);
+		Centroids[^1] = new Float3(0, 0, 0);
 	}
 
 	// Virtual destructor
 
 	public struct Stats
 	{
-		public string? mSplitterName = null;
-		public int mLeafSize = 0;
+		public string? SplitterName = null;
+		public int LeafSize = 0;
 
 		public Stats() { }
 	}
@@ -58,26 +58,26 @@ public abstract class TriangleSplitter
 		/// </summary>
 		public Range(uint begin, uint end)
 		{
-			mBegin = begin;
-			mEnd = end;
+			Begin = begin;
+			End = end;
 		}
 
 		/// <summary>
 		/// Get number of triangles in range
 		/// </summary>
-		public readonly uint Count() => mEnd - mBegin;
+		public readonly uint Count() => End - Begin;
 
 		/// <summary>
 		/// Start and end index (end = 1 beyond end)
 		/// </summary>
-		public uint mBegin;
-		public uint mEnd;
+		public uint Begin;
+		public uint End;
 	}
 
 	/// <summary>
 	/// Range of triangles to start with
 	/// </summary>
-	public Range GetInitialRange() => new Range(0, (uint)mSortedTriangleIdx.Count);
+	public Range GetInitialRange() => new Range(0, (uint)SortedTriangleIdx.Count);
 
 	/// <summary>
 	/// Split triangles into two groups left and right, returns false if no split could be made
@@ -91,12 +91,12 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Get the list of vertices
 	/// </summary>
-	public VertexList GetVertices() => mVertices;
+	public VertexList GetVertices() => Vertices;
 
 	/// <summary>
 	/// Get triangle by index
 	/// </summary>
-	public ref readonly IndexedTriangle GetTriangle(uint idx) => ref CollectionsMarshal.AsSpan(mTriangles)[(int)mSortedTriangleIdx[(int)idx]];
+	public ref readonly IndexedTriangle GetTriangle(uint idx) => ref CollectionsMarshal.AsSpan(Triangles)[(int)SortedTriangleIdx[(int)idx]];
 
 	/// <summary>
 	/// Helper function to split triangles based on dimension and split value
@@ -104,23 +104,23 @@ public abstract class TriangleSplitter
 	protected bool SplitInternal(in Range triangles, uint dimension, float split, out Range left, out Range right)
 	{
 		// Divide triangles
-		int start = (int)triangles.mBegin;
-		int end = (int)triangles.mEnd;
+		int start = (int)triangles.Begin;
+		int end = (int)triangles.End;
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && mCentroids[(int)mSortedTriangleIdx[start]][(int)dimension] < split)
+			while (start < end && Centroids[(int)SortedTriangleIdx[start]][(int)dimension] < split)
 				++start;
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && mCentroids[(int)mSortedTriangleIdx[end - 1]][(int)dimension] >= split)
+			while (start < end && Centroids[(int)SortedTriangleIdx[end - 1]][(int)dimension] >= split)
 				--end;
 
 			if (start < end)
 			{
 				// Swap the two elements
 				--end;
-				(mSortedTriangleIdx[start], mSortedTriangleIdx[end]) = (mSortedTriangleIdx[end], mSortedTriangleIdx[start]);
+				(SortedTriangleIdx[start], SortedTriangleIdx[end]) = (SortedTriangleIdx[end], SortedTriangleIdx[start]);
 				++start;
 			}
 		}
@@ -130,36 +130,36 @@ public abstract class TriangleSplitter
 
 #if JPH_ENABLE_ASSERTS
 		// Validate division algorithm
-		JPH.Assert(triangles.mBegin <= startIdx);
-		JPH.Assert(startIdx <= triangles.mEnd);
-		for (uint i = triangles.mBegin; i < startIdx; ++i)
-			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] < split);
-		for (uint i = startIdx; i < triangles.mEnd; ++i)
-			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] >= split);
+		JPH.Assert(triangles.Begin <= startIdx);
+		JPH.Assert(startIdx <= triangles.End);
+		for (uint i = triangles.Begin; i < startIdx; ++i)
+			JPH.Assert(Centroids[(int)SortedTriangleIdx[(int)i]][(int)dimension] < split);
+		for (uint i = startIdx; i < triangles.End; ++i)
+			JPH.Assert(Centroids[(int)SortedTriangleIdx[(int)i]][(int)dimension] >= split);
 #endif
 
-		left = new Range(triangles.mBegin, startIdx);
-		right = new Range(startIdx, triangles.mEnd);
+		left = new Range(triangles.Begin, startIdx);
+		right = new Range(startIdx, triangles.End);
 		return left.Count() > 0 && right.Count() > 0;
 	}
 
 	/// <summary>
 	/// Vertices of the indexed triangles
 	/// </summary>
-	protected VertexList mVertices;
+	protected VertexList Vertices;
 
 	/// <summary>
 	/// Unsorted triangles
 	/// </summary>
-	protected IndexedTriangleList mTriangles;
+	protected IndexedTriangleList Triangles;
 
 	/// <summary>
 	/// Unsorted centroids of triangles
 	/// </summary>
-	protected List<Float3> mCentroids = new();
+	protected List<Float3> Centroids = new();
 
 	/// <summary>
 	/// Indices to sort triangles
 	/// </summary>
-	protected List<uint> mSortedTriangleIdx = new();
+	protected List<uint> SortedTriangleIdx = new();
 }

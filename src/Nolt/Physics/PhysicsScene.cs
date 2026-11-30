@@ -52,25 +52,25 @@ public class PhysicsScene
 
 		public ConnectedConstraint(TwoBodyConstraintSettings settings, uint body1, uint body2)
 		{
-			mSettings = settings;
-			mBody1 = body1;
-			mBody2 = body2;
+			Settings = settings;
+			Body1 = body1;
+			Body2 = body2;
 		}
 
 		/// <summary>
 		/// Constraint settings
 		/// </summary>
-		[Serialize(0)] public TwoBodyConstraintSettings mSettings;
+		[Serialize(0, "mSettings")] public TwoBodyConstraintSettings Settings;
 
 		/// <summary>
 		/// Index of first body (in mBodies)
 		/// </summary>
-		[Serialize(1)] public uint mBody1;
+		[Serialize(1, "mBody1")] public uint Body1;
 
 		/// <summary>
 		/// Index of second body (in mBodies)
 		/// </summary>
-		[Serialize(2)] public uint mBody2;
+		[Serialize(2, "mBody2")] public uint Body2;
 	}
 
 	/// <summary>
@@ -135,9 +135,9 @@ public class PhysicsScene
 		// Create constraints
 		foreach (ConnectedConstraint cc in _constraints)
 		{
-			BodyID body1Id = cc.mBody1 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody1];
-			BodyID body2Id = cc.mBody2 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody2];
-			Constraint c = bi.CreateConstraint(cc.mSettings, body1Id, body2Id);
+			BodyID body1Id = cc.Body1 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.Body1];
+			BodyID body2Id = cc.Body2 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.Body2];
+			Constraint c = bi.CreateConstraint(cc.Settings, body1Id, body2Id);
 			system.AddConstraint(c);
 		}
 
@@ -193,9 +193,9 @@ public class PhysicsScene
 		stream.Write((uint)_constraints.Count);
 		foreach (ConnectedConstraint cc in _constraints)
 		{
-			cc.mSettings.SaveBinaryState(stream);
-			stream.Write(cc.mBody1);
-			stream.Write(cc.mBody2);
+			cc.Settings.SaveBinaryState(stream);
+			stream.Write(cc.Body1);
+			stream.Write(cc.Body2);
 		}
 
 		// Save soft bodies
@@ -252,9 +252,9 @@ public class PhysicsScene
 				result.SetError(cResult.GetError());
 				return result;
 			}
-			cc.mSettings = (TwoBodyConstraintSettings)cResult.Get();
-			stream.Read(ref cc.mBody1);
-			stream.Read(ref cc.mBody2);
+			cc.Settings = (TwoBodyConstraintSettings)cResult.Get();
+			stream.Read(ref cc.Body1);
+			stream.Read(ref cc.Body2);
 		}
 
 		// Read soft bodies

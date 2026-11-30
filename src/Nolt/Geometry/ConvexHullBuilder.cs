@@ -28,7 +28,7 @@ public class ConvexHullBuilder : IDisposable
 		public Edge(Face face, int startIdx)
 		{
 			mFace = face;
-			mStartIdx = startIdx;
+			StartIdx = startIdx;
 		}
 
 		/// <summary>
@@ -37,8 +37,8 @@ public class ConvexHullBuilder : IDisposable
 		public Edge GetPreviousEdge()
 		{
 			Edge prevEdge = this;
-			while (prevEdge.mNextEdge != this)
-				prevEdge = prevEdge.mNextEdge;
+			while (prevEdge.NextEdge != this)
+				prevEdge = prevEdge.NextEdge;
 			return prevEdge;
 		}
 
@@ -49,15 +49,15 @@ public class ConvexHullBuilder : IDisposable
 		/// <summary>
 		/// Next edge of this face
 		/// </summary>
-		public Edge mNextEdge = null;
+		public Edge NextEdge = null;
 		/// <summary>
 		/// Edge that this edge is connected to
 		/// </summary>
-		public Edge mNeighbourEdge = null;
+		public Edge NeighbourEdge = null;
 		/// <summary>
 		/// Vertex index in mPositions that indicates the start vertex of this edge
 		/// </summary>
-		public int mStartIdx;
+		public int StartIdx;
 	}
 
 	// using ConflictList = Array<int>;
@@ -73,14 +73,14 @@ public class ConvexHullBuilder : IDisposable
 		public void Dispose()
 		{
 			// Free all edges
-			Edge e = mFirstEdge;
+			Edge e = FirstEdge;
 			if (e != null)
 			{
 				do
 				{
-					Edge next = e.mNextEdge;
+					Edge next = e.NextEdge;
 					e = next;
-				} while (e != mFirstEdge);
+				} while (e != FirstEdge);
 			}
 		}
 
@@ -89,7 +89,7 @@ public class ConvexHullBuilder : IDisposable
 		/// </summary>
 		public void Initialize(int idx0, int idx1, int idx2, ReadOnlySpan<Vec3> positions)
 		{
-			JPH.Assert(mFirstEdge == null);
+			JPH.Assert(FirstEdge == null);
 			JPH.Assert(idx0 != idx1 && idx0 != idx2 && idx1 != idx2);
 
 			// Create 3 edges
@@ -98,10 +98,10 @@ public class ConvexHullBuilder : IDisposable
 			Edge e2 = new(this, idx2);
 
 			// Link edges
-			e0.mNextEdge = e1;
-			e1.mNextEdge = e2;
-			e2.mNextEdge = e0;
-			mFirstEdge = e0;
+			e0.NextEdge = e1;
+			e1.NextEdge = e2;
+			e2.NextEdge = e0;
+			FirstEdge = e0;
 
 			CalculateNormalAndCentroid(positions);
 		}
@@ -112,25 +112,25 @@ public class ConvexHullBuilder : IDisposable
 		public void CalculateNormalAndCentroid(ReadOnlySpan<Vec3> positions)
 		{
 			// Get point that we use to construct a triangle fan
-			Edge e = mFirstEdge;
-			Vec3 y0 = positions[e.mStartIdx];
+			Edge e = FirstEdge;
+			Vec3 y0 = positions[e.StartIdx];
 
 			// Get the 2nd point
-			e = e.mNextEdge;
-			Vec3 y1 = positions[e.mStartIdx];
+			e = e.NextEdge;
+			Vec3 y1 = positions[e.StartIdx];
 
 			// Start accumulating the centroid
-			mCentroid = y0 + y1;
+			Centroid = y0 + y1;
 			int n = 2;
 
 			// Start accumulating the normal
-			mNormal = Vec3.Zero();
+			Normal = Vec3.Zero();
 
 			// Loop over remaining edges accumulating normals in a triangle fan fashion
-			for (e = e.mNextEdge; e != mFirstEdge; e = e.mNextEdge)
+			for (e = e.NextEdge; e != FirstEdge; e = e.NextEdge)
 			{
 				// Get the 3rd point
-				Vec3 y2 = positions[e.mStartIdx];
+				Vec3 y2 = positions[e.StartIdx];
 
 				// Calculate edges (counter clockwise)
 				Vec3 e0 = y1 - y0;
@@ -147,10 +147,10 @@ public class ConvexHullBuilder : IDisposable
 				// We calculate both normals and then select the one that had the shortest edge for our normal (this avoids branching)
 				Vec3 normalE01 = e0.Cross(e1);
 				Vec3 normalE02 = e2.Cross(e0);
-				mNormal += Vec3.Select(normalE02, normalE01, e1ShorterThanE2);
+				Normal += Vec3.Select(normalE02, normalE01, e1ShorterThanE2);
 
 				// Accumulate centroid
-				mCentroid += y2;
+				Centroid += y2;
 				n++;
 
 				// Update y1 for next triangle
@@ -158,7 +158,7 @@ public class ConvexHullBuilder : IDisposable
 			}
 
 			// Finalize centroid
-			mCentroid /= (float)n;
+			Centroid /= (float)n;
 		}
 
 		/// <summary>
@@ -166,34 +166,34 @@ public class ConvexHullBuilder : IDisposable
 		/// </summary>
 		public bool IsFacing(Vec3 position)
 		{
-			JPH.Assert(!mRemoved);
-			return mNormal.Dot(position - mCentroid) > 0.0f;
+			JPH.Assert(!Removed);
+			return Normal.Dot(position - Centroid) > 0.0f;
 		}
 
 		/// <summary>
 		/// Normal of this face, length is 2 times area of face
 		/// </summary>
-		public Vec3 mNormal;
+		public Vec3 Normal;
 		/// <summary>
 		/// Center of the face
 		/// </summary>
-		public Vec3 mCentroid;
+		public Vec3 Centroid;
 		/// <summary>
 		/// Positions associated with this edge (that are closest to this edge). The last position in the list is the point that is furthest away from the face.
 		/// </summary>
-		public List<int> mConflictList = new();
+		public List<int> ConflictList = new();
 		/// <summary>
 		/// First edge of this face
 		/// </summary>
-		public Edge mFirstEdge = null;
+		public Edge FirstEdge = null;
 		/// <summary>
 		/// Squared distance of furthest point from the conflict list to the face
 		/// </summary>
-		public float mFurthestPointDistanceSq = 0.0f;
+		public float FurthestPointDistanceSq = 0.0f;
 		/// <summary>
 		/// Flag that indicates that face has been removed (face will be freed later)
 		/// </summary>
-		public bool mRemoved = false;
+		public bool Removed = false;
 	}
 
 	// Typedefs
@@ -325,9 +325,9 @@ public class ConvexHullBuilder : IDisposable
 			Face t23 = CreateTriangle(idx1, idx3, idx2);
 
 			// Link faces edges
-			LinkFace(t13.mFirstEdge, t23.mFirstEdge.mNextEdge.mNextEdge);
-			LinkFace(t13.mFirstEdge.mNextEdge, t23.mFirstEdge.mNextEdge);
-			LinkFace(t13.mFirstEdge.mNextEdge.mNextEdge, t23.mFirstEdge);
+			LinkFace(t13.FirstEdge, t23.FirstEdge.NextEdge.NextEdge);
+			LinkFace(t13.FirstEdge.NextEdge, t23.FirstEdge.NextEdge);
+			LinkFace(t13.FirstEdge.NextEdge.NextEdge, t23.FirstEdge);
 
 
 			return EResult.Success;
@@ -376,12 +376,12 @@ public class ConvexHullBuilder : IDisposable
 			{
 				Edge edge = new(f1, startIdx);
 				if (edgesF1.Count == 0)
-					f1.mFirstEdge = edge;
+					f1.FirstEdge = edge;
 				else
-					edgesF1[^1].mNextEdge = edge;
+					edgesF1[^1].NextEdge = edge;
 				edgesF1.Add(edge);
 			}
-			edgesF1[^1].mNextEdge = f1.mFirstEdge;
+			edgesF1[^1].NextEdge = f1.FirstEdge;
 
 			// Create edges for face 2
 			List<Edge> edgesF2 = new();
@@ -390,12 +390,12 @@ public class ConvexHullBuilder : IDisposable
 			{
 				Edge edge = new(f2, edges2d[i]);
 				if (edgesF2.Count == 0)
-					f2.mFirstEdge = edge;
+					f2.FirstEdge = edge;
 				else
-					edgesF2[^1].mNextEdge = edge;
+					edgesF2[^1].NextEdge = edge;
 				edgesF2.Add(edge);
 			}
-			edgesF2[^1].mNextEdge = f2.mFirstEdge;
+			edgesF2[^1].NextEdge = f2.FirstEdge;
 
 			// Link edges
 			for (nuint i = 0; i < (nuint)edges2d.Count; ++i)
@@ -403,8 +403,8 @@ public class ConvexHullBuilder : IDisposable
 
 			// Calculate the plane for both faces
 			f1.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
-			f2.mNormal = -f1.mNormal;
-			f2.mCentroid = f1.mCentroid;
+			f2.Normal = -f1.Normal;
+			f2.Centroid = f1.Centroid;
 
 
 			return result == ConvexHullBuilder2D.EResult.MaxVerticesReached ? EResult.MaxVerticesReached : EResult.Success;
@@ -421,12 +421,12 @@ public class ConvexHullBuilder : IDisposable
 		Face t4 = CreateTriangle(idx1, idx3, idx2);
 
 		// Link face edges
-		LinkFace(t1.mFirstEdge, t4.mFirstEdge.mNextEdge.mNextEdge);
-		LinkFace(t1.mFirstEdge.mNextEdge, t2.mFirstEdge.mNextEdge.mNextEdge);
-		LinkFace(t1.mFirstEdge.mNextEdge.mNextEdge, t3.mFirstEdge.mNextEdge);
-		LinkFace(t2.mFirstEdge, t4.mFirstEdge.mNextEdge);
-		LinkFace(t2.mFirstEdge.mNextEdge, t3.mFirstEdge.mNextEdge.mNextEdge);
-		LinkFace(t3.mFirstEdge, t4.mFirstEdge);
+		LinkFace(t1.FirstEdge, t4.FirstEdge.NextEdge.NextEdge);
+		LinkFace(t1.FirstEdge.NextEdge, t2.FirstEdge.NextEdge.NextEdge);
+		LinkFace(t1.FirstEdge.NextEdge.NextEdge, t3.FirstEdge.NextEdge);
+		LinkFace(t2.FirstEdge, t4.FirstEdge.NextEdge);
+		LinkFace(t2.FirstEdge.NextEdge, t3.FirstEdge.NextEdge.NextEdge);
+		LinkFace(t3.FirstEdge, t4.FirstEdge);
 
 		// Build the initial conflict lists
 		List<Face> faces = [t1, t2, t3, t4];
@@ -445,9 +445,9 @@ public class ConvexHullBuilder : IDisposable
 			Face faceWithFurthestPoint = null;
 			float furthestDistSq = 0.0f;
 			foreach (Face f in _faces)
-				if (f.mFurthestPointDistanceSq > furthestDistSq)
+				if (f.FurthestPointDistanceSq > furthestDistSq)
 				{
-					furthestDistSq = f.mFurthestPointDistanceSq;
+					furthestDistSq = f.FurthestPointDistanceSq;
 					faceWithFurthestPoint = f;
 				}
 
@@ -455,8 +455,8 @@ public class ConvexHullBuilder : IDisposable
 			if (faceWithFurthestPoint != null)
 			{
 				// Take the furthest point
-				furthestPointIdx = faceWithFurthestPoint.mConflictList[^1];
-				faceWithFurthestPoint.mConflictList.RemoveAt(faceWithFurthestPoint.mConflictList.Count - 1);
+				furthestPointIdx = faceWithFurthestPoint.ConflictList[^1];
+				faceWithFurthestPoint.ConflictList.RemoveAt(faceWithFurthestPoint.ConflictList.Count - 1);
 			}
 			else if (!(_coplanarList.Count == 0))
 			{
@@ -465,7 +465,7 @@ public class ConvexHullBuilder : IDisposable
 				(_coplanarList, coplanar) = (coplanar, _coplanarList);
 				bool added = false;
 				foreach (Coplanar c in coplanar)
-					added |= AssignPointToFace(c.mPositionIdx, _faces, toleranceSq);
+					added |= AssignPointToFace(c.PositionIdx, _faces, toleranceSq);
 
 				// If we were able to assign a point, loop again to pick it up
 				if (added)
@@ -479,14 +479,14 @@ public class ConvexHullBuilder : IDisposable
 				{
 					// Find the vertex that is furthest from the hull
 					nuint bestIdx = 0;
-					float bestDistSq = _coplanarList[0].mDistanceSq;
+					float bestDistSq = _coplanarList[0].DistanceSq;
 					for (nuint idx = 1; idx < (nuint)_coplanarList.Count; ++idx)
 					{
 						Coplanar c = _coplanarList[(int)idx];
-						if (c.mDistanceSq > bestDistSq)
+						if (c.DistanceSq > bestDistSq)
 						{
 							bestIdx = idx;
-							bestDistSq = c.mDistanceSq;
+							bestDistSq = c.DistanceSq;
 						}
 					}
 
@@ -494,7 +494,7 @@ public class ConvexHullBuilder : IDisposable
 					(_coplanarList[(int)bestIdx], _coplanarList[^1]) = (_coplanarList[^1], _coplanarList[(int)bestIdx]);
 
 					// Remove it
-					furthestPointIdx = _coplanarList[^1].mPositionIdx;
+					furthestPointIdx = _coplanarList[^1].PositionIdx;
 					_coplanarList.RemoveAt(_coplanarList.Count - 1);
 
 					// Find the face for which the point is furthest away
@@ -530,8 +530,8 @@ public class ConvexHullBuilder : IDisposable
 
 			// Redistribute points on conflict lists belonging to removed faces
 			foreach (Face face in _faces)
-				if (face.mRemoved)
-					foreach (int idx in face.mConflictList)
+				if (face.Removed)
+					foreach (int idx in face.ConflictList)
 						AssignPointToFace(idx, newFaces, toleranceSq);
 
 			// Permanently delete faces that we removed in AddPoint()
@@ -558,12 +558,12 @@ public class ConvexHullBuilder : IDisposable
 		usedVerts.reserve((uint)_positions.Count);
 		foreach (Face f in _faces)
 		{
-			Edge e = f.mFirstEdge;
+			Edge e = f.FirstEdge;
 			do
 			{
-				usedVerts.insert(e.mStartIdx);
-				e = e.mNextEdge;
-			} while (e != f.mFirstEdge);
+				usedVerts.insert(e.StartIdx);
+				e = e.NextEdge;
+			} while (e != f.FirstEdge);
 		}
 		return (int)usedVerts.size();
 	}
@@ -575,8 +575,8 @@ public class ConvexHullBuilder : IDisposable
 	{
 		foreach (Face f in _faces)
 		{
-			Edge e = f.mFirstEdge;
-			int index = indices.IndexOf(e.mStartIdx);
+			Edge e = f.FirstEdge;
+			int index = indices.IndexOf(e.StartIdx);
 			if (index != -1)
 			{
 				nuint matches = 0;
@@ -584,7 +584,7 @@ public class ConvexHullBuilder : IDisposable
 				do
 				{
 					// Check if index matches
-					if (indices[index] != e.mStartIdx)
+					if (indices[index] != e.StartIdx)
 						break;
 
 					// Increment number of matches
@@ -596,8 +596,8 @@ public class ConvexHullBuilder : IDisposable
 						index = 0;
 
 					// Next edge
-					e = e.mNextEdge;
-				} while (e != f.mFirstEdge);
+					e = e.NextEdge;
+				} while (e != f.FirstEdge);
 
 				if (matches == (nuint)indices.Count)
 					return true;
@@ -615,7 +615,7 @@ public class ConvexHullBuilder : IDisposable
 		// Fourth point is the average of all face centroids
 		Vec3 v4 = Vec3.Zero();
 		foreach (Face f in _faces)
-			v4 += f.mCentroid;
+			v4 += f.Centroid;
 		v4 /= (float)_faces.Count;
 
 		// Calculate mass and center of mass of this convex hull by summing all tetrahedrons
@@ -624,17 +624,17 @@ public class ConvexHullBuilder : IDisposable
 		foreach (Face f in _faces)
 		{
 			// Get the first vertex that we'll use to create a triangle fan
-			Edge e = f.mFirstEdge;
-			Vec3 v1 = _positions[e.mStartIdx];
+			Edge e = f.FirstEdge;
+			Vec3 v1 = _positions[e.StartIdx];
 
 			// Get the second vertex
-			e = e.mNextEdge;
-			Vec3 v2 = _positions[e.mStartIdx];
+			e = e.NextEdge;
+			Vec3 v2 = _positions[e.StartIdx];
 
-			for (e = e.mNextEdge; e != f.mFirstEdge; e = e.mNextEdge)
+			for (e = e.NextEdge; e != f.FirstEdge; e = e.NextEdge)
 			{
 				// Fetch the last point of the triangle
-				Vec3 v3 = _positions[e.mStartIdx];
+				Vec3 v3 = _positions[e.StartIdx];
 
 				// Calculate center of mass and mass of this tetrahedron,
 				// see: https://en.wikipedia.org/wiki/Tetrahedron#Volume
@@ -689,9 +689,9 @@ public class ConvexHullBuilder : IDisposable
 			foreach (Face f in _faces)
 			{
 				// Check if point is on or in front of plane
-				float normalLen = f.mNormal.Length();
+				float normalLen = f.Normal.Length();
 				JPH.Assert(normalLen > 0.0f);
-				float planeDist = f.mNormal.Dot(v - f.mCentroid) / normalLen;
+				float planeDist = f.Normal.Dot(v - f.Centroid) / normalLen;
 				if (planeDist > -CoplanarSlopFactor * coplanarDistance)
 				{
 					// Check distance to the edges of this face
@@ -751,15 +751,15 @@ public class ConvexHullBuilder : IDisposable
 		/// <summary>
 		/// Edge that this edge is connected to
 		/// </summary>
-		public Edge mNeighbourEdge;
+		public Edge NeighbourEdge;
 		/// <summary>
 		/// Vertex index in mPositions that indicates the start vertex of this edge
 		/// </summary>
-		public int mStartIdx;
+		public int StartIdx;
 		/// <summary>
 		/// Vertex index in mPosition that indicates the end vertex of this edge
 		/// </summary>
-		public int mEndIdx;
+		public int EndIdx;
 	}
 
 	// Private typedefs
@@ -788,13 +788,13 @@ public class ConvexHullBuilder : IDisposable
 		distSq = 0.0f;
 
 		foreach (Face f in faces)
-			if (!f.mRemoved)
+			if (!f.Removed)
 			{
 				// Determine distance to face
-				float dot = f.mNormal.Dot(point - f.mCentroid);
+				float dot = f.Normal.Dot(point - f.Centroid);
 				if (dot > 0.0f)
 				{
-					float dist_sq = dot * dot / f.mNormal.LengthSq();
+					float dist_sq = dot * dot / f.Normal.LengthSq();
 					if (dist_sq > distSq)
 					{
 						face = f;
@@ -816,12 +816,12 @@ public class ConvexHullBuilder : IDisposable
 		float edgeDistSq = FLT_MAX;
 
 		// Test if it is inside the edges of the polygon
-		Edge edge = face.mFirstEdge;
-		Vec3 p1 = _positions[edge.GetPreviousEdge().mStartIdx];
+		Edge edge = face.FirstEdge;
+		Vec3 p1 = _positions[edge.GetPreviousEdge().StartIdx];
 		do
 		{
-			Vec3 p2 = _positions[edge.mStartIdx];
-			if ((p2 - p1).Cross(point - p1).Dot(face.mNormal) < 0.0f)
+			Vec3 p2 = _positions[edge.StartIdx];
+			if ((p2 - p1).Cross(point - p1).Dot(face.Normal) < 0.0f)
 			{
 				// It is outside
 				allInside = false;
@@ -831,8 +831,8 @@ public class ConvexHullBuilder : IDisposable
 				edgeDistSq = (ClosestPoint.GetClosestPointOnLine(p1 - point, p2 - point, out s).LengthSq() < edgeDistSq ? ClosestPoint.GetClosestPointOnLine(p1 - point, p2 - point, out s).LengthSq() : edgeDistSq);
 			}
 			p1 = p2;
-			edge = edge.mNextEdge;
-		} while (edge != face.mFirstEdge);
+			edge = edge.NextEdge;
+		} while (edge != face.FirstEdge);
 
 		return allInside ? 0.0f : edgeDistSq;
 	}
@@ -863,22 +863,22 @@ public class ConvexHullBuilder : IDisposable
 				if (distToEdgeSq > toleranceSq)
 				{
 					// Point is outside of the face and too far away to discard
-					_coplanarList.Add(new Coplanar { mPositionIdx = positionIdx, mDistanceSq = distToEdgeSq });
+					_coplanarList.Add(new Coplanar { PositionIdx = positionIdx, DistanceSq = distToEdgeSq });
 				}
 			}
 			else
 			{
 				// This point is in front of the face, add it to the conflict list
-				if (bestDistSq > bestFace.mFurthestPointDistanceSq)
+				if (bestDistSq > bestFace.FurthestPointDistanceSq)
 				{
 					// This point is further away than any others, update the distance and add point as last point
-					bestFace.mFurthestPointDistanceSq = bestDistSq;
-					bestFace.mConflictList.Add(positionIdx);
+					bestFace.FurthestPointDistanceSq = bestDistSq;
+					bestFace.ConflictList.Add(positionIdx);
 				}
 				else
 				{
 					// Not the furthest point, add it as the before last point
-					bestFace.mConflictList.Insert(0 + bestFace.mConflictList.Count - 1, positionIdx);
+					bestFace.ConflictList.Insert(0 + bestFace.ConflictList.Count - 1, positionIdx);
 				}
 
 				return true;
@@ -911,16 +911,16 @@ public class ConvexHullBuilder : IDisposable
 		newFaces.EnsureCapacity(edges.Count);
 		foreach (FullEdge e in edges)
 		{
-			JPH.Assert(e.mStartIdx != e.mEndIdx);
-			Face f = CreateTriangle(e.mStartIdx, e.mEndIdx, idx);
+			JPH.Assert(e.StartIdx != e.EndIdx);
+			Face f = CreateTriangle(e.StartIdx, e.EndIdx, idx);
 			newFaces.Add(f);
 		}
 
 		// Link edges
 		for (nuint i = 0; i < (nuint)newFaces.Count; ++i)
 		{
-			LinkFace(newFaces[(int)i].mFirstEdge, edges[(int)i].mNeighbourEdge);
-			LinkFace(newFaces[(int)i].mFirstEdge.mNextEdge, newFaces[(int)((i + 1) % (nuint)newFaces.Count)].mFirstEdge.mNextEdge.mNextEdge);
+			LinkFace(newFaces[(int)i].FirstEdge, edges[(int)i].NeighbourEdge);
+			LinkFace(newFaces[(int)i].FirstEdge.NextEdge, newFaces[(int)((i + 1) % (nuint)newFaces.Count)].FirstEdge.NextEdge.NextEdge);
 		}
 
 		// Loop on faces that were modified until nothing needs to be checked anymore
@@ -931,13 +931,13 @@ public class ConvexHullBuilder : IDisposable
 			Face face = affectedFaces[^1];
 			affectedFaces.RemoveAt(affectedFaces.Count - 1);
 
-			if (!face.mRemoved)
+			if (!face.Removed)
 			{
 				// Merge with neighbour if this is a degenerate face
 				MergeDegenerateFace(face, ref affectedFaces);
 
 				// Merge with coplanar neighbours (or when the neighbour forms a concave edge)
-				if (!face.mRemoved)
+				if (!face.Removed)
 					MergeCoplanarOrConcaveFaces(face, coplanarToleranceSq, ref affectedFaces);
 			}
 		}
@@ -956,7 +956,7 @@ public class ConvexHullBuilder : IDisposable
 		for (int i = (int)_faces.Count - 1; i >= 0; --i)
 		{
 			Face f = _faces[i];
-			if (f.mRemoved)
+			if (f.Removed)
 			{
 				FreeFace(f);
 				_faces.RemoveAt(i);
@@ -993,17 +993,17 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void FreeFace(Face face)
 	{
-		JPH.Assert(face.mRemoved);
+		JPH.Assert(face.Removed);
 
 #if JPH_ENABLE_ASSERTS
 		// Make sure that this face is not connected
-		Edge e = face.mFirstEdge;
+		Edge e = face.FirstEdge;
 		if (e != null)
 			do
 			{
-				JPH.Assert(e.mNeighbourEdge == null);
-				e = e.mNextEdge;
-			} while (e != face.mFirstEdge);
+				JPH.Assert(e.NeighbourEdge == null);
+				e = e.NextEdge;
+			} while (e != face.FirstEdge);
 #endif
 
 		// Free the face
@@ -1028,17 +1028,17 @@ public class ConvexHullBuilder : IDisposable
 	private static void LinkFace(Edge edge1, Edge edge2)
 	{
 		// Check not connected yet
-		JPH.Assert(edge1.mNeighbourEdge == null);
-		JPH.Assert(edge2.mNeighbourEdge == null);
+		JPH.Assert(edge1.NeighbourEdge == null);
+		JPH.Assert(edge2.NeighbourEdge == null);
 		JPH.Assert(edge1.mFace != edge2.mFace);
 
 		// Check vertices match
-		JPH.Assert(edge1.mStartIdx == edge2.mNextEdge.mStartIdx);
-		JPH.Assert(edge2.mStartIdx == edge1.mNextEdge.mStartIdx);
+		JPH.Assert(edge1.StartIdx == edge2.NextEdge.StartIdx);
+		JPH.Assert(edge2.StartIdx == edge1.NextEdge.StartIdx);
 
 		// Link up
-		edge1.mNeighbourEdge = edge2;
-		edge2.mNeighbourEdge = edge1;
+		edge1.NeighbourEdge = edge2;
+		edge2.NeighbourEdge = edge1;
 	}
 
 	/// <summary>
@@ -1047,28 +1047,28 @@ public class ConvexHullBuilder : IDisposable
 	private static void UnlinkFace(Face face)
 	{
 		// Unlink from neighbours
-		Edge e = face.mFirstEdge;
+		Edge e = face.FirstEdge;
 		do
 		{
-			if (e.mNeighbourEdge != null)
+			if (e.NeighbourEdge != null)
 			{
 				// Validate that neighbour points to us
-				JPH.Assert(e.mNeighbourEdge.mNeighbourEdge == e);
+				JPH.Assert(e.NeighbourEdge.NeighbourEdge == e);
 
 				// Unlink
-				e.mNeighbourEdge.mNeighbourEdge = null;
-				e.mNeighbourEdge = null;
+				e.NeighbourEdge.NeighbourEdge = null;
+				e.NeighbourEdge = null;
 			}
-			e = e.mNextEdge;
-		} while (e != face.mFirstEdge);
+			e = e.NextEdge;
+		} while (e != face.FirstEdge);
 	}
 
 	private struct FindEdge_StackEntry
 	{
-		public Edge mFirstEdge;
-		public Edge mCurrentEdge;
+		public Edge FirstEdge;
+		public Edge CurrentEdge;
 		// Deviation: C# cannot tag the lowest bit of a pointer; this flag holds that tag
-		public bool mCurrentEdgeTagged;
+		public bool CurrentEdgeTagged;
 	}
 
 	/// <summary>
@@ -1084,7 +1084,7 @@ public class ConvexHullBuilder : IDisposable
 		JPH.Assert(facingFace.IsFacing(vertex));
 
 		// Flag as removed
-		facingFace.mRemoved = true;
+		facingFace.Removed = true;
 
 		// Instead of recursing, we build our own stack with the information we need
 		const int MaxEdgeLength = 128;
@@ -1094,23 +1094,23 @@ public class ConvexHullBuilder : IDisposable
 		// static_assert(alignof(Edge) >= 2, "Need lowest bit to indicate to tell if we completed the loop");
 
 		// Start with the face / edge provided
-		stack[0].mFirstEdge = facingFace.mFirstEdge;
-		stack[0].mCurrentEdge = facingFace.mFirstEdge;
-		stack[0].mCurrentEdgeTagged = true; // Set lowest bit of pointer to make it different from the first edge
+		stack[0].FirstEdge = facingFace.FirstEdge;
+		stack[0].CurrentEdge = facingFace.FirstEdge;
+		stack[0].CurrentEdgeTagged = true; // Set lowest bit of pointer to make it different from the first edge
 
 		for (;;)
 		{
 			ref FindEdge_StackEntry curEntry = ref stack[curStackPos];
 
 			// Next edge
-			Edge rawE = curEntry.mCurrentEdge;
-			bool rawETagged = curEntry.mCurrentEdgeTagged;
+			Edge rawE = curEntry.CurrentEdge;
+			bool rawETagged = curEntry.CurrentEdgeTagged;
 			Edge e = rawE; // The lowest bit is held in mCurrentEdgeTagged: this is the first edge we're testing if set
-			curEntry.mCurrentEdge = e.mNextEdge;
-			curEntry.mCurrentEdgeTagged = false;
+			curEntry.CurrentEdge = e.NextEdge;
+			curEntry.CurrentEdgeTagged = false;
 
 			// If we're back at the first edge we've completed the face and we're done
-			if (!rawETagged && rawE == curEntry.mFirstEdge)
+			if (!rawETagged && rawE == curEntry.FirstEdge)
 			{
 				// This face needs to be removed, unlink it now, caller will free
 				UnlinkFace(e.mFace);
@@ -1122,33 +1122,33 @@ public class ConvexHullBuilder : IDisposable
 			else
 			{
 				// Visit neighbour face
-				Edge ne = e.mNeighbourEdge;
+				Edge ne = e.NeighbourEdge;
 				if (ne != null)
 				{
 					Face n = ne.mFace;
-					if (!n.mRemoved)
+					if (!n.Removed)
 					{
 						// Check if vertex is on the front side of this face
 						if (n.IsFacing(vertex))
 						{
 							// Vertex on front, this face needs to be removed
-							n.mRemoved = true;
+							n.Removed = true;
 
 							// Add element to the stack of elements to visit
 							curStackPos++;
 							JPH.Assert(curStackPos < MaxEdgeLength);
 							ref FindEdge_StackEntry newEntry = ref stack[curStackPos];
-							newEntry.mFirstEdge = ne;
-							newEntry.mCurrentEdge = ne.mNextEdge; // We don't need to test this edge again since we came from it
-							newEntry.mCurrentEdgeTagged = false;
+							newEntry.FirstEdge = ne;
+							newEntry.CurrentEdge = ne.NextEdge; // We don't need to test this edge again since we came from it
+							newEntry.CurrentEdgeTagged = false;
 						}
 						else
 						{
 							// Vertex behind, keep edge
 							FullEdge full = new();
-							full.mNeighbourEdge = ne;
-							full.mStartIdx = e.mStartIdx;
-							full.mEndIdx = ne.mStartIdx;
+							full.NeighbourEdge = ne;
+							full.StartIdx = e.StartIdx;
+							full.EndIdx = ne.StartIdx;
 							edges.Add(full);
 						}
 					}
@@ -1159,7 +1159,7 @@ public class ConvexHullBuilder : IDisposable
 		// Assert that we have a fully connected loop
 #if JPH_ENABLE_ASSERTS
 		for (int i = 0; i < (int)edges.Count; ++i)
-			JPH.Assert(edges[i].mEndIdx == edges[(i + 1) % edges.Count].mStartIdx);
+			JPH.Assert(edges[i].EndIdx == edges[(i + 1) % edges.Count].StartIdx);
 #endif
 
 	}
@@ -1173,11 +1173,11 @@ public class ConvexHullBuilder : IDisposable
 		Face face = inEdge.mFace;
 
 		// Find the previous and next edge
-		Edge nextEdge = inEdge.mNextEdge;
+		Edge nextEdge = inEdge.NextEdge;
 		Edge prevEdge = inEdge.GetPreviousEdge();
 
 		// Get the other face
-		Edge otherEdge = inEdge.mNeighbourEdge;
+		Edge otherEdge = inEdge.NeighbourEdge;
 		Face otherFace = otherEdge.mFace;
 
 		// Check if attempting to merge with self
@@ -1185,48 +1185,48 @@ public class ConvexHullBuilder : IDisposable
 
 
 		// Loop over the edges of the other face and make them belong to inFace
-		Edge edge = otherEdge.mNextEdge;
-		prevEdge.mNextEdge = edge;
+		Edge edge = otherEdge.NextEdge;
+		prevEdge.NextEdge = edge;
 		for (;;)
 		{
 			edge.mFace = face;
-			if (edge.mNextEdge == otherEdge)
+			if (edge.NextEdge == otherEdge)
 			{
 				// Terminate when we are back at other_edge
-				edge.mNextEdge = nextEdge;
+				edge.NextEdge = nextEdge;
 				break;
 			}
-			edge = edge.mNextEdge;
+			edge = edge.NextEdge;
 		}
 
 		// If the first edge happens to be inEdge we need to fix it because this edge is no longer part of the face.
 		// Note that we replace it with the first edge of the merged face so that if the MergeFace function is called
 		// from a loop that loops around the face that it will still terminate after visiting all edges once.
-		if (face.mFirstEdge == inEdge)
-			face.mFirstEdge = prevEdge.mNextEdge;
+		if (face.FirstEdge == inEdge)
+			face.FirstEdge = prevEdge.NextEdge;
 
 		// Free the edges
 
 		// Mark the other face as removed
-		otherFace.mFirstEdge = null;
-		otherFace.mRemoved = true;
+		otherFace.FirstEdge = null;
+		otherFace.Removed = true;
 
 		// Recalculate plane
 		face.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 
 		// Merge conflict lists
-		if (face.mFurthestPointDistanceSq > otherFace.mFurthestPointDistanceSq)
+		if (face.FurthestPointDistanceSq > otherFace.FurthestPointDistanceSq)
 		{
 			// This face has a point that's further away, make sure it remains the last one as we add the other points to this faces list
-			face.mConflictList.InsertRange(face.mConflictList.Count - 1, otherFace.mConflictList);
+			face.ConflictList.InsertRange(face.ConflictList.Count - 1, otherFace.ConflictList);
 		}
 		else
 		{
 			// The other face has a point that's furthest away, add that list at the end.
-			face.mConflictList.InsertRange(face.mConflictList.Count, otherFace.mConflictList);
-			face.mFurthestPointDistanceSq = otherFace.mFurthestPointDistanceSq;
+			face.ConflictList.InsertRange(face.ConflictList.Count, otherFace.ConflictList);
+			face.FurthestPointDistanceSq = otherFace.FurthestPointDistanceSq;
 		}
-		otherFace.mConflictList.Clear();
+		otherFace.ConflictList.Clear();
 
 	}
 
@@ -1236,17 +1236,17 @@ public class ConvexHullBuilder : IDisposable
 	private void MergeDegenerateFace(Face face, ref List<Face> affectedFaces)
 	{
 		// Check area of face
-		if (face.mNormal.LengthSq() < MinTriangleAreaSq)
+		if (face.Normal.LengthSq() < MinTriangleAreaSq)
 		{
 			// Find longest edge, since this face is a sliver this should keep the face convex
 			float maxLengthSq = 0.0f;
 			Edge longestEdge = null;
-			Edge e = face.mFirstEdge;
-			Vec3 p1 = _positions[e.mStartIdx];
+			Edge e = face.FirstEdge;
+			Vec3 p1 = _positions[e.StartIdx];
 			do
 			{
-				Edge next = e.mNextEdge;
-				Vec3 p2 = _positions[next.mStartIdx];
+				Edge next = e.NextEdge;
+				Vec3 p2 = _positions[next.StartIdx];
 				float lengthSq = (p2 - p1).LengthSq();
 				if (lengthSq >= maxLengthSq)
 				{
@@ -1255,7 +1255,7 @@ public class ConvexHullBuilder : IDisposable
 				}
 				p1 = p2;
 				e = next;
-			} while (e != face.mFirstEdge);
+			} while (e != face.FirstEdge);
 
 			// Merge with face on longest edge
 			MergeFaces(longestEdge);
@@ -1273,32 +1273,32 @@ public class ConvexHullBuilder : IDisposable
 	{
 		bool merged = false;
 
-		Edge edge = face.mFirstEdge;
+		Edge edge = face.FirstEdge;
 		do
 		{
 			// Store next edge since this edge can be removed
-			Edge nextEdge = edge.mNextEdge;
+			Edge nextEdge = edge.NextEdge;
 
 			// Test if centroid of one face is above plane of the other face by inCoplanarToleranceSq.
 			// If so we need to merge other face into inFace.
-			Face otherFace = edge.mNeighbourEdge.mFace;
-			Vec3 deltaCentroid = otherFace.mCentroid - face.mCentroid;
-			float distOtherFaceCentroid = face.mNormal.Dot(deltaCentroid);
+			Face otherFace = edge.NeighbourEdge.mFace;
+			Vec3 deltaCentroid = otherFace.Centroid - face.Centroid;
+			float distOtherFaceCentroid = face.Normal.Dot(deltaCentroid);
 			float signedDistOtherFaceCentroidSq = MathF.Abs(distOtherFaceCentroid) * distOtherFaceCentroid;
-			float distFaceCentroid = -otherFace.mNormal.Dot(deltaCentroid);
+			float distFaceCentroid = -otherFace.Normal.Dot(deltaCentroid);
 			float signedDistFaceCentroidSq = MathF.Abs(distFaceCentroid) * distFaceCentroid;
-			float faceNormalLenSq = face.mNormal.LengthSq();
-			float otherFaceNormalLenSq = otherFace.mNormal.LengthSq();
+			float faceNormalLenSq = face.Normal.LengthSq();
+			float otherFaceNormalLenSq = otherFace.Normal.LengthSq();
 			if ((signedDistOtherFaceCentroidSq > -coplanarToleranceSq * faceNormalLenSq
 				|| signedDistFaceCentroidSq > -coplanarToleranceSq * otherFaceNormalLenSq)
-				&& face.mNormal.Dot(otherFace.mNormal) > 0.0f) // Never merge faces that are back to back
+				&& face.Normal.Dot(otherFace.Normal) > 0.0f) // Never merge faces that are back to back
 			{
 				MergeFaces(edge);
 				merged = true;
 			}
 
 			edge = nextEdge;
-		} while (edge != face.mFirstEdge);
+		} while (edge != face.FirstEdge);
 
 		if (merged)
 			RemoveInvalidEdges(face, ref affectedFaces);
@@ -1332,26 +1332,26 @@ public class ConvexHullBuilder : IDisposable
 			removed = false;
 
 			// Loop over all edges in this face
-			Edge edge = face.mFirstEdge;
-			Face neighbourFace = edge.mNeighbourEdge.mFace;
+			Edge edge = face.FirstEdge;
+			Face neighbourFace = edge.NeighbourEdge.mFace;
 			do
 			{
-				Edge nextEdge = edge.mNextEdge;
-				Face nextNeighbourFace = nextEdge.mNeighbourEdge.mFace;
+				Edge nextEdge = edge.NextEdge;
+				Face nextNeighbourFace = nextEdge.NeighbourEdge.mFace;
 
 				if (neighbourFace == face)
 				{
 					// We only remove 1 edge at a time, check if this edge's next edge is our neighbour.
 					// If this check fails, we will continue to scan along the edge until we find an edge where this is the case.
-					if (edge.mNeighbourEdge == nextEdge)
+					if (edge.NeighbourEdge == nextEdge)
 					{
 						// This edge leads back to the starting point, this means the edge is interior and needs to be removed
 
 						// Remove edge
 						Edge prevEdge = edge.GetPreviousEdge();
-						prevEdge.mNextEdge = nextEdge.mNextEdge;
-						if (face.mFirstEdge == edge || face.mFirstEdge == nextEdge)
-							face.mFirstEdge = prevEdge;
+						prevEdge.NextEdge = nextEdge.NextEdge;
+						if (face.FirstEdge == edge || face.FirstEdge == nextEdge)
+							face.FirstEdge = prevEdge;
 
 
 						// Check if inFace now has only 2 edges left
@@ -1369,18 +1369,18 @@ public class ConvexHullBuilder : IDisposable
 					// There are two edges that connect to the same face, we will remove the second one
 
 					// First merge the neighbours edges
-					Edge neighbourEdge = nextEdge.mNeighbourEdge;
-					Edge nextNeighbourEdge = neighbourEdge.mNextEdge;
-					if (neighbourFace.mFirstEdge == nextNeighbourEdge)
-						neighbourFace.mFirstEdge = neighbourEdge;
-					neighbourEdge.mNextEdge = nextNeighbourEdge.mNextEdge;
-					neighbourEdge.mNeighbourEdge = edge;
+					Edge neighbourEdge = nextEdge.NeighbourEdge;
+					Edge nextNeighbourEdge = neighbourEdge.NextEdge;
+					if (neighbourFace.FirstEdge == nextNeighbourEdge)
+						neighbourFace.FirstEdge = neighbourEdge;
+					neighbourEdge.NextEdge = nextNeighbourEdge.NextEdge;
+					neighbourEdge.NeighbourEdge = edge;
 
 					// Then merge my own edges
-					if (face.mFirstEdge == nextEdge)
-						face.mFirstEdge = edge;
-					edge.mNextEdge = nextEdge.mNextEdge;
-					edge.mNeighbourEdge = neighbourEdge;
+					if (face.FirstEdge == nextEdge)
+						face.FirstEdge = edge;
+					edge.NextEdge = nextEdge.NextEdge;
+					edge.NeighbourEdge = neighbourEdge;
 
 
 					// Check if neighbour has only 2 edges left
@@ -1407,7 +1407,7 @@ public class ConvexHullBuilder : IDisposable
 				edge = nextEdge;
 				neighbourFace = nextNeighbourFace;
 
-			} while (edge != face.mFirstEdge);
+			} while (edge != face.FirstEdge);
 		} while (removed);
 
 		// Recalculate plane?
@@ -1423,30 +1423,30 @@ public class ConvexHullBuilder : IDisposable
 	private bool RemoveTwoEdgeFace(Face face, ref List<Face> affectedFaces)
 	{
 		// Check if this face contains only 2 edges
-		Edge edge = face.mFirstEdge;
-		Edge nextEdge = edge.mNextEdge;
+		Edge edge = face.FirstEdge;
+		Edge nextEdge = edge.NextEdge;
 		JPH.Assert(edge != nextEdge); // 1 edge faces should not exist
-		if (nextEdge.mNextEdge == edge)
+		if (nextEdge.NextEdge == edge)
 		{
 
 			// Schedule both neighbours for re-checking
-			Edge neighbourEdge = edge.mNeighbourEdge;
+			Edge neighbourEdge = edge.NeighbourEdge;
 			Face neighbourFace = neighbourEdge.mFace;
-			Edge nextNeighbourEdge = nextEdge.mNeighbourEdge;
+			Edge nextNeighbourEdge = nextEdge.NeighbourEdge;
 			Face nextNeighbourFace = nextNeighbourEdge.mFace;
 			MarkAffected(neighbourFace, ref affectedFaces);
 			MarkAffected(nextNeighbourFace, ref affectedFaces);
 
 			// Link my neighbours to each other
-			neighbourEdge.mNeighbourEdge = nextNeighbourEdge;
-			nextNeighbourEdge.mNeighbourEdge = neighbourEdge;
+			neighbourEdge.NeighbourEdge = nextNeighbourEdge;
+			nextNeighbourEdge.NeighbourEdge = neighbourEdge;
 
 			// Unlink my edges
-			edge.mNeighbourEdge = null;
-			nextEdge.mNeighbourEdge = null;
+			edge.NeighbourEdge = null;
+			nextEdge.NeighbourEdge = null;
 
 			// Mark this face as removed
-			face.mRemoved = true;
+			face.Removed = true;
 
 			return true;
 		}
@@ -1462,12 +1462,12 @@ public class ConvexHullBuilder : IDisposable
 	{
 		Trace($"f:0x{RuntimeHelpers.GetHashCode(face):x}");
 
-		Edge e = face.mFirstEdge;
+		Edge e = face.FirstEdge;
 		do
 		{
-			Trace($"\te:0x{RuntimeHelpers.GetHashCode(e):x} {{ i:{e.mStartIdx} e:0x{RuntimeHelpers.GetHashCode(e.mNeighbourEdge):x} f:0x{RuntimeHelpers.GetHashCode(e.mNeighbourEdge.mFace):x} }}");
-			e = e.mNextEdge;
-		} while (e != face.mFirstEdge);
+			Trace($"\te:0x{RuntimeHelpers.GetHashCode(e):x} {{ i:{e.StartIdx} e:0x{RuntimeHelpers.GetHashCode(e.NeighbourEdge):x} f:0x{RuntimeHelpers.GetHashCode(e.NeighbourEdge.mFace):x} }}");
+			e = e.NextEdge;
+		} while (e != face.FirstEdge);
 	}
 
 	/// <summary>
@@ -1478,7 +1478,7 @@ public class ConvexHullBuilder : IDisposable
 		Trace("Dump Faces:");
 
 		foreach (Face f in _faces)
-			if (!f.mRemoved)
+			if (!f.Removed)
 				DumpFace(f);
 	}
 
@@ -1487,21 +1487,21 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void ValidateFace(Face face)
 	{
-		if (face.mRemoved)
+		if (face.Removed)
 		{
-			Edge e = face.mFirstEdge;
+			Edge e = face.FirstEdge;
 			if (e != null)
 				do
 				{
-					JPH.Assert(e.mNeighbourEdge == null);
-					e = e.mNextEdge;
-				} while (e != face.mFirstEdge);
+					JPH.Assert(e.NeighbourEdge == null);
+					e = e.NextEdge;
+				} while (e != face.FirstEdge);
 		}
 		else
 		{
 			int edgeCount = 0;
 
-			Edge e = face.mFirstEdge;
+			Edge e = face.FirstEdge;
 			do
 			{
 				// Count edge
@@ -1509,31 +1509,31 @@ public class ConvexHullBuilder : IDisposable
 
 				// Validate that adjacent faces are all different
 				if (_faces.Count > 2)
-					for (Edge otherEdge = e.mNextEdge; otherEdge != face.mFirstEdge; otherEdge = otherEdge.mNextEdge)
-						JPH.Assert(e.mNeighbourEdge.mFace != otherEdge.mNeighbourEdge.mFace);
+					for (Edge otherEdge = e.NextEdge; otherEdge != face.FirstEdge; otherEdge = otherEdge.NextEdge)
+						JPH.Assert(e.NeighbourEdge.mFace != otherEdge.NeighbourEdge.mFace);
 
 				// Assert that the face is correct
 				JPH.Assert(e.mFace == face);
 
 				// Assert that we have a neighbour
-				Edge nbEdge = e.mNeighbourEdge;
+				Edge nbEdge = e.NeighbourEdge;
 				JPH.Assert(nbEdge != null);
 				if (nbEdge != null)
 				{
 					// Assert that our neighbours edge points to us
-					JPH.Assert(nbEdge.mNeighbourEdge == e);
+					JPH.Assert(nbEdge.NeighbourEdge == e);
 
 					// Assert that it belongs to a different face
 					JPH.Assert(nbEdge.mFace != face);
 
 					// Assert that the next edge of the neighbour points to the same vertex as this edge's vertex
-					JPH.Assert(nbEdge.mNextEdge.mStartIdx == e.mStartIdx);
+					JPH.Assert(nbEdge.NextEdge.StartIdx == e.StartIdx);
 
 					// Assert that my next edge points to the same vertex as my neighbours vertex
-					JPH.Assert(e.mNextEdge.mStartIdx == nbEdge.mStartIdx);
+					JPH.Assert(e.NextEdge.StartIdx == nbEdge.StartIdx);
 				}
-				e = e.mNextEdge;
-			} while (e != face.mFirstEdge);
+				e = e.NextEdge;
+			} while (e != face.FirstEdge);
 
 			// Assert that we have 3 or more edges
 			JPH.Assert(edgeCount >= 3);
@@ -1564,11 +1564,11 @@ public class ConvexHullBuilder : IDisposable
 		/// <summary>
 		/// Index in mPositions
 		/// </summary>
-		public int mPositionIdx;
+		public int PositionIdx;
 		/// <summary>
 		/// Distance to the edge of closest face (should be &gt; 0)
 		/// </summary>
-		public float mDistanceSq;
+		public float DistanceSq;
 	}
 	// using CoplanarList = Array<Coplanar>;
 

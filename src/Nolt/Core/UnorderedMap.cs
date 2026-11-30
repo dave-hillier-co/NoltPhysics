@@ -78,7 +78,7 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	public new iterator find(in Key key)
 	{
 		const_iterator it = base.find(key);
-		return new iterator(this, it.mIndex);
+		return new iterator(this, it.Index);
 	}
 }
 

@@ -225,7 +225,7 @@ public static partial class PortRTTI
 				continue;
 
 			var own = new List<PortSerializableField>();
-			FieldInfo[] fields = declared.mType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+			FieldInfo[] fields = declared.Type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 			for (int i = 0; i < fields.Length; ++i)
 			{
 				FieldInfo f = fields[i];
@@ -236,7 +236,7 @@ public static partial class PortRTTI
 				{
 					PortDeclaredType? outer = FindDeclared(f.FieldType)
 						?? throw new InvalidOperationException($"{t.Name}.{f.Name}: {f.FieldType.Name} is not declared, call PortRTTI.Declare<{f.FieldType.Name}>()");
-					FieldInfo inner = outer.mType.GetField(m.Member, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+					FieldInfo inner = outer.Type.GetField(m.Member, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
 						?? throw new InvalidOperationException($"{t.Name}.{f.Name} has no member {m.Member}");
 					own.Add(new PortSerializableField(f, inner, m.Order, m.Alias) { DeclarationIndex = i });
 				}
@@ -253,26 +253,26 @@ public static partial class PortRTTI
 internal sealed class PortDeclaredType
 {
 	[DynamicallyAccessedMembers(PortRTTI.DeclaredMembers)]
-	public readonly Type mType;
+	public readonly Type Type;
 
 	/// Values of the type in contiguous storage, and the List<T> that holds them
-	public readonly OSElementAccess mAccess;
+	public readonly OSElementAccess Access;
 
 	/// When the type is an inline array: its element type, length and storage in a box
-	public readonly OSInlineArrayAccess? mInlineArray;
+	public readonly OSInlineArrayAccess? InlineArray;
 
 	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.DeclaredMembers)] Type type, OSElementAccess access, OSInlineArrayAccess? inlineArray)
 	{
-		mType = type;
-		mAccess = access;
-		mInlineArray = inlineArray;
+		Type = type;
+		Access = access;
+		InlineArray = inlineArray;
 	}
 
 	/// RTTI::CreateObject
 	public object? CreateObject()
 	{
-		if (mType.IsAbstract || mType.IsInterface)
+		if (Type.IsAbstract || Type.IsInterface)
 			return null;
-		return Activator.CreateInstance(mType, true);
+		return Activator.CreateInstance(Type, true);
 	}
 }

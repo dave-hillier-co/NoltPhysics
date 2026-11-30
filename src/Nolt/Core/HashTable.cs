@@ -335,10 +335,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// </summary>
 		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table)
 		{
-			mTable = table;
-			mIndex = 0;
-			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & BucketUsed) == 0)
-				++mIndex;
+			Table = table;
+			Index = 0;
+			while (Index < Table._maxSize && (Table._control![Index] & BucketUsed) == 0)
+				++Index;
 		}
 
 		/// <summary>
@@ -346,8 +346,8 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// </summary>
 		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table, uint index)
 		{
-			mTable = table;
-			mIndex = index;
+			Table = table;
+			Index = index;
 		}
 
 		/// <summary>
@@ -359,9 +359,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 			do
 			{
-				++inIterator.mIndex;
+				++inIterator.Index;
 			}
-			while (inIterator.mIndex < inIterator.mTable._maxSize && (inIterator.mTable._control![inIterator.mIndex] & BucketUsed) == 0);
+			while (inIterator.Index < inIterator.Table._maxSize && (inIterator.Table._control![inIterator.Index] & BucketUsed) == 0);
 
 			return inIterator;
 		}
@@ -373,31 +373,31 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		public readonly ref KeyValue GetValue()
 		{
 			Assert(IsValid());
-			return ref mTable._data![mIndex];
+			return ref Table._data![Index];
 		}
 
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(iterator lhs, iterator rhs) => lhs.mIndex == rhs.mIndex && lhs.mTable == rhs.mTable;
+		public static bool operator ==(iterator lhs, iterator rhs) => lhs.Index == rhs.Index && lhs.Table == rhs.Table;
 
 		public static bool operator !=(iterator lhs, iterator rhs) => !(lhs == rhs);
 
 		public override readonly bool Equals(object? obj) => obj is iterator inRHS && this == inRHS;
 
-		public override readonly int GetHashCode() => (int)mIndex;
+		public override readonly int GetHashCode() => (int)Index;
 
 		/// <summary>
 		/// Check that the iterator is valid
 		/// </summary>
 		public readonly bool IsValid()
 		{
-			return mIndex < mTable._maxSize
-				&& (mTable._control![mIndex] & BucketUsed) != 0;
+			return Index < Table._maxSize
+				&& (Table._control![Index] & BucketUsed) != 0;
 		}
 
-		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> mTable;
-		public uint mIndex;
+		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> Table;
+		public uint Index;
 	}
 
 	/// <summary>
@@ -412,10 +412,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// </summary>
 		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table)
 		{
-			mTable = table;
-			mIndex = 0;
-			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & BucketUsed) == 0)
-				++mIndex;
+			Table = table;
+			Index = 0;
+			while (Index < Table._maxSize && (Table._control![Index] & BucketUsed) == 0)
+				++Index;
 		}
 
 		/// <summary>
@@ -423,8 +423,8 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// </summary>
 		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table, uint index)
 		{
-			mTable = table;
-			mIndex = index;
+			Table = table;
+			Index = index;
 		}
 
 		/// <summary>
@@ -436,9 +436,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 			do
 			{
-				++iterator.mIndex;
+				++iterator.Index;
 			}
-			while (iterator.mIndex < iterator.mTable._maxSize && (iterator.mTable._control![iterator.mIndex] & BucketUsed) == 0);
+			while (iterator.Index < iterator.Table._maxSize && (iterator.Table._control![iterator.Index] & BucketUsed) == 0);
 
 			return iterator;
 		}
@@ -449,38 +449,38 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		public readonly ref readonly KeyValue GetValue()
 		{
 			Assert(IsValid());
-			return ref mTable._data![mIndex];
+			return ref Table._data![Index];
 		}
 
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(const_iterator lhs, const_iterator rhs) => lhs.mIndex == rhs.mIndex && lhs.mTable == rhs.mTable;
+		public static bool operator ==(const_iterator lhs, const_iterator rhs) => lhs.Index == rhs.Index && lhs.Table == rhs.Table;
 
 		public static bool operator !=(const_iterator lhs, const_iterator rhs) => !(lhs == rhs);
 
 		public override readonly bool Equals(object? obj) => obj is const_iterator inRHS && this == inRHS;
 
-		public override readonly int GetHashCode() => (int)mIndex;
+		public override readonly int GetHashCode() => (int)Index;
 
 		/// <summary>
 		/// Check that the iterator is valid
 		/// </summary>
 		public readonly bool IsValid()
 		{
-			return mIndex < mTable._maxSize
-				&& (mTable._control![mIndex] & BucketUsed) != 0;
+			return Index < Table._maxSize
+				&& (Table._control![Index] & BucketUsed) != 0;
 		}
 
-		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> mTable;
-		public uint mIndex;
+		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> Table;
+		public uint Index;
 
 		// Members of const_iterator
 
 		/// <summary>
 		/// Conversion from iterator: const_iterator(const iterator &inIterator)
 		/// </summary>
-		public static implicit operator const_iterator(iterator inIterator) => new const_iterator(inIterator.mTable, inIterator.mIndex);
+		public static implicit operator const_iterator(iterator inIterator) => new const_iterator(inIterator.Table, inIterator.Index);
 	}
 
 	/// <summary>
@@ -754,8 +754,8 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Read 16 control values before and after the current index
 		// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-		BVec16 controlBytesBefore = BVec16.LoadByte16(new ReadOnlySpan<byte>(_control, (int)((iterator.mIndex - 16) & (_maxSize - 1)), 16));
-		BVec16 controlBytesAfter = BVec16.LoadByte16(new ReadOnlySpan<byte>(_control, (int)iterator.mIndex, 16));
+		BVec16 controlBytesBefore = BVec16.LoadByte16(new ReadOnlySpan<byte>(_control, (int)((iterator.Index - 16) & (_maxSize - 1)), 16));
+		BVec16 controlBytesAfter = BVec16.LoadByte16(new ReadOnlySpan<byte>(_control, (int)iterator.Index, 16));
 		BVec16 bucketEmpty = BVec16.Zero();
 		uint controlEmptyBefore = (uint)BVec16.sEquals(controlBytesBefore, bucketEmpty).GetTrues();
 		uint controlEmptyAfter = (uint)BVec16.sEquals(controlBytesAfter, bucketEmpty).GetTrues();
@@ -767,10 +767,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		byte controlValue = CountLeadingZeros(controlEmptyBefore) - 16 + CountTrailingZeros(controlEmptyAfter) < 16 ? BucketEmpty : BucketDeleted;
 
 		// Mark the bucket as empty/deleted
-		SetControlValue(iterator.mIndex, controlValue);
+		SetControlValue(iterator.Index, controlValue);
 
 		// Destruct the element
-		_data![iterator.mIndex] = default!;
+		_data![iterator.Index] = default!;
 
 		// If we marked the bucket as empty we can increase the load left
 		if (controlValue == BucketEmpty)

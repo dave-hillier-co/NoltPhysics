@@ -25,61 +25,61 @@ public class VehicleTrackSettings
 
 	public VehicleTrackSettings(VehicleTrackSettings rhs)
 	{
-		mDrivenWheel = rhs.mDrivenWheel;
-		mWheels = new List<uint>(rhs.mWheels);
-		mInertia = rhs.mInertia;
-		mAngularDamping = rhs.mAngularDamping;
-		mMaxBrakeTorque = rhs.mMaxBrakeTorque;
-		mDifferentialRatio = rhs.mDifferentialRatio;
+		DrivenWheel = rhs.DrivenWheel;
+		Wheels = new List<uint>(rhs.Wheels);
+		Inertia = rhs.Inertia;
+		AngularDamping = rhs.AngularDamping;
+		MaxBrakeTorque = rhs.MaxBrakeTorque;
+		DifferentialRatio = rhs.DifferentialRatio;
 	}
 
 	/// <summary>
 	/// Which wheel on the track is connected to the engine
 	/// </summary>
-	[Serialize(0)]
-	public uint mDrivenWheel;
+	[Serialize(0, "mDrivenWheel")]
+	public uint DrivenWheel;
 
 	/// <summary>
 	/// Indices of wheels that are inside this track, should include the driven wheel too
 	/// </summary>
-	[Serialize(1)]
-	public List<uint> mWheels = new();
+	[Serialize(1, "mWheels")]
+	public List<uint> Wheels = new();
 
 	/// <summary>
 	/// Moment of inertia (kg m^2) of the track and its wheels as seen on the driven wheel
 	/// </summary>
-	[Serialize(2)]
-	public float mInertia = 10.0f;
+	[Serialize(2, "mInertia")]
+	public float Inertia = 10.0f;
 
 	/// <summary>
 	/// Damping factor of track and its wheels: dw/dt = -c * w as seen on the driven wheel
 	/// </summary>
-	[Serialize(3)]
-	public float mAngularDamping = 0.5f;
+	[Serialize(3, "mAngularDamping")]
+	public float AngularDamping = 0.5f;
 
 	/// <summary>
 	/// How much torque (Nm) the brakes can apply on the driven wheel
 	/// </summary>
-	[Serialize(4)]
-	public float mMaxBrakeTorque = 15000.0f;
+	[Serialize(4, "mMaxBrakeTorque")]
+	public float MaxBrakeTorque = 15000.0f;
 
 	/// <summary>
 	/// Ratio between rotation speed of gear box and driven wheel of track
 	/// </summary>
-	[Serialize(5)]
-	public float mDifferentialRatio = 6.0f;
+	[Serialize(5, "mDifferentialRatio")]
+	public float DifferentialRatio = 6.0f;
 
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mDrivenWheel);
-		stream.Write(mWheels);
-		stream.Write(mInertia);
-		stream.Write(mAngularDamping);
-		stream.Write(mMaxBrakeTorque);
-		stream.Write(mDifferentialRatio);
+		stream.Write(DrivenWheel);
+		stream.Write(Wheels);
+		stream.Write(Inertia);
+		stream.Write(AngularDamping);
+		stream.Write(MaxBrakeTorque);
+		stream.Write(DifferentialRatio);
 	}
 
 	/// <summary>
@@ -87,12 +87,12 @@ public class VehicleTrackSettings
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
-		stream.Read(ref mDrivenWheel);
-		stream.Read(ref mWheels);
-		stream.Read(ref mInertia);
-		stream.Read(ref mAngularDamping);
-		stream.Read(ref mMaxBrakeTorque);
-		stream.Read(ref mDifferentialRatio);
+		stream.Read(ref DrivenWheel);
+		stream.Read(ref Wheels);
+		stream.Read(ref Inertia);
+		stream.Read(ref AngularDamping);
+		stream.Read(ref MaxBrakeTorque);
+		stream.Read(ref DifferentialRatio);
 	}
 }
 
@@ -107,20 +107,20 @@ public class VehicleTrack : VehicleTrackSettings
 
 	public VehicleTrack(VehicleTrack rhs) : base(rhs)
 	{
-		mAngularVelocity = rhs.mAngularVelocity;
+		AngularVelocity = rhs.AngularVelocity;
 	}
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder stream) => stream.Write(mAngularVelocity);
+	public void SaveState(StateRecorder stream) => stream.Write(AngularVelocity);
 
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mAngularVelocity);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref AngularVelocity);
 
 	/// <summary>
 	/// Angular velocity of the driven wheel, will determine the speed of the entire track
 	/// </summary>
-	public float mAngularVelocity = 0.0f;
+	public float AngularVelocity = 0.0f;
 }
 
 // using VehicleTracks = VehicleTrack[(int)ETrackSide::Num];

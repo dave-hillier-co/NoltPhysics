@@ -21,20 +21,20 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public TaperedCapsuleShapeSettings(float halfHeightOfTaperedCylinder, float topRadius, float bottomRadius, PhysicsMaterial? material = null) : base(material)
 	{
-		mHalfHeightOfTaperedCylinder = halfHeightOfTaperedCylinder;
-		mTopRadius = topRadius;
-		mBottomRadius = bottomRadius;
+		HalfHeightOfTaperedCylinder = halfHeightOfTaperedCylinder;
+		TopRadius = topRadius;
+		BottomRadius = bottomRadius;
 	}
 
 	/// <summary>
 	/// Check if the settings are valid
 	/// </summary>
-	public bool IsValid() => mTopRadius > 0.0f && mBottomRadius > 0.0f && mHalfHeightOfTaperedCylinder >= 0.0f;
+	public bool IsValid() => TopRadius > 0.0f && BottomRadius > 0.0f && HalfHeightOfTaperedCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this tapered capsule make this shape a sphere
 	/// </summary>
-	public bool IsSphere() => MathF.Abs(mTopRadius - mBottomRadius) >= 2.0f * mHalfHeightOfTaperedCylinder;
+	public bool IsSphere() => MathF.Abs(TopRadius - BottomRadius) >= 2.0f * HalfHeightOfTaperedCylinder;
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
@@ -42,59 +42,59 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public override Result<Shape> Create()
 	{
-		if (mCachedResult.IsEmpty())
+		if (CachedResult.IsEmpty())
 		{
 			Shape? shape = null;
 			if (IsValid() && IsSphere())
 			{
 				// Determine sphere center and radius
 				float radius, center;
-				if (mTopRadius > mBottomRadius)
+				if (TopRadius > BottomRadius)
 				{
-					radius = mTopRadius;
-					center = mHalfHeightOfTaperedCylinder;
+					radius = TopRadius;
+					center = HalfHeightOfTaperedCylinder;
 				}
 				else
 				{
-					radius = mBottomRadius;
-					center = -mHalfHeightOfTaperedCylinder;
+					radius = BottomRadius;
+					center = -HalfHeightOfTaperedCylinder;
 				}
 
 				// Create sphere
-				shape = new SphereShape(radius, mMaterial);
+				shape = new SphereShape(radius, Material);
 
 				// Offset sphere if needed
 				if (MathF.Abs(center) > 1.0e-6f)
 				{
 					RotatedTranslatedShapeSettings rotTrans = new(new Vec3(0, center, 0), Quat.Identity(), shape);
-					mCachedResult = rotTrans.Create();
+					CachedResult = rotTrans.Create();
 				}
 				else
-					mCachedResult.Set(shape);
+					CachedResult.Set(shape);
 			}
-			else if (mTopRadius == mBottomRadius)
+			else if (TopRadius == BottomRadius)
 			{
 				// Create capsule
-				CapsuleShapeSettings settings = new(mHalfHeightOfTaperedCylinder, mTopRadius, mMaterial);
-				shape = new CapsuleShape(settings, ref mCachedResult);
+				CapsuleShapeSettings settings = new(HalfHeightOfTaperedCylinder, TopRadius, Material);
+				shape = new CapsuleShape(settings, ref CachedResult);
 			}
 			else
 			{
 				// Normal tapered capsule shape
-				shape = new TaperedCapsuleShape(this, ref mCachedResult);
+				shape = new TaperedCapsuleShape(this, ref CachedResult);
 			}
 		}
-		return mCachedResult;
+		return CachedResult;
 	}
 
-	[Serialize(0)]
-	public float mHalfHeightOfTaperedCylinder = 0.0f;
+	[Serialize(0, "mHalfHeightOfTaperedCylinder")]
+	public float HalfHeightOfTaperedCylinder = 0.0f;
 
-	[Serialize(1)]
-	public float mTopRadius = 0.0f;
+	[Serialize(1, "mTopRadius")]
+	public float TopRadius = 0.0f;
 
-	[Serialize(2)]
-	public float mBottomRadius = 0.0f;
+	[Serialize(2, "mBottomRadius")]
+	public float BottomRadius = 0.0f;
 }
 
 /// <summary>
@@ -109,8 +109,8 @@ public class TaperedCapsuleShape : ConvexShape
 
 	public TaperedCapsuleShape(TaperedCapsuleShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.TaperedCapsule, settings, out result)
 	{
-		_topRadius = settings.mTopRadius;
-		_bottomRadius = settings.mBottomRadius;
+		_topRadius = settings.TopRadius;
+		_bottomRadius = settings.BottomRadius;
 
 		if (_topRadius <= 0.0f)
 		{
@@ -124,7 +124,7 @@ public class TaperedCapsuleShape : ConvexShape
 			return;
 		}
 
-		if (settings.mHalfHeightOfTaperedCylinder <= 0.0f)
+		if (settings.HalfHeightOfTaperedCylinder <= 0.0f)
 		{
 			result.SetError("Invalid height");
 			return;
@@ -138,11 +138,11 @@ public class TaperedCapsuleShape : ConvexShape
 		}
 
 		// Approximation: The center of mass is exactly half way between the top and bottom cap of the tapered capsule
-		_topCenter = settings.mHalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
-		_bottomCenter = -settings.mHalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
+		_topCenter = settings.HalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
+		_bottomCenter = -settings.HalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
 
 		// Calculate center of mass
-		_centerOfMass = new Vec3(0, settings.mHalfHeightOfTaperedCylinder - _topCenter, 0);
+		_centerOfMass = new Vec3(0, settings.HalfHeightOfTaperedCylinder - _topCenter, 0);
 
 		// Calculate convex radius
 		_convexRadius = _bottomRadius < _topRadius ? _bottomRadius : _topRadius;
@@ -443,8 +443,8 @@ public class TaperedCapsuleShape : ConvexShape
 	public static void Register()
 	{
 		ref ShapeFunctions f = ref ShapeFunctions.Get(ShapeSubType.TaperedCapsule);
-		f.mConstruct = () => new TaperedCapsuleShape();
-		f.mColor = Color.Green;
+		f.Construct = () => new TaperedCapsuleShape();
+		f.Color = Color.Green;
 	}
 
 	// See: Shape::RestoreBinaryState
@@ -491,7 +491,7 @@ public class TaperedCapsuleShape : ConvexShape
 			Vec3 supportBottom = _bottomCenter + (_bottomRadius / len) * direction;
 			// Port: branch free select (the C++ compiler emits a compare and bsl); GreaterThan is false for NaN like the scalar >
 			Vector128<float> topBigger = Vector128.GreaterThan(Vector128.Create(supportTop.Dot(direction)), Vector128.Create(supportBottom.Dot(direction)));
-			return Vector128.ConditionalSelect(topBigger, supportTop.mValue, supportBottom.mValue);
+			return Vector128.ConditionalSelect(topBigger, supportTop.Value, supportBottom.Value);
 		}
 
 		public override float GetConvexRadius() => _convexRadius;

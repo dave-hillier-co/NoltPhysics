@@ -93,6 +93,6 @@ public class PortRTTIDeclarationTests
 
 	private class Undeclared
 	{
-		[Serialize(0)] public int mValue = 0;
+		[Serialize(0, "mValue")] public int Value = 0;
 	}
 }

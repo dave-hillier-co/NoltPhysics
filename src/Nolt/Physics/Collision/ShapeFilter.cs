@@ -36,7 +36,7 @@ public class ShapeFilter
 	/// Used during NarrowPhase queries and TransformedShape queries. Set to the body ID of inShape2 before calling ShouldCollide.
 	/// Provides context to the filter to indicate which body is colliding.
 	/// </summary>
-	public BodyID mBodyID2 = new();
+	public BodyID BodyID2 = new();
 }
 
 /// <summary>
@@ -50,7 +50,7 @@ public class ReversedShapeFilter : ShapeFilter
 	public ReversedShapeFilter(ShapeFilter filter)
 	{
 		_filter = filter;
-		mBodyID2 = filter.mBodyID2;
+		BodyID2 = filter.BodyID2;
 	}
 
 	public override bool ShouldCollide(Shape shape2, in SubShapeID subShapeIDOfShape2) => _filter.ShouldCollide(shape2, subShapeIDOfShape2);

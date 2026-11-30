@@ -186,7 +186,7 @@ public struct GetTrianglesContextMultiVertexList
 	{
 		JPH.Assert(triangleVertices.Length % 3 == 0);
 
-		_parts.push_back(new Part { mLocalToWorld = localToWorld, mTriangleVertices = triangleVertices.ToArray(), mNumTriangleVertices = (nuint)triangleVertices.Length });
+		_parts.push_back(new Part { LocalToWorld = localToWorld, TriangleVertices = triangleVertices.ToArray(), NumTriangleVertices = (nuint)triangleVertices.Length });
 	}
 
 	/// <summary>
@@ -206,7 +206,7 @@ public struct GetTrianglesContextMultiVertexList
 			ref readonly Part part = ref _parts[(int)_currentPart];
 
 			// Calculate how many vertices to take from this part
-			int partNumVertices = ((int)(part.mNumTriangleVertices - _currentVertex) < maxVerticesRequested) ? (int)(part.mNumTriangleVertices - _currentVertex) : maxVerticesRequested;
+			int partNumVertices = ((int)(part.NumTriangleVertices - _currentVertex) < maxVerticesRequested) ? (int)(part.NumTriangleVertices - _currentVertex) : maxVerticesRequested;
 			if (partNumVertices == 0)
 				break;
 
@@ -218,9 +218,9 @@ public struct GetTrianglesContextMultiVertexList
 				// Store triangles flipped
 				for (int v = (int)_currentVertex, vEnd = v + partNumVertices; v < vEnd; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
 				}
 			}
 			else
@@ -228,9 +228,9 @@ public struct GetTrianglesContextMultiVertexList
 				// Store triangles
 				for (int v = (int)_currentVertex, vEnd = v + partNumVertices; v < vEnd; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.LocalToWorld * part.TriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
 				}
 			}
 
@@ -238,7 +238,7 @@ public struct GetTrianglesContextMultiVertexList
 			_currentVertex += (nuint)partNumVertices;
 
 			// Check if we completed this part
-			if (_currentVertex < part.mNumTriangleVertices)
+			if (_currentVertex < part.NumTriangleVertices)
 				break;
 
 			// Reset current vertex for the next part
@@ -257,9 +257,9 @@ public struct GetTrianglesContextMultiVertexList
 
 	private struct Part
 	{
-		public Mat44 mLocalToWorld;
-		public Vec3[] mTriangleVertices;
-		public nuint mNumTriangleVertices;
+		public Mat44 LocalToWorld;
+		public Vec3[] TriangleVertices;
+		public nuint NumTriangleVertices;
 	}
 
 	private StaticArray<Part, Storage_3<Part>> _parts;

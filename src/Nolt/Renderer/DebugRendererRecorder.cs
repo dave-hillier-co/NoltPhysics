@@ -27,14 +27,14 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	{
 		using var @lock = _mutex.EnterScope();
 
-		_currentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
+		_currentFrame.Lines.Add(new LineBlob { From = from, To = to, Color = color });
 	}
 
 	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, Color color, CastShadow castShadow)
 	{
 		using var @lock = _mutex.EnterScope();
 
-		_currentFrame.mTriangles.Add(new TriangleBlob { mV1 = v1, mV2 = v2, mV3 = v3, mColor = color, mCastShadow = castShadow });
+		_currentFrame.Triangles.Add(new TriangleBlob { V1 = v1, V2 = v2, V3 = v3, Color = color, CastShadow = castShadow });
 	}
 
 	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> triangles)
@@ -91,26 +91,26 @@ public sealed class DebugRendererRecorder : DebugRenderer
 			_stream.Write(geometryId);
 
 			// Save bounds
-			_stream.Write(geometry.mBounds.mMin);
-			_stream.Write(geometry.mBounds.mMax);
+			_stream.Write(geometry.Bounds.Min);
+			_stream.Write(geometry.Bounds.Max);
 
 			// Save the LODs
-			_stream.Write((uint)geometry.mLODs.Count);
-			foreach (LOD lod in geometry.mLODs)
+			_stream.Write((uint)geometry.LODs.Count);
+			foreach (LOD lod in geometry.LODs)
 			{
-				_stream.Write(lod.mDistance);
-				_stream.Write(((BatchImpl)lod.mTriangleBatch).mID);
+				_stream.Write(lod.Distance);
+				_stream.Write(((BatchImpl)lod.TriangleBatch).ID);
 			}
 		}
 
-		_currentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometryId, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
+		_currentFrame.Geometries.Add(new GeometryBlob { ModelMatrix = modelMatrix, ModelColor = modelColor, GeometryID = geometryId, CullMode = cullMode, CastShadow = castShadow, DrawMode = drawMode });
 	}
 
 	public override void DrawText3D(RVec3Arg position, string inString, Color color, float height)
 	{
 		using var @lock = _mutex.EnterScope();
 
-		_currentFrame.mTexts.Add(new TextBlob(position, inString, color, height));
+		_currentFrame.Texts.Add(new TextBlob(position, inString, color, height));
 	}
 
 	/// <summary>
@@ -123,50 +123,50 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		_stream.Write(Command.EndFrame);
 
 		// Write all lines
-		_stream.Write((uint)_currentFrame.mLines.Count);
-		foreach (LineBlob line in _currentFrame.mLines)
+		_stream.Write((uint)_currentFrame.Lines.Count);
+		foreach (LineBlob line in _currentFrame.Lines)
 		{
-			_stream.Write(line.mFrom);
-			_stream.Write(line.mTo);
-			_stream.Write(line.mColor);
+			_stream.Write(line.From);
+			_stream.Write(line.To);
+			_stream.Write(line.Color);
 		}
-		_currentFrame.mLines.Clear();
+		_currentFrame.Lines.Clear();
 
 		// Write all triangles
-		_stream.Write((uint)_currentFrame.mTriangles.Count);
-		foreach (TriangleBlob triangle in _currentFrame.mTriangles)
+		_stream.Write((uint)_currentFrame.Triangles.Count);
+		foreach (TriangleBlob triangle in _currentFrame.Triangles)
 		{
-			_stream.Write(triangle.mV1);
-			_stream.Write(triangle.mV2);
-			_stream.Write(triangle.mV3);
-			_stream.Write(triangle.mColor);
-			_stream.Write(triangle.mCastShadow);
+			_stream.Write(triangle.V1);
+			_stream.Write(triangle.V2);
+			_stream.Write(triangle.V3);
+			_stream.Write(triangle.Color);
+			_stream.Write(triangle.CastShadow);
 		}
-		_currentFrame.mTriangles.Clear();
+		_currentFrame.Triangles.Clear();
 
 		// Write all texts
-		_stream.Write((uint)_currentFrame.mTexts.Count);
-		foreach (TextBlob text in _currentFrame.mTexts)
+		_stream.Write((uint)_currentFrame.Texts.Count);
+		foreach (TextBlob text in _currentFrame.Texts)
 		{
-			_stream.Write(text.mPosition);
-			_stream.Write(text.mString);
-			_stream.Write(text.mColor);
-			_stream.Write(text.mHeight);
+			_stream.Write(text.Position);
+			_stream.Write(text.String);
+			_stream.Write(text.Color);
+			_stream.Write(text.Height);
 		}
-		_currentFrame.mTexts.Clear();
+		_currentFrame.Texts.Clear();
 
 		// Write all geometries
-		_stream.Write((uint)_currentFrame.mGeometries.Count);
-		foreach (GeometryBlob geom in _currentFrame.mGeometries)
+		_stream.Write((uint)_currentFrame.Geometries.Count);
+		foreach (GeometryBlob geom in _currentFrame.Geometries)
 		{
-			_stream.Write(geom.mModelMatrix);
-			_stream.Write(geom.mModelColor);
-			_stream.Write(geom.mGeometryID);
-			_stream.Write(geom.mCullMode);
-			_stream.Write(geom.mCastShadow);
-			_stream.Write(geom.mDrawMode);
+			_stream.Write(geom.ModelMatrix);
+			_stream.Write(geom.ModelColor);
+			_stream.Write(geom.GeometryID);
+			_stream.Write(geom.CullMode);
+			_stream.Write(geom.CastShadow);
+			_stream.Write(geom.DrawMode);
 		}
-		_currentFrame.mGeometries.Clear();
+		_currentFrame.Geometries.Clear();
 	}
 
 	/// <summary>
@@ -185,9 +185,9 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public struct LineBlob
 	{
-		public RVec3 mFrom;
-		public RVec3 mTo;
-		public Color mColor;
+		public RVec3 From;
+		public RVec3 To;
+		public Color Color;
 	}
 
 	/// <summary>
@@ -195,11 +195,11 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public struct TriangleBlob
 	{
-		public RVec3 mV1;
-		public RVec3 mV2;
-		public RVec3 mV3;
-		public Color mColor;
-		public CastShadow mCastShadow;
+		public RVec3 V1;
+		public RVec3 V2;
+		public RVec3 V3;
+		public Color Color;
+		public CastShadow CastShadow;
 	}
 
 	/// <summary>
@@ -209,16 +209,16 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	{
 		public TextBlob(RVec3Arg position, string inString, Color color, float height)
 		{
-			mPosition = position;
-			mString = inString;
-			mColor = color;
-			mHeight = height;
+			Position = position;
+			String = inString;
+			Color = color;
+			Height = height;
 		}
 
-		public RVec3 mPosition;
-		public string mString;
-		public Color mColor;
-		public float mHeight;
+		public RVec3 Position;
+		public string String;
+		public Color Color;
+		public float Height;
 	}
 
 	/// <summary>
@@ -226,12 +226,12 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public struct GeometryBlob
 	{
-		public RMat44 mModelMatrix;
-		public Color mModelColor;
-		public uint mGeometryID;
-		public CullMode mCullMode;
-		public CastShadow mCastShadow;
-		public DrawMode mDrawMode;
+		public RMat44 ModelMatrix;
+		public Color ModelColor;
+		public uint GeometryID;
+		public CullMode CullMode;
+		public CastShadow CastShadow;
+		public DrawMode DrawMode;
 	}
 
 	/// <summary>
@@ -239,10 +239,10 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public class Frame
 	{
-		public List<LineBlob> mLines = new List<LineBlob>();
-		public List<TriangleBlob> mTriangles = new List<TriangleBlob>();
-		public List<TextBlob> mTexts = new List<TextBlob>();
-		public List<GeometryBlob> mGeometries = new List<GeometryBlob>();
+		public List<LineBlob> Lines = new List<LineBlob>();
+		public List<TriangleBlob> Triangles = new List<TriangleBlob>();
+		public List<TextBlob> Texts = new List<TextBlob>();
+		public List<GeometryBlob> Geometries = new List<GeometryBlob>();
 	}
 
 	/// <summary>
@@ -252,10 +252,10 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	{
 		public BatchImpl(uint id)
 		{
-			mID = id;
+			ID = id;
 		}
 
-		public uint mID;
+		public uint ID;
 	}
 
 	/// <summary>

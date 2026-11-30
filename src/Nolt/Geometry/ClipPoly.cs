@@ -198,12 +198,12 @@ public static partial class JPH
 				if (side == 0)
 				{
 					normal.SetComponent((uint)coord, 1.0f);
-					origin.SetComponent((uint)coord, aaBox.mMin[(uint)coord]);
+					origin.SetComponent((uint)coord, aaBox.Min[(uint)coord]);
 				}
 				else
 				{
 					normal.SetComponent((uint)coord, -1.0f);
-					origin.SetComponent((uint)coord, aaBox.mMax[(uint)coord]);
+					origin.SetComponent((uint)coord, aaBox.Max[(uint)coord]);
 				}
 
 				// Get source and target polygon

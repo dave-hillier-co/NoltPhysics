@@ -299,7 +299,7 @@ public class PhysicsTests
 
 		// Create a body and pass user data through the creation settings
 		BodyCreationSettings bodySettings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		bodySettings.mUserData = 0x1234567887654321;
+		bodySettings.UserData = 0x1234567887654321;
 		Body body = bi.CreateBody(bodySettings);
 		CHECK(body.GetUserData() == 0x1234567887654321);
 
@@ -309,7 +309,7 @@ public class PhysicsTests
 
 		// Convert back to body settings
 		BodyCreationSettings bodySettings2 = body.GetBodyCreationSettings();
-		CHECK(bodySettings2.mUserData == 0x5678123443218765);
+		CHECK(bodySettings2.UserData == 0x5678123443218765);
 	}
 
 	[Fact]
@@ -322,7 +322,7 @@ public class PhysicsTests
 
 		// Create constraint with user data
 		PointConstraintSettings constraintSettings = new();
-		constraintSettings.mUserData = 0x1234567887654321;
+		constraintSettings.UserData = 0x1234567887654321;
 		Constraint constraint = constraintSettings.Create(body, Body.FixedToWorld);
 		CHECK(constraint.GetUserData() == 0x1234567887654321);
 
@@ -332,7 +332,7 @@ public class PhysicsTests
 
 		// Convert back to constraint settings
 		ConstraintSettings constraintSettings2 = constraint.GetConstraintSettings();
-		CHECK(constraintSettings2.mUserData == 0x5678123443218765);
+		CHECK(constraintSettings2.UserData == 0x5678123443218765);
 	}
 
 	[Fact]
@@ -400,8 +400,8 @@ public class PhysicsTests
 		float overriddenMass = 13.0f;
 		Vec3 overriddenMassInertiaDiagonal = overriddenMass / 12.0f * squaredExtents;
 
-		bodySettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
-		bodySettings.mMassPropertiesOverride.mMass = overriddenMass;
+		bodySettings.OverrideMassProperties = OverrideMassProperties.CalculateInertia;
+		bodySettings.MassPropertiesOverride.Mass = overriddenMass;
 		Body b2 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
@@ -411,8 +411,8 @@ public class PhysicsTests
 		Vec3 overriddenInertiaDiagonal = new(3.0f, 2.0f, 1.0f); // From big to small so that MassProperties::DecomposePrincipalMomentsOfInertia returns the same rotation as we put in
 		Quat overriddenInertiaRotation = Quat.Rotation(new Vec3(1, 1, 1).Normalized(), 0.1f * JPH_PI);
 
-		bodySettings.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Rotation(overriddenInertiaRotation) * Mat44.Scale(overriddenInertiaDiagonal) * Mat44.Rotation(overriddenInertiaRotation.Inversed());
+		bodySettings.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		bodySettings.MassPropertiesOverride.Inertia = Mat44.Rotation(overriddenInertiaRotation) * Mat44.Scale(overriddenInertiaDiagonal) * Mat44.Rotation(overriddenInertiaRotation.Inversed());
 		Body b3 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), overriddenInertiaRotation);
@@ -436,8 +436,8 @@ public class PhysicsTests
 
 		// Calculate inertia of the cylinder
 		BodyCreationSettings bodySettings = new(new CylinderShapeSettings(halfHeight, radius, 0.2f * radius), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		bodySettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
-		bodySettings.mMassPropertiesOverride.mMass = mass;
+		bodySettings.OverrideMassProperties = OverrideMassProperties.CalculateInertia;
+		bodySettings.MassPropertiesOverride.Mass = mass;
 		Body b1 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / mass);
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.Scale(expectedInertiaDiagonal), Mat44.Identity(), 1.0e-5f);
@@ -445,15 +445,15 @@ public class PhysicsTests
 		// Provide the inertia directly (values similar to a finger link of a robot hand)
 		float overriddenMass = 0.01f;
 		Vec3 overriddenInertiaDiagonal = new(3.0e-7f, 2.0e-7f, 1.0e-7f);
-		bodySettings.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-		bodySettings.mMassPropertiesOverride.mMass = overriddenMass;
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Scale(overriddenInertiaDiagonal);
+		bodySettings.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		bodySettings.MassPropertiesOverride.Mass = overriddenMass;
+		bodySettings.MassPropertiesOverride.Inertia = Mat44.Scale(overriddenInertiaDiagonal);
 		Body b2 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetLocalSpaceInverseInertia() * Mat44.Scale(overriddenInertiaDiagonal), Mat44.Identity(), 1.0e-5f);
 
 		// Degenerate inertia should still fall back to the inertia of a sphere with radius 1
-		bodySettings.mMassPropertiesOverride.mInertia = Mat44.Scale(1.0e-12f * overriddenMass);
+		bodySettings.MassPropertiesOverride.Inertia = Mat44.Scale(1.0e-12f * overriddenMass);
 		Body b3 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseInertiaDiagonal(), Vec3.Replicate(2.5f / overriddenMass));
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
@@ -681,7 +681,7 @@ public class PhysicsTests
 		RVec3 pos = initialPos;
 		Vec3 vel = Vec3.Zero();
 		float dt = c.GetDeltaTime();
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		for (int i = 0; i < 1000; ++i)
 		{
 			// Simple simulation
@@ -806,7 +806,7 @@ public class PhysicsTests
 			if (i == 0)
 			{
 				// Make the minimum velocity for restitution bigger than the speed of the sphere
-				s.mMinVelocityForRestitution = 1.01f;
+				s.MinVelocityForRestitution = 1.01f;
 
 				// Non elastic collision will make both spheres move at half speed
 				expected1 = expected2 = 0.5f * sphere1.GetLinearVelocity();
@@ -814,7 +814,7 @@ public class PhysicsTests
 			else
 			{
 				// Make the minimum velocity for restitution smaller than the speed of the sphere
-				s.mMinVelocityForRestitution = 0.99f;
+				s.MinVelocityForRestitution = 0.99f;
 
 				// Elastic collision will transfer all velocity to sphere 2
 				expected1 = Vec3.Zero();
@@ -887,7 +887,7 @@ public class PhysicsTests
 	// Let box intersect with floor by cPenetrationSlop. It should not move, this is the maximum penetration allowed.
 	private static void TestPhysicsPenetrationSlop1Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - penetrationSlop, 0.0f);
 
@@ -920,7 +920,7 @@ public class PhysicsTests
 	// Let box intersect with floor with more than cPenetrationSlop. It should be resolved by SolvePositionConstraint until interpenetration is cPenetrationSlop.
 	private static void TestPhysicsPenetrationSlop2Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - 2.0f * penetrationSlop, 0.0f);
 		RVec3 finalPos = new(0.0f, 1.0f - penetrationSlop, 0.0f);
@@ -954,7 +954,7 @@ public class PhysicsTests
 	// Let box intersect with floor with less than cPenetrationSlop. Body should not move because SolveVelocityConstraint should reset velocity.
 	private static void TestPhysicsPenetrationSlop3Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - 0.1f * penetrationSlop, 0.0f);
 
@@ -995,7 +995,7 @@ public class PhysicsTests
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a box and a sphere just outside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 1.1f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
@@ -1039,7 +1039,7 @@ public class PhysicsTests
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
@@ -1107,7 +1107,7 @@ public class PhysicsTests
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
@@ -1163,14 +1163,14 @@ public class PhysicsTests
 
 		// Turn off the minimum velocity for restitution, our velocity is lower than the default
 		PhysicsSettings settings = c.GetSystem().GetPhysicsSettings();
-		settings.mMinVelocityForRestitution = 0.0f;
+		settings.MinVelocityForRestitution = 0.0f;
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		LoggingContactListener contactListener = new();
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a sphere inside speculative contact distance from the ground
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosSphere = new(0, 1.0f + distanceAboveFloor, 0.0f);
 
@@ -1218,7 +1218,7 @@ public class PhysicsTests
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a sphere sensor just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float radius = 1.0f;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosSphere = new(5, radius + distanceAboveFloor, 0);
@@ -1261,7 +1261,7 @@ public class PhysicsTests
 		c.GetSystem().SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().mSpeculativeContactDistance;
+		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
@@ -1309,7 +1309,7 @@ public class PhysicsTests
 
 	private static void TestPhysicsActivationDeactivationImpl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
 
 		// Install activation listener
 		LoggingBodyActivationListener activationListener = new();
@@ -1370,7 +1370,7 @@ public class PhysicsTests
 	// A test that checks that a row of penetrating boxes will all activate and handle collision in 1 frame so that active bodies cannot tunnel through inactive bodies
 	private static void TestPhysicsActivateDuringStepImpl(ref PhysicsTestContext context, bool reverseCreate)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		int numBodies = 10;
 		float boxExtent = 0.5f;
 
@@ -1466,7 +1466,7 @@ public class PhysicsTests
 
 		// Reduce slop
 		PhysicsSettings settings = c.GetSystem().GetPhysicsSettings();
-		settings.mPenetrationSlop = 0.0f;
+		settings.PenetrationSlop = 0.0f;
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		// Create static floor
@@ -1747,8 +1747,8 @@ public class PhysicsTests
 		CHECK(s_otherMsgs == 0);
 
 		// Assert that we hit all bodies
-		CHECK(rayCollector.mHits.Count == maxBodies);
-		CHECK(bodyPairCollector.mHits.Count == maxBodies * (maxBodies - 1) / 2);
+		CHECK(rayCollector.Hits.Count == maxBodies);
+		CHECK(bodyPairCollector.Hits.Count == maxBodies * (maxBodies - 1) / 2);
 	}
 
 	[Fact]
@@ -1798,9 +1798,9 @@ public class PhysicsTests
 
 			// Create box with a velocity that will make it slide over the floor (making sure it intersects a little bit initially)
 			BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), new RVec3(0, (Real)0.999, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-			boxSettings.mFriction = frictionBox;
-			boxSettings.mLinearDamping = 0;
-			boxSettings.mLinearVelocity = new Vec3(Sin(DegreesToRadians(angle)), 0, Cos(DegreesToRadians(angle))) * 20.0f;
+			boxSettings.Friction = frictionBox;
+			boxSettings.LinearDamping = 0;
+			boxSettings.LinearVelocity = new Vec3(Sin(DegreesToRadians(angle)), 0, Cos(DegreesToRadians(angle))) * 20.0f;
 			Body box = c.GetBodyInterface().CreateBody(boxSettings);
 			c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
 
@@ -1808,8 +1808,8 @@ public class PhysicsTests
 			float frictionAcceleration = combinedFriction * c.GetSystem().GetGravity().Length();
 
 			// Simulate
-			Vec3 velocity = boxSettings.mLinearVelocity;
-			RVec3 position = boxSettings.mPosition;
+			Vec3 velocity = boxSettings.LinearVelocity;
+			RVec3 position = boxSettings.Position;
 			for (int i = 0; i < 60; ++i)
 			{
 				c.SimulateSingleStep();
@@ -1821,7 +1821,7 @@ public class PhysicsTests
 
 			// Note that the result is not very accurate so we need quite a high tolerance
 			CHECK_APPROX_EQUAL(box.GetCenterOfMassPosition(), position, 1.0e-2f);
-			CHECK_APPROX_EQUAL(box.GetRotation(), boxSettings.mRotation, 1.0e-2f);
+			CHECK_APPROX_EQUAL(box.GetRotation(), boxSettings.Rotation, 1.0e-2f);
 			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), velocity, 2.0e-2f);
 			CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 1.0e-2f);
 		}
@@ -1844,9 +1844,9 @@ public class PhysicsTests
 		// Create box with an angular velocity that will make it rotate on the floor (making sure it intersects a little bit initially)
 		RVec3 initialPosition = new(10, (Real)0.999, 10);
 		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), initialPosition, Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		boxSettings.mFriction = frictionBox;
-		boxSettings.mAngularDamping = 0;
-		boxSettings.mAngularVelocity = new Vec3(0, 10, 0);
+		boxSettings.Friction = frictionBox;
+		boxSettings.AngularDamping = 0;
+		boxSettings.AngularVelocity = new Vec3(0, 10, 0);
 		Body box = c.GetBodyInterface().CreateBody(boxSettings);
 		c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
 
@@ -1861,8 +1861,8 @@ public class PhysicsTests
 		Vec3 frictionAngularAcceleration = new(0, box.GetInverseInertia()[2, 2] * frictionTorque, 0);
 
 		// Simulate
-		Vec3 angularVelocity = boxSettings.mAngularVelocity;
-		Quat rotation = boxSettings.mRotation;
+		Vec3 angularVelocity = boxSettings.AngularVelocity;
+		Quat rotation = boxSettings.Rotation;
 		for (int i = 0; i < 60; ++i)
 		{
 			c.SimulateSingleStep();
@@ -1900,15 +1900,15 @@ public class PhysicsTests
 		float radius = 0.1f;
 		float v0 = 2.0f;
 		BodyCreationSettings bcs = new(new SphereShape(radius), new RVec3(0, radius, 1), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		bcs.mRestitution = 0.8f;
-		bcs.mFriction = 0.5f;
-		bcs.mLinearVelocity = new Vec3(v0, 0, 0);
-		bcs.mLinearDamping = 0.0f;
-		bcs.mAngularDamping = 0.0f;
+		bcs.Restitution = 0.8f;
+		bcs.Friction = 0.5f;
+		bcs.LinearVelocity = new Vec3(v0, 0, 0);
+		bcs.LinearDamping = 0.0f;
+		bcs.AngularDamping = 0.0f;
 		BodyID id1 = bi.CreateAndAddBody(bcs, Activation.Activate);
 
 		// Create a sphere initially bouncing on the floor and eventually rolling over the floor
-		bcs.mPosition = new RVec3(0, 1.35f, -1.0f);
+		bcs.Position = new RVec3(0, 1.35f, -1.0f);
 		BodyID id2 = bi.CreateAndAddBody(bcs, Activation.Activate);
 
 		c.Simulate(5.0f);
@@ -1947,9 +1947,9 @@ public class PhysicsTests
 			Quat initialRotation = Quat.Rotation(Vec3.Replicate(Sqrt(1.0f / 3.0f)), DegreesToRadians(20.0f));
 			ShapeRefC boxShape = new BoxShape(new Vec3(0.3f, 0.5f, 0.7f));
 			BodyCreationSettings boxSettings = new(boxShape, initialPosition, initialRotation, MotionType.Dynamic, Layers.MOVING);
-			boxSettings.mLinearDamping = 0;
-			boxSettings.mAngularDamping = 0;
-			boxSettings.mAllowedDOFs = (AllowedDOFs)allowedDofs;
+			boxSettings.LinearDamping = 0;
+			boxSettings.AngularDamping = 0;
+			boxSettings.AllowedDOFs = (AllowedDOFs)allowedDofs;
 			Body box = c.GetBodyInterface().CreateBody(boxSettings);
 			c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
 
@@ -1975,14 +1975,14 @@ public class PhysicsTests
 
 			// Check resulting linear velocity
 			MassProperties mp = boxShape.GetMassProperties();
-			Vec3 expectedLinearVelocity = linearLock * (force / mp.mMass * c.GetDeltaTime());
+			Vec3 expectedLinearVelocity = linearLock * (force / mp.Mass * c.GetDeltaTime());
 			CHECK((linearLock == Vec3.Zero() || expectedLinearVelocity.Length() > 1.0f)); // Just to check that we applied a high enough force
 			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), expectedLinearVelocity);
 			RVec3 expectedPosition = initialPosition + expectedLinearVelocity * c.GetDeltaTime();
 			CHECK_APPROX_EQUAL(box.GetPosition(), expectedPosition);
 
 			// Check resulting angular velocity
-			Mat44 invInertia = Mat44.Rotation(initialRotation) * mp.mInertia.Inversed3x3() * Mat44.Rotation(initialRotation.Conjugated());
+			Mat44 invInertia = Mat44.Rotation(initialRotation) * mp.Inertia.Inversed3x3() * Mat44.Rotation(initialRotation.Conjugated());
 			invInertia = Mat44.Scale(angularLock) * invInertia * Mat44.Scale(angularLock); // Clear row and column for locked axes
 			Vec3 expectedAngularVelocity = invInertia * torque * c.GetDeltaTime();
 			CHECK((angularLock == Vec3.Zero() || expectedAngularVelocity.Length() > 1.0f)); // Just to check that we applied a high enough torque
@@ -2006,11 +2006,11 @@ public class PhysicsTests
 		// Create box that can only rotate around Y that intersects with the floor
 		RVec3 initialPosition = new(0, 0.99f, 0);
 		BodyCreationSettings boxSettings = new(new BoxShape(Vec3.One()), initialPosition, Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		boxSettings.mAllowedDOFs = AllowedDOFs.RotationY;
-		boxSettings.mAngularDamping = 0.0f; // No damping to make the calculation for expected angular velocity simple
-		boxSettings.mOverrideMassProperties = OverrideMassProperties.CalculateInertia;
-		boxSettings.mMassPropertiesOverride.mMass = 1.0f;
-		boxSettings.mFriction = 1.0f; // High friction so that if the collision is processed, we'll slow down the rotation
+		boxSettings.AllowedDOFs = AllowedDOFs.RotationY;
+		boxSettings.AngularDamping = 0.0f; // No damping to make the calculation for expected angular velocity simple
+		boxSettings.OverrideMassProperties = OverrideMassProperties.CalculateInertia;
+		boxSettings.MassPropertiesOverride.Mass = 1.0f;
+		boxSettings.Friction = 1.0f; // High friction so that if the collision is processed, we'll slow down the rotation
 		Body body = c.GetBodyInterface().CreateBody(boxSettings);
 		c.GetBodyInterface().AddBody(body.GetID(), Activation.Activate);
 
@@ -2039,16 +2039,16 @@ public class PhysicsTests
 		Body floor = c.CreateFloor();
 		floor.SetFriction(1.0f);
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
 		RVec3 initialPos = new(0, (Real)0.5 - penetrationSlop, 0);
 
 		// Introduce a slight rotation around the X axis (which has been frozen by EAllowedDOFs).
 		// This creates a very tiny (denormalized float) effective mass for the angular friction component.
 		// Inverting this effective mass will make it INF and cause a FP exception if not handled properly.
 		BodyCreationSettings bcs = new(new BoxShape(Vec3.Replicate(0.5f)), initialPos, new Quat(1.0e-20f, 0, 0, 1.0f), MotionType.Dynamic, Layers.MOVING);
-		bcs.mAllowedDOFs = AllowedDOFs.Plane2D;
-		bcs.mLinearVelocity = new Vec3(0, -1, 0);
-		bcs.mFriction = 1.0f;
+		bcs.AllowedDOFs = AllowedDOFs.Plane2D;
+		bcs.LinearVelocity = new Vec3(0, -1, 0);
+		bcs.Friction = 1.0f;
 		BodyID id = c.GetBodyInterface().CreateAndAddBody(bcs, Activation.Activate);
 
 		c.SimulateSingleStep();
@@ -2060,13 +2060,13 @@ public class PhysicsTests
 
 	private class TestSelectiveStateSaveAndRestore_MyFilter : StateRecorderFilter
 	{
-		public bool ShouldSaveBody(in BodyID bodyID) => mIgnoreBodies.IndexOf(bodyID) == -1;
+		public bool ShouldSaveBody(in BodyID bodyID) => IgnoreBodies.IndexOf(bodyID) == -1;
 
 		public override bool ShouldSaveBody(Body body) => ShouldSaveBody(body.GetID());
 
 		public override bool ShouldSaveContact(in BodyID body1, in BodyID body2) => ShouldSaveBody(body1) && ShouldSaveBody(body2);
 
-		public List<BodyID> mIgnoreBodies = new();
+		public List<BodyID> IgnoreBodies = new();
 	}
 
 	[Fact]
@@ -2101,9 +2101,9 @@ public class PhysicsTests
 				stateToSave = StateRecorderState.All ^ StateRecorderState.Global;
 
 				// Don't save some bodies
-				filter.mIgnoreBodies.Add(ground.GetID());
-				filter.mIgnoreBodies.Add(box2.GetID());
-				filter.mIgnoreBodies.Add(sphere2.GetID());
+				filter.IgnoreBodies.Add(ground.GetID());
+				filter.IgnoreBodies.Add(box2.GetID());
+				filter.IgnoreBodies.Add(sphere2.GetID());
 			}
 
 			// Store the initial transform.
@@ -2255,16 +2255,16 @@ public class PhysicsTests
 
 	private class TestMultiPartRestoreState_MyFilter : StateRecorderFilter
 	{
-		public TestMultiPartRestoreState_MyFilter(List<BodyID> storedBodies) { mStoredBodies = storedBodies; }
+		public TestMultiPartRestoreState_MyFilter(List<BodyID> storedBodies) { StoredBodies = storedBodies; }
 		public static implicit operator TestMultiPartRestoreState_MyFilter(List<BodyID> v) => new(v);
 
-		public bool ShouldSaveBody(in BodyID bodyID) => mStoredBodies.IndexOf(bodyID) != -1;
+		public bool ShouldSaveBody(in BodyID bodyID) => StoredBodies.IndexOf(bodyID) != -1;
 
 		public override bool ShouldSaveBody(Body body)
 		{
 			if (ShouldSaveBody(body.GetID()))
 			{
-				++mNumBodies;
+				++NumBodies;
 				return true;
 			}
 			return false;
@@ -2274,15 +2274,15 @@ public class PhysicsTests
 		{
 			if (ShouldSaveBody(body1) || ShouldSaveBody(body2))
 			{
-				++mNumContacts;
+				++NumContacts;
 				return true;
 			}
 			return false;
 		}
 
-		public List<BodyID> mStoredBodies;
-		public int mNumBodies = 0;
-		public int mNumContacts = 0;
+		public List<BodyID> StoredBodies;
+		public int NumBodies = 0;
+		public int NumContacts = 0;
 	}
 
 	[Fact]
@@ -2315,16 +2315,16 @@ public class PhysicsTests
 		TestMultiPartRestoreState_MyFilter filter1 = new(moving1);
 		StateRecorderImpl state1 = new();
 		c.GetSystem().SaveState(state1, StateRecorderState.All, filter1);
-		CHECK(filter1.mNumBodies == numMoving1);
-		CHECK(filter1.mNumContacts > numMoving1 / 2); // Many bodies should be in contact now, if not we're not testing contact restoring
+		CHECK(filter1.NumBodies == numMoving1);
+		CHECK(filter1.NumContacts > numMoving1 / 2); // Many bodies should be in contact now, if not we're not testing contact restoring
 		CHECK(state1.GetDataSize() < initialState.GetDataSize()); // Should be smaller than the full state
 
 		// Save everything relating to 2nd set of bodies
 		TestMultiPartRestoreState_MyFilter filter2 = new(moving2);
 		StateRecorderImpl state2 = new();
 		c.GetSystem().SaveState(state2, StateRecorderState.Bodies | StateRecorderState.Contacts, filter2);
-		CHECK(filter2.mNumBodies == numMoving2);
-		CHECK(filter2.mNumContacts > numMoving2 / 2);
+		CHECK(filter2.NumBodies == numMoving2);
+		CHECK(filter2.NumContacts > numMoving2 / 2);
 		CHECK(state2.GetDataSize() < initialState.GetDataSize());
 
 		// Simulate for 2 seconds
@@ -2383,7 +2383,7 @@ public class PhysicsTests
 
 		// Embed body a little bit into the floor so we immediately get contact callbacks
 		BodyCreationSettings bodySettings = new(compoundShape, new RVec3(0, (Real)1.99, 0), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		bodySettings.mUseManifoldReduction = true;
+		bodySettings.UseManifoldReduction = true;
 		BodyID bodyId = c.GetBodyInterface().CreateAndAddBody(bodySettings, Activation.Activate);
 
 		// Trigger contact callbacks
@@ -2554,30 +2554,30 @@ public class PhysicsTests
 		// Now change the body using ApplyBodyCreationSettings, use non default parameters for everything
 		BodyCreationSettings bcs = new(new SphereShape(1.0f), new RVec3((Real)1.0, (Real)0.99, 0), Quat.Rotation(Vec3.AxisX(), 0.1f), MotionType.Kinematic, Layers.MOVING);
 		bcs.mObjectLayer = Layers.MOVING2;
-		bcs.mCollisionGroup = new CollisionGroup(new GroupFilterTable(10), 1, 2);
-		bcs.mLinearVelocity = new Vec3(-0.1f, -0.2f, -0.3f);
-		bcs.mAngularVelocity = new Vec3(0.1f, 0.2f, 0.3f);
-		bcs.mUserData = 1234;
-		bcs.mAllowDynamicOrKinematic = true;
-		bcs.mIsSensor = true;
-		bcs.mCollideKinematicVsNonDynamic = true;
-		bcs.mUseManifoldReduction = false;
-		bcs.mApplyGyroscopicForce = true;
-		bcs.mMotionQuality = MotionQuality.LinearCast;
-		bcs.mEnhancedInternalEdgeRemoval = true;
-		bcs.mAllowSleeping = false;
-		bcs.mFriction = 0.3f;
-		bcs.mRestitution = 0.4f;
-		bcs.mLinearDamping = 0.01f;
-		bcs.mAngularDamping = 0.02f;
-		bcs.mMaxLinearVelocity = 100.0f;
-		bcs.mMaxAngularVelocity = JPH_PI * 60.0f;
-		bcs.mGravityFactor = 0.5f;
-		bcs.mNumVelocityStepsOverride = 1;
-		bcs.mNumPositionStepsOverride = 3;
-		bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-		bcs.mMassPropertiesOverride.mMass = 4.0f;
-		bcs.mMassPropertiesOverride.mInertia = Mat44.Scale(8.0f);
+		bcs.CollisionGroup = new CollisionGroup(new GroupFilterTable(10), 1, 2);
+		bcs.LinearVelocity = new Vec3(-0.1f, -0.2f, -0.3f);
+		bcs.AngularVelocity = new Vec3(0.1f, 0.2f, 0.3f);
+		bcs.UserData = 1234;
+		bcs.AllowDynamicOrKinematic = true;
+		bcs.IsSensor = true;
+		bcs.CollideKinematicVsNonDynamic = true;
+		bcs.UseManifoldReduction = false;
+		bcs.ApplyGyroscopicForce = true;
+		bcs.MotionQuality = MotionQuality.LinearCast;
+		bcs.EnhancedInternalEdgeRemoval = true;
+		bcs.AllowSleeping = false;
+		bcs.Friction = 0.3f;
+		bcs.Restitution = 0.4f;
+		bcs.LinearDamping = 0.01f;
+		bcs.AngularDamping = 0.02f;
+		bcs.MaxLinearVelocity = 100.0f;
+		bcs.MaxAngularVelocity = JPH_PI * 60.0f;
+		bcs.GravityFactor = 0.5f;
+		bcs.NumVelocityStepsOverride = 1;
+		bcs.NumPositionStepsOverride = 3;
+		bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		bcs.MassPropertiesOverride.Mass = 4.0f;
+		bcs.MassPropertiesOverride.Inertia = Mat44.Scale(8.0f);
 		box.ApplyBodyCreationSettings(bcs, c.GetSystem().GetBroadPhaseLayerInterface());
 
 		// Check that the settings have been applied

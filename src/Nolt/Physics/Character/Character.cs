@@ -18,11 +18,11 @@ public class CharacterSettings : CharacterBaseSettings
 	// Memberwise copy constructor (source: CharacterSettings(const CharacterSettings &) = default)
 	public CharacterSettings(CharacterSettings rhs) : base(rhs)
 	{
-		mLayer = rhs.mLayer;
-		mMass = rhs.mMass;
-		mFriction = rhs.mFriction;
-		mGravityFactor = rhs.mGravityFactor;
-		mAllowedDOFs = rhs.mAllowedDOFs;
+		Layer = rhs.Layer;
+		Mass = rhs.Mass;
+		Friction = rhs.Friction;
+		GravityFactor = rhs.GravityFactor;
+		AllowedDOFs = rhs.AllowedDOFs;
 	}
 
 	// CharacterSettings &operator = (const CharacterSettings &) = default;
@@ -30,27 +30,27 @@ public class CharacterSettings : CharacterBaseSettings
 	/// <summary>
 	/// Layer that this character will be added to
 	/// </summary>
-	public ObjectLayer mLayer = 0;
+	public ObjectLayer Layer = 0;
 
 	/// <summary>
 	/// Mass of the character
 	/// </summary>
-	public float mMass = 80.0f;
+	public float Mass = 80.0f;
 
 	/// <summary>
 	/// Friction for the character
 	/// </summary>
-	public float mFriction = 0.2f;
+	public float Friction = 0.2f;
 
 	/// <summary>
 	/// Value to multiply gravity with for this character
 	/// </summary>
-	public float mGravityFactor = 1.0f;
+	public float GravityFactor = 1.0f;
 
 	/// <summary>
 	/// Allowed degrees of freedom for this character
 	/// </summary>
-	public AllowedDOFs mAllowedDOFs = AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
+	public AllowedDOFs AllowedDOFs = AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
 }
 
 /// <summary>
@@ -72,17 +72,17 @@ public class Character : CharacterBase, IDisposable
 	public Character(CharacterSettings inSettings, RVec3Arg position, Quat rotation, ulong userData, PhysicsSystem system) :
 		base(inSettings, system)
 	{
-		_layer = inSettings.mLayer;
+		_layer = inSettings.Layer;
 
 		// Construct rigid body
-		BodyCreationSettings settings = new(mShape, position, rotation, MotionType.Dynamic, _layer);
-		settings.mAllowedDOFs = inSettings.mAllowedDOFs;
-		settings.mEnhancedInternalEdgeRemoval = inSettings.mEnhancedInternalEdgeRemoval;
-		settings.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-		settings.mMassPropertiesOverride.mMass = inSettings.mMass;
-		settings.mFriction = inSettings.mFriction;
-		settings.mGravityFactor = inSettings.mGravityFactor;
-		settings.mUserData = userData;
+		BodyCreationSettings settings = new(Shape, position, rotation, MotionType.Dynamic, _layer);
+		settings.AllowedDOFs = inSettings.AllowedDOFs;
+		settings.EnhancedInternalEdgeRemoval = inSettings.EnhancedInternalEdgeRemoval;
+		settings.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		settings.MassPropertiesOverride.Mass = inSettings.Mass;
+		settings.Friction = inSettings.Friction;
+		settings.GravityFactor = inSettings.GravityFactor;
+		settings.UserData = userData;
 		Body? body = mSystem.GetBodyInterface().CreateBody(settings);
 		if (body != null)
 			_bodyID = body.GetID();
@@ -119,22 +119,22 @@ public class Character : CharacterBase, IDisposable
 		// See: CollectorType::AddHit
 		public override void AddHit(in CollideShapeResult result)
 		{
-			Vec3 normal = -result.mPenetrationAxis.Normalized();
+			Vec3 normal = -result.PenetrationAxis.Normalized();
 			float dot = normal.Dot(_up);
 			if (dot > _bestDot) // Find the hit that is most aligned with the up vector
 			{
-				mGroundBodyID = result.mBodyID2;
-				mGroundBodySubShapeID = result.mSubShapeID2;
-				mGroundPosition = _baseOffset + result.mContactPointOn2;
-				mGroundNormal = normal;
+				GroundBodyID = result.BodyID2;
+				GroundBodySubShapeID = result.SubShapeID2;
+				GroundPosition = _baseOffset + result.ContactPointOn2;
+				GroundNormal = normal;
 				_bestDot = dot;
 			}
 		}
 
-		public BodyID mGroundBodyID = new();
-		public SubShapeID mGroundBodySubShapeID;
-		public RVec3 mGroundPosition = RVec3.Zero();
-		public Vec3 mGroundNormal = Vec3.Zero();
+		public BodyID GroundBodyID = new();
+		public SubShapeID GroundBodySubShapeID;
+		public RVec3 GroundPosition = RVec3.Zero();
+		public Vec3 GroundNormal = Vec3.Zero();
 
 		private RVec3 _baseOffset;
 		private Vec3 _up;
@@ -163,42 +163,42 @@ public class Character : CharacterBase, IDisposable
 		}
 
 		// Collide shape
-		PostSimulation_MyCollector collector = new(mUp, charPos);
-		CheckCollision(charPos, charRot, charVel, maxSeparationDistance, mShape, charPos, collector, lockBodies);
+		PostSimulation_MyCollector collector = new(Up, charPos);
+		CheckCollision(charPos, charRot, charVel, maxSeparationDistance, Shape, charPos, collector, lockBodies);
 
 		// Copy results
-		mGroundBodyID = collector.mGroundBodyID;
-		mGroundBodySubShapeID = collector.mGroundBodySubShapeID;
-		mGroundPosition = collector.mGroundPosition;
-		mGroundNormal = collector.mGroundNormal;
+		GroundBodyID = collector.GroundBodyID;
+		GroundBodySubShapeID = collector.GroundBodySubShapeID;
+		GroundPosition = collector.GroundPosition;
+		GroundNormal = collector.GroundNormal;
 
 		// Get additional data from body
 		{
-			using var @lock = new BodyLockRead(CharacterGetBodyLockInterface(mSystem, lockBodies), mGroundBodyID);
+			using var @lock = new BodyLockRead(CharacterGetBodyLockInterface(mSystem, lockBodies), GroundBodyID);
 			if (@lock.Succeeded())
 			{
 				Body body = @lock.GetBody();
 
 				// Update ground state
 				RMat44 invTransform = RMat44.InverseRotationTranslation(charRot, charPos);
-				if (mSupportingVolume.SignedDistance((Vec3)(invTransform * mGroundPosition)) > 0.0f)
+				if (SupportingVolume.SignedDistance((Vec3)(invTransform * GroundPosition)) > 0.0f)
 					mGroundState = GroundState.NotSupported;
-				else if (IsSlopeTooSteep(mGroundNormal))
+				else if (IsSlopeTooSteep(GroundNormal))
 					mGroundState = GroundState.OnSteepGround;
 				else
 					mGroundState = GroundState.OnGround;
 
 				// Copy other body properties
-				mGroundMaterial = body.GetShape().GetMaterial(mGroundBodySubShapeID);
-				mGroundVelocity = body.GetPointVelocity(mGroundPosition);
-				mGroundUserData = body.GetUserData();
+				GroundMaterial = body.GetShape().GetMaterial(GroundBodySubShapeID);
+				GroundVelocity = body.GetPointVelocity(GroundPosition);
+				GroundUserData = body.GetUserData();
 			}
 			else
 			{
 				mGroundState = GroundState.InAir;
-				mGroundMaterial = PhysicsMaterial.Default;
-				mGroundVelocity = Vec3.Zero();
-				mGroundUserData = 0;
+				GroundMaterial = PhysicsMaterial.Default;
+				GroundVelocity = Vec3.Zero();
+				GroundUserData = 0;
 			}
 		}
 	}
@@ -292,20 +292,20 @@ public class Character : CharacterBase, IDisposable
 	private class SetShape_MyCollector : CollideShapeCollector
 	{
 		// Constructor
-		public SetShape_MyCollector(float maxPenetrationDepth) { mMaxPenetrationDepth = maxPenetrationDepth; }
+		public SetShape_MyCollector(float maxPenetrationDepth) { MaxPenetrationDepth = maxPenetrationDepth; }
 
 		// See: CollectorType::AddHit
 		public override void AddHit(in CollideShapeResult result)
 		{
-			if (result.mPenetrationDepth > mMaxPenetrationDepth)
+			if (result.PenetrationDepth > MaxPenetrationDepth)
 			{
-				mHadCollision = true;
+				HadCollision = true;
 				ForceEarlyOut();
 			}
 		}
 
-		public float mMaxPenetrationDepth;
-		public bool mHadCollision = false;
+		public float MaxPenetrationDepth;
+		public bool HadCollision = false;
 	}
 
 	/// <summary>
@@ -320,13 +320,13 @@ public class Character : CharacterBase, IDisposable
 			RVec3 charPos = GetPosition(lockBodies);
 			SetShape_MyCollector collector = new(maxPenetrationDepth);
 			CheckCollision(shape, 0.0f, charPos, collector, lockBodies);
-			if (collector.mHadCollision)
+			if (collector.HadCollision)
 				return false;
 		}
 
 		// Switch the shape
-		mShape = shape;
-		CharacterGetBodyInterface(mSystem, lockBodies).SetShape(_bodyID, mShape, false, Activation.Activate);
+		Shape = shape;
+		CharacterGetBodyInterface(mSystem, lockBodies).SetShape(_bodyID, Shape, false, Activation.Activate);
 		return true;
 	}
 
@@ -364,17 +364,17 @@ public class Character : CharacterBase, IDisposable
 		Body body = @lock.GetBody();
 
 		CharacterSettings settings = new();
-		settings.mUp = mUp;
-		settings.mSupportingVolume = mSupportingVolume;
-		settings.mMaxSlopeAngle = ACos(mCosMaxSlopeAngle);
-		settings.mEnhancedInternalEdgeRemoval = body.GetEnhancedInternalEdgeRemoval();
-		settings.mShape = mShape;
-		settings.mLayer = _layer;
+		settings.Up = Up;
+		settings.SupportingVolume = SupportingVolume;
+		settings.MaxSlopeAngle = ACos(CosMaxSlopeAngle);
+		settings.EnhancedInternalEdgeRemoval = body.GetEnhancedInternalEdgeRemoval();
+		settings.Shape = Shape;
+		settings.Layer = _layer;
 		MotionProperties mp = body.GetMotionProperties();
-		settings.mMass = 1.0f / mp.GetInverseMass();
-		settings.mFriction = body.GetFriction();
-		settings.mGravityFactor = mp.GetGravityFactor();
-		settings.mAllowedDOFs = mp.GetAllowedDOFs();
+		settings.Mass = 1.0f / mp.GetInverseMass();
+		settings.Friction = body.GetFriction();
+		settings.GravityFactor = mp.GetGravityFactor();
+		settings.AllowedDOFs = mp.GetAllowedDOFs();
 		return settings;
 	}
 
@@ -401,10 +401,10 @@ public class Character : CharacterBase, IDisposable
 
 		// Settings for collide shape
 		CollideShapeSettings settings = new();
-		settings.mMaxSeparationDistance = maxSeparationDistance;
-		settings.mActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
-		settings.mActiveEdgeMovementDirection = movementDirection;
-		settings.mBackFaceMode = BackFaceMode.IgnoreBackFaces;
+		settings.MaxSeparationDistance = maxSeparationDistance;
+		settings.ActiveEdgeMode = ActiveEdgeMode.CollideOnlyWithActive;
+		settings.ActiveEdgeMovementDirection = movementDirection;
+		settings.BackFaceMode = BackFaceMode.IgnoreBackFaces;
 
 		CharacterGetNarrowPhaseQuery(mSystem, lockBodies).CollideShape(shape, Vec3.One(), centerOfMassTransform, settings, baseOffset, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 	}
@@ -425,7 +425,7 @@ public class Character : CharacterBase, IDisposable
 			Body body = @lock.GetBody();
 
 			// Correct the center of mass transform for the difference between the old and new center of mass shape
-			queryTransform = body.GetCenterOfMassTransform().PreTranslated(shape.GetCenterOfMass() - mShape.GetCenterOfMass());
+			queryTransform = body.GetCenterOfMassTransform().PreTranslated(shape.GetCenterOfMass() - Shape.GetCenterOfMass());
 			velocity = body.GetLinearVelocity();
 		}
 

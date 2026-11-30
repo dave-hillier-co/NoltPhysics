@@ -5,24 +5,24 @@ namespace Nolt.Tests;
 public class DefaultMemberStateTests
 {
 	[Fact]
-	public void ShapeFilterStartsWithInvalidBody() => Xunit.Assert.True(new ShapeFilter().mBodyID2.IsInvalid());
+	public void ShapeFilterStartsWithInvalidBody() => Xunit.Assert.True(new ShapeFilter().BodyID2.IsInvalid());
 
 	[Fact]
-	public void CollidePointResultStartsWithInvalidBody() => Xunit.Assert.True(new CollidePointResult().mBodyID.IsInvalid());
+	public void CollidePointResultStartsWithInvalidBody() => Xunit.Assert.True(new CollidePointResult().BodyID.IsInvalid());
 
 	[Fact]
-	public void AABoxCastStartsWithEmptyBox() => Xunit.Assert.False(new AABoxCast().mBox.IsValid());
+	public void AABoxCastStartsWithEmptyBox() => Xunit.Assert.False(new AABoxCast().Box.IsValid());
 
 	[Fact]
 	public void SimShapeFilterWrapperReinitializedStartsLikeNew()
 	{
 		Body body = Body.FixedToWorld;
 		SimShapeFilterWrapper wrapper = new(null, body);
-		wrapper.GetFilter().mBodyID2 = new BodyID(5);
+		wrapper.GetFilter().BodyID2 = new BodyID(5);
 		wrapper.ClearReferences();
 
 		wrapper.Reinitialize(null, body);
-		Xunit.Assert.True(wrapper.GetFilter().mBodyID2.IsInvalid());
+		Xunit.Assert.True(wrapper.GetFilter().BodyID2.IsInvalid());
 		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(wrapper.GetFilter());
 	}
 }

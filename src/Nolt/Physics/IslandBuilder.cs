@@ -38,7 +38,7 @@ public unsafe class IslandBuilder : IDisposable
 		JPH.Assert(_bodyLinks == null);
 		_bodyLinks = new BodyLink[_maxActiveBodies];
 		for (uint i = 0; i < _maxActiveBodies; ++i)
-			Volatile.Write(ref _bodyLinks[i].mLinkedTo, i);
+			Volatile.Write(ref _bodyLinks[i].LinkedTo, i);
 	}
 
 	/// <summary>
@@ -110,7 +110,7 @@ public unsafe class IslandBuilder : IDisposable
 					// Attempt to link the second to the first
 					// Since we found this body to be at the end of the chain it must point to itself, and if it
 					// doesn't it has been reparented and we need to retry the algorithm
-					if (!PortAtomic.CompareExchange(ref _bodyLinks[secondLinkTo].mLinkedTo, ref secondLinkTo, firstLinkTo))
+					if (!PortAtomic.CompareExchange(ref _bodyLinks[secondLinkTo].LinkedTo, ref secondLinkTo, firstLinkTo))
 						continue;
 				}
 				else
@@ -118,7 +118,7 @@ public unsafe class IslandBuilder : IDisposable
 					// Attempt to link the first to the second
 					// Since we found this body to be at the end of the chain it must point to itself, and if it
 					// doesn't it has been reparented and we need to retry the algorithm
-					if (!PortAtomic.CompareExchange(ref _bodyLinks[firstLinkTo].mLinkedTo, ref firstLinkTo, secondLinkTo))
+					if (!PortAtomic.CompareExchange(ref _bodyLinks[firstLinkTo].LinkedTo, ref firstLinkTo, secondLinkTo))
 						continue;
 				}
 			}
@@ -129,8 +129,8 @@ public unsafe class IslandBuilder : IDisposable
 			// to the lowest index that we found. If the value became lower than our lowest link, some other
 			// thread must have relinked these bodies in the mean time so we won't update the value.
 			uint lowestLinkTo = secondLinkTo < firstLinkTo ? secondLinkTo : firstLinkTo;
-			PortAtomic.Min(ref _bodyLinks[first].mLinkedTo, lowestLinkTo);
-			PortAtomic.Min(ref _bodyLinks[second].mLinkedTo, lowestLinkTo);
+			PortAtomic.Min(ref _bodyLinks[first].LinkedTo, lowestLinkTo);
+			PortAtomic.Min(ref _bodyLinks[second].LinkedTo, lowestLinkTo);
 			break;
 		}
 	}
@@ -291,7 +291,7 @@ public unsafe class IslandBuilder : IDisposable
 		uint index = activeBodyIndex;
 		for (;;)
 		{
-			uint linkTo = Volatile.Read(ref _bodyLinks[index].mLinkedTo);
+			uint linkTo = Volatile.Read(ref _bodyLinks[index].LinkedTo);
 			if (linkTo == index)
 				break;
 			index = linkTo;
@@ -322,13 +322,13 @@ public unsafe class IslandBuilder : IDisposable
 		for (uint i = 0; i < (uint)activeBodies.Length; ++i)
 		{
 			ref BodyLink link = ref _bodyLinks[i];
-			uint s = Volatile.Read(ref link.mLinkedTo);
+			uint s = Volatile.Read(ref link.LinkedTo);
 			if (s != i)
 			{
 				// Links to another body, take island index from other body (this must have been filled in already since we're looping from low to high)
 				JPH.Assert(s < (uint)i);
-				uint islandIndex = _bodyLinks[s].mIslandIndex;
-				link.mIslandIndex = islandIndex;
+				uint islandIndex = _bodyLinks[s].IslandIndex;
+				link.IslandIndex = islandIndex;
 
 				// Increment the start of the next island
 				bodyIslandStarts[islandIndex + 1]++;
@@ -336,7 +336,7 @@ public unsafe class IslandBuilder : IDisposable
 			else
 			{
 				// Does not link to other body, this is the start of a new island
-				link.mIslandIndex = _numIslands;
+				link.IslandIndex = _numIslands;
 				++_numIslands;
 
 				// Set the start of the next island to 1
@@ -355,12 +355,12 @@ public unsafe class IslandBuilder : IDisposable
 			ref BodyLink link = ref _bodyLinks[i];
 
 			// Copy the body to the correct location in the array and increment it
-			ref uint start = ref bodyIslandStarts[link.mIslandIndex];
+			ref uint start = ref bodyIslandStarts[link.IslandIndex];
 			_bodyIslands[start] = activeBodies[(int)i];
 			start++;
 
 			// Reset linked to field for the next update
-			Volatile.Write(ref link.mLinkedTo, i);
+			Volatile.Write(ref link.LinkedTo, i);
 		}
 
 		// We should now have a full array
@@ -390,7 +390,7 @@ public unsafe class IslandBuilder : IDisposable
 		for (uint constraint = 0; constraint < (uint)constraintToBody.Length; ++constraint)
 		{
 			uint bodyIdx = constraintToBody[(int)constraint];
-			uint nextIslandIdx = _bodyLinks[bodyIdx].mIslandIndex + 1;
+			uint nextIslandIdx = _bodyLinks[bodyIdx].IslandIndex + 1;
 			JPH.Assert(nextIslandIdx <= _numIslands);
 			constraintEnds[nextIslandIdx]++;
 		}
@@ -403,7 +403,7 @@ public unsafe class IslandBuilder : IDisposable
 		for (uint constraint = 0; constraint < (uint)constraintToBody.Length; ++constraint)
 		{
 			uint bodyIdx = constraintToBody[(int)constraint];
-			uint islandIdx = _bodyLinks[bodyIdx].mIslandIndex;
+			uint islandIdx = _bodyLinks[bodyIdx].IslandIndex;
 			constraints[constraintEnds[islandIdx]++] = constraint;
 		}
 
@@ -466,12 +466,12 @@ public unsafe class IslandBuilder : IDisposable
 		/// <summary>
 		/// An index in mBodyLinks pointing to another body in this island with a lower index than this body
 		/// </summary>
-		public uint mLinkedTo;
+		public uint LinkedTo;
 
 		/// <summary>
 		/// The island index of this body (filled in during Finalize)
 		/// </summary>
-		public uint mIslandIndex;
+		public uint IslandIndex;
 	}
 
 	// Intermediate data

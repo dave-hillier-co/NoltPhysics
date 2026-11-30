@@ -52,8 +52,8 @@ public unsafe struct CollisionDispatch
 	public static void CastShapeVsShapeLocalSpace(in ShapeCast shapeCastLocal, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only test shape if it passes the shape filter
-		if (shapeFilter.ShouldCollide(shapeCastLocal.mShape, subShapeIDCreator1.GetID(), shape, subShapeIDCreator2.GetID()))
-			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3, ShapeFilter, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)s_castShape[(int)shapeCastLocal.mShape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		if (shapeFilter.ShouldCollide(shapeCastLocal.Shape, subShapeIDCreator1.GetID(), shape, subShapeIDCreator2.GetID()))
+			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3, ShapeFilter, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)s_castShape[(int)shapeCastLocal.Shape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>
@@ -170,19 +170,19 @@ public unsafe struct CollisionDispatch
 	public static void ReversedCastShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		// Reverse the shape cast (shape cast is in local space to shape 2)
-		Mat44 comStartInv = shapeCast.mCenterOfMassStart.InversedRotationTranslation();
-		ShapeCast localShapeCast = new(shape, scale, comStartInv, -comStartInv.Multiply3x3(shapeCast.mDirection));
+		Mat44 comStartInv = shapeCast.CenterOfMassStart.InversedRotationTranslation();
+		ShapeCast localShapeCast = new(shape, scale, comStartInv, -comStartInv.Multiply3x3(shapeCast.Direction));
 
 		// Calculate the center of mass of shape 1 at start of sweep
-		Mat44 shape1Com = centerOfMassTransform2 * shapeCast.mCenterOfMassStart;
+		Mat44 shape1Com = centerOfMassTransform2 * shapeCast.CenterOfMassStart;
 
 		// Calculate the world space direction vector of the shape cast
-		Vec3 worldDirection = -centerOfMassTransform2.Multiply3x3(shapeCast.mDirection);
+		Vec3 worldDirection = -centerOfMassTransform2.Multiply3x3(shapeCast.Direction);
 
 		// Forward the cast
 		ReversedShapeFilter shape_filter = new(shapeFilter);
 		CastShapeCollector collector = new sReversedCastShape_ReversedCollector(ioCollector, worldDirection);
-		CastShapeVsShapeLocalSpace(localShapeCast, shapeCastSettings, shapeCast.mShape, shapeCast.mScale, shape_filter, shape1Com, subShapeIDCreator2, subShapeIDCreator1, collector);
+		CastShapeVsShapeLocalSpace(localShapeCast, shapeCastSettings, shapeCast.Shape, shapeCast.Scale, shape_filter, shape1Com, subShapeIDCreator2, subShapeIDCreator1, collector);
 	}
 
 	[System.Runtime.CompilerServices.InlineArray((int)(NumSubShapeTypes * NumSubShapeTypes))]

@@ -16,26 +16,26 @@ public struct Triangle
 
 	public Triangle(in Float3 v1, in Float3 v2, in Float3 v3, uint materialIndex = 0, uint userData = 0)
 	{
-		mV[0] = v1;
-		mV[1] = v2;
-		mV[2] = v3;
-		mMaterialIndex = materialIndex;
-		mUserData = userData;
+		V[0] = v1;
+		V[1] = v2;
+		V[2] = v3;
+		MaterialIndex = materialIndex;
+		UserData = userData;
 	}
 
 	public Triangle(Vec3 v1, Vec3 v2, Vec3 v3, uint materialIndex = 0, uint userData = 0)
 	{
-		mMaterialIndex = materialIndex;
-		mUserData = userData;
-		v1.StoreFloat3(out mV[0]);
-		v2.StoreFloat3(out mV[1]);
-		v3.StoreFloat3(out mV[2]);
+		MaterialIndex = materialIndex;
+		UserData = userData;
+		v1.StoreFloat3(out V[0]);
+		v2.StoreFloat3(out V[1]);
+		v3.StoreFloat3(out V[2]);
 	}
 
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid() => (Vec3.LoadFloat3Unsafe(mV[0]) + Vec3.LoadFloat3Unsafe(mV[1]) + Vec3.LoadFloat3Unsafe(mV[2])) * (1.0f / 3.0f);
+	public readonly Vec3 GetCentroid() => (Vec3.LoadFloat3Unsafe(V[0]) + Vec3.LoadFloat3Unsafe(V[1]) + Vec3.LoadFloat3Unsafe(V[2])) * (1.0f / 3.0f);
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mV_Array
@@ -46,17 +46,17 @@ public struct Triangle
 	/// <summary>
 	/// Vertices
 	/// </summary>
-	public mV_Array mV;
+	public mV_Array V;
 
 	/// <summary>
 	/// Follows mV[3] so that we can read mV as 4 vectors
 	/// </summary>
-	public uint mMaterialIndex = 0;
+	public uint MaterialIndex = 0;
 
 	/// <summary>
 	/// User data that can be used for anything by the application, e.g. for tracking the original index of the triangle
 	/// </summary>
-	public uint mUserData = 0;
+	public uint UserData = 0;
 }
 
 // using TriangleList = Array<Triangle>;

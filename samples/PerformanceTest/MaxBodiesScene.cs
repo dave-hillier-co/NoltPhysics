@@ -26,8 +26,8 @@ public class MaxBodiesScene : PerformanceTestScene
 
 		// Reduce the solver iteration count in the interest of performance
 		PhysicsSettings settings = physicsSystem.GetPhysicsSettings();
-		settings.mNumVelocitySteps = 4;
-		settings.mNumPositionSteps = 1;
+		settings.NumVelocitySteps = 4;
+		settings.NumPositionSteps = 1;
 		physicsSystem.SetPhysicsSettings(settings);
 
 		// Create the bodies
@@ -38,14 +38,14 @@ public class MaxBodiesScene : PerformanceTestScene
 		uint numPerAxis = (uint)MathF.Pow((float)numBodies, 1.0f / 3.0f) + 1;
 		Vec3 halfExtent = Vec3.Replicate(0.5f);
 		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
-		bcs.mOverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
-		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * halfExtent, 1000.0f);
+		bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
+		bcs.MassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * halfExtent, 1000.0f);
 		for (uint z = 0; z < numPerAxis && bodyIds.Count < numBodies; ++z)
 			for (uint y = 0; y < numPerAxis && bodyIds.Count < numBodies; ++y)
 				for (uint x = 0; x < numPerAxis && bodyIds.Count < numBodies; ++x)
 				{
 					// When we reach the limit of contact constraints, start placing the boxes further apart so they don't collide
-					bcs.mPosition = new RVec3(numConstraints < PhysicsSystem.MaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
+					bcs.Position = new RVec3(numConstraints < PhysicsSystem.MaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
 					bodyIds.Add(bi.CreateBody(bcs).GetID());
 
 					// From the 2nd box onwards in a row, we will get a contact constraint

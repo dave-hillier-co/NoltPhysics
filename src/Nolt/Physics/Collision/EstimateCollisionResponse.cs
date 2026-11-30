@@ -12,42 +12,42 @@ public struct CollisionEstimationResult
 	/// <summary>
 	/// The estimated linear velocity of body 1 after collision
 	/// </summary>
-	public Vec3 mLinearVelocity1;
+	public Vec3 LinearVelocity1;
 
 	/// <summary>
 	/// The estimated angular velocity of body 1 after collision
 	/// </summary>
-	public Vec3 mAngularVelocity1;
+	public Vec3 AngularVelocity1;
 
 	/// <summary>
 	/// The estimated linear velocity of body 2 after collision
 	/// </summary>
-	public Vec3 mLinearVelocity2;
+	public Vec3 LinearVelocity2;
 
 	/// <summary>
 	/// The estimated angular velocity of body 2 after collision
 	/// </summary>
-	public Vec3 mAngularVelocity2;
+	public Vec3 AngularVelocity2;
 
 	/// <summary>
 	/// Point at which friction was applied (relative to mBaseOffset of the manifold)
 	/// </summary>
-	public Vec3 mFrictionPoint;
+	public Vec3 FrictionPoint;
 
 	/// <summary>
 	/// Estimated linear friction impulse (kg m / s)
 	/// </summary>
-	public Vec3 mFrictionImpulse;
+	public Vec3 FrictionImpulse;
 
 	/// <summary>
 	/// Estimated angular friction impulse around the world space normal (kg m^2 / s)
 	/// </summary>
-	public float mAngularFrictionImpulse;
+	public float AngularFrictionImpulse;
 
 	/// <summary>
 	/// Estimated contact impulses (kg m / s)
 	/// </summary>
-	public StaticArray<float, Storage_64<float>> mContactImpulse;
+	public StaticArray<float, Storage_64<float>> ContactImpulse;
 }
 
 public static partial class JPH
@@ -67,43 +67,43 @@ public static partial class JPH
 	/// </summary>
 	public static void EstimateCollisionResponse(Body body1, Body body2, in ContactManifold manifold, ref CollisionEstimationResult result, in ContactSettings contactSettings, float minVelocityForRestitution = 1.0f, uint numIterations = 10)
 	{
-		uint numPoints = manifold.mRelativeContactPointsOn1.size();
-		JPH.Assert(numPoints == manifold.mRelativeContactPointsOn2.size());
+		uint numPoints = manifold.RelativeContactPointsOn1.size();
+		JPH.Assert(numPoints == manifold.RelativeContactPointsOn2.size());
 
 		// Calculate friction directions
-		Vec3 tangent1 = manifold.mWorldSpaceNormal.GetNormalizedPerpendicular();
-		Vec3 tangent2 = manifold.mWorldSpaceNormal.Cross(tangent1);
+		Vec3 tangent1 = manifold.WorldSpaceNormal.GetNormalizedPerpendicular();
+		Vec3 tangent2 = manifold.WorldSpaceNormal.Cross(tangent1);
 
 		// Get body velocities
 		MotionType motionType1 = body1.GetMotionType();
 		MotionProperties motionProperties1 = body1.GetMotionPropertiesUnchecked();
 		if (motionType1 != MotionType.Static)
 		{
-			result.mLinearVelocity1 = motionProperties1.GetLinearVelocity();
-			result.mAngularVelocity1 = motionProperties1.GetAngularVelocity();
+			result.LinearVelocity1 = motionProperties1.GetLinearVelocity();
+			result.AngularVelocity1 = motionProperties1.GetAngularVelocity();
 		}
 		else
-			result.mLinearVelocity1 = result.mAngularVelocity1 = Vec3.Zero();
+			result.LinearVelocity1 = result.AngularVelocity1 = Vec3.Zero();
 
 		MotionType motionType2 = body2.GetMotionType();
 		MotionProperties motionProperties2 = body2.GetMotionPropertiesUnchecked();
 		if (motionType2 != MotionType.Static)
 		{
-			result.mLinearVelocity2 = motionProperties2.GetLinearVelocity();
-			result.mAngularVelocity2 = motionProperties2.GetAngularVelocity();
+			result.LinearVelocity2 = motionProperties2.GetLinearVelocity();
+			result.AngularVelocity2 = motionProperties2.GetAngularVelocity();
 		}
 		else
-			result.mLinearVelocity2 = result.mAngularVelocity2 = Vec3.Zero();
+			result.LinearVelocity2 = result.AngularVelocity2 = Vec3.Zero();
 
-		if (contactSettings.mIsSensor)
+		if (contactSettings.IsSensor)
 		{
 			// Sensors don't have a collision response
-			result.mFrictionPoint = Vec3.Zero();
-			result.mFrictionImpulse = Vec3.Zero();
-			result.mAngularFrictionImpulse = 0.0f;
-			result.mContactImpulse.resize(numPoints);
+			result.FrictionPoint = Vec3.Zero();
+			result.FrictionImpulse = Vec3.Zero();
+			result.AngularFrictionImpulse = 0.0f;
+			result.ContactImpulse.resize(numPoints);
 			for (uint c = 0; c < numPoints; ++c)
-				result.mContactImpulse[c] = 0.0f;
+				result.ContactImpulse[c] = 0.0f;
 			return;
 		}
 
@@ -112,8 +112,8 @@ public static partial class JPH
 		Mat44 invI1, invI2;
 		if (motionType1 == MotionType.Dynamic)
 		{
-			invM1 = contactSettings.mInvMassScale1 * motionProperties1.GetInverseMass();
-			invI1 = contactSettings.mInvInertiaScale1 * body1.GetInverseInertia();
+			invM1 = contactSettings.InvMassScale1 * motionProperties1.GetInverseMass();
+			invI1 = contactSettings.InvInertiaScale1 * body1.GetInverseInertia();
 		}
 		else
 		{
@@ -123,8 +123,8 @@ public static partial class JPH
 
 		if (motionType2 == MotionType.Dynamic)
 		{
-			invM2 = contactSettings.mInvMassScale2 * motionProperties2.GetInverseMass();
-			invI2 = contactSettings.mInvInertiaScale2 * body2.GetInverseInertia();
+			invM2 = contactSettings.InvMassScale2 * motionProperties2.GetInverseMass();
+			invI2 = contactSettings.InvInertiaScale2 * body2.GetInverseInertia();
 		}
 		else
 		{
@@ -133,16 +133,16 @@ public static partial class JPH
 		}
 
 		// Get center of masses relative to the base offset
-		Vec3 com1 = (Vec3)(body1.GetCenterOfMassPosition() - manifold.mBaseOffset);
-		Vec3 com2 = (Vec3)(body2.GetCenterOfMassPosition() - manifold.mBaseOffset);
+		Vec3 com1 = (Vec3)(body1.GetCenterOfMassPosition() - manifold.BaseOffset);
+		Vec3 com2 = (Vec3)(body2.GetCenterOfMassPosition() - manifold.BaseOffset);
 
 		// Initialize the constraint properties
 		Span<ContactConstraintPart> contactConstraints = stackalloc ContactConstraintPart[(int)StaticArray<Vec3, Storage_64<Vec3>>.Capacity];
 		Vec3 frictionPoint1 = Vec3.Zero(), frictionPoint2 = Vec3.Zero();
 		for (uint c = 0; c < numPoints; ++c)
 		{
-			Vec3 p1 = manifold.mRelativeContactPointsOn1[c];
-			Vec3 p2 = manifold.mRelativeContactPointsOn2[c];
+			Vec3 p1 = manifold.RelativeContactPointsOn1[c];
+			Vec3 p2 = manifold.RelativeContactPointsOn2[c];
 
 			// Calculate friction lever arm points per body so that the friction lever arm is not perturbed
 			// by the normal-direction separation of a speculative contact
@@ -155,21 +155,21 @@ public static partial class JPH
 
 			// Handle elastic collisions
 			float bias = 0.0f;
-			if (contactSettings.mCombinedRestitution > 0.0f)
+			if (contactSettings.CombinedRestitution > 0.0f)
 			{
 				// Calculate velocity of contact point
-				Vec3 relativeVelocity = result.mLinearVelocity2 + result.mAngularVelocity2.Cross(r2) - result.mLinearVelocity1 - result.mAngularVelocity1.Cross(r1);
-				float normalVelocity = relativeVelocity.Dot(manifold.mWorldSpaceNormal);
+				Vec3 relativeVelocity = result.LinearVelocity2 + result.AngularVelocity2.Cross(r2) - result.LinearVelocity1 - result.AngularVelocity1.Cross(r1);
+				float normalVelocity = relativeVelocity.Dot(manifold.WorldSpaceNormal);
 
 				// If it is big enough, apply restitution
 				if (normalVelocity < -minVelocityForRestitution)
-					bias = contactSettings.mCombinedRestitution * normalVelocity;
+					bias = contactSettings.CombinedRestitution * normalVelocity;
 			}
 
 			// Initialize contact constraint
 			ref ContactConstraintPart constraint = ref contactConstraints[(int)c];
 			constraint.SetTotalLambda(0.0f);
-			constraint.CalculateConstraintProperties(invM1, invI1, r1, invM2, invI2, r2, manifold.mWorldSpaceNormal, MotionType.Dynamic, MotionType.Dynamic, bias);
+			constraint.CalculateConstraintProperties(invM1, invI1, r1, invM2, invI2, r2, manifold.WorldSpaceNormal, MotionType.Dynamic, MotionType.Dynamic, bias);
 		}
 
 		// Calculate distance to friction center for each point
@@ -179,10 +179,10 @@ public static partial class JPH
 		Span<float> distanceToFrictionCenter = stackalloc float[(int)StaticArray<Vec3, Storage_64<Vec3>>.Capacity];
 		for (uint c = 0; c < numPoints; ++c)
 		{
-			Vec3 delta = manifold.mRelativeContactPointsOn1[c] - frictionPoint1;
-			distanceToFrictionCenter[(int)c] = (delta - delta.Dot(manifold.mWorldSpaceNormal) * manifold.mWorldSpaceNormal).Length();
+			Vec3 delta = manifold.RelativeContactPointsOn1[c] - frictionPoint1;
+			distanceToFrictionCenter[(int)c] = (delta - delta.Dot(manifold.WorldSpaceNormal) * manifold.WorldSpaceNormal).Length();
 		}
-		result.mFrictionPoint = 0.5f * (frictionPoint1 + frictionPoint2);
+		result.FrictionPoint = 0.5f * (frictionPoint1 + frictionPoint2);
 
 		// Initialize friction constraints
 		ContactConstraintPart friction1 = new(), friction2 = new();
@@ -190,13 +190,13 @@ public static partial class JPH
 		angularFriction.SetTotalLambda(0.0f);
 		friction1.SetTotalLambda(0.0f);
 		friction2.SetTotalLambda(0.0f);
-		if (contactSettings.mCombinedFriction > 0.0f)
+		if (contactSettings.CombinedFriction > 0.0f)
 		{
 			Vec3 r1 = frictionPoint1 - com1;
 			Vec3 r2 = frictionPoint2 - com2;
 
 			// Get surface velocity relative to tangents
-			Vec3 wsSurfaceVelocity = contactSettings.mRelativeLinearSurfaceVelocity + contactSettings.mRelativeAngularSurfaceVelocity.Cross(r1);
+			Vec3 wsSurfaceVelocity = contactSettings.RelativeLinearSurfaceVelocity + contactSettings.RelativeAngularSurfaceVelocity.Cross(r1);
 			float surfaceVelocity1 = tangent1.Dot(wsSurfaceVelocity);
 			float surfaceVelocity2 = tangent2.Dot(wsSurfaceVelocity);
 
@@ -204,17 +204,17 @@ public static partial class JPH
 			friction2.CalculateConstraintProperties(invM1, invI1, r1, invM2, invI2, r2, tangent2, MotionType.Dynamic, MotionType.Dynamic, surfaceVelocity2);
 
 			if (numPoints > 1)
-				angularFriction.CalculateConstraintProperties(invI1, invI2, manifold.mWorldSpaceNormal, MotionType.Dynamic, MotionType.Dynamic, contactSettings.mRelativeAngularSurfaceVelocity.Dot(manifold.mWorldSpaceNormal));
+				angularFriction.CalculateConstraintProperties(invI1, invI2, manifold.WorldSpaceNormal, MotionType.Dynamic, MotionType.Dynamic, contactSettings.RelativeAngularSurfaceVelocity.Dot(manifold.WorldSpaceNormal));
 		}
 
 		// If there's only 1 contact point, we only need 1 iteration
-		int num_iterations = contactSettings.mCombinedFriction <= 0.0f && numPoints == 1 ? 1 : (int)numIterations;
+		int num_iterations = contactSettings.CombinedFriction <= 0.0f && numPoints == 1 ? 1 : (int)numIterations;
 
 		// Solve iteratively
 		for (int iteration = 0; iteration < num_iterations; ++iteration)
 		{
 			// Solve friction constraints first
-			if (contactSettings.mCombinedFriction > 0.0f)
+			if (contactSettings.CombinedFriction > 0.0f)
 			{
 				// Calculate max impulse that can be applied
 				float maxLinearLambda = 0.0f, maxAngularLambda = 0.0f;
@@ -224,12 +224,12 @@ public static partial class JPH
 					maxLinearLambda += lambda;
 					maxAngularLambda += distanceToFrictionCenter[(int)c] * lambda;
 				}
-				maxLinearLambda *= contactSettings.mCombinedFriction;
-				maxAngularLambda *= contactSettings.mCombinedFriction;
+				maxLinearLambda *= contactSettings.CombinedFriction;
+				maxAngularLambda *= contactSettings.CombinedFriction;
 
 				// Calculate impulse to stop motion in tangential direction
-				float lambda1 = friction1.SolveVelocityConstraintGetTotalLambda(result.mLinearVelocity1, result.mAngularVelocity1, result.mLinearVelocity2, result.mAngularVelocity2, tangent1, MotionType.Dynamic, MotionType.Dynamic);
-				float lambda2 = friction2.SolveVelocityConstraintGetTotalLambda(result.mLinearVelocity1, result.mAngularVelocity1, result.mLinearVelocity2, result.mAngularVelocity2, tangent2, MotionType.Dynamic, MotionType.Dynamic);
+				float lambda1 = friction1.SolveVelocityConstraintGetTotalLambda(result.LinearVelocity1, result.AngularVelocity1, result.LinearVelocity2, result.AngularVelocity2, tangent1, MotionType.Dynamic, MotionType.Dynamic);
+				float lambda2 = friction2.SolveVelocityConstraintGetTotalLambda(result.LinearVelocity1, result.AngularVelocity1, result.LinearVelocity2, result.AngularVelocity2, tangent2, MotionType.Dynamic, MotionType.Dynamic);
 
 				// If the total lambda that we will apply is too large, scale it back
 				float totalLambdaSq = Square(lambda1) + Square(lambda2);
@@ -241,24 +241,24 @@ public static partial class JPH
 				}
 
 				// Apply the friction impulse
-				friction1.SolveVelocityConstraintApplyLambda(ref result.mLinearVelocity1, ref result.mAngularVelocity1, ref result.mLinearVelocity2, ref result.mAngularVelocity2, invM1, invM2, tangent1, lambda1, MotionType.Dynamic, MotionType.Dynamic);
-				friction2.SolveVelocityConstraintApplyLambda(ref result.mLinearVelocity1, ref result.mAngularVelocity1, ref result.mLinearVelocity2, ref result.mAngularVelocity2, invM1, invM2, tangent2, lambda2, MotionType.Dynamic, MotionType.Dynamic);
+				friction1.SolveVelocityConstraintApplyLambda(ref result.LinearVelocity1, ref result.AngularVelocity1, ref result.LinearVelocity2, ref result.AngularVelocity2, invM1, invM2, tangent1, lambda1, MotionType.Dynamic, MotionType.Dynamic);
+				friction2.SolveVelocityConstraintApplyLambda(ref result.LinearVelocity1, ref result.AngularVelocity1, ref result.LinearVelocity2, ref result.AngularVelocity2, invM1, invM2, tangent2, lambda2, MotionType.Dynamic, MotionType.Dynamic);
 
 				// Apply angular friction
 				if (numPoints > 1)
-					angularFriction.SolveVelocityConstraint(ref result.mAngularVelocity1, ref result.mAngularVelocity2, manifold.mWorldSpaceNormal, -maxAngularLambda, maxAngularLambda, MotionType.Dynamic, MotionType.Dynamic);
+					angularFriction.SolveVelocityConstraint(ref result.AngularVelocity1, ref result.AngularVelocity2, manifold.WorldSpaceNormal, -maxAngularLambda, maxAngularLambda, MotionType.Dynamic, MotionType.Dynamic);
 			}
 
 			// Solve contact constraints last
 			for (uint c = 0; c < numPoints; ++c)
-				contactConstraints[(int)c].SolveVelocityConstraint(ref result.mLinearVelocity1, ref result.mAngularVelocity1, ref result.mLinearVelocity2, ref result.mAngularVelocity2, invM1, invM2, manifold.mWorldSpaceNormal, 0.0f, FLT_MAX, MotionType.Dynamic, MotionType.Dynamic);
+				contactConstraints[(int)c].SolveVelocityConstraint(ref result.LinearVelocity1, ref result.AngularVelocity1, ref result.LinearVelocity2, ref result.AngularVelocity2, invM1, invM2, manifold.WorldSpaceNormal, 0.0f, FLT_MAX, MotionType.Dynamic, MotionType.Dynamic);
 		}
 
 		// Store impulses
-		result.mContactImpulse.resize(numPoints);
+		result.ContactImpulse.resize(numPoints);
 		for (uint c = 0; c < numPoints; ++c)
-			result.mContactImpulse[c] = contactConstraints[(int)c].GetTotalLambda();
-		result.mFrictionImpulse = friction1.GetTotalLambda() * tangent1 + friction2.GetTotalLambda() * tangent2;
-		result.mAngularFrictionImpulse = angularFriction.GetTotalLambda();
+			result.ContactImpulse[c] = contactConstraints[(int)c].GetTotalLambda();
+		result.FrictionImpulse = friction1.GetTotalLambda() * tangent1 + friction2.GetTotalLambda() * tangent2;
+		result.AngularFrictionImpulse = angularFriction.GetTotalLambda();
 	}
 }

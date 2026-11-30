@@ -69,7 +69,7 @@ public struct SkeletonPose
 		{
 			_jointMatrices[i] = _joints[i].ToMatrix();
 
-			int parent = _skeleton.GetJoint(i).mParentJointIndex;
+			int parent = _skeleton.GetJoint(i).ParentJointIndex;
 			if (parent >= 0)
 			{
 				JPH.Assert(parent < i, "Joints must be ordered: parents first");
@@ -84,15 +84,15 @@ public struct SkeletonPose
 		for (int i = 0; i < (int)_joints.Count; ++i)
 		{
 			Mat44 localTransform;
-			int parent = _skeleton.GetJoint(i).mParentJointIndex;
+			int parent = _skeleton.GetJoint(i).ParentJointIndex;
 			if (parent >= 0)
 				localTransform = _jointMatrices[parent].Inversed() * _jointMatrices[i];
 			else
 				localTransform = _jointMatrices[i];
 
 			ref SkeletalAnimation.JointState joint = ref CollectionsMarshal.AsSpan(_joints)[i];
-			joint.mTranslation = localTransform.GetTranslation();
-			joint.mRotation = localTransform.GetQuaternion();
+			joint.Translation = localTransform.GetTranslation();
+			joint.Rotation = localTransform.GetQuaternion();
 		}
 	}
 
@@ -107,9 +107,9 @@ public struct SkeletonPose
 	/// <summary>Draw settings</summary>
 	public struct DrawSettings
 	{
-		public bool mDrawJoints = true;
-		public bool mDrawJointOrientations = true;
-		public bool mDrawJointNames = false;
+		public bool DrawJoints = true;
+		public bool DrawJointOrientations = true;
+		public bool DrawJointNames = false;
 
 		public DrawSettings() { }
 	}
@@ -131,18 +131,18 @@ public struct SkeletonPose
 		{
 			RMat44 jointTransform = offset * _jointMatrices[b];
 
-			if (drawSettings.mDrawJoints)
+			if (drawSettings.DrawJoints)
 			{
-				int parent = joints[b].mParentJointIndex;
+				int parent = joints[b].ParentJointIndex;
 				if (parent >= 0)
 					renderer.DrawLine(offset * _jointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.Green);
 			}
 
-			if (drawSettings.mDrawJointOrientations)
+			if (drawSettings.DrawJointOrientations)
 				renderer.DrawCoordinateSystem(jointTransform, 0.05f);
 
-			if (drawSettings.mDrawJointNames)
-				renderer.DrawText3D(jointTransform.GetTranslation(), joints[b].mName, Color.White, 0.05f);
+			if (drawSettings.DrawJointNames)
+				renderer.DrawText3D(jointTransform.GetTranslation(), joints[b].Name, Color.White, 0.05f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
