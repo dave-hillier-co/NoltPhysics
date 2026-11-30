@@ -1374,16 +1374,13 @@ public class StaticCompoundShape : CompoundShape
 
 					// Unpack bounds
 					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
-					Vec4 bounds_minx = HalfFloatConversion.ToFloat(bounds_minxy);
-					Vec4 bounds_miny = HalfFloatConversion.ToFloatUpper(bounds_minxy);
+					HalfFloatConversion.ToFloatLowerUpper(bounds_minxy, out Vec4 bounds_minx, out Vec4 bounds_miny);
 
 					UVec4 bounds_minzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(4, 4));
-					Vec4 bounds_minz = HalfFloatConversion.ToFloat(bounds_minzmaxx);
-					Vec4 bounds_maxx = HalfFloatConversion.ToFloatUpper(bounds_minzmaxx);
+					HalfFloatConversion.ToFloatLowerUpper(bounds_minzmaxx, out Vec4 bounds_minz, out Vec4 bounds_maxx);
 
 					UVec4 bounds_maxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(8, 4));
-					Vec4 bounds_maxy = HalfFloatConversion.ToFloat(bounds_maxyz);
-					Vec4 bounds_maxz = HalfFloatConversion.ToFloatUpper(bounds_maxyz);
+					HalfFloatConversion.ToFloatLowerUpper(bounds_maxyz, out Vec4 bounds_maxy, out Vec4 bounds_maxz);
 
 					// Load properties for 4 children
 					UVec4 properties = new UVec4(Vector128.Create<uint>(node.mNodeProperties));

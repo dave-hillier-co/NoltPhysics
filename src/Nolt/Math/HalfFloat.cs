@@ -237,6 +237,37 @@ public static partial class HalfFloatConversion
 	}
 
 	/// <summary>
+	/// Port: ToFloat of the lower and ToFloatUpper of the upper 64 bits in one step. The source does both with one vcvt each.
+	/// Here the 8 halves are classified in 16 bit lanes (the sign and the NaN / infinity exponent bits become the upper 16 bits
+	/// of the result, put in place with a zip against zero) and only the exponent and mantissa are widened and scaled, which
+	/// takes about two thirds of the instructions of two separate conversions. Bit-identical to ToFloat and ToFloatUpper.
+	/// </summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static void ToFloatLowerUpper(UVec4Arg inValue, out Vec4 outLower, out Vec4 outUpper)
+	{
+#if JPH_USE_NEON && !JPH_USE_F16C
+		{
+			Vector128<ushort> value = inValue.mValue.AsUInt16();
+			Vector128<ushort> exponent_mantissa = value & Vector128.Create((ushort)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
+			Vector128<ushort> nan_inf = Vector128.GreaterThan(exponent_mantissa, Vector128.Create((ushort)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
+				& Vector128.Create((ushort)((FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS) >> 16));
+			Vector128<ushort> sign_nan_inf = (value ^ exponent_mantissa) | nan_inf;
+			Vector128<float> scale = Vector128.Create((uint)(FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + FLOAT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS).AsSingle();
+			Vector128<ushort> zero = Vector128<ushort>.Zero;
+			outLower = new Vec4(((AdvSimd.ShiftLeftLogicalWideningLower(exponent_mantissa.GetLower(), FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
+				| AdvSimd.Arm64.ZipLow(zero, sign_nan_inf).AsUInt32()).AsSingle());
+			outUpper = new Vec4(((AdvSimd.ShiftLeftLogicalWideningUpper(exponent_mantissa, FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
+				| AdvSimd.Arm64.ZipHigh(zero, sign_nan_inf).AsUInt32()).AsSingle());
+		}
+#else
+		{
+			outLower = ToFloat(inValue);
+			outUpper = ToFloatUpper(inValue);
+		}
+#endif
+	}
+
+	/// <summary>
 	/// Convert 4 half floats (lower 64 bits) to floats
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
