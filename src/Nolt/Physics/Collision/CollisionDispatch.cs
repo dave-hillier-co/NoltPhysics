@@ -26,8 +26,7 @@ public unsafe struct CollisionDispatch
 	public static void sCollideShapeVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
 	{
 		// Port: the default argument is a stack object in the source; the allocation is kept out of line so inlined callers carry no allocation path
-		if (inShapeFilter is null)
-			inShapeFilter = sNewDefaultShapeFilter();
+		inShapeFilter ??= sNewDefaultShapeFilter();
 
 		// Only test shape if it passes the shape filter
 		if (inShapeFilter.ShouldCollide(inShape1, inSubShapeIDCreator1.GetID(), inShape2, inSubShapeIDCreator2.GetID()))

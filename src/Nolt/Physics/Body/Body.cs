@@ -853,7 +853,7 @@ public class Body : IDisposable
 		result.mApplyGyroscopicForce = GetApplyGyroscopicForce();
 		result.mMotionQuality = mMotionProperties != null ? mMotionProperties.GetMotionQuality() : EMotionQuality.Discrete;
 		result.mEnhancedInternalEdgeRemoval = GetEnhancedInternalEdgeRemoval();
-		result.mAllowSleeping = mMotionProperties != null ? GetAllowSleeping() : true;
+		result.mAllowSleeping = mMotionProperties == null || GetAllowSleeping();
 		result.mFriction = GetFriction();
 		result.mRestitution = GetRestitution();
 		result.mLinearDamping = mMotionProperties != null ? mMotionProperties.GetLinearDamping() : 0.0f;

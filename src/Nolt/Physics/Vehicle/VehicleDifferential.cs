@@ -68,12 +68,12 @@ public struct VehicleDifferentialSettings
 			{
 				// Redirect more power to the left wheel
 				outLeftTorqueFraction = outLeftTorqueFraction * one_min_alpha + alpha;
-				outRightTorqueFraction = outRightTorqueFraction * one_min_alpha;
+				outRightTorqueFraction *= one_min_alpha;
 			}
 			else
 			{
 				// Redirect more power to the right wheel
-				outLeftTorqueFraction = outLeftTorqueFraction * one_min_alpha;
+				outLeftTorqueFraction *= one_min_alpha;
 				outRightTorqueFraction = outRightTorqueFraction * one_min_alpha + alpha;
 			}
 		}

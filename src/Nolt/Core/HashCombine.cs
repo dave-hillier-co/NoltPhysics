@@ -102,12 +102,12 @@ public static partial class JPH
 	{
 		uint64 hash = inValue;
 		hash = (~hash) + (hash << 21); // hash = (hash << 21) - hash - 1;
-		hash = hash ^ (hash >> 24);
+		hash ^= (hash >> 24);
 		hash = (hash + (hash << 3)) + (hash << 8); // hash * 265
-		hash = hash ^ (hash >> 14);
+		hash ^= (hash >> 14);
 		hash = (hash + (hash << 2)) + (hash << 4); // hash * 21
-		hash = hash ^ (hash >> 28);
-		hash = hash + (hash << 31);
+		hash ^= (hash >> 28);
+		hash += (hash << 31);
 		return hash;
 	}
 

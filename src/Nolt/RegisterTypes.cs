@@ -145,8 +145,7 @@ public static partial class JPH
 		Factory.sInstance.Register(types);
 
 		// Initialize default physics material
-		if (PhysicsMaterial.sDefault == null)
-			PhysicsMaterial.sDefault = new PhysicsMaterialSimple("Default", Color.sGrey);
+		PhysicsMaterial.sDefault ??= new PhysicsMaterialSimple("Default", Color.sGrey);
 	}
 
 	/// <summary>

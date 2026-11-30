@@ -2478,7 +2478,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				Vec3 slope_relative_velocity = velocity - ioConstraints[constraint].mLinearVelocity;
 
 				// Remove velocity towards the slope
-				velocity = velocity - (slope_relative_velocity.Dot(vertical_plane_normal) < 0.0f ? slope_relative_velocity.Dot(vertical_plane_normal) : 0.0f) * vertical_plane_normal / vertical_plane_normal.LengthSq();
+				velocity -= (slope_relative_velocity.Dot(vertical_plane_normal) < 0.0f ? slope_relative_velocity.Dot(vertical_plane_normal) : 0.0f) * vertical_plane_normal / vertical_plane_normal.LengthSq();
 			}
 
 			// Get the relative velocity between the character and the constraint

@@ -261,7 +261,7 @@ public sealed class CylinderShape : ConvexShape
 			{
 				Vec4 base_x = new Vec4(x, 0, z, 0) / Sqrt(xz_sq);
 				Vec4 base_z = base_x.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
-				transform = transform * new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
+				transform *= new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
 			}
 
 			// Adjust for scale and height

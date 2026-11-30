@@ -154,7 +154,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 				index += (-index / num_points + 1) * num_points;
 
 			// Index needs to be modulo num_points
-			index = index % num_points;
+			index %= num_points;
 		}
 		else
 		{

@@ -197,8 +197,7 @@ public static class Program
 		Trace(GetConfigurationString());
 
 		// If no scene was specified use the default scene
-		if (scene == null)
-			scene = create_ragdoll_scene();
+		scene ??= create_ragdoll_scene();
 
 		// Output scene we're running
 		Trace($"Running scene: {scene.GetName()}");

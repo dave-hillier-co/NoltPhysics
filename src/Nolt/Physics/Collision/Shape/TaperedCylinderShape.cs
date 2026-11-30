@@ -272,7 +272,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			{
 				base_x /= Sqrt(xz_sq);
 				Vec4 base_z = base_x.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
-				transform = transform * new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
+				transform *= new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
 			}
 
 			if (inDirection.GetY() < 0.0f)

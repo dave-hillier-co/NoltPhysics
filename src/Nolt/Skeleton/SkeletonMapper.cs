@@ -336,7 +336,7 @@ public class SkeletonMapper
 			ref Mat44 chain_start = ref outPose2ModelSpace[c.mJointIndices2[0]];
 			Mat44 chain_end = chain_start;
 			for (int j = 1; j < (int)c.mJointIndices2.Count; ++j)
-				chain_end = chain_end * inPose2LocalSpace[c.mJointIndices2[j]];
+				chain_end *= inPose2LocalSpace[c.mJointIndices2[j]];
 
 			// Calculate the direction in world space for skeleton 1 and skeleton 2 and the rotation between them
 			Vec3 actual = chain_end.GetTranslation() - chain_start.GetTranslation();

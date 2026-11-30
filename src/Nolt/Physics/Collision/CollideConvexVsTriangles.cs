@@ -96,8 +96,7 @@ public struct CollideConvexVsTriangles
 		EPAPenetrationDepth.EStatus status;
 
 		// Get the support function
-		if (mShape1ExCvxRadius == null)
-			mShape1ExCvxRadius = mShape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref mBufferExCvxRadius, mScale1);
+		mShape1ExCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref mBufferExCvxRadius, mScale1);
 
 		// Perform GJK step
 		float max_separation_distance = mCollideShapeSettings.mMaxSeparationDistance;
@@ -117,8 +116,7 @@ public struct CollideConvexVsTriangles
 			max_separation_distance = (1.0f < max_separation_distance ? 1.0f : max_separation_distance);
 
 			// Get the support function
-			if (mShape1IncCvxRadius == null)
-				mShape1IncCvxRadius = mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
+			mShape1IncCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
 
 			// Add convex radius
 			AddConvexRadius<ConvexShape.Support> shape1_add_max_separation_distance = new(mShape1IncCvxRadius, max_separation_distance);

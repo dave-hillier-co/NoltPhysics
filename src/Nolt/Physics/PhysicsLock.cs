@@ -39,7 +39,7 @@ public struct PhysicsLock
 	{
 		ref uint32 mutexes = ref sGetLockedMutexes(inContext);
 		JPH.Assert((uint32)inType > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
-		mutexes = mutexes | (uint32)inType;
+		mutexes |= (uint32)inType;
 	}
 
 	/// <summary>
@@ -49,7 +49,7 @@ public struct PhysicsLock
 	{
 		ref uint32 mutexes = ref sGetLockedMutexes(inContext);
 		JPH.Assert((mutexes & (uint32)inType) != 0, "Mutex was not locked!");
-		mutexes = mutexes & ~(uint32)inType;
+		mutexes &= ~(uint32)inType;
 	}
 #endif // !JPH_ENABLE_ASSERTS
 

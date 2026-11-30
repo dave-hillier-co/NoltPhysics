@@ -989,7 +989,7 @@ public class ShapeTests
 				avg += v;
 
 			// Calculate the expected user data
-			avg = avg / 30.0f;
+			avg /= 30.0f;
 			uint x = (uint)avg.GetX();
 			uint z = (uint)avg.GetZ();
 			uint32 expected_user_data = (x << 16) + z;
