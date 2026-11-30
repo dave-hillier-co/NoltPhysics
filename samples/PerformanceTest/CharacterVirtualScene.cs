@@ -140,7 +140,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 				newVelocity = Vec3.Zero();
 			else
 				newVelocity = ch.GetLinearVelocity() * new Vec3(0, 1, 0);
-			newVelocity += physicsSystem.GetGravity() * deltaTime;
+			newVelocity += physicsSystem.Gravity * deltaTime;
 
 			// Deterministic random input
 			ulong hash = Hash(count);
@@ -152,7 +152,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 			RVec3 target = new((Real)4.0 * x - (Real)20.0, (Real)5.0, (Real)4.0 * y - (Real)20.0);
 
 			// Determine new character velocity
-			Vec3 direction = ((Vec3)(target - ch.GetPosition())).NormalizedOr(Vec3.Zero());
+			Vec3 direction = ((Vec3)(target - ch.Position)).NormalizedOr(Vec3.Zero());
 			direction.SetY(0);
 			newVelocity += (5.0f + 0.5f * speed) * direction;
 			ch.SetLinearVelocity(newVelocity);
@@ -160,7 +160,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 			// Update the character position
 			CharacterVirtual.ExtendedUpdateSettings updateSettings = new();
 			ch.ExtendedUpdate(deltaTime,
-				physicsSystem.GetGravity(),
+				physicsSystem.Gravity,
 				updateSettings,
 				physicsSystem.GetDefaultBroadPhaseLayerFilter(Layers.MOVING),
 				physicsSystem.GetDefaultLayerFilter(Layers.MOVING),
@@ -179,7 +179,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 		// Hash the state of all characters
 		foreach (CharacterVirtual ch in _characters)
-			HashCombine(ref hash, ch.GetPosition());
+			HashCombine(ref hash, ch.Position);
 	}
 
 	public override void StopTest(PhysicsSystem physicsSystem)
@@ -193,52 +193,52 @@ public class CharacterVirtualScene : PerformanceTestScene
 	public void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 1);
-		HashCombine(ref _hash, character.GetID());
+		HashCombine(ref _hash, character.ID);
 		HashCombine(ref _hash, contact.BodyB);
-		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.SubShapeIDB.Value);
 		HashCombine(ref _hash, contact.Position);
 		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 2);
-		HashCombine(ref _hash, character.GetID());
+		HashCombine(ref _hash, character.ID);
 		HashCombine(ref _hash, contact.BodyB);
-		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, contact.SubShapeIDB.Value);
 		HashCombine(ref _hash, contact.Position);
 		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2)
 	{
 		HashCombine(ref _hash, 3);
-		HashCombine(ref _hash, character.GetID());
+		HashCombine(ref _hash, character.ID);
 		HashCombine(ref _hash, bodyID2);
-		HashCombine(ref _hash, subShapeID2.GetValue());
+		HashCombine(ref _hash, subShapeID2.Value);
 	}
 	public void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 4);
-		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.CharacterB.GetID());
-		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, character.ID);
+		HashCombine(ref _hash, contact.CharacterB.ID);
+		HashCombine(ref _hash, contact.SubShapeIDB.Value);
 		HashCombine(ref _hash, contact.Position);
 		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref _hash, 5);
-		HashCombine(ref _hash, character.GetID());
-		HashCombine(ref _hash, contact.CharacterB.GetID());
-		HashCombine(ref _hash, contact.SubShapeIDB.GetValue());
+		HashCombine(ref _hash, character.ID);
+		HashCombine(ref _hash, contact.CharacterB.ID);
+		HashCombine(ref _hash, contact.SubShapeIDB.Value);
 		HashCombine(ref _hash, contact.Position);
 		HashCombine(ref _hash, contact.ContactNormal);
 	}
 	public void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2)
 	{
 		HashCombine(ref _hash, 6);
-		HashCombine(ref _hash, character.GetID());
+		HashCombine(ref _hash, character.ID);
 		HashCombine(ref _hash, otherCharacterID);
-		HashCombine(ref _hash, subShapeID2.GetValue());
+		HashCombine(ref _hash, subShapeID2.Value);
 	}
 
 	private const int NumCharactersX = 10;

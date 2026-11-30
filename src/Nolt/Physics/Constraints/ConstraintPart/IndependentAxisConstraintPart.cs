@@ -63,13 +63,13 @@ public struct IndependentAxisConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
 				MotionProperties mp1 = body1.GetMotionProperties();
 				mp1.AddLinearVelocityStep((mp1.GetInverseMass() * lambda) * n1);
 				mp1.AddAngularVelocityStep(_invI1_R1xN1 * lambda);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
 				MotionProperties mp2 = body2.GetMotionProperties();
 				mp2.AddLinearVelocityStep((ratio * mp2.GetInverseMass() * lambda) * n2);
@@ -97,7 +97,7 @@ public struct IndependentAxisConstraintPart
 
 		float invEffectiveMass = 0.0f;
 
-		if (!body1.IsStatic())
+		if (!body1.IsStatic)
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
 
@@ -107,7 +107,7 @@ public struct IndependentAxisConstraintPart
 			invEffectiveMass += mp1.GetInverseMass() + _invI1_R1xN1.Dot(_r1xN1);
 		}
 
-		if (!body2.IsStatic())
+		if (!body2.IsStatic)
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
 
@@ -136,7 +136,7 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -179,7 +179,7 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -217,14 +217,14 @@ public struct IndependentAxisConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
-				body1.AddPositionStep((lambda * body1.GetMotionPropertiesUnchecked().GetInverseMass()) * n1);
+				body1.AddPositionStep((lambda * body1.MotionPropertiesUnchecked.GetInverseMass()) * n1);
 				body1.AddRotationStepInlined(lambda * _invI1_R1xN1);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
-				body2.AddPositionStep((lambda * ratio * body2.GetMotionPropertiesUnchecked().GetInverseMass()) * n2);
+				body2.AddPositionStep((lambda * ratio * body2.MotionPropertiesUnchecked.GetInverseMass()) * n2);
 				body2.AddRotationStepInlined(lambda * _invI2_RatioR2xN2);
 			}
 			return true;

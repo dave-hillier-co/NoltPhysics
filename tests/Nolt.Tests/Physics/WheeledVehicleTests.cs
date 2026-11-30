@@ -56,7 +56,7 @@ public class WheeledVehicleTests
 		carBodySettings.OverrideMassProperties = OverrideMassProperties.CalculateInertia;
 		carBodySettings.MassPropertiesOverride.Mass = 1500.0f;
 		Body carBody = context.GetBodyInterface().CreateBody(carBodySettings);
-		context.GetBodyInterface().AddBody(carBody.GetID(), Activation.Activate);
+		context.GetBodyInterface().AddBody(carBody.ID, Activation.Activate);
 
 		// Create vehicle constraint
 		VehicleConstraintSettings vehicle = new();
@@ -146,33 +146,33 @@ public class WheeledVehicleTests
 		constraint.SetVehicleCollisionTester(tester);
 
 		// Add to the world
-		context.GetSystem().AddConstraint(constraint);
-		context.GetSystem().AddStepListener(constraint.GetStepListener());
+		context.System.AddConstraint(constraint);
+		context.System.AddStepListener(constraint.GetStepListener());
 		return constraint;
 	}
 
 	private static void CheckOnGround(VehicleConstraint constraint, in VehicleSettings settings, in BodyID groundID)
 	{
 		// Between min and max suspension length
-		RVec3 pos = constraint.GetVehicleBody().GetPosition();
+		RVec3 pos = constraint.VehicleBody.GetPosition();
 		CHECK(pos.GetY() > settings.SuspensionMinLength + settings.WheelOffsetVertical + settings.HalfVehicleHeight);
 		CHECK(pos.GetY() < settings.SuspensionMaxLength + settings.WheelOffsetVertical + settings.HalfVehicleHeight);
 
 		// Wheels touching ground
 		foreach (Wheel w in constraint.GetWheels())
-			CHECK(w.GetContactBodyID() == groundID);
+			CHECK(w.ContactBodyID == groundID);
 	}
 
 	[Fact]
 	public void TestBasicWheeledVehicle()
 	{
 		PhysicsTestContext c = new();
-		BodyID floorId = c.CreateFloor().GetID();
+		BodyID floorId = c.CreateFloor().ID;
 
 		VehicleSettings settings = new();
 		VehicleConstraint constraint = AddVehicle(ref c, ref settings);
-		Body body = constraint.GetVehicleBody();
-		WheeledVehicleController controller = (WheeledVehicleController)constraint.GetController();
+		Body body = constraint.VehicleBody;
+		WheeledVehicleController controller = (WheeledVehicleController)constraint.Controller;
 
 		// Should start at specified position
 		CHECK_APPROX_EQUAL(body.GetPosition(), settings.Position);
@@ -180,8 +180,8 @@ public class WheeledVehicleTests
 		// After 1 step we should not be at ground yet
 		c.SimulateSingleStep();
 		foreach (Wheel w in constraint.GetWheels())
-			CHECK(w.GetContactBodyID().IsInvalid());
-		CHECK(controller.GetTransmission().GetCurrentGear() == 0);
+			CHECK(w.ContactBodyID.IsInvalid);
+		CHECK(controller.GetTransmission().CurrentGear == 0);
 
 		// After 1 second we should be on ground but not moving horizontally
 		c.Simulate(1.0f);
@@ -189,11 +189,11 @@ public class WheeledVehicleTests
 		RVec3 pos1 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos1.GetX(), 0); // Not moving horizontally
 		CHECK_APPROX_EQUAL(pos1.GetZ(), 0);
-		CHECK(controller.GetTransmission().GetCurrentGear() == 0);
+		CHECK(controller.GetTransmission().CurrentGear == 0);
 
 		// Start driving forward
 		controller.SetDriverInput(1.0f, 0.0f, 0.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(2.0f);
 		CheckOnGround(constraint, settings, floorId);
 		RVec3 pos2 = body.GetPosition();
@@ -202,11 +202,11 @@ public class WheeledVehicleTests
 		Vec3 vel = body.GetLinearVelocity();
 		CHECK_APPROX_EQUAL(vel.GetX(), 0, 2.0e-2f); // Not moving left/right
 		CHECK(vel.GetZ() > 1.0f); // Moving in Z direction
-		CHECK(controller.GetTransmission().GetCurrentGear() > 0);
+		CHECK(controller.GetTransmission().CurrentGear > 0);
 
 		// Brake
 		controller.SetDriverInput(0.0f, 0.0f, 1.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(5.0f);
 		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
@@ -218,7 +218,7 @@ public class WheeledVehicleTests
 
 		// Start driving backwards
 		controller.SetDriverInput(-1.0f, 0.0f, 0.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(2.0f);
 		CheckOnGround(constraint, settings, floorId);
 		RVec3 pos4 = body.GetPosition();
@@ -227,11 +227,11 @@ public class WheeledVehicleTests
 		vel = body.GetLinearVelocity();
 		CHECK_APPROX_EQUAL(vel.GetX(), 0, 5.0e-2f); // Not moving left/right
 		CHECK(vel.GetZ() < -1.0f); // Moving in -Z direction
-		CHECK(controller.GetTransmission().GetCurrentGear() < 0);
+		CHECK(controller.GetTransmission().CurrentGear < 0);
 
 		// Brake
 		controller.SetDriverInput(0.0f, 0.0f, 1.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(5.0f);
 		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
@@ -243,16 +243,16 @@ public class WheeledVehicleTests
 
 		// Turn right
 		controller.SetDriverInput(1.0f, 1.0f, 0.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(2.0f);
 		CheckOnGround(constraint, settings, floorId);
 		Vec3 omega = body.GetAngularVelocity();
 		CHECK(omega.GetY() < -0.4f); // Rotating right
-		CHECK(controller.GetTransmission().GetCurrentGear() > 0);
+		CHECK(controller.GetTransmission().CurrentGear > 0);
 
 		// Hand brake
 		controller.SetDriverInput(0.0f, 0.0f, 0.0f, 1.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(7.0f);
 		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
@@ -261,12 +261,12 @@ public class WheeledVehicleTests
 
 		// Turn left
 		controller.SetDriverInput(1.0f, -1.0f, 0.0f, 0.0f);
-		c.GetBodyInterface().ActivateBody(body.GetID());
+		c.GetBodyInterface().ActivateBody(body.ID);
 		c.Simulate(2.0f);
 		CheckOnGround(constraint, settings, floorId);
 		omega = body.GetAngularVelocity();
 		CHECK(omega.GetY() > 0.4f); // Rotating left
-		CHECK(controller.GetTransmission().GetCurrentGear() > 0);
+		CHECK(controller.GetTransmission().CurrentGear > 0);
 	}
 
 	// Test case local struct, hoisted to a private nested type
@@ -294,7 +294,7 @@ public class WheeledVehicleTests
 		foreach (TestLSDifferential_Test t in tests)
 		{
 			PhysicsTestContext c = new();
-			BodyID floorId = c.CreateFloor().GetID();
+			BodyID floorId = c.CreateFloor().ID;
 
 			// Box under left side of the vehicle, left wheels won't be touching the ground
 			Body box = c.CreateBox(t.BlockPosition, Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Vec3.Replicate(0.5f));
@@ -307,8 +307,8 @@ public class WheeledVehicleTests
 			settings.LeftRightLimitedSlipRatio = t.LRLSRatio;
 
 			VehicleConstraint constraint = AddVehicle(ref c, ref settings);
-			Body body = constraint.GetVehicleBody();
-			WheeledVehicleController controller = (WheeledVehicleController)constraint.GetController();
+			Body body = constraint.VehicleBody;
+			WheeledVehicleController controller = (WheeledVehicleController)constraint.Controller;
 
 			// Give the wheels extra grip
 			controller.SetTireMaxImpulseCallback(
@@ -320,15 +320,15 @@ public class WheeledVehicleTests
 
 			// Simulate till vehicle rests on block
 			bool vehicleOnFloor = false;
-			for (float time = 0; time < 2.0f; time += c.GetDeltaTime())
+			for (float time = 0; time < 2.0f; time += c.DeltaTime)
 			{
 				c.SimulateSingleStep();
 
 				// Check pre condition
-				if ((constraint.GetWheel(FL_WHEEL).GetContactBodyID() == (t.FLHasContactPre ? floorId : new BodyID()))
-					&& (constraint.GetWheel(FR_WHEEL).GetContactBodyID() == (t.FRHasContactPre ? floorId : new BodyID()))
-					&& (constraint.GetWheel(BL_WHEEL).GetContactBodyID() == (t.BLHasContactPre ? floorId : new BodyID()))
-					&& (constraint.GetWheel(BR_WHEEL).GetContactBodyID() == (t.BRHasContactPre ? floorId : new BodyID())))
+				if ((constraint.GetWheel(FL_WHEEL).ContactBodyID == (t.FLHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(FR_WHEEL).ContactBodyID == (t.FRHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(BL_WHEEL).ContactBodyID == (t.BLHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(BR_WHEEL).ContactBodyID == (t.BRHasContactPre ? floorId : new BodyID())))
 				{
 					vehicleOnFloor = true;
 					break;
@@ -339,7 +339,7 @@ public class WheeledVehicleTests
 
 			// Start driving
 			controller.SetDriverInput(1.0f, 0, 0, 0);
-			c.GetBodyInterface().ActivateBody(body.GetID());
+			c.GetBodyInterface().ActivateBody(body.ID);
 			c.Simulate(2.0f);
 
 			// Check if vehicle had traction

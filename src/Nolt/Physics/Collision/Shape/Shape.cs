@@ -191,12 +191,12 @@ public abstract class Shape
 	}
 
 	/// <summary>Get type</summary>
-	public ShapeType GetType() => _shapeType;
+	public ShapeType Type => _shapeType;
 
-	public ShapeSubType GetSubType() => _shapeSubType;
+	public ShapeSubType SubType => _shapeSubType;
 
 	/// <summary>User data (to be used freely by the application)</summary>
-	public ulong GetUserData() => _userData;
+	public ulong UserData => _userData;
 
 	public void SetUserData(ulong userData) => _userData = userData;
 
@@ -377,7 +377,7 @@ public abstract class Shape
 	public virtual void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		TransformedShape ts = new((RVec3)positionCOM, rotation, this, TransformedShape.GetBodyID(collector.GetContext()), subShapeIDCreator);
@@ -623,7 +623,7 @@ public abstract class Shape
 
 		// Read the shape
 		result = RestoreFromBinaryState(stream);
-		if (result.HasError())
+		if (result.HasError)
 			return result;
 		JPH.Assert((uint)shapeMap.Count == shapeId); // Assert that this is the next ID in the map
 		shapeMap.Add(result.Get());
@@ -641,7 +641,7 @@ public abstract class Shape
 		for (nuint i = 0; i < len; ++i)
 		{
 			Result<Shape> subShapeResult = RestoreWithChildren(stream, ref shapeMap, ref materialMap);
-			if (subShapeResult.HasError())
+			if (subShapeResult.HasError)
 				return subShapeResult;
 			subShapes.Add(subShapeResult.Get());
 		}
@@ -649,7 +649,7 @@ public abstract class Shape
 
 		// Read the materials
 		Result<PhysicsMaterialList> mlresult = StreamUtils.RestoreObjectArray(stream, ref materialMap);
-		if (mlresult.HasError())
+		if (mlresult.HasError)
 		{
 			result.SetError(mlresult.GetError());
 			return result;
@@ -764,7 +764,7 @@ public abstract class Shape
 			settings.SetBackFaceMode(BackFaceMode.CollideWithBackFaces);
 
 			// Cast a ray that's 10% longer than the height of our bounding box
-			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.AxisY()), settings, subShapeIDCreator, collector, shapeFilter);
+			shape.CastRay(new RayCast(point, 1.1f * bounds.Size.GetY() * Vec3.AxisY()), settings, subShapeIDCreator, collector, shapeFilter);
 
 			// Odd amount of hits means inside
 			if ((collector.HitCount & 1) == 1)

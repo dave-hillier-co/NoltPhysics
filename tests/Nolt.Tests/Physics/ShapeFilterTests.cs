@@ -11,10 +11,10 @@ public class ShapeFilterTests
 		public override bool ShouldCollide(Body body1, Shape shape1, in SubShapeID subShapeIDOfShape1, Body body2, Shape shape2, in SubShapeID subShapeIDOfShape2)
 		{
 			// If the platform is colliding with the compound, filter out collisions where the shape has user data 1
-			if (body1.GetID() == PlatformID && body2.GetID() == CompoundID)
-				return shape2.GetUserData() != 1;
-			else if (body1.GetID() == CompoundID && body2.GetID() == PlatformID)
-				return shape1.GetUserData() != 1;
+			if (body1.ID == PlatformID && body2.ID == CompoundID)
+				return shape2.UserData != 1;
+			else if (body1.ID == CompoundID && body2.ID == PlatformID)
+				return shape1.UserData != 1;
 			return true;
 		}
 
@@ -33,14 +33,14 @@ public class ShapeFilterTests
 
 			// Log contacts
 			LoggingContactListener contactListener = new();
-			c.GetSystem().SetContactListener(contactListener);
+			c.System.SetContactListener(contactListener);
 
 			// Install simulation shape filter
 			TestSimShapeFilter_Filter shapeFilter = new();
-			c.GetSystem().SetSimShapeFilter(shapeFilter);
+			c.System.SetSimShapeFilter(shapeFilter);
 
 			// Floor
-			BodyID floorId = c.CreateFloor().GetID();
+			BodyID floorId = c.CreateFloor().ID;
 
 			// Platform
 			BodyInterface bi = c.GetBodyInterface();
@@ -64,14 +64,14 @@ public class ShapeFilterTests
 			shapeFilter.CompoundID = bi.CreateAndAddBody(bcs, Activation.Activate);
 
 			// Get sub shape IDs
-			SubShapeID sphereId = compound.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID();
-			SubShapeID sphere2Id = compound.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).GetID();
+			SubShapeID sphereId = compound.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).ID;
+			SubShapeID sphere2Id = compound.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).ID;
 
 			// Simulate for 2 seconds
 			c.Simulate(2.0f);
 
 			// The compound should now be resting with sphere on the platform and the sphere2 on the floor
-			CHECK_APPROX_EQUAL(bi.GetPosition(shapeFilter.CompoundID), new RVec3(0, 2.5f, 0), 1.01f * c.GetSystem().GetPhysicsSettings().PenetrationSlop);
+			CHECK_APPROX_EQUAL(bi.GetPosition(shapeFilter.CompoundID), new RVec3(0, 2.5f, 0), 1.01f * c.System.GetPhysicsSettings().PenetrationSlop);
 			CHECK_APPROX_EQUAL(bi.GetRotation(shapeFilter.CompoundID), Quat.Identity());
 
 			// Check that sphere2 collided with the platform but sphere did not

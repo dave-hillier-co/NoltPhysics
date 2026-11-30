@@ -106,11 +106,11 @@ public class MultithreadedTests
 					if (body != null)
 					{
 						body.SetLinearVelocity(velocity);
-						bodyId = body.GetID();
+						bodyId = body.ID;
 						bi.AddBody(bodyId, Activation.Activate);
 					}
 				});
-				if (bodyId.IsInvalid())
+				if (bodyId.IsInvalid)
 					break; // Out of bodies
 
 				Execute(jobSystem, ref random, "Remove/AddBody", () =>
@@ -151,7 +151,7 @@ public class MultithreadedTests
 
 	private static void RagdollSpawner(ref PhysicsTestContext context, ref bool isQuitting)
 	{
-		PhysicsSystem system = context.GetSystem();
+		PhysicsSystem system = context.System;
 		JobSystem jobSystem = context.GetJobSystem();
 		var random = new UnitTestRandom(2);
 		var fromY = new UniformRealDistribution<float>(0, 10);
@@ -229,7 +229,7 @@ public class MultithreadedTests
 
 	private static void Caster(ref PhysicsTestContext context, ref bool isQuitting)
 	{
-		PhysicsSystem system = context.GetSystem();
+		PhysicsSystem system = context.System;
 		JobSystem jobSystem = context.GetJobSystem();
 		var random = new UnitTestRandom(3);
 		var fromY = new UniformRealDistribution<float>(0, 10);
@@ -248,7 +248,7 @@ public class MultithreadedTests
 				{
 					// Get the surface normal at the hit
 					RVec3 hitPositionWorld = ray.GetPointOnRay(hit.Fraction);
-					using var @lock = new BodyLockRead(system.GetBodyLockInterface(), hit.BodyID);
+					using var @lock = new BodyLockRead(system.BodyLockInterface, hit.BodyID);
 					if (@lock.SucceededAndIsInBroadPhase())
 					{
 						Body hitBody = @lock.GetBody();
@@ -280,7 +280,7 @@ public class MultithreadedTests
 		// We step in real time (like the sample does), otherwise the simulation runs much faster than the threads can add objects.
 		int numSteps = 120;
 		var start = Stopwatch.StartNew();
-		TimeSpan deltaTime = TimeSpan.FromSeconds(c.GetDeltaTime());
+		TimeSpan deltaTime = TimeSpan.FromSeconds(c.DeltaTime);
 		for (int step = 1; step <= numSteps; ++step)
 		{
 			c.SimulateSingleStep();
@@ -296,7 +296,7 @@ public class MultithreadedTests
 		caster.Join();
 
 		// Everything should have been cleaned up, only the floor should remain
-		CHECK(c.GetSystem().GetNumBodies() == 1);
-		CHECK(c.GetSystem().GetConstraints().Count == 0);
+		CHECK(c.System.GetNumBodies() == 1);
+		CHECK(c.System.GetConstraints().Count == 0);
 	}
 }

@@ -257,7 +257,7 @@ public static class Program
 		Body floor = bodyInterface.CreateBody(floorSettings); // Note that if we run out of bodies this can return nullptr
 
 		// Add it to the world
-		bodyInterface.AddBody(floor.GetID(), Activation.DontActivate);
+		bodyInterface.AddBody(floor.ID, Activation.DontActivate);
 
 		// Now create a dynamic body to bounce on the floor
 		// Note that this uses the shorthand version of creating and adding a body to the world
@@ -302,8 +302,8 @@ public static class Program
 		bodyInterface.DestroyBody(sphereId);
 
 		// Remove and destroy the floor
-		bodyInterface.RemoveBody(floor.GetID());
-		bodyInterface.DestroyBody(floor.GetID());
+		bodyInterface.RemoveBody(floor.ID);
+		bodyInterface.DestroyBody(floor.ID);
 
 		// Unregisters all types with the factory and cleans up the default material
 		UnregisterTypes();

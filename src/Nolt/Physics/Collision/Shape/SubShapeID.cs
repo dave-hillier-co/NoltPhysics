@@ -62,7 +62,7 @@ public struct SubShapeID
 	/// <summary>
 	/// Get the value of the path to the sub shape ID
 	/// </summary>
-	public readonly uint GetValue() => _value;
+	public readonly uint Value => _value;
 
 	/// <summary>
 	/// Set the value of the sub shape ID (use with care!)
@@ -73,7 +73,7 @@ public struct SubShapeID
 	/// Check if there is any bits of subshape ID left.
 	/// Note that this is not a 100% guarantee as the subshape ID could consist of all 1 bits. Use for asserts only.
 	/// </summary>
-	public readonly bool IsEmpty() => _value == Empty;
+	public readonly bool IsEmpty => _value == Empty;
 
 	/// <summary>
 	/// Check equal
@@ -146,12 +146,12 @@ public struct SubShapeIDCreator
 	}
 
 	// Get the resulting sub shape ID
-	public readonly SubShapeID GetID() => _id;
+	public readonly SubShapeID ID => _id;
 
 	/// <summary>
 	/// Get the number of bits that have been written to the sub shape ID so far
 	/// </summary>
-	public readonly uint GetNumBitsWritten() => _currentBit;
+	public readonly uint NumBitsWritten => _currentBit;
 
 	private SubShapeID _id = new();
 	private uint _currentBit = 0;

@@ -31,7 +31,7 @@ public class OffsetCenterOfMassShapeTests
 		// Add impulse
 		Vec3 impulse = new(0, 10000, 0);
 		CHECK(!body.IsActive());
-		c.GetBodyInterface().AddAngularImpulse(body.GetID(), impulse);
+		c.GetBodyInterface().AddAngularImpulse(body.ID, impulse);
 		CHECK(body.IsActive());
 
 		// Check resulting velocity change
@@ -67,7 +67,7 @@ public class OffsetCenterOfMassShapeTests
 		// Add impulse
 		Vec3 impulse = new(0, 10000, 0);
 		CHECK(!body.IsActive());
-		c.GetBodyInterface().AddAngularImpulse(body.GetID(), impulse);
+		c.GetBodyInterface().AddAngularImpulse(body.ID, impulse);
 		CHECK(body.IsActive());
 
 		// Check resulting velocity change
@@ -102,14 +102,14 @@ public class OffsetCenterOfMassShapeTests
 		// Add torque
 		Vec3 torque = new(0, 100000, 0);
 		CHECK(!body.IsActive());
-		c.GetBodyInterface().AddTorque(body.GetID(), torque);
+		c.GetBodyInterface().AddTorque(body.ID, torque);
 		CHECK(body.IsActive());
 		CHECK(body.GetAngularVelocity() == Vec3.Zero()); // Angular velocity change should come after the next time step
 		c.SimulateSingleStep();
 
 		// Check resulting velocity change
 		// dv = I^-1 * T * dt
-		float deltaV = (1.0f / inertiaY) * torque.GetY() * c.GetDeltaTime();
+		float deltaV = (1.0f / inertiaY) * torque.GetY() * c.DeltaTime;
 		CHECK_APPROX_EQUAL(body.GetLinearVelocity(), Vec3.Zero());
 		CHECK_APPROX_EQUAL(body.GetAngularVelocity(), new Vec3(0, deltaV, 0));
 	}
@@ -140,14 +140,14 @@ public class OffsetCenterOfMassShapeTests
 		// Add torque
 		Vec3 torque = new(0, 100000, 0);
 		CHECK(!body.IsActive());
-		c.GetBodyInterface().AddTorque(body.GetID(), torque);
+		c.GetBodyInterface().AddTorque(body.ID, torque);
 		CHECK(body.IsActive());
 		CHECK(body.GetAngularVelocity() == Vec3.Zero()); // Angular velocity change should come after the next time step
 		c.SimulateSingleStep();
 
 		// Check resulting velocity change
 		// dv = I^-1 * T * dt
-		float deltaV = (1.0f / inertiaY) * torque.GetY() * c.GetDeltaTime();
+		float deltaV = (1.0f / inertiaY) * torque.GetY() * c.DeltaTime;
 		CHECK_APPROX_EQUAL(body.GetLinearVelocity(), Vec3.Zero());
 		CHECK_APPROX_EQUAL(body.GetAngularVelocity(), new Vec3(0, deltaV, 0));
 	}
@@ -176,7 +176,7 @@ public class OffsetCenterOfMassShapeTests
 
 			// Check that the panel is resting on the floor and not below it (which would indicate that CCD failed)
 			RVec3 position = c.GetBodyInterface().GetPosition(panelId);
-			RVec3 expectedPosition = new(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.GetSystem().GetPhysicsSettings().LinearCastMaxPenetration), 0);
+			RVec3 expectedPosition = new(0, TestMotionQualityLinearCastVsOffsetCOM_cHalfFloorHeight + TestMotionQualityLinearCastVsOffsetCOM_cHalfPanelHeight * (1.0f - c.System.GetPhysicsSettings().LinearCastMaxPenetration), 0);
 			CHECK_APPROX_EQUAL(position, expectedPosition);
 		}
 	}

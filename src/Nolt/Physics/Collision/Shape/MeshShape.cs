@@ -65,7 +65,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new MeshShape(this, ref CachedResult);
 		}
@@ -268,14 +268,14 @@ public sealed class MeshShape : Shape
 		// Convert to buffer
 		AABBTreeToBuffer buffer = new();
 		string error = null;
-		if (!buffer.Convert(builder.GetTriangles(), builder.GetNodes(), settings.TriangleVertices, rootIndex, settings.PerTriangleUserData, out error))
+		if (!buffer.Convert(builder.Triangles, builder.Nodes, settings.TriangleVertices, rootIndex, settings.PerTriangleUserData, out error))
 		{
 			result.SetError(error);
 			return;
 		}
 
 		// Move data to this class
-		_tree.Swap(buffer.GetBuffer());
+		_tree.Swap(buffer.Buffer);
 
 		// Check if we're not exceeding the amount of sub shape id bits
 		if (GetSubShapeIDBitsRecursive() > SubShapeID.MaxBits)
@@ -329,7 +329,7 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// Get the list of all materials
 	/// </summary>
-	public PhysicsMaterialList GetMaterialList() => _materials;
+	public PhysicsMaterialList MaterialList => _materials;
 
 	/// <summary>
 	/// Determine which material index a particular sub shape uses (note that if there are no materials this function will return 0 so check the array size)
@@ -581,7 +581,7 @@ public sealed class MeshShape : Shape
 			if (fraction < Hit.Fraction)
 			{
 				Hit.Fraction = fraction;
-				Hit.SubShapeID2 = SubShapeIDCreator.PushID(triangleBlockID, TriangleBlockIDBits).PushID(triangleIdx, NumTriangleBits).GetID();
+				Hit.SubShapeID2 = SubShapeIDCreator.PushID(triangleBlockID, TriangleBlockIDBits).PushID(triangleIdx, NumTriangleBits).ID;
 				ReturnValue = true;
 			}
 		}
@@ -671,7 +671,7 @@ public sealed class MeshShape : Shape
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		CastRay_Visitor_2 visitor = new(collector);
@@ -707,7 +707,7 @@ public sealed class MeshShape : Shape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void StartVertex(in CollideSoftBodyVertexIterator vertex)
 		{
-			LocalPosition = InvTransform * vertex.GetPosition();
+			LocalPosition = InvTransform * vertex.Position;
 			ClosestDistanceSq = FLT_MAX;
 		}
 
@@ -749,7 +749,7 @@ public sealed class MeshShape : Shape
 				{
 					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
-					float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
+					float penetration = triangleNormal.Dot(v0 - vertex.Position);
 					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 						vertex.SetCollision(Plane.FromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 				}
@@ -757,7 +757,7 @@ public sealed class MeshShape : Shape
 				{
 					// Closest point is on an edge or vertex, use closest point as collision plane
 					Vec3 closestPoint = Transform * (LocalPosition + mClosestPoint);
-					Vec3 normal = vertex.GetPosition() - closestPoint;
+					Vec3 normal = vertex.Position - closestPoint;
 					if (normal.Dot(triangleNormal) > 0.0f) // Ignore back facing edges
 					{
 						float normalLength = normal.Length();
@@ -838,7 +838,7 @@ public sealed class MeshShape : Shape
 		CollideSoftBodyVertices_Visitor visitor = new(centerOfMassTransform, scale);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				visitor.StartVertex(v);
 				WalkTreePerTriangle(new SubShapeIDCreator(), ref visitor);
@@ -861,7 +861,7 @@ public sealed class MeshShape : Shape
 
 		// Check if we're done
 		ref MSGetTrianglesContext context = ref Unsafe.Unbox<MSGetTrianglesContext>(ioContext.Data);
-		if (context.DecodeCtx.IsDoneWalking())
+		if (context.DecodeCtx.IsDoneWalking)
 			return 0;
 
 		// Store parameters on context
@@ -1329,7 +1329,7 @@ public sealed class MeshShape : Shape
 				// Create ID for triangle
 				SubShapeIDCreator triangleSubShapeId = blockSubShapeId.PushID((uint)triangleIdx, NumTriangleBits);
 
-				mVisitor.VisitTriangle(vertices[v], vertices[v + 1], vertices[v + 2], activeEdges, triangleSubShapeId.GetID());
+				mVisitor.VisitTriangle(vertices[v], vertices[v + 1], vertices[v + 2], activeEdges, triangleSubShapeId.ID);
 
 				// Check if we should early out now
 				if (mVisitor.ShouldAbort())
@@ -1365,7 +1365,7 @@ public sealed class MeshShape : Shape
 		// Fetch the triangle index
 		SubShapeID remainder = new();
 		triangleIndex = triangleIdxSubshapeId.PopID(NumTriangleBits, out remainder);
-		JPH.Assert(remainder.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(remainder.IsEmpty, "Invalid subshape ID");
 	}
 
 	// Helper functions called by CollisionDispatch
@@ -1672,14 +1672,14 @@ public sealed class MeshShape : Shape
 	private static void CollideConvexVsMesh(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == ShapeType.Mesh);
+		JPH.Assert(inShape1.Type == ShapeType.Convex);
+		JPH.Assert(inShape2.Type == ShapeType.Mesh);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		MeshShape shape2 = JPH.StaticCast<MeshShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		sCollideConvexVsMesh_Visitor visitor = default;
-		visitor.Init(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
+		visitor.Init(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.ID, collideShapeSettings, collector);
 		try
 		{
 			shape2.WalkTreePerTriangle(subShapeIDCreator2, ref visitor);
@@ -1734,7 +1734,7 @@ public sealed class MeshShape : Shape
 
 			// Check that the sphere is uniformly scaled
 			JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
-			_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+			_radius = MathF.Abs(scale1.GetX()) * shape1.Radius;
 			_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.MaxSeparationDistance);
 		}
 
@@ -1888,12 +1888,12 @@ public sealed class MeshShape : Shape
 	private static void CollideSphereVsMesh(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
-		JPH.Assert(inShape2.GetType() == ShapeType.Mesh);
+		JPH.Assert(inShape1.SubType == ShapeSubType.Sphere);
+		JPH.Assert(inShape2.Type == ShapeType.Mesh);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
 		MeshShape shape2 = JPH.StaticCast<MeshShape>(inShape2);
 
-		sCollideSphereVsMesh_Visitor visitor = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
+		sCollideSphereVsMesh_Visitor visitor = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.ID, collideShapeSettings, collector);
 		shape2.WalkTreePerTriangle(subShapeIDCreator2, ref visitor);
 	}
 
@@ -1922,7 +1922,7 @@ public sealed class MeshShape : Shape
 			_subShapeIDCreator1 = subShapeIDCreator1;
 			_collector = collector;
 
-			JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
+			JPH.Assert(shapeCast.Shape.Type == ShapeType.Convex);
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -1989,7 +1989,7 @@ public sealed class MeshShape : Shape
 				Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 				// Its a hit, store the sub shape id's
-				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
 				if (fraction == 0.0f && -result.PenetrationDepth >= _collector.GetEarlyOutFraction())
@@ -2053,7 +2053,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < _collector.PositiveEarlyOutFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
@@ -2069,7 +2069,7 @@ public sealed class MeshShape : Shape
 			Vec4 distance = RayAABox4(BoxCenter, InvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, DistanceStack[stackTop..]);
+			return SortReverseAndStore(distance, _collector.PositiveEarlyOutFraction, ref properties, DistanceStack[stackTop..]);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2086,7 +2086,7 @@ public sealed class MeshShape : Shape
 	[SkipLocalsInit]
 	private static void CastConvexVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
+		JPH.Assert(inShape.SubType == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller; the distance stack is left uninitialised as in the source
@@ -2095,8 +2095,8 @@ public sealed class MeshShape : Shape
 		try
 		{
 			visitor.InvDirection.Set(shapeCast.Direction);
-			visitor.BoxCenter = shapeCast.ShapeWorldBounds.GetCenter();
-			visitor.BoxExtent = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+			visitor.BoxCenter = shapeCast.ShapeWorldBounds.Center;
+			visitor.BoxExtent = shapeCast.ShapeWorldBounds.Extent + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
 			shape.WalkTreePerTriangle(subShapeIDCreator2, ref visitor);
 		}
 		finally
@@ -2128,11 +2128,11 @@ public sealed class MeshShape : Shape
 			_collector = collector;
 
 			// Cast to sphere shape
-			JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.Sphere);
+			JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.Sphere);
 			SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.Shape);
 
 			// Scale the radius
-			_radius = sphere.GetRadius() * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
+			_radius = sphere.Radius * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -2286,7 +2286,7 @@ public sealed class MeshShape : Shape
 			Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -2369,7 +2369,7 @@ public sealed class MeshShape : Shape
 		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < _collector.PositiveEarlyOutFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
@@ -2385,7 +2385,7 @@ public sealed class MeshShape : Shape
 			Vec4 distance = RayAABox4(_start, InvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, DistanceStack[stackTop..]);
+			return SortReverseAndStore(distance, _collector.PositiveEarlyOutFraction, ref properties, DistanceStack[stackTop..]);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2400,7 +2400,7 @@ public sealed class MeshShape : Shape
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastSphereVsMesh(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.Mesh);
+		JPH.Assert(inShape.SubType == ShapeSubType.Mesh);
 		MeshShape shape = JPH.StaticCast<MeshShape>(inShape);
 
 		sCastSphereVsMesh_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);

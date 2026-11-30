@@ -71,12 +71,12 @@ public struct SpringSettings
 	/// <summary>
 	/// Check if the spring has a valid frequency / stiffness, if not the spring will be hard
 	/// </summary>
-	public readonly bool HasStiffness() => Frequency > 0.0f;
+	public readonly bool HasStiffness => Frequency > 0.0f;
 
 	/// <summary>
 	/// Check if this spring has stiffness or damping (making it active), if not the constraint will be hard
 	/// </summary>
-	public readonly bool HasStiffnessOrDamping() => Frequency > 0.0f || (Mode != SpringMode.FrequencyAndDamping && Damping > 0.0f);
+	public readonly bool HasStiffnessOrDamping => Frequency > 0.0f || (Mode != SpringMode.FrequencyAndDamping && Damping > 0.0f);
 
 	/// <summary>
 	/// Selects the way in which the spring is defined. See the descriptions of the mFrequency, mStiffness and mDamping properties.

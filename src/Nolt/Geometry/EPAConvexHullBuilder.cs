@@ -363,7 +363,7 @@ public class EPAConvexHullBuilder
 			Base = rhs.Base;
 		}
 
-		public ref uint GetSizeRef() => ref Base._size;
+		public ref uint SizeRef => ref Base._size;
 
 		// Perf: the C++ Points is a member of a stack object (EPAPenetrationDepth::SupportPoints); here it is a class, so one instance
 		// per thread is reused instead of a new 2 KB object per EPA run. sAcquire takes it out of the slot while in use (a nested

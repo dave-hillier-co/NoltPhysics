@@ -154,7 +154,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		{
 			// Quantize the triangle in the same way as EncodingContext::Finalize does
 			Span<UVec4> quantizedVertex = stackalloc UVec4[3];
-			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(_bounds.GetSize(), Vec3.Replicate(1.0e-20f));
+			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(_bounds.Size, Vec3.Replicate(1.0e-20f));
 			for (int i = 0; i < 3; ++i)
 				quantizedVertex[i] = ((new Vec3(_vertices[(int)triangle.Idx[i]]) - _bounds.Min) * compressScale + Vec3.Replicate(0.5f)).ToInt();
 			return quantizedVertex[0] == quantizedVertex[1] || quantizedVertex[1] == quantizedVertex[2] || quantizedVertex[0] == quantizedVertex[2];
@@ -344,7 +344,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			// Compress vertices
 			Span<VertexData> vertices = buffer.Allocate<VertexData>((nuint)_vertices.Count);
 			int vertexIdx = 0;
-			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(bounds.GetSize(), Vec3.Replicate(1.0e-20f));
+			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(bounds.Size, Vec3.Replicate(1.0e-20f));
 			foreach (uint v in _vertices)
 			{
 				UVec4 c = ((new Vec3(inVertices[(int)v]) - bounds.Min) * compressScale + Vec3.Replicate(0.5f)).ToInt();
@@ -358,7 +358,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 			// Store decompression information
 			bounds.Min.StoreFloat3(out header.Offset);
-			(bounds.GetSize() / Vec3.Replicate(COMPONENT_MASK)).StoreFloat3(out header.Scale);
+			(bounds.Size / Vec3.Replicate(COMPONENT_MASK)).StoreFloat3(out header.Scale);
 		}
 
 		// using VertexMap = Array<uint32>;

@@ -24,7 +24,7 @@ public class PhysicsDeterminismTests
 	private static void GetBodyProperties(ref PhysicsTestContext context, in BodyID bodyID, out BodyProperties properties)
 	{
 		properties = default;
-		using var @lock = new BodyLockRead(context.GetSystem().GetBodyLockInterface(), bodyID);
+		using var @lock = new BodyLockRead(context.System.BodyLockInterface, bodyID);
 		if (@lock.SucceededAndIsInBroadPhase())
 		{
 			Body body = @lock.GetBody();
@@ -33,7 +33,7 @@ public class PhysicsDeterminismTests
 			properties.Rotation = body.GetRotation();
 			properties.LinearVelocity = body.GetLinearVelocity();
 			properties.AngularVelocity = body.GetAngularVelocity();
-			properties.Bounds = body.GetWorldSpaceBounds();
+			properties.Bounds = body.WorldSpaceBounds;
 		}
 		else
 		{
@@ -46,10 +46,10 @@ public class PhysicsDeterminismTests
 	/// </summary>
 	private static void CompareSimulations(ref PhysicsTestContext context1, ref PhysicsTestContext context2, float totalTime)
 	{
-		CHECK(context1.GetDeltaTime() == context2.GetDeltaTime());
+		CHECK(context1.DeltaTime == context2.DeltaTime);
 
 		// Step until we've stepped for inTotalTime
-		for (float t = 0; t <= totalTime; t += context1.GetDeltaTime())
+		for (float t = 0; t <= totalTime; t += context1.DeltaTime)
 		{
 			// Step the simulation
 			context1.SimulateSingleStep();
@@ -57,8 +57,8 @@ public class PhysicsDeterminismTests
 
 			// Get all bodies
 			BodyIDVector bodies1 = new(), bodies2 = new();
-			context1.GetSystem().GetBodies(ref bodies1);
-			context2.GetSystem().GetBodies(ref bodies2);
+			context1.System.GetBodies(ref bodies1);
+			context2.System.GetBodies(ref bodies2);
 			CHECK(bodies1.Count == bodies2.Count);
 
 			// Loop over all bodies
@@ -179,7 +179,7 @@ public class PhysicsDeterminismTests
 					st.TwistMinAngle = DegreesToRadians(-15.0f);
 					st.TwistMaxAngle = DegreesToRadians(15.0f);
 					Constraint constraint = st.Create(prevBody, body);
-					context.GetSystem().AddConstraint(constraint);
+					context.System.AddConstraint(constraint);
 				}
 
 				prevBody = body;

@@ -57,7 +57,7 @@ public struct Color
 	/// <summary>
 	/// Convert to uint32
 	/// </summary>
-	public readonly uint GetUInt32() => U32;
+	public readonly uint UInt32 => U32;
 
 	/// <summary>
 	/// Element access, 0 = red, 1 = green, 2 = blue, 3 = alpha
@@ -89,7 +89,7 @@ public struct Color
 	/// <summary>
 	/// Get grayscale intensity of color
 	/// </summary>
-	public readonly byte GetIntensity() => (byte)(((uint)r * 54 + (uint)g * 183 + (uint)b * 19) >> 8);
+	public readonly byte Intensity => (byte)(((uint)r * 54 + (uint)g * 183 + (uint)b * 19) >> 8);
 
 	/// <summary>
 	/// Get a visually distinct color

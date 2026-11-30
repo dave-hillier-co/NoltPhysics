@@ -33,7 +33,7 @@ public sealed class ScaledShapeSettings : DecoratedShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new ScaledShape(this, ref CachedResult);
 		}
@@ -58,7 +58,7 @@ public sealed class ScaledShape : DecoratedShape
 	{
 		_scale = settings.Scale;
 
-		if (result.HasError())
+		if (result.HasError)
 			return;
 
 		if (ScaleHelpers.IsZeroScale(settings.Scale))
@@ -82,7 +82,7 @@ public sealed class ScaledShape : DecoratedShape
 	/// <summary>
 	/// Get the scale
 	/// </summary>
-	public Vec3 GetScale() => _scale;
+	public Vec3 Scale => _scale;
 
 	// See Shape::GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => _scale * InnerShape.GetCenterOfMass();
@@ -178,7 +178,7 @@ public sealed class ScaledShape : DecoratedShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		Vec3 invScale = _scale.Reciprocal();
@@ -193,7 +193,7 @@ public sealed class ScaledShape : DecoratedShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		Vec3 invScale = _scale.Reciprocal();
@@ -207,7 +207,7 @@ public sealed class ScaledShape : DecoratedShape
 	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		InnerShape.CollectTransformedShapes(box, positionCOM, rotation, scale * _scale, subShapeIDCreator, collector, shapeFilter);
@@ -273,32 +273,32 @@ public sealed class ScaledShape : DecoratedShape
 	// Helper functions called by CollisionDispatch
 	private static void CollideScaledVsShape(Shape inShape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Scaled);
+		JPH.Assert(inShape1.SubType == ShapeSubType.Scaled);
 		ScaledShape shape1 = JPH.StaticCast<ScaledShape>(inShape1);
 
-		CollisionDispatch.CollideShapeVsShape(shape1.GetInnerShape(), shape2, scale1 * shape1.GetScale(), scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1.GetInnerShape(), shape2, scale1 * shape1.Scale, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	private static void CollideShapeVsScaled(Shape shape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == ShapeSubType.Scaled);
+		JPH.Assert(inShape2.SubType == ShapeSubType.Scaled);
 		ScaledShape shape2 = JPH.StaticCast<ScaledShape>(inShape2);
 
-		CollisionDispatch.CollideShapeVsShape(shape1, shape2.GetInnerShape(), scale1, scale2 * shape2.GetScale(), centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.CollideShapeVsShape(shape1, shape2.GetInnerShape(), scale1, scale2 * shape2.Scale, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	private static void CastScaledVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.Scaled);
+		JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.Scaled);
 		ScaledShape shape = JPH.StaticCast<ScaledShape>(shapeCast.Shape);
 
-		ShapeCast scaledCast = new(shape.GetInnerShape(), shapeCast.Scale * shape.GetScale(), shapeCast.CenterOfMassStart, shapeCast.Direction);
+		ShapeCast scaledCast = new(shape.GetInnerShape(), shapeCast.Scale * shape.Scale, shapeCast.CenterOfMassStart, shapeCast.Direction);
 		CollisionDispatch.CastShapeVsShapeLocalSpace(scaledCast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	private static void CastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.Scaled);
+		JPH.Assert(inShape.SubType == ShapeSubType.Scaled);
 		ScaledShape shape = JPH.StaticCast<ScaledShape>(inShape);
 
 		CollisionDispatch.CastShapeVsShapeLocalSpace(shapeCast, shapeCastSettings, shape.InnerShape, scale * shape._scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);

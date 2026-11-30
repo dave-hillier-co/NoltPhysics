@@ -120,7 +120,7 @@ public struct SoftBodyCreationSettings
 
 		// Read shared settings
 		Result<SoftBodySharedSettings> settingsResult = SoftBodySharedSettings.RestoreWithMaterials(stream, sharedSettingsMap, materialMap);
-		if (settingsResult.HasError())
+		if (settingsResult.HasError)
 		{
 			result.SetError(settingsResult.GetError());
 			return result;
@@ -129,7 +129,7 @@ public struct SoftBodyCreationSettings
 
 		// Read group filter
 		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);
-		if (gfresult.HasError())
+		if (gfresult.HasError)
 		{
 			result.SetError(gfresult.GetError());
 			return result;

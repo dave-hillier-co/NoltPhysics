@@ -58,7 +58,7 @@ public class LargeMeshScene : PerformanceTestScene
 			long clockEnd = System.Diagnostics.Stopwatch.GetTimestamp();
 			TimeSpan duration = System.Diagnostics.Stopwatch.GetElapsedTime(clockStart, clockEnd);
 
-			if (result.HasError())
+			if (result.HasError)
 			{
 				// Break when we get an error
 				Trace($"Mesh creation failed with error: {result.GetError()}");

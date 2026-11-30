@@ -5,10 +5,10 @@ namespace Nolt.Tests;
 public class DefaultMemberStateTests
 {
 	[Fact]
-	public void ShapeFilterStartsWithInvalidBody() => Xunit.Assert.True(new ShapeFilter().BodyID2.IsInvalid());
+	public void ShapeFilterStartsWithInvalidBody() => Xunit.Assert.True(new ShapeFilter().BodyID2.IsInvalid);
 
 	[Fact]
-	public void CollidePointResultStartsWithInvalidBody() => Xunit.Assert.True(new CollidePointResult().BodyID.IsInvalid());
+	public void CollidePointResultStartsWithInvalidBody() => Xunit.Assert.True(new CollidePointResult().BodyID.IsInvalid);
 
 	[Fact]
 	public void AABoxCastStartsWithEmptyBox() => Xunit.Assert.False(new AABoxCast().Box.IsValid());
@@ -18,11 +18,11 @@ public class DefaultMemberStateTests
 	{
 		Body body = Body.FixedToWorld;
 		SimShapeFilterWrapper wrapper = new(null, body);
-		wrapper.GetFilter().BodyID2 = new BodyID(5);
+		wrapper.Filter.BodyID2 = new BodyID(5);
 		wrapper.ClearReferences();
 
 		wrapper.Reinitialize(null, body);
-		Xunit.Assert.True(wrapper.GetFilter().BodyID2.IsInvalid());
-		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(wrapper.GetFilter());
+		Xunit.Assert.True(wrapper.Filter.BodyID2.IsInvalid);
+		Xunit.Assert.IsNotType<SimShapeFilterWrapper>(wrapper.Filter);
 	}
 }

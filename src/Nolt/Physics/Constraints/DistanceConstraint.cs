@@ -136,9 +136,9 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -150,7 +150,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 	public override bool SolveVelocityConstraint(float deltaTime)
 	{
-		if (_axisConstraint.IsActive())
+		if (_axisConstraint.IsActive)
 			return _axisConstraint.SolveVelocityConstraint(Body1, Body2, _worldSpaceNormal, _minLambda, _maxLambda);
 		else
 			return false;
@@ -255,22 +255,22 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		_maxDistance = maxDistance;
 	}
 
-	public float GetMinDistance() => _minDistance;
+	public float MinDistance => _minDistance;
 
-	public float GetMaxDistance() => _maxDistance;
+	public float MaxDistance => _maxDistance;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
 	// const SpringSettings & GetLimitsSpringSettings() const { return mLimitsSpringSettings; }
-	public ref SpringSettings GetLimitsSpringSettings() => ref _limitsSpringSettings;
+	public ref SpringSettings LimitsSpringSettings => ref _limitsSpringSettings;
 
 	public void SetLimitsSpringSettings(in SpringSettings limitsSpringSettings) => _limitsSpringSettings = limitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambdaPosition() => _axisConstraint.GetTotalLambda();
+	public float GetTotalLambdaPosition() => _axisConstraint.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(float deltaTime)

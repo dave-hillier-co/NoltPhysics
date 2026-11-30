@@ -29,7 +29,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Check if the settings are valid
 	/// </summary>
-	public bool IsValid() => TopRadius > 0.0f && BottomRadius > 0.0f && HalfHeightOfTaperedCylinder >= 0.0f;
+	public bool IsValid => TopRadius > 0.0f && BottomRadius > 0.0f && HalfHeightOfTaperedCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this tapered capsule make this shape a sphere
@@ -42,10 +42,10 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape? shape = null;
-			if (IsValid() && IsSphere())
+			if (IsValid && IsSphere())
 			{
 				// Determine sphere center and radius
 				float radius, center;
@@ -160,17 +160,17 @@ public class TaperedCapsuleShape : ConvexShape
 	/// <summary>
 	/// Get top radius of the tapered capsule
 	/// </summary>
-	public float GetTopRadius() => _topRadius;
+	public float TopRadius => _topRadius;
 
 	/// <summary>
 	/// Get bottom radius of the tapered capsule
 	/// </summary>
-	public float GetBottomRadius() => _bottomRadius;
+	public float BottomRadius => _bottomRadius;
 
 	/// <summary>
 	/// Get half height between the top and bottom sphere center
 	/// </summary>
-	public float GetHalfHeight() => 0.5f * (_topCenter - _bottomCenter);
+	public float HalfHeight => 0.5f * (_topCenter - _bottomCenter);
 
 	// See Shape::GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => _centerOfMass;
@@ -209,14 +209,14 @@ public class TaperedCapsuleShape : ConvexShape
 		AABox box = GetInertiaApproximation();
 
 		MassProperties p = new();
-		p.SetMassAndInertiaOfSolidBox(box.GetSize(), GetDensity());
+		p.SetMassAndInertiaOfSolidBox(box.Size, Density);
 		return p;
 	}
 
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		// See: TaperedCapsuleShape.gliffy
 		// We need to calculate ty and by in order to see if the position is on the top or bottom sphere
@@ -241,7 +241,7 @@ public class TaperedCapsuleShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
 
 		// Check zero vector
@@ -328,9 +328,9 @@ public class TaperedCapsuleShape : ConvexShape
 		float scaledBottomRadius = scaleXz * _bottomRadius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
-				Vec3 localPos = scaleYFlip * (inverseTransform * v.GetPosition());
+				Vec3 localPos = scaleYFlip * (inverseTransform * v.Position);
 
 				Vec3 position, normal;
 
@@ -399,7 +399,7 @@ public class TaperedCapsuleShape : ConvexShape
 
 		float lodScaleSq = Square(_topRadius < _bottomRadius ? _bottomRadius : _topRadius);
 
-		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
+		Color color = useMaterialColors ? Material.GetDebugColor() : inColor;
 
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 

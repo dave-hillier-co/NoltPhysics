@@ -28,12 +28,12 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Check if this is a valid capsule shape
 	/// </summary>
-	public bool IsValid() => Radius > 0.0f && HalfHeightOfCylinder >= 0.0f;
+	public bool IsValid => Radius > 0.0f && HalfHeightOfCylinder >= 0.0f;
 
 	/// <summary>
 	/// Checks if the settings of this capsule make this shape a sphere
 	/// </summary>
-	public bool IsSphere() => HalfHeightOfCylinder == 0.0f;
+	public bool IsSphere => HalfHeightOfCylinder == 0.0f;
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
@@ -41,10 +41,10 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = null;
-			if (IsValid() && IsSphere())
+			if (IsValid && IsSphere)
 			{
 				// If the capsule has no height, use a sphere instead
 				shape = new SphereShape(Radius, Material);
@@ -132,12 +132,12 @@ public sealed class CapsuleShape : ConvexShape
 	/// <summary>
 	/// Radius of the cylinder
 	/// </summary>
-	public float GetRadius() => _radius;
+	public float Radius => _radius;
 
 	/// <summary>
 	/// Get half of the height of the cylinder
 	/// </summary>
-	public float GetHalfHeightOfCylinder() => _halfHeightOfCylinder;
+	public float HalfHeightOfCylinder => _halfHeightOfCylinder;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -169,7 +169,7 @@ public sealed class CapsuleShape : ConvexShape
 	{
 		MassProperties p = new();
 
-		float density = GetDensity();
+		float density = Density;
 
 		// Calculate inertia and mass according to:
 		// https://www.gamedev.net/resources/_/technical/math-and-physics/capsule-inertia-tensor-r3856
@@ -201,7 +201,7 @@ public sealed class CapsuleShape : ConvexShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		if (localSurfacePosition.GetY() > _halfHeightOfCylinder)
 			return (localSurfacePosition - new Vec3(0, _halfHeightOfCylinder, 0)).Normalized();
@@ -214,7 +214,7 @@ public sealed class CapsuleShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 inDirection, Vec3 inScale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		JPH.Assert(IsValidScale(inScale));
 
 		// Get direction in horizontal plane
@@ -281,7 +281,7 @@ public sealed class CapsuleShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
-		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
+		renderer.DrawCapsule(centerOfMassTransform * Mat44.Scale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? Material.GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -294,7 +294,7 @@ public sealed class CapsuleShape : ConvexShape
 		if (fraction < hit.Fraction)
 		{
 			hit.Fraction = fraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 		return false;
@@ -306,7 +306,7 @@ public sealed class CapsuleShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		float radiusSq = Square(_radius);
@@ -324,7 +324,7 @@ public sealed class CapsuleShape : ConvexShape
 		bool inCylinder = deltaY <= 0.0f && xzSq <= radiusSq;
 
 		if (inSphere || inCylinder)
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -340,10 +340,10 @@ public sealed class CapsuleShape : ConvexShape
 		float radius = scale * _radius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				// Calculate penetration
-				Vec3 localPos = inverseTransform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.Position;
 				if (MathF.Abs(localPos.GetY()) <= halfHeightOfCylinder)
 				{
 					// Near cylinder
@@ -389,7 +389,7 @@ public sealed class CapsuleShape : ConvexShape
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
 
-		ioContext.Data = new GetTrianglesContextMultiVertexList(false, GetMaterial());
+		ioContext.Data = new GetTrianglesContextMultiVertexList(false, Material);
 		ref GetTrianglesContextMultiVertexList context = ref Unsafe.Unbox<GetTrianglesContextMultiVertexList>(ioContext.Data);
 
 		Mat44 worldMatrix = Mat44.RotationTranslation(rotation, positionCOM) * Mat44.Scale(scale);
@@ -475,7 +475,7 @@ public sealed class CapsuleShape : ConvexShape
 		public override float GetConvexRadius() => _convexRadius;
 
 		// Port: not in the source, for CapsuleNoConvexSupport
-		internal Vec3 GetHalfHeightOfCylinder() => _halfHeightOfCylinder;
+		internal Vec3 HalfHeightOfCylinder => _halfHeightOfCylinder;
 
 		private Vec3 _halfHeightOfCylinder;
 		private float _convexRadius;

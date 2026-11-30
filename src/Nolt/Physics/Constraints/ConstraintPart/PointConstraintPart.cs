@@ -53,13 +53,13 @@ public struct PointConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
 				MotionProperties mp1 = body1.GetMotionProperties();
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * lambda);
 				mp1.SubAngularVelocityStep(_invI1_R1X * lambda);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
 				MotionProperties mp2 = body2.GetMotionProperties();
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * lambda);
@@ -90,7 +90,7 @@ public struct PointConstraintPart
 		// Using: I^-1 = R * Ibody^-1 * R^T
 		float summedInvMass;
 		Mat44 invEffectiveMass;
-		if (body1.IsDynamic())
+		if (body1.IsDynamic)
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
 			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
@@ -110,7 +110,7 @@ public struct PointConstraintPart
 			invEffectiveMass = Mat44.Zero();
 		}
 
-		if (body2.IsDynamic())
+		if (body2.IsDynamic)
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
 			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
@@ -145,8 +145,7 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => _effectiveMass[3, 3] != 0.0f;
+	public readonly bool IsActive { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _effectiveMass[3, 3] != 0.0f; }
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -210,12 +209,12 @@ public struct PointConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
 				body1.SubPositionStep(body1.GetMotionProperties().GetInverseMass() * lambda);
 				body1.SubRotationStepInlined(_invI1_R1X * lambda);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
 				body2.AddPositionStep(body2.GetMotionProperties().GetInverseMass() * lambda);
 				body2.AddRotationStepInlined(_invI2_R2X * lambda);
@@ -230,7 +229,7 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda() => _totalLambda;
+	public readonly Vec3 TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part

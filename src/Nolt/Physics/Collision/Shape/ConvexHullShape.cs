@@ -29,7 +29,7 @@ public sealed class ConvexHullShapeSettings : ConvexShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new ConvexHullShape(this, ref CachedResult);
 		}
@@ -93,7 +93,7 @@ public sealed class ConvexHullShape : ConvexShape
 			outResult.SetError(error);
 			return;
 		}
-		List<ConvexHullBuilder.Face> builderFaces = builder.GetFaces();
+		List<ConvexHullBuilder.Face> builderFaces = builder.Faces;
 
 		// Check the consistency of the resulting hull if we fully built it
 		if (result == ConvexHullBuilder.EResult.Success)
@@ -422,7 +422,7 @@ public sealed class ConvexHullShape : ConvexShape
 	{
 		MassProperties p = new();
 
-		float density = GetDensity();
+		float density = Density;
 
 		// Calculate mass
 		p.Mass = density * _volume;
@@ -437,7 +437,7 @@ public sealed class ConvexHullShape : ConvexShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		ref readonly Plane firstPlane = ref CollectionsMarshal.AsSpan(_planes)[0];
 		Vec3 bestNormal = firstPlane.GetNormal();
@@ -462,7 +462,7 @@ public sealed class ConvexHullShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		// Find the vertex that is closest, the face must contain that vertex
 		// Port: the source indexes raw pointers; these are refs to the first element of each list's backing array (ListData<T>.DataRef: unchecked, no List<T> concurrency checks, no span bounds checks)
@@ -564,7 +564,7 @@ public sealed class ConvexHullShape : ConvexShape
 			{
 				// Create support function
 				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(_convexRadius);
-				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.Points;
 				JPH.Assert(_points.Count <= MaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Port: spans over the lists, no List<T> indexer checks in the loop
@@ -621,7 +621,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 				// Create new support function
 				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(convexRadius);
-				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.Points;
 				JPH.Assert(_points.Count <= MaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Precalculate inverse scale
@@ -730,7 +730,7 @@ public sealed class ConvexHullShape : ConvexShape
 		else
 		{
 			// Calculate submerged volume
-			int referencePointIdx = submergedVolCalc.GetReferencePointIdx();
+			int referencePointIdx = submergedVolCalc.ReferencePointIdx;
 			foreach (Face f in _faces)
 			{
 				int firstVtx = f.FirstVertex;
@@ -815,7 +815,7 @@ public sealed class ConvexHullShape : ConvexShape
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
 
 		// Draw the geometry
-		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
+		Color color = useMaterialColors ? Material.GetDebugColor() : inColor;
 		RMat44 transform = centerOfMassTransform.PreScaled(scale);
 		renderer.DrawGeometry(transform, color, _geometry, cullMode, DebugRenderer.CastShadow.On, drawMode);
 
@@ -846,7 +846,7 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			ref readonly Point point = ref CollectionsMarshal.AsSpan(_points)[p];
 			RVec3 position = transform * point.Position;
-			RVec3 shrunkPoint = support != null ? transform * support.GetPoints()[p] : position;
+			RVec3 shrunkPoint = support != null ? transform * support.Points[p] : position;
 
 			// Draw difference between shrunk position and position
 			renderer.DrawLine(position, shrunkPoint, Color.Green);
@@ -872,7 +872,7 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// Better hit than the current hit
 			hit.Fraction = minFraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 		return false;
@@ -883,7 +883,7 @@ public sealed class ConvexHullShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Determine if ray hits the shape
@@ -894,7 +894,7 @@ public sealed class ConvexHullShape : ConvexShape
 			// Better hit than the current hit
 			RayCastResult hit = new();
 			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 
 			// Check front side hit
 			if (rayCastSettings.TreatConvexAsSolid || minFraction > 0.0f)
@@ -919,7 +919,7 @@ public sealed class ConvexHullShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Check if point is behind all planes
@@ -928,7 +928,7 @@ public sealed class ConvexHullShape : ConvexShape
 				return;
 
 		// Point is inside
-		collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+		collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -941,9 +941,9 @@ public sealed class ConvexHullShape : ConvexShape
 		float scaleFlip = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
-				Vec3 localPos = inverseTransform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.Position;
 
 				// Find most facing plane
 				float maxDistance = -FLT_MAX;
@@ -1117,7 +1117,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// Store materials
 		if (!materials.IsEmpty)
 		{
-			PhysicsMaterial material = GetMaterial();
+			PhysicsMaterial material = Material;
 			for (int m = 0, mEnd = totalNumTriangles; m < mEnd; ++m)
 				materials[m] = material;
 		}
@@ -1166,13 +1166,13 @@ public sealed class ConvexHullShape : ConvexShape
 	public override float GetVolume() => _volume;
 
 	/// <summary>Get the convex radius of this convex hull</summary>
-	public float GetConvexRadius() => _convexRadius;
+	public float ConvexRadius => _convexRadius;
 
 	/// <summary>Get the planes of this convex hull</summary>
-	public List<Plane> GetPlanes() => _planes;
+	public List<Plane> Planes => _planes;
 
 	/// <summary>Get the number of vertices in this convex hull</summary>
-	public uint GetNumPoints() => (uint)_points.Count;
+	public uint NumPoints => (uint)_points.Count;
 
 	/// <summary>Get a vertex of this convex hull relative to the center of mass</summary>
 	public Vec3 GetPoint(uint index) => _points[(int)index].Position;
@@ -1405,7 +1405,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 		// using PointsArray = StaticArray<Vec3, cMaxPointsInHull>;
 
-		public ref StaticArray<Vec3, Storage_256<Vec3>> GetPoints() => ref _points;
+		public ref StaticArray<Vec3, Storage_256<Vec3>> Points => ref _points;
 
 		// const PointsArray &		GetPoints() const
 		// {

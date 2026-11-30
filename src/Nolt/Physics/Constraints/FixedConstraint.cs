@@ -105,8 +105,8 @@ public sealed class FixedConstraint : TwoBodyConstraint
 				else
 				{
 					// Otherwise use weighted anchor point towards the lightest body
-					Real invM1 = (Real)body1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
-					Real invM2 = (Real)body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real invM1 = (Real)body1.MotionPropertiesUnchecked.InverseMassUnchecked;
+					Real invM2 = (Real)body2.MotionPropertiesUnchecked.InverseMassUnchecked;
 					Real totalInvMass = invM1 + invM2;
 					if (totalInvMass != (Real)0.0)
 						anchor = (invM1 * body1.GetCenterOfMassPosition() + invM2 * body2.GetCenterOfMassPosition()) / (invM1 + invM2);
@@ -142,9 +142,9 @@ public sealed class FixedConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -246,8 +246,8 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
-	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.TotalLambda;
+	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.TotalLambda;
 
 	// CONFIGURATION PROPERTIES FOLLOW
 

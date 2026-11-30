@@ -23,14 +23,14 @@ public class MutableCompoundShapeTests
 			return collector.Hits.Count != 0 ? shape.GetSubShape(shape.GetSubShapeIndexFromID(collector.Hits[0].SubShapeID2, out remainder)).Shape : null;
 		};
 
-		CHECK(shape.GetNumSubShapes() == 1);
+		CHECK(shape.NumSubShapes == 1);
 		CHECK(shape.GetSubShape(0).Shape == sphere1);
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
 		CHECK(checkShapeHit(Vec3.Zero()) == sphere1);
 
 		Shape sphere2 = new SphereShape(2.0f);
 		shape.AddShape(new Vec3(10, 0, 0), Quat.Identity(), sphere2, 0, 0); // Insert at the start
-		CHECK(shape.GetNumSubShapes() == 2);
+		CHECK(shape.NumSubShapes == 2);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere1);
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(-1, -2, -2), new Vec3(12, 2, 2)));
@@ -39,7 +39,7 @@ public class MutableCompoundShapeTests
 
 		Shape sphere3 = new SphereShape(3.0f);
 		shape.AddShape(new Vec3(20, 0, 0), Quat.Identity(), sphere3, 0, 2); // Insert at the end
-		CHECK(shape.GetNumSubShapes() == 3);
+		CHECK(shape.NumSubShapes == 3);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere1);
 		CHECK(shape.GetSubShape(2).Shape == sphere3);
@@ -49,7 +49,7 @@ public class MutableCompoundShapeTests
 		CHECK(checkShapeHit(new Vec3(20, 0, 0)) == sphere3);
 
 		shape.RemoveShape(1);
-		CHECK(shape.GetNumSubShapes() == 2);
+		CHECK(shape.NumSubShapes == 2);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere3);
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(8, -3, -3), new Vec3(23, 3, 3)));
@@ -59,7 +59,7 @@ public class MutableCompoundShapeTests
 
 		Shape sphere4 = new SphereShape(4.0f);
 		shape.AddShape(new Vec3(0, 0, 0), Quat.Identity(), sphere4, 0); // Insert at the end
-		CHECK(shape.GetNumSubShapes() == 3);
+		CHECK(shape.NumSubShapes == 3);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere3);
 		CHECK(shape.GetSubShape(2).Shape == sphere4);
@@ -70,7 +70,7 @@ public class MutableCompoundShapeTests
 
 		Shape sphere5 = new SphereShape(1.0f);
 		shape.AddShape(new Vec3(15, 0, 0), Quat.Identity(), sphere5, 0, 1); // Insert in the middle
-		CHECK(shape.GetNumSubShapes() == 4);
+		CHECK(shape.NumSubShapes == 4);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere5);
 		CHECK(shape.GetSubShape(2).Shape == sphere3);
@@ -82,7 +82,7 @@ public class MutableCompoundShapeTests
 		CHECK(checkShapeHit(new Vec3(20, 0, 0)) == sphere3);
 
 		shape.RemoveShape(3);
-		CHECK(shape.GetNumSubShapes() == 3);
+		CHECK(shape.NumSubShapes == 3);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere5);
 		CHECK(shape.GetSubShape(2).Shape == sphere3);
@@ -93,7 +93,7 @@ public class MutableCompoundShapeTests
 		CHECK(checkShapeHit(new Vec3(20, 0, 0)) == sphere3);
 
 		shape.RemoveShape(1);
-		CHECK(shape.GetNumSubShapes() == 2);
+		CHECK(shape.NumSubShapes == 2);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetSubShape(1).Shape == sphere3);
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(8, -3, -3), new Vec3(23, 3, 3)));
@@ -103,7 +103,7 @@ public class MutableCompoundShapeTests
 		CHECK(checkShapeHit(new Vec3(20, 0, 0)) == sphere3);
 
 		shape.RemoveShape(1);
-		CHECK(shape.GetNumSubShapes() == 1);
+		CHECK(shape.NumSubShapes == 1);
 		CHECK(shape.GetSubShape(0).Shape == sphere2);
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(8, -2, -2), new Vec3(12, 2, 2)));
 		CHECK(checkShapeHit(Vec3.Zero()) == null);
@@ -112,7 +112,7 @@ public class MutableCompoundShapeTests
 		CHECK(checkShapeHit(new Vec3(20, 0, 0)) == null);
 
 		shape.RemoveShape(0);
-		CHECK(shape.GetNumSubShapes() == 0);
+		CHECK(shape.NumSubShapes == 0);
 		CHECK(shape.GetLocalBounds() == new AABox(Vec3.Zero(), Vec3.Zero()));
 		CHECK(checkShapeHit(Vec3.Zero()) == null);
 		CHECK(checkShapeHit(new Vec3(10, 0, 0)) == null);
@@ -184,13 +184,13 @@ public class MutableCompoundShapeTests
 
 		// Simulate with empty shape
 		c.Simulate(1.0f);
-		RVec3 expectedPos = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), c.GetSystem().GetGravity(), 1.0f);
+		RVec3 expectedPos = c.PredictPosition(RVec3.Zero(), Vec3.Zero(), c.System.Gravity, 1.0f);
 		CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(bodyId), expectedPos);
 
 		// Check that we can't hit the shape
 		Shape boxShape = new BoxShape(Vec3.Replicate(10000));
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(boxShape, Vec3.One(), RMat44.Identity(), new CollideShapeSettings(), RVec3.Zero(), collector);
+		c.System.GetNarrowPhaseQuery().CollideShape(boxShape, Vec3.One(), RMat44.Identity(), new CollideShapeSettings(), RVec3.Zero(), collector);
 		CHECK(collector.Hits.Count == 0);
 
 		// Add a box to the compound shape
@@ -199,7 +199,7 @@ public class MutableCompoundShapeTests
 		c.GetBodyInterface().NotifyShapeChanged(bodyId, com, false, Activation.DontActivate);
 
 		// Check that we can now hit the shape
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(boxShape, Vec3.One(), RMat44.Identity(), new CollideShapeSettings(), RVec3.Zero(), collector);
+		c.System.GetNarrowPhaseQuery().CollideShape(boxShape, Vec3.One(), RMat44.Identity(), new CollideShapeSettings(), RVec3.Zero(), collector);
 		CHECK(collector.Hits.Count == 1);
 		CHECK(collector.Hits[0].BodyID2 == bodyId);
 	}

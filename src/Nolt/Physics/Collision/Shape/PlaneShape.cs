@@ -29,7 +29,7 @@ public sealed class PlaneShapeSettings : ShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new PlaneShape(this, ref CachedResult);
 		}
@@ -107,7 +107,7 @@ public sealed class PlaneShape : Shape
 	/// <summary>
 	/// Get the half-extent of the bounding box of the plane
 	/// </summary>
-	public float GetHalfExtent() => _halfExtent;
+	public float HalfExtent => _halfExtent;
 
 	// See Shape::MustBeStatic
 	public override bool MustBeStatic() => true;
@@ -129,14 +129,14 @@ public sealed class PlaneShape : Shape
 	// See Shape::GetMaterial
 	public override PhysicsMaterial? GetMaterial(in SubShapeID subShapeID)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
-		return GetMaterial();
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
+		return Material;
 	}
 
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		return _plane.GetNormal();
 	}
 
@@ -207,7 +207,7 @@ public sealed class PlaneShape : Shape
 		if (distance <= 0.0f)
 		{
 			hit.Fraction = 0.0f;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 
@@ -221,7 +221,7 @@ public sealed class PlaneShape : Shape
 		if (fraction >= 0.0f && fraction < hit.Fraction)
 		{
 			hit.Fraction = fraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 
@@ -232,7 +232,7 @@ public sealed class PlaneShape : Shape
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Inside solid half space?
@@ -245,7 +245,7 @@ public sealed class PlaneShape : Shape
 			RayCastResult hit = new();
 			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
 			hit.Fraction = 0.0f;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			collector.AddHit(hit);
 		}
 
@@ -260,7 +260,7 @@ public sealed class PlaneShape : Shape
 				RayCastResult hit = new();
 				hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
 				hit.Fraction = fraction;
-				hit.SubShapeID2 = subShapeIDCreator.GetID();
+				hit.SubShapeID2 = subShapeIDCreator.ID;
 				collector.AddHit(hit);
 			}
 		}
@@ -271,12 +271,12 @@ public sealed class PlaneShape : Shape
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Check if the point is inside the plane
 		if (_plane.SignedDistance(point) < 0.0f)
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -286,10 +286,10 @@ public sealed class PlaneShape : Shape
 		Plane plane = _plane.Scaled(scale).GetTransformed(centerOfMassTransform);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				// Calculate penetration
-				float penetration = -plane.SignedDistance(v.GetPosition());
+				float penetration = -plane.SignedDistance(v.Position);
 				if (v.UpdatePenetration(penetration))
 					v.SetCollision(plane, collidingShapeIndex);
 			}
@@ -399,7 +399,7 @@ public sealed class PlaneShape : Shape
 	/// </summary>
 	public void SetMaterial(PhysicsMaterial? material) => _material = material;
 
-	public PhysicsMaterial? GetMaterial() => _material ?? PhysicsMaterialRefC.Default;
+	public PhysicsMaterial? Material => _material ?? PhysicsMaterialRefC.Default;
 
 	// Register shape functions with the registry
 	public static unsafe void Register()
@@ -487,8 +487,8 @@ public sealed class PlaneShape : Shape
 	private static void CollideConvexVsPlane(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == ShapeType.Plane);
+		JPH.Assert(inShape1.Type == ShapeType.Convex);
+		JPH.Assert(inShape2.Type == ShapeType.Plane);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		PlaneShape shape2 = JPH.StaticCast<PlaneShape>(inShape2);
 
@@ -514,7 +514,7 @@ public sealed class PlaneShape : Shape
 			Vec3 penetrationAxisWorld = centerOfMassTransform1.Multiply3x3(-normal);
 
 			// Create collision result
-			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.ID, subShapeIDCreator2.ID, TransformedShape.GetBodyID(collector.GetContext()));
 
 			// Gather faces
 			if (collideShapeSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
@@ -536,8 +536,8 @@ public sealed class PlaneShape : Shape
 	private static void CastConvexVsPlane(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Get the shapes
-		JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
-		JPH.Assert(shape.GetType() == ShapeType.Plane);
+		JPH.Assert(shapeCast.Shape.Type == ShapeType.Convex);
+		JPH.Assert(shape.Type == ShapeType.Plane);
 		ConvexShape convexShape = JPH.StaticCast<ConvexShape>(shapeCast.Shape);
 		PlaneShape planeShape = JPH.StaticCast<PlaneShape>(shape);
 
@@ -604,7 +604,7 @@ public sealed class PlaneShape : Shape
 		// Create cast result
 		Vec3 penetrationAxisWorld = comHit.Multiply3x3(-normal);
 		bool backFacing = dot > 0.0f;
-		ShapeCastResult result = new(fraction, point1, point2, penetrationAxisWorld, backFacing, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
+		ShapeCastResult result = new(fraction, point1, point2, penetrationAxisWorld, backFacing, subShapeIDCreator1.ID, subShapeIDCreator2.ID, TransformedShape.GetBodyID(collector.GetContext()));
 
 		// Gather faces
 		if (shapeCastSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
@@ -648,7 +648,7 @@ public sealed class PlaneShape : Shape
 		PlaneGetOrthogonalBasis(normal, out perp1, out perp2);
 
 		// Base the size of the face on the bounding box of the shape, ensuring that it is large enough to cover the entire shape
-		float size = shape.GetLocalBounds().GetSize().Length();
+		float size = shape.GetLocalBounds().Size.Length();
 		perp1 *= size;
 		perp2 *= size;
 

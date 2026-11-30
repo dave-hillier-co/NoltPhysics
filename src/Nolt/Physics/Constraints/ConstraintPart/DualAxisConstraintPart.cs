@@ -63,13 +63,13 @@ public struct DualAxisConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			Vec3 impulse = n1 * lambda[0] + n2 * lambda[1];
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
 				MotionProperties mp1 = body1.GetMotionProperties();
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * impulse);
 				mp1.SubAngularVelocityStep(_invI1_R1PlusUxN1 * lambda[0] + _invI1_R1PlusUxN2 * lambda[1]);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
 				MotionProperties mp2 = body2.GetMotionProperties();
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * impulse);
@@ -111,7 +111,7 @@ public struct DualAxisConstraintPart
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1, eq 59
 		Matrix_2_2 invEffectiveMass = new();
-		if (body1.IsDynamic())
+		if (body1.IsDynamic)
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
 			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
@@ -135,7 +135,7 @@ public struct DualAxisConstraintPart
 			invEffectiveMass = Matrix_2_2.Zero();
 		}
 
-		if (body2.IsDynamic())
+		if (body2.IsDynamic)
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
 			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
@@ -229,12 +229,12 @@ public struct DualAxisConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			Vec3 impulse = n1 * lambda[0] + n2 * lambda[1];
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
 				body1.SubPositionStep(body1.GetMotionProperties().GetInverseMass() * impulse);
 				body1.SubRotationStepInlined(_invI1_R1PlusUxN1 * lambda[0] + _invI1_R1PlusUxN2 * lambda[1]);
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
 				body2.AddPositionStep(body2.GetMotionProperties().GetInverseMass() * impulse);
 				body2.AddRotationStepInlined(_invI2_R2xN1 * lambda[0] + _invI2_R2xN2 * lambda[1]);
@@ -250,8 +250,7 @@ public struct DualAxisConstraintPart
 	public void SetTotalLambda(in Vector_2 lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vector_2 GetTotalLambda() => _totalLambda;
+	public readonly Vector_2 TotalLambda { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _totalLambda; }
 
 	/// Save state of this constraint part
 	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);

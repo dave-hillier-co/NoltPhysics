@@ -13,26 +13,26 @@ public class TaperedCylinderShapeTests
 			// Regular tapered cylinder
 			TaperedCylinderShapeSettings taperedSettings = new(2.0f, 1.0f, 3.0f, 0.01f);
 			Result<Shape> result = taperedSettings.Create();
-			CHECK(result.IsValid());
+			CHECK(result.IsValid);
 			Shape shape = result.Get();
-			CHECK(shape.GetSubType() == ShapeSubType.TaperedCylinder);
+			CHECK(shape.SubType == ShapeSubType.TaperedCylinder);
 			TaperedCylinderShape tapered = (TaperedCylinderShape)shape;
-			CHECK(tapered.GetTopRadius() == 1.0f);
-			CHECK(tapered.GetBottomRadius() == 3.0f);
-			CHECK(tapered.GetHalfHeight() == 2.0f);
-			CHECK(tapered.GetConvexRadius() == 0.01f);
+			CHECK(tapered.TopRadius == 1.0f);
+			CHECK(tapered.BottomRadius == 3.0f);
+			CHECK(tapered.HalfHeight == 2.0f);
+			CHECK(tapered.ConvexRadius == 0.01f);
 		}
 
 		{
 			// Equal radii turns into a cylinder
 			TaperedCylinderShapeSettings cylinderSettings = new(2.0f, 1.0f, 1.0f, 0.01f);
 			Result<Shape> result = cylinderSettings.Create();
-			CHECK(result.IsValid());
-			CHECK(result.Get().GetSubType() == ShapeSubType.Cylinder);
+			CHECK(result.IsValid);
+			CHECK(result.Get().SubType == ShapeSubType.Cylinder);
 			CylinderShape cylinder = (CylinderShape)result.Get();
-			CHECK(cylinder.GetRadius() == 1.0f);
-			CHECK(cylinder.GetHalfHeight() == 2.0f);
-			CHECK(cylinder.GetConvexRadius() == 0.01f);
+			CHECK(cylinder.Radius == 1.0f);
+			CHECK(cylinder.HalfHeight == 2.0f);
+			CHECK(cylinder.ConvexRadius == 0.01f);
 		}
 	}
 
@@ -53,10 +53,10 @@ public class TaperedCylinderShapeTests
 		TaperedCylinderShape cylinder2 = (TaperedCylinderShape)settings2.Create().Get();
 
 		// Check accessors
-		CHECK(cylinder1.GetTopRadius() == Radius);
-		CHECK(cylinder1.GetBottomRadius() == 0.0f);
-		CHECK(cylinder1.GetConvexRadius() == 0.0f);
-		CHECK_APPROX_EQUAL(cylinder1.GetHalfHeight(), 0.5f * Height);
+		CHECK(cylinder1.TopRadius == Radius);
+		CHECK(cylinder1.BottomRadius == 0.0f);
+		CHECK(cylinder1.ConvexRadius == 0.0f);
+		CHECK_APPROX_EQUAL(cylinder1.HalfHeight, 0.5f * Height);
 
 		MassProperties m1 = cylinder1.GetMassProperties();
 		MassProperties m2 = cylinder2.GetMassProperties();

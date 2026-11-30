@@ -52,7 +52,7 @@ public class ConvexHullBuilderTest
 			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 3);
-			CHECK(builder.GetFaces().Count == 2);
+			CHECK(builder.Faces.Count == 2);
 			CHECK(builder.ContainsFace([0, 1, 2]));
 			CHECK(builder.ContainsFace([2, 1, 0]));
 		}
@@ -67,7 +67,7 @@ public class ConvexHullBuilderTest
 			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 4);
-			CHECK(builder.GetFaces().Count == 2);
+			CHECK(builder.Faces.Count == 2);
 			CHECK(builder.ContainsFace([0, 9, 99, 90]));
 			CHECK(builder.ContainsFace([90, 99, 9, 0]));
 		}
@@ -86,7 +86,7 @@ public class ConvexHullBuilderTest
 			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 10);
-			CHECK(builder.GetFaces().Count == 2);
+			CHECK(builder.Faces.Count == 2);
 			CHECK(builder.ContainsFace([90, 91, 92, 93, 94, 95, 96, 97, 98, 99]));
 			CHECK(builder.ContainsFace([99, 98, 97, 96, 95, 94, 93, 92, 91, 90]));
 		}
@@ -108,7 +108,7 @@ public class ConvexHullBuilderTest
 			ConvexHullBuilder builder = new(positions);
 			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 8);
-			CHECK(builder.GetFaces().Count == 6);
+			CHECK(builder.Faces.Count == 6);
 			CHECK(builder.ContainsFace([0, 9, 99, 90]));
 			CHECK(builder.ContainsFace([0, 90, 990, 900]));
 			CHECK(builder.ContainsFace([900, 990, 999, 909]));

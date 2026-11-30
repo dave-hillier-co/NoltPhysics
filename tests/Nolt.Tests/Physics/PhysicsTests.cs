@@ -40,7 +40,7 @@ public class PhysicsTests
 
 		// Check that we cannot lock the invalid body ID
 		{
-			using var @lock = new BodyLockRead(c.GetSystem().GetBodyLockInterface(), new BodyID());
+			using var @lock = new BodyLockRead(c.System.BodyLockInterface, new BodyID());
 			CHECK_FALSE(@lock.Succeeded());
 			CHECK_FALSE(@lock.SucceededAndIsInBroadPhase());
 		}
@@ -49,19 +49,19 @@ public class PhysicsTests
 		{
 			// Create a box
 			Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, 0, Vec3.One());
-			body1Id = body1.GetID();
-			CHECK(body1Id.GetIndex() == 0);
-			CHECK(body1Id.GetSequenceNumber() == 1);
+			body1Id = body1.ID;
+			CHECK(body1Id.Index == 0);
+			CHECK(body1Id.SequenceNumber == 1);
 
 			// Create another box
 			Body body2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, 0, Vec3.One());
-			BodyID body2Id = body2.GetID();
-			CHECK(body2Id.GetIndex() == 1);
-			CHECK(body2Id.GetSequenceNumber() == 1);
+			BodyID body2Id = body2.ID;
+			CHECK(body2Id.Index == 1);
+			CHECK(body2Id.SequenceNumber == 1);
 
 			// Check that we can lock the first box
 			{
-				using var lock1 = new BodyLockRead(c.GetSystem().GetBodyLockInterface(), body1Id);
+				using var lock1 = new BodyLockRead(c.System.BodyLockInterface, body1Id);
 				CHECK(lock1.Succeeded());
 				CHECK(lock1.SucceededAndIsInBroadPhase());
 
@@ -70,7 +70,7 @@ public class PhysicsTests
 
 			// Check that we can lock the first box
 			{
-				using var lock1 = new BodyLockRead(c.GetSystem().GetBodyLockInterface(), body1Id);
+				using var lock1 = new BodyLockRead(c.System.BodyLockInterface, body1Id);
 				CHECK(lock1.Succeeded());
 				CHECK(lock1.SucceededAndIsInBroadPhase());
 
@@ -81,21 +81,21 @@ public class PhysicsTests
 			}
 
 			// Remove the first box
-			c.GetSystem().GetBodyInterface().RemoveBody(body1Id);
+			c.System.GetBodyInterface().RemoveBody(body1Id);
 
 			// Check that we can lock the first box
 			{
-				using var lock1 = new BodyLockWrite(c.GetSystem().GetBodyLockInterface(), body1Id);
+				using var lock1 = new BodyLockWrite(c.System.BodyLockInterface, body1Id);
 				CHECK(lock1.Succeeded());
 				CHECK_FALSE(lock1.SucceededAndIsInBroadPhase());
 			}
 
 			// Destroy the first box
-			c.GetSystem().GetBodyInterface().DestroyBody(body1Id);
+			c.System.GetBodyInterface().DestroyBody(body1Id);
 
 			// Check that we can not lock the body anymore
 			{
-				using var lock1 = new BodyLockWrite(c.GetSystem().GetBodyLockInterface(), body1Id);
+				using var lock1 = new BodyLockWrite(c.System.BodyLockInterface, body1Id);
 				CHECK_FALSE(lock1.Succeeded());
 				CHECK_FALSE(lock1.SucceededAndIsInBroadPhase());
 			}
@@ -103,20 +103,20 @@ public class PhysicsTests
 
 		// Create another box
 		Body body3 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, 0, Vec3.One());
-		BodyID body3Id = body3.GetID();
-		CHECK(body3Id.GetIndex() == 0); // Check index reused
-		CHECK(body3Id.GetSequenceNumber() == 2); // Check sequence number changed
+		BodyID body3Id = body3.ID;
+		CHECK(body3Id.Index == 0); // Check index reused
+		CHECK(body3Id.SequenceNumber == 2); // Check sequence number changed
 
 		// Check that we can lock it
 		{
-			using var lock3 = new BodyLockRead(c.GetSystem().GetBodyLockInterface(), body3Id);
+			using var lock3 = new BodyLockRead(c.System.BodyLockInterface, body3Id);
 			CHECK(lock3.Succeeded());
 			CHECK(lock3.SucceededAndIsInBroadPhase());
 		}
 
 		// Check that we can't lock the old body with the same body index anymore
 		{
-			using var lock1 = new BodyLockRead(c.GetSystem().GetBodyLockInterface(), body1Id);
+			using var lock1 = new BodyLockRead(c.System.BodyLockInterface, body1Id);
 			CHECK_FALSE(lock1.Succeeded());
 			CHECK_FALSE(lock1.SucceededAndIsInBroadPhase());
 		}
@@ -130,7 +130,7 @@ public class PhysicsTests
 		// Check that we cannot lock the invalid body ID
 		{
 			BodyID[] bodies = { new(), new() };
-			using var @lock = new BodyLockMultiRead(c.GetSystem().GetBodyLockInterface(), bodies);
+			using var @lock = new BodyLockMultiRead(c.System.BodyLockInterface, bodies);
 			CHECK(@lock.GetBody(0) == null);
 			CHECK(@lock.GetBody(1) == null);
 		}
@@ -139,11 +139,11 @@ public class PhysicsTests
 			// Create two bodies
 			Body body1 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, 0, Vec3.One());
 			Body body2 = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, 0, Vec3.One());
-			BodyID[] bodies = { body1.GetID(), body2.GetID() };
+			BodyID[] bodies = { body1.ID, body2.ID };
 
 			{
 				// Lock the bodies
-				using var @lock = new BodyLockMultiWrite(c.GetSystem().GetBodyLockInterface(), bodies);
+				using var @lock = new BodyLockMultiWrite(c.System.BodyLockInterface, bodies);
 				CHECK(@lock.GetBody(0) == body1);
 				CHECK(@lock.GetBody(1) == body2);
 
@@ -152,7 +152,7 @@ public class PhysicsTests
 
 			{
 				// Lock the bodies
-				using var @lock = new BodyLockMultiWrite(c.GetSystem().GetBodyLockInterface(), bodies);
+				using var @lock = new BodyLockMultiWrite(c.System.BodyLockInterface, bodies);
 				CHECK(@lock.GetNumBodies() == 2);
 				CHECK(@lock.GetBody(0) == body1);
 				CHECK(@lock.GetBody(1) == body2);
@@ -163,12 +163,12 @@ public class PhysicsTests
 			}
 
 			// Destroy body 1
-			c.GetSystem().GetBodyInterface().RemoveBody(bodies[0]);
-			c.GetSystem().GetBodyInterface().DestroyBody(bodies[0]);
+			c.System.GetBodyInterface().RemoveBody(bodies[0]);
+			c.System.GetBodyInterface().DestroyBody(bodies[0]);
 
 			{
 				// Lock the bodies
-				using var @lock = new BodyLockMultiRead(c.GetSystem().GetBodyLockInterface(), bodies);
+				using var @lock = new BodyLockMultiRead(c.System.BodyLockInterface, bodies);
 				CHECK(@lock.GetBody(0) == null);
 				CHECK(@lock.GetBody(1) == body2);
 			}
@@ -180,14 +180,14 @@ public class PhysicsTests
 	{
 		{
 			BodyID bodyId = new(0);
-			CHECK(bodyId.GetIndex() == 0);
-			CHECK(bodyId.GetSequenceNumber() == 0);
+			CHECK(bodyId.Index == 0);
+			CHECK(bodyId.SequenceNumber == 0);
 		}
 
 		{
 			BodyID bodyId = new(~BodyID.BroadPhaseBit);
-			CHECK(bodyId.GetIndex() == BodyID.MaxBodyIndex);
-			CHECK(bodyId.GetSequenceNumber() == BodyID.MaxSequenceNumber);
+			CHECK(bodyId.Index == BodyID.MaxBodyIndex);
+			CHECK(bodyId.SequenceNumber == BodyID.MaxSequenceNumber);
 		}
 	}
 
@@ -198,13 +198,13 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Create a body and check it's id
-		BodyID body0Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
+		BodyID body0Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).ID;
 		CHECK(body0Id == new BodyID(0, 1)); // Body 0, sequence number 1
 
 		// Check that the sequence numbers aren't reused until after 256 iterations
 		for (int seqNo = 1; seqNo < 258; ++seqNo)
 		{
-			BodyID body1Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).GetID();
+			BodyID body1Id = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1)).ID;
 			CHECK(body1Id == new BodyID(1, (byte)seqNo)); // Body 1
 
 			bi.RemoveBody(body1Id);
@@ -226,7 +226,7 @@ public class PhysicsTests
 
 		// Create a body
 		Body b1 = bi.CreateBody(bc);
-		CHECK(b1.GetID() == new BodyID(0, 1));
+		CHECK(b1.ID == new BodyID(0, 1));
 
 		// Create body with same ID and same sequence number
 		Body b2 = bi.CreateBodyWithID(new BodyID(0, 1), bc);
@@ -237,58 +237,58 @@ public class PhysicsTests
 		CHECK(b2 == null);
 
 		// Destroy the first body
-		bi.DestroyBody(b1.GetID());
+		bi.DestroyBody(b1.ID);
 
 		// Create a body with a custom ID and a high sequence number
 		b1 = bi.CreateBodyWithID(new BodyID(0, 10), bc);
-		CHECK(b1.GetID() == new BodyID(0, 10));
+		CHECK(b1.ID == new BodyID(0, 10));
 
 		// Destroy it again
-		bi.DestroyBody(b1.GetID());
+		bi.DestroyBody(b1.ID);
 
 		// Create another body in the normal way and check that we reuse the body index but that its sequence number got updated
 		b1 = bi.CreateBody(bc);
-		CHECK(b1.GetID() == new BodyID(0, 11));
+		CHECK(b1.ID == new BodyID(0, 11));
 
 		// Create body with different ID (leave 1 open slot)
 		b2 = bi.CreateBodyWithoutID(bc); // Using syntax that allows separation of allocation and assigning an ID
 		CHECK(b2 != null);
-		CHECK(b2.GetID().IsInvalid());
+		CHECK(b2.ID.IsInvalid);
 		bi.AssignBodyID(b2, new BodyID(2, 1));
-		CHECK(b2.GetID() == new BodyID(2, 1));
+		CHECK(b2.ID == new BodyID(2, 1));
 
 		// Create another body and check that the open slot is returned
 		Body b3 = bi.CreateBody(bc);
-		CHECK(b3.GetID() == new BodyID(1, 1));
+		CHECK(b3.ID == new BodyID(1, 1));
 
 		// Create another body and check that we do not hand out the body with specified ID
 		Body b4 = bi.CreateBody(bc);
-		CHECK(b4.GetID() == new BodyID(3, 1));
+		CHECK(b4.ID == new BodyID(3, 1));
 
 		// Delete and recreate body 4
 		CHECK(bi.CreateBodyWithID(new BodyID(3, 1), bc) == null);
-		bi.DestroyBody(b4.GetID());
+		bi.DestroyBody(b4.ID);
 		b4 = bi.CreateBodyWithID(new BodyID(3, 1), bc);
 		CHECK(b4 != null);
-		CHECK(b4.GetID() == new BodyID(3, 1));
+		CHECK(b4.ID == new BodyID(3, 1));
 
 		// Destroy 1st body
-		CHECK(bi.UnassignBodyID(b1.GetID()) == b1); // Use syntax that allows separation of unassigning and deallocation
-		CHECK(b1.GetID().IsInvalid());
+		CHECK(bi.UnassignBodyID(b1.ID) == b1); // Use syntax that allows separation of unassigning and deallocation
+		CHECK(b1.ID.IsInvalid);
 		bi.DestroyBodyWithoutID(b1);
 
 		// Clean up remaining bodies
-		bi.DestroyBody(b2.GetID());
-		bi.DestroyBody(b3.GetID());
-		bi.DestroyBody(b4.GetID());
+		bi.DestroyBody(b2.ID);
+		bi.DestroyBody(b3.ID);
+		bi.DestroyBody(b4.ID);
 
 		// Recreate body 1
 		b1 = bi.CreateBodyWithID(new BodyID(0, 1), bc);
 		CHECK(b1 != null);
-		CHECK(b1.GetID() == new BodyID(0, 1));
+		CHECK(b1.ID == new BodyID(0, 1));
 
 		// Destroy last body
-		bi.DestroyBody(b1.GetID());
+		bi.DestroyBody(b1.ID);
 	}
 
 	[Fact]
@@ -301,11 +301,11 @@ public class PhysicsTests
 		BodyCreationSettings bodySettings = new(new BoxShape(Vec3.One()), RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING);
 		bodySettings.UserData = 0x1234567887654321;
 		Body body = bi.CreateBody(bodySettings);
-		CHECK(body.GetUserData() == 0x1234567887654321);
+		CHECK(body.UserData == 0x1234567887654321);
 
 		// Change the user data
 		body.SetUserData(0x5678123443218765);
-		CHECK(body.GetUserData() == 0x5678123443218765);
+		CHECK(body.UserData == 0x5678123443218765);
 
 		// Convert back to body settings
 		BodyCreationSettings bodySettings2 = body.GetBodyCreationSettings();
@@ -324,11 +324,11 @@ public class PhysicsTests
 		PointConstraintSettings constraintSettings = new();
 		constraintSettings.UserData = 0x1234567887654321;
 		Constraint constraint = constraintSettings.Create(body, Body.FixedToWorld);
-		CHECK(constraint.GetUserData() == 0x1234567887654321);
+		CHECK(constraint.UserData == 0x1234567887654321);
 
 		// Change the user data
 		constraint.SetUserData(0x5678123443218765);
-		CHECK(constraint.GetUserData() == 0x5678123443218765);
+		CHECK(constraint.UserData == 0x5678123443218765);
 
 		// Convert back to constraint settings
 		ConstraintSettings constraintSettings2 = constraint.GetConstraintSettings();
@@ -385,7 +385,7 @@ public class PhysicsTests
 		// Create body as is
 		Body b1 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / expectedMass);
-		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
+		CHECK_APPROX_EQUAL(b1.GetMotionProperties().InertiaRotation, Quat.Identity());
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseInertiaDiagonal(), expectedInertiaDiagonal.Reciprocal());
 
 		// Scale the mass and check that the mass and inertia are correct
@@ -393,7 +393,7 @@ public class PhysicsTests
 		b1.GetMotionProperties().ScaleToMass(newMass);
 		Vec3 newExpectedInertiaDiagonal = newMass / 12.0f * squaredExtents;
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseMass(), 1.0f / newMass);
-		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
+		CHECK_APPROX_EQUAL(b1.GetMotionProperties().InertiaRotation, Quat.Identity());
 		CHECK_APPROX_EQUAL(b1.GetMotionProperties().GetInverseInertiaDiagonal(), newExpectedInertiaDiagonal.Reciprocal());
 
 		// Override only the mass
@@ -404,7 +404,7 @@ public class PhysicsTests
 		bodySettings.MassPropertiesOverride.Mass = overriddenMass;
 		Body b2 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
-		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
+		CHECK_APPROX_EQUAL(b2.GetMotionProperties().InertiaRotation, Quat.Identity());
 		CHECK_APPROX_EQUAL(b2.GetMotionProperties().GetInverseInertiaDiagonal(), overriddenMassInertiaDiagonal.Reciprocal());
 
 		// Override both the mass and inertia
@@ -415,7 +415,7 @@ public class PhysicsTests
 		bodySettings.MassPropertiesOverride.Inertia = Mat44.Rotation(overriddenInertiaRotation) * Mat44.Scale(overriddenInertiaDiagonal) * Mat44.Rotation(overriddenInertiaRotation.Inversed());
 		Body b3 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseMass(), 1.0f / overriddenMass);
-		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), overriddenInertiaRotation);
+		CHECK_APPROX_EQUAL(b3.GetMotionProperties().InertiaRotation, overriddenInertiaRotation);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseInertiaDiagonal(), overriddenInertiaDiagonal.Reciprocal());
 	}
 
@@ -456,7 +456,7 @@ public class PhysicsTests
 		bodySettings.MassPropertiesOverride.Inertia = Mat44.Scale(1.0e-12f * overriddenMass);
 		Body b3 = bi.CreateBody(bodySettings);
 		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInverseInertiaDiagonal(), Vec3.Replicate(2.5f / overriddenMass));
-		CHECK_APPROX_EQUAL(b3.GetMotionProperties().GetInertiaRotation(), Quat.Identity());
+		CHECK_APPROX_EQUAL(b3.GetMotionProperties().InertiaRotation, Quat.Identity());
 	}
 
 	// Test a box free falling under gravity
@@ -615,8 +615,8 @@ public class PhysicsTests
 		context.SimulateSingleStep();
 
 		// Assert that collision is processed and velocity is reversed (which is required for a fully elastic collision).
-		float subStepDeltaTime = context.GetStepDeltaTime();
-		float remainingStepTime = context.GetDeltaTime() - context.GetStepDeltaTime();
+		float subStepDeltaTime = context.StepDeltaTime;
+		float remainingStepTime = context.DeltaTime - context.StepDeltaTime;
 		Vec3 reflectedVelocityAfterSubStep = -simulationTime * Gravity;
 		Vec3 reflectedVelocityAfterFullStep = reflectedVelocityAfterSubStep + remainingStepTime * Gravity;
 		CHECK_APPROX_EQUAL(reflectedVelocityAfterFullStep, body.GetLinearVelocity(), 1.0e-4f);
@@ -627,8 +627,8 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(posAfterBounceFullStep, body.GetPosition());
 
 		// Simulate same time minus one step, with a fully elastic body we should reach the initial position again
-		RVec3 expectedPos = context.PredictPosition(posAfterBounceFullStep, reflectedVelocityAfterFullStep, Gravity, simulationTime - context.GetDeltaTime());
-		context.Simulate(simulationTime - context.GetDeltaTime(), applyCustomGravity);
+		RVec3 expectedPos = context.PredictPosition(posAfterBounceFullStep, reflectedVelocityAfterFullStep, Gravity, simulationTime - context.DeltaTime);
+		context.Simulate(simulationTime - context.DeltaTime, applyCustomGravity);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition(), 1.0e-5f);
 		CHECK_APPROX_EQUAL(expectedPos, initialPos, 1.0e-5f);
 
@@ -680,8 +680,8 @@ public class PhysicsTests
 		// Simple simulation to compare with the actual simulation
 		RVec3 pos = initialPos;
 		Vec3 vel = Vec3.Zero();
-		float dt = c.GetDeltaTime();
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float dt = c.DeltaTime;
+		float penetrationSlop = c.System.GetPhysicsSettings().PenetrationSlop;
 		for (int i = 0; i < 1000; ++i)
 		{
 			// Simple simulation
@@ -802,7 +802,7 @@ public class PhysicsTests
 			sphere2.SetLinearVelocity(Vec3.Zero());
 
 			Vec3 expected1 = new(), expected2 = new();
-			PhysicsSettings s = c.GetSystem().GetPhysicsSettings();
+			PhysicsSettings s = c.System.GetPhysicsSettings();
 			if (i == 0)
 			{
 				// Make the minimum velocity for restitution bigger than the speed of the sphere
@@ -820,7 +820,7 @@ public class PhysicsTests
 				expected1 = Vec3.Zero();
 				expected2 = sphere1.GetLinearVelocity();
 			}
-			c.GetSystem().SetPhysicsSettings(s);
+			c.System.SetPhysicsSettings(s);
 
 			c.Simulate(2.5f);
 
@@ -848,7 +848,7 @@ public class PhysicsTests
 			// Move to new spot
 			RVec3 position = Vec3.Random(random) * 5.0f;
 			Quat rotation = Quat.Random(random);
-			context.GetBodyInterface().MoveKinematic(body.GetID(), position, rotation, context.GetDeltaTime() * numSteps);
+			context.GetBodyInterface().MoveKinematic(body.ID, position, rotation, context.DeltaTime * numSteps);
 
 			// Simulate cNumSteps
 			for (int j = 0; j < numSteps; ++j)
@@ -887,7 +887,7 @@ public class PhysicsTests
 	// Let box intersect with floor by cPenetrationSlop. It should not move, this is the maximum penetration allowed.
 	private static void TestPhysicsPenetrationSlop1Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - penetrationSlop, 0.0f);
 
@@ -920,7 +920,7 @@ public class PhysicsTests
 	// Let box intersect with floor with more than cPenetrationSlop. It should be resolved by SolvePositionConstraint until interpenetration is cPenetrationSlop.
 	private static void TestPhysicsPenetrationSlop2Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - 2.0f * penetrationSlop, 0.0f);
 		RVec3 finalPos = new(0.0f, 1.0f - penetrationSlop, 0.0f);
@@ -954,7 +954,7 @@ public class PhysicsTests
 	// Let box intersect with floor with less than cPenetrationSlop. Body should not move because SolveVelocityConstraint should reset velocity.
 	private static void TestPhysicsPenetrationSlop3Impl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
 		float simulationTime = 1.0f;
 		RVec3 initialPos = new(0.0f, 1.0f - 0.1f * penetrationSlop, 0.0f);
 
@@ -992,16 +992,16 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a box and a sphere just outside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 1.1f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
 
 		// Make it move 1 m per step down
-		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, -1.0f / c.DeltaTime, 0);
 
 		Body box = c.CreateBox(initialPosBox, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
@@ -1013,19 +1013,19 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that it is now penetrating the floor (collision should not have been detected as it is a discrete body and there was no collision initially)
-		CHECK(contactListener.GetEntryCount() == 0);
-		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox + velocity * c.GetDeltaTime());
-		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + velocity * c.GetDeltaTime());
+		CHECK(contactListener.EntryCount == 0);
+		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox + velocity * c.DeltaTime);
+		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + velocity * c.DeltaTime);
 
 		// Simulate a step
 		c.SimulateSingleStep();
 
 		// Check that the contacts are detected now
-		CHECK(contactListener.GetEntryCount() == 4); // 2 validates and 2 contacts
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 4); // 2 validates and 2 contacts
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 	}
 
 	[Fact]
@@ -1036,16 +1036,16 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
 
 		// Make it move 1 m per step down
-		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, -1.0f / c.DeltaTime, 0);
 
 		Body box = c.CreateBox(initialPosBox, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
@@ -1057,15 +1057,15 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that it is now on the floor and that 2 collisions have been detected
-		CHECK(contactListener.GetEntryCount() == 4); // 2 validates and 2 contacts
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 4); // 2 validates and 2 contacts
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// Velocity should have been reduced to exactly hit the floor in this step
-		Vec3 expectedVelocity = new(0, -distanceAboveFloor / c.GetDeltaTime(), 0);
+		Vec3 expectedVelocity = new(0, -distanceAboveFloor / c.DeltaTime, 0);
 
 		// Box collision is less accurate than sphere as it hits with 4 corners so there's some floating point precision loss in the calculation
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 1, 0), 1.0e-3f);
@@ -1081,9 +1081,9 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that the contacts persisted
-		CHECK(contactListener.GetEntryCount() >= 2); // 2 persist and possibly 2 validates depending on if the cache got reused
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount >= 2); // 2 persist and possibly 2 validates depending on if the cache got reused
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, sphere.ID, floor.ID));
 
 		// Box should have come to rest
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 1, 0), 1.0e-3f);
@@ -1104,16 +1104,16 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
 
 		// Make it move 1 m per step down
-		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, -1.0f / c.DeltaTime, 0);
 
 		Body box = c.CreateBox(initialPosBox, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
@@ -1127,20 +1127,20 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that it has triggered contact points and has bounced from it's initial position (effectively traveling the extra distance to the floor and back for free)
-		CHECK(contactListener.GetEntryCount() == 4); // 2 validates and 2 contacts
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 4); // 2 validates and 2 contacts
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// Box collision is less accurate than sphere as it hits with 4 corners so there's some floating point precision loss in the calculation
-		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox - velocity * c.GetDeltaTime(), 0.01f);
+		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox - velocity * c.DeltaTime, 0.01f);
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), -velocity, 0.1f);
 		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero(), 0.02f);
 
 		// Sphere has only 1 contact point so is much more accurate
-		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere - velocity * c.GetDeltaTime(), 1.0e-5f);
+		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere - velocity * c.DeltaTime, 1.0e-5f);
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), -velocity, 2.0e-4f);
 		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero(), 2.0e-4f);
 
@@ -1148,9 +1148,9 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that all contact points are removed
-		CHECK(contactListener.GetEntryCount() == 2); // 2 removes
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 2); // 2 removes
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, sphere.ID, floor.ID));
 	}
 
 	[Fact]
@@ -1162,20 +1162,20 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		// Turn off the minimum velocity for restitution, our velocity is lower than the default
-		PhysicsSettings settings = c.GetSystem().GetPhysicsSettings();
+		PhysicsSettings settings = c.System.GetPhysicsSettings();
 		settings.MinVelocityForRestitution = 0.0f;
-		c.GetSystem().SetPhysicsSettings(settings);
+		c.System.SetPhysicsSettings(settings);
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a sphere inside speculative contact distance from the ground
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosSphere = new(0, 1.0f + distanceAboveFloor, 0.0f);
 
 		// Make it move slow enough so that it will not touch the floor in 1 time step
-		Vec3 velocity = new(0, -0.9f * distanceAboveFloor / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, -0.9f * distanceAboveFloor / c.DeltaTime, 0);
 
 		Body sphere = c.CreateSphere(initialPosSphere, 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 		sphere.SetLinearVelocity(velocity);
@@ -1186,9 +1186,9 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that it has triggered contact points from the speculative contacts
-		CHECK(contactListener.GetEntryCount() == 2);
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 2);
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// Check that sphere didn't actually change velocity (it hasn't actually interacted with the floor, the speculative contact was not an actual contact)
@@ -1198,9 +1198,9 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check again that it triggered contact points
-		CHECK(contactListener.GetEntryCount() == 2);
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 2);
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// It should have bounced back up and inverted velocity due to restitution being 1
@@ -1215,16 +1215,16 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a sphere sensor just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float radius = 1.0f;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosSphere = new(5, radius + distanceAboveFloor, 0);
 
 		// Make it move 1 m per step down
-		Vec3 velocity = new(0, -1.0f / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, -1.0f / c.DeltaTime, 0);
 
 		Body sphere = c.CreateSphere(initialPosSphere, radius, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING);
 		sphere.SetIsSensor(true);
@@ -1233,19 +1233,19 @@ public class PhysicsTests
 		// Simulate a step
 		c.SimulateSingleStep();
 
-		CHECK(contactListener.GetEntryCount() == 0); // We're inside the speculative contact distance but we're a sensor so we shouldn't trigger any contacts
+		CHECK(contactListener.EntryCount == 0); // We're inside the speculative contact distance but we're a sensor so we shouldn't trigger any contacts
 
 		// Simulate a step
 		c.SimulateSingleStep();
 
 		// Check that we're now actually intersecting
-		CHECK(contactListener.GetEntryCount() == 2); // 1 validates and 1 contact
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 2); // 1 validates and 1 contact
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// Sensor should not be affected by the floor
-		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + 2.0f * c.GetDeltaTime() * velocity);
+		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + 2.0f * c.DeltaTime * velocity);
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), velocity);
 		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero());
 	}
@@ -1258,16 +1258,16 @@ public class PhysicsTests
 		c.ZeroGravity();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create a box and a sphere just inside the speculative contact distance
-		float speculativeContactDistance = c.GetSystem().GetPhysicsSettings().SpeculativeContactDistance;
+		float speculativeContactDistance = c.System.GetPhysicsSettings().SpeculativeContactDistance;
 		float distanceAboveFloor = 0.9f * speculativeContactDistance;
 		RVec3 initialPosBox = new(0, 1.0f + distanceAboveFloor, 0.0f);
 		RVec3 initialPosSphere = initialPosBox + new Vec3(5, 0, 0);
 
 		// Make it move 1 m per step up
-		Vec3 velocity = new(0, 1.0f / c.GetDeltaTime(), 0);
+		Vec3 velocity = new(0, 1.0f / c.DeltaTime, 0);
 
 		Body box = c.CreateBox(initialPosBox, Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		box.SetLinearVelocity(velocity);
@@ -1281,20 +1281,20 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that it has triggered contact points (note that this is wrong since the object never touched the floor but that's the downside of the speculative contacts -> you'll get an incorrect collision callback)
-		CHECK(contactListener.GetEntryCount() == 4); // 2 validates and 2 contacts
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 4); // 2 validates and 2 contacts
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Validate, sphere.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, sphere.ID, floor.ID));
 		contactListener.Clear();
 
 		// Box should have moved unimpeded
-		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox + velocity * c.GetDeltaTime());
+		CHECK_APPROX_EQUAL(box.GetPosition(), initialPosBox + velocity * c.DeltaTime);
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), velocity);
 		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero());
 
 		// Sphere should have moved unimpeded
-		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + velocity * c.GetDeltaTime());
+		CHECK_APPROX_EQUAL(sphere.GetPosition(), initialPosSphere + velocity * c.DeltaTime);
 		CHECK_APPROX_EQUAL(sphere.GetLinearVelocity(), velocity);
 		CHECK_APPROX_EQUAL(sphere.GetAngularVelocity(), Vec3.Zero());
 
@@ -1302,18 +1302,18 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that all contact points are removed
-		CHECK(contactListener.GetEntryCount() == 2); // 2 removes
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, box.GetID(), floor.GetID()));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, sphere.GetID(), floor.GetID()));
+		CHECK(contactListener.EntryCount == 2); // 2 removes
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, box.ID, floor.ID));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, sphere.ID, floor.ID));
 	}
 
 	private static void TestPhysicsActivationDeactivationImpl(ref PhysicsTestContext context)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
 
 		// Install activation listener
 		LoggingBodyActivationListener activationListener = new();
-		context.GetSystem().SetBodyActivationListener(activationListener);
+		context.System.SetBodyActivationListener(activationListener);
 
 		// Create floor
 		Body floor = context.CreateBox(new RVec3(0, -1, 0), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100, 1, 100));
@@ -1322,26 +1322,26 @@ public class PhysicsTests
 		// Create inactive box
 		Body box = context.CreateBox(new RVec3(0, 5, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
 		CHECK(!box.IsActive());
-		CHECK(activationListener.GetEntryCount() == 0);
+		CHECK(activationListener.EntryCount == 0);
 
 		// Box should not activate by itself
 		context.Simulate(1.0f);
 		CHECK(box.GetPosition() == new RVec3(0, 5, 0));
 		CHECK(!box.IsActive());
-		CHECK(activationListener.GetEntryCount() == 0);
+		CHECK(activationListener.EntryCount == 0);
 
 		// Activate the body and validate it is active now
-		context.GetBodyInterface().ActivateBody(box.GetID());
+		context.GetBodyInterface().ActivateBody(box.ID);
 		CHECK(box.IsActive());
 		CHECK(box.GetLinearVelocity().IsNearZero());
-		CHECK(activationListener.GetEntryCount() == 1);
-		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Activated, box.GetID()));
+		CHECK(activationListener.EntryCount == 1);
+		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Activated, box.ID));
 		activationListener.Clear();
 
 		// Do a single step and check that the body is still active and has gained some velocity
 		context.SimulateSingleStep();
 		CHECK(box.IsActive());
-		CHECK(activationListener.GetEntryCount() == 0);
+		CHECK(activationListener.EntryCount == 0);
 		CHECK(!box.GetLinearVelocity().IsNearZero());
 
 		// Simulate 5 seconds and check it has settled on the floor and is no longer active
@@ -1350,8 +1350,8 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.Zero());
 		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.Zero());
 		CHECK(!box.IsActive());
-		CHECK(activationListener.GetEntryCount() == 1);
-		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Deactivated, box.GetID()));
+		CHECK(activationListener.EntryCount == 1);
+		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Deactivated, box.ID));
 	}
 
 	[Fact]
@@ -1370,11 +1370,11 @@ public class PhysicsTests
 	// A test that checks that a row of penetrating boxes will all activate and handle collision in 1 frame so that active bodies cannot tunnel through inactive bodies
 	private static void TestPhysicsActivateDuringStepImpl(ref PhysicsTestContext context, bool reverseCreate)
 	{
-		float penetrationSlop = context.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
 		int numBodies = 10;
 		float boxExtent = 0.5f;
 
-		PhysicsSystem system = context.GetSystem();
+		PhysicsSystem system = context.System;
 		BodyInterface bi = context.GetBodyInterface();
 
 		LoggingBodyActivationListener activationListener = new();
@@ -1387,14 +1387,14 @@ public class PhysicsTests
 		BodyIDVector bodyIds = new();
 		if (reverseCreate)
 			for (int i = numBodies - 1; i >= 0; --i)
-				bodyIds.Insert(0, context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(boxExtent), Activation.DontActivate).GetID());
+				bodyIds.Insert(0, context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(boxExtent), Activation.DontActivate).ID);
 		else
 			for (int i = 0; i < numBodies; ++i)
-				bodyIds.Add(context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate).GetID());
+				bodyIds.Add(context.CreateBox(new RVec3(i * (2.0f * boxExtent - penetrationSlop), 0, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate).ID);
 
 		// Test that nothing is active yet
-		CHECK(activationListener.GetEntryCount() == 0);
-		CHECK(contactListener.GetEntryCount() == 0);
+		CHECK(activationListener.EntryCount == 0);
+		CHECK(contactListener.EntryCount == 0);
 		foreach (BodyID id in bodyIds)
 			CHECK(!bi.IsActive(id));
 
@@ -1402,8 +1402,8 @@ public class PhysicsTests
 		bi.SetLinearVelocity(bodyIds[0], new Vec3(500, 0, 0));
 
 		// Test that only the left most box is active
-		CHECK(activationListener.GetEntryCount() == 1);
-		CHECK(contactListener.GetEntryCount() == 0);
+		CHECK(activationListener.EntryCount == 1);
+		CHECK(contactListener.EntryCount == 0);
 		CHECK(bi.IsActive(bodyIds[0]));
 		CHECK(activationListener.Contains(LoggingBodyActivationListener.EType.Activated, bodyIds[0]));
 		for (int i = 1; i < numBodies; ++i)
@@ -1414,8 +1414,8 @@ public class PhysicsTests
 		context.SimulateSingleStep();
 
 		// Other bodies should now be awake and each body should only collide with its neighbor
-		CHECK(activationListener.GetEntryCount() == (nuint)(numBodies - 1));
-		CHECK(contactListener.GetEntryCount() == (nuint)(2 * (numBodies - 1)));
+		CHECK(activationListener.EntryCount == (nuint)(numBodies - 1));
+		CHECK(contactListener.EntryCount == (nuint)(2 * (numBodies - 1)));
 
 		for (int i = 0; i < numBodies; ++i)
 		{
@@ -1465,9 +1465,9 @@ public class PhysicsTests
 		BodyInterface bi = c.GetBodyInterface();
 
 		// Reduce slop
-		PhysicsSettings settings = c.GetSystem().GetPhysicsSettings();
+		PhysicsSettings settings = c.System.GetPhysicsSettings();
 		settings.PenetrationSlop = 0.0f;
-		c.GetSystem().SetPhysicsSettings(settings);
+		c.System.SetPhysicsSettings(settings);
 
 		// Create static floor
 		c.CreateFloor();
@@ -1523,10 +1523,10 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(lqDebris2.GetPosition(), new RVec3(0, 0.5f, 0), slop);
 
 		// Now change HQ_DEBRIS to LQ_DEBRIS
-		bi.SetObjectLayer(hqDebris1.GetID(), Layers.LQ_DEBRIS);
-		bi.SetObjectLayer(hqDebris2.GetID(), Layers.LQ_DEBRIS);
-		bi.ActivateBody(hqDebris1.GetID());
-		bi.ActivateBody(hqDebris2.GetID());
+		bi.SetObjectLayer(hqDebris1.ID, Layers.LQ_DEBRIS);
+		bi.SetObjectLayer(hqDebris2.ID, Layers.LQ_DEBRIS);
+		bi.ActivateBody(hqDebris1.ID);
+		bi.ActivateBody(hqDebris2.ID);
 
 		// Check layers
 		CHECK(moving1.GetObjectLayer() == Layers.MOVING);
@@ -1566,10 +1566,10 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(lqDebris2.GetPosition(), new RVec3(0, 0.5f, 0), slop);
 
 		// Now change MOVING to HQ_DEBRIS (this doesn't change the broadphase layer so avoids adding/removing bodies)
-		bi.SetObjectLayer(moving1.GetID(), Layers.HQ_DEBRIS);
-		bi.SetObjectLayer(moving2.GetID(), Layers.HQ_DEBRIS);
-		bi.ActivateBody(moving1.GetID());
-		bi.ActivateBody(moving2.GetID());
+		bi.SetObjectLayer(moving1.ID, Layers.HQ_DEBRIS);
+		bi.SetObjectLayer(moving2.ID, Layers.HQ_DEBRIS);
+		bi.ActivateBody(moving1.ID);
+		bi.ActivateBody(moving2.ID);
 
 		// Check layers
 		CHECK(moving1.GetObjectLayer() == Layers.HQ_DEBRIS);
@@ -1627,8 +1627,8 @@ public class PhysicsTests
 		Vec3 box2Velocity = new(2.0f, 0, 0);
 		{
 			// This tests if we can lock bodies from multiple physics systems (normally locking 2 bodies at the same time without using BodyLockMultiWrite would trigger an assert)
-			using var lock1 = new BodyLockWrite(c1.GetSystem().GetBodyLockInterface(), box1.GetID());
-			using var lock2 = new BodyLockWrite(c2.GetSystem().GetBodyLockInterface(), box2.GetID());
+			using var lock1 = new BodyLockWrite(c1.System.BodyLockInterface, box1.ID);
+			using var lock2 = new BodyLockWrite(c2.System.BodyLockInterface, box2.ID);
 
 			CHECK(lock1.GetBody().GetPosition() == box1Position);
 			CHECK(lock2.GetBody().GetPosition() == box2Position);
@@ -1642,8 +1642,8 @@ public class PhysicsTests
 		c2.Simulate(time);
 
 		{
-			using var lock1 = new BodyLockRead(c1.GetSystem().GetBodyLockInterface(), box1.GetID());
-			using var lock2 = new BodyLockRead(c2.GetSystem().GetBodyLockInterface(), box2.GetID());
+			using var lock1 = new BodyLockRead(c1.System.BodyLockInterface, box1.ID);
+			using var lock2 = new BodyLockRead(c2.System.BodyLockInterface, box2.ID);
 
 			// Check that the bodies in the different systems updated correctly
 			CHECK_APPROX_EQUAL(lock1.GetBody().GetPosition(), box1Position + box1Velocity * time, 1.0e-5f);
@@ -1668,14 +1668,14 @@ public class PhysicsTests
 		CHECK(b2 == null);
 
 		// Free first body
-		bi.DestroyBody(b1.GetID());
+		bi.DestroyBody(b1.ID);
 
 		// Second body creation should succeed
 		b2 = bi.CreateBody(new BodyCreationSettings(new SphereShape(1.0f), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING));
 		CHECK(b2 != null);
 
 		// Clean up
-		bi.DestroyBody(b2.GetID());
+		bi.DestroyBody(b2.ID);
 	}
 
 	private static int s_stackFullMsgs = 0;
@@ -1694,7 +1694,7 @@ public class PhysicsTests
 		PhysicsTestContext c = new(1.0f / 60.0f, 1, 0);
 
 		BodyInterface bi = c.GetBodyInterface();
-		PhysicsSystem sys = c.GetSystem();
+		PhysicsSystem sys = c.System;
 
 		int maxBodies = 128;
 
@@ -1802,10 +1802,10 @@ public class PhysicsTests
 			boxSettings.LinearDamping = 0;
 			boxSettings.LinearVelocity = new Vec3(Sin(DegreesToRadians(angle)), 0, Cos(DegreesToRadians(angle))) * 20.0f;
 			Body box = c.GetBodyInterface().CreateBody(boxSettings);
-			c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
+			c.GetBodyInterface().AddBody(box.ID, Activation.Activate);
 
 			// We know that the friction force equals the normal force times the friction coefficient
-			float frictionAcceleration = combinedFriction * c.GetSystem().GetGravity().Length();
+			float frictionAcceleration = combinedFriction * c.System.Gravity.Length();
 
 			// Simulate
 			Vec3 velocity = boxSettings.LinearVelocity;
@@ -1815,8 +1815,8 @@ public class PhysicsTests
 				c.SimulateSingleStep();
 
 				// Integrate our own simulation
-				velocity -= velocity.Normalized() * frictionAcceleration * c.GetDeltaTime();
-				position += velocity * c.GetDeltaTime();
+				velocity -= velocity.Normalized() * frictionAcceleration * c.DeltaTime;
+				position += velocity * c.DeltaTime;
 			}
 
 			// Note that the result is not very accurate so we need quite a high tolerance
@@ -1848,10 +1848,10 @@ public class PhysicsTests
 		boxSettings.AngularDamping = 0;
 		boxSettings.AngularVelocity = new Vec3(0, 10, 0);
 		Body box = c.GetBodyInterface().CreateBody(boxSettings);
-		c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
+		c.GetBodyInterface().AddBody(box.ID, Activation.Activate);
 
 		// Force that the box exerts on the floor
-		float contactForce = c.GetSystem().GetGravity().Length() / box.GetMotionProperties().GetInverseMass();
+		float contactForce = c.System.Gravity.Length() / box.GetMotionProperties().GetInverseMass();
 
 		// Assuming we apply friction at each contact point (the corners of the box). The angular friction torque will be this:
 		float distanceToContactPoint = Sqrt(2.0f);
@@ -1868,9 +1868,9 @@ public class PhysicsTests
 			c.SimulateSingleStep();
 
 			// Integrate our own simulation
-			angularVelocity -= frictionAngularAcceleration * c.GetDeltaTime();
+			angularVelocity -= frictionAngularAcceleration * c.DeltaTime;
 			float angularVelocityLen = angularVelocity.Length();
-			rotation = (Quat.Rotation(angularVelocity / angularVelocityLen, angularVelocityLen * c.GetDeltaTime()) * rotation).Normalized();
+			rotation = (Quat.Rotation(angularVelocity / angularVelocityLen, angularVelocityLen * c.DeltaTime) * rotation).Normalized();
 		}
 
 		CHECK(angularVelocity.GetY() >= 0.0f); // Check that we are slowing down but haven't reversed direction yet
@@ -1951,7 +1951,7 @@ public class PhysicsTests
 			boxSettings.AngularDamping = 0;
 			boxSettings.AllowedDOFs = (AllowedDOFs)allowedDofs;
 			Body box = c.GetBodyInterface().CreateBody(boxSettings);
-			c.GetBodyInterface().AddBody(box.GetID(), Activation.Activate);
+			c.GetBodyInterface().AddBody(box.ID, Activation.Activate);
 
 			// Apply a force and torque in 3D
 			Vec3 force = new(100000, 110000, 120000);
@@ -1975,20 +1975,20 @@ public class PhysicsTests
 
 			// Check resulting linear velocity
 			MassProperties mp = boxShape.GetMassProperties();
-			Vec3 expectedLinearVelocity = linearLock * (force / mp.Mass * c.GetDeltaTime());
+			Vec3 expectedLinearVelocity = linearLock * (force / mp.Mass * c.DeltaTime);
 			CHECK((linearLock == Vec3.Zero() || expectedLinearVelocity.Length() > 1.0f)); // Just to check that we applied a high enough force
 			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), expectedLinearVelocity);
-			RVec3 expectedPosition = initialPosition + expectedLinearVelocity * c.GetDeltaTime();
+			RVec3 expectedPosition = initialPosition + expectedLinearVelocity * c.DeltaTime;
 			CHECK_APPROX_EQUAL(box.GetPosition(), expectedPosition);
 
 			// Check resulting angular velocity
 			Mat44 invInertia = Mat44.Rotation(initialRotation) * mp.Inertia.Inversed3x3() * Mat44.Rotation(initialRotation.Conjugated());
 			invInertia = Mat44.Scale(angularLock) * invInertia * Mat44.Scale(angularLock); // Clear row and column for locked axes
-			Vec3 expectedAngularVelocity = invInertia * torque * c.GetDeltaTime();
+			Vec3 expectedAngularVelocity = invInertia * torque * c.DeltaTime;
 			CHECK((angularLock == Vec3.Zero() || expectedAngularVelocity.Length() > 1.0f)); // Just to check that we applied a high enough torque
 			CHECK_APPROX_EQUAL(box.GetAngularVelocity(), expectedAngularVelocity);
 			float expectedAngularVelocityLen = expectedAngularVelocity.Length();
-			Quat expectedRotation = expectedAngularVelocityLen > 0.0f? Quat.Rotation(expectedAngularVelocity / expectedAngularVelocityLen, expectedAngularVelocityLen * c.GetDeltaTime()) * initialRotation : initialRotation;
+			Quat expectedRotation = expectedAngularVelocityLen > 0.0f? Quat.Rotation(expectedAngularVelocity / expectedAngularVelocityLen, expectedAngularVelocityLen * c.DeltaTime) * initialRotation : initialRotation;
 			CHECK_APPROX_EQUAL(box.GetRotation(), expectedRotation);
 		}
 	}
@@ -2001,7 +2001,7 @@ public class PhysicsTests
 		floor.SetFriction(1.0f);
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create box that can only rotate around Y that intersects with the floor
 		RVec3 initialPosition = new(0, 0.99f, 0);
@@ -2012,7 +2012,7 @@ public class PhysicsTests
 		boxSettings.MassPropertiesOverride.Mass = 1.0f;
 		boxSettings.Friction = 1.0f; // High friction so that if the collision is processed, we'll slow down the rotation
 		Body body = c.GetBodyInterface().CreateBody(boxSettings);
-		c.GetBodyInterface().AddBody(body.GetID(), Activation.Activate);
+		c.GetBodyInterface().AddBody(body.ID, Activation.Activate);
 
 		// Make the box rotate around Y
 		Vec3 torque = new(0, 100.0f, 0);
@@ -2023,10 +2023,10 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Check that we did detect the collision
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.GetID(), body.GetID()));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, body.ID));
 
 		// Check that we have the correct angular velocity
-		Vec3 expectedAngularVelocity = torque * c.GetDeltaTime() * body.GetInverseInertia()[1, 1];
+		Vec3 expectedAngularVelocity = torque * c.DeltaTime * body.GetInverseInertia()[1, 1];
 		CHECK_APPROX_EQUAL(body.GetAngularVelocity(), expectedAngularVelocity);
 		CHECK(body.GetLinearVelocity() == Vec3.Zero());
 		CHECK(body.GetPosition() == initialPosition);
@@ -2039,7 +2039,7 @@ public class PhysicsTests
 		Body floor = c.CreateFloor();
 		floor.SetFriction(1.0f);
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = c.System.GetPhysicsSettings().PenetrationSlop;
 		RVec3 initialPos = new(0, (Real)0.5 - penetrationSlop, 0);
 
 		// Introduce a slight rotation around the X axis (which has been frozen by EAllowedDOFs).
@@ -2062,7 +2062,7 @@ public class PhysicsTests
 	{
 		public bool ShouldSaveBody(in BodyID bodyID) => IgnoreBodies.IndexOf(bodyID) == -1;
 
-		public override bool ShouldSaveBody(Body body) => ShouldSaveBody(body.GetID());
+		public override bool ShouldSaveBody(Body body) => ShouldSaveBody(body.ID);
 
 		public override bool ShouldSaveContact(in BodyID body1, in BodyID body2) => ShouldSaveBody(body1) && ShouldSaveBody(body2);
 
@@ -2076,7 +2076,7 @@ public class PhysicsTests
 		{
 			PhysicsTestContext c = new();
 
-			Vec3 gravity = c.GetSystem().GetGravity();
+			Vec3 gravity = c.System.Gravity;
 			Vec3 upsideDownGravity = -gravity;
 
 			// Create the ground.
@@ -2091,7 +2091,7 @@ public class PhysicsTests
 
 			// Store the absolute initial state, that will be used for the final test.
 			StateRecorderImpl absoluteInitialState = new();
-			c.GetSystem().SaveState(absoluteInitialState);
+			c.System.SaveState(absoluteInitialState);
 
 			StateRecorderState stateToSave = StateRecorderState.All;
 			TestSelectiveStateSaveAndRestore_MyFilter filter = new();
@@ -2101,9 +2101,9 @@ public class PhysicsTests
 				stateToSave = StateRecorderState.All ^ StateRecorderState.Global;
 
 				// Don't save some bodies
-				filter.IgnoreBodies.Add(ground.GetID());
-				filter.IgnoreBodies.Add(box2.GetID());
-				filter.IgnoreBodies.Add(sphere2.GetID());
+				filter.IgnoreBodies.Add(ground.ID);
+				filter.IgnoreBodies.Add(box2.ID);
+				filter.IgnoreBodies.Add(sphere2.ID);
 			}
 
 			// Store the initial transform.
@@ -2114,7 +2114,7 @@ public class PhysicsTests
 
 			// Save partial state
 			StateRecorderImpl initialState = new();
-			c.GetSystem().SaveState(initialState, stateToSave, filter);
+			c.System.SaveState(initialState, stateToSave, filter);
 
 			// Simulate for 2 seconds
 			c.Simulate(2.0f);
@@ -2135,13 +2135,13 @@ public class PhysicsTests
 
 			// Save the intermediate state.
 			StateRecorderImpl intermediateState = new();
-			c.GetSystem().SaveState(intermediateState, stateToSave, filter);
+			c.System.SaveState(intermediateState, stateToSave, filter);
 
 			// Change the gravity.
-			c.GetSystem().SetGravity(upsideDownGravity);
+			c.System.SetGravity(upsideDownGravity);
 
 			// Restore the initial state.
-			c.GetSystem().RestoreState(initialState);
+			c.System.RestoreState(initialState);
 
 			// Make sure the state is properly set back to the initial state.
 			CHECK(box1.GetWorldTransform() == initialBox1Transform);
@@ -2151,7 +2151,7 @@ public class PhysicsTests
 			if (mode == 0)
 			{
 				// Make sure the gravity is restored.
-				CHECK(c.GetSystem().GetGravity() == gravity);
+				CHECK(c.System.Gravity == gravity);
 
 				// The second set of bodies should have been restored as well
 				CHECK(box2.GetWorldTransform() == initialBox2Transform);
@@ -2162,8 +2162,8 @@ public class PhysicsTests
 			else
 			{
 				// Make sure the gravity is NOT restored.
-				CHECK(c.GetSystem().GetGravity() == upsideDownGravity);
-				c.GetSystem().SetGravity(gravity);
+				CHECK(c.System.Gravity == upsideDownGravity);
+				c.System.SetGravity(gravity);
 
 				// The second set of bodies should NOT have been restored
 				CHECK(box2.GetWorldTransform() == intermediateBox2Transform);
@@ -2172,8 +2172,8 @@ public class PhysicsTests
 				CHECK(!sphere2.IsActive());
 
 				// Apply a velocity to the second set of bodies to make sure they are active again
-				c.GetBodyInterface().SetLinearVelocity(box2.GetID(), new Vec3(0, 0, 0.1f));
-				c.GetBodyInterface().SetLinearVelocity(sphere2.GetID(), new Vec3(0, 0, 0.1f));
+				c.GetBodyInterface().SetLinearVelocity(box2.ID, new Vec3(0, 0, 0.1f));
+				c.GetBodyInterface().SetLinearVelocity(sphere2.ID, new Vec3(0, 0, 0.1f));
 			}
 
 			// Simulate for 2 seconds - again
@@ -2203,14 +2203,14 @@ public class PhysicsTests
 
 			// Save the final state
 			StateRecorderImpl finalState = new();
-			c.GetSystem().SaveState(finalState, stateToSave, filter);
+			c.System.SaveState(finalState, stateToSave, filter);
 
 			// Compare the states to make sure they are the same
 			CHECK(finalState.IsEqual(intermediateState));
 
 			// Now restore the absolute initial state and make sure all the
 			// bodies are being active and ready to be processed again
-			c.GetSystem().RestoreState(absoluteInitialState);
+			c.System.RestoreState(absoluteInitialState);
 
 			CHECK(box1.GetWorldTransform() == initialBox1Transform);
 			CHECK(sphere1.GetWorldTransform() == initialSphere1Transform);
@@ -2223,7 +2223,7 @@ public class PhysicsTests
 
 			// Save the state of a single body
 			StateRecorderImpl singleBody = new();
-			c.GetSystem().SaveBodyState(box2, singleBody);
+			c.System.SaveBodyState(box2, singleBody);
 
 			// Simulate for 2 seconds - again
 			c.Simulate(2.0f);
@@ -2239,7 +2239,7 @@ public class PhysicsTests
 			CHECK(!sphere2.IsActive());
 
 			// Restore the single body
-			c.GetSystem().RestoreBodyState(box2, singleBody);
+			c.System.RestoreBodyState(box2, singleBody);
 
 			// Only that body should have been restored
 			CHECK(box1.GetWorldTransform() == intermediateBox1Transform);
@@ -2262,7 +2262,7 @@ public class PhysicsTests
 
 		public override bool ShouldSaveBody(Body body)
 		{
-			if (ShouldSaveBody(body.GetID()))
+			if (ShouldSaveBody(body.ID))
 			{
 				++NumBodies;
 				return true;
@@ -2295,53 +2295,53 @@ public class PhysicsTests
 		int numMoving1 = 10;
 		List<BodyID> moving1 = new();
 		for (int i = 0; i < numMoving1; ++i)
-			moving1.Add(c.CreateSphere(new RVec3(0, 2.0f + 2.0f * i, 0.01f * i), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.Activate).GetID());
+			moving1.Add(c.CreateSphere(new RVec3(0, 2.0f + 2.0f * i, 0.01f * i), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Activation.Activate).ID);
 
 		// Create 2nd set of moving bodies, note that although the bodies overlap with the 1st set, they don't collide because of their layer.
 		// We need to create disjoint sets for restoring in parts to work.
 		int numMoving2 = 12;
 		List<BodyID> moving2 = new();
 		for (int i = 0; i < numMoving2; ++i)
-			moving2.Add(c.CreateSphere(new RVec3(1.0f, 2.0f + 2.0f * i, 0.01f * i), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING2, Activation.Activate).GetID());
+			moving2.Add(c.CreateSphere(new RVec3(1.0f, 2.0f + 2.0f * i, 0.01f * i), 1.0f, MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING2, Activation.Activate).ID);
 
 		// Simulate for a short while to get some contacts
 		c.Simulate(2.0f);
 
 		// Save full snapshot
 		StateRecorderImpl initialState = new();
-		c.GetSystem().SaveState(initialState);
+		c.System.SaveState(initialState);
 
 		// Save everything relating to 1st set of bodies
 		TestMultiPartRestoreState_MyFilter filter1 = new(moving1);
 		StateRecorderImpl state1 = new();
-		c.GetSystem().SaveState(state1, StateRecorderState.All, filter1);
+		c.System.SaveState(state1, StateRecorderState.All, filter1);
 		CHECK(filter1.NumBodies == numMoving1);
 		CHECK(filter1.NumContacts > numMoving1 / 2); // Many bodies should be in contact now, if not we're not testing contact restoring
-		CHECK(state1.GetDataSize() < initialState.GetDataSize()); // Should be smaller than the full state
+		CHECK(state1.DataSize < initialState.DataSize); // Should be smaller than the full state
 
 		// Save everything relating to 2nd set of bodies
 		TestMultiPartRestoreState_MyFilter filter2 = new(moving2);
 		StateRecorderImpl state2 = new();
-		c.GetSystem().SaveState(state2, StateRecorderState.Bodies | StateRecorderState.Contacts, filter2);
+		c.System.SaveState(state2, StateRecorderState.Bodies | StateRecorderState.Contacts, filter2);
 		CHECK(filter2.NumBodies == numMoving2);
 		CHECK(filter2.NumContacts > numMoving2 / 2);
-		CHECK(state2.GetDataSize() < initialState.GetDataSize());
+		CHECK(state2.DataSize < initialState.DataSize);
 
 		// Simulate for 2 seconds
 		c.Simulate(2.0f);
 
 		// Save result
 		StateRecorderImpl finalState = new();
-		c.GetSystem().SaveState(finalState);
+		c.System.SaveState(finalState);
 
 		// Restore the initial state in parts
 		state1.SetIsLastPart(false);
-		c.GetSystem().RestoreState(state1);
-		c.GetSystem().RestoreState(state2);
+		c.System.RestoreState(state1);
+		c.System.RestoreState(state2);
 
 		// Verify we're back to the first state
 		StateRecorderImpl verify1 = new();
-		c.GetSystem().SaveState(verify1);
+		c.System.SaveState(verify1);
 		CHECK(initialState.IsEqual(verify1));
 
 		// Simulate for 2 seconds again
@@ -2349,7 +2349,7 @@ public class PhysicsTests
 
 		// Check we end up in the final state again
 		StateRecorderImpl verify2 = new();
-		c.GetSystem().SaveState(verify2);
+		c.System.SaveState(verify2);
 		CHECK(finalState.IsEqual(verify2));
 	}
 
@@ -2361,7 +2361,7 @@ public class PhysicsTests
 
 		// Install listener
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create floor
 		Body floor = c.CreateFloor();
@@ -2375,10 +2375,10 @@ public class PhysicsTests
 		shapeSettings.AddShape(new Vec3(0, 0, -5), Quat.Identity(), boxShape);
 		StaticCompoundShape compoundShape = (StaticCompoundShape)shapeSettings.Create().Get();
 		SubShapeID[] subShapeIds = {
-			compoundShape.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID(),
-			compoundShape.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).GetID(),
-			compoundShape.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).GetID(),
-			compoundShape.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).GetID()
+			compoundShape.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).ID,
+			compoundShape.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).ID,
+			compoundShape.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).ID,
+			compoundShape.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).ID
 		};
 
 		// Embed body a little bit into the floor so we immediately get contact callbacks
@@ -2391,8 +2391,8 @@ public class PhysicsTests
 
 		// Since manifold reduction is on and the contacts will be coplanar we should only get 1 contact with the floor
 		// Note that which sub shape ID we get is deterministic but not guaranteed to be a particular value, sub_shape_ids[3] is the one it currently returns!!
-		CHECK(contactListener.GetEntryCount() == 5); // 4x validate + 1x add
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[3]));
+		CHECK(contactListener.EntryCount == 5); // 4x validate + 1x add
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, new SubShapeID(), bodyId, subShapeIds[3]));
 		contactListener.Clear();
 
 		// Now disable manifold reduction
@@ -2402,11 +2402,11 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Now manifold reduction is off so we should get collisions with each of the sub shapes
-		CHECK(contactListener.GetEntryCount() == 8); // 4x validate + 1x persist + 3x add
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[3]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[0]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[1]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[2]));
+		CHECK(contactListener.EntryCount == 8); // 4x validate + 1x persist + 3x add
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, floor.ID, new SubShapeID(), bodyId, subShapeIds[3]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, new SubShapeID(), bodyId, subShapeIds[0]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, new SubShapeID(), bodyId, subShapeIds[1]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, new SubShapeID(), bodyId, subShapeIds[2]));
 		contactListener.Clear();
 
 		// Now enable manifold reduction again
@@ -2416,11 +2416,11 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// We should be back to the first state now where we only have 1 contact
-		CHECK(contactListener.GetEntryCount() == 8); // 4x validate + 1x persist + 3x remove
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[3]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[0]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[1]));
-		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), new SubShapeID(), bodyId, subShapeIds[2]));
+		CHECK(contactListener.EntryCount == 8); // 4x validate + 1x persist + 3x remove
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Persist, floor.ID, new SubShapeID(), bodyId, subShapeIds[3]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.ID, new SubShapeID(), bodyId, subShapeIds[0]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.ID, new SubShapeID(), bodyId, subShapeIds[1]));
+		CHECK(contactListener.Contains(LoggingContactListener.EType.Remove, floor.ID, new SubShapeID(), bodyId, subShapeIds[2]));
 	}
 
 	// This tests that we don't run out of nodes if we keep adding removing bodies when using OptimizeBroadPhase
@@ -2438,7 +2438,7 @@ public class PhysicsTests
 		{
 			Body b = bi.CreateBody(bcs);
 			CHECK(b != null);
-			bodies.Add(b.GetID());
+			bodies.Add(b.ID);
 		}
 
 		// Repeatedly add and remove bodies
@@ -2456,7 +2456,7 @@ public class PhysicsTests
 				CHECK(!bi.IsAdded(id));
 
 			// Optimize the broad phase to recycle quad tree nodes
-			c.GetSystem().OptimizeBroadPhase();
+			c.System.OptimizeBroadPhase();
 		}
 	}
 
@@ -2478,7 +2478,7 @@ public class PhysicsTests
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
 
-					var getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					var getIslandIndex = (Body body) => body.IsStatic ? MotionProperties.InactiveIndex : body.GetMotionProperties().IslandIndexInternal;
 
 					uint islandIndex1 = getIslandIndex(b1);
 					uint islandIndex2 = getIslandIndex(b2);
@@ -2531,12 +2531,12 @@ public class PhysicsTests
 		PhysicsTestContext c = new();
 
 		LoggingContactListener contactListener = new();
-		c.GetSystem().SetContactListener(contactListener);
+		c.System.SetContactListener(contactListener);
 
 		// Create box intersecting with the floor and take one step
-		BodyID floorId = c.CreateFloor().GetID();
+		BodyID floorId = c.CreateFloor().ID;
 		Body box = c.CreateBox(new RVec3(0, (Real)0.99, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.One(), Activation.Activate);
-		BodyID boxId = box.GetID();
+		BodyID boxId = box.ID;
 		c.SimulateSingleStep();
 
 		// We should have a contact with the floor
@@ -2549,7 +2549,7 @@ public class PhysicsTests
 		bi.RemoveBody(boxId);
 
 		// Contact removals are not processed until the next step
-		CHECK(contactListener.GetEntryCount() == 0);
+		CHECK(contactListener.EntryCount == 0);
 
 		// Now change the body using ApplyBodyCreationSettings, use non default parameters for everything
 		BodyCreationSettings bcs = new(new SphereShape(1.0f), new RVec3((Real)1.0, (Real)0.99, 0), Quat.Rotation(Vec3.AxisX(), 0.1f), MotionType.Kinematic, Layers.MOVING);
@@ -2578,7 +2578,7 @@ public class PhysicsTests
 		bcs.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 		bcs.MassPropertiesOverride.Mass = 4.0f;
 		bcs.MassPropertiesOverride.Inertia = Mat44.Scale(8.0f);
-		box.ApplyBodyCreationSettings(bcs, c.GetSystem().GetBroadPhaseLayerInterface());
+		box.ApplyBodyCreationSettings(bcs, c.System.GetBroadPhaseLayerInterface());
 
 		// Check that the settings have been applied
 		BodyCreationSettings bcsCheck = box.GetBodyCreationSettings();

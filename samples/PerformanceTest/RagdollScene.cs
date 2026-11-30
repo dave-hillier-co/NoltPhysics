@@ -53,7 +53,7 @@ public class RagdollScene : PerformanceTestScene
 			Console.Error.WriteLine("Unable to load terrain");
 			return false;
 		}
-		foreach (BodyCreationSettings body in _background.GetBodies())
+		foreach (BodyCreationSettings body in _background.Bodies)
 			body.mObjectLayer = Layers.NON_MOVING;
 		_background.FixInvalidScales();
 

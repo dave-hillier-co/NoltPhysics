@@ -38,13 +38,13 @@ public class EPATests
 		// Analytical solution
 		Vec3 pa2 = box.GetClosestPoint(sphere.GetCenter());
 		Vec3 v2 = sphere.GetCenter() - pa2;
-		bool intersect2 = v2.LengthSq() <= Square(sphere.GetRadius());
+		bool intersect2 = v2.LengthSq() <= Square(sphere.Radius);
 
 		CHECK(intersect1 == intersect2);
 		if (intersect1 && intersect2)
 		{
 			// Analytical solution of contact on B
-			Vec3 pb2 = sphere.GetCenter() - sphere.GetRadius() * v2.NormalizedOr(Vec3.Zero());
+			Vec3 pb2 = sphere.GetCenter() - sphere.Radius * v2.NormalizedOr(Vec3.Zero());
 
 			// Transform analytical solution
 			v2 = matrix.Multiply3x3(v2);
@@ -145,11 +145,11 @@ public class EPATests
 		Vec3 pa;
 		Vec3 pb;
 		CHECK(epa.GetPenetrationDepth(ref sphere, ref sphere, 0.0f, ref sphere, ref sphere, 0.0f, 1.0e-4f, FLT_EPSILON, ref v, out pa, out pb));
-		float deltaA = (pa - sphere.GetCenter()).Length() - sphere.GetRadius();
+		float deltaA = (pa - sphere.GetCenter()).Length() - sphere.Radius;
 		CHECK(MathF.Abs(deltaA) < 0.07f);
-		float deltaB = (pb - sphere.GetCenter()).Length() - sphere.GetRadius();
+		float deltaB = (pb - sphere.GetCenter()).Length() - sphere.Radius;
 		CHECK(MathF.Abs(deltaB) < 0.07f);
-		float deltaPenetration = (pa - pb).Length() - 2.0f * sphere.GetRadius();
+		float deltaPenetration = (pa - pb).Length() - 2.0f * sphere.Radius;
 		CHECK(MathF.Abs(deltaPenetration) < 0.14f);
 		float angle = AngleBetweenVectors(v, pa - pb);
 		CHECK(angle < 0.02f);
@@ -167,11 +167,11 @@ public class EPATests
 		Vec3 pa;
 		Vec3 pb;
 		CHECK(epa.GetPenetrationDepth(ref sphere1, ref sphere1, 0.0f, ref sphere2, ref sphere2, 0.0f, 1.0e-4f, FLT_EPSILON, ref v, out pa, out pb));
-		float deltaA = (pa - sphere1.GetCenter()).Length() - sphere1.GetRadius();
+		float deltaA = (pa - sphere1.GetCenter()).Length() - sphere1.Radius;
 		CHECK(MathF.Abs(deltaA) < 0.05f);
-		float deltaB = (pb - sphere2.GetCenter()).Length() - sphere2.GetRadius();
+		float deltaB = (pb - sphere2.GetCenter()).Length() - sphere2.Radius;
 		CHECK(MathF.Abs(deltaB) < 0.05f);
-		float deltaPenetration = (pa - pb).Length() - (sphere1.GetRadius() + sphere2.GetRadius() - (sphere1.GetCenter() - sphere2.GetCenter()).Length());
+		float deltaPenetration = (pa - pb).Length() - (sphere1.Radius + sphere2.Radius - (sphere1.GetCenter() - sphere2.GetCenter()).Length());
 		CHECK(MathF.Abs(deltaPenetration) < 0.06f);
 		float angle = AngleBetweenVectors(v, pa - pb);
 		CHECK(angle < 0.02f);

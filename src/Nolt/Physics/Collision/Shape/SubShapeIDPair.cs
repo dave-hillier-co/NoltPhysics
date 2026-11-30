@@ -43,25 +43,25 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		if (lhs._body1ID != rhs._body1ID)
 			return lhs._body1ID < rhs._body1ID;
 
-		if (lhs._subShapeID1.GetValue() != rhs._subShapeID1.GetValue())
-			return lhs._subShapeID1.GetValue() < rhs._subShapeID1.GetValue();
+		if (lhs._subShapeID1.Value != rhs._subShapeID1.Value)
+			return lhs._subShapeID1.Value < rhs._subShapeID1.Value;
 
 		if (lhs._body2ID != rhs._body2ID)
 			return lhs._body2ID < rhs._body2ID;
 
-		return lhs._subShapeID2.GetValue() < rhs._subShapeID2.GetValue();
+		return lhs._subShapeID2.Value < rhs._subShapeID2.Value;
 	}
 
 	// Required by C#: not in the source
 	public static bool operator >(in SubShapeIDPair lhs, in SubShapeIDPair rhs) => rhs < lhs;
 
-	public readonly BodyID GetBody1ID() => _body1ID;
+	public readonly BodyID Body1ID => _body1ID;
 
-	public readonly SubShapeID GetSubShapeID1() => _subShapeID1;
+	public readonly SubShapeID SubShapeID1 => _subShapeID1;
 
-	public readonly BodyID GetBody2ID() => _body2ID;
+	public readonly BodyID Body2ID => _body2ID;
 
-	public readonly SubShapeID GetSubShapeID2() => _subShapeID2;
+	public readonly SubShapeID SubShapeID2 => _subShapeID2;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly ulong GetHash()

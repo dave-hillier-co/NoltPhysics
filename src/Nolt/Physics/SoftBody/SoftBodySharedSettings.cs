@@ -667,7 +667,7 @@ public class SoftBodySharedSettings
 			SkinnedConstraints = new List<uint>(rhs.SkinnedConstraints);
 		}
 
-		public uint GetSize() => (uint)EdgeConstraints.Count + (uint)LRAConstraints.Count + (uint)RodStretchShearConstraints.Count + (uint)RodBendTwistConstraints.Count + (uint)DihedralBendConstraints.Count + (uint)VolumeConstraints.Count + (uint)SkinnedConstraints.Count;
+		public uint Size => (uint)EdgeConstraints.Count + (uint)LRAConstraints.Count + (uint)RodStretchShearConstraints.Count + (uint)RodBendTwistConstraints.Count + (uint)DihedralBendConstraints.Count + (uint)VolumeConstraints.Count + (uint)SkinnedConstraints.Count;
 
 		public List<uint> EdgeConstraints = new();
 		public List<uint> LRAConstraints = new();
@@ -762,7 +762,7 @@ public class SoftBodySharedSettings
 				break;
 
 			// Determine longest and shortest axis
-			Vec3 boundsSize = bounds.GetSize();
+			Vec3 boundsSize = bounds.Size;
 			uint maxAxis = (uint)boundsSize.GetHighestComponentIndex();
 			uint minAxis = (uint)boundsSize.GetLowestComponentIndex();
 			if (minAxis == maxAxis)
@@ -949,7 +949,7 @@ public class SoftBodySharedSettings
 		}
 
 		// Sort the parallel groups from big to small (this means the big groups will be scheduled first and have more time to complete)
-		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group lhs, Optimize_Group rhs) => lhs.GetSize() > rhs.GetSize());
+		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group lhs, Optimize_Group rhs) => lhs.Size > rhs.Size);
 
 		// Make sure we know the closest kinematic vertex so we can sort
 		CalculateClosestKinematic();
@@ -1411,7 +1411,7 @@ public class SoftBodySharedSettings
 
 		// Read materials
 		var mlresult = StreamUtils.RestoreObjectArray(stream, ref materialMap);
-		if (mlresult.HasError())
+		if (mlresult.HasError)
 		{
 			result.SetError(mlresult.GetError());
 			return result;
@@ -1632,7 +1632,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Check if this is a degenerate face (a face which points to the same vertex twice)
 		/// </summary>
-		public readonly bool IsDegenerate() => mVertex[0] == mVertex[1] || mVertex[0] == mVertex[2] || mVertex[1] == mVertex[2];
+		public readonly bool IsDegenerate => mVertex[0] == mVertex[1] || mVertex[0] == mVertex[2] || mVertex[1] == mVertex[2];
 
 		/// <summary>
 		/// Indices of the vertices that form the face
@@ -2104,7 +2104,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Add a face to this soft body
 	/// </summary>
-	public void AddFace(in Face face) { JPH.Assert(!face.IsDegenerate()); Faces.Add(face); }
+	public void AddFace(in Face face) { JPH.Assert(!face.IsDegenerate); Faces.Add(face); }
 
 	/// <summary>
 	/// The list of vertices or particles of the body

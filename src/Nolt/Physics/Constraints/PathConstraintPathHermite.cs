@@ -8,7 +8,7 @@ namespace Nolt;
 public sealed class PathConstraintPathHermite : PathConstraintPath
 {
 	// See PathConstraintPath::GetPathMaxFraction
-	public override float GetPathMaxFraction() => (float)(IsLooping() ? _points.Count : _points.Count - 1);
+	public override float GetPathMaxFraction() => (float)(IsLooping ? _points.Count : _points.Count - 1);
 
 	// See PathConstraintPath::GetClosestPoint
 	public override float GetClosestPoint(Vec3 inPosition, float fractionHint)
@@ -20,7 +20,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		float bestT = (float)(numPoints - 1);
 
 		// Loop over all points
-		for (int i = 0, maxI = IsLooping() ? numPoints : numPoints - 1; i < maxI; ++i)
+		for (int i = 0, maxI = IsLooping ? numPoints : numPoints - 1; i < maxI; ++i)
 		{
 			ref readonly Point p1 = ref CollectionsMarshal.AsSpan(_points)[i];
 			ref readonly Point p2 = ref CollectionsMarshal.AsSpan(_points)[(i + 1) % numPoints];
@@ -139,7 +139,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		int index = (int)MathF.Truncate(fraction);
 		float t = fraction - (float)index;
 
-		if (IsLooping())
+		if (IsLooping)
 		{
 			JPH.Assert(!_points[0].Position.IsClose(_points[^1].Position), "A looping path should have a different first and last point!");
 

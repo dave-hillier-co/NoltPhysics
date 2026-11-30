@@ -256,7 +256,7 @@ public class SliderConstraintTests
 		CHECK(!body2.IsActive());
 
 		// Activate the kinematic body
-		c.GetSystem().GetBodyInterface().ActivateBody(body2.GetID());
+		c.System.GetBodyInterface().ActivateBody(body2.ID);
 		CHECK(!body1.IsActive());
 		CHECK(body2.IsActive());
 
@@ -291,7 +291,7 @@ public class SliderConstraintTests
 		CHECK(!body2.IsActive());
 
 		// Activate the dynamic body
-		c.GetSystem().GetBodyInterface().ActivateBody(body2.GetID());
+		c.System.GetBodyInterface().ActivateBody(body2.ID);
 		CHECK(!body1.IsActive());
 		CHECK(body2.IsActive());
 
@@ -326,7 +326,7 @@ public class SliderConstraintTests
 		CHECK(!body2.IsActive());
 
 		// Activate the keyframed body
-		c.GetSystem().GetBodyInterface().ActivateBody(body1.GetID());
+		c.System.GetBodyInterface().ActivateBody(body1.ID);
 		CHECK(body1.IsActive());
 		CHECK(!body2.IsActive());
 
@@ -361,7 +361,7 @@ public class SliderConstraintTests
 		CHECK(!body2.IsActive());
 
 		// Activate the first keyframed body
-		c.GetSystem().GetBodyInterface().ActivateBody(body1.GetID());
+		c.System.GetBodyInterface().ActivateBody(body1.ID);
 		CHECK(body1.IsActive());
 		CHECK(!body2.IsActive());
 
@@ -396,7 +396,7 @@ public class SliderConstraintTests
 		CHECK(!body2.IsActive());
 
 		// Activate the first dynamic body
-		c.GetSystem().GetBodyInterface().ActivateBody(body1.GetID());
+		c.System.GetBodyInterface().ActivateBody(body1.ID);
 		CHECK(body1.IsActive());
 		CHECK(!body2.IsActive());
 
@@ -496,7 +496,7 @@ public class SliderConstraintTests
 			// Simulate spring
 			Real x = initialPosition.GetX();
 			float v = 0.0f;
-			float dt = context.GetDeltaTime();
+			float dt = context.DeltaTime;
 			for (int i = 0; i < 120; ++i)
 			{
 				// Using the equations from page 32 of Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011 for an implicit euler spring damper
@@ -532,19 +532,19 @@ public class SliderConstraintTests
 					// Constrain b1 to b2 and b2 to b3
 					SliderConstraintSettings s = new();
 					s.AutoDetectPoint = true;
-					c.GetSystem().AddConstraint(s.Create(b1, b2));
-					c.GetSystem().AddConstraint(s.Create(b2, b3));
+					c.System.AddConstraint(s.Create(b1, b2));
+					c.System.AddConstraint(s.Create(b2, b3));
 
 					LoggingContactListener listener = new();
-					c.GetSystem().SetContactListener(listener);
+					c.System.SetContactListener(listener);
 
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
 
 					// Nothing should have collided
-					CHECK(listener.GetEntryCount() == 0);
+					CHECK(listener.EntryCount == 0);
 
-					Func<Body, uint> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					Func<Body, uint> getIslandIndex = (Body body) => body.IsStatic ? MotionProperties.InactiveIndex : body.GetMotionProperties().IslandIndexInternal;
 
 					uint islandIndex1 = getIslandIndex(b1);
 					uint islandIndex2 = getIslandIndex(b2);

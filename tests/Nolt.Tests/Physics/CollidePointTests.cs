@@ -400,7 +400,7 @@ public class CollidePointTests
 		ShapeRefC meshShape = meshBody.GetShape();
 
 		// Get narrow phase
-		NarrowPhaseQuery narrowPhase = context.GetSystem().GetNarrowPhaseQuery();
+		NarrowPhaseQuery narrowPhase = context.System.GetNarrowPhaseQuery();
 
 		// Get transform
 		RMat44 bodyTransform = meshBody.GetWorldTransform();
@@ -415,7 +415,7 @@ public class CollidePointTests
 
 					// The center point should hit
 					TestHit(meshShape, center);
-					TestHit(narrowPhase, bodyTransform * center, meshBody.GetID());
+					TestHit(narrowPhase, bodyTransform * center, meshBody.ID);
 
 					// Points outside the hull should not hit
 					foreach (Vec3 probe in cube_probes)

@@ -97,8 +97,8 @@ public class ShapeTests
 		MassProperties mpCapsule = capsule.GetMassProperties();
 
 		// Verify mass
-		float massCylinder = 2.0f * HalfHeight * JPH_PI * Square(radius) * capsule.GetDensity();
-		float massSphere = 4.0f / 3.0f * JPH_PI * Cubed(radius) * capsule.GetDensity();
+		float massCylinder = 2.0f * HalfHeight * JPH_PI * Square(radius) * capsule.Density;
+		float massSphere = 4.0f / 3.0f * JPH_PI * Cubed(radius) * capsule.Density;
 		CHECK_APPROX_EQUAL(mpCapsule.Mass, massCylinder + massSphere);
 
 		// Extract support points
@@ -111,7 +111,7 @@ public class ShapeTests
 
 		// Create a convex hull using the support points
 		ConvexHullShapeSettings capsuleHull = new(capsulePoints);
-		capsuleHull.SetDensity(capsule.GetDensity());
+		capsuleHull.SetDensity(capsule.Density);
 		Shape capsuleHullShape = capsuleHull.Create().Get();
 		MassProperties mpCapsuleHull = capsuleHullShape.GetMassProperties();
 
@@ -430,7 +430,7 @@ public class ShapeTests
 			settings.Points.Add(new Vec3(0, 0, 1));
 			Result<Shape> result = new();
 			ConvexHullShape shape = new(settings, ref result);
-			CHECK(result.IsValid());
+			CHECK(result.IsValid);
 			result.Clear(); // Release the reference from the result
 
 			// Test CollidePoint for this shape
@@ -446,7 +446,7 @@ public class ShapeTests
 			ConvexHullShapeSettings settings = new();
 			Result<Shape> result = new();
 			ConvexHullShape shape = new(settings, ref result);
-			CHECK(!result.IsValid());
+			CHECK(!result.IsValid);
 		}
 	}
 
@@ -457,7 +457,7 @@ public class ShapeTests
 		// Create a sphere and check radius
 		SphereShapeSettings sphereSettings = new(1.0f);
 		SphereShape sphere1 = (SphereShape)sphereSettings.Create().Get();
-		CHECK(sphere1.GetRadius() == 1.0f);
+		CHECK(sphere1.Radius == 1.0f);
 
 		// Modify radius and check that creating the shape again returns the cached result
 		sphereSettings.Radius = 2.0f;
@@ -466,7 +466,7 @@ public class ShapeTests
 
 		sphereSettings.ClearCachedResult();
 		SphereShape sphere3 = (SphereShape)sphereSettings.Create().Get();
-		CHECK(sphere3.GetRadius() == 2.0f);
+		CHECK(sphere3.Radius == 2.0f);
 	}
 
 	// Test submerged volume calculation
@@ -740,11 +740,11 @@ public class ShapeTests
 		SphereShapeSettings sphereSettings = new(Radius);
 		sphereSettings.UserData = 0x1234567887654321;
 		Shape sphere = sphereSettings.Create().Get();
-		CHECK(sphere.GetUserData() == 0x1234567887654321);
+		CHECK(sphere.UserData == 0x1234567887654321);
 
 		// Change the user data
 		sphere.SetUserData(0x5678123443218765);
-		CHECK(sphere.GetUserData() == 0x5678123443218765);
+		CHECK(sphere.UserData == 0x5678123443218765);
 
 		MemoryStream data = new();
 
@@ -766,10 +766,10 @@ public class ShapeTests
 		}
 
 		// Check that the sphere and its user data was preserved
-		CHECK(sphere.GetType() == ShapeType.Convex);
-		CHECK(sphere.GetSubType() == ShapeSubType.Sphere);
-		CHECK(sphere.GetUserData() == 0x5678123443218765);
-		CHECK(((SphereShape)sphere).GetRadius() == Radius);
+		CHECK(sphere.Type == ShapeType.Convex);
+		CHECK(sphere.SubType == ShapeSubType.Sphere);
+		CHECK(sphere.UserData == 0x5678123443218765);
+		CHECK(((SphereShape)sphere).Radius == Radius);
 	}
 
 	// Test setting user data on shapes
@@ -786,13 +786,13 @@ public class ShapeTests
 		CompoundShape shape2 = (CompoundShape)shape2Settings.Create().Get();
 
 		// Get sub shape IDs of shape 2 and test if they're valid
-		SubShapeID subShape1 = shape2.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID();
+		SubShapeID subShape1 = shape2.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).ID;
 		CHECK(shape2.IsSubShapeIDValid(subShape1));
-		SubShapeID subShape2 = shape2.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).GetID();
+		SubShapeID subShape2 = shape2.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).ID;
 		CHECK(shape2.IsSubShapeIDValid(subShape2));
-		SubShapeID subShape3 = shape2.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).GetID();
+		SubShapeID subShape3 = shape2.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).ID;
 		CHECK(shape2.IsSubShapeIDValid(subShape3));
-		SubShapeID subShape4 = shape2.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).GetID(); // This one doesn't exist
+		SubShapeID subShape4 = shape2.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).ID; // This one doesn't exist
 		CHECK(!shape2.IsSubShapeIDValid(subShape4));
 
 		// Shape 1 has no parts so these sub shape ID's should not be valid
@@ -832,13 +832,13 @@ public class ShapeTests
 			if (numBits < SubShapeID.MaxBits)
 			{
 				// Creation should have succeeded
-				CHECK(result.IsValid());
+				CHECK(result.IsValid);
 				previousShape = result.Get();
 			}
 			else
 			{
 				// Creation should have failed because we ran out of bits
-				CHECK(!result.IsValid());
+				CHECK(!result.IsValid);
 				break;
 			}
 		}
@@ -916,7 +916,7 @@ public class ShapeTests
 			// Read back mesh
 			StreamInWrapper iwrapper = new(stream);
 			Result<Shape> result = Shape.RestoreFromBinaryState(iwrapper);
-			CHECK(result.IsValid());
+			CHECK(result.IsValid);
 			MeshShape meshShape = (MeshShape)result.Get();
 
 			// Test if it contains the same amount of triangles
@@ -999,7 +999,7 @@ public class ShapeTests
 			// Get the leaf shape (mesh shape in this case)
 			SubShapeID remainder = new();
 			Shape shape = compound.GetLeafShape(r.SubShapeID2, out remainder);
-			JPH.Assert(shape.GetType() == ShapeType.Mesh);
+			JPH.Assert(shape.Type == ShapeType.Mesh);
 
 			// Get user data from the triangle that was hit
 			uint userData = ((MeshShape)shape).GetTriangleUserData(remainder);
@@ -1014,13 +1014,13 @@ public class ShapeTests
 		{
 			// Check half extents must be positive
 			BoxShapeSettings boxSettings = new(new Vec3(-1, 1, 1));
-			CHECK(boxSettings.Create().HasError());
+			CHECK(boxSettings.Create().HasError);
 		}
 
 		{
 			// Check convex radius must be positive
 			BoxShapeSettings boxSettings = new(Vec3.Replicate(1.0f), -1.0f);
-			CHECK(boxSettings.Create().HasError());
+			CHECK(boxSettings.Create().HasError);
 		}
 
 		{
@@ -1032,8 +1032,8 @@ public class ShapeTests
 			BoxShape box2 = new(Vec3.Zero(), 1.0f);
 
 			// Check convex radius is adjusted to zero
-			CHECK(box.GetConvexRadius() == 0.0f);
-			CHECK(box2.GetConvexRadius() == 0.0f);
+			CHECK(box.ConvexRadius == 0.0f);
+			CHECK(box2.ConvexRadius == 0.0f);
 
 			// Check that it successfully rests on a floor
 			PhysicsTestContext c = new();
@@ -1043,7 +1043,7 @@ public class ShapeTests
 			PhysicsSettings settings = new();
 			settings.SpeculativeContactDistance = 0.0f;
 			settings.PenetrationSlop = 0.0f;
-			c.GetSystem().SetPhysicsSettings(settings);
+			c.System.SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
@@ -1069,19 +1069,19 @@ public class ShapeTests
 		{
 			// Check half height must be positive
 			CylinderShapeSettings cylinderSettings = new(-1.0f, 1.0f, 1.0f);
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
 			// Check radius must be positive
 			CylinderShapeSettings cylinderSettings = new(1.0f, -1.0f, 1.0f);
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
 			// Check convex radius must be positive
 			CylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, -1.0f);
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
@@ -1093,8 +1093,8 @@ public class ShapeTests
 			CylinderShape cylinder2 = new(0.0f, 0.0f, 1.0f);
 
 			// Check convex radius is adjusted to zero
-			CHECK(cylinder.GetConvexRadius() == 0.0f);
-			CHECK(cylinder2.GetConvexRadius() == 0.0f);
+			CHECK(cylinder.ConvexRadius == 0.0f);
+			CHECK(cylinder2.ConvexRadius == 0.0f);
 
 			// Check that it successfully rests on a floor
 			PhysicsTestContext c = new();
@@ -1104,7 +1104,7 @@ public class ShapeTests
 			PhysicsSettings settings = new();
 			settings.SpeculativeContactDistance = 0.0f;
 			settings.PenetrationSlop = 0.0f;
-			c.GetSystem().SetPhysicsSettings(settings);
+			c.System.SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();
@@ -1130,25 +1130,25 @@ public class ShapeTests
 		{
 			// Check half height must be positive
 			TaperedCylinderShapeSettings cylinderSettings = new(-1.0f, 1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
 			// Check top radius must be positive
 			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, -1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
 			// Check bottom radius must be positive
 			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, -0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
 			// Check convex radius must be positive
 			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, 0.1f, -1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinderSettings.Create().HasError());
+			CHECK(cylinderSettings.Create().HasError);
 		}
 
 		{
@@ -1157,7 +1157,7 @@ public class ShapeTests
 			TaperedCylinderShape cylinder = (TaperedCylinderShape)cylinderSettings.Create().Get();
 
 			// Check convex radius is adjusted to zero
-			CHECK(cylinder.GetConvexRadius() == 0.0f);
+			CHECK(cylinder.ConvexRadius == 0.0f);
 
 			// Check that it successfully rests on a floor
 			PhysicsTestContext c = new();
@@ -1167,7 +1167,7 @@ public class ShapeTests
 			PhysicsSettings settings = new();
 			settings.SpeculativeContactDistance = 0.0f;
 			settings.PenetrationSlop = 0.0f;
-			c.GetSystem().SetPhysicsSettings(settings);
+			c.System.SetPhysicsSettings(settings);
 
 			// Create bodies and check it lands on the floor
 			BodyCreationSettings bcs = new();

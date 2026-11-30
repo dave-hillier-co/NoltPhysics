@@ -46,7 +46,7 @@ public class MaxBodiesScene : PerformanceTestScene
 				{
 					// When we reach the limit of contact constraints, start placing the boxes further apart so they don't collide
 					bcs.Position = new RVec3(numConstraints < PhysicsSystem.MaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
-					bodyIds.Add(bi.CreateBody(bcs).GetID());
+					bodyIds.Add(bi.CreateBody(bcs).ID);
 
 					// From the 2nd box onwards in a row, we will get a contact constraint
 					if (x > 0)

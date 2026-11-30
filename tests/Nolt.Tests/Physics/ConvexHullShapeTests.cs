@@ -14,7 +14,7 @@ public class ConvexHullShapeTests
 			points.Add(halfExtent * new Vec3((i & 1) != 0 ? 1.0f : -1.0f, (i & 2) != 0 ? 1.0f : -1.0f, (i & 4) != 0 ? 1.0f : -1.0f));
 		ConvexHullShapeSettings settings = new(points, convexRadius);
 		Result<Shape> result = settings.Create();
-		CHECK(result.IsValid());
+		CHECK(result.IsValid);
 		return (ConvexHullShape)result.Get();
 	}
 
@@ -31,7 +31,7 @@ public class ConvexHullShapeTests
 				points.Add(Vec3.UnitSpherical(JPH_PI * t / numTheta, 2.0f * JPH_PI * p / numPhi) * radius);
 		ConvexHullShapeSettings settings = new(points);
 		Result<Shape> result = settings.Create();
-		CHECK(result.IsValid());
+		CHECK(result.IsValid);
 		return (ConvexHullShape)result.Get();
 	}
 
@@ -44,21 +44,21 @@ public class ConvexHullShapeTests
 		{
 			ConvexHullShapeSettings settings = new(box, -1.0f);
 			Result<Shape> result = settings.Create();
-			CHECK(result.HasError());
+			CHECK(result.HasError);
 		}
 
 		// Not enough points to build a hull
 		{
 			ConvexHullShapeSettings settings = new(new List<Vec3> { new(0, 0, 0), new(1, 0, 0) });
 			Result<Shape> result = settings.Create();
-			CHECK(result.HasError());
+			CHECK(result.HasError);
 		}
 
 		// Valid hull
 		{
 			ConvexHullShapeSettings settings = new(box);
 			Result<Shape> result = settings.Create();
-			CHECK(result.IsValid());
+			CHECK(result.IsValid);
 		}
 	}
 
@@ -84,12 +84,12 @@ public class ConvexHullShapeTests
 		foreach (float convexRadius in new float[] { 0.0f, 0.05f })
 		{
 			ConvexHullShape hull = CreateBoxHull(halfExtent, convexRadius);
-			CHECK_APPROX_EQUAL(hull.GetConvexRadius(), convexRadius);
+			CHECK_APPROX_EQUAL(hull.ConvexRadius, convexRadius);
 
 			foreach (Vec3 scale in new Vec3[] { Vec3.One(), new(2, 3, 0.5f), new(-2, 3, 0.5f) })
 			{
 				Vec3 scaledHalfExtent = scale.Abs() * halfExtent;
-				float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(hull.GetConvexRadius(), scale);
+				float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(hull.ConvexRadius, scale);
 
 				// Including the convex radius we should get the original box
 				foreach (ConvexShape.SupportMode mode in new ConvexShape.SupportMode[] { ConvexShape.SupportMode.IncludeConvexRadius, ConvexShape.SupportMode.Default })
@@ -195,7 +195,7 @@ public class ConvexHullShapeTests
 		List<Vec3> points = [new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(1, 0, 1), new Vec3(-1, 0, 1)];
 		ConvexHullShapeSettings settings = new(points, 0.0f);
 		Result<Shape> result = settings.Create();
-		CHECK(result.IsValid());
+		CHECK(result.IsValid);
 		ConvexHullShape hull = (ConvexHullShape)result.Get();
 		CHECK(hull.GetNumFaces() == 2);
 
@@ -275,7 +275,7 @@ public class ConvexHullShapeTests
 				CHECK(totalTriangles == stats.NumTriangles);
 
 				// Compare the area against the box area
-				if (hull.GetNumPoints() == 8)
+				if (hull.NumPoints == 8)
 				{
 					Vec3 size = 2.0f * scale.Abs() * halfExtent;
 					float expectedArea = 2.0f * (size.GetX() * size.GetY() + size.GetY() * size.GetZ() + size.GetZ() * size.GetX());
@@ -301,7 +301,7 @@ public class ConvexHullShapeTests
 			ConvexHullShapeSettings settings = new(points);
 			settings.HullTolerance = 0; // Ensure we get all points
 			Result<Shape> result = settings.Create();
-			CHECK(result.IsValid());
+			CHECK(result.IsValid);
 			ConvexHullShape hull = (ConvexHullShape)result.Get();
 
 			// Check basic properties of the hull, we expect that all points made it in the final hull
@@ -310,7 +310,7 @@ public class ConvexHullShapeTests
 			int numTriangles = 2 * trianglesPerFace;
 			CHECK(stats.NumTriangles == numTriangles);
 			CHECK(hull.GetNumFaces() == 2);
-			CHECK(hull.GetNumPoints() == numPoints);
+			CHECK(hull.NumPoints == numPoints);
 			for (uint i = 0; i < hull.GetNumFaces(); ++i)
 				CHECK(hull.GetNumVerticesInFace(i) == numPoints);
 
@@ -358,19 +358,19 @@ public class ConvexHullShapeTests
 		data.Position = 0;
 		StreamInWrapper streamIn = new(data);
 		Result<Shape> result = Shape.RestoreFromBinaryState(streamIn);
-		CHECK(result.IsValid());
+		CHECK(result.IsValid);
 		ConvexHullShape restored = (ConvexHullShape)result.Get();
 
 		// Check that the properties are the same
 		CHECK(restored.GetCenterOfMass() == hull.GetCenterOfMass());
 		CHECK(restored.GetLocalBounds() == hull.GetLocalBounds());
-		CHECK(restored.GetConvexRadius() == hull.GetConvexRadius());
+		CHECK(restored.ConvexRadius == hull.ConvexRadius);
 		CHECK(restored.GetVolume() == hull.GetVolume());
 		CHECK(restored.GetInnerRadius() == hull.GetInnerRadius());
 		CHECK(restored.GetMassProperties().Inertia == hull.GetMassProperties().Inertia);
-		CHECK(restored.GetPlanes().Count == hull.GetPlanes().Count);
-		CHECK(restored.GetNumPoints() == hull.GetNumPoints());
-		for (uint p = 0; p < hull.GetNumPoints(); ++p)
+		CHECK(restored.Planes.Count == hull.Planes.Count);
+		CHECK(restored.NumPoints == hull.NumPoints);
+		for (uint p = 0; p < hull.NumPoints; ++p)
 			CHECK(restored.GetPoint(p) == hull.GetPoint(p));
 		CHECK(restored.GetNumFaces() == hull.GetNumFaces());
 		// Buffers for face vertices, hoisted out of the face loop
@@ -378,8 +378,8 @@ public class ConvexHullShapeTests
 		Span<uint> v2 = stackalloc uint[(int)TestConvexHullShapeSaveRestore_cMaxVertices];
 		for (uint f = 0; f < hull.GetNumFaces(); ++f)
 		{
-			CHECK(restored.GetPlanes()[(int)f].GetNormal() == hull.GetPlanes()[(int)f].GetNormal());
-			CHECK(restored.GetPlanes()[(int)f].GetConstant() == hull.GetPlanes()[(int)f].GetConstant());
+			CHECK(restored.Planes[(int)f].GetNormal() == hull.Planes[(int)f].GetNormal());
+			CHECK(restored.Planes[(int)f].GetConstant() == hull.Planes[(int)f].GetConstant());
 			uint numVertices = hull.GetNumVerticesInFace(f);
 			CHECK(restored.GetNumVerticesInFace(f) == numVertices);
 			CHECK(numVertices <= TestConvexHullShapeSaveRestore_cMaxVertices);

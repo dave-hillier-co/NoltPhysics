@@ -12,7 +12,7 @@ public readonly struct SoftBodyManifold
 	/// <summary>
 	/// Get the vertices of the soft body for iterating
 	/// </summary>
-	public readonly List<SoftBodyVertex> GetVertices() => _vertices;
+	public readonly List<SoftBodyVertex> Vertices => _vertices;
 
 	/// <summary>
 	/// Check if a vertex has collided with something in this update
@@ -52,8 +52,7 @@ public readonly struct SoftBodyManifold
 	/// <summary>
 	/// Get the number of sensors that are in contact with the soft body
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumSensorContacts() => (uint)_collidingSensors.Count;
+	public readonly uint NumSensorContacts { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => (uint)_collidingSensors.Count; }
 
 	/// <summary>
 	/// Get the i-th sensor that is in contact with the soft body

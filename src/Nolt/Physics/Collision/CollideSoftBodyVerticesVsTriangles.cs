@@ -20,7 +20,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void StartVertex(in CollideSoftBodyVertexIterator vertex)
 	{
-		LocalPosition = InvTransform * vertex.GetPosition();
+		LocalPosition = InvTransform * vertex.Position;
 		ClosestDistanceSq = FLT_MAX;
 	}
 
@@ -62,7 +62,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 			{
 				// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
-				float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
+				float penetration = triangleNormal.Dot(v0 - vertex.Position);
 				if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 					vertex.SetCollision(Plane.FromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 			}
@@ -70,7 +70,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 			{
 				// Closest point is on an edge or vertex, use closest point as collision plane
 				Vec3 closestPoint = Transform * (LocalPosition + mClosestPoint);
-				Vec3 normal = vertex.GetPosition() - closestPoint;
+				Vec3 normal = vertex.Position - closestPoint;
 				if (normal.Dot(triangleNormal) > 0.0f) // Ignore back facing edges
 				{
 					float normalLength = normal.Length();

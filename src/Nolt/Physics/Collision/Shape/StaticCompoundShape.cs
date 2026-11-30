@@ -24,7 +24,7 @@ public class StaticCompoundShapeSettings : CompoundShapeSettings
 	/// </summary>
 	public Result<Shape> Create(TempAllocator tempAllocator)
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			if (SubShapes.Count == 0)
 			{
@@ -478,7 +478,7 @@ public class StaticCompoundShape : CompoundShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		CastRay_Visitor_2 visitor = new(ray, rayCastSettings, this, subShapeIDCreator, collector, shapeFilter);
@@ -671,7 +671,7 @@ public class StaticCompoundShape : CompoundShape
 	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		CollectTransformedShapes_Visitor visitor = new(box, this, positionCOM, rotation, scale, subShapeIDCreator, ref collector, shapeFilter);
@@ -688,7 +688,7 @@ public class StaticCompoundShape : CompoundShape
 		GetIntersectingSubShapesVisitorSC<AABox> visitor = new(box, subShapeIndices);
 		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
-		return visitor.GetNumResults();
+		return visitor.NumResults;
 	}
 
 	/// <summary>
@@ -700,7 +700,7 @@ public class StaticCompoundShape : CompoundShape
 		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new(box, subShapeIndices);
 		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
-		return visitor.GetNumResults();
+		return visitor.NumResults;
 	}
 
 	/// <summary>
@@ -796,8 +796,7 @@ public class StaticCompoundShape : CompoundShape
 		/// <summary>
 		/// Get the number of indices that were found
 		/// </summary>
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults() => _numResults;
+		public readonly int NumResults { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _numResults; }
 
 		private readonly BoxType _box;
 		private Span<uint> _subShapeIndices;
@@ -842,7 +841,7 @@ public class StaticCompoundShape : CompoundShape
 		Vec3 centerMax = Vec3.Replicate(-FLT_MAX);
 		for (int b = 0; b < bodyIdx.Length; ++b)
 		{
-			Vec3 center = bounds[b].GetCenter();
+			Vec3 center = bounds[b].Center;
 			centerMin = Vec3.Min(centerMin, center);
 			centerMax = Vec3.Max(centerMax, center);
 		}
@@ -856,11 +855,11 @@ public class StaticCompoundShape : CompoundShape
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && bounds[start].GetCenter()[(uint)dimension] < split)
+			while (start < end && bounds[start].Center[(uint)dimension] < split)
 				++start;
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && bounds[end - 1].GetCenter()[(uint)dimension] >= split)
+			while (start < end && bounds[end - 1].Center[(uint)dimension] >= split)
 				--end;
 
 			if (start < end)
@@ -1020,7 +1019,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.StaticCompound);
+		JPH.Assert(inShape1.SubType == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape1 = JPH.StaticCast<StaticCompoundShape>(inShape1);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
@@ -1136,7 +1135,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == ShapeSubType.StaticCompound);
+		JPH.Assert(inShape2.SubType == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape2 = JPH.StaticCast<StaticCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
@@ -1162,8 +1161,8 @@ public class StaticCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, StaticCompoundShape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
-			BoxCenter = shapeCast.ShapeWorldBounds.GetCenter();
-			BoxExtent = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+			BoxCenter = shapeCast.ShapeWorldBounds.Center;
+			BoxExtent = shapeCast.ShapeWorldBounds.Extent + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
 			Scale = scale;
 			ShapeFilter = shapeFilter;
 			Collector = collector;
@@ -1241,7 +1240,7 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < Collector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => DistanceStack[stackTop] < Collector.PositiveEarlyOutFraction;
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
@@ -1253,7 +1252,7 @@ public class StaticCompoundShape : CompoundShape
 			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, Collector.GetPositiveEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref DistanceStack[stackTop], StackSize - stackTop));
+			return SortReverseAndStore(distance, Collector.PositiveEarlyOutFraction, ref properties, MemoryMarshal.CreateSpan(ref DistanceStack[stackTop], StackSize - stackTop));
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(StackSize)]
@@ -1267,7 +1266,7 @@ public class StaticCompoundShape : CompoundShape
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static void CastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.StaticCompound);
+		JPH.Assert(inShape.SubType == ShapeSubType.StaticCompound);
 		StaticCompoundShape shape = JPH.StaticCast<StaticCompoundShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller

@@ -291,7 +291,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				for (int idx = 0; idx < attributes.Length; ++idx)
 				{
 					SerializableAttribute attr = attributes[idx];
-					if (string.CompareOrdinal(attributeName, attr.GetName()) == 0)
+					if (string.CompareOrdinal(attributeName, attr.Name) == 0)
 					{
 						attribute.Index = idx;
 						break;

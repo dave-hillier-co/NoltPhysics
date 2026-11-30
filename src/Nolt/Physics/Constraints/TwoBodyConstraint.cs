@@ -40,7 +40,7 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Solver interface
 	/// </summary>
-	public override bool IsActive() => base.IsActive() && (Body1.IsActive() || Body2.IsActive()) && (Body2.IsDynamic() || Body1.IsDynamic());
+	public override bool IsActive() => base.IsActive() && (Body1.IsActive() || Body2.IsActive()) && (Body2.IsDynamic || Body1.IsDynamic);
 #if JPH_DEBUG_RENDERER
 	public override void DrawConstraintReferenceFrame(DebugRenderer renderer)
 	{
@@ -82,16 +82,16 @@ public abstract class TwoBodyConstraint : Constraint
 		Body2.ValidateMotion();
 #endif
 
-		bool body1Dynamic = Body1.IsDynamic();
-		bool body2Dynamic = Body2.IsDynamic();
+		bool body1Dynamic = Body1.IsDynamic;
+		bool body2Dynamic = Body2.IsDynamic;
 
 		// Activate bodies
 		Span<BodyID> bodyIds = stackalloc BodyID[2];
 		int numBodies = 0;
 		if (body1Dynamic && !Body1.IsActive())
-			bodyIds[numBodies++] = Body1.GetID();
+			bodyIds[numBodies++] = Body1.ID;
 		if (body2Dynamic && !Body2.IsActive())
-			bodyIds[numBodies++] = Body2.GetID();
+			bodyIds[numBodies++] = Body2.ID;
 		if (numBodies > 0)
 			bodyManager.ActivateBodies(bodyIds[..numBodies]);
 

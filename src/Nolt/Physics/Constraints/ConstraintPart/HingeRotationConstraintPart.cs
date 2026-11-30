@@ -60,9 +60,9 @@ public struct HingeRotationConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			Vec3 impulse = _b2xA1 * lambda[0] + _c2xA1 * lambda[1];
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.GetMotionProperties().SubAngularVelocityStep(_invI1.Multiply3x3(impulse));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.GetMotionProperties().AddAngularVelocityStep(_invI2.Multiply3x3(impulse));
 			return true;
 		}
@@ -99,8 +99,8 @@ public struct HingeRotationConstraintPart
 		_c2 = a2.Cross(_b2);
 
 		// Calculate properties used during constraint solving
-		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
-		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
+		_invI1 = body1.IsDynamic ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		_invI2 = body2.IsDynamic ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 		_b2xA1 = _b2.Cross(_a1);
 		_c2xA1 = _c2.Cross(_a1);
 
@@ -187,9 +187,9 @@ public struct HingeRotationConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			Vec3 impulse = _b2xA1 * lambda[0] + _c2xA1 * lambda[1];
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.SubRotationStepInlined(_invI1.Multiply3x3(impulse));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.AddRotationStepInlined(_invI2.Multiply3x3(impulse));
 			return true;
 		}
@@ -200,7 +200,7 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vector_2 GetTotalLambda() => _totalLambda;
+	public readonly Vector_2 TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part

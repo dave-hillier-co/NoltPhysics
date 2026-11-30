@@ -33,7 +33,7 @@ public struct Sphere : ISupport
 	// Properties
 	public readonly Vec3 GetCenter() => Vec3.LoadFloat3Unsafe(_center);
 
-	public readonly float GetRadius() => _radius;
+	public readonly float Radius => _radius;
 
 	/// <summary>
 	/// Test if two spheres overlap

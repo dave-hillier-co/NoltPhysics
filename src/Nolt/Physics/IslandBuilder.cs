@@ -176,7 +176,7 @@ public unsafe class IslandBuilder : IDisposable
 	/// <summary>
 	/// Get the amount of islands formed
 	/// </summary>
-	public uint GetNumIslands() => _numIslands;
+	public uint NumIslands => _numIslands;
 
 	/// <summary>
 	/// Get iterator for a particular island, return false if there are no constraints

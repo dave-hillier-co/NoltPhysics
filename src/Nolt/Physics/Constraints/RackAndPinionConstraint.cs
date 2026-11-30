@@ -218,7 +218,7 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambda() => _rackAndPinionConstraintPart.GetTotalLambda();
+	public float GetTotalLambda() => _rackAndPinionConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(Mat44 rotation1, Mat44 rotation2)

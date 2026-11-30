@@ -122,7 +122,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 		base.RestoreBinaryState(stream);
 
 		Result<PathConstraintPath> result = PathConstraintPath.RestoreFromBinaryState(stream);
-		if (!result.HasError())
+		if (!result.HasError)
 			Path = result.Get();
 		stream.Read(ref PathPosition);
 		stream.Read(ref PathRotation);
@@ -159,9 +159,9 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_pathToBody1.SetTranslation(_pathToBody1.GetTranslation() - deltaCOM);
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_pathToBody2.SetTranslation(_pathToBody2.GetTranslation() - deltaCOM);
 	}
 
@@ -206,7 +206,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	{
 		// Solve motor
 		bool motor = false;
-		if (_positionMotorConstraintPart.IsActive())
+		if (_positionMotorConstraintPart.IsActive)
 		{
 			switch (_positionMotorState)
 			{
@@ -230,7 +230,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 		// Solve limits along path axis
 		bool limit = false;
-		if (_positionLimitsConstraintPart.IsActive())
+		if (_positionLimitsConstraintPart.IsActive)
 		{
 			if (_pathFraction <= 0.0f)
 				limit = _positionLimitsConstraintPart.SolveVelocityConstraint(Body1, Body2, _pathTangent, 0, FLT_MAX);
@@ -277,7 +277,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 		// Solve limits along path axis
 		bool limit = false;
-		if (_positionLimitsConstraintPart.IsActive())
+		if (_positionLimitsConstraintPart.IsActive)
 		{
 			if (_pathFraction <= 0.0f)
 				limit = _positionLimitsConstraintPart.SolvePositionConstraint(Body1, Body2, _pathTangent, _u.Dot(_pathTangent), baumgarte);
@@ -425,24 +425,24 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Access to the current path
 	/// </summary>
-	public PathConstraintPath GetPath() => _path;
+	public PathConstraintPath Path => _path;
 
 	/// <summary>
 	/// Access to the current fraction along the path e [0, GetPath()-&gt;GetMaxPathFraction()]
 	/// </summary>
-	public float GetPathFraction() => _pathFraction;
+	public float PathFraction => _pathFraction;
 
 	/// <summary>
 	/// Friction control
 	/// </summary>
 	public void SetMaxFrictionForce(float frictionForce) => _maxFrictionForce = frictionForce;
 
-	public float GetMaxFrictionForce() => _maxFrictionForce;
+	public float MaxFrictionForce => _maxFrictionForce;
 
 	/// <summary>
 	/// Position motor settings
 	/// </summary>
-	public ref MotorSettings GetPositionMotorSettings() => ref _positionMotorSettings;
+	public ref MotorSettings PositionMotorSettings => ref _positionMotorSettings;
 
 	// The C++ const overload returns ref readonly and differs only by return kind, which C# cannot overload, so the single ref overload above serves both
 	// public ref readonly MotorSettings GetPositionMotorSettings() { return ref mPositionMotorSettings; }
@@ -450,36 +450,36 @@ public sealed class PathConstraint : TwoBodyConstraint
 	// Position motor controls (drives body 2 along the path)
 	public void SetPositionMotorState(MotorState state)
 	{
-		JPH.Assert(state == MotorState.Off || _positionMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _positionMotorSettings.IsValid);
 		_positionMotorState = state;
 	}
 
-	public MotorState GetPositionMotorState() => _positionMotorState;
+	public MotorState PositionMotorState => _positionMotorState;
 
 	public void SetTargetVelocity(float velocity) => _targetVelocity = velocity;
 
-	public float GetTargetVelocity() => _targetVelocity;
+	public float TargetVelocity => _targetVelocity;
 
 	public void SetTargetPathFraction(float fraction)
 	{
-		JPH.Assert(_path.IsLooping() || (fraction >= 0.0f && fraction <= _path.GetPathMaxFraction()));
+		JPH.Assert(_path.IsLooping || (fraction >= 0.0f && fraction <= _path.GetPathMaxFraction()));
 		_targetPathFraction = fraction;
 	}
 
-	public float GetTargetPathFraction() => _targetPathFraction;
+	public float TargetPathFraction => _targetPathFraction;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vector_2 GetTotalLambdaPosition() => _positionConstraintPart.GetTotalLambda();
+	public Vector_2 GetTotalLambdaPosition() => _positionConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaPositionLimits() => _positionLimitsConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaPositionLimits() => _positionLimitsConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaMotor() => _positionMotorConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaMotor() => _positionMotorConstraintPart.TotalLambda;
 
-	public Vector_2 GetTotalLambdaRotationHinge() => _hingeConstraintPart.GetTotalLambda();
+	public Vector_2 GetTotalLambdaRotationHinge() => _hingeConstraintPart.TotalLambda;
 
-	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(float deltaTime)
@@ -522,7 +522,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 		_positionConstraintPart.CalculateConstraintProperties(Body1, transform1.GetRotation(), _r1 + _u, Body2, transform2.GetRotation(), _r2, _pathNormal, _pathBinormal);
 
 		// Check if closest point is on the boundary of the path and if so apply limit
-		if (!_path.IsLooping() && (_pathFraction <= 0.0f || _pathFraction >= _path.GetPathMaxFraction()))
+		if (!_path.IsLooping && (_pathFraction <= 0.0f || _pathFraction >= _path.GetPathMaxFraction()))
 			_positionLimitsConstraintPart.CalculateConstraintProperties(Body1, _r1 + _u, Body2, _r2, _pathTangent);
 		else
 			_positionLimitsConstraintPart.Deactivate();
@@ -574,14 +574,14 @@ public sealed class PathConstraint : TwoBodyConstraint
 			break;
 
 		case MotorState.Position:
-			if (_positionMotorSettings.SpringSettings.HasStiffness())
+			if (_positionMotorSettings.SpringSettings.HasStiffness)
 				_positionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, _r1 + _u, Body2, _r2, _pathTangent, 0.0f, CalculateConstraintValue(), _positionMotorSettings.SpringSettings);
 			else
 				_positionMotorConstraintPart.Deactivate();
 			break;
 
 		case MotorState.PositionAndVelocity:
-			if (_positionMotorSettings.SpringSettings.HasStiffnessOrDamping())
+			if (_positionMotorSettings.SpringSettings.HasStiffnessOrDamping)
 				_positionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, _r1 + _u, Body2, _r2, _pathTangent, -_targetVelocity, CalculateConstraintValue(), _positionMotorSettings.SpringSettings);
 			else
 				_positionMotorConstraintPart.Deactivate();
@@ -593,7 +593,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	private float CalculateConstraintValue()
 	{
 		float c;
-		if (_path.IsLooping())
+		if (_path.IsLooping)
 		{
 			float maxFraction = _path.GetPathMaxFraction();
 			c = (_pathFraction - _targetPathFraction) % maxFraction;

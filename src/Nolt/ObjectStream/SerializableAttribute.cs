@@ -91,12 +91,12 @@ public sealed class SerializableAttribute
 	/// Name of the attribute
 	/// </summary>
 	public void SetName(string name) => _name = name;
-	public string GetName() => _name;
+	public string Name => _name;
 
 	/// <summary>
 	/// The field this attribute reads and writes (the source's member offset)
 	/// </summary>
-	public PortSerializableField GetField() => _field;
+	public PortSerializableField Field => _field;
 
 	/// <summary>
 	/// In case this attribute contains an RTTI type, return it (note that a Array&lt;sometype&gt; will return the rtti of sometype)

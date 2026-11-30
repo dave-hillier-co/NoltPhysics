@@ -25,7 +25,7 @@ public struct OrientedBox
 	/// <summary>
 	/// Construct from axis aligned box and transform. Only works for rotation/translation matrix (no scaling / shearing).
 	/// </summary>
-	public OrientedBox(Mat44 orientation, in AABox box) : this(orientation.PreTranslated(box.GetCenter()), box.GetExtent())
+	public OrientedBox(Mat44 orientation, in AABox box) : this(orientation.PreTranslated(box.Center), box.Extent)
 	{
 	}
 
@@ -35,8 +35,8 @@ public struct OrientedBox
 	public readonly bool Overlaps(in AABox box, float epsilon = 1.0e-6f)
 	{
 		// Note that the code is swapped around: A is the aabox and B is the oriented box (this saves us from having to invert the orientation of the oriented box)
-		Mat44 rot = new(Orientation.GetColumn4(0), Orientation.GetColumn4(1), Orientation.GetColumn4(2), Orientation.GetColumn4(3) - new Vec4(box.GetCenter(), 0));
-		return sOverlaps(rot, box.GetExtent(), HalfExtents, epsilon);
+		Mat44 rot = new(Orientation.GetColumn4(0), Orientation.GetColumn4(1), Orientation.GetColumn4(2), Orientation.GetColumn4(3) - new Vec4(box.Center, 0));
+		return sOverlaps(rot, box.Extent, HalfExtents, epsilon);
 	}
 
 	/// <summary>

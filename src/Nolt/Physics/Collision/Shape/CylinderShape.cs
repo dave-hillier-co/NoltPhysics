@@ -30,7 +30,7 @@ public sealed class CylinderShapeSettings : ConvexShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new CylinderShape(this, ref CachedResult);
 		}
@@ -156,12 +156,12 @@ public sealed class CylinderShape : ConvexShape
 	/// <summary>
 	/// Get half height of cylinder
 	/// </summary>
-	public float GetHalfHeight() => _halfHeight;
+	public float HalfHeight => _halfHeight;
 
 	/// <summary>
 	/// Get radius of cylinder
 	/// </summary>
-	public float GetRadius() => _radius;
+	public float Radius => _radius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -181,7 +181,7 @@ public sealed class CylinderShape : ConvexShape
 		// Mass is surface of circle * height
 		float radiusSq = Square(_radius);
 		float height = 2.0f * _halfHeight;
-		p.Mass = JPH_PI * radiusSq * height * GetDensity();
+		p.Mass = JPH_PI * radiusSq * height * Density;
 
 		// Inertia according to https://en.wikipedia.org/wiki/List_of_moments_of_inertia:
 		float inertiaY = radiusSq * p.Mass * 0.5f;
@@ -197,7 +197,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		// Calculate distance to infinite cylinder surface
 		Vec3 localSurfacePositionXz = new(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ());
@@ -217,7 +217,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled cylinder
@@ -296,7 +296,7 @@ public sealed class CylinderShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
-		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
+		renderer.DrawCylinder(centerOfMassTransform * Mat44.Scale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? Material.GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -309,7 +309,7 @@ public sealed class CylinderShape : ConvexShape
 		if (fraction < hit.Fraction)
 		{
 			hit.Fraction = fraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 		return false;
@@ -322,13 +322,13 @@ public sealed class CylinderShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Check if the point is in the cylinder
 		if (MathF.Abs(point.GetY()) <= _halfHeight											// Within the height
 			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_radius))		// Within the radius
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -344,9 +344,9 @@ public sealed class CylinderShape : ConvexShape
 		float radius = absScale.GetX() * _radius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
-				Vec3 localPos = inverseTransform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.Position;
 
 				// Calculate penetration into side surface
 				Vec3 sideNormal = localPos;
@@ -389,7 +389,7 @@ public sealed class CylinderShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		Mat44 unitCylinderTransform = new(new Vec4(_radius, 0, 0, 0), new Vec4(0, _halfHeight, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, 0, 0, 1));
-		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), GetMaterial());
+		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, s_unitCylinderTriangles.AsSpan(), Material);
 	}
 
 	// See Shape::GetTrianglesNext
@@ -414,7 +414,7 @@ public sealed class CylinderShape : ConvexShape
 	/// <summary>
 	/// Get the convex radius of this cylinder
 	/// </summary>
-	public float GetConvexRadius() => _convexRadius;
+	public float ConvexRadius => _convexRadius;
 
 	// See Shape::IsValidScale
 	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());

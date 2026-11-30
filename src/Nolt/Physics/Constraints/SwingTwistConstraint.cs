@@ -198,9 +198,9 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -287,7 +287,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.Position:
 				// Use motor to drive rotation error to zero
-				if (_swingMotorSettings.SpringSettings.HasStiffness())
+				if (_swingMotorSettings.SpringSettings.HasStiffness)
 				{
 					for (int i = 1; i < 3; ++i)
 						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(i), 0.0f, rotationError[(uint)i], _swingMotorSettings.SpringSettings);
@@ -301,7 +301,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
-				if (_swingMotorSettings.SpringSettings.HasStiffnessOrDamping())
+				if (_swingMotorSettings.SpringSettings.HasStiffnessOrDamping)
 				{
 					for (int i = 1; i < 3; ++i)
 						MotorPart(i).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(i), -_targetAngularVelocity[(uint)i], rotationError[(uint)i], _swingMotorSettings.SpringSettings);
@@ -337,7 +337,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.Position:
 				// Use motor to drive rotation error to zero
-				if (_twistMotorSettings.SpringSettings.HasStiffness())
+				if (_twistMotorSettings.SpringSettings.HasStiffness)
 					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(0), 0.0f, rotationError[0], _twistMotorSettings.SpringSettings);
 				else
 					MotorPart(0).Deactivate();
@@ -345,7 +345,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 			case MotorState.PositionAndVelocity:
 				// Use motor to drive rotation error to zero
-				if (_twistMotorSettings.SpringSettings.HasStiffnessOrDamping())
+				if (_twistMotorSettings.SpringSettings.HasStiffnessOrDamping)
 					MotorPart(0).CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, MotorAxis(0), -_targetAngularVelocity[0], rotationError[0], _twistMotorSettings.SpringSettings);
 				else
 					MotorPart(0).Deactivate();
@@ -382,7 +382,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		bool impulse = false;
 
 		// Solve twist rotation motor
-		if (MotorPart(0).IsActive())
+		if (MotorPart(0).IsActive)
 		{
 			// Twist limits
 			float minTwistLimit, maxTwistLimit;
@@ -401,10 +401,10 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 
 		// Solve swing rotation motor
-		if (MotorPart(1).IsActive())
+		if (MotorPart(1).IsActive)
 		{
 			// Swing parts should turn on / off together
-			JPH.Assert(MotorPart(2).IsActive());
+			JPH.Assert(MotorPart(2).IsActive);
 
 			// Swing limits
 			float minSwingLimit, maxSwingLimit;
@@ -425,7 +425,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		else
 		{
 			// Swing parts should turn on / off together
-			JPH.Assert(!MotorPart(2).IsActive());
+			JPH.Assert(!MotorPart(2).IsActive);
 		}
 
 		// Solve rotation limits
@@ -559,18 +559,18 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 	public override Mat44 GetConstraintToBody2Matrix() => Mat44.RotationTranslation(_constraintToBody2, _localSpacePosition2);
 
-	public Vec3 GetLocalSpacePosition1() => _localSpacePosition1;
+	public Vec3 LocalSpacePosition1 => _localSpacePosition1;
 
-	public Vec3 GetLocalSpacePosition2() => _localSpacePosition2;
+	public Vec3 LocalSpacePosition2 => _localSpacePosition2;
 
-	public Quat GetConstraintToBody1() => _constraintToBody1;
+	public Quat ConstraintToBody1 => _constraintToBody1;
 
-	public Quat GetConstraintToBody2() => _constraintToBody2;
+	public Quat ConstraintToBody2 => _constraintToBody2;
 
 	/// <summary>
 	/// @name Constraint limits
 	/// </summary>
-	public float GetNormalHalfConeAngle() => _normalHalfConeAngle;
+	public float NormalHalfConeAngle => _normalHalfConeAngle;
 
 	public void SetNormalHalfConeAngle(float angle)
 	{
@@ -578,7 +578,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetPlaneHalfConeAngle() => _planeHalfConeAngle;
+	public float PlaneHalfConeAngle => _planeHalfConeAngle;
 
 	public void SetPlaneHalfConeAngle(float angle)
 	{
@@ -586,7 +586,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetTwistMinAngle() => _twistMinAngle;
+	public float TwistMinAngle => _twistMinAngle;
 
 	public void SetTwistMinAngle(float angle)
 	{
@@ -594,7 +594,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		UpdateLimits();
 	}
 
-	public float GetTwistMaxAngle() => _twistMaxAngle;
+	public float TwistMaxAngle => _twistMaxAngle;
 
 	public void SetTwistMaxAngle(float angle)
 	{
@@ -606,17 +606,17 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// @name Motor settings
 	/// </summary>
 	// const MotorSettings &GetSwingMotorSettings() const { return mSwingMotorSettings; }
-	public ref MotorSettings GetSwingMotorSettings() => ref _swingMotorSettings;
+	public ref MotorSettings SwingMotorSettings => ref _swingMotorSettings;
 
 	// const MotorSettings &GetTwistMotorSettings() const { return mTwistMotorSettings; }
-	public ref MotorSettings GetTwistMotorSettings() => ref _twistMotorSettings;
+	public ref MotorSettings TwistMotorSettings => ref _twistMotorSettings;
 
 	/// <summary>
 	/// @name Friction control
 	/// </summary>
 	public void SetMaxFrictionTorque(float frictionTorque) => _maxFrictionTorque = frictionTorque;
 
-	public float GetMaxFrictionTorque() => _maxFrictionTorque;
+	public float MaxFrictionTorque => _maxFrictionTorque;
 
 	/// <summary>
 	/// @name Motor controls
@@ -626,7 +626,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetSwingMotorState(MotorState state)
 	{
-		JPH.Assert(state == MotorState.Off || _swingMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _swingMotorSettings.IsValid);
 
 		if (_swingMotorState != state)
 		{
@@ -638,11 +638,11 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public MotorState GetSwingMotorState() => _swingMotorState;
+	public MotorState SwingMotorState => _swingMotorState;
 
 	public void SetTwistMotorState(MotorState state)
 	{
-		JPH.Assert(state == MotorState.Off || _twistMotorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _twistMotorSettings.IsValid);
 
 		if (_twistMotorState != state)
 		{
@@ -653,14 +653,14 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		}
 	}
 
-	public MotorState GetTwistMotorState() => _twistMotorState;
+	public MotorState TwistMotorState => _twistMotorState;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in constraint space of body 2
 	/// </summary>
 	public void SetTargetAngularVelocityCS(Vec3 angularVelocity) => _targetAngularVelocity = angularVelocity;
 
-	public Vec3 GetTargetAngularVelocityCS() => _targetAngularVelocity;
+	public Vec3 TargetAngularVelocityCS => _targetAngularVelocity;
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in body 2 space
@@ -684,7 +684,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 			_targetOrientation = orientation;
 	}
 
-	public Quat GetTargetOrientationCS() => _targetOrientation;
+	public Quat TargetOrientationCS => _targetOrientation;
 
 	/// <summary>
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
@@ -717,7 +717,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.TotalLambda;
 
 	public float GetTotalLambdaTwist() => _swingTwistConstraintPart.GetTotalTwistLambda();
 
@@ -725,7 +725,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 
 	public float GetTotalLambdaSwingZ() => _swingTwistConstraintPart.GetTotalSwingZLambda();
 
-	public Vec3 GetTotalLambdaMotor() => new Vec3(MotorPart(0).GetTotalLambda(), MotorPart(1).GetTotalLambda(), MotorPart(2).GetTotalLambda());
+	public Vec3 GetTotalLambdaMotor() => new Vec3(MotorPart(0).TotalLambda, MotorPart(1).TotalLambda, MotorPart(2).TotalLambda);
 
 	// Update the limits in the swing twist constraint part
 	private void UpdateLimits() =>

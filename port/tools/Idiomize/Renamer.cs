@@ -45,6 +45,7 @@ static class Renamer
 	static readonly List<string> sConflicts = [];
 	static readonly Dictionary<string, HashSet<int>> sActiveLines = [];
 	static HashSet<string> sKinds = [];
+	static readonly HashSet<string> sGetters = []; // doc ids of methods that become properties
 	static string sRepo = "";
 
 	public static async Task<int> RunAsync(string[] inArgs)
@@ -155,6 +156,8 @@ static class Renamer
 	static (string New, string Kind)? Rule(ISymbol inSymbol)
 	{
 		string n = inSymbol.Name;
+		if (inSymbol is IMethodSymbol gm && sGetters.Contains(gm.GetDocumentationCommentId() ?? ""))
+			return (n.StartsWith("Get", StringComparison.Ordinal) ? n[3..] : n, "getters");
 		switch (inSymbol)
 		{
 			case IFieldSymbol f when f.ContainingType.TypeKind == TypeKind.Enum || f.IsImplicitlyDeclared:
@@ -247,6 +250,8 @@ static class Renamer
 			}
 			case INamedTypeSymbol t:
 				return Owned(t.Locations.FirstOrDefault(l => l.IsInSource)?.SourceTree?.FilePath) ? "T|" + t.GetDocumentationCommentId() : null;
+			case IMethodSymbol gm when sGetters.Contains(gm.GetDocumentationCommentId() ?? ""):
+				return "G|" + gm.GetDocumentationCommentId();
 			case IFieldSymbol or IPropertySymbol or IMethodSymbol or IEventSymbol:
 			{
 				if (!Owned(inSymbol.Locations.FirstOrDefault(l => l.IsInSource)?.SourceTree?.FilePath))
@@ -331,6 +336,8 @@ static class Renamer
 					types.Add(nt);
 				if (declared == null)
 					continue;
+				if (sKinds.Contains("getters") && node is MethodDeclarationSyntax md && declared is IMethodSymbol dm && GetterCandidate(md, dm))
+					sGetters.Add(dm.GetDocumentationCommentId()!);
 				Plan(Normalize(declared));
 			}
 		}
@@ -393,6 +400,44 @@ static class Renamer
 			Occurrences(model, tree);
 	}
 
+	static readonly HashSet<string> sPatternMethods = ["GetEnumerator", "GetAwaiter", "GetPinnableReference", "GetResult", "IsCompleted", "GetHashCode", "GetValueOrDefault"];
+
+	static bool GetterCandidate(MethodDeclarationSyntax inDecl, IMethodSymbol inMethod)
+	{
+		string n = inMethod.Name;
+		if (!(Prefixed(n, "Get") || Prefixed(n, "Is") || Prefixed(n, "Has")) || sPatternMethods.Contains(n))
+			return false;
+		if (inMethod.MethodKind != MethodKind.Ordinary || inMethod.IsStatic || inMethod.IsVirtual || inMethod.IsAbstract || inMethod.IsOverride || inMethod.IsExtern
+			|| inMethod.IsGenericMethod || inMethod.Parameters.Length != 0 || inMethod.ReturnsVoid || inMethod.ExplicitInterfaceImplementations.Length != 0
+			|| inMethod.PartialDefinitionPart != null || inMethod.PartialImplementationPart != null || inMethod.ContainingType.TypeKind == TypeKind.Interface)
+			return false;
+		foreach (INamedTypeSymbol i in inMethod.ContainingType.AllInterfaces)
+			foreach (ISymbol im in i.GetMembers())
+				if (SymbolEqualityComparer.Default.Equals(inMethod.ContainingType.FindImplementationForInterfaceMember(im), inMethod))
+					return false;
+		if (inDecl.ExpressionBody == null || inDecl.Body != null)
+			return false;
+		foreach (SyntaxNode node in inDecl.ExpressionBody.Expression.DescendantNodesAndSelf())
+			if (node is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or AssignmentExpressionSyntax or AnonymousFunctionExpressionSyntax
+				or StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax or ThrowExpressionSyntax or AwaitExpressionSyntax
+				or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax or SwitchExpressionSyntax
+				|| node is PrefixUnaryExpressionSyntax pu && pu.Kind() is SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression
+				|| node is PostfixUnaryExpressionSyntax po && po.Kind() is SyntaxKind.PostIncrementExpression or SyntaxKind.PostDecrementExpression)
+				return false;
+		return true;
+	}
+
+	// The invocation that calls the method named by inName, if inName is the invoked expression
+	static InvocationExpressionSyntax? InvocationOf(SimpleNameSyntax inName)
+	{
+		SyntaxNode target = inName;
+		if (inName.Parent is MemberAccessExpressionSyntax ma && ma.Name == inName)
+			target = ma;
+		else if (inName.Parent is MemberBindingExpressionSyntax mb && mb.Name == inName)
+			target = mb;
+		return target.Parent is InvocationExpressionSyntax inv && inv.Expression == target ? inv : null;
+	}
+
 	static void Plan(ISymbol inSymbol)
 	{
 		string? key = Key(inSymbol);
@@ -402,7 +447,7 @@ static class Renamer
 		if (rule == null || !sKinds.Contains(rule.Value.Kind))
 			return;
 		string old = inSymbol is IMethodSymbol or IPropertySymbol && inSymbol.Name.Contains('.') ? inSymbol.Name[(inSymbol.Name.LastIndexOf('.') + 1)..] : inSymbol.Name;
-		if (old == rule.Value.New)
+		if (old == rule.Value.New && rule.Value.Kind != "getters")
 			return;
 		if (sRenames.TryGetValue(key, out var existing))
 		{
@@ -577,7 +622,8 @@ static class Renamer
 			lines.Add(token.GetLocation().GetLineSpan().StartLinePosition.Line);
 			string text = token.ValueText;
 			bool alias = sKinds.Contains("aliases") && sAliases.ContainsKey(text);
-			if (!alias && !sCandidate.IsMatch(text))
+			bool getter = sKinds.Contains("getters") && (Prefixed(text, "Get") || Prefixed(text, "Is") || Prefixed(text, "Has"));
+			if (!alias && !getter && !sCandidate.IsMatch(text))
 				continue;
 
 			SyntaxNode? parent = token.Parent;
@@ -604,6 +650,11 @@ static class Renamer
 				continue;
 			if (text != r.Old)
 				continue;
+			if (r.Kind == "getters")
+			{
+				GetterEdits(path, token, key, r.New);
+				continue;
+			}
 			AddEdit(path, token.Span.Start, token.Span.Length, key, r.New);
 
 			// A serialized field keeps its name in the stream
@@ -625,6 +676,60 @@ static class Renamer
 				}
 			}
 		}
+	}
+
+	static void GetterEdits(string inPath, SyntaxToken inToken, string inKey, string inNew)
+	{
+		SyntaxNode? parent = inToken.Parent;
+		if (parent is MethodDeclarationSyntax decl && decl.Identifier == inToken)
+		{
+			if (decl.AttributeLists.Count == 0)
+			{
+				// T GetX() => e;  ->  T X => e;
+				AddEdit(inPath, decl.Identifier.Span.Start, decl.ParameterList.Span.End - decl.Identifier.Span.Start, inKey, inNew);
+				return;
+			}
+			// Attributes of the method go on the get accessor
+			string modifiers = decl.Modifiers.ToString();
+			string attrs = string.Join(" ", decl.AttributeLists.Select(a => a.ToString()));
+			string text = $"{modifiers} {decl.ReturnType} {inNew} {{ {attrs} get {decl.ExpressionBody!}; }}";
+			int start = decl.AttributeLists[0].Span.Start;
+			AddEdit(inPath, start, decl.SemicolonToken.Span.End - start, inKey, text);
+			return;
+		}
+		if (parent is SimpleNameSyntax name)
+		{
+			if (InvocationOf(name) is InvocationExpressionSyntax inv)
+			{
+				if (inv.ArgumentList.Arguments.Count != 0)
+				{
+					Block(inKey, "called with arguments");
+					return;
+				}
+				AddEdit(inPath, inToken.Span.Start, inToken.Span.Length, inKey, inNew);
+				AddEdit(inPath, inv.ArgumentList.Span.Start, inv.ArgumentList.Span.Length, inKey, "");
+				return;
+			}
+			bool in_nameof = name.Ancestors().OfType<InvocationExpressionSyntax>().Any(i => i.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" });
+			if (in_nameof)
+			{
+				AddEdit(inPath, inToken.Span.Start, inToken.Span.Length, inKey, inNew);
+				return;
+			}
+			if (name.Parent is NameMemberCrefSyntax cref)
+			{
+				AddEdit(inPath, inToken.Span.Start, inToken.Span.Length, inKey, inNew);
+				if (cref.Parameters != null)
+					AddEdit(inPath, cref.Parameters.Span.Start, cref.Parameters.Span.Length, inKey, "");
+				return;
+			}
+			if (name.Parent is QualifiedCrefSyntax || name.Ancestors().Any(a => a is CrefSyntax))
+			{
+				AddEdit(inPath, inToken.Span.Start, inToken.Span.Length, inKey, inNew);
+				return;
+			}
+		}
+		Block(inKey, $"used other than as a call at {Path.GetFileName(inPath)}:{inToken.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
 	}
 
 	static bool DeclaresToken(SyntaxNode inNode, SyntaxToken inToken) => inNode switch

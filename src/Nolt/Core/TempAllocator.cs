@@ -133,17 +133,17 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Check if no allocations have been made
 	/// </summary>
-	public bool IsEmpty() => _top == 0;
+	public bool IsEmpty => _top == 0;
 
 	/// <summary>
 	/// Get the total size of the fixed buffer
 	/// </summary>
-	public nuint GetSize() => _size;
+	public nuint Size => _size;
 
 	/// <summary>
 	/// Get current usage in bytes of the buffer
 	/// </summary>
-	public nuint GetUsage() => _top;
+	public nuint Usage => _top;
 
 	/// <summary>
 	/// Check if an allocation of inSize can be made in this fixed buffer allocator

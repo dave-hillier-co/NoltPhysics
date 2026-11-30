@@ -153,9 +153,9 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -183,7 +183,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override bool SolveVelocityConstraint(float deltaTime)
 	{
-		if (_independentAxisConstraintPart.IsActive())
+		if (_independentAxisConstraintPart.IsActive)
 			return _independentAxisConstraintPart.SolveVelocityConstraint(ref Body1, ref Body2, _worldSpaceNormal1, _worldSpaceNormal2, _ratio, _minLambda, _maxLambda);
 		else
 			return false;
@@ -273,8 +273,8 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// Update the minimum and maximum length for the constraint
 	/// </summary>
 	public void SetLength(float minLength, float maxLength) { JPH.Assert(minLength >= 0.0f && minLength <= maxLength); _minLength = minLength; _maxLength = maxLength; }
-	public float GetMinLength() => _minLength;
-	public float GetMaxLength() => _maxLength;
+	public float MinLength => _minLength;
+	public float MaxLength => _maxLength;
 
 	/// <summary>
 	/// Get the current length of both segments (multiplied by the ratio for segment 2)
@@ -284,7 +284,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambdaPosition() => _independentAxisConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaPosition() => _independentAxisConstraintPart.TotalLambda;
 
 	// Calculates world positions and normals and returns current length
 	private float CalculatePositionsNormalsAndLength()

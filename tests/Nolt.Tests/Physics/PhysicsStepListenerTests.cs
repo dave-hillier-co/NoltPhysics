@@ -37,7 +37,7 @@ public class StepListenerTest
 			l.ExpectedSteps = collisionSteps;
 		}
 		foreach (TestStepListener l in listeners)
-			c.GetSystem().AddStepListener(l);
+			c.System.AddStepListener(l);
 
 		// Stepping without delta time should not trigger step listeners
 		c.SimulateNoDeltaTime();
@@ -59,7 +59,7 @@ public class StepListenerTest
 
 		// Unregister all listeners
 		foreach (TestStepListener l in listeners)
-			c.GetSystem().RemoveStepListener(l);
+			c.System.RemoveStepListener(l);
 
 		// Step the simulation
 		c.SimulateSingleStep();
@@ -121,16 +121,16 @@ public class StepListenerTest
 		// Create a box
 		Body body = c.CreateBox(RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.One(), Activation.DontActivate);
 		body.GetMotionProperties().SetLinearDamping(0.0f);
-		BodyID bodyId = body.GetID();
+		BodyID bodyId = body.ID;
 
-		TestActivateInStepListener_MyStepListener listener = new(bodyId, c.GetSystem().GetBodyInterfaceNoLock());
-		c.GetSystem().AddStepListener(listener);
+		TestActivateInStepListener_MyStepListener listener = new(bodyId, c.System.BodyInterfaceNoLock);
+		c.System.AddStepListener(listener);
 
 		c.SimulateSingleStep();
 
 		BodyInterface bi = c.GetBodyInterface();
 		CHECK(bi.IsActive(bodyId));
 		CHECK(bi.GetLinearVelocity(bodyId) == TestActivateInStepListener_cVelocity);
-		CHECK(bi.GetPosition(bodyId) == (RVec3)(c.GetDeltaTime() * TestActivateInStepListener_cVelocity));
+		CHECK(bi.GetPosition(bodyId) == (RVec3)(c.DeltaTime * TestActivateInStepListener_cVelocity));
 	}
 }

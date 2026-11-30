@@ -61,14 +61,14 @@ public struct CollisionGroup
 	/// </summary>
 	public void SetGroupID(uint id) => _groupID = id;
 
-	public readonly uint GetGroupID() => _groupID;
+	public readonly uint GroupID => _groupID;
 
 	/// <summary>
 	/// Add this object to a sub group
 	/// </summary>
 	public void SetSubGroupID(uint id) => _subGroupID = id;
 
-	public readonly uint GetSubGroupID() => _subGroupID;
+	public readonly uint SubGroupID => _subGroupID;
 
 	/// <summary>
 	/// Check if this object collides with another object

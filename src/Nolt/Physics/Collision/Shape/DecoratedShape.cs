@@ -83,7 +83,7 @@ public abstract class DecoratedShape : Shape
 		{
 			// Create child shape
 			Result<Shape> childResult = settings.InnerShape.Create();
-			if (!childResult.IsValid())
+			if (!childResult.IsValid)
 			{
 				result = childResult;
 				return;

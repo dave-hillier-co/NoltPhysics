@@ -112,11 +112,11 @@ public sealed class GroupFilterTable : GroupFilter
 	public override bool CanCollide(in CollisionGroup group1, in CollisionGroup group2)
 	{
 		// If one of the groups is cInvalidGroup the objects will collide (note that the if following this if will ensure that group2 is not cInvalidGroup)
-		if (group1.GetGroupID() == CollisionGroup.InvalidGroup)
+		if (group1.GroupID == CollisionGroup.InvalidGroup)
 			return true;
 
 		// If the objects are in different groups, they collide
-		if (group1.GetGroupID() != group2.GetGroupID())
+		if (group1.GroupID != group2.GroupID)
 			return true;
 
 		// If the collision filters do not match, but they're in the same group we ignore the collision
@@ -124,11 +124,11 @@ public sealed class GroupFilterTable : GroupFilter
 			return false;
 
 		// If they are in the same sub group, they don't collide
-		if (group1.GetSubGroupID() == group2.GetSubGroupID())
+		if (group1.SubGroupID == group2.SubGroupID)
 			return false;
 
 		// Check the bit table
-		return IsCollisionEnabled(group1.GetSubGroupID(), group2.GetSubGroupID());
+		return IsCollisionEnabled(group1.SubGroupID, group2.SubGroupID);
 	}
 
 	// See: GroupFilter::SaveBinaryState

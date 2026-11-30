@@ -163,7 +163,7 @@ public class CharacterBase
 	/// <summary>
 	/// Returns true if the player is supported by normal or steep ground
 	/// </summary>
-	public bool IsSupported() => mGroundState == GroundState.OnGround || mGroundState == GroundState.OnSteepGround;
+	public bool IsSupported => mGroundState == GroundState.OnGround || mGroundState == GroundState.OnSteepGround;
 
 	/// <summary>
 	/// Get the contact point with the ground
@@ -193,7 +193,7 @@ public class CharacterBase
 	/// <summary>
 	/// Sub part of the body that we're standing on.
 	/// </summary>
-	public SubShapeID GetGroundSubShapeID() => GroundBodySubShapeID;
+	public SubShapeID GroundSubShapeID => GroundBodySubShapeID;
 
 	/// <summary>
 	/// User data value of the body that we're standing on

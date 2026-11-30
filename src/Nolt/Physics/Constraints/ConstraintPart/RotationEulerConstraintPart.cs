@@ -47,9 +47,9 @@ public struct RotationEulerConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.GetMotionProperties().SubAngularVelocityStep(_invI1.Multiply3x3(lambda));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.GetMotionProperties().AddAngularVelocityStep(_invI2.Multiply3x3(lambda));
 			return true;
 		}
@@ -143,8 +143,8 @@ public struct RotationEulerConstraintPart
 	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Body body2, Mat44 rotation2)
 	{
 		// Calculate properties used during constraint solving
-		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
-		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
+		_invI1 = body1.IsDynamic ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		_invI2 = body2.IsDynamic ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		Mat44 inertiaSum = _invI1 + _invI2;
@@ -176,7 +176,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass[3, 3] != 0.0f;
+	public readonly bool IsActive => _effectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -256,9 +256,9 @@ public struct RotationEulerConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.SubRotationStepInlined(_invI1.Multiply3x3(lambda));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.AddRotationStepInlined(_invI2.Multiply3x3(lambda));
 			return true;
 		}
@@ -269,7 +269,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda() => _totalLambda;
+	public readonly Vec3 TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part

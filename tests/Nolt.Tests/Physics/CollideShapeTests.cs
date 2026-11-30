@@ -55,7 +55,7 @@ public class CollideShapeTests
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(_body2.GetID() == GetContext().BodyID);
+			CHECK(_body2.ID == GetContext().BodyID);
 			CompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1A, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, result);
 			WasHit = true;
 		}
@@ -82,7 +82,7 @@ public class CollideShapeTests
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(_body2.GetID() == GetContext().BodyID);
+			CHECK(_body2.ID == GetContext().BodyID);
 			CompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1B, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2B, TestCollideShapeSphere_cRadius2, result);
 			WasHit = true;
 		}
@@ -119,44 +119,44 @@ public class CollideShapeTests
 		settings.BackFaceMode = BackFaceMode.CollideWithBackFaces;
 
 		// Test against wrong layer
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
 
 		TestCollideShapeSphere_PositionACollideShapeCollector positionACollector = new(body2);
 
 		// Test collision against correct layer
 		CHECK(!positionACollector.WasHit);
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionACollector, broadphaseNonMovingFilter, objectNonMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionACollector, broadphaseNonMovingFilter, objectNonMovingFilter);
 		CHECK(positionACollector.WasHit);
 
 		// Now move body to position B
-		c.GetSystem().GetBodyInterface().SetPositionAndRotation(body2.GetID(), TestCollideShapeSphere_cPosition2B, Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI), Activation.DontActivate);
+		c.System.GetBodyInterface().SetPositionAndRotation(body2.ID, TestCollideShapeSphere_cPosition2B, Quat.Rotation(Vec3.AxisY(), 0.2f * JPH_PI), Activation.DontActivate);
 
 		// Test that original position doesn't collide anymore
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
 
 		// Move test shape to position B
 		shape1Transform = RMat44.Translation(TestCollideShapeSphere_cPosition1B) * Mat44.RotationZ(0.3f * JPH_PI) * shape1Com;
 
 		// Test against wrong layer
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
 
 		TestCollideShapeSphere_PositionBCollideShapeCollector positionBCollector = new(body2);
 
 		// Test collision
 		CHECK(!positionBCollector.WasHit);
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
 		CHECK(positionBCollector.WasHit);
 
 		// Update the physics system (optimizes the broadphase)
-		c.Simulate(c.GetDeltaTime());
+		c.Simulate(c.DeltaTime);
 
 		// Test against wrong layer
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), failCollector, broadphaseMovingFilter, objectMovingFilter);
 
 		// Test collision again
 		positionBCollector.Reset();
 		CHECK(!positionBCollector.WasHit);
-		c.GetSystem().GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
+		c.System.GetNarrowPhaseQuery().CollideShape(shape1, Vec3.One(), shape1Transform, settings, RVec3.Zero(), positionBCollector, broadphaseNonMovingFilter, objectNonMovingFilter);
 		CHECK(positionBCollector.WasHit);
 	}
 
@@ -183,10 +183,10 @@ public class CollideShapeTests
 
 			// Collect hit with normal sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CollideShape(normalSphere, Vec3.One(), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CollideShape(normalSphere, Vec3.One(), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
 			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
 			Vec3 penAxis = result.PenetrationAxis.Normalized();
@@ -200,10 +200,10 @@ public class CollideShapeTests
 
 			// Collect hit with scaled sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CollideShape(scaledSphere, Vec3.Replicate(2.0f), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CollideShape(scaledSphere, Vec3.Replicate(2.0f), RMat44.Translation(new RVec3(0, 11, 0)), settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref readonly CollideShapeResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.ContactPointOn1, new Vec3(0, 10, 0), 1.0e-4f);
 			CHECK_APPROX_EQUAL(result.ContactPointOn2, new Vec3(0, 11, 0), 1.0e-4f);
 			Vec3 penAxis = result.PenetrationAxis.Normalized();
@@ -383,7 +383,7 @@ public class CollideShapeTests
 		Vec3 expectedNormal = (v2 - v1).Cross(v3 - v1).Normalized();
 		Vec3 actualNormal = -collector.Hit.PenetrationAxis.Normalized();
 		CHECK_APPROX_EQUAL(actualNormal, expectedNormal, 1.0e-6f);
-		float expectedPenetrationDepth = capsule.GetRadius() + v1.Dot(expectedNormal);
+		float expectedPenetrationDepth = capsule.Radius + v1.Dot(expectedNormal);
 		CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, expectedPenetrationDepth, 1.0e-6f);
 	}
 

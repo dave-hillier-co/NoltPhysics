@@ -98,7 +98,7 @@ public static class Program
 	private static string PerformanceTestHash(PhysicsSystem physicsSystem)
 	{
 		ulong hash = HashBytes(ReadOnlySpan<byte>.Empty);
-		BodyInterface bi = physicsSystem.GetBodyInterfaceNoLock();
+		BodyInterface bi = physicsSystem.BodyInterfaceNoLock;
 		BodyIDVector bodyIds = new BodyIDVector();
 		physicsSystem.GetBodies(ref bodyIds);
 		foreach (BodyID id in bodyIds)
@@ -159,7 +159,7 @@ public static class Program
 		public override void OnContactRemoved(in SubShapeIDPair subShapePair)
 		{
 			++Removed;
-			Checksum += (ulong)(subShapePair.GetBody1ID().GetIndex() + subShapePair.GetBody2ID().GetIndex()) * 11;
+			Checksum += (ulong)(subShapePair.Body1ID.Index + subShapePair.Body2ID.Index) * 11;
 		}
 
 		private void Work(in ContactManifold manifold, ulong salt)

@@ -35,7 +35,7 @@ public sealed class RotatedTranslatedShapeSettings : DecoratedShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new RotatedTranslatedShape(this, ref CachedResult);
 		}
@@ -68,7 +68,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 	public RotatedTranslatedShape(RotatedTranslatedShapeSettings settings, ref Result<Shape> result) : base(ShapeSubType.RotatedTranslated, settings, out result)
 	{
-		if (result.HasError())
+		if (result.HasError)
 			return;
 
 		// Calculate center of mass position
@@ -94,7 +94,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	/// <summary>
 	/// Access the rotation that is applied to the inner shape
 	/// </summary>
-	public Quat GetRotation() => _rotation;
+	public Quat Rotation => _rotation;
 
 	/// <summary>
 	/// Access the translation that has been applied to the inner shape
@@ -210,7 +210,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Transform the ray
@@ -225,7 +225,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	{
 		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Transform the point
@@ -240,7 +240,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		InnerShape.CollectTransformedShapes(box, positionCOM, rotation * _rotation, TransformScale(scale), subShapeIDCreator, collector, shapeFilter);
@@ -352,7 +352,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	// Helper functions called by CollisionDispatch
 	private static void CollideRotatedTranslatedVsShape(Shape inShape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(inShape1.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(inShape1);
 
 		// Get world transform of 1
@@ -363,7 +363,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 	private static void CollideShapeVsRotatedTranslated(Shape shape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(inShape2.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(inShape2);
 
 		// Get world transform of 2
@@ -374,9 +374,9 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 	private static void CollideRotatedTranslatedVsRotatedTranslated(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(inShape1.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(inShape1);
-		JPH.Assert(inShape2.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(inShape2.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(inShape2);
 
 		// Get world transform of 1 and 2
@@ -389,7 +389,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 	private static void CastRotatedTranslatedVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 inScale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch rotated translated shape from cast shape
-		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(shapeCast.Shape);
 
 		// Transform the shape cast and update the shape
@@ -402,7 +402,7 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 	private static void CastShapeVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(inShape.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape = JPH.StaticCast<RotatedTranslatedShape>(inShape);
 
 		// Determine the local transform
@@ -416,9 +416,9 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 
 	private static void CastRotatedTranslatedVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 inScale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape1 = JPH.StaticCast<RotatedTranslatedShape>(shapeCast.Shape);
-		JPH.Assert(shape.GetSubType() == ShapeSubType.RotatedTranslated);
+		JPH.Assert(shape.SubType == ShapeSubType.RotatedTranslated);
 		RotatedTranslatedShape shape2 = JPH.StaticCast<RotatedTranslatedShape>(shape);
 
 		// Determine the local transform of shape 2

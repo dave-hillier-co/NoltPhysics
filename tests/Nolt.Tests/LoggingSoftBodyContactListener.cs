@@ -36,7 +36,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	public override SoftBodyValidateResult OnSoftBodyContactValidate(Body softBody, Body otherBody, ref SoftBodyContactSettings settings)
 	{
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { Type = EType.Validate, SoftBodyID = softBody.GetID(), OtherBodyID = otherBody.GetID() });
+		_log.Add(new LogEntry { Type = EType.Validate, SoftBodyID = softBody.ID, OtherBodyID = otherBody.ID });
 		return _validateValueToReturn;
 	}
 
@@ -44,22 +44,22 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	{
 		// Count the number of vertices in contact per body
 		HashSet<BodyID> bodiesInContact = new();
-		foreach (SoftBodyVertex v in manifold.GetVertices())
+		foreach (SoftBodyVertex v in manifold.Vertices)
 			if (manifold.HasContact(v))
 				bodiesInContact.Add(manifold.GetContactBodyID(v));
 
 		// Add the sensors that are in contact
-		for (uint i = 0; i < manifold.GetNumSensorContacts(); ++i)
+		for (uint i = 0; i < manifold.NumSensorContacts; ++i)
 			bodiesInContact.Add(manifold.GetSensorContactBodyID(i));
 
 		using var @lock = _logMutex.EnterScope();
 		foreach (BodyID entry in bodiesInContact)
-			_log.Add(new LogEntry { Type = EType.Add, SoftBodyID = softBody.GetID(), OtherBodyID = entry });
+			_log.Add(new LogEntry { Type = EType.Add, SoftBodyID = softBody.ID, OtherBodyID = entry });
 	}
 
 	public void Clear() => _log.Clear();
 
-	public nuint GetEntryCount() => (nuint)_log.Count;
+	public nuint EntryCount => (nuint)_log.Count;
 
 	public ref readonly LogEntry GetEntry(nuint idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 

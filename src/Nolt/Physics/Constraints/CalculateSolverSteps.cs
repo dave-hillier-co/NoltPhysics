@@ -30,11 +30,11 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Invoke(MotionProperties inObject)
 	{
-		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
+		uint numVelocitySteps = inObject.NumVelocityStepsOverride;
 		_numVelocitySteps = (_numVelocitySteps < numVelocitySteps ? numVelocitySteps : _numVelocitySteps);
 		_applyDefaultVelocity |= numVelocitySteps == 0;
 
-		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
+		uint numPositionSteps = inObject.NumPositionStepsOverride;
 		_numPositionSteps = (_numPositionSteps < numPositionSteps ? numPositionSteps : _numPositionSteps);
 		_applyDefaultPosition |= numPositionSteps == 0;
 	}
@@ -45,11 +45,11 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Invoke(Constraint inObject)
 	{
-		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
+		uint numVelocitySteps = inObject.NumVelocityStepsOverride;
 		_numVelocitySteps = (_numVelocitySteps < numVelocitySteps ? numVelocitySteps : _numVelocitySteps);
 		_applyDefaultVelocity |= numVelocitySteps == 0;
 
-		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
+		uint numPositionSteps = inObject.NumPositionStepsOverride;
 		_numPositionSteps = (_numPositionSteps < numPositionSteps ? numPositionSteps : _numPositionSteps);
 		_applyDefaultPosition |= numPositionSteps == 0;
 	}
@@ -70,10 +70,8 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	/// <summary>
 	/// Get the results of the calculation
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumPositionSteps() => _numPositionSteps;
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumVelocitySteps() => _numVelocitySteps;
+	public readonly uint NumPositionSteps { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _numPositionSteps; }
+	public readonly uint NumVelocitySteps { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _numVelocitySteps; }
 
 	private PhysicsSettings _settings;
 

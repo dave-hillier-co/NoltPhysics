@@ -93,7 +93,7 @@ public class ConstraintManager
 	/// <summary>
 	/// Get total number of constraints
 	/// </summary>
-	public uint GetNumConstraints() => (uint)_constraints.Count;
+	public uint NumConstraints => (uint)_constraints.Count;
 
 	/// <summary>
 	/// Determine the active constraints of a subset of the constraints
@@ -272,7 +272,7 @@ public class ConstraintManager
 	{
 		using var @lock = _constraintsMutex.EnterScope();
 
-		if (stream.IsValidating())
+		if (stream.IsValidating)
 		{
 			// Read state of constraints
 			uint numConstraints = (uint)_constraints.Count; // Initialize to current value for validation
@@ -355,8 +355,8 @@ public class ConstraintManager
 			Constraint lhs = _activeConstraints[(int)inLHS];
 			Constraint rhs = _activeConstraints[(int)inRHS];
 
-			if (lhs.GetConstraintPriority() != rhs.GetConstraintPriority())
-				return lhs.GetConstraintPriority() < rhs.GetConstraintPriority();
+			if (lhs.ConstraintPriority != rhs.ConstraintPriority)
+				return lhs.ConstraintPriority < rhs.ConstraintPriority;
 
 			return lhs._constraintIndex < rhs._constraintIndex;
 		}

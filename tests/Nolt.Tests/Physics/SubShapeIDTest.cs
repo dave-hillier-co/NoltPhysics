@@ -25,14 +25,14 @@ public class SubShapeIDTest
 			creator = creator.PushID(p.Value, p.NumBits);
 			totalBits += (int)p.NumBits;
 		}
-		CHECK(creator.GetNumBitsWritten() == totalBits);
+		CHECK(creator.NumBitsWritten == totalBits);
 
 		// Now pop all parts
-		SubShapeID id = creator.GetID();
+		SubShapeID id = creator.ID;
 		foreach (SSPair p in pairs)
 		{
 			// There should be data (note there is a possibility of a false positive if the bit pattern is all 1's)
-			CHECK(!id.IsEmpty());
+			CHECK(!id.IsEmpty);
 
 			// Pop the part
 			SubShapeID remainder;
@@ -45,7 +45,7 @@ public class SubShapeIDTest
 			id = remainder;
 		}
 
-		CHECK(id.IsEmpty());
+		CHECK(id.IsEmpty);
 	}
 
 	[Fact]

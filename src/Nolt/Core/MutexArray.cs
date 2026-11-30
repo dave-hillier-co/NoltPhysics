@@ -47,7 +47,7 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Get the number of mutexes that were allocated
 	/// </summary>
-	public uint GetNumMutexes() => _numMutexes;
+	public uint NumMutexes => _numMutexes;
 
 	/// <summary>
 	/// Convert an object index to a mutex index

@@ -31,52 +31,52 @@ public class LoggingContactListener : ContactListener
 	{
 		// Check ordering contract between body 1 and body 2
 		bool contract = body1.GetMotionType() >= body2.GetMotionType()
-			|| (body1.GetMotionType() == body2.GetMotionType() && body1.GetID() < body2.GetID());
+			|| (body1.GetMotionType() == body2.GetMotionType() && body1.ID < body2.ID);
 		CHECK(contract);
 
 		using var @lock = _logMutex.EnterScope();
-		_log.Add(new LogEntry { Type = EType.Validate, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = new ContactManifold() });
+		_log.Add(new LogEntry { Type = EType.Validate, Body1 = body1.ID, Body2 = body2.ID, Manifold = new ContactManifold() });
 		return ValidateResult.AcceptContact;
 	}
 
 	public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 	{
 		// Check contract that body 1 < body 2
-		CHECK(body1.GetID() < body2.GetID());
+		CHECK(body1.ID < body2.ID);
 
 		using var @lock = _logMutex.EnterScope();
-		SubShapeIDPair key = new(body1.GetID(), manifold.SubShapeID1, body2.GetID(), manifold.SubShapeID2);
+		SubShapeIDPair key = new(body1.ID, manifold.SubShapeID1, body2.ID, manifold.SubShapeID2);
 		CHECK(_existingContacts.Add(key)); // Validate that contact does not exist yet
-		_log.Add(new LogEntry { Type = EType.Add, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = manifold });
+		_log.Add(new LogEntry { Type = EType.Add, Body1 = body1.ID, Body2 = body2.ID, Manifold = manifold });
 	}
 
 	public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 	{
 		// Check contract that body 1 < body 2
-		CHECK(body1.GetID() < body2.GetID());
+		CHECK(body1.ID < body2.ID);
 
 		using var @lock = _logMutex.EnterScope();
-		SubShapeIDPair key = new(body1.GetID(), manifold.SubShapeID1, body2.GetID(), manifold.SubShapeID2);
+		SubShapeIDPair key = new(body1.ID, manifold.SubShapeID1, body2.ID, manifold.SubShapeID2);
 		CHECK(_existingContacts.Contains(key)); // Validate that OnContactAdded was called
-		_log.Add(new LogEntry { Type = EType.Persist, Body1 = body1.GetID(), Body2 = body2.GetID(), Manifold = manifold });
+		_log.Add(new LogEntry { Type = EType.Persist, Body1 = body1.ID, Body2 = body2.ID, Manifold = manifold });
 	}
 
 	public override void OnContactRemoved(in SubShapeIDPair subShapePair)
 	{
 		// Check contract that body 1 < body 2
-		CHECK(subShapePair.GetBody1ID() < subShapePair.GetBody2ID());
+		CHECK(subShapePair.Body1ID < subShapePair.Body2ID);
 
 		using var @lock = _logMutex.EnterScope();
 		CHECK((_existingContacts.Remove(subShapePair) ? 1 : 0) == 1); // Validate that OnContactAdded was called
 		ContactManifold manifold = new();
-		manifold.SubShapeID1 = subShapePair.GetSubShapeID1();
-		manifold.SubShapeID2 = subShapePair.GetSubShapeID2();
-		_log.Add(new LogEntry { Type = EType.Remove, Body1 = subShapePair.GetBody1ID(), Body2 = subShapePair.GetBody2ID(), Manifold = manifold });
+		manifold.SubShapeID1 = subShapePair.SubShapeID1;
+		manifold.SubShapeID2 = subShapePair.SubShapeID2;
+		_log.Add(new LogEntry { Type = EType.Remove, Body1 = subShapePair.Body1ID, Body2 = subShapePair.Body2ID, Manifold = manifold });
 	}
 
 	public void Clear() => _log.Clear();
 
-	public nuint GetEntryCount() => (nuint)_log.Count;
+	public nuint EntryCount => (nuint)_log.Count;
 
 	public ref readonly LogEntry GetEntry(nuint idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 

@@ -12,7 +12,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = _mutex.WriteScope();
 
-		BodyVector bodies = BodyManager.GetBodies();
+		BodyVector bodies = BodyManager.Bodies;
 
 		// Allocate space
 		uint idx = (uint)_bodyIDs.Count;
@@ -21,14 +21,14 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// Add bodies
 		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
 		{
-			Body body = bodies[(int)ioBodies[b].GetIndex()];
+			Body body = bodies[(int)ioBodies[b].Index];
 
 			// Validate that body ID is consistent with array index
-			JPH.Assert(body.GetID() == ioBodies[b]);
+			JPH.Assert(body.ID == ioBodies[b]);
 			JPH.Assert(!body.IsInBroadPhase());
 
 			// Add it to the list
-			_bodyIDs[(int)idx] = body.GetID();
+			_bodyIDs[(int)idx] = body.ID;
 			++idx;
 
 			// Indicate body is in the broadphase
@@ -43,21 +43,21 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = _mutex.WriteScope();
 
-		BodyVector bodies = BodyManager.GetBodies();
+		BodyVector bodies = BodyManager.Bodies;
 
 		JPH.Assert((int)_bodyIDs.Count >= ioBodies.Length);
 
 		// Remove bodies
 		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
 		{
-			Body body = bodies[(int)ioBodies[b].GetIndex()];
+			Body body = bodies[(int)ioBodies[b].Index];
 
 			// Validate that body ID is consistent with array index
-			JPH.Assert(body.GetID() == ioBodies[b]);
+			JPH.Assert(body.ID == ioBodies[b]);
 			JPH.Assert(body.IsInBroadPhase());
 
 			// Find body id
-			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(_bodyIDs), body.GetID(), (BodyID element, BodyID value) => element < value);
+			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(_bodyIDs), body.ID, (BodyID element, BodyID value) => element < value);
 			JPH.Assert(it != _bodyIDs.Count);
 
 			// Remove element
@@ -96,7 +96,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				float fraction = RayAABox(origin, invDirection, bounds.Min, bounds.Max);
 				if (fraction < earlyOutFraction)
 				{
@@ -124,7 +124,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				if (bounds.Overlaps(box))
 				{
 					// Store hit
@@ -151,7 +151,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				if (bounds.GetSqDistanceTo(center) <= radiusSq)
 				{
 					// Store hit
@@ -176,7 +176,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				if (bounds.Contains(point))
 				{
 					// Store hit
@@ -201,7 +201,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				if (box.Overlaps(bounds))
 				{
 					// Store hit
@@ -218,12 +218,12 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		using var @lock = _mutex.ReadScope();
 
 		// Load box
-		Vec3 origin = box.Box.GetCenter();
-		Vec3 extent = box.Box.GetExtent();
+		Vec3 origin = box.Box.Center;
+		Vec3 extent = box.Box.Extent;
 		RayInvDirection invDirection = new(box.Direction);
 
 		// For all bodies
-		float earlyOutFraction = collector.GetPositiveEarlyOutFraction();
+		float earlyOutFraction = collector.PositiveEarlyOutFraction;
 		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = BodyManager.GetBody(b);
@@ -232,7 +232,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				ref readonly AABox bounds = ref body.WorldSpaceBounds;
 				float fraction = RayAABox(origin, invDirection, bounds.Min - extent, bounds.Max + extent);
 				if (fraction < earlyOutFraction)
 				{
@@ -241,7 +241,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 					collector.AddHit(result);
 					if (collector.ShouldEarlyOut())
 						break;
-					earlyOutFraction = collector.GetPositiveEarlyOutFraction();
+					earlyOutFraction = collector.PositiveEarlyOutFraction;
 				}
 			}
 		}
@@ -262,7 +262,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			ObjectLayer layer1 = body1.GetObjectLayer();
 
 			// Expand the bounding box by the speculative contact distance
-			AABox bounds1 = body1.GetWorldSpaceBounds();
+			AABox bounds1 = body1.WorldSpaceBounds;
 			bounds1.ExpandBy(Vec3.Replicate(speculativeContactDistance));
 
 			// For all other bodies
@@ -280,7 +280,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 					continue;
 
 				// Check if bounds overlap
-				ref readonly AABox bounds2 = ref body2.GetWorldSpaceBounds();
+				ref readonly AABox bounds2 = ref body2.WorldSpaceBounds;
 				if (!bounds1.Overlaps(bounds2))
 					continue;
 
@@ -296,7 +296,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		AABox bounds = new();
 		foreach (BodyID b in _bodyIDs)
-			bounds.Encapsulate(BodyManager.GetBody(b).GetWorldSpaceBounds());
+			bounds.Encapsulate(BodyManager.GetBody(b).WorldSpaceBounds);
 		return bounds;
 	}
 

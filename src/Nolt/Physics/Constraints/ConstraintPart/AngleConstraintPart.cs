@@ -46,9 +46,9 @@ public struct AngleConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.GetMotionProperties().SubAngularVelocityStep(lambda * _invI1_Axis);
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.GetMotionProperties().AddAngularVelocityStep(lambda * _invI2_Axis);
 			return true;
 		}
@@ -65,8 +65,8 @@ public struct AngleConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
 		// Calculate properties used below
-		_invI1_Axis = body1.IsDynamic() ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.Zero();
-		_invI2_Axis = body2.IsDynamic() ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.Zero();
+		_invI1_Axis = body1.IsDynamic ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.Zero();
+		_invI2_Axis = body2.IsDynamic ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.Zero();
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		return worldSpaceAxis.Dot(_invI1_Axis + _invI2_Axis);
@@ -155,7 +155,7 @@ public struct AngleConstraintPart
 
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
-		else if (!springSettings.HasStiffness())
+		else if (!springSettings.HasStiffness)
 		{
 			_effectiveMass = 1.0f / invEffectiveMass;
 			_springPart.CalculateSpringPropertiesWithBias(bias);
@@ -170,7 +170,7 @@ public struct AngleConstraintPart
 	/// </summary>
 	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Body body2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
-		JPH.Assert(springSettings.HasStiffnessOrDamping());
+		JPH.Assert(springSettings.HasStiffnessOrDamping);
 
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, body2, worldSpaceAxis);
 
@@ -193,8 +193,7 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _effectiveMass != 0.0f; }
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -234,7 +233,7 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -246,7 +245,7 @@ public struct AngleConstraintPart
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (c != 0.0f && !_springPart.IsActive())
+		if (c != 0.0f && !_springPart.IsActive)
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
@@ -270,9 +269,9 @@ public struct AngleConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.SubRotationStepInlined(lambda * _invI1_Axis);
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.AddRotationStepInlined(lambda * _invI2_Axis);
 			return true;
 		}

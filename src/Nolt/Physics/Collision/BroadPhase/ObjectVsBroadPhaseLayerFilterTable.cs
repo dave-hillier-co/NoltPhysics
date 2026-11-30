@@ -60,7 +60,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Get the total number of broadphase layers
 	/// </summary>
-	public uint GetNumBroadPhaseLayers() => _numBroadPhaseLayers;
+	public uint NumBroadPhaseLayers => _numBroadPhaseLayers;
 
 	/// <summary>
 	/// The total number of broadphase layers

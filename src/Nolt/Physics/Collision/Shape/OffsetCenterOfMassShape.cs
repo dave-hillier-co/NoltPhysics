@@ -33,7 +33,7 @@ public sealed class OffsetCenterOfMassShapeSettings : DecoratedShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new OffsetCenterOfMassShape(this, out CachedResult);
 		}
@@ -61,7 +61,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	{
 		_offset = settings.Offset;
 
-		if (result.HasError())
+		if (result.HasError)
 			return;
 
 		result.Set(this);
@@ -75,7 +75,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	/// <summary>
 	/// Access the offset that is applied to the center of mass
 	/// </summary>
-	public Vec3 GetOffset() => _offset;
+	public Vec3 Offset => _offset;
 
 	// See Shape::GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => InnerShape.GetCenterOfMass() + _offset;
@@ -172,7 +172,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Transform the ray to local space
@@ -188,7 +188,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Pass the point on to the inner shape in local space
@@ -202,7 +202,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		InnerShape.CollectTransformedShapes(box, positionCOM - rotation * (scale * _offset), rotation, scale, subShapeIDCreator, collector, shapeFilter);
@@ -262,7 +262,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	// Helper functions called by CollisionDispatch
 	private static void CollideOffsetCenterOfMassVsShape(Shape inShape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.OffsetCenterOfMass);
+		JPH.Assert(inShape1.SubType == ShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape1 = JPH.StaticCast<OffsetCenterOfMassShape>(inShape1);
 
 		CollisionDispatch.CollideShapeVsShape(shape1.InnerShape, shape2, scale1, scale2, centerOfMassTransform1.PreTranslated(-scale1 * shape1._offset), centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
@@ -270,7 +270,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 
 	private static void CollideShapeVsOffsetCenterOfMass(Shape shape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
-		JPH.Assert(inShape2.GetSubType() == ShapeSubType.OffsetCenterOfMass);
+		JPH.Assert(inShape2.SubType == ShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape2 = JPH.StaticCast<OffsetCenterOfMassShape>(inShape2);
 
 		CollisionDispatch.CollideShapeVsShape(shape1, shape2.InnerShape, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2.PreTranslated(-scale2 * shape2._offset), subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
@@ -279,7 +279,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	private static void CastOffsetCenterOfMassVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch offset center of mass shape from cast shape
-		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.OffsetCenterOfMass);
+		JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape1 = JPH.StaticCast<OffsetCenterOfMassShape>(shapeCast.Shape);
 
 		// Transform the shape cast and update the shape
@@ -290,7 +290,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 
 	private static void CastShapeVsOffsetCenterOfMass(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.OffsetCenterOfMass);
+		JPH.Assert(inShape.SubType == ShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape = JPH.StaticCast<OffsetCenterOfMassShape>(inShape);
 
 		// Transform the shape cast

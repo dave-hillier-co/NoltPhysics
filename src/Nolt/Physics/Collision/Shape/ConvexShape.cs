@@ -71,8 +71,8 @@ public abstract class ConvexShape : Shape
 	// See Shape::GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
-		return GetMaterial();
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
+		return Material;
 	}
 
 	// See Shape::CastRay
@@ -90,7 +90,7 @@ public abstract class ConvexShape : Shape
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 			if (gjk.CastRay(ray.Origin, ray.Direction, DefaultCollisionTolerance, ref support, ref hit.Fraction))
 			{
-				hit.SubShapeID2 = subShapeIDCreator.GetID();
+				hit.SubShapeID2 = subShapeIDCreator.ID;
 				return true;
 			}
 
@@ -108,7 +108,7 @@ public abstract class ConvexShape : Shape
 
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// First do a normal raycast, limited to the early out fraction
@@ -153,7 +153,7 @@ public abstract class ConvexShape : Shape
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// First test bounding box
@@ -172,7 +172,7 @@ public abstract class ConvexShape : Shape
 				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 				Vec3 v = inPoint;
 				if (gjk.Intersects(ref support, ref point, DefaultCollisionTolerance, ref v))
-					collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+					collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 			}
 			finally
 			{
@@ -224,7 +224,7 @@ public abstract class ConvexShape : Shape
 		// Store materials
 		if (!materials.IsEmpty)
 		{
-			PhysicsMaterial material = GetMaterial();
+			PhysicsMaterial material = Material;
 			for (int m = 0; m < totalNumTriangles; ++m)
 				materials[m] = material;
 		}
@@ -241,7 +241,7 @@ public abstract class ConvexShape : Shape
 	{
 		// Calculate total volume
 		Vec3 absScale = scale.Abs();
-		Vec3 extent = GetLocalBounds().GetExtent() * absScale;
+		Vec3 extent = GetLocalBounds().Extent * absScale;
 		totalVolume = 8.0f * extent.GetX() * extent.GetY() * extent.GetZ();
 
 		// Points of the bounding box
@@ -291,7 +291,7 @@ public abstract class ConvexShape : Shape
 		else
 		{
 			// Calculate submerged volume
-			int referencePointBit = 1 << submergedVolCalc.GetReferencePointIdx();
+			int referencePointBit = 1 << submergedVolCalc.ReferencePointIdx;
 			foreach (int[] f in faces)
 			{
 				// Test if this face includes the reference point
@@ -541,7 +541,7 @@ public abstract class ConvexShape : Shape
 	/// </summary>
 	public void SetMaterial(PhysicsMaterial material) => _material = material;
 
-	public PhysicsMaterial GetMaterial() => _material ?? PhysicsMaterialRefC.Default;
+	public PhysicsMaterial Material => _material ?? PhysicsMaterialRefC.Default;
 
 	/// <summary>
 	/// Set density of the shape (kg / m^3)
@@ -551,7 +551,7 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Get density of the shape (kg / m^3)
 	/// </summary>
-	public float GetDensity() => _density;
+	public float Density => _density;
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::DrawGetSupportFunction
@@ -565,7 +565,7 @@ public abstract class ConvexShape : Shape
 		// Draw the shape
 		DebugRenderer.Geometry geometry = renderer.CreateTriangleGeometryForConvex((Vec3 inDirection) => new AddConvexRadius<Support>(support, support.GetConvexRadius()).GetSupport(inDirection));
 		AABox bounds = geometry.Bounds.Transformed(centerOfMassTransform);
-		float lodScaleSq = geometry.Bounds.GetExtent().LengthSq();
+		float lodScaleSq = geometry.Bounds.Extent.LengthSq();
 		renderer.DrawGeometry(centerOfMassTransform, bounds, lodScaleSq, color, geometry);
 
 		if (drawSupportDirection)
@@ -716,8 +716,8 @@ public abstract class ConvexShape : Shape
 	private static void CollideConvexVsConvex(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == ShapeType.Convex);
+		JPH.Assert(inShape1.Type == ShapeType.Convex);
+		JPH.Assert(inShape2.Type == ShapeType.Convex);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		ConvexShape shape2 = JPH.StaticCast<ConvexShape>(inShape2);
 
@@ -793,7 +793,7 @@ public abstract class ConvexShape : Shape
 		Vec3 penetrationAxisWorld = centerOfMassTransform1.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.ID, subShapeIDCreator2.ID, TransformedShape.GetBodyID(collector.GetContext()));
 
 		// Gather faces
 		if (collideShapeSettings.CollectFacesMode == CollectFacesMode.CollectFaces)
@@ -864,10 +864,10 @@ public abstract class ConvexShape : Shape
 	private static void CastConvexVsConvex(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only supported for convex shapes
-		JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
+		JPH.Assert(shapeCast.Shape.Type == ShapeType.Convex);
 		ConvexShape castShape = JPH.StaticCast<ConvexShape>(shapeCast.Shape);
 
-		JPH.Assert(inShape.GetType() == ShapeType.Convex);
+		JPH.Assert(inShape.Type == ShapeType.Convex);
 		ConvexShape shape = JPH.StaticCast<ConvexShape>(inShape);
 
 		// Determine if we want to use the actual shape or a shrunken shape with convex radius
@@ -896,7 +896,7 @@ public abstract class ConvexShape : Shape
 				contactPointB = centerOfMassTransform2 * contactPointB;
 				Vec3 contactNormalWorld = centerOfMassTransform2.Multiply3x3(contactNormal);
 
-				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, false, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.GetBodyID(collector.GetContext()));
+				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, false, subShapeIDCreator1.ID, subShapeIDCreator2.ID, TransformedShape.GetBodyID(collector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
 				if (fraction == 0.0f && -result.PenetrationDepth >= collector.GetEarlyOutFraction())

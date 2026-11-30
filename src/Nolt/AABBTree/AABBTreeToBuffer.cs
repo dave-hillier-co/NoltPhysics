@@ -97,7 +97,7 @@ public struct AABBTreeToBuffer
 					// Update total size
 					nodeCtx.PrepareNodeAllocate(node, ref totalSize);
 
-					if (node.HasChildren())
+					if (node.HasChildren)
 					{
 						// Collect the first NumChildrenPerNode sub-nodes in the tree
 						childNodes.Clear(); // Won't free the memory
@@ -111,7 +111,7 @@ public struct AABBTreeToBuffer
 						{
 							// Store triangles in separate list so we process them last
 							uint child = childNodes[idx];
-							if (nodes[(int)child].HasChildren())
+							if (nodes[(int)child].HasChildren)
 							{
 								toEstimate.Add(child);
 								toProcessMaxSize = ((nuint)toEstimate.Count < toProcessMaxSize ? toProcessMaxSize : (nuint)toEstimate.Count);
@@ -209,7 +209,7 @@ public struct AABBTreeToBuffer
 				if (nodeData.NodeStart == unchecked((nuint)(-1)))
 					return false;
 
-				if (nodes[(int)nodeData.Node].HasChildren())
+				if (nodes[(int)nodeData.Node].HasChildren)
 				{
 					// Insert in reverse order so we process left child first when taking nodes from the back
 					for (int idx = (int)childNodes.Count - 1; idx >= 0; --idx)
@@ -229,7 +229,7 @@ public struct AABBTreeToBuffer
 						nodeList.Add(child);
 
 						// Store triangles in separate list so we process them last
-						if (nodes[(int)childNode].HasChildren())
+						if (nodes[(int)childNode].HasChildren)
 							toProcess.Add(nodeList.Count - 1);
 						else
 							toProcessTriangles.Add(nodeList.Count - 1);
@@ -290,7 +290,7 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get resulting data
 	/// </summary>
-	public readonly ByteBuffer GetBuffer() => _tree;
+	public readonly ByteBuffer Buffer => _tree;
 
 	// inline ByteBuffer &				GetBuffer()
 	// {

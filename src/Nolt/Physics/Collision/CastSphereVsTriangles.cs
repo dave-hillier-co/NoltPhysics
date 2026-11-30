@@ -29,11 +29,11 @@ public struct CastSphereVsTriangles
 		_collector = collector;
 
 		// Cast to sphere shape
-		JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.Sphere);
+		JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.Sphere);
 		SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.Shape);
 
 		// Scale the radius
-		_radius = sphere.GetRadius() * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
+		_radius = sphere.Radius * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
 
 		// Determine if shape is inside out or not
 		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -187,7 +187,7 @@ public struct CastSphereVsTriangles
 		Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 

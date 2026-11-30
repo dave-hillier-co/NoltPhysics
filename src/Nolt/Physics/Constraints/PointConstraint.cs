@@ -83,9 +83,9 @@ public sealed class PointConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -165,12 +165,12 @@ public sealed class PointConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint1() => _localSpacePosition1;
+	public Vec3 LocalSpacePoint1 => _localSpacePosition1;
 
 	/// <summary>
 	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint2() => _localSpacePosition2;
+	public Vec3 LocalSpacePoint2 => _localSpacePosition2;
 
 	// See: TwoBodyConstraint
 	public override Mat44 GetConstraintToBody1Matrix() => Mat44.Translation(_localSpacePosition1);
@@ -179,7 +179,7 @@ public sealed class PointConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties() => _pointConstraintPart.CalculateConstraintProperties(Body1, Mat44.Rotation(Body1.GetRotation()), _localSpacePosition1, Body2, Mat44.Rotation(Body2.GetRotation()), _localSpacePosition2);

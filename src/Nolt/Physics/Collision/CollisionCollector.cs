@@ -175,8 +175,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// Get the current early out value but make sure it's bigger than zero, this is used for shape casting as negative values are used for penetration
 	/// </summary>
-	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public float GetPositiveEarlyOutFraction() => (FLT_MIN < _earlyOutFraction ? _earlyOutFraction : FLT_MIN);
+	public float PositiveEarlyOutFraction { [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] get => (FLT_MIN < _earlyOutFraction ? _earlyOutFraction : FLT_MIN); }
 
 	/// <summary>
 	/// The early out fraction determines the fraction below which the collector is still accepting a hit (can be used to reduce the amount of work)

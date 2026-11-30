@@ -42,7 +42,7 @@ public abstract class PathConstraintPath : SerializableObject
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.
 	/// </summary>
 	public void SetIsLooping(bool isLooping) => _isLooping = isLooping;
-	public bool IsLooping() => _isLooping;
+	public bool IsLooping => _isLooping;
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space

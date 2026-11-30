@@ -297,12 +297,12 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Get the current amount of buckets that the map is using
 	/// </summary>
-	public uint GetNumBuckets() => _numBuckets;
+	public uint NumBuckets => _numBuckets;
 
 	/// <summary>
 	/// Get the maximum amount of buckets that this map supports
 	/// </summary>
-	public uint GetMaxBuckets() => _maxBuckets;
+	public uint MaxBuckets => _maxBuckets;
 
 	/// <summary>
 	/// Update the number of buckets. This must be done after clearing the map and cannot be done concurrently with any other operations on the map.

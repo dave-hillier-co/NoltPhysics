@@ -103,9 +103,9 @@ public struct RotationQuatConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.GetMotionProperties().SubAngularVelocityStep(_invI1_JPT.Multiply3x3(lambda));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.GetMotionProperties().AddAngularVelocityStep(_invI2_JPT.Multiply3x3(lambda));
 			return true;
 		}
@@ -137,8 +137,8 @@ public struct RotationQuatConstraintPart
 		Mat44 jp = (Mat44.QuatLeftMultiply(0.5f * body1.GetRotation().Conjugated()) * Mat44.QuatRightMultiply(body2.GetRotation() * invInitialOrientation)).GetRotationSafe();
 
 		// Calculate properties used during constraint solving
-		Mat44 invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
-		Mat44 invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
+		Mat44 invI1 = body1.IsDynamic ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.Zero();
+		Mat44 invI2 = body2.IsDynamic ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.Zero();
 		_invI1_JPT = invI1.Multiply3x3RightTransposed(jp);
 		_invI2_JPT = invI2.Multiply3x3RightTransposed(jp);
 
@@ -164,7 +164,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass[3, 3] != 0.0f;
+	public readonly bool IsActive => _effectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -219,9 +219,9 @@ public struct RotationQuatConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.SubRotationStepInlined(_invI1_JPT.Multiply3x3(lambda));
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.AddRotationStepInlined(_invI2_JPT.Multiply3x3(lambda));
 			return true;
 		}
@@ -232,7 +232,7 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda() => _totalLambda;
+	public readonly Vec3 TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part

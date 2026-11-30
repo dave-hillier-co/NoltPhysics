@@ -209,12 +209,12 @@ public class ActiveEdgesTest
 	{
 		PhysicsTestContext c = new();
 
-		float penetrationSlop =c.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop =c.System.GetPhysicsSettings().PenetrationSlop;
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
 		settings.CheckActiveEdges = checkActiveEdges;
-		c.GetSystem().SetPhysicsSettings(settings);
+		c.System.SetPhysicsSettings(settings);
 
 		// Create frictionless floor
 		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
@@ -282,12 +282,12 @@ public class ActiveEdgesTest
 	{
 		PhysicsTestContext c = new();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = c.System.GetPhysicsSettings().PenetrationSlop;
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
 		settings.CheckActiveEdges = checkActiveEdges;
-		c.GetSystem().SetPhysicsSettings(settings);
+		c.System.SetPhysicsSettings(settings);
 
 		// Create frictionless floor
 		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);

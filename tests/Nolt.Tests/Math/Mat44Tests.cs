@@ -472,7 +472,7 @@ public class Mat44Tests
 		Quat q = new(6, 7, 8, 5);
 
 		Quat r1 = p * q;
-		Quat r2 = new(Mat44.QuatLeftMultiply(p) * q.GetXYZW());
+		Quat r2 = new(Mat44.QuatLeftMultiply(p) * q.XYZW);
 		CHECK(r1 == r2);
 	}
 
@@ -483,7 +483,7 @@ public class Mat44Tests
 		Quat q = new(6, 7, 8, 5);
 
 		Quat r1 = q * p;
-		Quat r2 = new(Mat44.QuatRightMultiply(p) * q.GetXYZW());
+		Quat r2 = new(Mat44.QuatRightMultiply(p) * q.XYZW);
 		CHECK(r1 == r2);
 	}
 

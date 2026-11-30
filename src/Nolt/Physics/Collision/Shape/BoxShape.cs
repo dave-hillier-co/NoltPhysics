@@ -27,7 +27,7 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new BoxShape(this, ref CachedResult);
 		}
@@ -105,7 +105,7 @@ public sealed class BoxShape : ConvexShape
 	/// <summary>
 	/// Get half extent of box
 	/// </summary>
-	public Vec3 GetHalfExtent() => _halfExtent;
+	public Vec3 HalfExtent => _halfExtent;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds() => new AABox(-_halfExtent, _halfExtent);
@@ -117,14 +117,14 @@ public sealed class BoxShape : ConvexShape
 	public override MassProperties GetMassProperties()
 	{
 		MassProperties p = new();
-		p.SetMassAndInertiaOfSolidBox(2.0f * _halfExtent, GetDensity());
+		p.SetMassAndInertiaOfSolidBox(2.0f * _halfExtent, Density);
 		return p;
 	}
 
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		// Get component that is closest to the surface of the box
 		int index = (localSurfacePosition.Abs() - _halfExtent).Abs().GetLowestComponentIndex();
@@ -138,7 +138,7 @@ public sealed class BoxShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		Vec3 scaledHalfExtent = scale.Abs() * _halfExtent;
 		AABox box = new(-scaledHalfExtent, scaledHalfExtent);
@@ -188,7 +188,7 @@ public sealed class BoxShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
-		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
+		renderer.DrawBox(centerOfMassTransform * Mat44.Scale(scale.Abs()), GetLocalBounds(), useMaterialColors ? Material.GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -201,7 +201,7 @@ public sealed class BoxShape : ConvexShape
 		if (fraction < hit.Fraction)
 		{
 			hit.Fraction = fraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 		return false;
@@ -212,7 +212,7 @@ public sealed class BoxShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		float minFraction, maxFraction;
@@ -224,7 +224,7 @@ public sealed class BoxShape : ConvexShape
 			// Better hit than the current hit
 			RayCastResult hit = new();
 			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 
 			// Check front side
 			if (rayCastSettings.TreatConvexAsSolid || minFraction > 0.0f)
@@ -249,11 +249,11 @@ public sealed class BoxShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		if (Vec3.LessOrEqual(point.Abs(), _halfExtent).TestAllXYZTrue())
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -263,10 +263,10 @@ public sealed class BoxShape : ConvexShape
 		Vec3 halfExtent = scale.Abs() * _halfExtent;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				// Convert to local space
-				Vec3 localPos = inverseTransform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.Position;
 
 				// Clamp point to inside box
 				Vec3 clampedPoint = Vec3.Max(Vec3.Min(localPos, halfExtent), -halfExtent);
@@ -309,7 +309,7 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) => context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.Scale(_halfExtent), s_unitBoxTriangles, Material);
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.Data).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
@@ -332,7 +332,7 @@ public sealed class BoxShape : ConvexShape
 	/// <summary>
 	/// Get the convex radius of this box
 	/// </summary>
-	public float GetConvexRadius() => _convexRadius;
+	public float ConvexRadius => _convexRadius;
 
 	// Register shape functions with the registry
 	public static void Register()

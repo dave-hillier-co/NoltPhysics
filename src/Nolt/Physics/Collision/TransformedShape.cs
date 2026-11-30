@@ -320,10 +320,10 @@ public struct TransformedShape
 	{
 		// Take off the sub shape ID part that comes from mSubShapeIDCreator and validate that it is the same
 		SubShapeID subShapeId = new();
-		uint numBitsWritten = SubShapeIDCreator.GetNumBitsWritten();
+		uint numBitsWritten = SubShapeIDCreator.NumBitsWritten;
 #if JPH_ENABLE_ASSERTS
 		uint rootId = subShapeID.PopID(numBitsWritten, out subShapeId);
-		JPH.Assert(rootId == (SubShapeIDCreator.GetID().GetValue() & (uint)((1 << (int)numBitsWritten) - 1)));
+		JPH.Assert(rootId == (SubShapeIDCreator.ID.Value & (uint)((1 << (int)numBitsWritten) - 1)));
 #else
 		subShapeID.PopID(numBitsWritten, out subShapeId);
 #endif

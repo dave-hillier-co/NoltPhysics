@@ -16,10 +16,10 @@ public unsafe class StridedPtrTests
 	{
 		int* data = stackalloc int[] { 10, 20, 30 };
 		var p = new StridedPtr<int>(data);
-		Xunit.Assert.Equal(4, p.GetStride());
+		Xunit.Assert.Equal(4, p.Stride);
 		Xunit.Assert.Equal(10, p.Value);
 		Xunit.Assert.Equal(30, p[2]);
-		Xunit.Assert.True(p.GetPtr() == data);
+		Xunit.Assert.True(p.Ptr == data);
 	}
 
 	[Fact]
@@ -31,7 +31,7 @@ public unsafe class StridedPtrTests
 
 		var pos = new StridedPtr<float>(&v[0].Position, sizeof(Vertex));
 		var mass = new StridedPtr<float>(&v[0].InvMass, sizeof(Vertex));
-		Xunit.Assert.Equal(12, pos.GetStride());
+		Xunit.Assert.Equal(12, pos.Stride);
 
 		++pos;
 		++mass;
@@ -109,8 +109,8 @@ public unsafe class StridedPtrTests
 	public void DefaultIsNull()
 	{
 		var p = new StridedPtr<int>();
-		Xunit.Assert.True(p.GetPtr() == null);
-		Xunit.Assert.Equal(0, p.GetStride());
+		Xunit.Assert.True(p.Ptr == null);
+		Xunit.Assert.Equal(0, p.Stride);
 		Xunit.Assert.True(p == default(StridedPtr<int>));
 	}
 }

@@ -163,7 +163,7 @@ public class BodyManager : IDisposable
 		foreach (Body body in _bodies)
 			if (IsValidBodyPointer(body))
 			{
-				if (body.IsSoftBody())
+				if (body.IsSoftBody)
 				{
 					stats.NumSoftBodies++;
 					if (body.IsActive())
@@ -202,7 +202,7 @@ public class BodyManager : IDisposable
 	{
 		// Fill in basic properties
 		Body body;
-		if (bodyCreationSettings.HasMassProperties())
+		if (bodyCreationSettings.HasMassProperties)
 		{
 			BodyWithMotionProperties bmp = new();
 			body = bmp;
@@ -242,7 +242,7 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void FreeBody(Body body)
 	{
-		JPH.Assert(body.GetID().IsInvalid(), "This function should only be called on a body that doesn't have an ID yet, use DestroyBody otherwise");
+		JPH.Assert(body.ID.IsInvalid, "This function should only be called on a body that doesn't have an ID yet, use DestroyBody otherwise");
 
 		DeleteBody(body);
 	}
@@ -253,7 +253,7 @@ public class BodyManager : IDisposable
 	public bool AddBody(Body body)
 	{
 		// Return error when body was already added
-		if (!body.GetID().IsInvalid())
+		if (!body.ID.IsInvalid)
 			return false;
 
 		// Determine next free index
@@ -306,7 +306,7 @@ public class BodyManager : IDisposable
 	public bool AddBodyWithCustomID(Body body, in BodyID bodyID)
 	{
 		// Return error when body was already added
-		if (!body.GetID().IsInvalid())
+		if (!body.ID.IsInvalid)
 			return false;
 
 		{
@@ -317,7 +317,7 @@ public class BodyManager : IDisposable
 				);
 
 			// Check if index is beyond the max body ID
-			uint idx = bodyID.GetIndex();
+			uint idx = bodyID.Index;
 			if (idx >= _bodiesCapacity)
 				return false; // Return error
 
@@ -375,7 +375,7 @@ public class BodyManager : IDisposable
 
 			// A custom ID establishes the current sequence number for this slot.
 			// Keep normal allocation from immediately reissuing the same ID after this body is destroyed.
-			_bodySequenceNumbers[(int)idx] = bodyID.GetSequenceNumber();
+			_bodySequenceNumbers[(int)idx] = bodyID.SequenceNumber;
 		}
 
 		// Assign the ID
@@ -477,15 +477,15 @@ public class BodyManager : IDisposable
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
-			if (!bodyIDs[b].IsInvalid())
+			if (!bodyIDs[b].IsInvalid)
 			{
 				BodyID bodyId = bodyIDs[b];
-				Body body = _bodies[(int)bodyId.GetIndex()];
+				Body body = _bodies[(int)bodyId.Index];
 
-				JPH.Assert(body.GetID() == bodyId);
+				JPH.Assert(body.ID == bodyId);
 				JPH.Assert(body.IsInBroadPhase(), "Use BodyInterface::AddBody to add the body first!");
 
-				if (!body.IsStatic())
+				if (!body.IsStatic)
 				{
 					// Reset sleeping timer so that we don't immediately go to sleep again
 					body.ResetSleepTimer();
@@ -496,7 +496,7 @@ public class BodyManager : IDisposable
 						AddBodyToActiveBodies(body);
 
 						// Call activation listener
-						_activationListener?.OnBodyActivated(bodyId, body.GetUserData());
+						_activationListener?.OnBodyActivated(bodyId, body.UserData);
 					}
 				}
 			}
@@ -523,12 +523,12 @@ public class BodyManager : IDisposable
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
-			if (!bodyIDs[b].IsInvalid())
+			if (!bodyIDs[b].IsInvalid)
 			{
 				BodyID bodyId = bodyIDs[b];
-				Body body = _bodies[(int)bodyId.GetIndex()];
+				Body body = _bodies[(int)bodyId.Index];
 
-				JPH.Assert(body.GetID() == bodyId);
+				JPH.Assert(body.ID == bodyId);
 				JPH.Assert(body.IsInBroadPhase(), "Use BodyInterface::AddBody to add the body first!");
 
 				if (body.IsActive())
@@ -545,7 +545,7 @@ public class BodyManager : IDisposable
 					body._motionProperties._angularVelocity = Vec3.Zero();
 
 					// Call activation listener
-					_activationListener?.OnBodyDeactivated(bodyId, body.GetUserData());
+					_activationListener?.OnBodyDeactivated(bodyId, body.UserData);
 				}
 			}
 	}
@@ -555,7 +555,7 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void SetMotionQuality(Body body, MotionQuality motionQuality)
 	{
-		MotionProperties? mp = body.GetMotionPropertiesUnchecked();
+		MotionProperties? mp = body.MotionPropertiesUnchecked;
 		if (mp != null && mp.GetMotionQuality() != motionQuality)
 		{
 			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
@@ -607,7 +607,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get the number of active bodies that are using continuous collision detection
 	/// </summary>
-	public uint GetNumActiveCCDBodies() => _numActiveCCDBodies;
+	public uint NumActiveCCDBodies => _numActiveCCDBodies;
 
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
@@ -637,7 +637,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
 	/// </summary>
-	public BodyVector GetBodies() => _bodies;
+	public BodyVector Bodies => _bodies;
 
 	/// <summary>
 	/// Get all body IDs under the protection of a lock
@@ -657,7 +657,7 @@ public class BodyManager : IDisposable
 		// Iterate the list and find the bodies that are not null
 		foreach (Body b in _bodies)
 			if (IsValidBodyPointer(b))
-				bodies.Add(b.GetID());
+				bodies.Add(b.ID);
 
 		// Validate that our reservation was correct
 		JPH.Assert(bodies.Count == _numBodies);
@@ -671,7 +671,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access a body (not protected by lock)
 	/// </summary>
-	public Body GetBody(in BodyID id) => _bodies[(int)id.GetIndex()];
+	public Body GetBody(in BodyID id) => _bodies[(int)id.Index];
 
 	/// <summary>
 	/// Access a body, will return a nullptr if the body ID is no longer valid (not protected by lock)
@@ -694,12 +694,12 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public Body? TryGetBody(in BodyID id)
 	{
-		uint idx = id.GetIndex();
+		uint idx = id.Index;
 		if (idx >= _bodies.Count)
 			return null;
 
 		Body body = _bodies[(int)idx];
-		if (IsValidBodyPointer(body) && body.GetID() == id)
+		if (IsValidBodyPointer(body) && body.ID == id)
 			return body;
 
 		return null;
@@ -708,19 +708,19 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access the mutex for a single body
 	/// </summary>
-	public SharedMutex GetMutexForBody(in BodyID id) => _bodyMutexes.GetMutexByObjectIndex(id.GetIndex());
+	public SharedMutex GetMutexForBody(in BodyID id) => _bodyMutexes.GetMutexByObjectIndex(id.Index);
 
 	// Bodies are protected using an array of mutexes (so a fixed number, not 1 per body). Each bit in this mask indicates a locked mutex.
 	// using MutexMask = uint64;
 
 	// @name Batch body mutex access (do not use directly)
 	// @{
-	public ulong GetAllBodiesMutexMask() => _bodyMutexes.GetNumMutexes() == sizeof(ulong) * 8 ? ~(ulong)0 : ((ulong)1 << (int)_bodyMutexes.GetNumMutexes()) - 1;
+	public ulong GetAllBodiesMutexMask() => _bodyMutexes.NumMutexes == sizeof(ulong) * 8 ? ~(ulong)0 : ((ulong)1 << (int)_bodyMutexes.NumMutexes) - 1;
 	public ulong GetMutexMask(ReadOnlySpan<BodyID> bodies)
 	{
-		JPH.Assert(sizeof(ulong) * 8 >= _bodyMutexes.GetNumMutexes(), "MutexMask must have enough bits");
+		JPH.Assert(sizeof(ulong) * 8 >= _bodyMutexes.NumMutexes, "MutexMask must have enough bits");
 
-		if (bodies.Length >= (int)_bodyMutexes.GetNumMutexes())
+		if (bodies.Length >= (int)_bodyMutexes.NumMutexes)
 		{
 			// Just lock everything if there are too many bodies
 			return GetAllBodiesMutexMask();
@@ -729,9 +729,9 @@ public class BodyManager : IDisposable
 		{
 			ulong mask = 0;
 			for (int b = 0, bEnd = bodies.Length; b < bEnd; ++b)
-				if (!bodies[b].IsInvalid())
+				if (!bodies[b].IsInvalid)
 				{
-					uint index = _bodyMutexes.GetMutexIndex(bodies[b].GetIndex());
+					uint index = _bodyMutexes.GetMutexIndex(bodies[b].Index);
 					mask |= ((ulong)1 << (int)index);
 				}
 			return mask;
@@ -826,7 +826,7 @@ public class BodyManager : IDisposable
 		if (body.InvalidateContactCacheInternal())
 		{
 			using var @lock = _bodiesCacheInvalidMutex.EnterScope();
-			_bodiesCacheInvalid.Add(body.GetID());
+			_bodiesCacheInvalid.Add(body.ID);
 		}
 	}
 
@@ -871,7 +871,7 @@ public class BodyManager : IDisposable
 			stream.Write(numBodies);
 			foreach (Body b in bodies)
 			{
-				stream.Write(b.GetID());
+				stream.Write(b.ID);
 				stream.Write(b.IsActive());
 				b.SaveState(stream);
 			}
@@ -890,7 +890,7 @@ public class BodyManager : IDisposable
 		{
 			LockAllBodies();
 
-			if (stream.IsValidating())
+			if (stream.IsValidating)
 			{
 				// Read state of bodies, note this reads it in a way to be consistent with validation
 				uint oldNumBodies = 0;
@@ -909,9 +909,9 @@ public class BodyManager : IDisposable
 				foreach (Body b in _bodies)
 					if (IsValidBodyPointer(b) && b.IsInBroadPhase())
 					{
-						BodyID bodyId = b.GetID(); // Initialize to current value for validation
+						BodyID bodyId = b.ID; // Initialize to current value for validation
 						stream.Read(ref bodyId);
-						if (bodyId != b.GetID())
+						if (bodyId != b.ID)
 						{
 							JPH.Assert(false, "Cannot handle adding/removing bodies");
 							UnlockAllBodies();
@@ -1119,7 +1119,7 @@ public class BodyManager : IDisposable
 		foreach (Body body in _bodies)
 			if (IsValidBodyPointer(body) && body.IsInBroadPhase() && (bodyFilter == null || bodyFilter.ShouldDraw(body)))
 			{
-				JPH.Assert(_bodies[(int)body.GetID().GetIndex()] == body);
+				JPH.Assert(_bodies[(int)body.ID.Index] == body);
 
 				bool isSensor = body.IsSensor();
 
@@ -1132,11 +1132,11 @@ public class BodyManager : IDisposable
 					{
 					case ShapeColor.InstanceColor:
 						// Each instance has own color
-						color = Color.GetDistinctColor((int)body._id.GetIndex());
+						color = Color.GetDistinctColor((int)body._id.Index);
 						break;
 
 					case ShapeColor.ShapeTypeColor:
-						color = ShapeFunctions.Get(body.GetShape().GetSubType()).Color;
+						color = ShapeFunctions.Get(body.GetShape().SubType).Color;
 						break;
 
 					case ShapeColor.MotionTypeColor:
@@ -1152,7 +1152,7 @@ public class BodyManager : IDisposable
 							break;
 
 						case MotionType.Dynamic:
-							color = Color.GetDistinctColor((int)body._id.GetIndex());
+							color = Color.GetDistinctColor((int)body._id.Index);
 							break;
 
 						default:
@@ -1196,7 +1196,7 @@ public class BodyManager : IDisposable
 						case MotionType.Kinematic:
 						case MotionType.Dynamic:
 							{
-								uint idx = body.GetMotionProperties().GetIslandIndexInternal();
+								uint idx = body.GetMotionProperties().IslandIndexInternal;
 								color = idx != Body.InactiveIndex ? Color.GetDistinctColor((int)idx) : Color.LightGrey;
 							}
 							break;
@@ -1250,7 +1250,7 @@ public class BodyManager : IDisposable
 					renderer.DrawArrow(pos, pos + body.GetAngularVelocity(), Color.Red, 0.1f);
 				}
 
-				if (drawSettings.DrawMassAndInertia && body.IsDynamic())
+				if (drawSettings.DrawMassAndInertia && body.IsDynamic)
 				{
 					MotionProperties mp = body.GetMotionProperties();
 					if (mp.GetInverseMass() > 0.0f
@@ -1266,14 +1266,14 @@ public class BodyManager : IDisposable
 						Vec3 boxSize = MassProperties.GetEquivalentSolidBoxSize(mass, diagonal);
 
 						// Draw box with equivalent inertia
-						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.Rotation(mp.GetInertiaRotation()), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.Orange);
+						renderer.DrawWireBox(body.GetCenterOfMassTransform() * Mat44.Rotation(mp.InertiaRotation), new AABox(-0.5f * boxSize, 0.5f * boxSize), Color.Orange);
 
 						// Draw mass
 						renderer.DrawText3D(body.GetCenterOfMassPosition(), string.Create(CultureInfo.InvariantCulture, $"{(double)mass:F2}"), Color.Orange, 0.2f);
 					}
 				}
 
-				if (drawSettings.DrawSleepStats && body.IsDynamic() && body.IsActive())
+				if (drawSettings.DrawSleepStats && body.IsDynamic && body.IsActive())
 				{
 					// Draw stats to know which bodies could go to sleep
 					string text = string.Create(CultureInfo.InvariantCulture, $"t: {(double)body._motionProperties._sleepTestTimer:F1}");
@@ -1285,10 +1285,10 @@ public class BodyManager : IDisposable
 #if JPH_DOUBLE_PRECISION
 							body.mMotionProperties.GetSleepTestOffset() +
 #endif
-							body._motionProperties._sleepTestSpheres[i].GetCenter(), sleepColor, body._motionProperties._sleepTestSpheres[i].GetRadius());
+							body._motionProperties._sleepTestSpheres[i].GetCenter(), sleepColor, body._motionProperties._sleepTestSpheres[i].Radius);
 				}
 
-				if (body.IsSoftBody())
+				if (body.IsSoftBody)
 				{
 					SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
 					RMat44 com = body.GetCenterOfMassTransform();
@@ -1375,7 +1375,7 @@ public class BodyManager : IDisposable
 		for (uint type = 0; type < BodyTypeCount; ++type)
 			for (int id = 0, idEnd = (int)Volatile.Read(ref _numActiveBodies[type]); id < idEnd; ++id)
 			{
-				Body body = _bodies[(int)_activeBodies[type][id].GetIndex()];
+				Body body = _bodies[(int)_activeBodies[type][id].Index];
 				body.ValidateCachedBounds();
 			}
 	}
@@ -1401,7 +1401,7 @@ public class BodyManager : IDisposable
 		uint numActiveBodiesVal = Volatile.Read(ref numActiveBodies);
 		Volatile.Write(ref mp._indexInActiveBodies, numActiveBodiesVal); // Can be read without lock by other threads (e.g. Body::IsActive)
 		JPH.Assert(numActiveBodiesVal < GetMaxBodies());
-		activeBodies[numActiveBodiesVal] = body.GetID();
+		activeBodies[numActiveBodiesVal] = body.ID;
 		Interlocked.Add(ref numActiveBodies, 1); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
 
 		// Count CCD bodies
@@ -1431,7 +1431,7 @@ public class BodyManager : IDisposable
 			// Update that body's index in the active list.
 			// Note that we don't hold the lock of last_body, so another thread can be reading this value at the same time (e.g. through Body::IsActive).
 			// This is fine since we change it from one valid index to another, so the active state of last_body doesn't change.
-			Body lastBody = _bodies[(int)lastBodyId.GetIndex()];
+			Body lastBody = _bodies[(int)lastBodyId.Index];
 			JPH.Assert(lastBody._motionProperties.GetIndexInActiveBodiesInternal() == lastBodyIndex);
 			Volatile.Write(ref lastBody._motionProperties._indexInActiveBodies, indexInActiveBodies);
 		}
@@ -1454,11 +1454,11 @@ public class BodyManager : IDisposable
 	private Body RemoveBodyInternal(in BodyID bodyID)
 	{
 		// Get body
-		uint idx = bodyID.GetIndex();
+		uint idx = bodyID.Index;
 		Body body = _bodies[(int)idx];
 
 		// Validate that it can be removed
-		JPH.Assert(body.GetID() == bodyID);
+		JPH.Assert(body.ID == bodyID);
 		JPH.Assert(!body.IsActive());
 		JPH.Assert(!body.IsInBroadPhase(), "Use BodyInterface::RemoveBody to remove this body first!");
 
@@ -1480,7 +1480,7 @@ public class BodyManager : IDisposable
 #if JPH_ENABLE_ASSERTS
 			body._motionProperties = null;
 #endif
-			if (body.IsSoftBody())
+			if (body.IsSoftBody)
 			{
 				body._shape = null; // Release the shape to avoid assertion on shape destruction because of embedded object with refcount > 0
 				// delete static_cast<SoftBodyWithMotionPropertiesAndShape *>(inBody);

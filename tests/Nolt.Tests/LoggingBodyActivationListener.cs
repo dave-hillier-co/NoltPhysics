@@ -39,7 +39,7 @@ public class LoggingBodyActivationListener : BodyActivationListener
 
 	public void Clear() => _log.Clear();
 
-	public nuint GetEntryCount() => (nuint)_log.Count;
+	public nuint EntryCount => (nuint)_log.Count;
 
 	// Check if we have logged an event with a particular type and involving a particular body
 	public bool Contains(EType type, in BodyID bodyID)

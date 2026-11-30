@@ -46,12 +46,12 @@ public struct LinearCurve
 	/// <summary>
 	/// Get the lowest X value
 	/// </summary>
-	public readonly float GetMinX() => Points.Count == 0 ? 0.0f : Points[0].X;
+	public readonly float MinX => Points.Count == 0 ? 0.0f : Points[0].X;
 
 	/// <summary>
 	/// Get the highest X value
 	/// </summary>
-	public readonly float GetMaxX() => Points.Count == 0 ? 0.0f : Points[^1].X;
+	public readonly float MaxX => Points.Count == 0 ? 0.0f : Points[^1].X;
 
 	/// <summary>
 	/// Sample value on the curve

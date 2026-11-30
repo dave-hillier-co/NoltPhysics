@@ -239,7 +239,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 	/// <summary>
 	/// Get the lowest point of the polyhedron. Used to form the 4th vertex to make a tetrahedron out of a polyhedron face.
 	/// </summary>
-	public readonly int GetReferencePointIdx() => _referencePointIdx;
+	public readonly int ReferencePointIdx => _referencePointIdx;
 
 	/// <summary>
 	/// Add a polyhedron face. Supply the indices of the points that form the face (in counter clockwise order).

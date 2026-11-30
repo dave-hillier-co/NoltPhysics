@@ -50,7 +50,7 @@ public struct CollideSphereVsTriangles
 
 		// Check that the sphere is uniformly scaled
 		JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
-		_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+		_radius = MathF.Abs(scale1.GetX()) * shape1.Radius;
 		_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.MaxSeparationDistance);
 	}
 

@@ -35,12 +35,12 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Get the numeric value of the ID
 	/// </summary>
-	public readonly uint GetValue() => _id;
+	public readonly uint Value => _id;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => _id == InvalidCharacterID;
+	public readonly bool IsInvalid => _id == InvalidCharacterID;
 
 	/// <summary>
 	/// Equals check

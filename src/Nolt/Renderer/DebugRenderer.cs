@@ -309,15 +309,15 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawBox(in AABox box, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
-		RMat44 m = RMat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
-		m.SetTranslation((RVec3)box.GetCenter());
+		RMat44 m = RMat44.Scale(Vec3.Max(box.Extent, Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
+		m.SetTranslation((RVec3)box.Center);
 		DrawGeometry(m, color, _box, CullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	public void DrawBox(RMat44Arg matrix, in AABox box, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
-		Mat44 m = Mat44.Scale(Vec3.Max(box.GetExtent(), Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
-		m.SetTranslation(box.GetCenter());
+		Mat44 m = Mat44.Scale(Vec3.Max(box.Extent, Vec3.Replicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
+		m.SetTranslation(box.Center);
 		DrawGeometry(matrix * m, color, _box, CullMode.CullBackFace, castShadow, drawMode);
 	}
 

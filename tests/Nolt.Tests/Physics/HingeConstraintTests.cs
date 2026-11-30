@@ -49,12 +49,12 @@ public class HingeConstraintTests
 			context.CreateConstraint<HingeConstraint>(Body.FixedToWorld, body, constraint);
 
 			// Rotate the body to the initial angle
-			context.GetBodyInterface().SetRotation(body.GetID(), Quat.Rotation(Vec3.AxisY(), initialAngle), Activation.Activate);
+			context.GetBodyInterface().SetRotation(body.ID, Quat.Rotation(Vec3.AxisY(), initialAngle), Activation.Activate);
 
 			// Simulate angular spring
 			float angle = initialAngle;
 			float angularV = 0.0f;
-			float dt = context.GetDeltaTime();
+			float dt = context.DeltaTime;
 			for (int i = 0; i < 120; ++i)
 			{
 				// Using the equations from page 32 of Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011 for an implicit euler spring damper

@@ -58,8 +58,7 @@ public readonly struct BroadPhaseLayer
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static explicit operator byte(in BroadPhaseLayer lhs) => lhs._value;
 
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly byte GetValue() => _value;
+	public readonly byte Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _value; }
 
 	private readonly byte _value;
 }

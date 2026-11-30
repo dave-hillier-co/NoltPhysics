@@ -94,7 +94,7 @@ public static partial class StreamUtils
 		{
 			// New object, restore it
 			result = Type.RestoreFromBinaryState(stream);
-			if (result.HasError())
+			if (result.HasError)
 				return result;
 			JPH.Assert(id == (uint)idToObjectMap.Count);
 			idToObjectMap.Add(result.Get());
@@ -135,7 +135,7 @@ public static partial class StreamUtils
 		for (nuint i = 0; i < len; ++i)
 		{
 			Result<ValueType> value = RestoreObjectReference(stream, ref idToObjectMap);
-			if (value.HasError())
+			if (value.HasError)
 			{
 				result.SetError(value.GetError());
 				return result;

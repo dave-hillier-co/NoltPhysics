@@ -106,7 +106,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			Interlocked.Add(ref NumToAcquire, 1);
 
 			// Set the barrier on the job, this returns true if the barrier was successfully set (otherwise the job is already done and we don't need to add it to our list)
-			Job job = inJob.GetPtr();
+			Job job = inJob.Ptr;
 			if (job.SetBarrier(this))
 			{
 				bool releaseSemaphore = false;
@@ -155,7 +155,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				Interlocked.Add(ref NumToAcquire, 1);
 
 				// Set the barrier on the job, this returns true if the barrier was successfully set (otherwise the job is already done and we don't need to add it to our list)
-				Job job = handle.GetPtr();
+				Job job = handle.Ptr;
 				if (job.SetBarrier(this))
 				{
 					// If the job can be executed we want to release the semaphore an extra time to allow the waiting thread to start executing it

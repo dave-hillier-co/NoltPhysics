@@ -79,8 +79,8 @@ public static partial class JPH
 			bounds.Encapsulate(IndexifyGetVec3(triangles, vertexIndices[v]));
 
 		// Determine split plane
-		int splitAxis = bounds.GetExtent().GetHighestComponentIndex();
-		float splitValue = bounds.GetCenter()[(uint)splitAxis];
+		int splitAxis = bounds.Extent.GetHighestComponentIndex();
+		float splitValue = bounds.Center[(uint)splitAxis];
 
 		// Partition vertices
 		int vRead = 0, vWrite = 0, vEnd = vertexIndices.Length;

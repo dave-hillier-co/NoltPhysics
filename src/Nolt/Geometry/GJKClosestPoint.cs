@@ -493,7 +493,7 @@ public struct GJKClosestPoint
 	{
 		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
 		if (a is CapsuleShape.CapsuleNoConvex capsule)
-			return GetClosestPointsTriangle(new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref b, tolerance, maxDistSq, ref v, out pointA, out pointB);
+			return GetClosestPointsTriangle(new CapsuleShape.CapsuleNoConvexSupport(capsule.HalfHeightOfCylinder), ref b, tolerance, maxDistSq, ref v, out pointA, out pointB);
 		return GetClosestPointsTriangle(new ConvexShape.SupportRef(a), ref b, tolerance, maxDistSq, ref v, out pointA, out pointB);
 	}
 
@@ -1022,7 +1022,7 @@ public struct GJKClosestPoint
 	{
 		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
 		if (a is CapsuleShape.CapsuleNoConvex capsule)
-			return CastShapeTriangle(start, direction, tolerance, new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref b, convexRadiusA, convexRadiusB, ref lambda, out pointA, out pointB, out separatingAxis);
+			return CastShapeTriangle(start, direction, tolerance, new CapsuleShape.CapsuleNoConvexSupport(capsule.HalfHeightOfCylinder), ref b, convexRadiusA, convexRadiusB, ref lambda, out pointA, out pointB, out separatingAxis);
 		return CastShapeTriangle(start, direction, tolerance, new ConvexShape.SupportRef(a), ref b, convexRadiusA, convexRadiusB, ref lambda, out pointA, out pointB, out separatingAxis);
 	}
 

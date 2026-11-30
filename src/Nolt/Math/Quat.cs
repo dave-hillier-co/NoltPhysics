@@ -126,8 +126,7 @@ public struct Quat
 	/// <summary>
 	/// Get the quaternion as a Vec4
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 GetXYZW() => Value;
+	public readonly Vec4 XYZW { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => Value; }
 
 	/// <summary>
 	/// Set individual components

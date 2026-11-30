@@ -212,7 +212,7 @@ public class BodyCreationSettings
 
 		// Create the shape
 		Result<Shape> result = _shape.Create();
-		if (result.IsValid())
+		if (result.IsValid)
 			_shapePtr = result.Get();
 		_shape = null;
 		return result;
@@ -233,7 +233,7 @@ public class BodyCreationSettings
 
 		// Create the shape
 		Result<Shape> result = _shape.Create();
-		if (result.IsValid())
+		if (result.IsValid)
 			return result.Get();
 
 		Trace($"Error: {result.GetError()}");
@@ -250,7 +250,7 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Check if the mass properties of this body will be calculated (only relevant for kinematic or dynamic objects that need a MotionProperties object)
 	/// </summary>
-	public bool HasMassProperties() => AllowDynamicOrKinematic || MotionType != MotionType.Static;
+	public bool HasMassProperties => AllowDynamicOrKinematic || MotionType != MotionType.Static;
 
 	/// <summary>
 	/// Calculate (or return when overridden) the mass and inertia for this body
@@ -396,7 +396,7 @@ public class BodyCreationSettings
 
 		// Read shape
 		Result<Shape> shapeResult = Shape.RestoreWithChildren(stream, ref shapeMap, ref materialMap);
-		if (shapeResult.HasError())
+		if (shapeResult.HasError)
 		{
 			result.SetError(shapeResult.GetError());
 			return result;
@@ -405,7 +405,7 @@ public class BodyCreationSettings
 
 		// Read group filter
 		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);
-		if (gfresult.HasError())
+		if (gfresult.HasError)
 		{
 			result.SetError(gfresult.GetError());
 			return result;

@@ -166,7 +166,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		IgnoreSingleBodyFilter defaultBodyFilter = new(vehicleBodyID);
 		BodyFilter bodyFilter = BodyFilter ?? defaultBodyFilter;
 
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float wheelRadius = wheelSettings.Radius;
 		float rayLength = wheelSettings.SuspensionMaxLength + wheelRadius;
 		RRayCast ray = new(origin, rayLength * direction);
@@ -174,7 +174,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		RayCastSettings settings = new();
 
 		Collide_MyCollector collector = new(physicsSystem, ray, _up, _cosMaxSlopeAngle);
-		physicsSystem.GetNarrowPhaseQueryNoLock().CastRay(ray, settings, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
+		physicsSystem.NarrowPhaseQueryNoLock.CastRay(ray, settings, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 		if (collector.Body == null)
 			return false;
 
@@ -190,7 +190,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float dDotN = direction.Dot(contactNormal);
 		if (dDotN < -1.0e-6f)
 		{
@@ -302,7 +302,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 
 		SphereShape sphere = new(_radius);
 
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float wheelRadius = wheelSettings.Radius;
 		float shapeCastLength = wheelSettings.SuspensionMaxLength + wheelRadius - _radius;
 		RShapeCast shapeCast = new(sphere, Vec3.One(), RMat44.Translation(origin), direction * shapeCastLength);
@@ -312,7 +312,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		settings.ReturnDeepestPoint = true;
 
 		Collide_MyCollector collector = new(physicsSystem, shapeCast, _up, _cosMaxSlopeAngle);
-		physicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shapeCast, settings, shapeCast.CenterOfMassStart.GetTranslation(), collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
+		physicsSystem.NarrowPhaseQueryNoLock.CastShape(shapeCast, settings, shapeCast.CenterOfMassStart.GetTranslation(), collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 		if (collector.Body == null)
 			return false;
 
@@ -328,7 +328,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float dDotN = direction.Dot(contactNormal);
 		if (dDotN < -1.0e-6f)
 		{
@@ -429,7 +429,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		IgnoreSingleBodyFilter defaultBodyFilter = new(vehicleBodyID);
 		BodyFilter bodyFilter = BodyFilter ?? defaultBodyFilter;
 
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float maxSuspensionLength = wheelSettings.SuspensionMaxLength;
 
 		// Get the wheel transform given that the cylinder rotates around the Y axis
@@ -447,7 +447,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		settings.ReturnDeepestPoint = true;
 
 		Collide_MyCollector collector = new(physicsSystem, shapeCast);
-		physicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shapeCast, settings, shapeCast.CenterOfMassStart.GetTranslation(), collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
+		physicsSystem.NarrowPhaseQueryNoLock.CastShape(shapeCast, settings, shapeCast.CenterOfMassStart.GetTranslation(), collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 		if (collector.Body == null)
 			return false;
 
@@ -463,7 +463,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg inOrigin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).Settings;
 		float dDotN = direction.Dot(contactNormal);
 		if (dDotN < -1.0e-6f)
 		{

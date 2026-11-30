@@ -168,9 +168,9 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -207,7 +207,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	{
 		// Solve motor
 		bool motor = false;
-		if (_motorConstraintPart.IsActive())
+		if (_motorConstraintPart.IsActive)
 		{
 			switch (_motorState)
 			{
@@ -234,7 +234,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 		// Solve rotation limits
 		bool limit = false;
-		if (_rotationLimitsConstraintPart.IsActive())
+		if (_rotationLimitsConstraintPart.IsActive)
 		{
 			float minLambda, maxLambda;
 			if (_limitsMin == _limitsMax)
@@ -278,7 +278,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		{
 			CalculateA1AndTheta();
 			CalculateRotationLimitsConstraintProperties(deltaTime);
-			if (_rotationLimitsConstraintPart.IsActive())
+			if (_rotationLimitsConstraintPart.IsActive)
 				limit = _rotationLimitsConstraintPart.SolvePositionConstraint(Body1, Body2, GetSmallestAngleToLimit(), baumgarte);
 		}
 
@@ -372,22 +372,22 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint1() => _localSpacePosition1;
+	public Vec3 LocalSpacePoint1 => _localSpacePosition1;
 
 	/// <summary>
 	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint2() => _localSpacePosition2;
+	public Vec3 LocalSpacePoint2 => _localSpacePosition2;
 
 	// Local space hinge directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
-	public Vec3 GetLocalSpaceHingeAxis1() => _localSpaceHingeAxis1;
+	public Vec3 LocalSpaceHingeAxis1 => _localSpaceHingeAxis1;
 
-	public Vec3 GetLocalSpaceHingeAxis2() => _localSpaceHingeAxis2;
+	public Vec3 LocalSpaceHingeAxis2 => _localSpaceHingeAxis2;
 
 	// Local space normal directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
-	public Vec3 GetLocalSpaceNormalAxis1() => _localSpaceNormalAxis1;
+	public Vec3 LocalSpaceNormalAxis1 => _localSpaceNormalAxis1;
 
-	public Vec3 GetLocalSpaceNormalAxis2() => _localSpaceNormalAxis2;
+	public Vec3 LocalSpaceNormalAxis2 => _localSpaceNormalAxis2;
 
 	/// <summary>
 	/// Get the current rotation angle from the rest position
@@ -403,7 +403,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// Friction control
 	public void SetMaxFrictionTorque(float frictionTorque) => _maxFrictionTorque = frictionTorque;
 
-	public float GetMaxFrictionTorque() => _maxFrictionTorque;
+	public float MaxFrictionTorque => _maxFrictionTorque;
 
 	// Motor settings
 	public ref MotorSettings GetMotorSettings() => ref _motorSettings;
@@ -417,7 +417,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// Motor controls
 	public void SetMotorState(MotorState state)
 	{
-		JPH.Assert(state == MotorState.Off || _motorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _motorSettings.IsValid);
 		_motorState = state;
 	}
 
@@ -425,11 +425,11 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 	public void SetTargetAngularVelocity(float angularVelocity) => _targetAngularVelocity = angularVelocity; // rad/s
 
-	public float GetTargetAngularVelocity() => _targetAngularVelocity;
+	public float TargetAngularVelocity => _targetAngularVelocity;
 
 	public void SetTargetAngle(float angle) => _targetAngle = _hasLimits ? Clamp(angle, _limitsMin, _limitsMax) : angle; // rad
 
-	public float GetTargetAngle() => _targetAngle;
+	public float TargetAngle => _targetAngle;
 
 	/// <summary>
 	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
@@ -467,16 +467,16 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		_hasLimits = _limitsMin > -JPH_PI || _limitsMax < JPH_PI;
 	}
 
-	public float GetLimitsMin() => _limitsMin;
+	public float LimitsMin => _limitsMin;
 
-	public float GetLimitsMax() => _limitsMax;
+	public float LimitsMax => _limitsMax;
 
-	public bool HasLimits() => _hasLimits;
+	public bool HasLimits => _hasLimits;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
-	public ref SpringSettings GetLimitsSpringSettings() => ref _limitsSpringSettings;
+	public ref SpringSettings LimitsSpringSettings => ref _limitsSpringSettings;
 
 	// const SpringSettings & GetLimitsSpringSettings() const { return mLimitsSpringSettings; }
 	// public ref readonly SpringSettings GetLimitsSpringSettings()
@@ -489,13 +489,13 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.TotalLambda;
 
-	public Vector_2 GetTotalLambdaRotation() => _rotationConstraintPart.GetTotalLambda();
+	public Vector_2 GetTotalLambdaRotation() => _rotationConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaRotationLimits() => _rotationLimitsConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaRotationLimits() => _rotationLimitsConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaMotor() => _motorConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaMotor() => _motorConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateA1AndTheta()
@@ -554,14 +554,14 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			break;
 
 		case MotorState.Position:
-			if (_motorSettings.SpringSettings.HasStiffness())
+			if (_motorSettings.SpringSettings.HasStiffness)
 				_motorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, _a1, 0.0f, CenterAngleAroundZero(_theta - _targetAngle), _motorSettings.SpringSettings);
 			else
 				_motorConstraintPart.Deactivate();
 			break;
 
 		case MotorState.PositionAndVelocity:
-			if (_motorSettings.SpringSettings.HasStiffnessOrDamping())
+			if (_motorSettings.SpringSettings.HasStiffnessOrDamping)
 				_motorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, Body2, _a1, -_targetAngularVelocity, CenterAngleAroundZero(_theta - _targetAngle), _motorSettings.SpringSettings);
 			else
 				_motorConstraintPart.Deactivate();

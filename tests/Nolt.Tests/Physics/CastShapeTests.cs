@@ -151,10 +151,10 @@ public class CastShapeTests
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
 			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
 			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
@@ -170,10 +170,10 @@ public class CastShapeTests
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
 			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0), 1.0e-3f);
 			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.0f, 1.0e-5f);
@@ -198,7 +198,7 @@ public class CastShapeTests
 		RShapeCast shapeCast = new(cylinderShape, Vec3.One(), RMat44.Translation(new RVec3(-0.951660156f, -2.09155273f, -7.63574218f)), new Vec3(0.00244140625f, -0.0068359375f, 0.0029296875f));
 
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+		c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 		CHECK(collector.Hits.Count == 1);
 		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
 		CHECK(result.Fraction == 0.0f);
@@ -234,9 +234,9 @@ public class CastShapeTests
 
 			// We should hit the first body
 			ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.HadHit());
-			CHECK(collector.Hit.BodyID2 == bodies[0].GetID());
+			CHECK(collector.Hit.BodyID2 == bodies[0].ID);
 			CHECK_APPROX_EQUAL(collector.Hit.Fraction, 4.0f / 10.0f);
 			CHECK(collector.Hit.PenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
 			CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.0f);
@@ -252,9 +252,9 @@ public class CastShapeTests
 
 			// We should hit the last body
 			ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.HadHit());
-			CHECK(collector.Hit.BodyID2 == bodies[^1].GetID());
+			CHECK(collector.Hit.BodyID2 == bodies[^1].ID);
 			CHECK_APPROX_EQUAL(collector.Hit.Fraction, 2.0f / 10.0f, 1.0e-4f);
 			CHECK(collector.Hit.PenetrationAxis.Normalized().Dot(new Vec3(-1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
 			CHECK_APPROX_EQUAL(collector.Hit.PenetrationDepth, 0.0f);
@@ -270,11 +270,11 @@ public class CastShapeTests
 
 			// We should hit bodies[5]
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			collector.Sort();
 			CHECK(collector.Hits.Count == 10);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == bodies[5].GetID());
+			CHECK(result.BodyID2 == bodies[5].ID);
 			CHECK_APPROX_EQUAL(result.Fraction, 0.0f);
 			CHECK(result.PenetrationAxis.Normalized().Dot(new Vec3(1, 0, 0)) > Cos(DegreesToRadians(1.0f)));
 			CHECK_APPROX_EQUAL(result.PenetrationDepth, 1.05f);
@@ -340,7 +340,7 @@ public class CastShapeTests
 
 		// Cast first using the closest hit collector
 		ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), collector);
+		c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), collector);
 
 		// Check that it indeed found a hit at fraction 0 with the deepest penetration of all triangles
 		CHECK(collector.HadHit());
@@ -351,7 +351,7 @@ public class CastShapeTests
 
 		// Cast again while triggering a force early out after the first hit
 		TestDeepestPenetrationAtFraction0_MyCollector collector2 = new();
-		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), collector2);
+		c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), collector2);
 
 		// Ensure that we indeed stopped after the first hit
 		CHECK(collector2.NumHits == 1);
@@ -528,29 +528,29 @@ public class CastShapeTests
 
 			// Check that the all hit collector finds 20 hits (2 x 10 slabs)
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> allCollector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
 			allCollector.Sort();
 			CHECK(allCollector.Hits.Count == 20);
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.Hits[i].BodyID2 == body1.GetID());
+				CHECK(allCollector.Hits[i].BodyID2 == body1.ID);
 				CHECK_APPROX_EQUAL(allCollector.Hits[i].ContactPointOn1, new Vec3(-0.5f + 0.1f * i, 0, 0));
 			}
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.Hits[10 + i].BodyID2 == body2.GetID());
+				CHECK(allCollector.Hits[10 + i].BodyID2 == body2.ID);
 				CHECK_APPROX_EQUAL(allCollector.Hits[10 + i].ContactPointOn1, new Vec3(0.5f + 0.1f * i, 0, 0));
 			}
 
 			// Check that the closest hit per body collector only finds 2
 			TestClosestHitPerBodyCollisionCollector_MyClosestHitPerBodyCollisionCollector closestCollector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
 			CHECK(closestCollector.NumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
 			closestCollector.Sort();
 			CHECK(closestCollector.Hits.Count == 2);
-			CHECK(closestCollector.Hits[0].BodyID2 == body1.GetID());
+			CHECK(closestCollector.Hits[0].BodyID2 == body1.ID);
 			CHECK_APPROX_EQUAL(closestCollector.Hits[0].ContactPointOn1, new Vec3(-0.5f, 0, 0));
-			CHECK(closestCollector.Hits[1].BodyID2 == body2.GetID());
+			CHECK(closestCollector.Hits[1].BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(closestCollector.Hits[1].ContactPointOn1, new Vec3(0.5f, 0, 0));
 		}
 
@@ -560,29 +560,29 @@ public class CastShapeTests
 
 			// Check that the all hit collector finds 20 hits (2 x 10 slabs)
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> allCollector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), allCollector);
 			allCollector.Sort();
 			CHECK(allCollector.Hits.Count == 20);
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.Hits[i].BodyID2 == body2.GetID());
+				CHECK(allCollector.Hits[i].BodyID2 == body2.ID);
 				CHECK_APPROX_EQUAL(allCollector.Hits[i].ContactPointOn1, new Vec3(1.5f - 0.1f * i, 0, 0));
 			}
 			for (int i = 0; i < 10; ++i)
 			{
-				CHECK(allCollector.Hits[10 + i].BodyID2 == body1.GetID());
+				CHECK(allCollector.Hits[10 + i].BodyID2 == body1.ID);
 				CHECK_APPROX_EQUAL(allCollector.Hits[10 + i].ContactPointOn1, new Vec3(0.5f - 0.1f * i, 0, 0));
 			}
 
 			// Check that the closest hit per body collector only finds 2
 			TestClosestHitPerBodyCollisionCollector_MyClosestHitPerBodyCollisionCollector closestCollector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, castSettings, RVec3.Zero(), closestCollector);
 			CHECK(closestCollector.NumCalls == 2); // Spatial ordering by the broad phase and compound shape and the early out value should have resulted in only 2 calls to AddHit
 			closestCollector.Sort();
 			CHECK(closestCollector.Hits.Count == 2);
-			CHECK(closestCollector.Hits[0].BodyID2 == body2.GetID());
+			CHECK(closestCollector.Hits[0].BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(closestCollector.Hits[0].ContactPointOn1, new Vec3(1.5f, 0, 0));
-			CHECK(closestCollector.Hits[1].BodyID2 == body1.GetID());
+			CHECK(closestCollector.Hits[1].BodyID2 == body1.ID);
 			CHECK_APPROX_EQUAL(closestCollector.Hits[1].ContactPointOn1, new Vec3(0.5f, 0, 0));
 		}
 	}
@@ -668,10 +668,10 @@ public class CastShapeTests
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.Fraction, 0.5f / 0.8f);
 			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0));
 			CHECK(result.PenetrationDepth == 0);
@@ -689,10 +689,10 @@ public class CastShapeTests
 
 			// Shape is intersecting at the start
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+			c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 			CHECK(collector.Hits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.Hits)[0];
-			CHECK(result.BodyID2 == body2.GetID());
+			CHECK(result.BodyID2 == body2.ID);
 			CHECK_APPROX_EQUAL(result.Fraction, 0.5f / 0.8f);
 			CHECK_APPROX_EQUAL(result.PenetrationAxis.Normalized(), new Vec3(0, -1, 0));
 			CHECK(result.PenetrationDepth == 0);
@@ -714,7 +714,7 @@ public class CastShapeTests
 
 		ShapeCastSettings settings = new();
 		ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
+		c.System.GetNarrowPhaseQuery().CastShape(shapeCast, settings, RVec3.Zero(), collector);
 
 		CHECK(collector.HadHit());
 		CHECK(collector.Hit.Fraction == 0.0f);

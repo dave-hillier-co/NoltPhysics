@@ -53,7 +53,7 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// </summary>
 	public override void ReadBytes(Span<byte> outData)
 	{
-		if (IsValidating())
+		if (IsValidating)
 		{
 			// Read data in temporary buffer to compare with current value
 			Span<byte> data = stackalloc byte[(int)outData.Length];
@@ -136,7 +136,7 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Get size of the binary data in bytes
 	/// </summary>
-	public nuint GetDataSize() => (nuint)_stream.Length;
+	public nuint DataSize => (nuint)_stream.Length;
 
 	private readonly MemoryStream _stream = new();
 	private long _readPosition = 0;

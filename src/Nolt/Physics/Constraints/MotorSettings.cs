@@ -57,13 +57,13 @@ public struct MotorSettings
 	public MotorSettings(SpringMode mode, float frequency, float damping)
 	{
 		SpringSettings = new SpringSettings(mode, frequency, damping);
-		JPH.Assert(IsValid());
+		JPH.Assert(IsValid);
 	}
 
 	public MotorSettings(float frequency, float damping)
 	{
 		SpringSettings = new SpringSettings(SpringMode.FrequencyAndDamping, frequency, damping);
-		JPH.Assert(IsValid());
+		JPH.Assert(IsValid);
 	}
 
 	public MotorSettings(SpringMode mode, float frequency, float damping, float forceLimit, float torqueLimit)
@@ -73,7 +73,7 @@ public struct MotorSettings
 		MaxForceLimit = forceLimit;
 		MinTorqueLimit = -torqueLimit;
 		MaxTorqueLimit = torqueLimit;
-		JPH.Assert(IsValid());
+		JPH.Assert(IsValid);
 	}
 
 	public MotorSettings(float frequency, float damping, float forceLimit, float torqueLimit)
@@ -83,7 +83,7 @@ public struct MotorSettings
 		MaxForceLimit = forceLimit;
 		MinTorqueLimit = -torqueLimit;
 		MaxTorqueLimit = torqueLimit;
-		JPH.Assert(IsValid());
+		JPH.Assert(IsValid);
 	}
 
 	/// <summary>
@@ -127,7 +127,7 @@ public struct MotorSettings
 	/// <summary>
 	/// Check if settings are valid
 	/// </summary>
-	public readonly bool IsValid() => SpringSettings.Frequency >= 0.0f && SpringSettings.Damping >= 0.0f && MinForceLimit <= MaxForceLimit && MinTorqueLimit <= MaxTorqueLimit;
+	public readonly bool IsValid => SpringSettings.Frequency >= 0.0f && SpringSettings.Damping >= 0.0f && MinForceLimit <= MaxForceLimit && MinTorqueLimit <= MaxTorqueLimit;
 
 	/// <summary>
 	/// Saves the contents of the motor settings in binary form to inStream.

@@ -330,7 +330,7 @@ internal sealed class OSType
 	/// <summary>
 	/// The message for a type that the stream cannot handle
 	/// </summary>
-	private string GetUnsupportedMessage() => "ObjectStream: type " + Type.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
+	private string UnsupportedMessage => "ObjectStream: type " + Type.FullName + " cannot be serialized (declare it with PortRTTI.Declare or PortRTTI.DeclareInlineArray)";
 
 	/// <summary>
 	/// GetPrimitiveTypeOfType: the class this type refers to or contains (the element of an array), null for primitives and enums
@@ -394,7 +394,7 @@ internal sealed class OSType
 
 		case OSKind.Unsupported:
 		default:
-			Assert(false, GetUnsupportedMessage());
+			Assert(false, UnsupportedMessage);
 			break;
 		}
 	}
@@ -488,7 +488,7 @@ internal sealed class OSType
 
 		case OSKind.Unsupported:
 		default:
-			Assert(false, GetUnsupportedMessage());
+			Assert(false, UnsupportedMessage);
 			break;
 		}
 	}
@@ -679,7 +679,7 @@ internal sealed class OSType
 			return null;
 		}
 
-		Assert(result != null, GetUnsupportedMessage());
+		Assert(result != null, UnsupportedMessage);
 		return result;
 	}
 

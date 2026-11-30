@@ -152,7 +152,7 @@ public abstract class StateRecorder : StreamIn
 	/// </summary>
 	public void SetValidating(bool validating) => _isValidating = validating;
 
-	public bool IsValidating() => _isValidating;
+	public bool IsValidating => _isValidating;
 
 	/// <summary>
 	/// This allows splitting the state in multiple parts. While restoring, only the last part should have this flag set to true.
@@ -162,7 +162,7 @@ public abstract class StateRecorder : StreamIn
 	/// </summary>
 	public void SetIsLastPart(bool isLastPart) => _isLastPart = isLastPart;
 
-	public bool IsLastPart() => _isLastPart;
+	public bool IsLastPart => _isLastPart;
 
 	// Members of StreamOut: C# allows one base class, so they are repeated here
 	// ReadBytes, IsEOF and IsFailed come from StreamIn; IsFailed is shared with StreamOut

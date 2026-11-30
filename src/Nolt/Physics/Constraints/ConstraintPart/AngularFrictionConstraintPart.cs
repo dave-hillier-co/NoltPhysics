@@ -20,13 +20,13 @@ public struct AngularFrictionConstraintPart1
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	// Members of AngularFrictionConstraintPart1
 	// Note: Constructor will not be called
@@ -62,13 +62,13 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	// Members of AngularFrictionConstraintPart2
 	// Note: Constructor will not be called

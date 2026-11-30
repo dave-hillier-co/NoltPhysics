@@ -56,15 +56,15 @@ public struct AxisConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			Vec3 impulse = lambda * worldSpaceAxis;
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
-				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
+				MotionProperties mp1 = body1.MotionPropertiesUnchecked;
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * impulse);
 				mp1.SubAngularVelocityStep(lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
-				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
+				MotionProperties mp2 = body2.MotionPropertiesUnchecked;
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * impulse);
 				mp2.AddAngularVelocityStep(lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis));
 			}
@@ -85,14 +85,14 @@ public struct AxisConstraintPart
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		float invEffectiveMass;
 
-		if (!body1.IsStatic())
+		if (!body1.IsStatic)
 		{
 			Vec3 r1PlusUXAxis = r1PlusU.Cross(worldSpaceAxis);
 			r1PlusUXAxis.StoreFloat3(out _r1PlusUxAxis);
 
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
-				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
+				MotionProperties mp1 = body1.MotionPropertiesUnchecked;
 				Vec3 invi1R1PlusUXAxis = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), r1PlusUXAxis);
 				invi1R1PlusUXAxis.StoreFloat3(out _invI1_R1PlusUxAxis);
 
@@ -119,14 +119,14 @@ public struct AxisConstraintPart
 			invEffectiveMass = 0.0f;
 		}
 
-		if (!body2.IsStatic())
+		if (!body2.IsStatic)
 		{
 			Vec3 r2XAxis = r2.Cross(worldSpaceAxis);
 			r2XAxis.StoreFloat3(out _r2xAxis);
 
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
-				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
+				MotionProperties mp2 = body2.MotionPropertiesUnchecked;
 				Vec3 invi2R2XAxis = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), r2XAxis);
 				invi2R2XAxis.StoreFloat3(out _invI2_R2xAxis);
 
@@ -240,7 +240,7 @@ public struct AxisConstraintPart
 
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
-		else if (!springSettings.HasStiffness())
+		else if (!springSettings.HasStiffness)
 		{
 			_effectiveMass = 1.0f / invEffectiveMass;
 			_springPart.CalculateSpringPropertiesWithBias(bias);
@@ -255,7 +255,7 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
-		JPH.Assert(springSettings.HasStiffnessOrDamping());
+		JPH.Assert(springSettings.HasStiffnessOrDamping);
 
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
@@ -277,7 +277,7 @@ public struct AxisConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -305,13 +305,13 @@ public struct AxisConstraintPart
 	{
 		// Calculate jacobian multiplied by linear velocity
 		Vec3 acc;
-		if (!body1.IsStatic())
+		if (!body1.IsStatic)
 		{
-			MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
+			MotionProperties mp1 = body1.MotionPropertiesUnchecked;
 
-			if (!body2.IsStatic())
+			if (!body2.IsStatic)
 			{
-				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
+				MotionProperties mp2 = body2.MotionPropertiesUnchecked;
 				acc = worldSpaceAxis * (mp1.GetLinearVelocity() - mp2.GetLinearVelocity());
 				acc -= Vec3.LoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 			}
@@ -322,8 +322,8 @@ public struct AxisConstraintPart
 		}
 		else
 		{
-			JPH.Assert(!body2.IsStatic());
-			MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
+			JPH.Assert(!body2.IsStatic);
+			MotionProperties mp2 = body2.MotionPropertiesUnchecked;
 			acc = worldSpaceAxis * (-mp2.GetLinearVelocity());
 			acc -= Vec3.LoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 		}
@@ -344,7 +344,7 @@ public struct AxisConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
@@ -357,7 +357,7 @@ public struct AxisConstraintPart
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (c != 0.0f && !_springPart.IsActive())
+		if (c != 0.0f && !_springPart.IsActive)
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
@@ -382,14 +382,14 @@ public struct AxisConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			Vec3 impulse = lambda * worldSpaceAxis;
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 			{
-				body1.SubPositionStep(body1.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
+				body1.SubPositionStep(body1.MotionPropertiesUnchecked.GetInverseMass() * impulse);
 				body1.SubRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 			{
-				body2.AddPositionStep(body2.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
+				body2.AddPositionStep(body2.MotionPropertiesUnchecked.GetInverseMass() * impulse);
 				body2.AddRotationStep(lambda * Vec3.LoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;

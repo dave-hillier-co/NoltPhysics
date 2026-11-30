@@ -105,8 +105,7 @@ public struct RackAndPinionConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _effectiveMass != 0.0f; }
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -144,7 +143,7 @@ public struct RackAndPinionConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -181,9 +180,9 @@ public struct RackAndPinionConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (body1.IsDynamic())
+			if (body1.IsDynamic)
 				body1.AddRotationStepInlined(lambda * _invI1_A);
-			if (body2.IsDynamic())
+			if (body2.IsDynamic)
 				body2.SubPositionStep(lambda * _ratio_InvM2_B);
 			return true;
 		}

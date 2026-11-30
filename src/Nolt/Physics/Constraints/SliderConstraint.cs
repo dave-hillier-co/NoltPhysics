@@ -160,8 +160,8 @@ public sealed class SliderConstraint : TwoBodyConstraint
 				else
 				{
 					// Otherwise use weighted anchor point towards the lightest body
-					Real invM1 = (Real)body1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
-					Real invM2 = (Real)body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real invM1 = (Real)body1.MotionPropertiesUnchecked.InverseMassUnchecked;
+					Real invM2 = (Real)body2.MotionPropertiesUnchecked.InverseMassUnchecked;
 					Real totalInvMass = invM1 + invM2;
 					if (totalInvMass != (Real)0.0)
 						anchor = (invM1 * body1.GetCenterOfMassPosition() + invM2 * body2.GetCenterOfMassPosition()) / totalInvMass;
@@ -215,9 +215,9 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -255,7 +255,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	{
 		// Solve motor
 		bool motor = false;
-		if (_motorConstraintPart.IsActive())
+		if (_motorConstraintPart.IsActive)
 		{
 			switch (_motorState)
 			{
@@ -282,7 +282,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 		// Solve limits along slider axis
 		bool limit = false;
-		if (_positionLimitsConstraintPart.IsActive())
+		if (_positionLimitsConstraintPart.IsActive)
 		{
 			float minLambda, maxLambda;
 			if (_limitsMin == _limitsMax)
@@ -330,7 +330,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			CalculateR1R2U(rotation1, rotation2);
 			CalculateSlidingAxisAndPosition(rotation1);
 			CalculatePositionLimitsConstraintProperties(deltaTime);
-			if (_positionLimitsConstraintPart.IsActive())
+			if (_positionLimitsConstraintPart.IsActive)
 			{
 				if (_d <= _limitsMin)
 					limit = _positionLimitsConstraintPart.SolvePositionConstraint(Body1, Body2, _worldSpaceSliderAxis, _d - _limitsMin, baumgarte);
@@ -473,7 +473,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetMaxFrictionForce(float frictionForce) => _maxFrictionForce = frictionForce;
 
-	public float GetMaxFrictionForce() => _maxFrictionForce;
+	public float MaxFrictionForce => _maxFrictionForce;
 
 	/// <summary>
 	/// Motor settings
@@ -485,7 +485,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	// Motor controls
 	public void SetMotorState(MotorState state)
 	{
-		JPH.Assert(state == MotorState.Off || _motorSettings.IsValid());
+		JPH.Assert(state == MotorState.Off || _motorSettings.IsValid);
 		_motorState = state;
 	}
 
@@ -493,11 +493,11 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	public void SetTargetVelocity(float velocity) => _targetVelocity = velocity;
 
-	public float GetTargetVelocity() => _targetVelocity;
+	public float TargetVelocity => _targetVelocity;
 
 	public void SetTargetPosition(float position) => _targetPosition = _hasLimits ? Clamp(position, _limitsMin, _limitsMax) : position;
 
-	public float GetTargetPosition() => _targetPosition;
+	public float TargetPosition => _targetPosition;
 
 	/// <summary>
 	/// Update the limits of the slider constraint (see SliderConstraintSettings)
@@ -511,16 +511,16 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		_hasLimits = _limitsMin != -FLT_MAX || _limitsMax != FLT_MAX;
 	}
 
-	public float GetLimitsMin() => _limitsMin;
+	public float LimitsMin => _limitsMin;
 
-	public float GetLimitsMax() => _limitsMax;
+	public float LimitsMax => _limitsMax;
 
-	public bool HasLimits() => _hasLimits;
+	public bool HasLimits => _hasLimits;
 
 	/// <summary>
 	/// Update the limits spring settings
 	/// </summary>
-	public ref SpringSettings GetLimitsSpringSettings() => ref _limitsSpringSettings;
+	public ref SpringSettings LimitsSpringSettings => ref _limitsSpringSettings;
 
 	// public ref readonly SpringSettings GetLimitsSpringSettings() { return ref mLimitsSpringSettings; }
 
@@ -529,13 +529,13 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vector_2 GetTotalLambdaPosition() => _positionConstraintPart.GetTotalLambda();
+	public Vector_2 GetTotalLambdaPosition() => _positionConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaPositionLimits() => _positionLimitsConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaPositionLimits() => _positionLimitsConstraintPart.TotalLambda;
 
-	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaMotor() => _motorConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaMotor() => _motorConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateR1R2U(Mat44 rotation1, Mat44 rotation2)
@@ -595,14 +595,14 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			break;
 
 		case MotorState.Position:
-			if (_motorSettings.SpringSettings.HasStiffness())
+			if (_motorSettings.SpringSettings.HasStiffness)
 				_motorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, _r1 + _u, Body2, _r2, _worldSpaceSliderAxis, 0.0f, _d - _targetPosition, _motorSettings.SpringSettings);
 			else
 				_motorConstraintPart.Deactivate();
 			break;
 
 		case MotorState.PositionAndVelocity:
-			if (_motorSettings.SpringSettings.HasStiffnessOrDamping())
+			if (_motorSettings.SpringSettings.HasStiffnessOrDamping)
 				_motorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, Body1, _r1 + _u, Body2, _r2, _worldSpaceSliderAxis, -_targetVelocity, _d - _targetPosition, _motorSettings.SpringSettings);
 			else
 				_motorConstraintPart.Deactivate();

@@ -102,7 +102,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Check if this handle contains a job
 		/// </summary>
-		public bool IsValid() => _base != null;
+		public bool IsValid => _base != null;
 
 		/// <summary>
 		/// Check if this job has finished executing
@@ -164,7 +164,7 @@ public abstract class JobSystem
 
 		// Inherit the GetPtr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;
-		internal Job? GetPtr() => _base;
+		internal Job? Ptr => _base;
 	}
 
 	/// <summary>

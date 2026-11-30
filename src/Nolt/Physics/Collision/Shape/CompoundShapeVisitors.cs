@@ -170,8 +170,8 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CastShapeVisitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, CompoundShape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
-			BoxCenter = shapeCast.ShapeWorldBounds.GetCenter();
-			BoxExtent = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+			BoxCenter = shapeCast.ShapeWorldBounds.Center;
+			BoxExtent = shapeCast.ShapeWorldBounds.Extent + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
 			Scale = scale;
 			ShapeCast = shapeCast;
 			ShapeCastSettings = shapeCastSettings;
@@ -518,8 +518,7 @@ public partial class CompoundShape
 		/// <summary>
 		/// Get the number of indices that were found
 		/// </summary>
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults() => _numResults;
+		public readonly int NumResults { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _numResults; }
 
 		private readonly BoxType				_box;
 		private readonly uint[]				_subShapeIndices;

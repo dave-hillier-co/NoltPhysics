@@ -498,7 +498,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 				Mat44 transform2 = c.GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 
 				// We need to add the padding of character 2 so that we will detect collision with its outer shell
-				settings.MaxSeparationDistance = collideShapeSettings.MaxSeparationDistance + c.GetCharacterPadding();
+				settings.MaxSeparationDistance = collideShapeSettings.MaxSeparationDistance + c.CharacterPadding;
 
 				// Check if the bounding boxes of the characters overlap
 				Shape shape2 = c.GetShape();
@@ -534,8 +534,8 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 		ShapeCast shapeCast = new(character.GetShape(), Vec3.One(), transform1, direction);
 
 		// Get world space bounds of the character in the form of center and extent
-		Vec3 origin = shapeCast.ShapeWorldBounds.GetCenter();
-		Vec3 extents = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+		Vec3 origin = shapeCast.ShapeWorldBounds.Center;
+		Vec3 extents = shapeCast.ShapeWorldBounds.Extent + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
 
 		// Create a copy of the settings so we can modify it for each character we test against
 		ShapeCastSettings castSettings = shapeCastSettings;
@@ -549,12 +549,12 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 				Mat44 transform2 = c.GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 
 				// We need to add the padding of character 2 so that we will detect collision with its outer shell
-				castSettings.ExtraConvexRadius = shapeCastSettings.ExtraConvexRadius + c.GetCharacterPadding();
+				castSettings.ExtraConvexRadius = shapeCastSettings.ExtraConvexRadius + c.CharacterPadding;
 
 				// Sweep bounding box of the character against the bounding box of the other character to see if they can collide
 				Shape shape2 = c.GetShape();
 				AABox bounds2 = shape2.GetWorldSpaceBounds(transform2, Vec3.One());
-				bounds2.ExpandBy(extents + Vec3.Replicate(c.GetCharacterPadding()));
+				bounds2.ExpandBy(extents + Vec3.Replicate(c.CharacterPadding));
 				if (!RayAABoxHits(origin, direction, bounds2.Min, bounds2.Max))
 					continue;
 
@@ -619,7 +619,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		_rotation = rotation;
 		_userData = userData;
 
-		JPH.Assert(!_id.IsInvalid());
+		JPH.Assert(!_id.IsInvalid);
 
 		// Copy settings
 		SetMaxStrength(inSettings.MaxStrength);
@@ -628,19 +628,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Create an inner rigid body if requested
 		if (inSettings.InnerBodyShape != null)
 		{
-			BodyCreationSettings settings = new(inSettings.InnerBodyShape, GetInnerBodyPosition(), _rotation, MotionType.Kinematic, inSettings.InnerBodyLayer);
+			BodyCreationSettings settings = new(inSettings.InnerBodyShape, InnerBodyPosition, _rotation, MotionType.Kinematic, inSettings.InnerBodyLayer);
 			settings.AllowSleeping = false; // Disable sleeping so that we will receive sensor callbacks
 			settings.UserData = userData;
 
 			Body innerBody;
 			BodyInterface bi = system.GetBodyInterface();
-			if (inSettings.InnerBodyIDOverride.IsInvalid())
+			if (inSettings.InnerBodyIDOverride.IsInvalid)
 				innerBody = bi.CreateBody(settings);
 			else
 				innerBody = bi.CreateBodyWithID(inSettings.InnerBodyIDOverride, settings);
 			if (innerBody != null)
 			{
-				_innerBodyID = innerBody.GetID();
+				_innerBodyID = innerBody.ID;
 				bi.AddBody(_innerBodyID, Activation.Activate);
 			}
 		}
@@ -656,7 +656,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		if (!_innerBodyID.IsInvalid())
+		if (!_innerBodyID.IsInvalid)
 		{
 			mSystem.GetBodyInterface().RemoveBody(_innerBodyID);
 			mSystem.GetBodyInterface().DestroyBody(_innerBodyID);
@@ -666,7 +666,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// The ID of this character
 	/// </summary>
-	public ref readonly CharacterID GetID() => ref _id;
+	public ref readonly CharacterID ID => ref _id;
 
 	/// <summary>
 	/// Set the contact listener
@@ -676,7 +676,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the current contact listener
 	/// </summary>
-	public CharacterContactListener GetListener() => _listener;
+	public CharacterContactListener Listener => _listener;
 
 	/// <summary>
 	/// Set the character vs character collision interface
@@ -696,7 +696,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the position of the character
 	/// </summary>
-	public RVec3 GetPosition() => _position;
+	public RVec3 Position => _position;
 
 	/// <summary>
 	/// Set the position of the character
@@ -706,7 +706,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the rotation of the character
 	/// </summary>
-	public Quat GetRotation() => _rotation;
+	public Quat Rotation => _rotation;
 
 	/// <summary>
 	/// Set the rotation of the character
@@ -729,36 +729,36 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Character mass (kg)
 	/// </summary>
-	public float GetMass() => _mass;
+	public float Mass => _mass;
 	public void SetMass(float mass) => _mass = mass;
 
 	/// <summary>
 	/// Maximum force with which the character can push other bodies (N)
 	/// </summary>
-	public float GetMaxStrength() => _maxStrength;
+	public float MaxStrength => _maxStrength;
 	public void SetMaxStrength(float maxStrength) => _maxStrength = maxStrength;
 
 	/// <summary>
 	/// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
 	/// </summary>
-	public float GetPenetrationRecoverySpeed() => _penetrationRecoverySpeed;
+	public float PenetrationRecoverySpeed => _penetrationRecoverySpeed;
 	public void SetPenetrationRecoverySpeed(float speed) => _penetrationRecoverySpeed = speed;
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	public bool GetEnhancedInternalEdgeRemoval() => _enhancedInternalEdgeRemoval;
+	public bool EnhancedInternalEdgeRemoval => _enhancedInternalEdgeRemoval;
 	public void SetEnhancedInternalEdgeRemoval(bool apply) => _enhancedInternalEdgeRemoval = apply;
 
 	/// <summary>
 	/// Character padding
 	/// </summary>
-	public float GetCharacterPadding() => _characterPadding;
+	public float CharacterPadding => _characterPadding;
 
 	/// <summary>
 	/// Max num hits to collect in order to avoid excess of contact points collection
 	/// </summary>
-	public uint GetMaxNumHits() => _maxNumHits;
+	public uint MaxNumHits => _maxNumHits;
 	public void SetMaxNumHits(uint maxHits) => _maxNumHits = maxHits;
 
 	/// <summary>
@@ -778,25 +778,25 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// An extra offset applied to the shape in local space. This allows applying an extra offset to the shape in local space. Note that setting it on the fly can cause the shape to teleport into collision.
 	/// </summary>
-	public Vec3 GetShapeOffset() => _shapeOffset;
+	public Vec3 ShapeOffset => _shapeOffset;
 	public void SetShapeOffset(Vec3 shapeOffset) { _shapeOffset = shapeOffset; UpdateInnerBodyTransform(); }
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public ulong GetUserData() => _userData;
+	public ulong UserData => _userData;
 	public void SetUserData(ulong userData)
 	{
 		_userData = userData;
 
-		if (!_innerBodyID.IsInvalid())
+		if (!_innerBodyID.IsInvalid)
 			mSystem.GetBodyInterface().SetUserData(_innerBodyID, userData);
 	}
 
 	/// <summary>
 	/// Optional inner rigid body that proxies the character in the world. Can be used to update body properties.
 	/// </summary>
-	public BodyID GetInnerBodyID() => _innerBodyID;
+	public BodyID InnerBodyID => _innerBodyID;
 
 	/// <summary>
 	/// This function can be called prior to calling Update() to convert a desired velocity into a velocity that won't make the character move further onto steep slopes.
@@ -895,7 +895,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (it.GetValue().Item2.Count == 0)
 			{
 				CharacterContactKey c = it.GetValue().Item1;
-				if (!c.CharacterIDB.IsInvalid())
+				if (!c.CharacterIDB.IsInvalid)
 					_listener.OnCharacterContactRemoved(this, c.CharacterIDB, c.SubShapeIDB);
 				else
 					_listener.OnContactRemoved(this, c.BodyB, c.SubShapeIDB);
@@ -947,7 +947,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			UpdateInnerBodyTransform();
 
 			// If we're on the ground
-			if (!GroundBodyID.IsInvalid() && _mass > 0.0f)
+			if (!GroundBodyID.IsInvalid && _mass > 0.0f)
 			{
 				// Add the impulse to the ground due to gravity: P = F dt = M g dt
 				float normalDotGravity = GroundNormal.Dot(gravity);
@@ -972,7 +972,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	public bool CanWalkStairs(Vec3 linearVelocity)
 	{
 		// We can only walk stairs if we're supported
-		if (!IsSupported())
+		if (!IsSupported)
 			return false;
 
 		// Check if there's enough horizontal velocity to trigger a stair walk
@@ -1261,13 +1261,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			RVec3 oldPosition = _position;
 
 			// Track if on ground before the update
-			bool groundToAir = IsSupported();
+			bool groundToAir = IsSupported;
 
 			// Update the character position (instant, do not have to wait for physics update)
 			Update(deltaTime, gravity, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 
 			// ... and that we got into air after
-			if (IsSupported())
+			if (IsSupported)
 				groundToAir = false;
 
 			// If stick to floor enabled and we're going from supported to not supported
@@ -1364,7 +1364,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// </summary>
 	public void UpdateGroundVelocity()
 	{
-		using var @lock = new BodyLockRead(mSystem.GetBodyLockInterface(), GroundBodyID);
+		using var @lock = new BodyLockRead(mSystem.BodyLockInterface, GroundBodyID);
 		if (@lock.SucceededAndIsInBroadPhase())
 		{
 			Body body = @lock.GetBody();
@@ -1503,12 +1503,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		settings.MaxNumHits = _maxNumHits;
 		settings.HitReductionCosMaxAngle = _hitReductionCosMaxAngle;
 		settings.PenetrationRecoverySpeed = _penetrationRecoverySpeed;
-		using var @lock = new BodyLockRead(mSystem.GetBodyLockInterface(), _innerBodyID);
+		using var @lock = new BodyLockRead(mSystem.BodyLockInterface, _innerBodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
 			settings.InnerBodyShape = body.GetShape();
-			settings.InnerBodyIDOverride = body.GetID();
+			settings.InnerBodyIDOverride = body.ID;
 			settings.InnerBodyLayer = body.GetObjectLayer();
 		}
 		return settings;
@@ -1547,7 +1547,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		stream.Read(ref _maxHitsExceeded);
 
 		// When validating remove contacts that don't have collision since we didn't save them
-		if (stream.IsValidating())
+		if (stream.IsValidating)
 			for (int i = (int)_activeContacts.Count - 1; i >= 0; --i)
 				if (!_activeContacts[i].HadCollision)
 					_activeContacts.RemoveAt(i);
@@ -1577,7 +1577,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// Access to the internal list of contacts that the character has found.
 	/// Note that only contacts that have their mHadCollision flag set are actual contacts.
 	/// </summary>
-	public List<CharacterContact> GetActiveContacts() => _activeContacts;
+	public List<CharacterContact> ActiveContacts => _activeContacts;
 
 	/// <summary>
 	/// Check if the character is currently in contact with or has collided with another body in the last operation (e.g. Update or WalkStairs)
@@ -1604,7 +1604,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Check if the character is currently in contact with or has collided with another character in the last time step (e.g. Update or WalkStairs)
 	/// </summary>
-	public bool HasCollidedWith(CharacterVirtual character) => HasCollidedWith(character.GetID());
+	public bool HasCollidedWith(CharacterVirtual character) => HasCollidedWith(character.ID);
 
 	// Port: the source passes lambdas as the template argument of the sort; the comparer is a struct so the sort is specialised for it (a lambda here is a delegate call per comparison, and one that captures allocates)
 	private readonly struct ContactOrderingLess : ILess<CharacterContact>
@@ -1650,7 +1650,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (lhs.CharacterIDB != rhs.CharacterIDB)
 				return lhs.CharacterIDB < rhs.CharacterIDB;
 
-			return lhs.SubShapeIDB.GetValue() < rhs.SubShapeIDB.GetValue();
+			return lhs.SubShapeIDB.Value < rhs.SubShapeIDB.Value;
 		}
 	}
 
@@ -1776,7 +1776,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				}
 			}
 
-			if (result.BodyID2.IsInvalid())
+			if (result.BodyID2.IsInvalid)
 			{
 				// Assuming this is a hit against another character
 				JPH.Assert(OtherCharacter != null);
@@ -1790,7 +1790,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			else
 			{
 				// Create contact with other body
-				using var @lock = new BodyLockRead(System.GetBodyLockInterface(), result.BodyID2);
+				using var @lock = new BodyLockRead(System.BodyLockInterface, result.BodyID2);
 				if (@lock.SucceededAndIsInBroadPhase())
 				{
 					Contacts.Add(new CharacterContact());
@@ -1854,7 +1854,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 				CharacterContact contact = new();
 
-				if (result.BodyID2.IsInvalid())
+				if (result.BodyID2.IsInvalid)
 				{
 					// Assuming this is a hit against another character
 					JPH.Assert(OtherCharacter != null);
@@ -1865,7 +1865,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				else
 				{
 					// Lock body only while we fetch contact properties
-					using var @lock = new BodyLockRead(System.GetBodyLockInterface(), result.BodyID2);
+					using var @lock = new BodyLockRead(System.BodyLockInterface, result.BodyID2);
 					if (!@lock.SucceededAndIsInBroadPhase())
 						return;
 
@@ -1928,7 +1928,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact.SubShapeIDB = subShapeID2;
 		contact.MotionTypeB = body.GetMotionType();
 		contact.IsSensorB = body.IsSensor();
-		contact.UserData = body.GetUserData();
+		contact.UserData = body.UserData;
 		contact.Material = context.GetMaterial(subShapeID2);
 	}
 
@@ -1938,12 +1938,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact.LinearVelocity = otherCharacter.GetLinearVelocity();
 		contact.SurfaceNormal = contact.ContactNormal = -penetrationAxis.NormalizedOr(Vec3.Zero());
 		contact.Distance = -penetrationDepth;
-		contact.CharacterIDB = otherCharacter.GetID();
+		contact.CharacterIDB = otherCharacter.ID;
 		contact.CharacterB = otherCharacter;
 		contact.SubShapeIDB = subShapeID2;
 		contact.MotionTypeB = MotionType.Kinematic; // Other character is kinematic, we can't directly move it
 		contact.IsSensorB = false;
-		contact.UserData = otherCharacter.GetUserData();
+		contact.UserData = otherCharacter.UserData;
 		contact.Material = PhysicsMaterial.Default;
 	}
 
@@ -2541,9 +2541,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private void GetAdjustedBodyVelocity(Body body, out Vec3 linearVelocity, out Vec3 angularVelocity)
 	{
 		// Get real velocity of body
-		if (!body.IsStatic())
+		if (!body.IsStatic)
 		{
-			MotionProperties mp = body.GetMotionPropertiesUnchecked();
+			MotionProperties mp = body.MotionPropertiesUnchecked;
 			linearVelocity = mp.GetLinearVelocity();
 			angularVelocity = mp.GetAngularVelocity();
 		}
@@ -2603,7 +2603,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return true;
 
 		// Lock the body we're colliding with
-		using var @lock = new BodyLockWrite(mSystem.GetBodyLockInterface(), contact.BodyB);
+		using var @lock = new BodyLockWrite(mSystem.BodyLockInterface, contact.BodyB);
 		if (!@lock.SucceededAndIsInBroadPhase())
 			return false; // Body has been removed, we should not collide with it anymore
 		Body body = @lock.GetBody();
@@ -2645,13 +2645,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			worldImpulse -= impulseDotUp * Up;
 
 		// Now apply the impulse (body is already locked so we use the no-lock interface)
-		mSystem.GetBodyInterfaceNoLock().AddImpulse(contact.BodyB, worldImpulse, contact.Position);
+		mSystem.BodyInterfaceNoLock.AddImpulse(contact.BodyB, worldImpulse, contact.Position);
 		return true;
 	}
 
 	private static bool CorrectFractionForCharacterPadding<T>(Shape shape, Mat44 start, Vec3 displacement, Vec3 scale, ref T polygon, ref float fraction) where T : ISupport, allows ref struct
 	{
-		if (shape.GetType() == ShapeType.Convex)
+		if (shape.Type == ShapeType.Convex)
 		{
 			// Get the support function for the shape we're casting
 			ConvexShape convexShape = JPH.StaticCast<ConvexShape>(shape);
@@ -2669,17 +2669,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				buffer.Release(); // Port: end of scope of the C++ buffer
 			}
 		}
-		else if (shape.GetSubType() == ShapeSubType.RotatedTranslated)
+		else if (shape.SubType == ShapeSubType.RotatedTranslated)
 		{
 			RotatedTranslatedShape rtShape = JPH.StaticCast<RotatedTranslatedShape>(shape);
-			return CorrectFractionForCharacterPadding(rtShape.GetInnerShape(), start * Mat44.Rotation(rtShape.GetRotation()), displacement, rtShape.TransformScale(scale), ref polygon, ref fraction);
+			return CorrectFractionForCharacterPadding(rtShape.GetInnerShape(), start * Mat44.Rotation(rtShape.Rotation), displacement, rtShape.TransformScale(scale), ref polygon, ref fraction);
 		}
-		else if (shape.GetSubType() == ShapeSubType.Scaled)
+		else if (shape.SubType == ShapeSubType.Scaled)
 		{
 			ScaledShape scaledShape = JPH.StaticCast<ScaledShape>(shape);
-			return CorrectFractionForCharacterPadding(scaledShape.GetInnerShape(), start, displacement, scale * scaledShape.GetScale(), ref polygon, ref fraction);
+			return CorrectFractionForCharacterPadding(scaledShape.GetInnerShape(), start, displacement, scale * scaledShape.Scale, ref polygon, ref fraction);
 		}
-		else if (shape.GetType() == ShapeType.Compound)
+		else if (shape.Type == ShapeType.Compound)
 		{
 			CompoundShape compound = JPH.StaticCast<CompoundShape>(shape);
 			bool returnValue = false;
@@ -2742,7 +2742,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact = collector.Contact;
 		ReturnCastScratch(body_filter, collector);
 
-		if (contact.BodyB.IsInvalid() && contact.CharacterIDB.IsInvalid())
+		if (contact.BodyB.IsInvalid && contact.CharacterIDB.IsInvalid)
 			return false;
 
 		// Store contact
@@ -2835,7 +2835,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contact = collector.Contact;
 		ReturnCastScratch(body_filter, collector);
 
-		if (contact.BodyB.IsInvalid() && contact.CharacterIDB.IsInvalid())
+		if (contact.BodyB.IsInvalid && contact.CharacterIDB.IsInvalid)
 			return false;
 
 		// Store contact
@@ -2934,7 +2934,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					else
 					{
 						// For keyframed objects that support us calculate the velocity at our position rather than at the contact position so that we properly follow the object
-						using var @lock = new BodyLockRead(mSystem.GetBodyLockInterface(), c.BodyB);
+						using var @lock = new BodyLockRead(mSystem.BodyLockInterface, c.BodyB);
 						if (@lock.SucceededAndIsInBroadPhase())
 						{
 							Body body = @lock.GetBody();
@@ -3085,13 +3085,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private RMat44 GetCenterOfMassTransform(RVec3Arg position, Quat rotation, Shape shape) => RMat44.RotationTranslation(rotation, position).PreTranslated(_shapeOffset + shape.GetCenterOfMass()).PostTranslated(_characterPadding * Up);
 
 	// This function returns the position of the inner rigid body
-	private RVec3 GetInnerBodyPosition() => _position + (_rotation * _shapeOffset + _characterPadding * Up);
+	private RVec3 InnerBodyPosition => _position + (_rotation * _shapeOffset + _characterPadding * Up);
 
 	// Move the inner rigid body to the current position
 	private void UpdateInnerBodyTransform()
 	{
-		if (!_innerBodyID.IsInvalid())
-			mSystem.GetBodyInterface().SetPositionAndRotation(_innerBodyID, GetInnerBodyPosition(), _rotation, Activation.DontActivate);
+		if (!_innerBodyID.IsInvalid)
+			mSystem.GetBodyInterface().SetPositionAndRotation(_innerBodyID, InnerBodyPosition, _rotation, Activation.DontActivate);
 	}
 
 	// ID

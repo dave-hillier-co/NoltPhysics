@@ -25,7 +25,7 @@ public class BroadPhaseTests
 		bodyManager.AddBody(body);
 
 		// Add it to the broadphase
-		BodyID id = body.GetID();
+		BodyID id = body.ID;
 		object? addState = broadphase.AddBodiesPrepare(new Span<BodyID>(ref id));
 		broadphase.AddBodiesFinalize(new Span<BodyID>(ref id), addState);
 

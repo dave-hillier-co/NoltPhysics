@@ -210,13 +210,13 @@ public class VehicleTransmission : VehicleTransmissionSettings
 	}
 
 	/// <summary>Current gear, -1 = reverse, 0 = neutral, 1 = 1st gear etc.</summary>
-	public int GetCurrentGear() => _currentGear;
+	public int CurrentGear => _currentGear;
 
 	/// <summary>Value between 0 and 1 indicating how much friction the clutch gives (0 = no friction, 1 = full friction)</summary>
-	public float GetClutchFriction() => _clutchFriction;
+	public float ClutchFriction => _clutchFriction;
 
 	/// <summary>If the auto box is currently switching gears</summary>
-	public bool IsSwitchingGear() => _gearSwitchTimeLeft > 0.0f;
+	public bool IsSwitchingGear => _gearSwitchTimeLeft > 0.0f;
 
 	/// <summary>Return the transmission ratio based on the current gear (ratio between engine and differential)</summary>
 	public float GetCurrentRatio()

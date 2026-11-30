@@ -76,12 +76,12 @@ public struct CollideSoftBodyVertexIterator
 	/// <summary>
 	/// Get the position of the current vertex
 	/// </summary>
-	public readonly Vec3 GetPosition() => _position.Value;
+	public readonly Vec3 Position => _position.Value;
 
 	/// <summary>
 	/// Get the inverse mass of the current vertex
 	/// </summary>
-	public readonly float GetInvMass() => _invMass.Value;
+	public readonly float InvMass => _invMass.Value;
 
 	/// <summary>
 	/// Update penetration of the current vertex

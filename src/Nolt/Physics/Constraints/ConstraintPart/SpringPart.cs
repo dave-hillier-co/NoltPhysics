@@ -158,8 +158,7 @@ public struct SpringPart
 	/// <summary>
 	/// Returns if this spring is active
 	/// </summary>
-	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => _softness != 0.0f;
+	public readonly bool IsActive { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _softness != 0.0f; }
 
 	/// <summary>
 	/// Get total bias b, including supplied bias and bias for spring: lambda = J v + b

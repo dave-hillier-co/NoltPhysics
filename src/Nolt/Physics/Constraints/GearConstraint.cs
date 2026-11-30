@@ -216,7 +216,7 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Get Lagrange multiplier from last physics update (the angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambda() => _gearConstraintPart.GetTotalLambda();
+	public float GetTotalLambda() => _gearConstraintPart.TotalLambda;
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(Mat44 rotation1, Mat44 rotation2)

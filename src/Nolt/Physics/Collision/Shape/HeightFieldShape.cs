@@ -97,7 +97,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new HeightFieldShape(this, ref CachedResult);
 		}
@@ -331,7 +331,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// We stop at mBlockSize x mBlockSize height sample blocks
-		uint numBlocks = GetNumBlocks();
+		uint numBlocks = NumBlocks;
 
 		// We want at least 1 grid layer
 		if (numBlocks < 2)
@@ -634,7 +634,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public HeightFieldShape Clone()
 	{
 		HeightFieldShape clone = new();
-		clone.SetUserData(GetUserData());
+		clone.SetUserData(UserData);
 
 		clone._offset = _offset;
 		clone._scale = _scale;
@@ -670,12 +670,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the size of the height field. Note that this will always be rounded up to the nearest multiple of GetBlockSize().
 	/// </summary>
-	public uint GetSampleCount() => _sampleCount;
+	public uint SampleCount => _sampleCount;
 
 	/// <summary>
 	/// Get the size of a block
 	/// </summary>
-	public uint GetBlockSize() => _blockSize;
+	public uint BlockSize => _blockSize;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -1111,7 +1111,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		// Test shape filter
 		shapeFilter ??= new ShapeFilter();
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		CastRay_Visitor_2 visitor = new(this, ray, rayCastSettings, subShapeIDCreator, collector);
@@ -1140,7 +1140,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void StartVertex(in CollideSoftBodyVertexIterator vertex)
 		{
-			LocalPosition = InvTransform * vertex.GetPosition();
+			LocalPosition = InvTransform * vertex.Position;
 			ClosestDistanceSq = FLT_MAX;
 		}
 
@@ -1182,7 +1182,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				{
 					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
-					float penetration = triangleNormal.Dot(v0 - vertex.GetPosition());
+					float penetration = triangleNormal.Dot(v0 - vertex.Position);
 					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
 						vertex.SetCollision(Plane.FromPointAndNormal(v0, triangleNormal), collidingShapeIndex);
 				}
@@ -1190,7 +1190,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				{
 					// Closest point is on an edge or vertex, use closest point as collision plane
 					Vec3 closestPoint = Transform * (LocalPosition + mClosestPoint);
-					Vec3 normal = vertex.GetPosition() - closestPoint;
+					Vec3 normal = vertex.Position - closestPoint;
 					if (normal.Dot(triangleNormal) > 0.0f) // Ignore back facing edges
 					{
 						float normalLength = normal.Length();
@@ -1273,7 +1273,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		CollideSoftBodyVertices_Visitor visitor = new(centerOfMassTransform, scale);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				visitor.StartVertex(v);
 				WalkHeightField(ref visitor);
@@ -1297,7 +1297,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Check if we're done
 		HSGetTrianglesContext context = (HSGetTrianglesContext)ioContext.Data;
-		if (context.DecodeCtx.IsDoneWalking())
+		if (context.DecodeCtx.IsDoneWalking)
 			return 0;
 
 		// The visitor writes through a pointer like the source; the span is pinned for the duration of the walk
@@ -1339,7 +1339,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		uint by = y / _blockSize;
 
 		// Calculate offset and stride
-		uint numBlocks = GetNumBlocks();
+		uint numBlocks = NumBlocks;
 		uint rangeBlockOffset, rangeBlockStride;
 		GetRangeBlockOffsetAndStride(numBlocks, GetMaxLevel(numBlocks), out rangeBlockOffset, out rangeBlockStride);
 
@@ -1469,7 +1469,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		else
 		{
 			// Calculate offset and stride
-			uint numBlocks = GetNumBlocks();
+			uint numBlocks = NumBlocks;
 			uint rangeBlockOffset, rangeBlockStride;
 			GetRangeBlockOffsetAndStride(numBlocks, GetMaxLevel(numBlocks), out rangeBlockOffset, out rangeBlockStride);
 
@@ -1610,7 +1610,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// Calculate offset and stride
-		uint numBlocks = GetNumBlocks();
+		uint numBlocks = NumBlocks;
 		uint rangeBlockOffset, rangeBlockStride;
 		uint maxLevel = GetMaxLevel(numBlocks);
 		GetRangeBlockOffsetAndStride(numBlocks, maxLevel, out rangeBlockOffset, out rangeBlockStride);
@@ -1771,7 +1771,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the current list of materials, the indices returned by GetMaterials() will index into this list.
 	/// </summary>
-	public PhysicsMaterialList GetMaterialList() => _materials;
+	public PhysicsMaterialList MaterialList => _materials;
 
 	/// <summary>
 	/// Get the material indices of a block of data.
@@ -2159,7 +2159,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			// Precalculate values relating to block size
 			uint blockSize = _shape._blockSize;
 			uint blockSizePlus1 = blockSize + 1;
-			uint numBlocks = _shape.GetNumBlocks();
+			uint numBlocks = _shape.NumBlocks;
 			uint numBlocksMin1 = numBlocks - 1;
 			uint maxLevel = HeightFieldShape.GetMaxLevel(numBlocks);
 			uint maxStride = (numBlocks + 1) >> 1;
@@ -2451,8 +2451,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkHeightField() again)
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool IsDoneWalking() => _top < 0;
+		public readonly bool IsDoneWalking { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _top < 0; }
 
 		private HeightFieldShape _shape;
 		private int _top = 0;
@@ -2586,7 +2585,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// </summary>
 	private void AllocateBuffers()
 	{
-		uint numBlocks = GetNumBlocks();
+		uint numBlocks = NumBlocks;
 		uint maxStride = (numBlocks + 1) >> 1;
 		_rangeBlocksSize = s_gridOffsets[GetMaxLevel(numBlocks) - 1] + Square(maxStride);
 		_heightSamplesSize = (_sampleCount * _sampleCount * _bitsPerSample + 7) / 8 + 2; // Since we read 3 bytes per sample, we need 2 extra bytes of padding
@@ -2832,7 +2831,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the amount of horizontal/vertical blocks
 	/// </summary>
-	private uint GetNumBlocks() => _sampleCount / _blockSize;
+	private uint NumBlocks => _sampleCount / _blockSize;
 
 	/// <summary>
 	/// Get the maximum level (amount of grids) of the tree
@@ -2855,7 +2854,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void GetBlockOffsetAndScale(uint blockX, uint blockY, uint rangeBlockOffset, uint rangeBlockStride, out float blockOffset, out float blockScale)
 	{
-		JPH.Assert(blockX < GetNumBlocks() && blockY < GetNumBlocks());
+		JPH.Assert(blockX < NumBlocks && blockY < NumBlocks);
 
 		// Convert to location of range block
 		uint rbx = blockX >> 1;
@@ -2917,14 +2916,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// En/decode a sub shape ID. inX and inY specify the coordinate of the triangle. inTriangle == 0 is the lower triangle, inTriangle == 1 is the upper triangle.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator creator, uint x, uint y, uint triangle) => creator.PushID((x + y * _sampleCount) * 2 + triangle, GetSubShapeIDBits()).GetID();
+	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator creator, uint x, uint y, uint triangle) => creator.PushID((x + y * _sampleCount) * 2 + triangle, GetSubShapeIDBits()).ID;
 
 	private void DecodeSubShapeID(in SubShapeID subShapeID, out uint x, out uint y, out uint triangle)
 	{
 		// Decode sub shape id
 		SubShapeID remainder;
 		uint id = subShapeID.PopID(GetSubShapeIDBits(), out remainder);
-		JPH.Assert(remainder.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(remainder.IsEmpty, "Invalid subshape ID");
 
 		// Get triangle index
 		triangle = id & 1;
@@ -3262,15 +3261,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void CollideConvexVsHeightField(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetType() == ShapeType.Convex);
-		JPH.Assert(inShape2.GetType() == ShapeType.HeightField);
+		JPH.Assert(inShape1.Type == ShapeType.Convex);
+		JPH.Assert(inShape2.Type == ShapeType.HeightField);
 		ConvexShape shape1 = JPH.StaticCast<ConvexShape>(inShape1);
 		HeightFieldShape shape2 = JPH.StaticCast<HeightFieldShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		scoped sCollideConvexVsHeightField_Visitor visitor = default;
 		visitor.CollideShapeSettings = ref collideShapeSettings;
-		visitor.Init(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
+		visitor.Init(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.ID, collideShapeSettings, collector);
 		try
 		{
 			visitor.Shape2 = shape2;
@@ -3325,7 +3324,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Check that the sphere is uniformly scaled
 			JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
-			_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+			_radius = MathF.Abs(scale1.GetX()) * shape1.Radius;
 			_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.MaxSeparationDistance);
 		}
 
@@ -3498,12 +3497,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private static void CollideSphereVsHeightField(Shape inShape1, Shape inShape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Get the shapes
-		JPH.Assert(inShape1.GetSubType() == ShapeSubType.Sphere);
-		JPH.Assert(inShape2.GetType() == ShapeType.HeightField);
+		JPH.Assert(inShape1.SubType == ShapeSubType.Sphere);
+		JPH.Assert(inShape2.Type == ShapeType.HeightField);
 		SphereShape shape1 = JPH.StaticCast<SphereShape>(inShape1);
 		HeightFieldShape shape2 = JPH.StaticCast<HeightFieldShape>(inShape2);
 
-		sCollideSphereVsHeightField_Visitor visitor = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
+		sCollideSphereVsHeightField_Visitor visitor = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.ID, collideShapeSettings, collector);
 		visitor.Shape2 = shape2;
 		visitor.SubShapeIDCreator2 = subShapeIDCreator2;
 		shape2.WalkHeightField(ref visitor);
@@ -3531,7 +3530,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			_subShapeIDCreator1 = subShapeIDCreator1;
 			_collector = collector;
 
-			JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
+			JPH.Assert(shapeCast.Shape.Type == ShapeType.Convex);
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -3598,7 +3597,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 				// Its a hit, store the sub shape id's
-				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
 				if (fraction == 0.0f && -result.PenetrationDepth >= _collector.GetEarlyOutFraction())
@@ -3662,7 +3661,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int stackTop) => DistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitRangeBlock(int stackTop) => DistanceStack[stackTop] < _collector.PositiveEarlyOutFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
@@ -3681,7 +3680,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			distance = Vec4.Select(Vec4.Replicate(FLT_MAX), distance, Vec4.LessOrEqual(boundsMinY, boundsMaxY));
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)DistanceStack).Slice(stackTop, 4));
+			return SortReverseAndStore(distance, _collector.PositiveEarlyOutFraction, ref properties, ((Span<float>)DistanceStack).Slice(stackTop, 4));
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -3709,7 +3708,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastConvexVsHeightField(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.HeightField);
+		JPH.Assert(inShape.SubType == ShapeSubType.HeightField);
 		HeightFieldShape shape = JPH.StaticCast<HeightFieldShape>(inShape);
 
 		sCastConvexVsHeightField_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
@@ -3717,8 +3716,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			visitor.Shape2 = shape;
 			visitor.InvDirection.Set(shapeCast.Direction);
-			visitor.BoxCenter = shapeCast.ShapeWorldBounds.GetCenter();
-			visitor.BoxExtent = shapeCast.ShapeWorldBounds.GetExtent() + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
+			visitor.BoxCenter = shapeCast.ShapeWorldBounds.Center;
+			visitor.BoxExtent = shapeCast.ShapeWorldBounds.Extent + Vec3.Replicate(shapeCastSettings.ExtraConvexRadius);
 			visitor.SubShapeIDCreator2 = subShapeIDCreator2;
 			shape.WalkHeightField(ref visitor);
 		}
@@ -3752,11 +3751,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			_collector = collector;
 
 			// Cast to sphere shape
-			JPH.Assert(shapeCast.Shape.GetSubType() == ShapeSubType.Sphere);
+			JPH.Assert(shapeCast.Shape.SubType == ShapeSubType.Sphere);
 			SphereShape sphere = JPH.StaticCast<SphereShape>(shapeCast.Shape);
 
 			// Scale the radius
-			_radius = sphere.GetRadius() * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
+			_radius = sphere.Radius * MathF.Abs(shapeCast.Scale.GetX()) + shapeCastSettings.ExtraConvexRadius;
 
 			// Determine if shape is inside out or not
 			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -3910,7 +3909,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -3993,7 +3992,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int stackTop) => DistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitRangeBlock(int stackTop) => DistanceStack[stackTop] < _collector.PositiveEarlyOutFraction;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 properties, int stackTop)
@@ -4012,7 +4011,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			distance = Vec4.Select(Vec4.Replicate(FLT_MAX), distance, Vec4.LessOrEqual(boundsMinY, boundsMaxY));
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)DistanceStack).Slice(stackTop, 4));
+			return SortReverseAndStore(distance, _collector.PositiveEarlyOutFraction, ref properties, ((Span<float>)DistanceStack).Slice(stackTop, 4));
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -4038,7 +4037,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	private static void CastSphereVsHeightField(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		JPH.Assert(inShape.GetSubType() == ShapeSubType.HeightField);
+		JPH.Assert(inShape.SubType == ShapeSubType.HeightField);
 		HeightFieldShape shape = JPH.StaticCast<HeightFieldShape>(inShape);
 
 		sCastSphereVsHeightField_Visitor visitor = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
@@ -4088,7 +4087,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// </summary>
 	private void GetRangeBlock(uint blockX, uint blockY, uint rangeBlockOffset, uint rangeBlockStride, out RangeBlock* block, out uint indexInBlock)
 	{
-		JPH.Assert(blockX < GetNumBlocks() && blockY < GetNumBlocks());
+		JPH.Assert(blockX < NumBlocks && blockY < NumBlocks);
 
 		// Convert to location of range block
 		uint rbx = blockX >> 1;

@@ -51,7 +51,7 @@ public struct PhysicsTestContext : IDisposable
 		settings.mObjectLayer = Layers.NON_MOVING;
 
 		Body floor = _system.GetBodyInterface().CreateBody(settings);
-		_system.GetBodyInterface().AddBody(floor.GetID(), Activation.DontActivate);
+		_system.GetBodyInterface().AddBody(floor.ID, Activation.DontActivate);
 		return floor;
 	}
 
@@ -61,7 +61,7 @@ public struct PhysicsTestContext : IDisposable
 	public readonly Body CreateBody(BodyCreationSettings settings, Activation activation)
 	{
 		Body body = _system.GetBodyInterface().CreateBody(settings);
-		_system.GetBodyInterface().AddBody(body.GetID(), activation);
+		_system.GetBodyInterface().AddBody(body.ID, activation);
 		return body;
 	}
 
@@ -101,7 +101,7 @@ public struct PhysicsTestContext : IDisposable
 	public readonly PhysicsUpdateError SimulateNoDeltaTime()
 	{
 		PhysicsUpdateError errors = _system.Update(0.0f, _collisionSteps, _tempAllocator, _jobSystem);
-		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty());
+		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty);
 		return errors;
 	}
 
@@ -109,7 +109,7 @@ public struct PhysicsTestContext : IDisposable
 	public readonly PhysicsUpdateError SimulateSingleStep()
 	{
 		PhysicsUpdateError errors = _system.Update(_deltaTime, _collisionSteps, _tempAllocator, _jobSystem);
-		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty());
+		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty);
 #if JPH_DEBUG_RENDERER
 		if (_debugRenderer != null)
 		{
@@ -147,7 +147,7 @@ public struct PhysicsTestContext : IDisposable
 		RVec3 pos = position;
 		Vec3 vel = velocity;
 
-		float deltaTime = GetStepDeltaTime();
+		float deltaTime = StepDeltaTime;
 		int numSteps = (int)Math.Round(totalTime / deltaTime, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < numSteps; ++s)
 		{
@@ -164,7 +164,7 @@ public struct PhysicsTestContext : IDisposable
 		Quat rot = rotation;
 		Vec3 vel = angularVelocity;
 
-		float deltaTime = GetStepDeltaTime();
+		float deltaTime = StepDeltaTime;
 		int numSteps = (int)Math.Round(totalTime / deltaTime, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < numSteps; ++s)
 		{
@@ -177,16 +177,16 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Access to the physics system
-	public readonly PhysicsSystem GetSystem() => _system;
+	public readonly PhysicsSystem System => _system;
 
 	// Access to the body interface
 	public readonly BodyInterface GetBodyInterface() => _system.GetBodyInterface();
 
 	// Get delta time for simulation step
-	public readonly float GetDeltaTime() => _deltaTime;
+	public readonly float DeltaTime => _deltaTime;
 
 	// Get delta time for a simulation collision step
-	public readonly float GetStepDeltaTime() => _deltaTime / _collisionSteps;
+	public readonly float StepDeltaTime => _deltaTime / _collisionSteps;
 
 	// Get the temporary allocator
 	public readonly TempAllocator GetTempAllocator() => _tempAllocator;

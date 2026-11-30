@@ -76,7 +76,7 @@ public static partial class JPH
 
 		// Get body velocities
 		MotionType motionType1 = body1.GetMotionType();
-		MotionProperties motionProperties1 = body1.GetMotionPropertiesUnchecked();
+		MotionProperties motionProperties1 = body1.MotionPropertiesUnchecked;
 		if (motionType1 != MotionType.Static)
 		{
 			result.LinearVelocity1 = motionProperties1.GetLinearVelocity();
@@ -86,7 +86,7 @@ public static partial class JPH
 			result.LinearVelocity1 = result.AngularVelocity1 = Vec3.Zero();
 
 		MotionType motionType2 = body2.GetMotionType();
-		MotionProperties motionProperties2 = body2.GetMotionPropertiesUnchecked();
+		MotionProperties motionProperties2 = body2.MotionPropertiesUnchecked;
 		if (motionType2 != MotionType.Static)
 		{
 			result.LinearVelocity2 = motionProperties2.GetLinearVelocity();
@@ -220,7 +220,7 @@ public static partial class JPH
 				float maxLinearLambda = 0.0f, maxAngularLambda = 0.0f;
 				for (uint c = 0; c < numPoints; ++c)
 				{
-					float lambda = contactConstraints[(int)c].GetTotalLambda();
+					float lambda = contactConstraints[(int)c].TotalLambda;
 					maxLinearLambda += lambda;
 					maxAngularLambda += distanceToFrictionCenter[(int)c] * lambda;
 				}
@@ -257,8 +257,8 @@ public static partial class JPH
 		// Store impulses
 		result.ContactImpulse.resize(numPoints);
 		for (uint c = 0; c < numPoints; ++c)
-			result.ContactImpulse[c] = contactConstraints[(int)c].GetTotalLambda();
-		result.FrictionImpulse = friction1.GetTotalLambda() * tangent1 + friction2.GetTotalLambda() * tangent2;
-		result.AngularFrictionImpulse = angularFriction.GetTotalLambda();
+			result.ContactImpulse[c] = contactConstraints[(int)c].TotalLambda;
+		result.FrictionImpulse = friction1.TotalLambda * tangent1 + friction2.TotalLambda * tangent2;
+		result.AngularFrictionImpulse = angularFriction.TotalLambda;
 	}
 }

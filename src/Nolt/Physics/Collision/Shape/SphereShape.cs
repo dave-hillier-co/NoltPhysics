@@ -27,7 +27,7 @@ public sealed class SphereShapeSettings : ConvexShapeSettings
 	// See: ShapeSettings
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new SphereShape(this, ref CachedResult);
 		}
@@ -74,7 +74,7 @@ public sealed class SphereShape : ConvexShape
 	/// <summary>
 	/// Radius of the sphere
 	/// </summary>
-	public float GetRadius() => _radius;
+	public float Radius => _radius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
@@ -104,7 +104,7 @@ public sealed class SphereShape : ConvexShape
 
 		// Calculate mass
 		float r2 = _radius * _radius;
-		p.Mass = (4.0f / 3.0f * JPH_PI) * _radius * r2 * GetDensity();
+		p.Mass = (4.0f / 3.0f * JPH_PI) * _radius * r2 * Density;
 
 		// Calculate inertia
 		float inertia = (2.0f / 5.0f) * p.Mass * r2;
@@ -116,7 +116,7 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		float len = localSurfacePosition.Length();
 		return len != 0.0f ? localSurfacePosition / len : Vec3.AxisY();
@@ -205,7 +205,7 @@ public sealed class SphereShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
-		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.Scale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.Scale(_radius * scale.Abs().GetX()), useMaterialColors ? Material.GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -216,7 +216,7 @@ public sealed class SphereShape : ConvexShape
 		if (fraction < hit.Fraction)
 		{
 			hit.Fraction = fraction;
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 			return true;
 		}
 		return false;
@@ -227,7 +227,7 @@ public sealed class SphereShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		float minFraction, maxFraction;
@@ -239,7 +239,7 @@ public sealed class SphereShape : ConvexShape
 			// Better hit than the current hit
 			RayCastResult hit = new();
 			hit.BodyID = TransformedShape.GetBodyID(collector.GetContext());
-			hit.SubShapeID2 = subShapeIDCreator.GetID();
+			hit.SubShapeID2 = subShapeIDCreator.ID;
 
 			// Check front side hit
 			if (rayCastSettings.TreatConvexAsSolid || minFraction > 0.0f)
@@ -265,11 +265,11 @@ public sealed class SphereShape : ConvexShape
 		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		if (point.LengthSq() <= Square(_radius))
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -279,10 +279,10 @@ public sealed class SphereShape : ConvexShape
 		float radius = GetScaledRadius(scale);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
 				// Calculate penetration
-				Vec3 delta = v.GetPosition() - center;
+				Vec3 delta = v.Position - center;
 				float distance = delta.Length();
 				float penetration = radius - distance;
 				if (v.UpdatePenetration(penetration))
@@ -301,7 +301,7 @@ public sealed class SphereShape : ConvexShape
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		float scaledRadius = GetScaledRadius(scale);
-		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.One(), Mat44.Scale(scaledRadius), UnitSphereTriangles.AsSpan(), GetMaterial());
+		context.Data = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.One(), Mat44.Scale(scaledRadius), UnitSphereTriangles.AsSpan(), Material);
 	}
 
 	// See Shape::GetTrianglesNext

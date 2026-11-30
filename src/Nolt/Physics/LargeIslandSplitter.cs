@@ -34,9 +34,9 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// </summary>
 	public struct Split
 	{
-		public readonly uint GetNumContacts() => ContactBufferEnd - ContactBufferBegin;
-		public readonly uint GetNumConstraints() => ConstraintBufferEnd - ConstraintBufferBegin;
-		public readonly uint GetNumItems() => GetNumContacts() + GetNumConstraints();
+		public readonly uint NumContacts => ContactBufferEnd - ContactBufferBegin;
+		public readonly uint NumConstraints => ConstraintBufferEnd - ConstraintBufferBegin;
+		public readonly uint GetNumItems() => NumContacts + NumConstraints;
 
 		public uint ContactBufferBegin; // Begin of the contact buffer (offset relative to mContactAndConstraintIndices)
 		public uint ContactBufferEnd; // End of the contact buffer
@@ -154,8 +154,8 @@ public unsafe class LargeIslandSplitter : IDisposable
 			}
 
 			// Parallel split is split into batches
-			uint numConstraints = split.GetNumConstraints();
-			uint numContacts = split.GetNumContacts();
+			uint numConstraints = split.NumConstraints;
+			uint numContacts = split.NumContacts;
 			uint numItems = numConstraints + numContacts;
 			if (itemBegin >= numItems)
 				return Status.WaitingForBatch;
@@ -329,7 +329,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Count the total number of constraints and contacts that we will be putting in splits
 		JPH.Assert(_numSplitIslands == 0);
 		JPH.Assert(_contactAndConstraintsSize == 0);
-		for (uint island = 0; island < islandBuilder.GetNumIslands(); ++island)
+		for (uint island = 0; island < islandBuilder.NumIslands; ++island)
 		{
 			// Get the contacts in this island
 			uint* contactsStart, contactsEnd;
@@ -381,7 +381,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		uint idx2 = body2.GetIndexInActiveBodiesInternal();
 
 		// Test if either index is negative
-		if (idx1 == Body.InactiveIndex || !body1.IsDynamic())
+		if (idx1 == Body.InactiveIndex || !body1.IsDynamic)
 		{
 			// Body 1 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx2 < _numActiveBodies);
@@ -390,7 +390,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			mask |= (uint)(1U << (int)split);
 			return split;
 		}
-		else if (idx2 == Body.InactiveIndex || !body2.IsDynamic())
+		else if (idx2 == Body.InactiveIndex || !body2.IsDynamic)
 		{
 			// Body 2 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx1 < _numActiveBodies);
@@ -456,9 +456,9 @@ public unsafe class LargeIslandSplitter : IDisposable
 		islandBuilder.GetBodiesInIsland(islandIndex, out bodiesStart, out bodiesEnd);
 
 		// Reset the split mask for all bodies in this island
-		Span<Body> bodies = CollectionsMarshal.AsSpan(bodyManager.GetBodies());
+		Span<Body> bodies = CollectionsMarshal.AsSpan(bodyManager.Bodies);
 		for (BodyID* b = bodiesStart; b < bodiesEnd; ++b)
-			_splitMasks[bodies[(int)b->GetIndex()].GetIndexInActiveBodiesInternal()] = 0;
+			_splitMasks[bodies[(int)b->Index].GetIndexInActiveBodiesInternal()] = 0;
 
 		// Count the number of contacts and constraints per split
 		Span<uint> numContactsInSplit = stackalloc uint[(int)NumSplits];
@@ -479,10 +479,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 			numContactsInSplit[(int)split]++;
 			*curContactSplitIdx++ = split;
 
-			if (body1.IsDynamic())
-				stepsCalculator.Invoke(body1.GetMotionPropertiesUnchecked());
-			if (body2.IsDynamic())
-				stepsCalculator.Invoke(body2.GetMotionPropertiesUnchecked());
+			if (body1.IsDynamic)
+				stepsCalculator.Invoke(body1.MotionPropertiesUnchecked);
+			if (body2.IsDynamic)
+				stepsCalculator.Invoke(body2.MotionPropertiesUnchecked);
 		}
 
 		// Assign the constraints to a split
@@ -506,9 +506,9 @@ public unsafe class LargeIslandSplitter : IDisposable
 		ref Splits splits = ref _splitIslands[newSplitIdx];
 		splits.IslandIndex = islandIndex;
 		splits.mNumSplits = 0;
-		splits.NumIterations = (int)(stepsCalculator.GetNumVelocitySteps() + 1); // Iteration 0 is used for warm starting
-		splits.NumVelocitySteps = (int)stepsCalculator.GetNumVelocitySteps();
-		splits.NumPositionSteps = (int)stepsCalculator.GetNumPositionSteps();
+		splits.NumIterations = (int)(stepsCalculator.NumVelocitySteps + 1); // Iteration 0 is used for warm starting
+		splits.NumVelocitySteps = (int)stepsCalculator.NumVelocitySteps;
+		splits.NumPositionSteps = (int)stepsCalculator.NumPositionSteps;
 		Volatile.Write(ref splits.ItemsProcessed, 0);
 
 		// Allocate space to store the sorted constraint and contact indices per split

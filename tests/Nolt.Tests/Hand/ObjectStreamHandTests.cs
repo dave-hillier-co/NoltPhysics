@@ -609,7 +609,7 @@ public class ObjectStreamHandTests
 	public void FlattenedStructKeepsBaseAttributesFirst()
 	{
 		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(typeof(OSHandKeyframe));
-		Xunit.Assert.Equal(new[] { "mRotation", "mTranslation", "mTime" }, Array.ConvertAll(attributes, a => a.GetName()));
+		Xunit.Assert.Equal(new[] { "mRotation", "mTranslation", "mTime" }, Array.ConvertAll(attributes, a => a.Name));
 	}
 
 	// The types TypeDeclarations.cpp declares carry their attribute lists in SerializableAttribute, by stream name and field
@@ -624,7 +624,7 @@ public class ObjectStreamHandTests
 	{
 		RegisterTypes();
 		SerializableAttribute[] attributes = SerializableAttribute.GetAttributes(type);
-		Xunit.Assert.Equal(names, Array.ConvertAll(attributes, a => a.GetName()));
+		Xunit.Assert.Equal(names, Array.ConvertAll(attributes, a => a.Name));
 	}
 
 	[Fact]

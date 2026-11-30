@@ -69,7 +69,7 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), RMat44.Translation(center), settings, RVec3.Zero(), collector);
+			context.System.GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), RMat44.Translation(center), settings, RVec3.Zero(), collector);
 			CHECK(!collector.HadHit());
 		}
 
@@ -84,7 +84,7 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), RMat44.Translation(center), settings, RVec3.Zero(), collector);
+			context.System.GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), RMat44.Translation(center), settings, RVec3.Zero(), collector);
 			CHECK(!collector.HadHit());
 		}
 	}
@@ -127,8 +127,8 @@ public class ConvexVsTrianglesTest
 			CHECK(collector.Hits.Count == 1);
 			CollideShapeResult hit = collector.Hits[0];
 			CHECK(hit.BodyID2 == new BodyID());
-			CHECK(hit.SubShapeID1.GetValue() == subShapeId1.GetValue());
-			CHECK(hit.SubShapeID2.GetValue() == subShapeId2.GetValue());
+			CHECK(hit.SubShapeID1.Value == subShapeId1.Value);
+			CHECK(hit.SubShapeID2.Value == subShapeId2.Value);
 			Vec3 contact1 = invTransform * hit.ContactPointOn1;
 			Vec3 contact2 = invTransform * hit.ContactPointOn2;
 			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
@@ -148,14 +148,14 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
+			context.System.GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
 
 			// Test result
 			CHECK(collector.Hits.Count == 1);
 			CollideShapeResult hit = collector.Hits[0];
-			CHECK(hit.BodyID2 == body.GetID());
-			CHECK(hit.SubShapeID1.GetValue() == new SubShapeID().GetValue());
-			CHECK(hit.SubShapeID2.GetValue() == new SubShapeID().GetValue());
+			CHECK(hit.BodyID2 == body.ID);
+			CHECK(hit.SubShapeID1.Value == new SubShapeID().Value);
+			CHECK(hit.SubShapeID2.Value == new SubShapeID().Value);
 			Vec3 contact1 = invTransform * hit.ContactPointOn1;
 			Vec3 contact2 = invTransform * hit.ContactPointOn2;
 			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
@@ -177,14 +177,14 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
+			context.System.GetNarrowPhaseQuery().CollideShape(sphere, Vec3.One(), sphereTransform, settings, RVec3.Zero(), collector);
 
 			// Test result
 			CHECK(collector.Hits.Count == 1);
 			CollideShapeResult hit = collector.Hits[0];
-			CHECK(hit.BodyID2 == body.GetID());
-			CHECK(hit.SubShapeID1.GetValue() == new SubShapeID().GetValue());
-			CHECK(hit.SubShapeID2.GetValue() != new SubShapeID().GetValue()); // We don't really know what SubShapeID a triangle in the mesh will get, but it should not be invalid
+			CHECK(hit.BodyID2 == body.ID);
+			CHECK(hit.SubShapeID1.Value == new SubShapeID().Value);
+			CHECK(hit.SubShapeID2.Value != new SubShapeID().Value); // We don't really know what SubShapeID a triangle in the mesh will get, but it should not be invalid
 			Vec3 contact1 = invTransform * hit.ContactPointOn1;
 			Vec3 contact2 = invTransform * hit.ContactPointOn2;
 			Vec3 penAxis = transform.Multiply3x3Transposed(hit.PenetrationAxis).Normalized();
@@ -403,11 +403,11 @@ public class ConvexVsTrianglesTest
 		// the radius of the capsule.
 		CollideShapeResult hit = collector.Hits[0];
 		CHECK(hit.PenetrationDepth > 0.0f);
-		CHECK(hit.PenetrationDepth < capsule.GetRadius());
+		CHECK(hit.PenetrationDepth < capsule.Radius);
 
 		// point2 must be close to point1, not 100 m away.
 		float dist = (hit.ContactPointOn2 - hit.ContactPointOn1).Length();
-		CHECK(dist < capsule.GetRadius());
+		CHECK(dist < capsule.Radius);
 
 		// The penetration axis must point from the capsule towards the triangle, i.e.
 		// against the triangle's (v1-v0) x (v2-v0) normal (the capsule center sits on the

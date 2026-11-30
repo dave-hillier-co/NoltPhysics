@@ -22,7 +22,7 @@ public struct ContactConstraintPart1
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
@@ -32,7 +32,7 @@ public struct ContactConstraintPart1
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	// Note: C# has no protected access for struct members, so protected members are internal
 	// Note: Constructor will not be called
@@ -82,7 +82,7 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _effectiveMass != 0.0f;
+	public readonly bool IsActive => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
@@ -92,7 +92,7 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => _totalLambda;
+	public readonly float TotalLambda => _totalLambda;
 
 	// Note: Constructor will not be called
 	internal float _effectiveMass;

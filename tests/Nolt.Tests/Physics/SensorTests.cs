@@ -17,7 +17,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
@@ -30,23 +30,23 @@ public class SensorTests
 
 		// After a single step the dynamic object should not have touched the sensor yet
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// After half a second and one step we should be touching the sensor
-		c.Simulate(0.5f + c.GetStepDeltaTime());
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic.GetID(), sensorId));
+		c.Simulate(0.5f + c.StepDeltaTime);
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic.ID, sensorId));
 		listener.Clear();
 
 		// The next step we require that the contact persists
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic.GetID(), sensorId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic.GetID(), sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic.ID, sensorId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic.ID, sensorId));
 		listener.Clear();
 
 		// After 3 more seconds we should have left the sensor at the bottom side
 		c.Simulate(3.0f);
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic.GetID(), sensorId));
-		CHECK_APPROX_EQUAL(dynamic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.GetDeltaTime(), 0), 1.0e-4f);
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic.ID, sensorId));
+		CHECK_APPROX_EQUAL(dynamic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.DeltaTime, 0), 1.0e-4f);
 	}
 
 	[Fact]
@@ -56,7 +56,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
@@ -69,23 +69,23 @@ public class SensorTests
 
 		// After a single step the kinematic object should not have touched the sensor yet
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// After half a second and one step we should be touching the sensor
-		c.Simulate(0.5f + c.GetStepDeltaTime());
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.GetID(), sensorId));
+		c.Simulate(0.5f + c.StepDeltaTime);
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// The next step we require that the contact persists
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.GetID(), sensorId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.ID, sensorId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// After 3 more seconds we should have left the sensor at the bottom side
 		c.Simulate(3.0f);
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
-		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.GetDeltaTime(), 0), 1.0e-4f);
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
+		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.DeltaTime, 0), 1.0e-4f);
 	}
 
 	[Fact]
@@ -97,7 +97,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Kinematic sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.SENSOR);
@@ -110,23 +110,23 @@ public class SensorTests
 
 		// After a single step the kinematic object should not have touched the sensor yet
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// After half a second and one step we should be touching the sensor
-		c.Simulate(0.5f + c.GetStepDeltaTime());
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.GetID(), sensorId));
+		c.Simulate(0.5f + c.StepDeltaTime);
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// The next step we require that the contact persists
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.GetID(), sensorId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.ID, sensorId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// After 3 more seconds we should have left the sensor at the bottom side
 		c.Simulate(3.0f);
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
-		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.GetDeltaTime(), 0), 1.0e-4f);
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
+		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.DeltaTime, 0), 1.0e-4f);
 	}
 
 	[Fact]
@@ -138,7 +138,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Kinematic body moving downwards
 		Body kinematic = c.CreateBox(new RVec3(0, 2, 0), Quat.Identity(), MotionType.Kinematic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f));
@@ -151,23 +151,23 @@ public class SensorTests
 
 		// After a single step the kinematic object should not have touched the sensor yet
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// After half a second and one step we should be touching the sensor
-		c.Simulate(0.5f + c.GetStepDeltaTime());
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.GetID(), sensorId));
+		c.Simulate(0.5f + c.StepDeltaTime);
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// The next step we require that the contact persists
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.GetID(), sensorId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, kinematic.ID, sensorId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
 		listener.Clear();
 
 		// After 3 more seconds we should have left the sensor at the bottom side
 		c.Simulate(3.0f);
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.GetID(), sensorId));
-		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.GetDeltaTime(), 0), 1.0e-4f);
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, kinematic.ID, sensorId));
+		CHECK_APPROX_EQUAL(kinematic.GetPosition(), new RVec3(0, -1.5f - 3.0f * c.DeltaTime, 0), 1.0e-4f);
 	}
 
 	[Fact]
@@ -177,53 +177,53 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.SENSOR);
 		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
-		c.GetBodyInterface().AddBody(sensor.GetID(), Activation.DontActivate);
+		c.GetBodyInterface().AddBody(sensor.ID, Activation.DontActivate);
 
 		// Floor
 		Body floor = c.CreateFloor();
 
 		// Dynamic body on floor (make them penetrate)
-		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
+		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.System.GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
 
 		// After a single step (because the object is sleeping) there should not be a contact
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// The dynamic object should not be part of an island
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal == Body.InactiveIndex);
 
 		// Activate the body
-		c.GetBodyInterface().ActivateBody(dynamic.GetID());
+		c.GetBodyInterface().ActivateBody(dynamic.ID);
 
 		// After a single step we should have detected the collision with the floor and the sensor
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 4);
-		CHECK(listener.Contains(LoggingContactListener.EType.Validate, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Validate, sensor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.EntryCount == 4);
+		CHECK(listener.Contains(LoggingContactListener.EType.Validate, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Validate, sensor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, sensor.ID, dynamic.ID));
 		listener.Clear();
 
 		// The dynamic object should be part of an island now
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
 
 		// After a second the body should have gone to sleep and the contacts should have been removed
 		c.Simulate(1.0f);
 		CHECK(!dynamic.IsActive());
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, sensor.ID, dynamic.ID));
 
 		// The dynamic object should not be part of an island
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal == Body.InactiveIndex);
 	}
 
 	[Fact]
@@ -233,76 +233,76 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Kinematic sensor that is active (so will keep detecting contacts with sleeping bodies)
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.SENSOR);
 		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
-		c.GetBodyInterface().AddBody(sensor.GetID(), Activation.Activate);
+		c.GetBodyInterface().AddBody(sensor.ID, Activation.Activate);
 
 		// Floor
 		Body floor = c.CreateFloor();
 
 		// Dynamic body on floor (make them penetrate)
-		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.GetSystem().GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
+		Body dynamic = c.CreateBox(new RVec3(0, 0.5f - c.System.GetPhysicsSettings().MaxPenetrationDistance, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f), Activation.DontActivate);
 
 		// After a single step, there should be a contact with the sensor only (the sensor is active)
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 2);
-		CHECK(listener.Contains(LoggingContactListener.EType.Validate, sensor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.EntryCount == 2);
+		CHECK(listener.Contains(LoggingContactListener.EType.Validate, sensor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, sensor.ID, dynamic.ID));
 		listener.Clear();
 
 		// The sensor should be in its own island
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal == Body.InactiveIndex);
 
 		// The second step, the contact with the sensor should have persisted
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 1);
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.EntryCount == 1);
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.ID, dynamic.ID));
 		listener.Clear();
 
 		// The sensor should still be in its own island
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal == Body.InactiveIndex);
 
 		// Activate the body
-		c.GetBodyInterface().ActivateBody(dynamic.GetID());
+		c.GetBodyInterface().ActivateBody(dynamic.ID);
 
 		// After a single step we should have detected collision with the floor and the collision with the sensor should have persisted
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 3);
-		CHECK(listener.Contains(LoggingContactListener.EType.Validate, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.EntryCount == 3);
+		CHECK(listener.Contains(LoggingContactListener.EType.Validate, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.ID, dynamic.ID));
 		listener.Clear();
 
 		// The sensor should not be part of the same island as the dynamic body (they won't interact, so this is not needed)
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != dynamic.GetMotionProperties().GetIslandIndexInternal());
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != dynamic.GetMotionProperties().IslandIndexInternal);
 
 		// After another step we should have persisted the collision with the floor and sensor
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() >= 2); // Depending on if we used the contact cache or not there will be validate callbacks too
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, floor.GetID(), dynamic.GetID()));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), dynamic.GetID()));
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.GetID(), dynamic.GetID()));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.EntryCount >= 2); // Depending on if we used the contact cache or not there will be validate callbacks too
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, floor.ID, dynamic.ID));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, floor.ID, dynamic.ID));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, sensor.ID, dynamic.ID));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, sensor.ID, dynamic.ID));
 		listener.Clear();
 
 		// The same islands as the previous step should have been created
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != dynamic.GetMotionProperties().GetIslandIndexInternal());
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().IslandIndexInternal != Body.InactiveIndex);
+		CHECK(sensor.GetMotionProperties().IslandIndexInternal != dynamic.GetMotionProperties().IslandIndexInternal);
 
 		// After a second the body should have gone to sleep and the contacts with the floor should have been removed, but not with the sensor
 		c.Simulate(1.0f);
 		CHECK(!dynamic.IsActive());
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, floor.GetID(), dynamic.GetID()));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, sensor.GetID(), dynamic.GetID()));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, floor.ID, dynamic.ID));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, sensor.ID, dynamic.ID));
 	}
 
 	[Fact]
@@ -316,7 +316,7 @@ public class SensorTests
 
 			// Register listener
 			LoggingContactListener listener = new();
-			c.GetSystem().SetContactListener(listener);
+			c.System.SetContactListener(listener);
 
 			// Depending on the iteration we either place the sensor in the moving layer which means it will collide with other sensors
 			// or we put it in the sensor layer which means it won't collide with other sensors
@@ -336,14 +336,14 @@ public class SensorTests
 
 			// After a single step the sensors should not touch yet
 			c.SimulateSingleStep();
-			CHECK(listener.GetEntryCount() == 0);
+			CHECK(listener.EntryCount == 0);
 
 			// After half a second and one step the sensors should be touching
-			c.Simulate(0.5f + c.GetDeltaTime());
+			c.Simulate(0.5f + c.DeltaTime);
 			if (sensorDetectsSensor)
 				CHECK(listener.Contains(LoggingContactListener.EType.Add, sensorId1, sensorId2));
 			else
-				CHECK(listener.GetEntryCount() == 0);
+				CHECK(listener.EntryCount == 0);
 			listener.Clear();
 
 			// The next step we require that the contact persists
@@ -354,7 +354,7 @@ public class SensorTests
 				CHECK(!listener.Contains(LoggingContactListener.EType.Remove, sensorId1, sensorId2));
 			}
 			else
-				CHECK(listener.GetEntryCount() == 0);
+				CHECK(listener.EntryCount == 0);
 			listener.Clear();
 
 			// After 2 more seconds we should have left the sensor at the bottom side
@@ -362,8 +362,8 @@ public class SensorTests
 			if (sensorDetectsSensor)
 				CHECK(listener.Contains(LoggingContactListener.EType.Remove, sensorId1, sensorId2));
 			else
-				CHECK(listener.GetEntryCount() == 0);
-			CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(sensorId2), sensorSettings.Position + sensorSettings.LinearVelocity * (2.5f + 3.0f * c.GetDeltaTime()), 1.0e-4f);
+				CHECK(listener.EntryCount == 0);
+			CHECK_APPROX_EQUAL(c.GetBodyInterface().GetPosition(sensorId2), sensorSettings.Position + sensorSettings.LinearVelocity * (2.5f + 3.0f * c.DeltaTime), 1.0e-4f);
 		}
 	}
 
@@ -375,7 +375,7 @@ public class SensorTests
 			base.OnContactAdded(body1, body2, manifold, ref settings);
 
 			JPH.Assert(settings.IsSensor == false);
-			if (body1.GetID() == BodyThatSeesSensorID || body2.GetID() == BodyThatSeesSensorID)
+			if (body1.ID == BodyThatSeesSensorID || body2.ID == BodyThatSeesSensorID)
 				settings.IsSensor = true;
 		}
 
@@ -384,7 +384,7 @@ public class SensorTests
 			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
 			JPH.Assert(settings.IsSensor == false);
-			if (body1.GetID() == BodyThatSeesSensorID || body2.GetID() == BodyThatSeesSensorID)
+			if (body1.ID == BodyThatSeesSensorID || body2.ID == BodyThatSeesSensorID)
 				settings.IsSensor = true;
 		}
 
@@ -399,7 +399,7 @@ public class SensorTests
 
 		// Register listener
 		TestContactListenerMakesSensor_SensorOverridingListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Body that will appear as a sensor to one object and as static to another
 		BodyID staticId = c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(5, 1, 5)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
@@ -413,33 +413,33 @@ public class SensorTests
 		Body dynamic2 = c.CreateBox(new RVec3(2, 2, 0), Quat.Identity(), MotionType.Dynamic, MotionQuality.Discrete, Layers.MOVING, Vec3.Replicate(0.5f));
 		dynamic2.SetAllowSleeping(false);
 		dynamic2.SetLinearVelocity(new Vec3(0, -1, 0));
-		listener.BodyThatSeesSensorID = dynamic2.GetID();
+		listener.BodyThatSeesSensorID = dynamic2.ID;
 
 		// After a single step the dynamic object should not have touched the sensor yet
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 
 		// After half a second both bodies should be touching the sensor
 		c.Simulate(0.5f);
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic1.GetID(), staticId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic2.GetID(), staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic1.ID, staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic2.ID, staticId));
 		listener.Clear();
 
 		// The next step we require that the contact persists
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.GetID(), staticId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic1.GetID(), staticId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic2.GetID(), staticId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic2.GetID(), staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.ID, staticId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic1.ID, staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic2.ID, staticId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic2.ID, staticId));
 		listener.Clear();
 
 		// After 3 more seconds one body should be resting on the static body, the other should have fallen through
-		c.Simulate(3.0f + c.GetDeltaTime());
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.GetID(), staticId));
-		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic1.GetID(), staticId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic2.GetID(), staticId));
+		c.Simulate(3.0f + c.DeltaTime);
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.ID, staticId));
+		CHECK(!listener.Contains(LoggingContactListener.EType.Remove, dynamic1.ID, staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic2.ID, staticId));
 		CHECK_APPROX_EQUAL(dynamic1.GetPosition(), new RVec3(-2, 1.5f, 0), 5.0e-3f);
-		CHECK_APPROX_EQUAL(dynamic2.GetPosition(), new RVec3(2, -1.5f - 3.0f * c.GetDeltaTime(), 0), 1.0e-4f);
+		CHECK_APPROX_EQUAL(dynamic2.GetPosition(), new RVec3(2, -1.5f - 3.0f * c.DeltaTime, 0), 1.0e-4f);
 	}
 
 	// Hoisted from the local class SensorOverridingListener in TestContactListenerMakesSensorCCD
@@ -450,7 +450,7 @@ public class SensorTests
 			base.OnContactAdded(body1, body2, manifold, ref settings);
 
 			JPH.Assert(settings.IsSensor == false);
-			if (body1.GetID() == BodyThatBecomesSensor || body2.GetID() == BodyThatBecomesSensor)
+			if (body1.ID == BodyThatBecomesSensor || body2.ID == BodyThatBecomesSensor)
 				settings.IsSensor = true;
 		}
 
@@ -459,7 +459,7 @@ public class SensorTests
 			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
 			JPH.Assert(settings.IsSensor == false);
-			if (body1.GetID() == BodyThatBecomesSensor || body2.GetID() == BodyThatBecomesSensor)
+			if (body1.ID == BodyThatBecomesSensor || body2.ID == BodyThatBecomesSensor)
 				settings.IsSensor = true;
 		}
 
@@ -472,11 +472,11 @@ public class SensorTests
 		PhysicsTestContext c = new();
 		c.ZeroGravity();
 
-		float penetrationSlop = c.GetSystem().GetPhysicsSettings().PenetrationSlop;
+		float penetrationSlop = c.System.GetPhysicsSettings().PenetrationSlop;
 
 		// Register listener
 		TestContactListenerMakesSensorCCD_SensorOverridingListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Body that blocks the path
 		BodyID staticId = c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(0.1f, 10, 10)), RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
@@ -495,25 +495,25 @@ public class SensorTests
 		dynamic2.SetAllowSleeping(false);
 		dynamic2.SetLinearVelocity(initialVelocity);
 		dynamic2.SetRestitution(1.0f);
-		listener.BodyThatBecomesSensor = dynamic2.GetID();
+		listener.BodyThatBecomesSensor = dynamic2.ID;
 
 		// After a single step the we should have contact added callbacks for both bodies
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic1.GetID(), staticId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic2.GetID(), staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic1.ID, staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, dynamic2.ID, staticId));
 		listener.Clear();
 		CHECK_APPROX_EQUAL(dynamic1.GetPosition(), dynamic1Pos + new RVec3(0.3f + penetrationSlop, 0, 0), 1.0e-4f); // Dynamic 1 should have moved to the surface of the static body
-		CHECK_APPROX_EQUAL(dynamic2.GetPosition(), dynamic2Pos + initialVelocity * c.GetDeltaTime(), 1.0e-4f); // Dynamic 2 should have passed through the static body because it became a sensor
+		CHECK_APPROX_EQUAL(dynamic2.GetPosition(), dynamic2Pos + initialVelocity * c.DeltaTime, 1.0e-4f); // Dynamic 2 should have passed through the static body because it became a sensor
 
 		// The next step the sensor should have its contact removed and the CCD body should have its contact persisted because it starts penetrating
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.GetID(), staticId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic2.GetID(), staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Persist, dynamic1.ID, staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic2.ID, staticId));
 		listener.Clear();
 
 		// The next step all contacts have been removed
 		c.SimulateSingleStep();
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic1.GetID(), staticId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, dynamic1.ID, staticId));
 		listener.Clear();
 	}
 
@@ -541,7 +541,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Create sensor
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(5.0f)), new RVec3(0, 10, 0), Quat.Identity(), MotionType.Static, Layers.SENSOR);
@@ -584,7 +584,7 @@ public class SensorTests
 		int end = expected.Length;
 
 		// Loop over events that we received
-		for (nuint e = 0; e < listener.GetEntryCount(); ++e)
+		for (nuint e = 0; e < listener.EntryCount; ++e)
 		{
 			LoggingContactListener.LogEntry entry = listener.GetEntry(e);
 
@@ -622,7 +622,7 @@ public class SensorTests
 
 		// Register listener
 		LoggingContactListener listener = new();
-		c.GetSystem().SetContactListener(listener);
+		c.System.SetContactListener(listener);
 
 		// Static body 1
 		Body static1 = c.CreateSphere(RVec3.Zero(), 1.0f, MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
@@ -631,7 +631,7 @@ public class SensorTests
 		BodyCreationSettings sensorSettings = new(new BoxShape(Vec3.Replicate(1)), RVec3.Zero(), Quat.Identity(), MotionType.Kinematic, Layers.MOVING); // Put in layer that collides with static
 		sensorSettings.IsSensor = true;
 		Body sensor = c.GetBodyInterface().CreateBody(sensorSettings);
-		BodyID sensorId = sensor.GetID();
+		BodyID sensorId = sensor.ID;
 		c.GetBodyInterface().AddBody(sensorId, Activation.Activate);
 
 		// Static body 2 (created after sensor to force higher body ID)
@@ -639,7 +639,7 @@ public class SensorTests
 
 		// After a step we should not detect the static bodies
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 0);
+		CHECK(listener.EntryCount == 0);
 		listener.Clear();
 
 		// Start detecting static
@@ -647,9 +647,9 @@ public class SensorTests
 
 		// After a single step we should detect both static bodies
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 4); // Should also contain validates
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, static1.GetID(), sensorId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Add, static2.GetID(), sensorId));
+		CHECK(listener.EntryCount == 4); // Should also contain validates
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, static1.ID, sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Add, static2.ID, sensorId));
 		listener.Clear();
 
 		// Stop detecting static
@@ -657,9 +657,9 @@ public class SensorTests
 
 		// After a single step we should stop detecting both static bodies
 		c.SimulateSingleStep();
-		CHECK(listener.GetEntryCount() == 2);
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, static1.GetID(), sensorId));
-		CHECK(listener.Contains(LoggingContactListener.EType.Remove, static2.GetID(), sensorId));
+		CHECK(listener.EntryCount == 2);
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, static1.ID, sensorId));
+		CHECK(listener.Contains(LoggingContactListener.EType.Remove, static2.ID, sensorId));
 		listener.Clear();
 	}
 
@@ -709,7 +709,7 @@ public class SensorTests
 
 			// Register listener
 			LoggingContactListener listener = new();
-			c.GetSystem().SetContactListener(listener);
+			c.System.SetContactListener(listener);
 
 			// Create floor
 			BodyID floorId = c.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(compound, RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING), Activation.DontActivate);
@@ -726,15 +726,15 @@ public class SensorTests
 			switch (type)
 			{
 			case 0:
-				c.GetSystem().SetSimCollideBodyVsBody(CollideBodyVsBodyAll);
+				c.System.SetSimCollideBodyVsBody(CollideBodyVsBodyAll);
 				break;
 
 			case 1:
-				c.GetSystem().SetSimCollideBodyVsBody(CollideBodyVsBodyPerLeaf);
+				c.System.SetSimCollideBodyVsBody(CollideBodyVsBodyPerLeaf);
 				break;
 
 			case 2:
-				c.GetSystem().SetSimCollideBodyVsBody(CollideBodyVsBodyPerBody);
+				c.System.SetSimCollideBodyVsBody(CollideBodyVsBodyPerBody);
 				break;
 			}
 
@@ -743,7 +743,7 @@ public class SensorTests
 
 			// Count the number of hits that were detected
 			nuint count = 0;
-			for (nuint i = 0; i < listener.GetEntryCount(); ++i)
+			for (nuint i = 0; i < listener.EntryCount; ++i)
 			{
 				LoggingContactListener.LogEntry entry = listener.GetEntry(i);
 				if (entry.Type == LoggingContactListener.EType.Add && entry.Body1 == floorId && entry.Body2 == sensorId)

@@ -138,8 +138,8 @@ public class SkeletonMapper
 		JPH.Assert(_mappings.Count == 0 && _chains.Count == 0 && _unmapped.Count == 0); // Should not be initialized yet
 
 		// Count joints
-		int n1 = skeleton1.GetJointCount();
-		int n2 = skeleton2.GetJointCount();
+		int n1 = skeleton1.JointCount;
+		int n2 = skeleton2.JointCount;
 		JPH.Assert(n1 <= n2, "Skeleton 1 should be the low detail skeleton!");
 
 		// Keep track of mapped joints (initialize to false)
@@ -251,7 +251,7 @@ public class SkeletonMapper
 	{
 		JPH.Assert(skeleton2.AreJointsCorrectlyOrdered());
 
-		int n = skeleton2.GetJointCount();
+		int n = skeleton2.JointCount;
 
 		// Copy locked joints to array but don't actually include the first joint (this is physics driven)
 		for (int i = 0; i < n; ++i)
@@ -286,7 +286,7 @@ public class SkeletonMapper
 		int rootIdx = _mappings[0].JointIdx2;
 
 		// Create temp array to hold locked joints
-		int n = skeleton2.GetJointCount();
+		int n = skeleton2.JointCount;
 		Span<bool> lockedTranslations = stackalloc bool[n];
 		lockedTranslations.Clear();
 
@@ -409,13 +409,13 @@ public class SkeletonMapper
 	/// @name Access to the mapped joints
 	/// @{
 	/// </summary>
-	public List<Mapping> GetMappings() => _mappings;
+	public List<Mapping> Mappings => _mappings;
 	// const MappingVector &GetMappings() const { return mMappings; } // Same as above in C#
-	public List<Chain> GetChains() => _chains;
+	public List<Chain> Chains => _chains;
 	// const ChainVector &GetChains() const { return mChains; } // Same as above in C#
 	public List<Unmapped> GetUnmapped() => _unmapped;
 	// const UnmappedVector &GetUnmapped() const { return mUnmapped; } // Same as above in C#
-	public List<Locked> GetLockedTranslations() => _lockedTranslations;
+	public List<Locked> LockedTranslations => _lockedTranslations;
 	// const LockedVector &GetLockedTranslations() const { return mLockedTranslations; } // Same as above in C#
 	/// <summary>
 	/// @}

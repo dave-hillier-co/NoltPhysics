@@ -64,7 +64,7 @@ public class SixDOFConstraintTests
 				// Simulate spring
 				RVec3 x = initialPosition;
 				Vec3 v = Vec3.Zero();
-				float dt = context.GetDeltaTime();
+				float dt = context.DeltaTime;
 				for (int i = 0; i < 120; ++i)
 				{
 					// Using the equations from page 32 of Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011 for an implicit euler spring damper
@@ -122,7 +122,7 @@ public class SixDOFConstraintTests
 				// The Spring' - Erin Catto - GDC 2011 (page 32), k = 0 limit, mass-normalized damping c:
 				// v_new = (v_old + dt * c * v_target) / (1 + dt * c)
 				float v = 0.0f;
-				float dt = context.GetDeltaTime();
+				float dt = context.DeltaTime;
 				for (int i = 0; i < 120; ++i)
 				{
 					v = (v + dt * Damping * TargetVelocity) / (1.0f + dt * Damping);
@@ -142,14 +142,14 @@ public class SixDOFConstraintTests
 	{
 		PhysicsTestContext context = new();
 		BodyInterface bi = context.GetBodyInterface();
-		PhysicsSystem system = context.GetSystem();
+		PhysicsSystem system = context.System;
 
 		Shape boxShape = new BoxShape(Vec3.Replicate(1.0f));
 
 		// Static 'anchor' body
 		BodyCreationSettings settings1 = new(boxShape, RVec3.Zero(), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);
 		Body body1 = bi.CreateBody(settings1);
-		bi.AddBody(body1.GetID(), Activation.Activate);
+		bi.AddBody(body1.ID, Activation.Activate);
 
 		// Dynamic body that cannot rotate around X and Y
 		RVec3 position2 = new(3, 0, 0);
@@ -157,7 +157,7 @@ public class SixDOFConstraintTests
 		BodyCreationSettings settings2 = new(boxShape, position2, rotation2, MotionType.Dynamic, Layers.MOVING);
 		settings2.AllowedDOFs = AllowedDOFs.RotationZ | AllowedDOFs.TranslationX | AllowedDOFs.TranslationY | AllowedDOFs.TranslationZ;
 		Body body2 = bi.CreateBody(settings2);
-		bi.AddBody(body2.GetID(), Activation.Activate);
+		bi.AddBody(body2.ID, Activation.Activate);
 
 		// Lock all 6 axis with a 6DOF constraint
 		SixDOFConstraintSettings sixDof = new();

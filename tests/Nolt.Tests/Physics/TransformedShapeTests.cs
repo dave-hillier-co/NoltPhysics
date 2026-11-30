@@ -32,7 +32,7 @@ public class TransformedShapeTests
 
 		// Collect the leaf shape transform
 		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new();
-		c.GetSystem().GetNarrowPhaseQuery().CollectTransformedShapes(AABox.Biggest(), collector);
+		c.System.GetNarrowPhaseQuery().CollectTransformedShapes(AABox.Biggest(), collector);
 
 		// Check that there is exactly 1 shape
 		CHECK(collector.Hits.Count == 1);
@@ -80,7 +80,7 @@ public class TransformedShapeTests
 
 		// Check the hit result
 		CHECK_APPROX_EQUAL(hit.Fraction, 0.5f);
-		CHECK(hit.BodyID == body.GetID());
+		CHECK(hit.BodyID == body.ID);
 		CHECK(ts.GetMaterial(hit.SubShapeID2) == material);
 		Vec3 worldSpaceNormal = ts.GetWorldSpaceSurfaceNormal(hit.SubShapeID2, rayInWorld.GetPointOnRay(hit.Fraction));
 		Vec3 expectedNormal = (calcTransform.GetDirectionPreservingMatrix() * normalOnBox).Normalized();

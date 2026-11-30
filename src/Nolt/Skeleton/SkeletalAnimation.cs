@@ -146,7 +146,7 @@ public class SkeletalAnimation
 	/// </summary>
 	public void SetIsLooping(bool isLooping) => _isLooping = isLooping;
 
-	public bool IsLooping() => _isLooping;
+	public bool IsLooping => _isLooping;
 
 	/// <summary>
 	/// Get the (interpolated) joint transforms at time inTime
@@ -205,7 +205,7 @@ public class SkeletalAnimation
 	/// Get joint samples
 	/// </summary>
 	// const AnimatedJointVector & GetAnimatedJoints() const { return mAnimatedJoints; }
-	public List<AnimatedJoint> GetAnimatedJoints() => _animatedJoints;
+	public List<AnimatedJoint> AnimatedJoints => _animatedJoints;
 
 	/// <summary>
 	/// Saves the state of this animation in binary form to inStream.

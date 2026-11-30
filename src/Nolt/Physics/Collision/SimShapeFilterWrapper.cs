@@ -66,7 +66,7 @@ public class SimShapeFilterWrapper : ShapeFilter
 	/// <summary>
 	/// Returns the actual filter to use for collision detection
 	/// </summary>
-	public ShapeFilter GetFilter() => _finalFilter;
+	public ShapeFilter Filter => _finalFilter;
 
 	private ShapeFilter _finalFilter;
 	private SimShapeFilter? _filter;

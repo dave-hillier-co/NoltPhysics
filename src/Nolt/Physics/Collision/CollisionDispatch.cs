@@ -29,8 +29,8 @@ public unsafe struct CollisionDispatch
 		shapeFilter ??= NewDefaultShapeFilter();
 
 		// Only test shape if it passes the shape filter
-		if (shapeFilter.ShouldCollide(shape1, subShapeIDCreator1.GetID(), shape2, subShapeIDCreator2.GetID()))
-			((delegate*<Shape, Shape, Vec3, Vec3, Mat44, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref s_collideShape[0], (int)shape1.GetSubType() * NumSubShapeTypes + (int)shape2.GetSubType()))(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		if (shapeFilter.ShouldCollide(shape1, subShapeIDCreator1.ID, shape2, subShapeIDCreator2.ID))
+			((delegate*<Shape, Shape, Vec3, Vec3, Mat44, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref s_collideShape[0], (int)shape1.SubType * NumSubShapeTypes + (int)shape2.SubType))(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -52,8 +52,8 @@ public unsafe struct CollisionDispatch
 	public static void CastShapeVsShapeLocalSpace(in ShapeCast shapeCastLocal, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only test shape if it passes the shape filter
-		if (shapeFilter.ShouldCollide(shapeCastLocal.Shape, subShapeIDCreator1.GetID(), shape, subShapeIDCreator2.GetID()))
-			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3, ShapeFilter, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)s_castShape[(int)shapeCastLocal.Shape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		if (shapeFilter.ShouldCollide(shapeCastLocal.Shape, subShapeIDCreator1.ID, shape, subShapeIDCreator2.ID))
+			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3, ShapeFilter, Mat44, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)s_castShape[(int)shapeCastLocal.Shape.SubType * NumSubShapeTypes + (int)shape.SubType])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>

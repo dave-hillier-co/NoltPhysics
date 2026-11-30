@@ -121,7 +121,7 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute
 	/// </summary>
-	public float GetCurrentRPM() => _currentRPM;
+	public float CurrentRPM => _currentRPM;
 
 	/// <summary>
 	/// Update rotation speed of engine in rounds per minute
@@ -135,7 +135,7 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Get current angular velocity of the engine in radians / second
 	/// </summary>
-	public float GetAngularVelocity() => _currentRPM / AngularVelocityToRPM;
+	public float AngularVelocity => _currentRPM / AngularVelocityToRPM;
 
 	/// <summary>
 	/// Get the amount of torque (N m) that the engine can supply

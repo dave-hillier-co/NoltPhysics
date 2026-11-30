@@ -20,7 +20,7 @@ public unsafe class LockFreeHashMapTests
 		public override readonly bool Equals(object obj) => obj is TestKey other && this == other;
 		public override int GetHashCode() => throw new System.NotSupportedException();
 
-		public readonly ulong GetHash() => ((ulong)A * 0x9E3779B97F4A7C15UL) ^ B;
+		public readonly ulong Hash => ((ulong)A * 0x9E3779B97F4A7C15UL) ^ B;
 
 		public uint A;
 		public uint B;
@@ -55,7 +55,7 @@ public unsafe class LockFreeHashMapTests
 		{
 			TestKey key = new(i, i * 7);
 			int numPoints = (int)(i % 5) + 1;
-			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.GetRequiredExtraSize(numPoints));
+			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.Hash, TestValue.GetRequiredExtraSize(numPoints));
 			Xunit.Assert.True(kv != null);
 			Xunit.Assert.Equal(0, kv->GetValue().NumPoints); // Default constructed
 			kv->GetValue().NumPoints = numPoints;
@@ -72,7 +72,7 @@ public unsafe class LockFreeHashMapTests
 		for (uint i = 0; i < Num; ++i)
 		{
 			TestKey key = new(i, i * 7);
-			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.GetHash());
+			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.Hash);
 			Xunit.Assert.True(kv != null);
 			Xunit.Assert.True(kv->GetKey() == key);
 			Xunit.Assert.True(kv == map.FromHandle(handles[(int)i]));
@@ -81,7 +81,7 @@ public unsafe class LockFreeHashMapTests
 				Xunit.Assert.Equal(i * 10 + p, points[p]);
 		}
 		TestKey missing = new(1000, 0);
-		Xunit.Assert.True(map.Find(missing, missing.GetHash()) == null);
+		Xunit.Assert.True(map.Find(missing, missing.Hash) == null);
 
 		// Iterate
 		HashSet<uint> seen = new();
@@ -128,7 +128,7 @@ public unsafe class LockFreeHashMapTests
 		for (uint i = 0; i < 100; ++i)
 		{
 			TestKey key = new(i, 0);
-			if (map.Create(context, key, key.GetHash(), 0) == null)
+			if (map.Create(context, key, key.Hash, 0) == null)
 				break;
 			++created;
 		}
@@ -159,7 +159,7 @@ public unsafe class LockFreeHashMapTests
 				{
 					TestKey key = new(threadId, i);
 					int numPoints = (int)(i % MaxPoints) + 1;
-					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.GetRequiredExtraSize(numPoints));
+					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.Hash, TestValue.GetRequiredExtraSize(numPoints));
 					if (kv == null)
 					{
 						Interlocked.Increment(ref failures);
@@ -187,7 +187,7 @@ public unsafe class LockFreeHashMapTests
 			for (uint i = 0; i < PerThread; ++i)
 			{
 				TestKey key = new(t, i);
-				LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.GetHash());
+				LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.Hash);
 				Xunit.Assert.True(kv != null);
 				Xunit.Assert.Equal((int)(i % MaxPoints) + 1, kv->GetValue().NumPoints);
 				float *points = GetPoints(kv);

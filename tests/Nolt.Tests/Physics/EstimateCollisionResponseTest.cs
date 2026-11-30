@@ -51,7 +51,7 @@ public class EstimateCollisionResponseTests
 											listener.InvMassScale1 = invM1;
 											listener.LinearSurfaceVelocity = linearSurfaceVelocity;
 											listener.AngularSurfaceVelocity = angularSurfaceVelocity;
-											c.GetSystem().SetContactListener(listener);
+											c.System.SetContactListener(listener);
 
 											RVec3 baseOffset = new(1, 2, 3);
 											const Real Epsilon = (Real)0.0001;
@@ -79,10 +79,10 @@ public class EstimateCollisionResponseTests
 
 											// Remove the bodies in reverse order
 											BodyInterface bi = c.GetBodyInterface();
-											bi.RemoveBody(box2.GetID());
-											bi.RemoveBody(box1.GetID());
-											bi.DestroyBody(box2.GetID());
-											bi.DestroyBody(box1.GetID());
+											bi.RemoveBody(box2.ID);
+											bi.RemoveBody(box1.ID);
+											bi.DestroyBody(box2.ID);
+											bi.DestroyBody(box1.ID);
 										}
 	}
 }

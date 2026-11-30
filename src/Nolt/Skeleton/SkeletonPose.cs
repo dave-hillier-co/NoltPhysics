@@ -28,8 +28,8 @@ public struct SkeletonPose
 	{
 		_skeleton = skeleton;
 
-		_joints.Resize((int)_skeleton.GetJointCount(), new SkeletalAnimation.JointState());
-		_jointMatrices.Resize(_skeleton.GetJointCount());
+		_joints.Resize((int)_skeleton.JointCount, new SkeletalAnimation.JointState());
+		_jointMatrices.Resize(_skeleton.JointCount);
 	}
 
 	public readonly Skeleton GetSkeleton() => _skeleton;
@@ -38,14 +38,14 @@ public struct SkeletonPose
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
 	public void SetRootOffset(RVec3Arg offset) => _rootOffset = offset;
 
-	public readonly RVec3 GetRootOffset() => _rootOffset;
+	public readonly RVec3 RootOffset => _rootOffset;
 
 	// @name Properties of the joints
 	// @{
-	public readonly uint GetJointCount() => (uint)_joints.Count;
+	public readonly uint JointCount => (uint)_joints.Count;
 
 	// public readonly List<JointState> GetJoints() { return mJoints; }
-	public readonly List<SkeletalAnimation.JointState> GetJoints() => _joints;
+	public readonly List<SkeletalAnimation.JointState> Joints => _joints;
 
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
@@ -55,7 +55,7 @@ public struct SkeletonPose
 	// @name Joint matrices
 	// @{
 	// public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
-	public readonly List<Mat44> GetJointMatrices() => _jointMatrices;
+	public readonly List<Mat44> JointMatrices => _jointMatrices;
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
@@ -125,9 +125,9 @@ public struct SkeletonPose
 	{
 		RMat44 offset = inOffset * RMat44.Translation(_rootOffset);
 
-		List<Skeleton.Joint> joints = _skeleton.GetJoints();
+		List<Skeleton.Joint> joints = _skeleton.Joints;
 
-		for (int b = 0; b < _skeleton.GetJointCount(); ++b)
+		for (int b = 0; b < _skeleton.JointCount; ++b)
 		{
 			RMat44 jointTransform = offset * _jointMatrices[b];
 

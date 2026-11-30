@@ -188,7 +188,7 @@ public abstract class Constraint
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	public uint GetConstraintPriority() => _constraintPriority;
+	public uint ConstraintPriority => _constraintPriority;
 
 	public void SetConstraintPriority(uint priority) => _constraintPriority = priority;
 
@@ -201,7 +201,7 @@ public abstract class Constraint
 		_numVelocityStepsOverride = (byte)n;
 	}
 
-	public uint GetNumVelocityStepsOverride() => _numVelocityStepsOverride;
+	public uint NumVelocityStepsOverride => _numVelocityStepsOverride;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -212,7 +212,7 @@ public abstract class Constraint
 		_numPositionStepsOverride = (byte)n;
 	}
 
-	public uint GetNumPositionStepsOverride() => _numPositionStepsOverride;
+	public uint NumPositionStepsOverride => _numPositionStepsOverride;
 
 	/// <summary>
 	/// Enable / disable this constraint. This can e.g. be used to implement a breakable constraint by detecting that the constraint impulse
@@ -225,12 +225,12 @@ public abstract class Constraint
 	/// <summary>
 	/// Test if a constraint is enabled.
 	/// </summary>
-	public bool GetEnabled() => _enabled;
+	public bool Enabled => _enabled;
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public ulong GetUserData() => _userData;
+	public ulong UserData => _userData;
 
 	public void SetUserData(ulong userData) => _userData = userData;
 

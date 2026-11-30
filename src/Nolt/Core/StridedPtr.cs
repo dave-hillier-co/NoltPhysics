@@ -101,8 +101,8 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 	}
 
 	/// Explicit conversion
-	public readonly T* GetPtr() => (T*)_ptr;
+	public readonly T* Ptr => (T*)_ptr;
 
 	/// Get stride in bytes
-	public readonly int GetStride() => _stride;
+	public readonly int Stride => _stride;
 }

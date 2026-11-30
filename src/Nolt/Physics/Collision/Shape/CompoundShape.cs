@@ -409,7 +409,7 @@ public abstract partial class CompoundShape : Shape
 			{
 				// Create child shape
 				Result<Shape> childResult = settings.mShape.Create();
-				if (!childResult.IsValid())
+				if (!childResult.IsValid)
 				{
 					result = childResult;
 					return false;
@@ -539,7 +539,7 @@ public abstract partial class CompoundShape : Shape
 	/// <summary>
 	/// Get the total number of sub shapes
 	/// </summary>
-	public uint GetNumSubShapes() => (uint)SubShapes.Count;
+	public uint NumSubShapes => (uint)SubShapes.Count;
 
 	/// <summary>
 	/// Access to a particular sub shape
@@ -770,7 +770,7 @@ public abstract partial class CompoundShape : Shape
 	private static void CastCompoundVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3 inScale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Fetch compound shape from cast shape
-		JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Compound);
+		JPH.Assert(shapeCast.Shape.Type == ShapeType.Compound);
 		CompoundShape compound = JPH.StaticCast<CompoundShape>(shapeCast.Shape);
 
 		// Number of sub shapes

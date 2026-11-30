@@ -35,12 +35,12 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public nuint GetNumBodies() => (nuint)_bodies.Count;
+	public nuint NumBodies => (nuint)_bodies.Count;
 
 	/// <summary>
 	/// Access to the body settings for this scene
 	/// </summary>
-	public List<BodyCreationSettings> GetBodies() => _bodies;
+	public List<BodyCreationSettings> Bodies => _bodies;
 	// const List<BodyCreationSettings> GetBodies() const { return mBodies; }
 
 	/// <summary>
@@ -76,7 +76,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of constraints in this scene
 	/// </summary>
-	public nuint GetNumConstraints() => (nuint)_constraints.Count;
+	public nuint NumConstraints => (nuint)_constraints.Count;
 
 	/// <summary>
 	/// Access to the constraints for this scene
@@ -87,12 +87,12 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public nuint GetNumSoftBodies() => (nuint)_softBodies.Count;
+	public nuint NumSoftBodies => (nuint)_softBodies.Count;
 
 	/// <summary>
 	/// Access to the soft body settings for this scene
 	/// </summary>
-	public List<SoftBodyCreationSettings> GetSoftBodies() => _softBodies;
+	public List<SoftBodyCreationSettings> SoftBodies => _softBodies;
 	// const List<SoftBodyCreationSettings> GetSoftBodies() const { return mSoftBodies; }
 
 	/// <summary>
@@ -111,7 +111,7 @@ public class PhysicsScene
 			Body body = bi.CreateBody(b);
 			if (body == null)
 				break;
-			bodyIds.Add(body.GetID());
+			bodyIds.Add(body.ID);
 		}
 
 		// Create soft bodies
@@ -120,7 +120,7 @@ public class PhysicsScene
 			Body body = bi.CreateSoftBody(b);
 			if (body == null)
 				break;
-			bodyIds.Add(body.GetID());
+			bodyIds.Add(body.ID);
 		}
 
 		// Batch add bodies
@@ -162,7 +162,7 @@ public class PhysicsScene
 			{
 				// Fix it up
 				Result<Shape> result = shape.ScaleShape(unitScale);
-				if (result.IsValid())
+				if (result.IsValid)
 					b.SetShape(result.Get());
 				else
 					success = false;
@@ -232,7 +232,7 @@ public class PhysicsScene
 		{
 			// Read creation settings
 			Result<BodyCreationSettings> bcsResult = BodyCreationSettings.RestoreWithChildren(stream, ref idToShape, ref idToMaterial, ref idToGroupFilter);
-			if (bcsResult.HasError())
+			if (bcsResult.HasError)
 			{
 				result.SetError(bcsResult.GetError());
 				return result;
@@ -247,7 +247,7 @@ public class PhysicsScene
 		foreach (ref ConnectedConstraint cc in CollectionsMarshal.AsSpan(scene._constraints))
 		{
 			Result<ConstraintSettings> cResult = ConstraintSettings.RestoreFromBinaryState(stream);
-			if (cResult.HasError())
+			if (cResult.HasError)
 			{
 				result.SetError(cResult.GetError());
 				return result;
@@ -265,7 +265,7 @@ public class PhysicsScene
 		{
 			// Read creation settings
 			Result<SoftBodyCreationSettings> sbcsResult = SoftBodyCreationSettings.RestoreWithChildren(stream, ref idToSettings, ref idToMaterial, ref idToGroupFilter);
-			if (sbcsResult.HasError())
+			if (sbcsResult.HasError)
 			{
 				result.SetError(sbcsResult.GetError());
 				return result;
@@ -294,7 +294,7 @@ public class PhysicsScene
 		system.GetBodies(ref bodyIds);
 
 		// Loop over all bodies
-		BodyLockInterface bli = system.GetBodyLockInterface();
+		BodyLockInterface bli = system.BodyLockInterface;
 		foreach (BodyID id in bodyIds)
 		{
 			using var @lock = new BodyLockRead(bli, id);
@@ -306,7 +306,7 @@ public class PhysicsScene
 				Body body = @lock.GetBody();
 
 				// Convert to body creation settings
-				if (body.IsRigidBody())
+				if (body.IsRigidBody)
 					AddBody(body.GetBodyCreationSettings());
 				else
 					AddSoftBody(body.GetSoftBodyCreationSettings());
@@ -322,8 +322,8 @@ public class PhysicsScene
 				TwoBodyConstraint tbc = (TwoBodyConstraint)c;
 
 				// Find the body indices
-				UnorderedMap<BodyID, uint>.iterator b1 = bodyIdToIdx.find(tbc.GetBody1().GetID());
-				UnorderedMap<BodyID, uint>.iterator b2 = bodyIdToIdx.find(tbc.GetBody2().GetID());
+				UnorderedMap<BodyID, uint>.iterator b1 = bodyIdToIdx.find(tbc.GetBody1().ID);
+				UnorderedMap<BodyID, uint>.iterator b2 = bodyIdToIdx.find(tbc.GetBody2().ID);
 				JPH.Assert(b1 != bodyIdToIdx.end() && b2 != bodyIdToIdx.end());
 
 				// Create constraint settings and add the constraint

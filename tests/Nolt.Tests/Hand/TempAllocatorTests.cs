@@ -8,8 +8,8 @@ public unsafe class TempAllocatorTests
 	public void ImplAllocatesAndFreesLifo()
 	{
 		using TempAllocatorImpl allocator = new(1024);
-		Xunit.Assert.True(allocator.IsEmpty());
-		Xunit.Assert.Equal((nuint)1024, allocator.GetSize());
+		Xunit.Assert.True(allocator.IsEmpty);
+		Xunit.Assert.Equal((nuint)1024, allocator.Size);
 
 		Xunit.Assert.True(allocator.Allocate(0) == null);
 		allocator.Free(null, 0);
@@ -22,21 +22,21 @@ public unsafe class TempAllocatorTests
 		Xunit.Assert.Equal(0, (int)((nint)c % JPH_RVECTOR_ALIGNMENT));
 		Xunit.Assert.True((byte *)b == a + AlignUp(10u, JPH_RVECTOR_ALIGNMENT));
 		Xunit.Assert.True((byte *)c == (byte *)b + AlignUp(20u, JPH_RVECTOR_ALIGNMENT));
-		Xunit.Assert.Equal((nuint)(AlignUp(10u, JPH_RVECTOR_ALIGNMENT) + AlignUp(20u, JPH_RVECTOR_ALIGNMENT) + AlignUp(100u, JPH_RVECTOR_ALIGNMENT)), allocator.GetUsage());
+		Xunit.Assert.Equal((nuint)(AlignUp(10u, JPH_RVECTOR_ALIGNMENT) + AlignUp(20u, JPH_RVECTOR_ALIGNMENT) + AlignUp(100u, JPH_RVECTOR_ALIGNMENT)), allocator.Usage);
 		Xunit.Assert.True(allocator.OwnsMemory(c));
-		Xunit.Assert.False(allocator.IsEmpty());
+		Xunit.Assert.False(allocator.IsEmpty);
 
 		for (int i = 0; i < 5; ++i)
 			b[i] = i;
 		c[24] = 1.0f;
 
-		Xunit.Assert.True(allocator.CanAllocate((uint)(1024 - allocator.GetUsage())));
-		Xunit.Assert.False(allocator.CanAllocate((uint)(1024 - allocator.GetUsage()) + 1));
+		Xunit.Assert.True(allocator.CanAllocate((uint)(1024 - allocator.Usage)));
+		Xunit.Assert.False(allocator.CanAllocate((uint)(1024 - allocator.Usage) + 1));
 
 		allocator.Free(c, 100);
 		allocator.Free(b, 5 * sizeof(int));
 		allocator.Free(a, 10);
-		Xunit.Assert.True(allocator.IsEmpty());
+		Xunit.Assert.True(allocator.IsEmpty);
 
 		// The same block is handed out again
 		Xunit.Assert.True(allocator.Allocate(10) == a);

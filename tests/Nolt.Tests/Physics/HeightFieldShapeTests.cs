@@ -20,14 +20,14 @@ public class HeightFieldShapeTests
 		};
 
 		// Sanity check that the unmodified settings are valid
-		CHECK(!makeSettings().Create().HasError());
+		CHECK(!makeSettings().Create().HasError);
 
 		// Block size out of range
 		foreach (uint blockSize in new uint[] { 0u, 1u, 9u })
 		{
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.BlockSize = blockSize;
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Bits per sample out of range
@@ -35,7 +35,7 @@ public class HeightFieldShapeTests
 		{
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.BitsPerSample = bitsPerSample;
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Sample count too low, we need at least 2 blocks
@@ -43,7 +43,7 @@ public class HeightFieldShapeTests
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.SampleCount = 2;
 			settings.HeightSamples.Resize((int)Square(settings.SampleCount));
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Sample count too high, the number of blocks doesn't fit in the properties of a range block.
@@ -51,7 +51,7 @@ public class HeightFieldShapeTests
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.SampleCount = settings.BlockSize * (uint)((1 << (int)HeightFieldShapeConstants.NumBitsXY) + 1);
 			// Samples are not actually read before error and allocating them causes WASM to go out of memory
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Sample count too high to fit the X and Y coordinates in a sub shape ID.
@@ -60,7 +60,7 @@ public class HeightFieldShapeTests
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.BlockSize = 8;
 			settings.SampleCount = (uint)((1 << (int)((SubShapeID.MaxBits - 1) / 2)) + settings.BlockSize); // 1 bit for triangle, equal amount of bits for X and Y
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Too many materials
@@ -68,7 +68,7 @@ public class HeightFieldShapeTests
 			HeightFieldShapeSettings settings = makeSettings();
 			for (uint i = 0; i < 257; ++i)
 				settings.Materials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.GetDistinctColor((int)i)));
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Material index beyond the material list
@@ -77,14 +77,14 @@ public class HeightFieldShapeTests
 			settings.Materials.Add(new PhysicsMaterialSimple("Material 0", Color.GetDistinctColor(0)));
 			settings.MaterialIndices.Resize((int)Square(settings.SampleCount - 1), (byte)0);
 			settings.MaterialIndices[10] = 1;
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 
 		// Material indices without materials
 		{
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.MaterialIndices.Resize((int)Square(settings.SampleCount - 1), (byte)0);
-			CHECK(settings.Create().HasError());
+			CHECK(settings.Create().HasError);
 		}
 	}
 
@@ -279,9 +279,9 @@ public class HeightFieldShapeTests
 
 		// Check that a clone also has no collision and also allocated the minimum amount of memory
 		HeightFieldShape clone = shape.Clone();
-		CHECK(clone.GetSampleCount() == shape.GetSampleCount());
-		for (uint y = 0; y < clone.GetSampleCount(); ++y)
-			for (uint x = 0; x < clone.GetSampleCount(); ++x)
+		CHECK(clone.SampleCount == shape.SampleCount);
+		for (uint y = 0; y < clone.SampleCount; ++y)
+			for (uint x = 0; x < clone.SampleCount; ++x)
 				CHECK(clone.IsNoCollision(x, y));
 		Shape.Stats cloneStats = clone.GetStats();
 		CHECK(cloneStats.NumTriangles == 0);
@@ -316,7 +316,7 @@ public class HeightFieldShapeTests
 			// Check that the calculated amount of bits is enough to reach the requested accuracy
 			settings.BitsPerSample = bitsPerSample;
 			HeightFieldShape shape = ValidateGetPosition(settings, maxError);
-			CHECK(shape.GetSampleCount() == 24);
+			CHECK(shape.SampleCount == 24);
 		}
 	}
 
@@ -657,9 +657,9 @@ public class HeightFieldShapeTests
 
 		// Check that the material is set
 		var checkMaterials = () => {
-			PhysicsMaterialList material_list = heightField.GetMaterialList();
+			PhysicsMaterialList material_list = heightField.MaterialList;
 
-			uint sampleCountMin1 = heightField.GetSampleCount() - 1;
+			uint sampleCountMin1 = heightField.SampleCount - 1;
 
 			List<byte> materialIndices = new();
 			materialIndices.Resize((int)Square(sampleCountMin1));
@@ -674,12 +674,12 @@ public class HeightFieldShapeTests
 		var updateMaterials = (uint startX, uint startY, uint sizeX, uint sizeY, PhysicsMaterialList? materialList) => {
 			TempAllocatorMalloc tempAllocator = new();
 
-			PhysicsMaterialList material_list = materialList ?? heightField.GetMaterialList();
+			PhysicsMaterialList material_list = materialList ?? heightField.MaterialList;
 
 			UnitTestRandom random = new();
 			var indexDistribution = new UniformIntDistribution<uint>(0, (uint)material_list.Count - 1);
 
-			uint sampleCountMin1 = heightField.GetSampleCount() - 1;
+			uint sampleCountMin1 = heightField.SampleCount - 1;
 
 			List<byte> patchedMaterials = new();
 			patchedMaterials.Resize((int)(sizeX * sizeY));
@@ -1103,12 +1103,12 @@ public class HeightFieldShapeTests
 
 			HeightFieldShape clone = original.Clone();
 			CHECK(clone != original);
-			CHECK(clone.GetSampleCount() == original.GetSampleCount());
-			CHECK(clone.GetBlockSize() == original.GetBlockSize());
+			CHECK(clone.SampleCount == original.SampleCount);
+			CHECK(clone.BlockSize == original.BlockSize);
 
 			// Check that all positions and holes match (also the padding for the non-power of 2 sample count)
-			for (uint y = 0; y < original.GetSampleCount(); ++y)
-				for (uint x = 0; x < original.GetSampleCount(); ++x)
+			for (uint y = 0; y < original.SampleCount; ++y)
+				for (uint x = 0; x < original.SampleCount; ++x)
 				{
 					bool noCollision = original.IsNoCollision(x, y);
 					CHECK(clone.IsNoCollision(x, y) == noCollision);

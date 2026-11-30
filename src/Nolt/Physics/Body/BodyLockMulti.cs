@@ -67,7 +67,7 @@ public static class BodyLockMultiBaseExtensions
 
 		// Get body ID
 		ref readonly BodyID bodyId = ref inThis.BodyIDs[bodyIndex];
-		if (bodyId.IsInvalid())
+		if (bodyId.IsInvalid)
 			return null;
 
 		// Get a reference to the body or nullptr when it is no longer valid

@@ -20,7 +20,7 @@ public sealed class EmptyShapeSettings : ShapeSettings
 
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape = new EmptyShape(this, ref CachedResult);
 		}

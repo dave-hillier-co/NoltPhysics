@@ -52,7 +52,7 @@ public class DistanceConstraintTests
 			// Simulate spring
 			Real x = initialPosition.GetX();
 			float v = 0.0f;
-			float dt = context.GetDeltaTime();
+			float dt = context.DeltaTime;
 			for (int i = 0; i < 120; ++i)
 			{
 				// Using the equations from page 32 of Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011 for an implicit euler spring damper

@@ -135,7 +135,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		public readonly void PrepareNodeAllocate(AABBTreeBuilder.Node node, ref ulong bufferSize)
 		{
 			// We don't emit nodes for leafs
-			if (!node.HasChildren())
+			if (!node.HasChildren)
 				return;
 
 			// Add size of node
@@ -154,7 +154,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			error = default;
 
 			// We don't emit nodes for leafs
-			if (!inNode.HasChildren())
+			if (!inNode.HasChildren)
 				return (nuint)buffer.Count;
 
 			// Remember the start of the node
@@ -178,8 +178,8 @@ public struct NodeCodecQuadTreeHalfFloat
 					node.BoundsMaxZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.Bounds.Max.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
 
 					// Store triangle count
-					node.NodeProperties[(int)i] = thisNode.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
-					if (thisNode.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
+					node.NodeProperties[(int)i] = thisNode.TriangleCount << TRIANGLE_COUNT_SHIFT;
+					if (thisNode.TriangleCount >= TRIANGLE_COUNT_MASK)
 					{
 						error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
 						return unchecked((nuint)(-1));
@@ -217,7 +217,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		{
 			error = default;
 
-			if (!inNode.HasChildren())
+			if (!inNode.HasChildren)
 				return true;
 
 			ref Node node = ref buffer.Get<Node>(nodeStart);
@@ -264,7 +264,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			error = default;
 
 			// Check if we can address the root node
-			nuint offset = root.HasChildren() ? rootNodeStart : rootTrianglesStart;
+			nuint offset = root.HasChildren ? rootNodeStart : rootTrianglesStart;
 			if ((offset & OFFSET_NON_SIGNIFICANT_MASK) != 0)
 			{
 				error = "NodeCodecQuadTreeHalfFloat: Internal Error: Offset has non-significant bits set";
@@ -283,9 +283,9 @@ public struct NodeCodecQuadTreeHalfFloat
 
 			root.Bounds.Min.StoreFloat3(out header.RootBoundsMin);
 			root.Bounds.Max.StoreFloat3(out header.RootBoundsMax);
-			header.RootProperties = (uint)offset + (root.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
+			header.RootProperties = (uint)offset + (root.TriangleCount << TRIANGLE_COUNT_SHIFT);
 			header.BlockIDBits = (byte)(32 - CountLeadingZeros((uint)highestTriangleBlock));
-			if (root.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
+			if (root.TriangleCount >= TRIANGLE_COUNT_MASK)
 			{
 				error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
 				return false;
@@ -391,7 +391,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkTree() again)
 		/// </summary>
-		public readonly bool IsDoneWalking() => _top < 0;
+		public readonly bool IsDoneWalking => _top < 0;
 
 		[InlineArray(StackSize)]
 		public struct mNodeStack_Array

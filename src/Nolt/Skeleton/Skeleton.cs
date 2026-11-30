@@ -53,8 +53,8 @@ public class Skeleton
 	/// @{
 	/// </summary>
 	// const JointVector & GetJoints() const { return mJoints; }
-	public List<Joint> GetJoints() => _joints;
-	public int GetJointCount() => (int)_joints.Count;
+	public List<Joint> Joints => _joints;
+	public int JointCount => (int)_joints.Count;
 	// const Joint & GetJoint(int inJoint) const { return mJoints[inJoint]; }
 	public ref Joint GetJoint(int joint) => ref CollectionsMarshal.AsSpan(_joints)[joint];
 	public uint AddJoint(string name, string parentName = "") { _joints.Add(new Joint(name, parentName, -1)); return (uint)_joints.Count - 1; }

@@ -150,19 +150,19 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Checks if the result is still uninitialized
 	/// </summary>
-	public readonly bool IsEmpty() => _state == State.Invalid;
+	public readonly bool IsEmpty => _state == State.Invalid;
 
 	/// <summary>
 	/// Checks if the result is valid
 	/// </summary>
-	public readonly bool IsValid() => _state == State.Valid;
+	public readonly bool IsValid => _state == State.Valid;
 
 	/// <summary>
 	/// Get the result value
 	/// </summary>
 	public readonly Type Get()
 	{
-		JPH.Assert(IsValid());
+		JPH.Assert(IsValid);
 		return _result;
 	}
 
@@ -189,14 +189,14 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Check if we had an error
 	/// </summary>
-	public readonly bool HasError() => _state == State.Error;
+	public readonly bool HasError => _state == State.Error;
 
 	/// <summary>
 	/// Get the error value
 	/// </summary>
 	public readonly string GetError()
 	{
-		JPH.Assert(HasError());
+		JPH.Assert(HasError);
 		return _error;
 	}
 

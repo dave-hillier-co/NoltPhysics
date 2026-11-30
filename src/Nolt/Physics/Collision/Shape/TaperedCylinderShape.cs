@@ -29,7 +29,7 @@ public sealed class TaperedCylinderShapeSettings : ConvexShapeSettings
 	/// </summary>
 	public override Result<Shape> Create()
 	{
-		if (CachedResult.IsEmpty())
+		if (CachedResult.IsEmpty)
 		{
 			Shape shape;
 			if (TopRadius == BottomRadius)
@@ -127,22 +127,22 @@ public sealed class TaperedCylinderShape : ConvexShape
 	/// <summary>
 	/// Get top radius of the tapered cylinder
 	/// </summary>
-	public float GetTopRadius() => _topRadius;
+	public float TopRadius => _topRadius;
 
 	/// <summary>
 	/// Get bottom radius of the tapered cylinder
 	/// </summary>
-	public float GetBottomRadius() => _bottomRadius;
+	public float BottomRadius => _bottomRadius;
 
 	/// <summary>
 	/// Get convex radius of the tapered cylinder
 	/// </summary>
-	public float GetConvexRadius() => _convexRadius;
+	public float ConvexRadius => _convexRadius;
 
 	/// <summary>
 	/// Get half height of the tapered cylinder
 	/// </summary>
-	public float GetHalfHeight() => 0.5f * (_top - _bottom);
+	public float HalfHeight => 0.5f * (_top - _bottom);
 
 	// See Shape::GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => new Vec3(0, -0.5f * (_top + _bottom), 0);
@@ -163,7 +163,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		MassProperties p = new();
 
 		// Calculate mass
-		float density = GetDensity();
+		float density = Density;
 		p.Mass = GetVolume() * density;
 
 		// Calculate inertia of a tapered cylinder (using wxMaxima)
@@ -225,7 +225,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 
 		float epsilon = 1.0e-5f;
 
@@ -240,7 +240,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// See Shape::GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled tapered cylinder
@@ -325,13 +325,13 @@ public sealed class TaperedCylinderShape : ConvexShape
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Test shape filter (a null filter stands for the default ShapeFilter, whose ShouldCollide always returns true)
-		if (shapeFilter != null && !shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
+		if (shapeFilter != null && !shapeFilter.ShouldCollide(this, subShapeIDCreator.ID))
 			return;
 
 		// Check if the point is in the tapered cylinder
 		if (point.GetY() >= _bottom && point.GetY() <= _top // Within height
 			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_bottomRadius + (point.GetY() - _bottom) * (_topRadius - _bottomRadius) / (_top - _bottom))) // Within the radius
-			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.GetID() });
+			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -348,9 +348,9 @@ public sealed class TaperedCylinderShape : ConvexShape
 		Vec3 bottom3d = new(0, bottom, 0);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
-			if (v.GetInvMass() > 0.0f)
+			if (v.InvMass > 0.0f)
 			{
-				Vec3 localPos = inverseTransform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.Position;
 
 				// Calculate penetration into side surface
 				Vec3 normalXz = CalculateSideNormalXZ(localPos);
@@ -564,7 +564,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		// Store materials
 		if (!materials.IsEmpty)
 		{
-			PhysicsMaterial material = GetMaterial();
+			PhysicsMaterial material = Material;
 			for (int m = 0; m < totalNumTriangles; ++m)
 				materials[m] = material;
 		}
@@ -581,7 +581,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		RMat44 worldTransform = centerOfMassTransform * Mat44.Scale(scale);
 
 		DebugRenderer.DrawMode drawMode = drawWireframe ? DebugRenderer.DrawMode.Wireframe : DebugRenderer.DrawMode.Solid;
-		renderer.DrawTaperedCylinder(worldTransform, _top, _bottom, _topRadius, _bottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
+		renderer.DrawTaperedCylinder(worldTransform, _top, _bottom, _topRadius, _bottomRadius, useMaterialColors ? Material.GetDebugColor() : color, DebugRenderer.CastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 

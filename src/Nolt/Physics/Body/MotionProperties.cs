@@ -83,7 +83,7 @@ public class MotionProperties
 	/// <summary>
 	/// If this body can go to sleep.
 	/// </summary>
-	public bool GetAllowSleeping() => _allowSleeping;
+	public bool AllowSleeping => _allowSleeping;
 
 	/// <summary>
 	/// Get world space linear velocity of the center of mass
@@ -190,7 +190,7 @@ public class MotionProperties
 	/// <summary>
 	/// Maximum linear velocity that a body can achieve. Used to prevent the system from exploding.
 	/// </summary>
-	public float GetMaxLinearVelocity() => _maxLinearVelocity;
+	public float MaxLinearVelocity => _maxLinearVelocity;
 
 	public void SetMaxLinearVelocity(float linearVelocity)
 	{
@@ -201,7 +201,7 @@ public class MotionProperties
 	/// <summary>
 	/// Maximum angular velocity that a body can achieve. Used to prevent the system from exploding.
 	/// </summary>
-	public float GetMaxAngularVelocity() => _maxAngularVelocity;
+	public float MaxAngularVelocity => _maxAngularVelocity;
 
 	public void SetMaxAngularVelocity(float angularVelocity)
 	{
@@ -243,7 +243,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get linear damping: dv/dt = -c * v. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	public float GetLinearDamping() => _linearDamping;
+	public float LinearDamping => _linearDamping;
 
 	public void SetLinearDamping(float linearDamping)
 	{
@@ -254,7 +254,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get angular damping: dw/dt = -c * w. c. Value should be zero or positive and is usually close to 0.
 	/// </summary>
-	public float GetAngularDamping() => _angularDamping;
+	public float AngularDamping => _angularDamping;
 
 	public void SetAngularDamping(float angularDamping)
 	{
@@ -265,7 +265,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get gravity factor (1 = normal gravity, 0 = no gravity)
 	/// </summary>
-	public float GetGravityFactor() => _gravityFactor;
+	public float GravityFactor => _gravityFactor;
 
 	public void SetGravityFactor(float gravityFactor) => _gravityFactor = gravityFactor;
 
@@ -334,7 +334,7 @@ public class MotionProperties
 		return _invMass;
 	}
 
-	public float GetInverseMassUnchecked() => _invMass;
+	public float InverseMassUnchecked => _invMass;
 
 	/// <summary>
 	/// Set the inverse mass (1 / mass).
@@ -358,7 +358,7 @@ public class MotionProperties
 	/// <summary>
 	/// Rotation (R) that takes inverse inertia diagonal to local space: \f$I_{body}^{-1} = R \: D \: R^{-1}\f$
 	/// </summary>
-	public Quat GetInertiaRotation() => _inertiaRotation;
+	public Quat InertiaRotation => _inertiaRotation;
 
 	/// <summary>
 	/// Set the inverse inertia tensor in local space by setting the diagonal and the rotation: \f$I_{body}^{-1} = R \: D \: R^{-1}\f$.
@@ -559,7 +559,7 @@ public class MotionProperties
 		_numVelocityStepsOverride = (byte)n;
 	}
 
-	public uint GetNumVelocityStepsOverride() => _numVelocityStepsOverride;
+	public uint NumVelocityStepsOverride => _numVelocityStepsOverride;
 
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -570,7 +570,7 @@ public class MotionProperties
 		_numPositionStepsOverride = (byte)n;
 	}
 
-	public uint GetNumPositionStepsOverride() => _numPositionStepsOverride;
+	public uint NumPositionStepsOverride => _numPositionStepsOverride;
 
 
 	////////////////////////////////////////////////////////////
@@ -688,7 +688,7 @@ public class MotionProperties
 	/// <summary>
 	/// Access to the island index
 	/// </summary>
-	public uint GetIslandIndexInternal() => _islandIndex;
+	public uint IslandIndexInternal => _islandIndex;
 
 	public void SetIslandIndexInternal(uint index) => _islandIndex = index;
 

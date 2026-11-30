@@ -63,7 +63,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Get index in body array
 	/// </summary>
-	public readonly uint GetIndex() => _id & MaxBodyIndex;
+	public readonly uint Index => _id & MaxBodyIndex;
 
 	/// <summary>
 	/// Get sequence number of body.
@@ -71,17 +71,17 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// It is mainly used in multi threaded situations where a body is removed and its body index is immediately reused by a body created from another thread.
 	/// Functions querying the broadphase can (after acquiring a body lock) detect that the body has been removed (we assume that this won't happen more than 128 times in a row).
 	/// </summary>
-	public readonly byte GetSequenceNumber() => (byte)(_id >> (int)SequenceNumberShift);
+	public readonly byte SequenceNumber => (byte)(_id >> (int)SequenceNumberShift);
 
 	/// <summary>
 	/// Returns the index and sequence number combined in an uint32
 	/// </summary>
-	public readonly uint GetIndexAndSequenceNumber() => _id;
+	public readonly uint IndexAndSequenceNumber => _id;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => _id == InvalidBodyID;
+	public readonly bool IsInvalid => _id == InvalidBodyID;
 
 	/// <summary>
 	/// Equals check
@@ -118,5 +118,5 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 
 	private readonly uint _id;
 
-	public readonly ulong GetHash() => HashCombineArgs(GetIndexAndSequenceNumber());
+	public readonly ulong GetHash() => HashCombineArgs(IndexAndSequenceNumber);
 }

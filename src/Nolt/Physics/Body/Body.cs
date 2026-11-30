@@ -19,28 +19,28 @@ namespace Nolt;
 public class Body : IDisposable
 {
 	/// <summary>Get the id of this body</summary>
-	public ref readonly BodyID GetID() => ref _id;
+	public ref readonly BodyID ID => ref _id;
 
 	/// <summary>Get the type of body (rigid or soft)</summary>
 	public BodyType GetBodyType() => _bodyType;
 
 	/// <summary>Check if this body is a rigid body</summary>
-	public bool IsRigidBody() => _bodyType == BodyType.RigidBody;
+	public bool IsRigidBody => _bodyType == BodyType.RigidBody;
 
 	/// <summary>Check if this body is a soft body</summary>
-	public bool IsSoftBody() => _bodyType == BodyType.SoftBody;
+	public bool IsSoftBody => _bodyType == BodyType.SoftBody;
 
 	/// <summary>If this body is currently actively simulating (true) or sleeping (false)</summary>
 	public bool IsActive() => _motionProperties != null && _motionProperties.GetIndexInActiveBodiesInternal() != InactiveIndex;
 
 	/// <summary>Check if this body is static (not movable)</summary>
-	public bool IsStatic() => _motionType == MotionType.Static;
+	public bool IsStatic => _motionType == MotionType.Static;
 
 	/// <summary>Check if this body is kinematic (keyframed), which means that it will move according to its current velocity, but forces don't affect it</summary>
-	public bool IsKinematic() => _motionType == MotionType.Kinematic;
+	public bool IsKinematic => _motionType == MotionType.Kinematic;
 
 	/// <summary>Check if this body is dynamic, which means that it moves and forces can act on it</summary>
-	public bool IsDynamic() => _motionType == MotionType.Dynamic;
+	public bool IsDynamic => _motionType == MotionType.Dynamic;
 
 	/// <summary>Check if a body could be made kinematic or dynamic (if it was created dynamic or with mAllowDynamicOrKinematic set to true)</summary>
 	public bool CanBeKinematicOrDynamic() => _motionProperties != null;
@@ -54,7 +54,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetIsSensor(bool isSensor)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 		if (isSensor)
 		{
 			PortAtomic.Or(ref _flags, (byte)Flags.IsSensor);
@@ -75,7 +75,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetCollideKinematicVsNonDynamic(bool collide)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 		if (collide)
 		{
 			PortAtomic.Or(ref _flags, (byte)Flags.CollideKinematicVsNonDynamic);
@@ -97,7 +97,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetUseManifoldReduction(bool useReduction)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 		if (useReduction)
 		{
 			PortAtomic.Or(ref _flags, (byte)Flags.UseManifoldReduction);
@@ -117,7 +117,7 @@ public class Body : IDisposable
 	/// <summary>Set to indicate that the gyroscopic force should be applied to this body (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)</summary>
 	public void SetApplyGyroscopicForce(bool apply)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 		if (apply)
 		{
 			PortAtomic.Or(ref _flags, (byte)Flags.ApplyGyroscopicForce);
@@ -134,7 +134,7 @@ public class Body : IDisposable
 	/// <summary>Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.</summary>
 	public void SetEnhancedInternalEdgeRemoval(bool apply)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 		if (apply)
 		{
 			PortAtomic.Or(ref _flags, (byte)Flags.EnhancedInternalEdgeRemoval);
@@ -163,7 +163,7 @@ public class Body : IDisposable
 
 		JPH.Assert(motionType == MotionType.Static || _motionProperties != null, "Body needs to be created with mAllowDynamicOrKinematic set to true");
 		JPH.Assert(motionType != MotionType.Static || !IsActive(), "Deactivate body first");
-		JPH.Assert(motionType == MotionType.Dynamic || !IsSoftBody(), "Soft bodies can only be dynamic, you can make individual vertices kinematic by setting their inverse mass to 0");
+		JPH.Assert(motionType == MotionType.Dynamic || !IsSoftBody, "Soft bodies can only be dynamic, you can make individual vertices kinematic by setting their inverse mass to 0");
 
 		// Store new motion type
 		_motionType = motionType;
@@ -210,7 +210,7 @@ public class Body : IDisposable
 	public void SetCollisionGroup(in CollisionGroup group) => _collisionGroup = group;
 
 	/// <summary>If this body can go to sleep. Note that disabling sleeping on a sleeping object will not wake it up.</summary>
-	public bool GetAllowSleeping() => _motionProperties._allowSleeping;
+	public bool AllowSleeping => _motionProperties._allowSleeping;
 
 	public void SetAllowSleeping(bool allow)
 	{
@@ -228,19 +228,19 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.</summary>
-	public float GetFriction() => _friction;
+	public float Friction => _friction;
 
 	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.</summary>
 	public void SetFriction(float friction) => _friction = friction;
 
 	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.</summary>
-	public float GetRestitution() => _restitution;
+	public float Restitution => _restitution;
 
 	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.</summary>
 	public void SetRestitution(float restitution) => _restitution = restitution;
 
 	/// <summary>Get world space linear velocity of the center of mass (unit: m/s)</summary>
-	public Vec3 GetLinearVelocity() => !IsStatic() ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
+	public Vec3 GetLinearVelocity() => !IsStatic ? _motionProperties.GetLinearVelocity() : Vec3.Zero();
 
 	/// <summary>
 	/// Set world space linear velocity of the center of mass (unit: m/s).
@@ -249,7 +249,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetLinearVelocity(Vec3 linearVelocity)
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		_motionProperties.SetLinearVelocity(linearVelocity);
 	}
 
@@ -260,12 +260,12 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetLinearVelocityClamped(Vec3 linearVelocity)
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		_motionProperties.SetLinearVelocityClamped(linearVelocity);
 	}
 
 	/// <summary>Get world space angular velocity of the center of mass (unit: rad/s)</summary>
-	public Vec3 GetAngularVelocity() => !IsStatic() ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
+	public Vec3 GetAngularVelocity() => !IsStatic ? _motionProperties.GetAngularVelocity() : Vec3.Zero();
 
 	/// <summary>
 	/// Set world space angular velocity of the center of mass (unit: rad/s).
@@ -274,7 +274,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetAngularVelocity(Vec3 angularVelocity)
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		_motionProperties.SetAngularVelocity(angularVelocity);
 	}
 
@@ -285,12 +285,12 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetAngularVelocityClamped(Vec3 angularVelocity)
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		_motionProperties.SetAngularVelocityClamped(angularVelocity);
 	}
 
 	/// <summary>Velocity of point inPoint (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
-	public Vec3 GetPointVelocityCOM(Vec3 pointRelativeToCOM) => !IsStatic() ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
+	public Vec3 GetPointVelocityCOM(Vec3 pointRelativeToCOM) => !IsStatic ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
 
 	/// <summary>Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocity(RVec3Arg point)
@@ -307,7 +307,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void AddForce(Vec3 force)
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		(Vec3.LoadFloat3Unsafe(_motionProperties._force) + force).StoreFloat3(out _motionProperties._force);
 	}
 
@@ -327,21 +327,21 @@ public class Body : IDisposable
 	/// </summary>
 	public void AddTorque(Vec3 torque)
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		(Vec3.LoadFloat3Unsafe(_motionProperties._torque) + torque).StoreFloat3(out _motionProperties._torque);
 	}
 
 	// Get the total amount of force applied to the center of mass this time step (through AddForce calls). Note that it will reset to zero after PhysicsSystem::Update.
 	public Vec3 GetAccumulatedForce()
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		return _motionProperties.GetAccumulatedForce();
 	}
 
 	// Get the total amount of torque applied to the center of mass this time step (through AddForce/AddTorque calls). Note that it will reset to zero after PhysicsSystem::Update.
 	public Vec3 GetAccumulatedTorque()
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		return _motionProperties.GetAccumulatedTorque();
 	}
 
@@ -349,7 +349,7 @@ public class Body : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void ResetForce()
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		_motionProperties.ResetForce();
 	}
 
@@ -357,7 +357,7 @@ public class Body : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void ResetTorque()
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 		_motionProperties.ResetTorque();
 	}
 
@@ -365,14 +365,14 @@ public class Body : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void ResetMotion()
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		_motionProperties.ResetMotion();
 	}
 
 	/// <summary>Get inverse inertia tensor in world space</summary>
 	public Mat44 GetInverseInertia()
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 
 		return GetMotionProperties().GetInverseInertiaForRotation(Mat44.Rotation(_rotation));
 	}
@@ -383,7 +383,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void AddImpulse(Vec3 impulse)
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 
 		SetLinearVelocityClamped(_motionProperties.GetLinearVelocity() + impulse * _motionProperties.GetInverseMass());
 	}
@@ -394,7 +394,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void AddImpulse(Vec3 impulse, RVec3Arg position)
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 
 		SetLinearVelocityClamped(_motionProperties.GetLinearVelocity() + impulse * _motionProperties.GetInverseMass());
 
@@ -407,7 +407,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void AddAngularImpulse(Vec3 angularImpulse)
 	{
-		JPH.Assert(IsDynamic());
+		JPH.Assert(IsDynamic);
 
 		SetAngularVelocityClamped(_motionProperties.GetAngularVelocity() + _motionProperties.MultiplyWorldSpaceInverseInertiaByVector(_rotation, angularImpulse));
 	}
@@ -419,8 +419,8 @@ public class Body : IDisposable
 	/// </summary>
 	public void MoveKinematic(RVec3Arg targetPosition, Quat targetRotation, float deltaTime)
 	{
-		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
-		JPH.Assert(!IsStatic());
+		JPH.Assert(IsRigidBody); // Only valid for rigid bodies
+		JPH.Assert(!IsStatic);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.Read));
 #endif
@@ -495,7 +495,7 @@ public class Body : IDisposable
 	/// </summary>
 	public bool ApplyBuoyancyImpulse(float totalVolume, float submergedVolume, Vec3 relativeCenterOfBuoyancy, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
-		JPH.Assert(IsRigidBody()); // Only implemented for rigid bodies currently
+		JPH.Assert(IsRigidBody); // Only implemented for rigid bodies currently
 
 		// We follow the approach from 'Game Programming Gems 6' 2.5 Exact Buoyancy for Polyhedra
 		// All quantities below are in world space
@@ -521,7 +521,7 @@ public class Body : IDisposable
 			// Buoyancy force = Density of Fluid * Submerged volume * Magnitude of gravity * Up direction (eq 2.5.1)
 			// Impulse = Force * Delta time
 			// We should apply this at the center of buoyancy (= center of mass of submerged volume)
-			Vec3 buoyancyImpulse = -fluidDensity * submergedVolume * _motionProperties.GetGravityFactor() * gravity * deltaTime;
+			Vec3 buoyancyImpulse = -fluidDensity * submergedVolume * _motionProperties.GravityFactor * gravity * deltaTime;
 
 			// Calculate the velocity of the center of buoyancy relative to the fluid
 			Vec3 linearVelocity = _motionProperties.GetLinearVelocity();
@@ -535,7 +535,7 @@ public class Body : IDisposable
 			// We should apply this at the center of buoyancy (= center of mass for submerged volume with no center of mass offset)
 
 			// Get size of local bounding box
-			Vec3 size = _shape.GetLocalBounds().GetSize();
+			Vec3 size = _shape.GetLocalBounds().Size;
 
 			// Determine area of the local space bounding box in the direction of the relative velocity between the fluid and the center of buoyancy
 			float area = 0.0f;
@@ -649,7 +649,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Get world space bounding box</summary>
-	public ref readonly AABox GetWorldSpaceBounds() => ref _bounds;
+	public ref readonly AABox WorldSpaceBounds => ref _bounds;
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
@@ -674,7 +674,7 @@ public class Body : IDisposable
 	/// <summary>Validates that a body that is sleeping has zero velocity.</summary>
 	public void ValidateMotion()
 	{
-		if (!IsStatic() && !IsActive())
+		if (!IsStatic && !IsActive())
 		{
 			// If this fails then you have set a velocity on a body without waking it up.
 			// Use BodyInterface::SetLinearVelocity or BodyInterface::SetAngularVelocity to set the velocity and wake up the body at the same time.
@@ -687,7 +687,7 @@ public class Body : IDisposable
 	/// <summary>Access to the motion properties</summary>
 	public MotionProperties? GetMotionProperties()
 	{
-		JPH.Assert(!IsStatic());
+		JPH.Assert(!IsStatic);
 		return _motionProperties;
 	}
 
@@ -695,13 +695,13 @@ public class Body : IDisposable
 	// The const overload above has the same C# signature as the non-const one and is not declared.
 
 	/// <summary>Access to the motion properties (version that does not check if the object is kinematic or dynamic)</summary>
-	public MotionProperties? GetMotionPropertiesUnchecked() => _motionProperties;
+	public MotionProperties? MotionPropertiesUnchecked => _motionProperties;
 
 	// const MotionProperties *GetMotionPropertiesUnchecked() const { return mMotionProperties; }
 	// The const overload above has the same C# signature as the non-const one and is not declared.
 
 	/// <summary>Access to the user data, can be used for anything by the application</summary>
-	public ulong GetUserData() => _userData;
+	public ulong UserData => _userData;
 
 	/// <summary>Access to the user data, can be used for anything by the application</summary>
 	public void SetUserData(ulong userData) => _userData = userData;
@@ -725,7 +725,7 @@ public class Body : IDisposable
 	/// <summary>Function to convert a body back to a body creation settings object to be able to save/recreate the body later. Can e.g. be used to move a body from one PhysicsSystem to another.</summary>
 	public BodyCreationSettings GetBodyCreationSettings()
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 
 		BodyCreationSettings result = new();
 
@@ -745,22 +745,22 @@ public class Body : IDisposable
 		result.ApplyGyroscopicForce = GetApplyGyroscopicForce();
 		result.MotionQuality = _motionProperties != null ? _motionProperties.GetMotionQuality() : MotionQuality.Discrete;
 		result.EnhancedInternalEdgeRemoval = GetEnhancedInternalEdgeRemoval();
-		result.AllowSleeping = _motionProperties == null || GetAllowSleeping();
-		result.Friction = GetFriction();
-		result.Restitution = GetRestitution();
-		result.LinearDamping = _motionProperties != null ? _motionProperties.GetLinearDamping() : 0.0f;
-		result.AngularDamping = _motionProperties != null ? _motionProperties.GetAngularDamping() : 0.0f;
-		result.MaxLinearVelocity = _motionProperties != null ? _motionProperties.GetMaxLinearVelocity() : 0.0f;
-		result.MaxAngularVelocity = _motionProperties != null ? _motionProperties.GetMaxAngularVelocity() : 0.0f;
-		result.GravityFactor = _motionProperties != null ? _motionProperties.GetGravityFactor() : 1.0f;
-		result.NumVelocityStepsOverride = _motionProperties != null ? _motionProperties.GetNumVelocityStepsOverride() : 0;
-		result.NumPositionStepsOverride = _motionProperties != null ? _motionProperties.GetNumPositionStepsOverride() : 0;
+		result.AllowSleeping = _motionProperties == null || AllowSleeping;
+		result.Friction = Friction;
+		result.Restitution = Restitution;
+		result.LinearDamping = _motionProperties != null ? _motionProperties.LinearDamping : 0.0f;
+		result.AngularDamping = _motionProperties != null ? _motionProperties.AngularDamping : 0.0f;
+		result.MaxLinearVelocity = _motionProperties != null ? _motionProperties.MaxLinearVelocity : 0.0f;
+		result.MaxAngularVelocity = _motionProperties != null ? _motionProperties.MaxAngularVelocity : 0.0f;
+		result.GravityFactor = _motionProperties != null ? _motionProperties.GravityFactor : 1.0f;
+		result.NumVelocityStepsOverride = _motionProperties != null ? _motionProperties.NumVelocityStepsOverride : 0;
+		result.NumPositionStepsOverride = _motionProperties != null ? _motionProperties.NumPositionStepsOverride : 0;
 		result.OverrideMassProperties = OverrideMassProperties.MassAndInertiaProvided;
 
 		// Invert inertia and mass
 		if (_motionProperties != null)
 		{
-			float invMass = _motionProperties.GetInverseMassUnchecked();
+			float invMass = _motionProperties.InverseMassUnchecked;
 			Mat44 invInertia = _motionProperties.GetLocalSpaceInverseInertiaUnchecked();
 
 			// Get mass
@@ -795,7 +795,7 @@ public class Body : IDisposable
 	/// <remarks>Note that if you change the shape of the body and this body may have been in contact with other bodies before, you should call BodyInterface::InvalidateContactCache to invalidate any previous contacts.</remarks>
 	public void ApplyBodyCreationSettings(BodyCreationSettings bodyCreationSettings, BroadPhaseLayerInterface bplInterface)
 	{
-		JPH.Assert(IsRigidBody() && !IsInBroadPhase());
+		JPH.Assert(IsRigidBody && !IsInBroadPhase());
 
 		_shape = bodyCreationSettings.GetShape();
 		_userData = bodyCreationSettings.UserData;
@@ -810,7 +810,7 @@ public class Body : IDisposable
 		SetObjectLayerInternal(bodyCreationSettings.mObjectLayer, bplInterface);
 		_collisionGroup = bodyCreationSettings.CollisionGroup;
 
-		if (bodyCreationSettings.HasMassProperties())
+		if (bodyCreationSettings.HasMassProperties)
 		{
 			MotionProperties? mp = _motionProperties;
 			JPH.Assert(mp != null, "Body was created without MotionProperties, ApplyBodyCreationSettings can't create one!");
@@ -838,7 +838,7 @@ public class Body : IDisposable
 	/// <summary>Function to convert a soft body back to a body creation settings object to be able to save/recreate the body later. Can e.g. be used to move a body from one PhysicsSystem to another.</summary>
 	public SoftBodyCreationSettings GetSoftBodyCreationSettings()
 	{
-		JPH.Assert(IsSoftBody());
+		JPH.Assert(IsSoftBody);
 
 		SoftBodyCreationSettings result = new();
 
@@ -847,19 +847,19 @@ public class Body : IDisposable
 		result.UserData = _userData;
 		result.mObjectLayer = GetObjectLayer();
 		result.CollisionGroup = GetCollisionGroup();
-		result.Friction = GetFriction();
-		result.Restitution = GetRestitution();
+		result.Friction = Friction;
+		result.Restitution = Restitution;
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)_motionProperties;
-		result.NumIterations = mp.GetNumIterations();
-		result.LinearDamping = mp.GetLinearDamping();
-		result.MaxLinearVelocity = mp.GetMaxLinearVelocity();
-		result.GravityFactor = mp.GetGravityFactor();
-		result.Pressure = mp.GetPressure();
-		result.UpdatePosition = mp.GetUpdatePosition();
-		result.VertexRadius = mp.GetVertexRadius();
-		result.AllowSleeping = mp.GetAllowSleeping();
-		result.FacesDoubleSided = mp.GetFacesDoubleSided();
-		result.Settings = mp.GetSettings();
+		result.NumIterations = mp.NumIterations;
+		result.LinearDamping = mp.LinearDamping;
+		result.MaxLinearVelocity = mp.MaxLinearVelocity;
+		result.GravityFactor = mp.GravityFactor;
+		result.Pressure = mp.Pressure;
+		result.UpdatePosition = mp.UpdatePosition;
+		result.VertexRadius = mp.VertexRadius;
+		result.AllowSleeping = mp.AllowSleeping;
+		result.FacesDoubleSided = mp.FacesDoubleSided;
+		result.Settings = mp.Settings;
 
 		return result;
 	}
@@ -867,7 +867,7 @@ public class Body : IDisposable
 	/// <summary>Function to overwrite current body state with inSoftBodyCreationSettings. Can only be done when the body is not in the physics system and cannot add MotionProperties if the body was created without one.</summary>
 	public void ApplySoftBodyCreationSettings(SoftBodyCreationSettings softBodyCreationSettings, BroadPhaseLayerInterface bplInterface)
 	{
-		JPH.Assert(IsSoftBody() && !IsInBroadPhase());
+		JPH.Assert(IsSoftBody && !IsInBroadPhase());
 
 		_userData = softBodyCreationSettings.UserData;
 		SetFriction(softBodyCreationSettings.Friction);
@@ -912,7 +912,7 @@ public class Body : IDisposable
 	public static bool FindCollidingPairsCanCollide(Body body1, Body body2)
 	{
 		// First body should never be a soft body
-		JPH.Assert(!body1.IsSoftBody());
+		JPH.Assert(!body1.IsSoftBody);
 
 		// One of these conditions must be true
 		// - We always allow detecting collisions between kinematic and non-dynamic bodies
@@ -920,14 +920,14 @@ public class Body : IDisposable
 		// - A kinematic object can collide with a sensor
 		if (!body1.GetCollideKinematicVsNonDynamic()
 			&& !body2.GetCollideKinematicVsNonDynamic()
-			&& (!body1.IsDynamic() && !body2.IsDynamic())
-			&& !(body1.IsKinematic() && body2.IsSensor())
-			&& !(body2.IsKinematic() && body1.IsSensor()))
+			&& (!body1.IsDynamic && !body2.IsDynamic)
+			&& !(body1.IsKinematic && body2.IsSensor())
+			&& !(body2.IsKinematic && body1.IsSensor()))
 			return false;
 
 		// Check that body 1 is active
 		uint body1IndexInActiveBodies = body1.GetIndexInActiveBodiesInternal();
-		JPH.Assert(!body1.IsStatic() && body1IndexInActiveBodies != Body.InactiveIndex, "This function assumes that Body 1 is active");
+		JPH.Assert(!body1.IsStatic && body1IndexInActiveBodies != Body.InactiveIndex, "This function assumes that Body 1 is active");
 
 		// If the pair A, B collides we need to ensure that the pair B, A does not collide or else we will handle the collision twice.
 		// If A is the same body as B we don't want to collide (1)
@@ -949,9 +949,9 @@ public class Body : IDisposable
 		//     bodies during the Broad/NarrowPhase step), so to collide A.Index < B.Index.
 		// (5) As tie breaker we can use the same condition A.Index < B.Index to collide, this means that if A, B collides then B, A won't
 		// static_assert(Body::cInactiveIndex == 0xffffffff, "The algorithm below uses this value");
-		if (!body2.IsSoftBody() && body1IndexInActiveBodies >= body2.GetIndexInActiveBodiesInternal())
+		if (!body2.IsSoftBody && body1IndexInActiveBodies >= body2.GetIndexInActiveBodiesInternal())
 			return false;
-		JPH.Assert(body1.GetID() != body2.GetID(), "Read the comment above, A and B are the same body which should not be possible!");
+		JPH.Assert(body1.ID != body2.ID, "Read the comment above, A and B are the same body which should not be possible!");
 
 		// Check collision group filter
 		if (!body1.GetCollisionGroup().CanCollide(body2.GetCollisionGroup()))
@@ -963,7 +963,7 @@ public class Body : IDisposable
 	/// <summary>Update position using an Euler step (used during position integrate &amp; constraint solving)</summary>
 	public void AddPositionStep(Vec3 linearVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -974,7 +974,7 @@ public class Body : IDisposable
 	/// <summary>Update position using an Euler step (used during position integrate &amp; constraint solving)</summary>
 	public void SubPositionStep(Vec3 linearVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -985,7 +985,7 @@ public class Body : IDisposable
 	/// <summary>Update rotation using an Euler step (used during position integrate &amp; constraint solving)</summary>
 	public void AddRotationStep(Vec3 angularVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -1007,7 +1007,7 @@ public class Body : IDisposable
 	/// <summary>Update rotation using an Euler step (used during position integrate &amp; constraint solving)</summary>
 	public void SubRotationStep(Vec3 angularVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -1026,7 +1026,7 @@ public class Body : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void AddRotationStepInlined(Vec3 angularVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -1051,7 +1051,7 @@ public class Body : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void SubRotationStepInlined(Vec3 angularVelocityTimesDeltaTime)
 	{
-		JPH.Assert(IsRigidBody());
+		JPH.Assert(IsRigidBody);
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -1148,7 +1148,7 @@ public class Body : IDisposable
 	/// </summary>
 	public void SetShapeInternal(Shape shape, bool updateMassProperties)
 	{
-		JPH.Assert(IsRigidBody()); // Only valid for rigid bodies
+		JPH.Assert(IsRigidBody); // Only valid for rigid bodies
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
@@ -1200,7 +1200,7 @@ public class Body : IDisposable
 			sphere.EncapsulatePoint(p);
 
 			// Test if it exceeded the max movement
-			if (sphere.GetRadius() > maxMovement)
+			if (sphere.Radius > maxMovement)
 			{
 				// Body is not sleeping, reset test
 				_motionProperties.ResetSleepTestSpheres(points);
@@ -1220,7 +1220,7 @@ public class Body : IDisposable
 
 		if (_motionProperties != null)
 		{
-			if (IsSoftBody())
+			if (IsSoftBody)
 				((SoftBodyMotionProperties)_motionProperties).SaveState(stream);
 			else
 				_motionProperties.SaveState(stream);
@@ -1235,7 +1235,7 @@ public class Body : IDisposable
 
 		if (_motionProperties != null)
 		{
-			if (IsSoftBody())
+			if (IsSoftBody)
 				((SoftBodyMotionProperties)_motionProperties).RestoreState(stream);
 			else
 				_motionProperties.RestoreState(stream);
@@ -1304,7 +1304,7 @@ public class Body : IDisposable
 		points[0] = _position;
 
 		// The second and third position are on the largest axis of the bounding box
-		Vec3 extent = _shape.GetLocalBounds().GetExtent();
+		Vec3 extent = _shape.GetLocalBounds().Extent;
 		int lowestComponent = extent.GetLowestComponentIndex();
 		Mat44 rotation = Mat44.Rotation(_rotation);
 		switch (lowestComponent)

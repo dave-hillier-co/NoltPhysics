@@ -34,7 +34,7 @@ public struct CastConvexVsTriangles
 		_subShapeIDCreator1 = subShapeIDCreator1;
 		_collector = collector;
 
-		JPH.Assert(shapeCast.Shape.GetType() == ShapeType.Convex);
+		JPH.Assert(shapeCast.Shape.Type == ShapeType.Convex);
 
 		// Determine if shape is inside out or not
 		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
@@ -100,7 +100,7 @@ public struct CastConvexVsTriangles
 			Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
+			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.ID, subShapeID2, TransformedShape.GetBodyID(_collector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
 			if (fraction == 0.0f && -result.PenetrationDepth >= _collector.GetEarlyOutFraction())

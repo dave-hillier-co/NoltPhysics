@@ -143,7 +143,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 			HintNextItem();
 
 			// Write attribute information.
-			WriteName(attr.GetName());
+			WriteName(attr.Name);
 			attr.WriteDataType(this);
 		}
 		HintIndentDown();

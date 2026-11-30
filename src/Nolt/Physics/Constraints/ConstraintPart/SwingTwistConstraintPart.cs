@@ -316,7 +316,7 @@ public struct SwingTwistConstraintPart
 				// q = Quat::sRotation(Vec3::sAxisZ(), z) * Quat::sRotation(Vec3::sAxisY(), y)
 				// [q.x, q.y, q.z, q.w] = [-sin(y / 2) * sin(z / 2), sin(y / 2) * cos(z / 2), cos(y / 2) * sin(z / 2), cos(y / 2) * cos(z / 2)]
 				// So we can calculate y / 2 = atan2(q.y, q.w) and z / 2 = atan2(q.z, q.w)
-				Vec4 halfAngle = Vec4.ATan2(swing.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), swing.GetXYZW().SplatW());
+				Vec4 halfAngle = Vec4.ATan2(swing.XYZW.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), swing.XYZW.SplatW());
 				Vec4 minHalfAngle = new(_swingYHalfMinAngle, _swingYHalfMinAngle, _swingZHalfMinAngle, _swingZHalfMinAngle);
 				Vec4 maxHalfAngle = new(_swingYHalfMaxAngle, _swingYHalfMaxAngle, _swingZHalfMaxAngle, _swingZHalfMaxAngle);
 				Vec4 clampedHalfAngle = Vec4.Min(Vec4.Max(halfAngle, minHalfAngle), maxHalfAngle);
@@ -472,7 +472,7 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => _swingLimitYConstraintPart.IsActive() || _swingLimitZConstraintPart.IsActive() || _twistLimitConstraintPart.IsActive();
+	public readonly bool IsActive() => _swingLimitYConstraintPart.IsActive || _swingLimitZConstraintPart.IsActive || _twistLimitConstraintPart.IsActive;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -492,14 +492,14 @@ public struct SwingTwistConstraintPart
 		bool impulse = false;
 
 		// Solve swing constraint
-		if (_swingLimitYConstraintPart.IsActive())
+		if (_swingLimitYConstraintPart.IsActive)
 			impulse |= _swingLimitYConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceSwingLimitYRotationAxis, -FLT_MAX, _sinSwingYHalfMinAngle == _sinSwingYHalfMaxAngle ? FLT_MAX : 0.0f);
 
-		if (_swingLimitZConstraintPart.IsActive())
+		if (_swingLimitZConstraintPart.IsActive)
 			impulse |= _swingLimitZConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceSwingLimitZRotationAxis, -FLT_MAX, _sinSwingZHalfMinAngle == _sinSwingZHalfMaxAngle ? FLT_MAX : 0.0f);
 
 		// Solve twist constraint
-		if (_twistLimitConstraintPart.IsActive())
+		if (_twistLimitConstraintPart.IsActive)
 			impulse |= _twistLimitConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceTwistLimitRotationAxis, -FLT_MAX, _sinTwistHalfMinAngle == _sinTwistHalfMaxAngle ? FLT_MAX : 0.0f);
 
 		return impulse;
@@ -536,14 +536,14 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier for swing
 	/// </summary>
-	public readonly float GetTotalSwingYLambda() => _swingLimitYConstraintPart.GetTotalLambda();
+	public readonly float GetTotalSwingYLambda() => _swingLimitYConstraintPart.TotalLambda;
 
-	public readonly float GetTotalSwingZLambda() => _swingLimitZConstraintPart.GetTotalLambda();
+	public readonly float GetTotalSwingZLambda() => _swingLimitZConstraintPart.TotalLambda;
 
 	/// <summary>
 	/// Return lagrange multiplier for twist
 	/// </summary>
-	public readonly float GetTotalTwistLambda() => _twistLimitConstraintPart.GetTotalLambda();
+	public readonly float GetTotalTwistLambda() => _twistLimitConstraintPart.TotalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part

@@ -78,13 +78,13 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the shared settings of the soft body
 	/// </summary>
-	public SoftBodySharedSettings GetSettings() => _settings;
+	public SoftBodySharedSettings Settings => _settings;
 
 	/// <summary>
 	/// Get the vertices of the soft body
 	/// </summary>
 	// public const List<SoftBodyVertex> GetVertices() const { return mVertices; }
-	public List<SoftBodyVertex> GetVertices() => _vertices;
+	public List<SoftBodyVertex> Vertices => _vertices;
 
 	/// <summary>
 	/// Access an individual vertex
@@ -101,12 +101,12 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the materials of the soft body
 	/// </summary>
-	public PhysicsMaterialList GetMaterials() => _settings.Materials;
+	public PhysicsMaterialList Materials => _settings.Materials;
 
 	/// <summary>
 	/// Get the faces of the soft body
 	/// </summary>
-	public List<SoftBodySharedSettings.Face> GetFaces() => _settings.Faces;
+	public List<SoftBodySharedSettings.Face> Faces => _settings.Faces;
 
 	/// <summary>
 	/// Access to an individual face
@@ -116,49 +116,49 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the number of solver iterations
 	/// </summary>
-	public uint GetNumIterations() => _numIterations;
+	public uint NumIterations => _numIterations;
 	public void SetNumIterations(uint numIterations) => _numIterations = numIterations;
 
 	/// <summary>
 	/// Get the pressure of the soft body
 	/// </summary>
-	public float GetPressure() => _pressure;
+	public float Pressure => _pressure;
 	public void SetPressure(float pressure) => _pressure = pressure;
 
 	/// <summary>
 	/// Update the position of the body while simulating (set to false for something that is attached to the static world)
 	/// </summary>
-	public bool GetUpdatePosition() => _updatePosition;
+	public bool UpdatePosition => _updatePosition;
 	public void SetUpdatePosition(bool updatePosition) => _updatePosition = updatePosition;
 
 	/// <summary>
 	/// If the faces in this soft body should be treated as double sided for the purpose of collision detection (ray cast / collide shape / cast shape)
 	/// </summary>
-	public bool GetFacesDoubleSided() => _facesDoubleSided;
+	public bool FacesDoubleSided => _facesDoubleSided;
 	public void SetFacesDoubleSided(bool doubleSided) => _facesDoubleSided = doubleSided;
 
 	/// <summary>
 	/// Global setting to turn on/off skin constraints
 	/// </summary>
-	public bool GetEnableSkinConstraints() => _enableSkinConstraints;
+	public bool EnableSkinConstraints => _enableSkinConstraints;
 	public void SetEnableSkinConstraints(bool enableSkinConstraints) => _enableSkinConstraints = enableSkinConstraints;
 
 	/// <summary>
 	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
 	/// </summary>
-	public float GetSkinnedMaxDistanceMultiplier() => _skinnedMaxDistanceMultiplier;
+	public float SkinnedMaxDistanceMultiplier => _skinnedMaxDistanceMultiplier;
 	public void SetSkinnedMaxDistanceMultiplier(float skinnedMaxDistanceMultiplier) => _skinnedMaxDistanceMultiplier = skinnedMaxDistanceMultiplier;
 
 	/// <summary>
 	/// How big the particles are, can be used to push the vertices a little bit away from the surface of other bodies to prevent z-fighting
 	/// </summary>
-	public float GetVertexRadius() => _vertexRadius;
+	public float VertexRadius => _vertexRadius;
 	public void SetVertexRadius(float vertexRadius) { JPH.Assert(vertexRadius >= 0.0f); _vertexRadius = vertexRadius; }
 
 	/// <summary>
 	/// Get local bounding box
 	/// </summary>
-	public ref readonly AABox GetLocalBounds() => ref _localBounds;
+	public ref readonly AABox LocalBounds => ref _localBounds;
 
 	/// <summary>
 	/// Get the volume of the soft body. Note can become negative if the shape is inside out!
@@ -548,7 +548,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// After calling SkinVertices, this gives access to the vertex positions and normals. This matrix takes the local space vertices to world space.
 	/// </summary>
-	public RMat44 GetSkinnedVertexTransform() => _skinStateTransform;
+	public RMat44 SkinnedVertexTransform => _skinStateTransform;
 
 	/// <summary>
 	/// Access to the previous skinned position. During the simulation the skin constraints move from this position to the 'current position'. One entry per simulated vertex.
@@ -603,7 +603,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		InitializeUpdateContext(deltaTime, softBody, system, context);
 
 		// Determine bodies we're colliding with
-		DetermineCollidingShapes(context, system, system.GetBodyLockInterface());
+		DetermineCollidingShapes(context, system, system.BodyLockInterface);
 
 		// Call the internal update until it finishes
 		Status status;
@@ -617,7 +617,7 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		// Update position of the soft body
 		if (_updatePosition)
-			system.GetBodyInterface().SetPosition(softBody.GetID(), softBody.GetPosition() + context.DeltaPosition, Activation.DontActivate);
+			system.GetBodyInterface().SetPosition(softBody.ID, softBody.GetPosition() + context.DeltaPosition, Activation.DontActivate);
 	}
 
 	////////////////////////////////////////////////////////////
@@ -637,7 +637,7 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		// Convert gravity to local space
 		context.CenterOfMassTransform = softBody.GetCenterOfMassTransform();
-		context.Gravity = context.CenterOfMassTransform.Multiply3x3Transposed(GetGravityFactor() * system.GetGravity());
+		context.Gravity = context.CenterOfMassTransform.Multiply3x3Transposed(GravityFactor * system.Gravity);
 
 		// Calculate delta time for sub step
 		context.DeltaTime = deltaTime;
@@ -682,9 +682,9 @@ public class SoftBodyMotionProperties : MotionProperties
 			{
 				Body softBody = _context.Body;
 				Body body = @lock.GetBody();
-				if (body.IsRigidBody() // TODO: We should support soft body vs soft body
+				if (body.IsRigidBody // TODO: We should support soft body vs soft body
 					&& softBody.GetCollisionGroup().CanCollide(body.GetCollisionGroup())
-					&& _worldBounds.Overlaps(body.GetWorldSpaceBounds())) // In the broadphase we widen the bounding box when a body moves, do a final check to see if the bounding boxes actually overlap
+					&& _worldBounds.Overlaps(body.WorldSpaceBounds)) // In the broadphase we widen the bounding box when a body moves, do a final check to see if the bounding boxes actually overlap
 				{
 					SoftBodyContactSettings settings = new();
 					settings.IsSensor = body.IsSensor();
@@ -714,7 +714,7 @@ public class SoftBodyMotionProperties : MotionProperties
 					// Collect leaf shapes
 					_shapeFilter.SetBody2(body);
 					AddHit_LeafShapeCollector collector = new();
-					body.GetShape().CollectTransformedShapes(_localBounds, com.GetTranslation(), com.GetQuaternion(), Vec3.One(), new SubShapeIDCreator(), collector, _shapeFilter.GetFilter());
+					body.GetShape().CollectTransformedShapes(_localBounds, com.GetTranslation(), com.GetQuaternion(), Vec3.One(), new SubShapeIDCreator(), collector, _shapeFilter.Filter);
 					if (collector.Hits.Count == 0)
 						return;
 
@@ -1130,7 +1130,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	internal void IntegratePositions(SoftBodyUpdateContext context)
 	{
 		float dt = context.SubStepDeltaTime;
-		float linearDamping = (0.0f < 1.0f - GetLinearDamping() * dt ? 1.0f - GetLinearDamping() * dt : 0.0f); // See: MotionProperties::ApplyForceTorqueAndDragInternal
+		float linearDamping = (0.0f < 1.0f - LinearDamping * dt ? 1.0f - LinearDamping * dt : 0.0f); // See: MotionProperties::ApplyForceTorqueAndDragInternal
 
 		// Integrate
 		Vec3 subStepGravity = context.Gravity * dt;
@@ -1438,7 +1438,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			v0.Position = x0 + v0.InvMass * delta;
 			v1.Position = x1 - v1.InvMass * delta;
 			// q * e3_bar = q * (0, 0, -1, 0) = [-qy, qx, -qw, qz]
-			Quat qE3Bar = new(rotation.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z).FlipSign(-1, 1, -1, 1));
+			Quat qE3Bar = new(rotation.XYZW.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z).FlipSign(-1, 1, -1, 1));
 			rotation += (2.0f * r.InvMass * r.Length) * Quat.MultiplyImaginary(delta, qE3Bar);
 
 			// Renormalize
@@ -1470,8 +1470,8 @@ public class SoftBodyMotionProperties : MotionProperties
 			Quat rotation2 = rod2State.Rotation;
 			Quat omega = rotation1.Conjugated() * rotation2;
 			Quat omega0 = r.Omega0;
-			Vec4 omegaMinOmega0 = (omega - omega0).GetXYZW();
-			Vec4 omegaPlusOmega0 = (omega + omega0).GetXYZW();
+			Vec4 omegaMinOmega0 = (omega - omega0).XYZW;
+			Vec4 omegaPlusOmega0 = (omega + omega0).XYZW;
 			// Take the shortest of the two rotations
 			Quat deltaOmega = new(Vec4.Select(omegaMinOmega0, omegaPlusOmega0, Vec4.Less(omegaPlusOmega0.DotV(omegaPlusOmega0), omegaMinOmega0.DotV(omegaMinOmega0))));
 			deltaOmega /= denom;
@@ -1659,7 +1659,7 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		// Loop through vertices once more to update the global state
 		float dt = context.DeltaTime;
-		float maxLinearVelocitySq = Square(GetMaxLinearVelocity());
+		float maxLinearVelocitySq = Square(MaxLinearVelocity);
 		float maxVSq = 0.0f;
 		Vec3 linearVelocity = Vec3.Zero(), angularVelocity = Vec3.Zero();
 		_localPredictedBounds = _localBounds = new AABox();
@@ -1695,7 +1695,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		if (_updatePosition)
 		{
 			// Shift the body so that the position is the center of the local bounds
-			Vec3 delta = _localBounds.GetCenter();
+			Vec3 delta = _localBounds.Center;
 			context.DeltaPosition = context.CenterOfMassTransform.Multiply3x3(delta);
 			foreach (ref SoftBodyVertex v in CollectionsMarshal.AsSpan(_vertices))
 				v.Position -= delta;
@@ -1713,7 +1713,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			context.DeltaPosition = Vec3.Zero();
 
 		// Test if we should go to sleep
-		if (GetAllowSleeping())
+		if (AllowSleeping)
 		{
 			if (maxVSq > physicsSettings.PointVelocitySleepThreshold)
 			{

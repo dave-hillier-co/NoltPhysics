@@ -58,19 +58,19 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Override GetSettings and cast to the correct class
 	/// </summary>
-	public WheelSettingsTV GetSettings() => (WheelSettingsTV)_settings;
+	public WheelSettingsTV Settings => (WheelSettingsTV)_settings;
 
 	/// <summary>
 	/// Update the angular velocity of the wheel based on the angular velocity of the track
 	/// </summary>
 	public void CalculateAngularVelocity(VehicleConstraint constraint)
 	{
-		WheelSettingsTV settings = GetSettings();
+		WheelSettingsTV settings = Settings;
 		Wheels wheels = constraint.GetWheels();
-		VehicleTrack track = ((TrackedVehicleController)constraint.GetController()).GetTracks()[TrackIndex];
+		VehicleTrack track = ((TrackedVehicleController)constraint.Controller).GetTracks()[TrackIndex];
 
 		// Calculate angular velocity of this wheel
-		_angularVelocity = track.AngularVelocity * wheels[(int)track.DrivenWheel].GetSettings().Radius / settings.Radius;
+		_angularVelocity = track.AngularVelocity * wheels[(int)track.DrivenWheel].Settings.Radius / settings.Radius;
 	}
 
 	/// <summary>
@@ -89,8 +89,8 @@ public class WheelTV : Wheel
 		if (_contactBody != null)
 		{
 			// Friction at the point of this wheel between track and floor
-			WheelSettingsTV settings = GetSettings();
-			var combineFriction = constraint.GetCombineFriction();
+			WheelSettingsTV settings = Settings;
+			var combineFriction = constraint.CombineFriction;
 			CombinedLongitudinalFriction = settings.LongitudinalFriction;
 			CombinedLateralFriction = settings.LateralFriction;
 			combineFriction(wheelIndex, ref CombinedLongitudinalFriction, ref CombinedLateralFriction, _contactBody, in _contactSubShapeID);
@@ -429,7 +429,7 @@ public class TrackedVehicleController : VehicleController
 
 		// First calculate engine speed based on speed of all wheels
 		bool canEngineApplyTorque = false;
-		if (Transmission.GetCurrentGear() != 0 && Transmission.GetClutchFriction() > 1.0e-3f)
+		if (Transmission.CurrentGear != 0 && Transmission.ClutchFriction > 1.0e-3f)
 		{
 			float currentTransmissionRatio = Transmission.GetCurrentRatio();
 			bool forward = currentTransmissionRatio >= 0.0f;
@@ -466,11 +466,11 @@ public class TrackedVehicleController : VehicleController
 
 		// Update transmission
 		// Note: only allow switching gears up when the tracks are rolling in the same direction
-		Transmission.Update(deltaTime, Engine.GetCurrentRPM(), ForwardInput, LeftRatio * RightRatio > 0.0f && canEngineApplyTorque);
+		Transmission.Update(deltaTime, Engine.CurrentRPM, ForwardInput, LeftRatio * RightRatio > 0.0f && canEngineApplyTorque);
 
 		// Calculate the amount of torque the transmission gives to the differentials
 		float transmissionRatio = Transmission.GetCurrentRatio();
-		float transmissionTorque = Transmission.GetClutchFriction() * transmissionRatio * Engine.GetTorque(MathF.Abs(ForwardInput));
+		float transmissionTorque = Transmission.ClutchFriction * transmissionRatio * Engine.GetTorque(MathF.Abs(ForwardInput));
 		if (transmissionTorque != 0.0f)
 		{
 			// Apply the transmission torque to the wheels
@@ -483,7 +483,7 @@ public class TrackedVehicleController : VehicleController
 
 				// Calculate the max angular velocity of the driven wheel of the track given current engine RPM
 				// Note this adds 0.1% slop to avoid numerical accuracy issues
-				float trackMaxAngularVelocity = Engine.GetCurrentRPM() / (transmissionRatio * t.DifferentialRatio * ratio * VehicleEngine.AngularVelocityToRPM) * 1.001f;
+				float trackMaxAngularVelocity = Engine.CurrentRPM / (transmissionRatio * t.DifferentialRatio * ratio * VehicleEngine.AngularVelocityToRPM) * 1.001f;
 
 				// Calculate torque on the driven wheel
 				float differentialTorque = t.DifferentialRatio * ratio * transmissionTorque;
@@ -528,7 +528,7 @@ public class TrackedVehicleController : VehicleController
 					WheelTV w = (WheelTV)wheels[(int)wheelIndex];
 
 					if (w.HasContact())
-						totalRadius += w.GetSettings().Radius;
+						totalRadius += w.Settings.Radius;
 				}
 
 				if (totalRadius > 0.0f)
@@ -564,14 +564,14 @@ public class TrackedVehicleController : VehicleController
 			if (wBase.HasContact())
 			{
 				WheelTV w = (WheelTV)wBase;
-				WheelSettingsTV settings = w.GetSettings();
+				WheelSettingsTV settings = w.Settings;
 				VehicleTrack track = Tracks[w.TrackIndex];
 
 				// Calculate max impulse that we can apply on the ground
 				float maxLongitudinalFrictionImpulse = w.CombinedLongitudinalFriction * w.GetSuspensionLambda();
 
 				// Calculate relative velocity between wheel contact point and floor in longitudinal direction
-				Vec3 relativeVelocity = _constraint.GetVehicleBody().GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
+				Vec3 relativeVelocity = _constraint.VehicleBody.GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
 				float relativeLongitudinalVelocity = relativeVelocity.Dot(w.GetContactLongitudinal());
 
 				// Calculate brake force to apply
@@ -668,20 +668,20 @@ public class TrackedVehicleController : VehicleController
 		float constraintSize = _constraint.GetDrawConstraintSize();
 
 		// Draw RPM
-		Body body = _constraint.GetVehicleBody();
-		Vec3 rpmMeterUp = body.GetRotation() * _constraint.GetLocalUp();
+		Body body = _constraint.VehicleBody;
+		Vec3 rpmMeterUp = body.GetRotation() * _constraint.LocalUp;
 		RVec3 rpmMeterPos = body.GetPosition() + body.GetRotation() * RPMMeterPosition;
-		Vec3 rpmMeterFwd = body.GetRotation() * _constraint.GetLocalForward();
+		Vec3 rpmMeterFwd = body.GetRotation() * _constraint.LocalForward;
 		Engine.DrawRPM(renderer, rpmMeterPos, rpmMeterFwd, rpmMeterUp, RPMMeterSize, Transmission.ShiftDownRPM, Transmission.ShiftUpRPM);
 
 		// Draw current vehicle state
-		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)ForwardInput:F1}, LRatio: {(double)LeftRatio:F1}, RRatio: {(double)RightRatio:F1}, Brake: {(double)BrakeInput:F1}\nGear: {Transmission.GetCurrentGear()}, Clutch: {(double)Transmission.GetClutchFriction():F1}, EngineRPM: {(double)Engine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
+		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)ForwardInput:F1}, LRatio: {(double)LeftRatio:F1}, RRatio: {(double)RightRatio:F1}, Brake: {(double)BrakeInput:F1}\nGear: {Transmission.CurrentGear}, Clutch: {(double)Transmission.ClutchFriction:F1}, EngineRPM: {(double)Engine.CurrentRPM:F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
 		renderer.DrawText3D(body.GetPosition(), status, Color.White, constraintSize);
 
 		foreach (VehicleTrack t in Tracks)
 		{
 			WheelTV w = (WheelTV)_constraint.GetWheels()[(int)t.DrivenWheel];
-			WheelSettings settings = w.GetSettings();
+			WheelSettings settings = w.Settings;
 
 			// Calculate where the suspension attaches to the body in world space
 			RVec3 wsPosition = body.GetCenterOfMassPosition() + body.GetRotation() * (settings.Position - body.GetShape().GetCenterOfMass());
@@ -694,7 +694,7 @@ public class TrackedVehicleController : VehicleController
 		foreach (Wheel wBase in _constraint.GetWheels())
 		{
 			WheelTV w = (WheelTV)wBase;
-			WheelSettings settings = w.GetSettings();
+			WheelSettings settings = w.Settings;
 
 			// Calculate where the suspension attaches to the body in world space
 			RVec3 wsPosition = bodyTransform * settings.Position;
@@ -707,8 +707,8 @@ public class TrackedVehicleController : VehicleController
 			renderer.DrawLine(minSuspensionPos, maxSuspensionPos, Color.Green);
 
 			// Draw current length
-			RVec3 wheelPos = wsPosition + wsDirection * w.GetSuspensionLength();
-			renderer.DrawMarker(wheelPos, w.GetSuspensionLength() < settings.SuspensionMinLength ? Color.Red : Color.Green, constraintSize);
+			RVec3 wheelPos = wsPosition + wsDirection * w.SuspensionLength;
+			renderer.DrawMarker(wheelPos, w.SuspensionLength < settings.SuspensionMinLength ? Color.Red : Color.Green, constraintSize);
 
 			// Draw wheel basis
 			Vec3 wheelForward, wheelUp, wheelRight;
@@ -724,8 +724,8 @@ public class TrackedVehicleController : VehicleController
 
 			// Draw wheel
 			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
-			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.RotationY(-w.GetRotationAngle()));
-			renderer.DrawCylinder(wheelTransform, settings.Width * 0.5f, settings.Radius, w.GetSuspensionLength() <= settings.SuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.CastShadow.Off, DebugRenderer.DrawMode.Wireframe);
+			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.RotationY(-w.RotationAngle));
+			renderer.DrawCylinder(wheelTransform, settings.Width * 0.5f, settings.Radius, w.SuspensionLength <= settings.SuspensionMinLength ? Color.Red : Color.Green, DebugRenderer.CastShadow.Off, DebugRenderer.DrawMode.Wireframe);
 
 			if (w.HasContact())
 			{
@@ -734,7 +734,7 @@ public class TrackedVehicleController : VehicleController
 				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.Red);
 				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.Blue);
 
-				DebugRenderer.Instance.DrawText3D(w.GetContactPosition(), string.Create(CultureInfo.InvariantCulture, $"S: {(double)w.GetSuspensionLength():F2}"), Color.White, constraintSize);
+				DebugRenderer.Instance.DrawText3D(w.GetContactPosition(), string.Create(CultureInfo.InvariantCulture, $"S: {(double)w.SuspensionLength:F2}"), Color.White, constraintSize);
 			}
 		}
 	}

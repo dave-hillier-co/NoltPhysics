@@ -85,7 +85,7 @@ public class Character : CharacterBase, IDisposable
 		settings.UserData = userData;
 		Body? body = mSystem.GetBodyInterface().CreateBody(settings);
 		if (body != null)
-			_bodyID = body.GetID();
+			_bodyID = body.ID;
 	}
 
 	/// <summary>
@@ -191,7 +191,7 @@ public class Character : CharacterBase, IDisposable
 				// Copy other body properties
 				GroundMaterial = body.GetShape().GetMaterial(GroundBodySubShapeID);
 				GroundVelocity = body.GetPointVelocity(GroundPosition);
-				GroundUserData = body.GetUserData();
+				GroundUserData = body.UserData;
 			}
 			else
 			{
@@ -276,7 +276,7 @@ public class Character : CharacterBase, IDisposable
 	/// <summary>
 	/// Get the layer of the character
 	/// </summary>
-	public ObjectLayer GetLayer() => _layer;
+	public ObjectLayer Layer => _layer;
 
 	/// <summary>
 	/// Update the layer of the character
@@ -372,8 +372,8 @@ public class Character : CharacterBase, IDisposable
 		settings.Layer = _layer;
 		MotionProperties mp = body.GetMotionProperties();
 		settings.Mass = 1.0f / mp.GetInverseMass();
-		settings.Friction = body.GetFriction();
-		settings.GravityFactor = mp.GetGravityFactor();
+		settings.Friction = body.Friction;
+		settings.GravityFactor = mp.GravityFactor;
 		settings.AllowedDOFs = mp.GetAllowedDOFs();
 		return settings;
 	}
@@ -443,9 +443,9 @@ public class Character : CharacterBase, IDisposable
 	private ObjectLayer _layer;
 
 	// Static helpers from the source file, private to the unit
-	private static BodyLockInterface CharacterGetBodyLockInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? (BodyLockInterface)system.GetBodyLockInterface() : (BodyLockInterface)system.GetBodyLockInterfaceNoLock();
+	private static BodyLockInterface CharacterGetBodyLockInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? (BodyLockInterface)system.BodyLockInterface : (BodyLockInterface)system.GetBodyLockInterfaceNoLock();
 
-	private static BodyInterface CharacterGetBodyInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? system.GetBodyInterface() : system.GetBodyInterfaceNoLock();
+	private static BodyInterface CharacterGetBodyInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? system.GetBodyInterface() : system.BodyInterfaceNoLock;
 
-	private static NarrowPhaseQuery CharacterGetNarrowPhaseQuery(PhysicsSystem system, bool lockBodies) => lockBodies ? system.GetNarrowPhaseQuery() : system.GetNarrowPhaseQueryNoLock();
+	private static NarrowPhaseQuery CharacterGetNarrowPhaseQuery(PhysicsSystem system, bool lockBodies) => lockBodies ? system.GetNarrowPhaseQuery() : system.NarrowPhaseQueryNoLock;
 }

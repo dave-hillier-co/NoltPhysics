@@ -48,7 +48,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// Get the number of object layers
 	/// </summary>
-	public uint GetNumObjectLayers() => _numObjectLayers;
+	public uint NumObjectLayers => _numObjectLayers;
 
 	/// <summary>
 	/// Disable collision between two object layers

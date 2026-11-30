@@ -28,7 +28,7 @@ public struct SoftBodyVertex
 	public void MarkCCDContact(in BodyID bodyID, in Plane contactPlane)
 	{
 		CollisionPlane = contactPlane;
-		CollidingShapeIndex = (int)(bodyID.GetIndexAndSequenceNumber() | BodyID.BroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
+		CollidingShapeIndex = (int)(bodyID.IndexAndSequenceNumber | BodyID.BroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
 		HasContact = true;
 	}
 

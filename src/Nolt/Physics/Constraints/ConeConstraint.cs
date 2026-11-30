@@ -138,9 +138,9 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM)
 	{
-		if (Body1.GetID() == bodyID)
+		if (Body1.ID == bodyID)
 			_localSpacePosition1 -= deltaCOM;
-		else if (Body2.GetID() == bodyID)
+		else if (Body2.ID == bodyID)
 			_localSpacePosition2 -= deltaCOM;
 	}
 
@@ -195,7 +195,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		bool pos = _pointConstraintPart.SolveVelocityConstraint(Body1, Body2);
 
 		bool rot = false;
-		if (_angleConstraintPart.IsActive())
+		if (_angleConstraintPart.IsActive)
 			rot = _angleConstraintPart.SolveVelocityConstraint(Body1, Body2, _worldSpaceRotationAxis, 0, FLT_MAX);
 
 		return pos || rot;
@@ -208,7 +208,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 
 		bool rot = false;
 		CalculateRotationConstraintProperties(Mat44.Rotation(Body1.GetRotation()), Mat44.Rotation(Body2.GetRotation()));
-		if (_angleConstraintPart.IsActive())
+		if (_angleConstraintPart.IsActive)
 			rot = _angleConstraintPart.SolvePositionConstraint(Body1, Body2, _cosTheta - _cosHalfConeAngle, baumgarte);
 
 		return pos || rot;
@@ -301,14 +301,14 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		_cosHalfConeAngle = Cos(halfConeAngle);
 	}
 
-	public float GetCosHalfConeAngle() => _cosHalfConeAngle;
+	public float CosHalfConeAngle => _cosHalfConeAngle;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.TotalLambda;
 
-	public float GetTotalLambdaRotation() => _angleConstraintPart.GetTotalLambda();
+	public float GetTotalLambdaRotation() => _angleConstraintPart.TotalLambda;
 
 	// CONFIGURATION PROPERTIES FOLLOW
 

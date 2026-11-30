@@ -148,17 +148,17 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get center of bounding box
 	/// </summary>
-	public readonly Vec3 GetCenter() => 0.5f * (Min + Max);
+	public readonly Vec3 Center => 0.5f * (Min + Max);
 
 	/// <summary>
 	/// Get extent of bounding box (half of the size)
 	/// </summary>
-	public readonly Vec3 GetExtent() => 0.5f * (Max - Min);
+	public readonly Vec3 Extent => 0.5f * (Max - Min);
 
 	/// <summary>
 	/// Get size of bounding box
 	/// </summary>
-	public readonly Vec3 GetSize() => Max - Min;
+	public readonly Vec3 Size => Max - Min;
 
 	/// <summary>
 	/// Get surface area of bounding box
