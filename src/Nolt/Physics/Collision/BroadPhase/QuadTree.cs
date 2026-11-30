@@ -1673,28 +1673,41 @@ public class QuadTree : IDisposable
 		// Calculate bounding box of box centers
 		Vec3 center_min = Vec3.sReplicate(cLargeFloat);
 		Vec3 center_max = Vec3.sReplicate(-cLargeFloat);
+		// Port: walked with a ref that advances, instead of an index scaled per element
+		ref Vec3 c_ptr = ref node_centers;
 		for (int c = 0, c_end = inNumber; c < c_end; ++c)
 		{
-			Vec3 center = Unsafe.Add(ref node_centers, c);
+			Vec3 center = c_ptr;
 			center_min = Vec3.sMin(center_min, center);
 			center_max = Vec3.sMax(center_max, center);
+			c_ptr = ref Unsafe.Add(ref c_ptr, 1);
 		}
 
 		// Calculate split plane
 		int dimension = (center_max - center_min).GetHighestComponentIndex();
 		float split = 0.5f * (center_min + center_max)[(uint)dimension];
 
+		// Port: the loops below only read one component, so the base is offset by the dimension once (the source's compiler does the same) and walked with refs that move with the indices
+		ref float left = ref Unsafe.Add(ref Unsafe.As<Vec3, float>(ref node_centers), dimension);
+		ref float right = ref Unsafe.Add(ref left, (nint)inNumber * 4 - 4); // Element end - 1
+
 		// Divide bodies
-		int start = 0, end = inNumber;
+		nint start = 0, end = inNumber;
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && Unsafe.Add(ref node_centers, start)[(uint)dimension] < split)
+			while (start < end && left < split)
+			{
 				++start;
+				left = ref Unsafe.Add(ref left, 4);
+			}
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && Unsafe.Add(ref node_centers, end - 1)[(uint)dimension] >= split)
+			while (start < end && right >= split)
+			{
 				--end;
+				right = ref Unsafe.Add(ref right, -4);
+			}
 
 			if (start < end)
 			{
@@ -1706,7 +1719,9 @@ public class QuadTree : IDisposable
 				ref Vec3 center_end = ref Unsafe.Add(ref node_centers, end - 1);
 				(center_start, center_end) = (center_end, center_start);
 				++start;
+				left = ref Unsafe.Add(ref left, 4);
 				--end;
+				right = ref Unsafe.Add(ref right, -4);
 			}
 		}
 		JPH.Assert(start == end);
@@ -1714,7 +1729,7 @@ public class QuadTree : IDisposable
 		if (start > 0 && start < inNumber)
 		{
 			// Success!
-			outMidPoint = start;
+			outMidPoint = (int)start;
 		}
 		else
 		{
