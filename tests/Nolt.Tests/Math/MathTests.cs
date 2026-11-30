@@ -144,7 +144,11 @@ public class MathTests
 		float result = DifferenceOfProducts(a, b, c, d);
 		double expected = (double)a * (double)b - (double)c * (double)d;
 		CHECK(expected == -75.165603637695312);
+#if JPH_USE_FMADD
+		CHECK(result == (float)expected);
+#else
 		CHECK(result == -128.0f); // The products are in the order of 10^9, so the subtraction causes a large loss of precision and we get a very different result. This is expected when fused multiply add instructions are not available.
+#endif
 	}
 
 	[Fact]

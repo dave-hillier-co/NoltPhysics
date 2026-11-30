@@ -31,8 +31,9 @@
    "note": "SIMD is selected at compile time: Directory.Build.props defines it from NoltSimd"
   },
   "JPH_USE_FMADD": {
-   "strategy": "pin",
-   "define": false
+   "strategy": "carry",
+   "symbol": "JPH_USE_FMADD",
+   "note": "Opt-in non-deterministic build: Directory.Build.props defines it from NoltFma=true; never together with JPH_CROSS_PLATFORM_DETERMINISTIC (Core.h). Needs NoltSimd avx2 or avx512 on x64 for the fused vector instructions"
   },
   "JPH_USE_F16C": {
    "strategy": "carry",
@@ -279,8 +280,9 @@
    "define": "64"
   },
   "JPH_CROSS_PLATFORM_DETERMINISTIC": {
-   "strategy": "pin",
-   "define": true
+   "strategy": "carry",
+   "symbol": "JPH_CROSS_PLATFORM_DETERMINISTIC",
+   "note": "Defined by default, matching the C++ reference built with CROSS_PLATFORM_DETERMINISTIC=ON; Directory.Build.props leaves it undefined when NoltFma=true"
   },
   "JPH_USE_RVV": {
    "strategy": "pin",

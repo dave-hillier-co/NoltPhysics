@@ -449,6 +449,11 @@ Storage of the math types is fixed here because every unit must agree on it:
   identifier. Never test `IsSupported` at run time: every branch then stays in the IL, and Native
   AOT costs a method by its whole IL, so helpers with three branches were left as calls in large
   callers.
+- `JPH_CROSS_PLATFORM_DETERMINISTIC` (default) and `JPH_USE_FMADD` are carried symbols, selected by
+  the `NoltFma` property (default false: deterministic; true: `JPH_USE_FMADD`, no deterministic
+  symbol). Both branches of every site in the source are translated as `#if`/`#else`; the
+  deterministic branch is the default. `_mm_fmadd_ps` is `Fma.MultiplyAdd` under `JPH_USE_AVX2`,
+  `vfmaq_f32(add, a, b)` is `AdvSimd.FusedMultiplyAdd(add, a, b)`, `std::fma` is `MathF.FusedMultiplyAdd`.
 - A nested feature test (`JPH_USE_SSE4_1`, `JPH_USE_AVX`) is a nested `#if` on its own symbol with
   the fallback in the `#else`.
 - Intrinsics map by name to `System.Runtime.Intrinsics.X86` and `.Arm`:

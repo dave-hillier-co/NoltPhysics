@@ -101,7 +101,12 @@ public class UnitTestFrameworkTests
 	{
 		string s = GetConfigurationString();
 		CHECK(s.Contains("precision 64-bit"));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		CHECK(s.Contains("(Cross Platform Deterministic)"));
+#else
+		CHECK(!s.Contains("(Cross Platform Deterministic)"));
+		CHECK(s.Contains("FMADD"));
+#endif
 		CHECK(s.Contains("(16-bit ObjectLayer)"));
 	}
 

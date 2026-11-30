@@ -70,7 +70,19 @@ public static partial class JPH
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float DifferenceOfProducts(float inA, float inB, float inC, float inD)
 	{
-		return inA * inB - inC * inD;
+#if JPH_USE_FMADD
+		{
+			// Port: std::fma is MathF.FusedMultiplyAdd
+			float cd = inC * inD;
+			float err = MathF.FusedMultiplyAdd(-inC, inD, cd);
+			float dop = MathF.FusedMultiplyAdd(inA, inB, -cd);
+			return dop + err;
+		}
+#else
+		{
+			return inA * inB - inC * inD;
+		}
+#endif
 	}
 
 	/// <summary>
@@ -153,7 +165,32 @@ public static partial class JPH
 	{
 		JPH.Assert(inB >= FLT_MIN);
 
+#if !JPH_CROSS_PLATFORM_DETERMINISTIC
+#if JPH_USE_SSE
+		{
+			// One Newton-Raphson step: y' = y * (1.5 - 0.5 * x * y^2)
+			Vector128<float> b = Vector128.CreateScalarUnsafe(inB);
+			Vector128<float> rsqrtb = Sse.ReciprocalSqrtScalar(b);
+			rsqrtb = Sse.MultiplyScalar(rsqrtb, Sse.SubtractScalar(Vector128.CreateScalarUnsafe(1.5f), Sse.MultiplyScalar(Sse.MultiplyScalar(Vector128.CreateScalarUnsafe(0.5f), b), Sse.MultiplyScalar(rsqrtb, rsqrtb))));
+			return inA * rsqrtb.ToScalar();
+		}
+#elif JPH_USE_NEON
+		{
+			// vrsqrts_f32 accuracy is less so two Newton-Raphson steps are needed
+			Vector64<float> b = Vector64.Create(inB);
+			Vector64<float> rsqrtb = AdvSimd.ReciprocalSquareRootEstimate(b);
+			rsqrtb = AdvSimd.Multiply(rsqrtb, AdvSimd.ReciprocalSquareRootStep(b, AdvSimd.Multiply(rsqrtb, rsqrtb)));
+			rsqrtb = AdvSimd.Multiply(rsqrtb, AdvSimd.ReciprocalSquareRootStep(b, AdvSimd.Multiply(rsqrtb, rsqrtb)));
+			return inA * rsqrtb.ToScalar();
+		}
+#else
+		{
+			return inA / Sqrt(inB);
+		}
+#endif
+#else
 		return inA / Sqrt(inB);
+#endif // JPH_CROSS_PLATFORM_DETERMINISTIC
 	}
 
 	/// <summary>

@@ -236,10 +236,12 @@ public class DVec3Tests
 		DVec3 neg_zero = -DVec3.sZero();
 		CHECK(neg_zero == DVec3.sZero());
 
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
 		CHECK(BitCast<uint64, double>(neg_zero.GetX()) == 0);
 		CHECK(BitCast<uint64, double>(neg_zero.GetY()) == 0);
 		CHECK(BitCast<uint64, double>(neg_zero.GetZ()) == 0);
+#endif
 
 		CHECK(new DVec3(1, 2, 3) + new Vec3(4, 5, 6) == new DVec3(5, 7, 9));
 		CHECK(new DVec3(1, 2, 3) - new Vec3(6, 5, 4) == new DVec3(-5, -3, -1));

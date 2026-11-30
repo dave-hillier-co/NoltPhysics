@@ -384,7 +384,27 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 sFusedMultiplyAdd(Vec3Arg inMul1, Vec3Arg inMul2, Vec3Arg inAdd)
 	{
-		return inMul1 * inMul2 + inAdd;
+#if JPH_USE_FMADD
+#if JPH_USE_AVX2
+		{
+			return Fma.MultiplyAdd(inMul1.mValue, inMul2.mValue, inAdd.mValue);
+		}
+#elif JPH_USE_NEON
+		{
+			// Port: vfmaq_f32(add, mul1, mul2) is AdvSimd.FusedMultiplyAdd(add, mul1, mul2)
+			return AdvSimd.FusedMultiplyAdd(inAdd.mValue, inMul1.mValue, inMul2.mValue);
+		}
+#else
+		{
+			// Port: the source falls back to a separate multiply and add here (its JPH_USE_FMADD implies the instruction); a build without the vector instruction fuses per component so that JPH_USE_FMADD always means fused
+			return new Vec3(MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(0), inMul2.mValue.GetElement(0), inAdd.mValue.GetElement(0)), MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(1), inMul2.mValue.GetElement(1), inAdd.mValue.GetElement(1)), MathF.FusedMultiplyAdd(inMul1.mValue.GetElement(2), inMul2.mValue.GetElement(2), inAdd.mValue.GetElement(2)));
+		}
+#endif
+#else
+		{
+			return inMul1 * inMul2 + inAdd;
+		}
+#endif
 	}
 
 	/// <summary>
@@ -861,11 +881,27 @@ public struct Vec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0.0f), inLHS.mValue);
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return AdvSimd.Subtract(AdvSimd.DuplicateToVector128(0.0f), inLHS.mValue);
+			}
+#else
+			{
+				return AdvSimd.Negate(inLHS.mValue);
+			}
+#endif
 		}
 #else
 		{
-			return new Vec3(0.0f - inLHS.mValue.GetElement(0), 0.0f - inLHS.mValue.GetElement(1), 0.0f - inLHS.mValue.GetElement(2));
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return new Vec3(0.0f - inLHS.mValue.GetElement(0), 0.0f - inLHS.mValue.GetElement(1), 0.0f - inLHS.mValue.GetElement(2));
+			}
+#else
+			{
+				return new Vec3(-inLHS.mValue.GetElement(0), -inLHS.mValue.GetElement(1), -inLHS.mValue.GetElement(2));
+			}
+#endif
 		}
 #endif
 	}
@@ -1062,7 +1098,18 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 sDifferenceOfProducts(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, Vec3Arg inD)
 	{
-		return inA * inB - inC * inD;
+#if JPH_USE_FMADD
+		{
+			Vec3 cd = inC * inD;
+			Vec3 err = Vec3.sFusedMultiplyAdd(-inC, inD, cd);
+			Vec3 dop = Vec3.sFusedMultiplyAdd(inA, inB, -cd);
+			return dop + err;
+		}
+#else
+		{
+			return inA * inB - inC * inD;
+		}
+#endif
 	}
 
 	/// <summary>
@@ -1305,10 +1352,16 @@ public struct Vec3 : IHashable
 		// Ensure that we handle -0.0f correctly when cross platform deterministic behavior is required.
 #if JPH_USE_SSE4_1
 		{
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 			Vector128<float> val = Sse41.Blend(mValue, Vector128<float>.Zero, 0x8); // [x, y, z, 0]
 			Vector128<float> shuf = Sse3.MoveHighAndDuplicate(val); // [y, y, 0, 0]
 			Vector128<float> sums = Sse.Add(val, shuf); // [x + y, y + y, z + 0, 0]
 			shuf = Sse.MoveHighToLow(shuf, sums); // [z + 0, 0, 0, 0]
+#else
+			Vector128<float> shuf = Sse3.MoveHighAndDuplicate(mValue); // [y, y, w, w]
+			Vector128<float> sums = Sse.Add(mValue, shuf); // [x + y, y + y, z + w, w + w]
+			shuf = Sse.MoveHighToLow(mValue, mValue); // [z, w, z, w]
+#endif
 			sums = Sse.Add(sums, shuf); // Deterministic: [(x + y) + (z + 0), ...], non-deterministic: [(x + y) + z, ...]
 			return sums.ToScalar();
 		}
@@ -1320,7 +1373,15 @@ public struct Vec3 : IHashable
 		}
 #else
 		{
-			return (mValue.GetElement(0) + mValue.GetElement(1)) + (mValue.GetElement(2) + 0.0f);
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
+			{
+				return (mValue.GetElement(0) + mValue.GetElement(1)) + (mValue.GetElement(2) + 0.0f);
+			}
+#else
+			{
+				return mValue.GetElement(0) + mValue.GetElement(1) + mValue.GetElement(2);
+			}
+#endif
 		}
 #endif
 	}
@@ -1392,8 +1453,13 @@ public struct Vec3 : IHashable
 			// select is a bitwise select of the two candidates on the comparison mask (all lanes of the candidates are computed as in the generic path)
 			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
 			float xx = x * x, yy = y * y, zz = z * z;
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 			Vector128<float> perp_x = Vector128.Create(z, 0.0f, 0.0f - x, 0.0f - x);
 			Vector128<float> perp_y = Vector128.Create(0.0f, z, 0.0f - y, 0.0f - y);
+#else
+			Vector128<float> perp_x = Vector128.Create(z, 0.0f, -x, -x);
+			Vector128<float> perp_y = Vector128.Create(0.0f, z, -y, -y);
+#endif
 			Vector128<float> x_gt_y = AdvSimd.CompareGreaterThan(Vector128.Create(xx), Vector128.Create(yy));
 			Vector128<float> result = AdvSimd.BitwiseSelect(x_gt_y, perp_x, perp_y);
 			return new Vec3(result) / JPH.Sqrt(Math.Max(xx, yy) + zz);
@@ -1402,8 +1468,13 @@ public struct Vec3 : IHashable
 		{
 			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
 			float xx = x * x, yy = y * y, zz = z * z;
+#if JPH_CROSS_PLATFORM_DETERMINISTIC
 			Vec3 perp_x = new Vec3(z, 0.0f, 0.0f - x);
 			Vec3 perp_y = new Vec3(0.0f, z, 0.0f - y);
+#else
+			Vec3 perp_x = new Vec3(z, 0.0f, -x);
+			Vec3 perp_y = new Vec3(0.0f, z, -y);
+#endif
 			return (xx > yy ? perp_x : perp_y) / JPH.Sqrt((xx < yy ? yy : xx) + zz);
 		}
 #endif
