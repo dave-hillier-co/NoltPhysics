@@ -54,8 +54,8 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 	/// </summary>
 	public DefaultObjectLayerFilter(ObjectLayerPairFilter objectLayerPairFilter, ObjectLayer layer)
 	{
-		mObjectLayerPairFilter = objectLayerPairFilter;
-		mLayer = layer;
+		_objectLayerPairFilter = objectLayerPairFilter;
+		_layer = layer;
 	}
 
 	/// <summary>
@@ -63,15 +63,15 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 	/// </summary>
 	public DefaultObjectLayerFilter(DefaultObjectLayerFilter rhs)
 	{
-		mObjectLayerPairFilter = rhs.mObjectLayerPairFilter;
-		mLayer = rhs.mLayer;
+		_objectLayerPairFilter = rhs._objectLayerPairFilter;
+		_layer = rhs._layer;
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer layer) => mObjectLayerPairFilter.ShouldCollide(mLayer, layer);
+	public override bool ShouldCollide(ObjectLayer layer) => _objectLayerPairFilter.ShouldCollide(_layer, layer);
 
-	private readonly ObjectLayerPairFilter mObjectLayerPairFilter;
-	private readonly ObjectLayer mLayer;
+	private readonly ObjectLayerPairFilter _objectLayerPairFilter;
+	private readonly ObjectLayer _layer;
 }
 
 /// <summary>
@@ -84,11 +84,11 @@ public class SpecifiedObjectLayerFilter : ObjectLayerFilter
 	/// </summary>
 	public SpecifiedObjectLayerFilter(ObjectLayer layer)
 	{
-		mLayer = layer;
+		_layer = layer;
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer layer) => mLayer == layer;
+	public override bool ShouldCollide(ObjectLayer layer) => _layer == layer;
 
-	private readonly ObjectLayer mLayer;
+	private readonly ObjectLayer _layer;
 }

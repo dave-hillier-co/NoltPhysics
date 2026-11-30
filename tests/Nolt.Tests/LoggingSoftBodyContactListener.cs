@@ -31,13 +31,13 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	}
 
 	// Value to return from the OnSoftBodyContactValidate callback
-	public void SetValidateValueToReturn(SoftBodyValidateResult value) => mValidateValueToReturn = value;
+	public void SetValidateValueToReturn(SoftBodyValidateResult value) => _validateValueToReturn = value;
 
 	public override SoftBodyValidateResult OnSoftBodyContactValidate(Body softBody, Body otherBody, ref SoftBodyContactSettings settings)
 	{
-		using var @lock = mLogMutex.EnterScope();
-		mLog.Add(new LogEntry { mType = EType.Validate, mSoftBodyID = softBody.GetID(), mOtherBodyID = otherBody.GetID() });
-		return mValidateValueToReturn;
+		using var @lock = _logMutex.EnterScope();
+		_log.Add(new LogEntry { mType = EType.Validate, mSoftBodyID = softBody.GetID(), mOtherBodyID = otherBody.GetID() });
+		return _validateValueToReturn;
 	}
 
 	public override void OnSoftBodyContactAdded(Body softBody, in SoftBodyManifold manifold)
@@ -52,23 +52,23 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 		for (uint i = 0; i < manifold.GetNumSensorContacts(); ++i)
 			bodiesInContact.Add(manifold.GetSensorContactBodyID(i));
 
-		using var @lock = mLogMutex.EnterScope();
+		using var @lock = _logMutex.EnterScope();
 		foreach (BodyID entry in bodiesInContact)
-			mLog.Add(new LogEntry { mType = EType.Add, mSoftBodyID = softBody.GetID(), mOtherBodyID = entry });
+			_log.Add(new LogEntry { mType = EType.Add, mSoftBodyID = softBody.GetID(), mOtherBodyID = entry });
 	}
 
-	public void Clear() => mLog.Clear();
+	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)mLog.Count;
+	public size_t GetEntryCount() => (size_t)_log.Count;
 
-	public ref readonly LogEntry GetEntry(size_t idx) => ref CollectionsMarshal.AsSpan(mLog)[(int)idx];
+	public ref readonly LogEntry GetEntry(size_t idx) => ref CollectionsMarshal.AsSpan(_log)[(int)idx];
 
 	// Find the first event of a given type involving the specified soft body and other body
 	public int Find(EType type, in BodyID softBodyID, in BodyID otherBodyID)
 	{
-		for (size_t i = 0; i < (size_t)mLog.Count; ++i)
+		for (size_t i = 0; i < (size_t)_log.Count; ++i)
 		{
-			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(mLog)[(int)i];
+			ref readonly LogEntry e = ref CollectionsMarshal.AsSpan(_log)[(int)i];
 			if (e.mType == type && e.mSoftBodyID == softBodyID && e.mOtherBodyID == otherBodyID)
 				return (int)i;
 		}
@@ -78,7 +78,7 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	// Check if an event of a given type involving the specified soft body and other body exists
 	public bool Contains(EType type, in BodyID softBodyID, in BodyID otherBodyID) => Find(type, softBodyID, otherBodyID) >= 0;
 
-	private readonly Lock mLogMutex = new(); // Callbacks may be made from multiple threads, protect the log
-	private readonly List<LogEntry> mLog = new();
-	private SoftBodyValidateResult mValidateValueToReturn = SoftBodyValidateResult.AcceptContact;
+	private readonly Lock _logMutex = new(); // Callbacks may be made from multiple threads, protect the log
+	private readonly List<LogEntry> _log = new();
+	private SoftBodyValidateResult _validateValueToReturn = SoftBodyValidateResult.AcceptContact;
 }

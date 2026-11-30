@@ -39,7 +39,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// </summary>
 	public BodyID()
 	{
-		mID = cInvalidBodyID;
+		_id = cInvalidBodyID;
 	}
 
 	/// <summary>
@@ -47,7 +47,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// </summary>
 	public BodyID(uint32 id)
 	{
-		mID = id;
+		_id = id;
 		JPH.Assert((id & cBroadPhaseBit) == 0 || id == cInvalidBodyID); // Check bit used by broadphase
 	}
 
@@ -56,14 +56,14 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// </summary>
 	public BodyID(uint32 id, uint8 sequenceNumber)
 	{
-		mID = ((uint32)sequenceNumber << (int)cSequenceNumberShift) | id;
+		_id = ((uint32)sequenceNumber << (int)cSequenceNumberShift) | id;
 		JPH.Assert(id <= cMaxBodyIndex); // Should not overlap with broadphase bit or sequence number
 	}
 
 	/// <summary>
 	/// Get index in body array
 	/// </summary>
-	public readonly uint32 GetIndex() => mID & cMaxBodyIndex;
+	public readonly uint32 GetIndex() => _id & cMaxBodyIndex;
 
 	/// <summary>
 	/// Get sequence number of body.
@@ -71,27 +71,27 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// It is mainly used in multi threaded situations where a body is removed and its body index is immediately reused by a body created from another thread.
 	/// Functions querying the broadphase can (after acquiring a body lock) detect that the body has been removed (we assume that this won't happen more than 128 times in a row).
 	/// </summary>
-	public readonly uint8 GetSequenceNumber() => (uint8)(mID >> (int)cSequenceNumberShift);
+	public readonly uint8 GetSequenceNumber() => (uint8)(_id >> (int)cSequenceNumberShift);
 
 	/// <summary>
 	/// Returns the index and sequence number combined in an uint32
 	/// </summary>
-	public readonly uint32 GetIndexAndSequenceNumber() => mID;
+	public readonly uint32 GetIndexAndSequenceNumber() => _id;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => mID == cInvalidBodyID;
+	public readonly bool IsInvalid() => _id == cInvalidBodyID;
 
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in BodyID lhs, in BodyID rhs) => lhs.mID == rhs.mID;
+	public static bool operator ==(in BodyID lhs, in BodyID rhs) => lhs._id == rhs._id;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in BodyID lhs, in BodyID rhs) => lhs.mID != rhs.mID;
+	public static bool operator !=(in BodyID lhs, in BodyID rhs) => lhs._id != rhs._id;
 
 	/// <summary>
 	/// Equals check for object
@@ -109,14 +109,14 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Smaller than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator <(in BodyID lhs, in BodyID rhs) => lhs.mID < rhs.mID;
+	public static bool operator <(in BodyID lhs, in BodyID rhs) => lhs._id < rhs._id;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator >(in BodyID lhs, in BodyID rhs) => lhs.mID > rhs.mID;
+	public static bool operator >(in BodyID lhs, in BodyID rhs) => lhs._id > rhs._id;
 
-	private readonly uint32 mID;
+	private readonly uint32 _id;
 
 	public readonly uint64 GetHash() => HashCombineArgs(GetIndexAndSequenceNumber());
 }

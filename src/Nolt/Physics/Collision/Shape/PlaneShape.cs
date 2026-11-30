@@ -76,19 +76,19 @@ public sealed class PlaneShape : Shape
 
 	public PlaneShape(in Plane plane, PhysicsMaterial? material = null, float halfExtent = PlaneShapeSettings.cDefaultHalfExtent) : base(EShapeType.Plane, EShapeSubType.Plane)
 	{
-		mPlane = plane;
-		mMaterial = material;
-		mHalfExtent = halfExtent;
+		_plane = plane;
+		_material = material;
+		_halfExtent = halfExtent;
 		CalculateLocalBounds();
 	}
 
 	public PlaneShape(PlaneShapeSettings settings, ref Result<Shape> result) : base(EShapeType.Plane, EShapeSubType.Plane, settings, out result)
 	{
-		mPlane = settings.mPlane;
-		mMaterial = settings.mMaterial;
-		mHalfExtent = settings.mHalfExtent;
+		_plane = settings.mPlane;
+		_material = settings.mMaterial;
+		_halfExtent = settings.mHalfExtent;
 
-		if (!mPlane.GetNormal().IsNormalized())
+		if (!_plane.GetNormal().IsNormalized())
 		{
 			result.SetError("Plane normal needs to be normalized!");
 			return;
@@ -102,18 +102,18 @@ public sealed class PlaneShape : Shape
 	/// <summary>
 	/// Get the plane
 	/// </summary>
-	public ref readonly Plane GetPlane() => ref mPlane;
+	public ref readonly Plane GetPlane() => ref _plane;
 
 	/// <summary>
 	/// Get the half-extent of the bounding box of the plane
 	/// </summary>
-	public float GetHalfExtent() => mHalfExtent;
+	public float GetHalfExtent() => _halfExtent;
 
 	// See Shape::MustBeStatic
 	public override bool MustBeStatic() => true;
 
 	// See Shape::GetLocalBounds
-	public override AABox GetLocalBounds() => mLocalBounds;
+	public override AABox GetLocalBounds() => _localBounds;
 
 	// See Shape::GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive() => 0;
@@ -137,7 +137,7 @@ public sealed class PlaneShape : Shape
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
-		return mPlane.GetNormal();
+		return _plane.GetNormal();
 	}
 
 	// See Shape::GetSupportingFace
@@ -203,7 +203,7 @@ public sealed class PlaneShape : Shape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test starting inside of negative half space
-		float distance = mPlane.SignedDistance(ray.mOrigin);
+		float distance = _plane.SignedDistance(ray.mOrigin);
 		if (distance <= 0.0f)
 		{
 			hit.mFraction = 0.0f;
@@ -212,7 +212,7 @@ public sealed class PlaneShape : Shape
 		}
 
 		// Test ray parallel to plane
-		float dot = ray.mDirection.Dot(mPlane.GetNormal());
+		float dot = ray.mDirection.Dot(_plane.GetNormal());
 		if (dot == 0.0f)
 			return false;
 
@@ -236,7 +236,7 @@ public sealed class PlaneShape : Shape
 			return;
 
 		// Inside solid half space?
-		float distance = mPlane.SignedDistance(ray.mOrigin);
+		float distance = _plane.SignedDistance(ray.mOrigin);
 		if (rayCastSettings.mTreatConvexAsSolid
 			&& distance <= 0.0f // Inside plane
 			&& collector.GetEarlyOutFraction() > 0.0f) // Willing to accept hits at fraction 0
@@ -249,7 +249,7 @@ public sealed class PlaneShape : Shape
 			collector.AddHit(hit);
 		}
 
-		float dot = ray.mDirection.Dot(mPlane.GetNormal());
+		float dot = ray.mDirection.Dot(_plane.GetNormal());
 		if (dot != 0.0f // Parallel ray will not hit plane
 			&& (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces || dot < 0.0f)) // Back face culling
 		{
@@ -275,7 +275,7 @@ public sealed class PlaneShape : Shape
 			return;
 
 		// Check if the point is inside the plane
-		if (mPlane.SignedDistance(point) < 0.0f)
+		if (_plane.SignedDistance(point) < 0.0f)
 			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
@@ -283,7 +283,7 @@ public sealed class PlaneShape : Shape
 	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		// Convert plane to world space
-		Plane plane = mPlane.Scaled(scale).GetTransformed(centerOfMassTransform);
+		Plane plane = _plane.Scaled(scale).GetTransformed(centerOfMassTransform);
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -372,20 +372,20 @@ public sealed class PlaneShape : Shape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mPlane);
-		stream.Write(mHalfExtent);
+		stream.Write(_plane);
+		stream.Write(_halfExtent);
 	}
 
 	public override void SaveMaterialState(PhysicsMaterialList materials)
 	{
 		materials.Clear();
-		materials.Add(mMaterial);
+		materials.Add(_material);
 	}
 
 	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> materials)
 	{
 		JPH.Assert(materials.Length == 1);
-		mMaterial = materials[0];
+		_material = materials[0];
 	}
 
 	// See Shape::GetStats
@@ -397,9 +397,9 @@ public sealed class PlaneShape : Shape
 	/// <summary>
 	/// Material of the shape
 	/// </summary>
-	public void SetMaterial(PhysicsMaterial? material) => mMaterial = material;
+	public void SetMaterial(PhysicsMaterial? material) => _material = material;
 
-	public PhysicsMaterial? GetMaterial() => mMaterial ?? PhysicsMaterialRefC.sDefault;
+	public PhysicsMaterial? GetMaterial() => _material ?? PhysicsMaterialRefC.sDefault;
 
 	// Register shape functions with the registry
 	public static unsafe void sRegister()
@@ -423,8 +423,8 @@ public sealed class PlaneShape : Shape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mPlane);
-		stream.Read(ref mHalfExtent);
+		stream.Read(ref _plane);
+		stream.Read(ref _halfExtent);
 
 		CalculateLocalBounds();
 	}
@@ -435,7 +435,7 @@ public sealed class PlaneShape : Shape
 		[System.Runtime.CompilerServices.InlineArray(4)]
 		public struct mVertices_Array
 		{
-			private Float3 mElement0;
+			private Float3 _element0;
 		}
 
 		public mVertices_Array mVertices;
@@ -450,16 +450,16 @@ public sealed class PlaneShape : Shape
 	private void GetVertices(Span<Vec3> vertices)
 	{
 		// Create orthogonal basis
-		Vec3 normal = mPlane.GetNormal();
+		Vec3 normal = _plane.GetNormal();
 		Vec3 perp1, perp2;
 		sPlaneGetOrthogonalBasis(normal, out perp1, out perp2);
 
 		// Scale basis
-		perp1 *= mHalfExtent;
-		perp2 *= mHalfExtent;
+		perp1 *= _halfExtent;
+		perp2 *= _halfExtent;
 
 		// Calculate corners
-		Vec3 point = -normal * mPlane.GetConstant();
+		Vec3 point = -normal * _plane.GetConstant();
 		vertices[0] = point + perp1 + perp2;
 		vertices[1] = point + perp1 - perp2;
 		vertices[2] = point - perp1 - perp2;
@@ -474,12 +474,12 @@ public sealed class PlaneShape : Shape
 		GetVertices(vertices);
 
 		// Encapsulate the vertices and a point mHalfExtent behind the plane
-		mLocalBounds = new AABox();
-		Vec3 normal = mPlane.GetNormal();
+		_localBounds = new AABox();
+		Vec3 normal = _plane.GetNormal();
 		foreach (Vec3 v in vertices)
 		{
-			mLocalBounds.Encapsulate(v);
-			mLocalBounds.Encapsulate(v - mHalfExtent * normal);
+			_localBounds.Encapsulate(v);
+			_localBounds.Encapsulate(v - _halfExtent * normal);
 		}
 	}
 
@@ -493,7 +493,7 @@ public sealed class PlaneShape : Shape
 		PlaneShape shape2 = JPH.sStaticCast<PlaneShape>(inShape2);
 
 		// Transform the plane to the space of the convex shape
-		Plane scaledPlane = shape2.mPlane.Scaled(scale2);
+		Plane scaledPlane = shape2._plane.Scaled(scale2);
 		Plane plane = scaledPlane.GetTransformed(centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2);
 		Vec3 normal = plane.GetNormal();
 
@@ -542,7 +542,7 @@ public sealed class PlaneShape : Shape
 		PlaneShape planeShape = JPH.sStaticCast<PlaneShape>(shape);
 
 		// Shape cast is provided relative to COM of inShape, so all we need to do is transform our plane with inScale
-		Plane plane = planeShape.mPlane.Scaled(scale);
+		Plane plane = planeShape._plane.Scaled(scale);
 		Vec3 normal = plane.GetNormal();
 
 		// Get support function
@@ -622,10 +622,10 @@ public sealed class PlaneShape : Shape
 		collector.AddHit(result);
 	}
 
-	private Plane mPlane;
-	private PhysicsMaterial? mMaterial;
-	private float mHalfExtent;
-	private AABox mLocalBounds = new();
+	private Plane _plane;
+	private PhysicsMaterial? _material;
+	private float _halfExtent;
+	private AABox _localBounds = new();
 
 	// Static helper functions private to this file
 	private static void sPlaneGetOrthogonalBasis(Vec3Arg normal, out Vec3 perp1, out Vec3 perp2)

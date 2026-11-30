@@ -43,18 +43,18 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
 		// Destroy any bodies that are still alive
-		foreach (Body b in mBodies)
+		foreach (Body b in _bodies)
 			if (sIsValidBodyPointer(b))
 				sDeleteBody(b);
 
-		foreach (BodyID[] activeBodies in mActiveBodies)
+		foreach (BodyID[] activeBodies in _activeBodies)
 		{
 			// delete [] active_bodies;
 		}
@@ -65,7 +65,7 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void Init(uint maxBodies, uint numBodyMutexes, BroadPhaseLayerInterface layerInterface)
 	{
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
@@ -75,24 +75,24 @@ public class BodyManager : IDisposable
 		uint num_body_mutexes = Clamp<uint>(GetNextPowerOf2(numBodyMutexes == 0 ? 2 * (uint)Environment.ProcessorCount : numBodyMutexes), 1, sizeof(uint64) * 8);
 
 		// Allocate the body mutexes
-		mBodyMutexes.Init(num_body_mutexes);
+		_bodyMutexes.Init(num_body_mutexes);
 
 		// Allocate space for bodies
-		mBodies.EnsureCapacity((int)maxBodies);
-		mBodiesCapacity = (int)maxBodies;
+		_bodies.EnsureCapacity((int)maxBodies);
+		_bodiesCapacity = (int)maxBodies;
 
 		// Allocate space for active bodies
-		foreach (ref BodyID[] activeBodies in mActiveBodies.AsSpan())
+		foreach (ref BodyID[] activeBodies in _activeBodies.AsSpan())
 		{
 			JPH.Assert(activeBodies == null);
 			activeBodies = new BodyID[maxBodies];
 		}
 
 		// Allocate space for sequence numbers
-		mBodySequenceNumbers.Resize((int)maxBodies, (uint8)0);
+		_bodySequenceNumbers.Resize((int)maxBodies, (uint8)0);
 
 		// Keep layer interface
-		mBroadPhaseLayerInterface = layerInterface;
+		_broadPhaseLayerInterface = layerInterface;
 	}
 
 	/// <summary>
@@ -100,19 +100,19 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public uint GetNumBodies()
 	{
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
-		return mNumBodies;
+		return _numBodies;
 	}
 
 	/// <summary>
 	/// Gets the max bodies that we can support
 	/// </summary>
-	public uint GetMaxBodies() => (uint)mBodiesCapacity;
+	public uint GetMaxBodies() => (uint)_bodiesCapacity;
 
 	/// <summary>
 	/// Helper struct that counts the number of bodies of each type
@@ -150,17 +150,17 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public BodyStats GetBodyStats()
 	{
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
 		BodyStats stats = new();
-		stats.mNumBodies = mNumBodies;
-		stats.mMaxBodies = (uint)mBodiesCapacity;
+		stats.mNumBodies = _numBodies;
+		stats.mMaxBodies = (uint)_bodiesCapacity;
 
-		foreach (Body body in mBodies)
+		foreach (Body body in _bodies)
 			if (sIsValidBodyPointer(body))
 			{
 				if (body.IsSoftBody())
@@ -206,14 +206,14 @@ public class BodyManager : IDisposable
 		{
 			BodyWithMotionProperties bmp = new();
 			body = bmp;
-			body.mMotionProperties = bmp.mMotionProperties;
+			body._motionProperties = bmp.mMotionProperties;
 		}
 		else
 		{
 			body = new Body();
 		}
-		body.mBodyType = EBodyType.RigidBody;
-		body.ApplyBodyCreationSettings(bodyCreationSettings, mBroadPhaseLayerInterface!);
+		body._bodyType = EBodyType.RigidBody;
+		body.ApplyBodyCreationSettings(bodyCreationSettings, _broadPhaseLayerInterface!);
 
 		return body;
 	}
@@ -228,11 +228,11 @@ public class BodyManager : IDisposable
 		SoftBodyMotionProperties mp = bmp.mMotionProperties;
 		SoftBodyShape shape = bmp.mShape;
 		Body body = bmp;
-		shape.mSoftBodyMotionProperties = mp;
-		body.mBodyType = EBodyType.SoftBody;
-		body.mMotionProperties = mp;
-		body.mShape = shape;
-		body.ApplySoftBodyCreationSettings(softBodyCreationSettings, mBroadPhaseLayerInterface!);
+		shape._softBodyMotionProperties = mp;
+		body._bodyType = EBodyType.SoftBody;
+		body._motionProperties = mp;
+		body._shape = shape;
+		body.ApplySoftBodyCreationSettings(softBodyCreationSettings, _broadPhaseLayerInterface!);
 
 		return body;
 	}
@@ -259,29 +259,29 @@ public class BodyManager : IDisposable
 		// Determine next free index
 		uint32 idx;
 		{
-			using var @lock = new UniqueLock<Lock>(mBodiesMutex
+			using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 				, this, EPhysicsLockTypes.BodiesList
 #endif
 				);
 
-			if (mBodyIDFreeListStart != cBodyIDFreeListEnd)
+			if (_bodyIDFreeListStart != cBodyIDFreeListEnd)
 			{
 				// Pop an item from the freelist
-				JPH.Assert((mBodyIDFreeListStart & cIsFreedBody) != 0);
-				idx = (uint32)(mBodyIDFreeListStart >> (int)cFreedBodyIndexShift);
-				JPH.Assert(!sIsValidBodyPointer(mBodies[(int)idx]));
-				mBodyIDFreeListStart = mBodyFreeListNext[(int)idx];
-				mBodies[(int)idx] = body;
+				JPH.Assert((_bodyIDFreeListStart & cIsFreedBody) != 0);
+				idx = (uint32)(_bodyIDFreeListStart >> (int)cFreedBodyIndexShift);
+				JPH.Assert(!sIsValidBodyPointer(_bodies[(int)idx]));
+				_bodyIDFreeListStart = _bodyFreeListNext[(int)idx];
+				_bodies[(int)idx] = body;
 			}
 			else
 			{
-				if (mBodies.Count < mBodiesCapacity)
+				if (_bodies.Count < _bodiesCapacity)
 				{
 					// Allocate a new entry, note that the array should not actually resize since we've reserved it at init time
-					idx = (uint32)mBodies.Count;
-					mBodies.Add(body);
-					mBodyFreeListNext.Add(0);
+					idx = (uint32)_bodies.Count;
+					_bodies.Add(body);
+					_bodyFreeListNext.Add(0);
 				}
 				else
 				{
@@ -291,12 +291,12 @@ public class BodyManager : IDisposable
 			}
 
 			// Update cached number of bodies
-			mNumBodies++;
+			_numBodies++;
 		}
 
 		// Get next sequence number and assign the ID
 		uint8 seqNo = GetNextSequenceNumber((int)idx);
-		body.mID = new BodyID(idx, seqNo);
+		body._id = new BodyID(idx, seqNo);
 		return true;
 	}
 
@@ -310,7 +310,7 @@ public class BodyManager : IDisposable
 			return false;
 
 		{
-			using var @lock = new UniqueLock<Lock>(mBodiesMutex
+			using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 				, this, EPhysicsLockTypes.BodiesList
 #endif
@@ -318,21 +318,21 @@ public class BodyManager : IDisposable
 
 			// Check if index is beyond the max body ID
 			uint32 idx = bodyID.GetIndex();
-			if (idx >= mBodiesCapacity)
+			if (idx >= _bodiesCapacity)
 				return false; // Return error
 
-			if (idx < mBodies.Count)
+			if (idx < _bodies.Count)
 			{
 				// Body array entry has already been allocated, check if there's a free body here
-				if (sIsValidBodyPointer(mBodies[(int)idx]))
+				if (sIsValidBodyPointer(_bodies[(int)idx]))
 					return false; // Return error
 
 				// Remove the entry from the freelist
-				nuint idxStart = mBodyIDFreeListStart >> (int)cFreedBodyIndexShift;
+				nuint idxStart = _bodyIDFreeListStart >> (int)cFreedBodyIndexShift;
 				if (idx == idxStart)
 				{
 					// First entry, easy to remove, the start of the list is our next
-					mBodyIDFreeListStart = mBodyFreeListNext[(int)idx];
+					_bodyIDFreeListStart = _bodyFreeListNext[(int)idx];
 				}
 				else
 				{
@@ -341,10 +341,10 @@ public class BodyManager : IDisposable
 					nuint cur, next;
 					for (cur = idxStart; cur != cBodyIDFreeListEnd >> (int)cFreedBodyIndexShift; cur = next)
 					{
-						next = mBodyFreeListNext[(int)cur] >> (int)cFreedBodyIndexShift;
+						next = _bodyFreeListNext[(int)cur] >> (int)cFreedBodyIndexShift;
 						if (next == idx)
 						{
-							mBodyFreeListNext[(int)cur] = mBodyFreeListNext[(int)idx];
+							_bodyFreeListNext[(int)cur] = _bodyFreeListNext[(int)idx];
 							break;
 						}
 					}
@@ -352,34 +352,34 @@ public class BodyManager : IDisposable
 				}
 
 				// Put the body in the slot
-				mBodies[(int)idx] = body;
+				_bodies[(int)idx] = body;
 			}
 			else
 			{
 				// Ensure that all body IDs up to this body ID have been allocated and added to the free list
-				while (idx > mBodies.Count)
+				while (idx > _bodies.Count)
 				{
 					// Push the id onto the freelist
-					mBodies.Add(null!);
-					mBodyFreeListNext.Add(mBodyIDFreeListStart);
-					mBodyIDFreeListStart = ((nuint)(mBodies.Count - 1) << (int)cFreedBodyIndexShift) | cIsFreedBody;
+					_bodies.Add(null!);
+					_bodyFreeListNext.Add(_bodyIDFreeListStart);
+					_bodyIDFreeListStart = ((nuint)(_bodies.Count - 1) << (int)cFreedBodyIndexShift) | cIsFreedBody;
 				}
 
 				// Add the element to the list
-				mBodies.Add(body);
-				mBodyFreeListNext.Add(0);
+				_bodies.Add(body);
+				_bodyFreeListNext.Add(0);
 			}
 
 			// Update cached number of bodies
-			mNumBodies++;
+			_numBodies++;
 
 			// A custom ID establishes the current sequence number for this slot.
 			// Keep normal allocation from immediately reissuing the same ID after this body is destroyed.
-			mBodySequenceNumbers[(int)idx] = bodyID.GetSequenceNumber();
+			_bodySequenceNumbers[(int)idx] = bodyID.GetSequenceNumber();
 		}
 
 		// Assign the ID
-		body.mID = bodyID;
+		body._id = bodyID;
 		return true;
 	}
 
@@ -392,15 +392,15 @@ public class BodyManager : IDisposable
 		if (bodyIDs.Length <= 0)
 			return;
 
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
 		// Update cached number of bodies
-		JPH.Assert(mNumBodies >= (uint)bodyIDs.Length);
-		mNumBodies -= (uint)bodyIDs.Length;
+		JPH.Assert(_numBodies >= (uint)bodyIDs.Length);
+		_numBodies -= (uint)bodyIDs.Length;
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
 		{
@@ -408,7 +408,7 @@ public class BodyManager : IDisposable
 			Body body = RemoveBodyInternal(bodyIDs[b]);
 
 			// Clear the ID
-			body.mID = new BodyID();
+			body._id = new BodyID();
 
 			// Return the body to the caller
 			if (!bodies.IsEmpty)
@@ -432,15 +432,15 @@ public class BodyManager : IDisposable
 		if (bodyIDs.Length <= 0)
 			return;
 
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
 			);
 
 		// Update cached number of bodies
-		JPH.Assert(mNumBodies >= (uint)bodyIDs.Length);
-		mNumBodies -= (uint)bodyIDs.Length;
+		JPH.Assert(_numBodies >= (uint)bodyIDs.Length);
+		_numBodies -= (uint)bodyIDs.Length;
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
 		{
@@ -466,21 +466,21 @@ public class BodyManager : IDisposable
 		if (bodyIDs.Length <= 0)
 			return;
 
-		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(!mActiveBodiesLocked || sOverrideAllowActivation);
+		JPH.Assert(!_activeBodiesLocked || sOverrideAllowActivation);
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
 			if (!bodyIDs[b].IsInvalid())
 			{
 				BodyID bodyId = bodyIDs[b];
-				Body body = mBodies[(int)bodyId.GetIndex()];
+				Body body = _bodies[(int)bodyId.GetIndex()];
 
 				JPH.Assert(body.GetID() == bodyId);
 				JPH.Assert(body.IsInBroadPhase(), "Use BodyInterface::AddBody to add the body first!");
@@ -491,12 +491,12 @@ public class BodyManager : IDisposable
 					body.ResetSleepTimer();
 
 					// Check if we're sleeping
-					if (body.mMotionProperties.GetIndexInActiveBodiesInternal() == Body.cInactiveIndex)
+					if (body._motionProperties.GetIndexInActiveBodiesInternal() == Body.cInactiveIndex)
 					{
 						AddBodyToActiveBodies(body);
 
 						// Call activation listener
-						mActivationListener?.OnBodyActivated(bodyId, body.GetUserData());
+						_activationListener?.OnBodyActivated(bodyId, body.GetUserData());
 					}
 				}
 			}
@@ -512,21 +512,21 @@ public class BodyManager : IDisposable
 		if (bodyIDs.Length <= 0)
 			return;
 
-		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
 #if JPH_ENABLE_ASSERTS
-		JPH.Assert(!mActiveBodiesLocked || sOverrideAllowDeactivation);
+		JPH.Assert(!_activeBodiesLocked || sOverrideAllowDeactivation);
 #endif
 
 		for (int b = 0, bEnd = bodyIDs.Length; b < bEnd; b++)
 			if (!bodyIDs[b].IsInvalid())
 			{
 				BodyID bodyId = bodyIDs[b];
-				Body body = mBodies[(int)bodyId.GetIndex()];
+				Body body = _bodies[(int)bodyId.GetIndex()];
 
 				JPH.Assert(body.GetID() == bodyId);
 				JPH.Assert(body.IsInBroadPhase(), "Use BodyInterface::AddBody to add the body first!");
@@ -537,15 +537,15 @@ public class BodyManager : IDisposable
 					RemoveBodyFromActiveBodies(body);
 
 					// Mark this body as no longer active
-					body.mMotionProperties.mIslandIndex = Body.cInactiveIndex;
+					body._motionProperties._islandIndex = Body.cInactiveIndex;
 
 
 					// Reset velocity
-					body.mMotionProperties.mLinearVelocity = Vec3.sZero();
-					body.mMotionProperties.mAngularVelocity = Vec3.sZero();
+					body._motionProperties._linearVelocity = Vec3.sZero();
+					body._motionProperties._angularVelocity = Vec3.sZero();
 
 					// Call activation listener
-					mActivationListener?.OnBodyDeactivated(bodyId, body.GetUserData());
+					_activationListener?.OnBodyDeactivated(bodyId, body.GetUserData());
 				}
 			}
 	}
@@ -558,24 +558,24 @@ public class BodyManager : IDisposable
 		MotionProperties? mp = body.GetMotionPropertiesUnchecked();
 		if (mp != null && mp.GetMotionQuality() != motionQuality)
 		{
-			using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 				, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 				);
 
 #if JPH_ENABLE_ASSERTS
-			JPH.Assert(!mActiveBodiesLocked);
+			JPH.Assert(!_activeBodiesLocked);
 #endif
 
 			bool isActive = body.IsActive();
 			if (isActive && mp.GetMotionQuality() == EMotionQuality.LinearCast)
-				--mNumActiveCCDBodies;
+				--_numActiveCCDBodies;
 
-			mp.mMotionQuality = motionQuality;
+			mp._motionQuality = motionQuality;
 
 			if (isActive && mp.GetMotionQuality() == EMotionQuality.LinearCast)
-				++mNumActiveCCDBodies;
+				++_numActiveCCDBodies;
 		}
 	}
 
@@ -584,45 +584,45 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void GetActiveBodies(EBodyType type, ref BodyIDVector bodyIDs)
 	{
-		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
-		BodyID[] activeBodies = mActiveBodies[(int)type];
-		bodyIDs.Assign(activeBodies.AsSpan(0, (int)Volatile.Read(ref mNumActiveBodies[(int)type])));
+		BodyID[] activeBodies = _activeBodies[(int)type];
+		bodyIDs.Assign(activeBodies.AsSpan(0, (int)Volatile.Read(ref _numActiveBodies[(int)type])));
 	}
 
 	/// <summary>
 	/// Get the list of active bodies. Note: Not thread safe. The active bodies list can change at any moment.
 	/// </summary>
-	public BodyID[] GetActiveBodiesUnsafe(EBodyType type) => mActiveBodies[(int)type];
+	public BodyID[] GetActiveBodiesUnsafe(EBodyType type) => _activeBodies[(int)type];
 
 	/// <summary>
 	/// Get the number of active bodies.
 	/// </summary>
-	public uint32 GetNumActiveBodies(EBodyType type) => Volatile.Read(ref mNumActiveBodies[(int)type]);
+	public uint32 GetNumActiveBodies(EBodyType type) => Volatile.Read(ref _numActiveBodies[(int)type]);
 
 	/// <summary>
 	/// Get the number of active bodies that are using continuous collision detection
 	/// </summary>
-	public uint32 GetNumActiveCCDBodies() => mNumActiveCCDBodies;
+	public uint32 GetNumActiveCCDBodies() => _numActiveCCDBodies;
 
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
 	/// </summary>
 	public void SetBodyActivationListener(BodyActivationListener? listener)
 	{
-		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
-		mActivationListener = listener;
+		_activationListener = listener;
 	}
-	public BodyActivationListener? GetBodyActivationListener() => mActivationListener;
+	public BodyActivationListener? GetBodyActivationListener() => _activationListener;
 
 	/// <summary>
 	/// Check if this is a valid body pointer. When a body is freed the memory that the pointer occupies is reused to store a freelist.
@@ -637,14 +637,14 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
 	/// </summary>
-	public BodyVector GetBodies() => mBodies;
+	public BodyVector GetBodies() => _bodies;
 
 	/// <summary>
 	/// Get all body IDs under the protection of a lock
 	/// </summary>
 	public void GetBodyIDs(ref BodyIDVector bodies)
 	{
-		using var @lock = new UniqueLock<Lock>(mBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
@@ -652,15 +652,15 @@ public class BodyManager : IDisposable
 
 		// Reserve space for all bodies
 		bodies.Clear();
-		bodies.EnsureCapacity((int)mNumBodies);
+		bodies.EnsureCapacity((int)_numBodies);
 
 		// Iterate the list and find the bodies that are not null
-		foreach (Body b in mBodies)
+		foreach (Body b in _bodies)
 			if (sIsValidBodyPointer(b))
 				bodies.Add(b.GetID());
 
 		// Validate that our reservation was correct
-		JPH.Assert(bodies.Count == mNumBodies);
+		JPH.Assert(bodies.Count == _numBodies);
 	}
 
 	/// <summary>
@@ -671,7 +671,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access a body (not protected by lock)
 	/// </summary>
-	public Body GetBody(in BodyID id) => mBodies[(int)id.GetIndex()];
+	public Body GetBody(in BodyID id) => _bodies[(int)id.GetIndex()];
 
 	/// <summary>
 	/// Access a body, will return a nullptr if the body ID is no longer valid (not protected by lock)
@@ -695,10 +695,10 @@ public class BodyManager : IDisposable
 	public Body? TryGetBody(in BodyID id)
 	{
 		uint32 idx = id.GetIndex();
-		if (idx >= mBodies.Count)
+		if (idx >= _bodies.Count)
 			return null;
 
-		Body body = mBodies[(int)idx];
+		Body body = _bodies[(int)idx];
 		if (sIsValidBodyPointer(body) && body.GetID() == id)
 			return body;
 
@@ -708,19 +708,19 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Access the mutex for a single body
 	/// </summary>
-	public SharedMutex GetMutexForBody(in BodyID id) => mBodyMutexes.GetMutexByObjectIndex(id.GetIndex());
+	public SharedMutex GetMutexForBody(in BodyID id) => _bodyMutexes.GetMutexByObjectIndex(id.GetIndex());
 
 	// Bodies are protected using an array of mutexes (so a fixed number, not 1 per body). Each bit in this mask indicates a locked mutex.
 	// using MutexMask = uint64;
 
 	// @name Batch body mutex access (do not use directly)
 	// @{
-	public uint64 GetAllBodiesMutexMask() => mBodyMutexes.GetNumMutexes() == sizeof(uint64) * 8 ? ~(uint64)0 : ((uint64)1 << (int)mBodyMutexes.GetNumMutexes()) - 1;
+	public uint64 GetAllBodiesMutexMask() => _bodyMutexes.GetNumMutexes() == sizeof(uint64) * 8 ? ~(uint64)0 : ((uint64)1 << (int)_bodyMutexes.GetNumMutexes()) - 1;
 	public uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies)
 	{
-		JPH.Assert(sizeof(uint64) * 8 >= mBodyMutexes.GetNumMutexes(), "MutexMask must have enough bits");
+		JPH.Assert(sizeof(uint64) * 8 >= _bodyMutexes.GetNumMutexes(), "MutexMask must have enough bits");
 
-		if (bodies.Length >= (int)mBodyMutexes.GetNumMutexes())
+		if (bodies.Length >= (int)_bodyMutexes.GetNumMutexes())
 		{
 			// Just lock everything if there are too many bodies
 			return GetAllBodiesMutexMask();
@@ -731,7 +731,7 @@ public class BodyManager : IDisposable
 			for (int b = 0, bEnd = bodies.Length; b < bEnd; ++b)
 				if (!bodies[b].IsInvalid())
 				{
-					uint32 index = mBodyMutexes.GetMutexIndex(bodies[b].GetIndex());
+					uint32 index = _bodyMutexes.GetMutexIndex(bodies[b].GetIndex());
 					mask |= ((uint64)1 << (int)index);
 				}
 			return mask;
@@ -746,7 +746,7 @@ public class BodyManager : IDisposable
 		int index = 0;
 		for (uint64 mask = mutexMask; mask != 0; mask >>= 1, index++)
 			if ((mask & 1) != 0)
-				mBodyMutexes.GetMutexByIndex((uint32)index).EnterReadLock();
+				_bodyMutexes.GetMutexByIndex((uint32)index).EnterReadLock();
 	}
 	public void UnlockRead(uint64 mutexMask)
 	{
@@ -757,7 +757,7 @@ public class BodyManager : IDisposable
 		int index = 0;
 		for (uint64 mask = mutexMask; mask != 0; mask >>= 1, index++)
 			if ((mask & 1) != 0)
-				mBodyMutexes.GetMutexByIndex((uint32)index).ExitReadLock();
+				_bodyMutexes.GetMutexByIndex((uint32)index).ExitReadLock();
 	}
 	public void LockWrite(uint64 mutexMask)
 	{
@@ -768,7 +768,7 @@ public class BodyManager : IDisposable
 		int index = 0;
 		for (uint64 mask = mutexMask; mask != 0; mask >>= 1, index++)
 			if ((mask & 1) != 0)
-				mBodyMutexes.GetMutexByIndex((uint32)index).EnterWriteLock();
+				_bodyMutexes.GetMutexByIndex((uint32)index).EnterWriteLock();
 	}
 	public void UnlockWrite(uint64 mutexMask)
 	{
@@ -779,7 +779,7 @@ public class BodyManager : IDisposable
 		int index = 0;
 		for (uint64 mask = mutexMask; mask != 0; mask >>= 1, index++)
 			if ((mask & 1) != 0)
-				mBodyMutexes.GetMutexByIndex((uint32)index).ExitWriteLock();
+				_bodyMutexes.GetMutexByIndex((uint32)index).ExitWriteLock();
 	}
 	// @}
 
@@ -791,9 +791,9 @@ public class BodyManager : IDisposable
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sCheckLock(this, EPhysicsLockTypes.PerBody);
 #endif
-		mBodyMutexes.LockAll();
+		_bodyMutexes.LockAll();
 
-		PhysicsLock.sLock(mBodiesMutex
+		PhysicsLock.sLock(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
@@ -805,7 +805,7 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void UnlockAllBodies()
 	{
-		PhysicsLock.sUnlock(mBodiesMutex
+		PhysicsLock.sUnlock(_bodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.BodiesList
 #endif
@@ -814,7 +814,7 @@ public class BodyManager : IDisposable
 #if JPH_ENABLE_ASSERTS
 		PhysicsLock.sCheckUnlock(this, EPhysicsLockTypes.PerBody);
 #endif
-		mBodyMutexes.UnlockAll();
+		_bodyMutexes.UnlockAll();
 	}
 
 	/// <summary>
@@ -825,8 +825,8 @@ public class BodyManager : IDisposable
 		// If this is the first time we flip the collision cache invalid flag, we need to add it to an internal list to ensure we reset the flag at the end of the physics update
 		if (body.InvalidateContactCacheInternal())
 		{
-			using var @lock = mBodiesCacheInvalidMutex.EnterScope();
-			mBodiesCacheInvalid.Add(body.GetID());
+			using var @lock = _bodiesCacheInvalidMutex.EnterScope();
+			_bodiesCacheInvalid.Add(body.GetID());
 		}
 	}
 
@@ -835,21 +835,21 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void ValidateContactCacheForAllBodies()
 	{
-		using var @lock = mBodiesCacheInvalidMutex.EnterScope();
+		using var @lock = _bodiesCacheInvalidMutex.EnterScope();
 
-		foreach (BodyID b in mBodiesCacheInvalid)
+		foreach (BodyID b in _bodiesCacheInvalid)
 		{
 			// The body may have been removed between the call to InvalidateContactCacheForBody and this call, so check if it still exists
 			Body? body = TryGetBody(b);
 			body?.ValidateContactCacheInternal();
 		}
-		mBodiesCacheInvalid.Clear();
+		_bodiesCacheInvalid.Clear();
 	}
 
 	/// <summary>
 	/// Return the BroadPhaseLayerInterface that this class has been initialized with
 	/// </summary>
-	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() => mBroadPhaseLayerInterface!;
+	public BroadPhaseLayerInterface GetBroadPhaseLayerInterface() => _broadPhaseLayerInterface!;
 
 	/// <summary>
 	/// Saving state for replay
@@ -861,8 +861,8 @@ public class BodyManager : IDisposable
 
 			// Determine which bodies to save
 			List<Body> bodies = new();
-			bodies.EnsureCapacity((int)mNumBodies);
-			foreach (Body b in mBodies)
+			bodies.EnsureCapacity((int)_numBodies);
+			foreach (Body b in _bodies)
 				if (sIsValidBodyPointer(b) && b.IsInBroadPhase() && (filter == null || filter.ShouldSaveBody(b)))
 					bodies.Add(b);
 
@@ -894,7 +894,7 @@ public class BodyManager : IDisposable
 			{
 				// Read state of bodies, note this reads it in a way to be consistent with validation
 				uint32 oldNumBodies = 0;
-				foreach (Body b in mBodies)
+				foreach (Body b in _bodies)
 					if (sIsValidBodyPointer(b) && b.IsInBroadPhase())
 						++oldNumBodies;
 				uint32 numBodies = oldNumBodies; // Initialize to current value for validation
@@ -906,7 +906,7 @@ public class BodyManager : IDisposable
 					return false;
 				}
 
-				foreach (Body b in mBodies)
+				foreach (Body b in _bodies)
 					if (sIsValidBodyPointer(b) && b.IsInBroadPhase())
 					{
 						BodyID bodyId = b.GetID(); // Initialize to current value for validation
@@ -964,7 +964,7 @@ public class BodyManager : IDisposable
 		}
 
 		{
-			using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 				, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
@@ -1008,14 +1008,14 @@ public class BodyManager : IDisposable
 
 		if (isActive != body.IsActive())
 		{
-			using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+			using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 				, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 				);
 
 #if JPH_ENABLE_ASSERTS
-			JPH.Assert(!mActiveBodiesLocked || sOverrideAllowActivation);
+			JPH.Assert(!_activeBodiesLocked || sOverrideAllowActivation);
 #endif
 
 			if (isActive)
@@ -1116,10 +1116,10 @@ public class BodyManager : IDisposable
 	{
 		LockAllBodies();
 
-		foreach (Body body in mBodies)
+		foreach (Body body in _bodies)
 			if (sIsValidBodyPointer(body) && body.IsInBroadPhase() && (bodyFilter == null || bodyFilter.ShouldDraw(body)))
 			{
-				JPH.Assert(mBodies[(int)body.GetID().GetIndex()] == body);
+				JPH.Assert(_bodies[(int)body.GetID().GetIndex()] == body);
 
 				bool isSensor = body.IsSensor();
 
@@ -1132,7 +1132,7 @@ public class BodyManager : IDisposable
 					{
 					case EShapeColor.InstanceColor:
 						// Each instance has own color
-						color = Color.sGetDistinctColor((int)body.mID.GetIndex());
+						color = Color.sGetDistinctColor((int)body._id.GetIndex());
 						break;
 
 					case EShapeColor.ShapeTypeColor:
@@ -1141,7 +1141,7 @@ public class BodyManager : IDisposable
 
 					case EShapeColor.MotionTypeColor:
 						// Determine color based on motion type
-						switch (body.mMotionType)
+						switch (body._motionType)
 						{
 						case EMotionType.Static:
 							color = Color.sGrey;
@@ -1152,7 +1152,7 @@ public class BodyManager : IDisposable
 							break;
 
 						case EMotionType.Dynamic:
-							color = Color.sGetDistinctColor((int)body.mID.GetIndex());
+							color = Color.sGetDistinctColor((int)body._id.GetIndex());
 							break;
 
 						default:
@@ -1164,7 +1164,7 @@ public class BodyManager : IDisposable
 
 					case EShapeColor.SleepColor:
 						// Determine color based on motion type
-						switch (body.mMotionType)
+						switch (body._motionType)
 						{
 						case EMotionType.Static:
 							color = Color.sGrey;
@@ -1187,7 +1187,7 @@ public class BodyManager : IDisposable
 
 					case EShapeColor.IslandColor:
 						// Determine color based on motion type
-						switch (body.mMotionType)
+						switch (body._motionType)
 						{
 						case EMotionType.Static:
 							color = Color.sGrey;
@@ -1220,19 +1220,19 @@ public class BodyManager : IDisposable
 
 				// Draw the results of GetSupportFunction
 				if (drawSettings.mDrawGetSupportFunction)
-					body.mShape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawSupportDirection);
+					body._shape.DrawGetSupportFunction(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawSupportDirection);
 
 				// Draw the results of GetSupportingFace
 				if (drawSettings.mDrawGetSupportingFace)
-					body.mShape.DrawGetSupportingFace(renderer, body.GetCenterOfMassTransform(), Vec3.sOne());
+					body._shape.DrawGetSupportingFace(renderer, body.GetCenterOfMassTransform(), Vec3.sOne());
 
 				// Draw the shape
 				if (drawSettings.mDrawShape)
-					body.mShape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawShapeColor == EShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
+					body._shape.Draw(renderer, body.GetCenterOfMassTransform(), Vec3.sOne(), color, drawSettings.mDrawShapeColor == EShapeColor.MaterialColor, drawSettings.mDrawShapeWireframe || isSensor);
 
 				// Draw bounding box
 				if (drawSettings.mDrawBoundingBox)
-					renderer.DrawWireBox(body.mBounds, color);
+					renderer.DrawWireBox(body._bounds, color);
 
 				// Draw center of mass transform
 				if (drawSettings.mDrawCenterOfMassTransform)
@@ -1276,8 +1276,8 @@ public class BodyManager : IDisposable
 				if (drawSettings.mDrawSleepStats && body.IsDynamic() && body.IsActive())
 				{
 					// Draw stats to know which bodies could go to sleep
-					string text = string.Create(CultureInfo.InvariantCulture, $"t: {(double)body.mMotionProperties.mSleepTestTimer:F1}");
-					uint8 g = (uint8)Clamp(255.0f * body.mMotionProperties.mSleepTestTimer / physicsSettings.mTimeBeforeSleep, 0.0f, 255.0f);
+					string text = string.Create(CultureInfo.InvariantCulture, $"t: {(double)body._motionProperties._sleepTestTimer:F1}");
+					uint8 g = (uint8)Clamp(255.0f * body._motionProperties._sleepTestTimer / physicsSettings.mTimeBeforeSleep, 0.0f, 255.0f);
 					Color sleepColor = new Color(0, (uint8)(255 - g), g);
 					renderer.DrawText3D(body.GetCenterOfMassPosition(), text, sleepColor, 0.2f);
 					for (int i = 0; i < 3; ++i)
@@ -1285,7 +1285,7 @@ public class BodyManager : IDisposable
 #if JPH_DOUBLE_PRECISION
 							body.mMotionProperties.GetSleepTestOffset() +
 #endif
-							body.mMotionProperties.mSleepTestSpheres[i].GetCenter(), sleepColor, body.mMotionProperties.mSleepTestSpheres[i].GetRadius());
+							body._motionProperties._sleepTestSpheres[i].GetCenter(), sleepColor, body._motionProperties._sleepTestSpheres[i].GetRadius());
 				}
 
 				if (body.IsSoftBody())
@@ -1336,7 +1336,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Lock the active body list, asserts when Activate/DeactivateBody is called.
 	/// </summary>
-	public void SetActiveBodiesLocked(bool locked) => mActiveBodiesLocked = locked;
+	public void SetActiveBodiesLocked(bool locked) => _activeBodiesLocked = locked;
 
 	/// <summary>
 	/// Per thread override of the locked state, to be used by the PhysicsSystem only!
@@ -1366,16 +1366,16 @@ public class BodyManager : IDisposable
 	/// </summary>
 	public void ValidateActiveBodyBounds()
 	{
-		using var @lock = new UniqueLock<Lock>(mActiveBodiesMutex
+		using var @lock = new UniqueLock<Lock>(_activeBodiesMutex
 #if JPH_ENABLE_ASSERTS
 			, this, EPhysicsLockTypes.ActiveBodiesList
 #endif
 			);
 
 		for (uint type = 0; type < cBodyTypeCount; ++type)
-			for (int id = 0, idEnd = (int)Volatile.Read(ref mNumActiveBodies[type]); id < idEnd; ++id)
+			for (int id = 0, idEnd = (int)Volatile.Read(ref _numActiveBodies[type]); id < idEnd; ++id)
 			{
-				Body body = mBodies[(int)mActiveBodies[type][id].GetIndex()];
+				Body body = _bodies[(int)_activeBodies[type][id].GetIndex()];
 				body.ValidateCachedBounds();
 			}
 	}
@@ -1385,7 +1385,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Increment and get the sequence number of the body
 	/// </summary>
-	private uint8 GetNextSequenceNumber(int bodyIndex) => ++mBodySequenceNumbers[bodyIndex];
+	private uint8 GetNextSequenceNumber(int bodyIndex) => ++_bodySequenceNumbers[bodyIndex];
 
 	/// <summary>
 	/// Add a single body to mActiveBodies, note doesn't lock the active body mutex!
@@ -1394,19 +1394,19 @@ public class BodyManager : IDisposable
 	{
 		// Select the correct array to use
 		int type = (int)body.GetBodyType();
-		ref uint32 numActiveBodies = ref mNumActiveBodies[type];
-		BodyID[] activeBodies = mActiveBodies[type];
+		ref uint32 numActiveBodies = ref _numActiveBodies[type];
+		BodyID[] activeBodies = _activeBodies[type];
 
-		MotionProperties mp = body.mMotionProperties;
+		MotionProperties mp = body._motionProperties;
 		uint32 numActiveBodiesVal = Volatile.Read(ref numActiveBodies);
-		Volatile.Write(ref mp.mIndexInActiveBodies, numActiveBodiesVal); // Can be read without lock by other threads (e.g. Body::IsActive)
+		Volatile.Write(ref mp._indexInActiveBodies, numActiveBodiesVal); // Can be read without lock by other threads (e.g. Body::IsActive)
 		JPH.Assert(numActiveBodiesVal < GetMaxBodies());
 		activeBodies[numActiveBodiesVal] = body.GetID();
 		Interlocked.Add(ref numActiveBodies, 1); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
 
 		// Count CCD bodies
 		if (mp.GetMotionQuality() == EMotionQuality.LinearCast)
-			mNumActiveCCDBodies++;
+			_numActiveCCDBodies++;
 	}
 
 	/// <summary>
@@ -1416,11 +1416,11 @@ public class BodyManager : IDisposable
 	{
 		// Select the correct array to use
 		int type = (int)body.GetBodyType();
-		ref uint32 numActiveBodies = ref mNumActiveBodies[type];
-		BodyID[] activeBodies = mActiveBodies[type];
+		ref uint32 numActiveBodies = ref _numActiveBodies[type];
+		BodyID[] activeBodies = _activeBodies[type];
 
 		uint32 lastBodyIndex = Volatile.Read(ref numActiveBodies) - 1;
-		MotionProperties mp = body.mMotionProperties;
+		MotionProperties mp = body._motionProperties;
 		uint32 indexInActiveBodies = mp.GetIndexInActiveBodiesInternal();
 		if (indexInActiveBodies != lastBodyIndex)
 		{
@@ -1431,20 +1431,20 @@ public class BodyManager : IDisposable
 			// Update that body's index in the active list.
 			// Note that we don't hold the lock of last_body, so another thread can be reading this value at the same time (e.g. through Body::IsActive).
 			// This is fine since we change it from one valid index to another, so the active state of last_body doesn't change.
-			Body lastBody = mBodies[(int)lastBodyId.GetIndex()];
-			JPH.Assert(lastBody.mMotionProperties.GetIndexInActiveBodiesInternal() == lastBodyIndex);
-			Volatile.Write(ref lastBody.mMotionProperties.mIndexInActiveBodies, indexInActiveBodies);
+			Body lastBody = _bodies[(int)lastBodyId.GetIndex()];
+			JPH.Assert(lastBody._motionProperties.GetIndexInActiveBodiesInternal() == lastBodyIndex);
+			Volatile.Write(ref lastBody._motionProperties._indexInActiveBodies, indexInActiveBodies);
 		}
 
 		// Mark this body as no longer active
-		Volatile.Write(ref mp.mIndexInActiveBodies, Body.cInactiveIndex);
+		Volatile.Write(ref mp._indexInActiveBodies, Body.cInactiveIndex);
 
 		// Remove unused element from active bodies list
 		Interlocked.Add(ref numActiveBodies, unchecked((uint)-1));
 
 		// Count CCD bodies
 		if (mp.GetMotionQuality() == EMotionQuality.LinearCast)
-			mNumActiveCCDBodies--;
+			_numActiveCCDBodies--;
 	}
 
 	/// <summary>
@@ -1455,7 +1455,7 @@ public class BodyManager : IDisposable
 	{
 		// Get body
 		uint32 idx = bodyID.GetIndex();
-		Body body = mBodies[(int)idx];
+		Body body = _bodies[(int)idx];
 
 		// Validate that it can be removed
 		JPH.Assert(body.GetID() == bodyID);
@@ -1463,9 +1463,9 @@ public class BodyManager : IDisposable
 		JPH.Assert(!body.IsInBroadPhase(), "Use BodyInterface::RemoveBody to remove this body first!");
 
 		// Push the id onto the freelist
-		mBodies[(int)idx] = null!;
-		mBodyFreeListNext[(int)idx] = mBodyIDFreeListStart;
-		mBodyIDFreeListStart = ((nuint)idx << (int)cFreedBodyIndexShift) | cIsFreedBody;
+		_bodies[(int)idx] = null!;
+		_bodyFreeListNext[(int)idx] = _bodyIDFreeListStart;
+		_bodyIDFreeListStart = ((nuint)idx << (int)cFreedBodyIndexShift) | cIsFreedBody;
 
 		return body;
 	}
@@ -1475,14 +1475,14 @@ public class BodyManager : IDisposable
 	/// </summary>
 	private static void sDeleteBody(Body body)
 	{
-		if (body.mMotionProperties != null)
+		if (body._motionProperties != null)
 		{
 #if JPH_ENABLE_ASSERTS
-			body.mMotionProperties = null;
+			body._motionProperties = null;
 #endif
 			if (body.IsSoftBody())
 			{
-				body.mShape = null; // Release the shape to avoid assertion on shape destruction because of embedded object with refcount > 0
+				body._shape = null; // Release the shape to avoid assertion on shape destruction because of embedded object with refcount > 0
 				// delete static_cast<SoftBodyWithMotionPropertiesAndShape *>(inBody);
 			}
 			else
@@ -1504,34 +1504,34 @@ public class BodyManager : IDisposable
 	{
 		// Check that the freelist is correct
 		size_t numFreed = 0;
-		for (nuint start = mBodyIDFreeListStart; start != cBodyIDFreeListEnd; start = mBodyFreeListNext[(int)(start >> (int)cFreedBodyIndexShift)])
+		for (nuint start = _bodyIDFreeListStart; start != cBodyIDFreeListEnd; start = _bodyFreeListNext[(int)(start >> (int)cFreedBodyIndexShift)])
 		{
 			JPH.Assert((start & cIsFreedBody) != 0);
 			numFreed++;
 		}
-		JPH.Assert(mNumBodies == (size_t)mBodies.Count - numFreed);
+		JPH.Assert(_numBodies == (size_t)_bodies.Count - numFreed);
 	}
 #endif // defined(JPH_DEBUG) && _defined(JPH_ENABLE_ASSERTS)
 
 	/// <summary>
 	/// List of pointers to all bodies. Contains invalid pointers for deleted bodies, check with sIsValidBodyPointer. Note that this array is reserved to the max bodies that is passed in the Init function so that adding bodies will not reallocate the array.
 	/// </summary>
-	private readonly BodyVector mBodies = new();
+	private readonly BodyVector _bodies = new();
 
 	/// <summary>
 	/// Deviation from the source: List.EnsureCapacity may round up, so the exact capacity C++ gets from mBodies.reserve(inMaxBodies) is kept here and used wherever C++ reads mBodies.capacity().
 	/// </summary>
-	private int mBodiesCapacity = 0;
+	private int _bodiesCapacity = 0;
 
 	/// <summary>
 	/// Deviation from the source: C# has no pointer tagging, so a freed slot of mBodies holds null and the tagged freelist entry that C++ stores in the slot is kept at the same index here. Always the same length as mBodies.
 	/// </summary>
-	private readonly List<nuint> mBodyFreeListNext = new();
+	private readonly List<nuint> _bodyFreeListNext = new();
 
 	/// <summary>
 	/// Current number of allocated bodies
 	/// </summary>
-	private uint mNumBodies = 0;
+	private uint _numBodies = 0;
 
 	/// <summary>
 	/// Indicates that there are no more freed body IDs
@@ -1551,63 +1551,63 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Index of first entry in mBodies that is unused
 	/// </summary>
-	private nuint mBodyIDFreeListStart = cBodyIDFreeListEnd;
+	private nuint _bodyIDFreeListStart = cBodyIDFreeListEnd;
 
 	/// <summary>
 	/// Protects mBodies array (but not the bodies it points to), mNumBodies and mBodyIDFreeListStart
 	/// </summary>
-	private readonly Lock mBodiesMutex = new();
+	private readonly Lock _bodiesMutex = new();
 
 	/// <summary>
 	/// An array of mutexes protecting the bodies in the mBodies array
 	/// </summary>
 	// using BodyMutexes = MutexArray<SharedMutex>;
-	private readonly MutexArray<SharedMutex> mBodyMutexes = new();
+	private readonly MutexArray<SharedMutex> _bodyMutexes = new();
 
 	/// <summary>
 	/// List of next sequence number for a body ID
 	/// </summary>
-	private readonly List<uint8> mBodySequenceNumbers = new();
+	private readonly List<uint8> _bodySequenceNumbers = new();
 
 	/// <summary>
 	/// Mutex that protects the mActiveBodies array
 	/// </summary>
-	private readonly Lock mActiveBodiesMutex = new();
+	private readonly Lock _activeBodiesMutex = new();
 
 	/// <summary>
 	/// List of all active dynamic bodies (size is equal to max amount of bodies)
 	/// </summary>
-	private readonly BodyID[][] mActiveBodies = new BodyID[cBodyTypeCount][];
+	private readonly BodyID[][] _activeBodies = new BodyID[cBodyTypeCount][];
 
 	/// <summary>
 	/// How many bodies there are in the list of active bodies
 	/// </summary>
-	private readonly uint32[] mNumActiveBodies = new uint32[cBodyTypeCount];
+	private readonly uint32[] _numActiveBodies = new uint32[cBodyTypeCount];
 
 	/// <summary>
 	/// How many of the active bodies have continuous collision detection enabled
 	/// </summary>
-	private uint32 mNumActiveCCDBodies = 0;
+	private uint32 _numActiveCCDBodies = 0;
 
 	/// <summary>
 	/// Mutex that protects the mBodiesCacheInvalid array
 	/// </summary>
-	private readonly Lock mBodiesCacheInvalidMutex = new();
+	private readonly Lock _bodiesCacheInvalidMutex = new();
 
 	/// <summary>
 	/// List of all bodies that should have their cache invalidated
 	/// </summary>
-	private readonly BodyIDVector mBodiesCacheInvalid = new();
+	private readonly BodyIDVector _bodiesCacheInvalid = new();
 
 	/// <summary>
 	/// Listener that is notified whenever a body is activated/deactivated
 	/// </summary>
-	private BodyActivationListener? mActivationListener = null;
+	private BodyActivationListener? _activationListener = null;
 
 	/// <summary>
 	/// Cached broadphase layer interface
 	/// </summary>
-	private BroadPhaseLayerInterface? mBroadPhaseLayerInterface = null;
+	private BroadPhaseLayerInterface? _broadPhaseLayerInterface = null;
 
 #if JPH_ENABLE_ASSERTS
 	[ThreadStatic] private static bool sOverrideAllowActivation;
@@ -1624,7 +1624,7 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem::Update()
 	/// </summary>
-	private bool mActiveBodiesLocked = false;
+	private bool _activeBodiesLocked = false;
 #endif
 }
 

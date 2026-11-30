@@ -14,7 +14,7 @@ public class StreamOutWrapper : StreamOut
 	/// </summary>
 	public StreamOutWrapper(Stream? wrapped)
 	{
-		mWrapped = wrapped;
+		_wrapped = wrapped;
 	}
 
 	/// <summary>
@@ -23,28 +23,28 @@ public class StreamOutWrapper : StreamOut
 	public override void WriteBytes(ReadOnlySpan<byte> data)
 	{
 		// C#: a std::ofstream that was never opened maps to a null Stream (type map: is_open is stream != null); writing to it sets the fail flag, as write() on an unopened ofstream sets badbit
-		if (mWrapped == null)
+		if (_wrapped == null)
 		{
-			mFailed = true;
+			_failed = true;
 			return;
 		}
 		try
 		{
-			mWrapped.Write(data);
+			_wrapped.Write(data);
 		}
 		catch (IOException)
 		{
-			mFailed = true;
+			_failed = true;
 		}
 	}
 
 	/// <summary>
 	/// Returns true if there was an IO failure
 	/// </summary>
-	public override bool IsFailed() => mFailed;
+	public override bool IsFailed() => _failed;
 
-	private readonly Stream? mWrapped;
-	private bool mFailed;
+	private readonly Stream? _wrapped;
+	private bool _failed;
 }
 
 /// <summary>
@@ -57,7 +57,7 @@ public class StreamInWrapper : StreamIn
 	/// </summary>
 	public StreamInWrapper(Stream? wrapped)
 	{
-		mWrapped = wrapped;
+		_wrapped = wrapped;
 	}
 
 	/// <summary>
@@ -66,38 +66,38 @@ public class StreamInWrapper : StreamIn
 	public override void ReadBytes(Span<byte> data)
 	{
 		// C#: a std::ifstream that was never opened maps to a null Stream (type map: is_open is stream != null); read() on it sets failbit
-		if (mWrapped == null)
+		if (_wrapped == null)
 		{
-			mFailed = true;
+			_failed = true;
 			return;
 		}
 		try
 		{
-			mWrapped.ReadExactly(data);
+			_wrapped.ReadExactly(data);
 		}
 		catch (EndOfStreamException)
 		{
 			// Like std::istream::read, a short read sets both eofbit and failbit
-			mEOF = true;
-			mFailed = true;
+			_eof = true;
+			_failed = true;
 		}
 		catch (IOException)
 		{
-			mFailed = true;
+			_failed = true;
 		}
 	}
 
 	/// <summary>
 	/// Returns true when an attempt has been made to read past the end of the file
 	/// </summary>
-	public override bool IsEOF() => mEOF;
+	public override bool IsEOF() => _eof;
 
 	/// <summary>
 	/// Returns true if there was an IO failure
 	/// </summary>
-	public override bool IsFailed() => mFailed;
+	public override bool IsFailed() => _failed;
 
-	private readonly Stream? mWrapped;
-	private bool mEOF;
-	private bool mFailed;
+	private readonly Stream? _wrapped;
+	private bool _eof;
+	private bool _failed;
 }

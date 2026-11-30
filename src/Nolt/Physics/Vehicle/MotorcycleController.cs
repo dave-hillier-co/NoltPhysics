@@ -101,14 +101,14 @@ public class MotorcycleController : WheeledVehicleController
 		float low = FLT_MAX;
 		float high = -FLT_MAX;
 
-		foreach (Wheel w in mConstraint.GetWheels())
+		foreach (Wheel w in _constraint.GetWheels())
 		{
 			WheelSettings s = w.GetSettings();
 
 			// Measure distance along the forward axis by looking at the fully extended suspension.
 			// If the suspension force point is active, use that instead.
 			Vec3 forcePoint = s.mEnableSuspensionForcePoint ? s.mSuspensionForcePoint : s.mPosition + s.mSuspensionDirection * s.mSuspensionMaxLength;
-			float value = forcePoint.Dot(mConstraint.GetLocalForward());
+			float value = forcePoint.Dot(_constraint.GetLocalForward());
 
 			// Update min and max
 			low = (value < low ? value : low);
@@ -190,16 +190,16 @@ public class MotorcycleController : WheeledVehicleController
 	{
 		base.PreCollide(deltaTime, physicsSystem);
 
-		Body body = mConstraint.GetVehicleBody();
-		Vec3 forward = body.GetRotation() * mConstraint.GetLocalForward();
+		Body body = _constraint.GetVehicleBody();
+		Vec3 forward = body.GetRotation() * _constraint.GetLocalForward();
 		float wheelBase = GetWheelBase();
-		Vec3 worldUp = mConstraint.GetWorldUp();
+		Vec3 worldUp = _constraint.GetWorldUp();
 
 		if (mEnableLeanController)
 		{
 			// Calculate the target lean vector, this is in the direction of the total applied impulse by the ground on the wheels
 			Vec3 targetLean = Vec3.sZero();
-			foreach (Wheel w in mConstraint.GetWheels())
+			foreach (Wheel w in _constraint.GetWheels())
 				if (w.HasContact())
 					targetLean += w.GetContactNormal() * w.GetSuspensionLambda() + w.GetContactLateral() * w.GetLateralLambda();
 
@@ -221,7 +221,7 @@ public class MotorcycleController : WheeledVehicleController
 				mTargetLean = Quat.sRotation(forward, Sign(wAngle) * mMaxLeanAngle) * adjustedWorldUp;
 
 			// Integrate the delta angle
-			Vec3 up = body.GetRotation() * mConstraint.GetLocalUp();
+			Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
 			float dAngle = -Sign(mTargetLean.Cross(up).Dot(forward)) * ACos(mTargetLean.Dot(up));
 			mLeanSpringIntegratedDeltaAngle += dAngle * deltaTime;
 		}
@@ -242,7 +242,7 @@ public class MotorcycleController : WheeledVehicleController
 		// TurnRadius = WheelBase / (Sin(SteerAngle) * Cos(CasterAngle))
 		// => SteerAngle = ASin(WheelBase * Tan(LeanAngle) * Gravity / (Velocity^2 * Cos(CasterAngle))
 		// The caster angle is different for each wheel so we can only calculate part of the equation here
-		float maxSteerAngleFactor = wheelBase * Tan(mMaxLeanAngle) * (mConstraint.IsGravityOverridden() ? mConstraint.GetGravityOverride() : physicsSystem.GetGravity()).Length();
+		float maxSteerAngleFactor = wheelBase * Tan(mMaxLeanAngle) * (_constraint.IsGravityOverridden() ? _constraint.GetGravityOverride() : physicsSystem.GetGravity()).Length();
 
 		// Calculate forward velocity
 		float velocity = body.GetLinearVelocity().Dot(forward);
@@ -252,7 +252,7 @@ public class MotorcycleController : WheeledVehicleController
 		float steerStrength = MathF.Abs(mRightInput);
 		float steerSign = -Sign(mRightInput);
 
-		foreach (Wheel wBase in mConstraint.GetWheels())
+		foreach (Wheel wBase in _constraint.GetWheels())
 		{
 			WheelWV w = (WheelWV)wBase;
 			WheelSettingsWV s = w.GetSettings();
@@ -261,7 +261,7 @@ public class MotorcycleController : WheeledVehicleController
 			if (s.mMaxSteerAngle != 0.0f)
 			{
 				// Calculate cos(caster angle), the angle between the steering axis and the up vector
-				float cosCasterAngle = s.mSteeringAxis.Dot(mConstraint.GetLocalUp());
+				float cosCasterAngle = s.mSteeringAxis.Dot(_constraint.GetLocalUp());
 
 				// Calculate steer angle
 				float steerAngle = steerStrength * w.GetSettings().mMaxSteerAngle;
@@ -291,7 +291,7 @@ public class MotorcycleController : WheeledVehicleController
 		{
 			// Only apply a lean impulse if all wheels are in contact, otherwise we can easily spin out
 			bool allInContact = true;
-			foreach (Wheel w in mConstraint.GetWheels())
+			foreach (Wheel w in _constraint.GetWheels())
 				if (!w.HasContact() || w.GetSuspensionLambda() <= 0.0f)
 				{
 					allInContact = false;
@@ -300,11 +300,11 @@ public class MotorcycleController : WheeledVehicleController
 
 			if (allInContact)
 			{
-				Body body = mConstraint.GetVehicleBody();
+				Body body = _constraint.GetVehicleBody();
 				MotionProperties mp = body.GetMotionProperties();
 
-				Vec3 forward = body.GetRotation() * mConstraint.GetLocalForward();
-				Vec3 up = body.GetRotation() * mConstraint.GetLocalUp();
+				Vec3 forward = body.GetRotation() * _constraint.GetLocalForward();
+				Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
 
 				// Calculate delta to target angle and derivative
 				float dAngle = -Sign(mTargetLean.Cross(up).Dot(forward)) * ACos(mTargetLean.Dot(up));
@@ -325,7 +325,7 @@ public class MotorcycleController : WheeledVehicleController
 				Vec3 dw = mp.GetAngularVelocity() - oldW;
 				Vec3 linearAcceleration = Vec3.sZero();
 				float totalLambda = 0.0f;
-				foreach (Wheel wBase in mConstraint.GetWheels())
+				foreach (Wheel wBase in _constraint.GetWheels())
 				{
 					WheelWV w = (WheelWV)wBase;
 
@@ -376,9 +376,9 @@ public class MotorcycleController : WheeledVehicleController
 		base.Draw(renderer);
 
 		// Draw current and desired lean angle
-		Body body = mConstraint.GetVehicleBody();
+		Body body = _constraint.GetVehicleBody();
 		RVec3 centerOfMass = body.GetCenterOfMassPosition();
-		Vec3 up = body.GetRotation() * mConstraint.GetLocalUp();
+		Vec3 up = body.GetRotation() * _constraint.GetLocalUp();
 		renderer.DrawArrow(centerOfMass, centerOfMass + up, Color.sYellow, 0.1f);
 		renderer.DrawArrow(centerOfMass, centerOfMass + mTargetLean, Color.sRed, 0.1f);
 	}

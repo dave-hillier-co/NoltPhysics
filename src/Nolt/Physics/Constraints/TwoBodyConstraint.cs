@@ -46,8 +46,8 @@ public abstract class TwoBodyConstraint : Constraint
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform() * GetConstraintToBody1Matrix();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform() * GetConstraintToBody2Matrix();
-		renderer.DrawCoordinateSystem(transform1, 1.1f * mDrawConstraintSize);
-		renderer.DrawCoordinateSystem(transform2, mDrawConstraintSize);
+		renderer.DrawCoordinateSystem(transform1, 1.1f * _drawConstraintSize);
+		renderer.DrawCoordinateSystem(transform2, _drawConstraintSize);
 	}
 #endif // JPH_DEBUG_RENDERER
 

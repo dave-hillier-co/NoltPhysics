@@ -91,7 +91,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 mElement0;
+		private uint32 _element0;
 	}
 
 	public mIdx_Array mIdx;
@@ -155,7 +155,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 mElement0;
+		private uint32 _element0;
 	}
 
 	public mIdx_Array mIdx;

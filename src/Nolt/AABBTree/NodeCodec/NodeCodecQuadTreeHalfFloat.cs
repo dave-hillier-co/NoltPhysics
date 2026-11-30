@@ -26,7 +26,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		[InlineArray(3)]
 		public struct mPadding_Array
 		{
-			private uint8 mElement0;
+			private uint8 _element0;
 		}
 		public mPadding_Array mPadding;
 
@@ -70,42 +70,42 @@ public struct NodeCodecQuadTreeHalfFloat
 		[InlineArray(4)]
 		public struct mBoundsMinX_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMinX_Array mBoundsMinX;
 
 		[InlineArray(4)]
 		public struct mBoundsMinY_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMinY_Array mBoundsMinY;
 
 		[InlineArray(4)]
 		public struct mBoundsMinZ_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMinZ_Array mBoundsMinZ;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxX_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMaxX_Array mBoundsMaxX;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxY_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMaxY_Array mBoundsMaxY;
 
 		[InlineArray(4)]
 		public struct mBoundsMaxZ_Array
 		{
-			private HalfFloat mElement0;
+			private HalfFloat _element0;
 		}
 		public mBoundsMaxZ_Array mBoundsMaxZ;
 
@@ -115,7 +115,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		[InlineArray(4)]
 		public struct mNodeProperties_Array
 		{
-			private uint32 mElement0;
+			private uint32 _element0;
 		}
 		public mNodeProperties_Array mNodeProperties;
 	}
@@ -230,7 +230,7 @@ public struct NodeCodecQuadTreeHalfFloat
 					offset = childrenTrianglesStart[(int)i];
 
 					// Store highest block with triangles so we can count the number of bits we need
-					mHighestTriangleBlock = (mHighestTriangleBlock < offset ? offset : mHighestTriangleBlock);
+					_highestTriangleBlock = (_highestTriangleBlock < offset ? offset : _highestTriangleBlock);
 				}
 				else
 				{
@@ -278,7 +278,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			}
 
 			// If the root has triangles, we need to take that offset instead since the mHighestTriangleBlock will be zero
-			size_t highestTriangleBlock = rootTrianglesStart != unchecked((size_t)(-1)) ? rootTrianglesStart : mHighestTriangleBlock;
+			size_t highestTriangleBlock = rootTrianglesStart != unchecked((size_t)(-1)) ? rootTrianglesStart : _highestTriangleBlock;
 			highestTriangleBlock >>= OFFSET_NON_SIGNIFICANT_BITS;
 
 			root.mBounds.mMin.StoreFloat3(out header.mRootBoundsMin);
@@ -294,7 +294,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			return true;
 		}
 
-		private size_t mHighestTriangleBlock = 0;
+		private size_t _highestTriangleBlock = 0;
 	}
 
 	/// <summary>
@@ -324,10 +324,10 @@ public struct NodeCodecQuadTreeHalfFloat
 		public DecodingContext(Header header)
 		{
 			Unsafe.SkipInit(out this);
-			mTop = 0;
+			_top = 0;
 
 			// Start with the root node on the stack
-			mNodeStack[0] = header.mRootProperties;
+			_nodeStack[0] = header.mRootProperties;
 		}
 
 		/// <summary>
@@ -339,7 +339,7 @@ public struct NodeCodecQuadTreeHalfFloat
 			do
 			{
 				// Test if node contains triangles
-				uint32 nodeProperties = mNodeStack[mTop];
+				uint32 nodeProperties = _nodeStack[_top];
 				uint32 triCount = nodeProperties >> TRIANGLE_COUNT_SHIFT;
 				if (triCount == 0)
 				{
@@ -359,13 +359,13 @@ public struct NodeCodecQuadTreeHalfFloat
 					UVec4 properties = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));
 
 					// Check which sub nodes to visit
-					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, mTop);
+					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, _top);
 
 					// Push them onto the stack
-					JPH.Assert(mTop + 4 < StackSize);
-					Span<uint> nodeStack = mNodeStack;
-					properties.StoreInt4(nodeStack.Slice(mTop));
-					mTop += numResults;
+					JPH.Assert(_top + 4 < StackSize);
+					Span<uint> nodeStack = _nodeStack;
+					properties.StoreInt4(nodeStack.Slice(_top));
+					_top += numResults;
 				}
 				else if (triCount != TRIANGLE_COUNT_MASK) // TRIANGLE_COUNT_MASK indicates a padding node, normally we shouldn't visit these nodes but when querying with a big enough box you could touch HALF_FLT_MAX (about 65K)
 				{
@@ -382,23 +382,23 @@ public struct NodeCodecQuadTreeHalfFloat
 
 				// Fetch next node until we find one that the visitor wants to see
 				do
-					--mTop;
-				while (mTop >= 0 && !visitor.ShouldVisitNode(mTop));
+					--_top;
+				while (_top >= 0 && !visitor.ShouldVisitNode(_top));
 			}
-			while (mTop >= 0);
+			while (_top >= 0);
 		}
 
 		/// <summary>
 		/// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkTree() again)
 		/// </summary>
-		public readonly bool IsDoneWalking() => mTop < 0;
+		public readonly bool IsDoneWalking() => _top < 0;
 
 		[InlineArray(StackSize)]
 		public struct mNodeStack_Array
 		{
-			private uint32 mElement0;
+			private uint32 _element0;
 		}
-		private mNodeStack_Array mNodeStack;
-		private int mTop = 0;
+		private mNodeStack_Array _nodeStack;
+		private int _top = 0;
 	}
 }

@@ -178,27 +178,27 @@ public abstract class Shape
 	/// <summary>Constructor</summary>
 	public Shape(EShapeType type, EShapeSubType subType)
 	{
-		mShapeType = type;
-		mShapeSubType = subType;
+		_shapeType = type;
+		_shapeSubType = subType;
 	}
 
 	public Shape(EShapeType type, EShapeSubType subType, ShapeSettings settings, out Result<Shape> result)
 	{
 		result = default;
-		mUserData = settings.mUserData;
-		mShapeType = type;
-		mShapeSubType = subType;
+		_userData = settings.mUserData;
+		_shapeType = type;
+		_shapeSubType = subType;
 	}
 
 	/// <summary>Get type</summary>
-	public EShapeType GetType() => mShapeType;
+	public EShapeType GetType() => _shapeType;
 
-	public EShapeSubType GetSubType() => mShapeSubType;
+	public EShapeSubType GetSubType() => _shapeSubType;
 
 	/// <summary>User data (to be used freely by the application)</summary>
-	public uint64 GetUserData() => mUserData;
+	public uint64 GetUserData() => _userData;
 
-	public void SetUserData(uint64 userData) => mUserData = userData;
+	public void SetUserData(uint64 userData) => _userData = userData;
 
 	/// <summary>Check if this shape can only be used to create a static body or if it can also be dynamic/kinematic</summary>
 	public virtual bool MustBeStatic() => false;
@@ -279,7 +279,7 @@ public abstract class Shape
 	}
 
 	/// <summary>Get the user data of a particular sub shape ID. Corresponds with the value stored in Shape::GetUserData of the leaf shape pointed to by inSubShapeID.</summary>
-	public virtual uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mUserData;
+	public virtual uint64 GetSubShapeUserData(in SubShapeID subShapeID) => _userData;
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
@@ -498,8 +498,8 @@ public abstract class Shape
 	/// <summary>Saves the contents of the shape in binary form to inStream.</summary>
 	public virtual void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write(mShapeSubType);
-		stream.Write(mUserData);
+		stream.Write(_shapeSubType);
+		stream.Write(_userData);
 	}
 
 	/// <summary>Creates a Shape of the correct type and restores its contents from the binary stream inStream.</summary>
@@ -734,7 +734,7 @@ public abstract class Shape
 	/// <summary>This function should not be called directly, it is used by sRestoreFromBinaryState.</summary>
 	protected virtual void RestoreBinaryState(StreamIn stream) =>
 		// Type hash read by sRestoreFromBinaryState
-		stream.Read(ref mUserData);
+		stream.Read(ref _userData);
 
 	private class sCollidePointUsingRayCast_HitCountCollector : CastRayCollector
 	{
@@ -772,7 +772,7 @@ public abstract class Shape
 		}
 	}
 
-	private uint64 mUserData = 0;
-	private readonly EShapeType mShapeType;
-	private readonly EShapeSubType mShapeSubType;
+	private uint64 _userData = 0;
+	private readonly EShapeType _shapeType;
+	private readonly EShapeSubType _shapeSubType;
 }

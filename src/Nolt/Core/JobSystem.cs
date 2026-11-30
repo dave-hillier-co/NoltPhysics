@@ -68,7 +68,7 @@ public abstract class JobSystem
 	/// </summary>
 	public class JobHandle
 	{
-		private readonly Job? mBase;
+		private readonly Job? _base;
 
 		// Constructor
 		// inline JobHandle()	= default;
@@ -81,7 +81,7 @@ public abstract class JobSystem
 		/// </summary>
 		public JobHandle(JobHandle rhs)
 		{
-			mBase = rhs.mBase;
+			_base = rhs._base;
 		}
 
 		// Move constructor, a duplicate of the copy constructor once translated, so it is not declared
@@ -92,7 +92,7 @@ public abstract class JobSystem
 		/// </summary>
 		internal JobHandle(Job job)
 		{
-			mBase = job;
+			_base = job;
 		}
 
 		// Assignment
@@ -102,23 +102,23 @@ public abstract class JobSystem
 		/// <summary>
 		/// Check if this handle contains a job
 		/// </summary>
-		public bool IsValid() => mBase != null;
+		public bool IsValid() => _base != null;
 
 		/// <summary>
 		/// Check if this job has finished executing
 		/// </summary>
-		public bool IsDone() => mBase != null && mBase.IsDone();
+		public bool IsDone() => _base != null && _base.IsDone();
 
 		/// <summary>
 		/// Add to the dependency counter.
 		/// </summary>
-		public void AddDependency(int count = 1) => mBase.AddDependency(count);
+		public void AddDependency(int count = 1) => _base.AddDependency(count);
 
 		/// <summary>
 		/// Remove from the dependency counter. Job will start whenever the dependency counter reaches zero
 		/// and if it does it is no longer valid to call the AddDependency/RemoveDependency functions.
 		/// </summary>
-		public void RemoveDependency(int count = 1) => mBase.RemoveDependencyAndQueue(count);
+		public void RemoveDependency(int count = 1) => _base.RemoveDependencyAndQueue(count);
 
 		/// <summary>
 		/// Remove a dependency from a batch of jobs at once, this can be more efficient than removing them one by one as it requires less locking
@@ -128,7 +128,7 @@ public abstract class JobSystem
 			JPH.Assert(handles.Length > 0);
 
 			// Get the job system, all jobs should be part of the same job system
-			JobSystem jobSystem = handles[0].mBase.GetJobSystem();
+			JobSystem jobSystem = handles[0]._base.GetJobSystem();
 
 			// Allocate a buffer to store the jobs that need to be queued
 			Job[] jobsToQueue = ArrayPool<Job>.Shared.Rent(handles.Length);
@@ -140,7 +140,7 @@ public abstract class JobSystem
 				for (int handleIndex = 0, handleEnd = handles.Length; handleIndex < handleEnd; ++handleIndex)
 				{
 					JobHandle handle = handles[handleIndex];
-					Job job = handle.mBase;
+					Job job = handle._base;
 					JPH.Assert(job.GetJobSystem() == jobSystem); // All jobs should belong to the same job system
 					if (job.RemoveDependency(count))
 						jobsToQueue[nextJob++] = job;
@@ -164,7 +164,7 @@ public abstract class JobSystem
 
 		// Inherit the GetPtr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;
-		internal Job? GetPtr() => mBase;
+		internal Job? GetPtr() => _base;
 	}
 
 	/// <summary>
@@ -244,15 +244,15 @@ public abstract class JobSystem
 		/// </summary>
 		public Job(string jobName, ColorArg color, JobSystem jobSystem, Action jobFunction, uint32 numDependencies)
 		{
-			mJobFunction = jobFunction;
-			mJobSystem = jobSystem;
-			Volatile.Write(ref mNumDependencies, numDependencies);
+			_jobFunction = jobFunction;
+			_jobSystem = jobSystem;
+			Volatile.Write(ref _numDependencies, numDependencies);
 		}
 
 		/// <summary>
 		/// Get the jobs system to which this job belongs
 		/// </summary>
-		public JobSystem GetJobSystem() => mJobSystem;
+		public JobSystem GetJobSystem() => _jobSystem;
 
 
 		/// <summary>
@@ -261,10 +261,10 @@ public abstract class JobSystem
 		public void AddDependency(int count)
 		{
 #if JPH_ENABLE_ASSERTS
-			uint oldValue = Interlocked.Add(ref mNumDependencies, (uint)count) - (uint)count;
+			uint oldValue = Interlocked.Add(ref _numDependencies, (uint)count) - (uint)count;
 			JPH.Assert(oldValue > 0 && oldValue != cExecutingState && oldValue != cDoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
 #else
-			Interlocked.Add(ref mNumDependencies, (uint)count);
+			Interlocked.Add(ref _numDependencies, (uint)count);
 #endif
 		}
 
@@ -274,7 +274,7 @@ public abstract class JobSystem
 		/// </summary>
 		public bool RemoveDependency(int count)
 		{
-			uint oldValue = Interlocked.Add(ref mNumDependencies, unchecked((uint)(-count))) + (uint)count;
+			uint oldValue = Interlocked.Add(ref _numDependencies, unchecked((uint)(-count))) + (uint)count;
 			JPH.Assert(oldValue != cExecutingState && oldValue != cDoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
 			uint newValue = oldValue - (uint)count;
 			JPH.Assert(oldValue > newValue, "Test wrap around, this is a logic error");
@@ -288,7 +288,7 @@ public abstract class JobSystem
 		public void RemoveDependencyAndQueue(int count)
 		{
 			if (RemoveDependency(count))
-				mJobSystem.QueueJob(this);
+				_jobSystem.QueueJob(this);
 		}
 
 		/// <summary>
@@ -298,7 +298,7 @@ public abstract class JobSystem
 		{
 			// Acquire on failure so that, if the job already finished, the caller sees all side effects of the job function
 			object? barrier = null;
-			if (PortAtomic.CompareExchange(ref mBarrier, ref barrier, inBarrier))
+			if (PortAtomic.CompareExchange(ref _barrier, ref barrier, inBarrier))
 				return true;
 			JPH.Assert(barrier == cBarrierDoneState, "A job can only belong to 1 barrier");
 			return false;
@@ -311,27 +311,27 @@ public abstract class JobSystem
 		{
 			// Transition job to executing state
 			uint state = 0; // We can only start running with a dependency counter of 0
-			if (!PortAtomic.CompareExchange(ref mNumDependencies, ref state, cExecutingState))
+			if (!PortAtomic.CompareExchange(ref _numDependencies, ref state, cExecutingState))
 				return state; // state is updated by compare_exchange_strong to the current value
 
 			// Run the job function
 			{
-				mJobSystem.ExecuteJobFunction(mJobFunction);
+				_jobSystem.ExecuteJobFunction(_jobFunction);
 			}
 
 			// Clear the job function. It is a lambda with captured state that we want to destruct in a controlled fashion.
 			// If we release it after notifying the barrier then that state might access deleted data.
-			mJobFunction = null;
+			_jobFunction = null;
 
 			// Fetch the barrier pointer and exchange it for the done state, so we're sure that no barrier gets set after we want to call the callback
 			// DN003: the exchange is unconditional; a retrying CAS adds no ownership check.
-			object? barrier = Interlocked.Exchange(ref mBarrier, cBarrierDoneState);
+			object? barrier = Interlocked.Exchange(ref _barrier, cBarrierDoneState);
 			JPH.Assert(barrier != cBarrierDoneState);
 
 			// Mark job as done, release so that a thread that sees the done state through IsDone also sees the side effects of the job function
 			// DN004: only the execute-once CAS winner can publish completion.
-			JPH.Assert(Volatile.Read(ref mNumDependencies) == cExecutingState);
-			Volatile.Write(ref mNumDependencies, cDoneState);
+			JPH.Assert(Volatile.Read(ref _numDependencies) == cExecutingState);
+			Volatile.Write(ref _numDependencies, cDoneState);
 
 			// Notify the barrier after we've changed the job to the done state so that any thread reading the state after receiving the callback will see that the job has finished
 			if (barrier != null)
@@ -343,12 +343,12 @@ public abstract class JobSystem
 		/// <summary>
 		/// Test if the job can be executed
 		/// </summary>
-		public bool CanBeExecuted() => Volatile.Read(ref mNumDependencies) == 0;
+		public bool CanBeExecuted() => Volatile.Read(ref _numDependencies) == 0;
 
 		/// <summary>
 		/// Test if the job finished executing. If this returns true, the side effects of the job function are visible to the calling thread.
 		/// </summary>
-		public bool IsDone() => Volatile.Read(ref mNumDependencies) == cDoneState;
+		public bool IsDone() => Volatile.Read(ref _numDependencies) == cDoneState;
 
 		/// <summary>Value of mNumDependencies when job is executing</summary>
 		public const uint cExecutingState = 0xe0e0e0e0;
@@ -360,10 +360,10 @@ public abstract class JobSystem
 		public static readonly object cBarrierDoneState = new();
 
 		// Main job function (first member because it fills an entire cache line)
-		private Action mJobFunction;
-		private readonly JobSystem mJobSystem; // The job system we belong to
-		private object? mBarrier = null; // Barrier that this job is associated with (is a Barrier pointer)
-		private uint mNumDependencies; // Amount of jobs that need to complete before this job can run
+		private Action _jobFunction;
+		private readonly JobSystem _jobSystem; // The job system we belong to
+		private object? _barrier = null; // Barrier that this job is associated with (is a Barrier pointer)
+		private uint _numDependencies; // Amount of jobs that need to complete before this job can run
 	}
 
 	/// <summary>

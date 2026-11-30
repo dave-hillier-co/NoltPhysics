@@ -48,12 +48,12 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// </summary>
 	public TempAllocatorImpl(size_t size)
 	{
-		mSize = size;
+		_size = size;
 #pragma warning disable CS0162 // needs_aligned_allocate is a constant, as in the source
 		if (needs_aligned_allocate)
-			mBase = (uint8 *)NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
+			_base = (uint8 *)NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
 		else
-			mBase = (uint8 *)NativeMemory.Alloc(size);
+			_base = (uint8 *)NativeMemory.Alloc(size);
 #pragma warning restore CS0162
 		GC.AddMemoryPressure((long)size);
 	}
@@ -71,23 +71,23 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		Assert(mTop == 0);
+		Assert(_top == 0);
 		FreeBase();
 		GC.SuppressFinalize(this);
 	}
 
 	private void FreeBase()
 	{
-		if (mBase != null)
+		if (_base != null)
 		{
 #pragma warning disable CS0162
 			if (needs_aligned_allocate)
-				NativeMemory.AlignedFree(mBase);
+				NativeMemory.AlignedFree(_base);
 			else
-				NativeMemory.Free(mBase);
+				NativeMemory.Free(_base);
 #pragma warning restore CS0162
-			GC.RemoveMemoryPressure((long)mSize);
-			mBase = null;
+			GC.RemoveMemoryPressure((long)_size);
+			_base = null;
 		}
 	}
 
@@ -100,14 +100,14 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 		}
 		else
 		{
-			size_t newTop = mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
-			if (newTop > mSize)
+			size_t newTop = _top + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
+			if (newTop > _size)
 			{
 				Trace($"TempAllocator: Out of memory trying to allocate {size} bytes");
 				Environment.FailFast("TempAllocator: Out of memory");
 			}
-			void *address = mBase + mTop;
-			mTop = newTop;
+			void *address = _base + _top;
+			_top = newTop;
 			return address;
 		}
 	}
@@ -121,8 +121,8 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 		}
 		else
 		{
-			mTop -= AlignUp(size, JPH_RVECTOR_ALIGNMENT);
-			if (mBase + mTop != address)
+			_top -= AlignUp(size, JPH_RVECTOR_ALIGNMENT);
+			if (_base + _top != address)
 			{
 				Trace("TempAllocator: Freeing in the wrong order");
 				Environment.FailFast("TempAllocator: Freeing in the wrong order");
@@ -133,31 +133,31 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Check if no allocations have been made
 	/// </summary>
-	public bool IsEmpty() => mTop == 0;
+	public bool IsEmpty() => _top == 0;
 
 	/// <summary>
 	/// Get the total size of the fixed buffer
 	/// </summary>
-	public size_t GetSize() => mSize;
+	public size_t GetSize() => _size;
 
 	/// <summary>
 	/// Get current usage in bytes of the buffer
 	/// </summary>
-	public size_t GetUsage() => mTop;
+	public size_t GetUsage() => _top;
 
 	/// <summary>
 	/// Check if an allocation of inSize can be made in this fixed buffer allocator
 	/// </summary>
-	public bool CanAllocate(uint size) => mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT) <= mSize;
+	public bool CanAllocate(uint size) => _top + AlignUp(size, JPH_RVECTOR_ALIGNMENT) <= _size;
 
 	/// <summary>
 	/// Check if memory block at inAddress is owned by this allocator
 	/// </summary>
-	public bool OwnsMemory(void* address) => address >= mBase && address < mBase + mSize;
+	public bool OwnsMemory(void* address) => address >= _base && address < _base + _size;
 
-	private uint8 *mBase;							///< Base address of the memory block
-	private readonly size_t mSize;							///< Size of the memory block
-	private size_t mTop = 0;						///< End of currently allocated area
+	private uint8 *_base;							///< Base address of the memory block
+	private readonly size_t _size;							///< Size of the memory block
+	private size_t _top = 0;						///< End of currently allocated area
 }
 
 /// <summary>
@@ -207,21 +207,21 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 	/// </summary>
 	public TempAllocatorImplWithMallocFallback(uint size)
 	{
-		mAllocator = new TempAllocatorImpl(size);
+		_allocator = new TempAllocatorImpl(size);
 	}
 
 	/// <summary>
 	/// Port: frees the fixed block now, see TempAllocatorImpl.Dispose
 	/// </summary>
-	public void Dispose() => mAllocator.Dispose();
+	public void Dispose() => _allocator.Dispose();
 
 	// See: TempAllocator
 	public override void *Allocate(uint size)
 	{
-		if (mAllocator.CanAllocate(size))
-			return mAllocator.Allocate(size);
+		if (_allocator.CanAllocate(size))
+			return _allocator.Allocate(size);
 		else
-			return mFallbackAllocator.Allocate(size);
+			return _fallbackAllocator.Allocate(size);
 	}
 
 	// See: TempAllocator
@@ -233,13 +233,13 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 		}
 		else
 		{
-			if (mAllocator.OwnsMemory(address))
-				mAllocator.Free(address, size);
+			if (_allocator.OwnsMemory(address))
+				_allocator.Free(address, size);
 			else
-				mFallbackAllocator.Free(address, size);
+				_fallbackAllocator.Free(address, size);
 		}
 	}
 
-	private readonly TempAllocatorImpl mAllocator;
-	private readonly TempAllocatorMalloc mFallbackAllocator = new();
+	private readonly TempAllocatorImpl _allocator;
+	private readonly TempAllocatorMalloc _fallbackAllocator = new();
 }

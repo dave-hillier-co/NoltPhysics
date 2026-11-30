@@ -47,9 +47,9 @@ public struct AngleConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			if (body1.IsDynamic())
-				body1.GetMotionProperties().SubAngularVelocityStep(lambda * mInvI1_Axis);
+				body1.GetMotionProperties().SubAngularVelocityStep(lambda * _invI1_Axis);
 			if (body2.IsDynamic())
-				body2.GetMotionProperties().AddAngularVelocityStep(lambda * mInvI2_Axis);
+				body2.GetMotionProperties().AddAngularVelocityStep(lambda * _invI2_Axis);
 			return true;
 		}
 
@@ -65,11 +65,11 @@ public struct AngleConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
 		// Calculate properties used below
-		mInvI1_Axis = body1.IsDynamic() ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.sZero();
-		mInvI2_Axis = body2.IsDynamic() ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.sZero();
+		_invI1_Axis = body1.IsDynamic() ? body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceAxis) : Vec3.sZero();
+		_invI2_Axis = body2.IsDynamic() ? body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceAxis) : Vec3.sZero();
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
-		return worldSpaceAxis.Dot(mInvI1_Axis + mInvI2_Axis);
+		return worldSpaceAxis.Dot(_invI1_Axis + _invI2_Axis);
 	}
 
 	/// <summary>
@@ -88,8 +88,8 @@ public struct AngleConstraintPart
 			Deactivate();
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -111,11 +111,11 @@ public struct AngleConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (frequency > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, frequency, damping, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, frequency, damping, out _effectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -137,11 +137,11 @@ public struct AngleConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (stiffness > 0.0f || damping > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness, damping, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness, damping, out _effectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -157,11 +157,11 @@ public struct AngleConstraintPart
 			Deactivate();
 		else if (!springSettings.HasStiffness())
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out _effectiveMass);
 	}
 
 	/// <summary>
@@ -177,7 +177,7 @@ public struct AngleConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out _effectiveMass);
 	}
 
 	/// <summary>
@@ -186,15 +186,15 @@ public struct AngleConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -205,8 +205,8 @@ public struct AngleConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -223,10 +223,10 @@ public struct AngleConstraintPart
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = mEffectiveMass * (worldSpaceAxis.Dot(body1.GetAngularVelocity() - body2.GetAngularVelocity()) - mSpringPart.GetBias(mTotalLambda));
-		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = newLambda; // Store accumulated impulse
+		float lambda = _effectiveMass * (worldSpaceAxis.Dot(body1.GetAngularVelocity() - body2.GetAngularVelocity()) - _springPart.GetBias(_totalLambda));
+		float newLambda = Clamp(_totalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - _totalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		_totalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(body1, body2, lambda);
 	}
@@ -234,7 +234,7 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -246,14 +246,14 @@ public struct AngleConstraintPart
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (c != 0.0f && !mSpringPart.IsActive())
+		if (c != 0.0f && !_springPart.IsActive())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -271,9 +271,9 @@ public struct AngleConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (body1.IsDynamic())
-				body1.SubRotationStepInlined(lambda * mInvI1_Axis);
+				body1.SubRotationStepInlined(lambda * _invI1_Axis);
 			if (body2.IsDynamic())
-				body2.AddRotationStepInlined(lambda * mInvI2_Axis);
+				body2.AddRotationStepInlined(lambda * _invI2_Axis);
 			return true;
 		}
 
@@ -283,20 +283,20 @@ public struct AngleConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
 	public AngleConstraintPart()
 	{
 	}
 
-	private Vec3 mInvI1_Axis;
-	private Vec3 mInvI2_Axis;
-	private float mEffectiveMass = 0.0f;
-	private SpringPart mSpringPart;
-	private float mTotalLambda = 0.0f;
+	private Vec3 _invI1_Axis;
+	private Vec3 _invI2_Axis;
+	private float _effectiveMass = 0.0f;
+	private SpringPart _springPart;
+	private float _totalLambda = 0.0f;
 }

@@ -8,22 +8,22 @@ namespace Nolt;
 public sealed class PathConstraintPathHermite : PathConstraintPath
 {
 	// See PathConstraintPath::GetPathMaxFraction
-	public override float GetPathMaxFraction() => (float)(IsLooping() ? mPoints.Count : mPoints.Count - 1);
+	public override float GetPathMaxFraction() => (float)(IsLooping() ? _points.Count : _points.Count - 1);
 
 	// See PathConstraintPath::GetClosestPoint
 	public override float GetClosestPoint(Vec3Arg inPosition, float fractionHint)
 	{
-		int numPoints = (int)mPoints.Count;
+		int numPoints = (int)_points.Count;
 
 		// Start with last point on the path, in the non-looping case we won't be visiting this point
-		float bestDistSq = (mPoints[numPoints - 1].mPosition - inPosition).LengthSq();
+		float bestDistSq = (_points[numPoints - 1].mPosition - inPosition).LengthSq();
 		float bestT = (float)(numPoints - 1);
 
 		// Loop over all points
 		for (int i = 0, maxI = IsLooping() ? numPoints : numPoints - 1; i < maxI; ++i)
 		{
-			ref readonly Point p1 = ref CollectionsMarshal.AsSpan(mPoints)[i];
-			ref readonly Point p2 = ref CollectionsMarshal.AsSpan(mPoints)[(i + 1) % numPoints];
+			ref readonly Point p1 = ref CollectionsMarshal.AsSpan(_points)[i];
+			ref readonly Point p2 = ref CollectionsMarshal.AsSpan(_points)[(i + 1) % numPoints];
 
 			// Make the curve relative to inPosition
 			Vec3 p1Pos = p1.mPosition - inPosition;
@@ -77,8 +77,8 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		GetIndexAndT(fraction, out index, out t);
 
 		// Get the points on the segment
-		ref readonly Point p1 = ref CollectionsMarshal.AsSpan(mPoints)[index];
-		ref readonly Point p2 = ref CollectionsMarshal.AsSpan(mPoints)[(index + 1) % (int)mPoints.Count];
+		ref readonly Point p1 = ref CollectionsMarshal.AsSpan(_points)[index];
+		ref readonly Point p2 = ref CollectionsMarshal.AsSpan(_points)[(index + 1) % (int)_points.Count];
 
 		// Calculate the position and tangent on the path
 		Vec3 tangent;
@@ -97,14 +97,14 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	/// <summary>Adds a point to the path</summary>
-	public void AddPoint(Vec3Arg position, Vec3Arg tangent, Vec3Arg normal) => mPoints.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
+	public void AddPoint(Vec3Arg position, Vec3Arg tangent, Vec3Arg normal) => _points.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
 
 	// See: PathConstraintPath::SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mPoints);
+		stream.Write(_points);
 	}
 
 	public struct Point
@@ -127,13 +127,13 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mPoints);
+		stream.Read(ref _points);
 	}
 
 	/// <summary>Helper function that returns the index of the path segment and the fraction t on the path segment based on the full path fraction</summary>
 	private void GetIndexAndT(float fraction, out int outIndex, out float outT)
 	{
-		int numPoints = (int)mPoints.Count;
+		int numPoints = (int)_points.Count;
 
 		// Start by truncating the fraction to get the index and storing the remainder in t
 		int index = (int)MathF.Truncate(fraction);
@@ -141,7 +141,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 		if (IsLooping())
 		{
-			JPH.Assert(!mPoints[0].mPosition.IsClose(mPoints[^1].mPosition), "A looping path should have a different first and last point!");
+			JPH.Assert(!_points[0].mPosition.IsClose(_points[^1].mPosition), "A looping path should have a different first and last point!");
 
 			// Make sure index is positive by adding a multiple of num_points
 			if (index < 0)
@@ -172,8 +172,8 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// using Points = Array<Point>;
 
 	/// <summary>Points on the Hermite spline</summary>
-	[Serialize(0)]
-	private List<Point> mPoints = new();
+	[Serialize(0, "mPoints")]
+	private List<Point> _points = new();
 
 	// Calculate position and tangent for a Cubic Hermite Spline segment
 	private static void sCalculatePositionAndTangent(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float t, out Vec3 position, out Vec3 tangent)

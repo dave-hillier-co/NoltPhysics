@@ -27,30 +27,30 @@ public class LoggingBodyActivationListener : BodyActivationListener
 
 	public override void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData)
 	{
-		using var @lock = mLogMutex.EnterScope();
-		mLog.Add(new LogEntry { mType = EType.Activated, mBodyID = bodyID });
+		using var @lock = _logMutex.EnterScope();
+		_log.Add(new LogEntry { mType = EType.Activated, mBodyID = bodyID });
 	}
 
 	public override void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData)
 	{
-		using var @lock = mLogMutex.EnterScope();
-		mLog.Add(new LogEntry { mType = EType.Deactivated, mBodyID = bodyID });
+		using var @lock = _logMutex.EnterScope();
+		_log.Add(new LogEntry { mType = EType.Deactivated, mBodyID = bodyID });
 	}
 
-	public void Clear() => mLog.Clear();
+	public void Clear() => _log.Clear();
 
-	public size_t GetEntryCount() => (size_t)mLog.Count;
+	public size_t GetEntryCount() => (size_t)_log.Count;
 
 	// Check if we have logged an event with a particular type and involving a particular body
 	public bool Contains(EType type, in BodyID bodyID)
 	{
-		foreach (LogEntry e in mLog)
+		foreach (LogEntry e in _log)
 			if (e.mType == type && e.mBodyID == bodyID)
 				return true;
 
 		return false;
 	}
 
-	private readonly Lock mLogMutex = new(); // Callbacks are made from a thread, make sure we don't corrupt the log
-	private readonly List<LogEntry> mLog = new();
+	private readonly Lock _logMutex = new(); // Callbacks are made from a thread, make sure we don't corrupt the log
+	private readonly List<LogEntry> _log = new();
 }

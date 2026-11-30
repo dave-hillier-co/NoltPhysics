@@ -109,16 +109,16 @@ public class TaperedCapsuleShape : ConvexShape
 
 	public TaperedCapsuleShape(TaperedCapsuleShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.TaperedCapsule, settings, out result)
 	{
-		mTopRadius = settings.mTopRadius;
-		mBottomRadius = settings.mBottomRadius;
+		_topRadius = settings.mTopRadius;
+		_bottomRadius = settings.mBottomRadius;
 
-		if (mTopRadius <= 0.0f)
+		if (_topRadius <= 0.0f)
 		{
 			result.SetError("Invalid top radius");
 			return;
 		}
 
-		if (mBottomRadius <= 0.0f)
+		if (_bottomRadius <= 0.0f)
 		{
 			result.SetError("Invalid bottom radius");
 			return;
@@ -138,21 +138,21 @@ public class TaperedCapsuleShape : ConvexShape
 		}
 
 		// Approximation: The center of mass is exactly half way between the top and bottom cap of the tapered capsule
-		mTopCenter = settings.mHalfHeightOfTaperedCylinder + 0.5f * (mBottomRadius - mTopRadius);
-		mBottomCenter = -settings.mHalfHeightOfTaperedCylinder + 0.5f * (mBottomRadius - mTopRadius);
+		_topCenter = settings.mHalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
+		_bottomCenter = -settings.mHalfHeightOfTaperedCylinder + 0.5f * (_bottomRadius - _topRadius);
 
 		// Calculate center of mass
-		mCenterOfMass = new Vec3(0, settings.mHalfHeightOfTaperedCylinder - mTopCenter, 0);
+		_centerOfMass = new Vec3(0, settings.mHalfHeightOfTaperedCylinder - _topCenter, 0);
 
 		// Calculate convex radius
-		mConvexRadius = mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius;
-		JPH.Assert(mConvexRadius > 0.0f);
+		_convexRadius = _bottomRadius < _topRadius ? _bottomRadius : _topRadius;
+		JPH.Assert(_convexRadius > 0.0f);
 
 		// Calculate the sin and tan of the angle that the cone surface makes with the Y axis
 		// See: TaperedCapsuleShape.gliffy
-		mSinAlpha = (mBottomRadius - mTopRadius) / (mTopCenter - mBottomCenter);
-		JPH.Assert(mSinAlpha > -1.0f && mSinAlpha < 1.0f);
-		mTanAlpha = mSinAlpha / Sqrt(1.0f - Square(mSinAlpha));
+		_sinAlpha = (_bottomRadius - _topRadius) / (_topCenter - _bottomCenter);
+		JPH.Assert(_sinAlpha > -1.0f && _sinAlpha < 1.0f);
+		_tanAlpha = _sinAlpha / Sqrt(1.0f - Square(_sinAlpha));
 
 		result.Set(this);
 	}
@@ -160,26 +160,26 @@ public class TaperedCapsuleShape : ConvexShape
 	/// <summary>
 	/// Get top radius of the tapered capsule
 	/// </summary>
-	public float GetTopRadius() => mTopRadius;
+	public float GetTopRadius() => _topRadius;
 
 	/// <summary>
 	/// Get bottom radius of the tapered capsule
 	/// </summary>
-	public float GetBottomRadius() => mBottomRadius;
+	public float GetBottomRadius() => _bottomRadius;
 
 	/// <summary>
 	/// Get half height between the top and bottom sphere center
 	/// </summary>
-	public float GetHalfHeight() => 0.5f * (mTopCenter - mBottomCenter);
+	public float GetHalfHeight() => 0.5f * (_topCenter - _bottomCenter);
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() => mCenterOfMass;
+	public override Vec3 GetCenterOfMass() => _centerOfMass;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		float maxRadius = mTopRadius < mBottomRadius ? mBottomRadius : mTopRadius;
-		return new AABox(new Vec3(-maxRadius, mBottomCenter - mBottomRadius, -maxRadius), new Vec3(maxRadius, mTopCenter + mTopRadius, maxRadius));
+		float maxRadius = _topRadius < _bottomRadius ? _bottomRadius : _topRadius;
+		return new AABox(new Vec3(-maxRadius, _bottomCenter - _bottomRadius, -maxRadius), new Vec3(maxRadius, _topCenter + _topRadius, maxRadius));
 	}
 
 	// See Shape::GetWorldSpaceBounds
@@ -190,10 +190,10 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = scale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 bottomExtent = Vec3.sReplicate(scaleXz * mBottomRadius);
-		Vec3 bottomCenter = centerOfMassTransform * new Vec3(0, scaleY * mBottomCenter, 0);
-		Vec3 topExtent = Vec3.sReplicate(scaleXz * mTopRadius);
-		Vec3 topCenter = centerOfMassTransform * new Vec3(0, scaleY * mTopCenter, 0);
+		Vec3 bottomExtent = Vec3.sReplicate(scaleXz * _bottomRadius);
+		Vec3 bottomCenter = centerOfMassTransform * new Vec3(0, scaleY * _bottomCenter, 0);
+		Vec3 topExtent = Vec3.sReplicate(scaleXz * _topRadius);
+		Vec3 topCenter = centerOfMassTransform * new Vec3(0, scaleY * _topCenter, 0);
 		Vec3 p1 = Vec3.sMin(topCenter - topExtent, bottomCenter - bottomExtent);
 		Vec3 p2 = Vec3.sMax(topCenter + topExtent, bottomCenter + bottomExtent);
 		return new AABox(p1, p2);
@@ -201,7 +201,7 @@ public class TaperedCapsuleShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() => mBottomRadius < mTopRadius ? mBottomRadius : mTopRadius;
+	public override float GetInnerRadius() => _bottomRadius < _topRadius ? _bottomRadius : _topRadius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -223,17 +223,17 @@ public class TaperedCapsuleShape : ConvexShape
 		// sin(alpha) = by / br = ty / tr
 		// => by = sin(alpha) * br, ty = sin(alpha) * tr
 
-		if (localSurfacePosition.GetY() > mTopCenter + mSinAlpha * mTopRadius)
-			return (localSurfacePosition - new Vec3(0, mTopCenter, 0)).Normalized();
-		else if (localSurfacePosition.GetY() < mBottomCenter + mSinAlpha * mBottomRadius)
-			return (localSurfacePosition - new Vec3(0, mBottomCenter, 0)).Normalized();
+		if (localSurfacePosition.GetY() > _topCenter + _sinAlpha * _topRadius)
+			return (localSurfacePosition - new Vec3(0, _topCenter, 0)).Normalized();
+		else if (localSurfacePosition.GetY() < _bottomCenter + _sinAlpha * _bottomRadius)
+			return (localSurfacePosition - new Vec3(0, _bottomCenter, 0)).Normalized();
 		else
 		{
 			// Get perpendicular vector to the surface in the xz plane
 			Vec3 perpendicular = new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.sAxisX());
 
 			// We know that the perpendicular has length 1 and that it needs a y component where tan(alpha) = y / 1 in order to align it to the surface
-			perpendicular.SetY(mTanAlpha);
+			perpendicular.SetY(_tanAlpha);
 			return perpendicular.Normalized();
 		}
 	}
@@ -253,10 +253,10 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = scale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 scaledTopCenter = new(0, scaleY * mTopCenter, 0);
-		Vec3 scaledBottomCenter = new(0, scaleY * mBottomCenter, 0);
-		float scaledTopRadius = scaleXz * mTopRadius;
-		float scaledBottomRadius = scaleXz * mBottomRadius;
+		Vec3 scaledTopCenter = new(0, scaleY * _topCenter, 0);
+		Vec3 scaledBottomCenter = new(0, scaleY * _bottomCenter, 0);
+		float scaledTopRadius = scaleXz * _topRadius;
+		float scaledBottomRadius = scaleXz * _bottomRadius;
 
 		// Get support point for top and bottom sphere in the opposite of inDirection (including convex radius)
 		Vec3 supportTop = scaledTopCenter - (scaledTopRadius / len) * direction;
@@ -283,11 +283,11 @@ public class TaperedCapsuleShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = scale.GetY(); // The sign of y is important as it flips the tapered capsule
-		Vec3 scaledTopCenter = new(0, scaleY * mTopCenter, 0);
-		Vec3 scaledBottomCenter = new(0, scaleY * mBottomCenter, 0);
-		float scaledTopRadius = scaleXz * mTopRadius;
-		float scaledBottomRadius = scaleXz * mBottomRadius;
-		float scaledConvexRadius = scaleXz * mConvexRadius;
+		Vec3 scaledTopCenter = new(0, scaleY * _topCenter, 0);
+		Vec3 scaledBottomCenter = new(0, scaleY * _bottomCenter, 0);
+		float scaledTopRadius = scaleXz * _topRadius;
+		float scaledBottomRadius = scaleXz * _bottomRadius;
+		float scaledConvexRadius = scaleXz * _convexRadius;
 
 		switch (mode)
 		{
@@ -322,10 +322,10 @@ public class TaperedCapsuleShape : ConvexShape
 		float scaleY = absScale.GetY();
 		float scaleXz = absScale.GetX();
 		Vec3 scaleYFlip = new(1, Sign(scale.GetY()), 1);
-		Vec3 scaledTopCenter = new(0, scaleY * mTopCenter, 0);
-		Vec3 scaledBottomCenter = new(0, scaleY * mBottomCenter, 0);
-		float scaledTopRadius = scaleXz * mTopRadius;
-		float scaledBottomRadius = scaleXz * mBottomRadius;
+		Vec3 scaledTopCenter = new(0, scaleY * _topCenter, 0);
+		Vec3 scaledBottomCenter = new(0, scaleY * _bottomCenter, 0);
+		float scaledTopRadius = scaleXz * _topRadius;
+		float scaledBottomRadius = scaleXz * _bottomRadius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -339,7 +339,7 @@ public class TaperedCapsuleShape : ConvexShape
 				// <=> (local_pos - top_center).y >= sin(alpha) * |local_pos - top_center|
 				Vec3 topCenterToLocalPos = localPos - scaledTopCenter;
 				float topCenterToLocalPosLen = topCenterToLocalPos.Length();
-				if (topCenterToLocalPos.GetY() >= mSinAlpha * topCenterToLocalPosLen)
+				if (topCenterToLocalPos.GetY() >= _sinAlpha * topCenterToLocalPosLen)
 				{
 					// Top sphere
 					normal = topCenterToLocalPosLen != 0.0f ? topCenterToLocalPos / topCenterToLocalPosLen : Vec3.sAxisY();
@@ -352,7 +352,7 @@ public class TaperedCapsuleShape : ConvexShape
 					// <=> (local_pos - bottom_center).y <= sin(alpha) * |local_pos - bottom_center|
 					Vec3 bottomCenterToLocalPos = localPos - scaledBottomCenter;
 					float bottomCenterToLocalPosLen = bottomCenterToLocalPos.Length();
-					if (bottomCenterToLocalPos.GetY() <= mSinAlpha * bottomCenterToLocalPosLen)
+					if (bottomCenterToLocalPos.GetY() <= _sinAlpha * bottomCenterToLocalPosLen)
 					{
 						// Bottom sphere
 						normal = bottomCenterToLocalPosLen != 0.0f ? bottomCenterToLocalPos / bottomCenterToLocalPosLen : -Vec3.sAxisY();
@@ -361,7 +361,7 @@ public class TaperedCapsuleShape : ConvexShape
 					{
 						// Tapered cylinder
 						normal = new Vec3(localPos.GetX(), 0, localPos.GetZ()).NormalizedOr(Vec3.sAxisX());
-						normal.SetY(mTanAlpha);
+						normal.SetY(_tanAlpha);
 						normal = normal.NormalizedOr(Vec3.sAxisX());
 					}
 					position = scaledBottomCenter + scaledBottomRadius * normal;
@@ -384,11 +384,11 @@ public class TaperedCapsuleShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool useMaterialColors, bool drawWireframe)
 	{
-		if (mGeometry == null)
+		if (_geometry == null)
 		{
 			SupportBuffer buffer = new SupportBuffer();
 			Support? support = GetSupportFunction(ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
-			mGeometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg direction) => support.GetSupport(direction));
+			_geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg direction) => support.GetSupport(direction));
 		}
 
 		// Preserve flip along y axis but make sure we're not inside out
@@ -397,13 +397,13 @@ public class TaperedCapsuleShape : ConvexShape
 
 		AABox bounds = base.GetWorldSpaceBounds(centerOfMassTransform, inScale);
 
-		float lodScaleSq = Square(mTopRadius < mBottomRadius ? mBottomRadius : mTopRadius);
+		float lodScaleSq = Square(_topRadius < _bottomRadius ? _bottomRadius : _topRadius);
 
 		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
 
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
 
-		renderer.DrawGeometry(worldTransform, bounds, lodScaleSq, color, mGeometry, DebugRenderer.ECullMode.CullBackFace, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawGeometry(worldTransform, bounds, lodScaleSq, color, _geometry, DebugRenderer.ECullMode.CullBackFace, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -412,14 +412,14 @@ public class TaperedCapsuleShape : ConvexShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mCenterOfMass);
-		stream.Write(mTopRadius);
-		stream.Write(mBottomRadius);
-		stream.Write(mTopCenter);
-		stream.Write(mBottomCenter);
-		stream.Write(mConvexRadius);
-		stream.Write(mSinAlpha);
-		stream.Write(mTanAlpha);
+		stream.Write(_centerOfMass);
+		stream.Write(_topRadius);
+		stream.Write(_bottomRadius);
+		stream.Write(_topCenter);
+		stream.Write(_bottomCenter);
+		stream.Write(_convexRadius);
+		stream.Write(_sinAlpha);
+		stream.Write(_tanAlpha);
 	}
 
 	// See Shape::GetStats
@@ -452,14 +452,14 @@ public class TaperedCapsuleShape : ConvexShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mCenterOfMass);
-		stream.Read(ref mTopRadius);
-		stream.Read(ref mBottomRadius);
-		stream.Read(ref mTopCenter);
-		stream.Read(ref mBottomCenter);
-		stream.Read(ref mConvexRadius);
-		stream.Read(ref mSinAlpha);
-		stream.Read(ref mTanAlpha);
+		stream.Read(ref _centerOfMass);
+		stream.Read(ref _topRadius);
+		stream.Read(ref _bottomRadius);
+		stream.Read(ref _topCenter);
+		stream.Read(ref _bottomCenter);
+		stream.Read(ref _convexRadius);
+		stream.Read(ref _sinAlpha);
+		stream.Read(ref _tanAlpha);
 	}
 
 	// Class for GetSupportFunction
@@ -468,11 +468,11 @@ public class TaperedCapsuleShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public TaperedCapsule Init(Vec3Arg topCenter, Vec3Arg bottomCenter, float topRadius, float bottomRadius, float convexRadius)
 		{
-			mTopCenter = topCenter;
-			mBottomCenter = bottomCenter;
-			mTopRadius = topRadius;
-			mBottomRadius = bottomRadius;
-			mConvexRadius = convexRadius;
+			_topCenter = topCenter;
+			_bottomCenter = bottomCenter;
+			_topRadius = topRadius;
+			_bottomRadius = bottomRadius;
+			_convexRadius = convexRadius;
 
 			// static_assert(sizeof(TaperedCapsule) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TaperedCapsule)));
@@ -484,23 +484,23 @@ public class TaperedCapsuleShape : ConvexShape
 			// Check zero vector
 			float len = direction.Length();
 			if (len == 0.0f)
-				return mTopCenter + new Vec3(0, mTopRadius, 0); // Return top
+				return _topCenter + new Vec3(0, _topRadius, 0); // Return top
 
 			// Check if the support of the top sphere or bottom sphere is bigger
-			Vec3 supportTop = mTopCenter + (mTopRadius / len) * direction;
-			Vec3 supportBottom = mBottomCenter + (mBottomRadius / len) * direction;
+			Vec3 supportTop = _topCenter + (_topRadius / len) * direction;
+			Vec3 supportBottom = _bottomCenter + (_bottomRadius / len) * direction;
 			// Port: branch free select (the C++ compiler emits a compare and bsl); GreaterThan is false for NaN like the scalar >
 			Vector128<float> topBigger = Vector128.GreaterThan(Vector128.Create(supportTop.Dot(direction)), Vector128.Create(supportBottom.Dot(direction)));
 			return Vector128.ConditionalSelect(topBigger, supportTop.mValue, supportBottom.mValue);
 		}
 
-		public override float GetConvexRadius() => mConvexRadius;
+		public override float GetConvexRadius() => _convexRadius;
 
-		private Vec3 mTopCenter;
-		private Vec3 mBottomCenter;
-		private float mTopRadius;
-		private float mBottomRadius;
-		private float mConvexRadius;
+		private Vec3 _topCenter;
+		private Vec3 _bottomCenter;
+		private float _topRadius;
+		private float _bottomRadius;
+		private float _convexRadius;
 	}
 
 	/// <summary>
@@ -509,20 +509,20 @@ public class TaperedCapsuleShape : ConvexShape
 	private AABox GetInertiaApproximation()
 	{
 		// TODO: For now the mass and inertia is that of a box
-		float avgRadius = 0.5f * (mTopRadius + mBottomRadius);
-		return new AABox(new Vec3(-avgRadius, mBottomCenter - mBottomRadius, -avgRadius), new Vec3(avgRadius, mTopCenter + mTopRadius, avgRadius));
+		float avgRadius = 0.5f * (_topRadius + _bottomRadius);
+		return new AABox(new Vec3(-avgRadius, _bottomCenter - _bottomRadius, -avgRadius), new Vec3(avgRadius, _topCenter + _topRadius, avgRadius));
 	}
 
-	private Vec3 mCenterOfMass = Vec3.sZero();
-	private float mTopRadius = 0.0f;
-	private float mBottomRadius = 0.0f;
-	private float mTopCenter = 0.0f;
-	private float mBottomCenter = 0.0f;
-	private float mConvexRadius = 0.0f;
-	private float mSinAlpha = 0.0f;
-	private float mTanAlpha = 0.0f;
+	private Vec3 _centerOfMass = Vec3.sZero();
+	private float _topRadius = 0.0f;
+	private float _bottomRadius = 0.0f;
+	private float _topCenter = 0.0f;
+	private float _bottomCenter = 0.0f;
+	private float _convexRadius = 0.0f;
+	private float _sinAlpha = 0.0f;
+	private float _tanAlpha = 0.0f;
 
 #if JPH_DEBUG_RENDERER
-	private DebugRenderer.Geometry? mGeometry = null;
+	private DebugRenderer.Geometry? _geometry = null;
 #endif // JPH_DEBUG_RENDERER
 }

@@ -11,12 +11,12 @@ public sealed class Semaphore
 	{
 		Assert(number > 0);
 
-		int oldValue = Interlocked.Add(ref mCount, (int)number) - (int)number;
+		int oldValue = Interlocked.Add(ref _count, (int)number) - (int)number;
 		if (oldValue < 0)
 		{
 			int newValue = oldValue + (int)number;
 			int numToRelease = (0 < newValue ? 0 : newValue) - oldValue;
-			mSemaphore.Release(numToRelease);
+			_semaphore.Release(numToRelease);
 		}
 	}
 
@@ -25,23 +25,23 @@ public sealed class Semaphore
 	{
 		Assert(number > 0);
 
-		int oldValue = Interlocked.Add(ref mCount, -(int)number) + (int)number;
+		int oldValue = Interlocked.Add(ref _count, -(int)number) + (int)number;
 		int newValue = oldValue - (int)number;
 		if (newValue < 0)
 		{
 			int numToAcquire = (0 < oldValue ? 0 : oldValue) - newValue;
 			for (int i = 0; i < numToAcquire; ++i)
-				mSemaphore.Wait();
+				_semaphore.Wait();
 		}
 	}
 
 	/// Get the current value of the semaphore
-	public int GetValue() => Volatile.Read(ref mCount);
+	public int GetValue() => Volatile.Read(ref _count);
 
 	// We increment mCount for every release, to acquire we decrement the count. If the count is negative we know
 	// that we are waiting on the actual semaphore.
-	private int mCount = 0;
+	private int _count = 0;
 
 	// The semaphore that threads block on; only used when the count is negative
-	private readonly SemaphoreSlim mSemaphore = new(0);
+	private readonly SemaphoreSlim _semaphore = new(0);
 }

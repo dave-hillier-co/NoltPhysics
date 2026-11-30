@@ -195,7 +195,7 @@ public class AABBTreeBuilder
 		public uint mNumTriangles;
 
 		/// <summary>Child node indices (if no triangles)</summary>
-		[System.Runtime.CompilerServices.InlineArray(2)] public struct mChild_Array { private uint mElement0; }
+		[System.Runtime.CompilerServices.InlineArray(2)] public struct mChild_Array { private uint _element0; }
 		public mChild_Array mChild;
 
 		public Node()
@@ -238,47 +238,47 @@ public class AABBTreeBuilder
 	/// <summary>Constructor</summary>
 	public AABBTreeBuilder(TriangleSplitter splitter, uint maxTrianglesPerLeaf = 16)
 	{
-		mTriangleSplitter = splitter;
-		mMaxTrianglesPerLeaf = maxTrianglesPerLeaf;
+		_triangleSplitter = splitter;
+		_maxTrianglesPerLeaf = maxTrianglesPerLeaf;
 	}
 
 	/// <summary>Memberwise copy constructor</summary>
 	public AABBTreeBuilder(AABBTreeBuilder rhs)
 	{
-		mTriangleSplitter = rhs.mTriangleSplitter;
-		mMaxTrianglesPerLeaf = rhs.mMaxTrianglesPerLeaf;
-		mNodes = new List<Node>(rhs.mNodes);
-		mTriangles = new List<IndexedTriangle>(rhs.mTriangles);
+		_triangleSplitter = rhs._triangleSplitter;
+		_maxTrianglesPerLeaf = rhs._maxTrianglesPerLeaf;
+		_nodes = new List<Node>(rhs._nodes);
+		_triangles = new List<IndexedTriangle>(rhs._triangles);
 	}
 
 	/// <summary>Recursively build tree, returns the root node of the tree</summary>
 	// The Node * result is the index of the root node in GetNodes()
 	public uint Build(ref AABBTreeBuilderStats stats)
 	{
-		TriangleSplitter.Range initial = mTriangleSplitter.GetInitialRange();
+		TriangleSplitter.Range initial = _triangleSplitter.GetInitialRange();
 
 		// Worst case for number of nodes: 1 leaf node per triangle. At each level above, the number of nodes is half that of the level below.
 		// This means that at most we'll be allocating 2x the number of triangles in nodes.
-		mNodes.EnsureCapacity((int)(2 * initial.Count()));
-		mTriangles.EnsureCapacity((int)initial.Count());
+		_nodes.EnsureCapacity((int)(2 * initial.Count()));
+		_triangles.EnsureCapacity((int)initial.Count());
 
 		// Build the tree
 		uint rootIndex = BuildInternal(initial);
-		ref readonly Node root = ref CollectionsMarshal.AsSpan(mNodes)[(int)rootIndex];
+		ref readonly Node root = ref CollectionsMarshal.AsSpan(_nodes)[(int)rootIndex];
 
 		// Collect stats
 		float avgTrianglesPerLeaf;
 		uint minTrianglesPerLeaf, maxTrianglesPerLeaf;
-		root.GetTriangleCountPerNode(mNodes, out avgTrianglesPerLeaf, out minTrianglesPerLeaf, out maxTrianglesPerLeaf);
+		root.GetTriangleCountPerNode(_nodes, out avgTrianglesPerLeaf, out minTrianglesPerLeaf, out maxTrianglesPerLeaf);
 
-		mTriangleSplitter.GetStats(ref stats.mSplitterStats);
+		_triangleSplitter.GetStats(ref stats.mSplitterStats);
 
-		stats.mSAHCost = root.CalculateSAHCost(mNodes, 1.0f, 1.0f);
-		stats.mMinDepth = (int)root.GetMinDepth(mNodes);
-		stats.mMaxDepth = (int)root.GetMaxDepth(mNodes);
-		stats.mNodeCount = (int)root.GetNodeCount(mNodes);
-		stats.mLeafNodeCount = (int)root.GetLeafNodeCount(mNodes);
-		stats.mMaxTrianglesPerLeaf = (int)mMaxTrianglesPerLeaf;
+		stats.mSAHCost = root.CalculateSAHCost(_nodes, 1.0f, 1.0f);
+		stats.mMinDepth = (int)root.GetMinDepth(_nodes);
+		stats.mMaxDepth = (int)root.GetMaxDepth(_nodes);
+		stats.mNodeCount = (int)root.GetNodeCount(_nodes);
+		stats.mLeafNodeCount = (int)root.GetLeafNodeCount(_nodes);
+		stats.mMaxTrianglesPerLeaf = (int)_maxTrianglesPerLeaf;
 		stats.mTreeMinTrianglesPerLeaf = (int)minTrianglesPerLeaf;
 		stats.mTreeMaxTrianglesPerLeaf = (int)maxTrianglesPerLeaf;
 		stats.mTreeAvgTrianglesPerLeaf = avgTrianglesPerLeaf;
@@ -287,19 +287,19 @@ public class AABBTreeBuilder
 	}
 
 	/// <summary>Get all nodes</summary>
-	public List<Node> GetNodes() => mNodes;
+	public List<Node> GetNodes() => _nodes;
 
 	/// <summary>Get all triangles</summary>
-	public List<IndexedTriangle> GetTriangles() => mTriangles;
+	public List<IndexedTriangle> GetTriangles() => _triangles;
 
 	private uint BuildInternal(in TriangleSplitter.Range triangles)
 	{
 		// Check if there are too many triangles left
-		if (triangles.Count() > mMaxTrianglesPerLeaf)
+		if (triangles.Count() > _maxTrianglesPerLeaf)
 		{
 			// Split triangles in two batches
 			TriangleSplitter.Range left, right;
-			if (!mTriangleSplitter.Split(triangles, out left, out right))
+			if (!_triangleSplitter.Split(triangles, out left, out right))
 			{
 				// When the trace below triggers:
 				//
@@ -316,7 +316,7 @@ public class AABBTreeBuilder
 				//
 				// When you do not fix this warning, the tree will be less efficient for collision detection, but it will still work.
 #if DEBUG
-				Trace($"AABBTreeBuilder: Doing random split for {(int)triangles.Count()} triangles (max per node: {mMaxTrianglesPerLeaf})!");
+				Trace($"AABBTreeBuilder: Doing random split for {(int)triangles.Count()} triangles (max per node: {_maxTrianglesPerLeaf})!");
 #endif
 				int half = (int)(triangles.Count() / 2);
 				JPH.Assert(half > 0);
@@ -325,37 +325,37 @@ public class AABBTreeBuilder
 			}
 
 			// Recursively build
-			uint nodeIndex = (uint)mNodes.Count;
-			mNodes.Add(new Node());
+			uint nodeIndex = (uint)_nodes.Count;
+			_nodes.Add(new Node());
 			uint leftIndex = BuildInternal(left);
 			uint rightIndex = BuildInternal(right);
-			ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)nodeIndex];
+			ref Node node = ref CollectionsMarshal.AsSpan(_nodes)[(int)nodeIndex];
 			node.mChild[0] = leftIndex;
 			node.mChild[1] = rightIndex;
-			node.mBounds = mNodes[(int)node.mChild[0]].mBounds;
-			node.mBounds.Encapsulate(mNodes[(int)node.mChild[1]].mBounds);
+			node.mBounds = _nodes[(int)node.mChild[0]].mBounds;
+			node.mBounds.Encapsulate(_nodes[(int)node.mChild[1]].mBounds);
 			return nodeIndex;
 		}
 
 		// Create leaf node
-		uint leafNodeIndex = (uint)mNodes.Count;
-		mNodes.Add(new Node());
-		ref Node leaf = ref CollectionsMarshal.AsSpan(mNodes)[^1];
-		leaf.mTrianglesBegin = (uint)mTriangles.Count;
+		uint leafNodeIndex = (uint)_nodes.Count;
+		_nodes.Add(new Node());
+		ref Node leaf = ref CollectionsMarshal.AsSpan(_nodes)[^1];
+		leaf.mTrianglesBegin = (uint)_triangles.Count;
 		leaf.mNumTriangles = triangles.mEnd - triangles.mBegin;
-		VertexList v = mTriangleSplitter.GetVertices();
+		VertexList v = _triangleSplitter.GetVertices();
 		for (uint i = triangles.mBegin; i < triangles.mEnd; ++i)
 		{
-			IndexedTriangle t = mTriangleSplitter.GetTriangle(i);
-			mTriangles.Add(t);
+			IndexedTriangle t = _triangleSplitter.GetTriangle(i);
+			_triangles.Add(t);
 			leaf.mBounds.Encapsulate(v, t);
 		}
 
 		return leafNodeIndex;
 	}
 
-	private readonly TriangleSplitter mTriangleSplitter;
-	private readonly uint mMaxTrianglesPerLeaf;
-	private readonly List<Node> mNodes = new();
-	private readonly List<IndexedTriangle> mTriangles = new();
+	private readonly TriangleSplitter _triangleSplitter;
+	private readonly uint _maxTrianglesPerLeaf;
+	private readonly List<Node> _nodes = new();
+	private readonly List<IndexedTriangle> _triangles = new();
 }

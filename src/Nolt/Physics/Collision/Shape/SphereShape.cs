@@ -51,7 +51,7 @@ public sealed class SphereShape : ConvexShape
 
 	public SphereShape(SphereShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Sphere, settings, out result)
 	{
-		mRadius = settings.mRadius;
+		_radius = settings.mRadius;
 
 		if (settings.mRadius <= 0.0f)
 		{
@@ -67,19 +67,19 @@ public sealed class SphereShape : ConvexShape
 	/// </summary>
 	public SphereShape(float radius, PhysicsMaterial? material = null) : base(EShapeSubType.Sphere, material)
 	{
-		mRadius = radius;
+		_radius = radius;
 		JPH.Assert(radius > 0.0f);
 	}
 
 	/// <summary>
 	/// Radius of the sphere
 	/// </summary>
-	public float GetRadius() => mRadius;
+	public float GetRadius() => _radius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 halfExtent = Vec3.sReplicate(mRadius);
+		Vec3 halfExtent = Vec3.sReplicate(_radius);
 		return new AABox(-halfExtent, halfExtent);
 	}
 
@@ -95,7 +95,7 @@ public sealed class SphereShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() => mRadius;
+	public override float GetInnerRadius() => _radius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -103,8 +103,8 @@ public sealed class SphereShape : ConvexShape
 		MassProperties p = new();
 
 		// Calculate mass
-		float r2 = mRadius * mRadius;
-		p.mMass = (4.0f / 3.0f * JPH_PI) * mRadius * r2 * GetDensity();
+		float r2 = _radius * _radius;
+		p.mMass = (4.0f / 3.0f * JPH_PI) * _radius * r2 * GetDensity();
 
 		// Calculate inertia
 		float inertia = (2.0f / 5.0f) * p.mMass * r2;
@@ -205,14 +205,14 @@ public sealed class SphereShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(mRadius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(_radius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius);
+		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), _radius);
 		if (fraction < hit.mFraction)
 		{
 			hit.mFraction = fraction;
@@ -231,7 +231,7 @@ public sealed class SphereShape : ConvexShape
 			return;
 
 		float minFraction, maxFraction;
-		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius, out minFraction, out maxFraction);
+		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), _radius, out minFraction, out maxFraction);
 		if (numResults > 0 // Ray should intersect
 			&& maxFraction >= 0.0f // End of ray should be inside sphere
 			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
@@ -268,7 +268,7 @@ public sealed class SphereShape : ConvexShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		if (point.LengthSq() <= Square(mRadius))
+		if (point.LengthSq() <= Square(_radius))
 			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
@@ -312,14 +312,14 @@ public sealed class SphereShape : ConvexShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mRadius);
+		stream.Write(_radius);
 	}
 
 	// See Shape::GetStats
 	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<SphereShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(mRadius);
+	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(_radius);
 
 	// See Shape::IsValidScale
 	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
@@ -345,7 +345,7 @@ public sealed class SphereShape : ConvexShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mRadius);
+		stream.Read(ref _radius);
 	}
 
 	// Get the radius of this sphere scaled by inScale
@@ -354,7 +354,7 @@ public sealed class SphereShape : ConvexShape
 		JPH.Assert(IsValidScale(scale));
 
 		Vec3 absScale = scale.Abs();
-		return absScale.GetX() * mRadius;
+		return absScale.GetX() * _radius;
 	}
 
 	// Classes for GetSupportFunction
@@ -363,7 +363,7 @@ public sealed class SphereShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public SphereNoConvex Init(float radius)
 		{
-			mRadius = radius;
+			_radius = radius;
 			// static_assert(sizeof(SphereNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereNoConvex)));
@@ -372,9 +372,9 @@ public sealed class SphereShape : ConvexShape
 
 		public override Vec3 GetSupport(Vec3Arg direction) => Vec3.sZero();
 
-		public override float GetConvexRadius() => mRadius;
+		public override float GetConvexRadius() => _radius;
 
-		private float mRadius;
+		private float _radius;
 	}
 
 	private sealed class SphereWithConvex : Support
@@ -382,7 +382,7 @@ public sealed class SphereShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public SphereWithConvex Init(float radius)
 		{
-			mRadius = radius;
+			_radius = radius;
 			// static_assert(sizeof(SphereWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereWithConvex)));
@@ -392,13 +392,13 @@ public sealed class SphereShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg direction)
 		{
 			float len = direction.Length();
-			return len > 0.0f ? (mRadius / len) * direction : Vec3.sZero();
+			return len > 0.0f ? (_radius / len) * direction : Vec3.sZero();
 		}
 
 		public override float GetConvexRadius() => 0.0f;
 
-		private float mRadius;
+		private float _radius;
 	}
 
-	private float mRadius = 0.0f;
+	private float _radius = 0.0f;
 }

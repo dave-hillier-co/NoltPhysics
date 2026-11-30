@@ -16,12 +16,12 @@ public struct Plane
 
 	public Plane(Vec4Arg normalAndConstant)
 	{
-		mNormalAndConstant = normalAndConstant;
+		_normalAndConstant = normalAndConstant;
 	}
 
 	public Plane(Vec3Arg normal, float constant)
 	{
-		mNormalAndConstant = new Vec4(normal, constant);
+		_normalAndConstant = new Vec4(normal, constant);
 	}
 
 	/// <summary>
@@ -41,24 +41,24 @@ public struct Plane
 	public static Plane sFromPointsCCW(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) => sFromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
 
 	// Properties
-	public readonly Vec3 GetNormal() => new Vec3(mNormalAndConstant);
+	public readonly Vec3 GetNormal() => new Vec3(_normalAndConstant);
 
-	public void SetNormal(Vec3Arg normal) => mNormalAndConstant = new Vec4(normal, mNormalAndConstant.GetW());
+	public void SetNormal(Vec3Arg normal) => _normalAndConstant = new Vec4(normal, _normalAndConstant.GetW());
 
-	public readonly float GetConstant() => mNormalAndConstant.GetW();
+	public readonly float GetConstant() => _normalAndConstant.GetW();
 
-	public void SetConstant(float constant) => mNormalAndConstant.SetW(constant);
+	public void SetConstant(float constant) => _normalAndConstant.SetW(constant);
 
 	/// <summary>
 	/// Store as 4 floats
 	/// </summary>
-	public readonly void StoreFloat4(ref Float4 v) => mNormalAndConstant.StoreFloat4(out v);
+	public readonly void StoreFloat4(ref Float4 v) => _normalAndConstant.StoreFloat4(out v);
 
 	/// <summary>
 	/// Offset the plane (positive value means move it in the direction of the plane normal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Plane Offset(float distance) => new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), distance));
+	public readonly Plane Offset(float distance) => new Plane(_normalAndConstant - new Vec4(Vec3.sZero(), distance));
 
 	/// <summary>
 	/// Transform the plane by a matrix
@@ -106,9 +106,9 @@ public struct Plane
 		// This involves inverting the matrix and multiplying it with [0, 0, 0, 1]
 
 		// Fetch the normals and plane constants for the three planes
-		Vec4 a = p1.mNormalAndConstant;
-		Vec4 b = p2.mNormalAndConstant;
-		Vec4 c = p3.mNormalAndConstant;
+		Vec4 a = p1._normalAndConstant;
+		Vec4 b = p2._normalAndConstant;
+		Vec4 c = p3._normalAndConstant;
 
 		// Result is a vector that we have to divide by:
 		float denominator = new Vec3(a).Dot(new Vec3(b).Cross(new Vec3(c)));
@@ -131,5 +131,5 @@ public struct Plane
 	/// <summary>
 	/// XYZ = normal, W = constant, plane: x . normal + constant = 0
 	/// </summary>
-	internal Vec4 mNormalAndConstant;
+	internal Vec4 _normalAndConstant;
 }

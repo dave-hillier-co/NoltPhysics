@@ -10,13 +10,13 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	// Implementing interface of BroadPhase (see BroadPhase for documentation)
 	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? addState)
 	{
-		using var @lock = mMutex.WriteScope();
+		using var @lock = _mutex.WriteScope();
 
 		BodyVector bodies = mBodyManager.GetBodies();
 
 		// Allocate space
-		uint32 idx = (uint32)mBodyIDs.Count;
-		mBodyIDs.Resize((int)(idx + (uint32)ioBodies.Length));
+		uint32 idx = (uint32)_bodyIDs.Count;
+		_bodyIDs.Resize((int)(idx + (uint32)ioBodies.Length));
 
 		// Add bodies
 		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
@@ -28,7 +28,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			JPH.Assert(!body.IsInBroadPhase());
 
 			// Add it to the list
-			mBodyIDs[(int)idx] = body.GetID();
+			_bodyIDs[(int)idx] = body.GetID();
 			++idx;
 
 			// Indicate body is in the broadphase
@@ -36,16 +36,16 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		}
 
 		// Resort
-		QuickSort(CollectionsMarshal.AsSpan(mBodyIDs), 0, mBodyIDs.Count, (BodyID lhs, BodyID rhs) => lhs < rhs);
+		QuickSort(CollectionsMarshal.AsSpan(_bodyIDs), 0, _bodyIDs.Count, (BodyID lhs, BodyID rhs) => lhs < rhs);
 	}
 
 	public override void RemoveBodies(Span<BodyID> ioBodies)
 	{
-		using var @lock = mMutex.WriteScope();
+		using var @lock = _mutex.WriteScope();
 
 		BodyVector bodies = mBodyManager.GetBodies();
 
-		JPH.Assert((int)mBodyIDs.Count >= ioBodies.Length);
+		JPH.Assert((int)_bodyIDs.Count >= ioBodies.Length);
 
 		// Remove bodies
 		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
@@ -57,11 +57,11 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			JPH.Assert(body.IsInBroadPhase());
 
 			// Find body id
-			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(mBodyIDs), body.GetID(), (BodyID element, BodyID value) => element < value);
-			JPH.Assert(it != mBodyIDs.Count);
+			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(_bodyIDs), body.GetID(), (BodyID element, BodyID value) => element < value);
+			JPH.Assert(it != _bodyIDs.Count);
 
 			// Remove element
-			mBodyIDs.RemoveAt(it);
+			_bodyIDs.RemoveAt(it);
 
 			// Indicate body is no longer in the broadphase
 			body.SetInBroadPhaseInternal(false);
@@ -80,7 +80,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CastRay(in RayCast ray, RayCastBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// Load ray
 		Vec3 origin = ray.mOrigin;
@@ -88,7 +88,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		// For all bodies
 		float earlyOutFraction = collector.GetEarlyOutFraction();
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -113,10 +113,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CollideAABox(in AABox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// For all bodies
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -138,12 +138,12 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		float radiusSq = Square(radius);
 
 		// For all bodies
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -165,10 +165,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// For all bodies
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -190,10 +190,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CollideOrientedBox(in OrientedBox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// For all bodies
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -215,7 +215,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void CastAABoxNoLock(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// Load box
 		Vec3 origin = box.mBox.GetCenter();
@@ -224,7 +224,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		// For all bodies
 		float earlyOutFraction = collector.GetPositiveEarlyOutFraction();
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
@@ -251,10 +251,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override void FindCollidingPairs(Span<BodyID> activeBodies, float speculativeContactDistance, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter, ref BodyPairCollector pairCollector)
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		// Loop through all active bodies
-		size_t numBodies = (size_t)mBodyIDs.Count;
+		size_t numBodies = (size_t)_bodyIDs.Count;
 		for (int b1 = 0; b1 < activeBodies.Length; ++b1)
 		{
 			BodyID b1Id = activeBodies[b1];
@@ -269,7 +269,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			for (size_t b2 = 0; b2 < numBodies; ++b2)
 			{
 				// Check if bodies can collide
-				BodyID b2Id = mBodyIDs[(int)b2];
+				BodyID b2Id = _bodyIDs[(int)b2];
 				Body body2 = mBodyManager.GetBody(b2Id);
 				if (!Body.sFindCollidingPairsCanCollide(body1, body2))
 					continue;
@@ -292,14 +292,14 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 	public override AABox GetBounds()
 	{
-		using var @lock = mMutex.ReadScope();
+		using var @lock = _mutex.ReadScope();
 
 		AABox bounds = new();
-		foreach (BodyID b in mBodyIDs)
+		foreach (BodyID b in _bodyIDs)
 			bounds.Encapsulate(mBodyManager.GetBody(b).GetWorldSpaceBounds());
 		return bounds;
 	}
 
-	private readonly List<BodyID> mBodyIDs = new();
-	private readonly SharedMutex mMutex = new();
+	private readonly List<BodyID> _bodyIDs = new();
+	private readonly SharedMutex _mutex = new();
 }

@@ -140,7 +140,7 @@ public abstract class StateRecorder : StreamIn
 	// StateRecorder(const StateRecorder &inRHS) : mIsValidating(inRHS.mIsValidating) { }
 	public StateRecorder(StateRecorder rhs)
 	{
-		mIsValidating = rhs.mIsValidating;
+		_isValidating = rhs._isValidating;
 	}
 
 	/// <summary>
@@ -150,9 +150,9 @@ public abstract class StateRecorder : StreamIn
 	/// due to a ReadBytes function can be caught to find out which part of the simulation is not deterministic.
 	/// Note that validation only works when saving the full state of the simulation (EStateRecorderState::All, StateRecorderFilter == nullptr).
 	/// </summary>
-	public void SetValidating(bool validating) => mIsValidating = validating;
+	public void SetValidating(bool validating) => _isValidating = validating;
 
-	public bool IsValidating() => mIsValidating;
+	public bool IsValidating() => _isValidating;
 
 	/// <summary>
 	/// This allows splitting the state in multiple parts. While restoring, only the last part should have this flag set to true.
@@ -160,9 +160,9 @@ public abstract class StateRecorder : StreamIn
 	/// E.g. if you restore the same contact twice, you get undefined behavior. In order to create disjoint sets you can use the StateRecorderFilter.
 	/// Note that validation is not compatible with restoring a simulation state in multiple parts.
 	/// </summary>
-	public void SetIsLastPart(bool isLastPart) => mIsLastPart = isLastPart;
+	public void SetIsLastPart(bool isLastPart) => _isLastPart = isLastPart;
 
-	public bool IsLastPart() => mIsLastPart;
+	public bool IsLastPart() => _isLastPart;
 
 	// Members of StreamOut: C# allows one base class, so they are repeated here
 	// ReadBytes, IsEOF and IsFailed come from StreamIn; IsFailed is shared with StreamOut
@@ -255,22 +255,22 @@ public abstract class StateRecorder : StreamIn
 	/// <summary>
 	/// The recorder as a StreamOut, for functions that take one
 	/// </summary>
-	public static implicit operator StreamOut(StateRecorder recorder) => recorder.mStreamOut ??= new StreamOutAdapter(recorder);
+	public static implicit operator StreamOut(StateRecorder recorder) => recorder._streamOut ??= new StreamOutAdapter(recorder);
 
 	// Exposes the recorder as a StreamOut by forwarding the abstract members of StreamOut to it
 	private sealed class StreamOutAdapter : StreamOut
 	{
-		public StreamOutAdapter(StateRecorder recorder) { mRecorder = recorder; }
+		public StreamOutAdapter(StateRecorder recorder) { _recorder = recorder; }
 
-		public override void WriteBytes(ReadOnlySpan<byte> data) => mRecorder.WriteBytes(data);
+		public override void WriteBytes(ReadOnlySpan<byte> data) => _recorder.WriteBytes(data);
 
-		public override bool IsFailed() => mRecorder.IsFailed();
+		public override bool IsFailed() => _recorder.IsFailed();
 
-		private readonly StateRecorder mRecorder;
+		private readonly StateRecorder _recorder;
 	}
 
-	private StreamOut? mStreamOut;
+	private StreamOut? _streamOut;
 
-	private bool mIsValidating = false;
-	private bool mIsLastPart = true;
+	private bool _isValidating = false;
+	private bool _isLastPart = true;
 }

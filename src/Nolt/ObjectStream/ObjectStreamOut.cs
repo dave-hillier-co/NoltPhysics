@@ -69,31 +69,31 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	public bool Write(object inObject, System.Type rtti)
 	{
 		// Assign a new identifier to the object and write it
-		mIdentifierMap.TryAdd(inObject, new ObjectInfo(mNextIdentifier, rtti));
-		mNextIdentifier++;
+		_identifierMap.TryAdd(inObject, new ObjectInfo(_nextIdentifier, rtti));
+		_nextIdentifier++;
 		WriteObject(inObject);
 
 		// Write all linked objects
 		int cur = 0;
-		for (; cur < mObjectQueue.Count && !mFail; ++cur)
-			WriteObject(mObjectQueue[cur]);
-		mObjectQueue.RemoveRange(0, cur);
+		for (; cur < _objectQueue.Count && !_fail; ++cur)
+			WriteObject(_objectQueue[cur]);
+		_objectQueue.RemoveRange(0, cur);
 
-		return !mFail;
+		return !_fail;
 	}
 
 	public void WriteObject(object inObject)
 	{
 		// Find object identifier
-		bool found = mIdentifierMap.TryGetValue(inObject, out ObjectInfo i);
+		bool found = _identifierMap.TryGetValue(inObject, out ObjectInfo i);
 		Assert(found);
 
 		// Write class description and associated descriptions
 		QueueRTTI(i.mRTTI);
 		int cur = 0;
-		for (; cur < mClassQueue.Count && !mFail; ++cur)
-			WriteRTTI(mClassQueue[cur]);
-		mClassQueue.RemoveRange(0, cur);
+		for (; cur < _classQueue.Count && !_fail; ++cur)
+			WriteRTTI(_classQueue[cur]);
+		_classQueue.RemoveRange(0, cur);
 
 		HintNextItem();
 		HintNextItem();
@@ -109,10 +109,10 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 	public void QueueRTTI(System.Type rtti)
 	{
-		if (!mClassSet.Contains(rtti))
+		if (!_classSet.Contains(rtti))
 		{
-			mClassSet.Add(rtti);
-			mClassQueue.Add(rtti);
+			_classSet.Add(rtti);
+			_classQueue.Add(rtti);
 		}
 	}
 
@@ -172,7 +172,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		if (pointer != null)
 		{
 			// Check if this object has an identifier
-			if (mIdentifierMap.TryGetValue(pointer, out ObjectInfo i))
+			if (_identifierMap.TryGetValue(pointer, out ObjectInfo i))
 			{
 				// Object already has an identifier
 				identifier = i.mIdentifier;
@@ -180,9 +180,9 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 			else
 			{
 				// Assign a new identifier to this object and queue it for serialization
-				identifier = mNextIdentifier++;
-				mIdentifierMap.TryAdd(pointer, new ObjectInfo(identifier, rtti!));
-				mObjectQueue.Add(pointer);
+				identifier = _nextIdentifier++;
+				_identifierMap.TryAdd(pointer, new ObjectInfo(identifier, rtti!));
+				_objectQueue.Add(pointer);
 			}
 		}
 		else
@@ -223,14 +223,14 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	protected Stream mStream;
 
 	// The source's ostream fail state: .NET streams throw instead
-	private bool mFail;
+	private bool _fail;
 
 	/// <summary>
 	/// ostream::write. A failed write puts the stream in the fail state, after which nothing more is written.
 	/// </summary>
 	protected void StreamWrite(ReadOnlySpan<byte> data)
 	{
-		if (mFail)
+		if (_fail)
 			return;
 		try
 		{
@@ -238,7 +238,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
-			mFail = true;
+			_fail = true;
 		}
 	}
 
@@ -259,9 +259,9 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	// using ObjectQueue = Array<const void *>;
 	// using ClassQueue = Array<const RTTI *>;
 
-	private uint32 mNextIdentifier = sNullIdentifier + 1;															///< Next free identifier for this stream
-	private readonly Dictionary<object, ObjectInfo> mIdentifierMap = new(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
-	private readonly List<object> mObjectQueue = new();														///< Queue of objects to be written
-	private readonly HashSet<System.Type> mClassSet = new();											///< List of classes already written
-	private readonly List<System.Type> mClassQueue = new();												///< List of classes waiting to be written
+	private uint32 _nextIdentifier = sNullIdentifier + 1;															///< Next free identifier for this stream
+	private readonly Dictionary<object, ObjectInfo> _identifierMap = new(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
+	private readonly List<object> _objectQueue = new();														///< Queue of objects to be written
+	private readonly HashSet<System.Type> _classSet = new();											///< List of classes already written
+	private readonly List<System.Type> _classQueue = new();												///< List of classes waiting to be written
 }

@@ -15,37 +15,37 @@ public struct ContactConstraintPart1
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
+	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	// Note: C# has no protected access for struct members, so protected members are internal
 	// Note: Constructor will not be called
-	internal float mEffectiveMass;
-	internal float mTotalLambda;
+	internal float _effectiveMass;
+	internal float _totalLambda;
 
 	// Members of ContactConstraintPart1<EMotionType::Kinematic>
 	// Note: Constructor will not be called
-	internal Float3 mR1PlusUxAxis;
+	internal Float3 _r1PlusUxAxis;
 
 	// Members of ContactConstraintPart1<EMotionType::Dynamic>
 	// Note: Constructor will not be called
-	internal Float3 mInvI1_R1PlusUxAxis;
+	internal Float3 _invI1_R1PlusUxAxis;
 }
 
 /// <summary>
@@ -56,11 +56,11 @@ public struct ContactConstraintPart2
 {
 	// Members of ContactConstraintPart2<EMotionType::Kinematic>
 	// Note: Constructor will not be called
-	internal Float3 mR2xAxis;
+	internal Float3 _r2xAxis;
 
 	// Members of ContactConstraintPart2<EMotionType::Dynamic>
 	// Note: Constructor will not be called
-	internal Float3 mInvI2_R2xAxis;
+	internal Float3 _invI2_R2xAxis;
 }
 
 /// <summary>
@@ -75,44 +75,44 @@ public struct ContactConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
+	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	// Note: Constructor will not be called
-	internal float mEffectiveMass;
-	internal float mTotalLambda;
-	internal Float3 mR1PlusUxAxis;
-	internal Float3 mInvI1_R1PlusUxAxis;
+	internal float _effectiveMass;
+	internal float _totalLambda;
+	internal Float3 _r1PlusUxAxis;
+	internal Float3 _invI1_R1PlusUxAxis;
 
 	// Members of ContactConstraintPart2
-	internal Float3 mR2xAxis;
-	internal Float3 mInvI2_R2xAxis;
+	internal Float3 _r2xAxis;
+	internal Float3 _invI2_R2xAxis;
 
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart1
 	/// </summary>
-	public static implicit operator ContactConstraintPart1(in ContactConstraintPart value) => new ContactConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda, mR1PlusUxAxis = value.mR1PlusUxAxis, mInvI1_R1PlusUxAxis = value.mInvI1_R1PlusUxAxis };
+	public static implicit operator ContactConstraintPart1(in ContactConstraintPart value) => new ContactConstraintPart1 { _effectiveMass = value._effectiveMass, _totalLambda = value._totalLambda, _r1PlusUxAxis = value._r1PlusUxAxis, _invI1_R1PlusUxAxis = value._invI1_R1PlusUxAxis };
 
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart2
 	/// </summary>
-	public static implicit operator ContactConstraintPart2(in ContactConstraintPart value) => new ContactConstraintPart2 { mR2xAxis = value.mR2xAxis, mInvI2_R2xAxis = value.mInvI2_R2xAxis };
+	public static implicit operator ContactConstraintPart2(in ContactConstraintPart value) => new ContactConstraintPart2 { _r2xAxis = value._r2xAxis, _invI2_R2xAxis = value._invI2_R2xAxis };
 
 	// Members of ContactConstraintPart
 	/// <summary>
@@ -126,12 +126,12 @@ public struct ContactConstraintPart
 			if (Type1 == EMotionType.Dynamic)
 			{
 				linearVelocity1 -= (lambda * invMass1) * worldSpaceAxis;
-				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis);
+				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis);
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
 				linearVelocity2 += (lambda * invMass2) * worldSpaceAxis;
-				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis);
+				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis);
 			}
 			return true;
 		}
@@ -148,7 +148,7 @@ public struct ContactConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-5f));
 
 		// Store bias
-		mBias = bias;
+		_bias = bias;
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		float invEffectiveMass;
@@ -156,12 +156,12 @@ public struct ContactConstraintPart
 		if (Type1 != EMotionType.Static)
 		{
 			Vec3 r1PlusUXAxis = r1PlusU.Cross(worldSpaceAxis);
-			r1PlusUXAxis.StoreFloat3(out mR1PlusUxAxis);
+			r1PlusUXAxis.StoreFloat3(out _r1PlusUxAxis);
 
 			if (Type1 == EMotionType.Dynamic)
 			{
 				Vec3 invi1R1PlusUXAxis = invI1.Multiply3x3(r1PlusUXAxis);
-				invi1R1PlusUXAxis.StoreFloat3(out mInvI1_R1PlusUxAxis);
+				invi1R1PlusUXAxis.StoreFloat3(out _invI1_R1PlusUxAxis);
 
 				invEffectiveMass = invMass1 + invi1R1PlusUXAxis.Dot(r1PlusUXAxis);
 			}
@@ -174,12 +174,12 @@ public struct ContactConstraintPart
 		if (Type2 != EMotionType.Static)
 		{
 			Vec3 r2XAxis = r2.Cross(worldSpaceAxis);
-			r2XAxis.StoreFloat3(out mR2xAxis);
+			r2XAxis.StoreFloat3(out _r2xAxis);
 
 			if (Type2 == EMotionType.Dynamic)
 			{
 				Vec3 invi2R2XAxis = invI2.Multiply3x3(r2XAxis);
-				invi2R2XAxis.StoreFloat3(out mInvI2_R2xAxis);
+				invi2R2XAxis.StoreFloat3(out _invI2_R2xAxis);
 
 				invEffectiveMass += invMass2 + invi2R2XAxis.Dot(r2XAxis);
 			}
@@ -188,7 +188,7 @@ public struct ContactConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / invEffectiveMass;
+			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -197,9 +197,9 @@ public struct ContactConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool WarmStart(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float warmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
+		_totalLambda *= warmStartImpulseRatio;
 
-		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, mTotalLambda, Type1, Type2);
+		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, _totalLambda, Type1, Type2);
 	}
 
 	/// <summary>
@@ -220,19 +220,19 @@ public struct ContactConstraintPart
 			JPH.Assert(false); // Static vs static is nonsensical!
 
 		if (Type1 != EMotionType.Static)
-			acc += Vec3.sLoadFloat3Unsafe(mR1PlusUxAxis) * angularVelocity1;
+			acc += Vec3.sLoadFloat3Unsafe(_r1PlusUxAxis) * angularVelocity1;
 		if (Type2 != EMotionType.Static)
-			acc -= Vec3.sLoadFloat3Unsafe(mR2xAxis) * angularVelocity2;
+			acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * angularVelocity2;
 
 		float jv = acc.ReduceSum();
 
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = mEffectiveMass * (jv - mBias);
+		float lambda = _effectiveMass * (jv - _bias);
 
 		// Return the total accumulated lambda
-		return mTotalLambda + lambda;
+		return _totalLambda + lambda;
 	}
 
 	/// <summary>
@@ -241,8 +241,8 @@ public struct ContactConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float totalLambda, EMotionType Type1, EMotionType Type2)
 	{
-		float deltaLambda = totalLambda - mTotalLambda; // Calculate change in lambda
-		mTotalLambda = totalLambda; // Store accumulated impulse
+		float deltaLambda = totalLambda - _totalLambda; // Calculate change in lambda
+		_totalLambda = totalLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, deltaLambda, Type1, Type2);
 	}
@@ -269,16 +269,16 @@ public struct ContactConstraintPart
 	{
 		if (c != 0.0f)
 		{
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 			if (Type1 == EMotionType.Dynamic)
 			{
 				body1.SubPositionStep((lambda * invMass1) * worldSpaceAxis);
-				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis));
+				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
 				body2.AddPositionStep((lambda * invMass2) * worldSpaceAxis);
-				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis));
+				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}
@@ -287,7 +287,7 @@ public struct ContactConstraintPart
 	}
 
 	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
-	private float mBias;
+	private float _bias;
 }
 
 // static_assert(sizeof(ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>) == 3 * sizeof(float) + 4 * sizeof(Float3));

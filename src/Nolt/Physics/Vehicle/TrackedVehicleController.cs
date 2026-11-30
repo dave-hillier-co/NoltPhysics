@@ -58,7 +58,7 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Override GetSettings and cast to the correct class
 	/// </summary>
-	public WheelSettingsTV GetSettings() => (WheelSettingsTV)mSettings;
+	public WheelSettingsTV GetSettings() => (WheelSettingsTV)_settings;
 
 	/// <summary>
 	/// Update the angular velocity of the wheel based on the angular velocity of the track
@@ -70,7 +70,7 @@ public class WheelTV : Wheel
 		VehicleTrack track = ((TrackedVehicleController)constraint.GetController()).GetTracks()[mTrackIndex];
 
 		// Calculate angular velocity of this wheel
-		mAngularVelocity = track.mAngularVelocity * wheels[(int)track.mDrivenWheel].GetSettings().mRadius / settings.mRadius;
+		_angularVelocity = track.mAngularVelocity * wheels[(int)track.mDrivenWheel].GetSettings().mRadius / settings.mRadius;
 	}
 
 	/// <summary>
@@ -81,19 +81,19 @@ public class WheelTV : Wheel
 		CalculateAngularVelocity(constraint);
 
 		// Update rotation of wheel
-		mAngle = (mAngle + mAngularVelocity * deltaTime) % (2.0f * JPH_PI);
+		_angle = (_angle + _angularVelocity * deltaTime) % (2.0f * JPH_PI);
 
 		// Reset brake impulse, will be set during post collision again
 		mBrakeImpulse = 0.0f;
 
-		if (mContactBody != null)
+		if (_contactBody != null)
 		{
 			// Friction at the point of this wheel between track and floor
 			WheelSettingsTV settings = GetSettings();
 			var combineFriction = constraint.GetCombineFriction();
 			mCombinedLongitudinalFriction = settings.mLongitudinalFriction;
 			mCombinedLateralFriction = settings.mLateralFriction;
-			combineFriction(wheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, mContactBody, in mContactSubShapeID);
+			combineFriction(wheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, _contactBody, in _contactSubShapeID);
 		}
 		else
 		{
@@ -400,7 +400,7 @@ public class TrackedVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PreCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
-		Wheels wheels = mConstraint.GetWheels();
+		Wheels wheels = _constraint.GetWheels();
 
 		// Fill in track index
 		for (size_t t = 0; t < (nuint)mTracks.Length; ++t)
@@ -418,13 +418,13 @@ public class TrackedVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PostCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
-		Wheels wheels = mConstraint.GetWheels();
+		Wheels wheels = _constraint.GetWheels();
 
 		// Update wheel angle, do this before applying torque to the wheels (as friction will slow them down again)
 		for (uint wheelIndex = 0, numWheels = (uint)wheels.Count; wheelIndex < numWheels; ++wheelIndex)
 		{
 			WheelTV w = (WheelTV)wheels[(int)wheelIndex];
-			w.Update(wheelIndex, deltaTime, mConstraint);
+			w.Update(wheelIndex, deltaTime, _constraint);
 		}
 
 		// First calculate engine speed based on speed of all wheels
@@ -551,7 +551,7 @@ public class TrackedVehicleController : VehicleController
 		foreach (Wheel wBase in wheels)
 		{
 			WheelTV w = (WheelTV)wBase;
-			w.CalculateAngularVelocity(mConstraint);
+			w.CalculateAngularVelocity(_constraint);
 		}
 	}
 
@@ -560,7 +560,7 @@ public class TrackedVehicleController : VehicleController
 	{
 		bool impulse = false;
 
-		foreach (Wheel wBase in mConstraint.GetWheels())
+		foreach (Wheel wBase in _constraint.GetWheels())
 			if (wBase.HasContact())
 			{
 				WheelTV w = (WheelTV)wBase;
@@ -571,7 +571,7 @@ public class TrackedVehicleController : VehicleController
 				float maxLongitudinalFrictionImpulse = w.mCombinedLongitudinalFriction * w.GetSuspensionLambda();
 
 				// Calculate relative velocity between wheel contact point and floor in longitudinal direction
-				Vec3 relativeVelocity = mConstraint.GetVehicleBody().GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
+				Vec3 relativeVelocity = _constraint.GetVehicleBody().GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
 				float relativeLongitudinalVelocity = relativeVelocity.Dot(w.GetContactLongitudinal());
 
 				// Calculate brake force to apply
@@ -594,7 +594,7 @@ public class TrackedVehicleController : VehicleController
 					}
 
 					// Longitudinal impulse, note that we assume that once the wheels are locked that the brakes have more than enough torque to keep the wheels locked so we exclude any rotation deltas
-					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, minLongitudinalImpulse, maxLongitudinalImpulse);
+					impulse |= w.SolveLongitudinalConstraintPart(_constraint, minLongitudinalImpulse, maxLongitudinalImpulse);
 				}
 				else
 				{
@@ -607,7 +607,7 @@ public class TrackedVehicleController : VehicleController
 					minLongitudinalImpulse = maxLongitudinalImpulse = Clamp(prevLambda + linearImpulse, -maxLongitudinalFrictionImpulse, maxLongitudinalFrictionImpulse);
 
 					// Longitudinal impulse
-					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, minLongitudinalImpulse, maxLongitudinalImpulse);
+					impulse |= w.SolveLongitudinalConstraintPart(_constraint, minLongitudinalImpulse, maxLongitudinalImpulse);
 
 					// Update the angular velocity of the track according to the lambda that was applied
 					track.mAngularVelocity -= (w.GetLongitudinalLambda() - prevLambda) * settings.mRadius / track.mInertia;
@@ -615,17 +615,17 @@ public class TrackedVehicleController : VehicleController
 				}
 			}
 
-		foreach (Wheel wBase in mConstraint.GetWheels())
+		foreach (Wheel wBase in _constraint.GetWheels())
 			if (wBase.HasContact())
 			{
 				WheelTV w = (WheelTV)wBase;
 
 				// Update angular velocity of wheel for the next iteration
-				w.CalculateAngularVelocity(mConstraint);
+				w.CalculateAngularVelocity(_constraint);
 
 				// Lateral friction
 				float maxLateralFrictionImpulse = w.mCombinedLateralFriction * w.GetSuspensionLambda();
-				impulse |= w.SolveLateralConstraintPart(mConstraint, -maxLateralFrictionImpulse, maxLateralFrictionImpulse);
+				impulse |= w.SolveLateralConstraintPart(_constraint, -maxLateralFrictionImpulse, maxLateralFrictionImpulse);
 			}
 
 		return impulse;
@@ -665,13 +665,13 @@ public class TrackedVehicleController : VehicleController
 	// See: VehicleController
 	internal override void Draw(DebugRenderer renderer)
 	{
-		float constraintSize = mConstraint.GetDrawConstraintSize();
+		float constraintSize = _constraint.GetDrawConstraintSize();
 
 		// Draw RPM
-		Body body = mConstraint.GetVehicleBody();
-		Vec3 rpmMeterUp = body.GetRotation() * mConstraint.GetLocalUp();
+		Body body = _constraint.GetVehicleBody();
+		Vec3 rpmMeterUp = body.GetRotation() * _constraint.GetLocalUp();
 		RVec3 rpmMeterPos = body.GetPosition() + body.GetRotation() * mRPMMeterPosition;
-		Vec3 rpmMeterFwd = body.GetRotation() * mConstraint.GetLocalForward();
+		Vec3 rpmMeterFwd = body.GetRotation() * _constraint.GetLocalForward();
 		mEngine.DrawRPM(renderer, rpmMeterPos, rpmMeterFwd, rpmMeterUp, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
 
 		// Draw current vehicle state
@@ -680,7 +680,7 @@ public class TrackedVehicleController : VehicleController
 
 		foreach (VehicleTrack t in mTracks)
 		{
-			WheelTV w = (WheelTV)mConstraint.GetWheels()[(int)t.mDrivenWheel];
+			WheelTV w = (WheelTV)_constraint.GetWheels()[(int)t.mDrivenWheel];
 			WheelSettings settings = w.GetSettings();
 
 			// Calculate where the suspension attaches to the body in world space
@@ -691,7 +691,7 @@ public class TrackedVehicleController : VehicleController
 
 		RMat44 bodyTransform = body.GetWorldTransform();
 
-		foreach (Wheel wBase in mConstraint.GetWheels())
+		foreach (Wheel wBase in _constraint.GetWheels())
 		{
 			WheelTV w = (WheelTV)wBase;
 			WheelSettings settings = w.GetSettings();
@@ -712,7 +712,7 @@ public class TrackedVehicleController : VehicleController
 
 			// Draw wheel basis
 			Vec3 wheelForward, wheelUp, wheelRight;
-			mConstraint.GetWheelLocalBasis(w, out wheelForward, out wheelUp, out wheelRight);
+			_constraint.GetWheelLocalBasis(w, out wheelForward, out wheelUp, out wheelRight);
 			wheelForward = bodyTransform.Multiply3x3(wheelForward);
 			wheelUp = bodyTransform.Multiply3x3(wheelUp);
 			wheelRight = bodyTransform.Multiply3x3(wheelRight);

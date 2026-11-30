@@ -20,7 +20,7 @@ public struct GJKClosestPoint
 
 	// Port: the state of the constructor without zeroing the simplex arrays, which the source leaves uninitialised. For a struct made with Unsafe.SkipInit.
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public void Init() => mNumPoints = 0;
+	public void Init() => _numPoints = 0;
 
 	/// <summary>
 	/// Get new closest point to origin given simplex mY of mNumPoints points
@@ -47,27 +47,27 @@ public struct GJKClosestPoint
 		uint32 set;
 		Vec3 v;
 
-		switch (mNumPoints)
+		switch (_numPoints)
 		{
 		case 1:
 			// Single point
 			set = 0b0001;
-			v = mY[0];
+			v = _y[0];
 			break;
 
 		case 2:
 			// Line segment
-			v = ClosestPoint.GetClosestPointOnLine(mY[0], mY[1], out set);
+			v = ClosestPoint.GetClosestPointOnLine(_y[0], _y[1], out set);
 			break;
 
 		case 3:
 			// Triangle
-			v = ClosestPoint.GetClosestPointOnTriangle(mY[0], mY[1], mY[2], out set, LastPointPartOfClosestFeature);
+			v = ClosestPoint.GetClosestPointOnTriangle(_y[0], _y[1], _y[2], out set, LastPointPartOfClosestFeature);
 			break;
 
 		case 4:
 			// Tetrahedron
-			v = ClosestPoint.GetClosestPointOnTetrahedron(mY[0], mY[1], mY[2], mY[3], out set, LastPointPartOfClosestFeature);
+			v = ClosestPoint.GetClosestPointOnTetrahedron(_y[0], _y[1], _y[2], _y[3], out set, LastPointPartOfClosestFeature);
 			break;
 
 		default:
@@ -98,27 +98,27 @@ public struct GJKClosestPoint
 		uint32 set;
 		Vec3 v;
 
-		switch (mNumPoints)
+		switch (_numPoints)
 		{
 		case 1:
 			// Single point
 			set = 0b0001;
-			v = mY[0];
+			v = _y[0];
 			break;
 
 		case 2:
 			// Line segment
-			v = ClosestPoint.GetClosestPointOnLineInline(mY[0], mY[1], out set);
+			v = ClosestPoint.GetClosestPointOnLineInline(_y[0], _y[1], out set);
 			break;
 
 		case 3:
 			// Triangle
-			v = ClosestPoint.GetClosestPointOnTriangleInline(mY[0], mY[1], mY[2], out set, LastPointPartOfClosestFeature);
+			v = ClosestPoint.GetClosestPointOnTriangleInline(_y[0], _y[1], _y[2], out set, LastPointPartOfClosestFeature);
 			break;
 
 		case 4:
 			// Tetrahedron
-			v = ClosestPoint.GetClosestPointOnTetrahedron(mY[0], mY[1], mY[2], mY[3], out set, LastPointPartOfClosestFeature);
+			v = ClosestPoint.GetClosestPointOnTetrahedron(_y[0], _y[1], _y[2], _y[3], out set, LastPointPartOfClosestFeature);
 			break;
 
 		default:
@@ -155,11 +155,11 @@ public struct GJKClosestPoint
 	private float GetMaxYLengthSq()
 	{
 		// Port: the point count is read once and each length computed once (same values as evaluating them in the condition and the result)
-		int numPoints = mNumPoints;
-		float yLenSq = mY[0].LengthSq();
+		int numPoints = _numPoints;
+		float yLenSq = _y[0].LengthSq();
 		for (int i = 1; i < numPoints; ++i)
 		{
-			float lenSq = At(ref mY, i).LengthSq();
+			float lenSq = At(ref _y, i).LengthSq();
 			yLenSq = (yLenSq < lenSq ? lenSq : yLenSq);
 		}
 		return yLenSq;
@@ -170,14 +170,14 @@ public struct GJKClosestPoint
 	private void UpdatePointSetY(uint32 set)
 	{
 		int numPoints = 0;
-		int oldNumPoints = mNumPoints;
+		int oldNumPoints = _numPoints;
 		for (int i = 0; i < oldNumPoints; ++i)
 			if ((set & (uint)(1 << i)) != 0)
 			{
-				At(ref mY, numPoints) = At(ref mY, i);
+				At(ref _y, numPoints) = At(ref _y, i);
 				++numPoints;
 			}
-		mNumPoints = numPoints;
+		_numPoints = numPoints;
 	}
 
 	// Remove points that are not in the set, only updates mP
@@ -185,14 +185,14 @@ public struct GJKClosestPoint
 	private void UpdatePointSetP(uint32 set)
 	{
 		int numPoints = 0;
-		int oldNumPoints = mNumPoints;
+		int oldNumPoints = _numPoints;
 		for (int i = 0; i < oldNumPoints; ++i)
 			if ((set & (uint)(1 << i)) != 0)
 			{
-				At(ref mP, numPoints) = At(ref mP, i);
+				At(ref _p, numPoints) = At(ref _p, i);
 				++numPoints;
 			}
-		mNumPoints = numPoints;
+		_numPoints = numPoints;
 	}
 
 	// Remove points that are not in the set, only updates mP and mQ
@@ -200,15 +200,15 @@ public struct GJKClosestPoint
 	private void UpdatePointSetPQ(uint32 set)
 	{
 		int numPoints = 0;
-		int oldNumPoints = mNumPoints;
+		int oldNumPoints = _numPoints;
 		for (int i = 0; i < oldNumPoints; ++i)
 			if ((set & (uint)(1 << i)) != 0)
 			{
-				At(ref mP, numPoints) = At(ref mP, i);
-				At(ref mQ, numPoints) = At(ref mQ, i);
+				At(ref _p, numPoints) = At(ref _p, i);
+				At(ref _q, numPoints) = At(ref _q, i);
 				++numPoints;
 			}
-		mNumPoints = numPoints;
+		_numPoints = numPoints;
 	}
 
 	// Remove points that are not in the set, updates mY, mP and mQ
@@ -216,16 +216,16 @@ public struct GJKClosestPoint
 	private void UpdatePointSetYPQ(uint32 set)
 	{
 		int numPoints = 0;
-		int oldNumPoints = mNumPoints;
+		int oldNumPoints = _numPoints;
 		for (int i = 0; i < oldNumPoints; ++i)
 			if ((set & (uint)(1 << i)) != 0)
 			{
-				At(ref mY, numPoints) = At(ref mY, i);
-				At(ref mP, numPoints) = At(ref mP, i);
-				At(ref mQ, numPoints) = At(ref mQ, i);
+				At(ref _y, numPoints) = At(ref _y, i);
+				At(ref _p, numPoints) = At(ref _p, i);
+				At(ref _q, numPoints) = At(ref _q, i);
 				++numPoints;
 			}
-		mNumPoints = numPoints;
+		_numPoints = numPoints;
 	}
 
 	// Calculate closest points on A and B
@@ -234,28 +234,28 @@ public struct GJKClosestPoint
 		pointA = default;
 		pointB = default;
 
-		switch (mNumPoints)
+		switch (_numPoints)
 		{
 		case 1:
-			pointA = mP[0];
-			pointB = mQ[0];
+			pointA = _p[0];
+			pointB = _q[0];
 			break;
 
 		case 2:
 			{
 				float u, v;
-				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], out u, out v);
-				pointA = u * mP[0] + v * mP[1];
-				pointB = u * mQ[0] + v * mQ[1];
+				ClosestPoint.GetBaryCentricCoordinates(_y[0], _y[1], out u, out v);
+				pointA = u * _p[0] + v * _p[1];
+				pointB = u * _q[0] + v * _q[1];
 			}
 			break;
 
 		case 3:
 			{
 				float u, v, w;
-				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], mY[2], out u, out v, out w);
-				pointA = u * mP[0] + v * mP[1] + w * mP[2];
-				pointB = u * mQ[0] + v * mQ[1] + w * mQ[2];
+				ClosestPoint.GetBaryCentricCoordinates(_y[0], _y[1], _y[2], out u, out v, out w);
+				pointA = u * _p[0] + v * _p[1] + w * _p[2];
+				pointB = u * _q[0] + v * _q[1] + w * _q[2];
 			}
 			break;
 
@@ -288,7 +288,7 @@ public struct GJKClosestPoint
 		float toleranceSq = Square(tolerance);
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 
 		// Previous length^2 of v
@@ -312,8 +312,8 @@ public struct GJKClosestPoint
 			}
 
 			// Store the point for later use
-			At(ref mY, mNumPoints) = w;
-			++mNumPoints;
+			At(ref _y, _numPoints) = w;
+			++_numPoints;
 
 
 			// Determine the new closest point
@@ -389,7 +389,7 @@ public struct GJKClosestPoint
 		float toleranceSq = Square(tolerance);
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 
 		// Length^2 of v
@@ -424,16 +424,16 @@ public struct GJKClosestPoint
 			}
 
 			// Store the point for later use
-			At(ref mY, mNumPoints) = w;
-			At(ref mP, mNumPoints) = p;
-			At(ref mQ, mNumPoints) = q;
-			++mNumPoints;
+			At(ref _y, _numPoints) = w;
+			At(ref _p, _numPoints) = p;
+			At(ref _q, _numPoints) = q;
+			++_numPoints;
 
 
 			uint32 set = 0;
 			if (!GetClosestInline(prevVLenSq, ref v, ref vLenSq, ref set, true))
 			{
-				--mNumPoints; // Undo add last point
+				--_numPoints; // Undo add last point
 				break;
 			}
 
@@ -508,7 +508,7 @@ public struct GJKClosestPoint
 		float toleranceSq = Square(tolerance);
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 
 		// Length^2 of v
@@ -543,16 +543,16 @@ public struct GJKClosestPoint
 			}
 
 			// Store the point for later use
-			At(ref mY, mNumPoints) = w;
-			At(ref mP, mNumPoints) = p;
-			At(ref mQ, mNumPoints) = q;
-			++mNumPoints;
+			At(ref _y, _numPoints) = w;
+			At(ref _p, _numPoints) = p;
+			At(ref _q, _numPoints) = q;
+			++_numPoints;
 
 
 			uint32 set = 0;
 			if (!GetClosestForCast(prevVLenSq, ref v, ref vLenSq, ref set, true))
 			{
-				--mNumPoints; // Undo add last point
+				--_numPoints; // Undo add last point
 				break;
 			}
 
@@ -611,11 +611,11 @@ public struct GJKClosestPoint
 	/// </summary>
 	public readonly void GetClosestPointsSimplex(Span<Vec3> y, Span<Vec3> p, Span<Vec3> q, out uint numPoints)
 	{
-		uint size = (uint)(Unsafe.SizeOf<Vec3>() * mNumPoints);
-		((ReadOnlySpan<Vec3>)mY).Slice(0, mNumPoints).CopyTo(y);
-		((ReadOnlySpan<Vec3>)mP).Slice(0, mNumPoints).CopyTo(p);
-		((ReadOnlySpan<Vec3>)mQ).Slice(0, mNumPoints).CopyTo(q);
-		numPoints = (uint)mNumPoints;
+		uint size = (uint)(Unsafe.SizeOf<Vec3>() * _numPoints);
+		((ReadOnlySpan<Vec3>)_y).Slice(0, _numPoints).CopyTo(y);
+		((ReadOnlySpan<Vec3>)_p).Slice(0, _numPoints).CopyTo(p);
+		((ReadOnlySpan<Vec3>)_q).Slice(0, _numPoints).CopyTo(q);
+		numPoints = (uint)_numPoints;
 	}
 
 	/// <summary>
@@ -637,7 +637,7 @@ public struct GJKClosestPoint
 		float toleranceSq = Square(tolerance);
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 		float lambda = 0.0f;
 		Vec3 x = rayOrigin;
@@ -687,12 +687,12 @@ public struct GJKClosestPoint
 			}
 
 			// Add p to set P: P = P U {p}
-			At(ref mP, mNumPoints) = p;
-			++mNumPoints;
+			At(ref _p, _numPoints) = p;
+			++_numPoints;
 
 			// Calculate Y = {x} - P
-			for (int i = 0; i < mNumPoints; ++i)
-				At(ref mY, i) = x - At(ref mP, i);
+			for (int i = 0; i < _numPoints; ++i)
+				At(ref _y, i) = x - At(ref _p, i);
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
@@ -706,8 +706,8 @@ public struct GJKClosestPoint
 
 				// If we fail to converge, we start again with the last point as simplex
 				allowRestart = false;
-				mP[0] = p;
-				mNumPoints = 1;
+				_p[0] = p;
+				_numPoints = 1;
 				v = x - p;
 				vLenSq = FLT_MAX;
 				continue;
@@ -799,7 +799,7 @@ public struct GJKClosestPoint
 		TransformedConvexObject<A> transformedA = new(start, a);
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
@@ -867,13 +867,13 @@ public struct GJKClosestPoint
 			}
 
 			// Add p to set P, q to set Q: P = P U {p}, Q = Q U {q}
-			At(ref mP, mNumPoints) = p;
-			At(ref mQ, mNumPoints) = q;
-			++mNumPoints;
+			At(ref _p, _numPoints) = p;
+			At(ref _q, _numPoints) = q;
+			++_numPoints;
 
 			// Calculate Y = {x} - (Q - P)
-			for (int i = 0; i < mNumPoints; ++i)
-				At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
+			for (int i = 0; i < _numPoints; ++i)
+				At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
@@ -886,15 +886,15 @@ public struct GJKClosestPoint
 				{
 					// The last support point did not produce a closer simplex, remove it so that
 					// the contact points are calculated from the previous valid simplex.
-					--mNumPoints;
+					--_numPoints;
 					break;
 				}
 
 				// If we fail to converge, we start again with the last point as simplex
 				allowRestart = false;
-				mP[0] = p;
-				mQ[0] = q;
-				mNumPoints = 1;
+				_p[0] = p;
+				_q[0] = q;
+				_numPoints = 1;
 				v = x - q;
 				vLenSq = FLT_MAX;
 				continue;
@@ -922,8 +922,8 @@ public struct GJKClosestPoint
 		}
 
 		// Calculate Y = {x} - (Q - P) again so we can calculate the contact points
-		for (int i = 0; i < mNumPoints; ++i)
-			At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
+		for (int i = 0; i < _numPoints; ++i)
+			At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
 		Vec3 normalizedV = v.NormalizedOr(Vec3.sZero());
@@ -932,19 +932,19 @@ public struct GJKClosestPoint
 
 		// Get the contact point
 		// Note that A and B will coincide when lambda > 0. In this case we calculate only B as it is more accurate as it contains less terms.
-		switch (mNumPoints)
+		switch (_numPoints)
 		{
 		case 1:
-			pointB = mQ[0] + convex_radius_b;
-			pointA = lambda > 0.0f ? pointB : mP[0] - convex_radius_a;
+			pointB = _q[0] + convex_radius_b;
+			pointA = lambda > 0.0f ? pointB : _p[0] - convex_radius_a;
 			break;
 
 		case 2:
 			{
 				float bu, bv;
-				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], out bu, out bv);
-				pointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
-				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
+				ClosestPoint.GetBaryCentricCoordinates(_y[0], _y[1], out bu, out bv);
+				pointB = bu * _q[0] + bv * _q[1] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * _p[0] + bv * _p[1] - convex_radius_a;
 			}
 			break;
 
@@ -952,9 +952,9 @@ public struct GJKClosestPoint
 		case 4: // A full simplex, we can't properly determine a contact point! As contact point we take the closest point of the previous iteration.
 			{
 				float bu, bv, bw;
-				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], mY[2], out bu, out bv, out bw);
-				pointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
-				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
+				ClosestPoint.GetBaryCentricCoordinates(_y[0], _y[1], _y[2], out bu, out bv, out bw);
+				pointB = bu * _q[0] + bv * _q[1] + bw * _q[2] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * _p[0] + bv * _p[1] + bw * _p[2] - convex_radius_a;
 			}
 			break;
 		}
@@ -977,8 +977,8 @@ public struct GJKClosestPoint
 		pointB = default;
 
 		// Calculate Y = {x} - (Q - P) again so we can calculate the contact points
-		for (int i = 0; i < mNumPoints; ++i)
-			At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
+		for (int i = 0; i < _numPoints; ++i)
+			At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
 		Vec3 normalizedV = v.NormalizedOr(Vec3.sZero());
@@ -987,19 +987,19 @@ public struct GJKClosestPoint
 
 		// Get the contact point
 		// Note that A and B will coincide when lambda > 0. In this case we calculate only B as it is more accurate as it contains less terms.
-		switch (mNumPoints)
+		switch (_numPoints)
 		{
 		case 1:
-			pointB = mQ[0] + convex_radius_b;
-			pointA = lambda > 0.0f ? pointB : mP[0] - convex_radius_a;
+			pointB = _q[0] + convex_radius_b;
+			pointA = lambda > 0.0f ? pointB : _p[0] - convex_radius_a;
 			break;
 
 		case 2:
 			{
 				float bu, bv;
-				ClosestPoint.GetBaryCentricCoordinatesInline(mY[0], mY[1], out bu, out bv);
-				pointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
-				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
+				ClosestPoint.GetBaryCentricCoordinatesInline(_y[0], _y[1], out bu, out bv);
+				pointB = bu * _q[0] + bv * _q[1] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * _p[0] + bv * _p[1] - convex_radius_a;
 			}
 			break;
 
@@ -1007,9 +1007,9 @@ public struct GJKClosestPoint
 		case 4: // A full simplex, we can't properly determine a contact point! As contact point we take the closest point of the previous iteration.
 			{
 				float bu, bv, bw;
-				ClosestPoint.GetBaryCentricCoordinatesInline(mY[0], mY[1], mY[2], out bu, out bv, out bw);
-				pointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
-				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
+				ClosestPoint.GetBaryCentricCoordinatesInline(_y[0], _y[1], _y[2], out bu, out bv, out bw);
+				pointB = bu * _q[0] + bv * _q[1] + bw * _q[2] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * _p[0] + bv * _p[1] + bw * _p[2] - convex_radius_a;
 			}
 			break;
 		}
@@ -1046,7 +1046,7 @@ public struct GJKClosestPoint
 		Mat44 transformATransposed = start.Transposed3x3();
 
 		// Reset state
-		mNumPoints = 0;
+		_numPoints = 0;
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
@@ -1114,13 +1114,13 @@ public struct GJKClosestPoint
 			}
 
 			// Add p to set P, q to set Q: P = P U {p}, Q = Q U {q}
-			At(ref mP, mNumPoints) = p;
-			At(ref mQ, mNumPoints) = q;
-			++mNumPoints;
+			At(ref _p, _numPoints) = p;
+			At(ref _q, _numPoints) = q;
+			++_numPoints;
 
 			// Calculate Y = {x} - (Q - P)
-			for (int i = 0; i < mNumPoints; ++i)
-				At(ref mY, i) = x - (At(ref mQ, i) - At(ref mP, i));
+			for (int i = 0; i < _numPoints; ++i)
+				At(ref _y, i) = x - (At(ref _q, i) - At(ref _p, i));
 
 			// Determine the new closest point from Y to origin
 			uint32 set = 0;						// Set of points that form the new simplex
@@ -1133,15 +1133,15 @@ public struct GJKClosestPoint
 				{
 					// The last support point did not produce a closer simplex, remove it so that
 					// the contact points are calculated from the previous valid simplex.
-					--mNumPoints;
+					--_numPoints;
 					break;
 				}
 
 				// If we fail to converge, we start again with the last point as simplex
 				allowRestart = false;
-				mP[0] = p;
-				mQ[0] = q;
-				mNumPoints = 1;
+				_p[0] = p;
+				_q[0] = q;
+				_numPoints = 1;
 				v = x - q;
 				vLenSq = FLT_MAX;
 				continue;
@@ -1183,15 +1183,15 @@ public struct GJKClosestPoint
 	// Perf: the source's `Vec3 mY[4]` are fixed-size arrays inside the object; they were Vec3[] (three heap arrays per GJKClosestPoint,
 	// which is constructed for every collision test). An inline array keeps them inside the object as in the source.
 	[System.Runtime.CompilerServices.InlineArray(4)]
-	private struct Vec3_Array4 { private Vec3 mElement0; }
+	private struct Vec3_Array4 { private Vec3 _element0; }
 
 	/// <summary>Support points on A - B</summary>
-	private Vec3_Array4 mY;
+	private Vec3_Array4 _y;
 	/// <summary>Support point on A</summary>
-	private Vec3_Array4 mP;
+	private Vec3_Array4 _p;
 	/// <summary>Support point on B</summary>
-	private Vec3_Array4 mQ;
+	private Vec3_Array4 _q;
 	/// <summary>Number of points in mY, mP and mQ that are valid</summary>
-	private int mNumPoints = 0;
+	private int _numPoints = 0;
 
 }

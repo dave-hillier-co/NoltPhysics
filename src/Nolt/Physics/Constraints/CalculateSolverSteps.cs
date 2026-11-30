@@ -16,7 +16,7 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public CalculateSolverSteps(in PhysicsSettings settings)
 	{
-		mSettings = settings;
+		_settings = settings;
 	}
 
 	// Required by C#: not in the source
@@ -31,12 +31,12 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	public void Invoke(MotionProperties inObject)
 	{
 		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
-		mNumVelocitySteps = (mNumVelocitySteps < numVelocitySteps ? numVelocitySteps : mNumVelocitySteps);
-		mApplyDefaultVelocity |= numVelocitySteps == 0;
+		_numVelocitySteps = (_numVelocitySteps < numVelocitySteps ? numVelocitySteps : _numVelocitySteps);
+		_applyDefaultVelocity |= numVelocitySteps == 0;
 
 		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
-		mNumPositionSteps = (mNumPositionSteps < numPositionSteps ? numPositionSteps : mNumPositionSteps);
-		mApplyDefaultPosition |= numPositionSteps == 0;
+		_numPositionSteps = (_numPositionSteps < numPositionSteps ? numPositionSteps : _numPositionSteps);
+		_applyDefaultPosition |= numPositionSteps == 0;
 	}
 
 	/// <summary>
@@ -46,12 +46,12 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	public void Invoke(Constraint inObject)
 	{
 		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
-		mNumVelocitySteps = (mNumVelocitySteps < numVelocitySteps ? numVelocitySteps : mNumVelocitySteps);
-		mApplyDefaultVelocity |= numVelocitySteps == 0;
+		_numVelocitySteps = (_numVelocitySteps < numVelocitySteps ? numVelocitySteps : _numVelocitySteps);
+		_applyDefaultVelocity |= numVelocitySteps == 0;
 
 		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
-		mNumPositionSteps = (mNumPositionSteps < numPositionSteps ? numPositionSteps : mNumPositionSteps);
-		mApplyDefaultPosition |= numPositionSteps == 0;
+		_numPositionSteps = (_numPositionSteps < numPositionSteps ? numPositionSteps : _numPositionSteps);
+		_applyDefaultPosition |= numPositionSteps == 0;
 	}
 
 	/// <summary>
@@ -61,27 +61,27 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	public void Finalize()
 	{
 		// If we have a default velocity/position step count, take the max of the default and the overrides
-		if (mApplyDefaultVelocity)
-			mNumVelocitySteps = (mNumVelocitySteps < mSettings.mNumVelocitySteps ? mSettings.mNumVelocitySteps : mNumVelocitySteps);
-		if (mApplyDefaultPosition)
-			mNumPositionSteps = (mNumPositionSteps < mSettings.mNumPositionSteps ? mSettings.mNumPositionSteps : mNumPositionSteps);
+		if (_applyDefaultVelocity)
+			_numVelocitySteps = (_numVelocitySteps < _settings.mNumVelocitySteps ? _settings.mNumVelocitySteps : _numVelocitySteps);
+		if (_applyDefaultPosition)
+			_numPositionSteps = (_numPositionSteps < _settings.mNumPositionSteps ? _settings.mNumPositionSteps : _numPositionSteps);
 	}
 
 	/// <summary>
 	/// Get the results of the calculation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumPositionSteps() => mNumPositionSteps;
+	public readonly uint GetNumPositionSteps() => _numPositionSteps;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumVelocitySteps() => mNumVelocitySteps;
+	public readonly uint GetNumVelocitySteps() => _numVelocitySteps;
 
-	private PhysicsSettings mSettings;
+	private PhysicsSettings _settings;
 
-	private uint mNumVelocitySteps = 0;
-	private uint mNumPositionSteps = 0;
+	private uint _numVelocitySteps = 0;
+	private uint _numPositionSteps = 0;
 
-	private bool mApplyDefaultVelocity = false;
-	private bool mApplyDefaultPosition = false;
+	private bool _applyDefaultVelocity = false;
+	private bool _applyDefaultPosition = false;
 }
 // @endcond
 

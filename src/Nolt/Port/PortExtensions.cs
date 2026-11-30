@@ -84,27 +84,27 @@ public static class PortExtensions
 /// Releases a read lock taken by SharedMutex.ReadScope
 public readonly struct ReadScopeLock : IDisposable
 {
-	private readonly SharedMutex mLock;
+	private readonly SharedMutex _lock;
 
 	internal ReadScopeLock(SharedMutex inLock)
 	{
-		mLock = inLock;
+		_lock = inLock;
 	}
 
-	public void Dispose() => mLock?.ExitReadLock();
+	public void Dispose() => _lock?.ExitReadLock();
 }
 
 /// Releases a write lock taken by SharedMutex.WriteScope
 public readonly struct WriteScopeLock : IDisposable
 {
-	private readonly SharedMutex mLock;
+	private readonly SharedMutex _lock;
 
 	internal WriteScopeLock(SharedMutex inLock)
 	{
-		mLock = inLock;
+		_lock = inLock;
 	}
 
-	public void Dispose() => mLock?.ExitWriteLock();
+	public void Dispose() => _lock?.ExitWriteLock();
 }
 
 /// Helpers for atomic<T> that Interlocked does not provide. The field is a plain field accessed through ref.

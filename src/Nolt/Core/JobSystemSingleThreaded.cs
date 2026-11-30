@@ -50,7 +50,7 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	public override Barrier CreateBarrier() => mDummyBarrier;
+	public override Barrier CreateBarrier() => _dummyBarrier;
 
 	// See JobSystem
 	public override void DestroyBarrier(Barrier barrier)
@@ -103,5 +103,5 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	/// <summary>
 	/// Shared barrier since the barrier implementation does nothing
 	/// </summary>
-	private readonly BarrierImpl mDummyBarrier = new();
+	private readonly BarrierImpl _dummyBarrier = new();
 }

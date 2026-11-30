@@ -49,13 +49,13 @@ public class ReversedShapeFilter : ShapeFilter
 	/// </summary>
 	public ReversedShapeFilter(ShapeFilter filter)
 	{
-		mFilter = filter;
+		_filter = filter;
 		mBodyID2 = filter.mBodyID2;
 	}
 
-	public override bool ShouldCollide(Shape shape2, in SubShapeID subShapeIDOfShape2) => mFilter.ShouldCollide(shape2, subShapeIDOfShape2);
+	public override bool ShouldCollide(Shape shape2, in SubShapeID subShapeIDOfShape2) => _filter.ShouldCollide(shape2, subShapeIDOfShape2);
 
-	public override bool ShouldCollide(Shape shape1, in SubShapeID subShapeIDOfShape1, Shape shape2, in SubShapeID subShapeIDOfShape2) => mFilter.ShouldCollide(shape2, subShapeIDOfShape2, shape1, subShapeIDOfShape1);
+	public override bool ShouldCollide(Shape shape1, in SubShapeID subShapeIDOfShape1, Shape shape2, in SubShapeID subShapeIDOfShape2) => _filter.ShouldCollide(shape2, subShapeIDOfShape2, shape1, subShapeIDOfShape1);
 
-	private readonly ShapeFilter mFilter;
+	private readonly ShapeFilter _filter;
 }

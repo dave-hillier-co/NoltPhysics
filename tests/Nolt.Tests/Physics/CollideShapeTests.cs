@@ -50,19 +50,19 @@ public class CollideShapeTests
 	{
 		public TestCollideShapeSphere_PositionACollideShapeCollector(Body body2)
 		{
-			mBody2 = body2;
+			_body2 = body2;
 		}
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(mBody2.GetID() == GetContext().mBodyID);
+			CHECK(_body2.GetID() == GetContext().mBodyID);
 			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1A, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, result);
 			mWasHit = true;
 		}
 
 		public bool mWasHit = false;
 
-		private readonly Body mBody2;
+		private readonly Body _body2;
 	}
 
 	// Callback that tests that collision happens at position B
@@ -70,7 +70,7 @@ public class CollideShapeTests
 	{
 		public TestCollideShapeSphere_PositionBCollideShapeCollector(Body body2)
 		{
-			mBody2 = body2;
+			_body2 = body2;
 		}
 
 		public override void Reset()
@@ -82,14 +82,14 @@ public class CollideShapeTests
 
 		public override void AddHit(in CollideShapeResult result)
 		{
-			CHECK(mBody2.GetID() == GetContext().mBodyID);
+			CHECK(_body2.GetID() == GetContext().mBodyID);
 			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1B, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2B, TestCollideShapeSphere_cRadius2, result);
 			mWasHit = true;
 		}
 
 		public bool mWasHit = false;
 
-		private readonly Body mBody2;
+		private readonly Body _body2;
 	}
 
 	// Test CollideShape function for spheres

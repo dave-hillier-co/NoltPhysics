@@ -26,42 +26,42 @@ public readonly struct BroadPhaseLayer
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public BroadPhaseLayer(uint8 value)
 	{
-		mValue = value;
+		_value = value;
 	}
 
 	// BroadPhaseLayer(const BroadPhaseLayer &) = default;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public BroadPhaseLayer(in BroadPhaseLayer rhs)
 	{
-		mValue = rhs.mValue;
+		_value = rhs._value;
 	}
 
 	// BroadPhaseLayer &operator = (const BroadPhaseLayer &) = default;
 	// C# assignment copies the fields; no declaration is needed.
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs.mValue == rhs.mValue;
+	public static bool operator ==(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs._value == rhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs.mValue != rhs.mValue;
+	public static bool operator !=(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs._value != rhs._value;
 
 	public override readonly bool Equals(object obj) => obj is BroadPhaseLayer other && this == other;
 
 	public override int GetHashCode() => throw new NotSupportedException();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator <(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs.mValue < rhs.mValue;
+	public static bool operator <(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs._value < rhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator >(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs.mValue > rhs.mValue;
+	public static bool operator >(in BroadPhaseLayer lhs, in BroadPhaseLayer rhs) => lhs._value > rhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static explicit operator uint8(in BroadPhaseLayer lhs) => lhs.mValue;
+	public static explicit operator uint8(in BroadPhaseLayer lhs) => lhs._value;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint8 GetValue() => mValue;
+	public readonly uint8 GetValue() => _value;
 
-	private readonly uint8 mValue;
+	private readonly uint8 _value;
 }
 
 public static partial class JPH
@@ -127,15 +127,15 @@ public class DefaultBroadPhaseLayerFilter : BroadPhaseLayerFilter
 	/// </summary>
 	public DefaultBroadPhaseLayerFilter(ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayer layer)
 	{
-		mObjectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
-		mLayer = layer;
+		_objectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
+		_layer = layer;
 	}
 
 	// See BroadPhaseLayerFilter::ShouldCollide
-	public override bool ShouldCollide(BroadPhaseLayer layer) => mObjectVsBroadPhaseLayerFilter.ShouldCollide(mLayer, layer);
+	public override bool ShouldCollide(BroadPhaseLayer layer) => _objectVsBroadPhaseLayerFilter.ShouldCollide(_layer, layer);
 
-	private readonly ObjectVsBroadPhaseLayerFilter mObjectVsBroadPhaseLayerFilter;
-	private readonly ObjectLayer mLayer;
+	private readonly ObjectVsBroadPhaseLayerFilter _objectVsBroadPhaseLayerFilter;
+	private readonly ObjectLayer _layer;
 }
 
 /// <summary>
@@ -148,11 +148,11 @@ public class SpecifiedBroadPhaseLayerFilter : BroadPhaseLayerFilter
 	/// </summary>
 	public SpecifiedBroadPhaseLayerFilter(BroadPhaseLayer layer)
 	{
-		mLayer = layer;
+		_layer = layer;
 	}
 
 	// See BroadPhaseLayerFilter::ShouldCollide
-	public override bool ShouldCollide(BroadPhaseLayer layer) => mLayer == layer;
+	public override bool ShouldCollide(BroadPhaseLayer layer) => _layer == layer;
 
-	private BroadPhaseLayer mLayer;
+	private BroadPhaseLayer _layer;
 }

@@ -23,8 +23,8 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	protected bool mStopping;
 	protected bool mDisposed;
 	protected int mNumWorkers;
-	private System.Threading.SemaphoreSlim mExecutionSlots;
-	private bool mInitialized;
+	private System.Threading.SemaphoreSlim _executionSlots;
+	private bool _initialized;
 
 	// A linked stack through saved locals permits nested queries / barrier waits without consuming
 	// another physical execution slot. Restore it in finally so idle pool threads retain no system.
@@ -34,10 +34,10 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	{
 		ArgumentOutOfRangeException.ThrowIfZero(maxJobs);
 		ArgumentOutOfRangeException.ThrowIfZero(maxBarriers);
-		if (mInitialized)
+		if (_initialized)
 			throw new InvalidOperationException("The job system is already initialized.");
 		base.Init(maxBarriers);
-		mInitialized = true;
+		_initialized = true;
 		ConfigureConcurrency(numThreads);
 	}
 
@@ -46,15 +46,15 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		if (numThreads < -1)
 			throw new ArgumentOutOfRangeException(nameof(numThreads));
 		mNumWorkers = numThreads < 0 ? Math.Max(0, Environment.ProcessorCount - 1) : numThreads;
-		mExecutionSlots?.Dispose();
-		mExecutionSlots = new System.Threading.SemaphoreSlim(checked(mNumWorkers + 1));
+		_executionSlots?.Dispose();
+		_executionSlots = new System.Threading.SemaphoreSlim(checked(mNumWorkers + 1));
 	}
 
 	public override int GetMaxConcurrency() => mNumWorkers + 1;
 
 	private void CheckAcceptingWork()
 	{
-		if (!mInitialized)
+		if (!_initialized)
 			throw new InvalidOperationException("The job system is not initialized.");
 		// Existing jobs can finish their dependency graph during shutdown. External producers must
 		// be stopped before disposal; reject them once shutdown has begun.
@@ -131,7 +131,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		JobSystemManaged previous = sExecutingSystem;
 		bool ownsSlot = previous != this;
 		if (ownsSlot)
-			mExecutionSlots.Wait();
+			_executionSlots.Wait();
 		sExecutingSystem = this;
 		try
 		{
@@ -141,7 +141,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		{
 			sExecutingSystem = previous;
 			if (ownsSlot)
-				mExecutionSlots.Release();
+				_executionSlots.Release();
 		}
 	}
 

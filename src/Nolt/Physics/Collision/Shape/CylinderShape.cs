@@ -109,9 +109,9 @@ public sealed class CylinderShape : ConvexShape
 
 	public CylinderShape(CylinderShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Cylinder, settings, out result)
 	{
-		mHalfHeight = settings.mHalfHeight;
-		mRadius = settings.mRadius;
-		mConvexRadius = (settings.mRadius < settings.mHalfHeight ? settings.mRadius : settings.mHalfHeight) < settings.mConvexRadius
+		_halfHeight = settings.mHalfHeight;
+		_radius = settings.mRadius;
+		_convexRadius = (settings.mRadius < settings.mHalfHeight ? settings.mRadius : settings.mHalfHeight) < settings.mConvexRadius
 			? (settings.mRadius < settings.mHalfHeight ? settings.mRadius : settings.mHalfHeight)
 			: settings.mConvexRadius;
 
@@ -142,9 +142,9 @@ public sealed class CylinderShape : ConvexShape
 	/// </summary>
 	public CylinderShape(float halfHeight, float radius, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Cylinder, material)
 	{
-		mHalfHeight = halfHeight;
-		mRadius = radius;
-		mConvexRadius = (halfHeight < radius ? halfHeight : radius) < convexRadius
+		_halfHeight = halfHeight;
+		_radius = radius;
+		_convexRadius = (halfHeight < radius ? halfHeight : radius) < convexRadius
 			? (halfHeight < radius ? halfHeight : radius)
 			: convexRadius;
 
@@ -156,22 +156,22 @@ public sealed class CylinderShape : ConvexShape
 	/// <summary>
 	/// Get half height of cylinder
 	/// </summary>
-	public float GetHalfHeight() => mHalfHeight;
+	public float GetHalfHeight() => _halfHeight;
 
 	/// <summary>
 	/// Get radius of cylinder
 	/// </summary>
-	public float GetRadius() => mRadius;
+	public float GetRadius() => _radius;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 extent = new(mRadius, mHalfHeight, mRadius);
+		Vec3 extent = new(_radius, _halfHeight, _radius);
 		return new AABox(-extent, extent);
 	}
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() => mRadius < mHalfHeight ? mRadius : mHalfHeight;
+	public override float GetInnerRadius() => _radius < _halfHeight ? _radius : _halfHeight;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -179,8 +179,8 @@ public sealed class CylinderShape : ConvexShape
 		MassProperties p = new();
 
 		// Mass is surface of circle * height
-		float radiusSq = Square(mRadius);
-		float height = 2.0f * mHalfHeight;
+		float radiusSq = Square(_radius);
+		float height = 2.0f * _halfHeight;
 		p.mMass = JPH_PI * radiusSq * height * GetDensity();
 
 		// Inertia according to https://en.wikipedia.org/wiki/List_of_moments_of_inertia:
@@ -202,10 +202,10 @@ public sealed class CylinderShape : ConvexShape
 		// Calculate distance to infinite cylinder surface
 		Vec3 localSurfacePositionXz = new(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ());
 		float localSurfacePositionXzLen = localSurfacePositionXz.Length();
-		float distanceToCurvedSurface = MathF.Abs(localSurfacePositionXzLen - mRadius);
+		float distanceToCurvedSurface = MathF.Abs(localSurfacePositionXzLen - _radius);
 
 		// Calculate distance to top or bottom plane
-		float distanceToTopOrBottom = MathF.Abs(MathF.Abs(localSurfacePosition.GetY()) - mHalfHeight);
+		float distanceToTopOrBottom = MathF.Abs(MathF.Abs(localSurfacePosition.GetY()) - _halfHeight);
 
 		// Return normal according to closest surface
 		if (distanceToCurvedSurface < distanceToTopOrBottom)
@@ -224,8 +224,8 @@ public sealed class CylinderShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = absScale.GetY();
-		float scaledHalfHeight = scaleY * mHalfHeight;
-		float scaledRadius = scaleXz * mRadius;
+		float scaledHalfHeight = scaleY * _halfHeight;
+		float scaledRadius = scaleXz * _radius;
 
 		float x = direction.GetX(), y = direction.GetY(), z = direction.GetZ();
 		float xzSq = Square(x) + Square(z);
@@ -273,9 +273,9 @@ public sealed class CylinderShape : ConvexShape
 		Vec3 absScale = scale.Abs();
 		float scaleXz = absScale.GetX();
 		float scaleY = absScale.GetY();
-		float scaledHalfHeight = scaleY * mHalfHeight;
-		float scaledRadius = scaleXz * mRadius;
-		float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
+		float scaledHalfHeight = scaleY * _halfHeight;
+		float scaledRadius = scaleXz * _radius;
+		float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(_convexRadius, scale);
 
 		switch (mode)
 		{
@@ -296,7 +296,7 @@ public sealed class CylinderShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCylinder(centerOfMassTransform * Mat44.sScale(scale.Abs()), mHalfHeight, mRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawCylinder(centerOfMassTransform * Mat44.sScale(scale.Abs()), _halfHeight, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -305,7 +305,7 @@ public sealed class CylinderShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test ray against capsule
-		float fraction = RayCylinder(ray.mOrigin, ray.mDirection, mHalfHeight, mRadius);
+		float fraction = RayCylinder(ray.mOrigin, ray.mDirection, _halfHeight, _radius);
 		if (fraction < hit.mFraction)
 		{
 			hit.mFraction = fraction;
@@ -326,8 +326,8 @@ public sealed class CylinderShape : ConvexShape
 			return;
 
 		// Check if the point is in the cylinder
-		if (MathF.Abs(point.GetY()) <= mHalfHeight											// Within the height
-			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(mRadius))		// Within the radius
+		if (MathF.Abs(point.GetY()) <= _halfHeight											// Within the height
+			&& Square(point.GetX()) + Square(point.GetZ()) <= Square(_radius))		// Within the radius
 			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
@@ -340,8 +340,8 @@ public sealed class CylinderShape : ConvexShape
 
 		// Get scaled cylinder
 		Vec3 absScale = scale.Abs();
-		float halfHeight = absScale.GetY() * mHalfHeight;
-		float radius = absScale.GetX() * mRadius;
+		float halfHeight = absScale.GetY() * _halfHeight;
+		float radius = absScale.GetX() * _radius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -388,7 +388,7 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
-		Mat44 unitCylinderTransform = new(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mHalfHeight, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, 0, 0, 1));
+		Mat44 unitCylinderTransform = new(new Vec4(_radius, 0, 0, 0), new Vec4(0, _halfHeight, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, 0, 0, 1));
 		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, sUnitCylinderTriangles.AsSpan(), GetMaterial());
 	}
 
@@ -400,21 +400,21 @@ public sealed class CylinderShape : ConvexShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mHalfHeight);
-		stream.Write(mRadius);
-		stream.Write(mConvexRadius);
+		stream.Write(_halfHeight);
+		stream.Write(_radius);
+		stream.Write(_convexRadius);
 	}
 
 	// See Shape::GetStats
 	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CylinderShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() => 2.0f * JPH_PI * mHalfHeight * Square(mRadius);
+	public override float GetVolume() => 2.0f * JPH_PI * _halfHeight * Square(_radius);
 
 	/// <summary>
 	/// Get the convex radius of this cylinder
 	/// </summary>
-	public float GetConvexRadius() => mConvexRadius;
+	public float GetConvexRadius() => _convexRadius;
 
 	// See Shape::IsValidScale
 	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
@@ -440,9 +440,9 @@ public sealed class CylinderShape : ConvexShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mHalfHeight);
-		stream.Read(ref mRadius);
-		stream.Read(ref mConvexRadius);
+		stream.Read(ref _halfHeight);
+		stream.Read(ref _radius);
+		stream.Read(ref _convexRadius);
 	}
 
 	// Class for GetSupportFunction
@@ -451,9 +451,9 @@ public sealed class CylinderShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public Cylinder Init(float halfHeight, float radius, float convexRadius)
 		{
-			mHalfHeight = halfHeight;
-			mRadius = radius;
-			mConvexRadius = convexRadius;
+			_halfHeight = halfHeight;
+			_radius = radius;
+			_convexRadius = convexRadius;
 
 			// static_assert(sizeof(Cylinder) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(Cylinder)));
@@ -468,19 +468,19 @@ public sealed class CylinderShape : ConvexShape
 			float x = direction.GetX(), y = direction.GetY(), z = direction.GetZ();
 			float o = Sqrt(Square(x) + Square(z));
 			if (o > 0.0f)
-				return new Vec3((mRadius * x) / o, Sign(y) * mHalfHeight, (mRadius * z) / o);
+				return new Vec3((_radius * x) / o, Sign(y) * _halfHeight, (_radius * z) / o);
 			else
-				return new Vec3(0, Sign(y) * mHalfHeight, 0);
+				return new Vec3(0, Sign(y) * _halfHeight, 0);
 		}
 
-		public override float GetConvexRadius() => mConvexRadius;
+		public override float GetConvexRadius() => _convexRadius;
 
-		private float mHalfHeight;
-		private float mRadius;
-		private float mConvexRadius;
+		private float _halfHeight;
+		private float _radius;
+		private float _convexRadius;
 	}
 
-	private float mHalfHeight = 0.0f;
-	private float mRadius = 0.0f;
-	private float mConvexRadius = 0.0f;
+	private float _halfHeight = 0.0f;
+	private float _radius = 0.0f;
+	private float _convexRadius = 0.0f;
 }

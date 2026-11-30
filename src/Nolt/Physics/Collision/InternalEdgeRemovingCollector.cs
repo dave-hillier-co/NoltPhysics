@@ -23,9 +23,9 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// </summary>
 	private bool IsVoided(in SubShapeID subShapeID, Vec3 v)
 	{
-		foreach (Voided vf in mVoidedFeatures)
+		foreach (Voided vf in _voidedFeatures)
 			if (vf.mSubShapeID == subShapeID
-				&& v.IsClose(Vec3.sLoadFloat3Unsafe(vf.mFeature), mVertexToleranceSq))
+				&& v.IsClose(Vec3.sLoadFloat3Unsafe(vf.mFeature), _vertexToleranceSq))
 				return true;
 		return false;
 	}
@@ -41,7 +41,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 				Voided vf = new();
 				v.StoreFloat3(out vf.mFeature);
 				vf.mSubShapeID = result.mSubShapeID1;
-				mVoidedFeatures.Add(vf);
+				_voidedFeatures.Add(vf);
 			}
 	}
 
@@ -51,13 +51,13 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	private void Chain(in CollideShapeResult result)
 	{
 		// Make sure the chained collector has the same context as we do
-		mChainedCollector.SetContext(GetContext());
+		_chainedCollector.SetContext(GetContext());
 
 		// Forward the hit
-		mChainedCollector.AddHit(result);
+		_chainedCollector.AddHit(result);
 
 		// If our chained collector updated its early out fraction, we need to follow
-		UpdateEarlyOutFraction(mChainedCollector.GetEarlyOutFraction());
+		UpdateEarlyOutFraction(_chainedCollector.GetEarlyOutFraction());
 	}
 
 	/// <summary>
@@ -78,12 +78,12 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		// CollideShapeCollector(inChainedCollector): copy the early out fraction and the context of the chained collector
 		ResetEarlyOutFraction(chainedCollector.GetEarlyOutFraction());
 		SetContext(chainedCollector.GetContext());
-		mChainedCollector = chainedCollector;
-		mVertexToleranceSq = vertexToleranceSq;
+		_chainedCollector = chainedCollector;
+		_vertexToleranceSq = vertexToleranceSq;
 
 		// Initialize arrays to full capacity to avoid needless reallocation calls
-		mVoidedFeatures.EnsureCapacity((int)cMaxLocalVoidedFeatures);
-		mDelayedResults.EnsureCapacity((int)cMaxLocalDelayedResults);
+		_voidedFeatures.EnsureCapacity((int)cMaxLocalVoidedFeatures);
+		_delayedResults.EnsureCapacity((int)cMaxLocalDelayedResults);
 	}
 
 	// See: CollideShapeCollector::Reset
@@ -91,16 +91,16 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	{
 		base.Reset();
 
-		mChainedCollector.Reset();
+		_chainedCollector.Reset();
 
-		mVoidedFeatures.Clear();
-		mDelayedResults.Clear();
+		_voidedFeatures.Clear();
+		_delayedResults.Clear();
 	}
 
 	// See: CollideShapeCollector::OnBody
 	public override void OnBody(Body body) =>
 		// Just forward the call to our chained collector
-		mChainedCollector.OnBody(body);
+		_chainedCollector.OnBody(body);
 
 	// See: CollideShapeCollector::AddHit
 	public override void AddHit(in CollideShapeResult result)
@@ -132,7 +132,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		}
 
 		// Delayed processing
-		mDelayedResults.Add(result);
+		_delayedResults.Add(result);
 	}
 
 	/// <summary>
@@ -142,15 +142,15 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	{
 		// Sort on biggest penetration depth first
 		using var sortedIndices = new LocalList<uint>(stackalloc uint[(int)cMaxLocalDelayedResults]);
-		sortedIndices.Resize(mDelayedResults.Count);
-		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
+		sortedIndices.Resize(_delayedResults.Count);
+		for (uint i = 0; i < (uint)_delayedResults.Count; ++i)
 			sortedIndices[(int)i] = i;
-		QuickSort(sortedIndices.AsSpan(), 0, sortedIndices.Count, (uint lhs, uint rhs) => mDelayedResults[(int)lhs].mPenetrationDepth > mDelayedResults[(int)rhs].mPenetrationDepth);
+		QuickSort(sortedIndices.AsSpan(), 0, sortedIndices.Count, (uint lhs, uint rhs) => _delayedResults[(int)lhs].mPenetrationDepth > _delayedResults[(int)rhs].mPenetrationDepth);
 
 		// Loop over all results
-		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
+		for (uint i = 0; i < (uint)_delayedResults.Count; ++i)
 		{
-			ref readonly CollideShapeResult r = ref CollectionsMarshal.AsSpan(mDelayedResults)[(int)sortedIndices[(int)i]];
+			ref readonly CollideShapeResult r = ref CollectionsMarshal.AsSpan(_delayedResults)[(int)sortedIndices[(int)i]];
 
 			// Determine which vertex or which edge is the closest to the contact point
 			float bestDistSq = FLT_MAX;
@@ -223,15 +223,15 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		}
 
 		// All delayed results have been processed
-		mVoidedFeatures.Clear();
-		mDelayedResults.Clear();
+		_voidedFeatures.Clear();
+		_delayedResults.Clear();
 	}
 
 	// See: CollideShapeCollector::OnBodyEnd
 	public override void OnBodyEnd()
 	{
 		Flush();
-		mChainedCollector.OnBodyEnd();
+		_chainedCollector.OnBodyEnd();
 	}
 
 	/// <summary>
@@ -260,8 +260,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		public SubShapeID mSubShapeID;	// Sub shape ID of the shape that is colliding against the feature (of shape 1).
 	}
 
-	private readonly CollideShapeCollector mChainedCollector;
-	private readonly List<Voided> mVoidedFeatures = new((int)cMaxLocalVoidedFeatures);
-	private readonly List<CollideShapeResult> mDelayedResults = new((int)cMaxLocalDelayedResults);
-	private readonly float mVertexToleranceSq;	// Max squared distance to consider a vertex to be the same as another vertex, used to determine if a feature is voided
+	private readonly CollideShapeCollector _chainedCollector;
+	private readonly List<Voided> _voidedFeatures = new((int)cMaxLocalVoidedFeatures);
+	private readonly List<CollideShapeResult> _delayedResults = new((int)cMaxLocalDelayedResults);
+	private readonly float _vertexToleranceSq;	// Max squared distance to consider a vertex to be the same as another vertex, used to determine if a feature is voided
 }

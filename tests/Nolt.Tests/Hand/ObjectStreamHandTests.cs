@@ -25,7 +25,7 @@ public struct OSHandStruct
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
 	{
-		private uint32 mElement0;
+		private uint32 _element0;
 	}
 
 	[Serialize(1)]

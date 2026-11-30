@@ -16,34 +16,34 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	public BroadPhaseLayerInterfaceMask(uint numBroadPhaseLayers)
 	{
 		JPH.Assert(numBroadPhaseLayers > 0);
-		mMapping.Resize((int)numBroadPhaseLayers);
+		_mapping.Resize((int)numBroadPhaseLayers);
 
 	}
 
 	// Configures a broadphase layer.
 	public void ConfigureLayer(BroadPhaseLayer broadPhaseLayer, uint32 groupsToInclude, uint32 groupsToExclude)
 	{
-		JPH.Assert((uint8)broadPhaseLayer < (uint)mMapping.Count);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)broadPhaseLayer];
+		JPH.Assert((uint8)broadPhaseLayer < (uint)_mapping.Count);
+		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(uint8)broadPhaseLayer];
 		m.mGroupsToInclude = groupsToInclude;
 		m.mGroupsToExclude = groupsToExclude;
 	}
 
-	public override uint GetNumBroadPhaseLayers() => (uint)mMapping.Count;
+	public override uint GetNumBroadPhaseLayers() => (uint)_mapping.Count;
 
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		// Try to find the first broadphase layer that matches
 		uint32 group = ObjectLayerPairFilterMask.sGetGroup(layer);
-		for (int i = 0; i < mMapping.Count; i++)
+		for (int i = 0; i < _mapping.Count; i++)
 		{
-			Mapping m = mMapping[i];
+			Mapping m = _mapping[i];
 			if ((group & m.mGroupsToInclude) != 0 && (group & m.mGroupsToExclude) == 0)
 				return new BroadPhaseLayer((uint8)i);
 		}
 
 		// Fall back to the last broadphase layer
-		return new BroadPhaseLayer((uint8)(mMapping.Count - 1));
+		return new BroadPhaseLayer((uint8)(_mapping.Count - 1));
 	}
 
 	/// <summary>
@@ -52,8 +52,8 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	public bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
 		uint32 mask = ObjectLayerPairFilterMask.sGetMask(layer1);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)layer2];
-		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(mMapping)[^1]) // Last layer may collide with anything
+		ref Mapping m = ref CollectionsMarshal.AsSpan(_mapping)[(uint8)layer2];
+		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(_mapping)[^1]) // Last layer may collide with anything
 			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
 	}
 
@@ -65,6 +65,6 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 		public Mapping() { }
 	}
 
-	private readonly List<Mapping> mMapping = new();
+	private readonly List<Mapping> _mapping = new();
 
 }

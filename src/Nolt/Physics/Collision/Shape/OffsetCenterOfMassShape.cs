@@ -59,7 +59,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 
 	public OffsetCenterOfMassShape(OffsetCenterOfMassShapeSettings settings, out Result<Shape> result) : base(EShapeSubType.OffsetCenterOfMass, settings, out result)
 	{
-		mOffset = settings.mOffset;
+		_offset = settings.mOffset;
 
 		if (result.HasError())
 			return;
@@ -69,28 +69,28 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 
 	public OffsetCenterOfMassShape(Shape shape, Vec3Arg offset) : base(EShapeSubType.OffsetCenterOfMass, shape)
 	{
-		mOffset = offset;
+		_offset = offset;
 	}
 
 	/// <summary>
 	/// Access the offset that is applied to the center of mass
 	/// </summary>
-	public Vec3 GetOffset() => mOffset;
+	public Vec3 GetOffset() => _offset;
 
 	// See Shape::GetCenterOfMass
-	public override Vec3 GetCenterOfMass() => mInnerShape.GetCenterOfMass() + mOffset;
+	public override Vec3 GetCenterOfMass() => mInnerShape.GetCenterOfMass() + _offset;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
 		AABox bounds = mInnerShape.GetLocalBounds();
-		bounds.mMin -= mOffset;
-		bounds.mMax -= mOffset;
+		bounds.mMin -= _offset;
+		bounds.mMax -= _offset;
 		return bounds;
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale) => mInnerShape.GetWorldSpaceBounds(centerOfMassTransform.PreTranslated(-scale * mOffset), scale);
+	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale) => mInnerShape.GetWorldSpaceBounds(centerOfMassTransform.PreTranslated(-scale * _offset), scale);
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
@@ -100,7 +100,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	public override MassProperties GetMassProperties()
 	{
 		MassProperties mp = mInnerShape.GetMassProperties();
-		mp.Translate(mOffset);
+		mp.Translate(_offset);
 		return mp;
 	}
 
@@ -110,7 +110,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		// We don't use any bits in the sub shape ID
 		remainder = subShapeID;
 
-		TransformedShape ts = new((RVec3)(positionCOM - rotation * (scale * mOffset)), rotation, mInnerShape, new BodyID());
+		TransformedShape ts = new((RVec3)(positionCOM - rotation * (scale * _offset)), rotation, mInnerShape, new BodyID());
 		ts.SetShapeScale(scale);
 		return ts;
 	}
@@ -118,10 +118,10 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	// See Shape::GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition) =>
 		// Transform surface position to local space and pass call on
-		mInnerShape.GetSurfaceNormal(subShapeID, localSurfacePosition + mOffset);
+		mInnerShape.GetSurfaceNormal(subShapeID, localSurfacePosition + _offset);
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform.PreTranslated(-scale * mOffset), ref vertices);
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform.PreTranslated(-scale * _offset), ref vertices);
 
 	// See Shape::GetSubmergedVolume
 	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
@@ -130,7 +130,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 #endif
 	)
 	{
-		mInnerShape.GetSubmergedVolume(centerOfMassTransform.PreTranslated(-scale * mOffset), scale, surface, out totalVolume, out submergedVolume, out centerOfBuoyancy
+		mInnerShape.GetSubmergedVolume(centerOfMassTransform.PreTranslated(-scale * _offset), scale, surface, out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 			, baseOffset
 #endif
@@ -141,19 +141,19 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		mInnerShape.Draw(renderer, centerOfMassTransform.PreTranslated(-scale * mOffset), scale, color, useMaterialColors, drawWireframe);
+		mInnerShape.Draw(renderer, centerOfMassTransform.PreTranslated(-scale * _offset), scale, color, useMaterialColors, drawWireframe);
 	}
 
 	// See Shape::DrawGetSupportFunction
 	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool drawSupportDirection)
 	{
-		mInnerShape.DrawGetSupportFunction(renderer, centerOfMassTransform.PreTranslated(-scale * mOffset), scale, color, drawSupportDirection);
+		mInnerShape.DrawGetSupportFunction(renderer, centerOfMassTransform.PreTranslated(-scale * _offset), scale, color, drawSupportDirection);
 	}
 
 	// See Shape::DrawGetSupportingFace
 	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		mInnerShape.DrawGetSupportingFace(renderer, centerOfMassTransform.PreTranslated(-scale * mOffset), scale);
+		mInnerShape.DrawGetSupportingFace(renderer, centerOfMassTransform.PreTranslated(-scale * _offset), scale);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -162,7 +162,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	{
 		// Transform the ray to local space
 		RayCast ray = inRay;
-		ray.mOrigin += mOffset;
+		ray.mOrigin += _offset;
 
 		return mInnerShape.CastRay(ray, subShapeIDCreator, ref hit);
 	}
@@ -177,7 +177,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 
 		// Transform the ray to local space
 		RayCast ray = inRay;
-		ray.mOrigin += mOffset;
+		ray.mOrigin += _offset;
 
 		mInnerShape.CastRay(ray, rayCastSettings, subShapeIDCreator, collector, shapeFilter);
 	}
@@ -192,11 +192,11 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 			return;
 
 		// Pass the point on to the inner shape in local space
-		mInnerShape.CollidePoint(point + mOffset, subShapeIDCreator, collector, shapeFilter);
+		mInnerShape.CollidePoint(point + _offset, subShapeIDCreator, collector, shapeFilter);
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform.PreTranslated(-scale * mOffset), scale, vertices, numVertices, collidingShapeIndex);
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex) => mInnerShape.CollideSoftBodyVertices(centerOfMassTransform.PreTranslated(-scale * _offset), scale, vertices, numVertices, collidingShapeIndex);
 
 	// See Shape::CollectTransformedShapes
 	public override void CollectTransformedShapes(in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
@@ -205,11 +205,11 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		mInnerShape.CollectTransformedShapes(box, positionCOM - rotation * (scale * mOffset), rotation, scale, subShapeIDCreator, collector, shapeFilter);
+		mInnerShape.CollectTransformedShapes(box, positionCOM - rotation * (scale * _offset), rotation, scale, subShapeIDCreator, collector, shapeFilter);
 	}
 
 	// See Shape::TransformShape
-	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform.PreTranslated(-mOffset), collector);
+	public override void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector) => mInnerShape.TransformShape(centerOfMassTransform.PreTranslated(-_offset), collector);
 
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => JPH.Assert(false, "Cannot call on non-leaf shapes, use CollectTransformedShapes to collect the leaves first!");
@@ -226,7 +226,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mOffset);
+		stream.Write(_offset);
 	}
 
 	// See Shape::GetStats
@@ -256,7 +256,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mOffset);
+		stream.Read(ref _offset);
 	}
 
 	// Helper functions called by CollisionDispatch
@@ -265,7 +265,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape1 = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape1);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1.mInnerShape, shape2, scale1, scale2, centerOfMassTransform1.PreTranslated(-scale1 * shape1.mOffset), centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.sCollideShapeVsShape(shape1.mInnerShape, shape2, scale1, scale2, centerOfMassTransform1.PreTranslated(-scale1 * shape1._offset), centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	private static void sCollideShapeVsOffsetCenterOfMass(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
@@ -273,7 +273,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.OffsetCenterOfMass);
 		OffsetCenterOfMassShape shape2 = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape2);
 
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2.mInnerShape, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2.PreTranslated(-scale2 * shape2.mOffset), subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
+		CollisionDispatch.sCollideShapeVsShape(shape1, shape2.mInnerShape, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2.PreTranslated(-scale2 * shape2._offset), subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	private static void sCastOffsetCenterOfMassVsShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
@@ -283,7 +283,7 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		OffsetCenterOfMassShape shape1 = JPH.sStaticCast<OffsetCenterOfMassShape>(shapeCast.mShape);
 
 		// Transform the shape cast and update the shape
-		ShapeCast shape_cast = new(shape1.mInnerShape, shapeCast.mScale, shapeCast.mCenterOfMassStart.PreTranslated(-shapeCast.mScale * shape1.mOffset), shapeCast.mDirection);
+		ShapeCast shape_cast = new(shape1.mInnerShape, shapeCast.mScale, shapeCast.mCenterOfMassStart.PreTranslated(-shapeCast.mScale * shape1._offset), shapeCast.mDirection);
 
 		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
@@ -294,13 +294,13 @@ public sealed class OffsetCenterOfMassShape : DecoratedShape
 		OffsetCenterOfMassShape shape = JPH.sStaticCast<OffsetCenterOfMassShape>(inShape);
 
 		// Transform the shape cast
-		ShapeCast shape_cast = shapeCast.PostTransformed(Mat44.sTranslation(scale * shape.mOffset));
+		ShapeCast shape_cast = shapeCast.PostTransformed(Mat44.sTranslation(scale * shape._offset));
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, scale, shapeFilter, centerOfMassTransform2.PreTranslated(-scale * shape.mOffset), subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, scale, shapeFilter, centerOfMassTransform2.PreTranslated(-scale * shape._offset), subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>
 	/// Offset of the center of mass
 	/// </summary>
-	private Vec3 mOffset;
+	private Vec3 _offset;
 }

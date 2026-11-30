@@ -44,84 +44,84 @@ public interface IStaticArrayStorage
 public struct Storage_3<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 3;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(4)]
 public struct Storage_4<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 4;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(10)]
 public struct Storage_10<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 10;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(32)]
 public struct Storage_32<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 32;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(64)]
 public struct Storage_64<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 64;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(96)]
 public struct Storage_96<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 96;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(128)]
 public struct Storage_128<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 128;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(192)]
 public struct Storage_192<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 192;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(256)]
 public struct Storage_256<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 256;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(384)]
 public struct Storage_384<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 384;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(1026)]
 public struct Storage_1026<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 1026;
-	private T mElement0;
+	private T _element0;
 }
 
 [InlineArray(2048)]
 public struct Storage_2048<T> : IStaticArrayStorage
 {
 	public static uint Capacity => 2048;
-	private T mElement0;
+	private T _element0;
 }
 
 /// <summary>Simple variable length array backed by a fixed size buffer: the capacity is that of TStorage</summary>
@@ -133,8 +133,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	public static uint Capacity => TStorage.Capacity;
 
-	internal uint mSize;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
-	private TStorage mElements;
+	internal uint _size;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
+	private TStorage _elements;
 
 	/// <summary>Default constructor: size 0</summary>
 	public StaticArray()
@@ -145,7 +145,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
 		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
 		Unsafe.SkipInit(out this);
-		mSize = 0;
+		_size = 0;
 	}
 
 	/// <summary>Puts storage that was never initialised into the empty state (size 0)</summary>
@@ -156,42 +156,42 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
 			this = default;
 		else
-			mSize = 0;
+			_size = 0;
 	}
 
 	/// <summary>Constructor from initializer list</summary>
 	public StaticArray(ReadOnlySpan<T> list)
 	{
 		Assert(list.Length <= Capacity);
-		mSize = 0;
-		mElements = default;
+		_size = 0;
+		_elements = default;
 		foreach (T v in list)
-			All[(int)mSize++] = v;
+			All[(int)_size++] = v;
 	}
 
 	/// <summary>Set length to zero (and release the elements)</summary>
 	public void clear()
 	{
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			All.Slice(0, (int)mSize).Clear();
-		mSize = 0;
+			All.Slice(0, (int)_size).Clear();
+		_size = 0;
 	}
 
 	/// <summary>Add element to the back of the array</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void push_back(in T element)
 	{
-		Assert(mSize < Capacity);
+		Assert(_size < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
+		Unsafe.Add(ref GetStorageReference(), (int)_size++) = element;
 	}
 
 	/// <summary>Construct element at the back of the array: the value is constructed at the call site</summary>
 	public void emplace_back(T element)
 	{
-		Assert(mSize < Capacity);
+		Assert(_size < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
+		Unsafe.Add(ref GetStorageReference(), (int)_size++) = element;
 	}
 
 	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
@@ -201,8 +201,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		// Perf: the C++ constructs the new element in place from an aggregate; here the caller assigns its fields through the
 		// returned reference instead of building a temporary (zeroed by C#) and copying it in. When T holds references the slot is
 		// cleared first so the GC never sees garbage.
-		Assert(mSize < Capacity);
-		ref T element = ref All[(int)mSize++];
+		Assert(_size < Capacity);
+		ref T element = ref All[(int)_size++];
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
 			element = default!;
 		return ref element;
@@ -211,25 +211,25 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	/// <summary>Default construct an element at the back of the array</summary>
 	public void emplace_back()
 	{
-		Assert(mSize < Capacity);
-		All[(int)mSize++] = default!;
+		Assert(_size < Capacity);
+		All[(int)_size++] = default!;
 	}
 
 	/// <summary>Remove element from the back of the array</summary>
 	public void pop_back()
 	{
-		Assert(mSize > 0);
+		Assert(_size > 0);
 		// Port: the source calls the destructor, which does nothing for a trivially destructible T; the slot is only cleared when it holds references, so the GC does not see a dead one
-		--mSize;
+		--_size;
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			All[(int)mSize] = default!;
+			All[(int)_size] = default!;
 	}
 
 	/// <summary>Returns true if there are no elements in the array</summary>
-	public readonly bool empty() => mSize == 0;
+	public readonly bool empty() => _size == 0;
 
 	/// <summary>Returns amount of elements in the array</summary>
-	public readonly uint size() => mSize;
+	public readonly uint size() => _size;
 
 	/// <summary>Returns maximum amount of elements the array can hold</summary>
 	public readonly uint capacity() => Capacity;
@@ -239,27 +239,27 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		Assert(newSize <= Capacity);
 		Span<T> all = All;
-		if (newSize < mSize)
+		if (newSize < _size)
 		{
 			// Port: the source calls the destructor of the removed elements, which does nothing for a trivially destructible T;
 			// they are only cleared when they hold references, so the GC does not see dead ones
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-				all.Slice((int)newSize, (int)(mSize - newSize)).Clear();
+				all.Slice((int)newSize, (int)(_size - newSize)).Clear();
 		}
 		else if (!sIsTriviallyConstructible)
 		{
 			// Port: the source default constructs the new elements. For a type with a constructor, or one that holds references, they are default(T)
-			all.Slice((int)mSize, (int)(newSize - mSize)).Clear();
+			all.Slice((int)_size, (int)(newSize - _size)).Clear();
 		}
 #if JPH_ENABLE_ASSERTS
 		else
 		{
 			// Port: the source leaves the new elements uninitialised (the constructor of a trivially constructible T is not called). Poison them so that a read before a write fails a test
-			Span<T> added = all.Slice((int)mSize, (int)(newSize - mSize));
+			Span<T> added = all.Slice((int)_size, (int)(newSize - _size));
 			MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(added)), added.Length * Unsafe.SizeOf<T>()).Fill(0xcd);
 		}
 #endif // JPH_ENABLE_ASSERTS
-		mSize = newSize;
+		_size = newSize;
 	}
 
 	/// <summary>
@@ -272,7 +272,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>The elements 0 to size(): the source's data(), begin() and end()</summary>
 	[UnscopedRef]
-	public readonly Span<T> AsSpan() => All.Slice(0, (int)mSize);
+	public readonly Span<T> AsSpan() => All.Slice(0, (int)_size);
 
 	/// <summary>foreach support: iterates the elements 0 to size()</summary>
 	[UnscopedRef]
@@ -288,7 +288,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		[UnscopedRef]
 		get
 		{
-			Assert(idx < mSize);
+			Assert(idx < _size);
 			// Perf: the source's operator[] is unchecked (an assert only); no span bounds check or throw path
 			return ref Unsafe.Add(ref GetStorageReference(), (int)idx);
 		}
@@ -299,7 +299,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		[UnscopedRef]
 		get
 		{
-			Assert((uint)idx < mSize);
+			Assert((uint)idx < _size);
 			return ref Unsafe.Add(ref GetStorageReference(), idx);
 		}
 	}
@@ -308,14 +308,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	[UnscopedRef]
 	public readonly ref T at(uint idx)
 	{
-		Assert(idx < mSize);
+		Assert(idx < _size);
 		return ref All[(int)idx];
 	}
 
 	[UnscopedRef]
 	public readonly ref T at(int idx)
 	{
-		Assert((uint)idx < mSize);
+		Assert((uint)idx < _size);
 		return ref All[idx];
 	}
 
@@ -323,7 +323,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	[UnscopedRef]
 	public readonly ref T front()
 	{
-		Assert(mSize > 0);
+		Assert(_size > 0);
 		return ref All[0];
 	}
 
@@ -331,20 +331,20 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	[UnscopedRef]
 	public readonly ref T back()
 	{
-		Assert(mSize > 0);
-		return ref All[(int)mSize - 1];
+		Assert(_size > 0);
+		return ref All[(int)_size - 1];
 	}
 
 	/// <summary>Remove one element from the array (the source's iterator is the element index here)</summary>
 	public void erase(uint index)
 	{
 		uint p = index;
-		Assert(p < mSize);
+		Assert(p < _size);
 		Span<T> all = All;
-		if (p + 1 < mSize)
-			all.Slice((int)p + 1, (int)(mSize - p - 1)).CopyTo(all.Slice((int)p));
-		all[(int)mSize - 1] = default!;
-		--mSize;
+		if (p + 1 < _size)
+			all.Slice((int)p + 1, (int)(_size - p - 1)).CopyTo(all.Slice((int)p));
+		all[(int)_size - 1] = default!;
+		--_size;
 	}
 
 	public void erase(int index) => erase((uint)index);
@@ -354,14 +354,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		uint p = begin;
 		uint n = end - begin;
-		Assert(end <= mSize);
+		Assert(end <= _size);
 		Span<T> all = All;
-		if (p + n < mSize)
-			all.Slice((int)(p + n), (int)(mSize - p - n)).CopyTo(all.Slice((int)p));
+		if (p + n < _size)
+			all.Slice((int)(p + n), (int)(_size - p - n)).CopyTo(all.Slice((int)p));
 		// Port: the source calls the destructor of the removed elements, which does nothing for a trivially destructible T
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			all.Slice((int)(mSize - n), (int)n).Clear();
-		mSize -= n;
+			all.Slice((int)(_size - n), (int)n).Clear();
+		_size -= n;
 	}
 
 	public void erase(int begin, int end) => erase((uint)begin, (uint)end);
@@ -370,14 +370,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// Generic code constrained to IList<T> and passed this struct by ref reaches the original storage.
 
 	/// <summary>Amount of elements in the array (IList: same as size())</summary>
-	public readonly int Count => (int)mSize;
+	public readonly int Count => (int)_size;
 
 	/// <summary>Add element to the back of the array (IList: same as push_back)</summary>
 	public void Add(T element)
 	{
-		Assert(mSize < Capacity);
+		Assert(_size < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
+		Unsafe.Add(ref GetStorageReference(), (int)_size++) = element;
 	}
 
 	/// <summary>Set length to zero (IList: same as clear())</summary>
@@ -389,12 +389,12 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		get
 		{
-			Assert((uint)index < mSize);
+			Assert((uint)index < _size);
 			return All[index];
 		}
 		set
 		{
-			Assert((uint)index < mSize);
+			Assert((uint)index < _size);
 			All[index] = value;
 		}
 	}
@@ -404,7 +404,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	readonly int IList<T>.IndexOf(T item)
 	{
 		EqualityComparer<T> comparer = EqualityComparer<T>.Default;
-		for (int i = 0; i < (int)mSize; ++i)
+		for (int i = 0; i < (int)_size; ++i)
 			if (comparer.Equals(All[i], item))
 				return i;
 		return -1;
@@ -412,13 +412,13 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	void IList<T>.Insert(int index, T item)
 	{
-		Assert((uint)index <= mSize);
-		Assert(mSize < Capacity);
+		Assert((uint)index <= _size);
+		Assert(_size < Capacity);
 		Span<T> all = All;
-		if (index < (int)mSize)
-			all.Slice(index, (int)mSize - index).CopyTo(all.Slice(index + 1));
+		if (index < (int)_size)
+			all.Slice(index, (int)_size - index).CopyTo(all.Slice(index + 1));
 		all[index] = item;
-		++mSize;
+		++_size;
 	}
 
 	bool ICollection<T>.Remove(T item)
@@ -436,9 +436,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		ArgumentNullException.ThrowIfNull(array);
 		ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
-		if (array.Length - arrayIndex < (int)mSize)
+		if (array.Length - arrayIndex < (int)_size)
 			throw new ArgumentException("Destination array is too small");
-		for (int i = 0; i < (int)mSize; ++i)
+		for (int i = 0; i < (int)_size; ++i)
 			array[arrayIndex + i] = All[i];
 	}
 
@@ -447,7 +447,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// (pattern-based GetEnumerator above) to iterate in place without allocating.
 	readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
 	{
-		T[] snapshot = new T[(int)mSize];
+		T[] snapshot = new T[(int)_size];
 		for (int i = 0; i < snapshot.Length; ++i)
 			snapshot[i] = All[i];
 		return EnumerateSnapshot(snapshot);
@@ -471,8 +471,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 			this = rhs;
 		else
 		{
-			mSize = rhs.mSize;
-			rhs.All.Slice(0, (int)rhs.mSize).CopyTo(All);
+			_size = rhs._size;
+			rhs.All.Slice(0, (int)rhs._size).CopyTo(All);
 		}
 	}
 
@@ -482,15 +482,15 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		Assert(rhs.Length <= Capacity);
 		clear();
 		rhs.CopyTo(All);
-		mSize = (uint)rhs.Length;
+		_size = (uint)rhs.Length;
 	}
 
 	/// <summary>Comparing arrays</summary>
 	public static bool operator ==(in StaticArray<T, TStorage> lhs, in StaticArray<T, TStorage> rhs)
 	{
-		if (lhs.mSize != rhs.mSize)
+		if (lhs._size != rhs._size)
 			return false;
-		for (int i = 0; i < (int)lhs.mSize; ++i)
+		for (int i = 0; i < (int)lhs._size; ++i)
 			if (!System.Collections.Generic.EqualityComparer<T>.Default.Equals(lhs.All[i], rhs.All[i]))
 				return false;
 		return true;
@@ -498,9 +498,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	public static bool operator !=(in StaticArray<T, TStorage> lhs, in StaticArray<T, TStorage> rhs)
 	{
-		if (lhs.mSize != rhs.mSize)
+		if (lhs._size != rhs._size)
 			return true;
-		for (int i = 0; i < (int)lhs.mSize; ++i)
+		for (int i = 0; i < (int)lhs._size; ++i)
 			if (System.Collections.Generic.EqualityComparer<T>.Default.Equals(lhs.All[i], rhs.All[i]) == false)
 				return true;
 		return false;
@@ -519,7 +519,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		uint64 ret = Hash<uint32>((uint32)size());
 
 		// Then hash elements
-		for (int i = 0; i < (int)mSize; ++i)
+		for (int i = 0; i < (int)_size; ++i)
 			HashCombine(ref ret, All[i]);
 
 		return ret;
@@ -528,20 +528,20 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// IStaticArray support: an element as an object, for code that does not know T
 	readonly object? IStaticArray.GetElement(int index)
 	{
-		Assert((uint)index < mSize);
+		Assert((uint)index < _size);
 		return All[index];
 	}
 
 	readonly void IStaticArray.SetElement(int index, object? value)
 	{
-		Assert((uint)index < mSize);
+		Assert((uint)index < _size);
 		All[index] = (T)value!;
 	}
 
 	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes mSize once (the source's pointer into the buffer); unchecked</summary>
 	[UnscopedRef]
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	internal readonly ref T GetStorageReference() => ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements));
+	internal readonly ref T GetStorageReference() => ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in _elements));
 
 	// Perf: the elements are the first bytes of the storage, whose size is the capacity: no copy, no virtual call, TStorage.Capacity is a JIT time constant.
 	// Native AOT does not inline this getter on its own (the JIT does), which left a call per element access in hot loops.
@@ -549,6 +549,6 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	{
 		[UnscopedRef]
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get => MemoryMarshal.CreateSpan(ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in mElements)), (int)TStorage.Capacity);
+		get => MemoryMarshal.CreateSpan(ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in _elements)), (int)TStorage.Capacity);
 	}
 }

@@ -46,8 +46,8 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// </summary>
 	public void SetCameraPos(RVec3Arg cameraPos)
 	{
-		mCameraPos = cameraPos;
-		mCameraPosSet = true;
+		_cameraPos = cameraPos;
+		_cameraPosSet = true;
 	}
 
 	/// <summary>
@@ -96,8 +96,8 @@ public abstract class DebugRendererSimple : DebugRenderer
 	{
 		// Figure out which LOD to use
 		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.mLODs));
-		if (mCameraPosSet)
-			lod = geometry.GetLOD((Vec3)mCameraPos, worldSpaceBounds, lodScaleSq);
+		if (_cameraPosSet)
+			lod = geometry.GetLOD((Vec3)_cameraPos, worldSpaceBounds, lodScaleSq);
 
 		// Draw the batch
 		BatchImpl batch = (BatchImpl)lod.mTriangleBatch;
@@ -134,8 +134,8 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// <summary>
 	/// Last provided camera position
 	/// </summary>
-	private RVec3 mCameraPos;
-	private bool mCameraPosSet = false;
+	private RVec3 _cameraPos;
+	private bool _cameraPosSet = false;
 }
 
 #endif // JPH_DEBUG_RENDERER

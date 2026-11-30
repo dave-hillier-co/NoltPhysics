@@ -17,8 +17,8 @@ public readonly struct Ellipse
 	/// </summary>
 	public Ellipse(float a, float b)
 	{
-		mA = a;
-		mB = b;
+		_a = a;
+		_b = b;
 		JPH.Assert(a > 0.0f);
 		JPH.Assert(b > 0.0f);
 	}
@@ -26,7 +26,7 @@ public readonly struct Ellipse
 	/// <summary>
 	/// Check if inPoint is inside the ellipse
 	/// </summary>
-	public readonly bool IsInside(in Float2 point) => Square(point.x / mA) + Square(point.y / mB) <= 1.0f;
+	public readonly bool IsInside(in Float2 point) => Square(point.x / _a) + Square(point.y / _b) <= 1.0f;
 
 	/// <summary>
 	/// Get the closest point on the ellipse to inPoint
@@ -35,8 +35,8 @@ public readonly struct Ellipse
 	/// </summary>
 	public readonly Float2 GetClosestPoint(in Float2 point)
 	{
-		float aSq = Square(mA);
-		float bSq = Square(mB);
+		float aSq = Square(_a);
+		float bSq = Square(_b);
 
 		// Equation of ellipse: f(x, y) = (x/a)^2 + (y/b)^2 - 1 = 0											[1]
 		// Normal on surface: (df/dx, df/dy) = (2 x / a^2, 2 y / b^2)
@@ -51,7 +51,7 @@ public readonly struct Ellipse
 			// Calculate g(t)
 			float tPlusASq = t + aSq;
 			float tPlusBSq = t + bSq;
-			float gt = Square(mA * point.x / tPlusASq) + Square(mB * point.y / tPlusBSq) - 1.0f;
+			float gt = Square(_a * point.x / tPlusASq) + Square(_b * point.y / tPlusBSq) - 1.0f;
 
 			// Check if g(t) it is close enough to zero
 			if (Math.Abs(gt) < 1.0e-6f)
@@ -73,15 +73,15 @@ public readonly struct Ellipse
 	/// </summary>
 	public readonly Float2 GetNormal(in Float2 point) =>
 		// Calculated by [d/dx f(x, y), d/dy f(x, y)], where f(x, y) is the ellipse equation from above
-		new Float2(point.x / Square(mA), point.y / Square(mB));
+		new Float2(point.x / Square(_a), point.y / Square(_b));
 
 	/// <summary>
 	/// Radius along X-axis
 	/// </summary>
-	private readonly float mA;
+	private readonly float _a;
 
 	/// <summary>
 	/// Radius along Y-axis
 	/// </summary>
-	private readonly float mB;
+	private readonly float _b;
 }

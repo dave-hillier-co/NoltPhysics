@@ -104,9 +104,9 @@ public struct RotationQuatConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			if (body1.IsDynamic())
-				body1.GetMotionProperties().SubAngularVelocityStep(mInvI1_JPT.Multiply3x3(lambda));
+				body1.GetMotionProperties().SubAngularVelocityStep(_invI1_JPT.Multiply3x3(lambda));
 			if (body2.IsDynamic())
-				body2.GetMotionProperties().AddAngularVelocityStep(mInvI2_JPT.Multiply3x3(lambda));
+				body2.GetMotionProperties().AddAngularVelocityStep(_invI2_JPT.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -139,16 +139,16 @@ public struct RotationQuatConstraintPart
 		// Calculate properties used during constraint solving
 		Mat44 invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
 		Mat44 invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
-		mInvI1_JPT = invI1.Multiply3x3RightTransposed(jp);
-		mInvI2_JPT = invI2.Multiply3x3RightTransposed(jp);
+		_invI1_JPT = invI1.Multiply3x3RightTransposed(jp);
+		_invI2_JPT = invI2.Multiply3x3RightTransposed(jp);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		// = (JP * I1^-1 * JP^T + JP * I2^-1 * JP^T)^-1
 		// = (JP * (I1^-1 + I2^-1) * JP^T)^-1
-		if (!mEffectiveMass.SetInversed3x3(jp.Multiply3x3(invI1 + invI2).Multiply3x3RightTransposed(jp)))
+		if (!_effectiveMass.SetInversed3x3(jp.Multiply3x3(invI1 + invI2).Multiply3x3RightTransposed(jp)))
 			Deactivate();
 		else
-			mEffectiveMass_JP = mEffectiveMass.Multiply3x3(jp);
+			_effectiveMass_JP = _effectiveMass.Multiply3x3(jp);
 	}
 
 	/// <summary>
@@ -156,23 +156,23 @@ public struct RotationQuatConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = Mat44.sZero();
-		mEffectiveMass_JP = Mat44.sZero();
-		mTotalLambda = Vec3.sZero();
+		_effectiveMass = Mat44.sZero();
+		_effectiveMass_JP = Mat44.sZero();
+		_totalLambda = Vec3.sZero();
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass[3, 3] != 0.0f;
+	public readonly bool IsActive() => _effectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(ref body1, ref body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(ref body1, ref body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -183,8 +183,8 @@ public struct RotationQuatConstraintPart
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 lambda = mEffectiveMass_JP.Multiply3x3(body1.GetAngularVelocity() - body2.GetAngularVelocity());
-		mTotalLambda += lambda;
+		Vec3 lambda = _effectiveMass_JP.Multiply3x3(body1.GetAngularVelocity() - body2.GetAngularVelocity());
+		_totalLambda += lambda;
 		return ApplyVelocityStep(ref body1, ref body2, lambda);
 	}
 
@@ -202,7 +202,7 @@ public struct RotationQuatConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vec3 lambda = -baumgarte * mEffectiveMass * c;
+			Vec3 lambda = -baumgarte * _effectiveMass * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -220,9 +220,9 @@ public struct RotationQuatConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (body1.IsDynamic())
-				body1.SubRotationStepInlined(mInvI1_JPT.Multiply3x3(lambda));
+				body1.SubRotationStepInlined(_invI1_JPT.Multiply3x3(lambda));
 			if (body2.IsDynamic())
-				body2.AddRotationStepInlined(mInvI2_JPT.Multiply3x3(lambda));
+				body2.AddRotationStepInlined(_invI2_JPT.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -232,21 +232,21 @@ public struct RotationQuatConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda() => mTotalLambda;
+	public readonly Vec3 GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Mat44 mInvI1_JPT;
-	private Mat44 mInvI2_JPT;
-	private Mat44 mEffectiveMass;
-	private Mat44 mEffectiveMass_JP;
-	private Vec3 mTotalLambda = Vec3.sZero();
+	private Mat44 _invI1_JPT;
+	private Mat44 _invI2_JPT;
+	private Mat44 _effectiveMass;
+	private Mat44 _effectiveMass_JP;
+	private Vec3 _totalLambda = Vec3.sZero();
 }

@@ -248,6 +248,6 @@ public static partial class JPH
 	public static UVec4 AABox4VsSphere(Vec3Arg center, float radiusSq, Vec4Arg boxMinX, Vec4Arg boxMinY, Vec4Arg boxMinZ, Vec4Arg boxMaxX, Vec4Arg boxMaxY, Vec4Arg boxMaxZ) => AABox4VsSphere(center.SplatX(), center.SplatY(), center.SplatZ(), Vec4.sReplicate(radiusSq), boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
 
 	// Port: three-element local arrays of AABox4VsBox
-	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec4x3 { private Vec4 mElement0; }
-	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec3x3 { private Vec3 mElement0; }
+	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec4x3 { private Vec4 _element0; }
+	[System.Runtime.CompilerServices.InlineArray(3)] private struct Vec3x3 { private Vec3 _element0; }
 }

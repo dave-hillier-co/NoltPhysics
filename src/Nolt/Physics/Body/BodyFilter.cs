@@ -34,15 +34,15 @@ public class IgnoreSingleBodyFilter : BodyFilter
 	/// </summary>
 	public IgnoreSingleBodyFilter(in BodyID bodyID)
 	{
-		mBodyID = bodyID;
+		_bodyID = bodyID;
 	}
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID bodyID) => mBodyID != bodyID;
+	public override bool ShouldCollide(in BodyID bodyID) => _bodyID != bodyID;
 
-	private BodyID mBodyID = new();
+	private BodyID _bodyID = new();
 }
 
 /// <summary>
@@ -53,24 +53,24 @@ public class IgnoreMultipleBodiesFilter : BodyFilter
 	/// <summary>
 	/// Remove all bodies from the filter
 	/// </summary>
-	public void Clear() => mBodyIDs.Clear();
+	public void Clear() => _bodyIDs.Clear();
 
 	/// <summary>
 	/// Reserve space for inSize body ID's
 	/// </summary>
-	public void Reserve(uint size) => mBodyIDs.EnsureCapacity((int)size);
+	public void Reserve(uint size) => _bodyIDs.EnsureCapacity((int)size);
 
 	/// <summary>
 	/// Add a body to be ignored
 	/// </summary>
-	public void IgnoreBody(in BodyID bodyID) => mBodyIDs.Add(bodyID);
+	public void IgnoreBody(in BodyID bodyID) => _bodyIDs.Add(bodyID);
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID bodyID) => mBodyIDs.IndexOf(bodyID) == -1;
+	public override bool ShouldCollide(in BodyID bodyID) => _bodyIDs.IndexOf(bodyID) == -1;
 
-	private readonly List<BodyID> mBodyIDs = new();
+	private readonly List<BodyID> _bodyIDs = new();
 }
 
 /// <summary>
@@ -83,29 +83,29 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 	/// </summary>
 	public IgnoreSingleBodyFilterChained(BodyID bodyID, BodyFilter filter)
 	{
-		mBodyID = bodyID;
-		mFilter = filter;
+		_bodyID = bodyID;
+		_filter = filter;
 	}
 
 	// Port: sets the filter up again, for a caller that keeps one instead of constructing it per query (the source constructs it on the stack)
 	public void Init(BodyID bodyID, BodyFilter filter)
 	{
-		mBodyID = bodyID;
-		mFilter = filter;
+		_bodyID = bodyID;
+		_filter = filter;
 	}
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBodyID
 	/// </summary>
-	public override bool ShouldCollide(in BodyID bodyID) => bodyID != mBodyID && mFilter.ShouldCollide(bodyID);
+	public override bool ShouldCollide(in BodyID bodyID) => bodyID != _bodyID && _filter.ShouldCollide(bodyID);
 
 	/// <summary>
 	/// Filter function. Returns true if we should collide with inBody (this is called after the body is locked and makes it possible to filter based on body members)
 	/// </summary>
-	public override bool ShouldCollideLocked(Body body) => mFilter.ShouldCollideLocked(body);
+	public override bool ShouldCollideLocked(Body body) => _filter.ShouldCollideLocked(body);
 
-	private BodyID mBodyID = new();
-	private BodyFilter mFilter;
+	private BodyID _bodyID = new();
+	private BodyFilter _filter;
 }
 
 #if JPH_DEBUG_RENDERER

@@ -36,9 +36,9 @@ public struct EPAPenetrationDepth
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public void Init()
 	{
-		mGJK.Init();
+		_gjk.Init();
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = 0.0f;
+		_gjkTolerance = 0.0f;
 #endif // JPH_ENABLE_ASSERTS
 	}
 
@@ -53,13 +53,13 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// The GJK algorithm, used to start the EPA algorithm
 	/// </summary>
-	private GJKClosestPoint mGJK = new();
+	private GJKClosestPoint _gjk = new();
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
 	/// Tolerance as passed to the GJK algorithm, used for asserting.
 	/// </summary>
-	private float mGJKTolerance = 0.0f;
+	private float _gjkTolerance = 0.0f;
 #endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
@@ -78,14 +78,14 @@ public struct EPAPenetrationDepth
 		[System.Runtime.CompilerServices.InlineArray(cMaxPoints)]
 		public struct mP_Array
 		{
-			private Vec3 mElement0;
+			private Vec3 _element0;
 		}
 		public mP_Array mP;
 
 		[System.Runtime.CompilerServices.InlineArray(cMaxPoints)]
 		public struct mQ_Array
 		{
-			private Vec3 mElement0;
+			private Vec3 _element0;
 		}
 		public mQ_Array mQ;
 
@@ -151,7 +151,7 @@ public struct EPAPenetrationDepth
 		pointB = default;
 
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = tolerance;
+		_gjkTolerance = tolerance;
 #endif
 
 		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
@@ -164,7 +164,7 @@ public struct EPAPenetrationDepth
 		// Get closest points
 		float combinedRadius = convexRadiusA + convexRadiusB;
 		float combinedRadiusSq = combinedRadius * combinedRadius;
-		float closestPointsDistSq = mGJK.GetClosestPoints(ref aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combinedRadiusSq, ref v, out pointA, out pointB);
+		float closestPointsDistSq = _gjk.GetClosestPoints(ref aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combinedRadiusSq, ref v, out pointA, out pointB);
 		if (closestPointsDistSq > combinedRadiusSq)
 		{
 			// No collision
@@ -189,7 +189,7 @@ public struct EPAPenetrationDepth
 		pointB = default;
 
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = tolerance;
+		_gjkTolerance = tolerance;
 #endif
 
 		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
@@ -202,7 +202,7 @@ public struct EPAPenetrationDepth
 		// Get closest points
 		float combinedRadius = convexRadiusA + convexRadiusB;
 		float combinedRadiusSq = combinedRadius * combinedRadius;
-		float closestPointsDistSq = mGJK.GetClosestPoints(aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combinedRadiusSq, ref v, out pointA, out pointB);
+		float closestPointsDistSq = _gjk.GetClosestPoints(aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combinedRadiusSq, ref v, out pointA, out pointB);
 		if (closestPointsDistSq > combinedRadiusSq)
 		{
 			// No collision
@@ -253,7 +253,7 @@ public struct EPAPenetrationDepth
 		using EPAConvexHullBuilder.ScopedRelease pointsRelease = new(null, supportPoints.mY);
 		// StaticArray.AsSpan() only spans the used elements (size 0 here), while C++ writes into the raw storage, so receive into a full capacity buffer and push
 		SupportPoints.mP_Array simplexY = default;
-		mGJK.GetClosestPointsSimplex(simplexY, supportPoints.mP, supportPoints.mQ, out uint simplexSize);
+		_gjk.GetClosestPointsSimplex(simplexY, supportPoints.mP, supportPoints.mQ, out uint simplexSize);
 		for (uint i = 0; i < simplexSize; ++i)
 			supportPoints.mY.mBase.push_back(simplexY[(int)i]);
 
@@ -264,7 +264,7 @@ public struct EPAPenetrationDepth
 			{
 				// 1 vertex, which must be at the origin, which is useless for our purpose
 #if JPH_ENABLE_ASSERTS
-				JPH.Assert(supportPoints.mY.mBase[0].IsNearZero(Square(mGJKTolerance)));
+				JPH.Assert(supportPoints.mY.mBase[0].IsNearZero(Square(_gjkTolerance)));
 #endif
 				supportPoints.mY.mBase.pop_back();
 
@@ -318,7 +318,7 @@ public struct EPAPenetrationDepth
 			int t = hull.FindFacingTriangle(supportPoints.mY.mBase[i], out distSq); // Port: triangles are block indices, -1 is the source's nullptr
 			if (t != -1)
 			{
-				ref StaticArray<int, Storage_128<int>> newTriangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+				ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 				newTriangles.clear();
 				if (!hull.AddPoint(t, (int)i, FLT_MAX, ref newTriangles))
 				{
@@ -364,7 +364,7 @@ public struct EPAPenetrationDepth
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
-			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 			newTriangles.clear();
 			if (!t.IsFacing(w) || !hull.AddPoint(tIdx, newIndex, FLT_MAX, ref newTriangles))
 				return false;
@@ -445,7 +445,7 @@ public struct EPAPenetrationDepth
 			}
 
 			// Add point to hull
-			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull.mNewTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
 			newTriangles.clear();
 			if (!hull.AddPoint(tIdx, newIndex, closestDistSq, ref newTriangles))
 			{
@@ -572,12 +572,12 @@ public struct EPAPenetrationDepth
 		where B : ISupport, allows ref struct
 	{
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = collisionTolerance;
+		_gjkTolerance = collisionTolerance;
 #endif
 
 		// First determine if there's a collision at all
 		// GJK takes its outputs as out parameters (reset on entry), C++ leaves the caller's values untouched on a miss, so receive in locals and copy on a hit
-		if (!mGJK.CastShape(start, direction, collisionTolerance, ref a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjkPointA, out Vec3 gjkPointB, out Vec3 gjkNormal))
+		if (!_gjk.CastShape(start, direction, collisionTolerance, ref a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjkPointA, out Vec3 gjkPointB, out Vec3 gjkNormal))
 			return false;
 		pointA = gjkPointA;
 		pointB = gjkPointB;
@@ -617,12 +617,12 @@ public struct EPAPenetrationDepth
 	public bool CastShape(Mat44Arg start, Vec3Arg direction, float collisionTolerance, float penetrationTolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 	{
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = collisionTolerance;
+		_gjkTolerance = collisionTolerance;
 #endif
 
 		// First determine if there's a collision at all
 		// GJK takes its outputs as out parameters (reset on entry), C++ leaves the caller's values untouched on a miss, so receive in locals and copy on a hit
-		if (!mGJK.CastShape(start, direction, collisionTolerance, a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjkPointA, out Vec3 gjkPointB, out Vec3 gjkNormal))
+		if (!_gjk.CastShape(start, direction, collisionTolerance, a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjkPointA, out Vec3 gjkPointB, out Vec3 gjkNormal))
 			return false;
 		pointA = gjkPointA;
 		pointB = gjkPointB;

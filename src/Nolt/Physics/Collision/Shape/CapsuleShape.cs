@@ -100,8 +100,8 @@ public sealed class CapsuleShape : ConvexShape
 
 	public CapsuleShape(CapsuleShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Capsule, settings, out result)
 	{
-		mRadius = settings.mRadius;
-		mHalfHeightOfCylinder = settings.mHalfHeightOfCylinder;
+		_radius = settings.mRadius;
+		_halfHeightOfCylinder = settings.mHalfHeightOfCylinder;
 
 		if (settings.mHalfHeightOfCylinder <= 0.0f)
 		{
@@ -123,8 +123,8 @@ public sealed class CapsuleShape : ConvexShape
 	/// </summary>
 	public CapsuleShape(float halfHeightOfCylinder, float radius, PhysicsMaterial? material = null) : base(EShapeSubType.Capsule, material)
 	{
-		mRadius = radius;
-		mHalfHeightOfCylinder = halfHeightOfCylinder;
+		_radius = radius;
+		_halfHeightOfCylinder = halfHeightOfCylinder;
 		JPH.Assert(halfHeightOfCylinder > 0.0f);
 		JPH.Assert(radius > 0.0f);
 	}
@@ -132,17 +132,17 @@ public sealed class CapsuleShape : ConvexShape
 	/// <summary>
 	/// Radius of the cylinder
 	/// </summary>
-	public float GetRadius() => mRadius;
+	public float GetRadius() => _radius;
 
 	/// <summary>
 	/// Get half of the height of the cylinder
 	/// </summary>
-	public float GetHalfHeightOfCylinder() => mHalfHeightOfCylinder;
+	public float GetHalfHeightOfCylinder() => _halfHeightOfCylinder;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 extent = Vec3.sReplicate(mRadius) + new Vec3(0, mHalfHeightOfCylinder, 0);
+		Vec3 extent = Vec3.sReplicate(_radius) + new Vec3(0, _halfHeightOfCylinder, 0);
 		return new AABox(-extent, extent);
 	}
 
@@ -153,8 +153,8 @@ public sealed class CapsuleShape : ConvexShape
 
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
-		Vec3 extent = Vec3.sReplicate(scale * mRadius);
-		Vec3 height = new(0, scale * mHalfHeightOfCylinder, 0);
+		Vec3 extent = Vec3.sReplicate(scale * _radius);
+		Vec3 height = new(0, scale * _halfHeightOfCylinder, 0);
 		Vec3 p1 = centerOfMassTransform * -height;
 		Vec3 p2 = centerOfMassTransform * height;
 		return new AABox(Vec3.sMin(p1, p2) - extent, Vec3.sMax(p1, p2) + extent);
@@ -162,7 +162,7 @@ public sealed class CapsuleShape : ConvexShape
 	// using Shape::GetWorldSpaceBounds;
 
 	// See Shape::GetInnerRadius
-	public override float GetInnerRadius() => mRadius;
+	public override float GetInnerRadius() => _radius;
 
 	// See Shape::GetMassProperties
 	public override MassProperties GetMassProperties()
@@ -174,10 +174,10 @@ public sealed class CapsuleShape : ConvexShape
 		// Calculate inertia and mass according to:
 		// https://www.gamedev.net/resources/_/technical/math-and-physics/capsule-inertia-tensor-r3856
 		// Note that there is an error in eq 14, H^2/2 should be H^2/4 in Ixx and Izz, eq 12 does contain the correct value
-		float radiusSq = Square(mRadius);
-		float height = 2.0f * mHalfHeightOfCylinder;
+		float radiusSq = Square(_radius);
+		float height = 2.0f * _halfHeightOfCylinder;
 		float cylinderMass = JPH_PI * height * radiusSq * density;
-		float hemisphereMass = (2.0f * JPH_PI / 3.0f) * radiusSq * mRadius * density;
+		float hemisphereMass = (2.0f * JPH_PI / 3.0f) * radiusSq * _radius * density;
 
 		// From cylinder
 		float heightSq = Square(height);
@@ -187,7 +187,7 @@ public sealed class CapsuleShape : ConvexShape
 		// From hemispheres
 		float temp = hemisphereMass * 4.0f * radiusSq / 5.0f;
 		inertiaY += temp;
-		inertiaXz += temp + hemisphereMass * (0.5f * heightSq + (3.0f / 4.0f) * height * mRadius);
+		inertiaXz += temp + hemisphereMass * (0.5f * heightSq + (3.0f / 4.0f) * height * _radius);
 
 		// Mass is cylinder + hemispheres
 		p.mMass = cylinderMass + hemisphereMass * 2.0f;
@@ -203,10 +203,10 @@ public sealed class CapsuleShape : ConvexShape
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		if (localSurfacePosition.GetY() > mHalfHeightOfCylinder)
-			return (localSurfacePosition - new Vec3(0, mHalfHeightOfCylinder, 0)).Normalized();
-		else if (localSurfacePosition.GetY() < -mHalfHeightOfCylinder)
-			return (localSurfacePosition - new Vec3(0, -mHalfHeightOfCylinder, 0)).Normalized();
+		if (localSurfacePosition.GetY() > _halfHeightOfCylinder)
+			return (localSurfacePosition - new Vec3(0, _halfHeightOfCylinder, 0)).Normalized();
+		else if (localSurfacePosition.GetY() < -_halfHeightOfCylinder)
+			return (localSurfacePosition - new Vec3(0, -_halfHeightOfCylinder, 0)).Normalized();
 		else
 			return new Vec3(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ()).NormalizedOr(Vec3.sAxisX());
 	}
@@ -229,8 +229,8 @@ public sealed class CapsuleShape : ConvexShape
 		// Get scaled capsule
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
-		Vec3 scaledHalfHeightOfCylinder = new(0, scale * mHalfHeightOfCylinder, 0);
-		float scaledRadius = scale * mRadius;
+		Vec3 scaledHalfHeightOfCylinder = new(0, scale * _halfHeightOfCylinder, 0);
+		float scaledRadius = scale * _radius;
 
 		// Get support point for top and bottom sphere in the opposite of 'direction' (including convex radius)
 		Vec3 support = (scaledRadius / len) * direction;
@@ -259,8 +259,8 @@ public sealed class CapsuleShape : ConvexShape
 		// Get scaled capsule
 		Vec3 absScale = inScale.Abs();
 		float scale = absScale.GetX();
-		Vec3 scaledHalfHeightOfCylinder = new(0, scale * mHalfHeightOfCylinder, 0);
-		float scaledRadius = scale * mRadius;
+		Vec3 scaledHalfHeightOfCylinder = new(0, scale * _halfHeightOfCylinder, 0);
+		float scaledRadius = scale * _radius;
 
 		switch (mode)
 		{
@@ -281,7 +281,7 @@ public sealed class CapsuleShape : ConvexShape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCapsule(centerOfMassTransform * Mat44.sScale(scale.Abs().GetX()), mHalfHeightOfCylinder, mRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
+		renderer.DrawCapsule(centerOfMassTransform * Mat44.sScale(scale.Abs().GetX()), _halfHeightOfCylinder, _radius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -290,7 +290,7 @@ public sealed class CapsuleShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test ray against capsule
-		float fraction = RayCapsule(ray.mOrigin, ray.mDirection, mHalfHeightOfCylinder, mRadius);
+		float fraction = RayCapsule(ray.mOrigin, ray.mDirection, _halfHeightOfCylinder, _radius);
 		if (fraction < hit.mFraction)
 		{
 			hit.mFraction = fraction;
@@ -309,10 +309,10 @@ public sealed class CapsuleShape : ConvexShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		float radiusSq = Square(mRadius);
+		float radiusSq = Square(_radius);
 
 		// Get vertical distance to the top/bottom sphere centers
-		float deltaY = MathF.Abs(point.GetY()) - mHalfHeightOfCylinder;
+		float deltaY = MathF.Abs(point.GetY()) - _halfHeightOfCylinder;
 
 		// Get distance in horizontal plane
 		float xzSq = Square(point.GetX()) + Square(point.GetZ());
@@ -336,8 +336,8 @@ public sealed class CapsuleShape : ConvexShape
 
 		// Get scaled capsule
 		float scale = MathF.Abs(inScale.GetX());
-		float halfHeightOfCylinder = scale * mHalfHeightOfCylinder;
-		float radius = scale * mRadius;
+		float halfHeightOfCylinder = scale * _halfHeightOfCylinder;
+		float radius = scale * _radius;
 
 		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
@@ -394,13 +394,13 @@ public sealed class CapsuleShape : ConvexShape
 
 		Mat44 worldMatrix = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
 
-		Mat44 topMatrix = worldMatrix * new Mat44(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mRadius, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, mHalfHeightOfCylinder, 0, 1));
+		Mat44 topMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, _halfHeightOfCylinder, 0, 1));
 		context.AddPart(topMatrix, sCapsuleTopTriangles.AsSpan());
 
-		Mat44 middleMatrix = worldMatrix * Mat44.sScale(new Vec3(mRadius, mHalfHeightOfCylinder, mRadius));
+		Mat44 middleMatrix = worldMatrix * Mat44.sScale(new Vec3(_radius, _halfHeightOfCylinder, _radius));
 		context.AddPart(middleMatrix, sCapsuleMiddleTriangles.AsSpan());
 
-		Mat44 bottomMatrix = worldMatrix * new Mat44(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mRadius, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, -mHalfHeightOfCylinder, 0, 1));
+		Mat44 bottomMatrix = worldMatrix * new Mat44(new Vec4(_radius, 0, 0, 0), new Vec4(0, _radius, 0, 0), new Vec4(0, 0, _radius, 0), new Vec4(0, -_halfHeightOfCylinder, 0, 1));
 		context.AddPart(bottomMatrix, sCapsuleBottomTriangles.AsSpan());
 	}
 
@@ -412,15 +412,15 @@ public sealed class CapsuleShape : ConvexShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mRadius);
-		stream.Write(mHalfHeightOfCylinder);
+		stream.Write(_radius);
+		stream.Write(_halfHeightOfCylinder);
 	}
 
 	// See Shape::GetStats
 	public override Stats GetStats() => new Stats((size_t)Unsafe.SizeOf<CapsuleShape>(), 0);
 
 	// See Shape::GetVolume
-	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(mRadius) + 2.0f * JPH_PI * mHalfHeightOfCylinder * Square(mRadius);
+	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(_radius) + 2.0f * JPH_PI * _halfHeightOfCylinder * Square(_radius);
 
 	// See Shape::IsValidScale
 	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
@@ -446,8 +446,8 @@ public sealed class CapsuleShape : ConvexShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mRadius);
-		stream.Read(ref mHalfHeightOfCylinder);
+		stream.Read(ref _radius);
+		stream.Read(ref _halfHeightOfCylinder);
 	}
 
 	// Classes for GetSupportFunction
@@ -457,8 +457,8 @@ public sealed class CapsuleShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public CapsuleNoConvex Init(Vec3Arg halfHeightOfCylinder, float convexRadius)
 		{
-			mHalfHeightOfCylinder = halfHeightOfCylinder;
-			mConvexRadius = convexRadius;
+			_halfHeightOfCylinder = halfHeightOfCylinder;
+			_convexRadius = convexRadius;
 			// static_assert(sizeof(CapsuleNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(CapsuleNoConvex)));
 			return this;
@@ -467,36 +467,36 @@ public sealed class CapsuleShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg direction)
 		{
 			if (direction.GetY() > 0)
-				return mHalfHeightOfCylinder;
+				return _halfHeightOfCylinder;
 			else
-				return -mHalfHeightOfCylinder;
+				return -_halfHeightOfCylinder;
 		}
 
-		public override float GetConvexRadius() => mConvexRadius;
+		public override float GetConvexRadius() => _convexRadius;
 
 		// Port: not in the source, for CapsuleNoConvexSupport
-		internal Vec3 GetHalfHeightOfCylinder() => mHalfHeightOfCylinder;
+		internal Vec3 GetHalfHeightOfCylinder() => _halfHeightOfCylinder;
 
-		private Vec3 mHalfHeightOfCylinder;
-		private float mConvexRadius;
+		private Vec3 _halfHeightOfCylinder;
+		private float _convexRadius;
 	}
 
 	// Port: not in the source. CapsuleNoConvex.GetSupport as a struct, so that GJK instantiated over it (see GJKClosestPoint.GetClosestPoints and CastShape for
 	// a triangle) calls it directly and inlined instead of through a virtual call, and keeps the half height in a register. Same value as CapsuleNoConvex.GetSupport.
 	internal readonly struct CapsuleNoConvexSupport : ISupport
 	{
-		public CapsuleNoConvexSupport(Vec3Arg halfHeightOfCylinder) { mHalfHeightOfCylinder = halfHeightOfCylinder; }
+		public CapsuleNoConvexSupport(Vec3Arg halfHeightOfCylinder) { _halfHeightOfCylinder = halfHeightOfCylinder; }
 
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		public Vec3 GetSupport(Vec3Arg direction)
 		{
 			if (direction.GetY() > 0)
-				return mHalfHeightOfCylinder;
+				return _halfHeightOfCylinder;
 			else
-				return -mHalfHeightOfCylinder;
+				return -_halfHeightOfCylinder;
 		}
 
-		private readonly Vec3 mHalfHeightOfCylinder;
+		private readonly Vec3 _halfHeightOfCylinder;
 	}
 
 	private sealed class CapsuleWithConvex : ConvexShape.Support
@@ -504,8 +504,8 @@ public sealed class CapsuleShape : ConvexShape
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public CapsuleWithConvex Init(Vec3Arg halfHeightOfCylinder, float radius)
 		{
-			mHalfHeightOfCylinder = halfHeightOfCylinder;
-			mRadius = radius;
+			_halfHeightOfCylinder = halfHeightOfCylinder;
+			_radius = radius;
 			// static_assert(sizeof(CapsuleWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(CapsuleWithConvex)));
 			return this;
@@ -514,20 +514,20 @@ public sealed class CapsuleShape : ConvexShape
 		public override Vec3 GetSupport(Vec3Arg direction)
 		{
 			float len = direction.Length();
-			Vec3 radius = len > 0.0f ? direction * (mRadius / len) : Vec3.sZero();
+			Vec3 radius = len > 0.0f ? direction * (_radius / len) : Vec3.sZero();
 
 			if (direction.GetY() > 0)
-				return radius + mHalfHeightOfCylinder;
+				return radius + _halfHeightOfCylinder;
 			else
-				return radius - mHalfHeightOfCylinder;
+				return radius - _halfHeightOfCylinder;
 		}
 
 		public override float GetConvexRadius() => 0.0f;
 
-		private Vec3 mHalfHeightOfCylinder;
-		private float mRadius;
+		private Vec3 _halfHeightOfCylinder;
+		private float _radius;
 	}
 
-	private float mRadius = 0.0f;
-	private float mHalfHeightOfCylinder = 0.0f;
+	private float _radius = 0.0f;
+	private float _halfHeightOfCylinder = 0.0f;
 }

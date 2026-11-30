@@ -20,9 +20,9 @@ public unsafe class ByteBuffer : IDisposable
 {
 	private const nuint CacheLineSize = 64;
 
-	private byte* mData;
-	private nuint mSize;
-	private nuint mCapacity;
+	private byte* _data;
+	private nuint _size;
+	private nuint _capacity;
 
 	public ByteBuffer()
 	{
@@ -31,10 +31,10 @@ public unsafe class ByteBuffer : IDisposable
 	/// Copy constructor: copies the bytes
 	public ByteBuffer(ByteBuffer rhs)
 	{
-		EnsureCapacity((int)rhs.mSize);
-		if (rhs.mSize > 0)
-			NativeMemory.Copy(rhs.mData, mData, rhs.mSize);
-		mSize = rhs.mSize;
+		EnsureCapacity((int)rhs._size);
+		if (rhs._size > 0)
+			NativeMemory.Copy(rhs._data, _data, rhs._size);
+		_size = rhs._size;
 	}
 
 	~ByteBuffer()
@@ -50,48 +50,48 @@ public unsafe class ByteBuffer : IDisposable
 
 	private void Free()
 	{
-		if (mData != null)
-			NativeMemory.AlignedFree(mData);
-		mData = null;
-		mSize = 0;
-		mCapacity = 0;
+		if (_data != null)
+			NativeMemory.AlignedFree(_data);
+		_data = null;
+		_size = 0;
+		_capacity = 0;
 	}
 
 	/// size()
-	public int Count => (int)mSize;
+	public int Count => (int)_size;
 
 	/// capacity()
-	public int Capacity => (int)mCapacity;
+	public int Capacity => (int)_capacity;
 
 	/// data(): pointer to the first byte, null while nothing is allocated
-	public byte* Data => mData;
+	public byte* Data => _data;
 
 	/// data() with size(): the bytes as a span, invalidated like a pointer by growth
-	public Span<byte> AsSpan() => new(mData, (int)mSize);
+	public Span<byte> AsSpan() => new(_data, (int)_size);
 
 	/// A tail of the buffer from inPosition (an offset in bytes), the source's Get<void>(inPosition)
 	public Span<byte> Get(size_t position)
 	{
-		Assert(position <= mSize);
-		return new Span<byte>(mData + position, (int)(mSize - position));
+		Assert(position <= _size);
+		return new Span<byte>(_data + position, (int)(_size - position));
 	}
 
 	public ref byte this[int index]
 	{
 		get
 		{
-			Assert((uint)index < mSize);
-			return ref mData[index];
+			Assert((uint)index < _size);
+			return ref _data[index];
 		}
 	}
 
 	/// clear(): the size becomes 0, the capacity stays
-	public void Clear() => mSize = 0;
+	public void Clear() => _size = 0;
 
 	/// reserve(n): grows the capacity, never moves the data otherwise
 	public void EnsureCapacity(int capacity)
 	{
-		if ((nuint)capacity <= mCapacity)
+		if ((nuint)capacity <= _capacity)
 			return;
 		Reallocate((nuint)capacity);
 	}
@@ -99,12 +99,12 @@ public unsafe class ByteBuffer : IDisposable
 	/// shrink_to_fit()
 	public void TrimExcess()
 	{
-		if (mCapacity == mSize)
+		if (_capacity == _size)
 			return;
-		if (mSize == 0)
+		if (_size == 0)
 			Free();
 		else
-			Reallocate(mSize);
+			Reallocate(_size);
 	}
 
 	/// resize(n): new bytes are zero
@@ -114,27 +114,27 @@ public unsafe class ByteBuffer : IDisposable
 	public void Resize(int newSize, byte value)
 	{
 		nuint new_size = (nuint)newSize;
-		if (new_size > mCapacity)
-			Reallocate(Math.Max(new_size, mCapacity + mCapacity / 2));
-		if (new_size > mSize)
-			NativeMemory.Fill(mData + mSize, new_size - mSize, value);
-		mSize = new_size;
+		if (new_size > _capacity)
+			Reallocate(Math.Max(new_size, _capacity + _capacity / 2));
+		if (new_size > _size)
+			NativeMemory.Fill(_data + _size, new_size - _size, value);
+		_size = new_size;
 	}
 
 	/// swap(other)
 	public void Swap(ByteBuffer other)
 	{
-		byte* data = mData;
-		mData = other.mData;
-		other.mData = data;
-		(mSize, other.mSize) = (other.mSize, mSize);
-		(mCapacity, other.mCapacity) = (other.mCapacity, mCapacity);
+		byte* data = _data;
+		_data = other._data;
+		other._data = data;
+		(_size, other._size) = (other._size, _size);
+		(_capacity, other._capacity) = (other._capacity, _capacity);
 	}
 
 	private void Reallocate(nuint newCapacity)
 	{
-		mData = (byte*)NativeMemory.AlignedRealloc(mData, newCapacity, CacheLineSize);
-		mCapacity = newCapacity;
+		_data = (byte*)NativeMemory.AlignedRealloc(_data, newCapacity, CacheLineSize);
+		_capacity = newCapacity;
 	}
 
 	/// Align the size to a multiple of inSize, returns the length after alignment
@@ -144,7 +144,7 @@ public unsafe class ByteBuffer : IDisposable
 		Assert(size != 0 && (size & (size - 1)) == 0);
 
 		// Calculate new size and resize buffer
-		size_t s = (nuint)((mSize + size - 1) & ~(size - 1));
+		size_t s = (nuint)((_size + size - 1) & ~(size - 1));
 		Resize((int)s, 0);
 
 		return s;
@@ -153,17 +153,17 @@ public unsafe class ByteBuffer : IDisposable
 	/// Allocate a block of one element and return a reference to it (zeroed, as the source's default construction of unmanaged types)
 	public ref Type Allocate<Type>() where Type : unmanaged
 	{
-		nuint s = mSize;
+		nuint s = _size;
 		Resize((int)(s + (nuint)sizeof(Type)));
-		return ref *(Type*)(mData + s);
+		return ref *(Type*)(_data + s);
 	}
 
 	/// Allocate block of data of inSize elements and return it as a span (zeroed)
 	public Span<Type> Allocate<Type>(size_t size) where Type : unmanaged
 	{
-		nuint s = mSize;
+		nuint s = _size;
 		Resize((int)(s + size * (nuint)sizeof(Type)));
-		return new Span<Type>(mData + s, (int)size);
+		return new Span<Type>(_data + s, (int)size);
 	}
 
 	/// Append inData to the buffer
@@ -178,7 +178,7 @@ public unsafe class ByteBuffer : IDisposable
 	/// Get object at inPosition (an offset in bytes)
 	public ref Type Get<Type>(size_t position) where Type : unmanaged
 	{
-		Assert(position + (nuint)sizeof(Type) <= mSize);
-		return ref *(Type*)(mData + position);
+		Assert(position + (nuint)sizeof(Type) <= _size);
+		return ref *(Type*)(_data + position);
 	}
 }

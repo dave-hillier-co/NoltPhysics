@@ -141,8 +141,8 @@ public class Wheel
 	/// </summary>
 	public Wheel(WheelSettings settings)
 	{
-		mSettings = settings;
-		mSuspensionLength = settings.mSuspensionMaxLength;
+		_settings = settings;
+		_suspensionLength = settings.mSuspensionMaxLength;
 
 		JPH.Assert(settings.mSuspensionDirection.IsNormalized());
 		JPH.Assert(settings.mSteeringAxis.IsNormalized());
@@ -160,52 +160,52 @@ public class Wheel
 	/// <summary>
 	/// Get settings for the wheel
 	/// </summary>
-	public WheelSettings GetSettings() => mSettings;
+	public WheelSettings GetSettings() => _settings;
 
 	/// <summary>
 	/// Get the angular velocity (rad/s) for this wheel, note that positive means the wheel is rotating such that the car moves forward
 	/// </summary>
-	public float GetAngularVelocity() => mAngularVelocity;
+	public float GetAngularVelocity() => _angularVelocity;
 
 	/// <summary>
 	/// Update the angular velocity (rad/s)
 	/// </summary>
-	public void SetAngularVelocity(float vel) => mAngularVelocity = vel;
+	public void SetAngularVelocity(float vel) => _angularVelocity = vel;
 
 	/// <summary>
 	/// Get the current rotation angle of the wheel in radians [0, 2 pi]
 	/// </summary>
-	public float GetRotationAngle() => mAngle;
+	public float GetRotationAngle() => _angle;
 
 	/// <summary>
 	/// Set the current rotation angle of the wheel in radians [0, 2 pi]
 	/// </summary>
-	public void SetRotationAngle(float angle) => mAngle = angle;
+	public void SetRotationAngle(float angle) => _angle = angle;
 
 	/// <summary>
 	/// Get the current steer angle of the wheel in radians [-pi, pi], positive is to the left
 	/// </summary>
-	public float GetSteerAngle() => mSteerAngle;
+	public float GetSteerAngle() => _steerAngle;
 
 	/// <summary>
 	/// Set the current steer angle of the wheel in radians [-pi, pi]
 	/// </summary>
-	public void SetSteerAngle(float angle) => mSteerAngle = angle;
+	public void SetSteerAngle(float angle) => _steerAngle = angle;
 
 	/// <summary>
 	/// Returns true if the wheel is touching an object
 	/// </summary>
-	public bool HasContact() => !mContactBodyID.IsInvalid();
+	public bool HasContact() => !_contactBodyID.IsInvalid();
 
 	/// <summary>
 	/// Returns the body ID of the body that this wheel is touching
 	/// </summary>
-	public BodyID GetContactBodyID() => mContactBodyID;
+	public BodyID GetContactBodyID() => _contactBodyID;
 
 	/// <summary>
 	/// Returns the sub shape ID where we're contacting the body
 	/// </summary>
-	public SubShapeID GetContactSubShapeID() => mContactSubShapeID;
+	public SubShapeID GetContactSubShapeID() => _contactSubShapeID;
 
 	/// <summary>
 	/// Returns the current contact position in world space (note by the time you call this the vehicle has moved)
@@ -213,7 +213,7 @@ public class Wheel
 	public RVec3 GetContactPosition()
 	{
 		JPH.Assert(HasContact());
-		return mContactPosition;
+		return _contactPosition;
 	}
 
 	/// <summary>
@@ -222,7 +222,7 @@ public class Wheel
 	public Vec3 GetContactPointVelocity()
 	{
 		JPH.Assert(HasContact());
-		return mContactPointVelocity;
+		return _contactPointVelocity;
 	}
 
 	/// <summary>
@@ -231,7 +231,7 @@ public class Wheel
 	public Vec3 GetContactNormal()
 	{
 		JPH.Assert(HasContact());
-		return mContactNormal;
+		return _contactNormal;
 	}
 
 	/// <summary>
@@ -240,7 +240,7 @@ public class Wheel
 	public Vec3 GetContactLongitudinal()
 	{
 		JPH.Assert(HasContact());
-		return mContactLongitudinal;
+		return _contactLongitudinal;
 	}
 
 	/// <summary>
@@ -249,138 +249,138 @@ public class Wheel
 	public Vec3 GetContactLateral()
 	{
 		JPH.Assert(HasContact());
-		return mContactLateral;
+		return _contactLateral;
 	}
 
 	/// <summary>
 	/// Get the length of the suspension for a wheel (m) relative to the suspension attachment point (hard point)
 	/// </summary>
-	public float GetSuspensionLength() => mSuspensionLength;
+	public float GetSuspensionLength() => _suspensionLength;
 
 	/// <summary>
 	/// Check if the suspension hit its upper limit
 	/// </summary>
-	public bool HasHitHardPoint() => mSuspensionMaxUpPart.IsActive();
+	public bool HasHitHardPoint() => _suspensionMaxUpPart.IsActive();
 
 	/// <summary>
 	/// Get the total impulse (N s) that was applied by the suspension
 	/// </summary>
-	public float GetSuspensionLambda() => mSuspensionPart.GetTotalLambda() + mSuspensionMaxUpPart.GetTotalLambda();
+	public float GetSuspensionLambda() => _suspensionPart.GetTotalLambda() + _suspensionMaxUpPart.GetTotalLambda();
 
 	/// <summary>
 	/// Get total impulse (N s) applied along the forward direction of the wheel
 	/// </summary>
-	public float GetLongitudinalLambda() => mLongitudinalPart.GetTotalLambda();
+	public float GetLongitudinalLambda() => _longitudinalPart.GetTotalLambda();
 
 	/// <summary>
 	/// Get total impulse (N s) applied along the sideways direction of the wheel
 	/// </summary>
-	public float GetLateralLambda() => mLateralPart.GetTotalLambda();
+	public float GetLateralLambda() => _lateralPart.GetTotalLambda();
 
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the forward direction of the vehicle.
 	/// </summary>
-	public bool SolveLongitudinalConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => mLongitudinalPart.SolveVelocityConstraint(constraint.GetVehicleBody(), mContactBody, -mContactLongitudinal, minImpulse, maxImpulse);
+	public bool SolveLongitudinalConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => _longitudinalPart.SolveVelocityConstraint(constraint.GetVehicleBody(), _contactBody, -_contactLongitudinal, minImpulse, maxImpulse);
 
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the sideways direction of the vehicle.
 	/// </summary>
-	public bool SolveLateralConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => mLateralPart.SolveVelocityConstraint(constraint.GetVehicleBody(), mContactBody, -mContactLateral, minImpulse, maxImpulse);
+	public bool SolveLateralConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => _lateralPart.SolveVelocityConstraint(constraint.GetVehicleBody(), _contactBody, -_contactLateral, minImpulse, maxImpulse);
 
 	/// <summary>
 	/// Configuration settings for this wheel
 	/// </summary>
-	internal WheelSettings mSettings;
+	internal WheelSettings _settings;
 
 	/// <summary>
 	/// ID of body for ground
 	/// </summary>
-	internal BodyID mContactBodyID = new();
+	internal BodyID _contactBodyID = new();
 
 	/// <summary>
 	/// Sub shape ID for ground
 	/// </summary>
-	internal SubShapeID mContactSubShapeID;
+	internal SubShapeID _contactSubShapeID;
 
 	/// <summary>
 	/// Body for ground
 	/// </summary>
-	internal Body? mContactBody = null;
+	internal Body? _contactBody = null;
 
 	/// <summary>
 	/// Current length of the suspension
 	/// </summary>
-	internal float mSuspensionLength;
+	internal float _suspensionLength;
 
 	/// <summary>
 	/// Position of the contact point between wheel and ground
 	/// </summary>
-	internal RVec3 mContactPosition;
+	internal RVec3 _contactPosition;
 
 	/// <summary>
 	/// Velocity of the contact point (m / s, not relative to the wheel but in world space)
 	/// </summary>
-	internal Vec3 mContactPointVelocity;
+	internal Vec3 _contactPointVelocity;
 
 	/// <summary>
 	/// Normal of the contact point between wheel and ground
 	/// </summary>
-	internal Vec3 mContactNormal;
+	internal Vec3 _contactNormal;
 
 	/// <summary>
 	/// Vector perpendicular to normal in the forward direction
 	/// </summary>
-	internal Vec3 mContactLongitudinal;
+	internal Vec3 _contactLongitudinal;
 
 	/// <summary>
 	/// Vector perpendicular to normal and longitudinal direction in the right direction
 	/// </summary>
-	internal Vec3 mContactLateral;
+	internal Vec3 _contactLateral;
 
 	/// <summary>
 	/// Constant for the contact plane of the axle, defined as ContactNormal . (WorldSpaceSuspensionPoint + SuspensionLength * WorldSpaceSuspensionDirection)
 	/// </summary>
-	internal Real mAxlePlaneConstant;
+	internal Real _axlePlaneConstant;
 
 	/// <summary>
 	/// Amount of impulse applied to the suspension from the anti-rollbars
 	/// </summary>
-	internal float mAntiRollBarImpulse = 0.0f;
+	internal float _antiRollBarImpulse = 0.0f;
 
 	/// <summary>
 	/// Rotation around the suspension direction, positive is to the left
 	/// </summary>
-	internal float mSteerAngle = 0.0f;
+	internal float _steerAngle = 0.0f;
 
 	/// <summary>
 	/// Rotation speed of wheel, positive when the wheels cause the vehicle to move forwards (rad/s)
 	/// </summary>
-	internal float mAngularVelocity = 0.0f;
+	internal float _angularVelocity = 0.0f;
 
 	/// <summary>
 	/// Current rotation of the wheel (rad, [0, 2 pi])
 	/// </summary>
-	internal float mAngle = 0.0f;
+	internal float _angle = 0.0f;
 
 	/// <summary>
 	/// Controls movement up/down along the contact normal
 	/// </summary>
-	internal AxisConstraintPart mSuspensionPart;
+	internal AxisConstraintPart _suspensionPart;
 
 	/// <summary>
 	/// Adds a hard limit when reaching the minimal suspension length
 	/// </summary>
-	internal AxisConstraintPart mSuspensionMaxUpPart;
+	internal AxisConstraintPart _suspensionMaxUpPart;
 
 	/// <summary>
 	/// Controls movement forward/backward
 	/// </summary>
-	internal AxisConstraintPart mLongitudinalPart;
+	internal AxisConstraintPart _longitudinalPart;
 
 	/// <summary>
 	/// Controls movement sideways (slip)
 	/// </summary>
-	internal AxisConstraintPart mLateralPart;
+	internal AxisConstraintPart _lateralPart;
 }
 
 // using Wheels = Array<Wheel *>;

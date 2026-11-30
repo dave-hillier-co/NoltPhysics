@@ -50,17 +50,17 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void NextFrame()
 	{
-		mPrevSwingConeLimits.clear();
-		(mSwingConeLimits, mPrevSwingConeLimits) = (mPrevSwingConeLimits, mSwingConeLimits);
+		_prevSwingConeLimits.clear();
+		(_swingConeLimits, _prevSwingConeLimits) = (_prevSwingConeLimits, _swingConeLimits);
 
-		mPrevSwingPyramidLimits.clear();
-		(mSwingPyramidLimits, mPrevSwingPyramidLimits) = (mPrevSwingPyramidLimits, mSwingPyramidLimits);
+		_prevSwingPyramidLimits.clear();
+		(_swingPyramidLimits, _prevSwingPyramidLimits) = (_prevSwingPyramidLimits, _swingPyramidLimits);
 
-		mPrevPieLimits.clear();
-		(mPieLimits, mPrevPieLimits) = (mPrevPieLimits, mPieLimits);
+		_prevPieLimits.clear();
+		(_pieLimits, _prevPieLimits) = (_prevPieLimits, _pieLimits);
 
-		mPrevTaperedCylinders.clear();
-		(mTaperedCylinders, mPrevTaperedCylinders) = (mPrevTaperedCylinders, mTaperedCylinders);
+		_prevTaperedCylinders.clear();
+		(_taperedCylinders, _prevTaperedCylinders) = (_prevTaperedCylinders, _taperedCylinders);
 	}
 
 	/// <summary>
@@ -311,14 +311,14 @@ public abstract class DebugRenderer : IDisposable
 	{
 		RMat44 m = RMat44.sScale(Vec3.sMax(box.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation((RVec3)box.GetCenter());
-		DrawGeometry(m, color, mBox, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	public void DrawBox(RMat44Arg matrix, in AABox box, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
 		Mat44 m = Mat44.sScale(Vec3.sMax(box.GetExtent(), Vec3.sReplicate(1.0e-6f))); // Prevent div by zero when one of the edges has length 0
 		m.SetTranslation(box.GetCenter());
-		DrawGeometry(matrix * m, color, mBox, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * m, color, _box, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -333,7 +333,7 @@ public abstract class DebugRenderer : IDisposable
 
 	public void DrawUnitSphere(RMat44Arg matrix, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		DrawGeometry(matrix, color, mSphere, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix, color, _sphere, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -352,14 +352,14 @@ public abstract class DebugRenderer : IDisposable
 
 		// Draw bottom half sphere
 		RMat44 bottomMatrix = matrix * Mat44.sTranslation(new Vec3(0, -halfHeightOfCylinder, 0)) * scaleMatrix;
-		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, mCapsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, _capsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw top half sphere
 		RMat44 topMatrix = matrix * Mat44.sTranslation(new Vec3(0, halfHeightOfCylinder, 0)) * scaleMatrix;
-		DrawGeometry(topMatrix, worldBounds, radiusSq, color, mCapsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(topMatrix, worldBounds, radiusSq, color, _capsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw middle part
-		DrawGeometry(matrix * Mat44.sScale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, mCapsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.sScale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, _capsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -371,7 +371,7 @@ public abstract class DebugRenderer : IDisposable
 		Mat44 localTransform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
 		RMat44 transform = matrix * localTransform;
 
-		DrawGeometry(transform, mCylinder.mBounds.Transformed(transform), Square(radius), color, mCylinder, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(transform, _cylinder.mBounds.Transformed(transform), Square(radius), color, _cylinder, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -398,7 +398,7 @@ public abstract class DebugRenderer : IDisposable
 			Vec3 perp1 = scale * perpendicular;
 			Vec3 perp2 = scale * inAxis.Cross(perpendicular);
 			RMat44 transform = new RMat44(new Vec4(perp1, 0), new Vec4(axis, 0), new Vec4(perp2, 0), top);
-			DrawGeometry(transform, color, mOpenCone, ECullMode.Off, castShadow, drawMode);
+			DrawGeometry(transform, color, _openCone, ECullMode.Off, castShadow, drawMode);
 		}
 	}
 
@@ -421,11 +421,11 @@ public abstract class DebugRenderer : IDisposable
 
 		// Check cache
 		SwingConeLimits limits = new SwingConeLimits { mSwingYHalfAngle = swingYHalfAngle, mSwingZHalfAngle = swingZHalfAngle };
-		ref Geometry geometry = ref mSwingConeLimits[limits];
+		ref Geometry geometry = ref _swingConeLimits[limits];
 		if (geometry == null)
 		{
-			var it = mPrevSwingConeLimits.find(limits);
-			if (it != mPrevSwingConeLimits.end())
+			var it = _prevSwingConeLimits.find(limits);
+			if (it != _prevSwingConeLimits.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
@@ -514,11 +514,11 @@ public abstract class DebugRenderer : IDisposable
 
 		// Check cache
 		SwingPyramidLimits limits = new SwingPyramidLimits { mMinSwingYAngle = minSwingYAngle, mMaxSwingYAngle = maxSwingYAngle, mMinSwingZAngle = minSwingZAngle, mMaxSwingZAngle = maxSwingZAngle };
-		ref Geometry geometry = ref mSwingPyramidLimits[limits];
+		ref Geometry geometry = ref _swingPyramidLimits[limits];
 		if (geometry == null)
 		{
-			var it = mPrevSwingPyramidLimits.find(limits);
-			if (it != mPrevSwingPyramidLimits.end())
+			var it = _prevSwingPyramidLimits.find(limits);
+			if (it != _prevSwingPyramidLimits.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
@@ -578,11 +578,11 @@ public abstract class DebugRenderer : IDisposable
 
 		// Pies have a unique batch based on the difference between min and max angle
 		float deltaAngle = maxAngle - minAngle;
-		ref Geometry geometry = ref mPieLimits[deltaAngle];
+		ref Geometry geometry = ref _pieLimits[deltaAngle];
 		if (geometry == null)
 		{
-			var it = mPrevPieLimits.find(deltaAngle);
-			if (it != mPrevPieLimits.end())
+			var it = _prevPieLimits.find(deltaAngle);
+			if (it != _prevPieLimits.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
@@ -651,11 +651,11 @@ public abstract class DebugRenderer : IDisposable
 	{
 		TaperedCylinder taperedCylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
 
-		ref Geometry geometry = ref mTaperedCylinders[taperedCylinder];
+		ref Geometry geometry = ref _taperedCylinders[taperedCylinder];
 		if (geometry == null)
 		{
-			var it = mPrevTaperedCylinders.find(taperedCylinder);
-			if (it != mPrevTaperedCylinders.end())
+			var it = _prevTaperedCylinders.find(taperedCylinder);
+			if (it != _prevTaperedCylinders.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
@@ -749,7 +749,7 @@ public abstract class DebugRenderer : IDisposable
 		[System.Runtime.CompilerServices.InlineArray(3)]
 		public struct mV_Array
 		{
-			private Vertex mElement0;
+			private Vertex _element0;
 		}
 		public mV_Array mV;
 	}
@@ -1008,19 +1008,19 @@ public abstract class DebugRenderer : IDisposable
 			// Back
 			CreateQuad(ref boxIndices, ref boxVertices, v0, v1, v5, v4);
 
-			mBox = new Geometry(CreateTriangleBatch(boxVertices, boxIndices), new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
+			_box = new Geometry(CreateTriangleBatch(boxVertices, boxIndices), new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
 		}
 
 		// Support function that returns a unit sphere
 		var sphereSupport = (Vec3Arg direction) => { return direction; };
 
 		// Construct geometries
-		mSphere = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
-		mCapsuleBottom = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 0, 1)));
-		mCapsuleTop = new Geometry(new AABox(new Vec3(-1, 0, -1), new Vec3(1, 1, 1)));
-		mCapsuleMid = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
-		mOpenCone = new Geometry(new AABox(new Vec3(-1, 0, -1), new Vec3(1, 1, 1)));
-		mCylinder = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
+		_sphere = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
+		_capsuleBottom = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 0, 1)));
+		_capsuleTop = new Geometry(new AABox(new Vec3(-1, 0, -1), new Vec3(1, 1, 1)));
+		_capsuleMid = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
+		_openCone = new Geometry(new AABox(new Vec3(-1, 0, -1), new Vec3(1, 1, 1)));
+		_cylinder = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
 
 		// Iterate over levels
 		for (int level = sMaxLevel; level >= 1; --level)
@@ -1029,7 +1029,7 @@ public abstract class DebugRenderer : IDisposable
 			float distance = sLODDistanceForLevel[sMaxLevel - level];
 
 			// Sphere
-			mSphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
+			_sphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
 
 			// Capsule bottom half sphere
 			{
@@ -1039,7 +1039,7 @@ public abstract class DebugRenderer : IDisposable
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				mCapsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), mDistance = distance });
+				_capsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), mDistance = distance });
 			}
 
 			// Capsule top half sphere
@@ -1050,7 +1050,7 @@ public abstract class DebugRenderer : IDisposable
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
 				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
-				mCapsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), mDistance = distance });
+				_capsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), mDistance = distance });
 			}
 
 			// Capsule middle part
@@ -1090,7 +1090,7 @@ public abstract class DebugRenderer : IDisposable
 						capsuleMidIndices.Add(start + 2);
 					}
 				}
-				mCapsuleMid.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleMidVertices, capsuleMidIndices), mDistance = distance });
+				_capsuleMid.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleMidVertices, capsuleMidIndices), mDistance = distance });
 			}
 
 			// Open cone
@@ -1132,11 +1132,11 @@ public abstract class DebugRenderer : IDisposable
 						openConeIndices.Add(start + 3);
 					}
 				}
-				mOpenCone.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(openConeVertices, openConeIndices), mDistance = distance });
+				_openCone.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(openConeVertices, openConeIndices), mDistance = distance });
 			}
 
 			// Cylinder
-			mCylinder.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(1.0f, -1.0f, 1.0f, 1.0f, level), mDistance = distance });
+			_cylinder.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(1.0f, -1.0f, 1.0f, 1.0f, level), mDistance = distance });
 		}
 	}
 
@@ -1408,13 +1408,13 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	// Predefined shapes
-	private Geometry mBox;
-	private Geometry mSphere;
-	private Geometry mCapsuleTop;
-	private Geometry mCapsuleMid;
-	private Geometry mCapsuleBottom;
-	private Geometry mOpenCone;
-	private Geometry mCylinder;
+	private Geometry _box;
+	private Geometry _sphere;
+	private Geometry _capsuleTop;
+	private Geometry _capsuleMid;
+	private Geometry _capsuleBottom;
+	private Geometry _openCone;
+	private Geometry _cylinder;
 
 	private struct SwingConeLimits : IEquatable<SwingConeLimits>
 	{
@@ -1452,8 +1452,8 @@ public abstract class DebugRenderer : IDisposable
 	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public uint64 Invoke(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); } }
 
 	// using SwingConeBatches = UnorderedMap<SwingConeLimits, GeometryRef, SwingConeLimitsHasher>;
-	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> mSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
-	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> mPrevSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
+	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _swingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
+	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _prevSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
 
 	private struct SwingPyramidLimits : IEquatable<SwingPyramidLimits>
 	{
@@ -1495,12 +1495,12 @@ public abstract class DebugRenderer : IDisposable
 	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public uint64 Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); } }
 
 	// using SwingPyramidBatches = UnorderedMap<SwingPyramidLimits, GeometryRef, SwingPyramidLimitsHasher>;
-	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> mSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
-	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> mPrevSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
+	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _swingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
+	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _prevSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
 
 	// using PieBatces = UnorderedMap<float, GeometryRef>;
-	private UnorderedMap<float, Geometry> mPieLimits = new UnorderedMap<float, Geometry>();
-	private UnorderedMap<float, Geometry> mPrevPieLimits = new UnorderedMap<float, Geometry>();
+	private UnorderedMap<float, Geometry> _pieLimits = new UnorderedMap<float, Geometry>();
+	private UnorderedMap<float, Geometry> _prevPieLimits = new UnorderedMap<float, Geometry>();
 
 	private struct TaperedCylinder : IEquatable<TaperedCylinder>
 	{
@@ -1542,8 +1542,8 @@ public abstract class DebugRenderer : IDisposable
 	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public uint64 Invoke(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); } }
 
 	// using TaperedCylinderBatces = UnorderedMap<TaperedCylinder, GeometryRef, TaperedCylinderHasher>;
-	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> mTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
-	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> mPrevTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
+	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _taperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
+	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _prevTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
 }
 
 #endif // JPH_DEBUG_RENDERER

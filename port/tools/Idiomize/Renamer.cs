@@ -161,14 +161,14 @@ static class Renamer
 			case IFieldSymbol f when Prefixed(n, "c") && (f.IsConst || (f.IsStatic && f.IsReadOnly)):
 				return ("consts", n[1..]).Swap();
 			case IFieldSymbol f when Prefixed(n, "m") && !f.IsStatic:
-				return (Publicish(f) ? n[1..] : "_" + Camel(n[1..]), "fields");
+				return Publicish(f) ? (n[1..], "pubfields") : ("_" + Camel(n[1..]), "fields");
 			case IFieldSymbol f when Prefixed(n, "s") && f.IsStatic:
 				bool thread_static = f.GetAttributes().Any(a => a.AttributeClass?.Name == "ThreadStaticAttribute");
 				return (Publicish(f) ? n[1..] : (thread_static ? "t_" : "s_") + Camel(n[1..]), "statics");
 			case IPropertySymbol p when p.ExplicitInterfaceImplementations.Length > 0:
 				return Rule(p.ExplicitInterfaceImplementations[0].OriginalDefinition);
 			case IPropertySymbol p when Prefixed(n, "m") && !p.IsIndexer:
-				return (n[1..], "fields");
+				return (n[1..], "pubfields");
 			case IMethodSymbol m when m.ExplicitInterfaceImplementations.Length > 0:
 				return Rule(m.ExplicitInterfaceImplementations[0].OriginalDefinition);
 			case IMethodSymbol m when m.MethodKind == MethodKind.Ordinary && m.IsStatic && Prefixed(n, "s"):

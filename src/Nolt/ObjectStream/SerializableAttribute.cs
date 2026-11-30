@@ -78,57 +78,57 @@ public sealed class SerializableAttribute
 	/// </summary>
 	public SerializableAttribute(PortSerializableField field)
 	{
-		mField = field;
-		mName = field.Name;
+		_field = field;
+		_name = field.Name;
 		FieldInfo marked = field.Member ?? field.Field;
 		EOSClassMode mode = marked.GetCustomAttribute<SerializePointerAttribute>(false) != null ? EOSClassMode.Pointer
 			: marked.GetCustomAttribute<SerializeInstanceAttribute>(false) != null ? EOSClassMode.Instance
 			: EOSClassMode.Reference;
-		mType = OSType.sGet(field.FieldType, mode);
+		_type = OSType.sGet(field.FieldType, mode);
 	}
 
 	/// <summary>
 	/// Name of the attribute
 	/// </summary>
-	public void SetName(string name) => mName = name;
-	public string GetName() => mName;
+	public void SetName(string name) => _name = name;
+	public string GetName() => _name;
 
 	/// <summary>
 	/// The field this attribute reads and writes (the source's member offset)
 	/// </summary>
-	public PortSerializableField GetField() => mField;
+	public PortSerializableField GetField() => _field;
 
 	/// <summary>
 	/// In case this attribute contains an RTTI type, return it (note that a Array&lt;sometype&gt; will return the rtti of sometype)
 	/// </summary>
-	public System.Type? GetMemberPrimitiveType() => mType.GetPrimitiveTypeOfType();
+	public System.Type? GetMemberPrimitiveType() => _type.GetPrimitiveTypeOfType();
 
 	/// <summary>
 	/// Check if this attribute is of a specific type
 	/// </summary>
-	public bool IsType(int arrayDepth, EOSDataType dataType, string className) => mType.IsType(arrayDepth, dataType, className);
+	public bool IsType(int arrayDepth, EOSDataType dataType, string className) => _type.IsType(arrayDepth, dataType, className);
 
 	/// <summary>
 	/// Read the data for this attribute into attribute containing class inObject (a class instance, or a boxed struct that is modified in place)
 	/// </summary>
 	public bool ReadData(IObjectStreamIn stream, object inObject) => ReadData(stream, inObject, null);
 
-	internal bool ReadData(IObjectStreamIn stream, object inObject, OSLocation? objectLocation) => mType.ReadData(stream, sLocation(inObject, objectLocation));
+	internal bool ReadData(IObjectStreamIn stream, object inObject, OSLocation? objectLocation) => _type.ReadData(stream, sLocation(inObject, objectLocation));
 
 	/// <summary>
 	/// Write the data for this attribute from attribute containing class inObject
 	/// </summary>
-	public void WriteData(IObjectStreamOut stream, object inObject) => mType.WriteData(stream, mField.GetValue(inObject));
+	public void WriteData(IObjectStreamOut stream, object inObject) => _type.WriteData(stream, _field.GetValue(inObject));
 
 	/// <summary>
 	/// Write the data type of this attribute to a stream
 	/// </summary>
-	public void WriteDataType(IObjectStreamOut stream) => mType.WriteDataType(stream);
+	public void WriteDataType(IObjectStreamOut stream) => _type.WriteDataType(stream);
 
 	private OSLocation sLocation(object inObject, OSLocation? objectLocation)
 	{
-		return mField.Member != null ? new OSNestedFieldLocation(inObject, mField.Field, mField.Member, objectLocation)
-			: new OSFieldLocation(inObject, mField.Field, objectLocation);
+		return _field.Member != null ? new OSNestedFieldLocation(inObject, _field.Field, _field.Member, objectLocation)
+			: new OSFieldLocation(inObject, _field.Field, objectLocation);
 	}
 
 	// Store a converted value in the member (the source writes through GetMemberPointer)
@@ -235,11 +235,11 @@ public sealed class SerializableAttribute
 	private static readonly ConcurrentDictionary<System.Type, SerializableAttribute[]> sAttributes = new();
 
 	// Name of the attribute
-	private string mName;
+	private string _name;
 
 	// The field (the source's offset of the member relative to the class)
-	private readonly PortSerializableField mField;
+	private readonly PortSerializableField _field;
 
 	// Serialization operations
-	private readonly OSType mType;
+	private readonly OSType _type;
 }

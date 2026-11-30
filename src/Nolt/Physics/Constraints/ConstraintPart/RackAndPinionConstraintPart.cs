@@ -55,8 +55,8 @@ public struct RackAndPinionConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			body1.GetMotionProperties().AddAngularVelocityStep(lambda * mInvI1_A);
-			body2.GetMotionProperties().SubLinearVelocityStep(lambda * mRatio_InvM2_B);
+			body1.GetMotionProperties().AddAngularVelocityStep(lambda * _invI1_A);
+			body2.GetMotionProperties().SubLinearVelocityStep(lambda * _ratio_InvM2_B);
 			return true;
 		}
 
@@ -78,18 +78,18 @@ public struct RackAndPinionConstraintPart
 		JPH.Assert(worldSpaceSliderAxis.IsNormalized(1.0e-4f));
 
 		// Calculate: I1^-1 a
-		mInvI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis);
+		_invI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis);
 
 		// Calculate: r/m2 b
 		float ratioInvM2 = ratio * body2.GetMotionProperties().GetInverseMass();
-		mRatio_InvM2_B = ratioInvM2 * worldSpaceSliderAxis;
+		_ratio_InvM2_B = ratioInvM2 * worldSpaceSliderAxis;
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + 1/m2 * r^2 * b . b)
-		float invEffectiveMass = worldSpaceHingeAxis.Dot(mInvI1_A) + ratioInvM2 * ratio;
+		float invEffectiveMass = worldSpaceHingeAxis.Dot(_invI1_A) + ratioInvM2 * ratio;
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / invEffectiveMass;
+			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -98,15 +98,15 @@ public struct RackAndPinionConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -117,8 +117,8 @@ public struct RackAndPinionConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -135,8 +135,8 @@ public struct RackAndPinionConstraintPart
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = mEffectiveMass * (ratio * worldSpaceSliderAxis.Dot(body2.GetLinearVelocity()) - worldSpaceHingeAxis.Dot(body1.GetAngularVelocity()));
-		mTotalLambda += lambda; // Store accumulated impulse
+		float lambda = _effectiveMass * (ratio * worldSpaceSliderAxis.Dot(body2.GetLinearVelocity()) - worldSpaceHingeAxis.Dot(body1.GetAngularVelocity()));
+		_totalLambda += lambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(body1, body2, lambda);
 	}
@@ -144,7 +144,7 @@ public struct RackAndPinionConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -164,7 +164,7 @@ public struct RackAndPinionConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -182,9 +182,9 @@ public struct RackAndPinionConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (body1.IsDynamic())
-				body1.AddRotationStepInlined(lambda * mInvI1_A);
+				body1.AddRotationStepInlined(lambda * _invI1_A);
 			if (body2.IsDynamic())
-				body2.SubPositionStep(lambda * mRatio_InvM2_B);
+				body2.SubPositionStep(lambda * _ratio_InvM2_B);
 			return true;
 		}
 
@@ -194,15 +194,15 @@ public struct RackAndPinionConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Vec3 mInvI1_A;
-	private Vec3 mRatio_InvM2_B;
-	private float mEffectiveMass = 0.0f;
-	private float mTotalLambda = 0.0f;
+	private Vec3 _invI1_A;
+	private Vec3 _ratio_InvM2_B;
+	private float _effectiveMass = 0.0f;
+	private float _totalLambda = 0.0f;
 }

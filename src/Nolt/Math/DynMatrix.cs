@@ -12,26 +12,26 @@ namespace Nolt;
 /// </summary>
 public readonly struct DynMatrix : IMatrix
 {
-	private readonly uint mRows;
-	private readonly uint mCols;
-	private readonly List<float> mElements;
+	private readonly uint _rows;
+	private readonly uint _cols;
+	private readonly List<float> _elements;
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
 	public DynMatrix(in DynMatrix rhs)
 	{
-		mRows = rhs.mRows;
-		mCols = rhs.mCols;
-		mElements = new List<float>(rhs.mElements);
+		_rows = rhs._rows;
+		_cols = rhs._cols;
+		_elements = new List<float>(rhs._elements);
 	}
 
 	public DynMatrix(uint rows, uint cols)
 	{
-		mRows = rows;
-		mCols = cols;
-		mElements = new List<float>();
-		mElements.Resize((int)(rows * cols));
+		_rows = rows;
+		_cols = cols;
+		_elements = new List<float>();
+		_elements.Resize((int)(rows * cols));
 	}
 
 	/// <summary>
@@ -41,15 +41,15 @@ public readonly struct DynMatrix : IMatrix
 	{
 		get
 		{
-			JPH.Assert(row < mRows && col < mCols);
-			return ref CollectionsMarshal.AsSpan(mElements)[(int)(row * mCols + col)];
+			JPH.Assert(row < _rows && col < _cols);
+			return ref CollectionsMarshal.AsSpan(_elements)[(int)(row * _cols + col)];
 		}
 	}
 
 	/// <summary>
 	/// Get dimensions
 	/// </summary>
-	public readonly uint GetCols() => mCols;
+	public readonly uint GetCols() => _cols;
 
-	public readonly uint GetRows() => mRows;
+	public readonly uint GetRows() => _rows;
 }

@@ -602,24 +602,24 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// </summary>
 	public CharacterVirtual(CharacterVirtualSettings inSettings, RVec3Arg position, QuatArg rotation, uint64 userData, PhysicsSystem system) : base(inSettings, system)
 	{
-		mID = inSettings.mID;
-		mBackFaceMode = inSettings.mBackFaceMode;
-		mPredictiveContactDistance = inSettings.mPredictiveContactDistance;
-		mMaxCollisionIterations = inSettings.mMaxCollisionIterations;
-		mMaxConstraintIterations = inSettings.mMaxConstraintIterations;
-		mMinTimeRemaining = inSettings.mMinTimeRemaining;
-		mCollisionTolerance = inSettings.mCollisionTolerance;
-		mCharacterPadding = inSettings.mCharacterPadding;
-		mMaxNumHits = inSettings.mMaxNumHits;
-		mHitReductionCosMaxAngle = inSettings.mHitReductionCosMaxAngle;
-		mPenetrationRecoverySpeed = inSettings.mPenetrationRecoverySpeed;
-		mEnhancedInternalEdgeRemoval = inSettings.mEnhancedInternalEdgeRemoval;
-		mShapeOffset = inSettings.mShapeOffset;
-		mPosition = position;
-		mRotation = rotation;
-		mUserData = userData;
+		_id = inSettings.mID;
+		_backFaceMode = inSettings.mBackFaceMode;
+		_predictiveContactDistance = inSettings.mPredictiveContactDistance;
+		_maxCollisionIterations = inSettings.mMaxCollisionIterations;
+		_maxConstraintIterations = inSettings.mMaxConstraintIterations;
+		_minTimeRemaining = inSettings.mMinTimeRemaining;
+		_collisionTolerance = inSettings.mCollisionTolerance;
+		_characterPadding = inSettings.mCharacterPadding;
+		_maxNumHits = inSettings.mMaxNumHits;
+		_hitReductionCosMaxAngle = inSettings.mHitReductionCosMaxAngle;
+		_penetrationRecoverySpeed = inSettings.mPenetrationRecoverySpeed;
+		_enhancedInternalEdgeRemoval = inSettings.mEnhancedInternalEdgeRemoval;
+		_shapeOffset = inSettings.mShapeOffset;
+		_position = position;
+		_rotation = rotation;
+		_userData = userData;
 
-		JPH.Assert(!mID.IsInvalid());
+		JPH.Assert(!_id.IsInvalid());
 
 		// Copy settings
 		SetMaxStrength(inSettings.mMaxStrength);
@@ -628,7 +628,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Create an inner rigid body if requested
 		if (inSettings.mInnerBodyShape != null)
 		{
-			BodyCreationSettings settings = new(inSettings.mInnerBodyShape, GetInnerBodyPosition(), mRotation, EMotionType.Kinematic, inSettings.mInnerBodyLayer);
+			BodyCreationSettings settings = new(inSettings.mInnerBodyShape, GetInnerBodyPosition(), _rotation, EMotionType.Kinematic, inSettings.mInnerBodyLayer);
 			settings.mAllowSleeping = false; // Disable sleeping so that we will receive sensor callbacks
 			settings.mUserData = userData;
 
@@ -640,8 +640,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				innerBody = bi.CreateBodyWithID(inSettings.mInnerBodyIDOverride, settings);
 			if (innerBody != null)
 			{
-				mInnerBodyID = innerBody.GetID();
-				bi.AddBody(mInnerBodyID, EActivation.Activate);
+				_innerBodyID = innerBody.GetID();
+				bi.AddBody(_innerBodyID, EActivation.Activate);
 			}
 		}
 	}
@@ -656,116 +656,116 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		if (!mInnerBodyID.IsInvalid())
+		if (!_innerBodyID.IsInvalid())
 		{
-			mSystem.GetBodyInterface().RemoveBody(mInnerBodyID);
-			mSystem.GetBodyInterface().DestroyBody(mInnerBodyID);
+			mSystem.GetBodyInterface().RemoveBody(_innerBodyID);
+			mSystem.GetBodyInterface().DestroyBody(_innerBodyID);
 		}
 	}
 
 	/// <summary>
 	/// The ID of this character
 	/// </summary>
-	public ref readonly CharacterID GetID() => ref mID;
+	public ref readonly CharacterID GetID() => ref _id;
 
 	/// <summary>
 	/// Set the contact listener
 	/// </summary>
-	public void SetListener(CharacterContactListener listener) => mListener = listener;
+	public void SetListener(CharacterContactListener listener) => _listener = listener;
 
 	/// <summary>
 	/// Get the current contact listener
 	/// </summary>
-	public CharacterContactListener GetListener() => mListener;
+	public CharacterContactListener GetListener() => _listener;
 
 	/// <summary>
 	/// Set the character vs character collision interface
 	/// </summary>
-	public void SetCharacterVsCharacterCollision(CharacterVsCharacterCollision characterVsCharacterCollision) => mCharacterVsCharacterCollision = characterVsCharacterCollision;
+	public void SetCharacterVsCharacterCollision(CharacterVsCharacterCollision characterVsCharacterCollision) => _characterVsCharacterCollision = characterVsCharacterCollision;
 
 	/// <summary>
 	/// Get the linear velocity of the character (m / s)
 	/// </summary>
-	public Vec3 GetLinearVelocity() => mLinearVelocity;
+	public Vec3 GetLinearVelocity() => _linearVelocity;
 
 	/// <summary>
 	/// Set the linear velocity of the character (m / s)
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg linearVelocity) => mLinearVelocity = linearVelocity;
+	public void SetLinearVelocity(Vec3Arg linearVelocity) => _linearVelocity = linearVelocity;
 
 	/// <summary>
 	/// Get the position of the character
 	/// </summary>
-	public RVec3 GetPosition() => mPosition;
+	public RVec3 GetPosition() => _position;
 
 	/// <summary>
 	/// Set the position of the character
 	/// </summary>
-	public void SetPosition(RVec3Arg position) { mPosition = position; UpdateInnerBodyTransform(); }
+	public void SetPosition(RVec3Arg position) { _position = position; UpdateInnerBodyTransform(); }
 
 	/// <summary>
 	/// Get the rotation of the character
 	/// </summary>
-	public Quat GetRotation() => mRotation;
+	public Quat GetRotation() => _rotation;
 
 	/// <summary>
 	/// Set the rotation of the character
 	/// </summary>
-	public void SetRotation(QuatArg rotation) { mRotation = rotation; UpdateInnerBodyTransform(); }
+	public void SetRotation(QuatArg rotation) { _rotation = rotation; UpdateInnerBodyTransform(); }
 
 	// Get the center of mass position of the shape
-	public RVec3 GetCenterOfMassPosition() => mPosition + (mRotation * (mShapeOffset + mShape.GetCenterOfMass()) + mCharacterPadding * mUp);
+	public RVec3 GetCenterOfMassPosition() => _position + (_rotation * (_shapeOffset + mShape.GetCenterOfMass()) + _characterPadding * mUp);
 
 	/// <summary>
 	/// Calculate the world transform of the character
 	/// </summary>
-	public RMat44 GetWorldTransform() => RMat44.sRotationTranslation(mRotation, mPosition);
+	public RMat44 GetWorldTransform() => RMat44.sRotationTranslation(_rotation, _position);
 
 	/// <summary>
 	/// Calculates the transform for this character's center of mass
 	/// </summary>
-	public RMat44 GetCenterOfMassTransform() => GetCenterOfMassTransform(mPosition, mRotation, mShape);
+	public RMat44 GetCenterOfMassTransform() => GetCenterOfMassTransform(_position, _rotation, mShape);
 
 	/// <summary>
 	/// Character mass (kg)
 	/// </summary>
-	public float GetMass() => mMass;
-	public void SetMass(float mass) => mMass = mass;
+	public float GetMass() => _mass;
+	public void SetMass(float mass) => _mass = mass;
 
 	/// <summary>
 	/// Maximum force with which the character can push other bodies (N)
 	/// </summary>
-	public float GetMaxStrength() => mMaxStrength;
-	public void SetMaxStrength(float maxStrength) => mMaxStrength = maxStrength;
+	public float GetMaxStrength() => _maxStrength;
+	public void SetMaxStrength(float maxStrength) => _maxStrength = maxStrength;
 
 	/// <summary>
 	/// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
 	/// </summary>
-	public float GetPenetrationRecoverySpeed() => mPenetrationRecoverySpeed;
-	public void SetPenetrationRecoverySpeed(float speed) => mPenetrationRecoverySpeed = speed;
+	public float GetPenetrationRecoverySpeed() => _penetrationRecoverySpeed;
+	public void SetPenetrationRecoverySpeed(float speed) => _penetrationRecoverySpeed = speed;
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	public bool GetEnhancedInternalEdgeRemoval() => mEnhancedInternalEdgeRemoval;
-	public void SetEnhancedInternalEdgeRemoval(bool apply) => mEnhancedInternalEdgeRemoval = apply;
+	public bool GetEnhancedInternalEdgeRemoval() => _enhancedInternalEdgeRemoval;
+	public void SetEnhancedInternalEdgeRemoval(bool apply) => _enhancedInternalEdgeRemoval = apply;
 
 	/// <summary>
 	/// Character padding
 	/// </summary>
-	public float GetCharacterPadding() => mCharacterPadding;
+	public float GetCharacterPadding() => _characterPadding;
 
 	/// <summary>
 	/// Max num hits to collect in order to avoid excess of contact points collection
 	/// </summary>
-	public uint GetMaxNumHits() => mMaxNumHits;
-	public void SetMaxNumHits(uint maxHits) => mMaxNumHits = maxHits;
+	public uint GetMaxNumHits() => _maxNumHits;
+	public void SetMaxNumHits(uint maxHits) => _maxNumHits = maxHits;
 
 	/// <summary>
 	/// Cos(angle) where angle is the maximum angle between two hits contact normals that are allowed to be merged during hit reduction. Default is around 2.5 degrees. Set to -1 to turn off.
 	/// </summary>
-	public float GetHitReductionCosMaxAngle() => mHitReductionCosMaxAngle;
-	public void SetHitReductionCosMaxAngle(float cosMaxAngle) => mHitReductionCosMaxAngle = cosMaxAngle;
+	public float GetHitReductionCosMaxAngle() => _hitReductionCosMaxAngle;
+	public void SetHitReductionCosMaxAngle(float cosMaxAngle) => _hitReductionCosMaxAngle = cosMaxAngle;
 
 	/// <summary>
 	/// Returns if we exceeded the maximum number of hits during the last collision check and had to discard hits based on distance.
@@ -773,30 +773,30 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// To solve you can either increase the max number of hits or simplify the geometry. Note that the character simulation will
 	/// try to do its best to select the most relevant contacts to avoid the character from getting stuck.
 	/// </summary>
-	public bool GetMaxHitsExceeded() => mMaxHitsExceeded;
+	public bool GetMaxHitsExceeded() => _maxHitsExceeded;
 
 	/// <summary>
 	/// An extra offset applied to the shape in local space. This allows applying an extra offset to the shape in local space. Note that setting it on the fly can cause the shape to teleport into collision.
 	/// </summary>
-	public Vec3 GetShapeOffset() => mShapeOffset;
-	public void SetShapeOffset(Vec3Arg shapeOffset) { mShapeOffset = shapeOffset; UpdateInnerBodyTransform(); }
+	public Vec3 GetShapeOffset() => _shapeOffset;
+	public void SetShapeOffset(Vec3Arg shapeOffset) { _shapeOffset = shapeOffset; UpdateInnerBodyTransform(); }
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData() => mUserData;
+	public uint64 GetUserData() => _userData;
 	public void SetUserData(uint64 userData)
 	{
-		mUserData = userData;
+		_userData = userData;
 
-		if (!mInnerBodyID.IsInvalid())
-			mSystem.GetBodyInterface().SetUserData(mInnerBodyID, userData);
+		if (!_innerBodyID.IsInvalid())
+			mSystem.GetBodyInterface().SetUserData(_innerBodyID, userData);
 	}
 
 	/// <summary>
 	/// Optional inner rigid body that proxies the character in the world. Can be used to update body properties.
 	/// </summary>
-	public BodyID GetInnerBodyID() => mInnerBodyID;
+	public BodyID GetInnerBodyID() => _innerBodyID;
 
 	/// <summary>
 	/// This function can be called prior to calling Update() to convert a desired velocity into a velocity that won't make the character move further onto steep slopes.
@@ -813,7 +813,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return desiredVelocity;
 
 		Vec3 desired_velocity = desiredVelocity;
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision
 				&& !c.mWasDiscarded
 				&& IsSlopeTooSteep(c.mSurfaceNormal))
@@ -846,19 +846,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	public void StartTrackingContactChanges()
 	{
 		// Check if we're starting for the first time
-		if (++mTrackingContactChanges > 1)
+		if (++_trackingContactChanges > 1)
 			return;
 
 		// No need to track anything if we don't have a listener
-		JPH.Assert(mListenerContacts.empty());
-		if (mListener == null)
+		JPH.Assert(_listenerContacts.empty());
+		if (_listener == null)
 			return;
 
 		// Mark all current contacts as not seen
-		mListenerContacts.reserve((uint32)mActiveContacts.Count);
-		foreach (CharacterContact c in mActiveContacts)
+		_listenerContacts.reserve((uint32)_activeContacts.Count);
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
-				mListenerContacts.insert((c, new ListenerContactValue()));
+				_listenerContacts.insert((c, new ListenerContactValue()));
 	}
 
 	/// <summary>
@@ -867,40 +867,40 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	public void FinishTrackingContactChanges()
 	{
 		// Check if we have to do anything
-		int count = --mTrackingContactChanges;
+		int count = --_trackingContactChanges;
 		JPH.Assert(count >= 0, "Called FinishTrackingContactChanges more times than StartTrackingContactChanges");
 		if (count > 0)
 			return;
 
 		// No need to track anything if we don't have a listener
-		if (mListener == null)
+		if (_listener == null)
 			return;
 
 		// Since we can do multiple operations (e.g. Update followed by WalkStairs)
 		// we can end up with contacts that were marked as active to the listener but that are
 		// no longer in the active contact list. We go over all contacts and mark them again
 		// to ensure that these lists are in sync.
-		foreach (ref (CharacterContactKey, ListenerContactValue) c in mListenerContacts)
+		foreach (ref (CharacterContactKey, ListenerContactValue) c in _listenerContacts)
 			c.Item2.mCount = 0;
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
 			{
-				UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.find(c);
-				JPH.Assert(it != mListenerContacts.end());
+				UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = _listenerContacts.find(c);
+				JPH.Assert(it != _listenerContacts.end());
 				it.GetValue().Item2.mCount = 1;
 			}
 
 		// Call contact removal callbacks
-		for (UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.begin(); it != mListenerContacts.end(); ++it)
+		for (UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = _listenerContacts.begin(); it != _listenerContacts.end(); ++it)
 			if (it.GetValue().Item2.mCount == 0)
 			{
 				CharacterContactKey c = it.GetValue().Item1;
 				if (!c.mCharacterIDB.IsInvalid())
-					mListener.OnCharacterContactRemoved(this, c.mCharacterIDB, c.mSubShapeIDB);
+					_listener.OnCharacterContactRemoved(this, c.mCharacterIDB, c.mSubShapeIDB);
 				else
-					mListener.OnContactRemoved(this, c.mBodyB, c.mSubShapeIDB);
+					_listener.OnContactRemoved(this, c.mBodyB, c.mSubShapeIDB);
 			}
-		mListenerContacts.ClearAndKeepMemory();
+		_listenerContacts.ClearAndKeepMemory();
 	}
 
 	/// <summary>
@@ -924,17 +924,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 #if JPH_DEBUG_RENDERER
 		// Draw supporting volume pre movement
 		if (sDrawSupportingVolume)
-			DebugRenderer.sInstance.DrawPlane(mPosition - mSupportingVolume.GetConstant() * mSupportingVolume.GetNormal(), mSupportingVolume.GetNormal(), Color.sBlue, 1.0f);
+			DebugRenderer.sInstance.DrawPlane(_position - mSupportingVolume.GetConstant() * mSupportingVolume.GetNormal(), mSupportingVolume.GetNormal(), Color.sBlue, 1.0f);
 #endif // JPH_DEBUG_RENDERER
 
 		StartTrackingContactChanges();
 		try
 		{
 			// Remember delta time for checking if we're supported by the ground
-			mLastDeltaTime = deltaTime;
+			_lastDeltaTime = deltaTime;
 
 			// Slide the shape through the world
-			MoveShape(ref mPosition, mLinearVelocity, deltaTime, mActiveContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator
+			MoveShape(ref _position, _linearVelocity, deltaTime, _activeContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator
 #if JPH_DEBUG_RENDERER
 				, sDrawConstraints
 #endif // JPH_DEBUG_RENDERER
@@ -947,13 +947,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			UpdateInnerBodyTransform();
 
 			// If we're on the ground
-			if (!mGroundBodyID.IsInvalid() && mMass > 0.0f)
+			if (!mGroundBodyID.IsInvalid() && _mass > 0.0f)
 			{
 				// Add the impulse to the ground due to gravity: P = F dt = M g dt
 				float normalDotGravity = mGroundNormal.Dot(gravity);
 				if (normalDotGravity < 0.0f)
 				{
-					Vec3 worldImpulse = -(mMass * normalDotGravity / gravity.Length() * deltaTime) * gravity;
+					Vec3 worldImpulse = -(_mass * normalDotGravity / gravity.Length() * deltaTime) * gravity;
 					mSystem.GetBodyInterface().AddImpulse(mGroundBodyID, worldImpulse, mGroundPosition);
 				}
 			}
@@ -981,7 +981,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return false;
 
 		// Check contacts for steep slopes
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision
 				&& !c.mWasDiscarded
 				&& c.mSurfaceNormal.Dot(horizontalVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
@@ -1013,8 +1013,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			// Move up. Note that we used ValidateMovement here so that we ignore initial collisions and character padding on the sides while moving up. This makes moving up a bit easier.
 			Vec3 up = stepUp;
 			CharacterContact contact = new();
-			List<CharacterContactKey> dummyIgnoredContacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
-			if (ValidateMovement(mPosition, up, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			List<CharacterContactKey> dummyIgnoredContacts = _dummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
+			if (ValidateMovement(_position, up, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 			{
 				if (contact.mFraction < 1.0e-6f)
 					return false; // No movement, cancel
@@ -1022,20 +1022,20 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// Limit up movement to the first contact point
 				up *= contact.mFraction;
 			}
-			RVec3 upPosition = mPosition + up;
+			RVec3 upPosition = _position + up;
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep up
 			if (sDrawWalkStairs)
-				DebugRenderer.sInstance.DrawArrow(mPosition, upPosition, Color.sWhite, 0.01f);
+				DebugRenderer.sInstance.DrawArrow(_position, upPosition, Color.sWhite, 0.01f);
 #endif // JPH_DEBUG_RENDERER
 
 			// Collect normals of steep slopes that we would like to walk stairs on.
 			// We need to do this before calling MoveShape because it will update mActiveContacts.
 			Vec3 characterVelocity = stepForward / deltaTime;
 			using var steepSlopeNormals = new LocalList<Vec3>();
-			steepSlopeNormals.EnsureCapacity(mActiveContacts.Count);
-			foreach (CharacterContact c in mActiveContacts)
+			steepSlopeNormals.EnsureCapacity(_activeContacts.Count);
+			foreach (CharacterContact c in _activeContacts)
 				if (c.mHadCollision
 					&& !c.mWasDiscarded
 					&& c.mSurfaceNormal.Dot(characterVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
@@ -1100,7 +1100,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				Color color = tooSteep? Color.sRed : Color.sWhite;
 				DebugRenderer.sInstance.DrawArrow(newPosition, finalPosition, color, 0.01f);
 				DebugRenderer.sInstance.DrawArrow(contact.mPosition, contact.mPosition + contact.mSurfaceNormal, color, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(finalPosition, mRotation, mShape), Vec3.sOne(), color, false, true);
+				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(finalPosition, _rotation, mShape), Vec3.sOne(), color, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -1142,7 +1142,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					Color color = tooSteep? Color.sRed : Color.sCyan;
 					DebugRenderer.sInstance.DrawArrow(testPosition, debugPos, color, 0.01f);
 					DebugRenderer.sInstance.DrawArrow(testContact.mPosition, testContact.mPosition + testContact.mSurfaceNormal, color, 0.01f);
-					mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(debugPos, mRotation, mShape), Vec3.sOne(), color, false, true);
+					mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(debugPos, _rotation, mShape), Vec3.sOne(), color, false, true);
 				}
 			#endif // JPH_DEBUG_RENDERER
 
@@ -1151,7 +1151,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 			// If we don't gain any height compared to our contact then the stair walk is pointless
-			if (((Vec3)(finalPosition - mPosition)).Dot(surfaceNormal) < 1.0e-4f)
+			if (((Vec3)(finalPosition - _position)).Dot(surfaceNormal) < 1.0e-4f)
 				return false;
 
 			// Move the character to the new location
@@ -1187,19 +1187,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		{
 			// Try to find the floor
 			CharacterContact contact = new();
-			List<CharacterContactKey> dummyIgnoredContacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
-			if (!GetFirstContactForSweep(mPosition, stepDown, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			List<CharacterContactKey> dummyIgnoredContacts = _dummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
+			if (!GetFirstContactForSweep(_position, stepDown, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 				return false; // If no floor found, don't update our position
 
 			// Calculate new position
-			RVec3 newPosition = mPosition + contact.mFraction * stepDown;
+			RVec3 newPosition = _position + contact.mFraction * stepDown;
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep down
 			if (sDrawStickToFloor)
 			{
-				DebugRenderer.sInstance.DrawArrow(mPosition, newPosition, Color.sOrange, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(newPosition, mRotation, mShape), Vec3.sOne(), Color.sOrange, false, true);
+				DebugRenderer.sInstance.DrawArrow(_position, newPosition, Color.sOrange, 0.01f);
+				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(newPosition, _rotation, mShape), Vec3.sOne(), Color.sOrange, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
@@ -1254,11 +1254,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		try
 		{
 			// Update the velocity
-			Vec3 desiredVelocity = mLinearVelocity;
-			mLinearVelocity = CancelVelocityTowardsSteepSlopes(desiredVelocity);
+			Vec3 desiredVelocity = _linearVelocity;
+			_linearVelocity = CancelVelocityTowardsSteepSlopes(desiredVelocity);
 
 			// Remember old position
-			RVec3 oldPosition = mPosition;
+			RVec3 oldPosition = _position;
 
 			// Track if on ground before the update
 			bool groundToAir = IsSupported();
@@ -1274,7 +1274,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (groundToAir && !settings.mStickToFloorStepDown.IsNearZero())
 			{
 				// If we're not moving up, stick to the floor
-				float velocity = ((Vec3)(mPosition - oldPosition)).Dot(mUp) / deltaTime;
+				float velocity = ((Vec3)(_position - oldPosition)).Dot(mUp) / deltaTime;
 				if (velocity <= 1.0e-6f)
 					StickToFloor(settings.mStickToFloorStepDown, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 			}
@@ -1289,7 +1289,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				if (desiredHorizontalStepLen > 0.0f)
 				{
 					// Calculate how much we moved horizontally
-					Vec3 achievedHorizontalStep = (Vec3)(mPosition - oldPosition);
+					Vec3 achievedHorizontalStep = (Vec3)(_position - oldPosition);
 					achievedHorizontalStep -= achievedHorizontalStep.Dot(mUp) * mUp;
 
 					// Only count movement in the direction of the desired movement
@@ -1306,7 +1306,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 						// of the movement direction. This allows us to step up stairs if we're moving at a big angle along the stairs.
 						Vec3 walkStairsDirection = stepForwardNormalized;
 						float maxDot = settings.mWalkStairsCosAngleForwardContact; // Discard contacts that have an angle that is too big
-						foreach (CharacterContact c in mActiveContacts)
+						foreach (CharacterContact c in _activeContacts)
 							if (c.mHadCollision
 								&& !c.mWasDiscarded
 								&& c.mSurfaceNormal.Dot(desiredVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
@@ -1352,8 +1352,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		// Determine the contacts
 		List<CharacterContact> contacts = new();
-		contacts.EnsureCapacity((int)mMaxNumHits);
-		GetContactsAtPosition(mPosition, mLinearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
+		contacts.EnsureCapacity((int)_maxNumHits);
+		GetContactsAtPosition(_position, _linearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 
 		StoreActiveContacts(contacts, allocator);
 	}
@@ -1374,7 +1374,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			GetAdjustedBodyVelocity(body, out linearVelocity, out angularVelocity);
 
 			// Calculate the ground velocity
-			mGroundVelocity = CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, mLastDeltaTime);
+			mGroundVelocity = CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, _lastDeltaTime);
 		}
 	}
 
@@ -1404,8 +1404,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			{
 				// Check collision around the new shape
 				List<CharacterContact> contacts = new();
-				contacts.EnsureCapacity((int)mMaxNumHits);
-				GetContactsAtPosition(mPosition, mLinearVelocity.NormalizedOr(Vec3.sZero()), shape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
+				contacts.EnsureCapacity((int)_maxNumHits);
+				GetContactsAtPosition(_position, _linearVelocity.NormalizedOr(Vec3.sZero()), shape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 
 				// Test if this results in penetration, if so cancel the transition
 				foreach (CharacterContact c in contacts)
@@ -1426,12 +1426,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Updates the shape of the inner rigid body. Should be called after a successful call to SetShape.
 	/// </summary>
-	public void SetInnerBodyShape(Shape shape) => mSystem.GetBodyInterface().SetShape(mInnerBodyID, shape, false, EActivation.DontActivate);
+	public void SetInnerBodyShape(Shape shape) => mSystem.GetBodyInterface().SetShape(_innerBodyID, shape, false, EActivation.DontActivate);
 
 	/// <summary>
 	/// Get the transformed shape that represents the volume of the character, can be used for collision checks.
 	/// </summary>
-	public TransformedShape GetTransformedShape() => new TransformedShape(GetCenterOfMassPosition(), mRotation, mShape, mInnerBodyID);
+	public TransformedShape GetTransformedShape() => new TransformedShape(GetCenterOfMassPosition(), _rotation, mShape, _innerBodyID);
 
 	/// <summary>
 	/// @brief Get all contacts for the character at a particular location.
@@ -1455,26 +1455,26 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		// Settings for collide shape
 		CollideShapeSettings settings = new();
-		settings.mBackFaceMode = mBackFaceMode;
+		settings.mBackFaceMode = _backFaceMode;
 		settings.mActiveEdgeMovementDirection = movementDirection;
-		settings.mMaxSeparationDistance = mCharacterPadding + maxSeparationDistance;
+		settings.mMaxSeparationDistance = _characterPadding + maxSeparationDistance;
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
 
 		// Body filter
-		IgnoreSingleBodyFilterChained body_filter = new(mInnerBodyID, bodyFilter);
+		IgnoreSingleBodyFilterChained body_filter = new(_innerBodyID, bodyFilter);
 
 		// Select the right function
 		// Collide shape
-				if (mEnhancedInternalEdgeRemoval)
+				if (_enhancedInternalEdgeRemoval)
 			mSystem.GetNarrowPhaseQuery().CollideShapeWithInternalEdgeRemoval(shape, Vec3.sOne(), transform, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 		else
 			mSystem.GetNarrowPhaseQuery().CollideShape(shape, Vec3.sOne(), transform, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 
 		// Also collide with other characters
-		if (mCharacterVsCharacterCollision != null)
+		if (_characterVsCharacterCollision != null)
 		{
 			collector.SetContext(new TransformedShape()); // We're no longer colliding with a transformed shape, reset
-			mCharacterVsCharacterCollision.CollideCharacter(this, transform, settings, baseOffset, collector);
+			_characterVsCharacterCollision.CollideCharacter(this, transform, settings, baseOffset, collector);
 		}
 	}
 
@@ -1487,23 +1487,23 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		settings.mUp = mUp;
 		settings.mSupportingVolume = mSupportingVolume;
 		settings.mMaxSlopeAngle = ACos(mCosMaxSlopeAngle);
-		settings.mEnhancedInternalEdgeRemoval = mEnhancedInternalEdgeRemoval;
+		settings.mEnhancedInternalEdgeRemoval = _enhancedInternalEdgeRemoval;
 		settings.mShape = mShape;
-		settings.mID = mID;
-		settings.mMass = mMass;
-		settings.mMaxStrength = mMaxStrength;
-		settings.mShapeOffset = mShapeOffset;
-		settings.mBackFaceMode = mBackFaceMode;
-		settings.mPredictiveContactDistance = mPredictiveContactDistance;
-		settings.mMaxCollisionIterations = mMaxCollisionIterations;
-		settings.mMaxConstraintIterations = mMaxConstraintIterations;
-		settings.mMinTimeRemaining = mMinTimeRemaining;
-		settings.mCollisionTolerance = mCollisionTolerance;
-		settings.mCharacterPadding = mCharacterPadding;
-		settings.mMaxNumHits = mMaxNumHits;
-		settings.mHitReductionCosMaxAngle = mHitReductionCosMaxAngle;
-		settings.mPenetrationRecoverySpeed = mPenetrationRecoverySpeed;
-		using var @lock = new BodyLockRead(mSystem.GetBodyLockInterface(), mInnerBodyID);
+		settings.mID = _id;
+		settings.mMass = _mass;
+		settings.mMaxStrength = _maxStrength;
+		settings.mShapeOffset = _shapeOffset;
+		settings.mBackFaceMode = _backFaceMode;
+		settings.mPredictiveContactDistance = _predictiveContactDistance;
+		settings.mMaxCollisionIterations = _maxCollisionIterations;
+		settings.mMaxConstraintIterations = _maxConstraintIterations;
+		settings.mMinTimeRemaining = _minTimeRemaining;
+		settings.mCollisionTolerance = _collisionTolerance;
+		settings.mCharacterPadding = _characterPadding;
+		settings.mMaxNumHits = _maxNumHits;
+		settings.mHitReductionCosMaxAngle = _hitReductionCosMaxAngle;
+		settings.mPenetrationRecoverySpeed = _penetrationRecoverySpeed;
+		using var @lock = new BodyLockRead(mSystem.GetBodyLockInterface(), _innerBodyID);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
@@ -1519,19 +1519,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		base.SaveState(stream);
 
-		stream.Write(mPosition);
-		stream.Write(mRotation);
-		stream.Write(mLinearVelocity);
-		stream.Write(mLastDeltaTime);
-		stream.Write(mMaxHitsExceeded);
+		stream.Write(_position);
+		stream.Write(_rotation);
+		stream.Write(_linearVelocity);
+		stream.Write(_lastDeltaTime);
+		stream.Write(_maxHitsExceeded);
 
 		// Store contacts that had collision, we're using it at the beginning of the step in CancelVelocityTowardsSteepSlopes
 		uint32 numContacts = 0;
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
 				++numContacts;
 		stream.Write(numContacts);
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision)
 				c.SaveState(stream);
 	}
@@ -1540,22 +1540,22 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		base.RestoreState(stream);
 
-		stream.Read(ref mPosition);
-		stream.Read(ref mRotation);
-		stream.Read(ref mLinearVelocity);
-		stream.Read(ref mLastDeltaTime);
-		stream.Read(ref mMaxHitsExceeded);
+		stream.Read(ref _position);
+		stream.Read(ref _rotation);
+		stream.Read(ref _linearVelocity);
+		stream.Read(ref _lastDeltaTime);
+		stream.Read(ref _maxHitsExceeded);
 
 		// When validating remove contacts that don't have collision since we didn't save them
 		if (stream.IsValidating())
-			for (int i = (int)mActiveContacts.Count - 1; i >= 0; --i)
-				if (!mActiveContacts[i].mHadCollision)
-					mActiveContacts.RemoveAt(i);
+			for (int i = (int)_activeContacts.Count - 1; i >= 0; --i)
+				if (!_activeContacts[i].mHadCollision)
+					_activeContacts.RemoveAt(i);
 
-		uint32 numContacts = (uint32)mActiveContacts.Count;
+		uint32 numContacts = (uint32)_activeContacts.Count;
 		stream.Read(ref numContacts);
-		mActiveContacts.Resize((int)numContacts);
-		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(mActiveContacts))
+		_activeContacts.Resize((int)numContacts);
+		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(_activeContacts))
 			c.RestoreState(stream);
 	}
 
@@ -1577,14 +1577,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// Access to the internal list of contacts that the character has found.
 	/// Note that only contacts that have their mHadCollision flag set are actual contacts.
 	/// </summary>
-	public List<CharacterContact> GetActiveContacts() => mActiveContacts;
+	public List<CharacterContact> GetActiveContacts() => _activeContacts;
 
 	/// <summary>
 	/// Check if the character is currently in contact with or has collided with another body in the last operation (e.g. Update or WalkStairs)
 	/// </summary>
 	public bool HasCollidedWith(in BodyID body)
 	{
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision && c.mBodyB == body)
 				return true;
 		return false;
@@ -1595,7 +1595,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// </summary>
 	public bool HasCollidedWith(in CharacterID characterID)
 	{
-		foreach (CharacterContact c in mActiveContacts)
+		foreach (CharacterContact c in _activeContacts)
 			if (c.mHadCollision && c.mCharacterIDB == characterID)
 				return true;
 		return false;
@@ -1616,14 +1616,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Port: the lambda of SolveConstraints' sort as a struct comparer, see ContactOrderingLess
 	private readonly ref struct ConstraintTimeOfImpactLess : ILess<int>
 	{
-		private readonly ReadOnlySpan<Constraint> mConstraints;
+		private readonly ReadOnlySpan<Constraint> _constraints;
 
-		public ConstraintTimeOfImpactLess(List<Constraint> constraints) { mConstraints = CollectionsMarshal.AsSpan(constraints); }
+		public ConstraintTimeOfImpactLess(List<Constraint> constraints) { _constraints = CollectionsMarshal.AsSpan(constraints); }
 
 		public bool Invoke(int inLHS, int inRHS)
 		{
-			Constraint lhs = mConstraints[inLHS];
-			Constraint rhs = mConstraints[inRHS];
+			Constraint lhs = _constraints[inLHS];
+			Constraint rhs = _constraints[inRHS];
 
 			// If both constraints hit at t = 0 then order the one that will push the character furthest first
 			// Note that because we add velocity to penetrating contacts, this will also resolve contacts that penetrate the most
@@ -1882,7 +1882,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				contact.mFraction = result.mFraction;
 
 				// Check if the contact that will make us penetrate more than the allowed tolerance
-				if (contact.mDistance + contact.mContactNormal.Dot(mDisplacement) < -mCharacter.mCollisionTolerance
+				if (contact.mDistance + contact.mContactNormal.Dot(mDisplacement) < -mCharacter._collisionTolerance
 					&& mCharacter.ValidateContact(contact))
 				{
 					mContact = contact;
@@ -1958,14 +1958,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		// Port: the source's temp allocator hands out the lists' storage without clearing it, while a new List per iteration
 		// allocates and zeroes mMaxNumHits contacts (tens of KB), so the lists are kept on the character and cleared per iteration
-		List<CharacterContact> contacts = RentContacts((int)mMaxNumHits);
-		List<CharacterContactKey> ignoredContacts = mScratchIgnoredContacts ?? new List<CharacterContactKey>();
-		mScratchIgnoredContacts = null;
-		List<Constraint> constraints = mScratchConstraints ?? new List<Constraint>();
-		mScratchConstraints = null;
+		List<CharacterContact> contacts = RentContacts((int)_maxNumHits);
+		List<CharacterContactKey> ignoredContacts = _scratchIgnoredContacts ?? new List<CharacterContactKey>();
+		_scratchIgnoredContacts = null;
+		List<Constraint> constraints = _scratchConstraints ?? new List<Constraint>();
+		_scratchConstraints = null;
 
 		float timeRemaining = deltaTime;
-		for (uint iteration = 0; iteration < mMaxCollisionIterations && timeRemaining >= mMinTimeRemaining; iteration++)
+		for (uint iteration = 0; iteration < _maxCollisionIterations && timeRemaining >= _minTimeRemaining; iteration++)
 		{
 			// Determine contacts in the neighborhood
 			contacts.Clear();
@@ -1996,8 +1996,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					DebugRenderer.sInstance.DrawArrow(c.mContact.mPosition, c.mContact.mPosition - distToPlane, Color.sYellow, 0.05f);
 
 					// Draw plane around the player position indicating the space that we can move
-					DebugRenderer.sInstance.DrawPlane(mPosition + distToPlane, c.mPlane.GetNormal(), Color.sCyan, 1.0f);
-					DebugRenderer.sInstance.DrawArrow(mPosition + distToPlane, mPosition + distToPlane + c.mContact.mSurfaceNormal, Color.sRed, 0.05f);
+					DebugRenderer.sInstance.DrawPlane(_position + distToPlane, c.mPlane.GetNormal(), Color.sCyan, 1.0f);
+					DebugRenderer.sInstance.DrawArrow(_position + distToPlane, _position + distToPlane + c.mContact.mSurfaceNormal, Color.sRed, 0.05f);
 				}
 			}
 #endif // JPH_DEBUG_RENDERER
@@ -2035,16 +2035,16 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		contacts.Clear();
 		ignoredContacts.Clear();
 		ReleaseConstraints(constraints);
-		mScratchContacts = contacts;
-		mScratchIgnoredContacts = ignoredContacts;
-		mScratchConstraints = constraints;
+		_scratchContacts = contacts;
+		_scratchIgnoredContacts = ignoredContacts;
+		_scratchConstraints = constraints;
 	}
 
 	// Port: scratch lists (see MoveShape). A list is taken (the field is cleared) while in use so that a re-entrant call allocates its own
 	private List<CharacterContact> RentContacts(int capacity)
 	{
-		List<CharacterContact> contacts = mScratchContacts ?? new List<CharacterContact>();
-		mScratchContacts = null;
+		List<CharacterContact> contacts = _scratchContacts ?? new List<CharacterContact>();
+		_scratchContacts = null;
 		contacts.Clear();
 		contacts.EnsureCapacity(capacity);
 		return contacts;
@@ -2053,11 +2053,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Port: the source's Constraint is a struct in an array; as a class each one is an allocation, so they are recycled through a pool
 	private Constraint RentConstraint()
 	{
-		int count = mConstraintPool.Count;
+		int count = _constraintPool.Count;
 		if (count == 0)
 			return new Constraint();
-		Constraint constraint = mConstraintPool[count - 1];
-		mConstraintPool.RemoveAt(count - 1);
+		Constraint constraint = _constraintPool[count - 1];
+		_constraintPool.RemoveAt(count - 1);
 		constraint.mContacts = null;
 		constraint.mContactIndex = -1;
 		constraint.mTOI = 0.0f;
@@ -2070,35 +2070,35 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 	private void ReleaseConstraints(List<Constraint> constraints)
 	{
-		mConstraintPool.AddRange(constraints);
+		_constraintPool.AddRange(constraints);
 		constraints.Clear();
 	}
 
-	private readonly List<Constraint> mConstraintPool = new();
-	private List<CharacterContact>? mScratchContacts;
-	private List<CharacterContactKey>? mScratchIgnoredContacts;
-	private List<Constraint>? mScratchConstraints;
-	private readonly List<CharacterContactKey> mDummyIgnoredContacts = new();
-	private IgnoreSingleBodyFilterChained? mScratchBodyFilter;
-	private ContactCollector? mScratchContactCollector;
-	private ContactCastCollector? mScratchCastCollector;
+	private readonly List<Constraint> _constraintPool = new();
+	private List<CharacterContact>? _scratchContacts;
+	private List<CharacterContactKey>? _scratchIgnoredContacts;
+	private List<Constraint>? _scratchConstraints;
+	private readonly List<CharacterContactKey> _dummyIgnoredContacts = new();
+	private IgnoreSingleBodyFilterChained? _scratchBodyFilter;
+	private ContactCollector? _scratchContactCollector;
+	private ContactCastCollector? _scratchCastCollector;
 
 	// Port: the body filter of a query is a stack object in the source; rented from the character instead of allocated per query, returned by the caller once the query has run
 	private IgnoreSingleBodyFilterChained RentBodyFilter(BodyFilter bodyFilter)
 	{
-		IgnoreSingleBodyFilterChained filter = mScratchBodyFilter;
-		mScratchBodyFilter = null;
+		IgnoreSingleBodyFilterChained filter = _scratchBodyFilter;
+		_scratchBodyFilter = null;
 		if (filter == null)
-			return new IgnoreSingleBodyFilterChained(mInnerBodyID, bodyFilter);
-		filter.Init(mInnerBodyID, bodyFilter);
+			return new IgnoreSingleBodyFilterChained(_innerBodyID, bodyFilter);
+		filter.Init(_innerBodyID, bodyFilter);
 		return filter;
 	}
 
 	// Port: see RentBodyFilter
 	private ContactCastCollector RentCastCollector(Vec3Arg displacement, List<CharacterContactKey> ignoredContacts, RVec3Arg baseOffset, ref CharacterContact contact, bool IgnoreInitialOverlap)
 	{
-		ContactCastCollector collector = mScratchCastCollector;
-		mScratchCastCollector = null;
+		ContactCastCollector collector = _scratchCastCollector;
+		_scratchCastCollector = null;
 		if (collector == null)
 			return new ContactCastCollector(mSystem, this, displacement, mUp, ignoredContacts, baseOffset, ref contact, IgnoreInitialOverlap);
 		collector.Init(mSystem, this, displacement, mUp, ignoredContacts, baseOffset, ref contact, IgnoreInitialOverlap);
@@ -2109,38 +2109,38 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private void ReturnCastScratch(IgnoreSingleBodyFilterChained bodyFilter, ContactCastCollector collector)
 	{
 		collector.mIgnoredContacts = null; // The scratch collector does not hold on to the caller's list
-		mScratchBodyFilter = bodyFilter;
-		mScratchCastCollector = collector;
+		_scratchBodyFilter = bodyFilter;
+		_scratchCastCollector = collector;
 	}
 
 	// Ask the callback if inContact is a valid contact point
 	private bool ValidateContact(in CharacterContact contact)
 	{
-		if (mListener == null)
+		if (_listener == null)
 			return true;
 
 		if (contact.mCharacterB != null)
-			return mListener.OnCharacterContactValidate(this, contact);
+			return _listener.OnCharacterContactValidate(this, contact);
 		else
-			return mListener.OnContactValidate(this, contact);
+			return _listener.OnContactValidate(this, contact);
 	}
 
 	// Trigger the contact callback for inContact and get the contact settings
 	private void ContactAdded(in CharacterContact contact, ref CharacterContactSettings settings)
 	{
-		if (mListener != null)
+		if (_listener != null)
 		{
 			// Check if we already know this contact
-			UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = mListenerContacts.find(contact);
-			if (it != mListenerContacts.end())
+			UnorderedMap<CharacterContactKey, ListenerContactValue>.iterator it = _listenerContacts.find(contact);
+			if (it != _listenerContacts.end())
 			{
 				// Max 1 contact persisted callback
 				if (++it.GetValue().Item2.mCount == 1)
 				{
 					if (contact.mCharacterB != null)
-						mListener.OnCharacterContactPersisted(this, contact, ref settings);
+						_listener.OnCharacterContactPersisted(this, contact, ref settings);
 					else
-						mListener.OnContactPersisted(this, contact, ref settings);
+						_listener.OnContactPersisted(this, contact, ref settings);
 					it.GetValue().Item2.mSettings = settings;
 				}
 				else
@@ -2153,10 +2153,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			{
 				// New contact
 				if (contact.mCharacterB != null)
-					mListener.OnCharacterContactAdded(this, contact, ref settings);
+					_listener.OnCharacterContactAdded(this, contact, ref settings);
 				else
-					mListener.OnContactAdded(this, contact, ref settings);
-				mListenerContacts.insert((new CharacterContactKey(contact), new ListenerContactValue(settings)));
+					_listener.OnContactAdded(this, contact, ref settings);
+				_listenerContacts.insert((new CharacterContactKey(contact), new ListenerContactValue(settings)));
 			}
 		}
 	}
@@ -2172,32 +2172,32 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(bodyFilter);
 
 		// Collide shape
-		ContactCollector collector = mScratchContactCollector;
-		mScratchContactCollector = null;
+		ContactCollector collector = _scratchContactCollector;
+		_scratchContactCollector = null;
 		if (collector != null)
-			collector.Init(mSystem, this, mMaxNumHits, mHitReductionCosMaxAngle, mUp, mPosition, contacts);
+			collector.Init(mSystem, this, _maxNumHits, _hitReductionCosMaxAngle, mUp, _position, contacts);
 		else
-			collector = new ContactCollector(mSystem, this, mMaxNumHits, mHitReductionCosMaxAngle, mUp, mPosition, contacts);
-		CheckCollision(position, mRotation, movementDirection, mPredictiveContactDistance, shape, mPosition, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
-		mScratchBodyFilter = body_filter;
+			collector = new ContactCollector(mSystem, this, _maxNumHits, _hitReductionCosMaxAngle, mUp, _position, contacts);
+		CheckCollision(position, _rotation, movementDirection, _predictiveContactDistance, shape, _position, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
+		_scratchBodyFilter = body_filter;
 
 		// The broadphase bounding boxes will not be deterministic, which means that the order in which the contacts are received by the collector is not deterministic.
 		// Therefore we need to sort the contacts to preserve determinism. Note that currently this will fail if we exceed mMaxNumHits hits.
 		QuickSort(CollectionsMarshal.AsSpan(contacts), 0, contacts.Count, new ContactOrderingLess());
 
 		// Flag if we exceeded the max number of hits
-		mMaxHitsExceeded = collector.mMaxHitsExceeded;
+		_maxHitsExceeded = collector.mMaxHitsExceeded;
 		collector.mContacts = null; // Port: the scratch collector does not hold on to the caller's list
-		mScratchContactCollector = collector;
+		_scratchContactCollector = collector;
 
 		// Reduce distance to contact by padding to ensure we stay away from the object by a little margin
 		// (this will make collision detection cheaper - especially for sweep tests as they won't hit the surface if we're properly sliding)
 		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(contacts))
 		{
-			c.mDistance -= mCharacterPadding;
+			c.mDistance -= _characterPadding;
 
 			if (c.mCharacterB != null)
-				c.mDistance -= c.mCharacterB.mCharacterPadding;
+				c.mDistance -= c.mCharacterB._characterPadding;
 		}
 	}
 
@@ -2206,7 +2206,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		// Only use this algorithm if we're penetrating further than this (due to numerical precision issues we can always penetrate a little bit and we don't want to discard contacts if they just have a tiny penetration)
 		// We do need to account for padding (see GetContactsAtPosition) that is removed from the contact distances, to compensate we add it to the cMinRequiredPenetration
-		float minRequiredPenetration = 1.25f * mCharacterPadding;
+		float minRequiredPenetration = 1.25f * _characterPadding;
 
 		// Discard conflicting penetrating contacts
 		for (size_t c1 = 0; c1 < (size_t)contacts.Count; c1++)
@@ -2251,7 +2251,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 			// Penetrating contact: Add a contact velocity that pushes the character out at the desired speed
 			if (c.mDistance < 0.0f)
-				contactVelocity -= c.mContactNormal * c.mDistance * mPenetrationRecoverySpeed / deltaTime;
+				contactVelocity -= c.mContactNormal * c.mDistance * _penetrationRecoverySpeed / deltaTime;
 
 			// Convert to a constraint
 			Constraint constraint = RentConstraint();
@@ -2322,11 +2322,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		// These are the contacts that we hit previously without moving a significant distance
 		using var previousContacts = new LocalList<int>(stackalloc int[32]);
-		previousContacts.Resize((int)mMaxConstraintIterations);
+		previousContacts.Resize((int)_maxConstraintIterations);
 		int numPreviousContacts = 0;
 
 		// Loop for a max amount of iterations
-		for (uint iteration = 0; iteration < mMaxConstraintIterations; iteration++)
+		for (uint iteration = 0; iteration < _maxConstraintIterations; iteration++)
 		{
 			// Calculate time of impact for all constraints
 			foreach (Constraint c in CollectionsMarshal.AsSpan(constraints)) // Port: a span, the list's enumerator is a call per element
@@ -2412,7 +2412,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			timeSimulated += constraints[constraint].mTOI;
 
 			// If there's not enough time left to be simulated, bail
-			if (timeRemaining < mMinTimeRemaining)
+			if (timeRemaining < _minTimeRemaining)
 				return;
 
 			// If we've moved significantly, clear all previous contacts
@@ -2488,19 +2488,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 			// Allow application to modify calculated velocity
-			if (mListener != null)
+			if (_listener != null)
 			{
 				if (constraints[constraint].mContact.mCharacterB != null)
-					mListener.OnCharacterContactSolve(this, constraints[constraint].mContact.mCharacterB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
+					_listener.OnCharacterContactSolve(this, constraints[constraint].mContact.mCharacterB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
 				else
-					mListener.OnContactSolve(this, constraints[constraint].mContact.mBodyB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
+					_listener.OnContactSolve(this, constraints[constraint].mContact.mBodyB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
 			}
 
 #if JPH_DEBUG_RENDERER
 			if (drawConstraints)
 			{
 				// Calculate where to draw
-				RVec3 offset = mPosition + new Vec3(0, 0, 2.5f * (iteration + 1));
+				RVec3 offset = _position + new Vec3(0, 0, 2.5f * (iteration + 1));
 
 				// Draw constraint plane
 				DebugRenderer.sInstance.DrawPlane(offset, constraints[constraint].mPlane.GetNormal(), Color.sCyan, 1.0f);
@@ -2553,7 +2553,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Allow application to override
-		mListener?.OnAdjustBodyVelocity(this, body, ref linearVelocity, ref angularVelocity);
+		_listener?.OnAdjustBodyVelocity(this, body, ref linearVelocity, ref angularVelocity);
 	}
 
 	// Calculate the ground velocity of the character assuming it's standing on an object with specified linear and angular velocity and with specified center of mass.
@@ -2571,10 +2571,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		Quat rotation = Quat.sRotation(angularVelocity / angularVelocityLen, angularVelocityLen * deltaTime);
 
 		// Calculate where the new character position will be
-		RVec3 newPosition = centerOfMass + rotation * (Vec3)(mPosition - centerOfMass);
+		RVec3 newPosition = centerOfMass + rotation * (Vec3)(_position - centerOfMass);
 
 		// Calculate the velocity
-		return linearVelocity + (Vec3)(newPosition - mPosition) / deltaTime;
+		return linearVelocity + (Vec3)(newPosition - _position) / deltaTime;
 	}
 
 	// Handle contact with physics object that we're colliding against
@@ -2633,7 +2633,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		float impulse = deltaVelocity / invEffectiveMass;
 
 		// Clamp the impulse according to the character strength, character strength is a force in newtons, P = F dt
-		float maxImpulse = mMaxStrength * deltaTime;
+		float maxImpulse = _maxStrength * deltaTime;
 		impulse = (maxImpulse < impulse ? maxImpulse : impulse);
 
 		// Calculate the world space impulse to apply
@@ -2707,18 +2707,18 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return false;
 
 		// Calculate start transform
-		RMat44 start = GetCenterOfMassTransform(position, mRotation, mShape);
+		RMat44 start = GetCenterOfMassTransform(position, _rotation, mShape);
 
 		// Settings for the cast
 		ShapeCastSettings settings = new();
-		settings.mBackFaceModeTriangles = mBackFaceMode;
+		settings.mBackFaceModeTriangles = _backFaceMode;
 		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = false;
 
 		// Calculate how much extra fraction we need to add to the cast to account for the character padding
-		float characterPaddingFraction = mCharacterPadding / Sqrt(displacementLenSq);
+		float characterPaddingFraction = _characterPadding / Sqrt(displacementLenSq);
 
 		// Body filter
 		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(bodyFilter);
@@ -2733,10 +2733,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		mSystem.GetNarrowPhaseQuery().CastShape(shapeCast, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 
 		// Also collide with other characters
-		if (mCharacterVsCharacterCollision != null)
+		if (_characterVsCharacterCollision != null)
 		{
 			collector.SetContext(new TransformedShape()); // We're no longer colliding with a transformed shape, reset
-			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
+			_characterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
 		}
 
 		contact = collector.mContact;
@@ -2749,7 +2749,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outContact = contact;
 
 		TransformedShape ts = new();
-		float characterPadding = mCharacterPadding;
+		float characterPadding = _characterPadding;
 		if (outContact.mCharacterB != null)
 		{
 			// Create a transformed shape for the character
@@ -2757,7 +2757,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			ts = new TransformedShape(com.GetTranslation(), com.GetQuaternion(), outContact.mCharacterB.GetShape(), new BodyID(), new SubShapeIDCreator());
 
 			// We need to take the other character's padding into account as well
-			characterPadding += outContact.mCharacterB.mCharacterPadding;
+			characterPadding += outContact.mCharacterB._characterPadding;
 		}
 		else
 		{
@@ -2803,12 +2803,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outContact = default;
 
 		// Calculate start transform
-		RMat44 start = GetCenterOfMassTransform(position, mRotation, mShape);
+		RMat44 start = GetCenterOfMassTransform(position, _rotation, mShape);
 
 		// Settings for the cast
 		ShapeCastSettings settings = new();
-		settings.mExtraConvexRadius = mCharacterPadding;
-		settings.mBackFaceModeTriangles = mBackFaceMode;
+		settings.mExtraConvexRadius = _characterPadding;
+		settings.mBackFaceModeTriangles = _backFaceMode;
 		settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
 		settings.mActiveEdgeMode = EActiveEdgeMode.CollideOnlyWithActive;
 		settings.mUseShrunkenShapeAndConvexRadius = true;
@@ -2826,10 +2826,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		mSystem.GetNarrowPhaseQuery().CastShape(shapeCast, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 
 		// Also collide with other characters
-		if (mCharacterVsCharacterCollision != null)
+		if (_characterVsCharacterCollision != null)
 		{
 			collector.SetContext(new TransformedShape()); // We're no longer colliding with a transformed shape, reset
-			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
+			_characterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
 		}
 
 		contact = collector.mContact;
@@ -2848,7 +2848,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		StartTrackingContactChanges();
 
-		mActiveContacts.Assign(contacts);
+		_activeContacts.Assign(contacts);
 
 		UpdateSupportingContact(true, allocator);
 
@@ -2860,11 +2860,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		// Flag contacts as having a collision if they're close enough but ignore contacts we're moving away from.
 		// Note that if we did MoveShape before we want to preserve any contacts that it marked as colliding
-		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(mActiveContacts))
+		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(_activeContacts))
 			if (!c.mWasDiscarded
 				&& !c.mHadCollision
-				&& c.mDistance < mCollisionTolerance
-				&& (skipContactVelocityCheck || c.mSurfaceNormal.Dot(mLinearVelocity - c.mLinearVelocity) <= 1.0e-4f))
+				&& c.mDistance < _collisionTolerance
+				&& (skipContactVelocityCheck || c.mSurfaceNormal.Dot(_linearVelocity - c.mLinearVelocity) <= 1.0e-4f))
 			{
 				if (ValidateContact(c))
 				{
@@ -2877,7 +2877,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 		// Calculate transform that takes us to character local space
-		RMat44 invTransform = RMat44.sInverseRotationTranslation(mRotation, mPosition);
+		RMat44 invTransform = RMat44.sInverseRotationTranslation(_rotation, _position);
 
 		// Determine if we're supported or not
 		int numSupported = 0;
@@ -2889,9 +2889,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		float maxCosAngle = -FLT_MAX;
 		int deepestContact = -1;
 		float smallestDistance = FLT_MAX;
-		for (int cIndex = 0; cIndex < mActiveContacts.Count; cIndex++)
+		for (int cIndex = 0; cIndex < _activeContacts.Count; cIndex++)
 		{
-			CharacterContact c = mActiveContacts[cIndex];
+			CharacterContact c = _activeContacts[cIndex];
 			if (c.mHadCollision && !c.mWasDiscarded)
 			{
 				// Calculate the angle between the plane normal and the up direction
@@ -2944,7 +2944,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 							GetAdjustedBodyVelocity(body, out linearVelocity, out angularVelocity);
 
 							// Calculate the ground velocity
-							avgVelocity += CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, mLastDeltaTime);
+							avgVelocity += CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, _lastDeltaTime);
 						}
 						else
 						{
@@ -2967,8 +2967,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 		else if (bestContact != -1)
 		{
-			mGroundNormal = mActiveContacts[bestContact].mSurfaceNormal;
-			mGroundVelocity = mActiveContacts[bestContact].mLinearVelocity;
+			mGroundNormal = _activeContacts[bestContact].mSurfaceNormal;
+			mGroundVelocity = _activeContacts[bestContact].mLinearVelocity;
 		}
 		else
 		{
@@ -2979,11 +2979,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Copy contact properties
 		if (bestContact != -1)
 		{
-			mGroundBodyID = mActiveContacts[bestContact].mBodyB;
-			mGroundBodySubShapeID = mActiveContacts[bestContact].mSubShapeIDB;
-			mGroundPosition = mActiveContacts[bestContact].mPosition;
-			mGroundMaterial = mActiveContacts[bestContact].mMaterial;
-			mGroundUserData = mActiveContacts[bestContact].mUserData;
+			mGroundBodyID = _activeContacts[bestContact].mBodyB;
+			mGroundBodySubShapeID = _activeContacts[bestContact].mSubShapeIDB;
+			mGroundPosition = _activeContacts[bestContact].mPosition;
+			mGroundMaterial = _activeContacts[bestContact].mMaterial;
+			mGroundUserData = _activeContacts[bestContact].mUserData;
 		}
 		else
 		{
@@ -3002,7 +3002,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 		else if (numSliding > 0)
 		{
-			if ((mLinearVelocity - mActiveContacts[deepestContact].mLinearVelocity).Dot(mUp) > 1.0e-4f)
+			if ((_linearVelocity - _activeContacts[deepestContact].mLinearVelocity).Dot(mUp) > 1.0e-4f)
 			{
 				// We cannot be on ground if we're moving upwards relative to the ground
 				mGroundState = EGroundState.OnSteepGround;
@@ -3012,10 +3012,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// If we're sliding down, we may actually be standing on multiple sliding contacts in such a way that we can't slide off, in this case we're also supported
 
 				// Convert the contacts into constraints
-				List<CharacterContact> contacts = new(mActiveContacts);
+				List<CharacterContact> contacts = new(_activeContacts);
 				List<Constraint> constraints = new();
 				constraints.EnsureCapacity(contacts.Count * 2);
-				DetermineConstraints(contacts, mLastDeltaTime, constraints);
+				DetermineConstraints(contacts, _lastDeltaTime, constraints);
 
 				// Solve the displacement using these constraints, this is used to check if we didn't move at all because we are supported
 				Vec3 displacement;
@@ -3025,7 +3025,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				SolveConstraints(-mUp, 1.0f, 1.0f, constraints, ignoredContacts, out timeSimulated, out displacement, allocator);
 
 				// If we're blocked then we're supported, otherwise we're sliding
-				float minRequiredDisplacementSq = Square(0.6f * mLastDeltaTime);
+				float minRequiredDisplacementSq = Square(0.6f * _lastDeltaTime);
 				if (timeSimulated < 0.001f || displacement.LengthSq() < minRequiredDisplacementSq)
 					mGroundState = EGroundState.OnGround;
 				else
@@ -3052,8 +3052,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		ContactAdded(contact, ref dummy);
 
 		// Determine the contacts
-		List<CharacterContact> contacts = RentContacts((int)mMaxNumHits + 1); // +1 because we can add one extra below
-		GetContactsAtPosition(mPosition, mLinearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
+		List<CharacterContact> contacts = RentContacts((int)_maxNumHits + 1); // +1 because we can add one extra below
+		GetContactsAtPosition(_position, _linearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 
 		// Ensure that we mark inContact as colliding
 		bool foundContact = false;
@@ -3074,7 +3074,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		StoreActiveContacts(contacts, allocator);
 		contacts.Clear();
-		mScratchContacts = contacts;
+		_scratchContacts = contacts;
 		JPH.Assert(mGroundState != EGroundState.InAir);
 
 		// Ensure that the rigid body ends up at the new position
@@ -3082,63 +3082,63 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// This function returns the actual center of mass of the shape, not corrected for the character padding
-	private RMat44 GetCenterOfMassTransform(RVec3Arg position, QuatArg rotation, Shape shape) => RMat44.sRotationTranslation(rotation, position).PreTranslated(mShapeOffset + shape.GetCenterOfMass()).PostTranslated(mCharacterPadding * mUp);
+	private RMat44 GetCenterOfMassTransform(RVec3Arg position, QuatArg rotation, Shape shape) => RMat44.sRotationTranslation(rotation, position).PreTranslated(_shapeOffset + shape.GetCenterOfMass()).PostTranslated(_characterPadding * mUp);
 
 	// This function returns the position of the inner rigid body
-	private RVec3 GetInnerBodyPosition() => mPosition + (mRotation * mShapeOffset + mCharacterPadding * mUp);
+	private RVec3 GetInnerBodyPosition() => _position + (_rotation * _shapeOffset + _characterPadding * mUp);
 
 	// Move the inner rigid body to the current position
 	private void UpdateInnerBodyTransform()
 	{
-		if (!mInnerBodyID.IsInvalid())
-			mSystem.GetBodyInterface().SetPositionAndRotation(mInnerBodyID, GetInnerBodyPosition(), mRotation, EActivation.DontActivate);
+		if (!_innerBodyID.IsInvalid())
+			mSystem.GetBodyInterface().SetPositionAndRotation(_innerBodyID, GetInnerBodyPosition(), _rotation, EActivation.DontActivate);
 	}
 
 	// ID
-	private CharacterID mID = new();
+	private CharacterID _id = new();
 
 	// Our main listener for contacts
-	private CharacterContactListener mListener = null;
+	private CharacterContactListener _listener = null;
 
 	// Interface to detect collision between characters
-	private CharacterVsCharacterCollision mCharacterVsCharacterCollision = null;
+	private CharacterVsCharacterCollision _characterVsCharacterCollision = null;
 
 	// Movement settings
-	private readonly EBackFaceMode mBackFaceMode;											// When colliding with back faces, the character will not be able to move through back facing triangles. Use this if you have triangles that need to collide on both sides.
-	private readonly float mPredictiveContactDistance;								// How far to scan outside of the shape for predictive contacts. A value of 0 will most likely cause the character to get stuck as it cannot properly calculate a sliding direction anymore. A value that's too high will cause ghost collisions.
-	private readonly uint mMaxCollisionIterations;								// Max amount of collision loops
-	private readonly uint mMaxConstraintIterations;								// How often to try stepping in the constraint solving
-	private readonly float mMinTimeRemaining;										// Early out condition: If this much time is left to simulate we are done
-	private readonly float mCollisionTolerance;									// How far we're willing to penetrate geometry
-	private readonly float mCharacterPadding;										// How far we try to stay away from the geometry, this ensures that the sweep will hit as little as possible lowering the collision cost and reducing the risk of getting stuck
-	private uint mMaxNumHits;											// Max num hits to collect in order to avoid excess of contact points collection
-	private float mHitReductionCosMaxAngle;								// Cos(angle) where angle is the maximum angle between two hits contact normals that are allowed to be merged during hit reduction. Default is around 2.5 degrees. Set to -1 to turn off.
-	private float mPenetrationRecoverySpeed;								// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
-	private bool mEnhancedInternalEdgeRemoval;							// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
+	private readonly EBackFaceMode _backFaceMode;											// When colliding with back faces, the character will not be able to move through back facing triangles. Use this if you have triangles that need to collide on both sides.
+	private readonly float _predictiveContactDistance;								// How far to scan outside of the shape for predictive contacts. A value of 0 will most likely cause the character to get stuck as it cannot properly calculate a sliding direction anymore. A value that's too high will cause ghost collisions.
+	private readonly uint _maxCollisionIterations;								// Max amount of collision loops
+	private readonly uint _maxConstraintIterations;								// How often to try stepping in the constraint solving
+	private readonly float _minTimeRemaining;										// Early out condition: If this much time is left to simulate we are done
+	private readonly float _collisionTolerance;									// How far we're willing to penetrate geometry
+	private readonly float _characterPadding;										// How far we try to stay away from the geometry, this ensures that the sweep will hit as little as possible lowering the collision cost and reducing the risk of getting stuck
+	private uint _maxNumHits;											// Max num hits to collect in order to avoid excess of contact points collection
+	private float _hitReductionCosMaxAngle;								// Cos(angle) where angle is the maximum angle between two hits contact normals that are allowed to be merged during hit reduction. Default is around 2.5 degrees. Set to -1 to turn off.
+	private float _penetrationRecoverySpeed;								// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
+	private bool _enhancedInternalEdgeRemoval;							// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 
 	// Character mass (kg)
-	private float mMass;
+	private float _mass;
 
 	// Maximum force with which the character can push other bodies (N)
-	private float mMaxStrength;
+	private float _maxStrength;
 
 	// An extra offset applied to the shape in local space. This allows applying an extra offset to the shape in local space.
-	private Vec3 mShapeOffset = Vec3.sZero();
+	private Vec3 _shapeOffset = Vec3.sZero();
 
 	// Current position (of the base, not the center of mass)
-	private RVec3 mPosition = RVec3.sZero();
+	private RVec3 _position = RVec3.sZero();
 
 	// Current rotation (of the base, not of the center of mass)
-	private Quat mRotation = Quat.sIdentity();
+	private Quat _rotation = Quat.sIdentity();
 
 	// Current linear velocity
-	private Vec3 mLinearVelocity = Vec3.sZero();
+	private Vec3 _linearVelocity = Vec3.sZero();
 
 	// List of contacts that were active in the last frame
-	private readonly List<CharacterContact> mActiveContacts = new();
+	private readonly List<CharacterContact> _activeContacts = new();
 
 	// Remembers how often we called StartTrackingContactChanges
-	private int mTrackingContactChanges = 0;
+	private int _trackingContactChanges = 0;
 
 	// View from a contact listener perspective on which contacts have been added/removed
 	private struct ListenerContactValue
@@ -3152,17 +3152,17 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	}
 
 	// using ListenerContacts = UnorderedMap<CharacterContactKey, ListenerContactValue>;
-	private readonly UnorderedMap<CharacterContactKey, ListenerContactValue> mListenerContacts = new();
+	private readonly UnorderedMap<CharacterContactKey, ListenerContactValue> _listenerContacts = new();
 
 	// Remembers the delta time of the last update
-	private float mLastDeltaTime = 1.0f / 60.0f;
+	private float _lastDeltaTime = 1.0f / 60.0f;
 
 	// Remember if we exceeded the maximum number of hits and had to remove similar contacts
-	private bool mMaxHitsExceeded = false;
+	private bool _maxHitsExceeded = false;
 
 	// User data, can be used for anything by the application
-	private uint64 mUserData = 0;
+	private uint64 _userData = 0;
 
 	// The inner rigid body that proxies the character in the world
-	private BodyID mInnerBodyID = new();
+	private BodyID _innerBodyID = new();
 }

@@ -12,10 +12,10 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 	/// <summary>Constructor</summary>
 	public SubShapeIDPair(in BodyID body1ID, in SubShapeID subShapeID1, in BodyID body2ID, in SubShapeID subShapeID2)
 	{
-		mBody1ID = body1ID;
-		mSubShapeID1 = subShapeID1;
-		mBody2ID = body2ID;
-		mSubShapeID2 = subShapeID2;
+		_body1ID = body1ID;
+		_subShapeID1 = subShapeID1;
+		_body2ID = body2ID;
+		_subShapeID2 = subShapeID2;
 	}
 
 	/// <summary>Equality operator</summary>
@@ -40,28 +40,28 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 	/// <summary>Less than operator, used to consistently order contact points for a deterministic simulation</summary>
 	public static bool operator <(in SubShapeIDPair lhs, in SubShapeIDPair rhs)
 	{
-		if (lhs.mBody1ID != rhs.mBody1ID)
-			return lhs.mBody1ID < rhs.mBody1ID;
+		if (lhs._body1ID != rhs._body1ID)
+			return lhs._body1ID < rhs._body1ID;
 
-		if (lhs.mSubShapeID1.GetValue() != rhs.mSubShapeID1.GetValue())
-			return lhs.mSubShapeID1.GetValue() < rhs.mSubShapeID1.GetValue();
+		if (lhs._subShapeID1.GetValue() != rhs._subShapeID1.GetValue())
+			return lhs._subShapeID1.GetValue() < rhs._subShapeID1.GetValue();
 
-		if (lhs.mBody2ID != rhs.mBody2ID)
-			return lhs.mBody2ID < rhs.mBody2ID;
+		if (lhs._body2ID != rhs._body2ID)
+			return lhs._body2ID < rhs._body2ID;
 
-		return lhs.mSubShapeID2.GetValue() < rhs.mSubShapeID2.GetValue();
+		return lhs._subShapeID2.GetValue() < rhs._subShapeID2.GetValue();
 	}
 
 	// Required by C#: not in the source
 	public static bool operator >(in SubShapeIDPair lhs, in SubShapeIDPair rhs) => rhs < lhs;
 
-	public readonly BodyID GetBody1ID() => mBody1ID;
+	public readonly BodyID GetBody1ID() => _body1ID;
 
-	public readonly SubShapeID GetSubShapeID1() => mSubShapeID1;
+	public readonly SubShapeID GetSubShapeID1() => _subShapeID1;
 
-	public readonly BodyID GetBody2ID() => mBody2ID;
+	public readonly BodyID GetBody2ID() => _body2ID;
 
-	public readonly SubShapeID GetSubShapeID2() => mSubShapeID2;
+	public readonly SubShapeID GetSubShapeID2() => _subShapeID2;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint64 GetHash()
@@ -92,10 +92,10 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return hash;
 	}
 
-	private BodyID mBody1ID = new();
-	private SubShapeID mSubShapeID1;
-	private BodyID mBody2ID = new();
-	private SubShapeID mSubShapeID2;
+	private BodyID _body1ID = new();
+	private SubShapeID _subShapeID1;
+	private BodyID _body2ID = new();
+	private SubShapeID _subShapeID2;
 }
 
 // static_assert(sizeof(SubShapeIDPair) == 16, "Unexpected size");

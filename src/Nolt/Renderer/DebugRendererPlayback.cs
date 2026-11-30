@@ -16,7 +16,7 @@ public class DebugRendererPlayback
 	/// </summary>
 	public DebugRendererPlayback(DebugRenderer renderer)
 	{
-		mRenderer = renderer;
+		_renderer = renderer;
 	}
 
 	/// <summary>
@@ -24,10 +24,10 @@ public class DebugRendererPlayback
 	/// </summary>
 	public DebugRendererPlayback(DebugRendererPlayback rhs)
 	{
-		mRenderer = rhs.mRenderer;
-		mBatches = new UnorderedMap<uint32, RefTargetVirtual>(rhs.mBatches);
-		mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>(rhs.mGeometries);
-		mFrames = rhs.mFrames.ConvertAll(f =>
+		_renderer = rhs._renderer;
+		_batches = new UnorderedMap<uint32, RefTargetVirtual>(rhs._batches);
+		_geometries = new UnorderedMap<uint32, DebugRenderer.Geometry>(rhs._geometries);
+		_frames = rhs._frames.ConvertAll(f =>
 		{
 			DebugRendererRecorder.Frame copy = new DebugRendererRecorder.Frame();
 			copy.mLines = new List<DebugRendererRecorder.LineBlob>(f.mLines);
@@ -65,7 +65,7 @@ public class DebugRendererPlayback
 				DebugRenderer.Triangle[] triangles = new DebugRenderer.Triangle[triangleCount];
 				stream.ReadBytes(MemoryMarshal.AsBytes(triangles.AsSpan()));
 
-				mBatches.insert((id, mRenderer.CreateTriangleBatch(triangles)));
+				_batches.insert((id, _renderer.CreateTriangleBatch(triangles)));
 			}
 			else if (command == DebugRendererRecorder.ECommand.CreateBatchIndexed)
 			{
@@ -86,7 +86,7 @@ public class DebugRendererPlayback
 					uint32 *indices = (uint32 *)NativeMemory.Alloc((nuint)(indexCount * (uint)Unsafe.SizeOf<uint32>()));
 					stream.ReadBytes(new Span<byte>(indices, (int)(indexCount * (uint)Unsafe.SizeOf<uint32>())));
 
-					mBatches.insert((id, mRenderer.CreateTriangleBatch(vertices, new ReadOnlySpan<uint32>(indices, (int)indexCount))));
+					_batches.insert((id, _renderer.CreateTriangleBatch(vertices, new ReadOnlySpan<uint32>(indices, (int)indexCount))));
 
 					NativeMemory.Free(indices);
 				}
@@ -101,7 +101,7 @@ public class DebugRendererPlayback
 				stream.Read(ref bounds.mMax);
 
 				DebugRenderer.Geometry geometry = new DebugRenderer.Geometry(bounds);
-				mGeometries[geometryId] = geometry;
+				_geometries[geometryId] = geometry;
 
 				uint32 numLods = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 				stream.Read(ref numLods);
@@ -112,15 +112,15 @@ public class DebugRendererPlayback
 
 					uint32 batchId = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
 					stream.Read(ref batchId);
-					lod.mTriangleBatch = mBatches.find(batchId).GetValue().Item2;
+					lod.mTriangleBatch = _batches.find(batchId).GetValue().Item2;
 
 					geometry.mLODs.Add(lod);
 				}
 			}
 			else if (command == DebugRendererRecorder.ECommand.EndFrame)
 			{
-				mFrames.Add(new DebugRendererRecorder.Frame());
-				DebugRendererRecorder.Frame frame = mFrames[^1];
+				_frames.Add(new DebugRendererRecorder.Frame());
+				DebugRendererRecorder.Frame frame = _frames[^1];
 
 				// Read all lines
 				uint32 numLines = 0;
@@ -182,7 +182,7 @@ public class DebugRendererPlayback
 	/// </summary>
 	public uint GetNumFrames()
 	{
-		return (uint)mFrames.Count;
+		return (uint)_frames.Count;
 	}
 
 	/// <summary>
@@ -190,43 +190,43 @@ public class DebugRendererPlayback
 	/// </summary>
 	public void DrawFrame(uint frameNumber)
 	{
-		DebugRendererRecorder.Frame frame = mFrames[(int)frameNumber];
+		DebugRendererRecorder.Frame frame = _frames[(int)frameNumber];
 
 		foreach (DebugRendererRecorder.LineBlob line in frame.mLines)
-			mRenderer.DrawLine(line.mFrom, line.mTo, line.mColor);
+			_renderer.DrawLine(line.mFrom, line.mTo, line.mColor);
 
 		foreach (DebugRendererRecorder.TriangleBlob triangle in frame.mTriangles)
-			mRenderer.DrawTriangle(triangle.mV1, triangle.mV2, triangle.mV3, triangle.mColor, triangle.mCastShadow);
+			_renderer.DrawTriangle(triangle.mV1, triangle.mV2, triangle.mV3, triangle.mColor, triangle.mCastShadow);
 
 		foreach (DebugRendererRecorder.TextBlob text in frame.mTexts)
-			mRenderer.DrawText3D(text.mPosition, text.mString, text.mColor, text.mHeight);
+			_renderer.DrawText3D(text.mPosition, text.mString, text.mColor, text.mHeight);
 
 		foreach (DebugRendererRecorder.GeometryBlob geom in frame.mGeometries)
 		{
-			mRenderer.DrawGeometry(geom.mModelMatrix, geom.mModelColor, mGeometries.find(geom.mGeometryID).GetValue().Item2, geom.mCullMode, geom.mCastShadow, geom.mDrawMode);
+			_renderer.DrawGeometry(geom.mModelMatrix, geom.mModelColor, _geometries.find(geom.mGeometryID).GetValue().Item2, geom.mCullMode, geom.mCastShadow, geom.mDrawMode);
 		}
 	}
 
 	/// <summary>
 	/// The debug renderer we're using to do the actual rendering
 	/// </summary>
-	private DebugRenderer mRenderer;
+	private DebugRenderer _renderer;
 
 	/// <summary>
 	/// Mapping of ID to batch
 	/// </summary>
-	private UnorderedMap<uint32, RefTargetVirtual> mBatches = new UnorderedMap<uint32, RefTargetVirtual>();
+	private UnorderedMap<uint32, RefTargetVirtual> _batches = new UnorderedMap<uint32, RefTargetVirtual>();
 
 	/// <summary>
 	/// Mapping of ID to geometry
 	/// </summary>
-	private UnorderedMap<uint32, DebugRenderer.Geometry> mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>();
+	private UnorderedMap<uint32, DebugRenderer.Geometry> _geometries = new UnorderedMap<uint32, DebugRenderer.Geometry>();
 
 	// using Frame = DebugRendererRecorder::Frame;
 
 	/// <summary>
 	/// The list of parsed frames
 	/// </summary>
-	private List<DebugRendererRecorder.Frame> mFrames = new List<DebugRendererRecorder.Frame>();
+	private List<DebugRendererRecorder.Frame> _frames = new List<DebugRendererRecorder.Frame>();
 }
 #endif // JPH_DEBUG_RENDERER

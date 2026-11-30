@@ -125,8 +125,8 @@ public class SkeletalAnimation
 	/// </summary>
 	public float GetDuration()
 	{
-		if (mAnimatedJoints.Count != 0 && mAnimatedJoints[0].mKeyframes.Count != 0)
-			return mAnimatedJoints[0].mKeyframes[^1].mTime;
+		if (_animatedJoints.Count != 0 && _animatedJoints[0].mKeyframes.Count != 0)
+			return _animatedJoints[0].mKeyframes[^1].mTime;
 		else
 			return 0.0f;
 	}
@@ -136,7 +136,7 @@ public class SkeletalAnimation
 	/// </summary>
 	public void ScaleJoints(float scale)
 	{
-		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(mAnimatedJoints))
+		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(_animatedJoints))
 			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.mKeyframes))
 				k.mTranslation *= scale;
 	}
@@ -144,9 +144,9 @@ public class SkeletalAnimation
 	/// <summary>
 	/// If the animation is looping or not. If an animation is looping, the animation will continue playing after completion
 	/// </summary>
-	public void SetIsLooping(bool isLooping) => mIsLooping = isLooping;
+	public void SetIsLooping(bool isLooping) => _isLooping = isLooping;
 
-	public bool IsLooping() => mIsLooping;
+	public bool IsLooping() => _isLooping;
 
 	/// <summary>
 	/// Get the (interpolated) joint transforms at time inTime
@@ -156,9 +156,9 @@ public class SkeletalAnimation
 		// Correct time when animation is looping
 		JPH.Assert(inTime >= 0.0f);
 		float duration = GetDuration();
-		float time = duration > 0.0f && mIsLooping ? inTime % duration : inTime;
+		float time = duration > 0.0f && _isLooping ? inTime % duration : inTime;
 
-		foreach (AnimatedJoint aj in mAnimatedJoints)
+		foreach (AnimatedJoint aj in _animatedJoints)
 		{
 			// Do binary search for keyframe
 			int high = (int)aj.mKeyframes.Count, low = -1;
@@ -205,15 +205,15 @@ public class SkeletalAnimation
 	/// Get joint samples
 	/// </summary>
 	// const AnimatedJointVector & GetAnimatedJoints() const { return mAnimatedJoints; }
-	public List<AnimatedJoint> GetAnimatedJoints() => mAnimatedJoints;
+	public List<AnimatedJoint> GetAnimatedJoints() => _animatedJoints;
 
 	/// <summary>
 	/// Saves the state of this animation in binary form to inStream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write((uint32)mAnimatedJoints.Count);
-		foreach (AnimatedJoint j in mAnimatedJoints)
+		stream.Write((uint32)_animatedJoints.Count);
+		foreach (AnimatedJoint j in _animatedJoints)
 		{
 			// Write Joint name and number of keyframes
 			stream.Write(j.mJointName);
@@ -227,7 +227,7 @@ public class SkeletalAnimation
 		}
 
 		// Save additional parameters
-		stream.Write(mIsLooping);
+		stream.Write(_isLooping);
 	}
 
 	// using AnimationResult = Result<Ref<SkeletalAnimation>>;
@@ -244,8 +244,8 @@ public class SkeletalAnimation
 		// Restore animated joints
 		uint32 len = 0;
 		stream.Read(ref len);
-		animation.mAnimatedJoints.Resize((int)len);
-		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(animation.mAnimatedJoints))
+		animation._animatedJoints.Resize((int)len);
+		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(animation._animatedJoints))
 		{
 			// Read joint name
 			stream.Read(ref j.mJointName);
@@ -263,7 +263,7 @@ public class SkeletalAnimation
 		}
 
 		// Read additional parameters
-		stream.Read(ref animation.mIsLooping);
+		stream.Read(ref animation._isLooping);
 		result.Set(animation);
 		return result;
 	}
@@ -271,12 +271,12 @@ public class SkeletalAnimation
 	/// <summary>
 	/// List of joints and keyframes
 	/// </summary>
-	[Serialize(0)]
-	private readonly List<AnimatedJoint> mAnimatedJoints = new();
+	[Serialize(0, "mAnimatedJoints")]
+	private readonly List<AnimatedJoint> _animatedJoints = new();
 
 	/// <summary>
 	/// If this animation loops back to start
 	/// </summary>
-	[Serialize(1)]
-	private bool mIsLooping = true;
+	[Serialize(1, "mIsLooping")]
+	private bool _isLooping = true;
 }

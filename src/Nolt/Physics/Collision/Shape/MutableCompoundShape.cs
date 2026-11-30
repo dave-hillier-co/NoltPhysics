@@ -74,7 +74,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		clone.mLocalBounds = mLocalBounds;
 		clone.mSubShapes = new List<SubShape>(mSubShapes);
 		clone.mInnerRadius = mInnerRadius;
-		clone.mSubShapeBounds = new List<Bounds>(mSubShapeBounds);
+		clone._subShapeBounds = new List<Bounds>(_subShapeBounds);
 
 		return clone;
 	}
@@ -457,11 +457,11 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		// Write bounds
 		uint boundsSize = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
-		stream.WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)boundsSize));
+		stream.WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_subShapeBounds)).Slice(0, (int)boundsSize));
 	}
 
 	/// <summary>See Shape::GetStats</summary>
-	public override Stats GetStats() => new Stats((nuint)(Unsafe.SizeOf<MutableCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mSubShapeBounds.Count * Unsafe.SizeOf<Bounds>()), 0);
+	public override Stats GetStats() => new Stats((nuint)(Unsafe.SizeOf<MutableCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + _subShapeBounds.Count * Unsafe.SizeOf<Bounds>()), 0);
 
 	// @{
 	// @name Mutating shapes. Note that this is not thread safe, so you need to ensure that any bodies that use this shape are locked at the time of modification using BodyLockWrite. After modification you need to call BodyInterface::NotifyShapeChanged to update the broadphase and collision caches.
@@ -619,7 +619,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			subShape.SetPositionCOM(subShape.GetPositionCOM() - centerOfMass);
 
 		// Update bounding boxes
-		foreach (ref Bounds bounds in CollectionsMarshal.AsSpan(mSubShapeBounds))
+		foreach (ref Bounds bounds in CollectionsMarshal.AsSpan(_subShapeBounds))
 		{
 			Vec4 xxxx = centerOfMass.SplatX();
 			Vec4 yyyy = centerOfMass.SplatY();
@@ -663,7 +663,7 @@ public sealed class MutableCompoundShape : CompoundShape
 
 		// Read bounds
 		uint boundsSize = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
-		stream.ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)boundsSize));
+		stream.ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_subShapeBounds)).Slice(0, (int)boundsSize));
 	}
 
 	// Visitor for GetIntersectingSubShapes
@@ -671,24 +671,24 @@ public sealed class MutableCompoundShape : CompoundShape
 	private ref struct GetIntersectingSubShapesVisitorMC<BoxType> : IMutableCompoundVisitor<UVec4>
 	{
 		// Members of GetIntersectingSubShapesVisitor
-		private readonly BoxType mBox;
-		private Span<uint> mSubShapeIndices;
-		private readonly int mMaxSubShapeIndices;
-		private int mNumResults = 0;
+		private readonly BoxType _box;
+		private Span<uint> _subShapeIndices;
+		private readonly int _maxSubShapeIndices;
+		private int _numResults = 0;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public GetIntersectingSubShapesVisitorMC(in BoxType box, Span<uint> subShapeIndices)
 		{
-			mBox = box;
-			mSubShapeIndices = subShapeIndices;
-			mMaxSubShapeIndices = subShapeIndices.Length;
+			_box = box;
+			_subShapeIndices = subShapeIndices;
+			_maxSubShapeIndices = subShapeIndices.Length;
 		}
 
 		// The implicit operator to the base CompoundShape.GetIntersectingSubShapesVisitor<BoxType> is omitted: nothing in the port converts this visitor to its base (it is only passed to WalkSubShapes as its own type)
 
 		/// <summary>Returns true when collision detection should abort because the buffer is full</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mNumResults >= mMaxSubShapeIndices;
+		public readonly bool ShouldAbort() => _numResults >= _maxSubShapeIndices;
 
 		/// <summary>Tests the box vs 4 bounding boxes, returns true for the ones that intersect</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -696,22 +696,22 @@ public sealed class MutableCompoundShape : CompoundShape
 		{
 			// Test which bounding boxes collide
 			if (typeof(BoxType) == typeof(AABox))
-				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
-			return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 		}
 
 		/// <summary>Records a hit</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
-			JPH.Assert(mNumResults < mMaxSubShapeIndices);
-			mSubShapeIndices[mNumResults] = subShapeIndex;
-			mNumResults++;
+			JPH.Assert(_numResults < _maxSubShapeIndices);
+			_subShapeIndices[_numResults] = subShapeIndex;
+			_numResults++;
 		}
 
 		/// <summary>Get the number of indices that were found</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults() => mNumResults;
+		public readonly int GetNumResults() => _numResults;
 
 		// Members of GetIntersectingSubShapesVisitorMC
 		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
@@ -734,8 +734,8 @@ public sealed class MutableCompoundShape : CompoundShape
 	{
 		// Check if we have enough space
 		uint newCapacity = ((uint)mSubShapes.Count + 3) >> 2;
-		if (mSubShapeBounds.Count < newCapacity)
-			mSubShapeBounds.Resize((int)newCapacity);
+		if (_subShapeBounds.Count < newCapacity)
+			_subShapeBounds.Resize((int)newCapacity);
 	}
 
 	/// <summary>Update mSubShapeBounds</summary>
@@ -777,7 +777,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			Mat44 boundsMaxT = boundsMax.Transposed();
 
 			// Store in our bounds array
-			ref Bounds bounds = ref CollectionsMarshal.AsSpan(mSubShapeBounds)[(int)(subShapeIdxStart >> 2)];
+			ref Bounds bounds = ref CollectionsMarshal.AsSpan(_subShapeBounds)[(int)(subShapeIdxStart >> 2)];
 			bounds.mMinX = boundsMinT.GetColumn4(0);
 			bounds.mMinY = boundsMinT.GetColumn4(1);
 			bounds.mMinZ = boundsMinT.GetColumn4(2);
@@ -795,7 +795,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		uint numBlocks = GetNumBlocks();
 		if (numBlocks > 0)
 		{
-			Span<Bounds> boundsSpan = CollectionsMarshal.AsSpan(mSubShapeBounds);
+			Span<Bounds> boundsSpan = CollectionsMarshal.AsSpan(_subShapeBounds);
 
 			// Initialize min/max for first block
 			ref readonly Bounds bounds = ref boundsSpan[0];
@@ -844,7 +844,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		for (uint block = 0, numBlocks = GetNumBlocks(); block < numBlocks; ++block)
 		{
 			// Test the bounding boxes
-			ref readonly Bounds bounds = ref CollectionsMarshal.AsSpan(mSubShapeBounds)[(int)block];
+			ref readonly Bounds bounds = ref CollectionsMarshal.AsSpan(_subShapeBounds)[(int)block];
 			TResult result = visitor.TestBlock(bounds.mMinX, bounds.mMinY, bounds.mMinZ, bounds.mMaxX, bounds.mMaxY, bounds.mMaxZ);
 
 			// Check if any of the bounding boxes collided
@@ -1227,5 +1227,5 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	/// <summary>Bounding boxes of all sub shapes in SOA format (in blocks of 4 boxes), MinX 0..3, MinY 0..3, MinZ 0..3, MaxX 0..3, MaxY 0..3, MaxZ 0..3, MinX 4..7, MinY 4..7, ...</summary>
-	private List<Bounds> mSubShapeBounds = new();
+	private List<Bounds> _subShapeBounds = new();
 }

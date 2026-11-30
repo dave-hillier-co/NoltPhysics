@@ -20,7 +20,7 @@ public class ConvexHullBuilder2D : IDisposable
 	/// </summary>
 	public ConvexHullBuilder2D(List<Vec3> positions)
 	{
-		mPositions = positions;
+		_positions = positions;
 	}
 
 	/// <summary>
@@ -65,7 +65,7 @@ public class ConvexHullBuilder2D : IDisposable
 		// Determine a suitable tolerance for detecting that points are colinear
 		// Formula as per: Implementing Quickhull - Dirk Gregorius.
 		Vec3 vmax = Vec3.sZero();
-		foreach (Vec3 v in mPositions)
+		foreach (Vec3 v in _positions)
 			vmax = Vec3.sMax(vmax, v.Abs());
 		float colinearToleranceSq = Square(2.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY()));
 
@@ -73,7 +73,7 @@ public class ConvexHullBuilder2D : IDisposable
 		float toleranceSq = (colinearToleranceSq < Square(tolerance) ? Square(tolerance) : colinearToleranceSq);
 
 		// Start with the initial indices in counter clockwise order
-		float z = (mPositions[idx2] - mPositions[idx1]).Cross(mPositions[idx3] - mPositions[idx1]).GetZ();
+		float z = (_positions[idx2] - _positions[idx1]).Cross(_positions[idx3] - _positions[idx1]).GetZ();
 		if (z < 0.0f)
 			(idx1, idx2) = (idx2, idx1);
 
@@ -87,14 +87,14 @@ public class ConvexHullBuilder2D : IDisposable
 		e2.mPrevEdge = e1;
 		e3.mNextEdge = e1;
 		e3.mPrevEdge = e2;
-		mFirstEdge = e1;
-		mNumEdges = 3;
+		_firstEdge = e1;
+		_numEdges = 3;
 
 		// Build the initial conflict lists
 		List<Edge> edges = [e1, e2, e3];
 		foreach (Edge edge in edges)
-			edge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(mPositions));
-		for (int idx = 0; idx < (int)mPositions.Count; ++idx)
+			edge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(_positions));
+		for (int idx = 0; idx < (int)_positions.Count; ++idx)
 			if (idx != idx1 && idx != idx2 && idx != idx3)
 				AssignPointToEdge(idx, edges);
 
@@ -106,7 +106,7 @@ public class ConvexHullBuilder2D : IDisposable
 		for (;;)
 		{
 			// Check if we've reached the max amount of vertices that are allowed
-			if (mNumEdges >= maxVertices)
+			if (_numEdges >= maxVertices)
 			{
 				result = EResult.MaxVerticesReached;
 				break;
@@ -115,7 +115,7 @@ public class ConvexHullBuilder2D : IDisposable
 			// Find the edge with the furthest point on it
 			Edge? edgeWithFurthestPoint = null;
 			float furthestDistSq = 0.0f;
-			Edge? edge = mFirstEdge;
+			Edge? edge = _firstEdge;
 			do
 			{
 				if (edge.mFurthestPointDistanceSq > furthestDistSq)
@@ -124,7 +124,7 @@ public class ConvexHullBuilder2D : IDisposable
 					edgeWithFurthestPoint = edge;
 				}
 				edge = edge.mNextEdge;
-			} while (edge != mFirstEdge);
+			} while (edge != _firstEdge);
 
 			// If there is none closer than our tolerance value, we're done
 			if (edgeWithFurthestPoint == null || furthestDistSq < toleranceSq)
@@ -133,7 +133,7 @@ public class ConvexHullBuilder2D : IDisposable
 			// Take the furthest point
 			int furthestPointIdx = edgeWithFurthestPoint.mConflictList[^1];
 			edgeWithFurthestPoint.mConflictList.RemoveAt(edgeWithFurthestPoint.mConflictList.Count - 1);
-			Vec3 furthestPoint = mPositions[furthestPointIdx];
+			Vec3 furthestPoint = _positions[furthestPointIdx];
 
 			// Find the horizon of edges that need to be removed
 			Edge firstEdge = edgeWithFurthestPoint;
@@ -163,13 +163,13 @@ public class ConvexHullBuilder2D : IDisposable
 			e2.mNextEdge = lastEdge.mNextEdge;
 			e1.mPrevEdge.mNextEdge = e1;
 			e2.mNextEdge.mPrevEdge = e2;
-			mFirstEdge = e1; // We could delete mFirstEdge so just update it to the newly created edge
-			mNumEdges += 2;
+			_firstEdge = e1; // We could delete mFirstEdge so just update it to the newly created edge
+			_numEdges += 2;
 
 			// Calculate normals
 			List<Edge> newEdges = [e1, e2];
 			foreach (Edge newEdge in newEdges)
-				newEdge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(mPositions));
+				newEdge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(_positions));
 
 			// Delete the old edges
 			for (;;)
@@ -181,7 +181,7 @@ public class ConvexHullBuilder2D : IDisposable
 					AssignPointToEdge(idx, newEdges);
 
 				// Delete the old edge
-				--mNumEdges;
+				--_numEdges;
 
 				if (firstEdge == lastEdge)
 					break;
@@ -194,14 +194,14 @@ public class ConvexHullBuilder2D : IDisposable
 		}
 
 		// Convert the edge list to a list of indices
-		outEdges.EnsureCapacity(mNumEdges);
+		outEdges.EnsureCapacity(_numEdges);
 		{
-			Edge edge = mFirstEdge;
+			Edge edge = _firstEdge;
 			do
 			{
 				outEdges.Add(edge.mStartIdx);
 				edge = edge.mNextEdge;
-			} while (edge != mFirstEdge);
+			} while (edge != _firstEdge);
 		}
 
 		return result;
@@ -209,18 +209,18 @@ public class ConvexHullBuilder2D : IDisposable
 
 	private void FreeEdges()
 	{
-		if (mFirstEdge == null)
+		if (_firstEdge == null)
 			return;
 
-		Edge? edge = mFirstEdge;
+		Edge? edge = _firstEdge;
 		do
 		{
 			Edge next = edge.mNextEdge;
 			edge = next;
-		} while (edge != mFirstEdge);
+		} while (edge != _firstEdge);
 
-		mFirstEdge = null;
-		mNumEdges = 0;
+		_firstEdge = null;
+		_numEdges = 0;
 	}
 
 	/// <summary>
@@ -230,7 +230,7 @@ public class ConvexHullBuilder2D : IDisposable
 	/// </summary>
 	private void AssignPointToEdge(int positionIdx, List<Edge> edges)
 	{
-		Vec3 point = mPositions[positionIdx];
+		Vec3 point = _positions[positionIdx];
 
 		Edge? bestEdge = null;
 		float bestDistSq = 0.0f;
@@ -274,15 +274,15 @@ public class ConvexHullBuilder2D : IDisposable
 	/// </summary>
 	private void ValidateEdges()
 	{
-		if (mFirstEdge == null)
+		if (_firstEdge == null)
 		{
-			JPH.Assert(mNumEdges == 0);
+			JPH.Assert(_numEdges == 0);
 			return;
 		}
 
 		int count = 0;
 
-		Edge? edge = mFirstEdge;
+		Edge? edge = _firstEdge;
 		do
 		{
 			// Validate connectivity
@@ -291,10 +291,10 @@ public class ConvexHullBuilder2D : IDisposable
 
 			++count;
 			edge = edge.mNextEdge;
-		} while (edge != mFirstEdge);
+		} while (edge != _firstEdge);
 
 		// Validate that count matches
-		JPH.Assert(count == mNumEdges);
+		JPH.Assert(count == _numEdges);
 	}
 #endif // JPH_ENABLE_ASSERTS
 
@@ -377,15 +377,15 @@ public class ConvexHullBuilder2D : IDisposable
 	/// <summary>
 	/// List of positions (some of them are part of the hull)
 	/// </summary>
-	private readonly List<Vec3> mPositions;
+	private readonly List<Vec3> _positions;
 
 	/// <summary>
 	/// First edge of the hull
 	/// </summary>
-	private Edge? mFirstEdge = null;
+	private Edge? _firstEdge = null;
 
 	/// <summary>
 	/// Number of edges in hull
 	/// </summary>
-	private int mNumEdges = 0;
+	private int _numEdges = 0;
 }

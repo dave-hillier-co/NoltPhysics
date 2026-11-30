@@ -90,7 +90,7 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		base(body1, body2, settings)
 	{
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
-		mInvInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXY(settings.mAxisX1, settings.mAxisY1, settings.mAxisX2, settings.mAxisY2);
+		_invInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXY(settings.mAxisX1, settings.mAxisY1, settings.mAxisX2, settings.mAxisY2);
 
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
@@ -115,25 +115,25 @@ public sealed class FixedConstraint : TwoBodyConstraint
 				}
 
 				// Store local positions
-				mLocalSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * anchor);
-				mLocalSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * anchor);
+				_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * anchor);
+				_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * anchor);
 			}
 			else
 			{
 				// Store local positions
-				mLocalSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
-				mLocalSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPoint2);
+				_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
+				_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPoint2);
 			}
 
 			// Constraints were specified in world space, so we should have replaced c1 with q10^-1 c1 and c2 with q20^-1 c2
 			// => r0^-1 = (q20^-1 c2) (q10^-1 c1)^1 = q20^-1 (c2 c1^-1) q10
-			mInvInitialOrientation = body2.GetRotation().Conjugated() * mInvInitialOrientation * body1.GetRotation();
+			_invInitialOrientation = body2.GetRotation().Conjugated() * _invInitialOrientation * body1.GetRotation();
 		}
 		else
 		{
 			// Store local positions
-			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
-			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
+			_localSpacePosition1 = (Vec3)settings.mPoint1;
+			_localSpacePosition2 = (Vec3)settings.mPoint2;
 		}
 	}
 
@@ -143,9 +143,9 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
-			mLocalSpacePosition1 -= deltaCOM;
+			_localSpacePosition1 -= deltaCOM;
 		else if (mBody2.GetID() == bodyID)
-			mLocalSpacePosition2 -= deltaCOM;
+			_localSpacePosition2 -= deltaCOM;
 	}
 
 	public override void SetupVelocityConstraint(float deltaTime)
@@ -153,30 +153,30 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		// Calculate constraint values that don't change when the bodies don't change position
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
-		mRotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mBody2, rotation2);
-		mPointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mLocalSpacePosition1, mBody2, rotation2, mLocalSpacePosition2);
+		_rotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mBody2, rotation2);
+		_pointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, _localSpacePosition1, mBody2, rotation2, _localSpacePosition2);
 	}
 
 	public override void ResetWarmStart()
 	{
-		mRotationConstraintPart.Deactivate();
-		mPointConstraintPart.Deactivate();
+		_rotationConstraintPart.Deactivate();
+		_pointConstraintPart.Deactivate();
 	}
 
 	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		// Warm starting: Apply previous frame impulse
-		mRotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
-		mPointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		_rotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		_pointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 	}
 
 	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		// Solve rotation constraint
-		bool rot = mRotationConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
+		bool rot = _rotationConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 
 		// Solve position constraint
-		bool pos = mPointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
+		bool pos = _pointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 
 		return rot || pos;
 	}
@@ -184,12 +184,12 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Solve rotation constraint
-		mRotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
-		bool rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, mInvInitialOrientation, baumgarte);
+		_rotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
+		bool rot = _rotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, _invInitialOrientation, baumgarte);
 
 		// Solve position constraint
-		mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mLocalSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
-		bool pos = mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
+		_pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
+		bool pos = _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		return rot || pos;
 	}
@@ -200,8 +200,8 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		RMat44 com1 = mBody1.GetCenterOfMassTransform();
 		RMat44 com2 = mBody2.GetCenterOfMassTransform();
 
-		RVec3 anchor1 = com1 * mLocalSpacePosition1;
-		RVec3 anchor2 = com2 * mLocalSpacePosition2;
+		RVec3 anchor1 = com1 * _localSpacePosition1;
+		RVec3 anchor2 = com2 * _localSpacePosition2;
 
 		// Draw constraint
 		renderer.DrawLine(com1.GetTranslation(), anchor1, Color.sGreen);
@@ -213,16 +213,16 @@ public sealed class FixedConstraint : TwoBodyConstraint
 	{
 		base.SaveState(stream);
 
-		mRotationConstraintPart.SaveState(stream);
-		mPointConstraintPart.SaveState(stream);
+		_rotationConstraintPart.SaveState(stream);
+		_pointConstraintPart.SaveState(stream);
 	}
 
 	public override void RestoreState(StateRecorder stream)
 	{
 		base.RestoreState(stream);
 
-		mRotationConstraintPart.RestoreState(stream);
-		mPointConstraintPart.RestoreState(stream);
+		_rotationConstraintPart.RestoreState(stream);
+		_pointConstraintPart.RestoreState(stream);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -230,37 +230,37 @@ public sealed class FixedConstraint : TwoBodyConstraint
 		FixedConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
-		settings.mPoint1 = (RVec3)mLocalSpacePosition1;
+		settings.mPoint1 = (RVec3)_localSpacePosition1;
 		settings.mAxisX1 = Vec3.sAxisX();
 		settings.mAxisY1 = Vec3.sAxisY();
-		settings.mPoint2 = (RVec3)mLocalSpacePosition2;
-		settings.mAxisX2 = mInvInitialOrientation.RotateAxisX();
-		settings.mAxisY2 = mInvInitialOrientation.RotateAxisY();
+		settings.mPoint2 = (RVec3)_localSpacePosition2;
+		settings.mAxisX2 = _invInitialOrientation.RotateAxisX();
+		settings.mAxisY2 = _invInitialOrientation.RotateAxisY();
 		return settings;
 	}
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(mLocalSpacePosition1);
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(mInvInitialOrientation, mLocalSpacePosition2);
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(_localSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sRotationTranslation(_invInitialOrientation, _localSpacePosition2);
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
-	public Vec3 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaRotation() => _rotationConstraintPart.GetTotalLambda();
 
 	// CONFIGURATION PROPERTIES FOLLOW
 
 	// Local space constraint positions
-	private Vec3 mLocalSpacePosition1;
-	private Vec3 mLocalSpacePosition2;
+	private Vec3 _localSpacePosition1;
+	private Vec3 _localSpacePosition2;
 
 	// Inverse of initial rotation from body 1 to body 2 in body 1 space
-	private Quat mInvInitialOrientation;
+	private Quat _invInitialOrientation;
 
 	// RUN TIME PROPERTIES FOLLOW
 
 	// The constraint parts
-	private RotationEulerConstraintPart mRotationConstraintPart;
-	private PointConstraintPart mPointConstraintPart;
+	private RotationEulerConstraintPart _rotationConstraintPart;
+	private PointConstraintPart _pointConstraintPart;
 }

@@ -45,7 +45,7 @@ public struct DualAxisConstraintPart
 	// Default member initialisers: mTotalLambda { Vec2::sZero() }
 	public DualAxisConstraintPart()
 	{
-		mTotalLambda = Vector_2.sZero();
+		_totalLambda = Vector_2.sZero();
 	}
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
@@ -67,13 +67,13 @@ public struct DualAxisConstraintPart
 			{
 				MotionProperties mp1 = body1.GetMotionProperties();
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * impulse);
-				mp1.SubAngularVelocityStep(mInvI1_R1PlusUxN1 * lambda[0] + mInvI1_R1PlusUxN2 * lambda[1]);
+				mp1.SubAngularVelocityStep(_invI1_R1PlusUxN1 * lambda[0] + _invI1_R1PlusUxN2 * lambda[1]);
 			}
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionProperties();
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * impulse);
-				mp2.AddAngularVelocityStep(mInvI2_R2xN1 * lambda[0] + mInvI2_R2xN2 * lambda[1]);
+				mp2.AddAngularVelocityStep(_invI2_R2xN1 * lambda[0] + _invI2_R2xN2 * lambda[1]);
 			}
 			return true;
 		}
@@ -90,9 +90,9 @@ public struct DualAxisConstraintPart
 		// lambda = -K^-1 (J v + b)
 		Vec3 deltaLin = body1.GetLinearVelocity() - body2.GetLinearVelocity();
 		Vector_2 jv = new();
-		jv[0] = n1.Dot(deltaLin) + mR1PlusUxN1.Dot(body1.GetAngularVelocity()) - mR2xN1.Dot(body2.GetAngularVelocity());
-		jv[1] = n2.Dot(deltaLin) + mR1PlusUxN2.Dot(body1.GetAngularVelocity()) - mR2xN2.Dot(body2.GetAngularVelocity());
-		lambda = mEffectiveMass * jv;
+		jv[0] = n1.Dot(deltaLin) + _r1PlusUxN1.Dot(body1.GetAngularVelocity()) - _r2xN1.Dot(body2.GetAngularVelocity());
+		jv[1] = n2.Dot(deltaLin) + _r1PlusUxN2.Dot(body1.GetAngularVelocity()) - _r2xN2.Dot(body2.GetAngularVelocity());
+		lambda = _effectiveMass * jv;
 	}
 
 	/// Calculate properties used during the functions below
@@ -104,10 +104,10 @@ public struct DualAxisConstraintPart
 		JPH.Assert(n2.IsNormalized(1.0e-5f));
 
 		// Calculate properties used during constraint solving
-		mR1PlusUxN1 = r1PlusU.Cross(n1);
-		mR1PlusUxN2 = r1PlusU.Cross(n2);
-		mR2xN1 = r2.Cross(n1);
-		mR2xN2 = r2.Cross(n2);
+		_r1PlusUxN1 = r1PlusU.Cross(n1);
+		_r1PlusUxN2 = r1PlusU.Cross(n2);
+		_r2xN1 = r2.Cross(n1);
+		_r2xN2 = r2.Cross(n2);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1, eq 59
 		Matrix_2_2 invEffectiveMass = new();
@@ -115,21 +115,21 @@ public struct DualAxisConstraintPart
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
 			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
-			mInvI1_R1PlusUxN1 = invI1.Multiply3x3(mR1PlusUxN1);
-			mInvI1_R1PlusUxN2 = invI1.Multiply3x3(mR1PlusUxN2);
+			_invI1_R1PlusUxN1 = invI1.Multiply3x3(_r1PlusUxN1);
+			_invI1_R1PlusUxN2 = invI1.Multiply3x3(_r1PlusUxN2);
 
-			invEffectiveMass[0, 0] = mp1.GetInverseMass() + mR1PlusUxN1.Dot(mInvI1_R1PlusUxN1);
-			invEffectiveMass[0, 1] = mR1PlusUxN1.Dot(mInvI1_R1PlusUxN2);
-			invEffectiveMass[1, 0] = mR1PlusUxN2.Dot(mInvI1_R1PlusUxN1);
-			invEffectiveMass[1, 1] = mp1.GetInverseMass() + mR1PlusUxN2.Dot(mInvI1_R1PlusUxN2);
+			invEffectiveMass[0, 0] = mp1.GetInverseMass() + _r1PlusUxN1.Dot(_invI1_R1PlusUxN1);
+			invEffectiveMass[0, 1] = _r1PlusUxN1.Dot(_invI1_R1PlusUxN2);
+			invEffectiveMass[1, 0] = _r1PlusUxN2.Dot(_invI1_R1PlusUxN1);
+			invEffectiveMass[1, 1] = mp1.GetInverseMass() + _r1PlusUxN2.Dot(_invI1_R1PlusUxN2);
 		}
 		else
 		{
 #if DEBUG
-			mInvI1_R1PlusUxN1 = Vec3.sNaN();
+			_invI1_R1PlusUxN1 = Vec3.sNaN();
 #endif
 #if DEBUG
-			mInvI1_R1PlusUxN2 = Vec3.sNaN();
+			_invI1_R1PlusUxN2 = Vec3.sNaN();
 #endif
 
 			invEffectiveMass = Matrix_2_2.sZero();
@@ -139,25 +139,25 @@ public struct DualAxisConstraintPart
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
 			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
-			mInvI2_R2xN1 = invI2.Multiply3x3(mR2xN1);
-			mInvI2_R2xN2 = invI2.Multiply3x3(mR2xN2);
+			_invI2_R2xN1 = invI2.Multiply3x3(_r2xN1);
+			_invI2_R2xN2 = invI2.Multiply3x3(_r2xN2);
 
-			invEffectiveMass[0, 0] += mp2.GetInverseMass() + mR2xN1.Dot(mInvI2_R2xN1);
-			invEffectiveMass[0, 1] += mR2xN1.Dot(mInvI2_R2xN2);
-			invEffectiveMass[1, 0] += mR2xN2.Dot(mInvI2_R2xN1);
-			invEffectiveMass[1, 1] += mp2.GetInverseMass() + mR2xN2.Dot(mInvI2_R2xN2);
+			invEffectiveMass[0, 0] += mp2.GetInverseMass() + _r2xN1.Dot(_invI2_R2xN1);
+			invEffectiveMass[0, 1] += _r2xN1.Dot(_invI2_R2xN2);
+			invEffectiveMass[1, 0] += _r2xN2.Dot(_invI2_R2xN1);
+			invEffectiveMass[1, 1] += mp2.GetInverseMass() + _r2xN2.Dot(_invI2_R2xN2);
 		}
 		else
 		{
 #if DEBUG
-			mInvI2_R2xN1 = Vec3.sNaN();
+			_invI2_R2xN1 = Vec3.sNaN();
 #endif
 #if DEBUG
-			mInvI2_R2xN2 = Vec3.sNaN();
+			_invI2_R2xN2 = Vec3.sNaN();
 #endif
 		}
 
-		if (!mEffectiveMass.SetInversed(invEffectiveMass))
+		if (!_effectiveMass.SetInversed(invEffectiveMass))
 			Deactivate();
 	}
 
@@ -165,21 +165,21 @@ public struct DualAxisConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Deactivate()
 	{
-		mEffectiveMass.SetZero();
-		mTotalLambda.SetZero();
+		_effectiveMass.SetZero();
+		_totalLambda.SetZero();
 	}
 
 	/// Check if constraint is active
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => !mEffectiveMass.IsZero();
+	public readonly bool IsActive() => !_effectiveMass.IsZero();
 
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// All input vectors are in world space
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body body1, Body body2, Vec3Arg n1, Vec3Arg n2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, n1, n2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, n1, n2, _totalLambda);
 	}
 
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
@@ -191,7 +191,7 @@ public struct DualAxisConstraintPart
 		CalculateLagrangeMultiplier(body1, body2, n1, n2, out lambda);
 
 		// Store accumulated lambda
-		mTotalLambda += lambda;
+		_totalLambda += lambda;
 
 		return ApplyVelocityStep(body1, body2, n1, n2, lambda);
 	}
@@ -211,7 +211,7 @@ public struct DualAxisConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vector_2 lambda = -baumgarte * (mEffectiveMass * c);
+			Vector_2 lambda = -baumgarte * (_effectiveMass * c);
 
 			// Directly integrate velocity change for one time step
 			//
@@ -232,12 +232,12 @@ public struct DualAxisConstraintPart
 			if (body1.IsDynamic())
 			{
 				body1.SubPositionStep(body1.GetMotionProperties().GetInverseMass() * impulse);
-				body1.SubRotationStepInlined(mInvI1_R1PlusUxN1 * lambda[0] + mInvI1_R1PlusUxN2 * lambda[1]);
+				body1.SubRotationStepInlined(_invI1_R1PlusUxN1 * lambda[0] + _invI1_R1PlusUxN2 * lambda[1]);
 			}
 			if (body2.IsDynamic())
 			{
 				body2.AddPositionStep(body2.GetMotionProperties().GetInverseMass() * impulse);
-				body2.AddRotationStepInlined(mInvI2_R2xN1 * lambda[0] + mInvI2_R2xN2 * lambda[1]);
+				body2.AddRotationStepInlined(_invI2_R2xN1 * lambda[0] + _invI2_R2xN2 * lambda[1]);
 			}
 			return true;
 		}
@@ -247,26 +247,26 @@ public struct DualAxisConstraintPart
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetTotalLambda(in Vector_2 lambda) => mTotalLambda = lambda;
+	public void SetTotalLambda(in Vector_2 lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vector_2 GetTotalLambda() => mTotalLambda;
+	public readonly Vector_2 GetTotalLambda() => _totalLambda;
 
 	/// Save state of this constraint part
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// Restore state of this constraint part
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Vec3 mR1PlusUxN1;
-	private Vec3 mR1PlusUxN2;
-	private Vec3 mR2xN1;
-	private Vec3 mR2xN2;
-	private Vec3 mInvI1_R1PlusUxN1;
-	private Vec3 mInvI1_R1PlusUxN2;
-	private Vec3 mInvI2_R2xN1;
-	private Vec3 mInvI2_R2xN2;
-	private Matrix_2_2 mEffectiveMass;
-	private Vector_2 mTotalLambda;
+	private Vec3 _r1PlusUxN1;
+	private Vec3 _r1PlusUxN2;
+	private Vec3 _r2xN1;
+	private Vec3 _r2xN2;
+	private Vec3 _invI1_R1PlusUxN1;
+	private Vec3 _invI1_R1PlusUxN2;
+	private Vec3 _invI2_R2xN1;
+	private Vec3 _invI2_R2xN2;
+	private Matrix_2_2 _effectiveMass;
+	private Vector_2 _totalLambda;
 }

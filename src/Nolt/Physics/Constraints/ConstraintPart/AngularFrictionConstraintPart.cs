@@ -9,32 +9,32 @@ namespace Nolt;
 public struct AngularFrictionConstraintPart1
 {
 	// Members of ContactConstraintPart1
-	internal float mEffectiveMass;
-	internal float mTotalLambda;
+	internal float _effectiveMass;
+	internal float _totalLambda;
 
 	/// Deactivate this constraint
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
+	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	// Members of AngularFrictionConstraintPart1
 	// Note: Constructor will not be called
 	// Members of AngularFrictionConstraintPart1<EMotionType::Dynamic>
-	internal Float3 mInvI1_Axis;
+	internal Float3 _invI1_Axis;
 
 	/// Conversion to the base type ContactConstraintPart1 from the repeated fields
-	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 value) => new ContactConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda };
+	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 value) => new ContactConstraintPart1 { _effectiveMass = value._effectiveMass, _totalLambda = value._totalLambda };
 }
 
 // template <EMotionType Type2>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation
@@ -42,7 +42,7 @@ public struct AngularFrictionConstraintPart2
 {
 	// Note: Constructor will not be called
 	// Members of AngularFrictionConstraintPart2<EMotionType::Dynamic>
-	internal Float3 mInvI2_Axis;
+	internal Float3 _invI2_Axis;
 }
 
 /// This is a copy of AngleConstraintPart, specialized to handle contact constraints. See the documentation of AngleConstraintPart for more documentation behind the math.
@@ -50,38 +50,38 @@ public struct AngularFrictionConstraintPart2
 public struct AngularFrictionConstraintPart
 {
 	// Members of AngularFrictionConstraintPart1 (including ContactConstraintPart1)
-	internal float mEffectiveMass;
-	internal float mTotalLambda;
-	internal Float3 mInvI1_Axis;
+	internal float _effectiveMass;
+	internal float _totalLambda;
+	internal Float3 _invI1_Axis;
 
 	/// Deactivate this constraint
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// Check if constraint is active
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
+	public void SetTotalLambda(float lambda) => _totalLambda = lambda;
 
 	/// Return lagrange multiplier
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	// Members of AngularFrictionConstraintPart2
 	// Note: Constructor will not be called
-	internal Float3 mInvI2_Axis;
+	internal Float3 _invI2_Axis;
 
 	/// Conversion to the base type AngularFrictionConstraintPart1 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda, mInvI1_Axis = value.mInvI1_Axis };
+	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart1 { _effectiveMass = value._effectiveMass, _totalLambda = value._totalLambda, _invI1_Axis = value._invI1_Axis };
 
 	/// Conversion to the base type AngularFrictionConstraintPart2 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart2 { mInvI2_Axis = value.mInvI2_Axis };
+	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart2 { _invI2_Axis = value._invI2_Axis };
 
 	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
-	private float mBias;
+	private float _bias;
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -91,9 +91,9 @@ public struct AngularFrictionConstraintPart
 		if (lambda != 0.0f)
 		{
 			if (Type1 == EMotionType.Dynamic)
-				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(mInvI1_Axis);
+				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(_invI1_Axis);
 			if (Type2 == EMotionType.Dynamic)
-				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(mInvI2_Axis);
+				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(_invI2_Axis);
 			return true;
 		}
 
@@ -106,18 +106,18 @@ public struct AngularFrictionConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
 		// Store bias
-		mBias = bias;
+		_bias = bias;
 
 		Vec3 invi1Axis = default, invi2Axis = default;
 		if (Type1 == EMotionType.Dynamic)
 		{
 			invi1Axis = invI1.Multiply3x3(worldSpaceAxis);
-			invi1Axis.StoreFloat3(out mInvI1_Axis);
+			invi1Axis.StoreFloat3(out _invI1_Axis);
 		}
 		if (Type2 == EMotionType.Dynamic)
 		{
 			invi2Axis = invI2.Multiply3x3(worldSpaceAxis);
-			invi2Axis.StoreFloat3(out mInvI2_Axis);
+			invi2Axis.StoreFloat3(out _invI2_Axis);
 		}
 
 		float invEffectiveMass = 0.0f;
@@ -133,14 +133,14 @@ public struct AngularFrictionConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / invEffectiveMass;
+			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// See: AngleConstraintPart::WarmStart
 	public bool WarmStart(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float warmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, mTotalLambda, Type1, Type2);
+		_totalLambda *= warmStartImpulseRatio;
+		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, _totalLambda, Type1, Type2);
 	}
 
 	/// See: AngleConstraintPart::SolveVelocityConstraint
@@ -159,10 +159,10 @@ public struct AngularFrictionConstraintPart
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
 
-		float lambda = mEffectiveMass * (jv - mBias);
-		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = newLambda; // Store accumulated impulse
+		float lambda = _effectiveMass * (jv - _bias);
+		float newLambda = Clamp(_totalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - _totalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		_totalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, lambda, Type1, Type2);
 	}

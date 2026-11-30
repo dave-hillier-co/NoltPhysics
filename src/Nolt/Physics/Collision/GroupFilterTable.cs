@@ -45,7 +45,7 @@ public sealed class GroupFilterTable : GroupFilter
 		if (subGroup1 > subGroup2)
 			(subGroup1, subGroup2) = (subGroup2, subGroup1);
 
-		JPH.Assert(subGroup2 < mNumSubGroups);
+		JPH.Assert(subGroup2 < _numSubGroups);
 
 		// Calculate at which bit the entry for this pair resides
 		// We use the fact that a row always starts at inSubGroup2 * (inSubGroup2 - 1) / 2
@@ -62,11 +62,11 @@ public sealed class GroupFilterTable : GroupFilter
 
 	public GroupFilterTable(uint numSubGroups)
 	{
-		mNumSubGroups = numSubGroups;
+		_numSubGroups = numSubGroups;
 
 		// By default everything collides
 		int tableSize = (int)(((numSubGroups * (numSubGroups - 1)) / 2 + 7) / 8);
-		mTable.Resize(tableSize, (uint8)0xff);
+		_table.Resize(tableSize, (uint8)0xff);
 	}
 
 	/// <summary>
@@ -74,8 +74,8 @@ public sealed class GroupFilterTable : GroupFilter
 	/// </summary>
 	public GroupFilterTable(GroupFilterTable rhs)
 	{
-		mNumSubGroups = rhs.mNumSubGroups;
-		mTable = new List<uint8>(rhs.mTable);
+		_numSubGroups = rhs._numSubGroups;
+		_table = new List<uint8>(rhs._table);
 	}
 
 	/// <summary>
@@ -84,7 +84,7 @@ public sealed class GroupFilterTable : GroupFilter
 	public void DisableCollision(uint32 subGroup1, uint32 subGroup2)
 	{
 		int bit = GetBit(subGroup1, subGroup2);
-		mTable[bit >> 3] &= (uint8)(0xff ^ (1 << (bit & 0b111)));
+		_table[bit >> 3] &= (uint8)(0xff ^ (1 << (bit & 0b111)));
 	}
 
 	/// <summary>
@@ -93,7 +93,7 @@ public sealed class GroupFilterTable : GroupFilter
 	public void EnableCollision(uint32 subGroup1, uint32 subGroup2)
 	{
 		int bit = GetBit(subGroup1, subGroup2);
-		mTable[bit >> 3] |= (uint8)(1 << (bit & 0b111));
+		_table[bit >> 3] |= (uint8)(1 << (bit & 0b111));
 	}
 
 	/// <summary>
@@ -103,7 +103,7 @@ public sealed class GroupFilterTable : GroupFilter
 	{
 		// Test if the bit is set for this group pair
 		int bit = GetBit(subGroup1, subGroup2);
-		return (mTable[bit >> 3] & (1 << (bit & 0b111))) != 0;
+		return (_table[bit >> 3] & (1 << (bit & 0b111))) != 0;
 	}
 
 	/// <summary>
@@ -136,8 +136,8 @@ public sealed class GroupFilterTable : GroupFilter
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mNumSubGroups);
-		stream.Write(mTable);
+		stream.Write(_numSubGroups);
+		stream.Write(_table);
 	}
 
 	// See: GroupFilter::RestoreBinaryState
@@ -145,19 +145,19 @@ public sealed class GroupFilterTable : GroupFilter
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mNumSubGroups);
-		stream.Read(ref mTable);
+		stream.Read(ref _numSubGroups);
+		stream.Read(ref _table);
 	}
 
 	/// <summary>
 	/// The number of subgroups that this group filter supports
 	/// </summary>
-	[Serialize(0)]
-	private uint mNumSubGroups;
+	[Serialize(0, "mNumSubGroups")]
+	private uint _numSubGroups;
 
 	/// <summary>
 	/// The table of bits that indicates which pairs collide
 	/// </summary>
-	[Serialize(1)]
-	private List<uint8> mTable = new();
+	[Serialize(1, "mTable")]
+	private List<uint8> _table = new();
 }

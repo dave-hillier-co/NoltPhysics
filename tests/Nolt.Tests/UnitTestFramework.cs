@@ -89,7 +89,7 @@ public struct ExpectAssert : IDisposable
 	private static int sCount = 0;
 
 	// Previous assert function
-	private readonly AssertFailedFunction mPrevAssertFailed;
+	private readonly AssertFailedFunction _prevAssertFailed;
 
 	/// <summary>Expect inCount asserts</summary>
 	public ExpectAssert(int count)
@@ -97,7 +97,7 @@ public struct ExpectAssert : IDisposable
 		CHECK(Volatile.Read(ref sCount) == 0);
 		Volatile.Write(ref sCount, count);
 
-		mPrevAssertFailed = AssertFailed;
+		_prevAssertFailed = AssertFailed;
 		AssertFailed = (string expression, string? message, string file, uint line) =>
 		{
 			Interlocked.Decrement(ref sCount);
@@ -108,7 +108,7 @@ public struct ExpectAssert : IDisposable
 	/// <summary>Verifies that the expected number of asserts were triggered</summary>
 	public readonly void Dispose()
 	{
-		AssertFailed = mPrevAssertFailed;
+		AssertFailed = _prevAssertFailed;
 		int count = Volatile.Read(ref sCount);
 		Volatile.Write(ref sCount, 0);
 		CHECK(count == 0);

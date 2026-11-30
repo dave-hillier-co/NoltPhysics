@@ -53,17 +53,17 @@ public sealed class EmptyShape : Shape
 	// Constructor
 	public EmptyShape(Vec3Arg centerOfMass) : base(EShapeType.Empty, EShapeSubType.Empty)
 	{
-		mCenterOfMass = centerOfMass;
+		_centerOfMass = centerOfMass;
 	}
 
 	public EmptyShape(EmptyShapeSettings settings, ref Result<Shape> result) : base(EShapeType.Empty, EShapeSubType.Empty, settings, out result)
 	{
-		mCenterOfMass = settings.mCenterOfMass;
+		_centerOfMass = settings.mCenterOfMass;
 		result.Set(this);
 	}
 
 	// See: Shape
-	public override Vec3 GetCenterOfMass() => mCenterOfMass;
+	public override Vec3 GetCenterOfMass() => _centerOfMass;
 
 	public override AABox GetLocalBounds() => new AABox(Vec3.sZero(), Vec3.sZero());
 
@@ -151,5 +151,5 @@ public sealed class EmptyShape : Shape
 		}
 	}
 
-	private Vec3 mCenterOfMass = Vec3.sZero();
+	private Vec3 _centerOfMass = Vec3.sZero();
 }

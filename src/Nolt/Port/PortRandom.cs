@@ -23,8 +23,8 @@ public class Mt19937 : IRandomEngine
 	/// <summary>Default seed of std::mt19937</summary>
 	public const uint32 default_seed = 5489u;
 
-	private readonly uint32[] mState = new uint32[N];
-	private int mIndex;
+	private readonly uint32[] _state = new uint32[N];
+	private int _index;
 
 	public Mt19937() : this(default_seed)
 	{
@@ -37,8 +37,8 @@ public class Mt19937 : IRandomEngine
 
 	public Mt19937(Mt19937 rhs)
 	{
-		Array.Copy(rhs.mState, mState, N);
-		mIndex = rhs.mIndex;
+		Array.Copy(rhs._state, _state, N);
+		_index = rhs._index;
 	}
 
 	public uint32 min() => 0u;
@@ -47,26 +47,26 @@ public class Mt19937 : IRandomEngine
 	/// <summary>Reinitialise the engine from a seed</summary>
 	public void seed(uint32 seed)
 	{
-		mState[0] = seed;
+		_state[0] = seed;
 		for (int i = 1; i < N; ++i)
-			mState[i] = 1812433253u * (mState[i - 1] ^ (mState[i - 1] >> 30)) + (uint32)i;
-		mIndex = N;
+			_state[i] = 1812433253u * (_state[i - 1] ^ (_state[i - 1] >> 30)) + (uint32)i;
+		_index = N;
 	}
 
 	/// <summary>Generate the next number: random() of the source</summary>
 	public uint32 Invoke()
 	{
-		if (mIndex >= N)
+		if (_index >= N)
 		{
 			for (int k = 0; k < N; ++k)
 			{
-				uint32 y = (mState[k] & 0x80000000u) | (mState[(k + 1) % N] & 0x7FFFFFFFu);
-				mState[k] = mState[(k + M) % N] ^ (y >> 1) ^ ((y & 1u) != 0 ? 0x9908B0DFu : 0u);
+				uint32 y = (_state[k] & 0x80000000u) | (_state[(k + 1) % N] & 0x7FFFFFFFu);
+				_state[k] = _state[(k + M) % N] ^ (y >> 1) ^ ((y & 1u) != 0 ? 0x9908B0DFu : 0u);
 			}
-			mIndex = 0;
+			_index = 0;
 		}
 
-		uint32 r = mState[mIndex++];
+		uint32 r = _state[_index++];
 		r ^= r >> 11;
 		r ^= (r << 7) & 0x9D2C5680u;
 		r ^= (r << 15) & 0xEFC60000u;
@@ -78,8 +78,8 @@ public class Mt19937 : IRandomEngine
 /// <summary>std::uniform_real_distribution for float and double, following libstdc++ (generate_canonical)</summary>
 public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 {
-	private readonly T mA;
-	private readonly T mB;
+	private readonly T _a;
+	private readonly T _b;
 
 	/// <summary>Range 0 to 1</summary>
 	public UniformRealDistribution() : this(T.Zero, T.One)
@@ -88,14 +88,14 @@ public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 
 	public UniformRealDistribution(T a, T b)
 	{
-		mA = a;
-		mB = b;
+		_a = a;
+		_b = b;
 	}
 
-	public T min() => mA;
-	public T max() => mB;
+	public T min() => _a;
+	public T max() => _b;
 
-	public T Invoke(IRandomEngine random) => (GenerateCanonical(random) * (mB - mA)) + mA;
+	public T Invoke(IRandomEngine random) => (GenerateCanonical(random) * (_b - _a)) + _a;
 
 	/// <summary>std::generate_canonical with the full mantissa: float needs 1 draw of the 32 bit engine, double 2</summary>
 	private static T GenerateCanonical(IRandomEngine random)
@@ -119,8 +119,8 @@ public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 /// <summary>std::uniform_int_distribution for the integer types, following libstdc++ (downscaling with rejection)</summary>
 public class UniformIntDistribution<T> where T : IBinaryInteger<T>, IMinMaxValue<T>
 {
-	private readonly T mA;
-	private readonly T mB;
+	private readonly T _a;
+	private readonly T _b;
 
 	/// <summary>Range 0 to the maximum of the type</summary>
 	public UniformIntDistribution() : this(T.Zero, T.MaxValue)
@@ -129,17 +129,17 @@ public class UniformIntDistribution<T> where T : IBinaryInteger<T>, IMinMaxValue
 
 	public UniformIntDistribution(T a, T b)
 	{
-		mA = a;
-		mB = b;
+		_a = a;
+		_b = b;
 	}
 
-	public T min() => mA;
-	public T max() => mB;
+	public T min() => _a;
+	public T max() => _b;
 
 	public T Invoke(IRandomEngine random)
 	{
-		Int128 a = Int128.CreateTruncating(mA);
-		Int128 b = Int128.CreateTruncating(mB);
+		Int128 a = Int128.CreateTruncating(_a);
+		Int128 b = Int128.CreateTruncating(_b);
 		uint64 urange = (uint64)(b - a);
 		return T.CreateTruncating(a + (Int128)Draw(random, urange));
 	}

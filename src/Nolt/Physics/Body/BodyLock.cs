@@ -88,14 +88,14 @@ public static class BodyLockBaseExtensions
 public ref struct BodyLockRead : IBodyLockBase
 {
 	// Fields of BodyLockBase
-	private BodyLockInterface mBodyLockInterface;
-	private SharedMutex? mBodyLockMutex;
-	private Body? mBody;
+	private BodyLockInterface _bodyLockInterface;
+	private SharedMutex? _bodyLockMutex;
+	private Body? _body;
 
 	static bool IBodyLockBase.Write => false;
-	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref mBodyLockInterface;
-	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref mBodyLockMutex;
-	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref mBody;
+	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref _bodyLockMutex;
+	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref _body;
 
 	// using BodyLockBase::BodyLockBase;
 	/// <summary>
@@ -103,21 +103,21 @@ public ref struct BodyLockRead : IBodyLockBase
 	/// </summary>
 	public BodyLockRead(BodyLockInterface bodyLockInterface, in BodyID bodyID)
 	{
-		mBodyLockInterface = bodyLockInterface;
+		_bodyLockInterface = bodyLockInterface;
 
 		if (bodyID == new BodyID())
 		{
 			// Invalid body id
-			mBodyLockMutex = null;
-			mBody = null;
+			_bodyLockMutex = null;
+			_body = null;
 		}
 		else
 		{
 			// Get mutex
-			mBodyLockMutex = bodyLockInterface.LockRead(bodyID);
+			_bodyLockMutex = bodyLockInterface.LockRead(bodyID);
 
 			// Get a reference to the body or nullptr when it is no longer valid
-			mBody = bodyLockInterface.TryGetBody(bodyID);
+			_body = bodyLockInterface.TryGetBody(bodyID);
 		}
 	}
 
@@ -139,14 +139,14 @@ public ref struct BodyLockRead : IBodyLockBase
 public ref struct BodyLockWrite : IBodyLockBase
 {
 	// Fields of BodyLockBase
-	private BodyLockInterface mBodyLockInterface;
-	private SharedMutex? mBodyLockMutex;
-	private Body? mBody;
+	private BodyLockInterface _bodyLockInterface;
+	private SharedMutex? _bodyLockMutex;
+	private Body? _body;
 
 	static bool IBodyLockBase.Write => true;
-	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref mBodyLockInterface;
-	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref mBodyLockMutex;
-	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref mBody;
+	[UnscopedRef] ref BodyLockInterface IBodyLockBase.mBodyLockInterface => ref _bodyLockInterface;
+	[UnscopedRef] ref SharedMutex? IBodyLockBase.mBodyLockMutex => ref _bodyLockMutex;
+	[UnscopedRef] ref Body? IBodyLockBase.mBody => ref _body;
 
 	// using BodyLockBase::BodyLockBase;
 	/// <summary>
@@ -154,21 +154,21 @@ public ref struct BodyLockWrite : IBodyLockBase
 	/// </summary>
 	public BodyLockWrite(BodyLockInterface bodyLockInterface, in BodyID bodyID)
 	{
-		mBodyLockInterface = bodyLockInterface;
+		_bodyLockInterface = bodyLockInterface;
 
 		if (bodyID == new BodyID())
 		{
 			// Invalid body id
-			mBodyLockMutex = null;
-			mBody = null;
+			_bodyLockMutex = null;
+			_body = null;
 		}
 		else
 		{
 			// Get mutex
-			mBodyLockMutex = bodyLockInterface.LockWrite(bodyID);
+			_bodyLockMutex = bodyLockInterface.LockWrite(bodyID);
 
 			// Get a reference to the body or nullptr when it is no longer valid
-			mBody = bodyLockInterface.TryGetBody(bodyID);
+			_body = bodyLockInterface.TryGetBody(bodyID);
 		}
 	}
 

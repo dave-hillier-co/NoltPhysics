@@ -513,17 +513,17 @@ public class ContactListenerTests
 	{
 		public TestInfiniteMassOverride_ContactListenerImpl(in BodyID bodyID)
 		{
-			mBodyID = bodyID;
+			_bodyID = bodyID;
 		}
 
 		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			if (mBodyID == body1.GetID())
+			if (_bodyID == body1.GetID())
 			{
 				settings.mInvInertiaScale1 = 0.0f;
 				settings.mInvMassScale1 = 0.0f;
 			}
-			else if (mBodyID == body2.GetID())
+			else if (_bodyID == body2.GetID())
 			{
 				settings.mInvInertiaScale2 = 0.0f;
 				settings.mInvMassScale2 = 0.0f;
@@ -532,7 +532,7 @@ public class ContactListenerTests
 
 		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => OnContactAdded(body1, body2, manifold, ref settings);
 
-		private BodyID mBodyID = new();
+		private BodyID _bodyID = new();
 	}
 
 	[Fact]

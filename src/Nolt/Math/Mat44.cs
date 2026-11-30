@@ -26,19 +26,19 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Mat44(Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, Vec4Arg c4)
 	{
-		mCol[0] = c1;
-		mCol[1] = c2;
-		mCol[2] = c3;
-		mCol[3] = c4;
+		_col[0] = c1;
+		_col[1] = c2;
+		_col[2] = c3;
+		_col[3] = c4;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Mat44(Vec4Arg c1, Vec4Arg c2, Vec4Arg c3, Vec3Arg c4)
 	{
-		mCol[0] = c1;
-		mCol[1] = c2;
-		mCol[2] = c3;
-		mCol[3] = new Vec4(c4, 1.0f);
+		_col[0] = c1;
+		_col[1] = c2;
+		_col[2] = c3;
+		_col[3] = new Vec4(c4, 1.0f);
 	}
 
 	// Mat44(const Mat44 &inM2) = default;
@@ -47,10 +47,10 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Mat44(Vector128<float> c1, Vector128<float> c2, Vector128<float> c3, Vector128<float> c4)
 	{
-		mCol[0] = c1;
-		mCol[1] = c2;
-		mCol[2] = c3;
-		mCol[3] = c4;
+		_col[0] = c1;
+		_col[1] = c2;
+		_col[2] = c3;
+		_col[3] = c4;
 	}
 
 	/// <summary>Zero matrix</summary>
@@ -71,7 +71,7 @@ public struct Mat44
 	{
 		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
-			result.mCol[c] = Vec4.sLoadFloat4(v[c]);
+			result._col[c] = Vec4.sLoadFloat4(v[c]);
 		return result;
 	}
 
@@ -81,7 +81,7 @@ public struct Mat44
 	{
 		Mat44 result = new();
 		for (int c = 0; c < 4; ++c)
-			result.mCol[c] = Vec4.sLoadFloat4Aligned(v[c]);
+			result._col[c] = Vec4.sLoadFloat4Aligned(v[c]);
 		return result;
 	}
 
@@ -306,14 +306,14 @@ public struct Mat44
 		{
 			JPH.Assert(row < 4);
 			JPH.Assert(column < 4);
-			return mCol[(int)column].mValue.GetElement((int)row);
+			return _col[(int)column].mValue.GetElement((int)row);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		set
 		{
 			JPH.Assert(row < 4);
 			JPH.Assert(column < 4);
-			mCol[(int)column].mValue = mCol[(int)column].mValue.WithElement((int)row, value);
+			_col[(int)column].mValue = _col[(int)column].mValue.WithElement((int)row, value);
 		}
 	}
 
@@ -322,8 +322,8 @@ public struct Mat44
 	public static bool operator ==(Mat44 lhs, Mat44Arg m2)
 	{
 		return UVec4.sAnd(
-			UVec4.sAnd(Vec4.sEquals(lhs.mCol[0], m2.mCol[0]), Vec4.sEquals(lhs.mCol[1], m2.mCol[1])),
-			UVec4.sAnd(Vec4.sEquals(lhs.mCol[2], m2.mCol[2]), Vec4.sEquals(lhs.mCol[3], m2.mCol[3]))
+			UVec4.sAnd(Vec4.sEquals(lhs._col[0], m2._col[0]), Vec4.sEquals(lhs._col[1], m2._col[1])),
+			UVec4.sAnd(Vec4.sEquals(lhs._col[2], m2._col[2]), Vec4.sEquals(lhs._col[3], m2._col[3]))
 		).TestAllTrue();
 	}
 
@@ -339,7 +339,7 @@ public struct Mat44
 	public readonly bool IsClose(Mat44Arg m2, float maxDistSq = 1.0e-12f)
 	{
 		for (int i = 0; i < 4; ++i)
-			if (!mCol[i].IsClose(m2.mCol[i], maxDistSq))
+			if (!_col[i].IsClose(m2._col[i], maxDistSq))
 				return false;
 		return true;
 	}
@@ -353,31 +353,31 @@ public struct Mat44
 		{
 			for (int i = 0; i < 4; ++i)
 			{
-				Vector128<float> c = m.mCol[i].mValue;
-				Vector128<float> t = Sse.Multiply(lhs.mCol[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-				t = Sse.Add(t, Sse.Multiply(lhs.mCol[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-				t = Sse.Add(t, Sse.Multiply(lhs.mCol[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-				t = Sse.Add(t, Sse.Multiply(lhs.mCol[3].mValue, Sse.Shuffle(c, c, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3))));
-				result.mCol[i].mValue = t;
+				Vector128<float> c = m._col[i].mValue;
+				Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+				t = Sse.Add(t, Sse.Multiply(lhs._col[3].mValue, Sse.Shuffle(c, c, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3))));
+				result._col[i].mValue = t;
 			}
 		}
 #elif JPH_USE_NEON
 		{
 			// Port: unrolled so every column index is constant and the columns stay in registers (RyuJIT does not unroll the loop).
-			Vector128<float> l0 = lhs.mCol[0].mValue, l1 = lhs.mCol[1].mValue, l2 = lhs.mCol[2].mValue, l3 = lhs.mCol[3].mValue;
-			Vector128<float> c = m.mCol[0].mValue;
-			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
-			c = m.mCol[1].mValue;
-			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
-			c = m.mCol[2].mValue;
-			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
-			c = m.mCol[3].mValue;
-			result.mCol[3].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			Vector128<float> l0 = lhs._col[0].mValue, l1 = lhs._col[1].mValue, l2 = lhs._col[2].mValue, l3 = lhs._col[3].mValue;
+			Vector128<float> c = m._col[0].mValue;
+			result._col[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = m._col[1].mValue;
+			result._col[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = m._col[2].mValue;
+			result._col[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
+			c = m._col[3].mValue;
+			result._col[3].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(l0, c, 0), AdvSimd.MultiplyBySelectedScalar(l1, c, 1)), AdvSimd.MultiplyBySelectedScalar(l2, c, 2)), AdvSimd.MultiplyBySelectedScalar(l3, c, 3));
 		}
 #else
 		{
 			for (int i = 0; i < 4; ++i)
-				result.mCol[i] = lhs.mCol[0] * m.mCol[i].mValue.GetElement(0) + lhs.mCol[1] * m.mCol[i].mValue.GetElement(1) + lhs.mCol[2] * m.mCol[i].mValue.GetElement(2) + lhs.mCol[3] * m.mCol[i].mValue.GetElement(3);
+				result._col[i] = lhs._col[0] * m._col[i].mValue.GetElement(0) + lhs._col[1] * m._col[i].mValue.GetElement(1) + lhs._col[2] * m._col[i].mValue.GetElement(2) + lhs._col[3] * m._col[i].mValue.GetElement(3);
 		}
 #endif
 		return result;
@@ -389,26 +389,26 @@ public struct Mat44
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> t = Sse.Multiply(lhs.mCol[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(lhs.mCol[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(lhs.mCol[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			t = Sse.Add(t, lhs.mCol[3].mValue);
+			Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			t = Sse.Add(t, lhs._col[3].mValue);
 			return Vec3.sFixW(t);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs.mCol[0].mValue, v.mValue, 0);
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs.mCol[1].mValue, v.mValue, 1));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs.mCol[2].mValue, v.mValue, 2));
-			t = AdvSimd.Add(t, lhs.mCol[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].mValue, v.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, v.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, v.mValue, 2));
+			t = AdvSimd.Add(t, lhs._col[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
 			return Vec3.sFixW(t);
 		}
 #else
 		{
 			return new Vec3(
-				lhs.mCol[0].mValue.GetElement(0) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(0) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(0) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(0),
-				lhs.mCol[0].mValue.GetElement(1) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(1) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(1) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(1),
-				lhs.mCol[0].mValue.GetElement(2) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(2) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(2) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(2));
+				lhs._col[0].mValue.GetElement(0) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(0) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(0) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(0),
+				lhs._col[0].mValue.GetElement(1) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(1) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(1) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(1),
+				lhs._col[0].mValue.GetElement(2) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(2) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(2) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(2));
 		}
 #endif
 	}
@@ -419,26 +419,26 @@ public struct Mat44
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> t = Sse.Multiply(mCol[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(mCol[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(mCol[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			t = Sse.Add(t, mCol[3].mValue);
+			Vector128<float> t = Sse.Multiply(_col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(_col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(_col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			t = Sse.Add(t, _col[3].mValue);
 			return Vec3.sFixW(t);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, v.mValue, 0);
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, v.mValue, 1));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, v.mValue, 2));
-			t = AdvSimd.Add(t, mCol[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(_col[0].mValue, v.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[1].mValue, v.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[2].mValue, v.mValue, 2));
+			t = AdvSimd.Add(t, _col[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
 			return Vec3.sFixW(t);
 		}
 #else
 		{
 			return new Vec3(
-				mCol[0].mValue.GetElement(0) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(0) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(0) * v.mValue.GetElement(2) + mCol[3].mValue.GetElement(0),
-				mCol[0].mValue.GetElement(1) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(1) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(1) * v.mValue.GetElement(2) + mCol[3].mValue.GetElement(1),
-				mCol[0].mValue.GetElement(2) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(2) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(2) * v.mValue.GetElement(2) + mCol[3].mValue.GetElement(2));
+				_col[0].mValue.GetElement(0) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(0) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(0) * v.mValue.GetElement(2) + _col[3].mValue.GetElement(0),
+				_col[0].mValue.GetElement(1) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(1) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(1) * v.mValue.GetElement(2) + _col[3].mValue.GetElement(1),
+				_col[0].mValue.GetElement(2) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(2) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(2) * v.mValue.GetElement(2) + _col[3].mValue.GetElement(2));
 		}
 #endif
 	}
@@ -448,27 +448,27 @@ public struct Mat44
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> t = Sse.Multiply(lhs.mCol[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(lhs.mCol[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(lhs.mCol[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-			t = Sse.Add(t, Sse.Multiply(lhs.mCol[3].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3))));
+			Vector128<float> t = Sse.Multiply(lhs._col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			t = Sse.Add(t, Sse.Multiply(lhs._col[3].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3))));
 			return t;
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs.mCol[0].mValue, v.mValue, 0);
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs.mCol[1].mValue, v.mValue, 1));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs.mCol[2].mValue, v.mValue, 2));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs.mCol[3].mValue, v.mValue, 3));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(lhs._col[0].mValue, v.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[1].mValue, v.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[2].mValue, v.mValue, 2));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(lhs._col[3].mValue, v.mValue, 3));
 			return t;
 		}
 #else
 		{
 			return new Vec4(
-				lhs.mCol[0].mValue.GetElement(0) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(0) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(0) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(0) * v.mValue.GetElement(3),
-				lhs.mCol[0].mValue.GetElement(1) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(1) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(1) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(1) * v.mValue.GetElement(3),
-				lhs.mCol[0].mValue.GetElement(2) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(2) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(2) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(2) * v.mValue.GetElement(3),
-				lhs.mCol[0].mValue.GetElement(3) * v.mValue.GetElement(0) + lhs.mCol[1].mValue.GetElement(3) * v.mValue.GetElement(1) + lhs.mCol[2].mValue.GetElement(3) * v.mValue.GetElement(2) + lhs.mCol[3].mValue.GetElement(3) * v.mValue.GetElement(3));
+				lhs._col[0].mValue.GetElement(0) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(0) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(0) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(0) * v.mValue.GetElement(3),
+				lhs._col[0].mValue.GetElement(1) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(1) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(1) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(1) * v.mValue.GetElement(3),
+				lhs._col[0].mValue.GetElement(2) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(2) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(2) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(2) * v.mValue.GetElement(3),
+				lhs._col[0].mValue.GetElement(3) * v.mValue.GetElement(0) + lhs._col[1].mValue.GetElement(3) * v.mValue.GetElement(1) + lhs._col[2].mValue.GetElement(3) * v.mValue.GetElement(2) + lhs._col[3].mValue.GetElement(3) * v.mValue.GetElement(3));
 		}
 #endif
 	}
@@ -479,24 +479,24 @@ public struct Mat44
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> t = Sse.Multiply(mCol[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-			t = Sse.Add(t, Sse.Multiply(mCol[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-			t = Sse.Add(t, Sse.Multiply(mCol[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			Vector128<float> t = Sse.Multiply(_col[0].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(_col[1].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(_col[2].mValue, Sse.Shuffle(v.mValue, v.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 			return Vec3.sFixW(t);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, v.mValue, 0);
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, v.mValue, 1));
-			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, v.mValue, 2));
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(_col[0].mValue, v.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[1].mValue, v.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(_col[2].mValue, v.mValue, 2));
 			return Vec3.sFixW(t);
 		}
 #else
 		{
 			return new Vec3(
-				mCol[0].mValue.GetElement(0) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(0) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(0) * v.mValue.GetElement(2),
-				mCol[0].mValue.GetElement(1) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(1) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(1) * v.mValue.GetElement(2),
-				mCol[0].mValue.GetElement(2) * v.mValue.GetElement(0) + mCol[1].mValue.GetElement(2) * v.mValue.GetElement(1) + mCol[2].mValue.GetElement(2) * v.mValue.GetElement(2));
+				_col[0].mValue.GetElement(0) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(0) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(0) * v.mValue.GetElement(2),
+				_col[0].mValue.GetElement(1) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(1) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(1) * v.mValue.GetElement(2),
+				_col[0].mValue.GetElement(2) * v.mValue.GetElement(0) + _col[1].mValue.GetElement(2) * v.mValue.GetElement(1) + _col[2].mValue.GetElement(2) * v.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -509,40 +509,40 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Multiply3x3(Mat44Arg m)
 	{
-		JPH.Assert(mCol[0][3] == 0.0f);
-		JPH.Assert(mCol[1][3] == 0.0f);
-		JPH.Assert(mCol[2][3] == 0.0f);
+		JPH.Assert(_col[0][3] == 0.0f);
+		JPH.Assert(_col[1][3] == 0.0f);
+		JPH.Assert(_col[2][3] == 0.0f);
 
 		Mat44 result = new();
 #if JPH_USE_SSE
 		{
 			for (int i = 0; i < 3; ++i)
 			{
-				Vector128<float> c = m.mCol[i].mValue;
-				Vector128<float> t = Sse.Multiply(mCol[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
-				t = Sse.Add(t, Sse.Multiply(mCol[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
-				t = Sse.Add(t, Sse.Multiply(mCol[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
-				result.mCol[i].mValue = t;
+				Vector128<float> c = m._col[i].mValue;
+				Vector128<float> t = Sse.Multiply(_col[0].mValue, Sse.Shuffle(c, c, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+				t = Sse.Add(t, Sse.Multiply(_col[1].mValue, Sse.Shuffle(c, c, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+				t = Sse.Add(t, Sse.Multiply(_col[2].mValue, Sse.Shuffle(c, c, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+				result._col[i].mValue = t;
 			}
 		}
 #elif JPH_USE_NEON
 		{
 			// Port: unrolled so every column index is constant and the columns stay in registers (RyuJIT does not unroll the loop).
-			Vector128<float> m0 = mCol[0].mValue, m1 = mCol[1].mValue, m2 = mCol[2].mValue;
-			Vector128<float> c = m.mCol[0].mValue;
-			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
-			c = m.mCol[1].mValue;
-			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
-			c = m.mCol[2].mValue;
-			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			Vector128<float> m0 = _col[0].mValue, m1 = _col[1].mValue, m2 = _col[2].mValue;
+			Vector128<float> c = m._col[0].mValue;
+			result._col[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			c = m._col[1].mValue;
+			result._col[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			c = m._col[2].mValue;
+			result._col[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, c, 0), AdvSimd.MultiplyBySelectedScalar(m1, c, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
 		}
 #else
 		{
 			for (int i = 0; i < 3; ++i)
-				result.mCol[i] = mCol[0] * m.mCol[i].mValue.GetElement(0) + mCol[1] * m.mCol[i].mValue.GetElement(1) + mCol[2] * m.mCol[i].mValue.GetElement(2);
+				result._col[i] = _col[0] * m._col[i].mValue.GetElement(0) + _col[1] * m._col[i].mValue.GetElement(1) + _col[2] * m._col[i].mValue.GetElement(2);
 		}
 #endif
-		result.mCol[3] = new Vec4(0, 0, 0, 1);
+		result._col[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
 
@@ -558,20 +558,20 @@ public struct Mat44
 #if JPH_USE_NEON
 		// Port: clang folds the splat into a multiply by lane (fmul v, v, v[n]); RyuJIT does not, so use the by-element intrinsic. Same IEEE multiply and add order, no fusing.
 		{
-			Vector128<float> t0 = trans.mCol[0].mValue, t1 = trans.mCol[1].mValue, t2 = trans.mCol[2].mValue;
-			Vector128<float> c = m.mCol[0].mValue;
-			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
-			c = m.mCol[1].mValue;
-			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
-			c = m.mCol[2].mValue;
-			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+			Vector128<float> t0 = trans._col[0].mValue, t1 = trans._col[1].mValue, t2 = trans._col[2].mValue;
+			Vector128<float> c = m._col[0].mValue;
+			result._col[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+			c = m._col[1].mValue;
+			result._col[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
+			c = m._col[2].mValue;
+			result._col[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(t0, c, 0), AdvSimd.MultiplyBySelectedScalar(t1, c, 1)), AdvSimd.MultiplyBySelectedScalar(t2, c, 2));
 		}
 #else
-		result.mCol[0] = trans.mCol[0] * m.mCol[0].SplatX() + trans.mCol[1] * m.mCol[0].SplatY() + trans.mCol[2] * m.mCol[0].SplatZ();
-		result.mCol[1] = trans.mCol[0] * m.mCol[1].SplatX() + trans.mCol[1] * m.mCol[1].SplatY() + trans.mCol[2] * m.mCol[1].SplatZ();
-		result.mCol[2] = trans.mCol[0] * m.mCol[2].SplatX() + trans.mCol[1] * m.mCol[2].SplatY() + trans.mCol[2] * m.mCol[2].SplatZ();
+		result._col[0] = trans._col[0] * m._col[0].SplatX() + trans._col[1] * m._col[0].SplatY() + trans._col[2] * m._col[0].SplatZ();
+		result._col[1] = trans._col[0] * m._col[1].SplatX() + trans._col[1] * m._col[1].SplatY() + trans._col[2] * m._col[1].SplatZ();
+		result._col[2] = trans._col[0] * m._col[2].SplatX() + trans._col[1] * m._col[2].SplatY() + trans._col[2] * m._col[2].SplatZ();
 #endif
-		result.mCol[3] = new Vec4(0, 0, 0, 1);
+		result._col[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
 
@@ -579,26 +579,26 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Multiply3x3RightTransposed(Mat44Arg m)
 	{
-		JPH.Assert(mCol[0][3] == 0.0f);
-		JPH.Assert(mCol[1][3] == 0.0f);
-		JPH.Assert(mCol[2][3] == 0.0f);
+		JPH.Assert(_col[0][3] == 0.0f);
+		JPH.Assert(_col[1][3] == 0.0f);
+		JPH.Assert(_col[2][3] == 0.0f);
 
 		Mat44 result = new();
 #if JPH_USE_NEON
 		// Port: multiply by lane, see Multiply3x3LeftTransposed.
 		{
-			Vector128<float> a = m.mCol[0].mValue, b = m.mCol[1].mValue, c = m.mCol[2].mValue;
-			Vector128<float> m0 = mCol[0].mValue, m1 = mCol[1].mValue, m2 = mCol[2].mValue;
-			result.mCol[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 0), AdvSimd.MultiplyBySelectedScalar(m1, b, 0)), AdvSimd.MultiplyBySelectedScalar(m2, c, 0));
-			result.mCol[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 1), AdvSimd.MultiplyBySelectedScalar(m1, b, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 1));
-			result.mCol[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 2), AdvSimd.MultiplyBySelectedScalar(m1, b, 2)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
+			Vector128<float> a = m._col[0].mValue, b = m._col[1].mValue, c = m._col[2].mValue;
+			Vector128<float> m0 = _col[0].mValue, m1 = _col[1].mValue, m2 = _col[2].mValue;
+			result._col[0].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 0), AdvSimd.MultiplyBySelectedScalar(m1, b, 0)), AdvSimd.MultiplyBySelectedScalar(m2, c, 0));
+			result._col[1].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 1), AdvSimd.MultiplyBySelectedScalar(m1, b, 1)), AdvSimd.MultiplyBySelectedScalar(m2, c, 1));
+			result._col[2].mValue = AdvSimd.Add(AdvSimd.Add(AdvSimd.MultiplyBySelectedScalar(m0, a, 2), AdvSimd.MultiplyBySelectedScalar(m1, b, 2)), AdvSimd.MultiplyBySelectedScalar(m2, c, 2));
 		}
 #else
-		result.mCol[0] = mCol[0] * m.mCol[0].SplatX() + mCol[1] * m.mCol[1].SplatX() + mCol[2] * m.mCol[2].SplatX();
-		result.mCol[1] = mCol[0] * m.mCol[0].SplatY() + mCol[1] * m.mCol[1].SplatY() + mCol[2] * m.mCol[2].SplatY();
-		result.mCol[2] = mCol[0] * m.mCol[0].SplatZ() + mCol[1] * m.mCol[1].SplatZ() + mCol[2] * m.mCol[2].SplatZ();
+		result._col[0] = _col[0] * m._col[0].SplatX() + _col[1] * m._col[1].SplatX() + _col[2] * m._col[2].SplatX();
+		result._col[1] = _col[0] * m._col[0].SplatY() + _col[1] * m._col[1].SplatY() + _col[2] * m._col[2].SplatY();
+		result._col[2] = _col[0] * m._col[0].SplatZ() + _col[1] * m._col[1].SplatZ() + _col[2] * m._col[2].SplatZ();
 #endif
-		result.mCol[3] = new Vec4(0, 0, 0, 1);
+		result._col[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
 
@@ -610,10 +610,10 @@ public struct Mat44
 
 		// Port: unrolled so every column index is constant and the result is not zeroed and kept on the stack (RyuJIT does not unroll the loop).
 		Mat44 result = new();
-		result.mCol[0] = lhs.mCol[0] * multiplier;
-		result.mCol[1] = lhs.mCol[1] * multiplier;
-		result.mCol[2] = lhs.mCol[2] * multiplier;
-		result.mCol[3] = lhs.mCol[3] * multiplier;
+		result._col[0] = lhs._col[0] * multiplier;
+		result._col[1] = lhs._col[1] * multiplier;
+		result._col[2] = lhs._col[2] * multiplier;
+		result._col[3] = lhs._col[3] * multiplier;
 		return result;
 	}
 
@@ -628,10 +628,10 @@ public struct Mat44
 	{
 		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new();
-		result.mCol[0] = lhs.mCol[0] + m.mCol[0];
-		result.mCol[1] = lhs.mCol[1] + m.mCol[1];
-		result.mCol[2] = lhs.mCol[2] + m.mCol[2];
-		result.mCol[3] = lhs.mCol[3] + m.mCol[3];
+		result._col[0] = lhs._col[0] + m._col[0];
+		result._col[1] = lhs._col[1] + m._col[1];
+		result._col[2] = lhs._col[2] + m._col[2];
+		result._col[3] = lhs._col[3] + m._col[3];
 		return result;
 	}
 
@@ -641,10 +641,10 @@ public struct Mat44
 	{
 		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new();
-		result.mCol[0] = -lhs.mCol[0];
-		result.mCol[1] = -lhs.mCol[1];
-		result.mCol[2] = -lhs.mCol[2];
-		result.mCol[3] = -lhs.mCol[3];
+		result._col[0] = -lhs._col[0];
+		result._col[1] = -lhs._col[1];
+		result._col[2] = -lhs._col[2];
+		result._col[3] = -lhs._col[3];
 		return result;
 	}
 
@@ -654,10 +654,10 @@ public struct Mat44
 	{
 		// Port: unrolled, see operator * (Mat44, float).
 		Mat44 result = new();
-		result.mCol[0] = lhs.mCol[0] - m.mCol[0];
-		result.mCol[1] = lhs.mCol[1] - m.mCol[1];
-		result.mCol[2] = lhs.mCol[2] - m.mCol[2];
-		result.mCol[3] = lhs.mCol[3] - m.mCol[3];
+		result._col[0] = lhs._col[0] - m._col[0];
+		result._col[1] = lhs._col[1] - m._col[1];
+		result._col[2] = lhs._col[2] - m._col[2];
+		result._col[3] = lhs._col[3] - m._col[3];
 		return result;
 	}
 
@@ -665,44 +665,44 @@ public struct Mat44
 
 	/// <summary>Access to the columns</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisX() => new Vec3(mCol[0]);
+	public readonly Vec3 GetAxisX() => new Vec3(_col[0]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisX(Vec3Arg v) => mCol[0] = new Vec4(v, 0.0f);
+	public void SetAxisX(Vec3Arg v) => _col[0] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisY() => new Vec3(mCol[1]);
+	public readonly Vec3 GetAxisY() => new Vec3(_col[1]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisY(Vec3Arg v) => mCol[1] = new Vec4(v, 0.0f);
+	public void SetAxisY(Vec3Arg v) => _col[1] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAxisZ() => new Vec3(mCol[2]);
+	public readonly Vec3 GetAxisZ() => new Vec3(_col[2]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetAxisZ(Vec3Arg v) => mCol[2] = new Vec4(v, 0.0f);
+	public void SetAxisZ(Vec3Arg v) => _col[2] = new Vec4(v, 0.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetTranslation() => new Vec3(mCol[3]);
+	public readonly Vec3 GetTranslation() => new Vec3(_col[3]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetTranslation(Vec3Arg v) => mCol[3] = new Vec4(v, 1.0f);
+	public void SetTranslation(Vec3Arg v) => _col[3] = new Vec4(v, 1.0f);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetDiagonal3() => new Vec3(mCol[0][0], mCol[1][1], mCol[2][2]);
+	public readonly Vec3 GetDiagonal3() => new Vec3(_col[0][0], _col[1][1], _col[2][2]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetDiagonal3(Vec3Arg v) { mCol[0][0] = v.GetX(); mCol[1][1] = v.GetY(); mCol[2][2] = v.GetZ(); }
+	public void SetDiagonal3(Vec3Arg v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 GetDiagonal4() => new Vec4(mCol[0][0], mCol[1][1], mCol[2][2], mCol[3][3]);
+	public readonly Vec4 GetDiagonal4() => new Vec4(_col[0][0], _col[1][1], _col[2][2], _col[3][3]);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetDiagonal4(Vec4Arg v) { mCol[0][0] = v.GetX(); mCol[1][1] = v.GetY(); mCol[2][2] = v.GetZ(); mCol[3][3] = v.GetW(); }
+	public void SetDiagonal4(Vec4Arg v) { _col[0][0] = v.GetX(); _col[1][1] = v.GetY(); _col[2][2] = v.GetZ(); _col[3][3] = v.GetW(); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetColumn3(uint col) { JPH.Assert(col < 4); return new Vec3(mCol[(int)col]); }
+	public readonly Vec3 GetColumn3(uint col) { JPH.Assert(col < 4); return new Vec3(_col[(int)col]); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetColumn3(uint col, Vec3Arg v) { JPH.Assert(col < 4); mCol[(int)col] = new Vec4(v, col == 3 ? 1.0f : 0.0f); }
+	public void SetColumn3(uint col, Vec3Arg v) { JPH.Assert(col < 4); _col[(int)col] = new Vec4(v, col == 3 ? 1.0f : 0.0f); }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec4 GetColumn4(uint col) { JPH.Assert(col < 4); return mCol[(int)col]; }
+	public readonly Vec4 GetColumn4(uint col) { JPH.Assert(col < 4); return _col[(int)col]; }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetColumn4(uint col, Vec4Arg v) { JPH.Assert(col < 4); mCol[(int)col] = v; }
+	public void SetColumn4(uint col, Vec4Arg v) { JPH.Assert(col < 4); _col[(int)col] = v; }
 
 	/// <summary>Store matrix to memory</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void StoreFloat4x4(Span<Float4> v)
 	{
 		for (int c = 0; c < 4; ++c)
-			mCol[c].StoreFloat4(out v[c]);
+			_col[c].StoreFloat4(out v[c]);
 	}
 
 	/// <summary>Transpose matrix</summary>
@@ -711,34 +711,34 @@ public struct Mat44
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> tmp3 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
-			Vector128<float> tmp2 = Sse.Shuffle(mCol[2].mValue, mCol[3].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> tmp4 = Sse.Shuffle(mCol[2].mValue, mCol[3].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> tmp1 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp3 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> tmp2 = Sse.Shuffle(_col[2].mValue, _col[3].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp4 = Sse.Shuffle(_col[2].mValue, _col[3].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
 
 			Mat44 result = new Mat44();
-			result.mCol[0].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
-			result.mCol[1].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
-			result.mCol[2].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
-			result.mCol[3].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
+			result._col[0].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
+			result._col[1].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
+			result._col[2].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
+			result._col[3].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
 			return result;
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, mCol[3].mValue);
-			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, mCol[3].mValue);
+			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(_col[0].mValue, _col[2].mValue);
+			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(_col[0].mValue, _col[2].mValue);
+			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(_col[1].mValue, _col[3].mValue);
+			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(_col[1].mValue, _col[3].mValue);
 			Vector128<float> tmp30 = AdvSimd.Arm64.ZipLow(tmp10, tmp20);
 			Vector128<float> tmp31 = AdvSimd.Arm64.ZipHigh(tmp10, tmp20);
 			Vector128<float> tmp40 = AdvSimd.Arm64.ZipLow(tmp11, tmp21);
 			Vector128<float> tmp41 = AdvSimd.Arm64.ZipHigh(tmp11, tmp21);
 
 			Mat44 result = new();
-			result.mCol[0].mValue = tmp30;
-			result.mCol[1].mValue = tmp31;
-			result.mCol[2].mValue = tmp40;
-			result.mCol[3].mValue = tmp41;
+			result._col[0].mValue = tmp30;
+			result._col[1].mValue = tmp31;
+			result._col[2].mValue = tmp40;
+			result._col[3].mValue = tmp41;
 			return result;
 		}
 #else
@@ -746,7 +746,7 @@ public struct Mat44
 			Mat44 result = new Mat44();
 			for (int c = 0; c < 4; ++c)
 				for (int r = 0; r < 4; ++r)
-					result.mCol[r].mValue = result.mCol[r].mValue.WithElement(c, mCol[c].mValue.GetElement(r));
+					result._col[r].mValue = result._col[r].mValue.WithElement(c, _col[c].mValue.GetElement(r));
 			return result;
 		}
 #endif
@@ -785,10 +785,10 @@ public struct Mat44
 #else
 		{
 			Mat44 t = new Mat44(c0, c1, c2, c3).Transposed();
-			r0 = t.mCol[0];
-			r1 = t.mCol[1];
-			r2 = t.mCol[2];
-			r3 = t.mCol[3];
+			r0 = t._col[0];
+			r1 = t._col[1];
+			r2 = t._col[2];
+			r3 = t._col[3];
 		}
 #endif
 	}
@@ -801,41 +801,41 @@ public struct Mat44
 #if JPH_USE_SSE
 		{
 			Vector128<float> zero = Vector128<float>.Zero;
-			Vector128<float> tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> tmp3 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
-			Vector128<float> tmp2 = Sse.Shuffle(mCol[2].mValue, zero, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> tmp4 = Sse.Shuffle(mCol[2].mValue, zero, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> tmp1 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp3 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> tmp2 = Sse.Shuffle(_col[2].mValue, zero, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp4 = Sse.Shuffle(_col[2].mValue, zero, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
 
-			result.mCol[0].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
-			result.mCol[1].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
-			result.mCol[2].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
+			result._col[0].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
+			result._col[1].mValue = Sse.Shuffle(tmp1, tmp2, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
+			result._col[2].mValue = Sse.Shuffle(tmp3, tmp4, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
-			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
+			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(_col[0].mValue, _col[2].mValue);
+			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(_col[0].mValue, _col[2].mValue);
+			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(_col[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
+			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(_col[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
 			Vector128<float> tmp30 = AdvSimd.Arm64.ZipLow(tmp10, tmp20);
 			Vector128<float> tmp31 = AdvSimd.Arm64.ZipHigh(tmp10, tmp20);
 			Vector128<float> tmp40 = AdvSimd.Arm64.ZipLow(tmp11, tmp21);
 			Vector128<float> tmp41 = AdvSimd.Arm64.ZipHigh(tmp11, tmp21);
 
-			result.mCol[0].mValue = tmp30;
-			result.mCol[1].mValue = tmp31;
-			result.mCol[2].mValue = tmp40;
+			result._col[0].mValue = tmp30;
+			result._col[1].mValue = tmp31;
+			result._col[2].mValue = tmp40;
 		}
 #else
 		{
 			for (int c = 0; c < 3; ++c)
 			{
 				for (int r = 0; r < 3; ++r)
-					result.mCol[c].mValue = result.mCol[c].mValue.WithElement(r, mCol[r].mValue.GetElement(c));
-				result.mCol[c].mValue = result.mCol[c].mValue.WithElement(3, 0);
+					result._col[c].mValue = result._col[c].mValue.WithElement(r, _col[r].mValue.GetElement(c));
+				result._col[c].mValue = result._col[c].mValue.WithElement(3, 0);
 			}
 		}
 #endif
-		result.mCol[3] = new Vec4(0, 0, 0, 1);
+		result._col[3] = new Vec4(0, 0, 0, 1);
 		return result;
 	}
 
@@ -850,12 +850,12 @@ public struct Mat44
 			// Adapted to load data using _mm_shuffle_ps instead of loading from memory
 			// Replaced _mm_rcp_ps with _mm_div_ps for better accuracy
 
-			Vector128<float> tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> row1 = Sse.Shuffle(mCol[2].mValue, mCol[3].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> tmp1 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> row1 = Sse.Shuffle(_col[2].mValue, _col[3].mValue, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
 			Vector128<float> row0 = Sse.Shuffle(tmp1, row1, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
 			row1 = Sse.Shuffle(row1, tmp1, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
-			tmp1 = Sse.Shuffle(mCol[0].mValue, mCol[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
-			Vector128<float> row3 = Sse.Shuffle(mCol[2].mValue, mCol[3].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			tmp1 = Sse.Shuffle(_col[0].mValue, _col[1].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
+			Vector128<float> row3 = Sse.Shuffle(_col[2].mValue, _col[3].mValue, (byte)((3 << 6) | (2 << 4) | (3 << 2) | 2));
 			Vector128<float> row2 = Sse.Shuffle(tmp1, row3, (byte)((2 << 6) | (0 << 4) | (2 << 2) | 0));
 			row3 = Sse.Shuffle(row3, tmp1, (byte)((3 << 6) | (1 << 4) | (3 << 2) | 1));
 
@@ -918,21 +918,21 @@ public struct Mat44
 			det = Sse.Shuffle(det, det, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 
 			Mat44 result = new Mat44();
-			result.mCol[0].mValue = Sse.Multiply(det, minor0);
-			result.mCol[1].mValue = Sse.Multiply(det, minor1);
-			result.mCol[2].mValue = Sse.Multiply(det, minor2);
-			result.mCol[3].mValue = Sse.Multiply(det, minor3);
+			result._col[0].mValue = Sse.Multiply(det, minor0);
+			result._col[1].mValue = Sse.Multiply(det, minor1);
+			result._col[2].mValue = Sse.Multiply(det, minor2);
+			result._col[3].mValue = Sse.Multiply(det, minor3);
 			return result;
 		}
 #elif JPH_USE_NEON
 		{
 			// Adapted from the SSE version, there's surprising few articles about efficient ways of calculating an inverse for ARM on the internet
-			Vector128<float> tmp1 = JPH_NEON_SHUFFLE_F32x4(mCol[0].mValue, mCol[1].mValue, 0, 1, 4, 5);
-			Vector128<float> row1 = JPH_NEON_SHUFFLE_F32x4(mCol[2].mValue, mCol[3].mValue, 0, 1, 4, 5);
+			Vector128<float> tmp1 = JPH_NEON_SHUFFLE_F32x4(_col[0].mValue, _col[1].mValue, 0, 1, 4, 5);
+			Vector128<float> row1 = JPH_NEON_SHUFFLE_F32x4(_col[2].mValue, _col[3].mValue, 0, 1, 4, 5);
 			Vector128<float> row0 = JPH_NEON_SHUFFLE_F32x4(tmp1, row1, 0, 2, 4, 6);
 			row1 = JPH_NEON_SHUFFLE_F32x4(row1, tmp1, 1, 3, 5, 7);
-			tmp1 = JPH_NEON_SHUFFLE_F32x4(mCol[0].mValue, mCol[1].mValue, 2, 3, 6, 7);
-			Vector128<float> row3 = JPH_NEON_SHUFFLE_F32x4(mCol[2].mValue, mCol[3].mValue, 2, 3, 6, 7);
+			tmp1 = JPH_NEON_SHUFFLE_F32x4(_col[0].mValue, _col[1].mValue, 2, 3, 6, 7);
+			Vector128<float> row3 = JPH_NEON_SHUFFLE_F32x4(_col[2].mValue, _col[3].mValue, 2, 3, 6, 7);
 			Vector128<float> row2 = JPH_NEON_SHUFFLE_F32x4(tmp1, row3, 0, 2, 4, 6);
 			row3 = JPH_NEON_SHUFFLE_F32x4(row3, tmp1, 1, 3, 5, 7);
 
@@ -995,18 +995,18 @@ public struct Mat44
 			det = AdvSimd.Arm64.Divide(AdvSimd.DuplicateToVector128(1.0f), det);
 
 			Mat44 result = new();
-			result.mCol[0].mValue = AdvSimd.Multiply(det, minor0);
-			result.mCol[1].mValue = AdvSimd.Multiply(det, minor1);
-			result.mCol[2].mValue = AdvSimd.Multiply(det, minor2);
-			result.mCol[3].mValue = AdvSimd.Multiply(det, minor3);
+			result._col[0].mValue = AdvSimd.Multiply(det, minor0);
+			result._col[1].mValue = AdvSimd.Multiply(det, minor1);
+			result._col[2].mValue = AdvSimd.Multiply(det, minor2);
+			result._col[3].mValue = AdvSimd.Multiply(det, minor3);
 			return result;
 		}
 #else
 		{
-			float m00 = mCol[0].mValue.GetElement(0), m10 = mCol[0].mValue.GetElement(1), m20 = mCol[0].mValue.GetElement(2), m30 = mCol[0].mValue.GetElement(3);
-			float m01 = mCol[1].mValue.GetElement(0), m11 = mCol[1].mValue.GetElement(1), m21 = mCol[1].mValue.GetElement(2), m31 = mCol[1].mValue.GetElement(3);
-			float m02 = mCol[2].mValue.GetElement(0), m12 = mCol[2].mValue.GetElement(1), m22 = mCol[2].mValue.GetElement(2), m32 = mCol[2].mValue.GetElement(3);
-			float m03 = mCol[3].mValue.GetElement(0), m13 = mCol[3].mValue.GetElement(1), m23 = mCol[3].mValue.GetElement(2), m33 = mCol[3].mValue.GetElement(3);
+			float m00 = _col[0].mValue.GetElement(0), m10 = _col[0].mValue.GetElement(1), m20 = _col[0].mValue.GetElement(2), m30 = _col[0].mValue.GetElement(3);
+			float m01 = _col[1].mValue.GetElement(0), m11 = _col[1].mValue.GetElement(1), m21 = _col[1].mValue.GetElement(2), m31 = _col[1].mValue.GetElement(3);
+			float m02 = _col[2].mValue.GetElement(0), m12 = _col[2].mValue.GetElement(1), m22 = _col[2].mValue.GetElement(2), m32 = _col[2].mValue.GetElement(3);
+			float m03 = _col[3].mValue.GetElement(0), m13 = _col[3].mValue.GetElement(1), m23 = _col[3].mValue.GetElement(2), m33 = _col[3].mValue.GetElement(3);
 
 			float m10211120 = m10 * m21 - m11 * m20;
 			float m10221220 = m10 * m22 - m12 * m20;
@@ -1057,9 +1057,9 @@ public struct Mat44
 	public readonly Mat44 Adjointed3x3()
 	{
 		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
-		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
-		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
-		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
+		float c00 = _col[0].mValue.GetElement(0), c01 = _col[0].mValue.GetElement(1), c02 = _col[0].mValue.GetElement(2);
+		float c10 = _col[1].mValue.GetElement(0), c11 = _col[1].mValue.GetElement(1), c12 = _col[1].mValue.GetElement(2);
+		float c20 = _col[2].mValue.GetElement(0), c21 = _col[2].mValue.GetElement(1), c22 = _col[2].mValue.GetElement(2);
 		return new Mat44(
 			new Vec4(c11, c21, c01, 0) * new Vec4(c22, c02, c12, 0)
 				- new Vec4(c21, c01, c11, 0) * new Vec4(c12, c22, c02, 0),
@@ -1076,9 +1076,9 @@ public struct Mat44
 	{
 		float det = GetDeterminant3x3();
 		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
-		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
-		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
-		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
+		float c00 = _col[0].mValue.GetElement(0), c01 = _col[0].mValue.GetElement(1), c02 = _col[0].mValue.GetElement(2);
+		float c10 = _col[1].mValue.GetElement(0), c11 = _col[1].mValue.GetElement(1), c12 = _col[1].mValue.GetElement(2);
+		float c20 = _col[2].mValue.GetElement(0), c21 = _col[2].mValue.GetElement(1), c22 = _col[2].mValue.GetElement(2);
 
 		return new Mat44(
 			(new Vec4(c11, c21, c01, 0) * new Vec4(c22, c02, c12, 0)
@@ -1102,9 +1102,9 @@ public struct Mat44
 
 		// Finish calculating the inverse
 		this = m.Adjointed3x3();
-		mCol[0] /= det;
-		mCol[1] /= det;
-		mCol[2] /= det;
+		_col[0] /= det;
+		_col[1] /= det;
+		_col[2] /= det;
 		return true;
 	}
 
@@ -1112,11 +1112,11 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 GetRotation()
 	{
-		JPH.Assert(mCol[0][3] == 0.0f);
-		JPH.Assert(mCol[1][3] == 0.0f);
-		JPH.Assert(mCol[2][3] == 0.0f);
+		JPH.Assert(_col[0][3] == 0.0f);
+		JPH.Assert(_col[1][3] == 0.0f);
+		JPH.Assert(_col[2][3] == 0.0f);
 
-		return new Mat44(mCol[0], mCol[1], mCol[2], new Vec4(0, 0, 0, 1));
+		return new Mat44(_col[0], _col[1], _col[2], new Vec4(0, 0, 0, 1));
 	}
 
 	/// <summary>Equivalent of JPH_NEON_SHUFFLE_F32x4 (__builtin_shufflevector): indices 0-3 select from inV1, 4-7 from inV2</summary>
@@ -1135,31 +1135,31 @@ public struct Mat44
 	{
 #if JPH_USE_AVX512
 		{
-			return new Mat44(new Vec4(mCol[0].mValue.GetElement(0), mCol[0].mValue.GetElement(1), mCol[0].mValue.GetElement(2), 0),
-							 new Vec4(mCol[1].mValue.GetElement(0), mCol[1].mValue.GetElement(1), mCol[1].mValue.GetElement(2), 0),
-							 new Vec4(mCol[2].mValue.GetElement(0), mCol[2].mValue.GetElement(1), mCol[2].mValue.GetElement(2), 0),
+			return new Mat44(new Vec4(_col[0].mValue.GetElement(0), _col[0].mValue.GetElement(1), _col[0].mValue.GetElement(2), 0),
+							 new Vec4(_col[1].mValue.GetElement(0), _col[1].mValue.GetElement(1), _col[1].mValue.GetElement(2), 0),
+							 new Vec4(_col[2].mValue.GetElement(0), _col[2].mValue.GetElement(1), _col[2].mValue.GetElement(2), 0),
 							 new Vec4(0, 0, 0, 1));
 		}
 #elif JPH_USE_SSE4_1
 		{
 			Vector128<float> zero = Vector128<float>.Zero;
-			return new Mat44(Sse41.Blend(mCol[0].mValue, zero, 8),
-							 Sse41.Blend(mCol[1].mValue, zero, 8),
-							 Sse41.Blend(mCol[2].mValue, zero, 8),
+			return new Mat44(Sse41.Blend(_col[0].mValue, zero, 8),
+							 Sse41.Blend(_col[1].mValue, zero, 8),
+							 Sse41.Blend(_col[2].mValue, zero, 8),
 							 new Vec4(0, 0, 0, 1));
 		}
 #elif JPH_USE_NEON
 		{
-			return new Mat44(AdvSimd.Insert(mCol[0].mValue, 3, 0.0f),
-							 AdvSimd.Insert(mCol[1].mValue, 3, 0.0f),
-							 AdvSimd.Insert(mCol[2].mValue, 3, 0.0f),
+			return new Mat44(AdvSimd.Insert(_col[0].mValue, 3, 0.0f),
+							 AdvSimd.Insert(_col[1].mValue, 3, 0.0f),
+							 AdvSimd.Insert(_col[2].mValue, 3, 0.0f),
 							 new Vec4(0, 0, 0, 1));
 		}
 #else
 		{
-			return new Mat44(new Vec4(mCol[0].mValue.GetElement(0), mCol[0].mValue.GetElement(1), mCol[0].mValue.GetElement(2), 0),
-							 new Vec4(mCol[1].mValue.GetElement(0), mCol[1].mValue.GetElement(1), mCol[1].mValue.GetElement(2), 0),
-							 new Vec4(mCol[2].mValue.GetElement(0), mCol[2].mValue.GetElement(1), mCol[2].mValue.GetElement(2), 0),
+			return new Mat44(new Vec4(_col[0].mValue.GetElement(0), _col[0].mValue.GetElement(1), _col[0].mValue.GetElement(2), 0),
+							 new Vec4(_col[1].mValue.GetElement(0), _col[1].mValue.GetElement(1), _col[1].mValue.GetElement(2), 0),
+							 new Vec4(_col[2].mValue.GetElement(0), _col[2].mValue.GetElement(1), _col[2].mValue.GetElement(2), 0),
 							 new Vec4(0, 0, 0, 1));
 		}
 #endif
@@ -1169,9 +1169,9 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void SetRotation(Mat44Arg rotation)
 	{
-		mCol[0] = rotation.mCol[0];
-		mCol[1] = rotation.mCol[1];
-		mCol[2] = rotation.mCol[2];
+		_col[0] = rotation._col[0];
+		_col[1] = rotation._col[1];
+		_col[2] = rotation._col[2];
 	}
 
 	/// <summary>Convert to quaternion</summary>
@@ -1179,9 +1179,9 @@ public struct Mat44
 	public readonly Quat GetQuaternion()
 	{
 		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
-		float c00 = mCol[0].mValue.GetElement(0), c01 = mCol[0].mValue.GetElement(1), c02 = mCol[0].mValue.GetElement(2);
-		float c10 = mCol[1].mValue.GetElement(0), c11 = mCol[1].mValue.GetElement(1), c12 = mCol[1].mValue.GetElement(2);
-		float c20 = mCol[2].mValue.GetElement(0), c21 = mCol[2].mValue.GetElement(1), c22 = mCol[2].mValue.GetElement(2);
+		float c00 = _col[0].mValue.GetElement(0), c01 = _col[0].mValue.GetElement(1), c02 = _col[0].mValue.GetElement(2);
+		float c10 = _col[1].mValue.GetElement(0), c11 = _col[1].mValue.GetElement(1), c12 = _col[1].mValue.GetElement(2);
+		float c20 = _col[2].mValue.GetElement(0), c21 = _col[2].mValue.GetElement(1), c22 = _col[2].mValue.GetElement(2);
 		float tr = c00 + c11 + c22;
 
 		if (tr >= 0.0f)
@@ -1198,7 +1198,7 @@ public struct Mat44
 		{
 			int i = 0;
 			if (c11 > c00) i = 1;
-			if (c22 > mCol[i].mValue.GetElement(i)) i = 2;
+			if (c22 > _col[i].mValue.GetElement(i)) i = 2;
 
 			if (i == 0)
 			{
@@ -1241,22 +1241,22 @@ public struct Mat44
 
 	/// <summary>Pre multiply by translation matrix: result = this * Mat44::sTranslation(inTranslation)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PreTranslated(Vec3Arg translation) => new Mat44(mCol[0], mCol[1], mCol[2], new Vec4(GetTranslation() + Multiply3x3(translation), 1));
+	public readonly Mat44 PreTranslated(Vec3Arg translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + Multiply3x3(translation), 1));
 
 	/// <summary>Post multiply by translation matrix: result = Mat44::sTranslation(inTranslation) * this (i.e. add inTranslation to the 4-th column)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PostTranslated(Vec3Arg translation) => new Mat44(mCol[0], mCol[1], mCol[2], new Vec4(GetTranslation() + translation, 1));
+	public readonly Mat44 PostTranslated(Vec3Arg translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + translation, 1));
 
 	/// <summary>Scale a matrix: result = this * Mat44::sScale(inScale)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Mat44 PreScaled(Vec3Arg scale) => new Mat44(scale.GetX() * mCol[0], scale.GetY() * mCol[1], scale.GetZ() * mCol[2], mCol[3]);
+	public readonly Mat44 PreScaled(Vec3Arg scale) => new Mat44(scale.GetX() * _col[0], scale.GetY() * _col[1], scale.GetZ() * _col[2], _col[3]);
 
 	/// <summary>Scale a matrix: result = Mat44::sScale(inScale) * this</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PostScaled(Vec3Arg inScale)
 	{
 		Vec4 scale = new(inScale, 1);
-		return new Mat44(scale * mCol[0], scale * mCol[1], scale * mCol[2], scale * mCol[3]);
+		return new Mat44(scale * _col[0], scale * _col[1], scale * _col[2], scale * _col[3]);
 	}
 
 	/// <summary>
@@ -1306,13 +1306,13 @@ public struct Mat44
 	/// <summary>To String</summary>
 	public static TextWriter WriteToStream(TextWriter stream, in Mat44 m)
 	{
-		Vec4.WriteToStream(stream, m.mCol[0]);
+		Vec4.WriteToStream(stream, m._col[0]);
 		stream.Write(", ");
-		Vec4.WriteToStream(stream, m.mCol[1]);
+		Vec4.WriteToStream(stream, m._col[1]);
 		stream.Write(", ");
-		Vec4.WriteToStream(stream, m.mCol[2]);
+		Vec4.WriteToStream(stream, m._col[2]);
 		stream.Write(", ");
-		Vec4.WriteToStream(stream, m.mCol[3]);
+		Vec4.WriteToStream(stream, m._col[3]);
 		return stream;
 	}
 
@@ -1328,7 +1328,7 @@ public struct Mat44
 	// and a local can live in registers, as the source's Vec4 mCol[4] does.
 	public struct mCol_Array
 	{
-		private Vec4 mElement0, mElement1, mElement2, mElement3;
+		private Vec4 _element0, _element1, _element2, _element3;
 
 		[System.Diagnostics.CodeAnalysis.UnscopedRef]
 		public ref Vec4 this[int index]
@@ -1337,11 +1337,11 @@ public struct Mat44
 			get
 			{
 				JPH.Assert((uint)index < 4);
-				return ref Unsafe.Add(ref mElement0, index);
+				return ref Unsafe.Add(ref _element0, index);
 			}
 		}
 	}
-	internal mCol_Array mCol;												// Column
+	internal mCol_Array _col;												// Column
 }
 
 // static_assert(std::is_trivially_default_constructible<Mat44>() && std::is_trivially_copyable<Mat44>(), "Is supposed to be a trivial type!");

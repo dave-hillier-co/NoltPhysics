@@ -10,17 +10,17 @@ public struct PhysicsTestContext : IDisposable
 	// Constructor / destructor
 	public PhysicsTestContext(float deltaTime = 1.0f / 60.0f, int collisionSteps = 1, int workerThreads = 0, uint maxBodies = 1024, uint maxBodyPairs = 4096, uint maxContactConstraints = 1024)
 	{
-		mTempAllocator = new TempAllocatorImpl(4 * 1024 * 1024);
-		mJobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, workerThreads);
-		mBroadPhaseLayerInterface = new BPLayerInterfaceImpl();
-		mObjectVsBroadPhaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
-		mObjectVsObjectLayerFilter = new ObjectLayerPairFilterImpl();
-		mDeltaTime = deltaTime;
-		mCollisionSteps = collisionSteps;
+		_tempAllocator = new TempAllocatorImpl(4 * 1024 * 1024);
+		_jobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, workerThreads);
+		_broadPhaseLayerInterface = new BPLayerInterfaceImpl();
+		_objectVsBroadPhaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
+		_objectVsObjectLayerFilter = new ObjectLayerPairFilterImpl();
+		_deltaTime = deltaTime;
+		_collisionSteps = collisionSteps;
 
 		// Create physics system
-		mSystem = new PhysicsSystem();
-		mSystem.Init(maxBodies, 0, maxBodyPairs, maxContactConstraints, mBroadPhaseLayerInterface, mObjectVsBroadPhaseLayerFilter, mObjectVsObjectLayerFilter);
+		_system = new PhysicsSystem();
+		_system.Init(maxBodies, 0, maxBodyPairs, maxContactConstraints, _broadPhaseLayerInterface, _objectVsBroadPhaseLayerFilter, _objectVsObjectLayerFilter);
 	}
 
 	// Port: the source's default arguments; a struct needs this constructor for `new PhysicsTestContext()` to use them
@@ -39,7 +39,7 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Set the gravity to zero
-	public readonly void ZeroGravity() => mSystem.SetGravity(Vec3.sZero());
+	public readonly void ZeroGravity() => _system.SetGravity(Vec3.sZero());
 
 	// Create a floor at Y = 0
 	public readonly Body CreateFloor()
@@ -50,8 +50,8 @@ public struct PhysicsTestContext : IDisposable
 		settings.mMotionType = EMotionType.Static;
 		settings.mObjectLayer = Layers.NON_MOVING;
 
-		Body floor = mSystem.GetBodyInterface().CreateBody(settings);
-		mSystem.GetBodyInterface().AddBody(floor.GetID(), EActivation.DontActivate);
+		Body floor = _system.GetBodyInterface().CreateBody(settings);
+		_system.GetBodyInterface().AddBody(floor.GetID(), EActivation.DontActivate);
 		return floor;
 	}
 
@@ -60,8 +60,8 @@ public struct PhysicsTestContext : IDisposable
 	/// </summary>
 	public readonly Body CreateBody(BodyCreationSettings settings, EActivation activation)
 	{
-		Body body = mSystem.GetBodyInterface().CreateBody(settings);
-		mSystem.GetBodyInterface().AddBody(body.GetID(), activation);
+		Body body = _system.GetBodyInterface().CreateBody(settings);
+		_system.GetBodyInterface().AddBody(body.GetID(), activation);
 		return body;
 	}
 
@@ -93,29 +93,29 @@ public struct PhysicsTestContext : IDisposable
 	public readonly T CreateConstraint<T>(Body body1, Body body2, TwoBodyConstraintSettings settings) where T : TwoBodyConstraint
 	{
 		T constraint = (T)settings.Create(body1, body2);
-		mSystem.AddConstraint(constraint);
+		_system.AddConstraint(constraint);
 		return constraint;
 	}
 
 	// Call the update with zero delta time
 	public readonly EPhysicsUpdateError SimulateNoDeltaTime()
 	{
-		EPhysicsUpdateError errors = mSystem.Update(0.0f, mCollisionSteps, mTempAllocator, mJobSystem);
-		JPH.Assert(((TempAllocatorImpl)mTempAllocator).IsEmpty());
+		EPhysicsUpdateError errors = _system.Update(0.0f, _collisionSteps, _tempAllocator, _jobSystem);
+		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty());
 		return errors;
 	}
 
 	// Simulate only for one delta time step
 	public readonly EPhysicsUpdateError SimulateSingleStep()
 	{
-		EPhysicsUpdateError errors = mSystem.Update(mDeltaTime, mCollisionSteps, mTempAllocator, mJobSystem);
-		JPH.Assert(((TempAllocatorImpl)mTempAllocator).IsEmpty());
+		EPhysicsUpdateError errors = _system.Update(_deltaTime, _collisionSteps, _tempAllocator, _jobSystem);
+		JPH.Assert(((TempAllocatorImpl)_tempAllocator).IsEmpty());
 #if JPH_DEBUG_RENDERER
-		if (mDebugRenderer != null)
+		if (_debugRenderer != null)
 		{
-			mSystem.DrawBodies(new BodyManager.DrawSettings(), mDebugRenderer);
-			mSystem.DrawConstraints(mDebugRenderer);
-			mDebugRenderer.EndFrame();
+			_system.DrawBodies(new BodyManager.DrawSettings(), _debugRenderer);
+			_system.DrawConstraints(_debugRenderer);
+			_debugRenderer.EndFrame();
 		}
 #endif // JPH_DEBUG_RENDERER
 		return errors;
@@ -130,7 +130,7 @@ public struct PhysicsTestContext : IDisposable
 	{
 		EPhysicsUpdateError errors = EPhysicsUpdateError.None;
 
-		int numSteps = (int)Math.Round(totalTime / mDeltaTime, MidpointRounding.AwayFromZero);
+		int numSteps = (int)Math.Round(totalTime / _deltaTime, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < numSteps; ++s)
 		{
 			preStepCallback();
@@ -177,22 +177,22 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Access to the physics system
-	public readonly PhysicsSystem GetSystem() => mSystem;
+	public readonly PhysicsSystem GetSystem() => _system;
 
 	// Access to the body interface
-	public readonly BodyInterface GetBodyInterface() => mSystem.GetBodyInterface();
+	public readonly BodyInterface GetBodyInterface() => _system.GetBodyInterface();
 
 	// Get delta time for simulation step
-	public readonly float GetDeltaTime() => mDeltaTime;
+	public readonly float GetDeltaTime() => _deltaTime;
 
 	// Get delta time for a simulation collision step
-	public readonly float GetStepDeltaTime() => mDeltaTime / mCollisionSteps;
+	public readonly float GetStepDeltaTime() => _deltaTime / _collisionSteps;
 
 	// Get the temporary allocator
-	public readonly TempAllocator GetTempAllocator() => mTempAllocator;
+	public readonly TempAllocator GetTempAllocator() => _tempAllocator;
 
 	// Get the job system
-	public readonly JobSystem GetJobSystem() => mJobSystem;
+	public readonly JobSystem GetJobSystem() => _jobSystem;
 
 #if JPH_DEBUG_RENDERER
 
@@ -201,41 +201,41 @@ public struct PhysicsTestContext : IDisposable
 	{
 		try
 		{
-			mStream = File.Open(fileName, FileMode.Create, FileAccess.Write);
+			_stream = File.Open(fileName, FileMode.Create, FileAccess.Write);
 		}
 		catch (IOException)
 		{
-			mStream = null;
+			_stream = null;
 		}
 		catch (UnauthorizedAccessException)
 		{
-			mStream = null;
+			_stream = null;
 		}
-		if (mStream != null)
+		if (_stream != null)
 		{
-			mStreamWrapper = new StreamOutWrapper(mStream);
-			mDebugRenderer = new DebugRendererRecorder(mStreamWrapper);
+			_streamWrapper = new StreamOutWrapper(_stream);
+			_debugRenderer = new DebugRendererRecorder(_streamWrapper);
 		}
 		else
 		{
 			// delete mStream;
-			mStream = null;
+			_stream = null;
 		}
 	}
 
 #endif // JPH_DEBUG_RENDERER
 
-	private readonly TempAllocator mTempAllocator;
-	private readonly JobSystem mJobSystem;
-	private readonly BPLayerInterfaceImpl mBroadPhaseLayerInterface;
-	private readonly ObjectVsBroadPhaseLayerFilterImpl mObjectVsBroadPhaseLayerFilter;
-	private readonly ObjectLayerPairFilterImpl mObjectVsObjectLayerFilter;
-	private readonly PhysicsSystem mSystem;
+	private readonly TempAllocator _tempAllocator;
+	private readonly JobSystem _jobSystem;
+	private readonly BPLayerInterfaceImpl _broadPhaseLayerInterface;
+	private readonly ObjectVsBroadPhaseLayerFilterImpl _objectVsBroadPhaseLayerFilter;
+	private readonly ObjectLayerPairFilterImpl _objectVsObjectLayerFilter;
+	private readonly PhysicsSystem _system;
 #if JPH_DEBUG_RENDERER
-	private DebugRendererRecorder? mDebugRenderer = null;
-	private Stream? mStream = null;
-	private StreamOutWrapper? mStreamWrapper = null;
+	private DebugRendererRecorder? _debugRenderer = null;
+	private Stream? _stream = null;
+	private StreamOutWrapper? _streamWrapper = null;
 #endif // JPH_DEBUG_RENDERER
-	private readonly float mDeltaTime;
-	private readonly int mCollisionSteps;
+	private readonly float _deltaTime;
+	private readonly int _collisionSteps;
 }

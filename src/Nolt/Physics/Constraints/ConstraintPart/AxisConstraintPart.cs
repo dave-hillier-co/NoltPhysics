@@ -60,13 +60,13 @@ public struct AxisConstraintPart
 			{
 				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * impulse);
-				mp1.SubAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis));
+				mp1.SubAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * impulse);
-				mp2.AddAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis));
+				mp2.AddAngularVelocityStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}
@@ -88,20 +88,20 @@ public struct AxisConstraintPart
 		if (!body1.IsStatic())
 		{
 			Vec3 r1PlusUXAxis = r1PlusU.Cross(worldSpaceAxis);
-			r1PlusUXAxis.StoreFloat3(out mR1PlusUxAxis);
+			r1PlusUXAxis.StoreFloat3(out _r1PlusUxAxis);
 
 			if (body1.IsDynamic())
 			{
 				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
 				Vec3 invi1R1PlusUXAxis = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), r1PlusUXAxis);
-				invi1R1PlusUXAxis.StoreFloat3(out mInvI1_R1PlusUxAxis);
+				invi1R1PlusUXAxis.StoreFloat3(out _invI1_R1PlusUxAxis);
 
 				invEffectiveMass = mp1.GetInverseMass() + invi1R1PlusUXAxis.Dot(r1PlusUXAxis);
 			}
 			else
 			{
 				#if DEBUG
-				Vec3.sNaN().StoreFloat3(out mInvI1_R1PlusUxAxis);
+				Vec3.sNaN().StoreFloat3(out _invI1_R1PlusUxAxis);
 				#endif
 
 				invEffectiveMass = 0.0f;
@@ -110,10 +110,10 @@ public struct AxisConstraintPart
 		else
 		{
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out mR1PlusUxAxis);
+			Vec3.sNaN().StoreFloat3(out _r1PlusUxAxis);
 			#endif
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out mInvI1_R1PlusUxAxis);
+			Vec3.sNaN().StoreFloat3(out _invI1_R1PlusUxAxis);
 			#endif
 
 			invEffectiveMass = 0.0f;
@@ -122,30 +122,30 @@ public struct AxisConstraintPart
 		if (!body2.IsStatic())
 		{
 			Vec3 r2XAxis = r2.Cross(worldSpaceAxis);
-			r2XAxis.StoreFloat3(out mR2xAxis);
+			r2XAxis.StoreFloat3(out _r2xAxis);
 
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				Vec3 invi2R2XAxis = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), r2XAxis);
-				invi2R2XAxis.StoreFloat3(out mInvI2_R2xAxis);
+				invi2R2XAxis.StoreFloat3(out _invI2_R2xAxis);
 
 				invEffectiveMass += mp2.GetInverseMass() + invi2R2XAxis.Dot(r2XAxis);
 			}
 			else
 			{
 				#if DEBUG
-				Vec3.sNaN().StoreFloat3(out mInvI2_R2xAxis);
+				Vec3.sNaN().StoreFloat3(out _invI2_R2xAxis);
 				#endif
 			}
 		}
 		else
 		{
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out mR2xAxis);
+			Vec3.sNaN().StoreFloat3(out _r2xAxis);
 			#endif
 			#if DEBUG
-			Vec3.sNaN().StoreFloat3(out mInvI2_R2xAxis);
+			Vec3.sNaN().StoreFloat3(out _invI2_R2xAxis);
 			#endif
 		}
 
@@ -169,8 +169,8 @@ public struct AxisConstraintPart
 			Deactivate();
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -194,11 +194,11 @@ public struct AxisConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (frequency > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, frequency, damping, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, frequency, damping, out _effectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -222,11 +222,11 @@ public struct AxisConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (stiffness > 0.0f || damping > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness, damping, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness, damping, out _effectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
 
@@ -242,11 +242,11 @@ public struct AxisConstraintPart
 			Deactivate();
 		else if (!springSettings.HasStiffness())
 		{
-			mEffectiveMass = 1.0f / invEffectiveMass;
-			mSpringPart.CalculateSpringPropertiesWithBias(bias);
+			_effectiveMass = 1.0f / invEffectiveMass;
+			_springPart.CalculateSpringPropertiesWithBias(bias);
 		}
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out _effectiveMass);
 	}
 
 	/// <summary>
@@ -262,7 +262,7 @@ public struct AxisConstraintPart
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
+			_springPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out _effectiveMass);
 	}
 
 	/// <summary>
@@ -270,14 +270,14 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -288,9 +288,9 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, Vec3Arg worldSpaceAxis, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
+		_totalLambda *= warmStartImpulseRatio;
 
-		ApplyVelocityStep(body1, body2, worldSpaceAxis, mTotalLambda);
+		ApplyVelocityStep(body1, body2, worldSpaceAxis, _totalLambda);
 	}
 
 	/// <summary>
@@ -313,19 +313,19 @@ public struct AxisConstraintPart
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 				acc = worldSpaceAxis * (mp1.GetLinearVelocity() - mp2.GetLinearVelocity());
-				acc -= Vec3.sLoadFloat3Unsafe(mR2xAxis) * mp2.GetAngularVelocity();
+				acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 			}
 			else
 				acc = worldSpaceAxis * mp1.GetLinearVelocity();
 
-			acc += Vec3.sLoadFloat3Unsafe(mR1PlusUxAxis) * mp1.GetAngularVelocity();
+			acc += Vec3.sLoadFloat3Unsafe(_r1PlusUxAxis) * mp1.GetAngularVelocity();
 		}
 		else
 		{
 			JPH.Assert(!body2.IsStatic());
 			MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
 			acc = worldSpaceAxis * (-mp2.GetLinearVelocity());
-			acc -= Vec3.sLoadFloat3Unsafe(mR2xAxis) * mp2.GetAngularVelocity();
+			acc -= Vec3.sLoadFloat3Unsafe(_r2xAxis) * mp2.GetAngularVelocity();
 		}
 
 		float jv = acc.ReduceSum();
@@ -333,10 +333,10 @@ public struct AxisConstraintPart
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = mEffectiveMass * (jv - mSpringPart.GetBias(mTotalLambda));
-		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = newLambda; // Store accumulated impulse
+		float lambda = _effectiveMass * (jv - _springPart.GetBias(_totalLambda));
+		float newLambda = Clamp(_totalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - _totalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		_totalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(body1, body2, worldSpaceAxis, lambda);
 	}
@@ -344,7 +344,7 @@ public struct AxisConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
@@ -357,14 +357,14 @@ public struct AxisConstraintPart
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3Arg worldSpaceAxis, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (c != 0.0f && !mSpringPart.IsActive())
+		if (c != 0.0f && !_springPart.IsActive())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -385,12 +385,12 @@ public struct AxisConstraintPart
 			if (body1.IsDynamic())
 			{
 				body1.SubPositionStep(body1.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
-				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis));
+				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI1_R1PlusUxAxis));
 			}
 			if (body2.IsDynamic())
 			{
 				body2.AddPositionStep(body2.GetMotionPropertiesUnchecked().GetInverseMass() * impulse);
-				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis));
+				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(_invI2_R2xAxis));
 			}
 			return true;
 		}
@@ -401,18 +401,18 @@ public struct AxisConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Float3 mR1PlusUxAxis;
-	private Float3 mR2xAxis;
-	private Float3 mInvI1_R1PlusUxAxis;
-	private Float3 mInvI2_R2xAxis;
-	private float mEffectiveMass = 0.0f;
-	private SpringPart mSpringPart;
-	private float mTotalLambda = 0.0f;
+	private Float3 _r1PlusUxAxis;
+	private Float3 _r2xAxis;
+	private Float3 _invI1_R1PlusUxAxis;
+	private Float3 _invI2_R2xAxis;
+	private float _effectiveMass = 0.0f;
+	private SpringPart _springPart;
+	private float _totalLambda = 0.0f;
 }

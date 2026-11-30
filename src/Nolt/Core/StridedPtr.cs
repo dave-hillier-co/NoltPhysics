@@ -19,90 +19,90 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 {
 	// using value_type = T;
 
-	private byte* mPtr;											/// Pointer to element
-	private readonly int mStride;										/// Stride (number of bytes) between elements
+	private byte* _ptr;											/// Pointer to element
+	private readonly int _stride;										/// Stride (number of bytes) between elements
 
 	/// Constructors
 	public StridedPtr()
 	{
-		mPtr = null;
-		mStride = 0;
+		_ptr = null;
+		_stride = 0;
 	}
 
 	public StridedPtr(T* ptr)
 	{
-		mPtr = (byte*)ptr;
-		mStride = sizeof(T);
+		_ptr = (byte*)ptr;
+		_stride = sizeof(T);
 	}
 
 	public StridedPtr(T* ptr, int stride)
 	{
-		mPtr = (byte*)ptr;
-		mStride = stride;
+		_ptr = (byte*)ptr;
+		_stride = stride;
 	}
 
 	/// Incrementing / decrementing (postfix forms are derived by C# and return the old value)
 	public static StridedPtr<T> operator ++(StridedPtr<T> ptr)
 	{
-		ptr.mPtr += ptr.mStride;
+		ptr._ptr += ptr._stride;
 		return ptr;
 	}
 
 	public static StridedPtr<T> operator --(StridedPtr<T> ptr)
 	{
-		ptr.mPtr -= ptr.mStride;
+		ptr._ptr -= ptr._stride;
 		return ptr;
 	}
 
 	public static StridedPtr<T> operator +(StridedPtr<T> lhs, int offset)
 	{
 		StridedPtr<T> newPtr = lhs;
-		newPtr.mPtr += offset * lhs.mStride;
+		newPtr._ptr += offset * lhs._stride;
 		return newPtr;
 	}
 
 	public static StridedPtr<T> operator -(StridedPtr<T> lhs, int offset)
 	{
 		StridedPtr<T> newPtr = lhs;
-		newPtr.mPtr -= offset * lhs.mStride;
+		newPtr._ptr -= offset * lhs._stride;
 		return newPtr;
 	}
 
 	/// Distance between two pointers in elements
 	public static int operator -(StridedPtr<T> lhs, StridedPtr<T> rhs)
 	{
-		Assert(rhs.mStride == lhs.mStride);
-		return (int)((lhs.mPtr - rhs.mPtr) / lhs.mStride);
+		Assert(rhs._stride == lhs._stride);
+		return (int)((lhs._ptr - rhs._ptr) / lhs._stride);
 	}
 
 	/// Comparison operators
-	public static bool operator ==(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr == rhs.mPtr;
-	public static bool operator !=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr != rhs.mPtr;
-	public static bool operator <=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr <= rhs.mPtr;
-	public static bool operator >=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr >= rhs.mPtr;
-	public static bool operator <(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr < rhs.mPtr;
-	public static bool operator >(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr > rhs.mPtr;
+	public static bool operator ==(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr == rhs._ptr;
+	public static bool operator !=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr != rhs._ptr;
+	public static bool operator <=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr <= rhs._ptr;
+	public static bool operator >=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr >= rhs._ptr;
+	public static bool operator <(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr < rhs._ptr;
+	public static bool operator >(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs._ptr > rhs._ptr;
 
-	public readonly bool Equals(StridedPtr<T> rhs) => mPtr == rhs.mPtr;
+	public readonly bool Equals(StridedPtr<T> rhs) => _ptr == rhs._ptr;
 	public override readonly bool Equals(object? inRHS) => inRHS is StridedPtr<T> rhs && Equals(rhs);
-	public override readonly int GetHashCode() => ((nint)mPtr).GetHashCode();
+	public override readonly int GetHashCode() => ((nint)_ptr).GetHashCode();
 
 	/// Access value (operator *)
-	public readonly ref T Value => ref *(T*)mPtr;
+	public readonly ref T Value => ref *(T*)_ptr;
 
 	/// operator []
 	public readonly ref T this[int offset]
 	{
 		get
 		{
-			byte* ptr = mPtr + offset * mStride;
+			byte* ptr = _ptr + offset * _stride;
 			return ref *(T*)ptr;
 		}
 	}
 
 	/// Explicit conversion
-	public readonly T* GetPtr() => (T*)mPtr;
+	public readonly T* GetPtr() => (T*)_ptr;
 
 	/// Get stride in bytes
-	public readonly int GetStride() => mStride;
+	public readonly int GetStride() => _stride;
 }

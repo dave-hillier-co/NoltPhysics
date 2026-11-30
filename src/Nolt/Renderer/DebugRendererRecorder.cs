@@ -16,7 +16,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public DebugRendererRecorder(StreamOut stream)
 	{
-		mStream = stream;
+		_stream = stream;
 		Initialize();
 	}
 
@@ -25,16 +25,16 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public override void DrawLine(RVec3Arg from, RVec3Arg to, ColorArg color)
 	{
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mCurrentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
+		_currentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
 	}
 
 	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow)
 	{
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mCurrentFrame.mTriangles.Add(new TriangleBlob { mV1 = v1, mV2 = v2, mV3 = v3, mColor = color, mCastShadow = castShadow });
+		_currentFrame.mTriangles.Add(new TriangleBlob { mV1 = v1, mV2 = v2, mV3 = v3, mColor = color, mCastShadow = castShadow });
 	}
 
 	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> triangles)
@@ -42,15 +42,15 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		if (triangles.Length == 0)
 			return new BatchImpl(0);
 
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mStream.Write(ECommand.CreateBatch);
+		_stream.Write(ECommand.CreateBatch);
 
-		uint32 batchId = mNextBatchID++;
+		uint32 batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
-		mStream.Write(batchId);
-		mStream.Write((uint32)triangles.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(triangles));
+		_stream.Write(batchId);
+		_stream.Write((uint32)triangles.Length);
+		_stream.WriteBytes(MemoryMarshal.AsBytes(triangles));
 
 		return new BatchImpl(batchId);
 	}
@@ -60,57 +60,57 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		if (vertices.Length == 0 || indices.Length == 0)
 			return new BatchImpl(0);
 
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mStream.Write(ECommand.CreateBatchIndexed);
+		_stream.Write(ECommand.CreateBatchIndexed);
 
-		uint32 batchId = mNextBatchID++;
+		uint32 batchId = _nextBatchID++;
 		JPH.Assert(batchId != 0);
-		mStream.Write(batchId);
-		mStream.Write((uint32)vertices.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(vertices));
-		mStream.Write((uint32)indices.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(indices));
+		_stream.Write(batchId);
+		_stream.Write((uint32)vertices.Length);
+		_stream.WriteBytes(MemoryMarshal.AsBytes(vertices));
+		_stream.Write((uint32)indices.Length);
+		_stream.WriteBytes(MemoryMarshal.AsBytes(indices));
 
 		return new BatchImpl(batchId);
 	}
 
 	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
 	{
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
 		// See if this geometry was used before
-		ref uint32 geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, geometry, out _);
+		ref uint32 geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(_geometries, geometry, out _);
 		if (geometryId == 0)
 		{
-			mStream.Write(ECommand.CreateGeometry);
+			_stream.Write(ECommand.CreateGeometry);
 
 			// Create a new ID
-			geometryId = mNextGeometryID++;
+			geometryId = _nextGeometryID++;
 			JPH.Assert(geometryId != 0);
-			mStream.Write(geometryId);
+			_stream.Write(geometryId);
 
 			// Save bounds
-			mStream.Write(geometry.mBounds.mMin);
-			mStream.Write(geometry.mBounds.mMax);
+			_stream.Write(geometry.mBounds.mMin);
+			_stream.Write(geometry.mBounds.mMax);
 
 			// Save the LODs
-			mStream.Write((uint32)geometry.mLODs.Count);
+			_stream.Write((uint32)geometry.mLODs.Count);
 			foreach (LOD lod in geometry.mLODs)
 			{
-				mStream.Write(lod.mDistance);
-				mStream.Write(((BatchImpl)lod.mTriangleBatch).mID);
+				_stream.Write(lod.mDistance);
+				_stream.Write(((BatchImpl)lod.mTriangleBatch).mID);
 			}
 		}
 
-		mCurrentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometryId, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
+		_currentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometryId, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
 	}
 
 	public override void DrawText3D(RVec3Arg position, string inString, ColorArg color, float height)
 	{
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mCurrentFrame.mTexts.Add(new TextBlob(position, inString, color, height));
+		_currentFrame.mTexts.Add(new TextBlob(position, inString, color, height));
 	}
 
 	/// <summary>
@@ -118,55 +118,55 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public void EndFrame()
 	{
-		using var @lock = mMutex.EnterScope();
+		using var @lock = _mutex.EnterScope();
 
-		mStream.Write(ECommand.EndFrame);
+		_stream.Write(ECommand.EndFrame);
 
 		// Write all lines
-		mStream.Write((uint32)mCurrentFrame.mLines.Count);
-		foreach (LineBlob line in mCurrentFrame.mLines)
+		_stream.Write((uint32)_currentFrame.mLines.Count);
+		foreach (LineBlob line in _currentFrame.mLines)
 		{
-			mStream.Write(line.mFrom);
-			mStream.Write(line.mTo);
-			mStream.Write(line.mColor);
+			_stream.Write(line.mFrom);
+			_stream.Write(line.mTo);
+			_stream.Write(line.mColor);
 		}
-		mCurrentFrame.mLines.Clear();
+		_currentFrame.mLines.Clear();
 
 		// Write all triangles
-		mStream.Write((uint32)mCurrentFrame.mTriangles.Count);
-		foreach (TriangleBlob triangle in mCurrentFrame.mTriangles)
+		_stream.Write((uint32)_currentFrame.mTriangles.Count);
+		foreach (TriangleBlob triangle in _currentFrame.mTriangles)
 		{
-			mStream.Write(triangle.mV1);
-			mStream.Write(triangle.mV2);
-			mStream.Write(triangle.mV3);
-			mStream.Write(triangle.mColor);
-			mStream.Write(triangle.mCastShadow);
+			_stream.Write(triangle.mV1);
+			_stream.Write(triangle.mV2);
+			_stream.Write(triangle.mV3);
+			_stream.Write(triangle.mColor);
+			_stream.Write(triangle.mCastShadow);
 		}
-		mCurrentFrame.mTriangles.Clear();
+		_currentFrame.mTriangles.Clear();
 
 		// Write all texts
-		mStream.Write((uint32)mCurrentFrame.mTexts.Count);
-		foreach (TextBlob text in mCurrentFrame.mTexts)
+		_stream.Write((uint32)_currentFrame.mTexts.Count);
+		foreach (TextBlob text in _currentFrame.mTexts)
 		{
-			mStream.Write(text.mPosition);
-			mStream.Write(text.mString);
-			mStream.Write(text.mColor);
-			mStream.Write(text.mHeight);
+			_stream.Write(text.mPosition);
+			_stream.Write(text.mString);
+			_stream.Write(text.mColor);
+			_stream.Write(text.mHeight);
 		}
-		mCurrentFrame.mTexts.Clear();
+		_currentFrame.mTexts.Clear();
 
 		// Write all geometries
-		mStream.Write((uint32)mCurrentFrame.mGeometries.Count);
-		foreach (GeometryBlob geom in mCurrentFrame.mGeometries)
+		_stream.Write((uint32)_currentFrame.mGeometries.Count);
+		foreach (GeometryBlob geom in _currentFrame.mGeometries)
 		{
-			mStream.Write(geom.mModelMatrix);
-			mStream.Write(geom.mModelColor);
-			mStream.Write(geom.mGeometryID);
-			mStream.Write(geom.mCullMode);
-			mStream.Write(geom.mCastShadow);
-			mStream.Write(geom.mDrawMode);
+			_stream.Write(geom.mModelMatrix);
+			_stream.Write(geom.mModelColor);
+			_stream.Write(geom.mGeometryID);
+			_stream.Write(geom.mCullMode);
+			_stream.Write(geom.mCastShadow);
+			_stream.Write(geom.mDrawMode);
 		}
-		mCurrentFrame.mGeometries.Clear();
+		_currentFrame.mGeometries.Clear();
 	}
 
 	/// <summary>
@@ -261,28 +261,28 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Lock that prevents concurrent access to the internal structures
 	/// </summary>
-	private Lock mMutex = new Lock();
+	private Lock _mutex = new Lock();
 
 	/// <summary>
 	/// Stream that recorded data will be sent to
 	/// </summary>
-	private StreamOut mStream;
+	private StreamOut _stream;
 
 	/// <summary>
 	/// Next available ID
 	/// </summary>
-	private uint32 mNextBatchID = 1;
-	private uint32 mNextGeometryID = 1;
+	private uint32 _nextBatchID = 1;
+	private uint32 _nextGeometryID = 1;
 
 	/// <summary>
 	/// Cached geometries and their IDs
 	/// </summary>
-	private Dictionary<Geometry, uint32> mGeometries = new Dictionary<Geometry, uint32>();
+	private Dictionary<Geometry, uint32> _geometries = new Dictionary<Geometry, uint32>();
 
 	/// <summary>
 	/// Data that is being accumulated for the current frame
 	/// </summary>
-	private Frame mCurrentFrame = new Frame();
+	private Frame _currentFrame = new Frame();
 }
 
 #endif // JPH_DEBUG_RENDERER

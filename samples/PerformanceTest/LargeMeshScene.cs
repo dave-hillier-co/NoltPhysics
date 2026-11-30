@@ -17,11 +17,11 @@ public class LargeMeshScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		// Create mesh shape creation settings
-		mMeshCreationSettings.mMotionType = EMotionType.Static;
-		mMeshCreationSettings.mObjectLayer = Layers.NON_MOVING;
-		mMeshCreationSettings.mPosition = RVec3.sZero();
-		mMeshCreationSettings.mFriction = 0.5f;
-		mMeshCreationSettings.mRestitution = 0.6f;
+		_meshCreationSettings.mMotionType = EMotionType.Static;
+		_meshCreationSettings.mObjectLayer = Layers.NON_MOVING;
+		_meshCreationSettings.mPosition = RVec3.sZero();
+		_meshCreationSettings.mFriction = 0.5f;
+		_meshCreationSettings.mRestitution = 0.6f;
 
 		Trace("Finding the largest possible mesh, this will take some time!");
 		Trace("N, Num Triangles, Mesh Size, Size / Triangle, SubShapeID Bits, Time");
@@ -72,7 +72,7 @@ public class LargeMeshScene : PerformanceTestScene
 				Trace(string.Create(CultureInfo.InvariantCulture, $"{n}, {stats.mNumTriangles}, {(uint64)stats.mSizeBytes}, {(double)stats.mSizeBytes / (double)stats.mNumTriangles:F1}, {shape.GetSubShapeIDBitsRecursive()}, {1.0e-9 * (double)(long)duration.TotalNanoseconds:F3}"));
 
 				// Set this shape as the best shape so far
-				mMeshCreationSettings.SetShape(shape);
+				_meshCreationSettings.SetShape(shape);
 			}
 		}
 
@@ -83,7 +83,7 @@ public class LargeMeshScene : PerformanceTestScene
 	{
 		// Create background
 		BodyInterface bi = physicsSystem.GetBodyInterface();
-		bi.CreateAndAddBody(mMeshCreationSettings, EActivation.DontActivate);
+		bi.CreateAndAddBody(_meshCreationSettings, EActivation.DontActivate);
 
 		// Construct bodies
 		BodyCreationSettings creationSettings = new();
@@ -102,5 +102,5 @@ public class LargeMeshScene : PerformanceTestScene
 				}
 	}
 
-	private readonly BodyCreationSettings mMeshCreationSettings = new();
+	private readonly BodyCreationSettings _meshCreationSettings = new();
 }

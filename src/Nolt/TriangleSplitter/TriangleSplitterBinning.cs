@@ -15,11 +15,11 @@ public class TriangleSplitterBinning : TriangleSplitter
 	public TriangleSplitterBinning(VertexList vertices, IndexedTriangleList triangles, uint minNumBins = 8, uint maxNumBins = 128, uint numTrianglesPerBin = 6) :
 		base(vertices, triangles)
 	{
-		mMinNumBins = minNumBins;
-		mMaxNumBins = maxNumBins;
-		mNumTrianglesPerBin = numTrianglesPerBin;
+		_minNumBins = minNumBins;
+		_maxNumBins = maxNumBins;
+		_numTrianglesPerBin = numTrianglesPerBin;
 
-		mBins.Resize((int)(mMaxNumBins * 3)); // mMaxNumBins per dimension
+		_bins.Resize((int)(_maxNumBins * 3)); // mMaxNumBins per dimension
 	}
 
 	// See TriangleSplitter::GetStats
@@ -50,7 +50,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 		float bestSplit = 0;
 
 		// Bin in all dimensions
-		uint numBins = Clamp(triangles.Count() / mNumTrianglesPerBin, mMinNumBins, mMaxNumBins);
+		uint numBins = Clamp(triangles.Count() / _numTrianglesPerBin, _minNumBins, _maxNumBins);
 
 		// Initialize bins
 		for (uint dim = 0; dim < 3; ++dim)
@@ -60,7 +60,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 			float boundsSizeDim = boundsSize[dim];
 
 			// Get the bins for this dimension
-			Span<Bin> binsDim = CollectionsMarshal.AsSpan(mBins).Slice((int)(numBins * dim));
+			Span<Bin> binsDim = CollectionsMarshal.AsSpan(_bins).Slice((int)(numBins * dim));
 
 			for (uint b = 0; b < numBins; ++b)
 			{
@@ -84,7 +84,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 			for (uint dim = 0; dim < 3; ++dim)
 			{
 				// Select bin
-				ref Bin bin = ref CollectionsMarshal.AsSpan(mBins)[(int)(numBins * dim + binNo[dim])];
+				ref Bin bin = ref CollectionsMarshal.AsSpan(_bins)[(int)(numBins * dim + binNo[dim])];
 
 				// Accumulate triangle in bin
 				bin.mBounds.Encapsulate(triangleBounds);
@@ -100,7 +100,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 				continue;
 
 			// Get the bins for this dimension
-			Span<Bin> binsDim = CollectionsMarshal.AsSpan(mBins).Slice((int)(numBins * dim));
+			Span<Bin> binsDim = CollectionsMarshal.AsSpan(_bins).Slice((int)(numBins * dim));
 
 			// Calculate totals left to right
 			AABox prevBounds = new();
@@ -149,9 +149,9 @@ public class TriangleSplitterBinning : TriangleSplitter
 	}
 
 	// Configuration
-	private readonly uint mMinNumBins;
-	private readonly uint mMaxNumBins;
-	private readonly uint mNumTrianglesPerBin;
+	private readonly uint _minNumBins;
+	private readonly uint _maxNumBins;
+	private readonly uint _numTrianglesPerBin;
 
 	private struct Bin
 	{
@@ -170,5 +170,5 @@ public class TriangleSplitterBinning : TriangleSplitter
 	}
 
 	// Scratch area to store the bins
-	private readonly List<Bin> mBins = new();
+	private readonly List<Bin> _bins = new();
 }

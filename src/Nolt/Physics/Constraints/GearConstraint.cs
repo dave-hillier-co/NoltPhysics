@@ -80,15 +80,15 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// </summary>
 	public GearConstraint(Body body1, Body body2, GearConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mLocalSpaceHingeAxis1 = settings.mHingeAxis1;
-		mLocalSpaceHingeAxis2 = settings.mHingeAxis2;
-		mRatio = settings.mRatio;
+		_localSpaceHingeAxis1 = settings.mHingeAxis1;
+		_localSpaceHingeAxis2 = settings.mHingeAxis2;
+		_ratio = settings.mRatio;
 
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpaceHingeAxis1 = body1.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis1).Normalized();
-			mLocalSpaceHingeAxis2 = body2.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis2).Normalized();
+			_localSpaceHingeAxis1 = body1.GetInverseCenterOfMassTransform().Multiply3x3(_localSpaceHingeAxis1).Normalized();
+			_localSpaceHingeAxis2 = body2.GetInverseCenterOfMassTransform().Multiply3x3(_localSpaceHingeAxis2).Normalized();
 		}
 	}
 
@@ -108,23 +108,23 @@ public sealed class GearConstraint : TwoBodyConstraint
 		CalculateConstraintProperties(rotation1, rotation2);
 	}
 
-	public override void ResetWarmStart() => mGearConstraintPart.Deactivate();
+	public override void ResetWarmStart() => _gearConstraintPart.Deactivate();
 
 	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
-		mGearConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		_gearConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float deltaTime) => mGearConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
+	public override bool SolveVelocityConstraint(float deltaTime) => _gearConstraintPart.SolveVelocityConstraint(mBody1, _worldSpaceHingeAxis1, mBody2, _worldSpaceHingeAxis2, _ratio);
 
 	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
-		if (mGear1Constraint == null || mGear2Constraint == null)
+		if (_gear1Constraint == null || _gear2Constraint == null)
 			return false;
 
 		float gear1rot;
-		if (mGear1Constraint.GetSubType() == EConstraintSubType.Hinge)
+		if (_gear1Constraint.GetSubType() == EConstraintSubType.Hinge)
 		{
-			gear1rot = ((HingeConstraint)mGear1Constraint).GetCurrentAngle();
+			gear1rot = ((HingeConstraint)_gear1Constraint).GetCurrentAngle();
 		}
 		else
 		{
@@ -133,9 +133,9 @@ public sealed class GearConstraint : TwoBodyConstraint
 		}
 
 		float gear2rot;
-		if (mGear2Constraint.GetSubType() == EConstraintSubType.Hinge)
+		if (_gear2Constraint.GetSubType() == EConstraintSubType.Hinge)
 		{
-			gear2rot = ((HingeConstraint)mGear2Constraint).GetCurrentAngle();
+			gear2rot = ((HingeConstraint)_gear2Constraint).GetCurrentAngle();
 		}
 		else
 		{
@@ -143,14 +143,14 @@ public sealed class GearConstraint : TwoBodyConstraint
 			return false;
 		}
 
-		float error = CenterAngleAroundZero((gear1rot + mRatio * gear2rot) % (2.0f * JPH_PI));
+		float error = CenterAngleAroundZero((gear1rot + _ratio * gear2rot) % (2.0f * JPH_PI));
 		if (error == 0.0f)
 			return false;
 
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
 		CalculateConstraintProperties(rotation1, rotation2);
-		return mGearConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, baumgarte);
+		return _gearConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, baumgarte);
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -160,8 +160,8 @@ public sealed class GearConstraint : TwoBodyConstraint
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint axis
-		renderer.DrawArrow(transform1.GetTranslation(), transform1 * mLocalSpaceHingeAxis1, Color.sGreen, 0.01f);
-		renderer.DrawArrow(transform2.GetTranslation(), transform2 * mLocalSpaceHingeAxis2, Color.sBlue, 0.01f);
+		renderer.DrawArrow(transform1.GetTranslation(), transform1 * _localSpaceHingeAxis1, Color.sGreen, 0.01f);
+		renderer.DrawArrow(transform2.GetTranslation(), transform2 * _localSpaceHingeAxis2, Color.sBlue, 0.01f);
 	}
 
 #endif // JPH_DEBUG_RENDERER
@@ -170,14 +170,14 @@ public sealed class GearConstraint : TwoBodyConstraint
 	{
 		base.SaveState(stream);
 
-		mGearConstraintPart.SaveState(stream);
+		_gearConstraintPart.SaveState(stream);
 	}
 
 	public override void RestoreState(StateRecorder stream)
 	{
 		base.RestoreState(stream);
 
-		mGearConstraintPart.RestoreState(stream);
+		_gearConstraintPart.RestoreState(stream);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -185,23 +185,23 @@ public sealed class GearConstraint : TwoBodyConstraint
 		GearConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
-		settings.mHingeAxis1 = mLocalSpaceHingeAxis1;
-		settings.mHingeAxis2 = mLocalSpaceHingeAxis2;
-		settings.mRatio = mRatio;
+		settings.mHingeAxis1 = _localSpaceHingeAxis1;
+		settings.mHingeAxis2 = _localSpaceHingeAxis2;
+		settings.mRatio = _ratio;
 		return settings;
 	}
 
 	// See: TwoBodyConstraint
 	public override Mat44 GetConstraintToBody1Matrix()
 	{
-		Vec3 perp = mLocalSpaceHingeAxis1.GetNormalizedPerpendicular();
-		return new Mat44(new Vec4(mLocalSpaceHingeAxis1, 0), new Vec4(perp, 0), new Vec4(mLocalSpaceHingeAxis1.Cross(perp), 0), new Vec4(0, 0, 0, 1));
+		Vec3 perp = _localSpaceHingeAxis1.GetNormalizedPerpendicular();
+		return new Mat44(new Vec4(_localSpaceHingeAxis1, 0), new Vec4(perp, 0), new Vec4(_localSpaceHingeAxis1.Cross(perp), 0), new Vec4(0, 0, 0, 1));
 	}
 
 	public override Mat44 GetConstraintToBody2Matrix()
 	{
-		Vec3 perp = mLocalSpaceHingeAxis2.GetNormalizedPerpendicular();
-		return new Mat44(new Vec4(mLocalSpaceHingeAxis2, 0), new Vec4(perp, 0), new Vec4(mLocalSpaceHingeAxis2.Cross(perp), 0), new Vec4(0, 0, 0, 1));
+		Vec3 perp = _localSpaceHingeAxis2.GetNormalizedPerpendicular();
+		return new Mat44(new Vec4(_localSpaceHingeAxis2, 0), new Vec4(perp, 0), new Vec4(_localSpaceHingeAxis2.Cross(perp), 0), new Vec4(0, 0, 0, 1));
 	}
 
 	/// <summary>
@@ -209,48 +209,48 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetConstraints(Constraint gear1, Constraint gear2)
 	{
-		mGear1Constraint = gear1;
-		mGear2Constraint = gear2;
+		_gear1Constraint = gear1;
+		_gear2Constraint = gear2;
 	}
 
 	/// <summary>
 	/// Get Lagrange multiplier from last physics update (the angular impulse applied to satisfy the constraint)
 	/// </summary>
-	public float GetTotalLambda() => mGearConstraintPart.GetTotalLambda();
+	public float GetTotalLambda() => _gearConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
 	private void CalculateConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Calculate world space normals
-		mWorldSpaceHingeAxis1 = rotation1 * mLocalSpaceHingeAxis1;
-		mWorldSpaceHingeAxis2 = rotation2 * mLocalSpaceHingeAxis2;
+		_worldSpaceHingeAxis1 = rotation1 * _localSpaceHingeAxis1;
+		_worldSpaceHingeAxis2 = rotation2 * _localSpaceHingeAxis2;
 
-		mGearConstraintPart.CalculateConstraintProperties(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
+		_gearConstraintPart.CalculateConstraintProperties(mBody1, _worldSpaceHingeAxis1, mBody2, _worldSpaceHingeAxis2, _ratio);
 	}
 
 	// CONFIGURATION PROPERTIES FOLLOW
 
 	// Local space hinge axis for body 1
-	private Vec3 mLocalSpaceHingeAxis1 = new();
+	private Vec3 _localSpaceHingeAxis1 = new();
 
 	// Local space hinge axis for body 2
-	private Vec3 mLocalSpaceHingeAxis2 = new();
+	private Vec3 _localSpaceHingeAxis2 = new();
 
 	// Ratio between gear 1 and 2
-	private readonly float mRatio;
+	private readonly float _ratio;
 
 	// The constraints that constrain both gears (2 hinges), optional and used to calculate the rotation error and fix numerical drift.
-	private Constraint mGear1Constraint;
-	private Constraint mGear2Constraint;
+	private Constraint _gear1Constraint;
+	private Constraint _gear2Constraint;
 
 	// RUN TIME PROPERTIES FOLLOW
 
 	// World space hinge axis for body 1
-	private Vec3 mWorldSpaceHingeAxis1 = new();
+	private Vec3 _worldSpaceHingeAxis1 = new();
 
 	// World space hinge axis for body 2
-	private Vec3 mWorldSpaceHingeAxis2 = new();
+	private Vec3 _worldSpaceHingeAxis2 = new();
 
 	// The constraint parts
-	private GearConstraintPart mGearConstraintPart = new();
+	private GearConstraintPart _gearConstraintPart = new();
 }

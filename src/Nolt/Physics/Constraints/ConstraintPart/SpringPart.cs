@@ -21,8 +21,8 @@ public struct SpringPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateSpringPropertiesWithBias(float bias)
 	{
-		mSoftness = 0.0f;
-		mBias = bias;
+		_softness = 0.0f;
+		_bias = bias;
 	}
 
 	/// <summary>
@@ -51,12 +51,12 @@ public struct SpringPart
 		// See page 34 and note that the gamma needs to be divided by delta time since we're working with impulses rather than forces:
 		// softness = 1 / (dt * (c + dt * k))
 		// Note that the spring stiffness is k and the spring damping is c
-		mSoftness = 1.0f / (deltaTime * (damping + deltaTime * stiffness));
+		_softness = 1.0f / (deltaTime * (damping + deltaTime * stiffness));
 
 		// Calculate bias factor (baumgarte stabilization):
 		// beta = dt * k / (c + dt * k) = dt * k^2 * softness
 		// b = beta / dt * C = dt * k * softness * C
-		mBias = bias + deltaTime * stiffness * mSoftness * c;
+		_bias = bias + deltaTime * stiffness * _softness * c;
 
 		// Update the effective mass, see post by Erin Catto: http://www.bulletphysics.org/Bullet/phpBB3/viewtopic.php?f=4&t=1354
 		//
@@ -87,7 +87,7 @@ public struct SpringPart
 		// K = J * M^-1 * J^T + softness
 		//
 		// So our new effective mass is K^-1
-		effectiveMass = 1.0f / (invEffectiveMass + mSoftness);
+		effectiveMass = 1.0f / (invEffectiveMass + _softness);
 	}
 
 	/// <summary>
@@ -159,7 +159,7 @@ public struct SpringPart
 	/// Returns if this spring is active
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsActive() => mSoftness != 0.0f;
+	public readonly bool IsActive() => _softness != 0.0f;
 
 	/// <summary>
 	/// Get total bias b, including supplied bias and bias for spring: lambda = J v + b
@@ -188,8 +188,8 @@ public struct SpringPart
 		// lambda = -K^-1 (J v + softness * total_lambda + b)
 		//
 		// So we return the bias: softness * total_lambda + b
-		mSoftness * totalLambda + mBias;
+		_softness * totalLambda + _bias;
 
-	private float mBias = 0.0f;
-	private float mSoftness = 0.0f;
+	private float _bias = 0.0f;
+	private float _softness = 0.0f;
 }

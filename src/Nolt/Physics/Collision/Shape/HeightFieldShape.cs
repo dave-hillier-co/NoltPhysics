@@ -303,21 +303,21 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	public HeightFieldShape(HeightFieldShapeSettings settings, ref Result<Shape> result) : base(EShapeType.HeightField, EShapeSubType.HeightField, settings, out result)
 	{
-		mOffset = settings.mOffset;
-		mScale = settings.mScale;
-		mSampleCount = settings.mBlockSize > 0 ? ((settings.mSampleCount + settings.mBlockSize - 1) / settings.mBlockSize) * settings.mBlockSize : 0; // Round sample count to nearest block size (block size is validated below)
-		mBlockSize = settings.mBlockSize;
-		mBitsPerSample = (uint8)settings.mBitsPerSample;
+		_offset = settings.mOffset;
+		_scale = settings.mScale;
+		_sampleCount = settings.mBlockSize > 0 ? ((settings.mSampleCount + settings.mBlockSize - 1) / settings.mBlockSize) * settings.mBlockSize : 0; // Round sample count to nearest block size (block size is validated below)
+		_blockSize = settings.mBlockSize;
+		_bitsPerSample = (uint8)settings.mBitsPerSample;
 
 		CacheValues();
 
 		// Reserve a bigger materials list if requested
 		if (settings.mMaterialsCapacity > 0)
-			mMaterials.EnsureCapacity((int)settings.mMaterialsCapacity);
-		mMaterials = new PhysicsMaterialList(settings.mMaterials);
+			_materials.EnsureCapacity((int)settings.mMaterialsCapacity);
+		_materials = new PhysicsMaterialList(settings.mMaterials);
 
 		// Check block size
-		if (mBlockSize < 2 || mBlockSize > 8)
+		if (_blockSize < 2 || _blockSize > 8)
 		{
 			result.SetError("HeightFieldShape: Block size must be in the range [2, 8]!");
 			return;
@@ -354,18 +354,18 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			return;
 		}
 
-		if (!(mMaterials.Count == 0))
+		if (!(_materials.Count == 0))
 		{
 			// Validate materials
-			if (mMaterials.Count > 256)
+			if (_materials.Count > 256)
 			{
 				result.SetError("Supporting max 256 materials per height field");
 				return;
 			}
 			foreach (uint8 s in settings.mMaterialIndices)
-				if (s >= mMaterials.Count)
+				if (s >= _materials.Count)
 				{
-					result.SetError($"Material {s} is beyond material list (size: {(uint)mMaterials.Count})");
+					result.SetError($"Material {s} is beyond material list (size: {(uint)_materials.Count})");
 					return;
 				}
 		}
@@ -385,7 +385,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (minValue > maxValue)
 		{
 			// If there is no collision with this heightmap, leave everything empty
-			mMaterials.Clear();
+			_materials.Clear();
 			result.Set(this);
 			return;
 		}
@@ -395,7 +395,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Quantize to uint16
 		List<uint16> quantizedSamples = new();
-		quantizedSamples.EnsureCapacity((int)(mSampleCount * mSampleCount));
+		quantizedSamples.EnsureCapacity((int)(_sampleCount * _sampleCount));
 		for (uint y = 0; y < settings.mSampleCount; ++y)
 		{
 			for (uint x = 0; x < settings.mSampleCount; ++x)
@@ -417,12 +417,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				}
 			}
 			// Pad remaining columns with no collision
-			for (uint x = settings.mSampleCount; x < mSampleCount; ++x)
+			for (uint x = settings.mSampleCount; x < _sampleCount; ++x)
 				quantizedSamples.Add(cNoCollisionValue16);
 		}
 		// Pad remaining rows with no collision
-		for (uint y = settings.mSampleCount; y < mSampleCount; ++y)
-			for (uint x = 0; x < mSampleCount; ++x)
+		for (uint y = settings.mSampleCount; y < _sampleCount; ++y)
+			for (uint x = 0; x < _sampleCount; ++x)
 				quantizedSamples.Add(cNoCollisionValue16);
 
 		// Update offset and scale to account for the compression to uint16
@@ -430,11 +430,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// In GetPosition we always add 0.5 to the quantized sample in order to reduce the average error.
 			// We want to be able to exactly quantize min_value (this is important in case the heightfield is entirely flat) so we subtract that value from min_value.
-			minValue -= 0.5f / (scale * mSampleMask);
+			minValue -= 0.5f / (scale * _sampleMask);
 
-			mOffset.SetY(mOffset.GetY() + mScale.GetY() * minValue);
+			_offset.SetY(_offset.GetY() + _scale.GetY() * minValue);
 		}
-		mScale.SetY(mScale.GetY() / scale);
+		_scale.SetY(_scale.GetY() / scale);
 
 		// Calculate amount of grids
 		uint maxLevel = sGetMaxLevel(numBlocks);
@@ -455,16 +455,16 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			{
 				rangeDst[0].mMin = 0xffff;
 				rangeDst[0].mMax = 0;
-				uint maxBx = x == numBlocksPow2 - 1 ? mBlockSize : mBlockSize + 1; // for interior blocks take 1 more because the triangles connect to the next block so we must include their height too
-				uint maxBy = y == numBlocksPow2 - 1 ? mBlockSize : mBlockSize + 1;
+				uint maxBx = x == numBlocksPow2 - 1 ? _blockSize : _blockSize + 1; // for interior blocks take 1 more because the triangles connect to the next block so we must include their height too
+				uint maxBy = y == numBlocksPow2 - 1 ? _blockSize : _blockSize + 1;
 				for (uint by = 0; by < maxBy; ++by)
 					for (uint bx = 0; bx < maxBx; ++bx)
 					{
-						uint sx = x * mBlockSize + bx;
-						uint sy = y * mBlockSize + by;
-						if (sx < mSampleCount && sy < mSampleCount)
+						uint sx = x * _blockSize + bx;
+						uint sy = y * _blockSize + by;
+						if (sx < _sampleCount && sy < _sampleCount)
 						{
-							uint16 h = quantizedSamples[(int)(sy * mSampleCount + sx)];
+							uint16 h = quantizedSamples[(int)(sy * _sampleCount + sx)];
 							if (h != cNoCollisionValue16)
 							{
 								rangeDst[0].mMin = (h < rangeDst[0].mMin ? h : rangeDst[0].mMin);
@@ -509,8 +509,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		JPH.Assert(curRangeVector == 0);
 
 		// Store global range for bounding box calculation
-		mMinSample = ranges[0][0].mMin;
-		mMaxSample = ranges[0][0].mMax;
+		_minSample = ranges[0][0].mMin;
+		_maxSample = ranges[0][0].mMax;
 
 #if JPH_ENABLE_ASSERTS
 		// Validate that we did not lose range along the way
@@ -521,7 +521,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				minv = (v < minv ? v : minv);
 				maxv = (maxv < (uint16)(v + 1) ? (uint16)(v + 1) : maxv);
 			}
-		JPH.Assert(mMinSample == minv && mMaxSample == maxv);
+		JPH.Assert(_minSample == minv && _maxSample == maxv);
 #endif
 
 		// Now erase the first element, we need a 2x2 grid to start with
@@ -529,10 +529,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Create blocks
 		uint maxStride = (numBlocks + 1) >> 1;
-		RangeBlock* currentBlock = mRangeBlocks;
+		RangeBlock* currentBlock = _rangeBlocks;
 		for (uint level = 0; level < ranges.Count; ++level)
 		{
-			JPH.Assert((uint)(currentBlock - mRangeBlocks) == sGridOffsets[level]);
+			JPH.Assert((uint)(currentBlock - _rangeBlocks) == sGridOffsets[level]);
 
 			uint inN = (uint)(1 << (int)level);
 			uint outN = (maxStride < inN ? maxStride : inN); // At the most detailed level we store a non-power of 2 number of blocks
@@ -552,13 +552,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						}
 				}
 		}
-		JPH.Assert((uint32)(currentBlock - mRangeBlocks) == mRangeBlocksSize);
+		JPH.Assert((uint32)(currentBlock - _rangeBlocks) == _rangeBlocksSize);
 
 		// Quantize height samples
-		new Span<uint8>(mHeightSamples, (int)mHeightSamplesSize).Clear();
+		new Span<uint8>(_heightSamples, (int)_heightSamplesSize).Clear();
 		int sample = 0;
-		for (uint y = 0; y < mSampleCount; ++y)
-			for (uint x = 0; x < mSampleCount; ++x)
+		for (uint y = 0; y < _sampleCount; ++y)
+			for (uint x = 0; x < _sampleCount; ++x)
 			{
 				uint32 outputValue;
 
@@ -566,13 +566,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				if (h == cNoCollisionValue)
 				{
 					// No collision
-					outputValue = mSampleMask;
+					outputValue = _sampleMask;
 				}
 				else
 				{
 					// Get range of block so we know what range to compress to
-					uint bx = x / mBlockSize;
-					uint by = y / mBlockSize;
+					uint bx = x / _blockSize;
+					uint by = y / _blockSize;
 					ref readonly HeightFieldShape_Range range = ref CollectionsMarshal.AsSpan(ranges[^1])[(int)(by * numBlocksPow2 + bx)];
 					JPH.Assert(range.mMin < range.mMax);
 
@@ -581,18 +581,18 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					// This results in a lower error than if we had quantized our data using the lowest point of all these segments.
 					float hMin = minValue + range.mMin / scale;
 					float hDelta = (float)(range.mMax - range.mMin) / scale;
-					float quantizedHeight = MathF.Floor((h - hMin) * (float)mSampleMask / hDelta);
-					outputValue = (uint32)Clamp((int)quantizedHeight, 0, (int)mSampleMask - 1); // mSampleMask is reserved as 'no collision value'
+					float quantizedHeight = MathF.Floor((h - hMin) * (float)_sampleMask / hDelta);
+					outputValue = (uint32)Clamp((int)quantizedHeight, 0, (int)_sampleMask - 1); // mSampleMask is reserved as 'no collision value'
 				}
 
 				// Store the sample
 				uint bytePos = (uint)(sample >> 3);
 				uint bitPos = (uint)(sample & 0b111);
 				outputValue <<= (int)bitPos;
-				JPH.Assert(bytePos + 2 < mHeightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
-				mHeightSamples[bytePos] |= (uint8)outputValue;
-				mHeightSamples[bytePos + 1] |= (uint8)(outputValue >> 8);
-				mHeightSamples[bytePos + 2] |= (uint8)(outputValue >> 16);
+				JPH.Assert(bytePos + 2 < _heightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
+				_heightSamples[bytePos] |= (uint8)outputValue;
+				_heightSamples[bytePos + 1] |= (uint8)(outputValue >> 8);
+				_heightSamples[bytePos + 2] |= (uint8)(outputValue >> 16);
 				sample += (int)settings.mBitsPerSample;
 			}
 
@@ -600,7 +600,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		CalculateActiveEdges(settings);
 
 		// Compress material indices
-		if (mMaterials.Count > 1 || settings.mMaterialsCapacity > 1)
+		if (_materials.Count > 1 || settings.mMaterialsCapacity > 1)
 			StoreMaterialIndices(settings);
 
 		result.Set(this);
@@ -621,11 +621,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	private void FreeBuffers()
 	{
-		if (mRangeBlocks != null)
-			NativeMemory.AlignedFree(mRangeBlocks);
-		mRangeBlocks = null;
-		mHeightSamples = null;
-		mActiveEdges = null;
+		if (_rangeBlocks != null)
+			NativeMemory.AlignedFree(_rangeBlocks);
+		_rangeBlocks = null;
+		_heightSamples = null;
+		_activeEdges = null;
 	}
 
 	/// <summary>
@@ -636,29 +636,29 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		HeightFieldShape clone = new();
 		clone.SetUserData(GetUserData());
 
-		clone.mOffset = mOffset;
-		clone.mScale = mScale;
-		clone.mSampleCount = mSampleCount;
-		clone.mBlockSize = mBlockSize;
-		clone.mBitsPerSample = mBitsPerSample;
-		clone.mSampleMask = mSampleMask;
-		clone.mMinSample = mMinSample;
-		clone.mMaxSample = mMaxSample;
+		clone._offset = _offset;
+		clone._scale = _scale;
+		clone._sampleCount = _sampleCount;
+		clone._blockSize = _blockSize;
+		clone._bitsPerSample = _bitsPerSample;
+		clone._sampleMask = _sampleMask;
+		clone._minSample = _minSample;
+		clone._maxSample = _maxSample;
 
-		if (mRangeBlocks != null) // Height field without collision has no buffers
+		if (_rangeBlocks != null) // Height field without collision has no buffers
 		{
 			clone.AllocateBuffers();
-			new ReadOnlySpan<uint8>(mRangeBlocks, (int)(mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + mHeightSamplesSize + mActiveEdgesSize)).CopyTo(new Span<uint8>(clone.mRangeBlocks, (int)(mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + mHeightSamplesSize + mActiveEdgesSize))); // Copy the entire buffer in 1 go
+			new ReadOnlySpan<uint8>(_rangeBlocks, (int)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize)).CopyTo(new Span<uint8>(clone._rangeBlocks, (int)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize))); // Copy the entire buffer in 1 go
 		}
 
-		clone.mMaterials.EnsureCapacity(mMaterials.Capacity); // Ensure we keep the capacity of the original
-		clone.mMaterials = new PhysicsMaterialList(mMaterials);
-		clone.mMaterialIndices = new List<uint8>(mMaterialIndices);
-		clone.mNumBitsPerMaterialIndex = mNumBitsPerMaterialIndex;
+		clone._materials.EnsureCapacity(_materials.Capacity); // Ensure we keep the capacity of the original
+		clone._materials = new PhysicsMaterialList(_materials);
+		clone._materialIndices = new List<uint8>(_materialIndices);
+		clone._numBitsPerMaterialIndex = _numBitsPerMaterialIndex;
 
 #if JPH_DEBUG_RENDERER
-		clone.mGeometry = new List<DebugRenderer.Geometry>(mGeometry);
-		clone.mCachedUseMaterialColors = mCachedUseMaterialColors;
+		clone._geometry = new List<DebugRenderer.Geometry>(_geometry);
+		clone._cachedUseMaterialColors = _cachedUseMaterialColors;
 #endif // JPH_DEBUG_RENDERER
 
 		return clone;
@@ -670,27 +670,27 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the size of the height field. Note that this will always be rounded up to the nearest multiple of GetBlockSize().
 	/// </summary>
-	public uint GetSampleCount() => mSampleCount;
+	public uint GetSampleCount() => _sampleCount;
 
 	/// <summary>
 	/// Get the size of a block
 	/// </summary>
-	public uint GetBlockSize() => mBlockSize;
+	public uint GetBlockSize() => _blockSize;
 
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		if (mMinSample == cNoCollisionValue16)
+		if (_minSample == cNoCollisionValue16)
 		{
 			// This whole height field shape doesn't have any collision, return the center point
-			Vec3 center = mOffset + 0.5f * mScale * new Vec3((float)(mSampleCount - 1), 0.0f, (float)(mSampleCount - 1));
+			Vec3 center = _offset + 0.5f * _scale * new Vec3((float)(_sampleCount - 1), 0.0f, (float)(_sampleCount - 1));
 			return new AABox(center, center);
 		}
 		else
 		{
 			// Bounding box based on min and max sample height
-			Vec3 bmin = mOffset + mScale * new Vec3(0.0f, (float)mMinSample, 0.0f);
-			Vec3 bmax = mOffset + mScale * new Vec3((float)(mSampleCount - 1), (float)mMaxSample, (float)(mSampleCount - 1));
+			Vec3 bmin = _offset + _scale * new Vec3(0.0f, (float)_minSample, 0.0f);
+			Vec3 bmax = _offset + _scale * new Vec3((float)(_sampleCount - 1), (float)_maxSample, (float)(_sampleCount - 1));
 			return new AABox(bmin, bmax);
 		}
 	}
@@ -722,29 +722,29 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// </summary>
 	public PhysicsMaterial GetMaterial(uint x, uint y)
 	{
-		if (mMaterials.Count == 0)
+		if (_materials.Count == 0)
 			return PhysicsMaterial.sDefault;
-		if (mMaterials.Count == 1)
-			return mMaterials[0];
+		if (_materials.Count == 1)
+			return _materials[0];
 
-		uint countMin1 = mSampleCount - 1;
+		uint countMin1 = _sampleCount - 1;
 		JPH.Assert(x < countMin1);
 		JPH.Assert(y < countMin1);
 
 		// Calculate at which bit the material index starts
-		uint bitPos = (x + y * countMin1) * mNumBitsPerMaterialIndex;
+		uint bitPos = (x + y * countMin1) * _numBitsPerMaterialIndex;
 		uint bytePos = bitPos >> 3;
 		bitPos &= 0b111;
 
 		// Read the material index
-		JPH.Assert(bytePos + 1 < mMaterialIndices.Count);
-		ReadOnlySpan<uint8> materialIndices = CollectionsMarshal.AsSpan(mMaterialIndices).Slice((int)bytePos);
+		JPH.Assert(bytePos + 1 < _materialIndices.Count);
+		ReadOnlySpan<uint8> materialIndices = CollectionsMarshal.AsSpan(_materialIndices).Slice((int)bytePos);
 		uint16 materialIndex = (uint16)((uint16)materialIndices[0] + (uint16)((uint16)materialIndices[1] << 8));
 		materialIndex >>= (int)bitPos;
-		materialIndex &= (uint16)((1 << (int)mNumBitsPerMaterialIndex) - 1);
+		materialIndex &= (uint16)((1 << (int)_numBitsPerMaterialIndex) - 1);
 
 		// Return the material
-		return mMaterials[materialIndex];
+		return _materials[materialIndex];
 	}
 
 	// See Shape::GetSurfaceNormal
@@ -880,30 +880,30 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		// Don't draw anything if we don't have any collision
-		if (mHeightSamplesSize == 0)
+		if (_heightSamplesSize == 0)
 			return;
 
 		// Reset the batch if we switch coloring mode
-		if (mCachedUseMaterialColors != useMaterialColors)
+		if (_cachedUseMaterialColors != useMaterialColors)
 		{
-			mGeometry.Clear();
-			mCachedUseMaterialColors = useMaterialColors;
+			_geometry.Clear();
+			_cachedUseMaterialColors = useMaterialColors;
 		}
 
-		if (mGeometry.Count == 0)
+		if (_geometry.Count == 0)
 		{
 			// Divide terrain in triangle batches of max 64x64x2 triangles to allow better culling of the terrain
-			uint32 blockSize = (64u < mSampleCount ? 64u : mSampleCount);
-			for (uint32 by = 0; by < mSampleCount; by += blockSize)
-				for (uint32 bx = 0; bx < mSampleCount; bx += blockSize)
+			uint32 blockSize = (64u < _sampleCount ? 64u : _sampleCount);
+			for (uint32 by = 0; by < _sampleCount; by += blockSize)
+				for (uint32 bx = 0; bx < _sampleCount; bx += blockSize)
 				{
 					// Create vertices for a block
 					List<DebugRenderer.Triangle> triangles = new List<DebugRenderer.Triangle>();
 					triangles.Resize((int)(blockSize * blockSize * 2));
 					Span<DebugRenderer.Triangle> trianglesSpan = CollectionsMarshal.AsSpan(triangles);
 					int outTri = 0;
-					for (uint32 y = by, maxY = ((mSampleCount - 1) < (by + blockSize) ? (mSampleCount - 1) : (by + blockSize)); y < maxY; ++y)
-						for (uint32 x = bx, maxX = ((mSampleCount - 1) < (bx + blockSize) ? (mSampleCount - 1) : (bx + blockSize)); x < maxX; ++x)
+					for (uint32 y = by, maxY = ((_sampleCount - 1) < (by + blockSize) ? (_sampleCount - 1) : (by + blockSize)); y < maxY; ++y)
+						for (uint32 x = bx, maxX = ((_sampleCount - 1) < (bx + blockSize) ? (_sampleCount - 1) : (bx + blockSize)); x < maxX; ++x)
 							if (!IsNoCollision(x, y) && !IsNoCollision(x + 1, y + 1))
 							{
 								Vec3 x1y1 = GetPosition(x, y);
@@ -955,7 +955,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 					// Create batch
 					if (numTriangles > 0)
-						mGeometry.Add(new DebugRenderer.Geometry(renderer.CreateTriangleBatch(triangles), DebugRenderer.sCalculateBounds(MemoryMarshal.Cast<DebugRenderer.Triangle, DebugRenderer.Vertex>(CollectionsMarshal.AsSpan(triangles)).Slice(0, (int)(3 * numTriangles)))));
+						_geometry.Add(new DebugRenderer.Geometry(renderer.CreateTriangleBatch(triangles), DebugRenderer.sCalculateBounds(MemoryMarshal.Cast<DebugRenderer.Triangle, DebugRenderer.Vertex>(CollectionsMarshal.AsSpan(triangles)).Slice(0, (int)(3 * numTriangles)))));
 				}
 		}
 
@@ -969,7 +969,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
 
 		// Draw the geometry
-		foreach (DebugRenderer.Geometry b in mGeometry)
+		foreach (DebugRenderer.Geometry b in _geometry)
 			renderer.DrawGeometry(transform, inColor, b, cullMode, DebugRenderer.ECastShadow.On, drawMode);
 
 		if (sDrawTriangleOutlines)
@@ -1032,7 +1032,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public SubShapeIDCreator mSubShapeIDCreator;
 		public bool mReturnValue = false;
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -1102,7 +1102,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public HeightFieldShape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -1264,7 +1264,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public void VisitTriangle(uint x, uint y, uint triangle, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2) => ProcessTriangle(v0, v1, v2);
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -1331,12 +1331,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public Vec3 GetPosition(uint x, uint y)
 	{
 		// Test if there are any samples
-		if (mHeightSamplesSize == 0)
-			return mOffset + mScale * new Vec3((float)x, 0.0f, (float)y);
+		if (_heightSamplesSize == 0)
+			return _offset + _scale * new Vec3((float)x, 0.0f, (float)y);
 
 		// Get block location
-		uint bx = x / mBlockSize;
-		uint by = y / mBlockSize;
+		uint bx = x / _blockSize;
+		uint by = y / _blockSize;
 
 		// Calculate offset and stride
 		uint numBlocks = GetNumBlocks();
@@ -1353,7 +1353,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Check if height field at sampled location (inX, inY) has collision (has a hole or not)
 	/// </summary>
-	public bool IsNoCollision(uint x, uint y) => mHeightSamplesSize == 0 || GetHeightSample(x, y) == mSampleMask;
+	public bool IsNoCollision(uint x, uint y) => _heightSamplesSize == 0 || GetHeightSample(x, y) == _sampleMask;
 
 	/// <summary>
 	/// Projects inLocalPosition (a point in the space of the shape) along the Y axis onto the surface and returns it in outSurfacePosition.
@@ -1365,22 +1365,22 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		subShapeID = default;
 
 		// Check if we have collision
-		if (mHeightSamplesSize == 0)
+		if (_heightSamplesSize == 0)
 			return false;
 
 		// Convert coordinate to integer space
-		Vec3 integerSpace = (localPosition - mOffset) / mScale;
+		Vec3 integerSpace = (localPosition - _offset) / _scale;
 
 		// Get x coordinate and fraction
 		float xFrac = integerSpace.GetX();
-		if (xFrac < 0.0f || xFrac >= mSampleCount - 1)
+		if (xFrac < 0.0f || xFrac >= _sampleCount - 1)
 			return false;
 		uint x = (uint)MathF.Floor(xFrac);
 		xFrac -= x;
 
 		// Get y coordinate and fraction
 		float yFrac = integerSpace.GetZ();
-		if (yFrac < 0.0f || yFrac >= mSampleCount - 1)
+		if (yFrac < 0.0f || yFrac >= _sampleCount - 1)
 			return false;
 		uint y = (uint)MathF.Floor(yFrac);
 		yFrac -= y;
@@ -1433,8 +1433,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the range of height values that this height field can encode. Can be used to determine the allowed range when setting the height values with SetHeights.
 	/// </summary>
-	public float GetMinHeightValue() => mOffset.GetY();
-	public float GetMaxHeightValue() => mOffset.GetY() + mScale.GetY() * HeightFieldShapeConstants.cMaxHeightValue16;
+	public float GetMinHeightValue() => _offset.GetY();
+	public float GetMaxHeightValue() => _offset.GetY() + _scale.GetY() * HeightFieldShapeConstants.cMaxHeightValue16;
 
 	/// <summary>
 	/// Get the height values of a block of data.
@@ -1452,15 +1452,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (sizeX == 0 || sizeY == 0)
 			return;
 
-		JPH.Assert(inX % mBlockSize == 0 && inY % mBlockSize == 0);
-		JPH.Assert(inX < mSampleCount && inY < mSampleCount);
-		JPH.Assert(inX + sizeX <= mSampleCount && inY + sizeY <= mSampleCount);
+		JPH.Assert(inX % _blockSize == 0 && inY % _blockSize == 0);
+		JPH.Assert(inX < _sampleCount && inY < _sampleCount);
+		JPH.Assert(inX + sizeX <= _sampleCount && inY + sizeY <= _sampleCount);
 
 		// Test if there are any samples
-		if (mHeightSamplesSize == 0)
+		if (_heightSamplesSize == 0)
 		{
 			// No samples, return the offset
-			float offset = mOffset.GetY();
+			float offset = _offset.GetY();
 			int outHeightsStart = heightsStart;
 			for (uint y = 0; y < sizeY; ++y, outHeightsStart += (int)heightsStride)
 				for (uint x = 0; x < sizeX; ++x)
@@ -1474,10 +1474,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			sGetRangeBlockOffsetAndStride(numBlocks, sGetMaxLevel(numBlocks), out rangeBlockOffset, out rangeBlockStride);
 
 			// Loop over blocks
-			uint blockStartX = inX / mBlockSize;
-			uint blockStartY = inY / mBlockSize;
-			uint numBlocksX = sizeX / mBlockSize;
-			uint numBlocksY = sizeY / mBlockSize;
+			uint blockStartX = inX / _blockSize;
+			uint blockStartY = inY / _blockSize;
+			uint numBlocksX = sizeX / _blockSize;
+			uint numBlocksY = sizeY / _blockSize;
 			for (uint blockY = 0; blockY < numBlocksY; ++blockY)
 				for (uint blockX = 0; blockX < numBlocksX; ++blockX)
 				{
@@ -1487,22 +1487,22 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 					// Adjust by global offset and scale
 					// Note: This is the math applied in GetPosition() written out to reduce calculations in the inner loop
-					scale *= mScale.GetY();
-					offset = mOffset.GetY() + mScale.GetY() * offset + 0.5f * scale;
+					scale *= _scale.GetY();
+					offset = _offset.GetY() + _scale.GetY() * offset + 0.5f * scale;
 
 					// Loop over samples in block
-					for (uint sampleY = 0; sampleY < mBlockSize; ++sampleY)
-						for (uint sampleX = 0; sampleX < mBlockSize; ++sampleX)
+					for (uint sampleY = 0; sampleY < _blockSize; ++sampleY)
+						for (uint sampleX = 0; sampleX < _blockSize; ++sampleX)
 						{
 							// Calculate output coordinate
-							uint outputX = blockX * mBlockSize + sampleX;
-							uint outputY = blockY * mBlockSize + sampleY;
+							uint outputX = blockX * _blockSize + sampleX;
+							uint outputY = blockY * _blockSize + sampleY;
 
 							// Get quantized value
 							uint16 heightSample = GetHeightSample(inX + outputX, inY + outputY);
 
 							// Dequantize
-							float h = heightSample != mSampleMask ? offset + heightSample * scale : cNoCollisionValue;
+							float h = heightSample != _sampleMask ? offset + heightSample * scale : cNoCollisionValue;
 							heights[(int)(heightsStart + (nint)outputY * heightsStride + (nint)outputX)] = h;
 						}
 				}
@@ -1528,10 +1528,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (sizeX == 0 || sizeY == 0)
 			return;
 
-		JPH.Assert(mHeightSamplesSize > 0);
-		JPH.Assert(x % mBlockSize == 0 && inY % mBlockSize == 0);
-		JPH.Assert(x < mSampleCount && inY < mSampleCount);
-		JPH.Assert(x + sizeX <= mSampleCount && inY + sizeY <= mSampleCount);
+		JPH.Assert(_heightSamplesSize > 0);
+		JPH.Assert(x % _blockSize == 0 && inY % _blockSize == 0);
+		JPH.Assert(x < _sampleCount && inY < _sampleCount);
+		JPH.Assert(x + sizeX <= _sampleCount && inY + sizeY <= _sampleCount);
 
 		// If we have a block in negative x/y direction, we will affect its range so we need to take it into account
 		bool needTempHeights = false;
@@ -1539,14 +1539,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		uint affectedY = inY;
 		uint affectedSizeX = sizeX;
 		uint affectedSizeY = sizeY;
-		if (x > 0) { affectedX -= mBlockSize; affectedSizeX += mBlockSize; needTempHeights = true; }
-		if (inY > 0) { affectedY -= mBlockSize; affectedSizeY += mBlockSize; needTempHeights = true; }
+		if (x > 0) { affectedX -= _blockSize; affectedSizeX += _blockSize; needTempHeights = true; }
+		if (inY > 0) { affectedY -= _blockSize; affectedSizeY += _blockSize; needTempHeights = true; }
 
 		// If we have a block in positive x/y direction, our ranges are affected by it so we need to take it into account
 		uint heightsSizeX = affectedSizeX;
 		uint heightsSizeY = affectedSizeY;
-		if (x + sizeX < mSampleCount) { heightsSizeX += mBlockSize; needTempHeights = true; }
-		if (inY + sizeY < mSampleCount) { heightsSizeY += mBlockSize; needTempHeights = true; }
+		if (x + sizeX < _sampleCount) { heightsSizeX += _blockSize; needTempHeights = true; }
+		if (inY + sizeY < _sampleCount) { heightsSizeY += _blockSize; needTempHeights = true; }
 
 		// Get heights for affected area
 		ReadOnlySpan<float> heights;
@@ -1616,26 +1616,26 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		sGetRangeBlockOffsetAndStride(numBlocks, maxLevel, out rangeBlockOffset, out rangeBlockStride);
 
 		// Loop over blocks
-		uint blockStartX = affectedX / mBlockSize;
-		uint blockStartY = affectedY / mBlockSize;
-		uint numBlocksX = affectedSizeX / mBlockSize;
-		uint numBlocksY = affectedSizeY / mBlockSize;
-		for (uint blockY = 0, sampleStartY = 0; blockY < numBlocksY; ++blockY, sampleStartY += mBlockSize)
-			for (uint blockX = 0, sampleStartX = 0; blockX < numBlocksX; ++blockX, sampleStartX += mBlockSize)
+		uint blockStartX = affectedX / _blockSize;
+		uint blockStartY = affectedY / _blockSize;
+		uint numBlocksX = affectedSizeX / _blockSize;
+		uint numBlocksY = affectedSizeY / _blockSize;
+		for (uint blockY = 0, sampleStartY = 0; blockY < numBlocksY; ++blockY, sampleStartY += _blockSize)
+			for (uint blockX = 0, sampleStartX = 0; blockX < numBlocksX; ++blockX, sampleStartX += _blockSize)
 			{
 				// Determine quantized min and max value for block
 				// Note that we need to include 1 extra row in the positive x/y direction to account for connecting triangles
 				int minValue = 0xffff;
 				int maxValue = 0;
-				uint sampleXEnd = ((mSampleCount - affectedX) < (sampleStartX + mBlockSize + 1) ? (mSampleCount - affectedX) : (sampleStartX + mBlockSize + 1));
-				uint sampleYEnd = ((mSampleCount - affectedY) < (sampleStartY + mBlockSize + 1) ? (mSampleCount - affectedY) : (sampleStartY + mBlockSize + 1));
+				uint sampleXEnd = ((_sampleCount - affectedX) < (sampleStartX + _blockSize + 1) ? (_sampleCount - affectedX) : (sampleStartX + _blockSize + 1));
+				uint sampleYEnd = ((_sampleCount - affectedY) < (sampleStartY + _blockSize + 1) ? (_sampleCount - affectedY) : (sampleStartY + _blockSize + 1));
 				for (uint sampleY = sampleStartY; sampleY < sampleYEnd; ++sampleY)
 					for (uint sampleX = sampleStartX; sampleX < sampleXEnd; ++sampleX)
 					{
 						float h = heights[(int)(heights_start + (nint)sampleY * heights_stride + (nint)sampleX)];
 						if (h != cNoCollisionValue)
 						{
-							int quantizedHeight = Clamp((int)MathF.Floor((h - mOffset.GetY()) / mScale.GetY()), 0, (int)(cMaxHeightValue16 - 1));
+							int quantizedHeight = Clamp((int)MathF.Floor((h - _offset.GetY()) / _scale.GetY()), 0, (int)(cMaxHeightValue16 - 1));
 							minValue = (quantizedHeight < minValue ? quantizedHeight : minValue);
 							maxValue = (maxValue < (quantizedHeight + 1) ? (quantizedHeight + 1) : maxValue);
 						}
@@ -1652,32 +1652,32 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 				// Get offset and scale for block
 				float offsetBlock = (float)minValue;
-				float scaleBlock = (float)(maxValue - minValue) / (float)mSampleMask;
+				float scaleBlock = (float)(maxValue - minValue) / (float)_sampleMask;
 
 				// Calculate scale and offset using the formula used in GetPosition() solved for the quantized height (excluding 0.5 because we round down while quantizing)
-				float scale = scaleBlock * mScale.GetY();
-				float offset = mOffset.GetY() + offsetBlock * mScale.GetY();
+				float scale = scaleBlock * _scale.GetY();
+				float offset = _offset.GetY() + offsetBlock * _scale.GetY();
 
 				// Loop over samples in block
-				sampleXEnd = sampleStartX + mBlockSize;
-				sampleYEnd = sampleStartY + mBlockSize;
+				sampleXEnd = sampleStartX + _blockSize;
+				sampleYEnd = sampleStartY + _blockSize;
 				for (uint sampleY = sampleStartY; sampleY < sampleYEnd; ++sampleY)
 					for (uint sampleX = sampleStartX; sampleX < sampleXEnd; ++sampleX)
 					{
 						// Quantize height
 						float h = heights[(int)(heights_start + (nint)sampleY * heights_stride + (nint)sampleX)];
-						uint16 quantizedHeight = h != cNoCollisionValue ? (uint16)Clamp((int)MathF.Floor((h - offset) / scale), 0, (int)mSampleMask - 1) : mSampleMask;
+						uint16 quantizedHeight = h != cNoCollisionValue ? (uint16)Clamp((int)MathF.Floor((h - offset) / scale), 0, (int)_sampleMask - 1) : _sampleMask;
 
 						// Determine bit position of sample
-						uint sample = ((affectedY + sampleY) * mSampleCount + affectedX + sampleX) * (uint)mBitsPerSample;
+						uint sample = ((affectedY + sampleY) * _sampleCount + affectedX + sampleX) * (uint)_bitsPerSample;
 						uint bytePos = sample >> 3;
 						uint bitPos = sample & 0b111;
 
 						// Update the height value sample
-						JPH.Assert(bytePos + 2 < mHeightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
-						uint8* heightSamples = mHeightSamples + bytePos;
+						JPH.Assert(bytePos + 2 < _heightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
+						uint8* heightSamples = _heightSamples + bytePos;
 						uint32 heightSample = (uint32)heightSamples[0] | ((uint32)heightSamples[1] << 8) | ((uint32)heightSamples[2] << 16);
-						heightSample &= ~((uint32)mSampleMask << (int)bitPos);
+						heightSample &= ~((uint32)_sampleMask << (int)bitPos);
 						heightSample |= (uint32)quantizedHeight << (int)bitPos;
 						heightSamples[0] = (uint8)heightSample;
 						heightSamples[1] = (uint8)(heightSample >> 8);
@@ -1689,8 +1689,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		// Note that we must take an extra row on all sides to account for connecting triangles
 		uint aeX = x > 1 ? x - 2 : 0;
 		uint aeY = inY > 1 ? inY - 2 : 0;
-		uint aeSx = ((mSampleCount - 1) < (x + sizeX + 1) ? (mSampleCount - 1) : (x + sizeX + 1)) - aeX;
-		uint aeSy = ((mSampleCount - 1) < (inY + sizeY + 1) ? (mSampleCount - 1) : (inY + sizeY + 1)) - aeY;
+		uint aeSx = ((_sampleCount - 1) < (x + sizeX + 1) ? (_sampleCount - 1) : (x + sizeX + 1)) - aeX;
+		uint aeSy = ((_sampleCount - 1) < (inY + sizeY + 1) ? (_sampleCount - 1) : (inY + sizeY + 1)) - aeY;
 		CalculateActiveEdges(aeX, aeY, aeSx, aeSy, heights, heights_start, affectedX, affectedY, heights_stride, 1.0f, activeEdgeCosThresholdAngle, allocator);
 
 		// Free temporary buffer
@@ -1753,25 +1753,25 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// Calculate new min and max sample for the entire height field
-		mMinSample = 0xffff;
-		mMaxSample = 0;
+		_minSample = 0xffff;
+		_maxSample = 0;
 		for (uint i = 0; i < 4; ++i)
-			if (mRangeBlocks[0].mMin[(int)i] != cNoCollisionValue16)
+			if (_rangeBlocks[0].mMin[(int)i] != cNoCollisionValue16)
 			{
-				mMinSample = (mRangeBlocks[0].mMin[(int)i] < mMinSample ? mRangeBlocks[0].mMin[(int)i] : mMinSample);
-				mMaxSample = (mMaxSample < mRangeBlocks[0].mMax[(int)i] ? mRangeBlocks[0].mMax[(int)i] : mMaxSample);
+				_minSample = (_rangeBlocks[0].mMin[(int)i] < _minSample ? _rangeBlocks[0].mMin[(int)i] : _minSample);
+				_maxSample = (_maxSample < _rangeBlocks[0].mMax[(int)i] ? _rangeBlocks[0].mMax[(int)i] : _maxSample);
 			}
 
 #if JPH_DEBUG_RENDERER
 		// Invalidate temporary rendering data
-		mGeometry.Clear();
+		_geometry.Clear();
 #endif
 	}
 
 	/// <summary>
 	/// Get the current list of materials, the indices returned by GetMaterials() will index into this list.
 	/// </summary>
-	public PhysicsMaterialList GetMaterialList() => mMaterials;
+	public PhysicsMaterialList GetMaterialList() => _materials;
 
 	/// <summary>
 	/// Get the material indices of a block of data.
@@ -1788,7 +1788,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (sizeX == 0 || sizeY == 0)
 			return;
 
-		if (mMaterialIndices.Count == 0)
+		if (_materialIndices.Count == 0)
 		{
 			// Return all 0's
 			for (uint y = 0; y < sizeY; ++y)
@@ -1803,17 +1803,17 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			return;
 		}
 
-		JPH.Assert(inX < mSampleCount && inY < mSampleCount);
-		JPH.Assert(inX + sizeX < mSampleCount && inY + sizeY < mSampleCount);
+		JPH.Assert(inX < _sampleCount && inY < _sampleCount);
+		JPH.Assert(inX + sizeX < _sampleCount && inY + sizeY < _sampleCount);
 
-		uint countMin1 = mSampleCount - 1;
-		uint16 materialIndexMask = (uint16)((1 << (int)mNumBitsPerMaterialIndex) - 1);
+		uint countMin1 = _sampleCount - 1;
+		uint16 materialIndexMask = (uint16)((1 << (int)_numBitsPerMaterialIndex) - 1);
 
 		for (uint y = 0; y < sizeY; ++y)
 		{
 			// Calculate input position
-			uint bitPos = (inX + (inY + y) * countMin1) * mNumBitsPerMaterialIndex;
-			ReadOnlySpan<uint8> inIndices = CollectionsMarshal.AsSpan(mMaterialIndices).Slice((int)(bitPos >> 3));
+			uint bitPos = (inX + (inY + y) * countMin1) * _numBitsPerMaterialIndex;
+			ReadOnlySpan<uint8> inIndices = CollectionsMarshal.AsSpan(_materialIndices).Slice((int)(bitPos >> 3));
 			bitPos &= 0b111;
 
 			// Calculate output position
@@ -1828,7 +1828,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				outIndices[0] = (uint8)materialIndex;
 
 				// Go to the next index
-				bitPos += mNumBitsPerMaterialIndex;
+				bitPos += _numBitsPerMaterialIndex;
 				inIndices = inIndices.Slice((int)(bitPos >> 3));
 				bitPos &= 0b111;
 				outIndices = outIndices.Slice(1);
@@ -1855,26 +1855,26 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (sizeX == 0 || sizeY == 0)
 			return true;
 
-		JPH.Assert(inX < mSampleCount && inY < mSampleCount);
-		JPH.Assert(inX + sizeX < mSampleCount && inY + sizeY < mSampleCount);
+		JPH.Assert(inX < _sampleCount && inY < _sampleCount);
+		JPH.Assert(inX + sizeX < _sampleCount && inY + sizeY < _sampleCount);
 
 		// Remap materials
-		uint materialRemapTableSize = (uint)(materialList != null ? materialList.Count : mMaterials.Count);
+		uint materialRemapTableSize = (uint)(materialList != null ? materialList.Count : _materials.Count);
 		uint8* materialRemapTable = (uint8*)allocator.Allocate(materialRemapTableSize);
 		try
 		{
 			if (materialList != null)
 			{
 				// Conservatively reserve more space if the incoming material list is bigger
-				if (materialList.Count > mMaterials.Count)
-					mMaterials.EnsureCapacity(materialList.Count);
+				if (materialList.Count > _materials.Count)
+					_materials.EnsureCapacity(materialList.Count);
 
 				// Create a remap table
 				uint8* remapEntry = materialRemapTable;
 				foreach (PhysicsMaterial material in materialList)
 				{
 					// Try to find it in the existing list
-					int it = mMaterials.IndexOf(material);
+					int it = _materials.IndexOf(material);
 					if (it != -1)
 					{
 						// Found it, calculate index
@@ -1883,13 +1883,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					else
 					{
 						// Not found, add it
-						if (mMaterials.Count >= 256)
+						if (_materials.Count >= 256)
 						{
 							// We can't have more than 256 materials since we use uint8 as indices
 							return false;
 						}
-						*remapEntry = (uint8)mMaterials.Count;
-						mMaterials.Add(material);
+						*remapEntry = (uint8)_materials.Count;
+						_materials.Add(material);
 					}
 					++remapEntry;
 				}
@@ -1901,28 +1901,28 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					materialRemapTable[i] = (uint8)i;
 			}
 
-			if (mMaterials.Count == 1)
+			if (_materials.Count == 1)
 			{
 				// Only 1 material, we don't need to store the material indices
 				return true;
 			}
 
 			// Check if we need to resize the material indices array
-			uint countMin1 = mSampleCount - 1;
-			uint32 newBitsPerMaterialIndex = 32 - CountLeadingZeros((uint32)mMaterials.Count - 1);
-			JPH.Assert(mNumBitsPerMaterialIndex <= 8 && newBitsPerMaterialIndex <= 8);
-			if (newBitsPerMaterialIndex > mNumBitsPerMaterialIndex)
+			uint countMin1 = _sampleCount - 1;
+			uint32 newBitsPerMaterialIndex = 32 - CountLeadingZeros((uint32)_materials.Count - 1);
+			JPH.Assert(_numBitsPerMaterialIndex <= 8 && newBitsPerMaterialIndex <= 8);
+			if (newBitsPerMaterialIndex > _numBitsPerMaterialIndex)
 			{
 				// Resize the material indices array
-				mMaterialIndices.Resize((int)(((Square(countMin1) * newBitsPerMaterialIndex + 7) >> 3) + 1), (uint8)0); // Add 1 byte so we don't read out of bounds when reading an uint16
+				_materialIndices.Resize((int)(((Square(countMin1) * newBitsPerMaterialIndex + 7) >> 3) + 1), (uint8)0); // Add 1 byte so we don't read out of bounds when reading an uint16
 
 				// Calculate old and new mask
-				uint16 oldMaterialIndexMask = (uint16)((1 << (int)mNumBitsPerMaterialIndex) - 1);
+				uint16 oldMaterialIndexMask = (uint16)((1 << (int)_numBitsPerMaterialIndex) - 1);
 				uint16 newMaterialIndexMask = (uint16)((1 << (int)newBitsPerMaterialIndex) - 1);
 
 				// Loop through the array backwards to avoid overwriting data
-				Span<uint8> materialIndices = CollectionsMarshal.AsSpan(mMaterialIndices);
-				int inBitPos = (int)((countMin1 * countMin1 - 1) * mNumBitsPerMaterialIndex);
+				Span<uint8> materialIndices = CollectionsMarshal.AsSpan(_materialIndices);
+				int inBitPos = (int)((countMin1 * countMin1 - 1) * _numBitsPerMaterialIndex);
 				int inIndices = inBitPos >> 3;
 				inBitPos &= 0b111;
 				int outBitPos = (int)((countMin1 * countMin1 - 1) * newBitsPerMaterialIndex);
@@ -1944,7 +1944,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					materialIndices[outIndices + 1] = (uint8)(outputData >> 8);
 
 					// Go to the previous index
-					inBitPos -= (int)mNumBitsPerMaterialIndex;
+					inBitPos -= (int)_numBitsPerMaterialIndex;
 					inIndices += inBitPos >> 3;
 					inBitPos &= 0b111;
 					outBitPos -= (int)newBitsPerMaterialIndex;
@@ -1953,18 +1953,18 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				}
 
 				// Accept the new bits per material index
-				mNumBitsPerMaterialIndex = newBitsPerMaterialIndex;
+				_numBitsPerMaterialIndex = newBitsPerMaterialIndex;
 			}
 
-			uint16 materialIndexMask = (uint16)((1 << (int)mNumBitsPerMaterialIndex) - 1);
+			uint16 materialIndexMask = (uint16)((1 << (int)_numBitsPerMaterialIndex) - 1);
 			for (uint y = 0; y < sizeY; ++y)
 			{
 				// Calculate input position
 				ReadOnlySpan<uint8> inIndices = materials.Slice((int)(materialsStart + (nint)y * materialsStride));
 
 				// Calculate output position
-				uint bitPos = (inX + (inY + y) * countMin1) * mNumBitsPerMaterialIndex;
-				Span<uint8> outIndices = CollectionsMarshal.AsSpan(mMaterialIndices).Slice((int)(bitPos >> 3));
+				uint bitPos = (inX + (inY + y) * countMin1) * _numBitsPerMaterialIndex;
+				Span<uint8> outIndices = CollectionsMarshal.AsSpan(_materialIndices).Slice((int)(bitPos >> 3));
 				bitPos &= 0b111;
 
 				for (uint x = 0; x < sizeX; ++x)
@@ -1978,7 +1978,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 					// Go to the next index
 					inIndices = inIndices.Slice(1);
-					bitPos += mNumBitsPerMaterialIndex;
+					bitPos += _numBitsPerMaterialIndex;
 					outIndices = outIndices.Slice((int)(bitPos >> 3));
 					bitPos &= 0b111;
 				}
@@ -1997,20 +1997,20 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mOffset);
-		stream.Write(mScale);
-		stream.Write(mSampleCount);
-		stream.Write(mBlockSize);
-		stream.Write(mBitsPerSample);
-		stream.Write(mMinSample);
-		stream.Write(mMaxSample);
-		stream.Write(mMaterialIndices);
-		stream.Write(mNumBitsPerMaterialIndex);
+		stream.Write(_offset);
+		stream.Write(_scale);
+		stream.Write(_sampleCount);
+		stream.Write(_blockSize);
+		stream.Write(_bitsPerSample);
+		stream.Write(_minSample);
+		stream.Write(_maxSample);
+		stream.Write(_materialIndices);
+		stream.Write(_numBitsPerMaterialIndex);
 
-		if (mRangeBlocks != null)
+		if (_rangeBlocks != null)
 		{
 			stream.Write(true);
-			stream.WriteBytes(new ReadOnlySpan<uint8>(mRangeBlocks, (int)(mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + mHeightSamplesSize + mActiveEdgesSize)));
+			stream.WriteBytes(new ReadOnlySpan<uint8>(_rangeBlocks, (int)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize)));
 		}
 		else
 		{
@@ -2021,10 +2021,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public override void SaveMaterialState(PhysicsMaterialList materials)
 	{
 		materials.Clear();
-		materials.AddRange(mMaterials);
+		materials.AddRange(_materials);
 	}
 
-	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> materials) => mMaterials.Assign(materials);
+	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> materials) => _materials.Assign(materials);
 
 	// See Shape::GetStats
 	// sizeof(*this) has no C# equivalent for a class (Unsafe.SizeOf gives the size of a reference). The statistic uses
@@ -2033,12 +2033,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		return new Stats(
 			(size_t)(sObjectSizeEstimate()
-				+ mMaterials.Count * Unsafe.SizeOf<PhysicsMaterial>()
-				+ mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>()
-				+ mHeightSamplesSize * sizeof(uint8)
-				+ mActiveEdgesSize * sizeof(uint8)
-				+ mMaterialIndices.Count * sizeof(uint8)),
-			mHeightSamplesSize == 0 ? 0 : Square(mSampleCount - 1) * 2);
+				+ _materials.Count * Unsafe.SizeOf<PhysicsMaterial>()
+				+ _rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>()
+				+ _heightSamplesSize * sizeof(uint8)
+				+ _activeEdgesSize * sizeof(uint8)
+				+ _materialIndices.Count * sizeof(uint8)),
+			_heightSamplesSize == 0 ? 0 : Square(_sampleCount - 1) * 2);
 	}
 
 	/// <summary>
@@ -2092,19 +2092,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mOffset);
-		stream.Read(ref mScale);
-		stream.Read(ref mSampleCount);
-		stream.Read(ref mBlockSize);
-		stream.Read(ref mBitsPerSample);
-		stream.Read(ref mMinSample);
-		stream.Read(ref mMaxSample);
-		stream.Read(ref mMaterialIndices);
-		stream.Read(ref mNumBitsPerMaterialIndex);
+		stream.Read(ref _offset);
+		stream.Read(ref _scale);
+		stream.Read(ref _sampleCount);
+		stream.Read(ref _blockSize);
+		stream.Read(ref _bitsPerSample);
+		stream.Read(ref _minSample);
+		stream.Read(ref _maxSample);
+		stream.Read(ref _materialIndices);
+		stream.Read(ref _numBitsPerMaterialIndex);
 
 		// We don't have the exact number of reserved materials anymore, but ensure that our array is big enough
 		// TODO: Next time when we bump the binary serialization format of this class we should store the capacity and allocate the right amount, for now we accept a little bit of waste
-		mMaterials.EnsureCapacity((int)((size_t)1 << (int)mNumBitsPerMaterialIndex));
+		_materials.EnsureCapacity((int)((size_t)1 << (int)_numBitsPerMaterialIndex));
 
 		CacheValues();
 
@@ -2113,7 +2113,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		if (hasHeights)
 		{
 			AllocateBuffers();
-			stream.ReadBytes(new Span<uint8>(mRangeBlocks, (int)(mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + mHeightSamplesSize + mActiveEdgesSize)));
+			stream.ReadBytes(new Span<uint8>(_rangeBlocks, (int)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize)));
 		}
 	}
 
@@ -2130,20 +2130,20 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(HeightFieldShape shape)
 		{
-			mShape = shape;
-			mTop = 0;
+			_shape = shape;
+			_top = 0;
 
 			// static_assert(std::size(sGridOffsets) == cNumBitsXY + 1, "Offsets array is not long enough");
 
 			// Construct root stack entry
-			mPropertiesStack[0] = 0; // level: 0, x: 0, y: 0
+			_propertiesStack[0] = 0; // level: 0, x: 0, y: 0
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void WalkHeightField<Visitor>(ref Visitor visitor, scoped Span<Vec3> vertices, scoped Span<bool> noCollision) where Visitor : IHeightFieldVisitor, allows ref struct
 		{
 			// Early out if there's no collision
-			if (mShape.mHeightSamplesSize == 0)
+			if (_shape._heightSamplesSize == 0)
 				return;
 
 			// Assert that an inside-out bounding box does not collide
@@ -2153,13 +2153,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 #endif
 
 			// Precalculate values relating to sample count
-			uint32 sampleCount = mShape.mSampleCount;
+			uint32 sampleCount = _shape._sampleCount;
 			UVec4 sampleCountMin1 = UVec4.sReplicate(sampleCount - 1);
 
 			// Precalculate values relating to block size
-			uint32 blockSize = mShape.mBlockSize;
+			uint32 blockSize = _shape._blockSize;
 			uint32 blockSizePlus1 = blockSize + 1;
-			uint numBlocks = mShape.GetNumBlocks();
+			uint numBlocks = _shape.GetNumBlocks();
 			uint numBlocksMin1 = numBlocks - 1;
 			uint maxLevel = HeightFieldShape.sGetMaxLevel(numBlocks);
 			uint32 maxStride = (numBlocks + 1) >> 1;
@@ -2176,19 +2176,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			ref bool noCollision0 = ref MemoryMarshal.GetReference(noCollision);
 
 			// Splat offsets
-			Vec4 ox = mShape.mOffset.SplatX();
-			Vec4 oy = mShape.mOffset.SplatY();
-			Vec4 oz = mShape.mOffset.SplatZ();
+			Vec4 ox = _shape._offset.SplatX();
+			Vec4 oy = _shape._offset.SplatY();
+			Vec4 oz = _shape._offset.SplatZ();
 
 			// Splat scales
-			Vec4 sx = mShape.mScale.SplatX();
-			Vec4 sy = mShape.mScale.SplatY();
-			Vec4 sz = mShape.mScale.SplatZ();
+			Vec4 sx = _shape._scale.SplatX();
+			Vec4 sy = _shape._scale.SplatY();
+			Vec4 sz = _shape._scale.SplatZ();
 
 			do
 			{
 				// Decode properties
-				uint32 propertiesTop = mPropertiesStack[mTop];
+				uint32 propertiesTop = _propertiesStack[_top];
 				uint32 x = propertiesTop & cMaskBitsXY;
 				uint32 y = (propertiesTop >> (int)cNumBitsXY) & cMaskBitsXY;
 				uint32 level = propertiesTop >> (int)cLevelShift;
@@ -2205,12 +2205,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					int dstVertex = 0;
 					int dstNoCollision = 0;
 					float blockOffset, blockScale;
-					mShape.GetBlockOffsetAndScale(x, y, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
+					_shape.GetBlockOffsetAndScale(x, y, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
 					for (uint32 vY = minY; vY < maxY; ++vY)
 					{
 						for (uint32 vX = minX; vX < maxX; ++vX)
 						{
-							Unsafe.Add(ref vertices0, dstVertex) = mShape.GetPosition(vX, vY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
+							Unsafe.Add(ref vertices0, dstVertex) = _shape.GetPosition(vX, vY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
 							++dstVertex;
 							++dstNoCollision;
 						}
@@ -2226,10 +2226,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					{
 						dstVertex = (int)blockSize;
 						dstNoCollision = (int)blockSize;
-						mShape.GetBlockOffsetAndScale(x + 1, y, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
+						_shape.GetBlockOffsetAndScale(x + 1, y, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
 						for (uint32 vY = minY; vY < maxY; ++vY)
 						{
-							Unsafe.Add(ref vertices0, dstVertex) = mShape.GetPosition(maxX, vY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
+							Unsafe.Add(ref vertices0, dstVertex) = _shape.GetPosition(maxX, vY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
 							dstVertex += (int)blockSizePlus1;
 							dstNoCollision += (int)blockSizePlus1;
 						}
@@ -2243,10 +2243,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						uint start = blockSize * blockSizePlus1;
 						dstVertex = (int)start;
 						dstNoCollision = (int)start;
-						mShape.GetBlockOffsetAndScale(x, y + 1, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
+						_shape.GetBlockOffsetAndScale(x, y + 1, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
 						for (uint32 vX = minX; vX < maxX; ++vX)
 						{
-							Unsafe.Add(ref vertices0, dstVertex) = mShape.GetPosition(vX, maxY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
+							Unsafe.Add(ref vertices0, dstVertex) = _shape.GetPosition(vX, maxY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
 							++dstVertex;
 							++dstNoCollision;
 						}
@@ -2254,8 +2254,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						// Decompress single sample of block at (x + 1, y + 1)
 						if (x < numBlocksMin1)
 						{
-							mShape.GetBlockOffsetAndScale(x + 1, y + 1, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
-							Unsafe.Add(ref vertices0, dstVertex) = mShape.GetPosition(maxX, maxY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
+							_shape.GetBlockOffsetAndScale(x + 1, y + 1, rangeBlockOffset, rangeBlockStride, out blockOffset, out blockScale);
+							Unsafe.Add(ref vertices0, dstVertex) = _shape.GetPosition(maxX, maxY, blockOffset, blockScale, out Unsafe.Add(ref noCollision0, dstNoCollision));
 						}
 					}
 					else
@@ -2321,7 +2321,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					// Note: At this point we don't use our own stack but we do allow the visitor to use its own stack
 					// to store collision distances so that we can still early out when no closer hits have been found.
 					UVec4 collidingBlocks = new(0, 1, 2, 3);
-					int numResults = visitor.VisitRangeBlock(transposedMin.GetColumn4(0), transposedMin.GetColumn4(1), transposedMin.GetColumn4(2), transposedMax.GetColumn4(0), transposedMax.GetColumn4(1), transposedMax.GetColumn4(2), ref collidingBlocks, mTop);
+					int numResults = visitor.VisitRangeBlock(transposedMin.GetColumn4(0), transposedMin.GetColumn4(1), transposedMin.GetColumn4(2), transposedMax.GetColumn4(0), transposedMax.GetColumn4(1), transposedMax.GetColumn4(2), ref collidingBlocks, _top);
 
 					// Loop through the results backwards (closest first)
 					int result = numResults - 1;
@@ -2389,7 +2389,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						// Fetch next block until we find one that the visitor wants to see
 						do
 							--result;
-						while (result >= 0 && !visitor.ShouldVisitRangeBlock(mTop + result));
+						while (result >= 0 && !visitor.ShouldVisitRangeBlock(_top + result));
 					}
 				}
 				else
@@ -2399,8 +2399,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					uint32 offset = sGridOffsets[level] + stride * y + x;
 
 					// Decode min/max height
-					JPH.Assert(offset < mShape.mRangeBlocksSize);
-					UVec4 block = UVec4.sLoadInt4Aligned(new ReadOnlySpan<uint32>((uint32*)&mShape.mRangeBlocks[offset], 4));
+					JPH.Assert(offset < _shape._rangeBlocksSize);
+					UVec4 block = UVec4.sLoadInt4Aligned(new ReadOnlySpan<uint32>((uint32*)&_shape._rangeBlocks[offset], 4));
 					Vec4 blockMin = block.Expand4Uint16Lo().ToFloat();
 					Vec4 blockMax = block.Expand4Uint16Hi().ToFloat();
 					Vec4 boundsMiny = oy + sy * blockMin;
@@ -2430,12 +2430,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 
 					// Check which sub nodes to visit
-					int numResults = visitor.VisitRangeBlock(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, mTop);
+					int numResults = visitor.VisitRangeBlock(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, _top);
 
 					// Push them onto the stack
-					JPH.Assert(mTop + 4 < cStackSize);
-					properties.StoreInt4(((Span<uint32>)mPropertiesStack).Slice(mTop, 4));
-					mTop += numResults;
+					JPH.Assert(_top + 4 < cStackSize);
+					properties.StoreInt4(((Span<uint32>)_propertiesStack).Slice(_top, 4));
+					_top += numResults;
 				}
 
 				// Check if we're done
@@ -2444,21 +2444,21 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 				// Fetch next node until we find one that the visitor wants to see
 				do
-					--mTop;
-				while (mTop >= 0 && !visitor.ShouldVisitRangeBlock(mTop));
+					--_top;
+				while (_top >= 0 && !visitor.ShouldVisitRangeBlock(_top));
 			}
-			while (mTop >= 0);
+			while (_top >= 0);
 		}
 
 		// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkHeightField() again)
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool IsDoneWalking() => mTop < 0;
+		public readonly bool IsDoneWalking() => _top < 0;
 
-		private HeightFieldShape mShape;
-		private int mTop = 0;
+		private HeightFieldShape _shape;
+		private int _top = 0;
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		private struct mPropertiesStack_Array { private uint32 mElement0; }
-		private mPropertiesStack_Array mPropertiesStack;
+		private struct mPropertiesStack_Array { private uint32 _element0; }
+		private mPropertiesStack_Array _propertiesStack;
 	}
 
 	// Visitor used by GetTrianglesStart/Next
@@ -2579,7 +2579,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Calculate commonly used values and store them in the shape
 	/// </summary>
-	private void CacheValues() => mSampleMask = (uint16)(((uint32)1 << mBitsPerSample) - 1);
+	private void CacheValues() => _sampleMask = (uint16)(((uint32)1 << _bitsPerSample) - 1);
 
 	/// <summary>
 	/// Allocate the mRangeBlocks, mHeightSamples and mActiveEdges buffers as a single data block
@@ -2588,15 +2588,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		uint numBlocks = GetNumBlocks();
 		uint maxStride = (numBlocks + 1) >> 1;
-		mRangeBlocksSize = sGridOffsets[sGetMaxLevel(numBlocks) - 1] + Square(maxStride);
-		mHeightSamplesSize = (mSampleCount * mSampleCount * mBitsPerSample + 7) / 8 + 2; // Since we read 3 bytes per sample, we need 2 extra bytes of padding
-		mActiveEdgesSize = (Square(mSampleCount - 1) * 3 + 7) / 8 + 1; // See explanation at HeightFieldShape::CalculateActiveEdges
+		_rangeBlocksSize = sGridOffsets[sGetMaxLevel(numBlocks) - 1] + Square(maxStride);
+		_heightSamplesSize = (_sampleCount * _sampleCount * _bitsPerSample + 7) / 8 + 2; // Since we read 3 bytes per sample, we need 2 extra bytes of padding
+		_activeEdgesSize = (Square(_sampleCount - 1) * 3 + 7) / 8 + 1; // See explanation at HeightFieldShape::CalculateActiveEdges
 
-		JPH.Assert(mRangeBlocks == null && mHeightSamples == null && mActiveEdges == null);
-		void* data = NativeMemory.AlignedAlloc((nuint)(mRangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + mHeightSamplesSize + mActiveEdgesSize), 16 /* alignof(RangeBlock) */);
-		mRangeBlocks = (RangeBlock*)data;
-		mHeightSamples = (uint8*)(mRangeBlocks + mRangeBlocksSize);
-		mActiveEdges = mHeightSamples + mHeightSamplesSize;
+		JPH.Assert(_rangeBlocks == null && _heightSamples == null && _activeEdges == null);
+		void* data = NativeMemory.AlignedAlloc((nuint)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize), 16 /* alignof(RangeBlock) */);
+		_rangeBlocks = (RangeBlock*)data;
+		_heightSamples = (uint8*)(_rangeBlocks + _rangeBlocksSize);
+		_activeEdges = _heightSamples + _heightSamplesSize;
 	}
 
 	/// <summary>
@@ -2654,8 +2654,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 								float x1y2H = heights[heightSamples + (int)heightsStride];
 								if (x1y2H != cNoCollisionValue)
 								{
-									Vec3 x2y2MinusX1y2 = new(mScale.GetX(), heightsScale * (x2y2H - x1y2H), 0);
-									Vec3 x1y1MinusX1y2 = new(0, heightsScale * (x1y1H - x1y2H), -mScale.GetZ());
+									Vec3 x2y2MinusX1y2 = new(_scale.GetX(), heightsScale * (x2y2H - x1y2H), 0);
+									Vec3 x1y1MinusX1y2 = new(0, heightsScale * (x1y1H - x1y2H), -_scale.GetZ());
 									outNormal[0] = x2y2MinusX1y2.Cross(x1y1MinusX1y2).Normalized();
 								}
 								else
@@ -2665,8 +2665,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 								float x2y1H = heights[heightSamples + 1];
 								if (x2y1H != cNoCollisionValue)
 								{
-									Vec3 x1y1MinusX2y1 = new(-mScale.GetX(), heightsScale * (x1y1H - x2y1H), 0);
-									Vec3 x2y2MinusX2y1 = new(0, heightsScale * (x2y2H - x2y1H), mScale.GetZ());
+									Vec3 x1y1MinusX2y1 = new(-_scale.GetX(), heightsScale * (x1y1H - x2y1H), 0);
+									Vec3 x2y2MinusX2y1 = new(0, heightsScale * (x2y2H - x2y1H), _scale.GetZ());
 									outNormal[1] = x1y1MinusX2y1.Cross(x2y2MinusX2y1).Normalized();
 								}
 								else
@@ -2687,7 +2687,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 					// Calculate active edges
 					Vec3* inNormal = normals;
-					uint globalBitPos = 3 * ((inY + blockY) * (mSampleCount - 1) + (inX + blockX));
+					uint globalBitPos = 3 * ((inY + blockY) * (_sampleCount - 1) + (inX + blockX));
 					for (uint y = blockY; y < blockYEnd; ++y)
 					{
 						inNormal += normalsXSkip; // If we have an extra column to the left, skip it here, we'll read it with in_normal[-1] below
@@ -2713,7 +2713,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 								edgeMask &= 0b110; // We need normal x - 1 which we didn't calculate, don't update this edge
 							else if (x1y1Valid && x1y2Valid)
 							{
-								Vec3 edge0Direction = new(0, heightsScale * (x1y2H - x1y1H), mScale.GetZ());
+								Vec3 edge0Direction = new(0, heightsScale * (x1y2H - x1y1H), _scale.GetZ());
 								if (ActiveEdges.IsEdgeActive(inNormal[0], inNormal[-1], edge0Direction, activeEdgeCosThresholdAngle))
 									edgeFlags |= 0b001;
 							}
@@ -2723,7 +2723,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 								edgeMask &= 0b101; // We need normal y + 1 which we didn't calculate, don't update this edge
 							else if (x1y2Valid && x2y2Valid)
 							{
-								Vec3 edge1Direction = new(mScale.GetX(), heightsScale * (x2y2H - x1y2H), 0);
+								Vec3 edge1Direction = new(_scale.GetX(), heightsScale * (x2y2H - x1y2H), 0);
 								if (ActiveEdges.IsEdgeActive(inNormal[0], inNormal[normalsPitch + 1], edge1Direction, activeEdgeCosThresholdAngle))
 									edgeFlags |= 0b010;
 							}
@@ -2731,7 +2731,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							// Edge 2
 							if (x1y1Valid && x2y2Valid)
 							{
-								Vec3 edge2Direction = new(-mScale.GetX(), heightsScale * (x1y1H - x2y2H), -mScale.GetZ());
+								Vec3 edge2Direction = new(-_scale.GetX(), heightsScale * (x1y1H - x2y2H), -_scale.GetZ());
 								if (ActiveEdges.IsEdgeActive(inNormal[0], inNormal[1], edge2Direction, activeEdgeCosThresholdAngle))
 									edgeFlags |= 0b100;
 							}
@@ -2739,8 +2739,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							// Store the edge flags in the array
 							uint bytePos = globalBitPos >> 3;
 							uint bitPos = globalBitPos & 0b111;
-							JPH.Assert(bytePos < mActiveEdgesSize);
-							uint8* edgeFlagsPtr = &mActiveEdges[bytePos];
+							JPH.Assert(bytePos < _activeEdgesSize);
+							uint8* edgeFlagsPtr = &_activeEdges[bytePos];
 							uint16 combinedEdgeFlags = (uint16)((uint16)edgeFlagsPtr[0] | (uint16)((uint16)edgeFlagsPtr[1] << 8));
 							combinedEdgeFlags &= (uint16)~(edgeMask << (int)bitPos);
 							combinedEdgeFlags |= (uint16)(edgeFlags << (int)bitPos);
@@ -2751,7 +2751,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							globalBitPos += 3;
 						}
 
-						globalBitPos += 3 * (mSampleCount - 1 - (blockXEnd - blockX));
+						globalBitPos += 3 * (_sampleCount - 1 - (blockXEnd - blockX));
 					}
 				}
 		}
@@ -2789,7 +2789,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Make all edges active (if mSampleCount is bigger than inSettings.mSampleCount we need to fill up the padding,
 		// also edges at x = 0 and y = inSettings.mSampleCount - 1 are not updated)
-		new Span<uint8>(mActiveEdges, (int)mActiveEdgesSize).Fill(0xff);
+		new Span<uint8>(_activeEdges, (int)_activeEdgesSize).Fill(0xff);
 
 		// Now clear the edges that are not active
 		TempAllocatorMalloc allocator = new();
@@ -2803,12 +2803,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		// We need to account for any rounding of the sample count to the nearest block size
 		uint inCountMin1 = settings.mSampleCount - 1;
-		uint outCountMin1 = mSampleCount - 1;
+		uint outCountMin1 = _sampleCount - 1;
 
-		mNumBitsPerMaterialIndex = 32 - CountLeadingZeros(((uint32)mMaterials.Count < settings.mMaterialsCapacity ? settings.mMaterialsCapacity : (uint32)mMaterials.Count) - 1);
-		mMaterialIndices.Resize((int)(((Square(outCountMin1) * mNumBitsPerMaterialIndex + 7) >> 3) + 1), (uint8)0); // Add 1 byte so we don't read out of bounds when reading an uint16
+		_numBitsPerMaterialIndex = 32 - CountLeadingZeros(((uint32)_materials.Count < settings.mMaterialsCapacity ? settings.mMaterialsCapacity : (uint32)_materials.Count) - 1);
+		_materialIndices.Resize((int)(((Square(outCountMin1) * _numBitsPerMaterialIndex + 7) >> 3) + 1), (uint8)0); // Add 1 byte so we don't read out of bounds when reading an uint16
 
-		if (mMaterials.Count > 1)
+		if (_materials.Count > 1)
 			for (uint y = 0; y < outCountMin1; ++y)
 				for (uint x = 0; x < outCountMin1; ++x)
 				{
@@ -2817,22 +2817,22 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 					// Calculate byte and bit position where the material index needs to go
 					uint samplePos = x + y * outCountMin1;
-					uint bitPos = samplePos * mNumBitsPerMaterialIndex;
+					uint bitPos = samplePos * _numBitsPerMaterialIndex;
 					uint bytePos = bitPos >> 3;
 					bitPos &= 0b111;
 
 					// Write the material index
 					materialIndex <<= (int)bitPos;
-					JPH.Assert(bytePos + 1 < mMaterialIndices.Count);
-					mMaterialIndices[(int)bytePos] |= (uint8)materialIndex;
-					mMaterialIndices[(int)(bytePos + 1)] |= (uint8)(materialIndex >> 8);
+					JPH.Assert(bytePos + 1 < _materialIndices.Count);
+					_materialIndices[(int)bytePos] |= (uint8)materialIndex;
+					_materialIndices[(int)(bytePos + 1)] |= (uint8)(materialIndex >> 8);
 				}
 	}
 
 	/// <summary>
 	/// Get the amount of horizontal/vertical blocks
 	/// </summary>
-	private uint GetNumBlocks() => mSampleCount / mBlockSize;
+	private uint GetNumBlocks() => _sampleCount / _blockSize;
 
 	/// <summary>
 	/// Get the maximum level (amount of grids) of the tree
@@ -2864,10 +2864,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		// Calculate offset and scale
 		uint offset = rangeBlockOffset + rby * rangeBlockStride + rbx;
-		JPH.Assert(offset < mRangeBlocksSize);
-		ref readonly RangeBlock block = ref mRangeBlocks[offset];
+		JPH.Assert(offset < _rangeBlocksSize);
+		ref readonly RangeBlock block = ref _rangeBlocks[offset];
 		blockOffset = (float)block.mMin[(int)n];
-		blockScale = (float)(block.mMax[(int)n] - block.mMin[(int)n]) / (float)mSampleMask;
+		blockScale = (float)(block.mMax[(int)n] - block.mMin[(int)n]) / (float)_sampleMask;
 	}
 
 	/// <summary>
@@ -2876,19 +2876,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private uint16 GetHeightSample(uint x, uint y)
 	{
-		JPH.Assert(x < mSampleCount);
-		JPH.Assert(y < mSampleCount);
+		JPH.Assert(x < _sampleCount);
+		JPH.Assert(y < _sampleCount);
 
 		// Determine bit position of sample
-		uint sample = (y * mSampleCount + x) * (uint)mBitsPerSample;
+		uint sample = (y * _sampleCount + x) * (uint)_bitsPerSample;
 		uint bytePos = sample >> 3;
 		uint bitPos = sample & 0b111;
 
 		// Fetch the height sample value
-		JPH.Assert(bytePos + 2 < mHeightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
-		uint8* heightSamples = mHeightSamples + bytePos;
+		JPH.Assert(bytePos + 2 < _heightSamplesSize); // We read max 16 bits which could be spread out over 3 bytes
+		uint8* heightSamples = _heightSamples + bytePos;
 		uint32 heightSample = (uint32)heightSamples[0] | ((uint32)heightSamples[1] << 8) | ((uint32)heightSamples[2] << 16);
-		return (uint16)((uint16)(heightSample >> (int)bitPos) & mSampleMask);
+		return (uint16)((uint16)(heightSample >> (int)bitPos) & _sampleMask);
 	}
 
 	/// <summary>
@@ -2899,10 +2899,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	{
 		// Get quantized value
 		uint16 heightSample = GetHeightSample(x, y);
-		noCollision = heightSample == mSampleMask;
+		noCollision = heightSample == _sampleMask;
 
 		// Add 0.5 to the quantized value to minimize the error (see constructor)
-		return mOffset + mScale * new Vec3((float)x, blockOffset + (0.5f + heightSample) * blockScale, (float)y);
+		return _offset + _scale * new Vec3((float)x, blockOffset + (0.5f + heightSample) * blockScale, (float)y);
 	}
 
 	/// <summary>
@@ -2911,13 +2911,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private uint GetSubShapeIDBits() =>
 		// Need to store X, Y and 1 extra bit to specify the triangle number in the quad
-		2 * (32 - CountLeadingZeros(mSampleCount - 1)) + 1;
+		2 * (32 - CountLeadingZeros(_sampleCount - 1)) + 1;
 
 	/// <summary>
 	/// En/decode a sub shape ID. inX and inY specify the coordinate of the triangle. inTriangle == 0 is the lower triangle, inTriangle == 1 is the upper triangle.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator creator, uint x, uint y, uint triangle) => creator.PushID((x + y * mSampleCount) * 2 + triangle, GetSubShapeIDBits()).GetID();
+	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator creator, uint x, uint y, uint triangle) => creator.PushID((x + y * _sampleCount) * 2 + triangle, GetSubShapeIDBits()).GetID();
 
 	private void DecodeSubShapeID(in SubShapeID subShapeID, out uint x, out uint y, out uint triangle)
 	{
@@ -2931,8 +2931,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		id >>= 1;
 
 		// Fetch the x and y coordinate
-		x = id % mSampleCount;
-		y = id / mSampleCount;
+		x = id % _sampleCount;
+		y = id / _sampleCount;
 	}
 
 	/// <summary>
@@ -2940,16 +2940,16 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// </summary>
 	private uint8 GetEdgeFlags(uint x, uint y, uint triangle)
 	{
-		JPH.Assert(x < mSampleCount - 1 && y < mSampleCount - 1);
+		JPH.Assert(x < _sampleCount - 1 && y < _sampleCount - 1);
 
 		if (triangle == 0)
 		{
 			// The edge flags for this triangle are directly stored, find the right 3 bits
-			uint bitPos = 3 * (x + y * (mSampleCount - 1));
+			uint bitPos = 3 * (x + y * (_sampleCount - 1));
 			uint bytePos = bitPos >> 3;
 			bitPos &= 0b111;
-			JPH.Assert(bytePos + 1 < mActiveEdgesSize);
-			uint8* activeEdges = mActiveEdges + bytePos;
+			JPH.Assert(bytePos + 1 < _activeEdgesSize);
+			uint8* activeEdges = _activeEdges + bytePos;
 			uint16 edgeFlags = (uint16)((uint16)activeEdges[0] + (uint16)((uint16)activeEdges[1] << 8));
 			return (uint8)((uint8)(edgeFlags >> (int)bitPos) & 0b111);
 		}
@@ -2957,7 +2957,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// We don't store this triangle directly, we need to look at our three neighbours to construct the edge flags
 			uint8 edge0 = (uint8)((GetEdgeFlags(x, y, 0) & 0b100) != 0 ? 0b001 : 0); // Diagonal edge
-			uint8 edge1 = (uint8)(x == mSampleCount - 2 || (GetEdgeFlags(x + 1, y, 0) & 0b001) != 0 ? 0b010 : 0); // Vertical edge
+			uint8 edge1 = (uint8)(x == _sampleCount - 2 || (GetEdgeFlags(x + 1, y, 0) & 0b001) != 0 ? 0b010 : 0); // Vertical edge
 			uint8 edge2 = (uint8)(y == 0 || (GetEdgeFlags(x, y - 1, 0) & 0b010) != 0 ? 0b100 : 0); // Horizontal edge
 			return (uint8)(edge0 | edge1 | edge2);
 		}
@@ -2984,27 +2984,27 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(ConvexShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
-			mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
-			mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool();
-			mCollector = collector;
-			mShape1 = shape1;
-			mScale1 = scale1;
-			mScale2 = scale2;
-			mTransform1 = centerOfMassTransform1;
-			mSubShapeID1 = subShapeID1;
+			_bufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+			_bufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool();
+			_collector = collector;
+			_shape1 = shape1;
+			_scale1 = scale1;
+			_scale2 = scale2;
+			_transform1 = centerOfMassTransform1;
+			_subShapeID1 = subShapeID1;
 
 			// Get transforms
 			Mat44 inverseTransform2 = centerOfMassTransform2.InversedRotationTranslation();
 			Mat44 transform1To2 = inverseTransform2 * centerOfMassTransform1;
-			mTransform2To1 = transform1To2.InversedRotationTranslation();
+			_transform2To1 = transform1To2.InversedRotationTranslation();
 
 			// Calculate bounds
-			mBoundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
-			mBoundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
-			mBoundsOf1InSpaceOf2 = mBoundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
+			_boundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
+			_boundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+			_boundsOf1InSpaceOf2 = _boundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
 
 			// Determine if shape 2 is inside out or not
-			mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
+			_scaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 		}
 
 		/// <summary>
@@ -3019,12 +3019,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and transform it to the space of 1
-			Vec3 v0 = mTransform2To1 * (mScale2 * inV0);
-			Vec3 v1 = mTransform2To1 * (mScale2 * inV1);
-			Vec3 v2 = mTransform2To1 * (mScale2 * inV2);
+			Vec3 v0 = _transform2To1 * (_scale2 * inV0);
+			Vec3 v1 = _transform2To1 * (_scale2 * inV1);
+			Vec3 v2 = _transform2To1 * (_scale2 * inV2);
 
 			// Calculate triangle normal
-			Vec3 triangleNormal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
+			Vec3 triangleNormal = _scaleSign2 * (v1 - v0).Cross(v2 - v0);
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
@@ -3036,7 +3036,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			triangleBbox.Encapsulate(v2);
 
 			// Get intersection between triangle and shape box, if there is none, we're done
-			if (!triangleBbox.Overlaps(mBoundsOf1))
+			if (!triangleBbox.Overlaps(_boundsOf1))
 				return;
 
 			CollideTriangle(v0, v1, v2, triangleNormal, backFacing, activeEdges, subShapeID2);
@@ -3061,11 +3061,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			EPAPenetrationDepth.EStatus status;
 
 			// Get the support function
-			mShape1ExCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref mBufferExCvxRadius, mScale1);
+			_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 			// Perform GJK step
 			float maxSeparationDistance = mCollideShapeSettings.mMaxSeparationDistance;
-			status = penDepth.GetPenetrationDepthStepGJK(mShape1ExCvxRadius, mShape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
+			status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 			// Check result of collision detection
 			if (status == EPAPenetrationDepth.EStatus.NotColliding)
@@ -3081,10 +3081,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
 				// Get the support function
-				mShape1IncCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
+				_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
 
 				// Add convex radius
-				AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(mShape1IncCvxRadius, maxSeparationDistance);
+				AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
 
 				// Perform EPA step
 				if (!penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref triangle, mCollideShapeSettings.mPenetrationTolerance, out penetrationAxis, out point1, out point2))
@@ -3093,7 +3093,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 			// Check if the penetration is bigger than the early out fraction
 			float penetrationDepth = (point2 - point1).Length() - maxSeparationDistance;
-			if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+			if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 				return;
 
 			// Correct point1 for the added separation distance
@@ -3107,7 +3107,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
-				Vec3 activeEdgeMovementDirection = mTransform1.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
+				Vec3 activeEdgeMovementDirection = _transform1.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
 
 				// Update the penetration axis to account for active edges
 				// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -3115,113 +3115,113 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			}
 
 			// Convert to world space
-			point1 = mTransform1 * point1;
-			point2 = mTransform1 * point2;
-			Vec3 penetrationAxisWorld = mTransform1.Multiply3x3(penetrationAxis);
+			point1 = _transform1 * point1;
+			point2 = _transform1 * point2;
+			Vec3 penetrationAxisWorld = _transform1.Multiply3x3(penetrationAxis);
 
 			// Create collision result
-			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 			// Gather faces
 			if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
-				mShape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, mScale1, mTransform1, ref result.mShape1Face);
+				_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);
 
 				// Get face of the triangle
 				result.mShape2Face.resize(3);
-				result.mShape2Face[0] = mTransform1 * v0;
-				result.mShape2Face[1] = mTransform1 * v1;
-				result.mShape2Face[2] = mTransform1 * v2;
+				result.mShape2Face[0] = _transform1 * v0;
+				result.mShape2Face[1] = _transform1 * v1;
+				result.mShape2Face[2] = _transform1 * v2;
 
 				// When inside out, we need to swap the triangle winding
-				if (mScaleSign2 < 0.0f)
+				if (_scaleSign2 < 0.0f)
 					(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
 			}
 
 			// Notify the collector
-			mCollector.AddHit(result);
+			_collector.AddHit(result);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
 
-		private CollideShapeCollector mCollector;
+		private CollideShapeCollector _collector;
 
 		/// <summary>
 		/// The shape that we're colliding with
 		/// </summary>
-		private ConvexShape mShape1;
+		private ConvexShape _shape1;
 
 		/// <summary>
 		/// The scale of the shape (in shape local space) of the shape we're colliding with
 		/// </summary>
-		private Vec3 mScale1;
+		private Vec3 _scale1;
 
 		/// <summary>
 		/// The scale of the shape (in shape local space) of the shape we're colliding against
 		/// </summary>
-		private Vec3 mScale2;
+		private Vec3 _scale2;
 
 		/// <summary>
 		/// Transform of the shape we're colliding with
 		/// </summary>
-		private Mat44 mTransform1;
+		private Mat44 _transform1;
 
 		/// <summary>
 		/// Transform that takes a point in space of the colliding shape to the shape we're colliding with
 		/// </summary>
-		private Mat44 mTransform2To1;
+		private Mat44 _transform2To1;
 
 		/// <summary>
 		/// Bounds of the colliding shape in local space
 		/// </summary>
-		private AABox mBoundsOf1;
+		private AABox _boundsOf1;
 
 		/// <summary>
 		/// Bounds of the colliding shape in space of shape we're colliding with
 		/// </summary>
-		private AABox mBoundsOf1InSpaceOf2;
+		private AABox _boundsOf1InSpaceOf2;
 
 		/// <summary>
 		/// Sub shape ID of colliding shape
 		/// </summary>
-		private SubShapeID mSubShapeID1;
+		private SubShapeID _subShapeID1;
 
 		/// <summary>
 		/// Sign of the scale of object 2, -1 if object is inside out, 1 if not
 		/// </summary>
-		private float mScaleSign2;
+		private float _scaleSign2;
 
 		/// <summary>
 		/// Buffer that holds the support function data excluding convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferExCvxRadius;
+		private ConvexShape.SupportBuffer _bufferExCvxRadius;
 
 		/// <summary>
 		/// Buffer that holds the support function data including convex radius
 		/// </summary>
-		private ConvexShape.SupportBuffer mBufferIncCvxRadius;
+		private ConvexShape.SupportBuffer _bufferIncCvxRadius;
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 		public void Dispose()
 		{
-			mBufferIncCvxRadius.Release();
-			mBufferExCvxRadius.Release();
+			_bufferIncCvxRadius.Release();
+			_bufferExCvxRadius.Release();
 		}
 
 		/// <summary>
 		/// Actual support function object excluding convex radius
 		/// </summary>
-		private ConvexShape.Support? mShape1ExCvxRadius;
+		private ConvexShape.Support? _shape1ExCvxRadius;
 
 		/// <summary>
 		/// Actual support function object including convex radius
 		/// </summary>
-		private ConvexShape.Support? mShape1IncCvxRadius;
+		private ConvexShape.Support? _shape1IncCvxRadius;
 
 		// Members of sCollideConvexVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitRangeBlock(int stackTop) => true;
@@ -3231,10 +3231,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(_scale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which nodes collide
-			UVec4 collides = AABox4VsBox(mBoundsOf1InSpaceOf2, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			UVec4 collides = AABox4VsBox(_boundsOf1InSpaceOf2, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Filter out invalid bounding boxes
 			collides = UVec4.sAnd(collides, Vec4.sLessOrEqual(boundsMinY, boundsMaxY));
@@ -3310,23 +3310,23 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
 		public sCollideSphereVsHeightField_Visitor(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
-			mCollideShapeSettings = ref collideShapeSettings;
-			mCollector = collector;
-			mShape1 = shape1;
-			mScale2 = scale2;
-			mTransform2 = centerOfMassTransform2;
-			mSubShapeID1 = subShapeID1;
+			_collideShapeSettings = ref collideShapeSettings;
+			_collector = collector;
+			_shape1 = shape1;
+			_scale2 = scale2;
+			_transform2 = centerOfMassTransform2;
+			_subShapeID1 = subShapeID1;
 
 			// Calculate the center of the sphere in the space of 2
-			mSphereCenterIn2 = centerOfMassTransform2.Multiply3x3Transposed(centerOfMassTransform1.GetTranslation() - centerOfMassTransform2.GetTranslation());
+			_sphereCenterIn2 = centerOfMassTransform2.Multiply3x3Transposed(centerOfMassTransform1.GetTranslation() - centerOfMassTransform2.GetTranslation());
 
 			// Determine if shape 2 is inside out or not
-			mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
+			_scaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 
 			// Check that the sphere is uniformly scaled
 			JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
-			mRadius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
-			mRadiusPlusMaxSeparationSq = Square(mRadius + collideShapeSettings.mMaxSeparationDistance);
+			_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+			_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.mMaxSeparationDistance);
 		}
 
 		/// <summary>
@@ -3340,45 +3340,45 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and make it relative to the center of the sphere
-			Vec3 v0 = mScale2 * inV0 - mSphereCenterIn2;
-			Vec3 v1 = mScale2 * inV1 - mSphereCenterIn2;
-			Vec3 v2 = mScale2 * inV2 - mSphereCenterIn2;
+			Vec3 v0 = _scale2 * inV0 - _sphereCenterIn2;
+			Vec3 v1 = _scale2 * inV1 - _sphereCenterIn2;
+			Vec3 v2 = _scale2 * inV2 - _sphereCenterIn2;
 
 			// Calculate triangle normal
-			Vec3 triangleNormal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
+			Vec3 triangleNormal = _scaleSign2 * (v1 - v0).Cross(v2 - v0);
 
 			// Backface check
 			bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-			if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Check if we collide with the sphere
 			uint32 closestFeature;
 			Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 			float point2LenSq = point2.LengthSq();
-			if (point2LenSq > mRadiusPlusMaxSeparationSq)
+			if (point2LenSq > _radiusPlusMaxSeparationSq)
 				return;
 
 			// Calculate penetration depth
-			float penetrationDepth = mRadius - Sqrt(point2LenSq);
-			if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+			float penetrationDepth = _radius - Sqrt(point2LenSq);
+			if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 				return;
 
 			// Calculate penetration axis, direction along which to push 2 to move it out of collision (this is always away from the sphere center)
 			Vec3 penetrationAxis = point2.NormalizedOr(Vec3.sAxisY());
 
 			// Calculate the point on the sphere
-			Vec3 point1 = mRadius * penetrationAxis;
+			Vec3 point1 = _radius * penetrationAxis;
 
 			// Check if we have enabled active edge detection
 			JPH.Assert(closestFeature != 0);
-			if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 				&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 				&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
-				Vec3 activeEdgeMovementDirection = mTransform2.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
+				Vec3 activeEdgeMovementDirection = _transform2.Multiply3x3Transposed(_collideShapeSettings.mActiveEdgeMovementDirection);
 
 				// See ActiveEdges::FixNormal. If penetration_axis affects the movement less than the triangle normal we keep penetration_axis.
 				Vec3 newPenetrationAxis = backFacing ? triangleNormal : -triangleNormal;
@@ -3387,77 +3387,77 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			}
 
 			// Convert to world space
-			point1 = mTransform2 * (mSphereCenterIn2 + point1);
-			point2 = mTransform2 * (mSphereCenterIn2 + point2);
-			Vec3 penetrationAxisWorld = mTransform2.Multiply3x3(penetrationAxis);
+			point1 = _transform2 * (_sphereCenterIn2 + point1);
+			point2 = _transform2 * (_sphereCenterIn2 + point2);
+			Vec3 penetrationAxisWorld = _transform2.Multiply3x3(penetrationAxis);
 
 			// Create collision result
-			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 			// Gather faces
-			if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+			if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 			{
 				// The sphere doesn't have a supporting face
 
 				// Get face of triangle 2
 				result.mShape2Face.resize(3);
-				result.mShape2Face[0] = mTransform2 * (mSphereCenterIn2 + v0);
-				result.mShape2Face[1] = mTransform2 * (mSphereCenterIn2 + v1);
-				result.mShape2Face[2] = mTransform2 * (mSphereCenterIn2 + v2);
+				result.mShape2Face[0] = _transform2 * (_sphereCenterIn2 + v0);
+				result.mShape2Face[1] = _transform2 * (_sphereCenterIn2 + v1);
+				result.mShape2Face[2] = _transform2 * (_sphereCenterIn2 + v2);
 
 				// When inside out, we need to swap the triangle winding
-				if (mScaleSign2 < 0.0f)
+				if (_scaleSign2 < 0.0f)
 					(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
 			}
 
 			// Notify the collector
-			mCollector.AddHit(result);
+			_collector.AddHit(result);
 		}
 
 		/// <summary>
 		/// Settings for this collision operation
 		/// </summary>
-		private ref readonly CollideShapeSettings mCollideShapeSettings;
+		private ref readonly CollideShapeSettings _collideShapeSettings;
 		/// <summary>
 		/// The collector that will receive the results
 		/// </summary>
-		private readonly CollideShapeCollector mCollector;
+		private readonly CollideShapeCollector _collector;
 		/// <summary>
 		/// The shape that we're colliding with
 		/// </summary>
-		private readonly SphereShape mShape1;
+		private readonly SphereShape _shape1;
 		/// <summary>
 		/// The scale of the shape (in shape local space) of the shape we're colliding against
 		/// </summary>
-		private Vec3 mScale2;
+		private Vec3 _scale2;
 		/// <summary>
 		/// Transform of the shape we're colliding against
 		/// </summary>
-		private Mat44 mTransform2;
+		private Mat44 _transform2;
 		/// <summary>
 		/// The center of the sphere in the space of 2
 		/// </summary>
-		private Vec3 mSphereCenterIn2;
+		private Vec3 _sphereCenterIn2;
 		/// <summary>
 		/// Sub shape ID of colliding shape
 		/// </summary>
-		private SubShapeID mSubShapeID1;
+		private SubShapeID _subShapeID1;
 		/// <summary>
 		/// Sign of the scale of object 2, -1 if object is inside out, 1 if not
 		/// </summary>
-		private readonly float mScaleSign2;
+		private readonly float _scaleSign2;
 		/// <summary>
 		/// Radius of the sphere
 		/// </summary>
-		private readonly float mRadius;
+		private readonly float _radius;
 		/// <summary>
 		/// (Radius + Max SeparationDistance)^2
 		/// </summary>
-		private readonly float mRadiusPlusMaxSeparationSq;
+		private readonly float _radiusPlusMaxSeparationSq;
 
 		// Members of sCollideSphereVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitRangeBlock(int stackTop) => true;
@@ -3467,10 +3467,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(_scale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which nodes collide
-			UVec4 collides = AABox4VsSphere(mSphereCenterIn2, mRadiusPlusMaxSeparationSq, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			UVec4 collides = AABox4VsSphere(_sphereCenterIn2, _radiusPlusMaxSeparationSq, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Filter out invalid bounding boxes
 			collides = UVec4.sAnd(collides, Vec4.sLessOrEqual(boundsMinY, boundsMaxY));
@@ -3524,17 +3524,17 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// </summary>
 		public sCastConvexVsHeightField_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
-			mShapeCast = ref shapeCast;
-			mShapeCastSettings = ref shapeCastSettings;
-			mCenterOfMassTransform2 = centerOfMassTransform2;
-			mScale = scale;
-			mSubShapeIDCreator1 = subShapeIDCreator1;
-			mCollector = collector;
+			_shapeCast = ref shapeCast;
+			_shapeCastSettings = ref shapeCastSettings;
+			_centerOfMassTransform2 = centerOfMassTransform2;
+			_scale = scale;
+			_subShapeIDCreator1 = subShapeIDCreator1;
+			_collector = collector;
 
 			JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
 
 			// Determine if shape is inside out or not
-			mScaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
+			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 		}
 
 		/// <summary>
@@ -3548,44 +3548,44 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle
-			Vec3 v0 = mScale * inV0;
-			Vec3 v1 = mScale * inV1;
-			Vec3 v2 = mScale * inV2;
+			Vec3 v0 = _scale * inV0;
+			Vec3 v1 = _scale * inV1;
+			Vec3 v2 = _scale * inV2;
 
 			// Calculate triangle normal
-			Vec3 triangleNormal = mScaleSign * (v1 - v0).Cross(v2 - v0);
+			Vec3 triangleNormal = _scaleSign * (v1 - v0).Cross(v2 - v0);
 
 			// Backface check
-			bool backFacing = triangleNormal.Dot(mShapeCast.mDirection) > 0.0f;
-			if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			bool backFacing = triangleNormal.Dot(_shapeCast.mDirection) > 0.0f;
+			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Create triangle support function
 			TriangleConvexSupport triangle = new(v0, v1, v2);
 
 			// Check if we already created the cast shape support function
-			if (mSupport == null)
+			if (_support == null)
 			{
 				// Determine if we want to use the actual shape or a shrunken shape with convex radius
-				ConvexShape.ESupportMode supportMode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+				ConvexShape.ESupportMode supportMode = _shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 				// Create support function
-				mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(supportMode, ref mSupportBuffer, mShapeCast.mScale);
+				_support = (JPH.sStaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportFunction(supportMode, ref _supportBuffer, _shapeCast.mScale);
 			}
 
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
-			float fraction = mCollector.GetEarlyOutFraction();
+			float fraction = _collector.GetEarlyOutFraction();
 			Vec3 contactPointA = new(), contactPointB = new(), contactNormal = new();
 			// Port: the support is passed by value so this resolves to EPAPenetrationDepth's overload specialised for a convex shape against a triangle, as CastConvexVsTriangles.Cast does (the source's visitor derives from CastConvexVsTriangles)
-			if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
+			if (epa.CastShape(_shapeCast.mCenterOfMassStart, _shapeCast.mDirection, _shapeCastSettings.mCollisionTolerance, _shapeCastSettings.mPenetrationTolerance, _support, ref triangle, _support.GetConvexRadius() + _shapeCastSettings.mExtraConvexRadius, 0.0f, _shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 			{
 				// Check if we have enabled active edge detection
-				if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+				if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 					&& activeEdges != 0b111
 					&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 				{
 					// Convert the active edge velocity hint to local space
-					Vec3 activeEdgeMovementDirection = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
+					Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.mActiveEdgeMovementDirection);
 
 					// Update the contact normal to account for active edges
 					// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -3593,83 +3593,83 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				}
 
 				// Convert to world space
-				contactPointA = mCenterOfMassTransform2 * contactPointA;
-				contactPointB = mCenterOfMassTransform2 * contactPointB;
-				Vec3 contactNormalWorld = mCenterOfMassTransform2.Multiply3x3(contactNormal);
+				contactPointA = _centerOfMassTransform2 * contactPointA;
+				contactPointB = _centerOfMassTransform2 * contactPointB;
+				Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 				// Its a hit, store the sub shape id's
-				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
-				if (fraction == 0.0f && -result.mPenetrationDepth >= mCollector.GetEarlyOutFraction())
+				if (fraction == 0.0f && -result.mPenetrationDepth >= _collector.GetEarlyOutFraction())
 					return;
 
 				// Gather faces
-				if (mShapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+				if (_shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 				{
 					// Get supporting face of shape 1
-					Mat44 transform1To2 = mShapeCast.mCenterOfMassStart;
-					transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * mShapeCast.mDirection);
-					(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), mShapeCast.mScale, mCenterOfMassTransform2 * transform1To2, ref result.mShape1Face);
+					Mat44 transform1To2 = _shapeCast.mCenterOfMassStart;
+					transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * _shapeCast.mDirection);
+					(JPH.sStaticCast<ConvexShape>(_shapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), _shapeCast.mScale, _centerOfMassTransform2 * transform1To2, ref result.mShape1Face);
 
 					// Get face of the triangle
 					result.mShape2Face.resize(3);
-					result.mShape2Face[0] = mCenterOfMassTransform2 * v0;
-					result.mShape2Face[1] = mCenterOfMassTransform2 * v1;
-					result.mShape2Face[2] = mCenterOfMassTransform2 * v2;
+					result.mShape2Face[0] = _centerOfMassTransform2 * v0;
+					result.mShape2Face[1] = _centerOfMassTransform2 * v1;
+					result.mShape2Face[2] = _centerOfMassTransform2 * v2;
 
 					// When inside out, we need to swap the triangle winding
-					if (mScaleSign < 0.0f)
+					if (_scaleSign < 0.0f)
 						(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
 				}
 
-				mCollector.AddHit(result);
+				_collector.AddHit(result);
 			}
 		}
 
-		private readonly ref readonly ShapeCast mShapeCast;
+		private readonly ref readonly ShapeCast _shapeCast;
 
-		private ref readonly ShapeCastSettings mShapeCastSettings;
+		private ref readonly ShapeCastSettings _shapeCastSettings;
 
-		private Mat44 mCenterOfMassTransform2;
+		private Mat44 _centerOfMassTransform2;
 
-		private Vec3 mScale;
+		private Vec3 _scale;
 
-		private SubShapeIDCreator mSubShapeIDCreator1;
+		private SubShapeIDCreator _subShapeIDCreator1;
 
-		private readonly CastShapeCollector mCollector;
+		private readonly CastShapeCollector _collector;
 
 		/// <summary>
 		/// Buffer that holds the support function of the cast shape
 		/// </summary>
-		private ConvexShape.SupportBuffer mSupportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+		private ConvexShape.SupportBuffer _supportBuffer = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 		/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
-		public void Dispose() => mSupportBuffer.Release();
+		public void Dispose() => _supportBuffer.Release();
 
 		/// <summary>
 		/// Support function of the cast shape
 		/// </summary>
-		private ConvexShape.Support mSupport = null;
+		private ConvexShape.Support _support = null;
 
 		/// <summary>
 		/// Sign of the scale, -1 if object is inside out, 1 if not
 		/// </summary>
-		private readonly float mScaleSign;
+		private readonly float _scaleSign;
 
 		// Members of sCastConvexVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int stackTop) => mDistanceStack[stackTop] < mCollector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitRangeBlock(int stackTop) => mDistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(_scale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Enlarge them by the casted shape's box extents
 			AABox4EnlargeWithExtent(mBoxExtent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
@@ -3681,7 +3681,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			distance = Vec4.sSelect(Vec4.sReplicate(FLT_MAX), distance, Vec4.sLessOrEqual(boundsMinY, boundsMaxY));
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)mDistanceStack).Slice(stackTop, 4));
+			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)mDistanceStack).Slice(stackTop, 4));
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -3702,7 +3702,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public Vec3 mBoxExtent;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -3743,23 +3743,23 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// </summary>
 		public sCastSphereVsHeightField_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
-			mStart = shapeCast.mCenterOfMassStart.GetTranslation();
-			mDirection = shapeCast.mDirection;
-			mShapeCastSettings = ref shapeCastSettings;
-			mCenterOfMassTransform2 = centerOfMassTransform2;
-			mScale = scale;
-			mSubShapeIDCreator1 = subShapeIDCreator1;
-			mCollector = collector;
+			_start = shapeCast.mCenterOfMassStart.GetTranslation();
+			_direction = shapeCast.mDirection;
+			_shapeCastSettings = ref shapeCastSettings;
+			_centerOfMassTransform2 = centerOfMassTransform2;
+			_scale = scale;
+			_subShapeIDCreator1 = subShapeIDCreator1;
+			_collector = collector;
 
 			// Cast to sphere shape
 			JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
 			SphereShape sphere = JPH.sStaticCast<SphereShape>(shapeCast.mShape);
 
 			// Scale the radius
-			mRadius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
+			_radius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
 
 			// Determine if shape is inside out or not
-			mScaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
+			_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 		}
 
 		/// <summary>
@@ -3773,37 +3773,37 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 		{
 			// Scale triangle and make it relative to the start of the cast
-			Vec3 v0 = mScale * inV0 - mStart;
-			Vec3 v1 = mScale * inV1 - mStart;
-			Vec3 v2 = mScale * inV2 - mStart;
+			Vec3 v0 = _scale * inV0 - _start;
+			Vec3 v1 = _scale * inV1 - _start;
+			Vec3 v2 = _scale * inV2 - _start;
 
 			// Calculate triangle normal
-			Vec3 triangleNormal = mScaleSign * (v1 - v0).Cross(v2 - v0);
+			Vec3 triangleNormal = _scaleSign * (v1 - v0).Cross(v2 - v0);
 			float triangleNormalLen = triangleNormal.Length();
 			bool triangleDegenerate = triangleNormalLen < 1.0e-6f;
 			if (!triangleDegenerate)
 				triangleNormal /= triangleNormalLen;
 
 			// Backface check
-			float normalDotDirection = triangleNormal.Dot(mDirection);
+			float normalDotDirection = triangleNormal.Dot(_direction);
 			bool backFacing = normalDotDirection > 0.0f;
-			if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+			if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
 				return;
 
 			// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
 			// For a degenerate triangle, we cannot test a hit against the triangle plane, so we check only if there is an initial collision
-			if (MathF.Abs(v0.Dot(triangleNormal)) <= mRadius || triangleDegenerate)
+			if (MathF.Abs(v0.Dot(triangleNormal)) <= _radius || triangleDegenerate)
 			{
 				// Check if the sphere intersects at the start of the cast
 				uint32 closestFeature;
 				Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 				float qLenSq = q.LengthSq();
-				if (qLenSq <= Square(mRadius))
+				if (qLenSq <= Square(_radius))
 				{
 					// Early out if this hit is deeper than the collector's early out value
 					float qLen = Sqrt(qLenSq);
-					float penetrationDepth = mRadius - qLen;
-					if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+					float penetrationDepth = _radius - qLen;
+					if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 						return;
 
 					// Generate contact point
@@ -3821,19 +3821,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				if (absNormalDotDirection > 1.0e-6f)
 				{
 					// Calculate the point on the sphere that will hit the triangle's plane first and calculate a fraction where it will do so
-					Vec3 d = Sign(normalDotDirection) * mRadius * triangleNormal;
+					Vec3 d = Sign(normalDotDirection) * _radius * triangleNormal;
 					float planeIntersection = (v0 - d).Dot(triangleNormal) / normalDotDirection;
 
 					// Check if sphere will hit in the interval that we're interested in
-					if (planeIntersection * absNormalDotDirection < -mRadius	// Sphere hits the plane before the sweep, cannot intersect
-						|| planeIntersection >= mCollector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
+					if (planeIntersection * absNormalDotDirection < -_radius	// Sphere hits the plane before the sweep, cannot intersect
+						|| planeIntersection >= _collector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
 						return;
 
 					// We can only report an interior hit if we're hitting the plane during our sweep and not before
 					if (planeIntersection >= 0.0f)
 					{
 						// Calculate the point of contact on the plane
-						Vec3 p = d + planeIntersection * mDirection;
+						Vec3 p = d + planeIntersection * _direction;
 
 						// Check if this is an interior point
 						float u, v, w;
@@ -3849,21 +3849,21 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			}
 
 			// Test 3 edges
-			float fraction = RayCylinder(mDirection, v0, v1, mRadius);
-			fraction = RayCylinder(mDirection, v1, v2, mRadius) < fraction ? RayCylinder(mDirection, v1, v2, mRadius) : fraction;
-			fraction = RayCylinder(mDirection, v2, v0, mRadius) < fraction ? RayCylinder(mDirection, v2, v0, mRadius) : fraction;
+			float fraction = RayCylinder(_direction, v0, v1, _radius);
+			fraction = RayCylinder(_direction, v1, v2, _radius) < fraction ? RayCylinder(_direction, v1, v2, _radius) : fraction;
+			fraction = RayCylinder(_direction, v2, v0, _radius) < fraction ? RayCylinder(_direction, v2, v0, _radius) : fraction;
 
 			// Test 3 vertices
-			fraction = RaySphere(Vec3.sZero(), mDirection, v0, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v0, mRadius) : fraction;
-			fraction = RaySphere(Vec3.sZero(), mDirection, v1, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v1, mRadius) : fraction;
-			fraction = RaySphere(Vec3.sZero(), mDirection, v2, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v2, mRadius) : fraction;
+			fraction = RaySphere(Vec3.sZero(), _direction, v0, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v0, _radius) : fraction;
+			fraction = RaySphere(Vec3.sZero(), _direction, v1, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v1, _radius) : fraction;
+			fraction = RaySphere(Vec3.sZero(), _direction, v2, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v2, _radius) : fraction;
 
 			// Check if we have a collision
 			JPH.Assert(fraction >= 0.0f);
-			if (fraction < mCollector.GetEarlyOutFraction())
+			if (fraction < _collector.GetEarlyOutFraction())
 			{
 				// Calculate the center of the sphere at the point of contact
-				Vec3 p = fraction * mDirection;
+				Vec3 p = fraction * _direction;
 
 				// Get contact point and normal
 				uint32 closestFeature;
@@ -3871,7 +3871,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				// The distance between p and the triangle should be mRadius, but for very long casts,
 				// floating point accuracy can become low enough so that p is on the plane and q is zero.
 				// For a degenerate triangle we don't have a triangle normal, so we fall back to the cast direction
-				Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? mDirection : (backFacing ? triangleNormal : -triangleNormal));
+				Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? _direction : (backFacing ? triangleNormal : -triangleNormal));
 				Vec3 contactPointAb = p + q;
 				AddHitWithActiveEdgeDetection(v0, v1, v2, backFacing, triangleNormal, activeEdges, subShapeID2, fraction, contactPointAb, contactPointAb, contactNormal);
 			}
@@ -3880,41 +3880,41 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Starting location of the sphere
 		/// </summary>
-		private Vec3 mStart;
+		private Vec3 _start;
 
 		/// <summary>
 		/// Direction and length of movement of sphere
 		/// </summary>
-		private Vec3 mDirection;
+		private Vec3 _direction;
 
 		/// <summary>
 		/// Scaled radius of sphere
 		/// </summary>
-		private readonly float mRadius;
+		private readonly float _radius;
 
-		private ref readonly ShapeCastSettings mShapeCastSettings;
+		private ref readonly ShapeCastSettings _shapeCastSettings;
 
-		private Mat44 mCenterOfMassTransform2;
+		private Mat44 _centerOfMassTransform2;
 
-		private Vec3 mScale;
+		private Vec3 _scale;
 
-		private SubShapeIDCreator mSubShapeIDCreator1;
+		private SubShapeIDCreator _subShapeIDCreator1;
 
-		private readonly CastShapeCollector mCollector;
+		private readonly CastShapeCollector _collector;
 
 		private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
 		{
 			// Convert to world space
-			Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + contactPointA);
-			Vec3 contact_point_b = mCenterOfMassTransform2 * (mStart + contactPointB);
-			Vec3 contactNormalWorld = mCenterOfMassTransform2.Multiply3x3(contactNormal);
+			Vec3 contact_point_a = _centerOfMassTransform2 * (_start + contactPointA);
+			Vec3 contact_point_b = _centerOfMassTransform2 * (_start + contactPointB);
+			Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 			// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
-			mCollector.AddHit(result);
+			_collector.AddHit(result);
 		}
 
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
@@ -3922,12 +3922,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		{
 			// Check if we have enabled active edge detection
 			Vec3 contact_normal = contactNormal;
-			if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+			if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
 				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
-				Vec3 activeEdgeMovementDirection = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
+				Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.mActiveEdgeMovementDirection);
 
 				// Update the contact normal to account for active edges
 				// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -3986,33 +3986,33 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		/// <summary>
 		/// Sign of the scale, -1 if object is inside out, 1 if not
 		/// </summary>
-		private readonly float mScaleSign;
+		private readonly float _scaleSign;
 
 		// Members of sCastSphereVsHeightField_Visitor
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitRangeBlock(int stackTop) => mDistanceStack[stackTop] < mCollector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitRangeBlock(int stackTop) => mDistanceStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public int VisitRangeBlock(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(_scale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Enlarge them by the radius of the sphere
-			AABox4EnlargeWithExtent(Vec3.sReplicate(mRadius), ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
+			AABox4EnlargeWithExtent(Vec3.sReplicate(_radius), ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
 
 			// Test bounds of 4 children
-			Vec4 distance = RayAABox4(mStart, mInvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			Vec4 distance = RayAABox4(_start, mInvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Clear distance for invalid bounds
 			distance = Vec4.sSelect(Vec4.sReplicate(FLT_MAX), distance, Vec4.sLessOrEqual(boundsMinY, boundsMaxY));
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)mDistanceStack).Slice(stackTop, 4));
+			return SortReverseAndStore(distance, _collector.GetPositiveEarlyOutFraction(), ref properties, ((Span<float>)mDistanceStack).Slice(stackTop, 4));
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -4031,7 +4031,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public RayInvDirection mInvDirection;
 		public SubShapeIDCreator mSubShapeIDCreator2;
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -4052,7 +4052,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// Port: number of entries of the vertex and 'no collision' buffers that DecodingContext.WalkHeightField needs
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private int GetWalkArraySize() => (int)Square(mBlockSize + 1);
+	private int GetWalkArraySize() => (int)Square(_blockSize + 1);
 
 	/// <summary>
 	/// Visit the entire height field using a visitor pattern
@@ -4076,10 +4076,10 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private struct RangeBlock
 	{
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mMin_Array { private uint16 mElement0; }
+		public struct mMin_Array { private uint16 _element0; }
 		public mMin_Array mMin;
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mMax_Array { private uint16 mElement0; }
+		public struct mMax_Array { private uint16 _element0; }
 		public mMax_Array mMax;
 	}
 
@@ -4096,8 +4096,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		indexInBlock = ((blockY & 1) << 1) + (blockX & 1);
 
 		uint offset = rangeBlockOffset + rby * rangeBlockStride + rbx;
-		JPH.Assert(offset < mRangeBlocksSize);
-		block = mRangeBlocks + offset;
+		JPH.Assert(offset < _rangeBlocksSize);
+		block = _rangeBlocks + offset;
 	}
 
 	/// <summary>
@@ -4126,76 +4126,76 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// The height field is a surface defined by: mOffset + mScale * (x, mHeightSamples[y * mSampleCount + x], y).
 	/// where x and y are integers in the range x and y e [0, mSampleCount - 1].
 	/// </summary>
-	private Vec3 mOffset = Vec3.sZero();
-	private Vec3 mScale = Vec3.sOne();
+	private Vec3 _offset = Vec3.sZero();
+	private Vec3 _scale = Vec3.sOne();
 
 	// Height data
 	/// <summary>
 	/// See HeightFieldShapeSettings::mSampleCount
 	/// </summary>
-	private uint32 mSampleCount = 0;
+	private uint32 _sampleCount = 0;
 	/// <summary>
 	/// See HeightFieldShapeSettings::mBlockSize
 	/// </summary>
-	private uint32 mBlockSize = 2;
+	private uint32 _blockSize = 2;
 	/// <summary>
 	/// Size of mHeightSamples in bytes
 	/// </summary>
-	private uint32 mHeightSamplesSize = 0;
+	private uint32 _heightSamplesSize = 0;
 	/// <summary>
 	/// Size of mRangeBlocks in elements
 	/// </summary>
-	private uint32 mRangeBlocksSize = 0;
+	private uint32 _rangeBlocksSize = 0;
 	/// <summary>
 	/// Size of mActiveEdges in bytes
 	/// </summary>
-	private uint32 mActiveEdgesSize = 0;
+	private uint32 _activeEdgesSize = 0;
 	/// <summary>
 	/// See HeightFieldShapeSettings::mBitsPerSample
 	/// </summary>
-	private uint8 mBitsPerSample = 8;
+	private uint8 _bitsPerSample = 8;
 	/// <summary>
 	/// All bits set for a sample: (1 << mBitsPerSample) - 1, used to indicate that there's no collision
 	/// </summary>
-	private uint16 mSampleMask = 0xff;
+	private uint16 _sampleMask = 0xff;
 	/// <summary>
 	/// Min and max value in mHeightSamples quantized to 16 bit, for calculating bounding box
 	/// </summary>
-	private uint16 mMinSample = HeightFieldShapeConstants.cNoCollisionValue16;
-	private uint16 mMaxSample = HeightFieldShapeConstants.cNoCollisionValue16;
+	private uint16 _minSample = HeightFieldShapeConstants.cNoCollisionValue16;
+	private uint16 _maxSample = HeightFieldShapeConstants.cNoCollisionValue16;
 	/// <summary>
 	/// Hierarchical grid of range data describing the height variations within 1 block. The grid for level &lt;level&gt; starts at offset sGridOffsets[&lt;level&gt;]
 	/// </summary>
-	private RangeBlock* mRangeBlocks = null;
+	private RangeBlock* _rangeBlocks = null;
 	/// <summary>
 	/// mBitsPerSample-bit height samples. Value [0, mMaxHeightValue] maps to highest detail grid in mRangeBlocks [mMin, mMax]. mNoCollisionValue is reserved to indicate no collision.
 	/// </summary>
-	private uint8* mHeightSamples = null;
+	private uint8* _heightSamples = null;
 	/// <summary>
 	/// (mSampleCount - 1)^2 * 3-bit active edge flags.
 	/// </summary>
-	private uint8* mActiveEdges = null;
+	private uint8* _activeEdges = null;
 
 	// Materials
 	/// <summary>
 	/// The materials of square at (x, y) is: mMaterials[mMaterialIndices[x + y * (mSampleCount - 1)]]
 	/// </summary>
-	private PhysicsMaterialList mMaterials = new();
+	private PhysicsMaterialList _materials = new();
 	/// <summary>
 	/// Compressed to the minimum amount of bits per material index (mSampleCount - 1) * (mSampleCount - 1) * mNumBitsPerMaterialIndex bits of data
 	/// </summary>
-	private List<uint8> mMaterialIndices = new();
+	private List<uint8> _materialIndices = new();
 	/// <summary>
 	/// Number of bits per material index
 	/// </summary>
-	private uint32 mNumBitsPerMaterialIndex = 0;
+	private uint32 _numBitsPerMaterialIndex = 0;
 
 #if JPH_DEBUG_RENDERER
 	// Temporary rendering data
-	private List<DebugRenderer.Geometry> mGeometry = new List<DebugRenderer.Geometry>();
+	private List<DebugRenderer.Geometry> _geometry = new List<DebugRenderer.Geometry>();
 	/// <summary>
 	/// This is used to regenerate the triangle batch if the drawing settings change
 	/// </summary>
-	private bool mCachedUseMaterialColors = false;
+	private bool _cachedUseMaterialColors = false;
 #endif // JPH_DEBUG_RENDERER
 }

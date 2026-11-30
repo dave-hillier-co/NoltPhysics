@@ -131,9 +131,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		{
 			// Resolve links
 			HashSet<object> referencedObjects = new(ReferenceEqualityComparer.Instance);
-			foreach (Link link in mUnresolvedLinks)
+			foreach (Link link in _unresolvedLinks)
 			{
-				if (mIdentifierMap.TryGetValue(link.mIdentifier, out ObjectInfo objInfo) && objInfo.mRTTI.IsAssignableTo(link.mRTTI))
+				if (_identifierMap.TryGetValue(link.mIdentifier, out ObjectInfo objInfo) && objInfo.mRTTI.IsAssignableTo(link.mRTTI))
 				{
 					// Set pointer
 					link.mPointer(objInfo.mInstance);
@@ -152,7 +152,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 
 			// Release unreferenced objects except the main object
-			foreach (KeyValuePair<uint32, ObjectInfo> j in mIdentifierMap)
+			foreach (KeyValuePair<uint32, ObjectInfo> j in _identifierMap)
 			{
 				ObjectInfo objInfo = j.Value;
 
@@ -185,7 +185,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		if (ReadName(out className))
 		{
 			// Get class description
-			if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
+			if (_classDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
 			{
 				// Read object identifier
 				uint32 identifier;
@@ -205,7 +205,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 						if (ReadClassData(classDesc, @object, null))
 						{
 							// Add object to identifier map
-							mIdentifierMap.TryAdd(identifier, new ObjectInfo(@object, rtti));
+							_identifierMap.TryAdd(identifier, new ObjectInfo(@object, rtti));
 						}
 						else
 						{
@@ -245,10 +245,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			Trace($"ObjectStreamIn: Unknown class: \"{className}\".");
 
 		// Insert class description
-		if (!mClassDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
+		if (!_classDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
 		{
 			classDesc = new ClassDescription(rtti);
-			mClassDescriptionMap.Add(className, classDesc);
+			_classDescriptionMap.Add(className, classDesc);
 		}
 
 		// Read the number of entries in the description
@@ -337,7 +337,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	internal override bool ReadClassData(string className, object? instance, OSLocation? instanceLocation)
 	{
 		// Find the class description
-		if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? i))
+		if (_classDescriptionMap.TryGetValue(className, out ClassDescription? i))
 			return ReadClassData(i, instance, instanceLocation);
 
 		return false;
@@ -407,7 +407,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				link.mPointer = pointer;
 				link.mIdentifier = identifier;
 				link.mRTTI = rtti;
-				mUnresolvedLinks.Add(link);
+				_unresolvedLinks.Add(link);
 			}
 
 			return true;
@@ -444,7 +444,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			if (dataType == EOSDataType.Instance)
 			{
 				// Get the class description
-				if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? i))
+				if (_classDescriptionMap.TryGetValue(className, out ClassDescription? i))
 				{
 					for (; count > 0 && continueReading; --count)
 						continueReading = ReadClassData(i, null, null);
@@ -700,14 +700,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	protected Stream mStream;
 
 	// The source's istream fail state: .NET streams throw or return short counts instead
-	private bool mFail;
+	private bool _fail;
 
 	/// <summary>
 	/// istream::read: true when all bytes were read. A short read puts the stream in the fail state, after which every read fails.
 	/// </summary>
 	protected bool StreamRead(Span<byte> data)
 	{
-		if (mFail)
+		if (_fail)
 			return false;
 		try
 		{
@@ -717,7 +717,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
 		}
-		mFail = true;
+		_fail = true;
 		return false;
 	}
 
@@ -727,7 +727,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	protected bool StreamGet(out byte outByte)
 	{
 		outByte = 0;
-		if (mFail)
+		if (_fail)
 			return false;
 		int b;
 		try
@@ -740,7 +740,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		}
 		if (b < 0)
 		{
-			mFail = true;
+			_fail = true;
 			return false;
 		}
 		outByte = (byte)b;
@@ -774,9 +774,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		if (rtti != null && OSType.sGetClassName(rtti) == name)
 			return rtti;
 
-		if (mReachableClasses == null)
+		if (_reachableClasses == null)
 		{
-			mReachableClasses = new Dictionary<string, System.Type>();
+			_reachableClasses = new Dictionary<string, System.Type>();
 			Queue<System.Type> queue = new(factory.GetAllClasses());
 			HashSet<System.Type> visited = new();
 			while (queue.Count > 0)
@@ -784,7 +784,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				System.Type t = queue.Dequeue();
 				if (!visited.Add(t))
 					continue;
-				mReachableClasses.TryAdd(OSType.sGetClassName(t), t);
+				_reachableClasses.TryAdd(OSType.sGetClassName(t), t);
 				if (PortRTTI.GetBaseClassCount(t) > 0)
 					queue.Enqueue(t.BaseType!);
 				foreach (SerializableAttribute a in SerializableAttribute.sGetAttributes(t))
@@ -796,10 +796,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 		}
 
-		return mReachableClasses.TryGetValue(name, out System.Type? found) ? found : null;
+		return _reachableClasses.TryGetValue(name, out System.Type? found) ? found : null;
 	}
 
-	private Dictionary<string, System.Type>? mReachableClasses;
+	private Dictionary<string, System.Type>? _reachableClasses;
 
 	/// Class descriptions
 	private sealed class AttributeDescription
@@ -844,7 +844,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	// using IdentifierMap = UnorderedMap<Identifier, ObjectInfo>;
 	// using ClassDescriptionMap = UnorderedMap<String, ClassDescription>;
 
-	private readonly Dictionary<string, ClassDescription> mClassDescriptionMap = new();
-	private readonly Dictionary<uint32, ObjectInfo> mIdentifierMap = new();			///< Links identifier to an object pointer
-	private readonly List<Link> mUnresolvedLinks = new();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
+	private readonly Dictionary<string, ClassDescription> _classDescriptionMap = new();
+	private readonly Dictionary<uint32, ObjectInfo> _identifierMap = new();			///< Links identifier to an object pointer
+	private readonly List<Link> _unresolvedLinks = new();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
 }

@@ -205,7 +205,7 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	public ConvexHullBuilder(List<Vec3> positions)
 	{
-		mPositions = positions;
+		_positions = positions;
 	}
 
 	/// <summary>
@@ -256,7 +256,7 @@ public class ConvexHullBuilder : IDisposable
 		FreeFaces();
 
 		// Test that we have at least 3 points
-		if (mPositions.Count < 3)
+		if (_positions.Count < 3)
 		{
 			error = "Need at least 3 points to make a hull";
 			return EResult.TooFewPoints;
@@ -271,9 +271,9 @@ public class ConvexHullBuilder : IDisposable
 		// Find point furthest from the origin
 		int idx1 = -1;
 		float maxDistSq = -1.0f;
-		for (int i = 0; i < (int)mPositions.Count; ++i)
+		for (int i = 0; i < (int)_positions.Count; ++i)
 		{
-			float distSq = mPositions[i].LengthSq();
+			float distSq = _positions[i].LengthSq();
 			if (distSq > maxDistSq)
 			{
 				maxDistSq = distSq;
@@ -285,10 +285,10 @@ public class ConvexHullBuilder : IDisposable
 		// Find point that is furthest away from this point
 		int idx2 = -1;
 		maxDistSq = -1.0f;
-		for (int i = 0; i < (int)mPositions.Count; ++i)
+		for (int i = 0; i < (int)_positions.Count; ++i)
 			if (i != idx1)
 			{
-				float distSq = (mPositions[i] - mPositions[idx1]).LengthSq();
+				float distSq = (_positions[i] - _positions[idx1]).LengthSq();
 				if (distSq > maxDistSq)
 				{
 					maxDistSq = distSq;
@@ -300,10 +300,10 @@ public class ConvexHullBuilder : IDisposable
 		// Find point that forms the biggest triangle
 		int idx3 = -1;
 		float bestTriangleAreaSq = -1.0f;
-		for (int i = 0; i < (int)mPositions.Count; ++i)
+		for (int i = 0; i < (int)_positions.Count; ++i)
 			if (i != idx1 && i != idx2)
 			{
-				float triangleAreaSq = (mPositions[idx1] - mPositions[i]).Cross(mPositions[idx2] - mPositions[i]).LengthSq();
+				float triangleAreaSq = (_positions[idx1] - _positions[i]).Cross(_positions[idx2] - _positions[i]).LengthSq();
 				if (triangleAreaSq > bestTriangleAreaSq)
 				{
 					bestTriangleAreaSq = triangleAreaSq;
@@ -318,7 +318,7 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		// Check if we have only 3 vertices
-		if (mPositions.Count == 3)
+		if (_positions.Count == 3)
 		{
 			// Create two triangles (back to back)
 			Face t13 = CreateTriangle(idx1, idx2, idx3);
@@ -334,14 +334,14 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		// Find point that forms the biggest tetrahedron
-		Vec3 initialPlaneNormal = (mPositions[idx2] - mPositions[idx1]).Cross(mPositions[idx3] - mPositions[idx1]).Normalized();
-		Vec3 initialPlaneCentroid = (mPositions[idx1] + mPositions[idx2] + mPositions[idx3]) / 3.0f;
+		Vec3 initialPlaneNormal = (_positions[idx2] - _positions[idx1]).Cross(_positions[idx3] - _positions[idx1]).Normalized();
+		Vec3 initialPlaneCentroid = (_positions[idx1] + _positions[idx2] + _positions[idx3]) / 3.0f;
 		int idx4 = -1;
 		float maxDist = 0.0f;
-		for (int i = 0; i < (int)mPositions.Count; ++i)
+		for (int i = 0; i < (int)_positions.Count; ++i)
 			if (i != idx1 && i != idx2 && i != idx3)
 			{
-				float dist = (mPositions[i] - initialPlaneCentroid).Dot(initialPlaneNormal);
+				float dist = (_positions[i] - initialPlaneCentroid).Dot(initialPlaneNormal);
 				if (MathF.Abs(dist) > MathF.Abs(maxDist))
 				{
 					maxDist = dist;
@@ -356,8 +356,8 @@ public class ConvexHullBuilder : IDisposable
 			Vec3 base1 = initialPlaneNormal.GetNormalizedPerpendicular();
 			Vec3 base2 = initialPlaneNormal.Cross(base1);
 			List<Vec3> positions2d = new();
-			positions2d.EnsureCapacity(mPositions.Count);
-			foreach (Vec3 v in mPositions)
+			positions2d.EnsureCapacity(_positions.Count);
+			foreach (Vec3 v in _positions)
 				positions2d.Add(new Vec3(base1.Dot(v), base2.Dot(v), 0.0f));
 
 			// Build hull
@@ -402,7 +402,7 @@ public class ConvexHullBuilder : IDisposable
 				sLinkFace(edgesF1[(int)i], edgesF2[(int)((2 * (size_t)edges2d.Count - 2 - i) % (size_t)edges2d.Count)]);
 
 			// Calculate the plane for both faces
-			f1.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(mPositions));
+			f1.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 			f2.mNormal = -f1.mNormal;
 			f2.mCentroid = f1.mCentroid;
 
@@ -430,7 +430,7 @@ public class ConvexHullBuilder : IDisposable
 
 		// Build the initial conflict lists
 		List<Face> faces = [t1, t2, t3, t4];
-		for (int idx = 0; idx < (int)mPositions.Count; ++idx)
+		for (int idx = 0; idx < (int)_positions.Count; ++idx)
 			if (idx != idx1 && idx != idx2 && idx != idx3 && idx != idx4)
 				AssignPointToFace(idx, faces, toleranceSq);
 
@@ -444,7 +444,7 @@ public class ConvexHullBuilder : IDisposable
 			// Find the face with the furthest point on it
 			Face faceWithFurthestPoint = null;
 			float furthestDistSq = 0.0f;
-			foreach (Face f in mFaces)
+			foreach (Face f in _faces)
 				if (f.mFurthestPointDistanceSq > furthestDistSq)
 				{
 					furthestDistSq = f.mFurthestPointDistanceSq;
@@ -458,31 +458,31 @@ public class ConvexHullBuilder : IDisposable
 				furthestPointIdx = faceWithFurthestPoint.mConflictList[^1];
 				faceWithFurthestPoint.mConflictList.RemoveAt(faceWithFurthestPoint.mConflictList.Count - 1);
 			}
-			else if (!(mCoplanarList.Count == 0))
+			else if (!(_coplanarList.Count == 0))
 			{
 				// Try to assign points to faces (this also recalculates the distance to the hull for the coplanar vertices)
 				List<Coplanar> coplanar = new();
-				(mCoplanarList, coplanar) = (coplanar, mCoplanarList);
+				(_coplanarList, coplanar) = (coplanar, _coplanarList);
 				bool added = false;
 				foreach (Coplanar c in coplanar)
-					added |= AssignPointToFace(c.mPositionIdx, mFaces, toleranceSq);
+					added |= AssignPointToFace(c.mPositionIdx, _faces, toleranceSq);
 
 				// If we were able to assign a point, loop again to pick it up
 				if (added)
 					continue;
 
 				// If the coplanar list is empty, there are no points left and we're done
-				if (mCoplanarList.Count == 0)
+				if (_coplanarList.Count == 0)
 					break;
 
 				do
 				{
 					// Find the vertex that is furthest from the hull
 					size_t bestIdx = 0;
-					float bestDistSq = mCoplanarList[0].mDistanceSq;
-					for (size_t idx = 1; idx < (size_t)mCoplanarList.Count; ++idx)
+					float bestDistSq = _coplanarList[0].mDistanceSq;
+					for (size_t idx = 1; idx < (size_t)_coplanarList.Count; ++idx)
 					{
-						Coplanar c = mCoplanarList[(int)idx];
+						Coplanar c = _coplanarList[(int)idx];
 						if (c.mDistanceSq > bestDistSq)
 						{
 							bestIdx = idx;
@@ -491,15 +491,15 @@ public class ConvexHullBuilder : IDisposable
 					}
 
 					// Swap it to the end
-					(mCoplanarList[(int)bestIdx], mCoplanarList[^1]) = (mCoplanarList[^1], mCoplanarList[(int)bestIdx]);
+					(_coplanarList[(int)bestIdx], _coplanarList[^1]) = (_coplanarList[^1], _coplanarList[(int)bestIdx]);
 
 					// Remove it
-					furthestPointIdx = mCoplanarList[^1].mPositionIdx;
-					mCoplanarList.RemoveAt(mCoplanarList.Count - 1);
+					furthestPointIdx = _coplanarList[^1].mPositionIdx;
+					_coplanarList.RemoveAt(_coplanarList.Count - 1);
 
 					// Find the face for which the point is furthest away
-					GetFaceForPoint(mPositions[furthestPointIdx], mFaces, out faceWithFurthestPoint, out bestDistSq);
-				} while (!(mCoplanarList.Count == 0) && faceWithFurthestPoint == null);
+					GetFaceForPoint(_positions[furthestPointIdx], _faces, out faceWithFurthestPoint, out bestDistSq);
+				} while (!(_coplanarList.Count == 0) && faceWithFurthestPoint == null);
 
 				if (faceWithFurthestPoint == null)
 					break;
@@ -529,7 +529,7 @@ public class ConvexHullBuilder : IDisposable
 			AddPoint(faceWithFurthestPoint, furthestPointIdx, coplanarToleranceSq, ref newFaces);
 
 			// Redistribute points on conflict lists belonging to removed faces
-			foreach (Face face in mFaces)
+			foreach (Face face in _faces)
 				if (face.mRemoved)
 					foreach (int idx in face.mConflictList)
 						AssignPointToFace(idx, newFaces, toleranceSq);
@@ -540,7 +540,7 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		// Check if we are left with a hull. It is possible that hull building fails if the points are nearly coplanar.
-		if (mFaces.Count < 2)
+		if (_faces.Count < 2)
 		{
 			error = "Too few faces in hull";
 			return EResult.TooFewFaces;
@@ -555,8 +555,8 @@ public class ConvexHullBuilder : IDisposable
 	public int GetNumVerticesUsed()
 	{
 		UnorderedSet<int> usedVerts = new();
-		usedVerts.reserve((uint32)mPositions.Count);
-		foreach (Face f in mFaces)
+		usedVerts.reserve((uint32)_positions.Count);
+		foreach (Face f in _faces)
 		{
 			Edge e = f.mFirstEdge;
 			do
@@ -573,7 +573,7 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	public bool ContainsFace(List<int> indices)
 	{
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 		{
 			Edge e = f.mFirstEdge;
 			int index = indices.IndexOf(e.mStartIdx);
@@ -614,27 +614,27 @@ public class ConvexHullBuilder : IDisposable
 	{
 		// Fourth point is the average of all face centroids
 		Vec3 v4 = Vec3.sZero();
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 			v4 += f.mCentroid;
-		v4 /= (float)mFaces.Count;
+		v4 /= (float)_faces.Count;
 
 		// Calculate mass and center of mass of this convex hull by summing all tetrahedrons
 		volume = 0.0f;
 		centerOfMass = Vec3.sZero();
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 		{
 			// Get the first vertex that we'll use to create a triangle fan
 			Edge e = f.mFirstEdge;
-			Vec3 v1 = mPositions[e.mStartIdx];
+			Vec3 v1 = _positions[e.mStartIdx];
 
 			// Get the second vertex
 			e = e.mNextEdge;
-			Vec3 v2 = mPositions[e.mStartIdx];
+			Vec3 v2 = _positions[e.mStartIdx];
 
 			for (e = e.mNextEdge; e != f.mFirstEdge; e = e.mNextEdge)
 			{
 				// Fetch the last point of the triangle
-				Vec3 v3 = mPositions[e.mStartIdx];
+				Vec3 v3 = _positions[e.mStartIdx];
 
 				// Calculate center of mass and mass of this tetrahedron,
 				// see: https://en.wikipedia.org/wiki/Tetrahedron#Volume
@@ -675,9 +675,9 @@ public class ConvexHullBuilder : IDisposable
 		Face maxErrorFace = null;
 		int maxErrorPoint = -1;
 
-		for (int i = 0; i < (int)mPositions.Count; ++i)
+		for (int i = 0; i < (int)_positions.Count; ++i)
 		{
-			Vec3 v = mPositions[i];
+			Vec3 v = _positions[i];
 
 			// This measures the closest edge from all faces to point v
 			// Note that we take the min of all faces since there may be multiple near coplanar faces so if we were to test this per face
@@ -686,7 +686,7 @@ public class ConvexHullBuilder : IDisposable
 			float minEdgeDistSq = FLT_MAX;
 			Face minEdgeDistFace = null;
 
-			foreach (Face f in mFaces)
+			foreach (Face f in _faces)
 			{
 				// Check if point is on or in front of plane
 				float normalLen = f.mNormal.Length();
@@ -730,7 +730,7 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Access to the created faces. Memory is owned by the convex hull builder.
 	/// </summary>
-	public List<Face> GetFaces() => mFaces;
+	public List<Face> GetFaces() => _faces;
 
 	/// <summary>
 	/// Minimal square area of a triangle (used for merging and checking if a triangle is degenerate)
@@ -770,7 +770,7 @@ public class ConvexHullBuilder : IDisposable
 	{
 		// Formula as per: Implementing Quickhull - Dirk Gregorius.
 		Vec3 vmax = Vec3.sZero();
-		foreach (Vec3 v in mPositions)
+		foreach (Vec3 v in _positions)
 			vmax = Vec3.sMax(vmax, v.Abs());
 		return 3.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY() + vmax.GetZ());
 	}
@@ -817,10 +817,10 @@ public class ConvexHullBuilder : IDisposable
 
 		// Test if it is inside the edges of the polygon
 		Edge edge = face.mFirstEdge;
-		Vec3 p1 = mPositions[edge.GetPreviousEdge().mStartIdx];
+		Vec3 p1 = _positions[edge.GetPreviousEdge().mStartIdx];
 		do
 		{
-			Vec3 p2 = mPositions[edge.mStartIdx];
+			Vec3 p2 = _positions[edge.mStartIdx];
 			if ((p2 - p1).Cross(point - p1).Dot(face.mNormal) < 0.0f)
 			{
 				// It is outside
@@ -846,7 +846,7 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private bool AssignPointToFace(int positionIdx, List<Face> faces, float toleranceSq)
 	{
-		Vec3 point = mPositions[positionIdx];
+		Vec3 point = _positions[positionIdx];
 
 		// Find the face for which the point is furthest away
 		Face bestFace;
@@ -863,7 +863,7 @@ public class ConvexHullBuilder : IDisposable
 				if (distToEdgeSq > toleranceSq)
 				{
 					// Point is outside of the face and too far away to discard
-					mCoplanarList.Add(new Coplanar { mPositionIdx = positionIdx, mDistanceSq = distToEdgeSq });
+					_coplanarList.Add(new Coplanar { mPositionIdx = positionIdx, mDistanceSq = distToEdgeSq });
 				}
 			}
 			else
@@ -894,7 +894,7 @@ public class ConvexHullBuilder : IDisposable
 	private void AddPoint(Face facingFace, int idx, float coplanarToleranceSq, ref List<Face> newFaces)
 	{
 		// Get position
-		Vec3 pos = mPositions[idx];
+		Vec3 pos = _positions[idx];
 
 
 #if JPH_ENABLE_ASSERTS
@@ -953,13 +953,13 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void GarbageCollectFaces()
 	{
-		for (int i = (int)mFaces.Count - 1; i >= 0; --i)
+		for (int i = (int)_faces.Count - 1; i >= 0; --i)
 		{
-			Face f = mFaces[i];
+			Face f = _faces[i];
 			if (f.mRemoved)
 			{
 				FreeFace(f);
-				mFaces.RemoveAt(i);
+				_faces.RemoveAt(i);
 			}
 		}
 	}
@@ -974,7 +974,7 @@ public class ConvexHullBuilder : IDisposable
 
 
 		// Add to list
-		mFaces.Add(f);
+		_faces.Add(f);
 		return f;
 	}
 
@@ -984,7 +984,7 @@ public class ConvexHullBuilder : IDisposable
 	private Face CreateTriangle(int idx1, int idx2, int idx3)
 	{
 		Face f = CreateFace();
-		f.Initialize(idx1, idx2, idx3, CollectionsMarshal.AsSpan(mPositions));
+		f.Initialize(idx1, idx2, idx3, CollectionsMarshal.AsSpan(_positions));
 		return f;
 	}
 
@@ -1015,11 +1015,11 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void FreeFaces()
 	{
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 		{
 			f.Dispose(); // delete f
 		}
-		mFaces.Clear();
+		_faces.Clear();
 	}
 
 	/// <summary>
@@ -1212,7 +1212,7 @@ public class ConvexHullBuilder : IDisposable
 		otherFace.mRemoved = true;
 
 		// Recalculate plane
-		face.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(mPositions));
+		face.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 
 		// Merge conflict lists
 		if (face.mFurthestPointDistanceSq > otherFace.mFurthestPointDistanceSq)
@@ -1242,11 +1242,11 @@ public class ConvexHullBuilder : IDisposable
 			float maxLengthSq = 0.0f;
 			Edge longestEdge = null;
 			Edge e = face.mFirstEdge;
-			Vec3 p1 = mPositions[e.mStartIdx];
+			Vec3 p1 = _positions[e.mStartIdx];
 			do
 			{
 				Edge next = e.mNextEdge;
-				Vec3 p2 = mPositions[next.mStartIdx];
+				Vec3 p2 = _positions[next.mStartIdx];
 				float lengthSq = (p2 - p1).LengthSq();
 				if (lengthSq >= maxLengthSq)
 				{
@@ -1387,7 +1387,7 @@ public class ConvexHullBuilder : IDisposable
 					if (!RemoveTwoEdgeFace(neighbourFace, ref affectedFaces))
 					{
 						// No, we need to recalculate its plane
-						neighbourFace.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(mPositions));
+						neighbourFace.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 
 						// Mark neighbour face as affected
 						sMarkAffected(neighbourFace, ref affectedFaces);
@@ -1412,7 +1412,7 @@ public class ConvexHullBuilder : IDisposable
 
 		// Recalculate plane?
 		if (recalculatePlane)
-			face.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(mPositions));
+			face.CalculateNormalAndCentroid(CollectionsMarshal.AsSpan(_positions));
 	}
 
 	/// <summary>
@@ -1477,7 +1477,7 @@ public class ConvexHullBuilder : IDisposable
 	{
 		Trace("Dump Faces:");
 
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 			if (!f.mRemoved)
 				DumpFace(f);
 	}
@@ -1508,7 +1508,7 @@ public class ConvexHullBuilder : IDisposable
 				++edgeCount;
 
 				// Validate that adjacent faces are all different
-				if (mFaces.Count > 2)
+				if (_faces.Count > 2)
 					for (Edge otherEdge = e.mNextEdge; otherEdge != face.mFirstEdge; otherEdge = otherEdge.mNextEdge)
 						JPH.Assert(e.mNeighbourEdge.mFace != otherEdge.mNeighbourEdge.mFace);
 
@@ -1545,7 +1545,7 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private void ValidateFaces()
 	{
-		foreach (Face f in mFaces)
+		foreach (Face f in _faces)
 			ValidateFace(f);
 	}
 #endif
@@ -1553,11 +1553,11 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// List of positions (some of them are part of the hull)
 	/// </summary>
-	private readonly List<Vec3> mPositions;
+	private readonly List<Vec3> _positions;
 	/// <summary>
 	/// List of faces that are part of the hull (if !mRemoved)
 	/// </summary>
-	private readonly List<Face> mFaces = new();
+	private readonly List<Face> _faces = new();
 
 	private struct Coplanar
 	{
@@ -1575,6 +1575,6 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// List of positions that are coplanar to a face but outside of the face, these are added to the hull at the end
 	/// </summary>
-	private List<Coplanar> mCoplanarList = new();
+	private List<Coplanar> _coplanarList = new();
 
 }

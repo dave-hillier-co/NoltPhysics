@@ -116,15 +116,15 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 		}
 
 		// Check if we've already written this string
-		if (mStringTable.TryGetValue(primitive, out uint32 i))
+		if (_stringTable.TryGetValue(primitive, out uint32 i))
 		{
 			WritePrimitiveData(i);
 			return;
 		}
 
 		// Insert string in table
-		mStringTable.TryAdd(primitive, mNextStringID);
-		mNextStringID++;
+		_stringTable.TryAdd(primitive, _nextStringID);
+		_nextStringID++;
 
 		// Write string (the bytes of a String are UTF-8)
 		byte[] bytes = Encoding.UTF8.GetBytes(primitive);
@@ -214,6 +214,6 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 
 	// using StringTable = UnorderedMap<String, uint32>;
 
-	private readonly Dictionary<string, uint32> mStringTable = new(StringComparer.Ordinal);
-	private uint32 mNextStringID = 0x80000000;
+	private readonly Dictionary<string, uint32> _stringTable = new(StringComparer.Ordinal);
+	private uint32 _nextStringID = 0x80000000;
 }

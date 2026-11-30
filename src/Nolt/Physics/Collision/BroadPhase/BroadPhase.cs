@@ -47,7 +47,7 @@ public abstract class BroadPhase : BroadPhaseQuery
 		[InlineArray(4)]
 		public struct UpdateState_Data
 		{
-			private object? mElement0;
+			private object? _element0;
 		}
 
 		public UpdateState_Data mData;

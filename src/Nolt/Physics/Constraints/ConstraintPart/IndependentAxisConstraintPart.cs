@@ -67,13 +67,13 @@ public struct IndependentAxisConstraintPart
 			{
 				MotionProperties mp1 = body1.GetMotionProperties();
 				mp1.AddLinearVelocityStep((mp1.GetInverseMass() * lambda) * n1);
-				mp1.AddAngularVelocityStep(mInvI1_R1xN1 * lambda);
+				mp1.AddAngularVelocityStep(_invI1_R1xN1 * lambda);
 			}
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionProperties();
 				mp2.AddLinearVelocityStep((ratio * mp2.GetInverseMass() * lambda) * n2);
-				mp2.AddAngularVelocityStep(mInvI2_RatioR2xN2 * lambda);
+				mp2.AddAngularVelocityStep(_invI2_RatioR2xN2 * lambda);
 			}
 			return true;
 		}
@@ -101,27 +101,27 @@ public struct IndependentAxisConstraintPart
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
 
-			mR1xN1 = r1.Cross(n1);
-			mInvI1_R1xN1 = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), mR1xN1);
+			_r1xN1 = r1.Cross(n1);
+			_invI1_R1xN1 = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), _r1xN1);
 
-			invEffectiveMass += mp1.GetInverseMass() + mInvI1_R1xN1.Dot(mR1xN1);
+			invEffectiveMass += mp1.GetInverseMass() + _invI1_R1xN1.Dot(_r1xN1);
 		}
 
 		if (!body2.IsStatic())
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
 
-			mRatioR2xN2 = ratio * r2.Cross(n2);
-			mInvI2_RatioR2xN2 = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), mRatioR2xN2);
+			_ratioR2xN2 = ratio * r2.Cross(n2);
+			_invI2_RatioR2xN2 = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), _ratioR2xN2);
 
-			invEffectiveMass += Square(ratio) * mp2.GetInverseMass() + mInvI2_RatioR2xN2.Dot(mRatioR2xN2);
+			invEffectiveMass += Square(ratio) * mp2.GetInverseMass() + _invI2_RatioR2xN2.Dot(_ratioR2xN2);
 		}
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / invEffectiveMass;
+			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -129,14 +129,14 @@ public struct IndependentAxisConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -149,8 +149,8 @@ public struct IndependentAxisConstraintPart
 	/// </summary>
 	public void WarmStart(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, _totalLambda);
 	}
 
 	/// <summary>
@@ -168,10 +168,10 @@ public struct IndependentAxisConstraintPart
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = -mEffectiveMass * (n1.Dot(body1.GetLinearVelocity()) + mR1xN1.Dot(body1.GetAngularVelocity()) + ratio * n2.Dot(body2.GetLinearVelocity()) + mRatioR2xN2.Dot(body2.GetAngularVelocity()));
-		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = newLambda; // Store accumulated impulse
+		float lambda = -_effectiveMass * (n1.Dot(body1.GetLinearVelocity()) + _r1xN1.Dot(body1.GetAngularVelocity()) + ratio * n2.Dot(body2.GetLinearVelocity()) + _ratioR2xN2.Dot(body2.GetAngularVelocity()));
+		float newLambda = Clamp(_totalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - _totalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		_totalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, lambda);
 	}
@@ -179,7 +179,7 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -200,7 +200,7 @@ public struct IndependentAxisConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -220,12 +220,12 @@ public struct IndependentAxisConstraintPart
 			if (body1.IsDynamic())
 			{
 				body1.AddPositionStep((lambda * body1.GetMotionPropertiesUnchecked().GetInverseMass()) * n1);
-				body1.AddRotationStepInlined(lambda * mInvI1_R1xN1);
+				body1.AddRotationStepInlined(lambda * _invI1_R1xN1);
 			}
 			if (body2.IsDynamic())
 			{
 				body2.AddPositionStep((lambda * ratio * body2.GetMotionPropertiesUnchecked().GetInverseMass()) * n2);
-				body2.AddRotationStepInlined(lambda * mInvI2_RatioR2xN2);
+				body2.AddRotationStepInlined(lambda * _invI2_RatioR2xN2);
 			}
 			return true;
 		}
@@ -236,17 +236,17 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Vec3 mR1xN1;
-	private Vec3 mInvI1_R1xN1;
-	private Vec3 mRatioR2xN2;
-	private Vec3 mInvI2_RatioR2xN2;
-	private float mEffectiveMass = 0.0f;
-	private float mTotalLambda = 0.0f;
+	private Vec3 _r1xN1;
+	private Vec3 _invI1_R1xN1;
+	private Vec3 _ratioR2xN2;
+	private Vec3 _invI2_RatioR2xN2;
+	private float _effectiveMass = 0.0f;
+	private float _totalLambda = 0.0f;
 }

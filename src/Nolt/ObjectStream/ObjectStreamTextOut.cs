@@ -197,13 +197,13 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	public override void HintNextItem()
 	{
 		WriteWord("\r\n");
-		for (int i = 0; i < mIndentation; ++i)
+		for (int i = 0; i < _indentation; ++i)
 			WriteWord("  ");
 	}
 
-	public override void HintIndentUp() => ++mIndentation;
+	public override void HintIndentUp() => ++_indentation;
 
-	public override void HintIndentDown() => --mIndentation;
+	public override void HintIndentDown() => --_indentation;
 
 	private void WriteChar(char inChar)
 	{
@@ -215,5 +215,5 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	// Text is written as UTF-8, the encoding a String holds in the source
 	private void WriteWord(string word) => StreamWrite(Encoding.UTF8.GetBytes(word));
 
-	private int mIndentation = 0;
+	private int _indentation = 0;
 }

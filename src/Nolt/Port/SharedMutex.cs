@@ -8,7 +8,7 @@ namespace Nolt;
 public sealed class SharedMutex
 {
 	// 0 when free, -1 when held exclusively, otherwise the number of shared holders
-	private int mState;
+	private int _state;
 
 	/// lock_shared
 	public void EnterReadLock()
@@ -16,8 +16,8 @@ public sealed class SharedMutex
 		SpinWait wait = new();
 		for (;;)
 		{
-			int state = Volatile.Read(ref mState);
-			if (state >= 0 && Interlocked.CompareExchange(ref mState, state + 1, state) == state)
+			int state = Volatile.Read(ref _state);
+			if (state >= 0 && Interlocked.CompareExchange(ref _state, state + 1, state) == state)
 				return;
 			wait.SpinOnce();
 		}
@@ -28,10 +28,10 @@ public sealed class SharedMutex
 	{
 		for (;;)
 		{
-			int state = Volatile.Read(ref mState);
+			int state = Volatile.Read(ref _state);
 			if (state < 0)
 				return false;
-			if (Interlocked.CompareExchange(ref mState, state + 1, state) == state)
+			if (Interlocked.CompareExchange(ref _state, state + 1, state) == state)
 				return true;
 		}
 	}
@@ -39,7 +39,7 @@ public sealed class SharedMutex
 	/// unlock_shared
 	public void ExitReadLock()
 	{
-		int state = Interlocked.Decrement(ref mState);
+		int state = Interlocked.Decrement(ref _state);
 		Assert(state >= 0);
 	}
 
@@ -47,25 +47,25 @@ public sealed class SharedMutex
 	public void EnterWriteLock()
 	{
 		SpinWait wait = new();
-		while (Interlocked.CompareExchange(ref mState, -1, 0) != 0)
+		while (Interlocked.CompareExchange(ref _state, -1, 0) != 0)
 			wait.SpinOnce();
 	}
 
 	/// try_lock
-	public bool TryEnterWriteLock() => Interlocked.CompareExchange(ref mState, -1, 0) == 0;
+	public bool TryEnterWriteLock() => Interlocked.CompareExchange(ref _state, -1, 0) == 0;
 
 	/// unlock
 	public void ExitWriteLock()
 	{
-		int state = Interlocked.Exchange(ref mState, 0);
+		int state = Interlocked.Exchange(ref _state, 0);
 		Assert(state == -1);
 	}
 
 	/// True when the lock is held exclusively, by any thread
-	public bool IsWriteLockHeld => Volatile.Read(ref mState) == -1;
+	public bool IsWriteLockHeld => Volatile.Read(ref _state) == -1;
 
 	/// True when the lock is held shared, by any thread
-	public bool IsReadLockHeld => Volatile.Read(ref mState) > 0;
+	public bool IsReadLockHeld => Volatile.Read(ref _state) > 0;
 
 	/// shared_lock and SharedLock over a SharedMutex: `using var lock = m.ReadScope();`
 	public ReadScopeLock ReadScope()

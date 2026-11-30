@@ -174,9 +174,9 @@ internal sealed class OSType
 	public readonly EOSDataType mDataType = EOSDataType.Invalid;					///< Primitive or enum: the type on the stream
 	public readonly OSType? mElement;												///< Arrays: the element
 	public readonly int mFixedCount;												///< InlineArray: length
-	private readonly PortDeclaredType? mDeclared;									///< The declaration of the type, if it has one
-	private readonly OSElementAccess? mAccess;										///< Values of the type in contiguous storage and in a List<T>
-	private readonly OSSpanAccessor? mSpanAccessor;									///< InlineArray and StaticArray: element access in a box
+	private readonly PortDeclaredType? _declared;									///< The declaration of the type, if it has one
+	private readonly OSElementAccess? _access;										///< Values of the type in contiguous storage and in a List<T>
+	private readonly OSSpanAccessor? _spanAccessor;									///< InlineArray and StaticArray: element access in a box
 
 	private static readonly Dictionary<System.Type, EOSDataType> sPrimitives = new()
 	{
@@ -262,15 +262,15 @@ internal sealed class OSType
 	private OSType(System.Type type, EOSClassMode mode)
 	{
 		mType = type;
-		mDeclared = PortRTTI.FindDeclared(type);
-		mAccess = mDeclared?.mAccess;
+		_declared = PortRTTI.FindDeclared(type);
+		_access = _declared?.mAccess;
 
 		EOSDataType primitive = sGetPrimitiveDataType(type);
 		if (primitive != EOSDataType.Invalid)
 		{
 			mKind = EOSKind.Primitive;
 			mDataType = primitive;
-			mAccess = sPrimitiveAccess[type];
+			_access = sPrimitiveAccess[type];
 		}
 		else if (type.IsEnum)
 		{
@@ -289,15 +289,15 @@ internal sealed class OSType
 			mKind = EOSKind.CArray;
 			mElement = sGet(type.GetElementType()!, mode);
 		}
-		else if (mDeclared?.mInlineArray is OSInlineArrayAccess inlineArray)
+		else if (_declared?.mInlineArray is OSInlineArrayAccess inlineArray)
 		{
 			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
 			mFixedCount = inlineArray.mLength;
 			mElement = sGet(inlineArray.mElementType, mode);
-			if (mElement.mAccess != null)
+			if (mElement._access != null)
 			{
 				mKind = EOSKind.InlineArray;
-				mSpanAccessor = new OSInlineArrayAccessor(inlineArray, mElement.mAccess);
+				_spanAccessor = new OSInlineArrayAccessor(inlineArray, mElement._access);
 			}
 			else
 				mKind = EOSKind.Unsupported;
@@ -306,7 +306,7 @@ internal sealed class OSType
 		{
 			mKind = EOSKind.StaticArray;
 			mElement = sGet(type.GetGenericArguments()[0], mode);
-			mSpanAccessor = OSStaticArrayAccessor.sInstance;
+			_spanAccessor = OSStaticArrayAccessor.sInstance;
 		}
 		else if (type.IsClass && !type.IsArray && type != typeof(string) && !typeof(Delegate).IsAssignableFrom(type))
 		{
@@ -469,7 +469,7 @@ internal sealed class OSType
 				// Write data in array
 				stream.HintIndentUp();
 				for (int i = 0; i < count; ++i)
-					mElement!.WriteData(stream, mSpanAccessor!.Get(box, i));
+					mElement!.WriteData(stream, _spanAccessor!.Get(box, i));
 				stream.HintIndentDown();
 				break;
 			}
@@ -584,7 +584,7 @@ internal sealed class OSType
 				// Read array items
 				object box = location.Get() ?? CreateDefault()!;
 				for (int el = 0; el < mFixedCount && continueReading; ++el)
-					continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+					continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
 				location.Set(box);
 
 				return continueReading;
@@ -610,9 +610,9 @@ internal sealed class OSType
 					staticArray.clear();
 					staticArray.resize(arrayLength);
 					for (int el = 0; el < (int)arrayLength; ++el)
-						mSpanAccessor!.Set(box, el, mElement!.CreateDefault());
+						_spanAccessor!.Set(box, el, mElement!.CreateDefault());
 					for (int el = 0; el < (int)arrayLength && continueReading; ++el)
-						continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+						continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(_spanAccessor!, box, el, location));
 					location.Set(box);
 				}
 
@@ -653,14 +653,14 @@ internal sealed class OSType
 		switch (mKind)
 		{
 		case EOSKind.Primitive:
-			return mAccess!.CreateDefault();
+			return _access!.CreateDefault();
 
 		case EOSKind.Enum:
 			return Enum.ToObject(mType, 0);
 
 		case EOSKind.DynamicArray:
 			// List<T> comes from the element, a class derived from it (RagdollSettings::PartVector) from its own declaration
-			result = mType.IsGenericType && mType.GetGenericTypeDefinition() == typeof(List<>) ? mElement!.mAccess?.CreateList() : mDeclared?.CreateObject();
+			result = mType.IsGenericType && mType.GetGenericTypeDefinition() == typeof(List<>) ? mElement!._access?.CreateList() : _declared?.CreateObject();
 			break;
 
 		case EOSKind.CArray:
@@ -669,7 +669,7 @@ internal sealed class OSType
 		case EOSKind.InlineArray:
 		case EOSKind.StaticArray:
 		case EOSKind.Instance:
-			result = mDeclared?.CreateObject();
+			result = _declared?.CreateObject();
 			break;
 
 		case EOSKind.Reference:
@@ -767,24 +767,24 @@ internal abstract class OSLocation
 /// </summary>
 internal sealed class OSFieldLocation : OSLocation
 {
-	private readonly object mOwner;
-	private readonly FieldInfo mField;
-	private readonly OSLocation? mOwnerLocation;									///< Set when mOwner is a boxed struct
+	private readonly object _owner;
+	private readonly FieldInfo _field;
+	private readonly OSLocation? _ownerLocation;									///< Set when mOwner is a boxed struct
 
 	public OSFieldLocation(object owner, FieldInfo field, OSLocation? ownerLocation)
 	{
-		mOwner = owner;
-		mField = field;
-		mOwnerLocation = owner.GetType().IsValueType ? ownerLocation : null;
+		_owner = owner;
+		_field = field;
+		_ownerLocation = owner.GetType().IsValueType ? ownerLocation : null;
 	}
 
-	public override object? Get() => mField.GetValue(mOwner);
-	public override void Set(object? value) => mField.SetValue(mOwner, value);
+	public override object? Get() => _field.GetValue(_owner);
+	public override void Set(object? value) => _field.SetValue(_owner, value);
 
 	public override void SetDeferred(object? value)
 	{
 		Set(value);
-		mOwnerLocation?.SetDeferred(mOwner);
+		_ownerLocation?.SetDeferred(_owner);
 	}
 }
 
@@ -793,33 +793,33 @@ internal sealed class OSFieldLocation : OSLocation
 /// </summary>
 internal sealed class OSNestedFieldLocation : OSLocation
 {
-	private readonly object mOwner;
-	private readonly FieldInfo mOuter;
-	private readonly FieldInfo mMember;
-	private readonly OSLocation? mOwnerLocation;									///< Set when mOwner is a boxed struct
+	private readonly object _owner;
+	private readonly FieldInfo _outer;
+	private readonly FieldInfo _member;
+	private readonly OSLocation? _ownerLocation;									///< Set when mOwner is a boxed struct
 
 	public OSNestedFieldLocation(object owner, FieldInfo outer, FieldInfo member, OSLocation? ownerLocation)
 	{
-		mOwner = owner;
-		mOuter = outer;
-		mMember = member;
-		mOwnerLocation = owner.GetType().IsValueType ? ownerLocation : null;
+		_owner = owner;
+		_outer = outer;
+		_member = member;
+		_ownerLocation = owner.GetType().IsValueType ? ownerLocation : null;
 	}
 
-	public override object? Get() => mMember.GetValue(mOuter.GetValue(mOwner));
+	public override object? Get() => _member.GetValue(_outer.GetValue(_owner));
 
 	public override void Set(object? value)
 	{
-		object? outer = mOuter.GetValue(mOwner);
-		mMember.SetValue(outer, value);
-		if (mOuter.FieldType.IsValueType)
-			mOuter.SetValue(mOwner, outer);
+		object? outer = _outer.GetValue(_owner);
+		_member.SetValue(outer, value);
+		if (_outer.FieldType.IsValueType)
+			_outer.SetValue(_owner, outer);
 	}
 
 	public override void SetDeferred(object? value)
 	{
 		Set(value);
-		mOwnerLocation?.SetDeferred(mOwner);
+		_ownerLocation?.SetDeferred(_owner);
 	}
 }
 
@@ -828,17 +828,17 @@ internal sealed class OSNestedFieldLocation : OSLocation
 /// </summary>
 internal sealed class OSListElementLocation : OSLocation
 {
-	private readonly IList mList;
-	private readonly int mIndex;
+	private readonly IList _list;
+	private readonly int _index;
 
 	public OSListElementLocation(IList list, int index)
 	{
-		mList = list;
-		mIndex = index;
+		_list = list;
+		_index = index;
 	}
 
-	public override object? Get() => mList[mIndex];
-	public override void Set(object? value) => mList[mIndex] = value;
+	public override object? Get() => _list[_index];
+	public override void Set(object? value) => _list[_index] = value;
 	public override void SetDeferred(object? value) => Set(value);
 }
 
@@ -847,17 +847,17 @@ internal sealed class OSListElementLocation : OSLocation
 /// </summary>
 internal sealed class OSArrayElementLocation : OSLocation
 {
-	private readonly Array mArray;
-	private readonly int mIndex;
+	private readonly Array _array;
+	private readonly int _index;
 
 	public OSArrayElementLocation(Array array, int index)
 	{
-		mArray = array;
-		mIndex = index;
+		_array = array;
+		_index = index;
 	}
 
-	public override object? Get() => mArray.GetValue(mIndex);
-	public override void Set(object? value) => mArray.SetValue(value, mIndex);
+	public override object? Get() => _array.GetValue(_index);
+	public override void Set(object? value) => _array.SetValue(value, _index);
 	public override void SetDeferred(object? value) => Set(value);
 }
 
@@ -866,26 +866,26 @@ internal sealed class OSArrayElementLocation : OSLocation
 /// </summary>
 internal sealed class OSSpanElementLocation : OSLocation
 {
-	private readonly OSSpanAccessor mAccessor;
-	private readonly object mBox;
-	private readonly int mIndex;
-	private readonly OSLocation mBoxLocation;
+	private readonly OSSpanAccessor _accessor;
+	private readonly object _box;
+	private readonly int _index;
+	private readonly OSLocation _boxLocation;
 
 	public OSSpanElementLocation(OSSpanAccessor accessor, object box, int index, OSLocation boxLocation)
 	{
-		mAccessor = accessor;
-		mBox = box;
-		mIndex = index;
-		mBoxLocation = boxLocation;
+		_accessor = accessor;
+		_box = box;
+		_index = index;
+		_boxLocation = boxLocation;
 	}
 
-	public override object? Get() => mAccessor.Get(mBox, mIndex);
-	public override void Set(object? value) => mAccessor.Set(mBox, mIndex, value);
+	public override object? Get() => _accessor.Get(_box, _index);
+	public override void Set(object? value) => _accessor.Set(_box, _index, value);
 
 	public override void SetDeferred(object? value)
 	{
 		Set(value);
-		mBoxLocation.SetDeferred(mBox);
+		_boxLocation.SetDeferred(_box);
 	}
 }
 
@@ -920,25 +920,25 @@ internal abstract class OSSpanAccessor
 /// </summary>
 internal sealed class OSInlineArrayAccessor : OSSpanAccessor
 {
-	private readonly OSInlineArrayAccess mArray;
-	private readonly OSElementAccess mElement;
+	private readonly OSInlineArrayAccess _array;
+	private readonly OSElementAccess _element;
 
 	public OSInlineArrayAccessor(OSInlineArrayAccess array, OSElementAccess element)
 	{
-		mArray = array;
-		mElement = element;
+		_array = array;
+		_element = element;
 	}
 
 	public override object? Get(object box, int index)
 	{
-		Assert((uint)index < (uint)mArray.mLength);
-		return mElement.Get(ref mArray.GetStorage(box), index);
+		Assert((uint)index < (uint)_array.mLength);
+		return _element.Get(ref _array.GetStorage(box), index);
 	}
 
 	public override void Set(object box, int index, object? value)
 	{
-		Assert((uint)index < (uint)mArray.mLength);
-		mElement.Set(ref mArray.GetStorage(box), index, value);
+		Assert((uint)index < (uint)_array.mLength);
+		_element.Set(ref _array.GetStorage(box), index, value);
 	}
 }
 

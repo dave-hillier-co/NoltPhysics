@@ -15,7 +15,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// </summary>
 	private size_t GetBit(ObjectLayer layer1, BroadPhaseLayer layer2) =>
 		// Calculate at which bit the entry for this pair resides
-		(size_t)layer1 * mNumBroadPhaseLayers + (uint8)layer2;
+		(size_t)layer1 * _numBroadPhaseLayers + (uint8)layer2;
 
 	/// <summary>
 	/// Construct the table
@@ -26,10 +26,10 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	/// </summary>
 	public ObjectVsBroadPhaseLayerFilterTable(BroadPhaseLayerInterface broadPhaseLayerInterface, uint numBroadPhaseLayers, ObjectLayerPairFilter objectLayerPairFilter, uint numObjectLayers)
 	{
-		mNumBroadPhaseLayers = numBroadPhaseLayers;
+		_numBroadPhaseLayers = numBroadPhaseLayers;
 
 		// Resize table and set all entries to false
-		mTable.Resize((int)((numBroadPhaseLayers * numObjectLayers + 7) / 8), (uint8)0);
+		_table.Resize((int)((numBroadPhaseLayers * numObjectLayers + 7) / 8), (uint8)0);
 
 		// Loop over all object layer pairs
 		for (ObjectLayer o1 = 0; o1 < numObjectLayers; ++o1)
@@ -43,7 +43,7 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 				if (objectLayerPairFilter.ShouldCollide(o1, o2))
 				{
 					size_t bit = GetBit(o1, b2);
-					mTable[(int)(bit >> 3)] |= (uint8)(1 << (int)(bit & 0b111));
+					_table[(int)(bit >> 3)] |= (uint8)(1 << (int)(bit & 0b111));
 				}
 			}
 	}
@@ -54,21 +54,21 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
 		size_t bit = GetBit(layer1, layer2);
-		return (mTable[(int)(bit >> 3)] & (1 << (int)(bit & 0b111))) != 0;
+		return (_table[(int)(bit >> 3)] & (1 << (int)(bit & 0b111))) != 0;
 	}
 
 	/// <summary>
 	/// Get the total number of broadphase layers
 	/// </summary>
-	public uint GetNumBroadPhaseLayers() => mNumBroadPhaseLayers;
+	public uint GetNumBroadPhaseLayers() => _numBroadPhaseLayers;
 
 	/// <summary>
 	/// The total number of broadphase layers
 	/// </summary>
-	private readonly uint mNumBroadPhaseLayers;
+	private readonly uint _numBroadPhaseLayers;
 
 	/// <summary>
 	/// The table of bits that indicates which layers collide
 	/// </summary>
-	private readonly List<uint8> mTable = new();
+	private readonly List<uint8> _table = new();
 }

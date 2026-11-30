@@ -53,12 +53,12 @@ public class Skeleton
 	/// @{
 	/// </summary>
 	// const JointVector & GetJoints() const { return mJoints; }
-	public List<Joint> GetJoints() => mJoints;
-	public int GetJointCount() => (int)mJoints.Count;
+	public List<Joint> GetJoints() => _joints;
+	public int GetJointCount() => (int)_joints.Count;
 	// const Joint & GetJoint(int inJoint) const { return mJoints[inJoint]; }
-	public ref Joint GetJoint(int joint) => ref CollectionsMarshal.AsSpan(mJoints)[joint];
-	public uint AddJoint(string name, string parentName = "") { mJoints.Add(new Joint(name, parentName, -1)); return (uint)mJoints.Count - 1; }
-	public uint AddJoint(string name, int parentIndex) { mJoints.Add(new Joint(name, parentIndex >= 0 ? mJoints[parentIndex].mName : "", parentIndex)); return (uint)mJoints.Count - 1; }
+	public ref Joint GetJoint(int joint) => ref CollectionsMarshal.AsSpan(_joints)[joint];
+	public uint AddJoint(string name, string parentName = "") { _joints.Add(new Joint(name, parentName, -1)); return (uint)_joints.Count - 1; }
+	public uint AddJoint(string name, int parentIndex) { _joints.Add(new Joint(name, parentIndex >= 0 ? _joints[parentIndex].mName : "", parentIndex)); return (uint)_joints.Count - 1; }
 	/// <summary>
 	/// @}
 	/// </summary>
@@ -68,8 +68,8 @@ public class Skeleton
 	/// </summary>
 	public int GetJointIndex(string name)
 	{
-		for (int i = 0; i < (int)mJoints.Count; ++i)
-			if (mJoints[i].mName == name)
+		for (int i = 0; i < (int)_joints.Count; ++i)
+			if (_joints[i].mName == name)
 				return i;
 
 		return -1;
@@ -80,7 +80,7 @@ public class Skeleton
 	/// </summary>
 	public void CalculateParentJointIndices()
 	{
-		foreach (ref Joint j in CollectionsMarshal.AsSpan(mJoints))
+		foreach (ref Joint j in CollectionsMarshal.AsSpan(_joints))
 			j.mParentJointIndex = GetJointIndex(j.mParentName);
 	}
 
@@ -90,8 +90,8 @@ public class Skeleton
 	/// </summary>
 	public bool AreJointsCorrectlyOrdered()
 	{
-		for (int i = 0; i < (int)mJoints.Count; ++i)
-			if (mJoints[i].mParentJointIndex >= i)
+		for (int i = 0; i < (int)_joints.Count; ++i)
+			if (_joints[i].mParentJointIndex >= i)
 				return false;
 
 		return true;
@@ -102,8 +102,8 @@ public class Skeleton
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
-		stream.Write((uint32)mJoints.Count);
-		foreach (Joint j in mJoints)
+		stream.Write((uint32)_joints.Count);
+		foreach (Joint j in _joints)
 		{
 			stream.Write(j.mName);
 			stream.Write(j.mParentJointIndex);
@@ -120,8 +120,8 @@ public class Skeleton
 
 		uint32 len = 0;
 		stream.Read(ref len);
-		skeleton.mJoints.Resize((int)len);
-		foreach (ref Joint j in CollectionsMarshal.AsSpan(skeleton.mJoints))
+		skeleton._joints.Resize((int)len);
+		foreach (ref Joint j in CollectionsMarshal.AsSpan(skeleton._joints))
 		{
 			stream.Read(ref j.mName);
 			stream.Read(ref j.mParentJointIndex);
@@ -139,6 +139,6 @@ public class Skeleton
 	/// <summary>
 	/// Joints
 	/// </summary>
-	[Serialize(0)]
-	private readonly List<Joint> mJoints = new();
+	[Serialize(0, "mJoints")]
+	private readonly List<Joint> _joints = new();
 }

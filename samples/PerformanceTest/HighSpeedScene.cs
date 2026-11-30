@@ -20,7 +20,7 @@ public class HighSpeedScene : PerformanceTestScene
 		compound.AddShape(new Vec3(0, ShapeSize, 0), Quat.sIdentity(), new CapsuleShapeSettings(ShapeSize, 0.25f * ShapeSize));
 		compound.AddShape(new Vec3(ShapeSize, 0, 0), Quat.sIdentity(), new BoxShapeSettings(new Vec3(ShapeSize, 0.25f * ShapeSize, 0.25f * ShapeSize)));
 
-		mShapes = [
+		_shapes = [
 			new SphereShape(ShapeSize),
 			new BoxShape(new Vec3(0.5f * ShapeSize, ShapeSize, 1.0f * ShapeSize)),
 			compound.Create().Get()
@@ -57,7 +57,7 @@ public class HighSpeedScene : PerformanceTestScene
 		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 
 		// Create dynamic box
-		BodyCreationSettings dynamicBodySettings = new(mShapes[0], RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		BodyCreationSettings dynamicBodySettings = new(_shapes[0], RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		dynamicBodySettings.mMotionQuality = EMotionQuality.LinearCast;
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
@@ -70,7 +70,7 @@ public class HighSpeedScene : PerformanceTestScene
 			Real y = (Real)randomFloat(rnd, -PosRange, PosRange);
 			Real z = (Real)randomFloat(rnd, -PosRange, PosRange);
 
-			dynamicBodySettings.SetShape(mShapes[i % mShapes.Count]);
+			dynamicBodySettings.SetShape(_shapes[i % _shapes.Count]);
 			dynamicBodySettings.mPosition = new RVec3(x, y, z);
 			dynamicBodySettings.mRotation = Quat.sRandom(rnd);
 			dynamicBodySettings.mFriction = randomFloat(rnd, 0.5f, 1.0f);
@@ -80,5 +80,5 @@ public class HighSpeedScene : PerformanceTestScene
 		}
 	}
 
-	private List<Shape> mShapes;
+	private List<Shape> _shapes;
 }

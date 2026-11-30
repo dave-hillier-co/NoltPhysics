@@ -15,9 +15,9 @@ public class PortRTTITests
 	public class BoxShapeSettings : Shape
 	{
 		[Serialize(1, "Extent")] public float mHalfExtent;
-		[Serialize(0)] private readonly int mDerivedFirst = 0;
+		[Serialize(0, "mDerivedFirst")] private readonly int _derivedFirst = 0;
 
-		public int DerivedFirst => mDerivedFirst;
+		public int DerivedFirst => _derivedFirst;
 	}
 
 	public class MoreDerived : BoxShapeSettings

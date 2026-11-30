@@ -56,13 +56,13 @@ public abstract class ConvexShape : Shape
 
 	public ConvexShape(EShapeSubType subType, ConvexShapeSettings settings, out Result<Shape> result) : base(EShapeType.Convex, subType, settings, out result)
 	{
-		mMaterial = settings.mMaterial;
-		mDensity = settings.mDensity;
+		_material = settings.mMaterial;
+		_density = settings.mDensity;
 	}
 
 	public ConvexShape(EShapeSubType subType, PhysicsMaterial material) : base(EShapeType.Convex, subType)
 	{
-		mMaterial = material;
+		_material = material;
 	}
 
 	// See Shape::GetSubShapeIDBitsRecursive
@@ -332,11 +332,11 @@ public abstract class ConvexShape : Shape
 	// a cache probe per call) before the virtual call. This struct wrapper gives GJK its own instantiation, where the call is a plain virtual call.
 	public readonly struct SupportRef : ISupport
 	{
-		public SupportRef(Support support) { mSupport = support; }
+		public SupportRef(Support support) { _support = support; }
 
-		public Vec3 GetSupport(Vec3Arg direction) => mSupport.GetSupport(direction);
+		public Vec3 GetSupport(Vec3Arg direction) => _support.GetSupport(direction);
 
-		private readonly Support mSupport;
+		private readonly Support _support;
 	}
 
 	/// <summary>
@@ -352,14 +352,14 @@ public abstract class ConvexShape : Shape
 		// scope; the Support object must not be used after that, as in C++. A buffer made with new SupportBuffer() (not from
 		// sFromThreadPool) has no pool and Construct<T> returns a new object each time: used where the C++ buffer has no end of
 		// scope the port can hook (a GetTrianglesContext) or off the hot path (debug drawing).
-		private SupportBufferStorage mStorage;
-		private bool mFromThreadPool;
+		private SupportBufferStorage _storage;
+		private bool _fromThreadPool;
 
 		/// <summary>Port: a buffer whose Support objects are reused from this thread's pool. Call Release() where the C++ buffer goes out of scope.</summary>
 		public static SupportBuffer sFromThreadPool()
 		{
 			SupportBuffer buffer = new();
-			buffer.mFromThreadPool = true;
+			buffer._fromThreadPool = true;
 			return buffer;
 		}
 
@@ -367,8 +367,8 @@ public abstract class ConvexShape : Shape
 		public static void sFromThreadPool(out SupportBuffer buffer1, out SupportBuffer buffer2)
 		{
 			SupportBufferStorage.sAcquirePair(out SupportBufferStorage storage1, out SupportBufferStorage storage2);
-			buffer1 = new SupportBuffer { mStorage = storage1, mFromThreadPool = true };
-			buffer2 = new SupportBuffer { mStorage = storage2, mFromThreadPool = true };
+			buffer1 = new SupportBuffer { _storage = storage1, _fromThreadPool = true };
+			buffer2 = new SupportBuffer { _storage = storage2, _fromThreadPool = true };
 		}
 
 		/// <summary>Port: the placement new of the source. Returns the object of type T that this buffer holds; the caller must Init it.</summary>
@@ -376,19 +376,19 @@ public abstract class ConvexShape : Shape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public T Construct<T>() where T : Support, new()
 		{
-			if (!mFromThreadPool)
+			if (!_fromThreadPool)
 				return new T();
-			mStorage ??= SupportBufferStorage.sAcquire();
-			return mStorage.Get<T>();
+			_storage ??= SupportBufferStorage.sAcquire();
+			return _storage.Get<T>();
 		}
 
 		/// <summary>Port: end of the buffer's scope in the source. Returns the storage to this thread's pool.</summary>
 		public void Release()
 		{
-			if (mStorage != null)
+			if (_storage != null)
 			{
-				SupportBufferStorage.sRelease(mStorage);
-				mStorage = null;
+				SupportBufferStorage.sRelease(_storage);
+				_storage = null;
 			}
 		}
 	}
@@ -424,20 +424,20 @@ public abstract class ConvexShape : Shape
 
 		private static readonly object sTypeLock = new();
 
-		private Support[] mObjects = new Support[16];
-		private bool mInUse;
+		private Support[] _objects = new Support[16];
+		private bool _inUse;
 
 		public static SupportBufferStorage sAcquire()
 		{
 			List<SupportBufferStorage> pool = sPool ??= new List<SupportBufferStorage>();
 			foreach (SupportBufferStorage s in pool)
-				if (!s.mInUse)
+				if (!s._inUse)
 				{
-					s.mInUse = true;
+					s._inUse = true;
 					return s;
 				}
 			SupportBufferStorage storage = new();
-			storage.mInUse = true;
+			storage._inUse = true;
 			pool.Add(storage);
 			return storage;
 		}
@@ -450,9 +450,9 @@ public abstract class ConvexShape : Shape
 			for (int i = 0; i < pool.Count; ++i)
 			{
 				SupportBufferStorage s = pool[i];
-				if (s.mInUse)
+				if (s._inUse)
 					continue;
-				s.mInUse = true;
+				s._inUse = true;
 				if (first == null)
 					first = s;
 				else
@@ -470,15 +470,15 @@ public abstract class ConvexShape : Shape
 		private static SupportBufferStorage sNew(List<SupportBufferStorage> pool)
 		{
 			SupportBufferStorage storage = new();
-			storage.mInUse = true;
+			storage._inUse = true;
 			pool.Add(storage);
 			return storage;
 		}
 
 		public static void sRelease(SupportBufferStorage storage)
 		{
-			JPH.Assert(storage.mInUse);
-			storage.mInUse = false;
+			JPH.Assert(storage._inUse);
+			storage._inUse = false;
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -488,7 +488,7 @@ public abstract class ConvexShape : Shape
 			if (index == 0)
 				index = sAssignIndex<T>();
 			index--;
-			Support[] objects = mObjects;
+			Support[] objects = _objects;
 			Support obj = (uint)index < (uint)objects.Length ? objects[index] : null;
 			if (obj == null)
 				return Create<T>(index);
@@ -499,10 +499,10 @@ public abstract class ConvexShape : Shape
 		[MethodImpl(MethodImplOptions.NoInlining)]
 		private T Create<T>(int index) where T : Support, new()
 		{
-			if (index >= mObjects.Length)
-				Array.Resize(ref mObjects, Math.Max(index + 1, 2 * mObjects.Length));
+			if (index >= _objects.Length)
+				Array.Resize(ref _objects, Math.Max(index + 1, 2 * _objects.Length));
 			T obj = new();
-			mObjects[index] = obj;
+			_objects[index] = obj;
 			return obj;
 		}
 	}
@@ -539,19 +539,19 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Material of the shape
 	/// </summary>
-	public void SetMaterial(PhysicsMaterial material) => mMaterial = material;
+	public void SetMaterial(PhysicsMaterial material) => _material = material;
 
-	public PhysicsMaterial GetMaterial() => mMaterial ?? PhysicsMaterialRefC.sDefault;
+	public PhysicsMaterial GetMaterial() => _material ?? PhysicsMaterialRefC.sDefault;
 
 	/// <summary>
 	/// Set density of the shape (kg / m^3)
 	/// </summary>
-	public void SetDensity(float density) => mDensity = density;
+	public void SetDensity(float density) => _density = density;
 
 	/// <summary>
 	/// Get density of the shape (kg / m^3)
 	/// </summary>
-	public float GetDensity() => mDensity;
+	public float GetDensity() => _density;
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::DrawGetSupportFunction
@@ -643,19 +643,19 @@ public abstract class ConvexShape : Shape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mDensity);
+		stream.Write(_density);
 	}
 
 	public override void SaveMaterialState(PhysicsMaterialList materials)
 	{
 		materials.Clear();
-		materials.Add(mMaterial);
+		materials.Add(_material);
 	}
 
 	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> materials)
 	{
 		JPH.Assert(materials.Length == 1);
-		mMaterial = materials[0];
+		_material = materials[0];
 	}
 
 	// Register shape functions with the registry
@@ -674,7 +674,7 @@ public abstract class ConvexShape : Shape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mDensity);
+		stream.Read(ref _density);
 	}
 
 	/// <summary>
@@ -930,10 +930,10 @@ public abstract class ConvexShape : Shape
 	/// <summary>
 	/// Material assigned to this shape
 	/// </summary>
-	private PhysicsMaterial mMaterial;
+	private PhysicsMaterial _material;
 
 	/// <summary>
 	/// Uniform density of the interior of the convex object (kg / m^3)
 	/// </summary>
-	private float mDensity = 1000.0f;
+	private float _density = 1000.0f;
 }

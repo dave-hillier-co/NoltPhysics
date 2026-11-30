@@ -23,7 +23,7 @@ public class ConstraintManager
 	/// </summary>
 	public ConstraintManager(PhysicsLockContext context)
 	{
-		mLockContext = context;
+		_lockContext = context;
 	}
 #endif // JPH_ENABLE_ASSERTS
 
@@ -32,20 +32,20 @@ public class ConstraintManager
 	/// </summary>
 	public void Add(Span<Constraint> constraints)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
-		mConstraints.EnsureCapacity(mConstraints.Count + constraints.Length);
+		_constraints.EnsureCapacity(_constraints.Count + constraints.Length);
 
 		for (int c = 0, cEnd = constraints.Length; c < cEnd; ++c)
 		{
 			Constraint constraint = constraints[c];
 
 			// Assume this constraint has not been added yet
-			JPH.Assert(constraint.mConstraintIndex == Constraint.cInvalidConstraintIndex);
+			JPH.Assert(constraint._constraintIndex == Constraint.cInvalidConstraintIndex);
 
 			// Add to the list
-			constraint.mConstraintIndex = (uint32)mConstraints.Count;
-			mConstraints.Add(constraint);
+			constraint._constraintIndex = (uint32)_constraints.Count;
+			_constraints.Add(constraint);
 		}
 	}
 
@@ -54,28 +54,28 @@ public class ConstraintManager
 	/// </summary>
 	public void Remove(Span<Constraint> constraints)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
 		for (int c = 0, cEnd = constraints.Length; c < cEnd; ++c)
 		{
 			Constraint constraint = constraints[c];
 
 			// Reset constraint index for this constraint
-			uint32 thisConstraintIdx = constraint.mConstraintIndex;
-			constraint.mConstraintIndex = Constraint.cInvalidConstraintIndex;
+			uint32 thisConstraintIdx = constraint._constraintIndex;
+			constraint._constraintIndex = Constraint.cInvalidConstraintIndex;
 			JPH.Assert(thisConstraintIdx != Constraint.cInvalidConstraintIndex);
 
 			// Check if this constraint is somewhere in the middle of the constraints, in this case we need to move the last constraint to this position
-			uint32 lastConstraintIdx = (uint32)(mConstraints.Count - 1);
+			uint32 lastConstraintIdx = (uint32)(_constraints.Count - 1);
 			if (thisConstraintIdx < lastConstraintIdx)
 			{
-				Constraint lastConstraint = mConstraints[(int)lastConstraintIdx];
-				lastConstraint.mConstraintIndex = thisConstraintIdx;
-				mConstraints[(int)thisConstraintIdx] = lastConstraint;
+				Constraint lastConstraint = _constraints[(int)lastConstraintIdx];
+				lastConstraint._constraintIndex = thisConstraintIdx;
+				_constraints[(int)thisConstraintIdx] = lastConstraint;
 			}
 
 			// Pop last constraint
-			mConstraints.RemoveAt(mConstraints.Count - 1);
+			_constraints.RemoveAt(_constraints.Count - 1);
 		}
 	}
 
@@ -84,30 +84,30 @@ public class ConstraintManager
 	/// </summary>
 	public Constraints GetConstraints()
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
-		Constraints copy = new(mConstraints);
+		Constraints copy = new(_constraints);
 		return copy;
 	}
 
 	/// <summary>
 	/// Get total number of constraints
 	/// </summary>
-	public uint32 GetNumConstraints() => (uint32)mConstraints.Count;
+	public uint32 GetNumConstraints() => (uint32)_constraints.Count;
 
 	/// <summary>
 	/// Determine the active constraints of a subset of the constraints
 	/// </summary>
 	public void GetActiveConstraints(uint32 startConstraintIdx, uint32 endConstraintIdx, Span<Constraint> activeConstraints, out uint32 numActiveConstraints)
 	{
-		JPH.Assert(endConstraintIdx <= (uint32)mConstraints.Count);
+		JPH.Assert(endConstraintIdx <= (uint32)_constraints.Count);
 
 		uint32 num_active_constraints = 0;
 		int outIdx = 0;
 		for (uint32 constraintIdx = startConstraintIdx; constraintIdx < endConstraintIdx; ++constraintIdx)
 		{
-			Constraint c = mConstraints[(int)constraintIdx];
-			JPH.Assert(c.mConstraintIndex == constraintIdx);
+			Constraint c = _constraints[(int)constraintIdx];
+			JPH.Assert(c._constraintIndex == constraintIdx);
 			if (c.IsActive())
 			{
 				activeConstraints[outIdx++] = c;
@@ -197,9 +197,9 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraints(DebugRenderer renderer)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
-		foreach (Constraint c in mConstraints)
+		foreach (Constraint c in _constraints)
 			c.DrawConstraint(renderer);
 	}
 
@@ -208,9 +208,9 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraintLimits(DebugRenderer renderer)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
-		foreach (Constraint c in mConstraints)
+		foreach (Constraint c in _constraints)
 			c.DrawConstraintLimits(renderer);
 	}
 
@@ -219,9 +219,9 @@ public class ConstraintManager
 	/// </summary>
 	public void DrawConstraintReferenceFrame(DebugRenderer renderer)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
-		foreach (Constraint c in mConstraints)
+		foreach (Constraint c in _constraints)
 			c.DrawConstraintReferenceFrame(renderer);
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -231,15 +231,15 @@ public class ConstraintManager
 	/// </summary>
 	public void SaveState(StateRecorder stream, StateRecorderFilter? filter)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
 		// Write state of constraints
 		if (filter != null)
 		{
 			// Determine which constraints to save
 			List<Constraint> constraints = new();
-			constraints.EnsureCapacity(mConstraints.Count);
-			foreach (Constraint c in mConstraints)
+			constraints.EnsureCapacity(_constraints.Count);
+			foreach (Constraint c in _constraints)
 				if (filter.ShouldSaveConstraint(c))
 					constraints.Add(c);
 
@@ -248,18 +248,18 @@ public class ConstraintManager
 			stream.Write(numConstraints);
 			foreach (Constraint c in constraints)
 			{
-				stream.Write(c.mConstraintIndex);
+				stream.Write(c._constraintIndex);
 				c.SaveState(stream);
 			}
 		}
 		else
 		{
 			// Save all constraints
-			uint32 numConstraints = (uint32)mConstraints.Count;
+			uint32 numConstraints = (uint32)_constraints.Count;
 			stream.Write(numConstraints);
-			foreach (Constraint c in mConstraints)
+			foreach (Constraint c in _constraints)
 			{
-				stream.Write(c.mConstraintIndex);
+				stream.Write(c._constraintIndex);
 				c.SaveState(stream);
 			}
 		}
@@ -270,23 +270,23 @@ public class ConstraintManager
 	/// </summary>
 	public bool RestoreState(StateRecorder stream)
 	{
-		using var @lock = mConstraintsMutex.EnterScope();
+		using var @lock = _constraintsMutex.EnterScope();
 
 		if (stream.IsValidating())
 		{
 			// Read state of constraints
-			uint32 numConstraints = (uint32)mConstraints.Count; // Initialize to current value for validation
+			uint32 numConstraints = (uint32)_constraints.Count; // Initialize to current value for validation
 			stream.Read(ref numConstraints);
-			if (numConstraints != (uint32)mConstraints.Count)
+			if (numConstraints != (uint32)_constraints.Count)
 			{
 				JPH.Assert(false, "Cannot handle adding/removing constraints");
 				return false;
 			}
-			foreach (Constraint c in mConstraints)
+			foreach (Constraint c in _constraints)
 			{
-				uint32 constraintIndex = c.mConstraintIndex;
+				uint32 constraintIndex = c._constraintIndex;
 				stream.Read(ref constraintIndex);
-				if (constraintIndex != c.mConstraintIndex)
+				if (constraintIndex != c._constraintIndex)
 				{
 					JPH.Assert(false, "Unexpected constraint index");
 					return false;
@@ -304,12 +304,12 @@ public class ConstraintManager
 			{
 				uint32 constraintIndex = 0;
 				stream.Read(ref constraintIndex);
-				if ((uint32)mConstraints.Count <= constraintIndex)
+				if ((uint32)_constraints.Count <= constraintIndex)
 				{
 					JPH.Assert(false, "Restoring state for non-existing constraint");
 					return false;
 				}
-				mConstraints[(int)constraintIndex].RestoreState(stream);
+				_constraints[(int)constraintIndex].RestoreState(stream);
 			}
 		}
 
@@ -321,44 +321,44 @@ public class ConstraintManager
 	/// </summary>
 	public void LockAllConstraints()
 	{
-		PhysicsLock.sLock(mConstraintsMutex
+		PhysicsLock.sLock(_constraintsMutex
 #if JPH_ENABLE_ASSERTS
-			, mLockContext, EPhysicsLockTypes.ConstraintsList
+			, _lockContext, EPhysicsLockTypes.ConstraintsList
 #endif
 		);
 	}
 
 	public void UnlockAllConstraints()
 	{
-		PhysicsLock.sUnlock(mConstraintsMutex
+		PhysicsLock.sUnlock(_constraintsMutex
 #if JPH_ENABLE_ASSERTS
-			, mLockContext, EPhysicsLockTypes.ConstraintsList
+			, _lockContext, EPhysicsLockTypes.ConstraintsList
 #endif
 		);
 	}
 
 #if JPH_ENABLE_ASSERTS
-	private readonly PhysicsLockContext mLockContext;
+	private readonly PhysicsLockContext _lockContext;
 #endif // JPH_ENABLE_ASSERTS
-	private readonly Constraints mConstraints = new();
-	private readonly Lock mConstraintsMutex = new();
+	private readonly Constraints _constraints = new();
+	private readonly Lock _constraintsMutex = new();
 
 	// The lambda of sSortConstraints, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly ref struct SortConstraints_Less : ILess<uint>
 	{
-		private readonly Span<Constraint> mActiveConstraints;
-		public SortConstraints_Less(Span<Constraint> activeConstraints) { mActiveConstraints = activeConstraints; }
+		private readonly Span<Constraint> _activeConstraints;
+		public SortConstraints_Less(Span<Constraint> activeConstraints) { _activeConstraints = activeConstraints; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public bool Invoke(uint inLHS, uint inRHS)
 		{
-			Constraint lhs = mActiveConstraints[(int)inLHS];
-			Constraint rhs = mActiveConstraints[(int)inRHS];
+			Constraint lhs = _activeConstraints[(int)inLHS];
+			Constraint rhs = _activeConstraints[(int)inRHS];
 
 			if (lhs.GetConstraintPriority() != rhs.GetConstraintPriority())
 				return lhs.GetConstraintPriority() < rhs.GetConstraintPriority();
 
-			return lhs.mConstraintIndex < rhs.mConstraintIndex;
+			return lhs._constraintIndex < rhs._constraintIndex;
 		}
 	}
 }

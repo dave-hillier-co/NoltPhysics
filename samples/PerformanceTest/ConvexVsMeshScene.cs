@@ -56,15 +56,15 @@ public class ConvexVsMeshScene : PerformanceTestScene
 		meshShapeSettings.mMaxTrianglesPerLeaf = 4;
 
 		// Create mesh shape creation settings
-		mMeshSettings.mMotionType = EMotionType.Static;
-		mMeshSettings.mObjectLayer = Layers.NON_MOVING;
-		mMeshSettings.mPosition = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
-		mMeshSettings.mFriction = 0.5f;
-		mMeshSettings.mRestitution = 0.6f;
-		mMeshSettings.SetShapeSettings(meshShapeSettings);
+		_meshSettings.mMotionType = EMotionType.Static;
+		_meshSettings.mObjectLayer = Layers.NON_MOVING;
+		_meshSettings.mPosition = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
+		_meshSettings.mFriction = 0.5f;
+		_meshSettings.mRestitution = 0.6f;
+		_meshSettings.SetShapeSettings(meshShapeSettings);
 
 		// Create other shapes
-		mShapes =
+		_shapes =
 		[
 			new BoxShape(new Vec3(0.5f, 0.75f, 1.0f)),
 			new SphereShape(0.5f),
@@ -85,11 +85,11 @@ public class ConvexVsMeshScene : PerformanceTestScene
 
 		// Create background
 		BodyInterface bi = physicsSystem.GetBodyInterface();
-		bi.CreateAndAddBody(mMeshSettings, EActivation.DontActivate);
+		bi.CreateAndAddBody(_meshSettings, EActivation.DontActivate);
 
 		// Construct bodies
 		for (int x = -10; x <= 10; ++x)
-			for (int y = 0; y < (int)mShapes.Count; ++y)
+			for (int y = 0; y < (int)_shapes.Count; ++y)
 				for (int z = -10; z <= 10; ++z)
 				{
 					BodyCreationSettings creationSettings = new();
@@ -99,11 +99,11 @@ public class ConvexVsMeshScene : PerformanceTestScene
 					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
 					creationSettings.mFriction = 0.5f;
 					creationSettings.mRestitution = 0.6f;
-					creationSettings.SetShape(mShapes[y]);
+					creationSettings.SetShape(_shapes[y]);
 					bi.CreateAndAddBody(creationSettings, EActivation.Activate);
 				}
 	}
 
-	private readonly BodyCreationSettings mMeshSettings = new();
-	private List<Shape> mShapes = new();
+	private readonly BodyCreationSettings _meshSettings = new();
+	private List<Shape> _shapes = new();
 }

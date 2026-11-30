@@ -37,7 +37,7 @@ public struct HingeRotationConstraintPart
 {
 	public HingeRotationConstraintPart()
 	{
-		mTotalLambda = Vector_2.sZero();
+		_totalLambda = Vector_2.sZero();
 	}
 
 	// using Vec2 = Vector<2>;
@@ -59,11 +59,11 @@ public struct HingeRotationConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			Vec3 impulse = mB2xA1 * lambda[0] + mC2xA1 * lambda[1];
+			Vec3 impulse = _b2xA1 * lambda[0] + _c2xA1 * lambda[1];
 			if (body1.IsDynamic())
-				body1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(impulse));
+				body1.GetMotionProperties().SubAngularVelocityStep(_invI1.Multiply3x3(impulse));
 			if (body2.IsDynamic())
-				body2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(impulse));
+				body2.GetMotionProperties().AddAngularVelocityStep(_invI2.Multiply3x3(impulse));
 			return true;
 		}
 
@@ -79,39 +79,39 @@ public struct HingeRotationConstraintPart
 		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-5f));
 
 		// Calculate hinge axis in world space
-		mA1 = worldSpaceHingeAxis1;
+		_a1 = worldSpaceHingeAxis1;
 		Vec3 a2 = worldSpaceHingeAxis2;
-		float dot = mA1.Dot(a2);
+		float dot = _a1.Dot(a2);
 		if (dot <= 1.0e-3f)
 		{
 			// World space axes are more than 90 degrees apart, get a perpendicular vector in the plane formed by mA1 and a2 as hinge axis until the rotation is less than 90 degrees
-			Vec3 perp = a2 - dot * mA1;
+			Vec3 perp = a2 - dot * _a1;
 			if (perp.LengthSq() < 1.0e-6f)
 			{
 				// mA1 ~ -a2, take random perpendicular
-				perp = mA1.GetNormalizedPerpendicular();
+				perp = _a1.GetNormalizedPerpendicular();
 			}
 
 			// Blend in a little bit from mA1 so we're less than 90 degrees apart
-			a2 = (0.99f * perp.Normalized() + 0.01f * mA1).Normalized();
+			a2 = (0.99f * perp.Normalized() + 0.01f * _a1).Normalized();
 		}
-		mB2 = a2.GetNormalizedPerpendicular();
-		mC2 = a2.Cross(mB2);
+		_b2 = a2.GetNormalizedPerpendicular();
+		_c2 = a2.Cross(_b2);
 
 		// Calculate properties used during constraint solving
-		mInvI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		mInvI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
-		mB2xA1 = mB2.Cross(mA1);
-		mC2xA1 = mC2.Cross(mA1);
+		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
+		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		_b2xA1 = _b2.Cross(_a1);
+		_c2xA1 = _c2.Cross(_a1);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
-		Mat44 summedInvInertia = mInvI1 + mInvI2;
+		Mat44 summedInvInertia = _invI1 + _invI2;
 		Matrix_2_2 invEffectiveMass = new();
-		invEffectiveMass[0, 0] = mB2xA1.Dot(summedInvInertia.Multiply3x3(mB2xA1));
-		invEffectiveMass[0, 1] = mB2xA1.Dot(summedInvInertia.Multiply3x3(mC2xA1));
-		invEffectiveMass[1, 0] = mC2xA1.Dot(summedInvInertia.Multiply3x3(mB2xA1));
-		invEffectiveMass[1, 1] = mC2xA1.Dot(summedInvInertia.Multiply3x3(mC2xA1));
-		if (!mEffectiveMass.SetInversed(invEffectiveMass))
+		invEffectiveMass[0, 0] = _b2xA1.Dot(summedInvInertia.Multiply3x3(_b2xA1));
+		invEffectiveMass[0, 1] = _b2xA1.Dot(summedInvInertia.Multiply3x3(_c2xA1));
+		invEffectiveMass[1, 0] = _c2xA1.Dot(summedInvInertia.Multiply3x3(_b2xA1));
+		invEffectiveMass[1, 1] = _c2xA1.Dot(summedInvInertia.Multiply3x3(_c2xA1));
+		if (!_effectiveMass.SetInversed(invEffectiveMass))
 			Deactivate();
 	}
 
@@ -120,8 +120,8 @@ public struct HingeRotationConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass.SetZero();
-		mTotalLambda.SetZero();
+		_effectiveMass.SetZero();
+		_totalLambda.SetZero();
 	}
 
 	/// <summary>
@@ -129,8 +129,8 @@ public struct HingeRotationConstraintPart
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -143,12 +143,12 @@ public struct HingeRotationConstraintPart
 		// lambda = -K^-1 (J v + b)
 		Vec3 deltaAng = body1.GetAngularVelocity() - body2.GetAngularVelocity();
 		Vector_2 jv = new();
-		jv[0] = mB2xA1.Dot(deltaAng);
-		jv[1] = mC2xA1.Dot(deltaAng);
-		Vector_2 lambda = mEffectiveMass * jv;
+		jv[0] = _b2xA1.Dot(deltaAng);
+		jv[1] = _c2xA1.Dot(deltaAng);
+		Vector_2 lambda = _effectiveMass * jv;
 
 		// Store accumulated lambda
-		mTotalLambda += lambda;
+		_totalLambda += lambda;
 
 		return ApplyVelocityStep(body1, body2, lambda);
 	}
@@ -160,8 +160,8 @@ public struct HingeRotationConstraintPart
 	{
 		// Constraint needs Axis of body 1 perpendicular to both B and C from body 2 (which are both perpendicular to the Axis of body 2)
 		Vector_2 c = new();
-		c[0] = mA1.Dot(mB2);
-		c[1] = mA1.Dot(mC2);
+		c[0] = _a1.Dot(_b2);
+		c[1] = _a1.Dot(_c2);
 		if (!c.IsZero())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
@@ -169,7 +169,7 @@ public struct HingeRotationConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vector_2 lambda = -baumgarte * (mEffectiveMass * c);
+			Vector_2 lambda = -baumgarte * (_effectiveMass * c);
 
 			// Directly integrate velocity change for one time step
 			//
@@ -186,11 +186,11 @@ public struct HingeRotationConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			Vec3 impulse = mB2xA1 * lambda[0] + mC2xA1 * lambda[1];
+			Vec3 impulse = _b2xA1 * lambda[0] + _c2xA1 * lambda[1];
 			if (body1.IsDynamic())
-				body1.SubRotationStepInlined(mInvI1.Multiply3x3(impulse));
+				body1.SubRotationStepInlined(_invI1.Multiply3x3(impulse));
 			if (body2.IsDynamic())
-				body2.AddRotationStepInlined(mInvI2.Multiply3x3(impulse));
+				body2.AddRotationStepInlined(_invI2.Multiply3x3(impulse));
 			return true;
 		}
 
@@ -200,32 +200,32 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vector_2 GetTotalLambda() => mTotalLambda;
+	public readonly Vector_2 GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
 	/// <summary>
 	/// World space hinge axis for body 1
 	/// </summary>
-	private Vec3 mA1;
+	private Vec3 _a1;
 
 	/// <summary>
 	/// World space perpendiculars of hinge axis for body 2
 	/// </summary>
-	private Vec3 mB2;
-	private Vec3 mC2;
-	private Mat44 mInvI1;
-	private Mat44 mInvI2;
-	private Vec3 mB2xA1;
-	private Vec3 mC2xA1;
-	private Matrix_2_2 mEffectiveMass;
-	private Vector_2 mTotalLambda;
+	private Vec3 _b2;
+	private Vec3 _c2;
+	private Mat44 _invI1;
+	private Mat44 _invI2;
+	private Vec3 _b2xA1;
+	private Vec3 _c2xA1;
+	private Matrix_2_2 _effectiveMass;
+	private Vector_2 _totalLambda;
 }

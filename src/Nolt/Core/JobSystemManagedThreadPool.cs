@@ -12,10 +12,10 @@ namespace Nolt;
 /// </summary>
 public class JobSystemManagedThreadPool : JobSystemManaged
 {
-	private Thread[] mThreads = Array.Empty<Thread>();
-	private readonly System.Threading.SemaphoreSlim mReadySignal = new(0);
-	private Action<int> mThreadInitFunction;
-	private Action<int> mThreadExitFunction;
+	private Thread[] _threads = Array.Empty<Thread>();
+	private readonly System.Threading.SemaphoreSlim _readySignal = new(0);
+	private Action<int> _threadInitFunction;
+	private Action<int> _threadExitFunction;
 
 	public JobSystemManagedThreadPool() { }
 
@@ -30,19 +30,19 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		StartThreads();
 	}
 
-	public void SetThreadInitFunction(Action<int> function) => mThreadInitFunction = function;
-	public void SetThreadExitFunction(Action<int> function) => mThreadExitFunction = function;
+	public void SetThreadInitFunction(Action<int> function) => _threadInitFunction = function;
+	public void SetThreadExitFunction(Action<int> function) => _threadExitFunction = function;
 
 	private void StartThreads()
 	{
 		mStopping = false;
 		mDisposed = false;
-		mThreads = new Thread[mNumWorkers];
-		for (int i = 0; i < mThreads.Length; ++i)
+		_threads = new Thread[mNumWorkers];
+		for (int i = 0; i < _threads.Length; ++i)
 		{
 			int index = i;
 			Thread thread = new(() => Worker(index)) { IsBackground = true, Name = "Worker " + (i + 1) };
-			mThreads[i] = thread;
+			_threads[i] = thread;
 			// Dedicated workers follow the same no-ExecutionContext-flow policy as shared workers.
 			if (ExecutionContext.IsFlowSuppressed())
 				thread.Start();
@@ -55,17 +55,17 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 	protected override void OnJobsQueued(int count)
 	{
 		if (mNumWorkers != 0)
-			mReadySignal.Release(count);
+			_readySignal.Release(count);
 	}
 
 	private void Worker(int index)
 	{
-		mThreadInitFunction?.Invoke(index);
+		_threadInitFunction?.Invoke(index);
 		try
 		{
 			for (;;)
 			{
-				mReadySignal.Wait();
+				_readySignal.Wait();
 				if (mReadyJobs.TryDequeue(out Job job))
 					job.Execute();
 				else if (Volatile.Read(ref mStopping))
@@ -74,7 +74,7 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		}
 		finally
 		{
-			mThreadExitFunction?.Invoke(index);
+			_threadExitFunction?.Invoke(index);
 		}
 	}
 
@@ -86,18 +86,18 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 			if (mDisposed)
 				return;
 			Volatile.Write(ref mStopping, true);
-			if (mThreads.Length != 0)
-				mReadySignal.Release(mThreads.Length);
+			if (_threads.Length != 0)
+				_readySignal.Release(_threads.Length);
 		}
-		foreach (Thread thread in mThreads)
+		foreach (Thread thread in _threads)
 			thread.Join();
 		// With zero workers shutdown itself executes ready jobs; unresolved dependencies stay pending.
 		DrainReadyJobs();
 		lock (mLifecycleLock)
 		{
 			mDisposed = true;
-			mThreads = Array.Empty<Thread>();
-			while (mReadySignal.Wait(0)) { }
+			_threads = Array.Empty<Thread>();
+			while (_readySignal.Wait(0)) { }
 		}
 	}
 

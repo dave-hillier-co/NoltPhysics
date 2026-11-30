@@ -147,11 +147,11 @@ public struct AABBTreeToBuffer
 			error = "AABBTreeToBuffer: Out of memory!";
 			return false;
 		}
-		mTree.EnsureCapacity((int)totalSize);
+		_tree.EnsureCapacity((int)totalSize);
 
 		// Add headers
-		ref NodeCodecQuadTreeHalfFloat.Header header = ref (HeaderSize > 0 ? ref mTree.Allocate<NodeCodecQuadTreeHalfFloat.Header>() : ref Unsafe.NullRef<NodeCodecQuadTreeHalfFloat.Header>());
-		ref TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader triangleHeader = ref (TriangleHeaderSize > 0 ? ref mTree.Allocate<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>() : ref Unsafe.NullRef<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>());
+		ref NodeCodecQuadTreeHalfFloat.Header header = ref (HeaderSize > 0 ? ref _tree.Allocate<NodeCodecQuadTreeHalfFloat.Header>() : ref Unsafe.NullRef<NodeCodecQuadTreeHalfFloat.Header>());
+		ref TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader triangleHeader = ref (TriangleHeaderSize > 0 ? ref _tree.Allocate<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>() : ref Unsafe.NullRef<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>());
 
 		List<int> toProcess = new();
 		toProcess.EnsureCapacity((int)toProcessMaxSize);
@@ -205,7 +205,7 @@ public struct AABBTreeToBuffer
 					}
 
 				// Start a new node
-				nodeData.mNodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.mNode], nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref mTree, out error);
+				nodeData.mNodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.mNode], nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref _tree, out error);
 				if (nodeData.mNodeStart == unchecked((size_t)(-1)))
 					return false;
 
@@ -238,7 +238,7 @@ public struct AABBTreeToBuffer
 				else
 				{
 					// Add triangles
-					nodeData.mTriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.mNode].mTrianglesBegin, (int)nodes[(int)nodeData.mNode].mNumTriangles), storeUserData, ref mTree, out error);
+					nodeData.mTriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.mNode].mTrianglesBegin, (int)nodes[(int)nodeData.mNode].mNumTriangles), storeUserData, ref _tree, out error);
 					if (nodeData.mTriangleStart == unchecked((size_t)(-1)))
 						return false;
 				}
@@ -265,11 +265,11 @@ public struct AABBTreeToBuffer
 
 		// Finalize all nodes
 		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(nodeList))
-			if (!nodeCtx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref mTree, out error))
+			if (!nodeCtx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref _tree, out error))
 				return false;
 
 		// Finalize the triangles
-		triCtx.Finalize(vertices, ref triangleHeader, ref mTree);
+		triCtx.Finalize(vertices, ref triangleHeader, ref _tree);
 
 		// Validate that our reservations were correct
 		if (nodeCount != (size_t)nodeList.Count)
@@ -277,7 +277,7 @@ public struct AABBTreeToBuffer
 			error = "Internal Error: Node memory estimate was incorrect, memory corruption!";
 			return false;
 		}
-		if (totalSize != (uint64)mTree.Count)
+		if (totalSize != (uint64)_tree.Count)
 		{
 			error = "Internal Error: Tree memory estimate was incorrect, memory corruption!";
 			return false;
@@ -290,7 +290,7 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get resulting data
 	/// </summary>
-	public readonly ByteBuffer GetBuffer() => mTree;
+	public readonly ByteBuffer GetBuffer() => _tree;
 
 	// inline ByteBuffer &				GetBuffer()
 	// {
@@ -300,20 +300,20 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Get header for tree
 	/// </summary>
-	public readonly ref readonly NodeCodecQuadTreeHalfFloat.Header GetNodeHeader() => ref mTree.Get<NodeCodecQuadTreeHalfFloat.Header>(0);
+	public readonly ref readonly NodeCodecQuadTreeHalfFloat.Header GetNodeHeader() => ref _tree.Get<NodeCodecQuadTreeHalfFloat.Header>(0);
 
 	/// <summary>
 	/// Get header for triangles
 	/// </summary>
-	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader() => ref mTree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((size_t)HeaderSize);
+	public readonly ref readonly TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader GetTriangleHeader() => ref _tree.Get<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>((size_t)HeaderSize);
 
 	/// <summary>
 	/// Get root of resulting tree
 	/// </summary>
-	public readonly ReadOnlySpan<byte> GetRoot() => mTree.Get((size_t)(HeaderSize + TriangleHeaderSize));
+	public readonly ReadOnlySpan<byte> GetRoot() => _tree.Get((size_t)(HeaderSize + TriangleHeaderSize));
 
 	/// <summary>
 	/// Resulting tree structure
 	/// </summary>
-	private ByteBuffer mTree = new();
+	private ByteBuffer _tree = new();
 }

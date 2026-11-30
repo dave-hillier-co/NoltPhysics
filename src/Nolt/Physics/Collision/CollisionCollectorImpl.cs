@@ -73,32 +73,32 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	{
 		base.Reset();
 
-		mHadHit = false;
+		_hadHit = false;
 	}
 
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType result)
 	{
 		float earlyOut = result.GetEarlyOutFraction();
-		if (!mHadHit || earlyOut < mHit.GetEarlyOutFraction())
+		if (!_hadHit || earlyOut < mHit.GetEarlyOutFraction())
 		{
 			// Update early out fraction
 			base.UpdateEarlyOutFraction(earlyOut);
 
 			// Store hit
 			mHit = result;
-			mHadHit = true;
+			_hadHit = true;
 		}
 	}
 
 	/// <summary>
 	/// Check if this collector has had a hit
 	/// </summary>
-	public bool HadHit() => mHadHit;
+	public bool HadHit() => _hadHit;
 
 	public ResultType mHit = new();
 
-	private bool mHadHit = false;
+	private bool _hadHit = false;
 }
 
 /// <summary>
@@ -118,28 +118,28 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 		base.Reset();
 
 		mHits.Clear();
-		mHadHit = false;
+		_hadHit = false;
 	}
 
 	// See: CollectorType::OnBody
 	public override void OnBody(Body body) =>
 		// Store the early out fraction so we can restore it after we've collected all hits for this body
-		mPreviousEarlyOutFraction = base.GetEarlyOutFraction();
+		_previousEarlyOutFraction = base.GetEarlyOutFraction();
 
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType result)
 	{
 		float earlyOut = result.GetEarlyOutFraction();
-		if (!mHadHit || earlyOut < base.GetEarlyOutFraction())
+		if (!_hadHit || earlyOut < base.GetEarlyOutFraction())
 		{
 			// Update early out fraction to avoid spending work on collecting further hits for this body
 			base.UpdateEarlyOutFraction(earlyOut);
 
-			if (!mHadHit)
+			if (!_hadHit)
 			{
 				// First time we have a hit we append it to the array
 				mHits.Add(result);
-				mHadHit = true;
+				_hadHit = true;
 			}
 			else
 			{
@@ -152,18 +152,18 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	// See: CollectorType::OnBodyEnd
 	public override void OnBodyEnd()
 	{
-		if (mHadHit)
+		if (_hadHit)
 		{
 			// Reset the early out fraction to the configured value so that we will continue
 			// to collect hits at any distance for other bodies
-			JPH.Assert(mPreviousEarlyOutFraction != -FLT_MAX); // Check that we got a call to OnBody
-			base.ResetEarlyOutFraction(mPreviousEarlyOutFraction);
-			mHadHit = false;
+			JPH.Assert(_previousEarlyOutFraction != -FLT_MAX); // Check that we got a call to OnBody
+			base.ResetEarlyOutFraction(_previousEarlyOutFraction);
+			_hadHit = false;
 		}
 
 		// For asserting purposes we reset the stored early out fraction so we can detect that OnBody was called
 #if JPH_ENABLE_ASSERTS
-		mPreviousEarlyOutFraction = -FLT_MAX;
+		_previousEarlyOutFraction = -FLT_MAX;
 #endif
 	}
 
@@ -180,10 +180,10 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	public List<ResultType> mHits = new();
 
 	// Store early out fraction that was initially configured for the collector
-	private float mPreviousEarlyOutFraction = -FLT_MAX;
+	private float _previousEarlyOutFraction = -FLT_MAX;
 
 	// Flag to indicate if we have a hit for the current body
-	private bool mHadHit = false;
+	private bool _hadHit = false;
 }
 
 /// <summary>
@@ -202,29 +202,29 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	{
 		base.Reset();
 
-		mHadHit = false;
+		_hadHit = false;
 	}
 
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType result)
 	{
 		// Test that the collector is not collecting more hits after forcing an early out
-		JPH.Assert(!mHadHit);
+		JPH.Assert(!_hadHit);
 
 		// Abort any further testing
 		base.ForceEarlyOut();
 
 		// Store hit
 		mHit = result;
-		mHadHit = true;
+		_hadHit = true;
 	}
 
 	/// <summary>
 	/// Check if this collector has had a hit
 	/// </summary>
-	public bool HadHit() => mHadHit;
+	public bool HadHit() => _hadHit;
 
 	public ResultType mHit = new();
 
-	private bool mHadHit = false;
+	private bool _hadHit = false;
 }

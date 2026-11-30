@@ -122,7 +122,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		// Check if it is an ID in the string table
 		if ((len & 0x80000000) != 0)
 		{
-			if (!mStringTable.TryGetValue(len, out string? i))
+			if (!_stringTable.TryGetValue(len, out string? i))
 				return false;
 			primitive = i;
 			return true;
@@ -135,8 +135,8 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		primitive = Encoding.UTF8.GetString(data, 0, terminator >= 0 ? terminator : data.Length);
 
 		// Insert string in table
-		mStringTable.TryAdd(mNextStringID, primitive);
-		mNextStringID++;
+		_stringTable.TryAdd(_nextStringID, primitive);
+		_nextStringID++;
 		return true;
 	}
 
@@ -243,6 +243,6 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 
 	// using StringTable = UnorderedMap<uint32, String>;
 
-	private readonly Dictionary<uint32, string> mStringTable = new();
-	private uint32 mNextStringID = 0x80000000;
+	private readonly Dictionary<uint32, string> _stringTable = new();
+	private uint32 _nextStringID = 0x80000000;
 }

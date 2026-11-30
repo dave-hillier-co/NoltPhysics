@@ -20,23 +20,23 @@ public struct CastSphereVsTriangles
 	/// </summary>
 	public CastSphereVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
-		mStart = shapeCast.mCenterOfMassStart.GetTranslation();
-		mDirection = shapeCast.mDirection;
-		mShapeCastSettings = shapeCastSettings;
-		mCenterOfMassTransform2 = centerOfMassTransform2;
-		mScale = scale;
-		mSubShapeIDCreator1 = subShapeIDCreator1;
-		mCollector = collector;
+		_start = shapeCast.mCenterOfMassStart.GetTranslation();
+		_direction = shapeCast.mDirection;
+		_shapeCastSettings = shapeCastSettings;
+		_centerOfMassTransform2 = centerOfMassTransform2;
+		_scale = scale;
+		_subShapeIDCreator1 = subShapeIDCreator1;
+		_collector = collector;
 
 		// Cast to sphere shape
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
 		SphereShape sphere = JPH.sStaticCast<SphereShape>(shapeCast.mShape);
 
 		// Scale the radius
-		mRadius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
+		_radius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
 
 		// Determine if shape is inside out or not
-		mScaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
+		_scaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 	}
 
 	/// <summary>
@@ -50,37 +50,37 @@ public struct CastSphereVsTriangles
 	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the start of the cast
-		Vec3 v0 = mScale * inV0 - mStart;
-		Vec3 v1 = mScale * inV1 - mStart;
-		Vec3 v2 = mScale * inV2 - mStart;
+		Vec3 v0 = _scale * inV0 - _start;
+		Vec3 v1 = _scale * inV1 - _start;
+		Vec3 v2 = _scale * inV2 - _start;
 
 		// Calculate triangle normal
-		Vec3 triangleNormal = mScaleSign * (v1 - v0).Cross(v2 - v0);
+		Vec3 triangleNormal = _scaleSign * (v1 - v0).Cross(v2 - v0);
 		float triangleNormalLen = triangleNormal.Length();
 		bool triangleDegenerate = triangleNormalLen < 1.0e-6f;
 		if (!triangleDegenerate)
 			triangleNormal /= triangleNormalLen;
 
 		// Backface check
-		float normalDotDirection = triangleNormal.Dot(mDirection);
+		float normalDotDirection = triangleNormal.Dot(_direction);
 		bool backFacing = normalDotDirection > 0.0f;
-		if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_shapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
 		// For a degenerate triangle, we cannot test a hit against the triangle plane, so we check only if there is an initial collision
-		if (MathF.Abs(v0.Dot(triangleNormal)) <= mRadius || triangleDegenerate)
+		if (MathF.Abs(v0.Dot(triangleNormal)) <= _radius || triangleDegenerate)
 		{
 			// Check if the sphere intersects at the start of the cast
 			uint32 closestFeature;
 			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 			float qLenSq = q.LengthSq();
-			if (qLenSq <= Square(mRadius))
+			if (qLenSq <= Square(_radius))
 			{
 				// Early out if this hit is deeper than the collector's early out value
 				float qLen = Sqrt(qLenSq);
-				float penetrationDepth = mRadius - qLen;
-				if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+				float penetrationDepth = _radius - qLen;
+				if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 					return;
 
 				// Generate contact point
@@ -98,19 +98,19 @@ public struct CastSphereVsTriangles
 			if (absNormalDotDirection > 1.0e-6f)
 			{
 				// Calculate the point on the sphere that will hit the triangle's plane first and calculate a fraction where it will do so
-				Vec3 d = Sign(normalDotDirection) * mRadius * triangleNormal;
+				Vec3 d = Sign(normalDotDirection) * _radius * triangleNormal;
 				float planeIntersection = (v0 - d).Dot(triangleNormal) / normalDotDirection;
 
 				// Check if sphere will hit in the interval that we're interested in
-				if (planeIntersection * absNormalDotDirection < -mRadius	// Sphere hits the plane before the sweep, cannot intersect
-					|| planeIntersection >= mCollector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
+				if (planeIntersection * absNormalDotDirection < -_radius	// Sphere hits the plane before the sweep, cannot intersect
+					|| planeIntersection >= _collector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
 					return;
 
 				// We can only report an interior hit if we're hitting the plane during our sweep and not before
 				if (planeIntersection >= 0.0f)
 				{
 					// Calculate the point of contact on the plane
-					Vec3 p = d + planeIntersection * mDirection;
+					Vec3 p = d + planeIntersection * _direction;
 
 					// Check if this is an interior point
 					float u, v, w;
@@ -126,21 +126,21 @@ public struct CastSphereVsTriangles
 		}
 
 		// Test 3 edges
-		float fraction = RayCylinder(mDirection, v0, v1, mRadius);
-		fraction = RayCylinder(mDirection, v1, v2, mRadius) < fraction ? RayCylinder(mDirection, v1, v2, mRadius) : fraction;
-		fraction = RayCylinder(mDirection, v2, v0, mRadius) < fraction ? RayCylinder(mDirection, v2, v0, mRadius) : fraction;
+		float fraction = RayCylinder(_direction, v0, v1, _radius);
+		fraction = RayCylinder(_direction, v1, v2, _radius) < fraction ? RayCylinder(_direction, v1, v2, _radius) : fraction;
+		fraction = RayCylinder(_direction, v2, v0, _radius) < fraction ? RayCylinder(_direction, v2, v0, _radius) : fraction;
 
 		// Test 3 vertices
-		fraction = RaySphere(Vec3.sZero(), mDirection, v0, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v0, mRadius) : fraction;
-		fraction = RaySphere(Vec3.sZero(), mDirection, v1, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v1, mRadius) : fraction;
-		fraction = RaySphere(Vec3.sZero(), mDirection, v2, mRadius) < fraction ? RaySphere(Vec3.sZero(), mDirection, v2, mRadius) : fraction;
+		fraction = RaySphere(Vec3.sZero(), _direction, v0, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v0, _radius) : fraction;
+		fraction = RaySphere(Vec3.sZero(), _direction, v1, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v1, _radius) : fraction;
+		fraction = RaySphere(Vec3.sZero(), _direction, v2, _radius) < fraction ? RaySphere(Vec3.sZero(), _direction, v2, _radius) : fraction;
 
 		// Check if we have a collision
 		JPH.Assert(fraction >= 0.0f);
-		if (fraction < mCollector.GetEarlyOutFraction())
+		if (fraction < _collector.GetEarlyOutFraction())
 		{
 			// Calculate the center of the sphere at the point of contact
-			Vec3 p = fraction * mDirection;
+			Vec3 p = fraction * _direction;
 
 			// Get contact point and normal
 			uint32 closestFeature;
@@ -148,7 +148,7 @@ public struct CastSphereVsTriangles
 			// The distance between p and the triangle should be mRadius, but for very long casts,
 			// floating point accuracy can become low enough so that p is on the plane and q is zero.
 			// For a degenerate triangle we don't have a triangle normal, so we fall back to the cast direction
-			Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? mDirection : (backFacing ? triangleNormal : -triangleNormal));
+			Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? _direction : (backFacing ? triangleNormal : -triangleNormal));
 			Vec3 contactPointAb = p + q;
 			AddHitWithActiveEdgeDetection(v0, v1, v2, backFacing, triangleNormal, activeEdges, subShapeID2, fraction, contactPointAb, contactPointAb, contactNormal);
 		}
@@ -157,41 +157,41 @@ public struct CastSphereVsTriangles
 	/// <summary>
 	/// Starting location of the sphere
 	/// </summary>
-	internal Vec3 mStart;
+	internal Vec3 _start;
 
 	/// <summary>
 	/// Direction and length of movement of sphere
 	/// </summary>
-	internal Vec3 mDirection;
+	internal Vec3 _direction;
 
 	/// <summary>
 	/// Scaled radius of sphere
 	/// </summary>
-	internal float mRadius;
+	internal float _radius;
 
-	internal ShapeCastSettings mShapeCastSettings;
+	internal ShapeCastSettings _shapeCastSettings;
 
-	internal Mat44 mCenterOfMassTransform2;
+	internal Mat44 _centerOfMassTransform2;
 
-	internal Vec3 mScale;
+	internal Vec3 _scale;
 
-	internal SubShapeIDCreator mSubShapeIDCreator1;
+	internal SubShapeIDCreator _subShapeIDCreator1;
 
-	internal CastShapeCollector mCollector;
+	internal CastShapeCollector _collector;
 
 	private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
 	{
 		// Convert to world space
-		Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + contactPointA);
-		Vec3 contact_point_b = mCenterOfMassTransform2 * (mStart + contactPointB);
-		Vec3 contactNormalWorld = mCenterOfMassTransform2.Multiply3x3(contactNormal);
+		Vec3 contact_point_a = _centerOfMassTransform2 * (_start + contactPointA);
+		Vec3 contact_point_b = _centerOfMassTransform2 * (_start + contactPointB);
+		Vec3 contactNormalWorld = _centerOfMassTransform2.Multiply3x3(contactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, _subShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
-		mCollector.AddHit(result);
+		_collector.AddHit(result);
 	}
 
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
@@ -199,12 +199,12 @@ public struct CastSphereVsTriangles
 	{
 		// Check if we have enabled active edge detection
 		Vec3 contact_normal = contactNormal;
-		if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_shapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _centerOfMassTransform2.Multiply3x3Transposed(_shapeCastSettings.mActiveEdgeMovementDirection);
 
 			// Update the contact normal to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -263,5 +263,5 @@ public struct CastSphereVsTriangles
 	/// <summary>
 	/// Sign of the scale, -1 if object is inside out, 1 if not
 	/// </summary>
-	private readonly float mScaleSign;
+	private readonly float _scaleSign;
 }

@@ -86,8 +86,8 @@ public class StepListenerTest
 	{
 		public TestActivateInStepListener_MyStepListener(in BodyID bodyID, BodyInterface bodyInterface)
 		{
-			mBodyInterface = bodyInterface;
-			mBodyID = bodyID;
+			_bodyInterface = bodyInterface;
+			_bodyID = bodyID;
 		}
 
 		public void OnStep(in PhysicsStepListenerContext context)
@@ -95,19 +95,19 @@ public class StepListenerTest
 			if (context.mIsFirstStep)
 			{
 				// We activate the body and set a velocity in the first step
-				CHECK(!mBodyInterface.IsActive(mBodyID));
-				mBodyInterface.SetLinearVelocity(mBodyID, TestActivateInStepListener_cVelocity);
-				CHECK(mBodyInterface.IsActive(mBodyID));
+				CHECK(!_bodyInterface.IsActive(_bodyID));
+				_bodyInterface.SetLinearVelocity(_bodyID, TestActivateInStepListener_cVelocity);
+				CHECK(_bodyInterface.IsActive(_bodyID));
 			}
 			else
 			{
 				// In the second step, the body should already have been activated
-				CHECK(mBodyInterface.IsActive(mBodyID));
+				CHECK(_bodyInterface.IsActive(_bodyID));
 			}
 		}
 
-		private readonly BodyInterface mBodyInterface;
-		private BodyID mBodyID = new();
+		private readonly BodyInterface _bodyInterface;
+		private BodyID _bodyID = new();
 	}
 
 	private static readonly Vec3 TestActivateInStepListener_cVelocity = new(10.0f, 0, 0);

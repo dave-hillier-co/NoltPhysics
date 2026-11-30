@@ -41,8 +41,8 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.
 	/// </summary>
-	public void SetIsLooping(bool isLooping) => mIsLooping = isLooping;
-	public bool IsLooping() => mIsLooping;
+	public void SetIsLooping(bool isLooping) => _isLooping = isLooping;
+	public bool IsLooping() => _isLooping;
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space
@@ -103,7 +103,7 @@ public abstract class PathConstraintPath : SerializableObject
 	public virtual void SaveBinaryState(StreamOut stream)
 	{
 		stream.Write(PortRTTI.GetHash(GetType()));
-		stream.Write(mIsLooping);
+		stream.Write(_isLooping);
 	}
 
 	/// <summary>
@@ -120,10 +120,10 @@ public abstract class PathConstraintPath : SerializableObject
 	/// </summary>
 	protected virtual void RestoreBinaryState(StreamIn stream) =>
 		// Type hash read by sRestoreFromBinaryState
-		stream.Read(ref mIsLooping);
+		stream.Read(ref _isLooping);
 
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.
 	/// </summary>
-	private bool mIsLooping = false;
+	private bool _isLooping = false;
 }

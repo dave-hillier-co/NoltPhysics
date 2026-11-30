@@ -21,7 +21,7 @@ public struct CharacterID : IHashable
 	/// </summary>
 	public CharacterID()
 	{
-		mID = cInvalidCharacterID;
+		_id = cInvalidCharacterID;
 	}
 
 	/// <summary>
@@ -29,38 +29,38 @@ public struct CharacterID : IHashable
 	/// </summary>
 	public CharacterID(uint32 id)
 	{
-		mID = id;
+		_id = id;
 	}
 
 	/// <summary>
 	/// Get the numeric value of the ID
 	/// </summary>
-	public readonly uint32 GetValue() => mID;
+	public readonly uint32 GetValue() => _id;
 
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => mID == cInvalidCharacterID;
+	public readonly bool IsInvalid() => _id == cInvalidCharacterID;
 
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in CharacterID lhs, in CharacterID rhs) => lhs.mID == rhs.mID;
+	public static bool operator ==(in CharacterID lhs, in CharacterID rhs) => lhs._id == rhs._id;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in CharacterID lhs, in CharacterID rhs) => lhs.mID != rhs.mID;
+	public static bool operator !=(in CharacterID lhs, in CharacterID rhs) => lhs._id != rhs._id;
 
 	/// <summary>
 	/// Smaller than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator <(in CharacterID lhs, in CharacterID rhs) => lhs.mID < rhs.mID;
+	public static bool operator <(in CharacterID lhs, in CharacterID rhs) => lhs._id < rhs._id;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator >(in CharacterID lhs, in CharacterID rhs) => lhs.mID > rhs.mID;
+	public static bool operator >(in CharacterID lhs, in CharacterID rhs) => lhs._id > rhs._id;
 
 	public override readonly bool Equals(object obj) => obj is CharacterID other && this == other;
 
@@ -69,7 +69,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Get the hash for this character ID
 	/// </summary>
-	public readonly uint64 GetHash() => Hash(mID);
+	public readonly uint64 GetHash() => Hash(_id);
 
 	/// <summary>
 	/// Generate the next available character ID
@@ -97,5 +97,5 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// ID value
 	/// </summary>
-	private readonly uint32 mID;
+	private readonly uint32 _id;
 }

@@ -19,8 +19,8 @@ public sealed class StateRecorderImpl : StateRecorder
 
 	public StateRecorderImpl(StateRecorderImpl rhs) : base(rhs)
 	{
-		mStream = rhs.mStream;
-		mReadPosition = rhs.mReadPosition;
+		_stream = rhs._stream;
+		_readPosition = rhs._readPosition;
 	}
 
 	/// <summary>
@@ -29,23 +29,23 @@ public sealed class StateRecorderImpl : StateRecorder
 	public override void WriteBytes(ReadOnlySpan<byte> data)
 	{
 		// std::stringstream has separate read and write positions, writes always append
-		mStream.Seek(0, SeekOrigin.End);
-		mStream.Write(data);
+		_stream.Seek(0, SeekOrigin.End);
+		_stream.Write(data);
 	}
 
 	/// <summary>
 	/// Rewind the stream for reading
 	/// </summary>
-	public void Rewind() => mReadPosition = 0;
+	public void Rewind() => _readPosition = 0;
 
 	/// <summary>
 	/// Clear the stream for reuse
 	/// </summary>
 	public void Clear()
 	{
-		mFailed = false;
-		mStream.SetLength(0);
-		mReadPosition = 0;
+		_failed = false;
+		_stream.SetLength(0);
+		_readPosition = 0;
 	}
 
 	/// <summary>
@@ -57,9 +57,9 @@ public sealed class StateRecorderImpl : StateRecorder
 		{
 			// Read data in temporary buffer to compare with current value
 			Span<byte> data = stackalloc byte[(int)outData.Length];
-			mStream.Seek(mReadPosition, SeekOrigin.Begin);
-			try { mStream.ReadExactly(data); } catch (EndOfStreamException) { mFailed = true; }
-			mReadPosition = mStream.Position;
+			_stream.Seek(_readPosition, SeekOrigin.Begin);
+			try { _stream.ReadExactly(data); } catch (EndOfStreamException) { _failed = true; }
+			_readPosition = _stream.Position;
 			if (!data.SequenceEqual(outData))
 			{
 				// Mismatch, print error
@@ -79,16 +79,16 @@ public sealed class StateRecorderImpl : StateRecorder
 			return;
 		}
 
-		mStream.Seek(mReadPosition, SeekOrigin.Begin);
-		try { mStream.ReadExactly(outData); } catch (EndOfStreamException) { mFailed = true; }
-		mReadPosition = mStream.Position;
+		_stream.Seek(_readPosition, SeekOrigin.Begin);
+		try { _stream.ReadExactly(outData); } catch (EndOfStreamException) { _failed = true; }
+		_readPosition = _stream.Position;
 	}
 
 	// See StreamIn
-	public override bool IsEOF() => mReadPosition == mStream.Length;
+	public override bool IsEOF() => _readPosition == _stream.Length;
 
 	// See StreamIn / StreamOut
-	public override bool IsFailed() => mFailed;
+	public override bool IsFailed() => _failed;
 
 	/// <summary>
 	/// Compare this state with a reference state and ensure they are the same
@@ -96,12 +96,12 @@ public sealed class StateRecorderImpl : StateRecorder
 	public bool IsEqual(StateRecorderImpl reference)
 	{
 		// Get length of new state
-		long thisLen = mStream.Length;
-		mReadPosition = 0;
+		long thisLen = _stream.Length;
+		_readPosition = 0;
 
 		// Get length of old state
-		long referenceLen = reference.mStream.Length;
-		reference.mReadPosition = 0;
+		long referenceLen = reference._stream.Length;
+		reference._readPosition = 0;
 
 		// Compare size
 		bool fail = referenceLen != thisLen;
@@ -114,10 +114,10 @@ public sealed class StateRecorderImpl : StateRecorder
 		// Compare byte by byte
 		for (long i = 0, l = thisLen; !fail && i < l; ++i)
 		{
-			reference.mStream.Seek(reference.mReadPosition++, SeekOrigin.Begin);
-			int referenceByte = reference.mStream.ReadByte();
-			mStream.Seek(mReadPosition++, SeekOrigin.Begin);
-			fail = referenceByte != mStream.ReadByte();
+			reference._stream.Seek(reference._readPosition++, SeekOrigin.Begin);
+			int referenceByte = reference._stream.ReadByte();
+			_stream.Seek(_readPosition++, SeekOrigin.Begin);
+			fail = referenceByte != _stream.ReadByte();
 			if (fail)
 			{
 				Trace($"Failed to properly recover state, different at offset {(int)i}!");
@@ -131,14 +131,14 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Convert the binary data to a string
 	/// </summary>
-	public string GetData() => System.Text.Encoding.Latin1.GetString(mStream.ToArray());
+	public string GetData() => System.Text.Encoding.Latin1.GetString(_stream.ToArray());
 
 	/// <summary>
 	/// Get size of the binary data in bytes
 	/// </summary>
-	public size_t GetDataSize() => (size_t)mStream.Length;
+	public size_t GetDataSize() => (size_t)_stream.Length;
 
-	private readonly MemoryStream mStream = new();
-	private long mReadPosition = 0;
-	private bool mFailed = false;
+	private readonly MemoryStream _stream = new();
+	private long _readPosition = 0;
+	private bool _failed = false;
 }

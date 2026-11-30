@@ -35,13 +35,13 @@ public abstract class VehicleController
 	/// </summary>
 	public VehicleController(VehicleConstraint constraint)
 	{
-		mConstraint = constraint;
+		_constraint = constraint;
 	}
 
 	/// <summary>
 	/// Access the vehicle constraint that this controller is part of
 	/// </summary>
-	public VehicleConstraint GetConstraint() => mConstraint;
+	public VehicleConstraint GetConstraint() => _constraint;
 
 	// public VehicleConstraint GetConstraint() { return mConstraint; }
 
@@ -79,5 +79,5 @@ public abstract class VehicleController
 	/// <summary>
 	/// The vehicle constraint we belong to
 	/// </summary>
-	internal VehicleConstraint mConstraint;
+	internal VehicleConstraint _constraint;
 }

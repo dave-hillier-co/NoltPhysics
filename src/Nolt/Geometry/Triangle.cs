@@ -40,7 +40,7 @@ public struct Triangle
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mV_Array
 	{
-		private Float3 mElement0;
+		private Float3 _element0;
 	}
 
 	/// <summary>

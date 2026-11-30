@@ -160,13 +160,13 @@ public abstract class Constraint
 	public Constraint(ConstraintSettings settings)
 	{
 #if JPH_DEBUG_RENDERER
-		mDrawConstraintSize = settings.mDrawConstraintSize;
+		_drawConstraintSize = settings.mDrawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
-		mConstraintPriority = settings.mConstraintPriority;
-		mNumVelocityStepsOverride = (uint8)settings.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = (uint8)settings.mNumPositionStepsOverride;
-		mEnabled = settings.mEnabled;
-		mUserData = settings.mUserData;
+		_constraintPriority = settings.mConstraintPriority;
+		_numVelocityStepsOverride = (uint8)settings.mNumVelocityStepsOverride;
+		_numPositionStepsOverride = (uint8)settings.mNumPositionStepsOverride;
+		_enabled = settings.mEnabled;
+		_userData = settings.mUserData;
 
 		JPH.Assert(settings.mNumVelocityStepsOverride < 256);
 		JPH.Assert(settings.mNumPositionStepsOverride < 256);
@@ -188,9 +188,9 @@ public abstract class Constraint
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	public uint32 GetConstraintPriority() => mConstraintPriority;
+	public uint32 GetConstraintPriority() => _constraintPriority;
 
-	public void SetConstraintPriority(uint32 priority) => mConstraintPriority = priority;
+	public void SetConstraintPriority(uint32 priority) => _constraintPriority = priority;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -198,10 +198,10 @@ public abstract class Constraint
 	public void SetNumVelocityStepsOverride(uint n)
 	{
 		JPH.Assert(n < 256);
-		mNumVelocityStepsOverride = (uint8)n;
+		_numVelocityStepsOverride = (uint8)n;
 	}
 
-	public uint GetNumVelocityStepsOverride() => mNumVelocityStepsOverride;
+	public uint GetNumVelocityStepsOverride() => _numVelocityStepsOverride;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -209,10 +209,10 @@ public abstract class Constraint
 	public void SetNumPositionStepsOverride(uint n)
 	{
 		JPH.Assert(n < 256);
-		mNumPositionStepsOverride = (uint8)n;
+		_numPositionStepsOverride = (uint8)n;
 	}
 
-	public uint GetNumPositionStepsOverride() => mNumPositionStepsOverride;
+	public uint GetNumPositionStepsOverride() => _numPositionStepsOverride;
 
 	/// <summary>
 	/// Enable / disable this constraint. This can e.g. be used to implement a breakable constraint by detecting that the constraint impulse
@@ -220,19 +220,19 @@ public abstract class Constraint
 	/// Note that although a disabled constraint will not affect the simulation in any way anymore, it does incur some processing overhead.
 	/// Alternatively you can remove a constraint from the constraint manager (which may be more costly if you want to disable the constraint for a short while).
 	/// </summary>
-	public void SetEnabled(bool enabled) => mEnabled = enabled;
+	public void SetEnabled(bool enabled) => _enabled = enabled;
 
 	/// <summary>
 	/// Test if a constraint is enabled.
 	/// </summary>
-	public bool GetEnabled() => mEnabled;
+	public bool GetEnabled() => _enabled;
 
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public uint64 GetUserData() => mUserData;
+	public uint64 GetUserData() => _userData;
 
-	public void SetUserData(uint64 userData) => mUserData = userData;
+	public void SetUserData(uint64 userData) => _userData = userData;
 
 	/// <summary>
 	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.
@@ -256,7 +256,7 @@ public abstract class Constraint
 	/// <summary>
 	/// @{
 	/// </summary>
-	public virtual bool IsActive() => mEnabled;
+	public virtual bool IsActive() => _enabled;
 
 	public abstract void SetupVelocityConstraint(float deltaTime);
 
@@ -293,24 +293,24 @@ public abstract class Constraint
 	/// </summary>
 	public float GetDrawConstraintSize()
 	{
-		return mDrawConstraintSize;
+		return _drawConstraintSize;
 	}
 
 	public void SetDrawConstraintSize(float size)
 	{
-		mDrawConstraintSize = size;
+		_drawConstraintSize = size;
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public virtual void SaveState(StateRecorder stream) => stream.Write(mEnabled);
+	public virtual void SaveState(StateRecorder stream) => stream.Write(_enabled);
 
 	/// <summary>
 	/// Restoring state for replay
 	/// </summary>
-	public virtual void RestoreState(StateRecorder stream) => stream.Read(ref mEnabled);
+	public virtual void RestoreState(StateRecorder stream) => stream.Read(ref _enabled);
 
 	/// <summary>
 	/// Debug function to convert a constraint to its settings, note that this will not save to which bodies the constraint is connected to
@@ -322,13 +322,13 @@ public abstract class Constraint
 	/// </summary>
 	internal void ToConstraintSettings(ConstraintSettings settings)
 	{
-		settings.mEnabled = mEnabled;
-		settings.mConstraintPriority = mConstraintPriority;
-		settings.mNumVelocityStepsOverride = mNumVelocityStepsOverride;
-		settings.mNumPositionStepsOverride = mNumPositionStepsOverride;
-		settings.mUserData = mUserData;
+		settings.mEnabled = _enabled;
+		settings.mConstraintPriority = _constraintPriority;
+		settings.mNumVelocityStepsOverride = _numVelocityStepsOverride;
+		settings.mNumPositionStepsOverride = _numPositionStepsOverride;
+		settings.mUserData = _userData;
 #if JPH_DEBUG_RENDERER
-		settings.mDrawConstraintSize = mDrawConstraintSize;
+		settings.mDrawConstraintSize = _drawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
 	}
 
@@ -336,7 +336,7 @@ public abstract class Constraint
 	/// <summary>
 	/// Size of constraint when drawing it through the debug renderer
 	/// </summary>
-	internal float mDrawConstraintSize;
+	internal float _drawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
@@ -347,30 +347,30 @@ public abstract class Constraint
 	/// <summary>
 	/// Index in the mConstraints list of the ConstraintManager for easy finding
 	/// </summary>
-	internal uint32 mConstraintIndex = cInvalidConstraintIndex;
+	internal uint32 _constraintIndex = cInvalidConstraintIndex;
 
 	/// <summary>
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// </summary>
-	internal uint32 mConstraintPriority = 0;
+	internal uint32 _constraintPriority = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	internal uint8 mNumVelocityStepsOverride = 0;
+	internal uint8 _numVelocityStepsOverride = 0;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	internal uint8 mNumPositionStepsOverride = 0;
+	internal uint8 _numPositionStepsOverride = 0;
 
 	/// <summary>
 	/// If this constraint is currently enabled
 	/// </summary>
-	internal bool mEnabled = true;
+	internal bool _enabled = true;
 
 	/// <summary>
 	/// User data value (can be used by application)
 	/// </summary>
-	internal uint64 mUserData;
+	internal uint64 _userData;
 }

@@ -28,18 +28,18 @@ public class QuadTree : IDisposable
 		public static NodeID sFromNodeIndex(uint32 idx) { JPH.Assert((idx & cIsNode) == 0); return new NodeID(idx | cIsNode); }
 
 		/// <summary>Check what type of ID it is</summary>
-		public readonly bool IsValid() => mID != cInvalidNodeIndex;
-		public readonly bool IsBody() => (mID & cIsNode) == 0;
-		public readonly bool IsNode() => (mID & cIsNode) != 0;
+		public readonly bool IsValid() => _id != cInvalidNodeIndex;
+		public readonly bool IsBody() => (_id & cIsNode) == 0;
+		public readonly bool IsNode() => (_id & cIsNode) != 0;
 
 		/// <summary>Get body or node index</summary>
-		public readonly BodyID GetBodyID() { JPH.Assert(IsBody()); return new BodyID(mID); }
-		public readonly uint32 GetNodeIndex() { JPH.Assert(IsNode()); return mID & ~cIsNode; }
+		public readonly BodyID GetBodyID() { JPH.Assert(IsBody()); return new BodyID(_id); }
+		public readonly uint32 GetNodeIndex() { JPH.Assert(IsNode()); return _id & ~cIsNode; }
 
 		/// <summary>Comparison</summary>
-		public static bool operator ==(in NodeID lhs, in BodyID rhs) => lhs.mID == rhs.GetIndexAndSequenceNumber();
+		public static bool operator ==(in NodeID lhs, in BodyID rhs) => lhs._id == rhs.GetIndexAndSequenceNumber();
 		public static bool operator !=(in NodeID lhs, in BodyID rhs) => !(lhs == rhs);
-		public static bool operator ==(in NodeID lhs, in NodeID rhs) => lhs.mID == rhs.mID;
+		public static bool operator ==(in NodeID lhs, in NodeID rhs) => lhs._id == rhs._id;
 		public static bool operator !=(in NodeID lhs, in NodeID rhs) => !(lhs == rhs);
 
 		public override readonly bool Equals(object? obj) => obj is NodeID inOther && this == inOther;
@@ -47,12 +47,12 @@ public class QuadTree : IDisposable
 
 		// friend class AtomicNodeID;
 
-		internal NodeID(uint32 id) { mID = id; }
+		internal NodeID(uint32 id) { _id = id; }
 
 		/// <summary>If this bit is set it means that the ID refers to a node, otherwise it refers to a body</summary>
 		internal const uint32 cIsNode = BodyID.cBroadPhaseBit;
 
-		internal uint32 mID;
+		internal uint32 _id;
 	}
 
 	// static_assert(sizeof(NodeID) == sizeof(BodyID), "Body id's should have the same size as NodeIDs");
@@ -62,31 +62,31 @@ public class QuadTree : IDisposable
 	{
 		// Constructor
 		// AtomicNodeID() = default;
-		public AtomicNodeID(in NodeID rhs) { mID = rhs.mID; }
+		public AtomicNodeID(in NodeID rhs) { _id = rhs._id; }
 
 		// Assignment
 		// inline void				operator = (const NodeID &inRHS)			{ mID = inRHS.mID; }
 		public static implicit operator AtomicNodeID(in NodeID rhs) => new AtomicNodeID(rhs);
 
 		// Getting the value
-		public static implicit operator NodeID(in AtomicNodeID value) => new NodeID(Volatile.Read(in value.mID));
+		public static implicit operator NodeID(in AtomicNodeID value) => new NodeID(Volatile.Read(in value._id));
 
 		// Check if the ID is valid
-		public readonly bool IsValid() => Volatile.Read(in mID) != cInvalidNodeIndex;
+		public readonly bool IsValid() => Volatile.Read(in _id) != cInvalidNodeIndex;
 
 		// Comparison
-		public static bool operator ==(in AtomicNodeID lhs, in BodyID rhs) => Volatile.Read(in lhs.mID) == rhs.GetIndexAndSequenceNumber();
+		public static bool operator ==(in AtomicNodeID lhs, in BodyID rhs) => Volatile.Read(in lhs._id) == rhs.GetIndexAndSequenceNumber();
 		public static bool operator !=(in AtomicNodeID lhs, in BodyID rhs) => !(lhs == rhs);
-		public static bool operator ==(in AtomicNodeID lhs, in NodeID rhs) => Volatile.Read(in lhs.mID) == rhs.mID;
+		public static bool operator ==(in AtomicNodeID lhs, in NodeID rhs) => Volatile.Read(in lhs._id) == rhs._id;
 		public static bool operator !=(in AtomicNodeID lhs, in NodeID rhs) => !(lhs == rhs);
 
 		public override readonly bool Equals(object? obj) => obj is NodeID inOther && this == inOther;
 		public override int GetHashCode() => throw new NotSupportedException();
 
 		/// <summary>Atomically compare and swap value. Expects inOld value, replaces with inNew value or returns false</summary>
-		public bool CompareExchange(NodeID old, NodeID inNew) => PortAtomic.CompareExchange(ref mID, ref old.mID, inNew.mID);
+		public bool CompareExchange(NodeID old, NodeID inNew) => PortAtomic.CompareExchange(ref _id, ref old._id, inNew._id);
 
-		private uint32 mID; // atomic<uint32>
+		private uint32 _id; // atomic<uint32>
 	}
 
 	/// <summary>Class that represents a node in the tree</summary>
@@ -217,21 +217,21 @@ public class QuadTree : IDisposable
 		public readonly UVec4 LoadChildNodeIDs() => UVec4.sLoadInt4Aligned(MemoryMarshal.Cast<mChildNodeID_Array, uint32>(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in mChildNodeID), 1)));
 
 		/// <summary>Bounding box for child nodes or bodies (all initially set to invalid so no collision test will ever traverse to the leaf)</summary>
-		[InlineArray(4)] public struct mBoundsMinX_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMinX_Array { private float _element0; }
 		public mBoundsMinX_Array mBoundsMinX; // atomic<float>
-		[InlineArray(4)] public struct mBoundsMinY_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMinY_Array { private float _element0; }
 		public mBoundsMinY_Array mBoundsMinY; // atomic<float>
-		[InlineArray(4)] public struct mBoundsMinZ_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMinZ_Array { private float _element0; }
 		public mBoundsMinZ_Array mBoundsMinZ; // atomic<float>
-		[InlineArray(4)] public struct mBoundsMaxX_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMaxX_Array { private float _element0; }
 		public mBoundsMaxX_Array mBoundsMaxX; // atomic<float>
-		[InlineArray(4)] public struct mBoundsMaxY_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMaxY_Array { private float _element0; }
 		public mBoundsMaxY_Array mBoundsMaxY; // atomic<float>
-		[InlineArray(4)] public struct mBoundsMaxZ_Array { private float mElement0; }
+		[InlineArray(4)] public struct mBoundsMaxZ_Array { private float _element0; }
 		public mBoundsMaxZ_Array mBoundsMaxZ; // atomic<float>
 
 		/// <summary>Index of child node or body ID.</summary>
-		[InlineArray(4)] public struct mChildNodeID_Array { private AtomicNodeID mElement0; }
+		[InlineArray(4)] public struct mChildNodeID_Array { private AtomicNodeID _element0; }
 		public mChildNodeID_Array mChildNodeID;
 
 		/// <summary>
@@ -307,7 +307,7 @@ public class QuadTree : IDisposable
 				nodeStack.RemoveAt(nodeStack.Count - 1);
 				JPH.Assert(!nodeId.IsBody());
 				uint32 nodeIdx = nodeId.GetNodeIndex();
-				ref readonly Node node = ref mAllocator.Get(nodeIdx);
+				ref readonly Node node = ref _allocator.Get(nodeIdx);
 
 				// Recurse and get all child nodes
 				foreach (NodeID childNodeId in node.mChildNodeID)
@@ -315,32 +315,32 @@ public class QuadTree : IDisposable
 						nodeStack.Add(childNodeId);
 
 				// Mark node to be freed
-				mAllocator.AddObjectToBatch(ref freeBatch, nodeIdx);
+				_allocator.AddObjectToBatch(ref freeBatch, nodeIdx);
 			}
 			while (nodeStack.Count != 0);
 		}
 
 		// Now free all nodes
-		mAllocator.DestructObjectBatch(ref freeBatch);
+		_allocator.DestructObjectBatch(ref freeBatch);
 	}
 
 	/// <summary>Check if there is anything in the tree</summary>
-	public bool HasBodies() => Volatile.Read(ref mNumBodies) != 0;
+	public bool HasBodies() => Volatile.Read(ref _numBodies) != 0;
 
 	/// <summary>Check if the tree needs an UpdatePrepare/Finalize()</summary>
-	public bool IsDirty() => Volatile.Read(ref mIsDirty);
+	public bool IsDirty() => Volatile.Read(ref _isDirty);
 
 	/// <summary>Check if this tree can get an UpdatePrepare/Finalize() or if it needs a DiscardOldTree() first</summary>
-	public bool CanBeUpdated() => mFreeNodeBatch.mNumObjects == 0;
+	public bool CanBeUpdated() => _freeNodeBatch.mNumObjects == 0;
 
 	/// <summary>Initialization</summary>
 	public void Init(FixedSizeFreeList<Node> allocator)
 	{
 		// Store allocator
-		mAllocator = allocator;
+		_allocator = allocator;
 
 		// Allocate root node
-		Volatile.Write(ref mRootNode[(int)Volatile.Read(ref mRootNodeIndex)].mIndex, AllocateNode(false));
+		Volatile.Write(ref _rootNode[(int)Volatile.Read(ref _rootNodeIndex)].mIndex, AllocateNode(false));
 	}
 
 	public struct UpdateState
@@ -353,17 +353,17 @@ public class QuadTree : IDisposable
 	public void DiscardOldTree()
 	{
 		// Check if there is an old tree
-		ref RootNode oldRootNode = ref mRootNode[(int)(Volatile.Read(ref mRootNodeIndex) ^ 1)];
+		ref RootNode oldRootNode = ref _rootNode[(int)(Volatile.Read(ref _rootNodeIndex) ^ 1)];
 		if (Volatile.Read(ref oldRootNode.mIndex) != cInvalidNodeIndex)
 		{
 			// Clear the root
 			Volatile.Write(ref oldRootNode.mIndex, cInvalidNodeIndex);
 
 			// Now free all old nodes
-			mAllocator.DestructObjectBatch(ref mFreeNodeBatch);
+			_allocator.DestructObjectBatch(ref _freeNodeBatch);
 
 			// Clear the batch
-			mFreeNodeBatch = new FixedSizeFreeList<Node>.Batch();
+			_freeNodeBatch = new FixedSizeFreeList<Node>.Batch();
 		}
 	}
 
@@ -372,7 +372,7 @@ public class QuadTree : IDisposable
 	{
 		uint32 nodeIdx = Volatile.Read(ref GetCurrentRoot().mIndex);
 		JPH.Assert(nodeIdx != cInvalidNodeIndex);
-		ref readonly Node node = ref mAllocator.Get(nodeIdx);
+		ref readonly Node node = ref _allocator.Get(nodeIdx);
 
 		AABox bounds = new();
 		node.GetNodeBounds(out bounds);
@@ -391,10 +391,10 @@ public class QuadTree : IDisposable
 #endif
 
 		// Assert we have no nodes pending deletion, this means DiscardOldTree wasn't called yet
-		JPH.Assert(mFreeNodeBatch.mNumObjects == 0);
+		JPH.Assert(_freeNodeBatch.mNumObjects == 0);
 
 		// Mark tree non-dirty
-		Volatile.Write(ref mIsDirty, false);
+		Volatile.Write(ref _isDirty, false);
 
 		// Get the current root node
 		ref RootNode rootNode = ref GetCurrentRoot();
@@ -402,12 +402,12 @@ public class QuadTree : IDisposable
 
 		// Assert sane data
 #if DEBUG
-		ValidateTree(bodies, tracking, Volatile.Read(ref rootNode.mIndex), Volatile.Read(ref mNumBodies));
+		ValidateTree(bodies, tracking, Volatile.Read(ref rootNode.mIndex), Volatile.Read(ref _numBodies));
 #endif
 
 		// Create space for all body ID's
 		// Port: the source's new NodeID[n] leaves the ids uninitialised; only the first num_node_ids are written and read, so the array is not zeroed
-		NodeID[]? nodeIds = Volatile.Read(ref mNumBodies) > 0 ? GC.AllocateUninitializedArray<NodeID>((int)Volatile.Read(ref mNumBodies)) : null;
+		NodeID[]? nodeIds = Volatile.Read(ref _numBodies) > 0 ? GC.AllocateUninitializedArray<NodeID>((int)Volatile.Read(ref _numBodies)) : null;
 		int curNodeId = 0;
 
 		// Collect all bodies
@@ -438,7 +438,7 @@ public class QuadTree : IDisposable
 			{
 				// Process normal node
 				uint32 nodeIdx = nodeId.GetNodeIndex();
-				ref readonly Node node = ref mAllocator.Get(nodeIdx);
+				ref readonly Node node = ref _allocator.Get(nodeIdx);
 
 				if (Volatile.Read(in node.mIsChanged) == 0 && !fullRebuild)
 				{
@@ -454,7 +454,7 @@ public class QuadTree : IDisposable
 							nodeStack.Add(childNodeId);
 
 					// Mark node to be freed
-					mAllocator.AddObjectToBatch(ref mFreeNodeBatch, nodeIdx);
+					_allocator.AddObjectToBatch(ref _freeNodeBatch, nodeIdx);
 				}
 			}
 		}
@@ -462,7 +462,7 @@ public class QuadTree : IDisposable
 
 		// Check that our book keeping matches
 		uint32 numNodeIds = (uint32)curNodeId;
-		JPH.Assert(fullRebuild ? numNodeIds == Volatile.Read(ref mNumBodies) : numNodeIds <= Volatile.Read(ref mNumBodies));
+		JPH.Assert(fullRebuild ? numNodeIds == Volatile.Read(ref _numBodies) : numNodeIds <= Volatile.Read(ref _numBodies));
 
 		// This will be the new root node id
 		NodeID rootNodeId;
@@ -483,7 +483,7 @@ public class QuadTree : IDisposable
 			{
 				// For a single body we need to allocate a new root node
 				uint32 rootIdx = AllocateNode(false);
-				ref Node root = ref mAllocator.Get(rootIdx);
+				ref Node root = ref _allocator.Get(rootIdx);
 				root.SetChildBounds(0, rootBounds);
 				root.mChildNodeID[0] = rootNodeId;
 				SetBodyLocation(tracking, rootNodeId.GetBodyID(), rootIdx, 0);
@@ -506,8 +506,8 @@ public class QuadTree : IDisposable
 	public void UpdateFinalize(BodyVector bodies, List<Tracking> tracking, in UpdateState updateState)
 	{
 		// Tree building is complete, now we switch the old with the new tree
-		uint32 newRootIdx = Volatile.Read(ref mRootNodeIndex) ^ 1;
-		ref RootNode newRootNode = ref mRootNode[(int)newRootIdx];
+		uint32 newRootIdx = Volatile.Read(ref _rootNodeIndex) ^ 1;
+		ref RootNode newRootNode = ref _rootNode[(int)newRootIdx];
 		{
 			// Note: We don't need to lock here as the old tree stays available so any queries
 			// that use it can continue using it until DiscardOldTree is called. This slot
@@ -517,11 +517,11 @@ public class QuadTree : IDisposable
 		}
 
 		// All queries that start from now on will use this new tree
-		Volatile.Write(ref mRootNodeIndex, newRootIdx);
+		Volatile.Write(ref _rootNodeIndex, newRootIdx);
 
 
 #if DEBUG
-		ValidateTree(bodies, tracking, Volatile.Read(ref newRootNode.mIndex), Volatile.Read(ref mNumBodies));
+		ValidateTree(bodies, tracking, Volatile.Read(ref newRootNode.mIndex), Volatile.Read(ref _numBodies));
 #endif
 	}
 
@@ -569,7 +569,7 @@ public class QuadTree : IDisposable
 		JPH.Assert(numberBodies > 0);
 
 		// Mark tree dirty
-		Volatile.Write(ref mIsDirty, true);
+		Volatile.Write(ref _isDirty, true);
 
 		// Get the current root node
 		ref RootNode rootNode = ref GetCurrentRoot();
@@ -611,7 +611,7 @@ public class QuadTree : IDisposable
 			{
 				// Process normal node
 				uint32 nodeIdx = childNodeId.GetNodeIndex();
-				ref readonly Node node = ref mAllocator.Get(nodeIdx);
+				ref readonly Node node = ref _allocator.Get(nodeIdx);
 				foreach (NodeID subChildNodeId in node.mChildNodeID)
 					if (subChildNodeId.IsValid())
 					{
@@ -621,14 +621,14 @@ public class QuadTree : IDisposable
 					}
 
 				// Mark it to be freed
-				mAllocator.AddObjectToBatch(ref freeBatch, nodeIdx);
+				_allocator.AddObjectToBatch(ref freeBatch, nodeIdx);
 			}
 			--top;
 		}
 		while (top >= 0);
 
 		// Now free all nodes as a single batch
-		mAllocator.DestructObjectBatch(ref freeBatch);
+		_allocator.DestructObjectBatch(ref freeBatch);
 	}
 
 	/// <summary>Remove inNumber bodies in ioBodyIDs from the quadtree.</summary>
@@ -639,7 +639,7 @@ public class QuadTree : IDisposable
 		JPH.Assert(bodyIDs.Length > 0);
 
 		// Mark tree dirty
-		Volatile.Write(ref mIsDirty, true);
+		Volatile.Write(ref _isDirty, true);
 
 		for (int cur = 0, end = bodyIDs.Length; cur < end; ++cur)
 		{
@@ -654,7 +654,7 @@ public class QuadTree : IDisposable
 			sInvalidateBodyLocation(tracking, bodyIDs[cur]);
 
 			// Then we make the bounding box invalid, no queries can find this node anymore
-			ref Node node = ref mAllocator.Get(nodeIdx);
+			ref Node node = ref _allocator.Get(nodeIdx);
 			node.InvalidateChildBounds((int)childIdx);
 
 			// Finally we reset the child id, this makes the node available for adds again
@@ -665,7 +665,7 @@ public class QuadTree : IDisposable
 			MarkNodeAndParentsChanged(nodeIdx);
 		}
 
-		Interlocked.Add(ref mNumBodies, (uint32)(-bodyIDs.Length));
+		Interlocked.Add(ref _numBodies, (uint32)(-bodyIDs.Length));
 	}
 
 	/// <summary>Call whenever the aabb of a body changes.</summary>
@@ -689,11 +689,11 @@ public class QuadTree : IDisposable
 			GetBodyLocation(tracking, bodyIDs[cur], out nodeIdx, out childIdx);
 
 			// Widen bounds for node
-			ref Node node = ref mAllocator.Get(nodeIdx);
+			ref Node node = ref _allocator.Get(nodeIdx);
 			if (node.EncapsulateChildBounds((int)childIdx, newBounds))
 			{
 				// Mark tree dirty
-				Volatile.Write(ref mIsDirty, true);
+				Volatile.Write(ref _isDirty, true);
 
 				// If bounds changed, widen the bounds for our parents too
 				WidenAndMarkNodeAndParentsChanged(nodeIdx, newBounds);
@@ -708,34 +708,34 @@ public class QuadTree : IDisposable
 		// Perf: Init on a default visitor (a constructor call leaves a copy), and the fraction stack starts on the caller's stack as in the source (STLLocalAllocator) instead of renting from the array pool
 		public void Init(in RayCast ray, RayCastBodyCollector collector, Span<float> fractionBuffer)
 		{
-			mOrigin = ray.mOrigin;
-			mInvDirection = new RayInvDirection(ray.mDirection);
-			mCollector = collector;
-			mFractionStack = new LocalList<float>(fractionBuffer);
-			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
-			mFractionStack[0] = -1;
+			_origin = ray.mOrigin;
+			_invDirection = new RayInvDirection(ray.mDirection);
+			_collector = collector;
+			_fractionStack = new LocalList<float>(fractionBuffer);
+			_fractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
+			_fractionStack[0] = -1;
 		}
 
 		// Releases mFractionStack, which C++ does in the implicit destructor
-		public void Dispose() => mFractionStack.Dispose();
+		public void Dispose() => _fractionStack.Dispose();
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int stackTop) => mFractionStack[stackTop] < mCollector.GetEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => _fractionStack[stackTop] < _collector.GetEarlyOutFraction();
 
 		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
 			// Test the ray against 4 bounding boxes
-			Vec4 fraction = RayAABox4(mOrigin, mInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			Vec4 fraction = RayAABox4(_origin, _invDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(fraction, mCollector.GetEarlyOutFraction(), ref childNodeIDs, mFractionStack.AsSpan().Slice(stackTop, 4));
+			return SortReverseAndStore(fraction, _collector.GetEarlyOutFraction(), ref childNodeIDs, _fractionStack.AsSpan().Slice(stackTop, 4));
 		}
 
 		/// <summary>Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore</summary>
@@ -743,18 +743,18 @@ public class QuadTree : IDisposable
 		public void VisitBody(in BodyID bodyID, int stackTop)
 		{
 			// Store potential hit with body
-			BroadPhaseCastResult result = new() { mBodyID = bodyID, mFraction = mFractionStack[stackTop] };
-			mCollector.AddHit(result);
+			BroadPhaseCastResult result = new() { mBodyID = bodyID, mFraction = _fractionStack[stackTop] };
+			_collector.AddHit(result);
 		}
 
 		/// <summary>Called when the stack is resized, this allows us to resize the fraction stack to match the new stack size</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void OnStackResized(size_t newStackSize) => mFractionStack.Resize((int)newStackSize);
+		public void OnStackResized(size_t newStackSize) => _fractionStack.Resize((int)newStackSize);
 
-		private Vec3 mOrigin;
-		private RayInvDirection mInvDirection;
-		private RayCastBodyCollector mCollector;
-		private LocalList<float> mFractionStack;
+		private Vec3 _origin;
+		private RayInvDirection _invDirection;
+		private RayCastBodyCollector _collector;
+		private LocalList<float> _fractionStack;
 	}
 
 	/// <summary>Cast a ray and get the intersecting bodies in ioCollector.</summary>
@@ -780,13 +780,13 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollideAABox_Visitor(in AABox box, CollideShapeBodyCollector collector)
 		{
-			mBox = ref box;
-			mCollector = collector;
+			_box = ref box;
+			_collector = collector;
 		}
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -797,7 +797,7 @@ public class QuadTree : IDisposable
 		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
 			// Test the box vs 4 boxes
-			UVec4 hitting = AABox4VsBox(mBox, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			UVec4 hitting = AABox4VsBox(_box, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			return CountAndSortTrues(hitting, ref childNodeIDs);
 		}
 
@@ -805,7 +805,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitBody(in BodyID bodyID, int stackTop) =>
 			// Store potential hit with body
-			mCollector.AddHit(bodyID);
+			_collector.AddHit(bodyID);
 
 		/// <summary>Called when the stack is resized</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -814,8 +814,8 @@ public class QuadTree : IDisposable
 			// Nothing to do
 		}
 
-		private readonly ref readonly AABox mBox;
-		private readonly CollideShapeBodyCollector mCollector;
+		private readonly ref readonly AABox _box;
+		private readonly CollideShapeBodyCollector _collector;
 	}
 
 	/// <summary>Get bodies intersecting with inBox in ioCollector</summary>
@@ -833,16 +833,16 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollideSphere_Visitor(Vec3Arg center, float radius, CollideShapeBodyCollector collector)
 		{
-			mCenterX = center.SplatX();
-			mCenterY = center.SplatY();
-			mCenterZ = center.SplatZ();
-			mRadiusSq = Vec4.sReplicate(Square(radius));
-			mCollector = collector;
+			_centerX = center.SplatX();
+			_centerY = center.SplatY();
+			_centerZ = center.SplatZ();
+			_radiusSq = Vec4.sReplicate(Square(radius));
+			_collector = collector;
 		}
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -853,7 +853,7 @@ public class QuadTree : IDisposable
 		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
 			// Test 4 boxes vs sphere
-			UVec4 hitting = AABox4VsSphere(mCenterX, mCenterY, mCenterZ, mRadiusSq, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			UVec4 hitting = AABox4VsSphere(_centerX, _centerY, _centerZ, _radiusSq, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			return CountAndSortTrues(hitting, ref childNodeIDs);
 		}
 
@@ -861,7 +861,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitBody(in BodyID bodyID, int stackTop) =>
 			// Store potential hit with body
-			mCollector.AddHit(bodyID);
+			_collector.AddHit(bodyID);
 
 		/// <summary>Called when the stack is resized</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -870,11 +870,11 @@ public class QuadTree : IDisposable
 			// Nothing to do
 		}
 
-		private Vec4 mCenterX;
-		private Vec4 mCenterY;
-		private Vec4 mCenterZ;
-		private Vec4 mRadiusSq;
-		private readonly CollideShapeBodyCollector mCollector;
+		private Vec4 _centerX;
+		private Vec4 _centerY;
+		private Vec4 _centerZ;
+		private Vec4 _radiusSq;
+		private readonly CollideShapeBodyCollector _collector;
 	}
 
 	/// <summary>Get bodies intersecting with a sphere in ioCollector</summary>
@@ -892,13 +892,13 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollidePoint_Visitor(Vec3Arg point, CollideShapeBodyCollector collector)
 		{
-			mPoint = point;
-			mCollector = collector;
+			_point = point;
+			_collector = collector;
 		}
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -909,7 +909,7 @@ public class QuadTree : IDisposable
 		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
 			// Test if point overlaps with box
-			UVec4 hitting = AABox4VsPoint(mPoint, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			UVec4 hitting = AABox4VsPoint(_point, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			return CountAndSortTrues(hitting, ref childNodeIDs);
 		}
 
@@ -917,7 +917,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitBody(in BodyID bodyID, int stackTop) =>
 			// Store potential hit with body
-			mCollector.AddHit(bodyID);
+			_collector.AddHit(bodyID);
 
 		/// <summary>Called when the stack is resized</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -926,8 +926,8 @@ public class QuadTree : IDisposable
 			// Nothing to do
 		}
 
-		private Vec3 mPoint;
-		private readonly CollideShapeBodyCollector mCollector;
+		private Vec3 _point;
+		private readonly CollideShapeBodyCollector _collector;
 	}
 
 	/// <summary>Get bodies intersecting with a point and any hits to ioCollector</summary>
@@ -945,13 +945,13 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CollideOrientedBox_Visitor(in OrientedBox box, CollideShapeBodyCollector collector)
 		{
-			mBox = box;
-			mCollector = collector;
+			_box = box;
+			_collector = collector;
 		}
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -962,7 +962,7 @@ public class QuadTree : IDisposable
 		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
 			// Test if point overlaps with box
-			UVec4 hitting = AABox4VsBox(mBox, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			UVec4 hitting = AABox4VsBox(_box, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			return CountAndSortTrues(hitting, ref childNodeIDs);
 		}
 
@@ -970,7 +970,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly void VisitBody(in BodyID bodyID, int stackTop) =>
 			// Store potential hit with body
-			mCollector.AddHit(bodyID);
+			_collector.AddHit(bodyID);
 
 		/// <summary>Called when the stack is resized</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -979,8 +979,8 @@ public class QuadTree : IDisposable
 			// Nothing to do
 		}
 
-		private OrientedBox mBox;
-		private readonly CollideShapeBodyCollector mCollector;
+		private OrientedBox _box;
+		private readonly CollideShapeBodyCollector _collector;
 	}
 
 	/// <summary>Get bodies intersecting with an oriented box and any hits to ioCollector</summary>
@@ -998,26 +998,26 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public CastAABox_Visitor(in AABoxCast box, CastShapeBodyCollector collector, Span<float> fractionBuffer)
 		{
-			mOrigin = box.mBox.GetCenter();
-			mExtent = box.mBox.GetExtent();
-			mInvDirection = new RayInvDirection(box.mDirection);
-			mCollector = collector;
+			_origin = box.mBox.GetCenter();
+			_extent = box.mBox.GetExtent();
+			_invDirection = new RayInvDirection(box.mDirection);
+			_collector = collector;
 			// Port: the fraction stack lives on the caller's stackalloc (the source's fixed array) instead of ArrayPool, which costs a thread-static lookup per cast
-			mFractionStack = new LocalList<float>(fractionBuffer);
-			mFractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
-			mFractionStack[0] = -1;
+			_fractionStack = new LocalList<float>(fractionBuffer);
+			_fractionStack.ResizeUninitialized(cStackSize); // Perf: the source's resize of floats leaves them uninitialised; entries are written before they are read
+			_fractionStack[0] = -1;
 		}
 
 		// Releases mFractionStack, which C++ does in the implicit destructor
-		public void Dispose() => mFractionStack.Dispose();
+		public void Dispose() => _fractionStack.Dispose();
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mCollector.ShouldEarlyOut();
+		public readonly bool ShouldAbort() => _collector.ShouldEarlyOut();
 
 		/// <summary>Returns true if this node / body should be visited, false if no hit can be generated</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int stackTop) => mFractionStack[stackTop] < mCollector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => _fractionStack[stackTop] < _collector.GetPositiveEarlyOutFraction();
 
 		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1025,13 +1025,13 @@ public class QuadTree : IDisposable
 		{
 			// Enlarge them by the casted aabox extents
 			Vec4 bounds_min_x = boundsMinX, bounds_min_y = boundsMinY, bounds_min_z = boundsMinZ, bounds_max_x = boundsMaxX, bounds_max_y = boundsMaxY, bounds_max_z = boundsMaxZ;
-			AABox4EnlargeWithExtent(mExtent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
+			AABox4EnlargeWithExtent(_extent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
 
 			// Test 4 children
-			Vec4 fraction = RayAABox4(mOrigin, mInvDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
+			Vec4 fraction = RayAABox4(_origin, _invDirection, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(fraction, mCollector.GetPositiveEarlyOutFraction(), ref childNodeIDs, mFractionStack.AsSpan().Slice(stackTop, 4));
+			return SortReverseAndStore(fraction, _collector.GetPositiveEarlyOutFraction(), ref childNodeIDs, _fractionStack.AsSpan().Slice(stackTop, 4));
 		}
 
 		/// <summary>Visit a body, returns false if the algorithm should terminate because no hits can be generated anymore</summary>
@@ -1039,19 +1039,19 @@ public class QuadTree : IDisposable
 		public void VisitBody(in BodyID bodyID, int stackTop)
 		{
 			// Store potential hit with body
-			BroadPhaseCastResult result = new() { mBodyID = bodyID, mFraction = mFractionStack[stackTop] };
-			mCollector.AddHit(result);
+			BroadPhaseCastResult result = new() { mBodyID = bodyID, mFraction = _fractionStack[stackTop] };
+			_collector.AddHit(result);
 		}
 
 		/// <summary>Called when the stack is resized, this allows us to resize the fraction stack to match the new stack size</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void OnStackResized(size_t newStackSize) => mFractionStack.Resize((int)newStackSize);
+		public void OnStackResized(size_t newStackSize) => _fractionStack.Resize((int)newStackSize);
 
-		private Vec3 mOrigin;
-		private Vec3 mExtent;
-		private RayInvDirection mInvDirection;
-		private readonly CastShapeBodyCollector mCollector;
-		private LocalList<float> mFractionStack;
+		private Vec3 _origin;
+		private Vec3 _extent;
+		private RayInvDirection _invDirection;
+		private readonly CastShapeBodyCollector _collector;
+		private LocalList<float> _fractionStack;
 	}
 
 	/// <summary>Cast a box and get intersecting bodies in ioCollector</summary>
@@ -1128,7 +1128,7 @@ public class QuadTree : IDisposable
 				else if (childNodeId.IsValid())
 				{
 					// Process normal node
-					ref readonly Node node = ref mAllocator.Get(childNodeId.GetNodeIndex());
+					ref readonly Node node = ref _allocator.Get(childNodeId.GetNodeIndex());
 					// JPH_ASSERT(IsAligned(&node, JPH_CACHE_LINE_SIZE)); (no C# form: managed references have no address to align)
 
 					// Get bounds of 4 children
@@ -1211,14 +1211,14 @@ public class QuadTree : IDisposable
 		JPH.Assert(bodyLocation != Tracking.cInvalidBodyLocation);
 		nodeIdx = bodyLocation & 0x3fffffff;
 		childIdx = bodyLocation >> 30;
-		JPH.Assert(mAllocator.Get(nodeIdx).mChildNodeID[(int)childIdx] == bodyID, "Make sure that the body is in the node where it should be");
+		JPH.Assert(_allocator.Get(nodeIdx).mChildNodeID[(int)childIdx] == bodyID, "Make sure that the body is in the node where it should be");
 	}
 
 	private void SetBodyLocation(List<Tracking> tracking, BodyID bodyID, uint32 nodeIdx, uint32 childIdx)
 	{
 		JPH.Assert(nodeIdx <= 0x3fffffff);
 		JPH.Assert(childIdx < 4);
-		JPH.Assert(mAllocator.Get(nodeIdx).mChildNodeID[(int)childIdx] == bodyID, "Make sure that the body is in the node where it should be");
+		JPH.Assert(_allocator.Get(nodeIdx).mChildNodeID[(int)childIdx] == bodyID, "Make sure that the body is in the node where it should be");
 		Volatile.Write(ref CollectionsMarshal.AsSpan(tracking)[(int)bodyID.GetIndex()].mBodyLocation, nodeIdx + (childIdx << 30));
 
 #if JPH_ENABLE_ASSERTS
@@ -1234,7 +1234,7 @@ public class QuadTree : IDisposable
 	/// <summary>Get the current root of the tree</summary>
 	// JPH_INLINE const RootNode &	GetCurrentRoot() const				{ return mRootNode[mRootNodeIndex]; }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private ref RootNode GetCurrentRoot() => ref mRootNode[(int)Volatile.Read(ref mRootNodeIndex)];
+	private ref RootNode GetCurrentRoot() => ref _rootNode[(int)Volatile.Read(ref _rootNodeIndex)];
 
 	/// <summary>Depending on if inNodeID is a body or tree node return the bounding box</summary>
 	private AABox GetNodeOrBodyBounds(BodyVector bodies, NodeID nodeID)
@@ -1243,7 +1243,7 @@ public class QuadTree : IDisposable
 		{
 			// It is a node
 			uint32 nodeIdx = nodeID.GetNodeIndex();
-			ref readonly Node node = ref mAllocator.Get(nodeIdx);
+			ref readonly Node node = ref _allocator.Get(nodeIdx);
 
 			AABox bounds = new();
 			node.GetNodeBounds(out bounds);
@@ -1264,7 +1264,7 @@ public class QuadTree : IDisposable
 		do
 		{
 			// If node has changed, parent will be too
-			ref Node node = ref mAllocator.Get(nodeIdx);
+			ref Node node = ref _allocator.Get(nodeIdx);
 			if (Volatile.Read(ref node.mIsChanged) != 0)
 				break;
 
@@ -1285,7 +1285,7 @@ public class QuadTree : IDisposable
 		for (;;)
 		{
 			// Mark node as changed
-			ref Node node = ref mAllocator.Get(nodeIdx);
+			ref Node node = ref _allocator.Get(nodeIdx);
 			Volatile.Write(ref node.mIsChanged, 1);
 
 			// Get our parent
@@ -1294,7 +1294,7 @@ public class QuadTree : IDisposable
 				break;
 
 			// Find which child of the parent we're in
-			ref Node parentNode = ref mAllocator.Get(parentIdx);
+			ref Node parentNode = ref _allocator.Get(parentIdx);
 			NodeID nodeId = NodeID.sFromNodeIndex(nodeIdx);
 			int childIdx = -1;
 			for (int i = 0; i < 4; ++i)
@@ -1323,7 +1323,7 @@ public class QuadTree : IDisposable
 	/// <summary>Allocate a new node</summary>
 	private uint32 AllocateNode(bool isChanged)
 	{
-		uint32 index = mAllocator.ConstructObject(new Node(isChanged));
+		uint32 index = _allocator.ConstructObject(new Node(isChanged));
 		if (index == FixedSizeFreeList<Node>.cInvalidObjectIndex)
 		{
 			// If you're running out of nodes, you're most likely adding too many individual bodies to the tree.
@@ -1360,11 +1360,11 @@ public class QuadTree : IDisposable
 		if (leafIsNode)
 		{
 			uint32 leafIdx = leafID.GetNodeIndex();
-			Volatile.Write(ref mAllocator.Get(leafIdx).mParentNodeIndex, (uint32)nodeIndex);
+			Volatile.Write(ref _allocator.Get(leafIdx).mParentNodeIndex, (uint32)nodeIndex);
 		}
 
 		// Fetch node that we're adding to
-		ref Node node = ref mAllocator.Get((uint32)nodeIndex);
+		ref Node node = ref _allocator.Get((uint32)nodeIndex);
 
 		// Find an empty child
 		for (uint32 childIdx = 0; childIdx < 4; ++childIdx)
@@ -1383,7 +1383,7 @@ public class QuadTree : IDisposable
 				WidenAndMarkNodeAndParentsChanged((uint32)nodeIndex, leafBounds);
 
 				// Update body counter
-				Interlocked.Add(ref mNumBodies, (uint32)leafNumBodies);
+				Interlocked.Add(ref _numBodies, (uint32)leafNumBodies);
 
 				// And we're done
 				return true;
@@ -1397,11 +1397,11 @@ public class QuadTree : IDisposable
 	{
 		// Fetch old root
 		uint32 rootIdx = Volatile.Read(ref rootNodeIndex);
-		ref Node root = ref mAllocator.Get(rootIdx);
+		ref Node root = ref _allocator.Get(rootIdx);
 
 		// Create new root, mark this new root as changed as we're not creating a very efficient tree at this point
 		uint32 newRootIdx = AllocateNode(true);
-		ref Node newRoot = ref mAllocator.Get(newRootIdx);
+		ref Node newRoot = ref _allocator.Get(newRootIdx);
 
 		// First child is current root, note that since the tree may be modified concurrently we cannot assume that the bounds of our child will be correct so we set a very large bounding box
 		newRoot.mChildNodeID[0] = NodeID.sFromNodeIndex(rootIdx);
@@ -1416,7 +1416,7 @@ public class QuadTree : IDisposable
 		if (leafIsNode)
 		{
 			uint32 leafIdx = leafID.GetNodeIndex();
-			Volatile.Write(ref mAllocator.Get(leafIdx).mParentNodeIndex, newRootIdx);
+			Volatile.Write(ref _allocator.Get(leafIdx).mParentNodeIndex, newRootIdx);
 		}
 
 		// Try to swap it
@@ -1432,14 +1432,14 @@ public class QuadTree : IDisposable
 			Volatile.Write(ref root.mParentNodeIndex, newRootIdx);
 
 			// Update body counter
-			Interlocked.Add(ref mNumBodies, (uint32)leafNumBodies);
+			Interlocked.Add(ref _numBodies, (uint32)leafNumBodies);
 
 			// And we're done
 			return true;
 		}
 
 		// Failed to swap, someone else must have created a new root, try again
-		mAllocator.DestructObject(newRootIdx);
+		_allocator.DestructObject(newRootIdx);
 		return false;
 	}
 
@@ -1448,7 +1448,7 @@ public class QuadTree : IDisposable
 	{
 		public uint32 mNodeIdx; // Node index of node that is generated
 		public int mChildIdx; // Index of child that we're currently processing
-		[InlineArray(5)] public struct mSplit_Array { private int mElement0; }
+		[InlineArray(5)] public struct mSplit_Array { private int _element0; }
 		public mSplit_Array mSplit; // Indices where the node ID's have been split to form 4 partitions
 		public uint32 mDepth; // Depth of this node in the tree
 		public Vec3 mNodeBoundsMin; // Bounding box of this node, accumulated while iterating over children
@@ -1470,7 +1470,7 @@ public class QuadTree : IDisposable
 			if (nodeIDs[0].IsNode())
 			{
 				// When returning an existing node as root, ensure that no parent has been set
-				ref Node node = ref mAllocator.Get(nodeIDs[0].GetNodeIndex());
+				ref Node node = ref _allocator.Get(nodeIDs[0].GetNodeIndex());
 				Volatile.Write(ref node.mParentNodeIndex, cInvalidNodeIndex);
 			}
 			outBounds = GetNodeOrBodyBounds(bodies, nodeIDs[0]);
@@ -1518,11 +1518,11 @@ public class QuadTree : IDisposable
 				prevStack.mNodeBoundsMax = Vec3.sMax(prevStack.mNodeBoundsMax, curStack.mNodeBoundsMax);
 
 				// Store parent node
-				ref Node node = ref mAllocator.Get(curStack.mNodeIdx);
+				ref Node node = ref _allocator.Get(curStack.mNodeIdx);
 				Volatile.Write(ref node.mParentNodeIndex, prevStack.mNodeIdx);
 
 				// Store this node's properties in the parent node
-				ref Node parentNode = ref mAllocator.Get(prevStack.mNodeIdx);
+				ref Node parentNode = ref _allocator.Get(prevStack.mNodeIdx);
 				parentNode.mChildNodeID[prevStack.mChildIdx] = NodeID.sFromNodeIndex(curStack.mNodeIdx);
 				parentNode.SetChildBounds(prevStack.mChildIdx, new AABox(curStack.mNodeBoundsMin, curStack.mNodeBoundsMax));
 
@@ -1543,14 +1543,14 @@ public class QuadTree : IDisposable
 					AABox bounds = GetNodeOrBodyBounds(bodies, childNodeId);
 
 					// Update node
-					ref Node node = ref mAllocator.Get(curStack.mNodeIdx);
+					ref Node node = ref _allocator.Get(curStack.mNodeIdx);
 					node.mChildNodeID[curStack.mChildIdx] = childNodeId;
 					node.SetChildBounds(curStack.mChildIdx, bounds);
 
 					if (childNodeId.IsNode())
 					{
 						// Update parent for this node
-						ref Node childNode = ref mAllocator.Get(childNodeId.GetNodeIndex());
+						ref Node childNode = ref _allocator.Get(childNodeId.GetNodeIndex());
 						Volatile.Write(ref childNode.mParentNodeIndex, curStack.mNodeIdx);
 					}
 					else
@@ -1736,11 +1736,11 @@ public class QuadTree : IDisposable
 			stack.RemoveAt(stack.Count - 1);
 
 			// Validate parent
-			ref readonly Node node = ref mAllocator.Get(curStack.mNodeIndex);
+			ref readonly Node node = ref _allocator.Get(curStack.mNodeIndex);
 			JPH.Assert(Volatile.Read(in node.mParentNodeIndex) == curStack.mParentNodeIndex);
 
 			// Validate that when a parent is not-changed that all of its children are also
-			JPH.Assert(curStack.mParentNodeIndex == cInvalidNodeIndex || Volatile.Read(in mAllocator.Get(curStack.mParentNodeIndex).mIsChanged) != 0 || Volatile.Read(in node.mIsChanged) == 0);
+			JPH.Assert(curStack.mParentNodeIndex == cInvalidNodeIndex || Volatile.Read(in _allocator.Get(curStack.mParentNodeIndex).mIsChanged) != 0 || Volatile.Read(in node.mIsChanged) == 0);
 
 			// Loop children
 			for (uint32 i = 0; i < 4; ++i)
@@ -1759,7 +1759,7 @@ public class QuadTree : IDisposable
 						AABox childBounds = new();
 						node.GetChildBounds((int)i, out childBounds);
 						AABox realChildBounds = new();
-						mAllocator.Get(childIdx).GetNodeBounds(out realChildBounds);
+						_allocator.Get(childIdx).GetNodeBounds(out realChildBounds);
 						JPH.Assert(childBounds.Contains(realChildBounds) || !realChildBounds.IsValid());
 					}
 					else
@@ -1794,27 +1794,27 @@ public class QuadTree : IDisposable
 
 
 	/// <summary>Allocator that controls adding / freeing nodes</summary>
-	private FixedSizeFreeList<Node> mAllocator = null!;
+	private FixedSizeFreeList<Node> _allocator = null!;
 
 	/// <summary>This is a list of nodes that must be deleted after the trees are swapped and the old tree is no longer in use</summary>
-	private FixedSizeFreeList<Node>.Batch mFreeNodeBatch = new();
+	private FixedSizeFreeList<Node>.Batch _freeNodeBatch = new();
 
 	/// <summary>
 	/// Number of bodies currently in the tree
 	/// This is aligned to be in a different cache line from the `Allocator` pointer to prevent cross-thread syncs
 	/// when reading nodes.
 	/// </summary>
-	private uint32 mNumBodies = 0; // atomic<uint32>
+	private uint32 _numBodies = 0; // atomic<uint32>
 
 	/// <summary>
 	/// We alternate between two tree root nodes. When updating, we activate the new tree and we keep the old tree alive.
 	/// for queries that are in progress until the next time DiscardOldTree() is called.
 	/// </summary>
-	private readonly RootNode[] mRootNode = [new RootNode(), new RootNode()];
-	private uint32 mRootNodeIndex = 0; // atomic<uint32>
+	private readonly RootNode[] _rootNode = [new RootNode(), new RootNode()];
+	private uint32 _rootNodeIndex = 0; // atomic<uint32>
 
 	/// <summary>Flag to keep track of changes to the broadphase, if false, we don't need to UpdatePrepare/Finalize()</summary>
-	private bool mIsDirty = false; // atomic<bool>
+	private bool _isDirty = false; // atomic<bool>
 
 
 	/// <summary>Debug function to get the depth of the tree from node inNodeID</summary>
@@ -1826,7 +1826,7 @@ public class QuadTree : IDisposable
 
 		// Recurse to children
 		uint maxDepth = 0;
-		ref readonly Node node = ref mAllocator.Get(nodeID.GetNodeIndex());
+		ref readonly Node node = ref _allocator.Get(nodeID.GetNodeIndex());
 		foreach (NodeID childNodeId in node.mChildNodeID)
 		{
 			uint childDepth = GetMaxTreeDepth(childNodeId);
@@ -1893,7 +1893,7 @@ public class QuadTree : IDisposable
 					nodeStack = GrowStack(nodeStack, ref visitor);
 
 				// Process normal node
-				ref readonly Node node = ref mAllocator.Get(childNodeId.GetNodeIndex());
+				ref readonly Node node = ref _allocator.Get(childNodeId.GetNodeIndex());
 				// JPH_ASSERT(IsAligned(&node, JPH_CACHE_LINE_SIZE)); (no C# form: managed references have no address to align)
 
 				// Load bounds of 4 children

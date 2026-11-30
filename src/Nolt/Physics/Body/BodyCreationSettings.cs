@@ -41,7 +41,7 @@ public class BodyCreationSettings
 		mRotation = rotation;
 		mObjectLayer = objectLayer;
 		mMotionType = motionType;
-		mShape = shape;
+		_shape = shape;
 	}
 
 	public BodyCreationSettings(Shape? shape, RVec3Arg position, QuatArg rotation, EMotionType motionType, ObjectLayer objectLayer)
@@ -50,7 +50,7 @@ public class BodyCreationSettings
 		mRotation = rotation;
 		mObjectLayer = objectLayer;
 		mMotionType = motionType;
-		mShapePtr = shape;
+		_shapePtr = shape;
 	}
 
 	/// <summary>
@@ -87,8 +87,8 @@ public class BodyCreationSettings
 		mOverrideMassProperties = rhs.mOverrideMassProperties;
 		mInertiaMultiplier = rhs.mInertiaMultiplier;
 		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
-		mShape = rhs.mShape;
-		mShapePtr = rhs.mShapePtr;
+		_shape = rhs._shape;
+		_shapePtr = rhs._shapePtr;
 	}
 
 	/// <summary>
@@ -125,8 +125,8 @@ public class BodyCreationSettings
 		mOverrideMassProperties = rhs.mOverrideMassProperties;
 		mInertiaMultiplier = rhs.mInertiaMultiplier;
 		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
-		mShape = rhs.mShape;
-		mShapePtr = rhs.mShapePtr;
+		_shape = rhs._shape;
+		_shapePtr = rhs._shapePtr;
 	}
 
 	/// <summary>
@@ -163,8 +163,8 @@ public class BodyCreationSettings
 			&& lhs.mOverrideMassProperties == rhs.mOverrideMassProperties
 			&& lhs.mInertiaMultiplier == rhs.mInertiaMultiplier
 			&& lhs.mMassPropertiesOverride == rhs.mMassPropertiesOverride
-			&& lhs.mShape == rhs.mShape
-			&& lhs.mShapePtr == rhs.mShapePtr;
+			&& lhs._shape == rhs._shape
+			&& lhs._shapePtr == rhs._shapePtr;
 	}
 
 	/// <summary>
@@ -179,12 +179,12 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Access to the shape settings object. This contains serializable (non-runtime optimized) information about the Shape.
 	/// </summary>
-	public ShapeSettings? GetShapeSettings() => mShape;
+	public ShapeSettings? GetShapeSettings() => _shape;
 
 	public void SetShapeSettings(ShapeSettings? shape)
 	{
-		mShape = shape;
-		mShapePtr = null;
+		_shape = shape;
+		_shapePtr = null;
 	}
 
 	/// <summary>
@@ -193,17 +193,17 @@ public class BodyCreationSettings
 	public Result<Shape> ConvertShapeSettings()
 	{
 		// If we already have a shape, return it
-		if (mShapePtr != null)
+		if (_shapePtr != null)
 		{
-			mShape = null;
+			_shape = null;
 
 			Result<Shape> existingResult = new();
-			existingResult.Set(mShapePtr);
+			existingResult.Set(_shapePtr);
 			return existingResult;
 		}
 
 		// Check if we have shape settings
-		if (mShape == null)
+		if (_shape == null)
 		{
 			Result<Shape> errorResult = new();
 			errorResult.SetError("No shape present!");
@@ -211,10 +211,10 @@ public class BodyCreationSettings
 		}
 
 		// Create the shape
-		Result<Shape> result = mShape.Create();
+		Result<Shape> result = _shape.Create();
 		if (result.IsValid())
-			mShapePtr = result.Get();
-		mShape = null;
+			_shapePtr = result.Get();
+		_shape = null;
 		return result;
 	}
 
@@ -224,15 +224,15 @@ public class BodyCreationSettings
 	public Shape? GetShape()
 	{
 		// If we already have a shape, return it
-		if (mShapePtr != null)
-			return mShapePtr;
+		if (_shapePtr != null)
+			return _shapePtr;
 
 		// Check if we have shape settings
-		if (mShape == null)
+		if (_shape == null)
 			return null;
 
 		// Create the shape
-		Result<Shape> result = mShape.Create();
+		Result<Shape> result = _shape.Create();
 		if (result.IsValid())
 			return result.Get();
 
@@ -243,8 +243,8 @@ public class BodyCreationSettings
 
 	public void SetShape(Shape? shape)
 	{
-		mShapePtr = shape;
-		mShape = null;
+		_shapePtr = shape;
+		_shape = null;
 	}
 
 	/// <summary>
@@ -599,11 +599,11 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Collision volume for the body. Shape settings, can be serialized. Mutually exclusive with mShapePtr
 	/// </summary>
-	[Serialize(5)]
-	private ShapeSettings? mShape;
+	[Serialize(5, "mShape")]
+	private ShapeSettings? _shape;
 
 	/// <summary>
 	/// Actual shape, cannot be serialized. Mutually exclusive with mShape
 	/// </summary>
-	private Shape? mShapePtr;
+	private Shape? _shapePtr;
 }

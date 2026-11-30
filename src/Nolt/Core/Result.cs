@@ -23,16 +23,16 @@ public struct Result<Type> : IDisposable
 	/// </summary>
 	public Result(in Result<Type> rhs)
 	{
-		mState = rhs.mState;
+		_state = rhs._state;
 
-		switch (rhs.mState)
+		switch (rhs._state)
 		{
 		case EState.Valid:
-			mResult = rhs.mResult;
+			_result = rhs._result;
 			break;
 
 		case EState.Error:
-			mError = rhs.mError;
+			_error = rhs._error;
 			break;
 
 		case EState.Invalid:
@@ -45,16 +45,16 @@ public struct Result<Type> : IDisposable
 	/// </summary>
 	public Result(Result<Type> rhs)
 	{
-		mState = rhs.mState;
+		_state = rhs._state;
 
-		switch (rhs.mState)
+		switch (rhs._state)
 		{
 		case EState.Valid:
-			mResult = rhs.mResult;
+			_result = rhs._result;
 			break;
 
 		case EState.Error:
-			mError = rhs.mError;
+			_error = rhs._error;
 			break;
 
 		case EState.Invalid:
@@ -130,7 +130,7 @@ public struct Result<Type> : IDisposable
 	/// </summary>
 	public void Clear()
 	{
-		switch (mState)
+		switch (_state)
 		{
 		case EState.Valid:
 			// mResult.~Type(): the stored value is managed and has no destructor to call
@@ -144,18 +144,18 @@ public struct Result<Type> : IDisposable
 			break;
 		}
 
-		mState = EState.Invalid;
+		_state = EState.Invalid;
 	}
 
 	/// <summary>
 	/// Checks if the result is still uninitialized
 	/// </summary>
-	public readonly bool IsEmpty() => mState == EState.Invalid;
+	public readonly bool IsEmpty() => _state == EState.Invalid;
 
 	/// <summary>
 	/// Checks if the result is valid
 	/// </summary>
-	public readonly bool IsValid() => mState == EState.Valid;
+	public readonly bool IsValid() => _state == EState.Valid;
 
 	/// <summary>
 	/// Get the result value
@@ -163,7 +163,7 @@ public struct Result<Type> : IDisposable
 	public readonly Type Get()
 	{
 		JPH.Assert(IsValid());
-		return mResult;
+		return _result;
 	}
 
 	/// <summary>
@@ -172,8 +172,8 @@ public struct Result<Type> : IDisposable
 	public void Set(in Type result)
 	{
 		Clear();
-		mResult = result;
-		mState = EState.Valid;
+		_result = result;
+		_state = EState.Valid;
 	}
 
 	/// <summary>
@@ -182,14 +182,14 @@ public struct Result<Type> : IDisposable
 	public void Set(Type result)
 	{
 		Clear();
-		mResult = result;
-		mState = EState.Valid;
+		_result = result;
+		_state = EState.Valid;
 	}
 
 	/// <summary>
 	/// Check if we had an error
 	/// </summary>
-	public readonly bool HasError() => mState == EState.Error;
+	public readonly bool HasError() => _state == EState.Error;
 
 	/// <summary>
 	/// Get the error value
@@ -197,7 +197,7 @@ public struct Result<Type> : IDisposable
 	public readonly string GetError()
 	{
 		JPH.Assert(HasError());
-		return mError;
+		return _error;
 	}
 
 	/// <summary>
@@ -206,8 +206,8 @@ public struct Result<Type> : IDisposable
 	public void SetError(string error)
 	{
 		Clear();
-		mError = error;
-		mState = EState.Error;
+		_error = error;
+		_state = EState.Error;
 	}
 
 	// string_view and String&& both map to string, which duplicates SetError(string) above; kept as comments
@@ -228,12 +228,12 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// The actual result object
 	/// </summary>
-	private Type mResult;
+	private Type _result;
 
 	/// <summary>
 	/// The error description if the result failed
 	/// </summary>
-	private string mError;
+	private string _error;
 
 	/// <summary>
 	/// State of the result
@@ -245,5 +245,5 @@ public struct Result<Type> : IDisposable
 		Error
 	}
 
-	private EState mState = EState.Invalid;
+	private EState _state = EState.Invalid;
 }

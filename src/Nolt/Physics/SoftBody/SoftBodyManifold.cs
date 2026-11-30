@@ -12,7 +12,7 @@ public readonly struct SoftBodyManifold
 	/// <summary>
 	/// Get the vertices of the soft body for iterating
 	/// </summary>
-	public readonly List<SoftBodyVertex> GetVertices() => mVertices;
+	public readonly List<SoftBodyVertex> GetVertices() => _vertices;
 
 	/// <summary>
 	/// Check if a vertex has collided with something in this update
@@ -46,20 +46,20 @@ public readonly struct SoftBodyManifold
 			return new BodyID((uint32)vertex.mCollidingShapeIndex ^ BodyID.cBroadPhaseBit);
 
 		// Otherwise we can get it from mCollidingShapes
-		return mCollidingShapes[vertex.mCollidingShapeIndex].mBodyID;
+		return _collidingShapes[vertex.mCollidingShapeIndex].mBodyID;
 	}
 
 	/// <summary>
 	/// Get the number of sensors that are in contact with the soft body
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly uint GetNumSensorContacts() => (uint)mCollidingSensors.Count;
+	public readonly uint GetNumSensorContacts() => (uint)_collidingSensors.Count;
 
 	/// <summary>
 	/// Get the i-th sensor that is in contact with the soft body
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly BodyID GetSensorContactBodyID(uint index) => mCollidingSensors[(int)index].mBodyID;
+	public readonly BodyID GetSensorContactBodyID(uint index) => _collidingSensors[(int)index].mBodyID;
 
 	/// <summary>
 	/// Allow SoftBodyMotionProperties to construct us
@@ -70,15 +70,15 @@ public readonly struct SoftBodyManifold
 	/// </summary>
 	internal SoftBodyManifold(SoftBodyMotionProperties motionProperties)
 	{
-		mVertices = motionProperties.mVertices;
-		mCollidingShapes = motionProperties.mCollidingShapes;
-		mCollidingSensors = motionProperties.mCollidingSensors;
+		_vertices = motionProperties._vertices;
+		_collidingShapes = motionProperties._collidingShapes;
+		_collidingSensors = motionProperties._collidingSensors;
 	}
 
 	// using CollidingShape = SoftBodyMotionProperties::CollidingShape;
 	// using CollidingSensor = SoftBodyMotionProperties::CollidingSensor;
 
-	internal readonly List<SoftBodyVertex> mVertices;
-	internal readonly List<SoftBodyMotionProperties.CollidingShape> mCollidingShapes;
-	internal readonly List<SoftBodyMotionProperties.CollidingSensor> mCollidingSensors;
+	internal readonly List<SoftBodyVertex> _vertices;
+	internal readonly List<SoftBodyMotionProperties.CollidingShape> _collidingShapes;
+	internal readonly List<SoftBodyMotionProperties.CollidingSensor> _collidingSensors;
 }

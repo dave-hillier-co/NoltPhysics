@@ -27,7 +27,7 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Destructor
 	/// </summary>
-	public void Dispose() => mMutexStorage = null;
+	public void Dispose() => _mutexStorage = null;
 
 	/// <summary>
 	/// Initialization
@@ -35,46 +35,46 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// </summary>
 	public void Init(uint numMutexes)
 	{
-		JPH.Assert(mMutexStorage == null);
+		JPH.Assert(_mutexStorage == null);
 		JPH.Assert(numMutexes > 0 && IsPowerOf2(numMutexes));
 
-		mMutexStorage = new MutexStorage[numMutexes];
+		_mutexStorage = new MutexStorage[numMutexes];
 		for (uint i = 0; i < numMutexes; ++i)
-			mMutexStorage[i].mMutex = new MutexType();
-		mNumMutexes = numMutexes;
+			_mutexStorage[i].mMutex = new MutexType();
+		_numMutexes = numMutexes;
 	}
 
 	/// <summary>
 	/// Get the number of mutexes that were allocated
 	/// </summary>
-	public uint GetNumMutexes() => mNumMutexes;
+	public uint GetNumMutexes() => _numMutexes;
 
 	/// <summary>
 	/// Convert an object index to a mutex index
 	/// </summary>
 	public uint32 GetMutexIndex(uint32 objectIndex) =>
 		// Hash<uint32> hasher;
-		(uint32)(Hash(objectIndex) & (mNumMutexes - 1));
+		(uint32)(Hash(objectIndex) & (_numMutexes - 1));
 
 	/// <summary>
 	/// Get the mutex belonging to a certain object by index
 	/// </summary>
-	public ref MutexType GetMutexByObjectIndex(uint32 objectIndex) => ref mMutexStorage[GetMutexIndex(objectIndex)].mMutex;
+	public ref MutexType GetMutexByObjectIndex(uint32 objectIndex) => ref _mutexStorage[GetMutexIndex(objectIndex)].mMutex;
 
 	/// <summary>
 	/// Get a mutex by index in the array
 	/// </summary>
-	public ref MutexType GetMutexByIndex(uint32 mutexIndex) => ref mMutexStorage[mutexIndex].mMutex;
+	public ref MutexType GetMutexByIndex(uint32 mutexIndex) => ref _mutexStorage[mutexIndex].mMutex;
 
 	/// <summary>
 	/// Lock all mutexes
 	/// </summary>
 	public void LockAll()
 	{
-		uint end = mNumMutexes;
+		uint end = _numMutexes;
 		for (uint m = 0; m < end; ++m)
 			{
-				object mutex = mMutexStorage![m].mMutex!;
+				object mutex = _mutexStorage![m].mMutex!;
 				if (mutex is SharedMutex sharedMutex)
 					sharedMutex.EnterWriteLock();
 				else
@@ -87,10 +87,10 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// </summary>
 	public void UnlockAll()
 	{
-		uint end = mNumMutexes;
+		uint end = _numMutexes;
 		for (uint m = 0; m < end; ++m)
 			{
-				object mutex = mMutexStorage![m].mMutex!;
+				object mutex = _mutexStorage![m].mMutex!;
 				if (mutex is SharedMutex sharedMutex)
 					sharedMutex.ExitWriteLock();
 				else
@@ -106,6 +106,6 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 		public MutexType mMutex;
 	}
 
-	private MutexStorage[]? mMutexStorage = null;
-	private uint mNumMutexes = 0;
+	private MutexStorage[]? _mutexStorage = null;
+	private uint _numMutexes = 0;
 }

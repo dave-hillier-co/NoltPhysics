@@ -54,36 +54,36 @@ public struct SubShapeID
 	{
 		uint32 maskBits = (uint32)(((uint64)1 << (int)bits) - 1);
 		uint32 fillBits = (uint32)((uint64)cEmpty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
-		uint32 v = mValue & maskBits;
-		remainder = new SubShapeID((uint32)((uint64)mValue >> (int)bits) | fillBits);
+		uint32 v = _value & maskBits;
+		remainder = new SubShapeID((uint32)((uint64)_value >> (int)bits) | fillBits);
 		return v;
 	}
 
 	/// <summary>
 	/// Get the value of the path to the sub shape ID
 	/// </summary>
-	public readonly uint32 GetValue() => mValue;
+	public readonly uint32 GetValue() => _value;
 
 	/// <summary>
 	/// Set the value of the sub shape ID (use with care!)
 	/// </summary>
-	public void SetValue(uint32 value) => mValue = value;
+	public void SetValue(uint32 value) => _value = value;
 
 	/// <summary>
 	/// Check if there is any bits of subshape ID left.
 	/// Note that this is not a 100% guarantee as the subshape ID could consist of all 1 bits. Use for asserts only.
 	/// </summary>
-	public readonly bool IsEmpty() => mValue == cEmpty;
+	public readonly bool IsEmpty() => _value == cEmpty;
 
 	/// <summary>
 	/// Check equal
 	/// </summary>
-	public static bool operator ==(in SubShapeID lhs, in SubShapeID rhs) => lhs.mValue == rhs.mValue;
+	public static bool operator ==(in SubShapeID lhs, in SubShapeID rhs) => lhs._value == rhs._value;
 
 	/// <summary>
 	/// Check not-equal
 	/// </summary>
-	public static bool operator !=(in SubShapeID lhs, in SubShapeID rhs) => lhs.mValue != rhs.mValue;
+	public static bool operator !=(in SubShapeID lhs, in SubShapeID rhs) => lhs._value != rhs._value;
 
 	public override readonly bool Equals(object obj) => obj is SubShapeID other && this == other;
 
@@ -99,7 +99,7 @@ public struct SubShapeID
 	/// </summary>
 	internal SubShapeID(in uint32 value)
 	{
-		mValue = value;
+		_value = value;
 	}
 
 	/// <summary>
@@ -111,13 +111,13 @@ public struct SubShapeID
 	internal void PushID(uint32 value, uint firstBit, uint bits)
 	{
 		// First clear the bits
-		mValue &= ~((uint32)(((uint64)1 << (int)bits) - 1) << (int)firstBit);
+		_value &= ~((uint32)(((uint64)1 << (int)bits) - 1) << (int)firstBit);
 
 		// Then set them to the new value
-		mValue |= value << (int)firstBit;
+		_value |= value << (int)firstBit;
 	}
 
-	internal uint32 mValue = cEmpty;
+	internal uint32 _value = cEmpty;
 }
 
 /// <summary>
@@ -139,20 +139,20 @@ public struct SubShapeIDCreator
 	{
 		JPH.Assert(value < ((uint64)1 << (int)bits));
 		SubShapeIDCreator copy = this;
-		copy.mID.PushID(value, mCurrentBit, bits);
-		copy.mCurrentBit += bits;
-		JPH.Assert(copy.mCurrentBit <= SubShapeID.MaxBits);
+		copy._id.PushID(value, _currentBit, bits);
+		copy._currentBit += bits;
+		JPH.Assert(copy._currentBit <= SubShapeID.MaxBits);
 		return copy;
 	}
 
 	// Get the resulting sub shape ID
-	public readonly SubShapeID GetID() => mID;
+	public readonly SubShapeID GetID() => _id;
 
 	/// <summary>
 	/// Get the number of bits that have been written to the sub shape ID so far
 	/// </summary>
-	public readonly uint GetNumBitsWritten() => mCurrentBit;
+	public readonly uint GetNumBitsWritten() => _currentBit;
 
-	private SubShapeID mID = new();
-	private uint mCurrentBit = 0;
+	private SubShapeID _id = new();
+	private uint _currentBit = 0;
 }

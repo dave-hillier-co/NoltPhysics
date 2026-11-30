@@ -15,7 +15,7 @@ public class ObjectVsBroadPhaseLayerFilterMask : ObjectVsBroadPhaseLayerFilter
 	/// </summary>
 	public ObjectVsBroadPhaseLayerFilterMask(BroadPhaseLayerInterfaceMask broadPhaseLayerInterface)
 	{
-		mBroadPhaseLayerInterface = broadPhaseLayerInterface;
+		_broadPhaseLayerInterface = broadPhaseLayerInterface;
 	}
 
 	/// <summary>
@@ -23,7 +23,7 @@ public class ObjectVsBroadPhaseLayerFilterMask : ObjectVsBroadPhaseLayerFilter
 	/// </summary>
 	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2) =>
 		// Just defer to BroadPhaseLayerInterface
-		mBroadPhaseLayerInterface.ShouldCollide(layer1, layer2);
+		_broadPhaseLayerInterface.ShouldCollide(layer1, layer2);
 
-	private readonly BroadPhaseLayerInterfaceMask mBroadPhaseLayerInterface;
+	private readonly BroadPhaseLayerInterfaceMask _broadPhaseLayerInterface;
 }

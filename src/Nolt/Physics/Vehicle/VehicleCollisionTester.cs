@@ -93,7 +93,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	/// </summary>
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { mUp = up; mCosMaxSlopeAngle = Cos(maxSlopeAngle); }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastRayCollector
@@ -173,7 +173,7 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 
 		RayCastSettings settings = new();
 
-		Collide_MyCollector collector = new(physicsSystem, ray, mUp, mCosMaxSlopeAngle);
+		Collide_MyCollector collector = new(physicsSystem, ray, _up, _cosMaxSlopeAngle);
 		physicsSystem.GetNarrowPhaseQueryNoLock().CastRay(ray, settings, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 		if (collector.mBody == null)
 			return false;
@@ -207,8 +207,8 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		}
 	}
 
-	private Vec3 mUp;
-	private readonly float mCosMaxSlopeAngle;
+	private Vec3 _up;
+	private readonly float _cosMaxSlopeAngle;
 }
 
 /// <summary>
@@ -225,7 +225,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 	/// </summary>
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { mRadius = radius; mUp = up; mCosMaxSlopeAngle = Cos(maxSlopeAngle); }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { _radius = radius; _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastShapeCollector
@@ -300,18 +300,18 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		IgnoreSingleBodyFilter defaultBodyFilter = new(vehicleBodyID);
 		BodyFilter bodyFilter = mBodyFilter ?? defaultBodyFilter;
 
-		SphereShape sphere = new(mRadius);
+		SphereShape sphere = new(_radius);
 
 		WheelSettings wheelSettings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
 		float wheelRadius = wheelSettings.mRadius;
-		float shapeCastLength = wheelSettings.mSuspensionMaxLength + wheelRadius - mRadius;
+		float shapeCastLength = wheelSettings.mSuspensionMaxLength + wheelRadius - _radius;
 		RShapeCast shapeCast = new(sphere, Vec3.sOne(), RMat44.sTranslation(origin), direction * shapeCastLength);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = true;
 
-		Collide_MyCollector collector = new(physicsSystem, shapeCast, mUp, mCosMaxSlopeAngle);
+		Collide_MyCollector collector = new(physicsSystem, shapeCast, _up, _cosMaxSlopeAngle);
 		physicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shapeCast, settings, shapeCast.mCenterOfMassStart.GetTranslation(), collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 		if (collector.mBody == null)
 			return false;
@@ -320,7 +320,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		subShapeID = collector.mSubShapeID2;
 		contactPosition = collector.mContactPosition;
 		contactNormal = collector.mContactNormal;
-		suspensionLength = (0.0f < (shapeCastLength * collector.mFraction + mRadius - wheelRadius) ? (shapeCastLength * collector.mFraction + mRadius - wheelRadius) : 0.0f);
+		suspensionLength = (0.0f < (shapeCastLength * collector.mFraction + _radius - wheelRadius) ? (shapeCastLength * collector.mFraction + _radius - wheelRadius) : 0.0f);
 
 		return true;
 	}
@@ -335,11 +335,11 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 			// Reproject the contact position using the suspension cast sphere and the plane formed by the contact position and normal
 			// This solves x = inOrigin + fraction * inDirection and (x - ioContactPosition) . ioContactNormal = mRadius for fraction
 			float ocDotN = ((Vec3)(contactPosition - origin)).Dot(contactNormal);
-			float fraction = (mRadius + ocDotN) / dDotN;
-			contactPosition = origin + fraction * direction - mRadius * contactNormal;
+			float fraction = (_radius + ocDotN) / dDotN;
+			contactPosition = origin + fraction * direction - _radius * contactNormal;
 
 			// Calculate the new suspension length in the same way as the cast sphere normally does
-			suspensionLength = Clamp(fraction + mRadius - wheelSettings.mRadius, 0.0f, wheelSettings.mSuspensionMaxLength);
+			suspensionLength = Clamp(fraction + _radius - wheelSettings.mRadius, 0.0f, wheelSettings.mSuspensionMaxLength);
 		}
 		else
 		{
@@ -348,9 +348,9 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		}
 	}
 
-	private readonly float mRadius;
-	private Vec3 mUp;
-	private readonly float mCosMaxSlopeAngle;
+	private readonly float _radius;
+	private Vec3 _up;
+	private readonly float _cosMaxSlopeAngle;
 }
 
 /// <summary>
@@ -363,7 +363,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 	/// @param inObjectLayer The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
 	/// @param inConvexRadiusFraction Fraction of half the wheel width (or wheel radius if it is smaller) that is used as the convex radius
 	/// </summary>
-	public VehicleCollisionTesterCastCylinder(ObjectLayer objectLayer, float convexRadiusFraction = 0.1f) : base(objectLayer) { mConvexRadiusFraction = convexRadiusFraction; JPH.Assert(mConvexRadiusFraction >= 0.0f && mConvexRadiusFraction <= 1.0f); }
+	public VehicleCollisionTesterCastCylinder(ObjectLayer objectLayer, float convexRadiusFraction = 0.1f) : base(objectLayer) { _convexRadiusFraction = convexRadiusFraction; JPH.Assert(_convexRadiusFraction >= 0.0f && _convexRadiusFraction <= 1.0f); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastShapeCollector
@@ -438,7 +438,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 
 		// Construct a cylinder with the dimensions of the wheel
 		float wheelHalfWidth = 0.5f * wheelSettings.mWidth;
-		CylinderShape cylinder = new(wheelHalfWidth, wheelSettings.mRadius, (wheelSettings.mRadius < wheelHalfWidth ? wheelSettings.mRadius : wheelHalfWidth) * mConvexRadiusFraction);
+		CylinderShape cylinder = new(wheelHalfWidth, wheelSettings.mRadius, (wheelSettings.mRadius < wheelHalfWidth ? wheelSettings.mRadius : wheelHalfWidth) * _convexRadiusFraction);
 
 		RShapeCast shapeCast = new(cylinder, Vec3.sOne(), shapeCastStart, direction * maxSuspensionLength);
 
@@ -505,5 +505,5 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		}
 	}
 
-	private readonly float mConvexRadiusFraction;
+	private readonly float _convexRadiusFraction;
 }

@@ -34,7 +34,7 @@ public struct Matrix_2_2 : IMatrix
 	[InlineArray(2)]
 	public struct ColArray
 	{
-		private Vector_2 mElement0;
+		private Vector_2 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)
@@ -330,7 +330,7 @@ public struct Matrix_3_3 : IMatrix
 	[InlineArray(3)]
 	public struct ColArray
 	{
-		private Vector_3 mElement0;
+		private Vector_3 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)
@@ -652,7 +652,7 @@ public struct Matrix_3_4 : IMatrix
 	[InlineArray(4)]
 	public struct ColArray
 	{
-		private Vector_3 mElement0;
+		private Vector_3 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)
@@ -929,7 +929,7 @@ public struct Matrix_3_5 : IMatrix
 	[InlineArray(5)]
 	public struct ColArray
 	{
-		private Vector_3 mElement0;
+		private Vector_3 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)
@@ -1206,7 +1206,7 @@ public struct Matrix_4_4 : IMatrix
 	[InlineArray(4)]
 	public struct ColArray
 	{
-		private Vector_4 mElement0;
+		private Vector_4 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)
@@ -1492,7 +1492,7 @@ public struct Matrix_5_4 : IMatrix
 	[InlineArray(4)]
 	public struct ColArray
 	{
-		private Vector_5 mElement0;
+		private Vector_5 _element0;
 	}
 
 	// Constructor: default, and the copy constructor (a struct copy)

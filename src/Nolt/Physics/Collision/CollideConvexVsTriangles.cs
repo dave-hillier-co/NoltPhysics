@@ -28,26 +28,26 @@ public struct CollideConvexVsTriangles
 	/// </summary>
 	public CollideConvexVsTriangles(ConvexShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
-		mCollideShapeSettings = collideShapeSettings;
-		mCollector = collector;
-		mShape1 = shape1;
-		mScale1 = scale1;
-		mScale2 = scale2;
-		mTransform1 = centerOfMassTransform1;
-		mSubShapeID1 = subShapeID1;
+		_collideShapeSettings = collideShapeSettings;
+		_collector = collector;
+		_shape1 = shape1;
+		_scale1 = scale1;
+		_scale2 = scale2;
+		_transform1 = centerOfMassTransform1;
+		_subShapeID1 = subShapeID1;
 
 		// Get transforms
 		Mat44 inverseTransform2 = centerOfMassTransform2.InversedRotationTranslation();
 		Mat44 transform1To2 = inverseTransform2 * centerOfMassTransform1;
-		mTransform2To1 = transform1To2.InversedRotationTranslation();
+		_transform2To1 = transform1To2.InversedRotationTranslation();
 
 		// Calculate bounds
-		mBoundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
-		mBoundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
-		mBoundsOf1InSpaceOf2 = mBoundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
+		_boundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
+		_boundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
+		_boundsOf1InSpaceOf2 = _boundsOf1.Transformed(transform1To2);	// Convert bounding box of 1 into space of 2
 
 		// Determine if shape 2 is inside out or not
-		mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
+		_scaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 	}
 
 	/// <summary>
@@ -62,16 +62,16 @@ public struct CollideConvexVsTriangles
 	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and transform it to the space of 1
-		Vec3 v0 = mTransform2To1 * (mScale2 * inV0);
-		Vec3 v1 = mTransform2To1 * (mScale2 * inV1);
-		Vec3 v2 = mTransform2To1 * (mScale2 * inV2);
+		Vec3 v0 = _transform2To1 * (_scale2 * inV0);
+		Vec3 v1 = _transform2To1 * (_scale2 * inV1);
+		Vec3 v2 = _transform2To1 * (_scale2 * inV2);
 
 		// Calculate triangle normal
-		Vec3 triangleNormal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
+		Vec3 triangleNormal = _scaleSign2 * (v1 - v0).Cross(v2 - v0);
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Get bounding box for triangle
@@ -79,7 +79,7 @@ public struct CollideConvexVsTriangles
 		triangleBbox.Encapsulate(v2);
 
 		// Get intersection between triangle and shape box, if there is none, we're done
-		if (!triangleBbox.Overlaps(mBoundsOf1))
+		if (!triangleBbox.Overlaps(_boundsOf1))
 			return;
 
 		// Create triangle support function
@@ -96,11 +96,11 @@ public struct CollideConvexVsTriangles
 		EPAPenetrationDepth.EStatus status;
 
 		// Get the support function
-		mShape1ExCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref mBufferExCvxRadius, mScale1);
+		_shape1ExCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref _bufferExCvxRadius, _scale1);
 
 		// Perform GJK step
-		float maxSeparationDistance = mCollideShapeSettings.mMaxSeparationDistance;
-		status = penDepth.GetPenetrationDepthStepGJK(mShape1ExCvxRadius, mShape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, mCollideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
+		float maxSeparationDistance = _collideShapeSettings.mMaxSeparationDistance;
+		status = penDepth.GetPenetrationDepthStepGJK(_shape1ExCvxRadius, _shape1ExCvxRadius.GetConvexRadius() + maxSeparationDistance, ref triangle, 0.0f, _collideShapeSettings.mCollisionTolerance, ref penetrationAxis, out point1, out point2);
 
 		// Check result of collision detection
 		if (status == EPAPenetrationDepth.EStatus.NotColliding)
@@ -116,19 +116,19 @@ public struct CollideConvexVsTriangles
 			maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
 			// Get the support function
-			mShape1IncCvxRadius ??= mShape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref mBufferIncCvxRadius, mScale1);
+			_shape1IncCvxRadius ??= _shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref _bufferIncCvxRadius, _scale1);
 
 			// Add convex radius
-			AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(mShape1IncCvxRadius, maxSeparationDistance);
+			AddConvexRadius<ConvexShape.Support> shape1AddMaxSeparationDistance = new(_shape1IncCvxRadius, maxSeparationDistance);
 
 			// Perform EPA step
-			if (!penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref triangle, mCollideShapeSettings.mPenetrationTolerance, out penetrationAxis, out point1, out point2))
+			if (!penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref triangle, _collideShapeSettings.mPenetrationTolerance, out penetrationAxis, out point1, out point2))
 				return;
 		}
 
 		// Check if the penetration is bigger than the early out fraction
 		float penetrationDepth = (point2 - point1).Length() - maxSeparationDistance;
-		if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+		if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 			return;
 
 		// Correct point1 for the added separation distance
@@ -137,12 +137,12 @@ public struct CollideConvexVsTriangles
 			point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 		// Check if we have enabled active edge detection
-		if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 			&& activeEdges != 0b111
 			&& !triangleDegenerate) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = mTransform1.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _transform1.Multiply3x3Transposed(_collideShapeSettings.mActiveEdgeMovementDirection);
 
 			// Update the penetration axis to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
@@ -150,107 +150,107 @@ public struct CollideConvexVsTriangles
 		}
 
 		// Convert to world space
-		point1 = mTransform1 * point1;
-		point2 = mTransform1 * point2;
-		Vec3 penetrationAxisWorld = mTransform1.Multiply3x3(penetrationAxis);
+		point1 = _transform1 * point1;
+		point2 = _transform1 * point2;
+		Vec3 penetrationAxisWorld = _transform1.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of shape 1
-			mShape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, mScale1, mTransform1, ref result.mShape1Face);
+			_shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, _scale1, _transform1, ref result.mShape1Face);
 
 			// Get face of the triangle
 			result.mShape2Face.resize(3);
-			result.mShape2Face[0] = mTransform1 * v0;
-			result.mShape2Face[1] = mTransform1 * v1;
-			result.mShape2Face[2] = mTransform1 * v2;
+			result.mShape2Face[0] = _transform1 * v0;
+			result.mShape2Face[1] = _transform1 * v1;
+			result.mShape2Face[2] = _transform1 * v2;
 
 			// When inside out, we need to swap the triangle winding
-			if (mScaleSign2 < 0.0f)
+			if (_scaleSign2 < 0.0f)
 				(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
 		}
 
 		// Notify the collector
-		mCollector.AddHit(result);
+		_collector.AddHit(result);
 	}
 
-	internal CollideShapeSettings mCollideShapeSettings;
+	internal CollideShapeSettings _collideShapeSettings;
 
-	internal CollideShapeCollector mCollector;
+	internal CollideShapeCollector _collector;
 
 	/// <summary>
 	/// The shape that we're colliding with
 	/// </summary>
-	internal ConvexShape mShape1;
+	internal ConvexShape _shape1;
 
 	/// <summary>
 	/// The scale of the shape (in shape local space) of the shape we're colliding with
 	/// </summary>
-	internal Vec3 mScale1;
+	internal Vec3 _scale1;
 
 	/// <summary>
 	/// The scale of the shape (in shape local space) of the shape we're colliding against
 	/// </summary>
-	internal Vec3 mScale2;
+	internal Vec3 _scale2;
 
 	/// <summary>
 	/// Transform of the shape we're colliding with
 	/// </summary>
-	internal Mat44 mTransform1;
+	internal Mat44 _transform1;
 
 	/// <summary>
 	/// Transform that takes a point in space of the colliding shape to the shape we're colliding with
 	/// </summary>
-	internal Mat44 mTransform2To1;
+	internal Mat44 _transform2To1;
 
 	/// <summary>
 	/// Bounds of the colliding shape in local space
 	/// </summary>
-	internal AABox mBoundsOf1 = new();
+	internal AABox _boundsOf1 = new();
 
 	/// <summary>
 	/// Bounds of the colliding shape in space of shape we're colliding with
 	/// </summary>
-	internal AABox mBoundsOf1InSpaceOf2 = new();
+	internal AABox _boundsOf1InSpaceOf2 = new();
 
 	/// <summary>
 	/// Sub shape ID of colliding shape
 	/// </summary>
-	internal SubShapeID mSubShapeID1;
+	internal SubShapeID _subShapeID1;
 
 	/// <summary>
 	/// Sign of the scale of object 2, -1 if object is inside out, 1 if not
 	/// </summary>
-	internal float mScaleSign2;
+	internal float _scaleSign2;
 
 	/// <summary>
 	/// Buffer that holds the support function data excluding convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer mBufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+	internal ConvexShape.SupportBuffer _bufferExCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>
 	/// Buffer that holds the support function data including convex radius
 	/// </summary>
-	internal ConvexShape.SupportBuffer mBufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
+	internal ConvexShape.SupportBuffer _bufferIncCvxRadius = ConvexShape.SupportBuffer.sFromThreadPool(); // Port: storage from this thread's pool, released in Dispose
 
 	/// <summary>Port: the end of this object's scope in the source, where its SupportBuffer members go out of scope. Returns their storage to the thread's pool; the Support objects must not be used after this.</summary>
 	public void Dispose()
 	{
-		mBufferIncCvxRadius.Release();
-		mBufferExCvxRadius.Release();
+		_bufferIncCvxRadius.Release();
+		_bufferExCvxRadius.Release();
 	}
 
 	/// <summary>
 	/// Actual support function object excluding convex radius
 	/// </summary>
-	internal ConvexShape.Support? mShape1ExCvxRadius = null;
+	internal ConvexShape.Support? _shape1ExCvxRadius = null;
 
 	/// <summary>
 	/// Actual support function object including convex radius
 	/// </summary>
-	internal ConvexShape.Support? mShape1IncCvxRadius = null;
+	internal ConvexShape.Support? _shape1IncCvxRadius = null;
 }

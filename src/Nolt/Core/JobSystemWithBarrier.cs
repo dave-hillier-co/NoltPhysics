@@ -34,8 +34,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	public virtual void Dispose()
 	{
 #if JPH_ENABLE_ASSERTS
-		for (int bIndex = 0; bIndex < mMaxBarriers; ++bIndex)
-			JPH.Assert(!Volatile.Read(ref mBarriers[bIndex].mInUse));
+		for (int bIndex = 0; bIndex < _maxBarriers; ++bIndex)
+			JPH.Assert(!Volatile.Read(ref _barriers[bIndex].mInUse));
 #endif // JPH_ENABLE_ASSERTS
 
 		// delete [] mBarriers: the barrier array is reclaimed by the garbage collector
@@ -47,24 +47,24 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	/// </summary>
 	public void Init(uint maxBarriers)
 	{
-		JPH.Assert(mBarriers == null); // Already initialized?
+		JPH.Assert(_barriers == null); // Already initialized?
 
 		// Init freelist of barriers
-		mMaxBarriers = maxBarriers;
-		mBarriers = new BarrierImpl[maxBarriers];
+		_maxBarriers = maxBarriers;
+		_barriers = new BarrierImpl[maxBarriers];
 		for (uint bIndex = 0; bIndex < maxBarriers; ++bIndex)
-			mBarriers[bIndex] = new BarrierImpl();
+			_barriers[bIndex] = new BarrierImpl();
 	}
 
 	// See JobSystem
 	public override Barrier CreateBarrier()
 	{
 		// Find the first unused barrier
-		for (uint32 index = 0; index < mMaxBarriers; ++index)
+		for (uint32 index = 0; index < _maxBarriers; ++index)
 		{
 			bool expected = false;
-			if (PortAtomic.CompareExchange(ref mBarriers[index].mInUse, ref expected, true))
-				return mBarriers[index];
+			if (PortAtomic.CompareExchange(ref _barriers[index].mInUse, ref expected, true))
+				return _barriers[index];
 		}
 
 		return null;
@@ -287,22 +287,22 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		// Port: alignas(JPH_CACHE_LINE_SIZE) on both indices, expressed as a padded block (see Port/CacheLine.cs)
 		private struct JobIndex_Block
 		{
-			private CacheLineBytes mPadding0;
+			private CacheLineBytes _padding0;
 			/// <summary>
 			/// First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
 			/// </summary>
 			public uint mJobReadIndex;
-			private CacheLineBytes mPadding1;
+			private CacheLineBytes _padding1;
 			/// <summary>
 			/// First job that can be written (modulo cMaxJobs)
 			/// </summary>
 			public uint mJobWriteIndex;
-			private CacheLineBytes mPadding2;
+			private CacheLineBytes _padding2;
 		}
 
-		private JobIndex_Block mJobIndices;
-		protected ref uint mJobReadIndex => ref mJobIndices.mJobReadIndex;
-		protected ref uint mJobWriteIndex => ref mJobIndices.mJobWriteIndex;
+		private JobIndex_Block _jobIndices;
+		protected ref uint mJobReadIndex => ref _jobIndices.mJobReadIndex;
+		protected ref uint mJobWriteIndex => ref _jobIndices.mJobWriteIndex;
 
 		/// <summary>
 		/// Number of times the semaphore has been released, the barrier should acquire the semaphore this many times (written at the same time as mJobWriteIndex so ok to put in same cache line)
@@ -318,10 +318,10 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	/// <summary>
 	/// Array of barriers (we keep them constructed all the time since constructing a semaphore/mutex is not cheap)
 	/// </summary>
-	private uint mMaxBarriers = 0;
+	private uint _maxBarriers = 0;
 
 	/// <summary>
 	/// List of the actual barriers
 	/// </summary>
-	private BarrierImpl[] mBarriers = null;
+	private BarrierImpl[] _barriers = null;
 }

@@ -42,12 +42,12 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Override the swing type
 	/// </summary>
-	public void SetSwingType(ESwingType swingType) => mSwingType = swingType;
+	public void SetSwingType(ESwingType swingType) => _swingType = swingType;
 
 	/// <summary>
 	/// Get the swing type for this part
 	/// </summary>
-	public readonly ESwingType GetSwingType() => mSwingType;
+	public readonly ESwingType GetSwingType() => _swingType;
 
 	/// <summary>
 	/// Set limits for this constraint (see description above for parameters)
@@ -73,85 +73,85 @@ public struct SwingTwistConstraintPart
 		halfSwing.SinCos(out swingS, out swingC);
 
 		// Store half angles for pyramid limit
-		mSwingYHalfMinAngle = halfSwing.GetX();
-		mSwingYHalfMaxAngle = halfSwing.GetY();
-		mSwingZHalfMinAngle = halfSwing.GetZ();
-		mSwingZHalfMaxAngle = halfSwing.GetW();
+		_swingYHalfMinAngle = halfSwing.GetX();
+		_swingYHalfMaxAngle = halfSwing.GetY();
+		_swingZHalfMinAngle = halfSwing.GetZ();
+		_swingZHalfMaxAngle = halfSwing.GetW();
 
 		// Store axis flags which are used at runtime to quickly decided which constraints to apply
-		mRotationFlags = 0;
+		_rotationFlags = 0;
 		if (twistMinAngle > -lockedAngle && twistMaxAngle < lockedAngle)
 		{
-			mRotationFlags |= TwistXLocked;
-			mSinTwistHalfMinAngle = 0.0f;
-			mSinTwistHalfMaxAngle = 0.0f;
-			mCosTwistHalfMinAngle = 1.0f;
-			mCosTwistHalfMaxAngle = 1.0f;
+			_rotationFlags |= TwistXLocked;
+			_sinTwistHalfMinAngle = 0.0f;
+			_sinTwistHalfMaxAngle = 0.0f;
+			_cosTwistHalfMinAngle = 1.0f;
+			_cosTwistHalfMaxAngle = 1.0f;
 		}
 		else if (twistMinAngle < -freeAngle && twistMaxAngle > freeAngle)
 		{
-			mRotationFlags |= TwistXFree;
-			mSinTwistHalfMinAngle = -1.0f;
-			mSinTwistHalfMaxAngle = 1.0f;
-			mCosTwistHalfMinAngle = 0.0f;
-			mCosTwistHalfMaxAngle = 0.0f;
+			_rotationFlags |= TwistXFree;
+			_sinTwistHalfMinAngle = -1.0f;
+			_sinTwistHalfMaxAngle = 1.0f;
+			_cosTwistHalfMinAngle = 0.0f;
+			_cosTwistHalfMaxAngle = 0.0f;
 		}
 		else
 		{
-			mSinTwistHalfMinAngle = twistS.GetX();
-			mSinTwistHalfMaxAngle = twistS.GetY();
-			mCosTwistHalfMinAngle = twistC.GetX();
-			mCosTwistHalfMaxAngle = twistC.GetY();
+			_sinTwistHalfMinAngle = twistS.GetX();
+			_sinTwistHalfMaxAngle = twistS.GetY();
+			_cosTwistHalfMinAngle = twistC.GetX();
+			_cosTwistHalfMaxAngle = twistC.GetY();
 		}
 
 		if (swingYMinAngle > -lockedAngle && swingYMaxAngle < lockedAngle)
 		{
-			mRotationFlags |= SwingYLocked;
-			mSinSwingYHalfMinAngle = 0.0f;
-			mSinSwingYHalfMaxAngle = 0.0f;
-			mCosSwingYHalfMinAngle = 1.0f;
-			mCosSwingYHalfMaxAngle = 1.0f;
+			_rotationFlags |= SwingYLocked;
+			_sinSwingYHalfMinAngle = 0.0f;
+			_sinSwingYHalfMaxAngle = 0.0f;
+			_cosSwingYHalfMinAngle = 1.0f;
+			_cosSwingYHalfMaxAngle = 1.0f;
 		}
 		else if (swingYMinAngle < -freeAngle && swingYMaxAngle > freeAngle)
 		{
-			mRotationFlags |= SwingYFree;
-			mSinSwingYHalfMinAngle = -1.0f;
-			mSinSwingYHalfMaxAngle = 1.0f;
-			mCosSwingYHalfMinAngle = 0.0f;
-			mCosSwingYHalfMaxAngle = 0.0f;
+			_rotationFlags |= SwingYFree;
+			_sinSwingYHalfMinAngle = -1.0f;
+			_sinSwingYHalfMaxAngle = 1.0f;
+			_cosSwingYHalfMinAngle = 0.0f;
+			_cosSwingYHalfMaxAngle = 0.0f;
 		}
 		else
 		{
-			mSinSwingYHalfMinAngle = swingS.GetX();
-			mSinSwingYHalfMaxAngle = swingS.GetY();
-			mCosSwingYHalfMinAngle = swingC.GetX();
-			mCosSwingYHalfMaxAngle = swingC.GetY();
-			JPH.Assert(mSinSwingYHalfMinAngle <= mSinSwingYHalfMaxAngle);
+			_sinSwingYHalfMinAngle = swingS.GetX();
+			_sinSwingYHalfMaxAngle = swingS.GetY();
+			_cosSwingYHalfMinAngle = swingC.GetX();
+			_cosSwingYHalfMaxAngle = swingC.GetY();
+			JPH.Assert(_sinSwingYHalfMinAngle <= _sinSwingYHalfMaxAngle);
 		}
 
 		if (swingZMinAngle > -lockedAngle && swingZMaxAngle < lockedAngle)
 		{
-			mRotationFlags |= SwingZLocked;
-			mSinSwingZHalfMinAngle = 0.0f;
-			mSinSwingZHalfMaxAngle = 0.0f;
-			mCosSwingZHalfMinAngle = 1.0f;
-			mCosSwingZHalfMaxAngle = 1.0f;
+			_rotationFlags |= SwingZLocked;
+			_sinSwingZHalfMinAngle = 0.0f;
+			_sinSwingZHalfMaxAngle = 0.0f;
+			_cosSwingZHalfMinAngle = 1.0f;
+			_cosSwingZHalfMaxAngle = 1.0f;
 		}
 		else if (swingZMinAngle < -freeAngle && swingZMaxAngle > freeAngle)
 		{
-			mRotationFlags |= SwingZFree;
-			mSinSwingZHalfMinAngle = -1.0f;
-			mSinSwingZHalfMaxAngle = 1.0f;
-			mCosSwingZHalfMinAngle = 0.0f;
-			mCosSwingZHalfMaxAngle = 0.0f;
+			_rotationFlags |= SwingZFree;
+			_sinSwingZHalfMinAngle = -1.0f;
+			_sinSwingZHalfMaxAngle = 1.0f;
+			_cosSwingZHalfMinAngle = 0.0f;
+			_cosSwingZHalfMaxAngle = 0.0f;
 		}
 		else
 		{
-			mSinSwingZHalfMinAngle = swingS.GetZ();
-			mSinSwingZHalfMaxAngle = swingS.GetW();
-			mCosSwingZHalfMinAngle = swingC.GetZ();
-			mCosSwingZHalfMaxAngle = swingC.GetW();
-			JPH.Assert(mSinSwingZHalfMinAngle <= mSinSwingZHalfMaxAngle);
+			_sinSwingZHalfMinAngle = swingS.GetZ();
+			_sinSwingZHalfMaxAngle = swingS.GetW();
+			_cosSwingZHalfMinAngle = swingC.GetZ();
+			_cosSwingZHalfMaxAngle = swingC.GetW();
+			JPH.Assert(_sinSwingZHalfMinAngle <= _sinSwingZHalfMaxAngle);
 		}
 	}
 
@@ -204,37 +204,37 @@ public struct SwingTwistConstraintPart
 		if (negateTwist)
 			twist = -twist;
 
-		if ((mRotationFlags & TwistXLocked) != 0)
+		if ((_rotationFlags & TwistXLocked) != 0)
 		{
 			// Twist axis is locked, clamp whenever twist is not identity
 			clampedAxis |= twist.GetX() != 0.0f ? (cClampedTwistMin | cClampedTwistMax) : 0;
 			twist = Quat.sIdentity();
 		}
-		else if ((mRotationFlags & TwistXFree) == 0)
+		else if ((_rotationFlags & TwistXFree) == 0)
 		{
 			// Twist axis has limit, clamp whenever out of range
-			float deltaMin = mSinTwistHalfMinAngle - twist.GetX();
-			float deltaMax = twist.GetX() - mSinTwistHalfMaxAngle;
+			float deltaMin = _sinTwistHalfMinAngle - twist.GetX();
+			float deltaMax = twist.GetX() - _sinTwistHalfMaxAngle;
 			if (deltaMin > 0.0f || deltaMax > 0.0f)
 			{
 				// Pick the twist that corresponds to the smallest delta
 				if (sDistanceToMinShorter(deltaMin, deltaMax))
 				{
-					twist = new Quat(mSinTwistHalfMinAngle, 0, 0, mCosTwistHalfMinAngle);
+					twist = new Quat(_sinTwistHalfMinAngle, 0, 0, _cosTwistHalfMinAngle);
 					clampedAxis |= cClampedTwistMin;
 				}
 				else
 				{
-					twist = new Quat(mSinTwistHalfMaxAngle, 0, 0, mCosTwistHalfMaxAngle);
+					twist = new Quat(_sinTwistHalfMaxAngle, 0, 0, _cosTwistHalfMaxAngle);
 					clampedAxis |= cClampedTwistMax;
 				}
 			}
 		}
 
 		// Clamp swing
-		if ((mRotationFlags & SwingYLocked) != 0)
+		if ((_rotationFlags & SwingYLocked) != 0)
 		{
-			if ((mRotationFlags & SwingZLocked) != 0)
+			if ((_rotationFlags & SwingZLocked) != 0)
 			{
 				// Both swing Y and Z are disabled, no degrees of freedom in swing
 				clampedAxis |= swing.GetY() != 0.0f ? (cClampedSwingYMin | cClampedSwingYMax) : 0;
@@ -245,19 +245,19 @@ public struct SwingTwistConstraintPart
 			{
 				// Swing Y angle disabled, only 1 degree of freedom in swing
 				clampedAxis |= swing.GetY() != 0.0f ? (cClampedSwingYMin | cClampedSwingYMax) : 0;
-				float deltaMin = mSinSwingZHalfMinAngle - swing.GetZ();
-				float deltaMax = swing.GetZ() - mSinSwingZHalfMaxAngle;
+				float deltaMin = _sinSwingZHalfMinAngle - swing.GetZ();
+				float deltaMax = swing.GetZ() - _sinSwingZHalfMaxAngle;
 				if (deltaMin > 0.0f || deltaMax > 0.0f)
 				{
 					// Pick the swing that corresponds to the smallest delta
 					if (sDistanceToMinShorter(deltaMin, deltaMax))
 					{
-						swing = new Quat(0, 0, mSinSwingZHalfMinAngle, mCosSwingZHalfMinAngle);
+						swing = new Quat(0, 0, _sinSwingZHalfMinAngle, _cosSwingZHalfMinAngle);
 						clampedAxis |= cClampedSwingZMin;
 					}
 					else
 					{
-						swing = new Quat(0, 0, mSinSwingZHalfMaxAngle, mCosSwingZHalfMaxAngle);
+						swing = new Quat(0, 0, _sinSwingZHalfMaxAngle, _cosSwingZHalfMaxAngle);
 						clampedAxis |= cClampedSwingZMax;
 					}
 				}
@@ -268,23 +268,23 @@ public struct SwingTwistConstraintPart
 				}
 			}
 		}
-		else if ((mRotationFlags & SwingZLocked) != 0)
+		else if ((_rotationFlags & SwingZLocked) != 0)
 		{
 			// Swing Z angle disabled, only 1 degree of freedom in swing
 			clampedAxis |= swing.GetZ() != 0.0f ? (cClampedSwingZMin | cClampedSwingZMax) : 0;
-			float deltaMin = mSinSwingYHalfMinAngle - swing.GetY();
-			float deltaMax = swing.GetY() - mSinSwingYHalfMaxAngle;
+			float deltaMin = _sinSwingYHalfMinAngle - swing.GetY();
+			float deltaMax = swing.GetY() - _sinSwingYHalfMaxAngle;
 			if (deltaMin > 0.0f || deltaMax > 0.0f)
 			{
 				// Pick the swing that corresponds to the smallest delta
 				if (sDistanceToMinShorter(deltaMin, deltaMax))
 				{
-					swing = new Quat(0, mSinSwingYHalfMinAngle, 0, mCosSwingYHalfMinAngle);
+					swing = new Quat(0, _sinSwingYHalfMinAngle, 0, _cosSwingYHalfMinAngle);
 					clampedAxis |= cClampedSwingYMin;
 				}
 				else
 				{
-					swing = new Quat(0, mSinSwingYHalfMaxAngle, 0, mCosSwingYHalfMaxAngle);
+					swing = new Quat(0, _sinSwingYHalfMaxAngle, 0, _cosSwingYHalfMaxAngle);
 					clampedAxis |= cClampedSwingYMax;
 				}
 			}
@@ -297,10 +297,10 @@ public struct SwingTwistConstraintPart
 		else
 		{
 			// Two degrees of freedom
-			if (mSwingType == ESwingType.Cone)
+			if (_swingType == ESwingType.Cone)
 			{
 				// Use ellipse to solve limits
-				Ellipse ellipse = new(mSinSwingYHalfMaxAngle, mSinSwingZHalfMaxAngle);
+				Ellipse ellipse = new(_sinSwingYHalfMaxAngle, _sinSwingZHalfMaxAngle);
 				Float2 point = new(swing.GetY(), swing.GetZ());
 				if (!ellipse.IsInside(point))
 				{
@@ -317,8 +317,8 @@ public struct SwingTwistConstraintPart
 				// [q.x, q.y, q.z, q.w] = [-sin(y / 2) * sin(z / 2), sin(y / 2) * cos(z / 2), cos(y / 2) * sin(z / 2), cos(y / 2) * cos(z / 2)]
 				// So we can calculate y / 2 = atan2(q.y, q.w) and z / 2 = atan2(q.z, q.w)
 				Vec4 halfAngle = Vec4.sATan2(swing.GetXYZW().Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_Z), swing.GetXYZW().SplatW());
-				Vec4 minHalfAngle = new(mSwingYHalfMinAngle, mSwingYHalfMinAngle, mSwingZHalfMinAngle, mSwingZHalfMinAngle);
-				Vec4 maxHalfAngle = new(mSwingYHalfMaxAngle, mSwingYHalfMaxAngle, mSwingZHalfMaxAngle, mSwingZHalfMaxAngle);
+				Vec4 minHalfAngle = new(_swingYHalfMinAngle, _swingYHalfMinAngle, _swingZHalfMinAngle, _swingZHalfMinAngle);
+				Vec4 maxHalfAngle = new(_swingYHalfMaxAngle, _swingYHalfMaxAngle, _swingZHalfMaxAngle, _swingZHalfMaxAngle);
 				Vec4 clampedHalfAngle = Vec4.sMin(Vec4.sMax(halfAngle, minHalfAngle), maxHalfAngle);
 				UVec4 unclamped = Vec4.sEquals(halfAngle, clampedHalfAngle);
 				if (!unclamped.TestAllTrue())
@@ -361,50 +361,50 @@ public struct SwingTwistConstraintPart
 		uint clampedAxis;
 		ClampSwingTwist(ref qClampedSwing, ref qClampedTwist, out clampedAxis);
 
-		if ((mRotationFlags & SwingYLocked) != 0)
+		if ((_rotationFlags & SwingYLocked) != 0)
 		{
 			Quat twistToWorld = constraintToWorld * qSwing;
-			mWorldSpaceSwingLimitYRotationAxis = twistToWorld.RotateAxisY();
-			mWorldSpaceSwingLimitZRotationAxis = twistToWorld.RotateAxisZ();
+			_worldSpaceSwingLimitYRotationAxis = twistToWorld.RotateAxisY();
+			_worldSpaceSwingLimitZRotationAxis = twistToWorld.RotateAxisZ();
 
-			if ((mRotationFlags & SwingZLocked) != 0)
+			if ((_rotationFlags & SwingZLocked) != 0)
 			{
 				// Swing fully locked
-				mSwingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitYRotationAxis);
-				mSwingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitZRotationAxis);
+				_swingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitYRotationAxis);
+				_swingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitZRotationAxis);
 			}
 			else
 			{
 				// Swing only locked around Y
-				mSwingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitYRotationAxis);
+				_swingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitYRotationAxis);
 				if ((clampedAxis & (cClampedSwingZMin | cClampedSwingZMax)) != 0)
 				{
 					if ((clampedAxis & cClampedSwingZMin) != 0)
-						mWorldSpaceSwingLimitZRotationAxis = -mWorldSpaceSwingLimitZRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
-					mSwingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitZRotationAxis);
+						_worldSpaceSwingLimitZRotationAxis = -_worldSpaceSwingLimitZRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
+					_swingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitZRotationAxis);
 				}
 				else
-					mSwingLimitZConstraintPart.Deactivate();
+					_swingLimitZConstraintPart.Deactivate();
 			}
 		}
-		else if ((mRotationFlags & SwingZLocked) != 0)
+		else if ((_rotationFlags & SwingZLocked) != 0)
 		{
 			// Swing only locked around Z
 			Quat twistToWorld = constraintToWorld * qSwing;
-			mWorldSpaceSwingLimitYRotationAxis = twistToWorld.RotateAxisY();
-			mWorldSpaceSwingLimitZRotationAxis = twistToWorld.RotateAxisZ();
+			_worldSpaceSwingLimitYRotationAxis = twistToWorld.RotateAxisY();
+			_worldSpaceSwingLimitZRotationAxis = twistToWorld.RotateAxisZ();
 
 			if ((clampedAxis & (cClampedSwingYMin | cClampedSwingYMax)) != 0)
 			{
 				if ((clampedAxis & cClampedSwingYMin) != 0)
-					mWorldSpaceSwingLimitYRotationAxis = -mWorldSpaceSwingLimitYRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
-				mSwingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitYRotationAxis);
+					_worldSpaceSwingLimitYRotationAxis = -_worldSpaceSwingLimitYRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
+				_swingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitYRotationAxis);
 			}
 			else
-				mSwingLimitYConstraintPart.Deactivate();
-			mSwingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitZRotationAxis);
+				_swingLimitYConstraintPart.Deactivate();
+			_swingLimitZConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitZRotationAxis);
 		}
-		else if ((mRotationFlags & SwingYZFree) != SwingYZFree)
+		else if ((_rotationFlags & SwingYZFree) != SwingYZFree)
 		{
 			// Swing has limits around Y and Z
 			if ((clampedAxis & (cClampedSwingYMin | cClampedSwingYMax | cClampedSwingZMin | cClampedSwingZMax)) != 0)
@@ -412,50 +412,50 @@ public struct SwingTwistConstraintPart
 				// Calculate axis of rotation from clamped swing to swing
 				Vec3 current = (constraintToWorld * qSwing).RotateAxisX();
 				Vec3 desired = (constraintToWorld * qClampedSwing).RotateAxisX();
-				mWorldSpaceSwingLimitYRotationAxis = desired.Cross(current);
-				float len = mWorldSpaceSwingLimitYRotationAxis.Length();
+				_worldSpaceSwingLimitYRotationAxis = desired.Cross(current);
+				float len = _worldSpaceSwingLimitYRotationAxis.Length();
 				if (len != 0.0f)
 				{
-					mWorldSpaceSwingLimitYRotationAxis /= len;
-					mSwingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceSwingLimitYRotationAxis);
+					_worldSpaceSwingLimitYRotationAxis /= len;
+					_swingLimitYConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceSwingLimitYRotationAxis);
 				}
 				else
-					mSwingLimitYConstraintPart.Deactivate();
+					_swingLimitYConstraintPart.Deactivate();
 			}
 			else
-				mSwingLimitYConstraintPart.Deactivate();
-			mSwingLimitZConstraintPart.Deactivate();
+				_swingLimitYConstraintPart.Deactivate();
+			_swingLimitZConstraintPart.Deactivate();
 		}
 		else
 		{
 			// No swing limits
-			mSwingLimitYConstraintPart.Deactivate();
-			mSwingLimitZConstraintPart.Deactivate();
+			_swingLimitYConstraintPart.Deactivate();
+			_swingLimitZConstraintPart.Deactivate();
 		}
 
-		if ((mRotationFlags & TwistXLocked) != 0)
+		if ((_rotationFlags & TwistXLocked) != 0)
 		{
 			// Twist locked, always activate constraint
-			mWorldSpaceTwistLimitRotationAxis = (constraintToWorld * qSwing).RotateAxisX();
-			mTwistLimitConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceTwistLimitRotationAxis);
+			_worldSpaceTwistLimitRotationAxis = (constraintToWorld * qSwing).RotateAxisX();
+			_twistLimitConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceTwistLimitRotationAxis);
 		}
-		else if ((mRotationFlags & TwistXFree) == 0)
+		else if ((_rotationFlags & TwistXFree) == 0)
 		{
 			// Twist has limits
 			if ((clampedAxis & (cClampedTwistMin | cClampedTwistMax)) != 0)
 			{
-				mWorldSpaceTwistLimitRotationAxis = (constraintToWorld * qSwing).RotateAxisX();
+				_worldSpaceTwistLimitRotationAxis = (constraintToWorld * qSwing).RotateAxisX();
 				if ((clampedAxis & cClampedTwistMin) != 0)
-					mWorldSpaceTwistLimitRotationAxis = -mWorldSpaceTwistLimitRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
-				mTwistLimitConstraintPart.CalculateConstraintProperties(body1, body2, mWorldSpaceTwistLimitRotationAxis);
+					_worldSpaceTwistLimitRotationAxis = -_worldSpaceTwistLimitRotationAxis; // Flip axis if hitting min limit because the impulse limit is going to be between [-FLT_MAX, 0]
+				_twistLimitConstraintPart.CalculateConstraintProperties(body1, body2, _worldSpaceTwistLimitRotationAxis);
 			}
 			else
-				mTwistLimitConstraintPart.Deactivate();
+				_twistLimitConstraintPart.Deactivate();
 		}
 		else
 		{
 			// No twist limits
-			mTwistLimitConstraintPart.Deactivate();
+			_twistLimitConstraintPart.Deactivate();
 		}
 	}
 
@@ -464,24 +464,24 @@ public struct SwingTwistConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mSwingLimitYConstraintPart.Deactivate();
-		mSwingLimitZConstraintPart.Deactivate();
-		mTwistLimitConstraintPart.Deactivate();
+		_swingLimitYConstraintPart.Deactivate();
+		_swingLimitZConstraintPart.Deactivate();
+		_twistLimitConstraintPart.Deactivate();
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mSwingLimitYConstraintPart.IsActive() || mSwingLimitZConstraintPart.IsActive() || mTwistLimitConstraintPart.IsActive();
+	public readonly bool IsActive() => _swingLimitYConstraintPart.IsActive() || _swingLimitZConstraintPart.IsActive() || _twistLimitConstraintPart.IsActive();
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mSwingLimitYConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
-		mSwingLimitZConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
-		mTwistLimitConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
+		_swingLimitYConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
+		_swingLimitZConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
+		_twistLimitConstraintPart.WarmStart(body1, body2, warmStartImpulseRatio);
 	}
 
 	/// <summary>
@@ -492,15 +492,15 @@ public struct SwingTwistConstraintPart
 		bool impulse = false;
 
 		// Solve swing constraint
-		if (mSwingLimitYConstraintPart.IsActive())
-			impulse |= mSwingLimitYConstraintPart.SolveVelocityConstraint(body1, body2, mWorldSpaceSwingLimitYRotationAxis, -FLT_MAX, mSinSwingYHalfMinAngle == mSinSwingYHalfMaxAngle ? FLT_MAX : 0.0f);
+		if (_swingLimitYConstraintPart.IsActive())
+			impulse |= _swingLimitYConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceSwingLimitYRotationAxis, -FLT_MAX, _sinSwingYHalfMinAngle == _sinSwingYHalfMaxAngle ? FLT_MAX : 0.0f);
 
-		if (mSwingLimitZConstraintPart.IsActive())
-			impulse |= mSwingLimitZConstraintPart.SolveVelocityConstraint(body1, body2, mWorldSpaceSwingLimitZRotationAxis, -FLT_MAX, mSinSwingZHalfMinAngle == mSinSwingZHalfMaxAngle ? FLT_MAX : 0.0f);
+		if (_swingLimitZConstraintPart.IsActive())
+			impulse |= _swingLimitZConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceSwingLimitZRotationAxis, -FLT_MAX, _sinSwingZHalfMinAngle == _sinSwingZHalfMaxAngle ? FLT_MAX : 0.0f);
 
 		// Solve twist constraint
-		if (mTwistLimitConstraintPart.IsActive())
-			impulse |= mTwistLimitConstraintPart.SolveVelocityConstraint(body1, body2, mWorldSpaceTwistLimitRotationAxis, -FLT_MAX, mSinTwistHalfMinAngle == mSinTwistHalfMaxAngle ? FLT_MAX : 0.0f);
+		if (_twistLimitConstraintPart.IsActive())
+			impulse |= _twistLimitConstraintPart.SolveVelocityConstraint(body1, body2, _worldSpaceTwistLimitRotationAxis, -FLT_MAX, _sinTwistHalfMinAngle == _sinTwistHalfMaxAngle ? FLT_MAX : 0.0f);
 
 		return impulse;
 	}
@@ -536,23 +536,23 @@ public struct SwingTwistConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier for swing
 	/// </summary>
-	public readonly float GetTotalSwingYLambda() => mSwingLimitYConstraintPart.GetTotalLambda();
+	public readonly float GetTotalSwingYLambda() => _swingLimitYConstraintPart.GetTotalLambda();
 
-	public readonly float GetTotalSwingZLambda() => mSwingLimitZConstraintPart.GetTotalLambda();
+	public readonly float GetTotalSwingZLambda() => _swingLimitZConstraintPart.GetTotalLambda();
 
 	/// <summary>
 	/// Return lagrange multiplier for twist
 	/// </summary>
-	public readonly float GetTotalTwistLambda() => mTwistLimitConstraintPart.GetTotalLambda();
+	public readonly float GetTotalTwistLambda() => _twistLimitConstraintPart.GetTotalLambda();
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
 	public readonly void SaveState(StateRecorder stream)
 	{
-		mSwingLimitYConstraintPart.SaveState(stream);
-		mSwingLimitZConstraintPart.SaveState(stream);
-		mTwistLimitConstraintPart.SaveState(stream);
+		_swingLimitYConstraintPart.SaveState(stream);
+		_swingLimitZConstraintPart.SaveState(stream);
+		_twistLimitConstraintPart.SaveState(stream);
 	}
 
 	/// <summary>
@@ -560,9 +560,9 @@ public struct SwingTwistConstraintPart
 	/// </summary>
 	public void RestoreState(StateRecorder stream)
 	{
-		mSwingLimitYConstraintPart.RestoreState(stream);
-		mSwingLimitZConstraintPart.RestoreState(stream);
-		mTwistLimitConstraintPart.RestoreState(stream);
+		_swingLimitYConstraintPart.RestoreState(stream);
+		_swingLimitZConstraintPart.RestoreState(stream);
+		_twistLimitConstraintPart.RestoreState(stream);
 	}
 
 	// CONFIGURATION PROPERTIES FOLLOW
@@ -593,40 +593,40 @@ public struct SwingTwistConstraintPart
 	public const int SwingZFree = 1 << 5;
 	public const int SwingYZFree = SwingYFree | SwingZFree;
 
-	private uint8 mRotationFlags;
+	private uint8 _rotationFlags;
 
 	// Constants
-	private ESwingType mSwingType = ESwingType.Cone;
-	private float mSinTwistHalfMinAngle;
-	private float mSinTwistHalfMaxAngle;
-	private float mCosTwistHalfMinAngle;
-	private float mCosTwistHalfMaxAngle;
-	private float mSwingYHalfMinAngle;
-	private float mSwingYHalfMaxAngle;
-	private float mSwingZHalfMinAngle;
-	private float mSwingZHalfMaxAngle;
-	private float mSinSwingYHalfMinAngle;
-	private float mSinSwingYHalfMaxAngle;
-	private float mSinSwingZHalfMinAngle;
-	private float mSinSwingZHalfMaxAngle;
-	private float mCosSwingYHalfMinAngle;
-	private float mCosSwingYHalfMaxAngle;
-	private float mCosSwingZHalfMinAngle;
-	private float mCosSwingZHalfMaxAngle;
+	private ESwingType _swingType = ESwingType.Cone;
+	private float _sinTwistHalfMinAngle;
+	private float _sinTwistHalfMaxAngle;
+	private float _cosTwistHalfMinAngle;
+	private float _cosTwistHalfMaxAngle;
+	private float _swingYHalfMinAngle;
+	private float _swingYHalfMaxAngle;
+	private float _swingZHalfMinAngle;
+	private float _swingZHalfMaxAngle;
+	private float _sinSwingYHalfMinAngle;
+	private float _sinSwingYHalfMaxAngle;
+	private float _sinSwingZHalfMinAngle;
+	private float _sinSwingZHalfMaxAngle;
+	private float _cosSwingYHalfMinAngle;
+	private float _cosSwingYHalfMaxAngle;
+	private float _cosSwingZHalfMinAngle;
+	private float _cosSwingZHalfMaxAngle;
 
 	// RUN TIME PROPERTIES FOLLOW
 
 	/// <summary>
 	/// Rotation axis for the angle constraint parts
 	/// </summary>
-	private Vec3 mWorldSpaceSwingLimitYRotationAxis;
-	private Vec3 mWorldSpaceSwingLimitZRotationAxis;
-	private Vec3 mWorldSpaceTwistLimitRotationAxis;
+	private Vec3 _worldSpaceSwingLimitYRotationAxis;
+	private Vec3 _worldSpaceSwingLimitZRotationAxis;
+	private Vec3 _worldSpaceTwistLimitRotationAxis;
 
 	/// <summary>
 	/// The constraint parts
 	/// </summary>
-	private AngleConstraintPart mSwingLimitYConstraintPart;
-	private AngleConstraintPart mSwingLimitZConstraintPart;
-	private AngleConstraintPart mTwistLimitConstraintPart;
+	private AngleConstraintPart _swingLimitYConstraintPart;
+	private AngleConstraintPart _swingLimitZConstraintPart;
+	private AngleConstraintPart _twistLimitConstraintPart;
 }

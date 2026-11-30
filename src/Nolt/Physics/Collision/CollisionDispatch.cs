@@ -115,19 +115,19 @@ public unsafe struct CollisionDispatch
 		{
 			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
 			SetContext(collector.GetContext());
-			mCollector = collector;
+			_collector = collector;
 		}
 
 		public override void AddHit(in CollideShapeResult result)
 		{
 			// Add the reversed hit
-			mCollector.AddHit(result.Reversed());
+			_collector.AddHit(result.Reversed());
 
 			// If our chained collector updated its early out fraction, we need to follow
-			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
+			UpdateEarlyOutFraction(_collector.GetEarlyOutFraction());
 		}
 
-		private readonly CollideShapeCollector mCollector;
+		private readonly CollideShapeCollector _collector;
 	}
 
 	/// <summary>
@@ -147,21 +147,21 @@ public unsafe struct CollisionDispatch
 		{
 			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
 			SetContext(collector.GetContext());
-			mCollector = collector;
-			mWorldDirection = worldDirection;
+			_collector = collector;
+			_worldDirection = worldDirection;
 		}
 
 		public override void AddHit(in ShapeCastResult result)
 		{
 			// Add the reversed hit
-			mCollector.AddHit(result.Reversed(mWorldDirection));
+			_collector.AddHit(result.Reversed(_worldDirection));
 
 			// If our chained collector updated its early out fraction, we need to follow
-			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
+			UpdateEarlyOutFraction(_collector.GetEarlyOutFraction());
 		}
 
-		private readonly CastShapeCollector mCollector;
-		private Vec3 mWorldDirection;
+		private readonly CastShapeCollector _collector;
+		private Vec3 _worldDirection;
 	}
 
 	/// <summary>
@@ -188,7 +188,7 @@ public unsafe struct CollisionDispatch
 	[System.Runtime.CompilerServices.InlineArray((int)(NumSubShapeTypes * NumSubShapeTypes))]
 	public struct sCollideShape_Array
 	{
-		private nint mElement0;
+		private nint _element0;
 	}
 
 	private static sCollideShape_Array sCollideShape;
@@ -196,7 +196,7 @@ public unsafe struct CollisionDispatch
 	[System.Runtime.CompilerServices.InlineArray((int)(NumSubShapeTypes * NumSubShapeTypes))]
 	public struct sCastShape_Array
 	{
-		private nint mElement0;
+		private nint _element0;
 	}
 
 	private static sCastShape_Array sCastShape;

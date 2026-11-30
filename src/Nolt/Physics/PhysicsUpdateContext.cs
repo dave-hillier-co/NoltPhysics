@@ -39,7 +39,7 @@ public class PhysicsUpdateContext : IDisposable
 	[InlineArray(JPH_CACHE_LINE_SIZE - 4)]
 	public struct CacheLinePadding
 	{
-		private uint8 mElement0;
+		private uint8 _element0;
 	}
 
 	public struct BodyPairQueue
@@ -123,14 +123,14 @@ public class PhysicsUpdateContext : IDisposable
 			public CacheLinePadding mPadding6;
 		}
 
-		private PaddedAtomics mPaddedAtomics;
+		private PaddedAtomics _paddedAtomics;
 
-		[UnscopedRef] public ref uint32 mDetermineActiveConstraintReadIdx => ref mPaddedAtomics.mDetermineActiveConstraintReadIdx;
-		[UnscopedRef] public ref uint32 mNumActiveConstraints => ref mPaddedAtomics.mNumActiveConstraints;
-		[UnscopedRef] public ref uint32 mSetupVelocityConstraintsReadIdx => ref mPaddedAtomics.mSetupVelocityConstraintsReadIdx;
-		[UnscopedRef] public ref uint32 mStepListenerReadIdx => ref mPaddedAtomics.mStepListenerReadIdx;
-		[UnscopedRef] public ref uint32 mApplyGravityReadIdx => ref mPaddedAtomics.mApplyGravityReadIdx;
-		[UnscopedRef] public ref uint32 mActiveBodyReadIdx => ref mPaddedAtomics.mActiveBodyReadIdx;
+		[UnscopedRef] public ref uint32 mDetermineActiveConstraintReadIdx => ref _paddedAtomics.mDetermineActiveConstraintReadIdx;
+		[UnscopedRef] public ref uint32 mNumActiveConstraints => ref _paddedAtomics.mNumActiveConstraints;
+		[UnscopedRef] public ref uint32 mSetupVelocityConstraintsReadIdx => ref _paddedAtomics.mSetupVelocityConstraintsReadIdx;
+		[UnscopedRef] public ref uint32 mStepListenerReadIdx => ref _paddedAtomics.mStepListenerReadIdx;
+		[UnscopedRef] public ref uint32 mApplyGravityReadIdx => ref _paddedAtomics.mApplyGravityReadIdx;
+		[UnscopedRef] public ref uint32 mActiveBodyReadIdx => ref _paddedAtomics.mActiveBodyReadIdx;
 
 		/// <summary>Queues in which to put body pairs that need to be tested by the narrowphase</summary>
 		public StaticArray<BodyPairQueue, Storage_32<BodyPairQueue>> mBodyPairQueues;

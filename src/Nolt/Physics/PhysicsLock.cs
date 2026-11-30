@@ -194,41 +194,41 @@ public readonly ref struct UniqueLock<LockType>
 #endif
 	)
 	{
-		mLock = inLock;
+		_lock = inLock;
 #if JPH_ENABLE_ASSERTS
-		mContext = context;
-		mType = type;
-		if (mLock is Lock mutex)
-			PhysicsLock.sLock(mutex, mContext, mType);
+		_context = context;
+		_type = type;
+		if (_lock is Lock mutex)
+			PhysicsLock.sLock(mutex, _context, _type);
 		else
-			PhysicsLock.sLock((SharedMutex)(object)mLock, mContext, mType);
+			PhysicsLock.sLock((SharedMutex)(object)_lock, _context, _type);
 #else
-		if (mLock is Lock mutex)
+		if (_lock is Lock mutex)
 			PhysicsLock.sLock(mutex);
 		else
-			PhysicsLock.sLock((SharedMutex)(object)mLock);
+			PhysicsLock.sLock((SharedMutex)(object)_lock);
 #endif
 	}
 
 	public readonly void Dispose()
 	{
 #if JPH_ENABLE_ASSERTS
-		if (mLock is Lock mutex)
-			PhysicsLock.sUnlock(mutex, mContext, mType);
+		if (_lock is Lock mutex)
+			PhysicsLock.sUnlock(mutex, _context, _type);
 		else
-			PhysicsLock.sUnlock((SharedMutex)(object)mLock, mContext, mType);
+			PhysicsLock.sUnlock((SharedMutex)(object)_lock, _context, _type);
 #else
-		if (mLock is Lock mutex)
+		if (_lock is Lock mutex)
 			PhysicsLock.sUnlock(mutex);
 		else
-			PhysicsLock.sUnlock((SharedMutex)(object)mLock);
+			PhysicsLock.sUnlock((SharedMutex)(object)_lock);
 #endif
 	}
 
-	private readonly LockType mLock;
+	private readonly LockType _lock;
 #if JPH_ENABLE_ASSERTS
-	private readonly PhysicsLockContext mContext;
-	private readonly EPhysicsLockTypes mType;
+	private readonly PhysicsLockContext _context;
+	private readonly EPhysicsLockTypes _type;
 #endif
 }
 
@@ -243,27 +243,27 @@ public readonly ref struct SharedLock<LockType>
 #endif
 	)
 	{
-		mLock = inLock;
+		_lock = inLock;
 #if JPH_ENABLE_ASSERTS
-		mContext = context;
-		mType = type;
-		PhysicsLock.sLockShared((SharedMutex)(object)mLock, mContext, mType);
+		_context = context;
+		_type = type;
+		PhysicsLock.sLockShared((SharedMutex)(object)_lock, _context, _type);
 #else
-		PhysicsLock.sLockShared((SharedMutex)(object)mLock);
+		PhysicsLock.sLockShared((SharedMutex)(object)_lock);
 #endif
 	}
 
 	public readonly void Dispose() =>
 #if JPH_ENABLE_ASSERTS
-		PhysicsLock.sUnlockShared((SharedMutex)(object)mLock, mContext, mType);
+		PhysicsLock.sUnlockShared((SharedMutex)(object)_lock, _context, _type);
 #else
-		PhysicsLock.sUnlockShared((SharedMutex)(object)mLock);
+		PhysicsLock.sUnlockShared((SharedMutex)(object)_lock);
 #endif
 
 
-	private readonly LockType mLock;
+	private readonly LockType _lock;
 #if JPH_ENABLE_ASSERTS
-	private readonly PhysicsLockContext mContext;
-	private readonly EPhysicsLockTypes mType;
+	private readonly PhysicsLockContext _context;
+	private readonly EPhysicsLockTypes _type;
 #endif
 }

@@ -33,7 +33,7 @@ public struct Vector_2 : IVector
 	[InlineArray(2)]
 	public struct F32Array
 	{
-		private float mElement0;
+		private float _element0;
 	}
 
 	// Constructor: default, and the default copy constructor
@@ -253,7 +253,7 @@ public struct Vector_3 : IVector
 	[InlineArray(3)]
 	public struct F32Array
 	{
-		private float mElement0;
+		private float _element0;
 	}
 
 	// Constructor: default, and the default copy constructor
@@ -473,7 +473,7 @@ public struct Vector_4 : IVector
 	[InlineArray(4)]
 	public struct F32Array
 	{
-		private float mElement0;
+		private float _element0;
 	}
 
 	// Constructor: default, and the default copy constructor
@@ -693,7 +693,7 @@ public struct Vector_5 : IVector
 	[InlineArray(5)]
 	public struct F32Array
 	{
-		private float mElement0;
+		private float _element0;
 	}
 
 	// Constructor: default, and the default copy constructor

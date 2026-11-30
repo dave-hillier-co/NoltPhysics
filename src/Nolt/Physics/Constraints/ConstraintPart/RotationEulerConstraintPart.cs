@@ -48,9 +48,9 @@ public struct RotationEulerConstraintPart
 			// Euler velocity integration:
 			// v' = v + M^-1 P
 			if (body1.IsDynamic())
-				body1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(lambda));
+				body1.GetMotionProperties().SubAngularVelocityStep(_invI1.Multiply3x3(lambda));
 			if (body2.IsDynamic())
-				body2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(lambda));
+				body2.GetMotionProperties().AddAngularVelocityStep(_invI2.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -143,12 +143,12 @@ public struct RotationEulerConstraintPart
 	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2)
 	{
 		// Calculate properties used during constraint solving
-		mInvI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		mInvI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		_invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
+		_invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
-		Mat44 inertiaSum = mInvI1 + mInvI2;
-		if (!mEffectiveMass.SetInversed3x3(inertiaSum))
+		Mat44 inertiaSum = _invI1 + _invI2;
+		if (!_effectiveMass.SetInversed3x3(inertiaSum))
 		{
 			// If a column is zero, the axis is locked and we set the column to identity.
 			// This does not matter because any impulse will always be multiplied with mInvI1 or mInvI2 which will result in zero for the locked coordinate.
@@ -159,7 +159,7 @@ public struct RotationEulerConstraintPart
 				inertiaSum.SetColumn4(1, new Vec4(0, 1, 0, 0));
 			if (inertiaSum.GetColumn4(2) == zero)
 				inertiaSum.SetColumn4(2, new Vec4(0, 0, 1, 0));
-			if (!mEffectiveMass.SetInversed3x3(inertiaSum))
+			if (!_effectiveMass.SetInversed3x3(inertiaSum))
 				Deactivate();
 		}
 	}
@@ -169,22 +169,22 @@ public struct RotationEulerConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = Mat44.sZero();
-		mTotalLambda = Vec3.sZero();
+		_effectiveMass = Mat44.sZero();
+		_totalLambda = Vec3.sZero();
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass[3, 3] != 0.0f;
+	public readonly bool IsActive() => _effectiveMass[3, 3] != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -195,8 +195,8 @@ public struct RotationEulerConstraintPart
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 lambda = mEffectiveMass.Multiply3x3(body1.GetAngularVelocity() - body2.GetAngularVelocity());
-		mTotalLambda += lambda;
+		Vec3 lambda = _effectiveMass.Multiply3x3(body1.GetAngularVelocity() - body2.GetAngularVelocity());
+		_totalLambda += lambda;
 		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
@@ -239,7 +239,7 @@ public struct RotationEulerConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vec3 lambda = -baumgarte * mEffectiveMass * error;
+			Vec3 lambda = -baumgarte * _effectiveMass * error;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -257,9 +257,9 @@ public struct RotationEulerConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (body1.IsDynamic())
-				body1.SubRotationStepInlined(mInvI1.Multiply3x3(lambda));
+				body1.SubRotationStepInlined(_invI1.Multiply3x3(lambda));
 			if (body2.IsDynamic())
-				body2.AddRotationStepInlined(mInvI2.Multiply3x3(lambda));
+				body2.AddRotationStepInlined(_invI2.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -269,25 +269,25 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly Vec3 GetTotalLambda() => mTotalLambda;
+	public readonly Vec3 GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Mat44 mInvI1;
-	private Mat44 mInvI2;
-	private Mat44 mEffectiveMass;
-	private Vec3 mTotalLambda;
+	private Mat44 _invI1;
+	private Mat44 _invI2;
+	private Mat44 _effectiveMass;
+	private Vec3 _totalLambda;
 
 	public RotationEulerConstraintPart()
 	{
-		mTotalLambda = Vec3.sZero();
+		_totalLambda = Vec3.sZero();
 	}
 }

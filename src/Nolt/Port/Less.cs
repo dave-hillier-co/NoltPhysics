@@ -13,10 +13,10 @@ public interface ILess<T>
 /// Adapts a delegate, for call sites that are not performance sensitive and keep the source's lambda
 public readonly struct FuncLess<T> : ILess<T>
 {
-	private readonly Func<T, T, bool> mFunc;
-	public FuncLess(Func<T, T, bool> func) { mFunc = func; }
+	private readonly Func<T, T, bool> _func;
+	public FuncLess(Func<T, T, bool> func) { _func = func; }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool Invoke(T lhs, T rhs) => mFunc(lhs, rhs);
+	public bool Invoke(T lhs, T rhs) => _func(lhs, rhs);
 }
 
 /// std::less: orders by the element type's own comparison
@@ -36,8 +36,8 @@ public interface ILess<TLeft, TRight>
 /// Adapts a delegate, for call sites that are not performance sensitive and keep the source's lambda
 public readonly struct FuncLess<TLeft, TRight> : ILess<TLeft, TRight>
 {
-	private readonly Func<TLeft, TRight, bool> mFunc;
-	public FuncLess(Func<TLeft, TRight, bool> func) { mFunc = func; }
+	private readonly Func<TLeft, TRight, bool> _func;
+	public FuncLess(Func<TLeft, TRight, bool> func) { _func = func; }
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool Invoke(TLeft lhs, TRight rhs) => mFunc(lhs, rhs);
+	public bool Invoke(TLeft lhs, TRight rhs) => _func(lhs, rhs);
 }

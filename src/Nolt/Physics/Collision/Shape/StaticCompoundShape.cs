@@ -90,7 +90,7 @@ public class StaticCompoundShape : CompoundShape
 		public int mChildIdx;					// Index of child that we're currently processing
 
 		[System.Runtime.CompilerServices.InlineArray(5)]
-		public struct mSplit_Array { private int mElement0; }
+		public struct mSplit_Array { private int _element0; }
 		public mSplit_Array mSplit;				// Indices where the node ID's have been split to form 4 partitions
 
 		public AABox mBounds = new();					// Bounding box of this node
@@ -176,7 +176,7 @@ public class StaticCompoundShape : CompoundShape
 
 					// Reserve enough space so that every sub shape gets its own leaf node
 					uint nextNodeIdx = 0;
-					mNodes.Resize((int)(numSubshapes + (numSubshapes + 2) / 3)); // = Sum(num_subshapes * 4^-i) with i = [0, Inf].
+					_nodes.Resize((int)(numSubshapes + (numSubshapes + 2) / 3)); // = Sum(num_subshapes * 4^-i) with i = [0, Inf].
 
 					// Create root node
 					stack[0].mNodeIdx = nextNodeIdx++;
@@ -203,7 +203,7 @@ public class StaticCompoundShape : CompoundShape
 							prevStack.mBounds.Encapsulate(curStack.mBounds);
 
 							// Store this node's properties in the parent node
-							ref Node parentNode = ref CollectionsMarshal.AsSpan(mNodes)[(int)prevStack.mNodeIdx];
+							ref Node parentNode = ref CollectionsMarshal.AsSpan(_nodes)[(int)prevStack.mNodeIdx];
 							parentNode.mNodeProperties[prevStack.mChildIdx] = curStack.mNodeIdx;
 							parentNode.SetChildBounds((uint)prevStack.mChildIdx, curStack.mBounds);
 
@@ -220,7 +220,7 @@ public class StaticCompoundShape : CompoundShape
 							if (numBodies == 0)
 							{
 								// Mark invalid
-								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)curStack.mNodeIdx];
+								ref Node node = ref CollectionsMarshal.AsSpan(_nodes)[(int)curStack.mNodeIdx];
 								node.SetChildInvalid((uint)curStack.mChildIdx);
 							}
 							else if (numBodies == 1)
@@ -230,7 +230,7 @@ public class StaticCompoundShape : CompoundShape
 								ref readonly AABox childBounds = ref bounds[low];
 
 								// Update node
-								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)curStack.mNodeIdx];
+								ref Node node = ref CollectionsMarshal.AsSpan(_nodes)[(int)curStack.mNodeIdx];
 								node.mNodeProperties[curStack.mChildIdx] = childNodeIdx | IS_SUBSHAPE;
 								node.SetChildBounds((uint)curStack.mChildIdx, childBounds);
 
@@ -251,9 +251,9 @@ public class StaticCompoundShape : CompoundShape
 					}
 
 					// Resize nodes to actual size
-					JPH.Assert(nextNodeIdx <= mNodes.Count);
-					mNodes.Resize((int)nextNodeIdx);
-					mNodes.TrimExcess();
+					JPH.Assert(nextNodeIdx <= _nodes.Count);
+					_nodes.Resize((int)nextNodeIdx);
+					_nodes.TrimExcess();
 
 					// Check if we ran out of bits for addressing a node
 					if (nextNodeIdx > IS_SUBSHAPE)
@@ -366,7 +366,7 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -463,7 +463,7 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -710,13 +710,13 @@ public class StaticCompoundShape : CompoundShape
 	{
 		base.SaveBinaryState(stream);
 
-		stream.Write(mNodes);
+		stream.Write(_nodes);
 	}
 
 	/// <summary>
 	/// See Shape::GetStats
 	/// </summary>
-	public override Stats GetStats() => new Stats((size_t)(Unsafe.SizeOf<StaticCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + mNodes.Count * Unsafe.SizeOf<Node>()), 0);
+	public override Stats GetStats() => new Stats((size_t)(Unsafe.SizeOf<StaticCompoundShape>() + mSubShapes.Count * Unsafe.SizeOf<SubShape>() + _nodes.Count * Unsafe.SizeOf<Node>()), 0);
 
 	/// <summary>
 	/// Register shape functions with the registry
@@ -742,7 +742,7 @@ public class StaticCompoundShape : CompoundShape
 	{
 		base.RestoreBinaryState(stream);
 
-		stream.Read(ref mNodes);
+		stream.Read(ref _nodes);
 	}
 
 	/// <summary>
@@ -758,16 +758,16 @@ public class StaticCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public GetIntersectingSubShapesVisitorSC(in BoxType box, Span<uint> subShapeIndices)
 		{
-			mBox = box;
-			mSubShapeIndices = subShapeIndices;
-			mMaxSubShapeIndices = subShapeIndices.Length;
+			_box = box;
+			_subShapeIndices = subShapeIndices;
+			_maxSubShapeIndices = subShapeIndices.Length;
 		}
 
 		/// <summary>
 		/// Returns true when collision detection should abort because the buffer is full
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mNumResults >= mMaxSubShapeIndices;
+		public readonly bool ShouldAbort() => _numResults >= _maxSubShapeIndices;
 
 		/// <summary>
 		/// Tests the box vs 4 bounding boxes, returns true for the ones that intersect
@@ -777,9 +777,9 @@ public class StaticCompoundShape : CompoundShape
 		{
 			// Test which bounding boxes collide
 			if (typeof(BoxType) == typeof(AABox))
-				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			else
-				return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 		}
 
 		/// <summary>
@@ -788,21 +788,21 @@ public class StaticCompoundShape : CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
-			JPH.Assert(mNumResults < mMaxSubShapeIndices);
-			mSubShapeIndices[mNumResults] = subShapeIndex;
-			mNumResults++;
+			JPH.Assert(_numResults < _maxSubShapeIndices);
+			_subShapeIndices[_numResults] = subShapeIndex;
+			_numResults++;
 		}
 
 		/// <summary>
 		/// Get the number of indices that were found
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults() => mNumResults;
+		public readonly int GetNumResults() => _numResults;
 
-		private readonly BoxType mBox;
-		private Span<uint> mSubShapeIndices;
-		private readonly int mMaxSubShapeIndices;
-		private int mNumResults = 0;
+		private readonly BoxType _box;
+		private Span<uint> _subShapeIndices;
+		private readonly int _maxSubShapeIndices;
+		private int _numResults = 0;
 
 		// Members of GetIntersectingSubShapesVisitorSC
 
@@ -1257,7 +1257,7 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
-		public struct mDistanceStack_Array { private float mElement0; }
+		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
 
@@ -1298,7 +1298,7 @@ public class StaticCompoundShape : CompoundShape
 
 		// Port: the base of the node and sub shape arrays is read once. Inside the loop the compiler reloads the list, its array and the array length
 		// (and checks them) after every store it cannot prove does not alias, which the source's pointer to the first element does not need
-		ref Node nodes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mNodes));
+		ref Node nodes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(_nodes));
 		ref SubShape subShapes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes));
 		do
 		{
@@ -1311,7 +1311,7 @@ public class StaticCompoundShape : CompoundShape
 				bool isNode = (nodeProperties & IS_SUBSHAPE) == 0;
 				if (isNode)
 				{
-					JPH.Assert(nodeProperties < (uint)mNodes.Count);
+					JPH.Assert(nodeProperties < (uint)_nodes.Count);
 					ref readonly Node node = ref Unsafe.Add(ref nodes0, (int)nodeProperties);
 
 					// Unpack bounds
@@ -1409,34 +1409,34 @@ public class StaticCompoundShape : CompoundShape
 		/// 4 child bounding boxes
 		/// </summary>
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMinX_Array { private HalfFloat mElement0; }
+		public struct mBoundsMinX_Array { private HalfFloat _element0; }
 		public mBoundsMinX_Array mBoundsMinX;
 
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMinY_Array { private HalfFloat mElement0; }
+		public struct mBoundsMinY_Array { private HalfFloat _element0; }
 		public mBoundsMinY_Array mBoundsMinY;
 
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMinZ_Array { private HalfFloat mElement0; }
+		public struct mBoundsMinZ_Array { private HalfFloat _element0; }
 		public mBoundsMinZ_Array mBoundsMinZ;
 
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMaxX_Array { private HalfFloat mElement0; }
+		public struct mBoundsMaxX_Array { private HalfFloat _element0; }
 		public mBoundsMaxX_Array mBoundsMaxX;
 
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMaxY_Array { private HalfFloat mElement0; }
+		public struct mBoundsMaxY_Array { private HalfFloat _element0; }
 		public mBoundsMaxY_Array mBoundsMaxY;
 
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mBoundsMaxZ_Array { private HalfFloat mElement0; }
+		public struct mBoundsMaxZ_Array { private HalfFloat _element0; }
 		public mBoundsMaxZ_Array mBoundsMaxZ;
 
 		/// <summary>
 		/// 4 child node properties
 		/// </summary>
 		[System.Runtime.CompilerServices.InlineArray(4)]
-		public struct mNodeProperties_Array { private uint32 mElement0; }
+		public struct mNodeProperties_Array { private uint32 _element0; }
 		public mNodeProperties_Array mNodeProperties;
 	}
 
@@ -1447,5 +1447,5 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Quad tree node structure
 	/// </summary>
-	private List<Node> mNodes = new();
+	private List<Node> _nodes = new();
 }

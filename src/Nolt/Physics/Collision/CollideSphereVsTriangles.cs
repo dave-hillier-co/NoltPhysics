@@ -35,23 +35,23 @@ public struct CollideSphereVsTriangles
 	/// </summary>
 	public CollideSphereVsTriangles(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
-		mCollideShapeSettings = collideShapeSettings;
-		mCollector = collector;
-		mShape1 = shape1;
-		mScale2 = scale2;
-		mTransform2 = centerOfMassTransform2;
-		mSubShapeID1 = subShapeID1;
+		_collideShapeSettings = collideShapeSettings;
+		_collector = collector;
+		_shape1 = shape1;
+		_scale2 = scale2;
+		_transform2 = centerOfMassTransform2;
+		_subShapeID1 = subShapeID1;
 
 		// Calculate the center of the sphere in the space of 2
-		mSphereCenterIn2 = centerOfMassTransform2.Multiply3x3Transposed(centerOfMassTransform1.GetTranslation() - centerOfMassTransform2.GetTranslation());
+		_sphereCenterIn2 = centerOfMassTransform2.Multiply3x3Transposed(centerOfMassTransform1.GetTranslation() - centerOfMassTransform2.GetTranslation());
 
 		// Determine if shape 2 is inside out or not
-		mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
+		_scaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 
 		// Check that the sphere is uniformly scaled
 		JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
-		mRadius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
-		mRadiusPlusMaxSeparationSq = Square(mRadius + collideShapeSettings.mMaxSeparationDistance);
+		_radius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+		_radiusPlusMaxSeparationSq = Square(_radius + collideShapeSettings.mMaxSeparationDistance);
 	}
 
 	/// <summary>
@@ -66,45 +66,45 @@ public struct CollideSphereVsTriangles
 	public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the center of the sphere
-		Vec3 v0 = mScale2 * inV0 - mSphereCenterIn2;
-		Vec3 v1 = mScale2 * inV1 - mSphereCenterIn2;
-		Vec3 v2 = mScale2 * inV2 - mSphereCenterIn2;
+		Vec3 v0 = _scale2 * inV0 - _sphereCenterIn2;
+		Vec3 v1 = _scale2 * inV1 - _sphereCenterIn2;
+		Vec3 v2 = _scale2 * inV2 - _sphereCenterIn2;
 
 		// Calculate triangle normal
-		Vec3 triangleNormal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
+		Vec3 triangleNormal = _scaleSign2 * (v1 - v0).Cross(v2 - v0);
 
 		// Backface check
 		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
-		if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
+		if (_collideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Check if we collide with the sphere
 		uint32 closestFeature;
 		Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
 		float point2LenSq = point2.LengthSq();
-		if (point2LenSq > mRadiusPlusMaxSeparationSq)
+		if (point2LenSq > _radiusPlusMaxSeparationSq)
 			return;
 
 		// Calculate penetration depth
-		float penetrationDepth = mRadius - Sqrt(point2LenSq);
-		if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
+		float penetrationDepth = _radius - Sqrt(point2LenSq);
+		if (-penetrationDepth >= _collector.GetEarlyOutFraction())
 			return;
 
 		// Calculate penetration axis, direction along which to push 2 to move it out of collision (this is always away from the sphere center)
 		Vec3 penetrationAxis = point2.NormalizedOr(Vec3.sAxisY());
 
 		// Calculate the point on the sphere
-		Vec3 point1 = mRadius * penetrationAxis;
+		Vec3 point1 = _radius * penetrationAxis;
 
 		// Check if we have enabled active edge detection
 		JPH.Assert(closestFeature != 0);
-		if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
+		if (_collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 			&& closestFeature != 0b111 // For an interior hit we should already have the right normal
 			&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 activeEdgeMovementDirection = mTransform2.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = _transform2.Multiply3x3Transposed(_collideShapeSettings.mActiveEdgeMovementDirection);
 
 			// See ActiveEdges::FixNormal. If penetration_axis affects the movement less than the triangle normal we keep penetration_axis.
 			Vec3 newPenetrationAxis = backFacing ? triangleNormal : -triangleNormal;
@@ -113,51 +113,51 @@ public struct CollideSphereVsTriangles
 		}
 
 		// Convert to world space
-		point1 = mTransform2 * (mSphereCenterIn2 + point1);
-		point2 = mTransform2 * (mSphereCenterIn2 + point2);
-		Vec3 penetrationAxisWorld = mTransform2.Multiply3x3(penetrationAxis);
+		point1 = _transform2 * (_sphereCenterIn2 + point1);
+		point2 = _transform2 * (_sphereCenterIn2 + point2);
+		Vec3 penetrationAxisWorld = _transform2.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, _subShapeID1, subShapeID2, TransformedShape.sGetBodyID(_collector.GetContext()));
 
 		// Gather faces
-		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
+		if (_collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 		{
 			// The sphere doesn't have a supporting face
 
 			// Get face of triangle 2
 			result.mShape2Face.resize(3);
-			result.mShape2Face[0] = mTransform2 * (mSphereCenterIn2 + v0);
-			result.mShape2Face[1] = mTransform2 * (mSphereCenterIn2 + v1);
-			result.mShape2Face[2] = mTransform2 * (mSphereCenterIn2 + v2);
+			result.mShape2Face[0] = _transform2 * (_sphereCenterIn2 + v0);
+			result.mShape2Face[1] = _transform2 * (_sphereCenterIn2 + v1);
+			result.mShape2Face[2] = _transform2 * (_sphereCenterIn2 + v2);
 
 			// When inside out, we need to swap the triangle winding
-			if (mScaleSign2 < 0.0f)
+			if (_scaleSign2 < 0.0f)
 				(result.mShape2Face[1], result.mShape2Face[2]) = (result.mShape2Face[2], result.mShape2Face[1]);
 		}
 
 		// Notify the collector
-		mCollector.AddHit(result);
+		_collector.AddHit(result);
 	}
 
 	/// <summary>Settings for this collision operation</summary>
-	internal CollideShapeSettings mCollideShapeSettings;
+	internal CollideShapeSettings _collideShapeSettings;
 	/// <summary>The collector that will receive the results</summary>
-	internal CollideShapeCollector mCollector;
+	internal CollideShapeCollector _collector;
 	/// <summary>The shape that we're colliding with</summary>
-	internal SphereShape mShape1;
+	internal SphereShape _shape1;
 	/// <summary>The scale of the shape (in shape local space) of the shape we're colliding against</summary>
-	internal Vec3 mScale2;
+	internal Vec3 _scale2;
 	/// <summary>Transform of the shape we're colliding against</summary>
-	internal Mat44 mTransform2;
+	internal Mat44 _transform2;
 	/// <summary>The center of the sphere in the space of 2</summary>
-	internal Vec3 mSphereCenterIn2;
+	internal Vec3 _sphereCenterIn2;
 	/// <summary>Sub shape ID of colliding shape</summary>
-	internal SubShapeID mSubShapeID1;
+	internal SubShapeID _subShapeID1;
 	/// <summary>Sign of the scale of object 2, -1 if object is inside out, 1 if not</summary>
-	internal float mScaleSign2;
+	internal float _scaleSign2;
 	/// <summary>Radius of the sphere</summary>
-	internal float mRadius;
+	internal float _radius;
 	/// <summary>(Radius + Max SeparationDistance)^2</summary>
-	internal float mRadiusPlusMaxSeparationSq;
+	internal float _radiusPlusMaxSeparationSq;
 }

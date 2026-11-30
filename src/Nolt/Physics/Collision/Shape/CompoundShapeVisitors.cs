@@ -477,9 +477,9 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public GetIntersectingSubShapesVisitor(in BoxType box, uint[] subShapeIndices, int maxSubShapeIndices)
 		{
-			mBox = box;
-			mSubShapeIndices = subShapeIndices;
-			mMaxSubShapeIndices = maxSubShapeIndices;
+			_box = box;
+			_subShapeIndices = subShapeIndices;
+			_maxSubShapeIndices = maxSubShapeIndices;
 		}
 
 		public GetIntersectingSubShapesVisitor()
@@ -490,7 +490,7 @@ public partial class CompoundShape
 		/// Returns true when collision detection should abort because the buffer is full
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldAbort() => mNumResults >= mMaxSubShapeIndices;
+		public readonly bool ShouldAbort() => _numResults >= _maxSubShapeIndices;
 
 		/// <summary>
 		/// Tests the box vs 4 bounding boxes, returns true for the ones that intersect
@@ -500,8 +500,8 @@ public partial class CompoundShape
 		{
 			// Test which bounding boxes collide
 			if (typeof(BoxType) == typeof(AABox))
-				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
-			return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in _box)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 		}
 
 		/// <summary>
@@ -510,21 +510,21 @@ public partial class CompoundShape
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
-			JPH.Assert(mNumResults < mMaxSubShapeIndices);
-			mSubShapeIndices[mSubShapeIndexOffset++] = subShapeIndex;
-			mNumResults++;
+			JPH.Assert(_numResults < _maxSubShapeIndices);
+			_subShapeIndices[_subShapeIndexOffset++] = subShapeIndex;
+			_numResults++;
 		}
 
 		/// <summary>
 		/// Get the number of indices that were found
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int GetNumResults() => mNumResults;
+		public readonly int GetNumResults() => _numResults;
 
-		private readonly BoxType				mBox;
-		private readonly uint[]				mSubShapeIndices;
-		private int					mSubShapeIndexOffset;
-		private readonly int					mMaxSubShapeIndices;
-		private int					mNumResults = 0;
+		private readonly BoxType				_box;
+		private readonly uint[]				_subShapeIndices;
+		private int					_subShapeIndexOffset;
+		private readonly int					_maxSubShapeIndices;
+		private int					_numResults = 0;
 	}
 }

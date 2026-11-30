@@ -55,9 +55,9 @@ public struct PolyhedronSubmergedVolumeCalculator
 		// Draw intersection between tetrahedron and surface
 		if (Shape.sDrawSubmergedVolumes)
 		{
-			RVec3 v2w = mBaseOffset + v2;
-			RVec3 v3w = mBaseOffset + v3;
-			RVec3 v4w = mBaseOffset + v4;
+			RVec3 v2w = _baseOffset + v2;
+			RVec3 v3w = _baseOffset + v3;
+			RVec3 v4w = _baseOffset + v4;
 
 			DebugRenderer.sInstance.DrawTriangle(v4w, v3w, v2w, Color.sGreen);
 			DebugRenderer.sInstance.DrawWireTriangle(v4w, v3w, v2w, Color.sWhite);
@@ -86,10 +86,10 @@ public struct PolyhedronSubmergedVolumeCalculator
 		// Draw intersection between tetrahedron and surface
 		if (Shape.sDrawSubmergedVolumes)
 		{
-			RVec3 cw = mBaseOffset + c;
-			RVec3 dw = mBaseOffset + d;
-			RVec3 ew = mBaseOffset + e;
-			RVec3 fw = mBaseOffset + f;
+			RVec3 cw = _baseOffset + c;
+			RVec3 dw = _baseOffset + d;
+			RVec3 ew = _baseOffset + e;
+			RVec3 fw = _baseOffset + f;
 
 			DebugRenderer.sInstance.DrawTriangle(cw, ew, dw, Color.sGreen);
 			DebugRenderer.sInstance.DrawTriangle(cw, fw, ew, Color.sGreen);
@@ -129,9 +129,9 @@ public struct PolyhedronSubmergedVolumeCalculator
 		// Draw intersection between tetrahedron and surface
 		if (Shape.sDrawSubmergedVolumes)
 		{
-			RVec3 v1w = mBaseOffset + v1;
-			RVec3 v2w = mBaseOffset + v2;
-			RVec3 v3w = mBaseOffset + v3;
+			RVec3 v1w = _baseOffset + v1;
+			RVec3 v2w = _baseOffset + v2;
+			RVec3 v3w = _baseOffset + v3;
 
 			DebugRenderer.sInstance.DrawTriangle(v3w, v2w, v1w, Color.sGreen);
 			DebugRenderer.sInstance.DrawWireTriangle(v3w, v2w, v1w, Color.sWhite);
@@ -192,9 +192,9 @@ public struct PolyhedronSubmergedVolumeCalculator
 		)
 	{
 		// Member initialisers from the source
-		mPoints = buffer;
+		_points = buffer;
 #if JPH_DEBUG_RENDERER
-		mBaseOffset = baseOffset;
+		_baseOffset = baseOffset;
 #endif
 
 		// Convert the points to world space and determine the distance to the surface
@@ -208,13 +208,13 @@ public struct PolyhedronSubmergedVolumeCalculator
 			bool above = dist >= 0.0f;
 
 			// Keep track if all are above or below
-			mAllAbove &= above;
-			mAllBelow &= !above;
+			_allAbove &= above;
+			_allBelow &= !above;
 
 			// Calculate lowest point, we use this to create tetrahedrons out of all faces
 			if (referenceDist > dist)
 			{
-				mReferencePointIdx = p;
+				_referencePointIdx = p;
 				referenceDist = dist;
 			}
 
@@ -229,30 +229,30 @@ public struct PolyhedronSubmergedVolumeCalculator
 	/// <summary>
 	/// Check if all points are above the surface. Should be used as early out.
 	/// </summary>
-	public readonly bool AreAllAbove() => mAllAbove;
+	public readonly bool AreAllAbove() => _allAbove;
 
 	/// <summary>
 	/// Check if all points are below the surface. Should be used as early out.
 	/// </summary>
-	public readonly bool AreAllBelow() => mAllBelow;
+	public readonly bool AreAllBelow() => _allBelow;
 
 	/// <summary>
 	/// Get the lowest point of the polyhedron. Used to form the 4th vertex to make a tetrahedron out of a polyhedron face.
 	/// </summary>
-	public readonly int GetReferencePointIdx() => mReferencePointIdx;
+	public readonly int GetReferencePointIdx() => _referencePointIdx;
 
 	/// <summary>
 	/// Add a polyhedron face. Supply the indices of the points that form the face (in counter clockwise order).
 	/// </summary>
 	public void AddFace(int idx1, int idx2, int idx3)
 	{
-		JPH.Assert(idx1 != mReferencePointIdx && idx2 != mReferencePointIdx && idx3 != mReferencePointIdx, "A face using the reference point will not contribute to the volume");
+		JPH.Assert(idx1 != _referencePointIdx && idx2 != _referencePointIdx && idx3 != _referencePointIdx, "A face using the reference point will not contribute to the volume");
 
 		// Find the points
-		ref readonly Point @ref = ref mPoints[mReferencePointIdx];
-		ref readonly Point p1 = ref mPoints[idx1];
-		ref readonly Point p2 = ref mPoints[idx2];
-		ref readonly Point p3 = ref mPoints[idx3];
+		ref readonly Point @ref = ref _points[_referencePointIdx];
+		ref readonly Point p1 = ref _points[idx1];
+		ref readonly Point p2 = ref _points[idx2];
+		ref readonly Point p3 = ref _points[idx3];
 
 		// Determine which vertices are submerged
 		uint code = (uint)((p1.mAboveSurface? 0 : 0b001) | (p2.mAboveSurface? 0 : 0b010) | (p3.mAboveSurface? 0 : 0b100));
@@ -309,8 +309,8 @@ public struct PolyhedronSubmergedVolumeCalculator
 			break;
 		}
 
-		mSubmergedVolume += volume;
-		mCenterOfBuoyancy += volume * center;
+		_submergedVolume += volume;
+		_centerOfBuoyancy += volume * center;
 	}
 
 	/// <summary>
@@ -318,26 +318,26 @@ public struct PolyhedronSubmergedVolumeCalculator
 	/// </summary>
 	public readonly void GetResult(out float submergedVolume, out Vec3 centerOfBuoyancy)
 	{
-		centerOfBuoyancy = mSubmergedVolume > 0.0f? mCenterOfBuoyancy / (4.0f * mSubmergedVolume) : Vec3.sZero(); // Do this before dividing submerged volume by 6 to get correct weight factor
-		submergedVolume = mSubmergedVolume / 6.0f;
+		centerOfBuoyancy = _submergedVolume > 0.0f? _centerOfBuoyancy / (4.0f * _submergedVolume) : Vec3.sZero(); // Do this before dividing submerged volume by 6 to get correct weight factor
+		submergedVolume = _submergedVolume / 6.0f;
 	}
 
 	// The precalculated points for this polyhedron
-	private readonly Point[] mPoints;
+	private readonly Point[] _points;
 
 	// If all points are above/below the surface
-	private readonly bool mAllBelow = true;
-	private readonly bool mAllAbove = true;
+	private readonly bool _allBelow = true;
+	private readonly bool _allAbove = true;
 
 	// The lowest point
-	private readonly int mReferencePointIdx = 0;
+	private readonly int _referencePointIdx = 0;
 
 	// Aggregator for submerged volume and center of buoyancy
-	private float mSubmergedVolume = 0.0f;
-	private Vec3 mCenterOfBuoyancy = Vec3.sZero();
+	private float _submergedVolume = 0.0f;
+	private Vec3 _centerOfBuoyancy = Vec3.sZero();
 
 #if JPH_DEBUG_RENDERER
 	// Base offset used for drawing
-	private RVec3 mBaseOffset;
+	private RVec3 _baseOffset;
 #endif
 }

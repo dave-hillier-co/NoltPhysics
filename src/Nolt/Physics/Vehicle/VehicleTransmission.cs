@@ -118,8 +118,8 @@ public class VehicleTransmission : VehicleTransmissionSettings
 	/// </summary>
 	public void Set(int currentGear, float clutchFriction)
 	{
-		mCurrentGear = currentGear;
-		mClutchFriction = clutchFriction;
+		_currentGear = currentGear;
+		_clutchFriction = clutchFriction;
 	}
 
 	/// <summary>
@@ -135,134 +135,134 @@ public class VehicleTransmission : VehicleTransmissionSettings
 		if (mMode == ETransmissionMode.Auto)
 		{
 			// Switch gears based on rpm
-			int oldGear = mCurrentGear;
-			if (mCurrentGear == 0 // In neutral
-				|| forwardInput * (float)mCurrentGear < 0.0f) // Changing between forward / reverse
+			int oldGear = _currentGear;
+			if (_currentGear == 0 // In neutral
+				|| forwardInput * (float)_currentGear < 0.0f) // Changing between forward / reverse
 			{
 				// Switch to first gear or reverse depending on input
-				mCurrentGear = forwardInput > 0.0f ? 1 : (forwardInput < 0.0f ? -1 : 0);
+				_currentGear = forwardInput > 0.0f ? 1 : (forwardInput < 0.0f ? -1 : 0);
 			}
-			else if (mGearSwitchLatencyTimeLeft == 0.0f) // If not in the timout after switching gears
+			else if (_gearSwitchLatencyTimeLeft == 0.0f) // If not in the timout after switching gears
 			{
 				if (canShiftUp && currentRPM > mShiftUpRPM)
 				{
-					if (mCurrentGear < 0)
+					if (_currentGear < 0)
 					{
 						// Shift up, reverse
-						if (mCurrentGear > -(int)mReverseGearRatios.Count)
-							mCurrentGear--;
+						if (_currentGear > -(int)mReverseGearRatios.Count)
+							_currentGear--;
 					}
 					else
 					{
 						// Shift up, forward
-						if (mCurrentGear < (int)mGearRatios.Count)
-							mCurrentGear++;
+						if (_currentGear < (int)mGearRatios.Count)
+							_currentGear++;
 					}
 				}
 				else if (currentRPM < mShiftDownRPM)
 				{
-					if (mCurrentGear < 0)
+					if (_currentGear < 0)
 					{
 						// Shift down, reverse
 						int maxGear = forwardInput != 0.0f ? -1 : 0;
-						if (mCurrentGear < maxGear)
-							mCurrentGear++;
+						if (_currentGear < maxGear)
+							_currentGear++;
 					}
 					else
 					{
 						// Shift down, forward
 						int minGear = forwardInput != 0.0f ? 1 : 0;
-						if (mCurrentGear > minGear)
-							mCurrentGear--;
+						if (_currentGear > minGear)
+							_currentGear--;
 					}
 				}
 			}
 
-			if (oldGear != mCurrentGear)
+			if (oldGear != _currentGear)
 			{
 				// We've shifted gear, start switch countdown
-				mGearSwitchTimeLeft = oldGear != 0 ? mSwitchTime : 0.0f;
-				mClutchReleaseTimeLeft = mClutchReleaseTime;
-				mGearSwitchLatencyTimeLeft = mSwitchLatency;
-				mClutchFriction = 0.0f;
+				_gearSwitchTimeLeft = oldGear != 0 ? mSwitchTime : 0.0f;
+				_clutchReleaseTimeLeft = mClutchReleaseTime;
+				_gearSwitchLatencyTimeLeft = mSwitchLatency;
+				_clutchFriction = 0.0f;
 			}
-			else if (mGearSwitchTimeLeft > 0.0f)
+			else if (_gearSwitchTimeLeft > 0.0f)
 			{
 				// If still switching gears, count down
-				mGearSwitchTimeLeft = (0.0f < (mGearSwitchTimeLeft - deltaTime) ? (mGearSwitchTimeLeft - deltaTime) : 0.0f);
-				mClutchFriction = 0.0f;
+				_gearSwitchTimeLeft = (0.0f < (_gearSwitchTimeLeft - deltaTime) ? (_gearSwitchTimeLeft - deltaTime) : 0.0f);
+				_clutchFriction = 0.0f;
 			}
-			else if (mClutchReleaseTimeLeft > 0.0f)
+			else if (_clutchReleaseTimeLeft > 0.0f)
 			{
 				// After switching the gears we slowly release the clutch
-				mClutchReleaseTimeLeft = (0.0f < (mClutchReleaseTimeLeft - deltaTime) ? (mClutchReleaseTimeLeft - deltaTime) : 0.0f);
-				mClutchFriction = 1.0f - mClutchReleaseTimeLeft / mClutchReleaseTime;
+				_clutchReleaseTimeLeft = (0.0f < (_clutchReleaseTimeLeft - deltaTime) ? (_clutchReleaseTimeLeft - deltaTime) : 0.0f);
+				_clutchFriction = 1.0f - _clutchReleaseTimeLeft / mClutchReleaseTime;
 			}
 			else
 			{
 				// Clutch has full friction
-				mClutchFriction = 1.0f;
+				_clutchFriction = 1.0f;
 
 				// Count down switch latency
-				mGearSwitchLatencyTimeLeft = (0.0f < (mGearSwitchLatencyTimeLeft - deltaTime) ? (mGearSwitchLatencyTimeLeft - deltaTime) : 0.0f);
+				_gearSwitchLatencyTimeLeft = (0.0f < (_gearSwitchLatencyTimeLeft - deltaTime) ? (_gearSwitchLatencyTimeLeft - deltaTime) : 0.0f);
 			}
 		}
 	}
 
 	/// <summary>Current gear, -1 = reverse, 0 = neutral, 1 = 1st gear etc.</summary>
-	public int GetCurrentGear() => mCurrentGear;
+	public int GetCurrentGear() => _currentGear;
 
 	/// <summary>Value between 0 and 1 indicating how much friction the clutch gives (0 = no friction, 1 = full friction)</summary>
-	public float GetClutchFriction() => mClutchFriction;
+	public float GetClutchFriction() => _clutchFriction;
 
 	/// <summary>If the auto box is currently switching gears</summary>
-	public bool IsSwitchingGear() => mGearSwitchTimeLeft > 0.0f;
+	public bool IsSwitchingGear() => _gearSwitchTimeLeft > 0.0f;
 
 	/// <summary>Return the transmission ratio based on the current gear (ratio between engine and differential)</summary>
 	public float GetCurrentRatio()
 	{
-		if (mCurrentGear < 0)
-			return mReverseGearRatios[-mCurrentGear - 1];
-		else if (mCurrentGear == 0)
+		if (_currentGear < 0)
+			return mReverseGearRatios[-_currentGear - 1];
+		else if (_currentGear == 0)
 			return 0.0f;
 		else
-			return mGearRatios[mCurrentGear - 1];
+			return mGearRatios[_currentGear - 1];
 	}
 
 	/// <summary>Only allow sleeping when the transmission is idle</summary>
-	public bool AllowSleep() => mGearSwitchTimeLeft <= 0.0f && mClutchReleaseTimeLeft <= 0.0f && mGearSwitchLatencyTimeLeft <= 0.0f;
+	public bool AllowSleep() => _gearSwitchTimeLeft <= 0.0f && _clutchReleaseTimeLeft <= 0.0f && _gearSwitchLatencyTimeLeft <= 0.0f;
 
 	/// <summary>Saving state for replay</summary>
 	public void SaveState(StateRecorder stream)
 	{
-		stream.Write(mCurrentGear);
-		stream.Write(mClutchFriction);
-		stream.Write(mGearSwitchTimeLeft);
-		stream.Write(mClutchReleaseTimeLeft);
-		stream.Write(mGearSwitchLatencyTimeLeft);
+		stream.Write(_currentGear);
+		stream.Write(_clutchFriction);
+		stream.Write(_gearSwitchTimeLeft);
+		stream.Write(_clutchReleaseTimeLeft);
+		stream.Write(_gearSwitchLatencyTimeLeft);
 	}
 
 	public void RestoreState(StateRecorder stream)
 	{
-		stream.Read(ref mCurrentGear);
-		stream.Read(ref mClutchFriction);
-		stream.Read(ref mGearSwitchTimeLeft);
-		stream.Read(ref mClutchReleaseTimeLeft);
-		stream.Read(ref mGearSwitchLatencyTimeLeft);
+		stream.Read(ref _currentGear);
+		stream.Read(ref _clutchFriction);
+		stream.Read(ref _gearSwitchTimeLeft);
+		stream.Read(ref _clutchReleaseTimeLeft);
+		stream.Read(ref _gearSwitchLatencyTimeLeft);
 	}
 
 	/// <summary>Current gear, -1 = reverse, 0 = neutral, 1 = 1st gear etc.</summary>
-	private int mCurrentGear = 0;
+	private int _currentGear = 0;
 
 	/// <summary>Value between 0 and 1 indicating how much friction the clutch gives (0 = no friction, 1 = full friction)</summary>
-	private float mClutchFriction = 1.0f;
+	private float _clutchFriction = 1.0f;
 
 	/// <summary>When switching gears this will be &gt; 0 and will cause the engine to not provide any torque to the wheels for a short time (used for automatic gear switching only)</summary>
-	private float mGearSwitchTimeLeft = 0.0f;
+	private float _gearSwitchTimeLeft = 0.0f;
 
 	/// <summary>After switching gears this will be &gt; 0 and will cause the clutch friction to go from 0 to 1 (used for automatic gear switching only)</summary>
-	private float mClutchReleaseTimeLeft = 0.0f;
+	private float _clutchReleaseTimeLeft = 0.0f;
 
 	/// <summary>After releasing the clutch this will be &gt; 0 and will prevent another gear switch (used for automatic gear switching only)</summary>
-	private float mGearSwitchLatencyTimeLeft = 0.0f;
+	private float _gearSwitchLatencyTimeLeft = 0.0f;
 }

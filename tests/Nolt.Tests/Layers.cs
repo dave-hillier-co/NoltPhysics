@@ -79,24 +79,24 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 	public BPLayerInterfaceImpl()
 	{
 		// Create a mapping table from object to broad phase layer
-		mObjectToBroadPhase[Layers.UNUSED1] = BroadPhaseLayers.UNUSED;
-		mObjectToBroadPhase[Layers.UNUSED2] = BroadPhaseLayers.UNUSED;
-		mObjectToBroadPhase[Layers.UNUSED3] = BroadPhaseLayers.UNUSED;
-		mObjectToBroadPhase[Layers.UNUSED4] = BroadPhaseLayers.UNUSED;
-		mObjectToBroadPhase[Layers.UNUSED5] = BroadPhaseLayers.UNUSED;
-		mObjectToBroadPhase[Layers.NON_MOVING] = BroadPhaseLayers.NON_MOVING;
-		mObjectToBroadPhase[Layers.MOVING] = BroadPhaseLayers.MOVING;
-		mObjectToBroadPhase[Layers.MOVING2] = BroadPhaseLayers.MOVING2;
-		mObjectToBroadPhase[Layers.HQ_DEBRIS] = BroadPhaseLayers.MOVING; // HQ_DEBRIS is also in the MOVING layer as an example on how to map multiple layers onto the same broadphase layer
-		mObjectToBroadPhase[Layers.LQ_DEBRIS] = BroadPhaseLayers.LQ_DEBRIS;
-		mObjectToBroadPhase[Layers.SENSOR] = BroadPhaseLayers.SENSOR;
+		_objectToBroadPhase[Layers.UNUSED1] = BroadPhaseLayers.UNUSED;
+		_objectToBroadPhase[Layers.UNUSED2] = BroadPhaseLayers.UNUSED;
+		_objectToBroadPhase[Layers.UNUSED3] = BroadPhaseLayers.UNUSED;
+		_objectToBroadPhase[Layers.UNUSED4] = BroadPhaseLayers.UNUSED;
+		_objectToBroadPhase[Layers.UNUSED5] = BroadPhaseLayers.UNUSED;
+		_objectToBroadPhase[Layers.NON_MOVING] = BroadPhaseLayers.NON_MOVING;
+		_objectToBroadPhase[Layers.MOVING] = BroadPhaseLayers.MOVING;
+		_objectToBroadPhase[Layers.MOVING2] = BroadPhaseLayers.MOVING2;
+		_objectToBroadPhase[Layers.HQ_DEBRIS] = BroadPhaseLayers.MOVING; // HQ_DEBRIS is also in the MOVING layer as an example on how to map multiple layers onto the same broadphase layer
+		_objectToBroadPhase[Layers.LQ_DEBRIS] = BroadPhaseLayers.LQ_DEBRIS;
+		_objectToBroadPhase[Layers.SENSOR] = BroadPhaseLayers.SENSOR;
 	}
 
 	// Copies the elements of the C array member, as the implicit C++ copy constructor does.
 	public BPLayerInterfaceImpl(BPLayerInterfaceImpl rhs)
 	{
-		for (int i = 0; i < mObjectToBroadPhase.Length; ++i)
-			mObjectToBroadPhase[i] = rhs.mObjectToBroadPhase[i];
+		for (int i = 0; i < _objectToBroadPhase.Length; ++i)
+			_objectToBroadPhase[i] = rhs._objectToBroadPhase[i];
 	}
 
 	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
@@ -104,10 +104,10 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		JPH.Assert(layer < Layers.NUM_LAYERS);
-		return mObjectToBroadPhase[layer];
+		return _objectToBroadPhase[layer];
 	}
 
-	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
+	private readonly BroadPhaseLayer[] _objectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 
 /// <summary>

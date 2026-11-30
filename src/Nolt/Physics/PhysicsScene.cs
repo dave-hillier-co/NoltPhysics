@@ -12,7 +12,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Add a body to the scene
 	/// </summary>
-	public void AddBody(BodyCreationSettings body) => mBodies.Add(new BodyCreationSettings(body));
+	public void AddBody(BodyCreationSettings body) => _bodies.Add(new BodyCreationSettings(body));
 
 	/// <summary>
 	/// Body constant to use to indicate that the constraint is attached to the fixed world
@@ -25,22 +25,22 @@ public class PhysicsScene
 	/// @param inBody1 Index in the bodies list of first body to attach constraint to
 	/// @param inBody2 Index in the bodies list of the second body to attach constraint to
 	/// </summary>
-	public void AddConstraint(TwoBodyConstraintSettings constraint, uint32 body1, uint32 body2) => mConstraints.Add(new ConnectedConstraint(constraint, body1, body2));
+	public void AddConstraint(TwoBodyConstraintSettings constraint, uint32 body1, uint32 body2) => _constraints.Add(new ConnectedConstraint(constraint, body1, body2));
 
 	/// <summary>
 	/// Add a soft body to the scene
 	/// </summary>
-	public void AddSoftBody(in SoftBodyCreationSettings softBody) => mSoftBodies.Add(softBody);
+	public void AddSoftBody(in SoftBodyCreationSettings softBody) => _softBodies.Add(softBody);
 
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumBodies() => (size_t)mBodies.Count;
+	public size_t GetNumBodies() => (size_t)_bodies.Count;
 
 	/// <summary>
 	/// Access to the body settings for this scene
 	/// </summary>
-	public List<BodyCreationSettings> GetBodies() => mBodies;
+	public List<BodyCreationSettings> GetBodies() => _bodies;
 	// const List<BodyCreationSettings> GetBodies() const { return mBodies; }
 
 	/// <summary>
@@ -76,23 +76,23 @@ public class PhysicsScene
 	/// <summary>
 	/// Get number of constraints in this scene
 	/// </summary>
-	public size_t GetNumConstraints() => (size_t)mConstraints.Count;
+	public size_t GetNumConstraints() => (size_t)_constraints.Count;
 
 	/// <summary>
 	/// Access to the constraints for this scene
 	/// </summary>
-	public List<ConnectedConstraint> GetConstraints() => mConstraints;
+	public List<ConnectedConstraint> GetConstraints() => _constraints;
 	// const List<ConnectedConstraint> GetConstraints() const { return mConstraints; }
 
 	/// <summary>
 	/// Get number of bodies in this scene
 	/// </summary>
-	public size_t GetNumSoftBodies() => (size_t)mSoftBodies.Count;
+	public size_t GetNumSoftBodies() => (size_t)_softBodies.Count;
 
 	/// <summary>
 	/// Access to the soft body settings for this scene
 	/// </summary>
-	public List<SoftBodyCreationSettings> GetSoftBodies() => mSoftBodies;
+	public List<SoftBodyCreationSettings> GetSoftBodies() => _softBodies;
 	// const List<SoftBodyCreationSettings> GetSoftBodies() const { return mSoftBodies; }
 
 	/// <summary>
@@ -103,10 +103,10 @@ public class PhysicsScene
 		BodyInterface bi = system.GetBodyInterface();
 
 		BodyIDVector bodyIds = new();
-		bodyIds.EnsureCapacity(mBodies.Count + mSoftBodies.Count);
+		bodyIds.EnsureCapacity(_bodies.Count + _softBodies.Count);
 
 		// Create bodies
-		foreach (BodyCreationSettings b in mBodies)
+		foreach (BodyCreationSettings b in _bodies)
 		{
 			Body body = bi.CreateBody(b);
 			if (body == null)
@@ -115,7 +115,7 @@ public class PhysicsScene
 		}
 
 		// Create soft bodies
-		foreach (SoftBodyCreationSettings b in mSoftBodies)
+		foreach (SoftBodyCreationSettings b in _softBodies)
 		{
 			Body body = bi.CreateSoftBody(b);
 			if (body == null)
@@ -129,11 +129,11 @@ public class PhysicsScene
 		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(tempBodyIds), addState, EActivation.Activate);
 
 		// If not all bodies are created, creating constraints will be unreliable
-		if (bodyIds.Count != mBodies.Count + mSoftBodies.Count)
+		if (bodyIds.Count != _bodies.Count + _softBodies.Count)
 			return false;
 
 		// Create constraints
-		foreach (ConnectedConstraint cc in mConstraints)
+		foreach (ConnectedConstraint cc in _constraints)
 		{
 			BodyID body1Id = cc.mBody1 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody1];
 			BodyID body2Id = cc.mBody2 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody2];
@@ -154,7 +154,7 @@ public class PhysicsScene
 		Vec3 unitScale = Vec3.sOne();
 
 		bool success = true;
-		foreach (BodyCreationSettings b in mBodies)
+		foreach (BodyCreationSettings b in _bodies)
 		{
 			// Test if there is an invalid scale in the shape hierarchy
 			Shape shape = b.GetShape();
@@ -185,13 +185,13 @@ public class PhysicsScene
 		Dictionary<SoftBodySharedSettings, uint32> settingsToId = new();
 
 		// Save bodies
-		stream.Write((uint32)mBodies.Count);
-		foreach (BodyCreationSettings b in mBodies)
+		stream.Write((uint32)_bodies.Count);
+		foreach (BodyCreationSettings b in _bodies)
 			b.SaveWithChildren(stream, saveShapes ? shapeToId : null, saveShapes ? materialToId : null, saveGroupFilter ? groupFilterToId : null);
 
 		// Save constraints
-		stream.Write((uint32)mConstraints.Count);
-		foreach (ConnectedConstraint cc in mConstraints)
+		stream.Write((uint32)_constraints.Count);
+		foreach (ConnectedConstraint cc in _constraints)
 		{
 			cc.mSettings.SaveBinaryState(stream);
 			stream.Write(cc.mBody1);
@@ -199,8 +199,8 @@ public class PhysicsScene
 		}
 
 		// Save soft bodies
-		stream.Write((uint32)mSoftBodies.Count);
-		foreach (SoftBodyCreationSettings b in mSoftBodies)
+		stream.Write((uint32)_softBodies.Count);
+		foreach (SoftBodyCreationSettings b in _softBodies)
 			b.SaveWithChildren(stream, settingsToId, materialToId, saveGroupFilter ? groupFilterToId : null);
 	}
 
@@ -227,8 +227,8 @@ public class PhysicsScene
 		// Read bodies
 		uint32 len = 0;
 		stream.Read(ref len);
-		scene.mBodies.Resize((int)len);
-		foreach (ref BodyCreationSettings b in CollectionsMarshal.AsSpan(scene.mBodies))
+		scene._bodies.Resize((int)len);
+		foreach (ref BodyCreationSettings b in CollectionsMarshal.AsSpan(scene._bodies))
 		{
 			// Read creation settings
 			Result<BodyCreationSettings> bcsResult = BodyCreationSettings.sRestoreWithChildren(stream, ref idToShape, ref idToMaterial, ref idToGroupFilter);
@@ -243,8 +243,8 @@ public class PhysicsScene
 		// Read constraints
 		len = 0;
 		stream.Read(ref len);
-		scene.mConstraints.Resize((int)len);
-		foreach (ref ConnectedConstraint cc in CollectionsMarshal.AsSpan(scene.mConstraints))
+		scene._constraints.Resize((int)len);
+		foreach (ref ConnectedConstraint cc in CollectionsMarshal.AsSpan(scene._constraints))
 		{
 			Result<ConstraintSettings> cResult = ConstraintSettings.sRestoreFromBinaryState(stream);
 			if (cResult.HasError())
@@ -260,8 +260,8 @@ public class PhysicsScene
 		// Read soft bodies
 		len = 0;
 		stream.Read(ref len);
-		scene.mSoftBodies.Resize((int)len);
-		foreach (ref SoftBodyCreationSettings b in CollectionsMarshal.AsSpan(scene.mSoftBodies))
+		scene._softBodies.Resize((int)len);
+		foreach (ref SoftBodyCreationSettings b in CollectionsMarshal.AsSpan(scene._softBodies))
 		{
 			// Read creation settings
 			Result<SoftBodyCreationSettings> sbcsResult = SoftBodyCreationSettings.sRestoreWithChildren(stream, ref idToSettings, ref idToMaterial, ref idToGroupFilter);
@@ -301,7 +301,7 @@ public class PhysicsScene
 			if (@lock.Succeeded())
 			{
 				// Store location of body
-				bodyIdToIdx[id] = (uint32)mBodies.Count;
+				bodyIdToIdx[id] = (uint32)_bodies.Count;
 
 				Body body = @lock.GetBody();
 
@@ -336,15 +336,15 @@ public class PhysicsScene
 	/// The bodies that are part of this scene
 	/// </summary>
 	[SerializeInstance]
-	[Serialize(0)] private readonly List<BodyCreationSettings> mBodies = new();
+	[Serialize(0, "mBodies")] private readonly List<BodyCreationSettings> _bodies = new();
 
 	/// <summary>
 	/// Constraints that are part of this scene
 	/// </summary>
-	[Serialize(1)] private readonly List<ConnectedConstraint> mConstraints = new();
+	[Serialize(1, "mConstraints")] private readonly List<ConnectedConstraint> _constraints = new();
 
 	/// <summary>
 	/// Soft bodies that are part of this scene
 	/// </summary>
-	[Serialize(2)] private readonly List<SoftBodyCreationSettings> mSoftBodies = new();
+	[Serialize(2, "mSoftBodies")] private readonly List<SoftBodyCreationSettings> _softBodies = new();
 }

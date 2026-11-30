@@ -16,30 +16,30 @@ public class ConvexVsTrianglesTest
 
 	private struct CollideConvexVsTriangles_Adapter : ICollider<CollideConvexVsTriangles_Adapter>
 	{
-		private CollideConvexVsTriangles mCollider;
+		private CollideConvexVsTriangles _collider;
 
 		public static CollideConvexVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideConvexVsTriangles_Adapter adapter = new();
-			adapter.mCollider = new CollideConvexVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
+			adapter._collider = new CollideConvexVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => mCollider.Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	private struct CollideSphereVsTriangles_Adapter : ICollider<CollideSphereVsTriangles_Adapter>
 	{
-		private CollideSphereVsTriangles mCollider;
+		private CollideSphereVsTriangles _collider;
 
 		public static CollideSphereVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideSphereVsTriangles_Adapter adapter = new();
-			adapter.mCollider = new CollideSphereVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
+			adapter._collider = new CollideSphereVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => mCollider.Collide(v0, v1, v2, activeEdges, subShapeID2);
+		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => _collider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	private static void sCheckCollisionNoHit<Collider>(in CollideShapeSettings settings, Vec3Arg center, float radius, uint8 activeEdges) where Collider : struct, ICollider<Collider>

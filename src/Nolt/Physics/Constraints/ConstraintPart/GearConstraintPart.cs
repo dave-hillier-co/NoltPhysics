@@ -51,8 +51,8 @@ public struct GearConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			body1.GetMotionProperties().AddAngularVelocityStep(lambda * mInvI1_A);
-			body2.GetMotionProperties().AddAngularVelocityStep(lambda * mRatio_InvI2_B);
+			body1.GetMotionProperties().AddAngularVelocityStep(lambda * _invI1_A);
+			body2.GetMotionProperties().AddAngularVelocityStep(lambda * _ratio_InvI2_B);
 			return true;
 		}
 
@@ -77,17 +77,17 @@ public struct GearConstraintPart
 		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-4f));
 
 		// Calculate: I1^-1 a
-		mInvI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis1);
+		_invI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis1);
 
 		// Calculate: r * I2^-1 b
-		mRatio_InvI2_B = ratio * body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceHingeAxis2);
+		_ratio_InvI2_B = ratio * body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceHingeAxis2);
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + r^2 * b^T I2^-1 b)
-		float invEffectiveMass = worldSpaceHingeAxis1.Dot(mInvI1_A) + worldSpaceHingeAxis2.Dot(mRatio_InvI2_B) * ratio;
+		float invEffectiveMass = worldSpaceHingeAxis1.Dot(_invI1_A) + worldSpaceHingeAxis2.Dot(_ratio_InvI2_B) * ratio;
 		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / invEffectiveMass;
+			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -95,14 +95,14 @@ public struct GearConstraintPart
 	/// </summary>
 	public void Deactivate()
 	{
-		mEffectiveMass = 0.0f;
-		mTotalLambda = 0.0f;
+		_effectiveMass = 0.0f;
+		_totalLambda = 0.0f;
 	}
 
 	/// <summary>
 	/// Check if constraint is active
 	/// </summary>
-	public readonly bool IsActive() => mEffectiveMass != 0.0f;
+	public readonly bool IsActive() => _effectiveMass != 0.0f;
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
@@ -112,8 +112,8 @@ public struct GearConstraintPart
 	/// </summary>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= warmStartImpulseRatio;
-		ApplyVelocityStep(body1, body2, mTotalLambda);
+		_totalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, _totalLambda);
 	}
 
 	/// <summary>
@@ -129,8 +129,8 @@ public struct GearConstraintPart
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = -mEffectiveMass * (worldSpaceHingeAxis1.Dot(body1.GetAngularVelocity()) + ratio * worldSpaceHingeAxis2.Dot(body2.GetAngularVelocity()));
-		mTotalLambda += lambda; // Store accumulated impulse
+		float lambda = -_effectiveMass * (worldSpaceHingeAxis1.Dot(body1.GetAngularVelocity()) + ratio * worldSpaceHingeAxis2.Dot(body2.GetAngularVelocity()));
+		_totalLambda += lambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(body1, body2, lambda);
 	}
@@ -138,7 +138,7 @@ public struct GearConstraintPart
 	/// <summary>
 	/// Return lagrange multiplier
 	/// </summary>
-	public readonly float GetTotalLambda() => mTotalLambda;
+	public readonly float GetTotalLambda() => _totalLambda;
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
@@ -157,7 +157,7 @@ public struct GearConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * baumgarte * c;
+			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -175,9 +175,9 @@ public struct GearConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			if (body1.IsDynamic())
-				body1.AddRotationStepInlined(lambda * mInvI1_A);
+				body1.AddRotationStepInlined(lambda * _invI1_A);
 			if (body2.IsDynamic())
-				body2.AddRotationStepInlined(lambda * mRatio_InvI2_B);
+				body2.AddRotationStepInlined(lambda * _ratio_InvI2_B);
 			return true;
 		}
 
@@ -187,15 +187,15 @@ public struct GearConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(_totalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _totalLambda);
 
-	private Vec3 mInvI1_A;
-	private Vec3 mRatio_InvI2_B;
-	private float mEffectiveMass = 0.0f;
-	private float mTotalLambda = 0.0f;
+	private Vec3 _invI1_A;
+	private Vec3 _ratio_InvI2_B;
+	private float _effectiveMass = 0.0f;
+	private float _totalLambda = 0.0f;
 }

@@ -9,7 +9,7 @@ public class CharacterVirtualTests
 	private class Character : CharacterContactListener
 	{
 		// Construct
-		public Character(PhysicsTestContext context) { mContext = context; }
+		public Character(PhysicsTestContext context) { _context = context; }
 
 		// Create the character
 		public void Create()
@@ -22,7 +22,7 @@ public class CharacterVirtualTests
 			mCharacterSettings.mSupportingVolume = new Plane(Vec3.sAxisY(), -mHeightStanding); // Accept contacts that touch the lower sphere of the capsule
 
 			// Create character
-			mCharacter = new CharacterVirtual(mCharacterSettings, mInitialPosition, Quat.sIdentity(), 0, mContext.GetSystem());
+			mCharacter = new CharacterVirtual(mCharacterSettings, mInitialPosition, Quat.sIdentity(), 0, _context.GetSystem());
 			mCharacter.SetListener(this);
 			mCharacter.SetCharacterVsCharacterCollision(mCharacterVsCharacter);
 		}
@@ -31,7 +31,7 @@ public class CharacterVirtualTests
 		public void Step()
 		{
 			// Step the world
-			mContext.SimulateSingleStep();
+			_context.SimulateSingleStep();
 
 			// Determine new basic velocity
 			Vec3 currentVerticalVelocity = new(0, mCharacter.GetLinearVelocity().GetY(), 0);
@@ -51,8 +51,8 @@ public class CharacterVirtualTests
 				newVelocity = currentVerticalVelocity;
 
 			// Gravity
-			PhysicsSystem system = mContext.GetSystem();
-			float deltaTime = mContext.GetDeltaTime();
+			PhysicsSystem system = _context.GetSystem();
+			float deltaTime = _context.GetDeltaTime();
 			newVelocity += system.GetGravity() * deltaTime;
 
 			// Player input
@@ -81,7 +81,7 @@ public class CharacterVirtualTests
 		// Simulate a longer period of time
 		public void Simulate(float time)
 		{
-			int numSteps = (int)MathF.Round(time / mContext.GetDeltaTime(), MidpointRounding.AwayFromZero);
+			int numSteps = (int)MathF.Round(time / _context.GetDeltaTime(), MidpointRounding.AwayFromZero);
 			for (int step = 0; step < numSteps; ++step)
 				Step();
 		}
@@ -145,7 +145,7 @@ public class CharacterVirtualTests
 				newCharacterVelocity = Vec3.sZero();
 		}
 
-		private PhysicsTestContext mContext;
+		private PhysicsTestContext _context;
 	}
 
 	[Fact]

@@ -68,13 +68,13 @@ public sealed class PointConstraint : TwoBodyConstraint
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
-			mLocalSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPoint2);
+			_localSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
+			_localSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPoint2);
 		}
 		else
 		{
-			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
-			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
+			_localSpacePosition1 = (Vec3)settings.mPoint1;
+			_localSpacePosition2 = (Vec3)settings.mPoint2;
 		}
 	}
 
@@ -84,35 +84,35 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
 		if (mBody1.GetID() == bodyID)
-			mLocalSpacePosition1 -= deltaCOM;
+			_localSpacePosition1 -= deltaCOM;
 		else if (mBody2.GetID() == bodyID)
-			mLocalSpacePosition2 -= deltaCOM;
+			_localSpacePosition2 -= deltaCOM;
 	}
 
 	public override void SetupVelocityConstraint(float deltaTime) => CalculateConstraintProperties();
 
-	public override void ResetWarmStart() => mPointConstraintPart.Deactivate();
+	public override void ResetWarmStart() => _pointConstraintPart.Deactivate();
 
 	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
-		mPointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		_pointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float deltaTime) => mPointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
+	public override bool SolveVelocityConstraint(float deltaTime) => _pointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 
 	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Update constraint properties (bodies may have moved)
 		CalculateConstraintProperties();
 
-		return mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
+		return _pointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 	}
 
 #if JPH_DEBUG_RENDERER
 	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Draw constraint
-		renderer.DrawMarker(mBody1.GetCenterOfMassTransform() * mLocalSpacePosition1, Color.sRed, 0.1f);
-		renderer.DrawMarker(mBody2.GetCenterOfMassTransform() * mLocalSpacePosition2, Color.sGreen, 0.1f);
+		renderer.DrawMarker(mBody1.GetCenterOfMassTransform() * _localSpacePosition1, Color.sRed, 0.1f);
+		renderer.DrawMarker(mBody2.GetCenterOfMassTransform() * _localSpacePosition2, Color.sGreen, 0.1f);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -120,14 +120,14 @@ public sealed class PointConstraint : TwoBodyConstraint
 	{
 		base.SaveState(stream);
 
-		mPointConstraintPart.SaveState(stream);
+		_pointConstraintPart.SaveState(stream);
 	}
 
 	public override void RestoreState(StateRecorder stream)
 	{
 		base.RestoreState(stream);
 
-		mPointConstraintPart.RestoreState(stream);
+		_pointConstraintPart.RestoreState(stream);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -135,8 +135,8 @@ public sealed class PointConstraint : TwoBodyConstraint
 		PointConstraintSettings settings = new();
 		ToConstraintSettings(settings);
 		settings.mSpace = EConstraintSpace.LocalToBodyCOM;
-		settings.mPoint1 = (RVec3)mLocalSpacePosition1;
-		settings.mPoint2 = (RVec3)mLocalSpacePosition2;
+		settings.mPoint1 = (RVec3)_localSpacePosition1;
+		settings.mPoint2 = (RVec3)_localSpacePosition2;
 		return settings;
 	}
 
@@ -146,9 +146,9 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public void SetPoint1(EConstraintSpace space, RVec3Arg point1)
 	{
 		if (space == EConstraintSpace.WorldSpace)
-			mLocalSpacePosition1 = (Vec3)(mBody1.GetInverseCenterOfMassTransform() * point1);
+			_localSpacePosition1 = (Vec3)(mBody1.GetInverseCenterOfMassTransform() * point1);
 		else
-			mLocalSpacePosition1 = (Vec3)point1;
+			_localSpacePosition1 = (Vec3)point1;
 	}
 
 	/// <summary>
@@ -157,37 +157,37 @@ public sealed class PointConstraint : TwoBodyConstraint
 	public void SetPoint2(EConstraintSpace space, RVec3Arg point2)
 	{
 		if (space == EConstraintSpace.WorldSpace)
-			mLocalSpacePosition2 = (Vec3)(mBody2.GetInverseCenterOfMassTransform() * point2);
+			_localSpacePosition2 = (Vec3)(mBody2.GetInverseCenterOfMassTransform() * point2);
 		else
-			mLocalSpacePosition2 = (Vec3)point2;
+			_localSpacePosition2 = (Vec3)point2;
 	}
 
 	/// <summary>
 	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint1() => mLocalSpacePosition1;
+	public Vec3 GetLocalSpacePoint1() => _localSpacePosition1;
 
 	/// <summary>
 	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
 	/// </summary>
-	public Vec3 GetLocalSpacePoint2() => mLocalSpacePosition2;
+	public Vec3 GetLocalSpacePoint2() => _localSpacePosition2;
 
 	// See: TwoBodyConstraint
-	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(mLocalSpacePosition1);
-	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(mLocalSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
+	public override Mat44 GetConstraintToBody1Matrix() => Mat44.sTranslation(_localSpacePosition1);
+	public override Mat44 GetConstraintToBody2Matrix() => Mat44.sTranslation(_localSpacePosition2);  // Note: Incorrect rotation as we don't track the original rotation difference, should not matter though as the constraint is not limiting rotation.
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
 	/// </summary>
-	public Vec3 GetTotalLambdaPosition() => mPointConstraintPart.GetTotalLambda();
+	public Vec3 GetTotalLambdaPosition() => _pointConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties() => mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mLocalSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
+	private void CalculateConstraintProperties() => _pointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), _localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), _localSpacePosition2);
 
 	// Local space constraint positions
-	private Vec3 mLocalSpacePosition1;
-	private Vec3 mLocalSpacePosition2;
+	private Vec3 _localSpacePosition1;
+	private Vec3 _localSpacePosition2;
 
 	// The constraint part
-	private PointConstraintPart mPointConstraintPart;
+	private PointConstraintPart _pointConstraintPart;
 }

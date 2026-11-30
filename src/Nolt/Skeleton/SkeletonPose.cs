@@ -16,64 +16,64 @@ public struct SkeletonPose
 	// C#: the implicit C++ copy constructor copies the Array members; a C# struct copy would share the Lists, so copies are made through this constructor
 	public SkeletonPose(in SkeletonPose rhs)
 	{
-		mSkeleton = rhs.mSkeleton;
-		mRootOffset = rhs.mRootOffset;
-		mJoints = new List<SkeletalAnimation.JointState>(rhs.mJoints);
-		mJointMatrices = new List<Mat44>(rhs.mJointMatrices);
+		_skeleton = rhs._skeleton;
+		_rootOffset = rhs._rootOffset;
+		_joints = new List<SkeletalAnimation.JointState>(rhs._joints);
+		_jointMatrices = new List<Mat44>(rhs._jointMatrices);
 	}
 
 	// @name Skeleton
 	// @{
 	public void SetSkeleton(Skeleton skeleton)
 	{
-		mSkeleton = skeleton;
+		_skeleton = skeleton;
 
-		mJoints.Resize((int)mSkeleton.GetJointCount(), new SkeletalAnimation.JointState());
-		mJointMatrices.Resize(mSkeleton.GetJointCount());
+		_joints.Resize((int)_skeleton.GetJointCount(), new SkeletalAnimation.JointState());
+		_jointMatrices.Resize(_skeleton.GetJointCount());
 	}
 
-	public readonly Skeleton GetSkeleton() => mSkeleton;
+	public readonly Skeleton GetSkeleton() => _skeleton;
 	// @}
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	public void SetRootOffset(RVec3Arg offset) => mRootOffset = offset;
+	public void SetRootOffset(RVec3Arg offset) => _rootOffset = offset;
 
-	public readonly RVec3 GetRootOffset() => mRootOffset;
+	public readonly RVec3 GetRootOffset() => _rootOffset;
 
 	// @name Properties of the joints
 	// @{
-	public readonly uint GetJointCount() => (uint)mJoints.Count;
+	public readonly uint GetJointCount() => (uint)_joints.Count;
 
 	// public readonly List<JointState> GetJoints() { return mJoints; }
-	public readonly List<SkeletalAnimation.JointState> GetJoints() => mJoints;
+	public readonly List<SkeletalAnimation.JointState> GetJoints() => _joints;
 
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
-	public readonly ref SkeletalAnimation.JointState GetJoint(int joint) => ref CollectionsMarshal.AsSpan(mJoints)[joint];
+	public readonly ref SkeletalAnimation.JointState GetJoint(int joint) => ref CollectionsMarshal.AsSpan(_joints)[joint];
 	// @}
 
 	// @name Joint matrices
 	// @{
 	// public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
-	public readonly List<Mat44> GetJointMatrices() => mJointMatrices;
+	public readonly List<Mat44> GetJointMatrices() => _jointMatrices;
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
-	public readonly ref Mat44 GetJointMatrix(int joint) => ref CollectionsMarshal.AsSpan(mJointMatrices)[joint];
+	public readonly ref Mat44 GetJointMatrix(int joint) => ref CollectionsMarshal.AsSpan(_jointMatrices)[joint];
 	// @}
 
 	/// <summary>Convert the joint states to joint matrices</summary>
 	public readonly void CalculateJointMatrices()
 	{
-		for (int i = 0; i < (int)mJoints.Count; ++i)
+		for (int i = 0; i < (int)_joints.Count; ++i)
 		{
-			mJointMatrices[i] = mJoints[i].ToMatrix();
+			_jointMatrices[i] = _joints[i].ToMatrix();
 
-			int parent = mSkeleton.GetJoint(i).mParentJointIndex;
+			int parent = _skeleton.GetJoint(i).mParentJointIndex;
 			if (parent >= 0)
 			{
 				JPH.Assert(parent < i, "Joints must be ordered: parents first");
-				mJointMatrices[i] = mJointMatrices[parent] * mJointMatrices[i];
+				_jointMatrices[i] = _jointMatrices[parent] * _jointMatrices[i];
 			}
 		}
 	}
@@ -81,16 +81,16 @@ public struct SkeletonPose
 	/// <summary>Convert joint matrices to joint states</summary>
 	public readonly void CalculateJointStates()
 	{
-		for (int i = 0; i < (int)mJoints.Count; ++i)
+		for (int i = 0; i < (int)_joints.Count; ++i)
 		{
 			Mat44 localTransform;
-			int parent = mSkeleton.GetJoint(i).mParentJointIndex;
+			int parent = _skeleton.GetJoint(i).mParentJointIndex;
 			if (parent >= 0)
-				localTransform = mJointMatrices[parent].Inversed() * mJointMatrices[i];
+				localTransform = _jointMatrices[parent].Inversed() * _jointMatrices[i];
 			else
-				localTransform = mJointMatrices[i];
+				localTransform = _jointMatrices[i];
 
-			ref SkeletalAnimation.JointState joint = ref CollectionsMarshal.AsSpan(mJoints)[i];
+			ref SkeletalAnimation.JointState joint = ref CollectionsMarshal.AsSpan(_joints)[i];
 			joint.mTranslation = localTransform.GetTranslation();
 			joint.mRotation = localTransform.GetQuaternion();
 		}
@@ -99,8 +99,8 @@ public struct SkeletonPose
 	/// <summary>Outputs the joint matrices in local space (ensure that outMatrices has GetJointCount() elements, assumes that values in GetJoints() is up to date)</summary>
 	public readonly void CalculateLocalSpaceJointMatrices(Span<Mat44> matrices)
 	{
-		for (int i = 0; i < (int)mJoints.Count; ++i)
-			matrices[i] = mJoints[i].ToMatrix();
+		for (int i = 0; i < (int)_joints.Count; ++i)
+			matrices[i] = _joints[i].ToMatrix();
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -123,19 +123,19 @@ public struct SkeletonPose
 	/// <summary>Draw current pose</summary>
 	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer, RMat44Arg inOffset)
 	{
-		RMat44 offset = inOffset * RMat44.sTranslation(mRootOffset);
+		RMat44 offset = inOffset * RMat44.sTranslation(_rootOffset);
 
-		List<Skeleton.Joint> joints = mSkeleton.GetJoints();
+		List<Skeleton.Joint> joints = _skeleton.GetJoints();
 
-		for (int b = 0; b < mSkeleton.GetJointCount(); ++b)
+		for (int b = 0; b < _skeleton.GetJointCount(); ++b)
 		{
-			RMat44 jointTransform = offset * mJointMatrices[b];
+			RMat44 jointTransform = offset * _jointMatrices[b];
 
 			if (drawSettings.mDrawJoints)
 			{
 				int parent = joints[b].mParentJointIndex;
 				if (parent >= 0)
-					renderer.DrawLine(offset * mJointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.sGreen);
+					renderer.DrawLine(offset * _jointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.sGreen);
 			}
 
 			if (drawSettings.mDrawJointOrientations)
@@ -148,14 +148,14 @@ public struct SkeletonPose
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>Skeleton definition</summary>
-	private Skeleton mSkeleton;
+	private Skeleton _skeleton;
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	private RVec3 mRootOffset = RVec3.sZero();
+	private RVec3 _rootOffset = RVec3.sZero();
 
 	/// <summary>Local joint orientations (local to parent Joint)</summary>
-	private readonly List<SkeletalAnimation.JointState> mJoints = new();
+	private readonly List<SkeletalAnimation.JointState> _joints = new();
 
 	/// <summary>Local joint matrices (local to world matrix)</summary>
-	private readonly List<Mat44> mJointMatrices = new();
+	private readonly List<Mat44> _jointMatrices = new();
 }

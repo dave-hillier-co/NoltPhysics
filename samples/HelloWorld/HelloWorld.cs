@@ -70,8 +70,8 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 	public BPLayerInterfaceImpl()
 	{
 		// Create a mapping table from object to broad phase layer
-		mObjectToBroadPhase[Layers.NON_MOVING] = BroadPhaseLayers.NON_MOVING;
-		mObjectToBroadPhase[Layers.MOVING] = BroadPhaseLayers.MOVING;
+		_objectToBroadPhase[Layers.NON_MOVING] = BroadPhaseLayers.NON_MOVING;
+		_objectToBroadPhase[Layers.MOVING] = BroadPhaseLayers.MOVING;
 	}
 
 	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
@@ -79,10 +79,10 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		Assert(layer < Layers.NUM_LAYERS);
-		return mObjectToBroadPhase[layer];
+		return _objectToBroadPhase[layer];
 	}
 
-	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
+	private readonly BroadPhaseLayer[] _objectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
 }
 
 /// <summary>

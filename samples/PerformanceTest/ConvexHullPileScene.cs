@@ -26,7 +26,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 			points.Clear();
 			for (int j = 0; j < numPoints; ++j)
 				points.Add(new Vec3(1.5f * randomFloat(), 0.5f * randomFloat(), 0.75f * randomFloat()));
-			mShapes.Add(new ConvexHullShapeSettings(points).Create().Get());
+			_shapes.Add(new ConvexHullShapeSettings(points).Create().Get());
 		}
 
 		return true;
@@ -48,12 +48,12 @@ public class ConvexHullPileScene : PerformanceTestScene
 			for (int y = 0; y < 40; ++y)
 				for (int z = 0; z < 10; ++z)
 				{
-					BodyCreationSettings bcs = new(mShapes[nextShape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
+					BodyCreationSettings bcs = new(_shapes[nextShape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
 					bcs.mFriction = 1.0f;
 					bi.CreateAndAddBody(bcs, EActivation.Activate);
-					nextShape = (nextShape + 1) % (int)mShapes.Count;
+					nextShape = (nextShape + 1) % (int)_shapes.Count;
 				}
 	}
 
-	private readonly List<Shape> mShapes = new();
+	private readonly List<Shape> _shapes = new();
 }

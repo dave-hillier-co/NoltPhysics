@@ -100,12 +100,12 @@ public class VehicleEngine : VehicleEngineSettings
 {
 	public VehicleEngine()
 	{
-		mCurrentRPM = mMinRPM;
+		_currentRPM = mMinRPM;
 	}
 
 	public VehicleEngine(VehicleEngine rhs) : base(rhs)
 	{
-		mCurrentRPM = rhs.mCurrentRPM;
+		_currentRPM = rhs._currentRPM;
 	}
 
 	/// <summary>
@@ -116,32 +116,32 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Clamp the RPM between min and max RPM
 	/// </summary>
-	public void ClampRPM() => mCurrentRPM = Clamp(mCurrentRPM, mMinRPM, mMaxRPM);
+	public void ClampRPM() => _currentRPM = Clamp(_currentRPM, mMinRPM, mMaxRPM);
 
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute
 	/// </summary>
-	public float GetCurrentRPM() => mCurrentRPM;
+	public float GetCurrentRPM() => _currentRPM;
 
 	/// <summary>
 	/// Update rotation speed of engine in rounds per minute
 	/// </summary>
 	public void SetCurrentRPM(float rpm)
 	{
-		mCurrentRPM = rpm;
+		_currentRPM = rpm;
 		ClampRPM();
 	}
 
 	/// <summary>
 	/// Get current angular velocity of the engine in radians / second
 	/// </summary>
-	public float GetAngularVelocity() => mCurrentRPM / cAngularVelocityToRPM;
+	public float GetAngularVelocity() => _currentRPM / cAngularVelocityToRPM;
 
 	/// <summary>
 	/// Get the amount of torque (N m) that the engine can supply
 	/// @param inAcceleration How much the gas pedal is pressed [0, 1]
 	/// </summary>
-	public float GetTorque(float acceleration) => acceleration * mMaxTorque * mNormalizedTorque.GetValue(mCurrentRPM / mMaxRPM);
+	public float GetTorque(float acceleration) => acceleration * mMaxTorque * mNormalizedTorque.GetValue(_currentRPM / mMaxRPM);
 
 	/// <summary>
 	/// Apply a torque to the engine rotation speed
@@ -151,7 +151,7 @@ public class VehicleEngine : VehicleEngineSettings
 	public void ApplyTorque(float torque, float deltaTime)
 	{
 		// Accelerate engine using torque
-		mCurrentRPM += cAngularVelocityToRPM * torque * deltaTime / mInertia;
+		_currentRPM += cAngularVelocityToRPM * torque * deltaTime / mInertia;
 		ClampRPM();
 	}
 
@@ -165,7 +165,7 @@ public class VehicleEngine : VehicleEngineSettings
 		// Solution: w(t) = w(0) * e^(-c * t) or w2 = w1 * e^(-c * dt)
 		// Taylor expansion of e^(-c * dt) = 1 - c * dt + ...
 		// Since dt is usually in the order of 1/60 and c is a low number too this approximation is good enough
-		mCurrentRPM *= (0.0f < (1.0f - mAngularDamping * deltaTime) ? (1.0f - mAngularDamping * deltaTime) : 0.0f);
+		_currentRPM *= (0.0f < (1.0f - mAngularDamping * deltaTime) ? (1.0f - mAngularDamping * deltaTime) : 0.0f);
 		ClampRPM();
 	}
 
@@ -191,10 +191,10 @@ public class VehicleEngine : VehicleEngineSettings
 		DrawPie(0, mMinRPM, Color.sGrey);
 
 		// Draw segment until inShiftDownRPM
-		if (mCurrentRPM < shiftDownRPM)
+		if (_currentRPM < shiftDownRPM)
 		{
-			DrawPie(mMinRPM, mCurrentRPM, Color.sRed);
-			DrawPie(mCurrentRPM, shiftDownRPM, Color.sDarkRed);
+			DrawPie(mMinRPM, _currentRPM, Color.sRed);
+			DrawPie(_currentRPM, shiftDownRPM, Color.sDarkRed);
 		}
 		else
 		{
@@ -202,21 +202,21 @@ public class VehicleEngine : VehicleEngineSettings
 		}
 
 		// Draw segment between inShiftDownRPM and inShiftUpRPM
-		if (mCurrentRPM > shiftDownRPM && mCurrentRPM < shiftUpRPM)
+		if (_currentRPM > shiftDownRPM && _currentRPM < shiftUpRPM)
 		{
-			DrawPie(shiftDownRPM, mCurrentRPM, Color.sOrange);
-			DrawPie(mCurrentRPM, shiftUpRPM, Color.sDarkOrange);
+			DrawPie(shiftDownRPM, _currentRPM, Color.sOrange);
+			DrawPie(_currentRPM, shiftUpRPM, Color.sDarkOrange);
 		}
 		else
 		{
-			DrawPie(shiftDownRPM, shiftUpRPM, mCurrentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
+			DrawPie(shiftDownRPM, shiftUpRPM, _currentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
 		}
 
 		// Draw segment above inShiftUpRPM
-		if (mCurrentRPM > shiftUpRPM)
+		if (_currentRPM > shiftUpRPM)
 		{
-			DrawPie(shiftUpRPM, mCurrentRPM, Color.sGreen);
-			DrawPie(mCurrentRPM, mMaxRPM, Color.sDarkGreen);
+			DrawPie(shiftUpRPM, _currentRPM, Color.sGreen);
+			DrawPie(_currentRPM, mMaxRPM, Color.sDarkGreen);
 		}
 		else
 		{
@@ -228,17 +228,17 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// If the engine is idle we allow the vehicle to sleep
 	/// </summary>
-	public bool AllowSleep() => mCurrentRPM <= 1.01f * mMinRPM;
+	public bool AllowSleep() => _currentRPM <= 1.01f * mMinRPM;
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder stream) => stream.Write(mCurrentRPM);
+	public void SaveState(StateRecorder stream) => stream.Write(_currentRPM);
 
-	public void RestoreState(StateRecorder stream) => stream.Read(ref mCurrentRPM);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref _currentRPM);
 
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute
 	/// </summary>
-	private float mCurrentRPM;
+	private float _currentRPM;
 }
