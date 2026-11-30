@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Nolt.WrapperBench;
 
@@ -80,6 +81,7 @@ public static class Program
 		double seconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
 
 		Console.WriteLine("side=nolt scene=" + scene + " steps=" + steps + " seconds=" + F(seconds, "F6") + " steps_per_s=" + F(steps / seconds, "F2"));
+		Console.WriteLine("hash=" + PerformanceTestHash(physics_system));
 		Console.WriteLine("bodies=" + physics_system.GetNumBodies() + " active=" + physics_system.GetNumActiveBodies(EBodyType.RigidBody));
 		if (scene == "pyramid-listener")
 			Console.WriteLine("validate=" + listener.mValidate + " added=" + listener.mAdded + " persisted=" + listener.mPersisted + " removed=" + listener.mRemoved
@@ -89,6 +91,24 @@ public static class Program
 
 		Factory.sInstance = null;
 		return 0;
+	}
+
+	// The hash PerformanceTest prints (PerformanceTest.cpp): FNV-1a over the position (3 floats) then the rotation (x, y, z, w) of every
+	// body in GetBodies order, seeded with the empty hash. The scene's own UpdateHash adds nothing for the pyramid.
+	private static string PerformanceTestHash(PhysicsSystem inPhysicsSystem)
+	{
+		uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty);
+		BodyInterface bi = inPhysicsSystem.GetBodyInterfaceNoLock();
+		BodyIDVector body_ids = new BodyIDVector();
+		inPhysicsSystem.GetBodies(ref body_ids);
+		foreach (BodyID id in body_ids)
+		{
+			RVec3 pos = bi.GetPosition(id);
+			hash = HashBytes(MemoryMarshal.AsBytes(new Span<RVec3>(ref pos)).Slice(0, 3 * sizeof(Real)), hash);
+			Quat rot = bi.GetRotation(id);
+			hash = HashBytes(in rot, hash);
+		}
+		return "0x" + hash.ToString("x", CultureInfo.InvariantCulture);
 	}
 
 	private static string F(double value, string format) => value.ToString(format, CultureInfo.InvariantCulture);

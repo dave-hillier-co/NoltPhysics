@@ -3,6 +3,7 @@
 
     python3 samples/WrapperBenchmark/run.py [--rounds 5] [--steps 500] [--scenes pyramid,pyramid-listener,raycasts]
                                             [--rays 1000] [--skip-publish] [--no-wait]
+                                            [--native <path to libjoltc.dylib>]
 
 Side A is Nolt (the port), side B is JoltPhysicsSharp (the wrapper). Before every run the script waits until the machine is
 quiet: no process above 60% CPU and a total below 160%, polled every 30 s. Prints the median steps/s per side and scene, the
@@ -11,6 +12,7 @@ ratio A/B (above 1 means the port steps faster), the spread, and the callback co
 import argparse
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -75,22 +77,34 @@ def main():
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--rays", type=int, default=1000)
     parser.add_argument("--scenes", default="pyramid,pyramid-listener,raycasts")
+    parser.add_argument("--native", help="add a third side, joltsharp-det: the wrapper run with this libjoltc.dylib (for example the "
+                        "cross platform deterministic build of build_joltc.sh) instead of the packaged one, which stays the joltsharp side")
     parser.add_argument("--skip-publish", action="store_true")
     parser.add_argument("--no-wait", action="store_true")
     args = parser.parse_args()
 
+    sides = list(SIDES)
     exes = {}
     for name, project, extra in SIDES:
         exes[name] = os.path.join(OUT, project, project) if args.skip_publish else publish(project, extra)
+    if args.native:
+        # A copy of the published wrapper directory with the chosen native library next to the executable (the program looks there first)
+        det_dir = os.path.join(OUT, "JoltSharp.WrapperBench-det")
+        if not args.skip_publish:
+            shutil.rmtree(det_dir, ignore_errors=True)
+            shutil.copytree(os.path.join(OUT, "JoltSharp.WrapperBench"), det_dir)
+            shutil.copyfile(args.native, os.path.join(det_dir, "libjoltc.dylib"))
+        sides.append(("joltsharp-det", "JoltSharp.WrapperBench", []))
+        exes["joltsharp-det"] = os.path.join(det_dir, "JoltSharp.WrapperBench")
 
     summary = []
     for scene in args.scenes.split(","):
         print(f"\nscene {scene}", flush=True)
-        rates = {name: [] for name, _, _ in SIDES}
+        rates = {name: [] for name, _, _ in sides}
         details = {}
         for round_number in range(1, args.rounds + 1):
             line = []
-            for name, _, _ in SIDES:
+            for name, _, _ in sides:
                 rate, details[name] = run_once(exes[name], scene, args.steps, args.rays, not args.no_wait)
                 rates[name].append(rate)
                 line.append(f"{name} {rate:8.2f}")
@@ -98,16 +112,17 @@ def main():
         summary.append((scene, rates, details))
 
     print("\nsteps/s, median of %d interleaved runs, %d steps, one thread, Native AOT %s" % (args.rounds, args.steps, RID))
-    print(f"{'scene':<18}{'nolt':>10}{'joltsharp':>12}{'nolt/joltsharp':>16}   spread nolt / joltsharp (min-max)")
+    print(f"{'scene':<18}{'side':<15}{'median':>10}{'nolt/side':>11}   spread (min-max)")
     for scene, rates, _ in summary:
         a = statistics.median(rates["nolt"])
-        b = statistics.median(rates["joltsharp"])
-        print(f"{scene:<18}{a:>10.2f}{b:>12.2f}{a / b:>16.3f}   {min(rates['nolt']):.1f}-{max(rates['nolt']):.1f} / {min(rates['joltsharp']):.1f}-{max(rates['joltsharp']):.1f}")
+        for name, _, _ in sides:
+            m = statistics.median(rates[name])
+            print(f"{scene:<18}{name:<15}{m:>10.2f}{a / m:>11.3f}   {min(rates[name]):.1f}-{max(rates[name]):.1f}")
 
     print("\nwork done (last run of each side)")
     for scene, _, details in summary:
-        for name, _, _ in SIDES:
-            print(f"{scene:<18}{name:<11}" + " | ".join(details[name]))
+        for name, _, _ in sides:
+            print(f"{scene:<18}{name:<15}" + " | ".join(details[name]))
 
 
 if __name__ == "__main__":

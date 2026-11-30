@@ -19,6 +19,14 @@ machine is quiet (no process above 60% CPU and a total under 160%, polled every 
     dotnet publish samples/WrapperBenchmark/JoltSharp.WrapperBench -c Release -r osx-arm64 -p:PublishAot=true -p:IlcInstructionSet=native -o <dir>
     <dir>/Nolt.WrapperBench --scene=pyramid-listener --steps=500
 
+To include the cross platform deterministic native library as a third side (see below), build it once and pass it:
+
+    samples/WrapperBenchmark/build_joltc.sh
+    python3 samples/WrapperBenchmark/run.py --native ~/repos/joltc-build/lib/libjoltc.dylib
+
+`--native` adds the side `joltsharp-det`: a copy of the published wrapper with that `libjoltc.dylib` next to the executable. The
+packaged library stays the `joltsharp` side.
+
 Both also run under the JIT (`dotnet build -c Release`, then `dotnet <dll>`); use `DOTNET_TC_QuickJit=0` for timing. The native
 `libjoltc.dylib` is copied next to the published executable.
 
@@ -85,10 +93,36 @@ layer queries never call back into managed code there).
   - Interprocedural optimisation on (Jolt's `SET_INTERPROCEDURAL_OPTIMIZATION`), C++ exceptions and RTTI off, NEON on arm64.
   - The binary is stripped; these were checked with `strings`, `nm`, `otool` and the CMake files, not by rebuilding.
 
+## Deterministic native library and result hashes
+
+`build_joltc.sh` builds `libjoltc.dylib` for osx-arm64 out of tree (joltc is cloned to `~/repos/joltc-src` at add2fad, built in
+`~/repos/joltc-build`; neither is in a repository). The Jolt source is the local JoltPhysics checkout (joltc's
+`JOLT_PHYSICS_ROOT`; commit cb1a6244, v5.7.0 plus 20 commits), the same source as the port and the C++ reference, and it is only
+read. joltc add2fad builds against it without changes. Options: `CMAKE_BUILD_TYPE=Distribution`, `CMAKE_OSX_ARCHITECTURES=arm64`,
+`CROSS_PLATFORM_DETERMINISTIC=ON` (`-ffp-contract=off`: no fused multiply-add), `INTERPROCEDURAL_OPTIMIZATION=ON`,
+`DEBUG_RENDERER_IN_DISTRIBUTION=OFF`, `DEBUG_RENDERER_IN_DEBUG_AND_RELEASE=OFF`, `PROFILER_IN_DISTRIBUTION=OFF`,
+`PROFILER_IN_DEBUG_AND_RELEASE=OFF`, `USE_ASSERTS=OFF`, `DOUBLE_PRECISION=OFF`, `OBJECT_LAYER_BITS=32`, `JPH_BUILD_SHARED=ON`,
+samples and tests off. Against the package: arm64 only, deterministic, no debug renderer, local Jolt instead of v5.7.0.
+
+Each app prints `hash=0x...` on its result line: the hash PerformanceTest prints (FNV-1a over the position, three floats, and the
+rotation, x y z w, of every body in `GetBodies` order, from the empty-hash seed). The wrapper side reimplements it.
+Pyramid, 500 steps, Discrete, one thread (`pyramid-listener` and `raycasts` give the same hash on each side, as they do not
+change the simulation):
+
+| side | hash |
+| --- | --- |
+| C++ reference (`PerformanceTest -s=Pyramid -q=Discrete -t=1 -i=500`) | 0x74c279c4288ddcb5 |
+| port (`Nolt.WrapperBench`) | 0x74c279c4288ddcb5 |
+| wrapper, deterministic joltc | 0x74c279c4288ddcb5 |
+| wrapper, packaged joltc | 0x7d745983159fda20 |
+
+With the deterministic library the listener counts and checksums and the raycast hit counts and checksums are also identical to the
+port's (50 000 rays: 740050 hits, same checksum); with the packaged library they differ slightly.
+
 ## Caveats and unfairness
 
-- Jolt version differs (5.7.0 against 5.7.0+20) and the native library is not cross platform deterministic; counts are
-  close, not equal. Sums of floats differ in the low digits. Compare counts and the order of magnitude of the checksums, not
+- With the packaged library the Jolt version differs (5.7.0 against 5.7.0+20) and the native library is not cross platform
+  deterministic; counts are close, not equal (the deterministic build above removes both differences). Sums of floats differ in the low digits. Compare counts and the order of magnitude of the checksums, not
   exact equality. In 50 step runs the added and persisted counts matched exactly and validate matched to 0.3%.
 - In the wrapper's favour: native C++ with fused multiply-add and LTO; layer filters are native tables; the single threaded job
   system is the only part where the wrapper pays for the single thread request (inline callback).

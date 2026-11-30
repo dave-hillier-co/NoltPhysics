@@ -116,6 +116,7 @@ public static unsafe class Program
 		double seconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
 
 		Console.WriteLine("side=joltsharp scene=" + scene + " steps=" + steps + " seconds=" + F(seconds, "F6") + " steps_per_s=" + F(steps / seconds, "F2"));
+		Console.WriteLine("hash=" + PerformanceTestHash(physics_system));
 		Console.WriteLine("bodies=" + physics_system.BodiesCount + " active=" + physics_system.GetNumActiveBodies(BodyType.Rigid) + " jobs_queued=" + InlineJobSystem.JobsQueued);
 		if (scene == "pyramid-listener")
 			Console.WriteLine("validate=" + s_validate + " added=" + s_added + " persisted=" + s_persisted + " removed=" + s_removed
@@ -124,6 +125,39 @@ public static unsafe class Program
 			Console.WriteLine("rays=" + (long)steps * rays + " hits=" + s_totalHits + " fraction_sum=" + F(s_fractionSum, "F4") + " checksum=" + s_rayChecksum);
 
 		return 0;
+	}
+
+	// The hash PerformanceTest prints (PerformanceTest.cpp): FNV-1a (64 bit) over the position (3 floats) then the rotation (x, y, z, w)
+	// of every body in GetBodies order, seeded with the empty hash. Reimplemented here, no reference to the port.
+	private static string PerformanceTestHash(PhysicsSystem physics_system)
+	{
+		ulong hash = 0xcbf29ce484222325UL;
+		BodyInterface bi = physics_system.BodyInterfaceNoLock;
+		BodyID[] body_ids = new BodyID[physics_system.BodiesCount];
+		fixed (BodyID* ids = body_ids)
+			physics_system.GetBodies(ids, (uint)body_ids.Length);
+		foreach (BodyID id in body_ids)
+		{
+			Vector3 pos = bi.GetPosition(id);
+			hash = HashFloats(hash, pos.X, pos.Y, pos.Z);
+			Quaternion rot = bi.GetRotation(id);
+			hash = HashFloats(hash, rot.X, rot.Y, rot.Z, rot.W);
+		}
+		return "0x" + hash.ToString("x", CultureInfo.InvariantCulture);
+	}
+
+	private static ulong HashFloats(ulong hash, params float[] values)
+	{
+		foreach (float value in values)
+		{
+			uint bits = BitConverter.SingleToUInt32Bits(value);
+			for (int i = 0; i < 4; ++i)
+			{
+				hash ^= (byte)(bits >> (8 * i)); // Little endian byte order, as the C++ reads the float's memory
+				hash *= 0x100000001b3UL;
+			}
+		}
+		return hash;
 	}
 
 	private static string F(double value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
