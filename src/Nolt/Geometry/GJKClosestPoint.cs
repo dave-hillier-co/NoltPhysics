@@ -492,6 +492,115 @@ public struct GJKClosestPoint
 		return v_len_sq;
 	}
 
+	// Port: GetClosestPoints specialised for a ConvexShape.Support vs a triangle (CollideConvexVsTriangles.Collide, the per triangle collide of a mesh
+	// or height field), with GetClosest and the line and triangle closest point functions inlined, so that the loop compiles to one function as the
+	// source's template instantiation does. Same arithmetic in the same order as the generic GetClosestPoints above.
+	[System.Runtime.CompilerServices.SkipLocalsInit]
+	public float GetClosestPoints(ConvexShape.Support inA, ref TriangleConvexSupport inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	{
+		outPointA = default;
+		outPointB = default;
+
+		float tolerance_sq = Square(inTolerance);
+
+		// Reset state
+		mNumPoints = 0;
+
+
+		// Length^2 of v
+		float v_len_sq = ioV.LengthSq();
+
+		// Previous length^2 of v
+		float prev_v_len_sq = FLT_MAX;
+
+		for (;;)
+		{
+
+			// Get support points for shape A and B in the direction of v
+			Vec3 p = inA.GetSupport(ioV);
+			Vec3 q = inB.GetSupport(-ioV);
+
+			// Get support point of the minkowski sum A - B of v
+			Vec3 w = p - q;
+
+			float dot = ioV.Dot(w);
+
+
+			// Test if we have a separation of more than inMaxDistSq, in which case we terminate early
+			if (dot < 0.0f && dot * dot > v_len_sq * inMaxDistSq)
+			{
+#if DEBUG
+				outPointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				outPointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				// memset(&outPointA, 0xcd, sizeof(outPointA));
+				// memset(&outPointB, 0xcd, sizeof(outPointB));
+#endif
+				return FLT_MAX;
+			}
+
+			// Store the point for later use
+			At(ref mY, mNumPoints) = w;
+			At(ref mP, mNumPoints) = p;
+			At(ref mQ, mNumPoints) = q;
+			++mNumPoints;
+
+
+			uint32 set = 0;
+			if (!GetClosestForCast(prev_v_len_sq, ref ioV, ref v_len_sq, ref set, true))
+			{
+				--mNumPoints; // Undo add last point
+				break;
+			}
+
+			// If there are 4 points, the origin is inside the tetrahedron and we're done
+			if (set == 0xf)
+			{
+				ioV = Vec3.sZero();
+				v_len_sq = 0.0f;
+				break;
+			}
+
+			// Update the points of the simplex
+			UpdatePointSetYPQ(set);
+
+			// If v is very close to zero, we consider this a collision
+			if (v_len_sq <= tolerance_sq)
+			{
+				ioV = Vec3.sZero();
+				v_len_sq = 0.0f;
+				break;
+			}
+
+			// If v is very small compared to the length of y, we also consider this a collision
+			if (v_len_sq <= FLT_EPSILON * GetMaxYLengthSq())
+			{
+				ioV = Vec3.sZero();
+				v_len_sq = 0.0f;
+				break;
+			}
+
+			// The next separation axis to test is the negative of the closest point of the Minkowski sum to the origin
+			// Note: This must be done before terminating as converged since the separating axis is -v
+			ioV = -ioV;
+
+			// If the squared length of v is not changing enough, we've converged and there is no collision
+			JPH.Assert(prev_v_len_sq >= v_len_sq);
+			if (prev_v_len_sq - v_len_sq <= FLT_EPSILON * prev_v_len_sq)
+			{
+				// v is a separating axis
+				break;
+			}
+			prev_v_len_sq = v_len_sq;
+		}
+
+		// Get the closest points
+		CalculatePointAAndB(out outPointA, out outPointB);
+
+
+		JPH.Assert(ioV.LengthSq() == v_len_sq);
+		return v_len_sq;
+	}
+
 	/// <summary>
 	/// Get the resulting simplex after the GetClosestPoints algorithm finishes.
 	/// If it returned a squared distance of 0, the origin will be contained in the simplex.
