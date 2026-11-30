@@ -586,29 +586,29 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Validate that the splits are indeed not touching the same body
 		for (uint s = 0; s < splits.mNumSplits; ++s)
 		{
-			List<bool> body_used = new List<bool>();
-			body_used.Resize((int)mNumActiveBodies, false);
+			List<bool> bodyUsed = new List<bool>();
+			bodyUsed.Resize((int)_numActiveBodies, false);
 
 			// Validate contacts
-			uint32 split_contacts_begin, split_contacts_end;
-			splits.GetContactsInSplit(s, out split_contacts_begin, out split_contacts_end);
-			for (uint32* c = mContactAndConstraintIndices + split_contacts_begin; c < mContactAndConstraintIndices + split_contacts_end; ++c)
+			uint splitContactsBegin, splitContactsEnd;
+			splits.GetContactsInSplit(s, out splitContactsBegin, out splitContactsEnd);
+			for (uint* c = _contactAndConstraintIndices + splitContactsBegin; c < _contactAndConstraintIndices + splitContactsEnd; ++c)
 			{
 				Body body1, body2;
-				inContactManager.GetAffectedBodies(*c, out body1, out body2);
+				contactManager.GetAffectedBodies(*c, out body1, out body2);
 
-				uint32 idx1 = body1.GetIndexInActiveBodiesInternal();
-				if (idx1 != Body.cInactiveIndex && body1.IsDynamic())
+				uint idx1 = body1.GetIndexInActiveBodiesInternal();
+				if (idx1 != Body.InactiveIndex && body1.IsDynamic)
 				{
-					JPH.Assert(!body_used[(int)idx1]);
-					body_used[(int)idx1] = true;
+					JPH.Assert(!bodyUsed[(int)idx1]);
+					bodyUsed[(int)idx1] = true;
 				}
 
-				uint32 idx2 = body2.GetIndexInActiveBodiesInternal();
-				if (idx2 != Body.cInactiveIndex && body2.IsDynamic())
+				uint idx2 = body2.GetIndexInActiveBodiesInternal();
+				if (idx2 != Body.InactiveIndex && body2.IsDynamic)
 				{
-					JPH.Assert(!body_used[(int)idx2]);
-					body_used[(int)idx2] = true;
+					JPH.Assert(!bodyUsed[(int)idx2]);
+					bodyUsed[(int)idx2] = true;
 				}
 			}
 		}

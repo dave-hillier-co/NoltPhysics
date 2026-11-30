@@ -10,6 +10,9 @@
 //            enums    enum EX: X
 //            aliases  uint8, uint16, uint32, uint64, int32, int64, size_t and the configuration independent XArg aliases: the type
 //
+//   Idiomize tokens <repo> <file>
+//     Checks that the file differs from its committed version only in comments (tokens and directives equal in every #if branch).
+//
 //   Idiomize ilcompare <before.dll> <after.dll>
 //     Compares the IL of every method body, with string literal operands masked. A pure rename leaves it unchanged.
 //
@@ -25,5 +28,8 @@ if (args.Length == 0)
 
 if (args[0] == "ilcompare")
 	return IlCompare.Run(args[1], args[2]);
+
+if (args[0] == "tokens")
+	return TokenCheck.Run(args[1], args[2]);
 
 return await Renamer.RunAsync(args);

@@ -401,8 +401,8 @@ public struct Vec4
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> is_set = Sse2.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsSingle();
-			return Sse.Or(Sse.And(is_set, inSet.mValue), Sse.AndNot(is_set, inNotSet.mValue));
+			Vector128<float> isSet = Sse2.ShiftRightArithmetic(control.Value.AsInt32(), 31).AsSingle();
+			return Sse.Or(Sse.And(isSet, set.Value), Sse.AndNot(isSet, notSet.Value));
 		}
 #elif JPH_USE_NEON
 		{

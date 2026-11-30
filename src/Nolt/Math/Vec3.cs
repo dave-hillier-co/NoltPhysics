@@ -411,9 +411,9 @@ public struct Vec3 : IHashable
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> is_set = Sse2.ShiftRightArithmetic(inControl.mValue.AsInt32(), 31).AsSingle();
-			Vector128<float> v = Sse.Or(Sse.And(is_set, inSet.mValue), Sse.AndNot(is_set, inNotSet.mValue));
-			return sFixW(v);
+			Vector128<float> isSet = Sse2.ShiftRightArithmetic(control.Value.AsInt32(), 31).AsSingle();
+			Vector128<float> v = Sse.Or(Sse.And(isSet, set.Value), Sse.AndNot(isSet, notSet.Value));
+			return FixW(v);
 		}
 #elif JPH_USE_NEON
 		{
@@ -1387,7 +1387,7 @@ public struct Vec3 : IHashable
 			}
 #else
 			{
-				result = Sse.Or(Sse.And(x_gt_y, perp_x), Sse.AndNot(x_gt_y, perp_y));
+				result = Sse.Or(Sse.And(xGtY, perpX), Sse.AndNot(xGtY, perpY));
 			}
 #endif
 

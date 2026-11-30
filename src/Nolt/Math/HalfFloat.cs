@@ -144,10 +144,10 @@ public static partial class HalfFloatConversion
 	{
 #if JPH_USE_F16C
 		{
-			FPExceptionDisableOverflow disable_overflow = new FPExceptionDisableOverflow();
-			_ = disable_overflow;
+			FPExceptionDisableOverflow disableOverflow = new FPExceptionDisableOverflow();
+			_ = disableOverflow;
 
-			return FromFloatFallback(inV, RoundingMode);
+			return FromFloatFallback(v, RoundingMode);
 		}
 #else
 		{
@@ -272,7 +272,7 @@ public static partial class HalfFloatConversion
 	{
 #if JPH_USE_F16C
 		{
-			return ToFloatFallback(inValue);
+			return ToFloatFallback(value);
 		}
 #elif JPH_USE_NEON
 		{

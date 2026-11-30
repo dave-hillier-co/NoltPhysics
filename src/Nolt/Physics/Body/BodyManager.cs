@@ -1283,7 +1283,7 @@ public class BodyManager : IDisposable
 					for (int i = 0; i < 3; ++i)
 						renderer.DrawMarker(
 #if JPH_DOUBLE_PRECISION
-							body.mMotionProperties.GetSleepTestOffset() +
+							body._motionProperties.GetSleepTestOffset() +
 #endif
 							body._motionProperties._sleepTestSpheres[i].GetCenter(), sleepColor, body._motionProperties._sleepTestSpheres[i].Radius);
 				}
