@@ -1,0 +1,104 @@
+# Wrapper benchmark: NoltPhysics against JoltPhysicsSharp
+
+Compares the port (NoltPhysics, a C# port of Jolt Physics, compiled with the benchmark by Native AOT) with
+[JoltPhysicsSharp](https://github.com/amerkoleci/JoltPhysicsSharp), the most used .NET wrapper of the C++ Jolt library. The
+wrapper P/Invokes into the native joltc C API ([joltc](https://github.com/amerkoleci/joltc)). The interest is callback-heavy
+work: every callback from the native library into managed code is a reverse P/Invoke (a native to managed transition, plus
+the wrapper's handle lookup), which the port does not pay.
+
+## Running
+
+    python3 samples/WrapperBenchmark/run.py
+
+Publishes both programs as Native AOT for osx-arm64, then runs them interleaved (nolt, joltsharp, nolt, joltsharp, ...), 5
+rounds per scene, and prints the median steps/s per side, the ratio and the spread. Before every run it waits until the
+machine is quiet (no process above 60% CPU and a total under 160%, polled every 30 s). Options: `--rounds`, `--steps`,
+`--rays`, `--scenes`, `--skip-publish`, `--no-wait`. Each program also runs on its own:
+
+    dotnet publish samples/WrapperBenchmark/Nolt.WrapperBench -c Release -r osx-arm64 -p:JoltAsserts=false -p:PublishAot=true -p:IlcInstructionSet=native -o <dir>
+    dotnet publish samples/WrapperBenchmark/JoltSharp.WrapperBench -c Release -r osx-arm64 -p:PublishAot=true -p:IlcInstructionSet=native -o <dir>
+    <dir>/Nolt.WrapperBench --scene=pyramid-listener --steps=500
+
+Both also run under the JIT (`dotnet build -c Release`, then `dotnet <dll>`); use `DOTNET_TC_QuickJit=0` for timing. The native
+`libjoltc.dylib` is copied next to the published executable.
+
+## Scenes
+
+All scenes: time step 1/60 s, one collision step, 500 steps, one thread. Only the stepping and the per-step queries are
+timed; setup (including `OptimizeBroadPhase`) is not.
+
+1. `pyramid`: the PerformanceTest Pyramid scene. A 100 x 2 x 100 m floor box (static, layer NON_MOVING) and a 15 high pyramid
+   of 1240 dynamic 2 m boxes with zero convex radius (layer MOVING), sleeping off. No listener. The port side compiles
+   `samples/PerformanceTest/PyramidScene.cs`, `Layers.cs` and `PerformanceTestScene.cs` themselves; the wrapper side repeats
+   the same loops and float expressions.
+2. `pyramid-listener`: the same, with a contact listener implementing OnContactValidate (accept all contacts for the pair),
+   OnContactAdded, OnContactPersisted and OnContactRemoved. Validate counts and reads the penetration depth; added and
+   persisted count, read the manifold's penetration depth and contact point 0 on body 1, and add to a checksum; removed counts
+   and adds the two body indices to the checksum. State is held in fields, identical work on both sides.
+3. `raycasts`: the pyramid plus, after each step, 1000 rays through the narrow phase query (locking variant) with an all-hits
+   collector. Rays start on the plane z = -40 on a 40 x 25 grid (x from -14.13 step 0.671, y from 0.37 step 1.463), are 80 m
+   long along +z with a small per-column tilt in x, back faces ignored, convex treated as solid. Hits are about 5 per ray.
+   The collector's AddHit is a managed callback on both sides and accumulates hit count, fraction sum and a quantised
+   fraction checksum. On the wrapper side the callback is the `[UnmanagedCallersOnly]` function pointer overload of
+   `NarrowPhaseQuery.CastRay` (joltc `JPH_NarrowPhaseQuery_CastRay2`), one reverse P/Invoke per hit; the returned fraction
+   becomes the early out fraction, so it returns 1 + epsilon to keep collecting all hits. The wrapper's other all-hits
+   overload (into an `ICollection`) goes through the same callback and a GCHandle, so the function pointer one is the leaner
+   choice for the wrapper.
+4. A body activation listener scene was not added: the pyramid never sleeps, so it would measure nothing.
+
+Physics system: 10240 bodies, 65536 body pairs, 20480 contact constraints (the PerformanceTest scene's values), 32 MB temp
+allocator (`TempAllocatorImpl` on both sides), default physics settings, two object layers and two broad phase layers with
+the same collision rules (the port uses the PerformanceTest layer classes, the wrapper uses joltc's table implementations, so
+layer queries never call back into managed code there).
+
+## Job system, one thread
+
+- Port: `JobSystemSingleThreaded`, which runs every job inline on the calling thread (`--jobs=pool0` selects a
+  `JobSystemThreadPool` with no worker threads, as PerformanceTest's one thread mode).
+- Wrapper: JoltPhysicsSharp 2.30.0 exposes only `JobSystemThreadPool`, and joltc turns `numThreads <= 0` into all cores
+  minus one, so the smallest pool is one worker thread plus the caller (`--jobs=pool1`, two threads). That is not single
+  threaded, so the default is `InlineJobSystem`: joltc has `JPH_JobSystemCallback_Create`, which takes a queue-job callback
+  (declared in the wrapper but internal); the benchmark calls it through its own function pointer with `maxConcurrency = 1`
+  and a callback that runs the job inline. That is the same design as `JobSystemSingleThreaded`, but each queued job is one
+  reverse P/Invoke (about 19 per step in the pyramid; the run prints `jobs_queued`).
+
+## Versions and native build
+
+- JoltPhysicsSharp 2.30.0, which depends on JoltPhysics.Native 1.4.0 (joltc, commit 61c9435 of JoltPhysicsSharp; joltc
+  repository commit add2fad). `libjoltc.dylib` is universal x86_64 + arm64, built for macOS 26.
+- Jolt version wrapped: joltc's CMakeLists fetches `JoltPhysics` tag **v5.7.0** (`GIT_TAG v5.7.0`) when no local copy is
+  present. The port is Jolt 5.7.0 plus 20 commits. Counts and checksums can therefore differ a little, and they also differ
+  because of the build flags below.
+- Native build flags (from joltc's CMakeLists, its CI workflow, and the binary):
+  - The package is the CI's `Distribution` configuration (`cmake -DCMAKE_BUILD_TYPE=Distribution -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"`).
+  - Asserts off (`USE_ASSERTS=OFF`; the binary contains no assertion expression strings). The port is measured with
+    `-p:JoltAsserts=false` for the same reason.
+  - Cross platform determinism off (`CROSS_PLATFORM_DETERMINISTIC=OFF`): the arm64 slice contains about 4200 fused multiply-add
+    instructions (`-ffp-contract=on` on ARM). The port is cross platform deterministic and does not fuse, so the two simulations
+    diverge slightly (a few listener callbacks differ, sums differ in the low digits).
+  - Single precision (`DOUBLE_PRECISION=OFF`), 32 bit object layers (`OBJECT_LAYER_BITS=32`; the port uses 16 bit layers).
+  - The debug renderer is compiled in (`DEBUG_RENDERER_IN_DISTRIBUTION` defaults ON in joltc, and the `JPH_DebugRenderer_*`
+    functions, which are inside `#ifdef JPH_DEBUG_RENDERER`, are exported). Jolt documents this as costing some performance
+    even when not drawing. The port builds without it.
+  - Profiler off (`PROFILER_IN_DISTRIBUTION=OFF`; joltc's own `PROFILER_IN_DEBUG_AND_RELEASE=ON` does not apply to Distribution).
+    The `JPH_PROFILE_ENABLED` string in the binary is only the list of macros Jolt's version check compares.
+  - Interprocedural optimisation on (Jolt's `SET_INTERPROCEDURAL_OPTIMIZATION`), C++ exceptions and RTTI off, NEON on arm64.
+  - The binary is stripped; these were checked with `strings`, `nm`, `otool` and the CMake files, not by rebuilding.
+
+## Caveats and unfairness
+
+- Jolt version differs (5.7.0 against 5.7.0+20) and the native library is not cross platform deterministic; counts are
+  close, not equal. Sums of floats differ in the low digits. Compare counts and the order of magnitude of the checksums, not
+  exact equality. In 50 step runs the added and persisted counts matched exactly and validate matched to 0.3%.
+- In the wrapper's favour: native C++ with fused multiply-add and LTO; layer filters are native tables; the single threaded job
+  system is the only part where the wrapper pays for the single thread request (inline callback).
+- In the port's favour: the wrapper's shipped library has the debug renderer compiled in; the port has no
+  marshalling at all for callbacks; the wrapper resolves each `Body` argument through a handle dictionary with a lock for
+  every contact callback (the wrapper's own design, measured as part of the cost); the wrapper's contact validate callback
+  converts the base offset to a double precision `RVector3` for every call.
+- The listener work is small, so callback cost shows as a few percent of a step; scale `--rays` to make the raycast scene
+  more callback heavy.
+- Allocation: the wrapper's listener and ray callbacks do not allocate; the port's callbacks are virtual calls and do not
+  allocate either. GC settings are the runtime defaults on both sides.
+- Native AOT: the wrapper works unmodified under Native AOT (its P/Invokes are source generated, its callbacks are
+  `UnmanagedCallersOnly`); the native library is loaded from next to the executable.
