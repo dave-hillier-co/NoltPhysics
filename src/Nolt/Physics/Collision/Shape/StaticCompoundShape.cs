@@ -1358,6 +1358,11 @@ public class StaticCompoundShape : CompoundShape
 		ref uint stack0 = ref MemoryMarshal.GetReference(node_stack);
 		stack0 = 0;
 		int top = 0;
+
+		// Port: the base of the node and sub shape arrays is read once. Inside the loop the compiler reloads the list, its array and the array length
+		// (and checks them) after every store it cannot prove does not alias, which the source's pointer to the first element does not need
+		ref Node nodes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mNodes));
+		ref SubShape sub_shapes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes));
 		do
 		{
 			// Test if the node is valid, the node should rarely be invalid but it is possible when testing
@@ -1370,7 +1375,7 @@ public class StaticCompoundShape : CompoundShape
 				if (is_node)
 				{
 					JPH.Assert(node_properties < (uint)mNodes.Count);
-					ref readonly Node node = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mNodes)), (int)node_properties);
+					ref readonly Node node = ref Unsafe.Add(ref nodes0, (int)node_properties);
 
 					// Unpack bounds
 					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
@@ -1398,7 +1403,7 @@ public class StaticCompoundShape : CompoundShape
 					// Points to a sub shape
 					uint32 sub_shape_idx = node_properties ^ IS_SUBSHAPE;
 					JPH.Assert(sub_shape_idx < (uint)mSubShapes.Count);
-					ref readonly SubShape sub_shape = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes)), (int)sub_shape_idx);
+					ref readonly SubShape sub_shape = ref Unsafe.Add(ref sub_shapes0, (int)sub_shape_idx);
 
 					ioVisitor.VisitShape(sub_shape, sub_shape_idx);
 				}
