@@ -495,8 +495,18 @@ public struct GJKClosestPoint
 	// Port: GetClosestPoints specialised for a ConvexShape.Support vs a triangle (CollideConvexVsTriangles.Collide, the per triangle collide of a mesh
 	// or height field), with GetClosest and the line and triangle closest point functions inlined, so that the loop compiles to one function as the
 	// source's template instantiation does. Same arithmetic in the same order as the generic GetClosestPoints above.
-	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public float GetClosestPoints(ConvexShape.Support inA, ref TriangleConvexSupport inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	{
+		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
+		if (inA is CapsuleShape.CapsuleNoConvex capsule)
+			return GetClosestPointsTriangle(new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref inB, inTolerance, inMaxDistSq, ref ioV, out outPointA, out outPointB);
+		return GetClosestPointsTriangle(new ConvexShape.SupportRef(inA), ref inB, inTolerance, inMaxDistSq, ref ioV, out outPointA, out outPointB);
+	}
+
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	[System.Runtime.CompilerServices.SkipLocalsInit]
+	private float GetClosestPointsTriangle<A>(A inA, ref TriangleConvexSupport inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+		where A : struct, ISupport
 	{
 		outPointA = default;
 		outPointB = default;
@@ -1014,8 +1024,18 @@ public struct GJKClosestPoint
 	// Port: CastShape of GJK specialised for the cast of a ConvexShape.Support vs a triangle (CastConvexVsTriangles.Cast, the per triangle
 	// cast of a mesh), with the transform of A held in local variables and GetClosest inlined, so that the loop compiles to one
 	// function as the source's template instantiation does. Same arithmetic in the same order as the generic CastShape above.
-	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public bool CastShape(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, ConvexShape.Support inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, ref float ioLambda, out Vec3 outPointA, out Vec3 outPointB, out Vec3 outSeparatingAxis)
+	{
+		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
+		if (inA is CapsuleShape.CapsuleNoConvex capsule)
+			return CastShapeTriangle(inStart, inDirection, inTolerance, new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out outPointA, out outPointB, out outSeparatingAxis);
+		return CastShapeTriangle(inStart, inDirection, inTolerance, new ConvexShape.SupportRef(inA), ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out outPointA, out outPointB, out outSeparatingAxis);
+	}
+
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	[System.Runtime.CompilerServices.SkipLocalsInit]
+	private bool CastShapeTriangle<A>(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, A inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, ref float ioLambda, out Vec3 outPointA, out Vec3 outPointB, out Vec3 outSeparatingAxis)
+		where A : struct, ISupport
 	{
 		outPointA = default;
 		outPointB = default;

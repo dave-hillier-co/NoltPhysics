@@ -478,7 +478,8 @@ public sealed class CapsuleShape : ConvexShape
 	}
 
 	// Classes for GetSupportFunction
-	private sealed class CapsuleNoConvex : ConvexShape.Support
+	// Port: internal rather than private, so that the specialised GJK loops for a triangle can test for it and call GetSupport directly (see GJKClosestPoint.SupportOf)
+	internal sealed class CapsuleNoConvex : ConvexShape.Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
 		public CapsuleNoConvex Init(Vec3Arg inHalfHeightOfCylinder, float inConvexRadius)
@@ -503,8 +504,32 @@ public sealed class CapsuleShape : ConvexShape
 			return mConvexRadius;
 		}
 
+		// Port: not in the source, for CapsuleNoConvexSupport
+		internal Vec3 GetHalfHeightOfCylinder()
+		{
+			return mHalfHeightOfCylinder;
+		}
+
 		private Vec3 mHalfHeightOfCylinder;
 		private float mConvexRadius;
+	}
+
+	// Port: not in the source. CapsuleNoConvex.GetSupport as a struct, so that GJK instantiated over it (see GJKClosestPoint.GetClosestPoints and CastShape for
+	// a triangle) calls it directly and inlined instead of through a virtual call, and keeps the half height in a register. Same value as CapsuleNoConvex.GetSupport.
+	internal readonly struct CapsuleNoConvexSupport : ISupport
+	{
+		public CapsuleNoConvexSupport(Vec3Arg inHalfHeightOfCylinder) { mHalfHeightOfCylinder = inHalfHeightOfCylinder; }
+
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+		public Vec3 GetSupport(Vec3Arg inDirection)
+		{
+			if (inDirection.GetY() > 0)
+				return mHalfHeightOfCylinder;
+			else
+				return -mHalfHeightOfCylinder;
+		}
+
+		private readonly Vec3 mHalfHeightOfCylinder;
 	}
 
 	private sealed class CapsuleWithConvex : ConvexShape.Support
