@@ -2021,6 +2021,26 @@ public class ContactConstraintManager : IDisposable
 	/// </summary>
 	public static readonly uint cMaxBodyPairsLimit = ~(uint)0 / (uint)Unsafe.SizeOf<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue>();
 
+	/// <summary>Port: the wake up and link branch of CreateConstraint, which runs once per body pair. Its stackalloc kept CreateConstraint from being inlined into its callers.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private unsafe void ActivateAndLinkBodies(Body inBody1, Body inBody2, bool body1_dynamic, bool body2_dynamic)
+	{
+		// Wake up sleeping bodies
+		Span<BodyID> body_ids = stackalloc BodyID[2];
+		int num_bodies = 0;
+		if (body1_dynamic && !inBody1.IsActive())
+			body_ids[num_bodies++] = inBody1.GetID();
+		if (body2_dynamic && !inBody2.IsActive())
+			body_ids[num_bodies++] = inBody2.GetID();
+		if (num_bodies > 0)
+			mUpdateContext.mBodyManager.ActivateBodies(body_ids.Slice(0, num_bodies));
+
+		// Link the two bodies only if both are dynamic. If one of them is static or kinematic they don't need to go into
+		// the same simulation island as a constraint cannot affect the velocity of a kinematic body.
+		if (body1_dynamic && body2_dynamic)
+			mUpdateContext.mIslandBuilder.LinkBodies(inBody1.GetIndexInActiveBodiesInternal(), inBody2.GetIndexInActiveBodiesInternal());
+	}
+
 	/// <summary>
 	/// Create a new contact constraint
 	/// </summary>
@@ -2029,7 +2049,7 @@ public class ContactConstraintManager : IDisposable
 	private unsafe ref ContactConstraint CreateConstraint(ref bool ioActivateAndLinkBodies, Body inBody1, Body inBody2, uint64 inSortKey, uint32 inCachedManifoldHandle, Vec3Arg inWorldSpaceNormal, in ContactSettings inSettings, uint32 inNumContactPoints, EMotionType Type1, EMotionType Type2)
 	{
 		// Calculate the size of this constraint
-		uint32 constraint_size = (cConstraintHeaderSize + inNumContactPoints * cContactPointSize + 7u) & ~7u; // AlignUp(, alignof(ContactConstraint))
+		uint32 constraint_size = ((uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + inNumContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + 7u) & ~7u; // AlignUp(, alignof(ContactConstraint))
 		JPH.Assert(inNumContactPoints <= MaxContactPoints);
 		JPH.Assert(constraint_size <= cMaxConstraintSize);
 
@@ -2046,21 +2066,7 @@ public class ContactConstraintManager : IDisposable
 		{
 			// Do this only once
 			ioActivateAndLinkBodies = false;
-
-			// Wake up sleeping bodies
-			Span<BodyID> body_ids = stackalloc BodyID[2];
-			int num_bodies = 0;
-			if (body1_dynamic && !inBody1.IsActive())
-				body_ids[num_bodies++] = inBody1.GetID();
-			if (body2_dynamic && !inBody2.IsActive())
-				body_ids[num_bodies++] = inBody2.GetID();
-			if (num_bodies > 0)
-				mUpdateContext.mBodyManager.ActivateBodies(body_ids.Slice(0, num_bodies));
-
-			// Link the two bodies only if both are dynamic. If one of them is static or kinematic they don't need to go into
-			// the same simulation island as a constraint cannot affect the velocity of a kinematic body.
-			if (body1_dynamic && body2_dynamic)
-				mUpdateContext.mIslandBuilder.LinkBodies(inBody1.GetIndexInActiveBodiesInternal(), inBody2.GetIndexInActiveBodiesInternal());
+			ActivateAndLinkBodies(inBody1, inBody2, body1_dynamic, body2_dynamic);
 		}
 
 		// Link the contact to the first dynamic body
@@ -2197,19 +2203,26 @@ public class ContactConstraintManager : IDisposable
 					inv_i2 = Mat44.sZero();
 				}
 
+				// Port: the loop bound and the element bases are read once. The stores to wcp and r1/r2 are through refs the JIT cannot
+				// disambiguate from constraint.mNumContactPoints, so it reloaded the count and re-checked the indexers every iteration.
+				uint32 num_contact_points = constraint.mNumContactPoints;
+				ref CachedContactPoint ccp0 = ref output_cm.mContactPoints[0];
+				ref WorldContactPoint wcp0 = ref constraint.mContactPoints[0];
+				ref Vec3 r1_0 = ref MemoryMarshal.GetReference(r1);
+				ref Vec3 r2_0 = ref MemoryMarshal.GetReference(r2);
 				// Setup non-penetration constraints
-				for (uint32 i = 0; i < constraint.mNumContactPoints; ++i)
+				for (uint32 i = 0; i < num_contact_points; ++i)
 				{
-					ref CachedContactPoint ccp = ref output_cm.mContactPoints[(int)i];
-					ref WorldContactPoint wcp = ref constraint.mContactPoints[(int)i];
+					ref CachedContactPoint ccp = ref Unsafe.Add(ref ccp0, (int)i);
+					ref WorldContactPoint wcp = ref Unsafe.Add(ref wcp0, (int)i);
 
 					// Make relative to body center of mass in world space
 					Vec3 p1 = rotation1.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition1));
 					Vec3 p2 = rotation2.Multiply3x3(Vec3.sLoadFloat3Unsafe(ccp.mPosition2));
 
 					// Store contacts
-					r1[(int)i] = p1;
-					r2[(int)i] = p2;
+					Unsafe.Add(ref r1_0, (int)i) = p1;
+					Unsafe.Add(ref r2_0, (int)i) = p2;
 
 					// Calculate penetration
 					float penetration = (p1 - p2 + delta_com).Dot(world_space_normal);
