@@ -10,19 +10,19 @@ namespace Nolt;
 // A scene that loads a part of a Horizon Zero Dawn level and drops many ragdolls on the terrain (motors enabled)
 public class RagdollScene : PerformanceTestScene
 {
-	public RagdollScene(int inNumPilesPerAxis, int inPileSize, float inVerticalSeparation)
+	public RagdollScene(int numPilesPerAxis, int pileSize, float verticalSeparation)
 	{
-		mNumPilesPerAxis = inNumPilesPerAxis;
-		mPileSize = inPileSize;
-		mVerticalSeparation = inVerticalSeparation;
+		mNumPilesPerAxis = numPilesPerAxis;
+		mPileSize = pileSize;
+		mVerticalSeparation = verticalSeparation;
 	}
 
 	public override string GetName() => mNumPilesPerAxis == 1 ? "RagdollSinglePile" : "Ragdoll";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		// Load ragdoll
-		if (!ObjectStreamIn.sReadObject((inAssetPath + "Human.tof"), out mRagdollSettings))
+		if (!ObjectStreamIn.sReadObject((assetPath + "Human.tof"), out mRagdollSettings))
 		{
 			Console.Error.WriteLine("Unable to load ragdoll");
 			return false;
@@ -37,7 +37,7 @@ public class RagdollScene : PerformanceTestScene
 		mRagdollSettings.CalculateConstraintIndexToBodyIdxPair();
 
 		// Load animation
-		if (!ObjectStreamIn.sReadObject((inAssetPath + "Human/dead_pose1.tof"), out mAnimation))
+		if (!ObjectStreamIn.sReadObject((assetPath + "Human/dead_pose1.tof"), out mAnimation))
 		{
 			Console.Error.WriteLine("Unable to load animation");
 			return false;
@@ -48,7 +48,7 @@ public class RagdollScene : PerformanceTestScene
 		mAnimation.Sample(0.0f, ref mPose);
 
 		// Read the background scene
-		if (!ObjectStreamIn.sReadObject((inAssetPath + "terrain2.bof"), out mBackground))
+		if (!ObjectStreamIn.sReadObject((assetPath + "terrain2.bof"), out mBackground))
 		{
 			Console.Error.WriteLine("Unable to load terrain");
 			return false;
@@ -60,17 +60,17 @@ public class RagdollScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
 		// Test configuration
 		const Real cHorizontalSeparation = (Real)4.0;
 
 		// Set motion quality on ragdoll
 		foreach (BodyCreationSettings body in mRagdollSettings.mParts)
-			body.mMotionQuality = inMotionQuality;
+			body.mMotionQuality = motionQuality;
 
 		// Add background geometry
-		mBackground.CreateBodies(inPhysicsSystem);
+		mBackground.CreateBodies(physicsSystem);
 
 		// Create ragdoll piles
 		uint32 group_id = 1;
@@ -84,13 +84,13 @@ public class RagdollScene : PerformanceTestScene
 				RayCastResult hit = new();
 				Vec3 ray_direction = new(0, -200, 0);
 				RRayCast ray = new(start, ray_direction);
-				if (inPhysicsSystem.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING), new SpecifiedObjectLayerFilter(Layers.NON_MOVING)))
+				if (physicsSystem.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING), new SpecifiedObjectLayerFilter(Layers.NON_MOVING)))
 					start = ray.GetPointOnRay(hit.mFraction);
 
 				for (int i = 0; i < mPileSize; ++i)
 				{
 					// Create ragdoll
-					Ragdoll ragdoll = mRagdollSettings.CreateRagdoll(group_id++, 0, inPhysicsSystem);
+					Ragdoll ragdoll = mRagdollSettings.CreateRagdoll(group_id++, 0, physicsSystem);
 
 					// Override root
 					SkeletonPose pose_copy = new(mPose);
@@ -112,7 +112,7 @@ public class RagdollScene : PerformanceTestScene
 			}
 	}
 
-	public override void StopTest(PhysicsSystem inPhysicsSystem)
+	public override void StopTest(PhysicsSystem physicsSystem)
 	{
 		// Remove ragdolls
 		foreach (Ragdoll ragdoll in mRagdolls)

@@ -43,10 +43,10 @@ public struct RackAndPinionConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body ioBody1, Body ioBody2, float inLambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, float lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != 0.0f)
+		if (lambda != 0.0f)
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -55,8 +55,8 @@ public struct RackAndPinionConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			ioBody1.GetMotionProperties().AddAngularVelocityStep(inLambda * mInvI1_A);
-			ioBody2.GetMotionProperties().SubLinearVelocityStep(inLambda * mRatio_InvM2_B);
+			body1.GetMotionProperties().AddAngularVelocityStep(lambda * mInvI1_A);
+			body2.GetMotionProperties().SubLinearVelocityStep(lambda * mRatio_InvM2_B);
 			return true;
 		}
 
@@ -72,20 +72,20 @@ public struct RackAndPinionConstraintPart
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateConstraintProperties(Body inBody1, Vec3Arg inWorldSpaceHingeAxis, Body inBody2, Vec3Arg inWorldSpaceSliderAxis, float inRatio)
+	public void CalculateConstraintProperties(Body body1, Vec3Arg worldSpaceHingeAxis, Body body2, Vec3Arg worldSpaceSliderAxis, float ratio)
 	{
-		JPH.Assert(inWorldSpaceHingeAxis.IsNormalized(1.0e-4f));
-		JPH.Assert(inWorldSpaceSliderAxis.IsNormalized(1.0e-4f));
+		JPH.Assert(worldSpaceHingeAxis.IsNormalized(1.0e-4f));
+		JPH.Assert(worldSpaceSliderAxis.IsNormalized(1.0e-4f));
 
 		// Calculate: I1^-1 a
-		mInvI1_A = inBody1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(inBody1.GetRotation(), inWorldSpaceHingeAxis);
+		mInvI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis);
 
 		// Calculate: r/m2 b
-		float ratio_inv_m2 = inRatio * inBody2.GetMotionProperties().GetInverseMass();
-		mRatio_InvM2_B = ratio_inv_m2 * inWorldSpaceSliderAxis;
+		float ratio_inv_m2 = ratio * body2.GetMotionProperties().GetInverseMass();
+		mRatio_InvM2_B = ratio_inv_m2 * worldSpaceSliderAxis;
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + 1/m2 * r^2 * b . b)
-		float inv_effective_mass = inWorldSpaceHingeAxis.Dot(mInvI1_A) + ratio_inv_m2 * inRatio;
+		float inv_effective_mass = worldSpaceHingeAxis.Dot(mInvI1_A) + ratio_inv_m2 * ratio;
 		if (inv_effective_mass < FLT_MIN)
 			Deactivate();
 		else
@@ -115,10 +115,10 @@ public struct RackAndPinionConstraintPart
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ioBody1, ioBody2, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, mTotalLambda);
 	}
 
 	/// <summary>
@@ -130,15 +130,15 @@ public struct RackAndPinionConstraintPart
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(Body ioBody1, Vec3Arg inWorldSpaceHingeAxis, Body ioBody2, Vec3Arg inWorldSpaceSliderAxis, float inRatio)
+	public bool SolveVelocityConstraint(Body body1, Vec3Arg worldSpaceHingeAxis, Body body2, Vec3Arg worldSpaceSliderAxis, float ratio)
 	{
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = mEffectiveMass * (inRatio * inWorldSpaceSliderAxis.Dot(ioBody2.GetLinearVelocity()) - inWorldSpaceHingeAxis.Dot(ioBody1.GetAngularVelocity()));
+		float lambda = mEffectiveMass * (ratio * worldSpaceSliderAxis.Dot(body2.GetLinearVelocity()) - worldSpaceHingeAxis.Dot(body1.GetAngularVelocity()));
 		mTotalLambda += lambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ioBody1, ioBody2, lambda);
+		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
 	/// <summary>
@@ -154,17 +154,17 @@ public struct RackAndPinionConstraintPart
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, float inC, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (inC != 0.0f)
+		if (c != 0.0f)
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * inBaumgarte * inC;
+			float lambda = -mEffectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -181,10 +181,10 @@ public struct RackAndPinionConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (ioBody1.IsDynamic())
-				ioBody1.AddRotationStepInlined(lambda * mInvI1_A);
-			if (ioBody2.IsDynamic())
-				ioBody2.SubPositionStep(lambda * mRatio_InvM2_B);
+			if (body1.IsDynamic())
+				body1.AddRotationStepInlined(lambda * mInvI1_A);
+			if (body2.IsDynamic())
+				body2.SubPositionStep(lambda * mRatio_InvM2_B);
 			return true;
 		}
 
@@ -194,12 +194,12 @@ public struct RackAndPinionConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	private Vec3 mInvI1_A;
 	private Vec3 mRatio_InvM2_B;

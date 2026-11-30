@@ -47,5 +47,5 @@ public interface PhysicsStepListener
 	/// and making sure that these bodies and constraints are not touched by any other step listener.
 	/// Note that this function is not called if there aren't any active bodies or when the physics system is updated with 0 delta time.
 	/// </summary>
-	void OnStep(in PhysicsStepListenerContext inContext);
+	void OnStep(in PhysicsStepListenerContext context);
 }

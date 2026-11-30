@@ -14,20 +14,20 @@ public class DebugRendererPlayback
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DebugRendererPlayback(DebugRenderer inRenderer)
+	public DebugRendererPlayback(DebugRenderer renderer)
 	{
-		mRenderer = inRenderer;
+		mRenderer = renderer;
 	}
 
 	/// <summary>
 	/// Copy constructor (memberwise copy; collections are copied as new containers)
 	/// </summary>
-	public DebugRendererPlayback(DebugRendererPlayback inRHS)
+	public DebugRendererPlayback(DebugRendererPlayback rhs)
 	{
-		mRenderer = inRHS.mRenderer;
-		mBatches = new UnorderedMap<uint32, RefTargetVirtual>(inRHS.mBatches);
-		mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>(inRHS.mGeometries);
-		mFrames = inRHS.mFrames.ConvertAll(f =>
+		mRenderer = rhs.mRenderer;
+		mBatches = new UnorderedMap<uint32, RefTargetVirtual>(rhs.mBatches);
+		mGeometries = new UnorderedMap<uint32, DebugRenderer.Geometry>(rhs.mGeometries);
+		mFrames = rhs.mFrames.ConvertAll(f =>
 		{
 			DebugRendererRecorder.Frame copy = new DebugRendererRecorder.Frame();
 			copy.mLines = new List<DebugRendererRecorder.LineBlob>(f.mLines);
@@ -41,7 +41,7 @@ public class DebugRendererPlayback
 	/// <summary>
 	/// Parse a stream of frames
 	/// </summary>
-	public void Parse(StreamIn inStream)
+	public void Parse(StreamIn stream)
 	{
 		// using ECommand = DebugRendererRecorder::ECommand;
 
@@ -49,42 +49,42 @@ public class DebugRendererPlayback
 		{
 			// Read the next command
 			DebugRendererRecorder.ECommand command = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-			inStream.Read(ref command);
+			stream.Read(ref command);
 
-			if (inStream.IsEOF() || inStream.IsFailed())
+			if (stream.IsEOF() || stream.IsFailed())
 				return;
 
 			if (command == DebugRendererRecorder.ECommand.CreateBatch)
 			{
 				uint32 id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref id);
+				stream.Read(ref id);
 
 				uint32 triangle_count = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref triangle_count);
+				stream.Read(ref triangle_count);
 
 				DebugRenderer.Triangle[] triangles = new DebugRenderer.Triangle[triangle_count];
-				inStream.ReadBytes(MemoryMarshal.AsBytes(triangles.AsSpan()));
+				stream.ReadBytes(MemoryMarshal.AsBytes(triangles.AsSpan()));
 
 				mBatches.insert((id, mRenderer.CreateTriangleBatch(triangles)));
 			}
 			else if (command == DebugRendererRecorder.ECommand.CreateBatchIndexed)
 			{
 				uint32 id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref id);
+				stream.Read(ref id);
 
 				uint32 vertex_count = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref vertex_count);
+				stream.Read(ref vertex_count);
 
 				DebugRenderer.Vertex[] vertices = new DebugRenderer.Vertex[vertex_count];
-				inStream.ReadBytes(MemoryMarshal.AsBytes(vertices.AsSpan()));
+				stream.ReadBytes(MemoryMarshal.AsBytes(vertices.AsSpan()));
 
 				uint32 index_count = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref index_count);
+				stream.Read(ref index_count);
 
 				unsafe
 				{
 					uint32 *indices = (uint32 *)NativeMemory.Alloc((nuint)(index_count * (uint)Unsafe.SizeOf<uint32>()));
-					inStream.ReadBytes(new Span<byte>(indices, (int)(index_count * (uint)Unsafe.SizeOf<uint32>())));
+					stream.ReadBytes(new Span<byte>(indices, (int)(index_count * (uint)Unsafe.SizeOf<uint32>())));
 
 					mBatches.insert((id, mRenderer.CreateTriangleBatch(vertices, new ReadOnlySpan<uint32>(indices, (int)index_count))));
 
@@ -94,24 +94,24 @@ public class DebugRendererPlayback
 			else if (command == DebugRendererRecorder.ECommand.CreateGeometry)
 			{
 				uint32 geometry_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref geometry_id);
+				stream.Read(ref geometry_id);
 
 				AABox bounds = new AABox();
-				inStream.Read(ref bounds.mMin);
-				inStream.Read(ref bounds.mMax);
+				stream.Read(ref bounds.mMin);
+				stream.Read(ref bounds.mMax);
 
 				DebugRenderer.Geometry geometry = new DebugRenderer.Geometry(bounds);
 				mGeometries[geometry_id] = geometry;
 
 				uint32 num_lods = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-				inStream.Read(ref num_lods);
+				stream.Read(ref num_lods);
 				for (uint32 l = 0; l < num_lods; ++l)
 				{
 					DebugRenderer.LOD lod = new DebugRenderer.LOD();
-					inStream.Read(ref lod.mDistance);
+					stream.Read(ref lod.mDistance);
 
 					uint32 batch_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-					inStream.Read(ref batch_id);
+					stream.Read(ref batch_id);
 					lod.mTriangleBatch = mBatches.find(batch_id).GetValue().Item2;
 
 					geometry.mLODs.Add(lod);
@@ -124,52 +124,52 @@ public class DebugRendererPlayback
 
 				// Read all lines
 				uint32 num_lines = 0;
-				inStream.Read(ref num_lines);
+				stream.Read(ref num_lines);
 				frame.mLines.Resize((int)num_lines);
 				foreach (ref DebugRendererRecorder.LineBlob line in CollectionsMarshal.AsSpan(frame.mLines))
 				{
-					inStream.Read(ref line.mFrom);
-					inStream.Read(ref line.mTo);
-					inStream.Read(ref line.mColor);
+					stream.Read(ref line.mFrom);
+					stream.Read(ref line.mTo);
+					stream.Read(ref line.mColor);
 				}
 
 				// Read all triangles
 				uint32 num_triangles = 0;
-				inStream.Read(ref num_triangles);
+				stream.Read(ref num_triangles);
 				frame.mTriangles.Resize((int)num_triangles);
 				foreach (ref DebugRendererRecorder.TriangleBlob triangle in CollectionsMarshal.AsSpan(frame.mTriangles))
 				{
-					inStream.Read(ref triangle.mV1);
-					inStream.Read(ref triangle.mV2);
-					inStream.Read(ref triangle.mV3);
-					inStream.Read(ref triangle.mColor);
-					inStream.Read(ref triangle.mCastShadow);
+					stream.Read(ref triangle.mV1);
+					stream.Read(ref triangle.mV2);
+					stream.Read(ref triangle.mV3);
+					stream.Read(ref triangle.mColor);
+					stream.Read(ref triangle.mCastShadow);
 				}
 
 				// Read all texts
 				uint32 num_texts = 0;
-				inStream.Read(ref num_texts);
+				stream.Read(ref num_texts);
 				frame.mTexts.Resize((int)num_texts);
 				foreach (ref DebugRendererRecorder.TextBlob text in CollectionsMarshal.AsSpan(frame.mTexts))
 				{
-					inStream.Read(ref text.mPosition);
-					inStream.Read(ref text.mString);
-					inStream.Read(ref text.mColor);
-					inStream.Read(ref text.mHeight);
+					stream.Read(ref text.mPosition);
+					stream.Read(ref text.mString);
+					stream.Read(ref text.mColor);
+					stream.Read(ref text.mHeight);
 				}
 
 				// Read all geometries
 				uint32 num_geometries = 0;
-				inStream.Read(ref num_geometries);
+				stream.Read(ref num_geometries);
 				frame.mGeometries.Resize((int)num_geometries);
 				foreach (ref DebugRendererRecorder.GeometryBlob geom in CollectionsMarshal.AsSpan(frame.mGeometries))
 				{
-					inStream.Read(ref geom.mModelMatrix);
-					inStream.Read(ref geom.mModelColor);
-					inStream.Read(ref geom.mGeometryID);
-					inStream.Read(ref geom.mCullMode);
-					inStream.Read(ref geom.mCastShadow);
-					inStream.Read(ref geom.mDrawMode);
+					stream.Read(ref geom.mModelMatrix);
+					stream.Read(ref geom.mModelColor);
+					stream.Read(ref geom.mGeometryID);
+					stream.Read(ref geom.mCullMode);
+					stream.Read(ref geom.mCastShadow);
+					stream.Read(ref geom.mDrawMode);
 				}
 			}
 			else
@@ -188,9 +188,9 @@ public class DebugRendererPlayback
 	/// <summary>
 	/// Draw a frame
 	/// </summary>
-	public void DrawFrame(uint inFrameNumber)
+	public void DrawFrame(uint frameNumber)
 	{
-		DebugRendererRecorder.Frame frame = mFrames[(int)inFrameNumber];
+		DebugRendererRecorder.Frame frame = mFrames[(int)frameNumber];
 
 		foreach (DebugRendererRecorder.LineBlob line in frame.mLines)
 			mRenderer.DrawLine(line.mFrom, line.mTo, line.mColor);

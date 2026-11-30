@@ -15,11 +15,11 @@ public class PhysicsUpdateContext : IDisposable
 	/// <summary>Destructor</summary>
 	// Port: the source allocates mSteps from the temp allocator on every update. Step holds references, so the port reuses one
 	// list owned by the PhysicsSystem (inSteps, empty on entry) instead of allocating a new array of these large structs each update
-	public PhysicsUpdateContext(TempAllocator inTempAllocator, List<Step> inSteps)
+	public PhysicsUpdateContext(TempAllocator tempAllocator, List<Step> steps)
 	{
-		JPH.Assert(inSteps.Count == 0);
-		mTempAllocator = inTempAllocator;
-		mSteps = inSteps;
+		JPH.Assert(steps.Count == 0);
+		mTempAllocator = tempAllocator;
+		mSteps = steps;
 	}
 
 	public void Dispose()
@@ -68,7 +68,7 @@ public class PhysicsUpdateContext : IDisposable
 	{
 		public Step() { }
 
-		public Step(in Step inRHS)
+		public Step(in Step rhs)
 		{
 			JPH.Assert(false); // vector needs a copy constructor, but we're never going to call it
 		}
@@ -156,12 +156,12 @@ public class PhysicsUpdateContext : IDisposable
 		{
 			public CCDBody() { }
 
-			public CCDBody(BodyID inBodyID1, Vec3Arg inDeltaPosition, float inLinearCastThresholdSq, float inMaxPenetration)
+			public CCDBody(BodyID bodyID1, Vec3Arg deltaPosition, float linearCastThresholdSq, float maxPenetration)
 			{
-				mDeltaPosition = inDeltaPosition;
-				mBodyID1 = inBodyID1;
-				mLinearCastThresholdSq = inLinearCastThresholdSq;
-				mMaxPenetration = inMaxPenetration;
+				mDeltaPosition = deltaPosition;
+				mBodyID1 = bodyID1;
+				mLinearCastThresholdSq = linearCastThresholdSq;
+				mMaxPenetration = maxPenetration;
 			}
 
 			/// <summary>Desired position step</summary>

@@ -35,94 +35,94 @@ public struct PhysicsLock
 	/// <summary>
 	/// Call before taking the lock
 	/// </summary>
-	public static void sCheckLock(PhysicsLockContext inContext, EPhysicsLockTypes inType)
+	public static void sCheckLock(PhysicsLockContext context, EPhysicsLockTypes type)
 	{
-		ref uint32 mutexes = ref sGetLockedMutexes(inContext);
-		JPH.Assert((uint32)inType > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
-		mutexes |= (uint32)inType;
+		ref uint32 mutexes = ref sGetLockedMutexes(context);
+		JPH.Assert((uint32)type > mutexes, "A lock of same or higher priority was already taken, this can create a deadlock!");
+		mutexes |= (uint32)type;
 	}
 
 	/// <summary>
 	/// Call after releasing the lock
 	/// </summary>
-	public static void sCheckUnlock(PhysicsLockContext inContext, EPhysicsLockTypes inType)
+	public static void sCheckUnlock(PhysicsLockContext context, EPhysicsLockTypes type)
 	{
-		ref uint32 mutexes = ref sGetLockedMutexes(inContext);
-		JPH.Assert((mutexes & (uint32)inType) != 0, "Mutex was not locked!");
-		mutexes &= ~(uint32)inType;
+		ref uint32 mutexes = ref sGetLockedMutexes(context);
+		JPH.Assert((mutexes & (uint32)type) != 0, "Mutex was not locked!");
+		mutexes &= ~(uint32)type;
 	}
 #endif // !JPH_ENABLE_ASSERTS
 
-	public static void sLock(Lock inMutex
+	public static void sLock(Lock mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckLock(inContext, inType);
+		sCheckLock(context, type);
 #endif
-		inMutex.Enter();
+		mutex.Enter();
 	}
 
-	public static void sLock(SharedMutex inMutex
+	public static void sLock(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckLock(inContext, inType);
+		sCheckLock(context, type);
 #endif
-		inMutex.EnterWriteLock();
+		mutex.EnterWriteLock();
 	}
 
-	public static void sUnlock(Lock inMutex
+	public static void sUnlock(Lock mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckUnlock(inContext, inType);
+		sCheckUnlock(context, type);
 #endif
-		inMutex.Exit();
+		mutex.Exit();
 	}
 
-	public static void sUnlock(SharedMutex inMutex
+	public static void sUnlock(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckUnlock(inContext, inType);
+		sCheckUnlock(context, type);
 #endif
-		inMutex.ExitWriteLock();
+		mutex.ExitWriteLock();
 	}
 
-	public static void sLockShared(SharedMutex inMutex
+	public static void sLockShared(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckLock(inContext, inType);
+		sCheckLock(context, type);
 #endif
-		inMutex.EnterReadLock();
+		mutex.EnterReadLock();
 	}
 
-	public static void sUnlockShared(SharedMutex inMutex
+	public static void sUnlockShared(SharedMutex mutex
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 #if JPH_ENABLE_ASSERTS
-		sCheckUnlock(inContext, inType);
+		sCheckUnlock(context, type);
 #endif
-		inMutex.ExitReadLock();
+		mutex.ExitReadLock();
 	}
 
 #if JPH_ENABLE_ASSERTS
@@ -154,7 +154,7 @@ public struct PhysicsLock
 	}
 
 	// Helper function to find the locked mutexes for a particular context
-	private static ref uint32 sGetLockedMutexes(PhysicsLockContext inContext)
+	private static ref uint32 sGetLockedMutexes(PhysicsLockContext context)
 	{
 		LockData[] sLocks = sGetLockedMutexes_sLocks;
 
@@ -162,7 +162,7 @@ public struct PhysicsLock
 		for (int i = 0; i < sLocks.Length; ++i)
 		{
 			ref LockData l = ref sLocks[i];
-			if (l.mContext == inContext)
+			if (l.mContext == context)
 				return ref l.mLockedMutexes;
 		}
 
@@ -172,7 +172,7 @@ public struct PhysicsLock
 			ref LockData l = ref sLocks[i];
 			if (l.mLockedMutexes == 0)
 			{
-				l.mContext = inContext;
+				l.mContext = context;
 				return ref l.mLockedMutexes;
 			}
 		}
@@ -190,14 +190,14 @@ public readonly ref struct UniqueLock<LockType>
 {
 	public UniqueLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 		mLock = inLock;
 #if JPH_ENABLE_ASSERTS
-		mContext = inContext;
-		mType = inType;
+		mContext = context;
+		mType = type;
 		if (mLock is Lock mutex)
 			PhysicsLock.sLock(mutex, mContext, mType);
 		else
@@ -239,14 +239,14 @@ public readonly ref struct SharedLock<LockType>
 {
 	public SharedLock(LockType inLock
 #if JPH_ENABLE_ASSERTS
-		, PhysicsLockContext inContext, EPhysicsLockTypes inType
+		, PhysicsLockContext context, EPhysicsLockTypes type
 #endif
 	)
 	{
 		mLock = inLock;
 #if JPH_ENABLE_ASSERTS
-		mContext = inContext;
-		mType = inType;
+		mContext = context;
+		mType = type;
 		PhysicsLock.sLockShared((SharedMutex)(object)mLock, mContext, mType);
 #else
 		PhysicsLock.sLockShared((SharedMutex)(object)mLock);

@@ -21,19 +21,19 @@ public class PhysicsDeterminismTests
 	/// <summary>
 	/// Extract all relevant properties of a body for the test
 	/// </summary>
-	private static void GetBodyProperties(ref PhysicsTestContext ioContext, in BodyID inBodyID, out BodyProperties outProperties)
+	private static void GetBodyProperties(ref PhysicsTestContext context, in BodyID bodyID, out BodyProperties properties)
 	{
-		outProperties = default;
-		using var @lock = new BodyLockRead(ioContext.GetSystem().GetBodyLockInterface(), inBodyID);
+		properties = default;
+		using var @lock = new BodyLockRead(context.GetSystem().GetBodyLockInterface(), bodyID);
 		if (@lock.SucceededAndIsInBroadPhase())
 		{
 			Body body = @lock.GetBody();
-			outProperties.mIsActive = body.IsActive();
-			outProperties.mPositionCOM = body.GetCenterOfMassPosition();
-			outProperties.mRotation = body.GetRotation();
-			outProperties.mLinearVelocity = body.GetLinearVelocity();
-			outProperties.mAngularVelocity = body.GetAngularVelocity();
-			outProperties.mBounds = body.GetWorldSpaceBounds();
+			properties.mIsActive = body.IsActive();
+			properties.mPositionCOM = body.GetCenterOfMassPosition();
+			properties.mRotation = body.GetRotation();
+			properties.mLinearVelocity = body.GetLinearVelocity();
+			properties.mAngularVelocity = body.GetAngularVelocity();
+			properties.mBounds = body.GetWorldSpaceBounds();
 		}
 		else
 		{
@@ -44,21 +44,21 @@ public class PhysicsDeterminismTests
 	/// <summary>
 	/// Step two physics simulations for inTotalTime and check after each step that the simulations are identical
 	/// </summary>
-	private static void CompareSimulations(ref PhysicsTestContext ioContext1, ref PhysicsTestContext ioContext2, float inTotalTime)
+	private static void CompareSimulations(ref PhysicsTestContext context1, ref PhysicsTestContext context2, float totalTime)
 	{
-		CHECK(ioContext1.GetDeltaTime() == ioContext2.GetDeltaTime());
+		CHECK(context1.GetDeltaTime() == context2.GetDeltaTime());
 
 		// Step until we've stepped for inTotalTime
-		for (float t = 0; t <= inTotalTime; t += ioContext1.GetDeltaTime())
+		for (float t = 0; t <= totalTime; t += context1.GetDeltaTime())
 		{
 			// Step the simulation
-			ioContext1.SimulateSingleStep();
-			ioContext2.SimulateSingleStep();
+			context1.SimulateSingleStep();
+			context2.SimulateSingleStep();
 
 			// Get all bodies
 			BodyIDVector bodies1 = new(), bodies2 = new();
-			ioContext1.GetSystem().GetBodies(ref bodies1);
-			ioContext2.GetSystem().GetBodies(ref bodies2);
+			context1.GetSystem().GetBodies(ref bodies1);
+			context2.GetSystem().GetBodies(ref bodies2);
 			CHECK(bodies1.Count == bodies2.Count);
 
 			// Loop over all bodies
@@ -71,8 +71,8 @@ public class PhysicsDeterminismTests
 
 				// Get the properties of the body
 				BodyProperties properties1 = new(), properties2 = new();
-				GetBodyProperties(ref ioContext1, b1_id, out properties1);
-				GetBodyProperties(ref ioContext2, b2_id, out properties2);
+				GetBodyProperties(ref context1, b1_id, out properties1);
+				GetBodyProperties(ref context2, b2_id, out properties2);
 				CHECK(properties1.mIsActive == properties2.mIsActive);
 				CHECK(properties1.mPositionCOM == properties2.mPositionCOM);
 				CHECK(properties1.mRotation == properties2.mRotation);
@@ -84,17 +84,17 @@ public class PhysicsDeterminismTests
 		}
 	}
 
-	private static void CreateGridOfBoxesDiscrete(ref PhysicsTestContext ioContext)
+	private static void CreateGridOfBoxesDiscrete(ref PhysicsTestContext context)
 	{
 		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
-		ioContext.CreateFloor();
+		context.CreateFloor();
 
 		for (int x = 0; x < 5; ++x)
 			for (int z = 0; z < 5; ++z)
 			{
-				Body body = ioContext.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.sRandom(random));
 			}
@@ -112,17 +112,17 @@ public class PhysicsDeterminismTests
 		CompareSimulations(ref c1, ref c2, 5.0f);
 	}
 
-	private static void CreateGridOfBoxesLinearCast(ref PhysicsTestContext ioContext)
+	private static void CreateGridOfBoxesLinearCast(ref PhysicsTestContext context)
 	{
 		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
-		ioContext.CreateFloor();
+		context.CreateFloor();
 
 		for (int x = 0; x < 5; ++x)
 			for (int z = 0; z < 5; ++z)
 			{
-				Body body = ioContext.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(new RVec3((float)x, 5.0f, (float)z), Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.sRandom(random) - new Vec3(0, -5.0f, 0));
 			}
@@ -140,12 +140,12 @@ public class PhysicsDeterminismTests
 		CompareSimulations(ref c1, ref c2, 5.0f);
 	}
 
-	private static void CreateGridOfBoxesConstrained(ref PhysicsTestContext ioContext)
+	private static void CreateGridOfBoxesConstrained(ref PhysicsTestContext context)
 	{
 		UnitTestRandom random = new();
 		var restitution = new UniformRealDistribution<float>(0.0f, 1.0f);
 
-		ioContext.CreateFloor();
+		context.CreateFloor();
 
 		const int cNumPerAxis = 5;
 
@@ -162,7 +162,7 @@ public class PhysicsDeterminismTests
 			for (int z = 0; z < cNumPerAxis; ++z)
 			{
 				RVec3 body_pos = new((float)x, 5.0f, 0.2f * (float)z);
-				Body body = ioContext.CreateBox(body_pos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+				Body body = context.CreateBox(body_pos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.sRandom(random));
 				body.SetCollisionGroup(new CollisionGroup(group_filter, (uint32)x, (uint32)z));
@@ -179,7 +179,7 @@ public class PhysicsDeterminismTests
 					st.mTwistMinAngle = DegreesToRadians(-15.0f);
 					st.mTwistMaxAngle = DegreesToRadians(15.0f);
 					Constraint constraint = st.Create(prev_body, body);
-					ioContext.GetSystem().AddConstraint(constraint);
+					context.GetSystem().AddConstraint(constraint);
 				}
 
 				prev_body = body;

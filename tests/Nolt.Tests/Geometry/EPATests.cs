@@ -12,10 +12,10 @@ public class EPATests
 	/// <summary>
 	/// Helper function to return the angle between two vectors in degrees
 	/// </summary>
-	private static float AngleBetweenVectors(Vec3Arg inV1, Vec3Arg inV2)
+	private static float AngleBetweenVectors(Vec3Arg v1, Vec3Arg v2)
 	{
-		float dot = inV1.Dot(inV2);
-		float len = inV1.Length() * inV2.Length();
+		float dot = v1.Dot(v2);
+		float len = v1.Length() * v2.Length();
 		return RadiansToDegrees(ACos(dot / len));
 	}
 
@@ -23,10 +23,10 @@ public class EPATests
 	/// Test box versus sphere and compare analytical solution with that of the EPA algorithm
 	/// @return If a collision was detected
 	/// </summary>
-	private static bool CollideBoxSphere(Mat44Arg inMatrix, in AABox inBox, in Sphere inSphere)
+	private static bool CollideBoxSphere(Mat44Arg matrix, in AABox box, in Sphere sphere)
 	{
-		TransformedConvexObject<AABox> transformed_box = new(inMatrix, inBox);
-		TransformedConvexObject<Sphere> transformed_sphere = new(inMatrix, inSphere);
+		TransformedConvexObject<AABox> transformed_box = new(matrix, box);
+		TransformedConvexObject<Sphere> transformed_sphere = new(matrix, sphere);
 
 		// Use EPA algorithm. Don't use convex radius to avoid EPA being skipped because the inner hulls are not touching.
 		EPAPenetrationDepth epa = new();
@@ -36,20 +36,20 @@ public class EPATests
 		bool intersect1 = epa.GetPenetrationDepth(ref transformed_box, ref transformed_box, 0.0f, ref transformed_sphere, ref transformed_sphere, 0.0f, 1.0e-2f, FLT_EPSILON, ref v1, out pa1, out pb1);
 
 		// Analytical solution
-		Vec3 pa2 = inBox.GetClosestPoint(inSphere.GetCenter());
-		Vec3 v2 = inSphere.GetCenter() - pa2;
-		bool intersect2 = v2.LengthSq() <= Square(inSphere.GetRadius());
+		Vec3 pa2 = box.GetClosestPoint(sphere.GetCenter());
+		Vec3 v2 = sphere.GetCenter() - pa2;
+		bool intersect2 = v2.LengthSq() <= Square(sphere.GetRadius());
 
 		CHECK(intersect1 == intersect2);
 		if (intersect1 && intersect2)
 		{
 			// Analytical solution of contact on B
-			Vec3 pb2 = inSphere.GetCenter() - inSphere.GetRadius() * v2.NormalizedOr(Vec3.sZero());
+			Vec3 pb2 = sphere.GetCenter() - sphere.GetRadius() * v2.NormalizedOr(Vec3.sZero());
 
 			// Transform analytical solution
-			v2 = inMatrix.Multiply3x3(v2);
-			pa2 = inMatrix * pa2;
-			pb2 = inMatrix * pb2;
+			v2 = matrix.Multiply3x3(v2);
+			pa2 = matrix * pa2;
+			pb2 = matrix * pb2;
 
 			// Check angle between v1 and v2
 			float angle = AngleBetweenVectors(v1, v2);
@@ -70,55 +70,55 @@ public class EPATests
 	/// <summary>
 	/// Test multiple boxes against spheres and transform both with inMatrix
 	/// </summary>
-	private static void CollideBoxesWithSpheres(Mat44Arg inMatrix)
+	private static void CollideBoxesWithSpheres(Mat44Arg matrix)
 	{
 		{
 			// Sphere just missing face of box
 			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
 			Sphere sphere = new(new Vec3(4, 0, 0), 1.99f);
-			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(!CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere just touching face of box
 			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
 			Sphere sphere = new(new Vec3(4, 0, 0), 2.01f);
-			CHECK(CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere deeply penetrating box on face
 			AABox box = new(new Vec3(-2, -3, -4), new Vec3(2, 3, 4));
 			Sphere sphere = new(new Vec3(3, 0, 0), 2);
-			CHECK(CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere just missing box on edge
 			AABox box = new(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
 			Sphere sphere = new(new Vec3(4, 4, 0), Sqrt(8.0f) - 0.01f);
-			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(!CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere just penetrating box on edge
 			AABox box = new(new Vec3(1, 1, -2), new Vec3(2, 2, 2));
 			Sphere sphere = new(new Vec3(4, 4, 0), Sqrt(8.0f) + 0.01f);
-			CHECK(CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere just missing box on vertex
 			AABox box = new(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
 			Sphere sphere = new(new Vec3(4, 4, 4), Sqrt(12.0f) - 0.01f);
-			CHECK(!CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(!CollideBoxSphere(matrix, box, sphere));
 		}
 
 		{
 			// Sphere just penetrating box on vertex
 			AABox box = new(new Vec3(1, 1, 1), new Vec3(2, 2, 2));
 			Sphere sphere = new(new Vec3(4, 4, 4), Sqrt(12.0f) + 0.01f);
-			CHECK(CollideBoxSphere(inMatrix, box, sphere));
+			CHECK(CollideBoxSphere(matrix, box, sphere));
 		}
 	}
 

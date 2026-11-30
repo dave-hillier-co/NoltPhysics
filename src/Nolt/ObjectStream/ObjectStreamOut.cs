@@ -15,11 +15,11 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Main function to write an object to a stream
 	/// </summary>
-	public static bool sWriteObject<T>(Stream inStream, ObjectStream.EStreamType inType, T inObject)
+	public static bool sWriteObject<T>(Stream inStream, ObjectStream.EStreamType type, T inObject)
 	{
 		// Create the output stream
 		bool result = false;
-		ObjectStreamOut? stream = ObjectStreamOut.Open(inType, inStream);
+		ObjectStreamOut? stream = ObjectStreamOut.Open(type, inStream);
 		if (stream != null)
 		{
 			// Write the object to the stream
@@ -33,29 +33,29 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Main function to write an object to a file
 	/// </summary>
-	public static bool sWriteObject<T>(string inFileName, ObjectStream.EStreamType inType, T inObject)
+	public static bool sWriteObject<T>(string fileName, ObjectStream.EStreamType type, T inObject)
 	{
 		FileStream stream;
 		try
 		{
-			stream = new FileStream(inFileName, FileMode.Create, FileAccess.Write, FileShare.None);
+			stream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
 		}
 		catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
 		{
 			return false;
 		}
 		using (stream)
-			return sWriteObject(stream, inType, inObject);
+			return sWriteObject(stream, type, inObject);
 	}
 
 	/// <summary>
 	/// Main function to write an object to a string stream: each byte of the stream is appended as one char (as std::string holds the
 	/// bytes of a stringstream), so binary streams survive. ObjectStreamIn.sReadObject reads it back.
 	/// </summary>
-	public static bool sWriteObject<T>(StringBuilder inStream, ObjectStream.EStreamType inType, T inObject)
+	public static bool sWriteObject<T>(StringBuilder inStream, ObjectStream.EStreamType type, T inObject)
 	{
 		using MemoryStream stream = new();
-		bool result = sWriteObject(stream, inType, inObject);
+		bool result = sWriteObject(stream, type, inObject);
 		foreach (byte b in stream.ToArray())
 			inStream.Append((char)b);
 		return result;
@@ -66,10 +66,10 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	//////////////////////////////////////////////////////
 
 	///@name Serialization operations
-	public bool Write(object inObject, System.Type inRTTI)
+	public bool Write(object inObject, System.Type rtti)
 	{
 		// Assign a new identifier to the object and write it
-		mIdentifierMap.TryAdd(inObject, new ObjectInfo(mNextIdentifier, inRTTI));
+		mIdentifierMap.TryAdd(inObject, new ObjectInfo(mNextIdentifier, rtti));
 		mNextIdentifier++;
 		WriteObject(inObject);
 
@@ -107,12 +107,12 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		WriteClassData(i.mRTTI, inObject);
 	}
 
-	public void QueueRTTI(System.Type inRTTI)
+	public void QueueRTTI(System.Type rtti)
 	{
-		if (!mClassSet.Contains(inRTTI))
+		if (!mClassSet.Contains(rtti))
 		{
-			mClassSet.Add(inRTTI);
-			mClassQueue.Add(inRTTI);
+			mClassSet.Add(rtti);
+			mClassQueue.Add(rtti);
 		}
 	}
 
@@ -149,30 +149,30 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		HintIndentDown();
 	}
 
-	public override void WriteClassData(System.Type inRTTI, object inInstance)
+	public override void WriteClassData(System.Type rtti, object instance)
 	{
-		Assert(inInstance != null);
+		Assert(instance != null);
 
 		// Write attributes
 		HintIndentUp();
-		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(inRTTI);
+		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(rtti);
 		for (int attr_index = 0; attr_index < attributes.Length; ++attr_index)
 		{
 			// Get attribute
 			SerializableAttribute attr = attributes[attr_index];
-			attr.WriteData(this, inInstance!);
+			attr.WriteData(this, instance!);
 		}
 		HintIndentDown();
 	}
 
-	public override void WritePointerData(System.Type? inRTTI, object? inPointer)
+	public override void WritePointerData(System.Type? rtti, object? pointer)
 	{
 		uint32 identifier;
 
-		if (inPointer != null)
+		if (pointer != null)
 		{
 			// Check if this object has an identifier
-			if (mIdentifierMap.TryGetValue(inPointer, out ObjectInfo i))
+			if (mIdentifierMap.TryGetValue(pointer, out ObjectInfo i))
 			{
 				// Object already has an identifier
 				identifier = i.mIdentifier;
@@ -181,8 +181,8 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 			{
 				// Assign a new identifier to this object and queue it for serialization
 				identifier = mNextIdentifier++;
-				mIdentifierMap.TryAdd(inPointer, new ObjectInfo(identifier, inRTTI!));
-				mObjectQueue.Add(inPointer);
+				mIdentifierMap.TryAdd(pointer, new ObjectInfo(identifier, rtti!));
+				mObjectQueue.Add(pointer);
 			}
 		}
 		else
@@ -199,12 +199,12 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Static constructor
 	/// </summary>
-	protected static ObjectStreamOut? Open(EStreamType inType, Stream inStream)
+	protected static ObjectStreamOut? Open(EStreamType type, Stream stream)
 	{
-		switch (inType)
+		switch (type)
 		{
-		case EStreamType.Text:		return new ObjectStreamTextOut(inStream);
-		case EStreamType.Binary:	return new ObjectStreamBinaryOut(inStream);
+		case EStreamType.Text:		return new ObjectStreamTextOut(stream);
+		case EStreamType.Binary:	return new ObjectStreamBinaryOut(stream);
 		default:					Assert(false); break;
 		}
 		return null;
@@ -213,9 +213,9 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	protected ObjectStreamOut(Stream inStream)
+	protected ObjectStreamOut(Stream stream)
 	{
-		mStream = inStream;
+		mStream = stream;
 
 		// Add all primitives to the class set: the primitives have no class here, GetMemberPrimitiveType returns null for them
 	}
@@ -228,13 +228,13 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 	/// <summary>
 	/// ostream::write. A failed write puts the stream in the fail state, after which nothing more is written.
 	/// </summary>
-	protected void StreamWrite(ReadOnlySpan<byte> inData)
+	protected void StreamWrite(ReadOnlySpan<byte> data)
 	{
 		if (mFail)
 			return;
 		try
 		{
-			mStream.Write(inData);
+			mStream.Write(data);
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
@@ -244,10 +244,10 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 	private struct ObjectInfo
 	{
-		public ObjectInfo(uint32 inIdentifier, System.Type inRTTI)
+		public ObjectInfo(uint32 identifier, System.Type rtti)
 		{
-			mIdentifier = inIdentifier;
-			mRTTI = inRTTI;
+			mIdentifier = identifier;
+			mRTTI = rtti;
 		}
 
 		public uint32 mIdentifier;

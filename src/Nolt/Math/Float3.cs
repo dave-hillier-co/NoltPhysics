@@ -22,13 +22,13 @@ public struct Float3 : IHashable
 		z = inZ;
 	}
 
-	public readonly float this[int inCoordinate]
+	public readonly float this[int coordinate]
 	{
 		get
 		{
-			JPH.Assert(inCoordinate < 3);
+			JPH.Assert(coordinate < 3);
 			// return *(&x + inCoordinate);
-			return inCoordinate switch
+			return coordinate switch
 			{
 				0 => x,
 				1 => y,
@@ -38,9 +38,9 @@ public struct Float3 : IHashable
 		}
 	}
 
-	public static bool operator ==(in Float3 inLHS, in Float3 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z;
+	public static bool operator ==(in Float3 lhs, in Float3 rhs) => lhs.x == rhs.x && lhs.y == rhs.y && lhs.z == rhs.z;
 
-	public static bool operator !=(in Float3 inLHS, in Float3 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z;
+	public static bool operator !=(in Float3 lhs, in Float3 rhs) => lhs.x != rhs.x || lhs.y != rhs.y || lhs.z != rhs.z;
 
 	public override readonly bool Equals(object obj) => obj is Float3 other && this == other;
 

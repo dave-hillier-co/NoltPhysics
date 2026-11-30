@@ -21,11 +21,11 @@ public class Skeleton
 	{
 		public Joint() { }
 
-		public Joint(string inName, string inParentName, int inParentJointIndex)
+		public Joint(string name, string parentName, int parentJointIndex)
 		{
-			mName = inName;
-			mParentName = inParentName;
-			mParentJointIndex = inParentJointIndex;
+			mName = name;
+			mParentName = parentName;
+			mParentJointIndex = parentJointIndex;
 		}
 
 		/// <summary>
@@ -56,9 +56,9 @@ public class Skeleton
 	public List<Joint> GetJoints() => mJoints;
 	public int GetJointCount() => (int)mJoints.Count;
 	// const Joint & GetJoint(int inJoint) const { return mJoints[inJoint]; }
-	public ref Joint GetJoint(int inJoint) => ref CollectionsMarshal.AsSpan(mJoints)[inJoint];
-	public uint AddJoint(string inName, string inParentName = "") { mJoints.Add(new Joint(inName, inParentName, -1)); return (uint)mJoints.Count - 1; }
-	public uint AddJoint(string inName, int inParentIndex) { mJoints.Add(new Joint(inName, inParentIndex >= 0 ? mJoints[inParentIndex].mName : "", inParentIndex)); return (uint)mJoints.Count - 1; }
+	public ref Joint GetJoint(int joint) => ref CollectionsMarshal.AsSpan(mJoints)[joint];
+	public uint AddJoint(string name, string parentName = "") { mJoints.Add(new Joint(name, parentName, -1)); return (uint)mJoints.Count - 1; }
+	public uint AddJoint(string name, int parentIndex) { mJoints.Add(new Joint(name, parentIndex >= 0 ? mJoints[parentIndex].mName : "", parentIndex)); return (uint)mJoints.Count - 1; }
 	/// <summary>
 	/// @}
 	/// </summary>
@@ -66,10 +66,10 @@ public class Skeleton
 	/// <summary>
 	/// Find joint by name
 	/// </summary>
-	public int GetJointIndex(string inName)
+	public int GetJointIndex(string name)
 	{
 		for (int i = 0; i < (int)mJoints.Count; ++i)
-			if (mJoints[i].mName == inName)
+			if (mJoints[i].mName == name)
 				return i;
 
 		return -1;
@@ -100,36 +100,36 @@ public class Skeleton
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write((uint32)mJoints.Count);
+		stream.Write((uint32)mJoints.Count);
 		foreach (Joint j in mJoints)
 		{
-			inStream.Write(j.mName);
-			inStream.Write(j.mParentJointIndex);
-			inStream.Write(j.mParentName);
+			stream.Write(j.mName);
+			stream.Write(j.mParentJointIndex);
+			stream.Write(j.mParentName);
 		}
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream.
 	/// </summary>
-	public static Result<Skeleton> sRestoreFromBinaryState(StreamIn inStream)
+	public static Result<Skeleton> sRestoreFromBinaryState(StreamIn stream)
 	{
 		Skeleton skeleton = new();
 
 		uint32 len = 0;
-		inStream.Read(ref len);
+		stream.Read(ref len);
 		skeleton.mJoints.Resize((int)len);
 		foreach (ref Joint j in CollectionsMarshal.AsSpan(skeleton.mJoints))
 		{
-			inStream.Read(ref j.mName);
-			inStream.Read(ref j.mParentJointIndex);
-			inStream.Read(ref j.mParentName);
+			stream.Read(ref j.mName);
+			stream.Read(ref j.mParentJointIndex);
+			stream.Read(ref j.mParentName);
 		}
 
 		Result<Skeleton> result = new();
-		if (inStream.IsEOF() || inStream.IsFailed())
+		if (stream.IsEOF() || stream.IsFailed())
 			result.SetError("Failed to read skeleton from stream");
 		else
 			result.Set(skeleton);

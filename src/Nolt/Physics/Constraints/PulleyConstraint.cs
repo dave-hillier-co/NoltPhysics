@@ -37,7 +37,7 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new PulleyConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new PulleyConstraint(body1, body2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, specified properties below should be in the specified space
@@ -112,29 +112,29 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct pulley constraint
 	/// </summary>
-	public PulleyConstraint(Body inBody1, Body inBody2, PulleyConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public PulleyConstraint(Body body1, Body body2, PulleyConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mFixedPosition1 = inSettings.mFixedPoint1;
-		mFixedPosition2 = inSettings.mFixedPoint2;
-		mRatio = inSettings.mRatio;
-		mMinLength = inSettings.mMinLength;
-		mMaxLength = inSettings.mMaxLength;
+		mFixedPosition1 = settings.mFixedPoint1;
+		mFixedPosition2 = settings.mFixedPoint2;
+		mRatio = settings.mRatio;
+		mMinLength = settings.mMinLength;
+		mMaxLength = settings.mMaxLength;
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpacePosition1 = (Vec3)(inBody1.GetInverseCenterOfMassTransform() * inSettings.mBodyPoint1);
-			mLocalSpacePosition2 = (Vec3)(inBody2.GetInverseCenterOfMassTransform() * inSettings.mBodyPoint2);
-			mWorldSpacePosition1 = inSettings.mBodyPoint1;
-			mWorldSpacePosition2 = inSettings.mBodyPoint2;
+			mLocalSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mBodyPoint1);
+			mLocalSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mBodyPoint2);
+			mWorldSpacePosition1 = settings.mBodyPoint1;
+			mWorldSpacePosition2 = settings.mBodyPoint2;
 		}
 		else
 		{
 			// If properties were specified in local space, we need to calculate world space positions
-			mLocalSpacePosition1 = (Vec3)inSettings.mBodyPoint1;
-			mLocalSpacePosition2 = (Vec3)inSettings.mBodyPoint2;
-			mWorldSpacePosition1 = inBody1.GetCenterOfMassTransform() * inSettings.mBodyPoint1;
-			mWorldSpacePosition2 = inBody2.GetCenterOfMassTransform() * inSettings.mBodyPoint2;
+			mLocalSpacePosition1 = (Vec3)settings.mBodyPoint1;
+			mLocalSpacePosition2 = (Vec3)settings.mBodyPoint2;
+			mWorldSpacePosition1 = body1.GetCenterOfMassTransform() * settings.mBodyPoint1;
+			mWorldSpacePosition2 = body2.GetCenterOfMassTransform() * settings.mBodyPoint2;
 		}
 
 		// Calculate min/max length if it was not provided
@@ -151,15 +151,15 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Pulley;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mLocalSpacePosition1 -= inDeltaCOM;
-		else if (mBody2.GetID() == inBodyID)
-			mLocalSpacePosition2 -= inDeltaCOM;
+		if (mBody1.GetID() == bodyID)
+			mLocalSpacePosition1 -= deltaCOM;
+		else if (mBody2.GetID() == bodyID)
+			mLocalSpacePosition2 -= deltaCOM;
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Determine if the constraint is active
 		float current_length = CalculatePositionsNormalsAndLength();
@@ -179,9 +179,9 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 	public override void ResetWarmStart() => mIndependentAxisConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) => mIndependentAxisConstraintPart.WarmStart(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, inWarmStartImpulseRatio);
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) => mIndependentAxisConstraintPart.WarmStart(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		if (mIndependentAxisConstraintPart.IsActive())
 			return mIndependentAxisConstraintPart.SolveVelocityConstraint(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, mMinLambda, mMaxLambda);
@@ -189,7 +189,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			return false;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Calculate new length (bodies may have changed)
 		float current_length = CalculatePositionsNormalsAndLength();
@@ -205,14 +205,14 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			// Update constraint properties (bodies may have moved)
 			CalculateConstraintProperties();
 
-			return mIndependentAxisConstraintPart.SolvePositionConstraint(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, position_error, inBaumgarte);
+			return mIndependentAxisConstraintPart.SolvePositionConstraint(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, position_error, baumgarte);
 		}
 
 		return false;
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Color according to length vs min/max length
 		float current_length = GetCurrentLength();
@@ -223,31 +223,31 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 			color = Color.sRed;
 
 		// Draw constraint
-		inRenderer.DrawLine(mWorldSpacePosition1, mFixedPosition1, color);
-		inRenderer.DrawLine(mFixedPosition1, mFixedPosition2, color);
-		inRenderer.DrawLine(mFixedPosition2, mWorldSpacePosition2, color);
+		renderer.DrawLine(mWorldSpacePosition1, mFixedPosition1, color);
+		renderer.DrawLine(mFixedPosition1, mFixedPosition2, color);
+		renderer.DrawLine(mFixedPosition2, mWorldSpacePosition2, color);
 
 		// Draw current length
-		inRenderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)current_length:F2}")); // 0.5_r
+		renderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)current_length:F2}")); // 0.5_r
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mIndependentAxisConstraintPart.SaveState(inStream);
-		inStream.Write(mWorldSpaceNormal1); // When distance to fixed point = 0, the normal is used from last frame so we need to store it
-		inStream.Write(mWorldSpaceNormal2);
+		mIndependentAxisConstraintPart.SaveState(stream);
+		stream.Write(mWorldSpaceNormal1); // When distance to fixed point = 0, the normal is used from last frame so we need to store it
+		stream.Write(mWorldSpaceNormal2);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mIndependentAxisConstraintPart.RestoreState(inStream);
-		inStream.Read(ref mWorldSpaceNormal1);
-		inStream.Read(ref mWorldSpaceNormal2);
+		mIndependentAxisConstraintPart.RestoreState(stream);
+		stream.Read(ref mWorldSpaceNormal1);
+		stream.Read(ref mWorldSpaceNormal2);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -272,7 +272,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the minimum and maximum length for the constraint
 	/// </summary>
-	public void SetLength(float inMinLength, float inMaxLength) { JPH.Assert(inMinLength >= 0.0f && inMinLength <= inMaxLength); mMinLength = inMinLength; mMaxLength = inMaxLength; }
+	public void SetLength(float minLength, float maxLength) { JPH.Assert(minLength >= 0.0f && minLength <= maxLength); mMinLength = minLength; mMaxLength = maxLength; }
 	public float GetMinLength() => mMinLength;
 	public float GetMaxLength() => mMaxLength;
 

@@ -21,18 +21,18 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Copy constructor
 	/// </summary>
-	public Result(in Result<Type> inRHS)
+	public Result(in Result<Type> rhs)
 	{
-		mState = inRHS.mState;
+		mState = rhs.mState;
 
-		switch (inRHS.mState)
+		switch (rhs.mState)
 		{
 		case EState.Valid:
-			mResult = inRHS.mResult;
+			mResult = rhs.mResult;
 			break;
 
 		case EState.Error:
-			mError = inRHS.mError;
+			mError = rhs.mError;
 			break;
 
 		case EState.Invalid:
@@ -43,18 +43,18 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Move constructor
 	/// </summary>
-	public Result(Result<Type> inRHS)
+	public Result(Result<Type> rhs)
 	{
-		mState = inRHS.mState;
+		mState = rhs.mState;
 
-		switch (inRHS.mState)
+		switch (rhs.mState)
 		{
 		case EState.Valid:
-			mResult = inRHS.mResult;
+			mResult = rhs.mResult;
 			break;
 
 		case EState.Error:
-			mError = inRHS.mError;
+			mError = rhs.mError;
 			break;
 
 		case EState.Invalid:
@@ -169,20 +169,20 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Set the result value
 	/// </summary>
-	public void Set(in Type inResult)
+	public void Set(in Type result)
 	{
 		Clear();
-		mResult = inResult;
+		mResult = result;
 		mState = EState.Valid;
 	}
 
 	/// <summary>
 	/// Set the result value (move value)
 	/// </summary>
-	public void Set(Type inResult)
+	public void Set(Type result)
 	{
 		Clear();
-		mResult = inResult;
+		mResult = result;
 		mState = EState.Valid;
 	}
 
@@ -203,10 +203,10 @@ public struct Result<Type> : IDisposable
 	/// <summary>
 	/// Set an error value
 	/// </summary>
-	public void SetError(string inError)
+	public void SetError(string error)
 	{
 		Clear();
-		mError = inError;
+		mError = error;
 		mState = EState.Error;
 	}
 

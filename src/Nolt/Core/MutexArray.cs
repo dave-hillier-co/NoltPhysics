@@ -22,7 +22,7 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Constructor, constructs an array with inNumMutexes entries
 	/// </summary>
-	public MutexArray(uint inNumMutexes) { Init(inNumMutexes); }
+	public MutexArray(uint numMutexes) { Init(numMutexes); }
 
 	/// <summary>
 	/// Destructor
@@ -33,15 +33,15 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// Initialization
 	/// @param inNumMutexes The amount of mutexes to allocate
 	/// </summary>
-	public void Init(uint inNumMutexes)
+	public void Init(uint numMutexes)
 	{
 		JPH.Assert(mMutexStorage == null);
-		JPH.Assert(inNumMutexes > 0 && IsPowerOf2(inNumMutexes));
+		JPH.Assert(numMutexes > 0 && IsPowerOf2(numMutexes));
 
-		mMutexStorage = new MutexStorage[inNumMutexes];
-		for (uint i = 0; i < inNumMutexes; ++i)
+		mMutexStorage = new MutexStorage[numMutexes];
+		for (uint i = 0; i < numMutexes; ++i)
 			mMutexStorage[i].mMutex = new MutexType();
-		mNumMutexes = inNumMutexes;
+		mNumMutexes = numMutexes;
 	}
 
 	/// <summary>
@@ -52,19 +52,19 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	/// <summary>
 	/// Convert an object index to a mutex index
 	/// </summary>
-	public uint32 GetMutexIndex(uint32 inObjectIndex) =>
+	public uint32 GetMutexIndex(uint32 objectIndex) =>
 		// Hash<uint32> hasher;
-		(uint32)(Hash(inObjectIndex) & (mNumMutexes - 1));
+		(uint32)(Hash(objectIndex) & (mNumMutexes - 1));
 
 	/// <summary>
 	/// Get the mutex belonging to a certain object by index
 	/// </summary>
-	public ref MutexType GetMutexByObjectIndex(uint32 inObjectIndex) => ref mMutexStorage[GetMutexIndex(inObjectIndex)].mMutex;
+	public ref MutexType GetMutexByObjectIndex(uint32 objectIndex) => ref mMutexStorage[GetMutexIndex(objectIndex)].mMutex;
 
 	/// <summary>
 	/// Get a mutex by index in the array
 	/// </summary>
-	public ref MutexType GetMutexByIndex(uint32 inMutexIndex) => ref mMutexStorage[inMutexIndex].mMutex;
+	public ref MutexType GetMutexByIndex(uint32 mutexIndex) => ref mMutexStorage[mutexIndex].mMutex;
 
 	/// <summary>
 	/// Lock all mutexes

@@ -19,30 +19,30 @@ public readonly struct DynMatrix : IMatrix
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DynMatrix(in DynMatrix inRHS)
+	public DynMatrix(in DynMatrix rhs)
 	{
-		mRows = inRHS.mRows;
-		mCols = inRHS.mCols;
-		mElements = new List<float>(inRHS.mElements);
+		mRows = rhs.mRows;
+		mCols = rhs.mCols;
+		mElements = new List<float>(rhs.mElements);
 	}
 
-	public DynMatrix(uint inRows, uint inCols)
+	public DynMatrix(uint rows, uint cols)
 	{
-		mRows = inRows;
-		mCols = inCols;
+		mRows = rows;
+		mCols = cols;
 		mElements = new List<float>();
-		mElements.Resize((int)(inRows * inCols));
+		mElements.Resize((int)(rows * cols));
 	}
 
 	/// <summary>
 	/// Access an element
 	/// </summary>
-	public readonly ref float this[uint inRow, uint inCol]
+	public readonly ref float this[uint row, uint col]
 	{
 		get
 		{
-			JPH.Assert(inRow < mRows && inCol < mCols);
-			return ref CollectionsMarshal.AsSpan(mElements)[(int)(inRow * mCols + inCol)];
+			JPH.Assert(row < mRows && col < mCols);
+			return ref CollectionsMarshal.AsSpan(mElements)[(int)(row * mCols + col)];
 		}
 	}
 

@@ -27,10 +27,10 @@ public sealed class SoftBodyShape : Shape
 	/// <summary>
 	/// Convert a sub shape ID back to a face index
 	/// </summary>
-	public uint32 GetFaceIndex(in SubShapeID inSubShapeID)
+	public uint32 GetFaceIndex(in SubShapeID subShapeID)
 	{
 		SubShapeID remainder = new();
-		uint32 face_index = inSubShapeID.PopID(GetSubShapeIDBits(), out remainder);
+		uint32 face_index = subShapeID.PopID(GetSubShapeIDBits(), out remainder);
 		JPH.Assert(remainder.IsEmpty());
 		return face_index;
 	}
@@ -42,19 +42,19 @@ public sealed class SoftBodyShape : Shape
 	public override uint GetSubShapeIDBitsRecursive() => GetSubShapeIDBits();
 	public override float GetInnerRadius() => 0.0f;
 	public override MassProperties GetMassProperties() => new MassProperties();
-	public override PhysicsMaterial? GetMaterial(in SubShapeID inSubShapeID)
+	public override PhysicsMaterial? GetMaterial(in SubShapeID subShapeID)
 	{
 		SubShapeID remainder = new();
-		uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), out remainder);
+		uint triangle_idx = subShapeID.PopID(GetSubShapeIDBits(), out remainder);
 		JPH.Assert(remainder.IsEmpty());
 
 		ref readonly SoftBodySharedSettings.Face f = ref mSoftBodyMotionProperties.GetFace(triangle_idx);
 		return mSoftBodyMotionProperties.GetMaterials()[(int)f.mMaterialIndex];
 	}
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
 		SubShapeID remainder = new();
-		uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), out remainder);
+		uint triangle_idx = subShapeID.PopID(GetSubShapeIDBits(), out remainder);
 		JPH.Assert(remainder.IsEmpty());
 
 		ref readonly SoftBodySharedSettings.Face f = ref mSoftBodyMotionProperties.GetFace(triangle_idx);
@@ -66,43 +66,43 @@ public sealed class SoftBodyShape : Shape
 
 		return (x2 - x1).Cross(x3 - x1).NormalizedOr(Vec3.sAxisY());
 	}
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		SubShapeID remainder = new();
-		uint triangle_idx = inSubShapeID.PopID(GetSubShapeIDBits(), out remainder);
+		uint triangle_idx = subShapeID.PopID(GetSubShapeIDBits(), out remainder);
 		JPH.Assert(remainder.IsEmpty());
 
 		ref readonly SoftBodySharedSettings.Face f = ref mSoftBodyMotionProperties.GetFace(triangle_idx);
 		List<SoftBodyVertex> vertices = mSoftBodyMotionProperties.GetVertices();
 
 		foreach (uint32 i in f.mVertex)
-			outVertices.Add(inCenterOfMassTransform * (inScale * vertices[(int)i].mPosition));
+			outVertices.Add(centerOfMassTransform * (scale * vertices[(int)i].mPosition));
 	}
-	public override void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
+	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
-		, RVec3Arg inBaseOffset
+		, RVec3Arg baseOffset
 #endif
 		)
 	{
-		outSubmergedVolume = 0.0f;
-		outTotalVolume = mSoftBodyMotionProperties.GetVolume();
-		outCenterOfBuoyancy = Vec3.sZero();
+		submergedVolume = 0.0f;
+		totalVolume = mSoftBodyMotionProperties.GetVolume();
+		centerOfBuoyancy = Vec3.sZero();
 	}
 #if JPH_DEBUG_RENDERER
-	public override void Draw(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
 		List<SoftBodyVertex> vertices = mSoftBodyMotionProperties.GetVertices();
 		foreach (SoftBodySharedSettings.Face f in mSoftBodyMotionProperties.GetFaces())
 		{
-			RVec3 x1 = inCenterOfMassTransform * vertices[(int)f.mVertex[0]].mPosition;
-			RVec3 x2 = inCenterOfMassTransform * vertices[(int)f.mVertex[1]].mPosition;
-			RVec3 x3 = inCenterOfMassTransform * vertices[(int)f.mVertex[2]].mPosition;
+			RVec3 x1 = centerOfMassTransform * vertices[(int)f.mVertex[0]].mPosition;
+			RVec3 x2 = centerOfMassTransform * vertices[(int)f.mVertex[1]].mPosition;
+			RVec3 x3 = centerOfMassTransform * vertices[(int)f.mVertex[2]].mPosition;
 
-			inRenderer.DrawTriangle(x1, x2, x3, inColor, DebugRenderer.ECastShadow.On);
+			renderer.DrawTriangle(x1, x2, x3, color, DebugRenderer.ECastShadow.On);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		uint num_triangle_bits = GetSubShapeIDBits();
 		uint triangle_idx = unchecked((uint)-1);
@@ -116,11 +116,11 @@ public sealed class SoftBodyShape : Shape
 			Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
 			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-			float fraction = RayTriangle(inRay.mOrigin, inRay.mDirection, x1, x2, x3);
-			if (fraction < ioHit.mFraction)
+			float fraction = RayTriangle(ray.mOrigin, ray.mDirection, x1, x2, x3);
+			if (fraction < hit.mFraction)
 			{
 				// Store fraction
-				ioHit.mFraction = fraction;
+				hit.mFraction = fraction;
 
 				// Store triangle index
 				triangle_idx = (uint)faceIndex;
@@ -130,17 +130,17 @@ public sealed class SoftBodyShape : Shape
 		if (triangle_idx == unchecked((uint)-1))
 			return false;
 
-		ioHit.mSubShapeID2 = inSubShapeIDCreator.PushID(triangle_idx, num_triangle_bits).GetID();
+		hit.mSubShapeID2 = subShapeIDCreator.PushID(triangle_idx, num_triangle_bits).GetID();
 		return true;
 	}
-	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
 		uint num_triangle_bits = GetSubShapeIDBits();
-		bool check_backfaces = inRayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && !mSoftBodyMotionProperties.GetFacesDoubleSided();
+		bool check_backfaces = rayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && !mSoftBodyMotionProperties.GetFacesDoubleSided();
 
 		List<SoftBodyVertex> vertices = mSoftBodyMotionProperties.GetVertices();
 		List<SoftBodySharedSettings.Face> faces = mSoftBodyMotionProperties.GetFaces();
@@ -152,24 +152,24 @@ public sealed class SoftBodyShape : Shape
 			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
 			// Back facing check
-			if (check_backfaces && (x2 - x1).Cross(x3 - x1).Dot(inRay.mDirection) > 0.0f)
+			if (check_backfaces && (x2 - x1).Cross(x3 - x1).Dot(ray.mDirection) > 0.0f)
 				continue;
 
 			// Test ray against triangle
-			float fraction = RayTriangle(inRay.mOrigin, inRay.mDirection, x1, x2, x3);
-			if (fraction < ioCollector.GetEarlyOutFraction())
+			float fraction = RayTriangle(ray.mOrigin, ray.mDirection, x1, x2, x3);
+			if (fraction < collector.GetEarlyOutFraction())
 			{
 				// Better hit than the current hit
 				RayCastResult hit = new();
-				hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
+				hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
 				hit.mFraction = fraction;
-				hit.mSubShapeID2 = inSubShapeIDCreator.PushID((uint)faceIndex, num_triangle_bits).GetID();
-				ioCollector.AddHit(hit);
+				hit.mSubShapeID2 = subShapeIDCreator.PushID((uint)faceIndex, num_triangle_bits).GetID();
+				collector.AddHit(hit);
 			}
 		}
 	}
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null) => sCollidePointUsingRayCast(this, inPoint, inSubShapeIDCreator, ioCollector, inShapeFilter);
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
+	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null) => sCollidePointUsingRayCast(this, point, subShapeIDCreator, collector, shapeFilter);
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		/* Not implemented */
 	}
@@ -195,7 +195,7 @@ public sealed class SoftBodyShape : Shape
 	}
 
 	// Helper functions called by CollisionDispatch
-	internal static void sCollideConvexVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	internal static void sCollideConvexVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
@@ -206,10 +206,10 @@ public sealed class SoftBodyShape : Shape
 		List<SoftBodySharedSettings.Face> faces = shape2.mSoftBodyMotionProperties.GetFaces();
 		uint num_triangle_bits = shape2.GetSubShapeIDBits();
 
-		CollideShapeSettings settings = inCollideShapeSettings;
+		CollideShapeSettings settings = collideShapeSettings;
 		if (shape2.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-		CollideConvexVsTriangles collider = new(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), settings, ioCollector);
+		CollideConvexVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), settings, collector);
 		try
 		{
 			for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
@@ -219,7 +219,7 @@ public sealed class SoftBodyShape : Shape
 				Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
 				Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-				collider.Collide(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+				collider.Collide(x1, x2, x3, 0b111, subShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
 			}
 		}
 		finally
@@ -228,7 +228,7 @@ public sealed class SoftBodyShape : Shape
 		}
 	}
 
-	internal static void sCollideSphereVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	internal static void sCollideSphereVsSoftBody(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
@@ -239,10 +239,10 @@ public sealed class SoftBodyShape : Shape
 		List<SoftBodySharedSettings.Face> faces = shape2.mSoftBodyMotionProperties.GetFaces();
 		uint num_triangle_bits = shape2.GetSubShapeIDBits();
 
-		CollideShapeSettings settings = inCollideShapeSettings;
+		CollideShapeSettings settings = collideShapeSettings;
 		if (shape2.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-		CollideSphereVsTriangles collider = new(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), settings, ioCollector);
+		CollideSphereVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), settings, collector);
 		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
 		{
 			SoftBodySharedSettings.Face f = faces[faceIndex];
@@ -250,10 +250,10 @@ public sealed class SoftBodyShape : Shape
 			Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
 			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-			collider.Collide(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+			collider.Collide(x1, x2, x3, 0b111, subShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
 		}
 	}
-	internal static void sCastConvexVsSoftBody(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	internal static void sCastConvexVsSoftBody(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
 		SoftBodyShape shape = JPH.sStaticCast<SoftBodyShape>(inShape);
@@ -262,10 +262,10 @@ public sealed class SoftBodyShape : Shape
 		List<SoftBodySharedSettings.Face> faces = shape.mSoftBodyMotionProperties.GetFaces();
 		uint num_triangle_bits = shape.GetSubShapeIDBits();
 
-		ShapeCastSettings settings = inShapeCastSettings;
+		ShapeCastSettings settings = shapeCastSettings;
 		if (shape.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		CastConvexVsTriangles caster = new(inShapeCast, settings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
+		CastConvexVsTriangles caster = new(shapeCast, settings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		try
 		{
 			for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
@@ -275,7 +275,7 @@ public sealed class SoftBodyShape : Shape
 				Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
 				Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-				caster.Cast(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+				caster.Cast(x1, x2, x3, 0b111, subShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
 			}
 		}
 		finally
@@ -284,7 +284,7 @@ public sealed class SoftBodyShape : Shape
 		}
 	}
 
-	internal static void sCastSphereVsSoftBody(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	internal static void sCastSphereVsSoftBody(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.SoftBody);
 		SoftBodyShape shape = JPH.sStaticCast<SoftBodyShape>(inShape);
@@ -293,10 +293,10 @@ public sealed class SoftBodyShape : Shape
 		List<SoftBodySharedSettings.Face> faces = shape.mSoftBodyMotionProperties.GetFaces();
 		uint num_triangle_bits = shape.GetSubShapeIDBits();
 
-		ShapeCastSettings settings = inShapeCastSettings;
+		ShapeCastSettings settings = shapeCastSettings;
 		if (shape.mSoftBodyMotionProperties.GetFacesDoubleSided())
 			settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
-		CastSphereVsTriangles caster = new(inShapeCast, settings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
+		CastSphereVsTriangles caster = new(shapeCast, settings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		for (int faceIndex = 0; faceIndex < faces.Count; ++faceIndex)
 		{
 			SoftBodySharedSettings.Face f = faces[faceIndex];
@@ -304,7 +304,7 @@ public sealed class SoftBodyShape : Shape
 			Vec3 x2 = vertices[(int)f.mVertex[1]].mPosition;
 			Vec3 x3 = vertices[(int)f.mVertex[2]].mPosition;
 
-			caster.Cast(x1, x2, x3, 0b111, inSubShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
+			caster.Cast(x1, x2, x3, 0b111, subShapeIDCreator2.PushID((uint)faceIndex, num_triangle_bits).GetID());
 		}
 	}
 
@@ -316,14 +316,14 @@ public sealed class SoftBodyShape : Shape
 
 	internal SoftBodyMotionProperties mSoftBodyMotionProperties;
 
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
+	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
 		// SBSGetTrianglesContext &context = reinterpret_cast<SBSGetTrianglesContext &>(ioContext);
 		ref SBSGetTrianglesContext context = ref Unsafe.Unbox<SBSGetTrianglesContext>(ioContext.mData);
-		context.mCenterOfMassTransform = Mat44.sRotationTranslation(inRotation, inPositionCOM) * Mat44.sScale(inScale);
+		context.mCenterOfMassTransform = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
 		context.mTriangleIndex = 0;
 	}
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> outMaterials = default)
 	{
 		// SBSGetTrianglesContext &context = reinterpret_cast<SBSGetTrianglesContext &>(ioContext);
 		ref SBSGetTrianglesContext context = ref Unsafe.Unbox<SBSGetTrianglesContext>(ioContext.mData);
@@ -332,7 +332,7 @@ public sealed class SoftBodyShape : Shape
 		List<SoftBodyVertex> vertices = mSoftBodyMotionProperties.GetVertices();
 		PhysicsMaterialList materials = mSoftBodyMotionProperties.GetMaterials();
 
-		int num_triangles = (((int)faces.Count - context.mTriangleIndex) < inMaxTrianglesRequested ? ((int)faces.Count - context.mTriangleIndex) : inMaxTrianglesRequested);
+		int num_triangles = (((int)faces.Count - context.mTriangleIndex) < maxTrianglesRequested ? ((int)faces.Count - context.mTriangleIndex) : maxTrianglesRequested);
 		int outMaterialsIndex = 0;
 		for (int i = 0; i < num_triangles; ++i)
 		{
@@ -342,12 +342,12 @@ public sealed class SoftBodyShape : Shape
 			Vec3 x2 = context.mCenterOfMassTransform * vertices[(int)f.mVertex[1]].mPosition;
 			Vec3 x3 = context.mCenterOfMassTransform * vertices[(int)f.mVertex[2]].mPosition;
 
-			x1.StoreFloat3(out outTriangleVertices[0]);
-			outTriangleVertices = outTriangleVertices[1..];
-			x2.StoreFloat3(out outTriangleVertices[0]);
-			outTriangleVertices = outTriangleVertices[1..];
-			x3.StoreFloat3(out outTriangleVertices[0]);
-			outTriangleVertices = outTriangleVertices[1..];
+			x1.StoreFloat3(out triangleVertices[0]);
+			triangleVertices = triangleVertices[1..];
+			x2.StoreFloat3(out triangleVertices[0]);
+			triangleVertices = triangleVertices[1..];
+			x3.StoreFloat3(out triangleVertices[0]);
+			triangleVertices = triangleVertices[1..];
 
 			if (!outMaterials.IsEmpty)
 			{

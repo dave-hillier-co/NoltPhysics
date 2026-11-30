@@ -19,44 +19,44 @@ namespace Nolt.Tests;
 /// </summary>
 public static partial class UnitTestFramework
 {
-	public static void CHECK(bool inCondition,
-		[CallerArgumentExpression(nameof(inCondition))] string inExpression = "",
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
+	public static void CHECK(bool condition,
+		[CallerArgumentExpression(nameof(condition))] string expression = "",
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0)
 	{
-		if (!inCondition)
-			XAssert.Fail($"{inFile}:{inLine}: CHECK( {inExpression} ) is false");
+		if (!condition)
+			XAssert.Fail($"{file}:{line}: CHECK( {expression} ) is false");
 	}
 
-	public static void CHECK_FALSE(bool inCondition,
-		[CallerArgumentExpression(nameof(inCondition))] string inExpression = "",
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
+	public static void CHECK_FALSE(bool condition,
+		[CallerArgumentExpression(nameof(condition))] string expression = "",
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0)
 	{
-		if (inCondition)
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_FALSE( {inExpression} ) is true");
+		if (condition)
+			XAssert.Fail($"{file}:{line}: CHECK_FALSE( {expression} ) is true");
 	}
 
-	public static void FAIL(string inMessage,
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0) => XAssert.Fail($"{inFile}:{inLine}: FAIL: {inMessage}");
+	public static void FAIL(string message,
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0) => XAssert.Fail($"{file}:{line}: FAIL: {message}");
 
-	public static void CHECK_APPROX_EQUAL(float inLHS, float inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(float lhs, float rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0)
 	{
-		float diff = MathF.Abs(inRHS - inLHS);
-		if (!(diff <= inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS:R} inRHS={inRHS:R} diff={diff:R} inTolerance={inTolerance:R}");
+		float diff = MathF.Abs(rhs - lhs);
+		if (!(diff <= tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs:R} inRHS={rhs:R} diff={diff:R} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(double inLHS, double inRHS, double inTolerance = 1.0e-6,
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(double lhs, double rhs, double tolerance = 1.0e-6,
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0)
 	{
-		double diff = Math.Abs(inRHS - inLHS);
-		if (!(diff <= inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS:R} inRHS={inRHS:R} diff={diff:R} inTolerance={inTolerance:R}");
+		double diff = Math.Abs(rhs - lhs);
+		if (!(diff <= tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs:R} inRHS={rhs:R} diff={diff:R} inTolerance={tolerance:R}");
 	}
 }
 
@@ -69,11 +69,11 @@ public class UnitTestRandom : Mt19937
 	{
 	}
 
-	public UnitTestRandom(uint32 inSeed) : base(inSeed)
+	public UnitTestRandom(uint32 seed) : base(seed)
 	{
 	}
 
-	public UnitTestRandom(UnitTestRandom inRHS) : base(inRHS)
+	public UnitTestRandom(UnitTestRandom rhs) : base(rhs)
 	{
 	}
 }
@@ -92,13 +92,13 @@ public struct ExpectAssert : IDisposable
 	private readonly AssertFailedFunction mPrevAssertFailed;
 
 	/// <summary>Expect inCount asserts</summary>
-	public ExpectAssert(int inCount)
+	public ExpectAssert(int count)
 	{
 		CHECK(Volatile.Read(ref sCount) == 0);
-		Volatile.Write(ref sCount, inCount);
+		Volatile.Write(ref sCount, count);
 
 		mPrevAssertFailed = AssertFailed;
-		AssertFailed = (string inExpression, string? inMessage, string inFile, uint inLine) =>
+		AssertFailed = (string expression, string? message, string file, uint line) =>
 		{
 			Interlocked.Decrement(ref sCount);
 			return false;
@@ -156,15 +156,15 @@ public static class UnitTestFixture
 	/// doctest's CAPTURE(x) records a value to print if a later check in the scope fails. xUnit has no scoped
 	/// message stack, so the value is written to the test output where a failing run shows it.
 	/// </summary>
-	public static void CAPTURE<T>(T inValue, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(inValue))] string inExpression = "") => sCaptured = inExpression + " := " + inValue;
+	public static void CAPTURE<T>(T value, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(value))] string expression = "") => sCaptured = expression + " := " + value;
 
 	[ThreadStatic] private static string? sCaptured;
 
 	// Callback for traces
-	private static void TraceImpl(string inMessage) => Console.WriteLine(inMessage);
+	private static void TraceImpl(string message) => Console.WriteLine(message);
 
 #if JPH_ENABLE_ASSERTS
 	// Callback for asserts. doctest's FAIL_CHECK is non-fatal and continues; xUnit has no such thing, so fail loudly.
-	private static bool AssertFailedImpl(string inExpression, string? inMessage, string inFile, uint inLine) => throw new AssertFailedException(inExpression, inMessage, inFile, (int)inLine);
+	private static bool AssertFailedImpl(string expression, string? message, string file, uint line) => throw new AssertFailedException(expression, message, file, (int)line);
 #endif
 }

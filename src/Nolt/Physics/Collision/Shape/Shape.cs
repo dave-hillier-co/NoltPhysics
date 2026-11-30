@@ -155,7 +155,7 @@ public class ShapeFunctions
 	public Color mColor = Color.sBlack;
 
 	/// <summary>Get an entry in the registry for a particular sub type</summary>
-	public static ref ShapeFunctions sGet(EShapeSubType inSubType) => ref sRegistry[(int)inSubType];
+	public static ref ShapeFunctions sGet(EShapeSubType subType) => ref sRegistry[(int)subType];
 
 	private static readonly ShapeFunctions[] sRegistry = sCreateRegistry();
 
@@ -176,18 +176,18 @@ public abstract class Shape
 	// using ShapeResult = ShapeSettings::ShapeResult;
 
 	/// <summary>Constructor</summary>
-	public Shape(EShapeType inType, EShapeSubType inSubType)
+	public Shape(EShapeType type, EShapeSubType subType)
 	{
-		mShapeType = inType;
-		mShapeSubType = inSubType;
+		mShapeType = type;
+		mShapeSubType = subType;
 	}
 
-	public Shape(EShapeType inType, EShapeSubType inSubType, ShapeSettings inSettings, out Result<Shape> outResult)
+	public Shape(EShapeType type, EShapeSubType subType, ShapeSettings settings, out Result<Shape> result)
 	{
-		outResult = default;
-		mUserData = inSettings.mUserData;
-		mShapeType = inType;
-		mShapeSubType = inSubType;
+		result = default;
+		mUserData = settings.mUserData;
+		mShapeType = type;
+		mShapeSubType = subType;
 	}
 
 	/// <summary>Get type</summary>
@@ -198,7 +198,7 @@ public abstract class Shape
 	/// <summary>User data (to be used freely by the application)</summary>
 	public uint64 GetUserData() => mUserData;
 
-	public void SetUserData(uint64 inUserData) => mUserData = inUserData;
+	public void SetUserData(uint64 userData) => mUserData = userData;
 
 	/// <summary>Check if this shape can only be used to create a static body or if it can also be dynamic/kinematic</summary>
 	public virtual bool MustBeStatic() => false;
@@ -217,16 +217,16 @@ public abstract class Shape
 	/// This shape is scaled by inScale in local space first.
 	/// This function can be overridden to return a closer fitting world space bounding box, by default it will just transform what GetLocalBounds() returns.
 	/// </summary>
-	public virtual AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale) => GetLocalBounds().Scaled(inScale).Transformed(inCenterOfMassTransform);
+	public virtual AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale) => GetLocalBounds().Scaled(scale).Transformed(centerOfMassTransform);
 
 	/// <summary>Get world space bounds including convex radius.</summary>
-	public AABox GetWorldSpaceBounds(DMat44Arg inCenterOfMassTransform, Vec3Arg inScale)
+	public AABox GetWorldSpaceBounds(DMat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
 		// Use single precision version using the rotation only
-		AABox bounds = GetWorldSpaceBounds(inCenterOfMassTransform.GetRotation(), inScale);
+		AABox bounds = GetWorldSpaceBounds(centerOfMassTransform.GetRotation(), scale);
 
 		// Apply translation
-		bounds.Translate(inCenterOfMassTransform.GetTranslation());
+		bounds.Translate(centerOfMassTransform.GetTranslation());
 
 		return bounds;
 	}
@@ -246,20 +246,20 @@ public abstract class Shape
 	/// @param outRemainder What remains of the sub shape ID after removing the path to the leaf shape (could e.g. refer to a triangle within a MeshShape)
 	/// @return The shape or null if the sub shape ID is invalid
 	/// </summary>
-	public virtual Shape GetLeafShape(in SubShapeID inSubShapeID, out SubShapeID outRemainder)
+	public virtual Shape GetLeafShape(in SubShapeID subShapeID, out SubShapeID remainder)
 	{
-		outRemainder = inSubShapeID;
+		remainder = subShapeID;
 		return this;
 	}
 
 	/// <summary>Get the material assigned to a particular sub shape ID</summary>
-	public abstract PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID);
+	public abstract PhysicsMaterial GetMaterial(in SubShapeID subShapeID);
 
 	/// <summary>
 	/// Get the surface normal of a particular sub shape ID and point on surface (all vectors are relative to center of mass for this shape).
 	/// Note: When you have a CollideShapeResult or ShapeCastResult you should use -mPenetrationAxis.Normalized() as contact normal as GetSurfaceNormal will only return face normals (and not vertex or edge normals).
 	/// </summary>
-	public abstract Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition);
+	public abstract Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition);
 
 	// Type definition for a supporting face
 	// using SupportingFace = StaticArray<Vec3, 32>;
@@ -273,13 +273,13 @@ public abstract class Shape
 	/// @param inScale Scale in local space of the shape (scales relative to its center of mass)
 	/// @param outVertices Resulting face. The returned face can be empty if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.
 	/// </summary>
-	public virtual void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public virtual void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		/* Nothing */
 	}
 
 	/// <summary>Get the user data of a particular sub shape ID. Corresponds with the value stored in Shape::GetUserData of the leaf shape pointed to by inSubShapeID.</summary>
-	public virtual uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mUserData;
+	public virtual uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mUserData;
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
@@ -290,14 +290,14 @@ public abstract class Shape
 	/// @param outRemainder The remainder of the sub shape ID after removing the sub shape
 	/// @return Direct child sub shape and its transform, note that the body ID and sub shape ID will be invalid
 	/// </summary>
-	public virtual TransformedShape GetSubShapeTransformedShape(in SubShapeID inSubShapeID, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, out SubShapeID outRemainder)
+	public virtual TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, out SubShapeID remainder)
 	{
 		// We have reached the leaf shape so there is no remainder
-		outRemainder = new SubShapeID();
+		remainder = new SubShapeID();
 
 		// Just return the transformed shape for this shape
-		TransformedShape ts = new((RVec3)inPositionCOM, inRotation, this, new BodyID());
-		ts.SetShapeScale(inScale);
+		TransformedShape ts = new((RVec3)positionCOM, rotation, this, new BodyID());
+		ts.SetShapeScale(scale);
 		return ts;
 	}
 
@@ -313,24 +313,24 @@ public abstract class Shape
 	/// @param inBaseOffset The offset to transform inCenterOfMassTransform to world space (in double precision mode this can be used to shift the whole operation closer to the origin). Only used for debug drawing.
 	#endif
 	/// </summary>
-	public abstract void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
+	public abstract void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
-		, RVec3Arg inBaseOffset
+		, RVec3Arg baseOffset
 #endif
 		);
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Draw the shape at a particular location with a particular color (debugging purposes)</summary>
-	public abstract void Draw(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe);
+	public abstract void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe);
 
 	/// <summary>Draw the results of the GetSupportFunction with the convex radius added back on to show any errors introduced by this process (only relevant for convex shapes)</summary>
-	public virtual void DrawGetSupportFunction(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inDrawSupportDirection)
+	public virtual void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool drawSupportDirection)
 	{
 		/* Only implemented for convex shapes */
 	}
 
 	/// <summary>Draw the results of the GetSupportingFace function to show any errors introduced by this process (only relevant for convex shapes)</summary>
-	public virtual void DrawGetSupportingFace(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale)
+	public virtual void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
 		/* Only implemented for convex shapes */
 	}
@@ -342,13 +342,13 @@ public abstract class Shape
 	/// Convex objects will be treated as solid (meaning if the ray starts inside, you'll get a hit fraction of 0) and back face hits against triangles are returned.
 	/// If you want the surface normal of the hit use GetSurfaceNormal(ioHit.mSubShapeID2, inRay.GetPointOnRay(ioHit.mFraction)).
 	/// </summary>
-	public abstract bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit);
+	public abstract bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit);
 
 	/// <summary>
 	/// Cast a ray against this shape. Allows returning multiple hits through ioCollector. Note that this version is more flexible but also slightly slower than the CastRay function that returns only a single hit.
 	/// If you want the surface normal of the hit use GetSurfaceNormal(collected sub shape ID, inRay.GetPointOnRay(collected faction)).
 	/// </summary>
-	public abstract void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null);
+	public abstract void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null);
 
 	/// <summary>
 	/// Check if inPoint is inside this shape. For this tests all shapes are treated as if they were solid.
@@ -356,7 +356,7 @@ public abstract class Shape
 	/// For a mesh shape, this test will only provide sensible information if the mesh is a closed manifold.
 	/// For each shape that collides, ioCollector will receive a hit.
 	/// </summary>
-	public abstract void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null);
+	public abstract void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null);
 
 	/// <summary>
 	/// Collides all vertices of a soft body with this shape and updates SoftBodyVertex::mCollisionPlane, SoftBodyVertex::mCollidingShapeIndex and SoftBodyVertex::mLargestPenetration if a collision with more penetration was found.
@@ -366,7 +366,7 @@ public abstract class Shape
 	/// @param inNumVertices The number of vertices in inVertices
 	/// @param inCollidingShapeIndex Value to store in CollideSoftBodyVertexIterator::mCollidingShapeIndex when a collision was found
 	/// </summary>
-	public abstract void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex);
+	public abstract void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex);
 
 	/// <summary>
 	/// Collect the leaf transformed shapes of all leaf shapes of this shape.
@@ -374,15 +374,15 @@ public abstract class Shape
 	/// inPositionCOM/inRotation/inScale describes the transform of this shape.
 	/// inSubShapeIDCreator represents the current sub shape ID of this shape.
 	/// </summary>
-	public virtual void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	public virtual void CollectTransformedShapes(in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		TransformedShape ts = new((RVec3)inPositionCOM, inRotation, this, TransformedShape.sGetBodyID(ioCollector.GetContext()), inSubShapeIDCreator);
-		ts.SetShapeScale(inScale);
-		ioCollector.AddHit(ts);
+		TransformedShape ts = new((RVec3)positionCOM, rotation, this, TransformedShape.sGetBodyID(collector.GetContext()), subShapeIDCreator);
+		ts.SetShapeScale(scale);
+		collector.AddHit(ts);
 	}
 
 	/// <summary>
@@ -391,18 +391,18 @@ public abstract class Shape
 	/// @param inCenterOfMassTransform The transform (rotation, translation, scale) that the center of mass of the shape should get
 	/// @param ioCollector The transformed shapes will be passed to this collector
 	/// </summary>
-	public virtual void TransformShape(Mat44Arg inCenterOfMassTransform, TransformedShapeCollector ioCollector)
+	public virtual void TransformShape(Mat44Arg centerOfMassTransform, TransformedShapeCollector collector)
 	{
 		Vec3 scale;
-		Mat44 transform = inCenterOfMassTransform.Decompose(out scale);
+		Mat44 transform = centerOfMassTransform.Decompose(out scale);
 		TransformedShape ts = new((RVec3)transform.GetTranslation(), transform.GetQuaternion(), this, new BodyID(), new SubShapeIDCreator());
 		ts.SetShapeScale(MakeScaleValid(scale));
-		ioCollector.AddHit(ts);
+		collector.AddHit(ts);
 	}
 
 	private class ScaleShape_Collector : TransformedShapeCollector
 	{
-		public override void AddHit(in TransformedShape inResult) => mShapes.Add(inResult);
+		public override void AddHit(in TransformedShape result) => mShapes.Add(result);
 
 		public List<TransformedShape> mShapes = new();
 	}
@@ -476,7 +476,7 @@ public abstract class Shape
 	/// inPositionCOM/inRotation/inScale describes the transform of this shape.
 	/// To get the actual triangles call GetTrianglesNext.
 	/// </summary>
-	public abstract void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale);
+	public abstract void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale);
 
 	/// <summary>
 	/// Call this repeatedly to get all triangles in the box.
@@ -486,7 +486,7 @@ public abstract class Shape
 	/// Note that the function can return a value &lt; inMaxTrianglesRequested and still have more triangles to process (triangles can be returned in blocks).
 	/// Note that the function may return triangles outside of the requested box, only coarse culling is performed on the returned triangles.
 	/// </summary>
-	public abstract int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default);
+	public abstract int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default);
 
 	// @name Binary serialization of the shape. Note that this saves the 'cooked' shape in a format which will not be backwards compatible for newer library versions.
 	// In this case you need to recreate the shape from the ShapeSettings object and save it again. The user is expected to call SaveBinaryState followed by SaveMaterialState and SaveSubShapeState.
@@ -496,21 +496,21 @@ public abstract class Shape
 	// @{
 
 	/// <summary>Saves the contents of the shape in binary form to inStream.</summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
+	public virtual void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mShapeSubType);
-		inStream.Write(mUserData);
+		stream.Write(mShapeSubType);
+		stream.Write(mUserData);
 	}
 
 	/// <summary>Creates a Shape of the correct type and restores its contents from the binary stream inStream.</summary>
-	public static Result<Shape> sRestoreFromBinaryState(StreamIn inStream)
+	public static Result<Shape> sRestoreFromBinaryState(StreamIn stream)
 	{
 		Result<Shape> result = new();
 
 		// Read the type of the shape
 		EShapeSubType shape_sub_type = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		inStream.Read(ref shape_sub_type);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		stream.Read(ref shape_sub_type);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read type id");
 			return result;
@@ -518,8 +518,8 @@ public abstract class Shape
 
 		// Construct and read the data of the shape
 		Shape shape = ShapeFunctions.sGet(shape_sub_type).mConstruct();
-		shape.RestoreBinaryState(inStream);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		shape.RestoreBinaryState(stream);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to restore shape");
 			return result;
@@ -530,22 +530,22 @@ public abstract class Shape
 	}
 
 	/// <summary>Outputs the material references that this shape has to outMaterials.</summary>
-	public virtual void SaveMaterialState(PhysicsMaterialList outMaterials)
+	public virtual void SaveMaterialState(PhysicsMaterialList materials)
 	{
 		/* By default do nothing */
 	}
 
 	/// <summary>Restore the material references after calling sRestoreFromBinaryState. Note that the exact same materials need to be provided in the same order as returned by SaveMaterialState.</summary>
-	public virtual void RestoreMaterialState(ReadOnlySpan<PhysicsMaterial> inMaterials) => JPH.Assert(inMaterials.Length == 0);
+	public virtual void RestoreMaterialState(ReadOnlySpan<PhysicsMaterial> materials) => JPH.Assert(materials.Length == 0);
 
 	/// <summary>Outputs the shape references that this shape has to outSubShapes.</summary>
-	public virtual void SaveSubShapeState(ShapeList outSubShapes)
+	public virtual void SaveSubShapeState(ShapeList subShapes)
 	{
 		/* By default do nothing */
 	}
 
 	/// <summary>Restore the shape references after calling sRestoreFromBinaryState. Note that the exact same shapes need to be provided in the same order as returned by SaveSubShapeState.</summary>
-	public virtual void RestoreSubShapeState(ReadOnlySpan<Shape> inSubShapes) => JPH.Assert(inSubShapes.Length == 0);
+	public virtual void RestoreSubShapeState(ReadOnlySpan<Shape> subShapes) => JPH.Assert(subShapes.Length == 0);
 
 	// using ShapeToIDMap = StreamUtils::ObjectToIDMap<Shape>;
 	// using IDToShapeMap = StreamUtils::IDToObjectMap<Shape>;
@@ -555,53 +555,53 @@ public abstract class Shape
 	/// <summary>
 	/// Save this shape, all its children and its materials. Pass in an empty map in ioShapeMap / ioMaterialMap or reuse the same map while saving multiple shapes to the same stream in order to avoid writing duplicates.
 	/// </summary>
-	public void SaveWithChildren(StreamOut inStream, ref Dictionary<Shape, uint32> ioShapeMap, ref Dictionary<PhysicsMaterial, uint32> ioMaterialMap)
+	public void SaveWithChildren(StreamOut stream, ref Dictionary<Shape, uint32> shapeMap, ref Dictionary<PhysicsMaterial, uint32> materialMap)
 	{
-		if (!ioShapeMap.TryGetValue(this, out uint shape_id_iter))
+		if (!shapeMap.TryGetValue(this, out uint shape_id_iter))
 		{
 			// Write shape ID of this shape
-			uint32 shape_id = (uint32)ioShapeMap.Count;
-			CollectionsMarshal.GetValueRefOrAddDefault(ioShapeMap, this, out _) = shape_id;
-			inStream.Write(shape_id);
+			uint32 shape_id = (uint32)shapeMap.Count;
+			CollectionsMarshal.GetValueRefOrAddDefault(shapeMap, this, out _) = shape_id;
+			stream.Write(shape_id);
 
 			// Write the shape itself
-			SaveBinaryState(inStream);
+			SaveBinaryState(stream);
 
 			// Write the ID's of all sub shapes
 			ShapeList sub_shapes = new();
 			SaveSubShapeState(sub_shapes);
-			inStream.Write((uint32)sub_shapes.Count);
+			stream.Write((uint32)sub_shapes.Count);
 			foreach (Shape shape in sub_shapes)
 			{
 				if (shape == null)
-					inStream.Write(~(uint32)0);
+					stream.Write(~(uint32)0);
 				else
-					shape.SaveWithChildren(inStream, ref ioShapeMap, ref ioMaterialMap);
+					shape.SaveWithChildren(stream, ref shapeMap, ref materialMap);
 			}
 
 			// Write the materials
 			PhysicsMaterialList materials = new();
 			SaveMaterialState(materials);
-			StreamUtils.SaveObjectArray(inStream, materials, ioMaterialMap);
+			StreamUtils.SaveObjectArray(stream, materials, materialMap);
 		}
 		else
 		{
 			// Known shape, just write the ID
-			inStream.Write(shape_id_iter);
+			stream.Write(shape_id_iter);
 		}
 	}
 
 	/// <summary>
 	/// Restore a shape, all its children and materials. Pass in an empty map in ioShapeMap / ioMaterialMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<Shape> sRestoreWithChildren(StreamIn inStream, ref List<Shape> ioShapeMap, ref List<PhysicsMaterial> ioMaterialMap)
+	public static Result<Shape> sRestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap)
 	{
 		Result<Shape> result = new();
 
 		// Read ID of this shape
 		uint32 shape_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		inStream.Read(ref shape_id);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		stream.Read(ref shape_id);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read shape id");
 			return result;
@@ -615,23 +615,23 @@ public abstract class Shape
 		}
 
 		// Check if we already read this shape
-		if (shape_id < (uint32)ioShapeMap.Count)
+		if (shape_id < (uint32)shapeMap.Count)
 		{
-			result.Set(ioShapeMap[(int)shape_id]);
+			result.Set(shapeMap[(int)shape_id]);
 			return result;
 		}
 
 		// Read the shape
-		result = sRestoreFromBinaryState(inStream);
+		result = sRestoreFromBinaryState(stream);
 		if (result.HasError())
 			return result;
-		JPH.Assert((uint32)ioShapeMap.Count == shape_id); // Assert that this is the next ID in the map
-		ioShapeMap.Add(result.Get());
+		JPH.Assert((uint32)shapeMap.Count == shape_id); // Assert that this is the next ID in the map
+		shapeMap.Add(result.Get());
 
 		// Read the sub shapes
 		uint32 len = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		inStream.Read(ref len);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		stream.Read(ref len);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read stream");
 			return result;
@@ -640,7 +640,7 @@ public abstract class Shape
 		sub_shapes.EnsureCapacity((int)len);
 		for (size_t i = 0; i < len; ++i)
 		{
-			Result<Shape> sub_shape_result = sRestoreWithChildren(inStream, ref ioShapeMap, ref ioMaterialMap);
+			Result<Shape> sub_shape_result = sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
 			if (sub_shape_result.HasError())
 				return sub_shape_result;
 			sub_shapes.Add(sub_shape_result.Get());
@@ -648,7 +648,7 @@ public abstract class Shape
 		result.Get().RestoreSubShapeState(CollectionsMarshal.AsSpan(sub_shapes));
 
 		// Read the materials
-		Result<PhysicsMaterialList> mlresult = StreamUtils.RestoreObjectArray(inStream, ref ioMaterialMap);
+		Result<PhysicsMaterialList> mlresult = StreamUtils.RestoreObjectArray(stream, ref materialMap);
 		if (mlresult.HasError())
 		{
 			result.SetError(mlresult.GetError());
@@ -665,10 +665,10 @@ public abstract class Shape
 	/// <summary>Class that holds information about the shape that can be used for logging / data collection purposes</summary>
 	public struct Stats
 	{
-		public Stats(size_t inSizeBytes, uint inNumTriangles)
+		public Stats(size_t sizeBytes, uint numTriangles)
 		{
-			mSizeBytes = inSizeBytes;
-			mNumTriangles = inNumTriangles;
+			mSizeBytes = sizeBytes;
+			mNumTriangles = numTriangles;
 		}
 
 		/// <summary>Amount of memory used by this shape (size in bytes)</summary>
@@ -687,12 +687,12 @@ public abstract class Shape
 	/// Get the combined stats of this shape and its children.
 	/// @param ioVisitedShapes is used to track which shapes have already been visited, to avoid calculating the wrong memory size.
 	/// </summary>
-	public virtual Stats GetStatsRecursive(ref HashSet<Shape> ioVisitedShapes)
+	public virtual Stats GetStatsRecursive(ref HashSet<Shape> visitedShapes)
 	{
 		Stats stats = GetStats();
 
 		// If shape is already visited, don't count its size again
-		if (!ioVisitedShapes.Add(this))
+		if (!visitedShapes.Add(this))
 			stats.mSizeBytes = 0;
 
 		return stats;
@@ -715,7 +715,7 @@ public abstract class Shape
 	/// * RotatedTranslatedShape: Scale must not cause shear in the child shape.
 	/// * CompoundShape: Scale must not cause shear in any of the child shapes.
 	/// </summary>
-	public virtual bool IsValidScale(Vec3Arg inScale) => !ScaleHelpers.IsZeroScale(inScale);
+	public virtual bool IsValidScale(Vec3Arg scale) => !ScaleHelpers.IsZeroScale(scale);
 
 	/// <summary>
 	/// This function will make sure that if you wrap this shape in a ScaledShape that the scale is valid.
@@ -724,7 +724,7 @@ public abstract class Shape
 	/// @param inScale Local space scale for this shape.
 	/// @return Scale that can be used to wrap this shape in a ScaledShape. IsValidScale will return true for this scale.
 	/// </summary>
-	public virtual Vec3 MakeScaleValid(Vec3Arg inScale) => ScaleHelpers.MakeNonZeroScale(inScale);
+	public virtual Vec3 MakeScaleValid(Vec3Arg scale) => ScaleHelpers.MakeNonZeroScale(scale);
 
 #if JPH_DEBUG_RENDERER
 	/// <summary>Debug helper which draws the intersection between water and the shapes, the center of buoyancy and the submerged volume</summary>
@@ -732,16 +732,16 @@ public abstract class Shape
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>This function should not be called directly, it is used by sRestoreFromBinaryState.</summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream) =>
+	protected virtual void RestoreBinaryState(StreamIn stream) =>
 		// Type hash read by sRestoreFromBinaryState
-		inStream.Read(ref mUserData);
+		stream.Read(ref mUserData);
 
 	private class sCollidePointUsingRayCast_HitCountCollector : CastRayCollector
 	{
-		public override void AddHit(in RayCastResult inResult)
+		public override void AddHit(in RayCastResult result)
 		{
 			// Store the last sub shape ID so that we can provide something to our outer hit collector
-			mSubShapeID = inResult.mSubShapeID2;
+			mSubShapeID = result.mSubShapeID2;
 
 			++mHitCount;
 		}
@@ -751,11 +751,11 @@ public abstract class Shape
 	}
 
 	/// <summary>A fallback version of CollidePoint that uses a ray cast and counts the number of hits to determine if the point is inside the shape. Odd number of hits means inside, even number of hits means outside.</summary>
-	protected static void sCollidePointUsingRayCast(Shape inShape, Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter)
+	protected static void sCollidePointUsingRayCast(Shape shape, Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter shapeFilter)
 	{
 		// First test if we're inside our bounding box
-		AABox bounds = inShape.GetLocalBounds();
-		if (bounds.Contains(inPoint))
+		AABox bounds = shape.GetLocalBounds();
+		if (bounds.Contains(point))
 		{
 			sCollidePointUsingRayCast_HitCountCollector collector = new();
 
@@ -764,7 +764,7 @@ public abstract class Shape
 			settings.SetBackFaceMode(EBackFaceMode.CollideWithBackFaces);
 
 			// Cast a ray that's 10% longer than the height of our bounding box
-			inShape.CastRay(new RayCast(inPoint, 1.1f * bounds.GetSize().GetY() * Vec3.sAxisY()), settings, inSubShapeIDCreator, collector, inShapeFilter);
+			shape.CastRay(new RayCast(point, 1.1f * bounds.GetSize().GetY() * Vec3.sAxisY()), settings, subShapeIDCreator, collector, shapeFilter);
 
 			// Odd amount of hits means inside
 			if ((collector.mHitCount & 1) == 1)

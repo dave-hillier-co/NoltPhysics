@@ -47,10 +47,10 @@ public struct HingeRotationConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body ioBody1, Body ioBody2, in Vector_2 inLambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, in Vector_2 lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (!inLambda.IsZero())
+		if (!lambda.IsZero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -59,11 +59,11 @@ public struct HingeRotationConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			Vec3 impulse = mB2xA1 * inLambda[0] + mC2xA1 * inLambda[1];
-			if (ioBody1.IsDynamic())
-				ioBody1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(impulse));
-			if (ioBody2.IsDynamic())
-				ioBody2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(impulse));
+			Vec3 impulse = mB2xA1 * lambda[0] + mC2xA1 * lambda[1];
+			if (body1.IsDynamic())
+				body1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(impulse));
+			if (body2.IsDynamic())
+				body2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(impulse));
 			return true;
 		}
 
@@ -73,14 +73,14 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Calculate properties used during the functions below
 	/// </summary>
-	public void CalculateConstraintProperties(Body inBody1, Mat44Arg inRotation1, Vec3Arg inWorldSpaceHingeAxis1, Body inBody2, Mat44Arg inRotation2, Vec3Arg inWorldSpaceHingeAxis2)
+	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Vec3Arg worldSpaceHingeAxis1, Body body2, Mat44Arg rotation2, Vec3Arg worldSpaceHingeAxis2)
 	{
-		JPH.Assert(inWorldSpaceHingeAxis1.IsNormalized(1.0e-5f));
-		JPH.Assert(inWorldSpaceHingeAxis2.IsNormalized(1.0e-5f));
+		JPH.Assert(worldSpaceHingeAxis1.IsNormalized(1.0e-5f));
+		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-5f));
 
 		// Calculate hinge axis in world space
-		mA1 = inWorldSpaceHingeAxis1;
-		Vec3 a2 = inWorldSpaceHingeAxis2;
+		mA1 = worldSpaceHingeAxis1;
+		Vec3 a2 = worldSpaceHingeAxis2;
 		float dot = mA1.Dot(a2);
 		if (dot <= 1.0e-3f)
 		{
@@ -99,8 +99,8 @@ public struct HingeRotationConstraintPart
 		mC2 = a2.Cross(mB2);
 
 		// Calculate properties used during constraint solving
-		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation1) : Mat44.sZero();
-		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation2) : Mat44.sZero();
+		mInvI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
+		mInvI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
 		mB2xA1 = mB2.Cross(mA1);
 		mC2xA1 = mC2.Cross(mA1);
 
@@ -127,21 +127,21 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// </summary>
-	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ioBody1, ioBody2, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, mTotalLambda);
 	}
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
 	/// </summary>
-	public bool SolveVelocityConstraint(Body ioBody1, Body ioBody2)
+	public bool SolveVelocityConstraint(Body body1, Body body2)
 	{
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 delta_ang = ioBody1.GetAngularVelocity() - ioBody2.GetAngularVelocity();
+		Vec3 delta_ang = body1.GetAngularVelocity() - body2.GetAngularVelocity();
 		Vector_2 jv = new();
 		jv[0] = mB2xA1.Dot(delta_ang);
 		jv[1] = mC2xA1.Dot(delta_ang);
@@ -150,13 +150,13 @@ public struct HingeRotationConstraintPart
 		// Store accumulated lambda
 		mTotalLambda += lambda;
 
-		return ApplyVelocityStep(ioBody1, ioBody2, lambda);
+		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, float baumgarte)
 	{
 		// Constraint needs Axis of body 1 perpendicular to both B and C from body 2 (which are both perpendicular to the Axis of body 2)
 		Vector_2 c = new();
@@ -169,7 +169,7 @@ public struct HingeRotationConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vector_2 lambda = -inBaumgarte * (mEffectiveMass * c);
+			Vector_2 lambda = -baumgarte * (mEffectiveMass * c);
 
 			// Directly integrate velocity change for one time step
 			//
@@ -187,10 +187,10 @@ public struct HingeRotationConstraintPart
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
 			Vec3 impulse = mB2xA1 * lambda[0] + mC2xA1 * lambda[1];
-			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStepInlined(mInvI1.Multiply3x3(impulse));
-			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStepInlined(mInvI2.Multiply3x3(impulse));
+			if (body1.IsDynamic())
+				body1.SubRotationStepInlined(mInvI1.Multiply3x3(impulse));
+			if (body2.IsDynamic())
+				body2.AddRotationStepInlined(mInvI2.Multiply3x3(impulse));
 			return true;
 		}
 
@@ -205,12 +205,12 @@ public struct HingeRotationConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	/// <summary>
 	/// World space hinge axis for body 1

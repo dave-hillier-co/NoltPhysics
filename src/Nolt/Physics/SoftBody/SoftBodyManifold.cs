@@ -18,35 +18,35 @@ public readonly struct SoftBodyManifold
 	/// Check if a vertex has collided with something in this update
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool HasContact(in SoftBodyVertex inVertex) => inVertex.mHasContact;
+	public readonly bool HasContact(in SoftBodyVertex vertex) => vertex.mHasContact;
 
 	/// <summary>
 	/// Get the local space contact point (multiply by GetCenterOfMassTransform() of the soft body to get world space)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetLocalContactPoint(in SoftBodyVertex inVertex) => inVertex.mPosition - inVertex.mCollisionPlane.SignedDistance(inVertex.mPosition) * inVertex.mCollisionPlane.GetNormal();
+	public readonly Vec3 GetLocalContactPoint(in SoftBodyVertex vertex) => vertex.mPosition - vertex.mCollisionPlane.SignedDistance(vertex.mPosition) * vertex.mCollisionPlane.GetNormal();
 
 	/// <summary>
 	/// Get the contact normal for the vertex (assumes there is a contact).
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetContactNormal(in SoftBodyVertex inVertex) => -inVertex.mCollisionPlane.GetNormal();
+	public readonly Vec3 GetContactNormal(in SoftBodyVertex vertex) => -vertex.mCollisionPlane.GetNormal();
 
 	/// <summary>
 	/// Get the body with which the vertex has collided in this update
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly BodyID GetContactBodyID(in SoftBodyVertex inVertex)
+	public readonly BodyID GetContactBodyID(in SoftBodyVertex vertex)
 	{
-		if (!inVertex.mHasContact)
+		if (!vertex.mHasContact)
 			return new BodyID();
 
 		// If this is a CCD contact, the BodyID is encoded in mCollidingShapeIndex
-		if ((inVertex.mCollidingShapeIndex & unchecked((int)BodyID.cBroadPhaseBit)) != 0)
-			return new BodyID((uint32)inVertex.mCollidingShapeIndex ^ BodyID.cBroadPhaseBit);
+		if ((vertex.mCollidingShapeIndex & unchecked((int)BodyID.cBroadPhaseBit)) != 0)
+			return new BodyID((uint32)vertex.mCollidingShapeIndex ^ BodyID.cBroadPhaseBit);
 
 		// Otherwise we can get it from mCollidingShapes
-		return mCollidingShapes[inVertex.mCollidingShapeIndex].mBodyID;
+		return mCollidingShapes[vertex.mCollidingShapeIndex].mBodyID;
 	}
 
 	/// <summary>
@@ -59,7 +59,7 @@ public readonly struct SoftBodyManifold
 	/// Get the i-th sensor that is in contact with the soft body
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly BodyID GetSensorContactBodyID(uint inIndex) => mCollidingSensors[(int)inIndex].mBodyID;
+	public readonly BodyID GetSensorContactBodyID(uint index) => mCollidingSensors[(int)index].mBodyID;
 
 	/// <summary>
 	/// Allow SoftBodyMotionProperties to construct us
@@ -68,11 +68,11 @@ public readonly struct SoftBodyManifold
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	internal SoftBodyManifold(SoftBodyMotionProperties inMotionProperties)
+	internal SoftBodyManifold(SoftBodyMotionProperties motionProperties)
 	{
-		mVertices = inMotionProperties.mVertices;
-		mCollidingShapes = inMotionProperties.mCollidingShapes;
-		mCollidingSensors = inMotionProperties.mCollidingSensors;
+		mVertices = motionProperties.mVertices;
+		mCollidingShapes = motionProperties.mCollidingShapes;
+		mCollidingSensors = motionProperties.mCollidingSensors;
 	}
 
 	// using CollidingShape = SoftBodyMotionProperties::CollidingShape;

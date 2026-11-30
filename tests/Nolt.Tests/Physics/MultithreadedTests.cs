@@ -63,27 +63,27 @@ public class MultithreadedTests
 	}
 
 	// Execute inFunction either as a job on the job system or directly on the calling thread
-	private static void sExecute(JobSystem inJobSystem, ref UnitTestRandom ioRandom, string inName, Action inFunction)
+	private static void sExecute(JobSystem jobSystem, ref UnitTestRandom random, string name, Action function)
 	{
 		var chance = new UniformRealDistribution<float>(0, 1);
-		if (chance.Invoke(ioRandom) < 0.5f)
+		if (chance.Invoke(random) < 0.5f)
 		{
 			// Execute as a job and wait for it
-			JobHandle handle = inJobSystem.CreateJob(inName, Color.sGreen, inFunction);
+			JobHandle handle = jobSystem.CreateJob(name, Color.sGreen, function);
 			while (!handle.IsDone())
 				Thread.Sleep(TimeSpan.FromMilliseconds(1));
 		}
 		else
 		{
 			// Execute on this thread (not part of the job system)
-			inFunction();
+			function();
 		}
 	}
 
-	private static void sBoxSpawner(ref PhysicsTestContext ioContext, ref bool inIsQuitting)
+	private static void sBoxSpawner(ref PhysicsTestContext context, ref bool isQuitting)
 	{
-		BodyInterface bi = ioContext.GetBodyInterface();
-		JobSystem job_system = ioContext.GetJobSystem();
+		BodyInterface bi = context.GetBodyInterface();
+		JobSystem job_system = context.GetJobSystem();
 		var random = new UnitTestRandom(1);
 		var from_y = new UniformRealDistribution<float>(0, 10);
 		var from_xz = new UniformRealDistribution<float>(-5, 5);
@@ -91,7 +91,7 @@ public class MultithreadedTests
 
 		List<BodyID> bodies = new();
 
-		while (!Volatile.Read(ref inIsQuitting))
+		while (!Volatile.Read(ref isQuitting))
 		{
 			// Ensure there are enough objects at all times
 			if (bodies.Count < cMaxBoxes)
@@ -149,10 +149,10 @@ public class MultithreadedTests
 		}
 	}
 
-	private static void sRagdollSpawner(ref PhysicsTestContext ioContext, ref bool inIsQuitting)
+	private static void sRagdollSpawner(ref PhysicsTestContext context, ref bool isQuitting)
 	{
-		PhysicsSystem system = ioContext.GetSystem();
-		JobSystem job_system = ioContext.GetJobSystem();
+		PhysicsSystem system = context.GetSystem();
+		JobSystem job_system = context.GetJobSystem();
 		var random = new UnitTestRandom(2);
 		var from_y = new UniformRealDistribution<float>(0, 10);
 		var from_xz = new UniformRealDistribution<float>(-5, 5);
@@ -173,7 +173,7 @@ public class MultithreadedTests
 
 		List<Ragdoll> ragdolls = new();
 
-		while (!Volatile.Read(ref inIsQuitting))
+		while (!Volatile.Read(ref isQuitting))
 		{
 			// Ensure there are enough ragdolls at all times
 			if (ragdolls.Count < cMaxRagdolls)
@@ -227,15 +227,15 @@ public class MultithreadedTests
 			r.Dispose();
 	}
 
-	private static void sCaster(ref PhysicsTestContext ioContext, ref bool inIsQuitting)
+	private static void sCaster(ref PhysicsTestContext context, ref bool isQuitting)
 	{
-		PhysicsSystem system = ioContext.GetSystem();
-		JobSystem job_system = ioContext.GetJobSystem();
+		PhysicsSystem system = context.GetSystem();
+		JobSystem job_system = context.GetJobSystem();
 		var random = new UnitTestRandom(3);
 		var from_y = new UniformRealDistribution<float>(0, 10);
 		var from_xz = new UniformRealDistribution<float>(-5, 5);
 
-		while (!Volatile.Read(ref inIsQuitting))
+		while (!Volatile.Read(ref isQuitting))
 		{
 			sExecute(job_system, ref random, "CastRay", () =>
 			{

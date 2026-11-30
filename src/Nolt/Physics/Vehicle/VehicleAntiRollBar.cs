@@ -13,21 +13,21 @@ public struct VehicleAntiRollBar
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mLeftWheel);
-		inStream.Write(mRightWheel);
-		inStream.Write(mStiffness);
+		stream.Write(mLeftWheel);
+		stream.Write(mRightWheel);
+		stream.Write(mStiffness);
 	}
 
 	/// <summary>
 	/// Restores the contents in binary form to inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mLeftWheel);
-		inStream.Read(ref mRightWheel);
-		inStream.Read(ref mStiffness);
+		stream.Read(ref mLeftWheel);
+		stream.Read(ref mRightWheel);
+		stream.Read(ref mStiffness);
 	}
 
 	/// <summary>

@@ -14,32 +14,32 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DebugRendererRecorder(StreamOut inStream)
+	public DebugRendererRecorder(StreamOut stream)
 	{
-		mStream = inStream;
+		mStream = stream;
 		Initialize();
 	}
 
 	/// <summary>
 	/// Implementation of DebugRenderer interface
 	/// </summary>
-	public override void DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor)
+	public override void DrawLine(RVec3Arg from, RVec3Arg to, ColorArg color)
 	{
 		using var @lock = mMutex.EnterScope();
 
-		mCurrentFrame.mLines.Add(new LineBlob { mFrom = inFrom, mTo = inTo, mColor = inColor });
+		mCurrentFrame.mLines.Add(new LineBlob { mFrom = from, mTo = to, mColor = color });
 	}
 
-	public override void DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow)
 	{
 		using var @lock = mMutex.EnterScope();
 
-		mCurrentFrame.mTriangles.Add(new TriangleBlob { mV1 = inV1, mV2 = inV2, mV3 = inV3, mColor = inColor, mCastShadow = inCastShadow });
+		mCurrentFrame.mTriangles.Add(new TriangleBlob { mV1 = v1, mV2 = v2, mV3 = v3, mColor = color, mCastShadow = castShadow });
 	}
 
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> inTriangles)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> triangles)
 	{
-		if (inTriangles.Length == 0)
+		if (triangles.Length == 0)
 			return new BatchImpl(0);
 
 		using var @lock = mMutex.EnterScope();
@@ -49,15 +49,15 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		uint32 batch_id = mNextBatchID++;
 		JPH.Assert(batch_id != 0);
 		mStream.Write(batch_id);
-		mStream.Write((uint32)inTriangles.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(inTriangles));
+		mStream.Write((uint32)triangles.Length);
+		mStream.WriteBytes(MemoryMarshal.AsBytes(triangles));
 
 		return new BatchImpl(batch_id);
 	}
 
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> inVertices, ReadOnlySpan<uint32> inIndices)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices)
 	{
-		if (inVertices.Length == 0 || inIndices.Length == 0)
+		if (vertices.Length == 0 || indices.Length == 0)
 			return new BatchImpl(0);
 
 		using var @lock = mMutex.EnterScope();
@@ -67,20 +67,20 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		uint32 batch_id = mNextBatchID++;
 		JPH.Assert(batch_id != 0);
 		mStream.Write(batch_id);
-		mStream.Write((uint32)inVertices.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(inVertices));
-		mStream.Write((uint32)inIndices.Length);
-		mStream.WriteBytes(MemoryMarshal.AsBytes(inIndices));
+		mStream.Write((uint32)vertices.Length);
+		mStream.WriteBytes(MemoryMarshal.AsBytes(vertices));
+		mStream.Write((uint32)indices.Length);
+		mStream.WriteBytes(MemoryMarshal.AsBytes(indices));
 
 		return new BatchImpl(batch_id);
 	}
 
-	public override void DrawGeometry(RMat44Arg inModelMatrix, in AABox inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, Geometry inGeometry, ECullMode inCullMode, ECastShadow inCastShadow, EDrawMode inDrawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
 	{
 		using var @lock = mMutex.EnterScope();
 
 		// See if this geometry was used before
-		ref uint32 geometry_id = ref CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, inGeometry, out _);
+		ref uint32 geometry_id = ref CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, geometry, out _);
 		if (geometry_id == 0)
 		{
 			mStream.Write(ECommand.CreateGeometry);
@@ -91,26 +91,26 @@ public sealed class DebugRendererRecorder : DebugRenderer
 			mStream.Write(geometry_id);
 
 			// Save bounds
-			mStream.Write(inGeometry.mBounds.mMin);
-			mStream.Write(inGeometry.mBounds.mMax);
+			mStream.Write(geometry.mBounds.mMin);
+			mStream.Write(geometry.mBounds.mMax);
 
 			// Save the LODs
-			mStream.Write((uint32)inGeometry.mLODs.Count);
-			foreach (LOD lod in inGeometry.mLODs)
+			mStream.Write((uint32)geometry.mLODs.Count);
+			foreach (LOD lod in geometry.mLODs)
 			{
 				mStream.Write(lod.mDistance);
 				mStream.Write(((BatchImpl)lod.mTriangleBatch).mID);
 			}
 		}
 
-		mCurrentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = inModelMatrix, mModelColor = inModelColor, mGeometryID = geometry_id, mCullMode = inCullMode, mCastShadow = inCastShadow, mDrawMode = inDrawMode });
+		mCurrentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometry_id, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
 	}
 
-	public override void DrawText3D(RVec3Arg inPosition, string inString, ColorArg inColor, float inHeight)
+	public override void DrawText3D(RVec3Arg position, string inString, ColorArg color, float height)
 	{
 		using var @lock = mMutex.EnterScope();
 
-		mCurrentFrame.mTexts.Add(new TextBlob(inPosition, inString, inColor, inHeight));
+		mCurrentFrame.mTexts.Add(new TextBlob(position, inString, color, height));
 	}
 
 	/// <summary>
@@ -207,12 +207,12 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	public struct TextBlob
 	{
-		public TextBlob(RVec3Arg inPosition, string inString, ColorArg inColor, float inHeight)
+		public TextBlob(RVec3Arg position, string inString, ColorArg color, float height)
 		{
-			mPosition = inPosition;
+			mPosition = position;
 			mString = inString;
-			mColor = inColor;
-			mHeight = inHeight;
+			mColor = color;
+			mHeight = height;
 		}
 
 		public RVec3 mPosition;
@@ -250,9 +250,9 @@ public sealed class DebugRendererRecorder : DebugRenderer
 	/// </summary>
 	private class BatchImpl : RefTargetVirtual
 	{
-		public BatchImpl(uint32 inID)
+		public BatchImpl(uint32 id)
 		{
-			mID = inID;
+			mID = id;
 		}
 
 		public uint32 mID;

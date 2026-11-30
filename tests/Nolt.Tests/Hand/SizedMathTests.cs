@@ -60,9 +60,9 @@ public class SizedMathTests
 		Xunit.Assert.Equal(2.0f, v[0]);
 	}
 
-	private static void SetThroughInterface<M>(ref M ioM, uint inRow, uint inColumn, float inValue) where M : struct, IMatrix => ioM[inRow, inColumn] = inValue;
+	private static void SetThroughInterface<M>(ref M m, uint row, uint column, float value) where M : struct, IMatrix => m[row, column] = value;
 
-	private static void SetThroughInterface<V>(ref V ioV, uint inIndex, float inValue) where V : struct, IVector => ioV[inIndex] = inValue;
+	private static void SetThroughInterface<V>(ref V v, uint index, float value) where V : struct, IVector => v[index] = value;
 
 	[Fact]
 	public void VectorOperators()

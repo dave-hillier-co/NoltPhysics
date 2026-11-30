@@ -56,23 +56,23 @@ public enum EPathRotationConstraintType
 public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		mPath.SaveBinaryState(inStream);
-		inStream.Write(mPathPosition);
-		inStream.Write(mPathRotation);
-		inStream.Write(mPathFraction);
-		inStream.Write(mMaxFrictionForce);
-		inStream.Write(mRotationConstraintType);
-		mPositionMotorSettings.SaveBinaryState(inStream);
+		mPath.SaveBinaryState(stream);
+		stream.Write(mPathPosition);
+		stream.Write(mPathRotation);
+		stream.Write(mPathFraction);
+		stream.Write(mMaxFrictionForce);
+		stream.Write(mRotationConstraintType);
+		mPositionMotorSettings.SaveBinaryState(stream);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new PathConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new PathConstraint(body1, body2, this);
 
 	/// <summary>
 	/// The path that constrains the two bodies
@@ -117,19 +117,19 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	public EPathRotationConstraintType mRotationConstraintType = EPathRotationConstraintType.Free;
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		Result<PathConstraintPath> result = PathConstraintPath.sRestoreFromBinaryState(inStream);
+		Result<PathConstraintPath> result = PathConstraintPath.sRestoreFromBinaryState(stream);
 		if (!result.HasError())
 			mPath = result.Get();
-		inStream.Read(ref mPathPosition);
-		inStream.Read(ref mPathRotation);
-		inStream.Read(ref mPathFraction);
-		inStream.Read(ref mMaxFrictionForce);
-		inStream.Read(ref mRotationConstraintType);
-		mPositionMotorSettings.RestoreBinaryState(inStream);
+		stream.Read(ref mPathPosition);
+		stream.Read(ref mPathRotation);
+		stream.Read(ref mPathFraction);
+		stream.Read(ref mMaxFrictionForce);
+		stream.Read(ref mRotationConstraintType);
+		mPositionMotorSettings.RestoreBinaryState(stream);
 	}
 }
 
@@ -141,31 +141,31 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct point constraint
 	/// </summary>
-	public PathConstraint(Body inBody1, Body inBody2, PathConstraintSettings inSettings) :
-		base(inBody1, inBody2, inSettings)
+	public PathConstraint(Body body1, Body body2, PathConstraintSettings settings) :
+		base(body1, body2, settings)
 	{
-		mRotationConstraintType = inSettings.mRotationConstraintType;
-		mMaxFrictionForce = inSettings.mMaxFrictionForce;
-		mPositionMotorSettings = inSettings.mPositionMotorSettings;
+		mRotationConstraintType = settings.mRotationConstraintType;
+		mMaxFrictionForce = settings.mMaxFrictionForce;
+		mPositionMotorSettings = settings.mPositionMotorSettings;
 
 		// Calculate transform that takes us from the path start to center of mass space of body 1
-		mPathToBody1 = Mat44.sRotationTranslation(inSettings.mPathRotation, inSettings.mPathPosition - inBody1.GetShape().GetCenterOfMass());
+		mPathToBody1 = Mat44.sRotationTranslation(settings.mPathRotation, settings.mPathPosition - body1.GetShape().GetCenterOfMass());
 
-		SetPath(inSettings.mPath, inSettings.mPathFraction);
+		SetPath(settings.mPath, settings.mPathFraction);
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Path;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mPathToBody1.SetTranslation(mPathToBody1.GetTranslation() - inDeltaCOM);
-		else if (mBody2.GetID() == inBodyID)
-			mPathToBody2.SetTranslation(mPathToBody2.GetTranslation() - inDeltaCOM);
+		if (mBody1.GetID() == bodyID)
+			mPathToBody1.SetTranslation(mPathToBody1.GetTranslation() - deltaCOM);
+		else if (mBody2.GetID() == bodyID)
+			mPathToBody2.SetTranslation(mPathToBody2.GetTranslation() - deltaCOM);
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime) => CalculateConstraintProperties(inDeltaTime);
+	public override void SetupVelocityConstraint(float deltaTime) => CalculateConstraintProperties(deltaTime);
 
 	public override void ResetWarmStart()
 	{
@@ -176,12 +176,12 @@ public sealed class PathConstraint : TwoBodyConstraint
 		mRotationConstraintPart.Deactivate();
 	}
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		// Warm starting: Apply previous frame impulse
-		mPositionMotorConstraintPart.WarmStart(mBody1, mBody2, mPathTangent, inWarmStartImpulseRatio);
-		mPositionConstraintPart.WarmStart(mBody1, mBody2, mPathNormal, mPathBinormal, inWarmStartImpulseRatio);
-		mPositionLimitsConstraintPart.WarmStart(mBody1, mBody2, mPathTangent, inWarmStartImpulseRatio);
+		mPositionMotorConstraintPart.WarmStart(mBody1, mBody2, mPathTangent, warmStartImpulseRatio);
+		mPositionConstraintPart.WarmStart(mBody1, mBody2, mPathNormal, mPathBinormal, warmStartImpulseRatio);
+		mPositionLimitsConstraintPart.WarmStart(mBody1, mBody2, mPathTangent, warmStartImpulseRatio);
 
 		switch (mRotationConstraintType)
 		{
@@ -192,17 +192,17 @@ public sealed class PathConstraint : TwoBodyConstraint
 		case EPathRotationConstraintType.ConstrainAroundTangent:
 		case EPathRotationConstraintType.ConstrainAroundNormal:
 		case EPathRotationConstraintType.ConstrainAroundBinormal:
-			mHingeConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+			mHingeConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 			break;
 
 		case EPathRotationConstraintType.ConstrainToPath:
 		case EPathRotationConstraintType.FullyConstrained:
-			mRotationConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+			mRotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 			break;
 		}
 	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		// Solve motor
 		bool motor = false;
@@ -212,7 +212,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			{
 			case EMotorState.Off:
 				{
-					float max_lambda = mMaxFrictionForce * inDeltaTime;
+					float max_lambda = mMaxFrictionForce * deltaTime;
 					motor = mPositionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mPathTangent, -max_lambda, max_lambda);
 					break;
 				}
@@ -220,7 +220,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			case EMotorState.Velocity:
 			case EMotorState.Position:
 			case EMotorState.PositionAndVelocity:
-				motor = mPositionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mPathTangent, inDeltaTime * mPositionMotorSettings.mMinForceLimit, inDeltaTime * mPositionMotorSettings.mMaxForceLimit);
+				motor = mPositionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mPathTangent, deltaTime * mPositionMotorSettings.mMinForceLimit, deltaTime * mPositionMotorSettings.mMaxForceLimit);
 				break;
 			}
 		}
@@ -267,24 +267,24 @@ public sealed class PathConstraint : TwoBodyConstraint
 		return motor || pos || limit || rot;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Update constraint properties (bodies may have moved)
-		CalculateConstraintProperties(inDeltaTime);
+		CalculateConstraintProperties(deltaTime);
 
 		// Solve position constraint along 2 axis
-		bool pos = mPositionConstraintPart.SolvePositionConstraint(mBody1, mBody2, mU, mPathNormal, mPathBinormal, inBaumgarte);
+		bool pos = mPositionConstraintPart.SolvePositionConstraint(mBody1, mBody2, mU, mPathNormal, mPathBinormal, baumgarte);
 
 		// Solve limits along path axis
 		bool limit = false;
 		if (mPositionLimitsConstraintPart.IsActive())
 		{
 			if (mPathFraction <= 0.0f)
-				limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mPathTangent, mU.Dot(mPathTangent), inBaumgarte);
+				limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mPathTangent, mU.Dot(mPathTangent), baumgarte);
 			else
 			{
 				JPH.Assert(mPathFraction >= mPath.GetPathMaxFraction());
-				limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mPathTangent, mU.Dot(mPathTangent), inBaumgarte);
+				limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mPathTangent, mU.Dot(mPathTangent), baumgarte);
 			}
 		}
 
@@ -299,12 +299,12 @@ public sealed class PathConstraint : TwoBodyConstraint
 		case EPathRotationConstraintType.ConstrainAroundTangent:
 		case EPathRotationConstraintType.ConstrainAroundNormal:
 		case EPathRotationConstraintType.ConstrainAroundBinormal:
-			rot = mHingeConstraintPart.SolvePositionConstraint(mBody1, mBody2, inBaumgarte);
+			rot = mHingeConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 			break;
 
 		case EPathRotationConstraintType.ConstrainToPath:
 		case EPathRotationConstraintType.FullyConstrained:
-			rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, mInvInitialOrientation, inBaumgarte);
+			rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, mInvInitialOrientation, baumgarte);
 			break;
 		}
 
@@ -312,23 +312,23 @@ public sealed class PathConstraint : TwoBodyConstraint
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		if (mPath != null)
 		{
 			// Draw the path in world space
 			RMat44 path_to_world = mBody1.GetCenterOfMassTransform() * mPathToBody1;
-			mPath.DrawPath(inRenderer, path_to_world);
+			mPath.DrawPath(renderer, path_to_world);
 
 			// Draw anchor point of both bodies in world space
 			RVec3 x1 = mBody1.GetCenterOfMassPosition() + mR1;
 			RVec3 x2 = mBody2.GetCenterOfMassPosition() + mR2;
-			inRenderer.DrawMarker(x1, Color.sYellow, 0.1f);
-			inRenderer.DrawMarker(x2, Color.sYellow, 0.1f);
-			inRenderer.DrawArrow(x1, x1 + mPathTangent, Color.sBlue, 0.1f);
-			inRenderer.DrawArrow(x1, x1 + mPathNormal, Color.sRed, 0.1f);
-			inRenderer.DrawArrow(x1, x1 + mPathBinormal, Color.sGreen, 0.1f);
-			inRenderer.DrawText3D(x1, string.Create(CultureInfo.InvariantCulture, $"{(double)mPathFraction:F1}"));
+			renderer.DrawMarker(x1, Color.sYellow, 0.1f);
+			renderer.DrawMarker(x2, Color.sYellow, 0.1f);
+			renderer.DrawArrow(x1, x1 + mPathTangent, Color.sBlue, 0.1f);
+			renderer.DrawArrow(x1, x1 + mPathNormal, Color.sRed, 0.1f);
+			renderer.DrawArrow(x1, x1 + mPathBinormal, Color.sGreen, 0.1f);
+			renderer.DrawText3D(x1, string.Create(CultureInfo.InvariantCulture, $"{(double)mPathFraction:F1}"));
 
 			// Draw motor
 			if (IsPositionMotor(mPositionMotorState))
@@ -336,52 +336,52 @@ public sealed class PathConstraint : TwoBodyConstraint
 				// Draw target marker
 				Vec3 position, tangent, normal, binormal;
 				mPath.GetPointOnPath(mTargetPathFraction, out position, out tangent, out normal, out binormal);
-				inRenderer.DrawMarker(path_to_world * position, Color.sYellow, 1.0f);
+				renderer.DrawMarker(path_to_world * position, Color.sYellow, 1.0f);
 			}
 
 			if (IsVelocityMotor(mPositionMotorState))
 			{
 				RVec3 position = mBody2.GetCenterOfMassPosition() + mR2;
-				inRenderer.DrawArrow(position, position + mPathTangent * mTargetVelocity, Color.sRed, 0.1f);
+				renderer.DrawArrow(position, position + mPathTangent * mTargetVelocity, Color.sRed, 0.1f);
 			}
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mPositionConstraintPart.SaveState(inStream);
-		mPositionLimitsConstraintPart.SaveState(inStream);
-		mPositionMotorConstraintPart.SaveState(inStream);
-		mHingeConstraintPart.SaveState(inStream);
-		mRotationConstraintPart.SaveState(inStream);
+		mPositionConstraintPart.SaveState(stream);
+		mPositionLimitsConstraintPart.SaveState(stream);
+		mPositionMotorConstraintPart.SaveState(stream);
+		mHingeConstraintPart.SaveState(stream);
+		mRotationConstraintPart.SaveState(stream);
 
-		inStream.Write(mMaxFrictionForce);
-		inStream.Write(mPositionMotorSettings);
-		inStream.Write(mPositionMotorState);
-		inStream.Write(mTargetVelocity);
-		inStream.Write(mTargetPathFraction);
-		inStream.Write(mPathFraction);
+		stream.Write(mMaxFrictionForce);
+		stream.Write(mPositionMotorSettings);
+		stream.Write(mPositionMotorState);
+		stream.Write(mTargetVelocity);
+		stream.Write(mTargetPathFraction);
+		stream.Write(mPathFraction);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mPositionConstraintPart.RestoreState(inStream);
-		mPositionLimitsConstraintPart.RestoreState(inStream);
-		mPositionMotorConstraintPart.RestoreState(inStream);
-		mHingeConstraintPart.RestoreState(inStream);
-		mRotationConstraintPart.RestoreState(inStream);
+		mPositionConstraintPart.RestoreState(stream);
+		mPositionLimitsConstraintPart.RestoreState(stream);
+		mPositionMotorConstraintPart.RestoreState(stream);
+		mHingeConstraintPart.RestoreState(stream);
+		mRotationConstraintPart.RestoreState(stream);
 
-		inStream.Read(ref mMaxFrictionForce);
-		inStream.Read(ref mPositionMotorSettings);
-		inStream.Read(ref mPositionMotorState);
-		inStream.Read(ref mTargetVelocity);
-		inStream.Read(ref mTargetPathFraction);
-		inStream.Read(ref mPathFraction);
+		stream.Read(ref mMaxFrictionForce);
+		stream.Read(ref mPositionMotorSettings);
+		stream.Read(ref mPositionMotorState);
+		stream.Read(ref mTargetVelocity);
+		stream.Read(ref mTargetPathFraction);
+		stream.Read(ref mPathFraction);
 	}
 
 	public override bool IsActive() => base.IsActive() && mPath != null;
@@ -400,10 +400,10 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the path for this constraint
 	/// </summary>
-	public void SetPath(PathConstraintPath inPath, float inPathFraction)
+	public void SetPath(PathConstraintPath path, float pathFraction)
 	{
-		mPath = inPath;
-		mPathFraction = inPathFraction;
+		mPath = path;
+		mPathFraction = pathFraction;
 
 		if (mPath != null)
 		{
@@ -435,7 +435,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float inFrictionForce) => mMaxFrictionForce = inFrictionForce;
+	public void SetMaxFrictionForce(float frictionForce) => mMaxFrictionForce = frictionForce;
 
 	public float GetMaxFrictionForce() => mMaxFrictionForce;
 
@@ -448,22 +448,22 @@ public sealed class PathConstraint : TwoBodyConstraint
 	// public ref readonly MotorSettings GetPositionMotorSettings() { return ref mPositionMotorSettings; }
 
 	// Position motor controls (drives body 2 along the path)
-	public void SetPositionMotorState(EMotorState inState)
+	public void SetPositionMotorState(EMotorState state)
 	{
-		JPH.Assert(inState == EMotorState.Off || mPositionMotorSettings.IsValid());
-		mPositionMotorState = inState;
+		JPH.Assert(state == EMotorState.Off || mPositionMotorSettings.IsValid());
+		mPositionMotorState = state;
 	}
 
 	public EMotorState GetPositionMotorState() => mPositionMotorState;
 
-	public void SetTargetVelocity(float inVelocity) => mTargetVelocity = inVelocity;
+	public void SetTargetVelocity(float velocity) => mTargetVelocity = velocity;
 
 	public float GetTargetVelocity() => mTargetVelocity;
 
-	public void SetTargetPathFraction(float inFraction)
+	public void SetTargetPathFraction(float fraction)
 	{
-		JPH.Assert(mPath.IsLooping() || (inFraction >= 0.0f && inFraction <= mPath.GetPathMaxFraction()));
-		mTargetPathFraction = inFraction;
+		JPH.Assert(mPath.IsLooping() || (fraction >= 0.0f && fraction <= mPath.GetPathMaxFraction()));
+		mTargetPathFraction = fraction;
 	}
 
 	public float GetTargetPathFraction() => mTargetPathFraction;
@@ -482,7 +482,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	public Vec3 GetTotalLambdaRotation() => mRotationConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(float inDeltaTime)
+	private void CalculateConstraintProperties(float deltaTime)
 	{
 		// Get transforms of body 1 and 2
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
@@ -575,14 +575,14 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 		case EMotorState.Position:
 			if (mPositionMotorSettings.mSpringSettings.HasStiffness())
-				mPositionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mR1 + mU, mBody2, mR2, mPathTangent, 0.0f, CalculateConstraintValue(), mPositionMotorSettings.mSpringSettings);
+				mPositionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mR1 + mU, mBody2, mR2, mPathTangent, 0.0f, CalculateConstraintValue(), mPositionMotorSettings.mSpringSettings);
 			else
 				mPositionMotorConstraintPart.Deactivate();
 			break;
 
 		case EMotorState.PositionAndVelocity:
 			if (mPositionMotorSettings.mSpringSettings.HasStiffnessOrDamping())
-				mPositionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mR1 + mU, mBody2, mR2, mPathTangent, -mTargetVelocity, CalculateConstraintValue(), mPositionMotorSettings.mSpringSettings);
+				mPositionMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mR1 + mU, mBody2, mR2, mPathTangent, -mTargetVelocity, CalculateConstraintValue(), mPositionMotorSettings.mSpringSettings);
 			else
 				mPositionMotorConstraintPart.Deactivate();
 			break;

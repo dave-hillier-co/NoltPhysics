@@ -33,25 +33,25 @@ public struct CollideSphereVsTriangles
 	/// @param inCollideShapeSettings Settings for the collide shape query
 	/// @param ioCollector The collector that will receive the results
 	/// </summary>
-	public CollideSphereVsTriangles(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+	public CollideSphereVsTriangles(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
-		mCollideShapeSettings = inCollideShapeSettings;
-		mCollector = ioCollector;
-		mShape1 = inShape1;
-		mScale2 = inScale2;
-		mTransform2 = inCenterOfMassTransform2;
-		mSubShapeID1 = inSubShapeID1;
+		mCollideShapeSettings = collideShapeSettings;
+		mCollector = collector;
+		mShape1 = shape1;
+		mScale2 = scale2;
+		mTransform2 = centerOfMassTransform2;
+		mSubShapeID1 = subShapeID1;
 
 		// Calculate the center of the sphere in the space of 2
-		mSphereCenterIn2 = inCenterOfMassTransform2.Multiply3x3Transposed(inCenterOfMassTransform1.GetTranslation() - inCenterOfMassTransform2.GetTranslation());
+		mSphereCenterIn2 = centerOfMassTransform2.Multiply3x3Transposed(centerOfMassTransform1.GetTranslation() - centerOfMassTransform2.GetTranslation());
 
 		// Determine if shape 2 is inside out or not
-		mScaleSign2 = ScaleHelpers.IsInsideOut(inScale2) ? -1.0f : 1.0f;
+		mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 
 		// Check that the sphere is uniformly scaled
-		JPH.Assert(ScaleHelpers.IsUniformScale(inScale1.Abs()));
-		mRadius = MathF.Abs(inScale1.GetX()) * inShape1.GetRadius();
-		mRadiusPlusMaxSeparationSq = Square(mRadius + inCollideShapeSettings.mMaxSeparationDistance);
+		JPH.Assert(ScaleHelpers.IsUniformScale(scale1.Abs()));
+		mRadius = MathF.Abs(scale1.GetX()) * shape1.GetRadius();
+		mRadiusPlusMaxSeparationSq = Square(mRadius + collideShapeSettings.mMaxSeparationDistance);
 	}
 
 	/// <summary>
@@ -63,7 +63,7 @@ public struct CollideSphereVsTriangles
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+	public readonly void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the center of the sphere
 		Vec3 v0 = mScale2 * inV0 - mSphereCenterIn2;
@@ -100,7 +100,7 @@ public struct CollideSphereVsTriangles
 		JPH.Assert(closest_feature != 0);
 		if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 			&& closest_feature != 0b111 // For an interior hit we should already have the right normal
-			&& (inActiveEdges & sClosestFeatureToActiveEdgesMask[closest_feature]) == 0 // If we didn't hit an active edge we should take the triangle normal
+			&& (activeEdges & sClosestFeatureToActiveEdgesMask[closest_feature]) == 0 // If we didn't hit an active edge we should take the triangle normal
 			&& !triangle_normal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
@@ -118,7 +118,7 @@ public struct CollideSphereVsTriangles
 		Vec3 penetration_axis_world = mTransform2.Multiply3x3(penetration_axis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Gather faces
 		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)

@@ -101,11 +101,11 @@ public ref struct BodyLockRead : IBodyLockBase
 	/// <summary>
 	/// Constructor will lock the body
 	/// </summary>
-	public BodyLockRead(BodyLockInterface inBodyLockInterface, in BodyID inBodyID)
+	public BodyLockRead(BodyLockInterface bodyLockInterface, in BodyID bodyID)
 	{
-		mBodyLockInterface = inBodyLockInterface;
+		mBodyLockInterface = bodyLockInterface;
 
-		if (inBodyID == new BodyID())
+		if (bodyID == new BodyID())
 		{
 			// Invalid body id
 			mBodyLockMutex = null;
@@ -114,10 +114,10 @@ public ref struct BodyLockRead : IBodyLockBase
 		else
 		{
 			// Get mutex
-			mBodyLockMutex = inBodyLockInterface.LockRead(inBodyID);
+			mBodyLockMutex = bodyLockInterface.LockRead(bodyID);
 
 			// Get a reference to the body or nullptr when it is no longer valid
-			mBody = inBodyLockInterface.TryGetBody(inBodyID);
+			mBody = bodyLockInterface.TryGetBody(bodyID);
 		}
 	}
 
@@ -152,11 +152,11 @@ public ref struct BodyLockWrite : IBodyLockBase
 	/// <summary>
 	/// Constructor will lock the body
 	/// </summary>
-	public BodyLockWrite(BodyLockInterface inBodyLockInterface, in BodyID inBodyID)
+	public BodyLockWrite(BodyLockInterface bodyLockInterface, in BodyID bodyID)
 	{
-		mBodyLockInterface = inBodyLockInterface;
+		mBodyLockInterface = bodyLockInterface;
 
-		if (inBodyID == new BodyID())
+		if (bodyID == new BodyID())
 		{
 			// Invalid body id
 			mBodyLockMutex = null;
@@ -165,10 +165,10 @@ public ref struct BodyLockWrite : IBodyLockBase
 		else
 		{
 			// Get mutex
-			mBodyLockMutex = inBodyLockInterface.LockWrite(inBodyID);
+			mBodyLockMutex = bodyLockInterface.LockWrite(bodyID);
 
 			// Get a reference to the body or nullptr when it is no longer valid
-			mBody = inBodyLockInterface.TryGetBody(inBodyID);
+			mBody = bodyLockInterface.TryGetBody(bodyID);
 		}
 	}
 

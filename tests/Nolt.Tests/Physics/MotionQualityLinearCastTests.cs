@@ -436,7 +436,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastHitIndependentOfBodyAddOrder()
 	{
-		var simulate = (bool inFloorFirst) => {
+		var simulate = (bool floorFirst) => {
 			BodyID cFloorID = new(0);
 			BodyID cStripID = new(1);
 			BodyID cBoxID = new(2);
@@ -447,7 +447,7 @@ public class MotionQualityLinearCastTests
 			// A large floor and a narrow strip lying in it, both with their top at Y = 0
 			BodyCreationSettings floor = new(new BoxShape(new Vec3(100.0f, 1.0f, 100.0f)), new RVec3(0, -1, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 			BodyCreationSettings strip = new(new BoxShape(new Vec3(8.0f, 1.0f, 0.5f)), new RVec3(0, -1, (Real)0.5), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
-			if (inFloorFirst)
+			if (floorFirst)
 			{
 				bi.AddBody(bi.CreateBodyWithID(cFloorID, floor).GetID(), EActivation.DontActivate);
 				bi.AddBody(bi.CreateBodyWithID(cStripID, strip).GetID(), EActivation.DontActivate);

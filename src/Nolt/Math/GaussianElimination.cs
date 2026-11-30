@@ -19,17 +19,17 @@ public static partial class JPH
 	///
 	/// Taken and adapted from Numerical Recipes in C paragraph 2.1
 	/// </summary>
-	public static bool GaussianElimination<MatrixA, MatrixB>(ref MatrixA ioA, ref MatrixB ioB, float inTolerance = 1.0e-16f)
+	public static bool GaussianElimination<MatrixA, MatrixB>(ref MatrixA a, ref MatrixB b, float tolerance = 1.0e-16f)
 		where MatrixA : struct, IMatrix
 		where MatrixB : struct, IMatrix
 	{
 		// Get problem dimensions
-		uint n = ioA.GetCols();
-		uint m = ioB.GetCols();
+		uint n = a.GetCols();
+		uint m = b.GetCols();
 
 		// Check matrix requirement
-		JPH.Assert(ioA.GetRows() == n);
-		JPH.Assert(ioB.GetRows() == n);
+		JPH.Assert(a.GetRows() == n);
+		JPH.Assert(b.GetRows() == n);
 
 		// Create array for bookkeeping on pivoting
 		Span<int> ipiv = stackalloc int[(int)n];
@@ -48,7 +48,7 @@ public static partial class JPH
 					{
 						if (ipiv[(int)k] == 0)
 						{
-							float element = MathF.Abs(ioA[j, k]);
+							float element = MathF.Abs(a[j, k]);
 							if (element >= largest_element)
 							{
 								largest_element = element;
@@ -69,34 +69,34 @@ public static partial class JPH
 			if (pivot_row != pivot_col)
 			{
 				for (uint j = 0; j < n; ++j)
-					(ioA[pivot_row, j], ioA[pivot_col, j]) = (ioA[pivot_col, j], ioA[pivot_row, j]);
+					(a[pivot_row, j], a[pivot_col, j]) = (a[pivot_col, j], a[pivot_row, j]);
 				for (uint j = 0; j < m; ++j)
-					(ioB[pivot_row, j], ioB[pivot_col, j]) = (ioB[pivot_col, j], ioB[pivot_row, j]);
+					(b[pivot_row, j], b[pivot_col, j]) = (b[pivot_col, j], b[pivot_row, j]);
 			}
 
 			// Get diagonal element that we are about to set to 1
-			float diagonal_element = ioA[pivot_col, pivot_col];
-			if (MathF.Abs(diagonal_element) < inTolerance)
+			float diagonal_element = a[pivot_col, pivot_col];
+			if (MathF.Abs(diagonal_element) < tolerance)
 				return false;
 
 			// Divide the whole row by the pivot element, making ioA(pivot_col, pivot_col) = 1
 			for (uint j = 0; j < n; ++j)
-				ioA[pivot_col, j] /= diagonal_element;
+				a[pivot_col, j] /= diagonal_element;
 			for (uint j = 0; j < m; ++j)
-				ioB[pivot_col, j] /= diagonal_element;
-			ioA[pivot_col, pivot_col] = 1.0f;
+				b[pivot_col, j] /= diagonal_element;
+			a[pivot_col, pivot_col] = 1.0f;
 
 			// Next reduce the rows, except for the pivot one,
 			// after this step the pivot_col column is zero except for the pivot element which is 1
 			for (uint j = 0; j < n; ++j)
 				if (j != pivot_col)
 				{
-					float element = ioA[j, pivot_col];
+					float element = a[j, pivot_col];
 					for (uint k = 0; k < n; ++k)
-						ioA[j, k] -= ioA[pivot_col, k] * element;
+						a[j, k] -= a[pivot_col, k] * element;
 					for (uint k = 0; k < m; ++k)
-						ioB[j, k] -= ioB[pivot_col, k] * element;
-					ioA[j, pivot_col] = 0.0f;
+						b[j, k] -= b[pivot_col, k] * element;
+					a[j, pivot_col] = 0.0f;
 				}
 		}
 

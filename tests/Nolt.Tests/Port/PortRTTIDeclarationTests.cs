@@ -12,10 +12,10 @@ public class PortRTTIDeclarationTests
 {
 	private const BindingFlags cDeclaredFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-	private static bool IsSerialized(FieldInfo inField) => inField.IsDefined(typeof(SerializeAttribute), false) || inField.IsDefined(typeof(SerializeMemberAttribute), false);
+	private static bool IsSerialized(FieldInfo field) => field.IsDefined(typeof(SerializeAttribute), false) || field.IsDefined(typeof(SerializeMemberAttribute), false);
 
 	// The types a field of type inType makes the stream reflect over or create: unwraps arrays, lists and inline arrays
-	private static void AddFieldType(Type inType, HashSet<Type> ioTypes, Queue<Type> ioQueue)
+	private static void AddFieldType(Type inType, HashSet<Type> types, Queue<Type> queue)
 	{
 		Type type = inType;
 		for (;;)
@@ -28,18 +28,18 @@ public class PortRTTIDeclarationTests
 				type = type.GetGenericArguments()[0];
 			else if (type.IsValueType && type.GetCustomAttribute<InlineArrayAttribute>() != null)
 			{
-				ioTypes.Add(type);
+				types.Add(type);
 				type = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)[0].FieldType;
 			}
 			else if (type.BaseType is Type base_type && base_type.IsGenericType && base_type.GetGenericTypeDefinition() == typeof(List<>))
 			{
-				ioTypes.Add(type);
+				types.Add(type);
 				type = base_type.GetGenericArguments()[0];
 			}
 			else
 				break;
 		}
-		ioQueue.Enqueue(type);
+		queue.Enqueue(type);
 	}
 
 	[Fact]

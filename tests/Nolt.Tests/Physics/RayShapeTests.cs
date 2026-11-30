@@ -10,78 +10,78 @@ public class RayShapeTests
 	// using TestFunction = function<void(const RayCast &inRay, float inExpectedFraction1, float inExpectedFraction2)>;
 
 	// Test ray against inShape with lines going through inHitA and inHitB (which should be surface positions of the shape)
-	private static void TestRayHelperInternal(Vec3Arg inHitA, Vec3Arg inHitB, Action<RayCast, float, float> inTestFunction)
+	private static void TestRayHelperInternal(Vec3Arg hitA, Vec3Arg hitB, Action<RayCast, float, float> testFunction)
 	{
 		// Determine points before and after the surface on both sides
-		Vec3 delta = inHitB - inHitA;
-		Vec3 l1 = inHitA - 2.0f * delta;
-		Vec3 l2 = inHitA - 0.1f * delta;
-		Vec3 i1 = inHitA + 0.1f * delta;
-		Vec3 i2 = inHitB - 0.1f * delta;
-		Vec3 r1 = inHitB + 0.1f * delta;
-		Vec3 r2 = inHitB + 2.0f * delta;
+		Vec3 delta = hitB - hitA;
+		Vec3 l1 = hitA - 2.0f * delta;
+		Vec3 l2 = hitA - 0.1f * delta;
+		Vec3 i1 = hitA + 0.1f * delta;
+		Vec3 i2 = hitB - 0.1f * delta;
+		Vec3 r1 = hitB + 0.1f * delta;
+		Vec3 r2 = hitB + 2.0f * delta;
 
 		// -O---->-|--------|--------
-		inTestFunction(new RayCast(l1, l2 - l1), FLT_MAX, FLT_MAX);
+		testFunction(new RayCast(l1, l2 - l1), FLT_MAX, FLT_MAX);
 
 		// -----O>-|--------|--------
-		inTestFunction(new RayCast(l2, Vec3.sZero()), FLT_MAX, FLT_MAX);
+		testFunction(new RayCast(l2, Vec3.sZero()), FLT_MAX, FLT_MAX);
 
 		// ------O-|->------|--------
-		inTestFunction(new RayCast(l2, i1 - l2), 0.5f, FLT_MAX);
+		testFunction(new RayCast(l2, i1 - l2), 0.5f, FLT_MAX);
 
 		// ------O-|--------|->------
-		inTestFunction(new RayCast(l2, r1 - l2), 0.1f / 1.2f, 1.1f / 1.2f);
+		testFunction(new RayCast(l2, r1 - l2), 0.1f / 1.2f, 1.1f / 1.2f);
 
 		// --------|-----O>-|--------
-		inTestFunction(new RayCast(i2, Vec3.sZero()), 0.0f, FLT_MAX);
+		testFunction(new RayCast(i2, Vec3.sZero()), 0.0f, FLT_MAX);
 
 		// --------|------O-|->------
-		inTestFunction(new RayCast(i2, r1 - i2), 0.0f, 0.5f);
+		testFunction(new RayCast(i2, r1 - i2), 0.0f, 0.5f);
 
 		// --------|--------|-O---->-
-		inTestFunction(new RayCast(r1, r2 - l1), FLT_MAX, FLT_MAX);
+		testFunction(new RayCast(r1, r2 - l1), FLT_MAX, FLT_MAX);
 	}
 
-	private static void TestRayHelper(Shape inShape, Vec3Arg inHitA, Vec3Arg inHitB)
+	private static void TestRayHelper(Shape shape, Vec3Arg hitA, Vec3Arg hitB)
 	{
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestShapeRay = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestShapeRay = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= inShape.GetCenterOfMass();
+			ray.mOrigin -= shape.GetCenterOfMass();
 
 			RayCastResult hit = new();
 			SubShapeIDCreator id_creator = new();
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
-				CHECK(inShape.CastRay(ray, id_creator, ref hit));
-				CHECK_APPROX_EQUAL(hit.mFraction, inExpectedFraction1, 1.0e-5f);
+				CHECK(shape.CastRay(ray, id_creator, ref hit));
+				CHECK_APPROX_EQUAL(hit.mFraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
-				CHECK_FALSE(inShape.CastRay(ray, id_creator, ref hit));
+				CHECK_FALSE(shape.CastRay(ray, id_creator, ref hit));
 			}
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestShapeRay);
+		TestRayHelperInternal(hitA, hitB, TestShapeRay);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestShapeRay);
+		TestRayHelperInternal(hitB, hitA, TestShapeRay);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits but no back facing hits, treating convex objects as solids
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFace = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= inShape.GetCenterOfMass();
+			ray.mOrigin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
@@ -90,12 +90,12 @@ public class RayShapeTests
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator id_creator = new();
-			inShape.CastRay(ray, settings, id_creator, collector);
+			shape.CastRay(ray, settings, id_creator, collector);
 
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
@@ -104,20 +104,20 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestShapeRayMultiHitIgnoreBackFace);
+		TestRayHelperInternal(hitA, hitB, TestShapeRayMultiHitIgnoreBackFace);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestShapeRayMultiHitIgnoreBackFace);
+		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitIgnoreBackFace);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits and back facing hits, treating convex objects as solids
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFace = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= inShape.GetCenterOfMass();
+			ray.mOrigin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
@@ -126,23 +126,23 @@ public class RayShapeTests
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator id_creator = new();
-			inShape.CastRay(ray, settings, id_creator, collector);
+			shape.CastRay(ray, settings, id_creator, collector);
 
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
-				JPH.Assert(inExpectedFraction2 == FLT_MAX);
+				JPH.Assert(expectedFraction2 == FLT_MAX);
 				CHECK(collector.mHits.Count == 0);
 			}
 
-			if (inExpectedFraction2 != FLT_MAX)
+			if (expectedFraction2 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, inExpectedFraction2, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 1.0e-5f);
 			}
 			else
 			{
@@ -151,20 +151,20 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestShapeRayMultiHitWithBackFace);
+		TestRayHelperInternal(hitA, hitB, TestShapeRayMultiHitWithBackFace);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestShapeRayMultiHitWithBackFace);
+		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitWithBackFace);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits but no back facing hits, treating convex object as non-solids
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFaceNonSolid = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFaceNonSolid = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= inShape.GetCenterOfMass();
+			ray.mOrigin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
@@ -173,13 +173,13 @@ public class RayShapeTests
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator id_creator = new();
-			inShape.CastRay(ray, settings, id_creator, collector);
+			shape.CastRay(ray, settings, id_creator, collector);
 
 			// A fraction of 0 means that the ray starts in solid, we treat this as a non-hit
-			if (inExpectedFraction1 != 0.0f && inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != 0.0f && expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
@@ -188,20 +188,20 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestShapeRayMultiHitIgnoreBackFaceNonSolid);
+		TestRayHelperInternal(hitA, hitB, TestShapeRayMultiHitIgnoreBackFaceNonSolid);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestShapeRayMultiHitIgnoreBackFaceNonSolid);
+		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitIgnoreBackFaceNonSolid);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits and back facing hits, treating convex object as non-solids
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFaceNonSolid = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFaceNonSolid = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
 			RayCast ray = inRay;
-			ray.mOrigin -= inShape.GetCenterOfMass();
+			ray.mOrigin -= shape.GetCenterOfMass();
 
 			// Ray cast settings
 			RayCastSettings settings = new();
@@ -210,30 +210,30 @@ public class RayShapeTests
 
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			SubShapeIDCreator id_creator = new();
-			inShape.CastRay(ray, settings, id_creator, collector);
+			shape.CastRay(ray, settings, id_creator, collector);
 
 			// A fraction of 0 means that the ray starts in solid, we treat this as a non-hit
-			if (inExpectedFraction1 == 0.0f)
+			if (expectedFraction1 == 0.0f)
 			{
-				inExpectedFraction1 = inExpectedFraction2;
-				inExpectedFraction2 = FLT_MAX;
+				expectedFraction1 = expectedFraction2;
+				expectedFraction2 = FLT_MAX;
 			}
 
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 1.0e-5f);
 			}
 			else
 			{
-				JPH.Assert(inExpectedFraction2 == FLT_MAX);
+				JPH.Assert(expectedFraction2 == FLT_MAX);
 				CHECK(collector.mHits.Count == 0);
 			}
 
-			if (inExpectedFraction2 != FLT_MAX)
+			if (expectedFraction2 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, inExpectedFraction2, 1.0e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 1.0e-5f);
 			}
 			else
 			{
@@ -242,10 +242,10 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestShapeRayMultiHitWithBackFaceNonSolid);
+		TestRayHelperInternal(hitA, hitB, TestShapeRayMultiHitWithBackFaceNonSolid);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestShapeRayMultiHitWithBackFaceNonSolid);
+		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitWithBackFaceNonSolid);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
@@ -263,22 +263,22 @@ public class RayShapeTests
 		ObjectLayerPairFilter object_vs_object_layer_filter = new();
 		PhysicsSystem system = new();
 		system.Init(1, 0, 4, 4, broad_phase_layer_interface, object_vs_broadphase_layer_filter, object_vs_object_layer_filter);
-		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(inShape, (RVec3)cShapePosition, cShapeRotation, EMotionType.Static, 0), EActivation.DontActivate);
+		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(shape, (RVec3)cShapePosition, cShapeRotation, EMotionType.Static, 0), EActivation.DontActivate);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestSystemRay = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestSystemRay = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space
 			RayCast ray = inRay.Transformed(cShapeMatrix);
 
 			RayCastResult hit = new();
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), ref hit));
-				CHECK_APPROX_EQUAL(hit.mFraction, inExpectedFraction1, 2.5e-5f);
+				CHECK_APPROX_EQUAL(hit.mFraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
@@ -287,16 +287,16 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestSystemRay);
+		TestRayHelperInternal(hitA, hitB, TestSystemRay);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestSystemRay);
+		TestRayHelperInternal(hitB, hitA, TestSystemRay);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system allowing multiple hits but no back facing hits
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestSystemRayMultiHitIgnoreBackFace = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestSystemRayMultiHitIgnoreBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space
 			RayCast ray = inRay.Transformed(cShapeMatrix);
@@ -309,10 +309,10 @@ public class RayShapeTests
 			AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
 
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count == 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 2.5e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
@@ -321,16 +321,16 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestSystemRayMultiHitIgnoreBackFace);
+		TestRayHelperInternal(hitA, hitB, TestSystemRayMultiHitIgnoreBackFace);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestSystemRayMultiHitIgnoreBackFace);
+		TestRayHelperInternal(hitB, hitA, TestSystemRayMultiHitIgnoreBackFace);
 
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system allowing multiple hits and back facing hits
 		//////////////////////////////////////////////////////////////////////////////////////////////////
-		Action<RayCast, float, float> TestSystemRayMultiHitWithBackFace = (RayCast inRay, float inExpectedFraction1, float inExpectedFraction2) =>
+		Action<RayCast, float, float> TestSystemRayMultiHitWithBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space
 			RayCast ray = inRay.Transformed(cShapeMatrix);
@@ -344,21 +344,21 @@ public class RayShapeTests
 			system.GetNarrowPhaseQuery().CastRay(new RRayCast(ray), settings, collector);
 			collector.Sort();
 
-			if (inExpectedFraction1 != FLT_MAX)
+			if (expectedFraction1 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 1);
-				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, inExpectedFraction1, 2.5e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[0].mFraction, expectedFraction1, 2.5e-5f);
 			}
 			else
 			{
-				JPH.Assert(inExpectedFraction2 == FLT_MAX);
+				JPH.Assert(expectedFraction2 == FLT_MAX);
 				CHECK(collector.mHits.Count == 0);
 			}
 
-			if (inExpectedFraction2 != FLT_MAX)
+			if (expectedFraction2 != FLT_MAX)
 			{
 				CHECK(collector.mHits.Count >= 2);
-				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, inExpectedFraction2, 2.5e-5f);
+				CHECK_APPROX_EQUAL(collector.mHits[1].mFraction, expectedFraction2, 2.5e-5f);
 			}
 			else
 			{
@@ -367,19 +367,19 @@ public class RayShapeTests
 		};
 
 		// Test normal ray
-		TestRayHelperInternal(inHitA, inHitB, TestSystemRayMultiHitWithBackFace);
+		TestRayHelperInternal(hitA, hitB, TestSystemRayMultiHitWithBackFace);
 
 		// Test inverse ray
-		TestRayHelperInternal(inHitB, inHitA, TestSystemRayMultiHitWithBackFace);
+		TestRayHelperInternal(hitB, hitA, TestSystemRayMultiHitWithBackFace);
 	}
 
 	/// <summary>
 	/// Helper function to check that a ray misses a shape
 	/// </summary>
-	private static void TestRayMiss(Shape inShape, Vec3Arg inOrigin, Vec3Arg inDirection)
+	private static void TestRayMiss(Shape shape, Vec3Arg origin, Vec3Arg direction)
 	{
 		RayCastResult hit = new();
-		CHECK(!inShape.CastRay(new RayCast(inOrigin - inShape.GetCenterOfMass(), inDirection), new SubShapeIDCreator(), ref hit));
+		CHECK(!shape.CastRay(new RayCast(origin - shape.GetCenterOfMass(), direction), new SubShapeIDCreator(), ref hit));
 	}
 
 	[Fact]

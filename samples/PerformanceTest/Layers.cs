@@ -19,12 +19,12 @@ public static partial class Layers
 /// </summary>
 public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 {
-	public override bool ShouldCollide(ObjectLayer inObject1, ObjectLayer inObject2)
+	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
-		switch (inObject1)
+		switch (object1)
 		{
 		case Layers.NON_MOVING:
-			return inObject2 == Layers.MOVING; // Non moving only collides with moving
+			return object2 == Layers.MOVING; // Non moving only collides with moving
 		case Layers.MOVING:
 			return true; // Moving collides with everything
 		default:
@@ -58,10 +58,10 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 
 	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
-		Assert(inLayer < Layers.NUM_LAYERS);
-		return mObjectToBroadPhase[inLayer];
+		Assert(layer < Layers.NUM_LAYERS);
+		return mObjectToBroadPhase[layer];
 	}
 
 	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
@@ -72,12 +72,12 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 /// </summary>
 public class ObjectVsBroadPhaseLayerFilterImpl : ObjectVsBroadPhaseLayerFilter
 {
-	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
+	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		switch (inLayer1)
+		switch (layer1)
 		{
 		case Layers.NON_MOVING:
-			return inLayer2 == BroadPhaseLayers.MOVING;
+			return layer2 == BroadPhaseLayers.MOVING;
 		case Layers.MOVING:
 			return true;
 		default:

@@ -19,10 +19,10 @@ public struct SpringPart
 	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithBias(float inBias)
+	public void CalculateSpringPropertiesWithBias(float bias)
 	{
 		mSoftness = 0.0f;
-		mBias = inBias;
+		mBias = bias;
 	}
 
 	/// <summary>
@@ -37,9 +37,9 @@ public struct SpringPart
 	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithStiffnessAndDamping(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, float inStiffness, float inDamping, out float outEffectiveMass)
+	public void CalculateSpringPropertiesWithStiffnessAndDamping(float deltaTime, float invEffectiveMass, float bias, float c, float stiffness, float damping, out float effectiveMass)
 	{
-		JPH.Assert(inStiffness > 0.0f || inDamping > 0.0f);
+		JPH.Assert(stiffness > 0.0f || damping > 0.0f);
 
 		// Soft constraints as per: Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011
 
@@ -51,12 +51,12 @@ public struct SpringPart
 		// See page 34 and note that the gamma needs to be divided by delta time since we're working with impulses rather than forces:
 		// softness = 1 / (dt * (c + dt * k))
 		// Note that the spring stiffness is k and the spring damping is c
-		mSoftness = 1.0f / (inDeltaTime * (inDamping + inDeltaTime * inStiffness));
+		mSoftness = 1.0f / (deltaTime * (damping + deltaTime * stiffness));
 
 		// Calculate bias factor (baumgarte stabilization):
 		// beta = dt * k / (c + dt * k) = dt * k^2 * softness
 		// b = beta / dt * C = dt * k * softness * C
-		mBias = inBias + inDeltaTime * inStiffness * mSoftness * inC;
+		mBias = bias + deltaTime * stiffness * mSoftness * c;
 
 		// Update the effective mass, see post by Erin Catto: http://www.bulletphysics.org/Bullet/phpBB3/viewtopic.php?f=4&t=1354
 		//
@@ -87,7 +87,7 @@ public struct SpringPart
 		// K = J * M^-1 * J^T + softness
 		//
 		// So our new effective mass is K^-1
-		outEffectiveMass = 1.0f / (inInvEffectiveMass + mSoftness);
+		effectiveMass = 1.0f / (invEffectiveMass + mSoftness);
 	}
 
 	/// <summary>
@@ -102,20 +102,20 @@ public struct SpringPart
 	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithFrequencyAndDamping(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, float inFrequency, float inDamping, out float outEffectiveMass)
+	public void CalculateSpringPropertiesWithFrequencyAndDamping(float deltaTime, float invEffectiveMass, float bias, float inC, float frequency, float damping, out float effectiveMass)
 	{
-		JPH.Assert(inFrequency > 0.0f);
+		JPH.Assert(frequency > 0.0f);
 
-		outEffectiveMass = 1.0f / inInvEffectiveMass;
+		effectiveMass = 1.0f / invEffectiveMass;
 
 		// Calculate angular frequency
-		float omega = 2.0f * JPH_PI * inFrequency;
+		float omega = 2.0f * JPH_PI * frequency;
 
 		// Calculate spring stiffness k and damping constant c (page 45)
-		float k = outEffectiveMass * Square(omega);
-		float c = 2.0f * outEffectiveMass * inDamping * omega;
+		float k = effectiveMass * Square(omega);
+		float c = 2.0f * effectiveMass * damping * omega;
 
-		CalculateSpringPropertiesWithStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, k, c, out outEffectiveMass);
+		CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, inC, k, c, out effectiveMass);
 	}
 
 	/// <summary>
@@ -130,27 +130,27 @@ public struct SpringPart
 	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, float inStiffness, float inDamping, out float outEffectiveMass) => CalculateSpringPropertiesWithStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inStiffness / inInvEffectiveMass, inDamping / inInvEffectiveMass, out outEffectiveMass);
+	public void CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(float deltaTime, float invEffectiveMass, float bias, float c, float stiffness, float damping, out float effectiveMass) => CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness / invEffectiveMass, damping / invEffectiveMass, out effectiveMass);
 
 	/// <summary>
 	/// Calculate spring properties based on SpringSettings object.
 	/// Assumes the spring has either stiffness or damping.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateSpringPropertiesWithSettings(float inDeltaTime, float inInvEffectiveMass, float inBias, float inC, in SpringSettings inSpringSettings, out float outEffectiveMass)
+	public void CalculateSpringPropertiesWithSettings(float deltaTime, float invEffectiveMass, float bias, float c, in SpringSettings springSettings, out float effectiveMass)
 	{
-		outEffectiveMass = default;
+		effectiveMass = default;
 
-		switch (inSpringSettings.mMode)
+		switch (springSettings.mMode)
 		{
 		case ESpringMode.FrequencyAndDamping:
-			CalculateSpringPropertiesWithFrequencyAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inSpringSettings.mFrequency, inSpringSettings.mDamping, out outEffectiveMass);
+			CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mFrequency, springSettings.mDamping, out effectiveMass);
 			break;
 		case ESpringMode.StiffnessAndDamping:
-			CalculateSpringPropertiesWithStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inSpringSettings.mStiffness, inSpringSettings.mDamping, out outEffectiveMass);
+			CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
 			break;
 		case ESpringMode.MassNormalizedStiffnessAndDamping:
-			CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(inDeltaTime, inInvEffectiveMass, inBias, inC, inSpringSettings.mStiffness, inSpringSettings.mDamping, out outEffectiveMass);
+			CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, springSettings.mStiffness, springSettings.mDamping, out effectiveMass);
 			break;
 		}
 	}
@@ -165,7 +165,7 @@ public struct SpringPart
 	/// Get total bias b, including supplied bias and bias for spring: lambda = J v + b
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float GetBias(float inTotalLambda) =>
+	public readonly float GetBias(float totalLambda) =>
 		// Remainder of post by Erin Catto: http://www.bulletphysics.org/Bullet/phpBB3/viewtopic.php?f=4&t=1354
 		//
 		// Each iteration we are not computing the whole impulse, we are computing an increment to the impulse and we are updating the velocity.
@@ -188,7 +188,7 @@ public struct SpringPart
 		// lambda = -K^-1 (J v + softness * total_lambda + b)
 		//
 		// So we return the bias: softness * total_lambda + b
-		mSoftness * inTotalLambda + mBias;
+		mSoftness * totalLambda + mBias;
 
 	private float mBias = 0.0f;
 	private float mSoftness = 0.0f;

@@ -10,42 +10,42 @@ public class ConvexVsTrianglesTest
 
 	private interface ICollider<TSelf> where TSelf : ICollider<TSelf>
 	{
-		static abstract TSelf Create(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inTransform1, Mat44Arg inTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector);
-		void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2);
+		static abstract TSelf Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector);
+		void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2);
 	}
 
 	private struct CollideConvexVsTriangles_Adapter : ICollider<CollideConvexVsTriangles_Adapter>
 	{
 		private CollideConvexVsTriangles mCollider;
 
-		public static CollideConvexVsTriangles_Adapter Create(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inTransform1, Mat44Arg inTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		public static CollideConvexVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideConvexVsTriangles_Adapter adapter = new();
-			adapter.mCollider = new CollideConvexVsTriangles(inShape1, inScale1, inScale2, inTransform1, inTransform2, inSubShapeID1, inCollideShapeSettings, ioCollector);
+			adapter.mCollider = new CollideConvexVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2) => mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
+		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => mCollider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
 	private struct CollideSphereVsTriangles_Adapter : ICollider<CollideSphereVsTriangles_Adapter>
 	{
 		private CollideSphereVsTriangles mCollider;
 
-		public static CollideSphereVsTriangles_Adapter Create(SphereShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inTransform1, Mat44Arg inTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+		public static CollideSphereVsTriangles_Adapter Create(SphereShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform1, Mat44Arg transform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
 			CollideSphereVsTriangles_Adapter adapter = new();
-			adapter.mCollider = new CollideSphereVsTriangles(inShape1, inScale1, inScale2, inTransform1, inTransform2, inSubShapeID1, inCollideShapeSettings, ioCollector);
+			adapter.mCollider = new CollideSphereVsTriangles(shape1, scale1, scale2, transform1, transform2, subShapeID1, collideShapeSettings, collector);
 			return adapter;
 		}
 
-		public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2) => mCollider.Collide(inV0, inV1, inV2, inActiveEdges, inSubShapeID2);
+		public void Collide(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, uint8 activeEdges, in SubShapeID subShapeID2) => mCollider.Collide(v0, v1, v2, activeEdges, subShapeID2);
 	}
 
-	private static void sCheckCollisionNoHit<Collider>(in CollideShapeSettings inSettings, Vec3Arg inCenter, float inRadius, uint8 inActiveEdges) where Collider : struct, ICollider<Collider>
+	private static void sCheckCollisionNoHit<Collider>(in CollideShapeSettings settings, Vec3Arg center, float radius, uint8 activeEdges) where Collider : struct, ICollider<Collider>
 	{
 		// Our sphere
-		SphereShape sphere = new(inRadius);
+		SphereShape sphere = new(radius);
 
 		// Our default triangle
 		Vec3 v1 = new(0, 0, 0);
@@ -55,13 +55,13 @@ public class ConvexVsTrianglesTest
 		{
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			Collider collider = Collider.Create(sphere, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(inCenter), Mat44.sIdentity(), new SubShapeID(), inSettings, collector);
-			collider.Collide(v1, v2, v3, inActiveEdges, new SubShapeID());
+			Collider collider = Collider.Create(sphere, Vec3.sOne(), Vec3.sOne(), Mat44.sTranslation(center), Mat44.sIdentity(), new SubShapeID(), settings, collector);
+			collider.Collide(v1, v2, v3, activeEdges, new SubShapeID());
 			CHECK(!collector.HadHit());
 		}
 
 		// A triangle shape has all edges active, so only test if all edges are active
-		if (inActiveEdges == 0b111)
+		if (activeEdges == 0b111)
 		{
 			// Create the triangle shape
 			PhysicsTestContext context = new();
@@ -69,12 +69,12 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), RMat44.sTranslation(inCenter), inSettings, RVec3.sZero(), collector);
+			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), RMat44.sTranslation(center), settings, RVec3.sZero(), collector);
 			CHECK(!collector.HadHit());
 		}
 
 		// A mesh shape with a single triangle has all edges active, so only test if all edges are active
-		if (inActiveEdges == 0b111)
+		if (activeEdges == 0b111)
 		{
 			// Create a mesh with a single triangle
 			TriangleList triangles = new();
@@ -84,15 +84,15 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), RMat44.sTranslation(inCenter), inSettings, RVec3.sZero(), collector);
+			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), RMat44.sTranslation(center), settings, RVec3.sZero(), collector);
 			CHECK(!collector.HadHit());
 		}
 	}
 
-	private static void sCheckCollision<Collider>(in CollideShapeSettings inSettings, Vec3Arg inCenter, float inRadius, uint8 inActiveEdges, Vec3Arg inExpectedContactOn1, Vec3Arg inExpectedContactOn2, Vec3Arg inExpectedPenetrationAxis, float inExpectedPenetrationDepth) where Collider : struct, ICollider<Collider>
+	private static void sCheckCollision<Collider>(in CollideShapeSettings inSettings, Vec3Arg center, float radius, uint8 activeEdges, Vec3Arg expectedContactOn1, Vec3Arg expectedContactOn2, Vec3Arg expectedPenetrationAxis, float expectedPenetrationDepth) where Collider : struct, ICollider<Collider>
 	{
 		// Our sphere
-		SphereShape sphere = new(inRadius);
+		SphereShape sphere = new(radius);
 
 		// Our default triangle
 		Vec3 v1 = new(0, 0, 0);
@@ -106,7 +106,7 @@ public class ConvexVsTrianglesTest
 		Mat44 inv_transform = transform.InversedRotationTranslation();
 
 		// The transform for the sphere
-		Mat44 sphere_transform = transform * Mat44.sTranslation(inCenter);
+		Mat44 sphere_transform = transform * Mat44.sTranslation(center);
 
 		// Transform incoming settings
 		CollideShapeSettings settings = inSettings;
@@ -121,7 +121,7 @@ public class ConvexVsTrianglesTest
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			Collider collider = Collider.Create(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, transform, sub_shape_id1, settings, collector);
-			collider.Collide(v1, v2, v3, inActiveEdges, sub_shape_id2);
+			collider.Collide(v1, v2, v3, activeEdges, sub_shape_id2);
 
 			// Test result
 			CHECK(collector.mHits.Count == 1);
@@ -132,15 +132,15 @@ public class ConvexVsTrianglesTest
 			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
 			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
 			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = inExpectedPenetrationAxis.Normalized();
-			CHECK_APPROX_EQUAL(contact1, inExpectedContactOn1, 1.0e-4f);
-			CHECK_APPROX_EQUAL(contact2, inExpectedContactOn2, 1.0e-4f);
+			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
+			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, inExpectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
 		// A triangle shape has all edges active, so only test if all edges are active
-		if (inActiveEdges == 0b111)
+		if (activeEdges == 0b111)
 		{
 			// Create the triangle shape
 			PhysicsTestContext context = new();
@@ -159,15 +159,15 @@ public class ConvexVsTrianglesTest
 			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
 			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
 			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = inExpectedPenetrationAxis.Normalized();
-			CHECK_APPROX_EQUAL(contact1, inExpectedContactOn1, 1.0e-4f);
-			CHECK_APPROX_EQUAL(contact2, inExpectedContactOn2, 1.0e-4f);
+			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
+			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, inExpectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
 		// A mesh shape with a single triangle has all edges active, so only test if all edges are active
-		if (inActiveEdges == 0b111)
+		if (activeEdges == 0b111)
 		{
 			// Create a mesh with a single triangle
 			TriangleList triangles = new();
@@ -188,11 +188,11 @@ public class ConvexVsTrianglesTest
 			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
 			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
 			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = inExpectedPenetrationAxis.Normalized();
-			CHECK_APPROX_EQUAL(contact1, inExpectedContactOn1, 1.0e-4f);
-			CHECK_APPROX_EQUAL(contact2, inExpectedContactOn2, 1.0e-4f);
+			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
+			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
 			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
-			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, inExpectedPenetrationDepth, 1.0e-4f);
+			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 	}
 

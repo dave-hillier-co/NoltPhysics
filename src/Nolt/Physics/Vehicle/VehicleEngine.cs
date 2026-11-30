@@ -20,40 +20,40 @@ public class VehicleEngineSettings
 		mNormalizedTorque.AddPoint(1.0f, 0.8f);
 	}
 
-	public VehicleEngineSettings(VehicleEngineSettings inRHS)
+	public VehicleEngineSettings(VehicleEngineSettings rhs)
 	{
-		mMaxTorque = inRHS.mMaxTorque;
-		mMinRPM = inRHS.mMinRPM;
-		mMaxRPM = inRHS.mMaxRPM;
-		mNormalizedTorque = new LinearCurve { mPoints = new List<LinearCurve.Point>(inRHS.mNormalizedTorque.mPoints) };
-		mInertia = inRHS.mInertia;
-		mAngularDamping = inRHS.mAngularDamping;
+		mMaxTorque = rhs.mMaxTorque;
+		mMinRPM = rhs.mMinRPM;
+		mMaxRPM = rhs.mMaxRPM;
+		mNormalizedTorque = new LinearCurve { mPoints = new List<LinearCurve.Point>(rhs.mNormalizedTorque.mPoints) };
+		mInertia = rhs.mInertia;
+		mAngularDamping = rhs.mAngularDamping;
 	}
 
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mMaxTorque);
-		inStream.Write(mMinRPM);
-		inStream.Write(mMaxRPM);
-		mNormalizedTorque.SaveBinaryState(inStream);
-		inStream.Write(mInertia);
-		inStream.Write(mAngularDamping);
+		stream.Write(mMaxTorque);
+		stream.Write(mMinRPM);
+		stream.Write(mMaxRPM);
+		mNormalizedTorque.SaveBinaryState(stream);
+		stream.Write(mInertia);
+		stream.Write(mAngularDamping);
 	}
 
 	/// <summary>
 	/// Restores the contents in binary form to inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mMaxTorque);
-		inStream.Read(ref mMinRPM);
-		inStream.Read(ref mMaxRPM);
-		mNormalizedTorque.RestoreBinaryState(inStream);
-		inStream.Read(ref mInertia);
-		inStream.Read(ref mAngularDamping);
+		stream.Read(ref mMaxTorque);
+		stream.Read(ref mMinRPM);
+		stream.Read(ref mMaxRPM);
+		mNormalizedTorque.RestoreBinaryState(stream);
+		stream.Read(ref mInertia);
+		stream.Read(ref mAngularDamping);
 	}
 
 	/// <summary>
@@ -103,9 +103,9 @@ public class VehicleEngine : VehicleEngineSettings
 		mCurrentRPM = mMinRPM;
 	}
 
-	public VehicleEngine(VehicleEngine inRHS) : base(inRHS)
+	public VehicleEngine(VehicleEngine rhs) : base(rhs)
 	{
-		mCurrentRPM = inRHS.mCurrentRPM;
+		mCurrentRPM = rhs.mCurrentRPM;
 	}
 
 	/// <summary>
@@ -126,9 +126,9 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Update rotation speed of engine in rounds per minute
 	/// </summary>
-	public void SetCurrentRPM(float inRPM)
+	public void SetCurrentRPM(float rpm)
 	{
-		mCurrentRPM = inRPM;
+		mCurrentRPM = rpm;
 		ClampRPM();
 	}
 
@@ -141,17 +141,17 @@ public class VehicleEngine : VehicleEngineSettings
 	/// Get the amount of torque (N m) that the engine can supply
 	/// @param inAcceleration How much the gas pedal is pressed [0, 1]
 	/// </summary>
-	public float GetTorque(float inAcceleration) => inAcceleration * mMaxTorque * mNormalizedTorque.GetValue(mCurrentRPM / mMaxRPM);
+	public float GetTorque(float acceleration) => acceleration * mMaxTorque * mNormalizedTorque.GetValue(mCurrentRPM / mMaxRPM);
 
 	/// <summary>
 	/// Apply a torque to the engine rotation speed
 	/// @param inTorque Torque in N m
 	/// @param inDeltaTime Delta time in seconds
 	/// </summary>
-	public void ApplyTorque(float inTorque, float inDeltaTime)
+	public void ApplyTorque(float torque, float deltaTime)
 	{
 		// Accelerate engine using torque
-		mCurrentRPM += cAngularVelocityToRPM * inTorque * inDeltaTime / mInertia;
+		mCurrentRPM += cAngularVelocityToRPM * torque * deltaTime / mInertia;
 		ClampRPM();
 	}
 
@@ -159,68 +159,68 @@ public class VehicleEngine : VehicleEngineSettings
 	/// Update the engine RPM for damping
 	/// @param inDeltaTime Delta time in seconds
 	/// </summary>
-	public void ApplyDamping(float inDeltaTime)
+	public void ApplyDamping(float deltaTime)
 	{
 		// Angular damping: dw/dt = -c * w
 		// Solution: w(t) = w(0) * e^(-c * t) or w2 = w1 * e^(-c * dt)
 		// Taylor expansion of e^(-c * dt) = 1 - c * dt + ...
 		// Since dt is usually in the order of 1/60 and c is a low number too this approximation is good enough
-		mCurrentRPM *= (0.0f < (1.0f - mAngularDamping * inDeltaTime) ? (1.0f - mAngularDamping * inDeltaTime) : 0.0f);
+		mCurrentRPM *= (0.0f < (1.0f - mAngularDamping * deltaTime) ? (1.0f - mAngularDamping * deltaTime) : 0.0f);
 		ClampRPM();
 	}
 
 #if JPH_DEBUG_RENDERER
 	// Function that converts RPM to an angle in radians for debugging purposes
-	public float ConvertRPMToAngle(float inRPM)
+	public float ConvertRPMToAngle(float rpm)
 	{
-		return (-0.75f + 1.5f * inRPM / mMaxRPM) * JPH_PI;
+		return (-0.75f + 1.5f * rpm / mMaxRPM) * JPH_PI;
 	}
 
 	/// <summary>
 	/// Debug draw a RPM meter
 	/// </summary>
-	public void DrawRPM(DebugRenderer inRenderer, RVec3Arg inPosition, Vec3Arg inForward, Vec3Arg inUp, float inSize, float inShiftDownRPM, float inShiftUpRPM)
+	public void DrawRPM(DebugRenderer renderer, RVec3Arg position, Vec3Arg forward, Vec3Arg up, float size, float shiftDownRPM, float shiftUpRPM)
 	{
 		// Function to draw part of a pie
-		void draw_pie(float inMinRPM, float inMaxRPM, Color inColor)
+		void draw_pie(float minRPM, float maxRPM, Color color)
 		{
-			inRenderer.DrawPie(inPosition, inSize, inForward, inUp, ConvertRPMToAngle(inMinRPM), ConvertRPMToAngle(inMaxRPM), inColor, DebugRenderer.ECastShadow.Off);
+			renderer.DrawPie(position, size, forward, up, ConvertRPMToAngle(minRPM), ConvertRPMToAngle(maxRPM), color, DebugRenderer.ECastShadow.Off);
 		}
 
 		// Draw segment under min RPM
 		draw_pie(0, mMinRPM, Color.sGrey);
 
 		// Draw segment until inShiftDownRPM
-		if (mCurrentRPM < inShiftDownRPM)
+		if (mCurrentRPM < shiftDownRPM)
 		{
 			draw_pie(mMinRPM, mCurrentRPM, Color.sRed);
-			draw_pie(mCurrentRPM, inShiftDownRPM, Color.sDarkRed);
+			draw_pie(mCurrentRPM, shiftDownRPM, Color.sDarkRed);
 		}
 		else
 		{
-			draw_pie(mMinRPM, inShiftDownRPM, Color.sRed);
+			draw_pie(mMinRPM, shiftDownRPM, Color.sRed);
 		}
 
 		// Draw segment between inShiftDownRPM and inShiftUpRPM
-		if (mCurrentRPM > inShiftDownRPM && mCurrentRPM < inShiftUpRPM)
+		if (mCurrentRPM > shiftDownRPM && mCurrentRPM < shiftUpRPM)
 		{
-			draw_pie(inShiftDownRPM, mCurrentRPM, Color.sOrange);
-			draw_pie(mCurrentRPM, inShiftUpRPM, Color.sDarkOrange);
+			draw_pie(shiftDownRPM, mCurrentRPM, Color.sOrange);
+			draw_pie(mCurrentRPM, shiftUpRPM, Color.sDarkOrange);
 		}
 		else
 		{
-			draw_pie(inShiftDownRPM, inShiftUpRPM, mCurrentRPM <= inShiftDownRPM ? Color.sDarkOrange : Color.sOrange);
+			draw_pie(shiftDownRPM, shiftUpRPM, mCurrentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
 		}
 
 		// Draw segment above inShiftUpRPM
-		if (mCurrentRPM > inShiftUpRPM)
+		if (mCurrentRPM > shiftUpRPM)
 		{
-			draw_pie(inShiftUpRPM, mCurrentRPM, Color.sGreen);
+			draw_pie(shiftUpRPM, mCurrentRPM, Color.sGreen);
 			draw_pie(mCurrentRPM, mMaxRPM, Color.sDarkGreen);
 		}
 		else
 		{
-			draw_pie(inShiftUpRPM, mMaxRPM, Color.sDarkGreen);
+			draw_pie(shiftUpRPM, mMaxRPM, Color.sDarkGreen);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -233,9 +233,9 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder inStream) => inStream.Write(mCurrentRPM);
+	public void SaveState(StateRecorder stream) => stream.Write(mCurrentRPM);
 
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mCurrentRPM);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mCurrentRPM);
 
 	/// <summary>
 	/// Current rotation speed of engine in rounds per minute

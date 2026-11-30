@@ -15,27 +15,27 @@ public class Factory
 	/// <summary>
 	/// Create an object
 	/// </summary>
-	public object? CreateObject(string inName)
+	public object? CreateObject(string name)
 	{
-		Type? ci = Find(inName);
+		Type? ci = Find(name);
 		return ci != null ? PortRTTI.CreateObject(ci) : null;
 	}
 
 	/// <summary>
 	/// Find type info for a specific class by name
 	/// </summary>
-	public Type? Find(string inName)
+	public Type? Find(string name)
 	{
-		UnorderedMap<string, Type>.iterator c = mClassNameMap.find(inName);
+		UnorderedMap<string, Type>.iterator c = mClassNameMap.find(name);
 		return c != mClassNameMap.end() ? c.GetValue().Item2 : null;
 	}
 
 	/// <summary>
 	/// Find type info for a specific class by hash
 	/// </summary>
-	public Type? Find(uint32 inHash)
+	public Type? Find(uint32 hash)
 	{
-		UnorderedMap<uint32, Type>.iterator c = mClassHashMap.find(inHash);
+		UnorderedMap<uint32, Type>.iterator c = mClassHashMap.find(hash);
 		return c != mClassHashMap.end() ? c.GetValue().Item2 : null;
 	}
 
@@ -84,13 +84,13 @@ public class Factory
 	/// <summary>
 	/// Register a list of objects with the factory. Returns false on failure.
 	/// </summary>
-	public bool Register(ReadOnlySpan<Type> inRTTIs)
+	public bool Register(ReadOnlySpan<Type> rttIs)
 	{
-		mClassHashMap.reserve(mClassHashMap.size() + (uint32)inRTTIs.Length);
-		mClassNameMap.reserve(mClassNameMap.size() + (uint32)inRTTIs.Length);
+		mClassHashMap.reserve(mClassHashMap.size() + (uint32)rttIs.Length);
+		mClassNameMap.reserve(mClassNameMap.size() + (uint32)rttIs.Length);
 
-		for (int rtti = 0; rtti < inRTTIs.Length; ++rtti)
-			if (!Register(inRTTIs[rtti]))
+		for (int rtti = 0; rtti < rttIs.Length; ++rtti)
+			if (!Register(rttIs[rtti]))
 				return false;
 
 		return true;

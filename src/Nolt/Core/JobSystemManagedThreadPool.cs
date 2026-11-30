@@ -19,19 +19,19 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 
 	public JobSystemManagedThreadPool() { }
 
-	public JobSystemManagedThreadPool(uint inMaxJobs, uint inMaxBarriers, int inNumThreads = -1)
+	public JobSystemManagedThreadPool(uint maxJobs, uint maxBarriers, int numThreads = -1)
 	{
-		Init(inMaxJobs, inMaxBarriers, inNumThreads);
+		Init(maxJobs, maxBarriers, numThreads);
 	}
 
-	public void Init(uint inMaxJobs, uint inMaxBarriers, int inNumThreads = -1)
+	public void Init(uint maxJobs, uint maxBarriers, int numThreads = -1)
 	{
-		Initialize(inMaxJobs, inMaxBarriers, inNumThreads);
+		Initialize(maxJobs, maxBarriers, numThreads);
 		StartThreads();
 	}
 
-	public void SetThreadInitFunction(Action<int> inFunction) => mThreadInitFunction = inFunction;
-	public void SetThreadExitFunction(Action<int> inFunction) => mThreadExitFunction = inFunction;
+	public void SetThreadInitFunction(Action<int> function) => mThreadInitFunction = function;
+	public void SetThreadExitFunction(Action<int> function) => mThreadExitFunction = function;
 
 	private void StartThreads()
 	{
@@ -52,15 +52,15 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		}
 	}
 
-	protected override void OnJobsQueued(int inCount)
+	protected override void OnJobsQueued(int count)
 	{
 		if (mNumWorkers != 0)
-			mReadySignal.Release(inCount);
+			mReadySignal.Release(count);
 	}
 
-	private void Worker(int inIndex)
+	private void Worker(int index)
 	{
-		mThreadInitFunction?.Invoke(inIndex);
+		mThreadInitFunction?.Invoke(index);
 		try
 		{
 			for (;;)
@@ -74,7 +74,7 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		}
 		finally
 		{
-			mThreadExitFunction?.Invoke(inIndex);
+			mThreadExitFunction?.Invoke(index);
 		}
 	}
 
@@ -101,12 +101,12 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 		}
 	}
 
-	public void SetNumThreads(int inNumThreads)
+	public void SetNumThreads(int numThreads)
 	{
-		if (inNumThreads < -1)
-			throw new ArgumentOutOfRangeException(nameof(inNumThreads));
+		if (numThreads < -1)
+			throw new ArgumentOutOfRangeException(nameof(numThreads));
 		StopThreads();
-		ConfigureConcurrency(inNumThreads);
+		ConfigureConcurrency(numThreads);
 		StartThreads();
 	}
 
@@ -124,6 +124,6 @@ public class JobSystemManagedThreadPool : JobSystemManaged
 public sealed class JobSystemThreadPool : JobSystemManagedThreadPool
 {
 	public JobSystemThreadPool() { }
-	public JobSystemThreadPool(uint inMaxJobs, uint inMaxBarriers, int inNumThreads = -1)
-		: base(inMaxJobs, inMaxBarriers, inNumThreads) { }
+	public JobSystemThreadPool(uint maxJobs, uint maxBarriers, int numThreads = -1)
+		: base(maxJobs, maxBarriers, numThreads) { }
 }

@@ -9,7 +9,7 @@ public class FixedSizeFreeListTests
 {
 	private struct TestNode
 	{
-		public TestNode(int inA, long inB) { mA = inA; mB = inB; }
+		public TestNode(int a, long b) { mA = a; mB = b; }
 
 		public int mA;
 		public long mB;
@@ -17,7 +17,7 @@ public class FixedSizeFreeListTests
 
 	private class TestJob
 	{
-		public TestJob(int inOwner, int inValue) { mOwner = inOwner; mValue = inValue; }
+		public TestJob(int owner, int value) { mOwner = owner; mValue = value; }
 
 		public int mOwner;
 		public int mValue;
@@ -106,13 +106,13 @@ public class FixedSizeFreeListTests
 		Xunit.Assert.Null(list.Get(index2));
 	}
 
-	private static void Stress<T>(FixedSizeFreeList<T> inList, int inMaxObjects, System.Func<int, int, T> inCreate, System.Func<T, int> inGetOwner, System.Func<T, int> inGetValue)
+	private static void Stress<T>(FixedSizeFreeList<T> list, int maxObjects, System.Func<int, int, T> create, System.Func<T, int> getOwner, System.Func<T, int> getValue)
 	{
 		const int cNumThreads = 8;
 		const int cIterations = 20000;
 
 		// Ownership per slot: -1 is free. Two threads holding the same slot at once is a failure.
-		int[] owner = new int[inMaxObjects];
+		int[] owner = new int[maxObjects];
 		System.Array.Fill(owner, -1);
 		int failures = 0;
 
@@ -125,7 +125,7 @@ public class FixedSizeFreeListTests
 				List<uint> held = new();
 				for (int i = 0; i < cIterations; ++i)
 				{
-					uint index = inList.ConstructObject(inCreate(thread_id, i));
+					uint index = list.ConstructObject(create(thread_id, i));
 					if (index != FixedSizeFreeList<T>.cInvalidObjectIndex)
 					{
 						if (Interlocked.CompareExchange(ref owner[index], thread_id, -1) != -1)
@@ -137,21 +137,21 @@ public class FixedSizeFreeListTests
 					if (held.Count >= 4 || (index == FixedSizeFreeList<T>.cInvalidObjectIndex && held.Count > 0))
 					{
 						foreach (uint h in held)
-							if (inGetOwner(inList.Get(h)) != thread_id || Volatile.Read(ref owner[h]) != thread_id)
+							if (getOwner(list.Get(h)) != thread_id || Volatile.Read(ref owner[h]) != thread_id)
 								Interlocked.Increment(ref failures);
 						foreach (uint h in held)
 							Volatile.Write(ref owner[h], -1);
 						if ((i & 1) == 0)
 						{
 							foreach (uint h in held)
-								inList.DestructObject(h);
+								list.DestructObject(h);
 						}
 						else
 						{
 							FixedSizeFreeList<T>.Batch batch = new();
 							foreach (uint h in held)
-								inList.AddObjectToBatch(ref batch, h);
-							inList.DestructObjectBatch(ref batch);
+								list.AddObjectToBatch(ref batch, h);
+							list.DestructObjectBatch(ref batch);
 						}
 						held.Clear();
 					}
@@ -159,7 +159,7 @@ public class FixedSizeFreeListTests
 				foreach (uint h in held)
 				{
 					Volatile.Write(ref owner[h], -1);
-					inList.DestructObject(h);
+					list.DestructObject(h);
 				}
 			});
 		}
@@ -172,14 +172,14 @@ public class FixedSizeFreeListTests
 
 		// Everything was returned: all slots can be taken again exactly once
 		HashSet<uint> all = new();
-		for (int i = 0; i < inMaxObjects; ++i)
+		for (int i = 0; i < maxObjects; ++i)
 		{
-			uint index = inList.ConstructObject(inCreate(99, i));
+			uint index = list.ConstructObject(create(99, i));
 			Xunit.Assert.NotEqual(FixedSizeFreeList<T>.cInvalidObjectIndex, index);
 			Xunit.Assert.True(all.Add(index));
-			Xunit.Assert.Equal(i, inGetValue(inList.Get(index)));
+			Xunit.Assert.Equal(i, getValue(list.Get(index)));
 		}
-		Xunit.Assert.Equal(FixedSizeFreeList<T>.cInvalidObjectIndex, inList.ConstructObject(inCreate(99, -1)));
+		Xunit.Assert.Equal(FixedSizeFreeList<T>.cInvalidObjectIndex, list.ConstructObject(create(99, -1)));
 	}
 
 	[Fact]

@@ -17,60 +17,60 @@ public struct SoftBodyCreationSettings
 	{
 	}
 
-	public SoftBodyCreationSettings(SoftBodySharedSettings inSettings, RVec3Arg inPosition, QuatArg inRotation, ObjectLayer inObjectLayer)
+	public SoftBodyCreationSettings(SoftBodySharedSettings settings, RVec3Arg position, QuatArg rotation, ObjectLayer objectLayer)
 	{
-		mSettings = inSettings;
-		mPosition = inPosition;
-		mRotation = inRotation;
-		mObjectLayer = inObjectLayer;
+		mSettings = settings;
+		mPosition = position;
+		mRotation = rotation;
+		mObjectLayer = objectLayer;
 	}
 
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream. Doesn't store the shared settings nor the group filter.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mPosition);
-		inStream.Write(mRotation);
-		inStream.Write(mUserData);
-		inStream.Write(mObjectLayer);
-		mCollisionGroup.SaveBinaryState(inStream);
-		inStream.Write(mNumIterations);
-		inStream.Write(mLinearDamping);
-		inStream.Write(mMaxLinearVelocity);
-		inStream.Write(mRestitution);
-		inStream.Write(mFriction);
-		inStream.Write(mPressure);
-		inStream.Write(mGravityFactor);
-		inStream.Write(mVertexRadius);
-		inStream.Write(mUpdatePosition);
-		inStream.Write(mMakeRotationIdentity);
-		inStream.Write(mAllowSleeping);
-		inStream.Write(mFacesDoubleSided);
+		stream.Write(mPosition);
+		stream.Write(mRotation);
+		stream.Write(mUserData);
+		stream.Write(mObjectLayer);
+		mCollisionGroup.SaveBinaryState(stream);
+		stream.Write(mNumIterations);
+		stream.Write(mLinearDamping);
+		stream.Write(mMaxLinearVelocity);
+		stream.Write(mRestitution);
+		stream.Write(mFriction);
+		stream.Write(mPressure);
+		stream.Write(mGravityFactor);
+		stream.Write(mVertexRadius);
+		stream.Write(mUpdatePosition);
+		stream.Write(mMakeRotationIdentity);
+		stream.Write(mAllowSleeping);
+		stream.Write(mFacesDoubleSided);
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream. Doesn't restore the shared settings nor the group filter.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mPosition);
-		inStream.Read(ref mRotation);
-		inStream.Read(ref mUserData);
-		inStream.Read(ref mObjectLayer);
-		mCollisionGroup.RestoreBinaryState(inStream);
-		inStream.Read(ref mNumIterations);
-		inStream.Read(ref mLinearDamping);
-		inStream.Read(ref mMaxLinearVelocity);
-		inStream.Read(ref mRestitution);
-		inStream.Read(ref mFriction);
-		inStream.Read(ref mPressure);
-		inStream.Read(ref mGravityFactor);
-		inStream.Read(ref mVertexRadius);
-		inStream.Read(ref mUpdatePosition);
-		inStream.Read(ref mMakeRotationIdentity);
-		inStream.Read(ref mAllowSleeping);
-		inStream.Read(ref mFacesDoubleSided);
+		stream.Read(ref mPosition);
+		stream.Read(ref mRotation);
+		stream.Read(ref mUserData);
+		stream.Read(ref mObjectLayer);
+		mCollisionGroup.RestoreBinaryState(stream);
+		stream.Read(ref mNumIterations);
+		stream.Read(ref mLinearDamping);
+		stream.Read(ref mMaxLinearVelocity);
+		stream.Read(ref mRestitution);
+		stream.Read(ref mFriction);
+		stream.Read(ref mPressure);
+		stream.Read(ref mGravityFactor);
+		stream.Read(ref mVertexRadius);
+		stream.Read(ref mUpdatePosition);
+		stream.Read(ref mMakeRotationIdentity);
+		stream.Read(ref mAllowSleeping);
+		stream.Read(ref mFacesDoubleSided);
 	}
 
 	// using GroupFilterToIDMap = StreamUtils::ObjectToIDMap<GroupFilter>;
@@ -85,19 +85,19 @@ public struct SoftBodyCreationSettings
 	/// Pass nullptr to ioSharedSettingsMap and ioMaterial map to skip saving shared settings and materials
 	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
 	/// </summary>
-	public readonly void SaveWithChildren(StreamOut inStream, Dictionary<SoftBodySharedSettings, uint32>? ioSharedSettingsMap, Dictionary<PhysicsMaterial, uint32>? ioMaterialMap, Dictionary<GroupFilter, uint32>? ioGroupFilterMap)
+	public readonly void SaveWithChildren(StreamOut stream, Dictionary<SoftBodySharedSettings, uint32>? sharedSettingsMap, Dictionary<PhysicsMaterial, uint32>? materialMap, Dictionary<GroupFilter, uint32>? groupFilterMap)
 	{
 		// Save creation settings
-		SaveBinaryState(inStream);
+		SaveBinaryState(stream);
 
 		// Save shared settings
-		if (ioSharedSettingsMap != null && ioMaterialMap != null)
-			mSettings.SaveWithMaterials(inStream, ioSharedSettingsMap, ioMaterialMap);
+		if (sharedSettingsMap != null && materialMap != null)
+			mSettings.SaveWithMaterials(stream, sharedSettingsMap, materialMap);
 		else
-			inStream.Write(~(uint32)0);
+			stream.Write(~(uint32)0);
 
 		// Save group filter
-		StreamUtils.SaveObjectReference(inStream, mCollisionGroup.GetGroupFilter(), ioGroupFilterMap);
+		StreamUtils.SaveObjectReference(stream, mCollisionGroup.GetGroupFilter(), groupFilterMap);
 	}
 
 	// using SBCSResult = Result<SoftBodyCreationSettings>;
@@ -105,21 +105,21 @@ public struct SoftBodyCreationSettings
 	/// <summary>
 	/// Restore a shape, all its children and materials. Pass in an empty map in ioSharedSettingsMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<SoftBodyCreationSettings> sRestoreWithChildren(StreamIn inStream, ref List<SoftBodySharedSettings> ioSharedSettingsMap, ref List<PhysicsMaterial> ioMaterialMap, ref List<GroupFilter> ioGroupFilterMap)
+	public static Result<SoftBodyCreationSettings> sRestoreWithChildren(StreamIn stream, ref List<SoftBodySharedSettings> sharedSettingsMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
 		Result<SoftBodyCreationSettings> result = new();
 
 		// Read creation settings
 		SoftBodyCreationSettings settings = new();
-		settings.RestoreBinaryState(inStream);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		settings.RestoreBinaryState(stream);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Error reading body creation settings");
 			return result;
 		}
 
 		// Read shared settings
-		Result<SoftBodySharedSettings> settings_result = SoftBodySharedSettings.sRestoreWithMaterials(inStream, ioSharedSettingsMap, ioMaterialMap);
+		Result<SoftBodySharedSettings> settings_result = SoftBodySharedSettings.sRestoreWithMaterials(stream, sharedSettingsMap, materialMap);
 		if (settings_result.HasError())
 		{
 			result.SetError(settings_result.GetError());
@@ -128,7 +128,7 @@ public struct SoftBodyCreationSettings
 		settings.mSettings = settings_result.Get();
 
 		// Read group filter
-		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(inStream, ref ioGroupFilterMap);
+		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);
 		if (gfresult.HasError())
 		{
 			result.SetError(gfresult.GetError());

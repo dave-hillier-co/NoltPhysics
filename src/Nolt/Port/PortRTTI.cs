@@ -17,15 +17,15 @@ public sealed class SerializeAttribute : Attribute
 	public int Order { get; }
 	public string? Alias { get; }
 
-	public SerializeAttribute(int inOrder)
+	public SerializeAttribute(int order)
 	{
-		Order = inOrder;
+		Order = order;
 	}
 
-	public SerializeAttribute(int inOrder, string inAlias)
+	public SerializeAttribute(int order, string alias)
 	{
-		Order = inOrder;
-		Alias = inAlias;
+		Order = order;
+		Alias = alias;
 	}
 }
 
@@ -68,17 +68,17 @@ public sealed class PortSerializableField
 	/// The position of Field among the fields its type declares (metadata order), which orders flattened struct members
 	public int DeclarationIndex { get; internal set; }
 
-	public PortSerializableField(FieldInfo inField, int inOrder, string inName)
+	public PortSerializableField(FieldInfo field, int order, string name)
 	{
-		Field = inField;
-		Order = inOrder;
-		Name = inName;
+		Field = field;
+		Order = order;
+		Name = name;
 	}
 
 	/// An attribute that is a member of the value of inOuterField
-	public PortSerializableField(FieldInfo inOuterField, FieldInfo inMember, int inOrder, string inName) : this(inOuterField, inOrder, inName)
+	public PortSerializableField(FieldInfo outerField, FieldInfo member, int order, string name) : this(outerField, order, name)
 	{
-		Member = inMember;
+		Member = member;
 	}
 
 	/// In case this attribute contains an RTTI type, return it (a list or array of some type returns the type of the element).
@@ -108,15 +108,15 @@ public sealed class PortSerializableField
 
 	/// For a struct-kind owner, inObject is a box: copy it back to the owner afterwards.
 	/// For a member of a member the inner field is set on the outer value, which is written back to the outer field when it is a struct.
-	public void SetValue(object inObject, object? inValue)
+	public void SetValue(object inObject, object? value)
 	{
 		if (Member == null)
 		{
-			Field.SetValue(inObject, inValue);
+			Field.SetValue(inObject, value);
 			return;
 		}
 		object? outer = Field.GetValue(inObject);
-		Member.SetValue(outer, inValue);
+		Member.SetValue(outer, value);
 		if (Field.FieldType.IsValueType)
 			Field.SetValue(inObject, outer);
 	}
@@ -169,51 +169,51 @@ public static partial class PortRTTI
 	/// <summary>
 	/// True if the type was declared with Declare or DeclareInlineArray
 	/// </summary>
-	public static bool IsDeclared(Type inType) => sDeclared.ContainsKey(inType);
+	public static bool IsDeclared(Type type) => sDeclared.ContainsKey(type);
 
-	internal static PortDeclaredType? FindDeclared(Type inType) => sDeclared.TryGetValue(inType, out PortDeclaredType? declared) ? declared : null;
+	internal static PortDeclaredType? FindDeclared(Type type) => sDeclared.TryGetValue(type, out PortDeclaredType? declared) ? declared : null;
 
 	/// <summary>
 	/// RTTI::CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
 	/// </summary>
-	public static object? CreateObject(Type inRTTI) => FindDeclared(inRTTI)?.CreateObject();
+	public static object? CreateObject(Type rtti) => FindDeclared(rtti)?.CreateObject();
 
 	/// RTTI::GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
-	public static uint32 GetHash(string inName)
+	public static uint32 GetHash(string name)
 	{
 		// Perform diffusion step to get from 64 to 32 bits (see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
-		uint64 hash = HashString(inName);
+		uint64 hash = HashString(name);
 		return (uint32)(hash ^ (hash >> 32));
 	}
 
 	/// RTTI::GetHash: the C# type name equals the Jolt class name
 	/// The class name as the source's RTTI gives it: a nested type is Outer::Inner
-	public static string GetName(Type inType) => inType.IsNested && !inType.IsGenericParameter ? GetName(inType.DeclaringType!) + "::" + inType.Name : inType.Name;
+	public static string GetName(Type type) => type.IsNested && !type.IsGenericParameter ? GetName(type.DeclaringType!) + "::" + type.Name : type.Name;
 
-	public static uint32 GetHash(Type inType) => GetHash(GetName(inType));
+	public static uint32 GetHash(Type type) => GetHash(GetName(type));
 
 	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
 	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.
-	public static int GetBaseClassCount(Type inType)
+	public static int GetBaseClassCount(Type type)
 	{
-		Type? base_type = inType.BaseType;
+		Type? base_type = type.BaseType;
 		return base_type == null || base_type.Assembly == typeof(object).Assembly ? 0 : 1;
 	}
 
 	/// RTTI::GetAttributeCount and GetAttribute: the fields marked [Serialize] in write order.
 	/// Fields of base classes come first (outermost base first), each class sorted by its Order.
 	/// A class in the chain that was not declared contributes no fields.
-	public static PortSerializableField[] GetAttributes(Type inType)
+	public static PortSerializableField[] GetAttributes(Type type)
 	{
-		if (!IsDeclared(inType))
+		if (!IsDeclared(type))
 			return Array.Empty<PortSerializableField>();
-		return sAttributes.GetOrAdd(inType, Collect);
+		return sAttributes.GetOrAdd(type, Collect);
 	}
 
-	private static PortSerializableField[] Collect(Type inType)
+	private static PortSerializableField[] Collect(Type type)
 	{
 		var chain = new List<Type>();
-		for (Type? t = inType; t != null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType)
+		for (Type? t = type; t != null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType)
 			chain.Add(t);
 		chain.Reverse();
 
@@ -261,11 +261,11 @@ internal sealed class PortDeclaredType
 	/// When the type is an inline array: its element type, length and storage in a box
 	public readonly OSInlineArrayAccess? mInlineArray;
 
-	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)] Type inType, OSElementAccess inAccess, OSInlineArrayAccess? inInlineArray)
+	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)] Type type, OSElementAccess access, OSInlineArrayAccess? inlineArray)
 	{
-		mType = inType;
-		mAccess = inAccess;
-		mInlineArray = inInlineArray;
+		mType = type;
+		mAccess = access;
+		mInlineArray = inlineArray;
 	}
 
 	/// RTTI::CreateObject

@@ -20,15 +20,15 @@ public struct TransformedShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TransformedShape(RVec3Arg inPositionCOM, QuatArg inRotation, Shape inShape, in BodyID inBodyID) : this(inPositionCOM, inRotation, inShape, inBodyID, new SubShapeIDCreator()) { }
+	public TransformedShape(RVec3Arg positionCOM, QuatArg rotation, Shape shape, in BodyID bodyID) : this(positionCOM, rotation, shape, bodyID, new SubShapeIDCreator()) { }
 
-	public TransformedShape(RVec3Arg inPositionCOM, QuatArg inRotation, Shape inShape, in BodyID inBodyID, in SubShapeIDCreator inSubShapeIDCreator)
+	public TransformedShape(RVec3Arg positionCOM, QuatArg rotation, Shape shape, in BodyID bodyID, in SubShapeIDCreator subShapeIDCreator)
 	{
-		mShapePositionCOM = inPositionCOM;
-		mShapeRotation = inRotation;
-		mShape = inShape;
-		mBodyID = inBodyID;
-		mSubShapeIDCreator = inSubShapeIDCreator;
+		mShapePositionCOM = positionCOM;
+		mShapeRotation = rotation;
+		mShape = shape;
+		mBodyID = bodyID;
+		mSubShapeIDCreator = subShapeIDCreator;
 	}
 
 	/// <summary>
@@ -36,7 +36,7 @@ public struct TransformedShape
 	/// Convex objects will be treated as solid (meaning if the ray starts inside, you'll get a hit fraction of 0) and back face hits are returned.
 	/// If you want the surface normal of the hit use GetWorldSpaceSurfaceNormal(ioHit.mSubShapeID2, inRay.GetPointOnRay(ioHit.mFraction)) on this object.
 	/// </summary>
-	public readonly bool CastRay(in RRayCast inRay, ref RayCastResult ioHit)
+	public readonly bool CastRay(in RRayCast inRay, ref RayCastResult hit)
 	{
 		if (mShape != null)
 		{
@@ -50,10 +50,10 @@ public struct TransformedShape
 
 			// Cast the ray on the shape
 			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			if (mShape.CastRay(ray, sub_shape_id, ref ioHit))
+			if (mShape.CastRay(ray, sub_shape_id, ref hit))
 			{
 				// Set body ID on the hit result
-				ioHit.mBodyID = mBodyID;
+				hit.mBodyID = mBodyID;
 
 				return true;
 			}
@@ -66,15 +66,15 @@ public struct TransformedShape
 	/// Cast a ray, allows collecting multiple hits. Note that this version is more flexible but also slightly slower than the CastRay function that returns only a single hit.
 	/// If you want the surface normal of the hit use GetWorldSpaceSurfaceNormal(collected sub shape ID, inRay.GetPointOnRay(collected fraction)) on this object.
 	/// </summary>
-	public readonly void CastRay(in RRayCast inRay, in RayCastSettings inRayCastSettings, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public readonly void CastRay(in RRayCast inRay, in RayCastSettings rayCastSettings, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		if (mShape != null)
 		{
 			// Set the context on the collector and filter
-				ioCollector.SetContext(this);
-			inShapeFilter.mBodyID2 = mBodyID;
+				collector.SetContext(this);
+			shapeFilter.mBodyID2 = mBodyID;
 
 			// Transform the ray to local space, note that this drops precision which is possible because we're in local space now
 			RayCast ray = (RayCast)inRay.Transformed(GetInverseCenterOfMassTransform());
@@ -86,7 +86,7 @@ public struct TransformedShape
 
 			// Cast the ray on the shape
 			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			mShape.CastRay(ray, inRayCastSettings, sub_shape_id, ioCollector, inShapeFilter);
+			mShape.CastRay(ray, rayCastSettings, sub_shape_id, collector, shapeFilter);
 		}
 	}
 
@@ -95,22 +95,22 @@ public struct TransformedShape
 	/// For a mesh shape, this test will only provide sensible information if the mesh is a closed manifold.
 	/// For each shape that collides, ioCollector will receive a hit
 	/// </summary>
-	public readonly void CollidePoint(RVec3Arg inPoint, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public readonly void CollidePoint(RVec3Arg inPoint, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		if (mShape != null)
 		{
 			// Set the context on the collector and filter
-				ioCollector.SetContext(this);
-			inShapeFilter.mBodyID2 = mBodyID;
+				collector.SetContext(this);
+			shapeFilter.mBodyID2 = mBodyID;
 
 			// Transform and scale the point to local space
 			Vec3 point = (Vec3)(GetInverseCenterOfMassTransform() * inPoint) / GetShapeScale();
 
 			// Do point collide on the shape
 			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			mShape.CollidePoint(point, sub_shape_id, ioCollector, inShapeFilter);
+			mShape.CollidePoint(point, sub_shape_id, collector, shapeFilter);
 		}
 	}
 
@@ -124,21 +124,21 @@ public struct TransformedShape
 	/// @param ioCollector Collector that receives the hits
 	/// @param inShapeFilter Filter that allows you to reject collisions
 	/// </summary>
-	public readonly void CollideShape(Shape inShape, Vec3Arg inShapeScale, RMat44Arg inCenterOfMassTransform, in CollideShapeSettings inCollideShapeSettings, RVec3Arg inBaseOffset, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public readonly void CollideShape(Shape shape, Vec3Arg shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		if (mShape != null)
 		{
 			// Set the context on the collector and filter
-				ioCollector.SetContext(this);
-			inShapeFilter.mBodyID2 = mBodyID;
+				collector.SetContext(this);
+			shapeFilter.mBodyID2 = mBodyID;
 
 			SubShapeIDCreator sub_shape_id1 = new();
 			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
-			Mat44 transform1 = inCenterOfMassTransform.PostTranslated(-inBaseOffset).ToMat44();
-			Mat44 transform2 = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
-			CollisionDispatch.sCollideShapeVsShape(inShape, mShape, inShapeScale, GetShapeScale(), transform1, transform2, sub_shape_id1, sub_shape_id2, inCollideShapeSettings, ioCollector, inShapeFilter);
+			Mat44 transform1 = centerOfMassTransform.PostTranslated(-baseOffset).ToMat44();
+			Mat44 transform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
+			CollisionDispatch.sCollideShapeVsShape(shape, mShape, shapeScale, GetShapeScale(), transform1, transform2, sub_shape_id1, sub_shape_id2, collideShapeSettings, collector, shapeFilter);
 		}
 	}
 
@@ -150,41 +150,41 @@ public struct TransformedShape
 	/// @param ioCollector Collector that receives the hits
 	/// @param inShapeFilter Filter that allows you to reject collisions
 	/// </summary>
-	public readonly void CastShape(in RShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, RVec3Arg inBaseOffset, CastShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public readonly void CastShape(in RShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		if (mShape != null)
 		{
 			// Set the context on the collector and filter
-				ioCollector.SetContext(this);
-			inShapeFilter.mBodyID2 = mBodyID;
+				collector.SetContext(this);
+			shapeFilter.mBodyID2 = mBodyID;
 
 			// Get the shape cast relative to the base offset and convert it to floats
-			ShapeCast shape_cast = (ShapeCast)inShapeCast.PostTranslated(-inBaseOffset);
+			ShapeCast shape_cast = (ShapeCast)shapeCast.PostTranslated(-baseOffset);
 
 			// Get center of mass of object we're casting against relative to the base offset and convert it to floats
-			Mat44 center_of_mass_transform2 = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
+			Mat44 center_of_mass_transform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 
 			SubShapeIDCreator sub_shape_id1 = new();
 			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
-			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, inShapeCastSettings, mShape, GetShapeScale(), inShapeFilter, center_of_mass_transform2, sub_shape_id1, sub_shape_id2, ioCollector);
+			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, shapeCastSettings, mShape, GetShapeScale(), shapeFilter, center_of_mass_transform2, sub_shape_id1, sub_shape_id2, collector);
 		}
 	}
 
 	private class CollectTransformedShapes_MyCollector : TransformedShapeCollector
 	{
-		public CollectTransformedShapes_MyCollector(TransformedShapeCollector ioCollector, RVec3 inShapePositionCOM) :
-			base(ioCollector)
+		public CollectTransformedShapes_MyCollector(TransformedShapeCollector collector, RVec3 shapePositionCOM) :
+			base(collector)
 		{
-			mCollector = ioCollector;
-			mShapePositionCOM = inShapePositionCOM;
+			mCollector = collector;
+			mShapePositionCOM = shapePositionCOM;
 		}
 
-		public override void AddHit(in TransformedShape inResult)
+		public override void AddHit(in TransformedShape result)
 		{
 			// Apply the center of mass offset
-			TransformedShape ts = inResult;
+			TransformedShape ts = result;
 			ts.mShapePositionCOM += mShapePositionCOM;
 
 			// Pass hit on to child collector
@@ -202,9 +202,9 @@ public struct TransformedShape
 	/// Collect the leaf transformed shapes of all leaf shapes of this shape
 	/// inBox is the world space axis aligned box which leaf shapes should collide with
 	/// </summary>
-	public readonly void CollectTransformedShapes(in AABox inBox, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public readonly void CollectTransformedShapes(in AABox inBox, TransformedShapeCollector ioCollector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		if (mShape != null)
 		{
@@ -218,7 +218,7 @@ public struct TransformedShape
 			AABox box = inBox;
 			box.Translate(-mShapePositionCOM);
 
-			mShape.CollectTransformedShapes(box, Vec3.sZero(), mShapeRotation, GetShapeScale(), mSubShapeIDCreator, collector, inShapeFilter);
+			mShape.CollectTransformedShapes(box, Vec3.sZero(), mShapeRotation, GetShapeScale(), mSubShapeIDCreator, collector, shapeFilter);
 		}
 	}
 
@@ -234,15 +234,15 @@ public struct TransformedShape
 	/// @param inBox The world space bounding in which you want to get the triangles.
 	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inBox.GetCenter() since floats are most accurate near the origin
 	/// </summary>
-	public readonly void GetTrianglesStart(ref Shape.GetTrianglesContext ioContext, in AABox inBox, RVec3Arg inBaseOffset)
+	public readonly void GetTrianglesStart(ref Shape.GetTrianglesContext context, in AABox inBox, RVec3Arg baseOffset)
 	{
 		if (mShape != null)
 		{
 			// Take box to local space for the shape
 			AABox box = inBox;
-			box.Translate(-inBaseOffset);
+			box.Translate(-baseOffset);
 
-			mShape.GetTrianglesStart(ref ioContext, box, (Vec3)(mShapePositionCOM - inBaseOffset), mShapeRotation, GetShapeScale());
+			mShape.GetTrianglesStart(ref context, box, (Vec3)(mShapePositionCOM - baseOffset), mShapeRotation, GetShapeScale());
 		}
 	}
 
@@ -254,10 +254,10 @@ public struct TransformedShape
 	/// Note that the function can return a value &lt; inMaxTrianglesRequested and still have more triangles to process (triangles can be returned in blocks)
 	/// Note that the function may return triangles outside of the requested box, only coarse culling is performed on the returned triangles
 	/// </summary>
-	public readonly int GetTrianglesNext(ref Shape.GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, PhysicsMaterial[] outMaterials = null)
+	public readonly int GetTrianglesNext(ref Shape.GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, PhysicsMaterial[] materials = null)
 	{
 		if (mShape != null)
-			return mShape.GetTrianglesNext(ref ioContext, inMaxTrianglesRequested, outTriangleVertices, outMaterials);
+			return mShape.GetTrianglesNext(ref context, maxTrianglesRequested, triangleVertices, materials);
 		else
 			return 0;
 	}
@@ -266,7 +266,7 @@ public struct TransformedShape
 	/// Get/set the scale of the shape as a Vec3
 	/// </summary>
 	public readonly Vec3 GetShapeScale() => Vec3.sLoadFloat3Unsafe(mShapeScale);
-	public void SetShapeScale(Vec3Arg inScale) => inScale.StoreFloat3(out mShapeScale);
+	public void SetShapeScale(Vec3Arg scale) => scale.StoreFloat3(out mShapeScale);
 
 	/// <summary>
 	/// Calculates the transform for this shape's center of mass (excluding scale)
@@ -281,20 +281,20 @@ public struct TransformedShape
 	/// <summary>
 	/// Sets the world transform (including scale) of this transformed shape (not from the center of mass but in the space the shape was created)
 	/// </summary>
-	public void SetWorldTransform(RVec3Arg inPosition, QuatArg inRotation, Vec3Arg inScale)
+	public void SetWorldTransform(RVec3Arg position, QuatArg rotation, Vec3Arg scale)
 	{
-		mShapePositionCOM = inPosition + inRotation * (inScale * mShape.GetCenterOfMass());
-		mShapeRotation = inRotation;
-		SetShapeScale(inScale);
+		mShapePositionCOM = position + rotation * (scale * mShape.GetCenterOfMass());
+		mShapeRotation = rotation;
+		SetShapeScale(scale);
 	}
 
 	/// <summary>
 	/// Sets the world transform (including scale) of this transformed shape (not from the center of mass but in the space the shape was created)
 	/// </summary>
-	public void SetWorldTransform(RMat44Arg inTransform)
+	public void SetWorldTransform(RMat44Arg transform)
 	{
 		Vec3 scale;
-		RMat44 rot_trans = inTransform.Decompose(out scale);
+		RMat44 rot_trans = transform.Decompose(out scale);
 		SetWorldTransform(rot_trans.GetTranslation(), rot_trans.GetQuaternion(), scale);
 	}
 
@@ -316,16 +316,16 @@ public struct TransformedShape
 	/// <summary>
 	/// Make inSubShapeID relative to mShape. When mSubShapeIDCreator is not empty, this is needed in order to get the correct path to the sub shape.
 	/// </summary>
-	public readonly SubShapeID MakeSubShapeIDRelativeToShape(in SubShapeID inSubShapeID)
+	public readonly SubShapeID MakeSubShapeIDRelativeToShape(in SubShapeID subShapeID)
 	{
 		// Take off the sub shape ID part that comes from mSubShapeIDCreator and validate that it is the same
 		SubShapeID sub_shape_id = new();
 		uint num_bits_written = mSubShapeIDCreator.GetNumBitsWritten();
 #if JPH_ENABLE_ASSERTS
-		uint32 root_id = inSubShapeID.PopID(num_bits_written, out sub_shape_id);
+		uint32 root_id = subShapeID.PopID(num_bits_written, out sub_shape_id);
 		JPH.Assert(root_id == (mSubShapeIDCreator.GetID().GetValue() & (uint)((1 << (int)num_bits_written) - 1)));
 #else
-		inSubShapeID.PopID(num_bits_written, out sub_shape_id);
+		subShapeID.PopID(num_bits_written, out sub_shape_id);
 #endif
 		return sub_shape_id;
 	}
@@ -334,11 +334,11 @@ public struct TransformedShape
 	/// Get surface normal of a particular sub shape and its world space surface position on this body.
 	/// Note: When you have a CollideShapeResult or ShapeCastResult you should use -mPenetrationAxis.Normalized() as contact normal as GetWorldSpaceSurfaceNormal will only return face normals (and not vertex or edge normals).
 	/// </summary>
-	public readonly Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID inSubShapeID, RVec3Arg inPosition)
+	public readonly Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID subShapeID, RVec3Arg position)
 	{
 		RMat44 inv_com = GetInverseCenterOfMassTransform();
 		Vec3 scale = GetShapeScale(); // See comment at ScaledShape::GetSurfaceNormal for the math behind the scaling of the normal
-		return inv_com.Multiply3x3Transposed(mShape.GetSurfaceNormal(MakeSubShapeIDRelativeToShape(inSubShapeID), (Vec3)(inv_com * inPosition) / scale) / scale).Normalized();
+		return inv_com.Multiply3x3Transposed(mShape.GetSurfaceNormal(MakeSubShapeIDRelativeToShape(subShapeID), (Vec3)(inv_com * position) / scale) / scale).Normalized();
 	}
 
 	/// <summary>
@@ -349,21 +349,21 @@ public struct TransformedShape
 	/// @param inBaseOffset The vertices will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM since floats are most accurate near the origin
 	/// @param outVertices Resulting face. Note the returned face can have a single point if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.
 	/// </summary>
-	public readonly void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, RVec3Arg inBaseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public readonly void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, RVec3Arg baseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		Mat44 com = GetCenterOfMassTransform().PostTranslated(-inBaseOffset).ToMat44();
-		mShape.GetSupportingFace(MakeSubShapeIDRelativeToShape(inSubShapeID), com.Multiply3x3Transposed(inDirection), GetShapeScale(), com, ref outVertices);
+		Mat44 com = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
+		mShape.GetSupportingFace(MakeSubShapeIDRelativeToShape(subShapeID), com.Multiply3x3Transposed(direction), GetShapeScale(), com, ref vertices);
 	}
 
 	/// <summary>
 	/// Get material of a particular sub shape
 	/// </summary>
-	public readonly PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID) => mShape.GetMaterial(MakeSubShapeIDRelativeToShape(inSubShapeID));
+	public readonly PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => mShape.GetMaterial(MakeSubShapeIDRelativeToShape(subShapeID));
 
 	/// <summary>
 	/// Get the user data of a particular sub shape
 	/// </summary>
-	public readonly uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(inSubShapeID));
+	public readonly uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mShape.GetSubShapeUserData(MakeSubShapeIDRelativeToShape(subShapeID));
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
@@ -371,9 +371,9 @@ public struct TransformedShape
 	/// @param outRemainder The remainder of the sub shape ID after removing the sub shape
 	/// @return Direct child sub shape and its transform, note that the body ID and sub shape ID will be invalid
 	/// </summary>
-	public readonly TransformedShape GetSubShapeTransformedShape(in SubShapeID inSubShapeID, out SubShapeID outRemainder)
+	public readonly TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, out SubShapeID remainder)
 	{
-		TransformedShape ts = mShape.GetSubShapeTransformedShape(inSubShapeID, Vec3.sZero(), mShapeRotation, GetShapeScale(), out outRemainder);
+		TransformedShape ts = mShape.GetSubShapeTransformedShape(subShapeID, Vec3.sZero(), mShapeRotation, GetShapeScale(), out remainder);
 		ts.mShapePositionCOM += mShapePositionCOM;
 		return ts;
 	}
@@ -381,7 +381,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Helper function to return the body id from a transformed shape. If the transformed shape is null an invalid body ID will be returned.
 	/// </summary>
-	public static BodyID sGetBodyID(in TransformedShape inTS) => inTS.mShape != null ? inTS.mBodyID : new BodyID();
+	public static BodyID sGetBodyID(in TransformedShape ts) => ts.mShape != null ? ts.mBodyID : new BodyID();
 
 	/// <summary>
 	/// Center of mass world position of the shape

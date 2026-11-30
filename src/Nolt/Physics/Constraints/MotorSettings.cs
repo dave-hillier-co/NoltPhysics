@@ -27,8 +27,8 @@ public enum EMotorState
 public static partial class JPH
 {
 	// Ability to check if position/velocity is enabled for a motor state
-	public static bool IsVelocityMotor(EMotorState inMotorState) => ((int)inMotorState & (int)EMotorState.Velocity) != 0;
-	public static bool IsPositionMotor(EMotorState inMotorState) => ((int)inMotorState & (int)EMotorState.Position) != 0;
+	public static bool IsVelocityMotor(EMotorState motorState) => ((int)motorState & (int)EMotorState.Velocity) != 0;
+	public static bool IsPositionMotor(EMotorState motorState) => ((int)motorState & (int)EMotorState.Position) != 0;
 }
 
 // static_assert(!IsVelocityMotor(EMotorState::Off));
@@ -54,74 +54,74 @@ public struct MotorSettings
 	// MotorSettings(const MotorSettings &) = default;
 	// MotorSettings &operator = (const MotorSettings &) = default;
 
-	public MotorSettings(ESpringMode inMode, float inFrequency, float inDamping)
+	public MotorSettings(ESpringMode mode, float frequency, float damping)
 	{
-		mSpringSettings = new SpringSettings(inMode, inFrequency, inDamping);
+		mSpringSettings = new SpringSettings(mode, frequency, damping);
 		JPH.Assert(IsValid());
 	}
 
-	public MotorSettings(float inFrequency, float inDamping)
+	public MotorSettings(float frequency, float damping)
 	{
-		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, inFrequency, inDamping);
+		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, frequency, damping);
 		JPH.Assert(IsValid());
 	}
 
-	public MotorSettings(ESpringMode inMode, float inFrequency, float inDamping, float inForceLimit, float inTorqueLimit)
+	public MotorSettings(ESpringMode mode, float frequency, float damping, float forceLimit, float torqueLimit)
 	{
-		mSpringSettings = new SpringSettings(inMode, inFrequency, inDamping);
-		mMinForceLimit = -inForceLimit;
-		mMaxForceLimit = inForceLimit;
-		mMinTorqueLimit = -inTorqueLimit;
-		mMaxTorqueLimit = inTorqueLimit;
+		mSpringSettings = new SpringSettings(mode, frequency, damping);
+		mMinForceLimit = -forceLimit;
+		mMaxForceLimit = forceLimit;
+		mMinTorqueLimit = -torqueLimit;
+		mMaxTorqueLimit = torqueLimit;
 		JPH.Assert(IsValid());
 	}
 
-	public MotorSettings(float inFrequency, float inDamping, float inForceLimit, float inTorqueLimit)
+	public MotorSettings(float frequency, float damping, float forceLimit, float torqueLimit)
 	{
-		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, inFrequency, inDamping);
-		mMinForceLimit = -inForceLimit;
-		mMaxForceLimit = inForceLimit;
-		mMinTorqueLimit = -inTorqueLimit;
-		mMaxTorqueLimit = inTorqueLimit;
+		mSpringSettings = new SpringSettings(ESpringMode.FrequencyAndDamping, frequency, damping);
+		mMinForceLimit = -forceLimit;
+		mMaxForceLimit = forceLimit;
+		mMinTorqueLimit = -torqueLimit;
+		mMaxTorqueLimit = torqueLimit;
 		JPH.Assert(IsValid());
 	}
 
 	/// <summary>
 	/// Set asymmetric force limits
 	/// </summary>
-	public void SetForceLimits(float inMin, float inMax)
+	public void SetForceLimits(float min, float max)
 	{
-		JPH.Assert(inMin <= inMax);
-		mMinForceLimit = inMin;
-		mMaxForceLimit = inMax;
+		JPH.Assert(min <= max);
+		mMinForceLimit = min;
+		mMaxForceLimit = max;
 	}
 
 	/// <summary>
 	/// Set asymmetric torque limits
 	/// </summary>
-	public void SetTorqueLimits(float inMin, float inMax)
+	public void SetTorqueLimits(float min, float max)
 	{
-		JPH.Assert(inMin <= inMax);
-		mMinTorqueLimit = inMin;
-		mMaxTorqueLimit = inMax;
+		JPH.Assert(min <= max);
+		mMinTorqueLimit = min;
+		mMaxTorqueLimit = max;
 	}
 
 	/// <summary>
 	/// Set symmetric force limits
 	/// </summary>
-	public void SetForceLimit(float inLimit)
+	public void SetForceLimit(float limit)
 	{
-		mMinForceLimit = -inLimit;
-		mMaxForceLimit = inLimit;
+		mMinForceLimit = -limit;
+		mMaxForceLimit = limit;
 	}
 
 	/// <summary>
 	/// Set symmetric torque limits
 	/// </summary>
-	public void SetTorqueLimit(float inLimit)
+	public void SetTorqueLimit(float limit)
 	{
-		mMinTorqueLimit = -inLimit;
-		mMaxTorqueLimit = inLimit;
+		mMinTorqueLimit = -limit;
+		mMaxTorqueLimit = limit;
 	}
 
 	/// <summary>
@@ -132,25 +132,25 @@ public struct MotorSettings
 	/// <summary>
 	/// Saves the contents of the motor settings in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		mSpringSettings.SaveBinaryState(inStream);
-		inStream.Write(mMinForceLimit);
-		inStream.Write(mMaxForceLimit);
-		inStream.Write(mMinTorqueLimit);
-		inStream.Write(mMaxTorqueLimit);
+		mSpringSettings.SaveBinaryState(stream);
+		stream.Write(mMinForceLimit);
+		stream.Write(mMaxForceLimit);
+		stream.Write(mMinTorqueLimit);
+		stream.Write(mMaxTorqueLimit);
 	}
 
 	/// <summary>
 	/// Restores contents from the binary stream inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		mSpringSettings.RestoreBinaryState(inStream);
-		inStream.Read(ref mMinForceLimit);
-		inStream.Read(ref mMaxForceLimit);
-		inStream.Read(ref mMinTorqueLimit);
-		inStream.Read(ref mMaxTorqueLimit);
+		mSpringSettings.RestoreBinaryState(stream);
+		stream.Read(ref mMinForceLimit);
+		stream.Read(ref mMaxForceLimit);
+		stream.Read(ref mMinTorqueLimit);
+		stream.Read(ref mMaxTorqueLimit);
 	}
 
 	// Settings

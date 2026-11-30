@@ -15,12 +15,12 @@ public class SubShapeIDTest
 	// using SSPairs = Array<SSPair>;  (written as List<SSPair> at every use)
 
 	// Helper function that pushes sub shape ID's on the creator and checks that they come out again
-	private static void TestPushPop(List<SSPair> inPairs)
+	private static void TestPushPop(List<SSPair> pairs)
 	{
 		// Push all id's on the creator
 		SubShapeIDCreator creator = new();
 		int total_bits = 0;
-		foreach (SSPair p in inPairs)
+		foreach (SSPair p in pairs)
 		{
 			creator = creator.PushID(p.mValue, p.mNumBits);
 			total_bits += (int)p.mNumBits;
@@ -29,7 +29,7 @@ public class SubShapeIDTest
 
 		// Now pop all parts
 		SubShapeID id = creator.GetID();
-		foreach (SSPair p in inPairs)
+		foreach (SSPair p in pairs)
 		{
 			// There should be data (note there is a possibility of a false positive if the bit pattern is all 1's)
 			CHECK(!id.IsEmpty());

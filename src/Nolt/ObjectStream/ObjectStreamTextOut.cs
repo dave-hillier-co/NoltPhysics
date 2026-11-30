@@ -15,16 +15,16 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	/// <summary>
 	/// Constructor and destructor
 	/// </summary>
-	public ObjectStreamTextOut(Stream inStream) :
-		base(inStream)
+	public ObjectStreamTextOut(Stream stream) :
+		base(stream)
 	{
 		WriteWord(string.Format(CultureInfo.InvariantCulture, "TOS{0,2}.{1:D2}", ObjectStream.sVersion, ObjectStream.sRevision));
 	}
 
 	///@name Output type specific operations
-	public override void WriteDataType(EOSDataType inType)
+	public override void WriteDataType(EOSDataType type)
 	{
-		switch (inType)
+		switch (type)
 		{
 		case EOSDataType.Declare:		WriteWord("declare ");		break;
 		case EOSDataType.Object:		WriteWord("object ");		break;
@@ -55,137 +55,137 @@ public class ObjectStreamTextOut : ObjectStreamOut
 		}
 	}
 
-	public override void WriteName(string inName) => WriteWord(inName + " ");
+	public override void WriteName(string name) => WriteWord(name + " ");
 
-	public override void WriteIdentifier(uint32 inIdentifier) => WriteWord(inIdentifier.ToString("X8", CultureInfo.InvariantCulture));
+	public override void WriteIdentifier(uint32 identifier) => WriteWord(identifier.ToString("X8", CultureInfo.InvariantCulture));
 
-	public override void WriteCount(uint32 inCount) => WriteWord(inCount.ToString(CultureInfo.InvariantCulture));
+	public override void WriteCount(uint32 count) => WriteWord(count.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint8 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(uint8 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint16 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(uint16 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(int inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(int primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint32 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(uint32 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(uint64 inPrimitive) => WriteWord(inPrimitive.ToString(CultureInfo.InvariantCulture));
+	public override void WritePrimitiveData(uint64 primitive) => WriteWord(primitive.ToString(CultureInfo.InvariantCulture));
 
-	public override void WritePrimitiveData(float inPrimitive) =>
+	public override void WritePrimitiveData(float primitive) =>
 		// std::ostringstream with precision 9 and the default float field: printf's %.9g
-		WriteWord(FormatG((double)inPrimitive, 9));
+		WriteWord(FormatG((double)primitive, 9));
 
-	public override void WritePrimitiveData(double inPrimitive) =>
+	public override void WritePrimitiveData(double primitive) =>
 		// std::ostringstream with precision 17 and the default float field: printf's %.17g
-		WriteWord(FormatG(inPrimitive, 17));
+		WriteWord(FormatG(primitive, 17));
 
-	public override void WritePrimitiveData(bool inPrimitive) => WriteWord(inPrimitive ? "true" : "false");
+	public override void WritePrimitiveData(bool primitive) => WriteWord(primitive ? "true" : "false");
 
-	public override void WritePrimitiveData(in Float3 inPrimitive)
+	public override void WritePrimitiveData(in Float3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
+		WritePrimitiveData(primitive.x);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.y);
+		WritePrimitiveData(primitive.y);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.z);
+		WritePrimitiveData(primitive.z);
 	}
 
-	public override void WritePrimitiveData(in Float4 inPrimitive)
+	public override void WritePrimitiveData(in Float4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
+		WritePrimitiveData(primitive.x);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.y);
+		WritePrimitiveData(primitive.y);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.z);
+		WritePrimitiveData(primitive.z);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.w);
+		WritePrimitiveData(primitive.w);
 	}
 
-	public override void WritePrimitiveData(in Double3 inPrimitive)
+	public override void WritePrimitiveData(in Double3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
+		WritePrimitiveData(primitive.x);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.y);
+		WritePrimitiveData(primitive.y);
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.z);
+		WritePrimitiveData(primitive.z);
 	}
 
-	public override void WritePrimitiveData(in Vec3 inPrimitive)
+	public override void WritePrimitiveData(in Vec3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
+		WritePrimitiveData(primitive.GetX());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetY());
+		WritePrimitiveData(primitive.GetY());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetZ());
 	}
 
-	public override void WritePrimitiveData(in DVec3 inPrimitive)
+	public override void WritePrimitiveData(in DVec3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
+		WritePrimitiveData(primitive.GetX());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetY());
+		WritePrimitiveData(primitive.GetY());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetZ());
 	}
 
-	public override void WritePrimitiveData(in Vec4 inPrimitive)
+	public override void WritePrimitiveData(in Vec4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
+		WritePrimitiveData(primitive.GetX());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetY());
+		WritePrimitiveData(primitive.GetY());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetZ());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in UVec4 inPrimitive)
+	public override void WritePrimitiveData(in UVec4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
+		WritePrimitiveData(primitive.GetX());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetY());
+		WritePrimitiveData(primitive.GetY());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetZ());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in Quat inPrimitive)
+	public override void WritePrimitiveData(in Quat primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
+		WritePrimitiveData(primitive.GetX());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetY());
+		WritePrimitiveData(primitive.GetY());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetZ());
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in Mat44 inPrimitive)
+	public override void WritePrimitiveData(in Mat44 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetColumn4(0));
+		WritePrimitiveData(primitive.GetColumn4(0));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetColumn4(1));
+		WritePrimitiveData(primitive.GetColumn4(1));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetColumn4(2));
+		WritePrimitiveData(primitive.GetColumn4(2));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetColumn4(3));
+		WritePrimitiveData(primitive.GetColumn4(3));
 	}
 
-	public override void WritePrimitiveData(in DMat44 inPrimitive)
+	public override void WritePrimitiveData(in DMat44 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetColumn4(0));
+		WritePrimitiveData(primitive.GetColumn4(0));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetColumn4(1));
+		WritePrimitiveData(primitive.GetColumn4(1));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetColumn4(2));
+		WritePrimitiveData(primitive.GetColumn4(2));
 		WriteChar(' ');
-		WritePrimitiveData(inPrimitive.GetTranslation());
+		WritePrimitiveData(primitive.GetTranslation());
 	}
 
-	public override void WritePrimitiveData(string inPrimitive)
+	public override void WritePrimitiveData(string primitive)
 	{
-		string temporary = inPrimitive;
+		string temporary = primitive;
 		StringReplace(ref temporary, "\\", "\\\\");
 		StringReplace(ref temporary, "\n", "\\n");
 		StringReplace(ref temporary, "\t", "\\t");
@@ -213,7 +213,7 @@ public class ObjectStreamTextOut : ObjectStreamOut
 	}
 
 	// Text is written as UTF-8, the encoding a String holds in the source
-	private void WriteWord(string inWord) => StreamWrite(Encoding.UTF8.GetBytes(inWord));
+	private void WriteWord(string word) => StreamWrite(Encoding.UTF8.GetBytes(word));
 
 	private int mIndentation = 0;
 }

@@ -13,9 +13,9 @@ public class PyramidScene : PerformanceTestScene
 {
 	public override string GetName() => "Pyramid";
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		// Floor
 		bi.CreateAndAddBody(new BodyCreationSettings(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f), 0.0f), new RVec3(0.0f, -1.0f, 0.0f), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING), EActivation.DontActivate);

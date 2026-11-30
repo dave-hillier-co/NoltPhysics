@@ -24,5 +24,5 @@ public class SimShapeFilter
 	/// @param inShape2 2nd shape that is colliding
 	/// @param inSubShapeIDOfShape2 The sub shape ID that will lead from inBody2.GetShape() to inShape2
 	/// </summary>
-	public virtual bool ShouldCollide(Body inBody1, Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Body inBody2, Shape inShape2, in SubShapeID inSubShapeIDOfShape2) => true;
+	public virtual bool ShouldCollide(Body body1, Shape shape1, in SubShapeID subShapeIDOfShape1, Body body2, Shape shape2, in SubShapeID subShapeIDOfShape2) => true;
 }

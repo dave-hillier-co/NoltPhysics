@@ -18,25 +18,25 @@ public struct CastSphereVsTriangles
 	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 	/// @param ioCollector The collector that receives the results.
 	/// </summary>
-	public CastSphereVsTriangles(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, CastShapeCollector ioCollector)
+	public CastSphereVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
-		mStart = inShapeCast.mCenterOfMassStart.GetTranslation();
-		mDirection = inShapeCast.mDirection;
-		mShapeCastSettings = inShapeCastSettings;
-		mCenterOfMassTransform2 = inCenterOfMassTransform2;
-		mScale = inScale;
-		mSubShapeIDCreator1 = inSubShapeIDCreator1;
-		mCollector = ioCollector;
+		mStart = shapeCast.mCenterOfMassStart.GetTranslation();
+		mDirection = shapeCast.mDirection;
+		mShapeCastSettings = shapeCastSettings;
+		mCenterOfMassTransform2 = centerOfMassTransform2;
+		mScale = scale;
+		mSubShapeIDCreator1 = subShapeIDCreator1;
+		mCollector = collector;
 
 		// Cast to sphere shape
-		JPH.Assert(inShapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
-		SphereShape sphere = JPH.sStaticCast<SphereShape>(inShapeCast.mShape);
+		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Sphere);
+		SphereShape sphere = JPH.sStaticCast<SphereShape>(shapeCast.mShape);
 
 		// Scale the radius
-		mRadius = sphere.GetRadius() * MathF.Abs(inShapeCast.mScale.GetX()) + inShapeCastSettings.mExtraConvexRadius;
+		mRadius = sphere.GetRadius() * MathF.Abs(shapeCast.mScale.GetX()) + shapeCastSettings.mExtraConvexRadius;
 
 		// Determine if shape is inside out or not
-		mScaleSign = ScaleHelpers.IsInsideOut(inScale) ? -1.0f : 1.0f;
+		mScaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 	}
 
 	/// <summary>
@@ -47,7 +47,7 @@ public struct CastSphereVsTriangles
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and make it relative to the start of the cast
 		Vec3 v0 = mScale * inV0 - mStart;
@@ -87,7 +87,7 @@ public struct CastSphereVsTriangles
 				Vec3 contact_normal = q_len > 0.0f ? q / q_len : Vec3.sAxisY();
 				Vec3 contact_point_a = q + contact_normal * penetration_depth;
 				Vec3 contact_point_b = q;
-				AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, inActiveEdges, inSubShapeID2, 0.0f, contact_point_a, contact_point_b, contact_normal);
+				AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, activeEdges, subShapeID2, 0.0f, contact_point_a, contact_point_b, contact_normal);
 				return;
 			}
 		}
@@ -118,7 +118,7 @@ public struct CastSphereVsTriangles
 						&& u >= 0.0f && v >= 0.0f && w >= 0.0f)
 					{
 						// Interior point, we found the collision point. We don't need to check active edges.
-						AddHit(back_facing, inSubShapeID2, plane_intersection, p, p, back_facing ? triangle_normal : -triangle_normal);
+						AddHit(back_facing, subShapeID2, plane_intersection, p, p, back_facing ? triangle_normal : -triangle_normal);
 						return;
 					}
 				}
@@ -150,7 +150,7 @@ public struct CastSphereVsTriangles
 			// For a degenerate triangle we don't have a triangle normal, so we fall back to the cast direction
 			Vec3 contact_normal = q.NormalizedOr(triangle_degenerate ? mDirection : (back_facing ? triangle_normal : -triangle_normal));
 			Vec3 contact_point_ab = p + q;
-			AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, inActiveEdges, inSubShapeID2, fraction, contact_point_ab, contact_point_ab, contact_normal);
+			AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, activeEdges, subShapeID2, fraction, contact_point_ab, contact_point_ab, contact_normal);
 		}
 	}
 
@@ -179,15 +179,15 @@ public struct CastSphereVsTriangles
 
 	internal CastShapeCollector mCollector;
 
-	private readonly void AddHit(bool inBackFacing, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
+	private readonly void AddHit(bool backFacing, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
 	{
 		// Convert to world space
-		Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + inContactPointA);
-		Vec3 contact_point_b = mCenterOfMassTransform2 * (mStart + inContactPointB);
-		Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(inContactNormal);
+		Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + contactPointA);
+		Vec3 contact_point_b = mCenterOfMassTransform2 * (mStart + contactPointB);
+		Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -195,39 +195,39 @@ public struct CastSphereVsTriangles
 	}
 
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	private void AddHitWithActiveEdgeDetection(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, bool inBackFacing, Vec3Arg inTriangleNormal, uint8 inActiveEdges, in SubShapeID inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
+	private void AddHitWithActiveEdgeDetection(Vec3Arg v0, Vec3Arg v1, Vec3Arg v2, bool backFacing, Vec3Arg triangleNormal, uint8 activeEdges, in SubShapeID subShapeID2, float fraction, Vec3Arg contactPointA, Vec3Arg contactPointB, Vec3Arg contactNormal)
 	{
 		// Check if we have enabled active edge detection
-		Vec3 contact_normal = inContactNormal;
+		Vec3 contact_normal = contactNormal;
 		if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
-			&& inActiveEdges != 0b111
-			&& !inTriangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
+			&& activeEdges != 0b111
+			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
 			Vec3 active_edge_movement_direction = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
 
 			// Update the contact normal to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
-			contact_normal = ActiveEdges.FixNormal(inV0, inV1, inV2, inBackFacing ? inTriangleNormal : -inTriangleNormal, inActiveEdges, inContactPointB, inContactNormal, active_edge_movement_direction);
+			contact_normal = ActiveEdges.FixNormal(v0, v1, v2, backFacing ? triangleNormal : -triangleNormal, activeEdges, contactPointB, contactNormal, active_edge_movement_direction);
 		}
 
-		AddHit(inBackFacing, inSubShapeID2, inFraction, inContactPointA, inContactPointB, contact_normal);
+		AddHit(backFacing, subShapeID2, fraction, contactPointA, contactPointB, contact_normal);
 	}
 
 	// This is a simplified version of the ray cylinder test from: Real Time Collision Detection - Christer Ericson
 	// Chapter 5.3.7, page 194-197. Some conditions have been removed as we're not interested in hitting the caps of the cylinder.
 	// Note that the ray origin is assumed to be the origin here.
-	private readonly float RayCylinder(Vec3Arg inRayDirection, Vec3Arg inCylinderA, Vec3Arg inCylinderB, float inRadius)
+	private readonly float RayCylinder(Vec3Arg rayDirection, Vec3Arg cylinderA, Vec3Arg cylinderB, float radius)
 	{
 		// Calculate cylinder axis
-		Vec3 axis = inCylinderB - inCylinderA;
+		Vec3 axis = cylinderB - cylinderA;
 
 		// Make ray start relative to cylinder side A (moving cylinder A to the origin)
-		Vec3 start = -inCylinderA;
+		Vec3 start = -cylinderA;
 
 		// Test if segment is fully on the A side of the cylinder
 		float start_dot_axis = start.Dot(axis);
-		float direction_dot_axis = inRayDirection.Dot(axis);
+		float direction_dot_axis = rayDirection.Dot(axis);
 		float end_dot_axis = start_dot_axis + direction_dot_axis;
 		if (start_dot_axis < 0.0f && end_dot_axis < 0.0f)
 			return FLT_MAX;
@@ -242,11 +242,11 @@ public struct CastSphereVsTriangles
 		// The closest point to x on the segment A B is: w = (x . axis) * axis / (axis . axis)
 		// The distance between x and w should be radius: (x - w) . (x - w) = radius^2
 		// Solving this gives the following:
-		float a = axis_len_sq * inRayDirection.LengthSq() - Square(direction_dot_axis);
+		float a = axis_len_sq * rayDirection.LengthSq() - Square(direction_dot_axis);
 		if (MathF.Abs(a) < 1.0e-6f)
 			return FLT_MAX; // Segment runs parallel to cylinder axis, stop processing, we will either hit at fraction = 0 or we'll hit a vertex
-		float b = axis_len_sq * start.Dot(inRayDirection) - direction_dot_axis * start_dot_axis; // should be multiplied by 2, instead we'll divide a and c by 2 when we solve the quadratic equation
-		float c = axis_len_sq * (start.LengthSq() - Square(inRadius)) - Square(start_dot_axis);
+		float b = axis_len_sq * start.Dot(rayDirection) - direction_dot_axis * start_dot_axis; // should be multiplied by 2, instead we'll divide a and c by 2 when we solve the quadratic equation
+		float c = axis_len_sq * (start.LengthSq() - Square(radius)) - Square(start_dot_axis);
 		float det = DifferenceOfProducts(b, b, a, c); // normally 4 * a * c but since both a and c need to be divided by 2 we lose the 4
 		if (det < 0.0f)
 			return FLT_MAX; // No solution to quadratic equation

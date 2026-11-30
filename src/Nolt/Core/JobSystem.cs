@@ -79,9 +79,9 @@ public abstract class JobSystem
 		/// <summary>
 		/// Copy constructor, memberwise
 		/// </summary>
-		public JobHandle(JobHandle inRHS)
+		public JobHandle(JobHandle rhs)
 		{
-			mBase = inRHS.mBase;
+			mBase = rhs.mBase;
 		}
 
 		// Move constructor, a duplicate of the copy constructor once translated, so it is not declared
@@ -90,9 +90,9 @@ public abstract class JobSystem
 		/// <summary>
 		/// Constructor, only to be used by JobSystem
 		/// </summary>
-		internal JobHandle(Job inJob)
+		internal JobHandle(Job job)
 		{
-			mBase = inJob;
+			mBase = job;
 		}
 
 		// Assignment
@@ -112,37 +112,37 @@ public abstract class JobSystem
 		/// <summary>
 		/// Add to the dependency counter.
 		/// </summary>
-		public void AddDependency(int inCount = 1) => mBase.AddDependency(inCount);
+		public void AddDependency(int count = 1) => mBase.AddDependency(count);
 
 		/// <summary>
 		/// Remove from the dependency counter. Job will start whenever the dependency counter reaches zero
 		/// and if it does it is no longer valid to call the AddDependency/RemoveDependency functions.
 		/// </summary>
-		public void RemoveDependency(int inCount = 1) => mBase.RemoveDependencyAndQueue(inCount);
+		public void RemoveDependency(int count = 1) => mBase.RemoveDependencyAndQueue(count);
 
 		/// <summary>
 		/// Remove a dependency from a batch of jobs at once, this can be more efficient than removing them one by one as it requires less locking
 		/// </summary>
-		public static void sRemoveDependencies(ReadOnlySpan<JobHandle> inHandles, int inCount = 1)
+		public static void sRemoveDependencies(ReadOnlySpan<JobHandle> handles, int count = 1)
 		{
-			JPH.Assert(inHandles.Length > 0);
+			JPH.Assert(handles.Length > 0);
 
 			// Get the job system, all jobs should be part of the same job system
-			JobSystem job_system = inHandles[0].mBase.GetJobSystem();
+			JobSystem job_system = handles[0].mBase.GetJobSystem();
 
 			// Allocate a buffer to store the jobs that need to be queued
-			Job[] jobs_to_queue = ArrayPool<Job>.Shared.Rent(inHandles.Length);
+			Job[] jobs_to_queue = ArrayPool<Job>.Shared.Rent(handles.Length);
 			try
 			{
 				int next_job = 0;
 
 				// Remove the dependencies on all jobs
-				for (int handle_index = 0, handle_end = inHandles.Length; handle_index < handle_end; ++handle_index)
+				for (int handle_index = 0, handle_end = handles.Length; handle_index < handle_end; ++handle_index)
 				{
-					JobHandle handle = inHandles[handle_index];
+					JobHandle handle = handles[handle_index];
 					Job job = handle.mBase;
 					JPH.Assert(job.GetJobSystem() == job_system); // All jobs should belong to the same job system
-					if (job.RemoveDependency(inCount))
+					if (job.RemoveDependency(count))
 						jobs_to_queue[next_job++] = job;
 				}
 
@@ -160,7 +160,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Helper function to remove dependencies on a static array of job handles
 		/// </summary>
-		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> inHandles, int inCount = 1) => sRemoveDependencies(inHandles.AsSpan(), inCount);
+		public static void sRemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> handles, int count = 1) => sRemoveDependencies(handles.AsSpan(), count);
 
 		// Inherit the GetPtr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;
@@ -176,13 +176,13 @@ public abstract class JobSystem
 		/// Add a job to this barrier
 		/// Note that jobs can keep being added to the barrier while waiting for the barrier
 		/// </summary>
-		public abstract void AddJob(JobHandle inJob);
+		public abstract void AddJob(JobHandle job);
 
 		/// <summary>
 		/// Add multiple jobs to this barrier
 		/// Note that jobs can keep being added to the barrier while waiting for the barrier
 		/// </summary>
-		public abstract void AddJobs(ReadOnlySpan<JobHandle> inHandles);
+		public abstract void AddJobs(ReadOnlySpan<JobHandle> handles);
 
 		// Job needs to be able to call OnJobFinished
 		// friend class Job;
@@ -193,7 +193,7 @@ public abstract class JobSystem
 		/// <summary>
 		/// Called by a Job to mark that it is finished
 		/// </summary>
-		internal abstract void OnJobFinished(Job inJob);
+		internal abstract void OnJobFinished(Job job);
 	}
 
 	// Main function of the job
@@ -211,13 +211,13 @@ public abstract class JobSystem
 	/// Create a new job, the job is started immediately if inNumDependencies == 0 otherwise it starts when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
-	public abstract JobHandle CreateJob(string inName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0);
+	public abstract JobHandle CreateJob(string name, ColorArg color, Action jobFunction, uint32 numDependencies = 0);
 
 	/// <summary>
 	/// Create a number of similar jobs, the jobs are started immediately if inNumDependencies == 0 otherwise they start when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
-	public abstract void CreateJobs(string inName, ColorArg inColor, Action inJobFunction, Span<JobHandle> outJobs, uint32 inNumDependencies = 0);
+	public abstract void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint32 numDependencies = 0);
 
 	/// <summary>
 	/// Create a new barrier, used to wait on jobs
@@ -227,12 +227,12 @@ public abstract class JobSystem
 	/// <summary>
 	/// Destroy a barrier when it is no longer used. The barrier should be empty at this point.
 	/// </summary>
-	public abstract void DestroyBarrier(Barrier inBarrier);
+	public abstract void DestroyBarrier(Barrier barrier);
 
 	/// <summary>
 	/// Wait for a set of jobs to be finished, note that only 1 thread can be waiting on a barrier at a time
 	/// </summary>
-	public abstract void WaitForJobs(Barrier inBarrier);
+	public abstract void WaitForJobs(Barrier barrier);
 
 	/// <summary>
 	/// A class that contains information for a single unit of work
@@ -242,11 +242,11 @@ public abstract class JobSystem
 		/// <summary>
 		/// Constructor
 		/// </summary>
-		public Job(string inJobName, ColorArg inColor, JobSystem inJobSystem, Action inJobFunction, uint32 inNumDependencies)
+		public Job(string jobName, ColorArg color, JobSystem jobSystem, Action jobFunction, uint32 numDependencies)
 		{
-			mJobFunction = inJobFunction;
-			mJobSystem = inJobSystem;
-			Volatile.Write(ref mNumDependencies, inNumDependencies);
+			mJobFunction = jobFunction;
+			mJobSystem = jobSystem;
+			Volatile.Write(ref mNumDependencies, numDependencies);
 		}
 
 		/// <summary>
@@ -258,13 +258,13 @@ public abstract class JobSystem
 		/// <summary>
 		/// Add to the dependency counter.
 		/// </summary>
-		public void AddDependency(int inCount)
+		public void AddDependency(int count)
 		{
 #if JPH_ENABLE_ASSERTS
-			uint old_value = Interlocked.Add(ref mNumDependencies, (uint)inCount) - (uint)inCount;
+			uint old_value = Interlocked.Add(ref mNumDependencies, (uint)count) - (uint)count;
 			JPH.Assert(old_value > 0 && old_value != cExecutingState && old_value != cDoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
 #else
-			Interlocked.Add(ref mNumDependencies, (uint)inCount);
+			Interlocked.Add(ref mNumDependencies, (uint)count);
 #endif
 		}
 
@@ -272,11 +272,11 @@ public abstract class JobSystem
 		/// Remove from the dependency counter. Returns true whenever the dependency counter reaches zero
 		/// and if it does it is no longer valid to call the AddDependency/RemoveDependency functions.
 		/// </summary>
-		public bool RemoveDependency(int inCount)
+		public bool RemoveDependency(int count)
 		{
-			uint old_value = Interlocked.Add(ref mNumDependencies, unchecked((uint)(-inCount))) + (uint)inCount;
+			uint old_value = Interlocked.Add(ref mNumDependencies, unchecked((uint)(-count))) + (uint)count;
 			JPH.Assert(old_value != cExecutingState && old_value != cDoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
-			uint new_value = old_value - (uint)inCount;
+			uint new_value = old_value - (uint)count;
 			JPH.Assert(old_value > new_value, "Test wrap around, this is a logic error");
 			return new_value == 0;
 		}
@@ -285,9 +285,9 @@ public abstract class JobSystem
 		/// Remove from the dependency counter. Job will be queued whenever the dependency counter reaches zero
 		/// and if it does it is no longer valid to call the AddDependency/RemoveDependency functions.
 		/// </summary>
-		public void RemoveDependencyAndQueue(int inCount)
+		public void RemoveDependencyAndQueue(int count)
 		{
-			if (RemoveDependency(inCount))
+			if (RemoveDependency(count))
 				mJobSystem.QueueJob(this);
 		}
 
@@ -369,19 +369,19 @@ public abstract class JobSystem
 	/// <summary>
 	/// Adds a job to the job queue
 	/// </summary>
-	protected abstract void QueueJob(Job inJob);
+	protected abstract void QueueJob(Job job);
 
 	/// <summary>
 	/// Adds a number of jobs at once to the job queue
 	/// </summary>
-	protected abstract void QueueJobs(Span<Job> inJobs);
+	protected abstract void QueueJobs(Span<Job> jobs);
 
 	/// <summary>
 	/// Frees a job
 	/// </summary>
 
 	// Managed backends bound actual delegate execution, including barrier helping callers.
-	protected virtual void ExecuteJobFunction(Action inFunction) => inFunction();
+	protected virtual void ExecuteJobFunction(Action function) => function();
 }
 
 // using JobHandle = JobSystem::JobHandle;   (project-wide alias, kept as the name JobHandle)

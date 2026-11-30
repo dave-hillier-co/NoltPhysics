@@ -1217,9 +1217,9 @@ public class ShapeTests
 		}
 
 		// Collide against a horizontal plane at height inPlaneY (solid below)
-		var collide_vs_plane = (float inPlaneY, out CollideShapeResult outHit) => {
+		var collide_vs_plane = (float planeY, out CollideShapeResult outHit) => {
 			outHit = default;
-			Shape plane = new PlaneShape(new Plane(Vec3.sAxisY(), -inPlaneY));
+			Shape plane = new PlaneShape(new Plane(Vec3.sAxisY(), -planeY));
 			CollideShapeSettings settings = new();
 			ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 			CollisionDispatch.sCollideShapeVsShape(triangle, plane, Vec3.sOne(), Vec3.sOne(), Mat44.sIdentity(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);

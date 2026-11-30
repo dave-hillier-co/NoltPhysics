@@ -91,31 +91,31 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_2 inV)
+	public void SetDiagonal(in Vector_2 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_2_2 sDiagonal(in Vector_2 inV)
+	public static Matrix_2_2 sDiagonal(in Vector_2 v)
 	{
 		Matrix_2_2 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -123,11 +123,11 @@ public struct Matrix_2_2 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -135,44 +135,44 @@ public struct Matrix_2_2 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_2_2 inLHS, in Matrix_2_2 inM2)
+	public static bool operator ==(in Matrix_2_2 lhs, in Matrix_2_2 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_2_2 inLHS, in Matrix_2_2 inM2)
+	public static bool operator !=(in Matrix_2_2 lhs, in Matrix_2_2 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -184,7 +184,7 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_2_2 operator *(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
+	public static Matrix_2_2 operator *(in Matrix_2_2 lhs, in Matrix_2_2 inM)
 	{
 		const uint OtherCols = 2;
 		Matrix_2_2 m = new();
@@ -193,7 +193,7 @@ public struct Matrix_2_2 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -202,14 +202,14 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_2 operator *(in Matrix_2_2 inLHS, in Vector_2 inV)
+	public static Vector_2 operator *(in Matrix_2_2 lhs, in Vector_2 inV)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -218,35 +218,35 @@ public struct Matrix_2_2 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_2_2 operator *(in Matrix_2_2 inLHS, float inV)
+	public static Matrix_2_2 operator *(in Matrix_2_2 lhs, float v)
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_2_2 operator *(float inV, in Matrix_2_2 inM) => inM * inV;
+	public static Matrix_2_2 operator *(float v, in Matrix_2_2 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_2_2 operator +(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
+	public static Matrix_2_2 operator +(in Matrix_2_2 lhs, in Matrix_2_2 inM)
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_2_2 operator -(in Matrix_2_2 inLHS, in Matrix_2_2 inM)
+	public static Matrix_2_2 operator -(in Matrix_2_2 lhs, in Matrix_2_2 inM)
 	{
 		Matrix_2_2 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -266,13 +266,13 @@ public struct Matrix_2_2 : IMatrix
 	/// Inverse matrix
 	/// </summary>
 	/// <remarks>Specialization of SetInversed for 2x2 matrix</remarks>
-	public bool SetInversed(in Matrix_2_2 inM)
+	public bool SetInversed(in Matrix_2_2 m)
 	{
 		// Fetch elements
-		float a = inM.mCol[0].mF32[0];
-		float b = inM.mCol[1].mF32[0];
-		float c = inM.mCol[0].mF32[1];
-		float d = inM.mCol[1].mF32[1];
+		float a = m.mCol[0].mF32[0];
+		float b = m.mCol[1].mF32[0];
+		float c = m.mCol[0].mF32[1];
+		float d = m.mCol[1].mF32[1];
 
 		// Calculate determinant
 		float det = DifferenceOfProducts(a, d, b, c);
@@ -310,7 +310,7 @@ public struct Matrix_2_2 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_2 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_2 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }
@@ -387,31 +387,31 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_3 inV)
+	public void SetDiagonal(in Vector_3 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_3 sDiagonal(in Vector_3 inV)
+	public static Matrix_3_3 sDiagonal(in Vector_3 v)
 	{
 		Matrix_3_3 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -419,11 +419,11 @@ public struct Matrix_3_3 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -431,44 +431,44 @@ public struct Matrix_3_3 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_3_3 inLHS, in Matrix_3_3 inM2)
+	public static bool operator ==(in Matrix_3_3 lhs, in Matrix_3_3 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_3_3 inLHS, in Matrix_3_3 inM2)
+	public static bool operator !=(in Matrix_3_3 lhs, in Matrix_3_3 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -480,7 +480,7 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_3_3 operator *(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
+	public static Matrix_3_3 operator *(in Matrix_3_3 lhs, in Matrix_3_3 inM)
 	{
 		const uint OtherCols = 3;
 		Matrix_3_3 m = new();
@@ -489,7 +489,7 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -498,7 +498,7 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_3_4 operator *(in Matrix_3_3 inLHS, in Matrix_3_4 inM)
+	public static Matrix_3_4 operator *(in Matrix_3_3 lhs, in Matrix_3_4 inM)
 	{
 		const uint OtherCols = 4;
 		Matrix_3_4 m = new();
@@ -507,7 +507,7 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -516,7 +516,7 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_3_5 operator *(in Matrix_3_3 inLHS, in Matrix_3_5 inM)
+	public static Matrix_3_5 operator *(in Matrix_3_3 lhs, in Matrix_3_5 inM)
 	{
 		const uint OtherCols = 5;
 		Matrix_3_5 m = new();
@@ -525,7 +525,7 @@ public struct Matrix_3_3 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -534,14 +534,14 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_3 operator *(in Matrix_3_3 inLHS, in Vector_3 inV)
+	public static Vector_3 operator *(in Matrix_3_3 lhs, in Vector_3 inV)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -550,35 +550,35 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_3_3 operator *(in Matrix_3_3 inLHS, float inV)
+	public static Matrix_3_3 operator *(in Matrix_3_3 lhs, float v)
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_3_3 operator *(float inV, in Matrix_3_3 inM) => inM * inV;
+	public static Matrix_3_3 operator *(float v, in Matrix_3_3 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_3_3 operator +(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
+	public static Matrix_3_3 operator +(in Matrix_3_3 lhs, in Matrix_3_3 inM)
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_3_3 operator -(in Matrix_3_3 inLHS, in Matrix_3_3 inM)
+	public static Matrix_3_3 operator -(in Matrix_3_3 lhs, in Matrix_3_3 inM)
 	{
 		Matrix_3_3 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -597,11 +597,11 @@ public struct Matrix_3_3 : IMatrix
 	/// <summary>
 	/// Inverse matrix
 	/// </summary>
-	public bool SetInversed(in Matrix_3_3 inM)
+	public bool SetInversed(in Matrix_3_3 m)
 	{
 #if NOLT_GAUSSIAN_ELIMINATION
 		// Port: GaussianElimination (Jolt/Math/GaussianElimination) is translated separately; define NOLT_GAUSSIAN_ELIMINATION once it exists
-		Matrix_3_3 copy = inM;
+		Matrix_3_3 copy = m;
 		SetIdentity();
 		return GaussianElimination(ref copy, ref this);
 #else
@@ -632,7 +632,7 @@ public struct Matrix_3_3 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }
@@ -709,31 +709,31 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_3 inV)
+	public void SetDiagonal(in Vector_3 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_4 sDiagonal(in Vector_3 inV)
+	public static Matrix_3_4 sDiagonal(in Vector_3 v)
 	{
 		Matrix_3_4 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -741,11 +741,11 @@ public struct Matrix_3_4 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -753,44 +753,44 @@ public struct Matrix_3_4 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_3_4 inLHS, in Matrix_3_4 inM2)
+	public static bool operator ==(in Matrix_3_4 lhs, in Matrix_3_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_3_4 inLHS, in Matrix_3_4 inM2)
+	public static bool operator !=(in Matrix_3_4 lhs, in Matrix_3_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -802,7 +802,7 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_3_4 operator *(in Matrix_3_4 inLHS, in Matrix_4_4 inM)
+	public static Matrix_3_4 operator *(in Matrix_3_4 lhs, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
 		Matrix_3_4 m = new();
@@ -811,7 +811,7 @@ public struct Matrix_3_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -820,14 +820,14 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_3 operator *(in Matrix_3_4 inLHS, in Vector_4 inV)
+	public static Vector_3 operator *(in Matrix_3_4 lhs, in Vector_4 inV)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -836,35 +836,35 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_3_4 operator *(in Matrix_3_4 inLHS, float inV)
+	public static Matrix_3_4 operator *(in Matrix_3_4 lhs, float v)
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_3_4 operator *(float inV, in Matrix_3_4 inM) => inM * inV;
+	public static Matrix_3_4 operator *(float v, in Matrix_3_4 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_3_4 operator +(in Matrix_3_4 inLHS, in Matrix_3_4 inM)
+	public static Matrix_3_4 operator +(in Matrix_3_4 lhs, in Matrix_3_4 inM)
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_3_4 operator -(in Matrix_3_4 inLHS, in Matrix_3_4 inM)
+	public static Matrix_3_4 operator -(in Matrix_3_4 lhs, in Matrix_3_4 inM)
 	{
 		Matrix_3_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -873,12 +873,12 @@ public struct Matrix_3_4 : IMatrix
 	/// <summary>
 	/// Inverse matrix
 	/// </summary>
-	public bool SetInversed(in Matrix_3_4 inM)
+	public bool SetInversed(in Matrix_3_4 m)
 	{
 #if NOLT_GAUSSIAN_ELIMINATION
 		// Port: GaussianElimination (Jolt/Math/GaussianElimination) is translated separately; define NOLT_GAUSSIAN_ELIMINATION once it exists
 		Assert(false); // if constexpr (Rows != Cols)
-		Matrix_3_4 copy = inM;
+		Matrix_3_4 copy = m;
 		SetIdentity();
 		return GaussianElimination(ref copy, ref this);
 #else
@@ -909,7 +909,7 @@ public struct Matrix_3_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }
@@ -986,31 +986,31 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_3 inV)
+	public void SetDiagonal(in Vector_3 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_3_5 sDiagonal(in Vector_3 inV)
+	public static Matrix_3_5 sDiagonal(in Vector_3 v)
 	{
 		Matrix_3_5 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1018,11 +1018,11 @@ public struct Matrix_3_5 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1030,44 +1030,44 @@ public struct Matrix_3_5 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_3_5 inLHS, in Matrix_3_5 inM2)
+	public static bool operator ==(in Matrix_3_5 lhs, in Matrix_3_5 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_3_5 inLHS, in Matrix_3_5 inM2)
+	public static bool operator !=(in Matrix_3_5 lhs, in Matrix_3_5 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -1079,7 +1079,7 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_3_4 operator *(in Matrix_3_5 inLHS, in Matrix_5_4 inM)
+	public static Matrix_3_4 operator *(in Matrix_3_5 lhs, in Matrix_5_4 inM)
 	{
 		const uint OtherCols = 4;
 		Matrix_3_4 m = new();
@@ -1088,7 +1088,7 @@ public struct Matrix_3_5 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -1097,14 +1097,14 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_3 operator *(in Matrix_3_5 inLHS, in Vector_5 inV)
+	public static Vector_3 operator *(in Matrix_3_5 lhs, in Vector_5 inV)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -1113,35 +1113,35 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_3_5 operator *(in Matrix_3_5 inLHS, float inV)
+	public static Matrix_3_5 operator *(in Matrix_3_5 lhs, float v)
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_3_5 operator *(float inV, in Matrix_3_5 inM) => inM * inV;
+	public static Matrix_3_5 operator *(float v, in Matrix_3_5 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_3_5 operator +(in Matrix_3_5 inLHS, in Matrix_3_5 inM)
+	public static Matrix_3_5 operator +(in Matrix_3_5 lhs, in Matrix_3_5 inM)
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_3_5 operator -(in Matrix_3_5 inLHS, in Matrix_3_5 inM)
+	public static Matrix_3_5 operator -(in Matrix_3_5 lhs, in Matrix_3_5 inM)
 	{
 		Matrix_3_5 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -1150,12 +1150,12 @@ public struct Matrix_3_5 : IMatrix
 	/// <summary>
 	/// Inverse matrix
 	/// </summary>
-	public bool SetInversed(in Matrix_3_5 inM)
+	public bool SetInversed(in Matrix_3_5 m)
 	{
 #if NOLT_GAUSSIAN_ELIMINATION
 		// Port: GaussianElimination (Jolt/Math/GaussianElimination) is translated separately; define NOLT_GAUSSIAN_ELIMINATION once it exists
 		Assert(false); // if constexpr (Rows != Cols)
-		Matrix_3_5 copy = inM;
+		Matrix_3_5 copy = m;
 		SetIdentity();
 		return GaussianElimination(ref copy, ref this);
 #else
@@ -1186,7 +1186,7 @@ public struct Matrix_3_5 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_3 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_3 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }
@@ -1263,31 +1263,31 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_4 inV)
+	public void SetDiagonal(in Vector_4 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_4_4 sDiagonal(in Vector_4 inV)
+	public static Matrix_4_4 sDiagonal(in Vector_4 v)
 	{
 		Matrix_4_4 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1295,11 +1295,11 @@ public struct Matrix_4_4 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1307,44 +1307,44 @@ public struct Matrix_4_4 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_4_4 inLHS, in Matrix_4_4 inM2)
+	public static bool operator ==(in Matrix_4_4 lhs, in Matrix_4_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_4_4 inLHS, in Matrix_4_4 inM2)
+	public static bool operator !=(in Matrix_4_4 lhs, in Matrix_4_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -1356,7 +1356,7 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_4_4 operator *(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
+	public static Matrix_4_4 operator *(in Matrix_4_4 lhs, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
 		Matrix_4_4 m = new();
@@ -1365,7 +1365,7 @@ public struct Matrix_4_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -1374,14 +1374,14 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_4 operator *(in Matrix_4_4 inLHS, in Vector_4 inV)
+	public static Vector_4 operator *(in Matrix_4_4 lhs, in Vector_4 inV)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -1390,35 +1390,35 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_4_4 operator *(in Matrix_4_4 inLHS, float inV)
+	public static Matrix_4_4 operator *(in Matrix_4_4 lhs, float v)
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_4_4 operator *(float inV, in Matrix_4_4 inM) => inM * inV;
+	public static Matrix_4_4 operator *(float v, in Matrix_4_4 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_4_4 operator +(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
+	public static Matrix_4_4 operator +(in Matrix_4_4 lhs, in Matrix_4_4 inM)
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_4_4 operator -(in Matrix_4_4 inLHS, in Matrix_4_4 inM)
+	public static Matrix_4_4 operator -(in Matrix_4_4 lhs, in Matrix_4_4 inM)
 	{
 		Matrix_4_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -1437,11 +1437,11 @@ public struct Matrix_4_4 : IMatrix
 	/// <summary>
 	/// Inverse matrix
 	/// </summary>
-	public bool SetInversed(in Matrix_4_4 inM)
+	public bool SetInversed(in Matrix_4_4 m)
 	{
 #if NOLT_GAUSSIAN_ELIMINATION
 		// Port: GaussianElimination (Jolt/Math/GaussianElimination) is translated separately; define NOLT_GAUSSIAN_ELIMINATION once it exists
-		Matrix_4_4 copy = inM;
+		Matrix_4_4 copy = m;
 		SetIdentity();
 		return GaussianElimination(ref copy, ref this);
 #else
@@ -1472,7 +1472,7 @@ public struct Matrix_4_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_4 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_4 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }
@@ -1549,31 +1549,31 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Diagonal matrix
 	/// </summary>
-	public void SetDiagonal(in Vector_4 inV)
+	public void SetDiagonal(in Vector_4 v)
 	{
 		// Clear matrix
 		SetZero();
 
 		// Set diagonal
 		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
-			mCol[(int)rc].mF32[(int)rc] = inV[rc];
+			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
-	public static Matrix_5_4 sDiagonal(in Vector_4 inV)
+	public static Matrix_5_4 sDiagonal(in Vector_4 v)
 	{
 		Matrix_5_4 m = new();
-		m.SetDiagonal(inV);
+		m.SetDiagonal(v);
 		return m;
 	}
 
 	/// <summary>
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
-	public void CopyPart<OtherMatrix>(in OtherMatrix inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol) where OtherMatrix : struct, IMatrix
+	public void CopyPart<OtherMatrix>(in OtherMatrix m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol) where OtherMatrix : struct, IMatrix
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 
 #if NOLT_MATH_TYPES
@@ -1581,11 +1581,11 @@ public struct Matrix_5_4 : IMatrix
 	/// Copy a (part) of another matrix into this matrix
 	/// </summary>
 	/// <remarks>Port: CopyPart instantiated with Mat44 (MassProperties), which does not implement IMatrix. Define NOLT_MATH_TYPES once Mat44 exists.</remarks>
-	public void CopyPart(in Mat44 inM, uint inSourceRow, uint inSourceCol, uint inNumRows, uint inNumCols, uint inDestRow, uint inDestCol)
+	public void CopyPart(in Mat44 m, uint sourceRow, uint sourceCol, uint numRows, uint numCols, uint destRow, uint destCol)
 	{
-		for (uint c = 0; c < inNumCols; ++c)
-			for (uint r = 0; r < inNumRows; ++r)
-				mCol[(int)(inDestCol + c)].mF32[(int)(inDestRow + r)] = inM[inSourceRow + r, inSourceCol + c];
+		for (uint c = 0; c < numCols; ++c)
+			for (uint r = 0; r < numRows; ++r)
+				mCol[(int)(destCol + c)].mF32[(int)(destRow + r)] = m[sourceRow + r, sourceCol + c];
 	}
 #endif
 
@@ -1593,44 +1593,44 @@ public struct Matrix_5_4 : IMatrix
 	/// Get float component by element index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inRow, uint inColumn]
+	public ref float this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref mCol[(int)inColumn].mF32[(int)inRow];
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref mCol[(int)column].mF32[(int)row];
 		}
 	}
 
 	/// <summary>
 	/// Port: IMatrix access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IMatrix.this[uint inRow, uint inColumn]
+	readonly ref float IMatrix.this[uint row, uint column]
 	{
 		get
 		{
-			Assert(inRow < Rows);
-			Assert(inColumn < Cols);
-			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(inColumn * Rows + inRow));
+			Assert(row < Rows);
+			Assert(column < Cols);
+			return ref Unsafe.Add(ref Unsafe.As<ColArray, float>(ref Unsafe.AsRef(in mCol)), (int)(column * Rows + row));
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Matrix_5_4 inLHS, in Matrix_5_4 inM2)
+	public static bool operator ==(in Matrix_5_4 lhs, in Matrix_5_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Matrix_5_4 inLHS, in Matrix_5_4 inM2)
+	public static bool operator !=(in Matrix_5_4 lhs, in Matrix_5_4 m2)
 	{
 		for (uint c = 0; c < Cols; ++c)
-			if (inLHS.mCol[(int)c] != inM2.mCol[(int)c])
+			if (lhs.mCol[(int)c] != m2.mCol[(int)c])
 				return true;
 		return false;
 	}
@@ -1642,7 +1642,7 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix by matrix
 	/// </summary>
-	public static Matrix_5_4 operator *(in Matrix_5_4 inLHS, in Matrix_4_4 inM)
+	public static Matrix_5_4 operator *(in Matrix_5_4 lhs, in Matrix_4_4 inM)
 	{
 		const uint OtherCols = 4;
 		Matrix_5_4 m = new();
@@ -1651,7 +1651,7 @@ public struct Matrix_5_4 : IMatrix
 			{
 				float dot = 0.0f;
 				for (uint i = 0; i < Cols; ++i)
-					dot += inLHS.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
+					dot += lhs.mCol[(int)i].mF32[(int)r] * inM.mCol[(int)c].mF32[(int)i];
 				m.mCol[(int)c].mF32[(int)r] = dot;
 			}
 		return m;
@@ -1660,14 +1660,14 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Multiply vector by matrix
 	/// </summary>
-	public static Vector_5 operator *(in Matrix_5_4 inLHS, in Vector_4 inV)
+	public static Vector_5 operator *(in Matrix_5_4 lhs, in Vector_4 inV)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
 		{
 			float dot = 0.0f;
 			for (uint c = 0; c < Cols; ++c)
-				dot += inLHS.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
+				dot += lhs.mCol[(int)c].mF32[(int)r] * inV.mF32[(int)c];
 			v.mF32[(int)r] = dot;
 		}
 		return v;
@@ -1676,35 +1676,35 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Multiply matrix with float
 	/// </summary>
-	public static Matrix_5_4 operator *(in Matrix_5_4 inLHS, float inV)
+	public static Matrix_5_4 operator *(in Matrix_5_4 lhs, float v)
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] * inV;
+			m.mCol[(int)c] = lhs.mCol[(int)c] * v;
 		return m;
 	}
 
-	public static Matrix_5_4 operator *(float inV, in Matrix_5_4 inM) => inM * inV;
+	public static Matrix_5_4 operator *(float v, in Matrix_5_4 m) => m * v;
 
 	/// <summary>
 	/// Per element addition of matrix
 	/// </summary>
-	public static Matrix_5_4 operator +(in Matrix_5_4 inLHS, in Matrix_5_4 inM)
+	public static Matrix_5_4 operator +(in Matrix_5_4 lhs, in Matrix_5_4 inM)
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] + inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] + inM.mCol[(int)c];
 		return m;
 	}
 
 	/// <summary>
 	/// Per element subtraction of matrix
 	/// </summary>
-	public static Matrix_5_4 operator -(in Matrix_5_4 inLHS, in Matrix_5_4 inM)
+	public static Matrix_5_4 operator -(in Matrix_5_4 lhs, in Matrix_5_4 inM)
 	{
 		Matrix_5_4 m = new();
 		for (uint c = 0; c < Cols; ++c)
-			m.mCol[(int)c] = inLHS.mCol[(int)c] - inM.mCol[(int)c];
+			m.mCol[(int)c] = lhs.mCol[(int)c] - inM.mCol[(int)c];
 		return m;
 	}
 
@@ -1713,12 +1713,12 @@ public struct Matrix_5_4 : IMatrix
 	/// <summary>
 	/// Inverse matrix
 	/// </summary>
-	public bool SetInversed(in Matrix_5_4 inM)
+	public bool SetInversed(in Matrix_5_4 m)
 	{
 #if NOLT_GAUSSIAN_ELIMINATION
 		// Port: GaussianElimination (Jolt/Math/GaussianElimination) is translated separately; define NOLT_GAUSSIAN_ELIMINATION once it exists
 		Assert(false); // if constexpr (Rows != Cols)
-		Matrix_5_4 copy = inM;
+		Matrix_5_4 copy = m;
 		SetIdentity();
 		return GaussianElimination(ref copy, ref this);
 #else
@@ -1749,7 +1749,7 @@ public struct Matrix_5_4 : IMatrix
 	/// Column access
 	/// </summary>
 	[UnscopedRef]
-	public ref Vector_5 GetColumn(int inIdx) => ref mCol[inIdx];
+	public ref Vector_5 GetColumn(int idx) => ref mCol[idx];
 
 	public ColArray mCol;																///< Column
 }

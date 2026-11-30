@@ -30,22 +30,22 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	// another physical execution slot. Restore it in finally so idle pool threads retain no system.
 	[ThreadStatic] private static JobSystemManaged sExecutingSystem;
 
-	protected void Initialize(uint inMaxJobs, uint inMaxBarriers, int inNumThreads)
+	protected void Initialize(uint maxJobs, uint maxBarriers, int numThreads)
 	{
-		ArgumentOutOfRangeException.ThrowIfZero(inMaxJobs);
-		ArgumentOutOfRangeException.ThrowIfZero(inMaxBarriers);
+		ArgumentOutOfRangeException.ThrowIfZero(maxJobs);
+		ArgumentOutOfRangeException.ThrowIfZero(maxBarriers);
 		if (mInitialized)
 			throw new InvalidOperationException("The job system is already initialized.");
-		base.Init(inMaxBarriers);
+		base.Init(maxBarriers);
 		mInitialized = true;
-		ConfigureConcurrency(inNumThreads);
+		ConfigureConcurrency(numThreads);
 	}
 
-	protected void ConfigureConcurrency(int inNumThreads)
+	protected void ConfigureConcurrency(int numThreads)
 	{
-		if (inNumThreads < -1)
-			throw new ArgumentOutOfRangeException(nameof(inNumThreads));
-		mNumWorkers = inNumThreads < 0 ? Math.Max(0, Environment.ProcessorCount - 1) : inNumThreads;
+		if (numThreads < -1)
+			throw new ArgumentOutOfRangeException(nameof(numThreads));
+		mNumWorkers = numThreads < 0 ? Math.Max(0, Environment.ProcessorCount - 1) : numThreads;
 		mExecutionSlots?.Dispose();
 		mExecutionSlots = new System.Threading.SemaphoreSlim(checked(mNumWorkers + 1));
 	}
@@ -61,15 +61,15 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		ObjectDisposedException.ThrowIf(mDisposed || (mStopping && sExecutingSystem != this), this);
 	}
 
-	public override JobHandle CreateJob(string inName, ColorArg inColor, Action inJobFunction, uint inNumDependencies = 0)
+	public override JobHandle CreateJob(string name, ColorArg color, Action jobFunction, uint numDependencies = 0)
 	{
-		ArgumentNullException.ThrowIfNull(inJobFunction);
+		ArgumentNullException.ThrowIfNull(jobFunction);
 		lock (mLifecycleLock)
 		{
 			CheckAcceptingWork();
-			Job job = new(inName, inColor, this, inJobFunction, inNumDependencies);
+			Job job = new(name, color, this, jobFunction, numDependencies);
 			JobHandle handle = new(job);
-			if (inNumDependencies == 0 && mNumWorkers != 0)
+			if (numDependencies == 0 && mNumWorkers != 0)
 			{
 				mReadyJobs.Enqueue(job);
 				OnJobsQueued(1);
@@ -78,55 +78,55 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		}
 	}
 
-	public override void CreateJobs(string inName, ColorArg inColor, Action inJobFunction, Span<JobHandle> outJobs, uint inNumDependencies = 0)
+	public override void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0)
 	{
-		ArgumentNullException.ThrowIfNull(inJobFunction);
+		ArgumentNullException.ThrowIfNull(jobFunction);
 		lock (mLifecycleLock)
 		{
 			CheckAcceptingWork();
-			for (int i = 0; i < outJobs.Length; ++i)
+			for (int i = 0; i < jobs.Length; ++i)
 			{
-				Job job = new(inName, inColor, this, inJobFunction, inNumDependencies);
-				outJobs[i] = new JobHandle(job);
-				if (inNumDependencies == 0 && mNumWorkers != 0)
+				Job job = new(name, color, this, jobFunction, numDependencies);
+				jobs[i] = new JobHandle(job);
+				if (numDependencies == 0 && mNumWorkers != 0)
 					mReadyJobs.Enqueue(job);
 			}
-			if (inNumDependencies == 0 && mNumWorkers != 0 && outJobs.Length != 0)
-				OnJobsQueued(outJobs.Length);
+			if (numDependencies == 0 && mNumWorkers != 0 && jobs.Length != 0)
+				OnJobsQueued(jobs.Length);
 		}
 	}
 
-	protected override void QueueJob(Job inJob)
+	protected override void QueueJob(Job job)
 	{
 		lock (mLifecycleLock)
 		{
 			CheckAcceptingWork();
 			if (mNumWorkers == 0)
 				return;
-			mReadyJobs.Enqueue(inJob);
+			mReadyJobs.Enqueue(job);
 			OnJobsQueued(1);
 		}
 	}
 
-	protected override void QueueJobs(Span<Job> inJobs)
+	protected override void QueueJobs(Span<Job> jobs)
 	{
 		lock (mLifecycleLock)
 		{
 			CheckAcceptingWork();
 			if (mNumWorkers == 0)
 				return;
-			foreach (Job job in inJobs)
+			foreach (Job job in jobs)
 				mReadyJobs.Enqueue(job);
-			if (inJobs.Length != 0)
-				OnJobsQueued(inJobs.Length);
+			if (jobs.Length != 0)
+				OnJobsQueued(jobs.Length);
 		}
 	}
 
 	// Called with mLifecycleLock held. Implementations reserve workers before dispatching them.
-	protected abstract void OnJobsQueued(int inCount);
+	protected abstract void OnJobsQueued(int count);
 
 
-	protected override void ExecuteJobFunction(Action inFunction)
+	protected override void ExecuteJobFunction(Action function)
 	{
 		JobSystemManaged previous = sExecutingSystem;
 		bool owns_slot = previous != this;
@@ -135,7 +135,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		sExecutingSystem = this;
 		try
 		{
-			inFunction();
+			function();
 		}
 		finally
 		{

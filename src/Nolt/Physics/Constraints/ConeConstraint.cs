@@ -10,22 +10,22 @@ namespace Nolt;
 public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mPoint1);
-		inStream.Write(mTwistAxis1);
-		inStream.Write(mPoint2);
-		inStream.Write(mTwistAxis2);
-		inStream.Write(mHalfConeAngle);
+		stream.Write(mSpace);
+		stream.Write(mPoint1);
+		stream.Write(mTwistAxis1);
+		stream.Write(mPoint2);
+		stream.Write(mTwistAxis2);
+		stream.Write(mHalfConeAngle);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new ConeConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new ConeConstraint(body1, body2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -56,16 +56,16 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	public float mHalfConeAngle = 0.0f;
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mPoint1);
-		inStream.Read(ref mTwistAxis1);
-		inStream.Read(ref mPoint2);
-		inStream.Read(ref mTwistAxis2);
-		inStream.Read(ref mHalfConeAngle);
+		stream.Read(ref mSpace);
+		stream.Read(ref mPoint1);
+		stream.Read(ref mTwistAxis1);
+		stream.Read(ref mPoint2);
+		stream.Read(ref mTwistAxis2);
+		stream.Read(ref mHalfConeAngle);
 	}
 }
 
@@ -101,55 +101,55 @@ public sealed class ConeConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct cone constraint
 	/// </summary>
-	public ConeConstraint(Body inBody1, Body inBody2, ConeConstraintSettings inSettings) :
-		base(inBody1, inBody2, inSettings)
+	public ConeConstraint(Body body1, Body body2, ConeConstraintSettings settings) :
+		base(body1, body2, settings)
 	{
 		// Store limits
-		SetHalfConeAngle(inSettings.mHalfConeAngle);
+		SetHalfConeAngle(settings.mHalfConeAngle);
 
 		// Initialize rotation axis to perpendicular of twist axis in case the angle between the twist axis is 0 in the first frame
-		mWorldSpaceRotationAxis = inSettings.mTwistAxis1.GetNormalizedPerpendicular();
+		mWorldSpaceRotationAxis = settings.mTwistAxis1.GetNormalizedPerpendicular();
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			RMat44 inv_transform1 = inBody1.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition1 = (Vec3)(inv_transform1 * inSettings.mPoint1);
-			mLocalSpaceTwistAxis1 = inv_transform1.Multiply3x3(inSettings.mTwistAxis1);
+			RMat44 inv_transform1 = body1.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition1 = (Vec3)(inv_transform1 * settings.mPoint1);
+			mLocalSpaceTwistAxis1 = inv_transform1.Multiply3x3(settings.mTwistAxis1);
 
-			RMat44 inv_transform2 = inBody2.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition2 = (Vec3)(inv_transform2 * inSettings.mPoint2);
-			mLocalSpaceTwistAxis2 = inv_transform2.Multiply3x3(inSettings.mTwistAxis2);
+			RMat44 inv_transform2 = body2.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition2 = (Vec3)(inv_transform2 * settings.mPoint2);
+			mLocalSpaceTwistAxis2 = inv_transform2.Multiply3x3(settings.mTwistAxis2);
 		}
 		else
 		{
 			// Properties already in local space
-			mLocalSpacePosition1 = (Vec3)inSettings.mPoint1;
-			mLocalSpacePosition2 = (Vec3)inSettings.mPoint2;
-			mLocalSpaceTwistAxis1 = inSettings.mTwistAxis1;
-			mLocalSpaceTwistAxis2 = inSettings.mTwistAxis2;
+			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
+			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
+			mLocalSpaceTwistAxis1 = settings.mTwistAxis1;
+			mLocalSpaceTwistAxis2 = settings.mTwistAxis2;
 
 			// If they were in local space, we need to take the initial rotation axis to world space
-			mWorldSpaceRotationAxis = inBody1.GetRotation() * mWorldSpaceRotationAxis;
+			mWorldSpaceRotationAxis = body1.GetRotation() * mWorldSpaceRotationAxis;
 		}
 	}
 
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Cone;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mLocalSpacePosition1 -= inDeltaCOM;
-		else if (mBody2.GetID() == inBodyID)
-			mLocalSpacePosition2 -= inDeltaCOM;
+		if (mBody1.GetID() == bodyID)
+			mLocalSpacePosition1 -= deltaCOM;
+		else if (mBody2.GetID() == bodyID)
+			mLocalSpacePosition2 -= deltaCOM;
 	}
 
 	// Internal helper function to calculate the values below
-	private void CalculateRotationConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)
+	private void CalculateRotationConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Rotation is along the cross product of both twist axis
-		Vec3 twist1 = inRotation1.Multiply3x3(mLocalSpaceTwistAxis1);
-		Vec3 twist2 = inRotation2.Multiply3x3(mLocalSpaceTwistAxis2);
+		Vec3 twist1 = rotation1.Multiply3x3(mLocalSpaceTwistAxis1);
+		Vec3 twist2 = rotation2.Multiply3x3(mLocalSpaceTwistAxis2);
 
 		// Calculate dot product between twist axis, if it's smaller than the cone angle we need to correct
 		mCosTheta = twist1.Dot(twist2);
@@ -169,7 +169,7 @@ public sealed class ConeConstraint : TwoBodyConstraint
 			mAngleConstraintPart.Deactivate();
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
@@ -183,14 +183,14 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		mAngleConstraintPart.Deactivate();
 	}
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		// Warm starting: Apply previous frame impulse
-		mPointConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-		mAngleConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+		mPointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		mAngleConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		bool pos = mPointConstraintPart.SolveVelocityConstraint(mBody1, mBody2);
 
@@ -201,21 +201,21 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		return pos || rot;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mLocalSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
-		bool pos = mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, inBaumgarte);
+		bool pos = mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		bool rot = false;
 		CalculateRotationConstraintProperties(Mat44.sRotation(mBody1.GetRotation()), Mat44.sRotation(mBody2.GetRotation()));
 		if (mAngleConstraintPart.IsActive())
-			rot = mAngleConstraintPart.SolvePositionConstraint(mBody1, mBody2, mCosTheta - mCosHalfConeAngle, inBaumgarte);
+			rot = mAngleConstraintPart.SolvePositionConstraint(mBody1, mBody2, mCosTheta - mCosHalfConeAngle, baumgarte);
 
 		return pos || rot;
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
@@ -224,15 +224,15 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		RVec3 p2 = transform2 * mLocalSpacePosition2;
 
 		// Draw constraint
-		inRenderer.DrawMarker(p1, Color.sRed, 0.1f);
-		inRenderer.DrawMarker(p2, Color.sGreen, 0.1f);
+		renderer.DrawMarker(p1, Color.sRed, 0.1f);
+		renderer.DrawMarker(p2, Color.sGreen, 0.1f);
 
 		// Draw twist axis
-		inRenderer.DrawLine(p1, p1 + mDrawConstraintSize * transform1.Multiply3x3(mLocalSpaceTwistAxis1), Color.sRed);
-		inRenderer.DrawLine(p2, p2 + mDrawConstraintSize * transform2.Multiply3x3(mLocalSpaceTwistAxis2), Color.sGreen);
+		renderer.DrawLine(p1, p1 + mDrawConstraintSize * transform1.Multiply3x3(mLocalSpaceTwistAxis1), Color.sRed);
+		renderer.DrawLine(p2, p2 + mDrawConstraintSize * transform2.Multiply3x3(mLocalSpaceTwistAxis2), Color.sGreen);
 	}
 
-	public override void DrawConstraintLimits(DebugRenderer inRenderer)
+	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		// Get constraint properties in world space
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
@@ -240,26 +240,26 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		Vec3 twist_axis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1);
 		Vec3 normal_axis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1.GetNormalizedPerpendicular());
 
-		inRenderer.DrawOpenCone(position1, twist_axis1, normal_axis1, ACos(mCosHalfConeAngle), mDrawConstraintSize * mCosHalfConeAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
+		renderer.DrawOpenCone(position1, twist_axis1, normal_axis1, ACos(mCosHalfConeAngle), mDrawConstraintSize * mCosHalfConeAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mPointConstraintPart.SaveState(inStream);
-		mAngleConstraintPart.SaveState(inStream);
-		inStream.Write(mWorldSpaceRotationAxis); // When twist is too small, the rotation is used from last frame so we need to store it
+		mPointConstraintPart.SaveState(stream);
+		mAngleConstraintPart.SaveState(stream);
+		stream.Write(mWorldSpaceRotationAxis); // When twist is too small, the rotation is used from last frame so we need to store it
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mPointConstraintPart.RestoreState(inStream);
-		mAngleConstraintPart.RestoreState(inStream);
-		inStream.Read(ref mWorldSpaceRotationAxis);
+		mPointConstraintPart.RestoreState(stream);
+		mAngleConstraintPart.RestoreState(stream);
+		stream.Read(ref mWorldSpaceRotationAxis);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -295,10 +295,10 @@ public sealed class ConeConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update maximum angle between body 1 and 2 (see ConeConstraintSettings)
 	/// </summary>
-	public void SetHalfConeAngle(float inHalfConeAngle)
+	public void SetHalfConeAngle(float halfConeAngle)
 	{
-		JPH.Assert(inHalfConeAngle >= 0.0f && inHalfConeAngle <= JPH_PI);
-		mCosHalfConeAngle = Cos(inHalfConeAngle);
+		JPH.Assert(halfConeAngle >= 0.0f && halfConeAngle <= JPH_PI);
+		mCosHalfConeAngle = Cos(halfConeAngle);
 	}
 
 	public float GetCosHalfConeAngle() => mCosHalfConeAngle;

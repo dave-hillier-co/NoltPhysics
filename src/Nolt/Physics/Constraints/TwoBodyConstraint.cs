@@ -15,7 +15,7 @@ public abstract class TwoBodyConstraintSettings : ConstraintSettings
 	/// Create an instance of this constraint
 	/// You can use Body::sFixedToWorld for inBody1 if you want to attach inBody2 to the world
 	/// </summary>
-	public abstract TwoBodyConstraint Create(Body inBody1, Body inBody2);
+	public abstract TwoBodyConstraint Create(Body body1, Body body2);
 }
 
 /// <summary>
@@ -26,10 +26,10 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TwoBodyConstraint(Body inBody1, Body inBody2, TwoBodyConstraintSettings inSettings) : base(inSettings)
+	public TwoBodyConstraint(Body body1, Body body2, TwoBodyConstraintSettings settings) : base(settings)
 	{
-		mBody1 = inBody1;
-		mBody2 = inBody2;
+		mBody1 = body1;
+		mBody2 = body2;
 	}
 
 	/// <summary>
@@ -42,12 +42,12 @@ public abstract class TwoBodyConstraint : Constraint
 	/// </summary>
 	public override bool IsActive() => base.IsActive() && (mBody1.IsActive() || mBody2.IsActive()) && (mBody2.IsDynamic() || mBody1.IsDynamic());
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraintReferenceFrame(DebugRenderer inRenderer)
+	public override void DrawConstraintReferenceFrame(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform() * GetConstraintToBody1Matrix();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform() * GetConstraintToBody2Matrix();
-		inRenderer.DrawCoordinateSystem(transform1, 1.1f * mDrawConstraintSize);
-		inRenderer.DrawCoordinateSystem(transform2, mDrawConstraintSize);
+		renderer.DrawCoordinateSystem(transform1, 1.1f * mDrawConstraintSize);
+		renderer.DrawCoordinateSystem(transform2, mDrawConstraintSize);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -74,7 +74,7 @@ public abstract class TwoBodyConstraint : Constraint
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the island builder
 	/// </summary>
-	public override void BuildIslands(uint32 inConstraintIndex, ref IslandBuilder ioBuilder, BodyManager inBodyManager)
+	public override void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
 	{
 #if JPH_ENABLE_ASSERTS
 		// Validates that a body that is sleeping has zero velocity.
@@ -93,27 +93,27 @@ public abstract class TwoBodyConstraint : Constraint
 		if (body2_dynamic && !mBody2.IsActive())
 			body_ids[num_bodies++] = mBody2.GetID();
 		if (num_bodies > 0)
-			inBodyManager.ActivateBodies(body_ids[..num_bodies]);
+			bodyManager.ActivateBodies(body_ids[..num_bodies]);
 
 		// Link the two bodies only if both are dynamic. If one of them is static or kinematic they don't need to go into
 		// the same simulation island as a constraint cannot affect the velocity of a kinematic body.
 		if (body1_dynamic && body2_dynamic)
-			ioBuilder.LinkBodies(mBody1.GetIndexInActiveBodiesInternal(), mBody2.GetIndexInActiveBodiesInternal());
+			builder.LinkBodies(mBody1.GetIndexInActiveBodiesInternal(), mBody2.GetIndexInActiveBodiesInternal());
 
 		// Link the constraint to the first dynamic body
 		if (body1_dynamic)
-			ioBuilder.LinkConstraint(inConstraintIndex, mBody1.GetIndexInActiveBodiesInternal());
+			builder.LinkConstraint(constraintIndex, mBody1.GetIndexInActiveBodiesInternal());
 		else
 		{
 			JPH.Assert(body2_dynamic);
-			ioBuilder.LinkConstraint(inConstraintIndex, mBody2.GetIndexInActiveBodiesInternal());
+			builder.LinkConstraint(constraintIndex, mBody2.GetIndexInActiveBodiesInternal());
 		}
 	}
 
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the same split. Returns the split index.
 	/// </summary>
-	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter) => ioSplitter.AssignSplit(mBody1, mBody2);
+	public override uint BuildIslandSplits(LargeIslandSplitter splitter) => splitter.AssignSplit(mBody1, mBody2);
 
 	/// <summary>
 	/// The two bodies involved

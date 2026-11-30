@@ -14,7 +14,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 {
 	public override string GetName() => "CharacterVirtual";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		const int n = 100;
 		const float cell_size = 0.5f;
@@ -88,14 +88,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
 		// Construct bodies
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 		foreach (BodyCreationSettings bcs in mWorld)
 			if (bcs.mMotionType == EMotionType.Dynamic)
 			{
-				bcs.mMotionQuality = inMotionQuality;
+				bcs.mMotionQuality = motionQuality;
 				bi.CreateAndAddBody(bcs, EActivation.Activate);
 			}
 			else
@@ -113,7 +113,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 				settings.mSupportingVolume = new Plane(Vec3.sAxisY(), -cCharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
 				settings.mInnerBodyShape = inner_standing_shape;
 				settings.mInnerBodyLayer = Layers.MOVING;
-				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.sIdentity(), 0, inPhysicsSystem);
+				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.sIdentity(), 0, physicsSystem);
 				character.SetCharacterVsCharacterCollision(mCharacterVsCharacterCollision);
 				character.SetListener(mListener);
 				mCharacters.Add(character);
@@ -125,10 +125,10 @@ public class CharacterVirtualScene : PerformanceTestScene
 		mHash = HashBytes(ReadOnlySpan<byte>.Empty);
 	}
 
-	public override void UpdateTest(PhysicsSystem inPhysicsSystem, TempAllocator ioTempAllocator, float inDeltaTime)
+	public override void UpdateTest(PhysicsSystem physicsSystem, TempAllocator tempAllocator, float deltaTime)
 	{
 		// Change direction every 2 seconds
-		mTime += inDeltaTime;
+		mTime += deltaTime;
 		uint64 count = (uint64)(mTime / 2.0f) * (uint64)cNumCharactersX * (uint64)cNumCharactersY;
 
 		foreach (CharacterVirtual ch in mCharacters)
@@ -140,7 +140,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 				new_velocity = Vec3.sZero();
 			else
 				new_velocity = ch.GetLinearVelocity() * new Vec3(0, 1, 0);
-			new_velocity += inPhysicsSystem.GetGravity() * inDeltaTime;
+			new_velocity += physicsSystem.GetGravity() * deltaTime;
 
 			// Deterministic random input
 			uint64 hash = Hash(count);
@@ -159,30 +159,30 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 			// Update the character position
 			CharacterVirtual.ExtendedUpdateSettings update_settings = new();
-			ch.ExtendedUpdate(inDeltaTime,
-				inPhysicsSystem.GetGravity(),
+			ch.ExtendedUpdate(deltaTime,
+				physicsSystem.GetGravity(),
 				update_settings,
-				inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(Layers.MOVING),
-				inPhysicsSystem.GetDefaultLayerFilter(Layers.MOVING),
+				physicsSystem.GetDefaultBroadPhaseLayerFilter(Layers.MOVING),
+				physicsSystem.GetDefaultLayerFilter(Layers.MOVING),
 				new BodyFilter(),
 				new ShapeFilter(),
-				ioTempAllocator);
+				tempAllocator);
 
 			++count;
 		}
 	}
 
-	public override void UpdateHash(ref uint64 ioHash)
+	public override void UpdateHash(ref uint64 hash)
 	{
 		// Hash the contact callback hash
-		HashCombine(ref ioHash, mHash);
+		HashCombine(ref hash, mHash);
 
 		// Hash the state of all characters
 		foreach (CharacterVirtual ch in mCharacters)
-			HashCombine(ref ioHash, ch.GetPosition());
+			HashCombine(ref hash, ch.GetPosition());
 	}
 
-	public override void StopTest(PhysicsSystem inPhysicsSystem)
+	public override void StopTest(PhysicsSystem physicsSystem)
 	{
 		foreach (CharacterVirtual ch in mCharacters)
 			mCharacterVsCharacterCollision.Remove(ch);
@@ -190,55 +190,55 @@ public class CharacterVirtualScene : PerformanceTestScene
 	}
 
 	// See: CharacterContactListener
-	public void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
+	public void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref mHash, 1);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inContact.mBodyB);
-		HashCombine(ref mHash, inContact.mSubShapeIDB.GetValue());
-		HashCombine(ref mHash, inContact.mPosition);
-		HashCombine(ref mHash, inContact.mContactNormal);
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, contact.mBodyB);
+		HashCombine(ref mHash, contact.mSubShapeIDB.GetValue());
+		HashCombine(ref mHash, contact.mPosition);
+		HashCombine(ref mHash, contact.mContactNormal);
 	}
-	public void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
+	public void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref mHash, 2);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inContact.mBodyB);
-		HashCombine(ref mHash, inContact.mSubShapeIDB.GetValue());
-		HashCombine(ref mHash, inContact.mPosition);
-		HashCombine(ref mHash, inContact.mContactNormal);
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, contact.mBodyB);
+		HashCombine(ref mHash, contact.mSubShapeIDB.GetValue());
+		HashCombine(ref mHash, contact.mPosition);
+		HashCombine(ref mHash, contact.mContactNormal);
 	}
-	public void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2)
+	public void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2)
 	{
 		HashCombine(ref mHash, 3);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inBodyID2);
-		HashCombine(ref mHash, inSubShapeID2.GetValue());
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, bodyID2);
+		HashCombine(ref mHash, subShapeID2.GetValue());
 	}
-	public void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
+	public void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref mHash, 4);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inContact.mCharacterB.GetID());
-		HashCombine(ref mHash, inContact.mSubShapeIDB.GetValue());
-		HashCombine(ref mHash, inContact.mPosition);
-		HashCombine(ref mHash, inContact.mContactNormal);
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, contact.mCharacterB.GetID());
+		HashCombine(ref mHash, contact.mSubShapeIDB.GetValue());
+		HashCombine(ref mHash, contact.mPosition);
+		HashCombine(ref mHash, contact.mContactNormal);
 	}
-	public void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings)
+	public void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings)
 	{
 		HashCombine(ref mHash, 5);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inContact.mCharacterB.GetID());
-		HashCombine(ref mHash, inContact.mSubShapeIDB.GetValue());
-		HashCombine(ref mHash, inContact.mPosition);
-		HashCombine(ref mHash, inContact.mContactNormal);
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, contact.mCharacterB.GetID());
+		HashCombine(ref mHash, contact.mSubShapeIDB.GetValue());
+		HashCombine(ref mHash, contact.mPosition);
+		HashCombine(ref mHash, contact.mContactNormal);
 	}
-	public void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2)
+	public void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2)
 	{
 		HashCombine(ref mHash, 6);
-		HashCombine(ref mHash, inCharacter.GetID());
-		HashCombine(ref mHash, inOtherCharacterID);
-		HashCombine(ref mHash, inSubShapeID2.GetValue());
+		HashCombine(ref mHash, character.GetID());
+		HashCombine(ref mHash, otherCharacterID);
+		HashCombine(ref mHash, subShapeID2.GetValue());
 	}
 
 	private const int cNumCharactersX = 10;
@@ -253,14 +253,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 	{
 		private readonly CharacterVirtualScene mScene;
 
-		public ContactListener(CharacterVirtualScene inScene) { mScene = inScene; }
+		public ContactListener(CharacterVirtualScene scene) { mScene = scene; }
 
-		public override void OnContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnContactAdded(inCharacter, inContact, ref ioSettings);
-		public override void OnContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnContactPersisted(inCharacter, inContact, ref ioSettings);
-		public override void OnContactRemoved(CharacterVirtual inCharacter, in BodyID inBodyID2, in SubShapeID inSubShapeID2) => mScene.OnContactRemoved(inCharacter, inBodyID2, inSubShapeID2);
-		public override void OnCharacterContactAdded(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnCharacterContactAdded(inCharacter, inContact, ref ioSettings);
-		public override void OnCharacterContactPersisted(CharacterVirtual inCharacter, in CharacterContact inContact, ref CharacterContactSettings ioSettings) => mScene.OnCharacterContactPersisted(inCharacter, inContact, ref ioSettings);
-		public override void OnCharacterContactRemoved(CharacterVirtual inCharacter, in CharacterID inOtherCharacterID, in SubShapeID inSubShapeID2) => mScene.OnCharacterContactRemoved(inCharacter, inOtherCharacterID, inSubShapeID2);
+		public override void OnContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mScene.OnContactAdded(character, contact, ref settings);
+		public override void OnContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mScene.OnContactPersisted(character, contact, ref settings);
+		public override void OnContactRemoved(CharacterVirtual character, in BodyID bodyID2, in SubShapeID subShapeID2) => mScene.OnContactRemoved(character, bodyID2, subShapeID2);
+		public override void OnCharacterContactAdded(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mScene.OnCharacterContactAdded(character, contact, ref settings);
+		public override void OnCharacterContactPersisted(CharacterVirtual character, in CharacterContact contact, ref CharacterContactSettings settings) => mScene.OnCharacterContactPersisted(character, contact, ref settings);
+		public override void OnCharacterContactRemoved(CharacterVirtual character, in CharacterID otherCharacterID, in SubShapeID subShapeID2) => mScene.OnCharacterContactRemoved(character, otherCharacterID, subShapeID2);
 	}
 
 	public CharacterVirtualScene() { mListener = new ContactListener(this); }

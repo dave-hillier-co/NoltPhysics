@@ -28,19 +28,19 @@ public struct CollisionGroup
 	/// <summary>
 	/// Construct with all properties
 	/// </summary>
-	public CollisionGroup(GroupFilter inFilter, uint32 inGroupID, uint32 inSubGroupID)
+	public CollisionGroup(GroupFilter filter, uint32 groupID, uint32 subGroupID)
 	{
-		mGroupFilter = inFilter;
-		mGroupID = inGroupID;
-		mSubGroupID = inSubGroupID;
+		mGroupFilter = filter;
+		mGroupID = groupID;
+		mSubGroupID = subGroupID;
 	}
 
 	/// <summary>
 	/// Test if two collision groups are equal
 	/// </summary>
-	public static bool operator ==(in CollisionGroup inLHS, in CollisionGroup inRHS) => inLHS.mGroupFilter == inRHS.mGroupFilter && inLHS.mGroupID == inRHS.mGroupID && inLHS.mSubGroupID == inRHS.mSubGroupID;
+	public static bool operator ==(in CollisionGroup lhs, in CollisionGroup rhs) => lhs.mGroupFilter == rhs.mGroupFilter && lhs.mGroupID == rhs.mGroupID && lhs.mSubGroupID == rhs.mSubGroupID;
 
-	public static bool operator !=(in CollisionGroup inLHS, in CollisionGroup inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in CollisionGroup lhs, in CollisionGroup rhs) => !(lhs == rhs);
 
 	public override readonly bool Equals(object? obj) => obj is CollisionGroup other && this == other;
 
@@ -49,7 +49,7 @@ public struct CollisionGroup
 	/// <summary>
 	/// Set the collision group filter
 	/// </summary>
-	public void SetGroupFilter(GroupFilter inFilter) => mGroupFilter = inFilter;
+	public void SetGroupFilter(GroupFilter filter) => mGroupFilter = filter;
 
 	/// <summary>
 	/// Get the collision group filter
@@ -59,27 +59,27 @@ public struct CollisionGroup
 	/// <summary>
 	/// Set the main group id for this object
 	/// </summary>
-	public void SetGroupID(uint32 inID) => mGroupID = inID;
+	public void SetGroupID(uint32 id) => mGroupID = id;
 
 	public readonly uint32 GetGroupID() => mGroupID;
 
 	/// <summary>
 	/// Add this object to a sub group
 	/// </summary>
-	public void SetSubGroupID(uint32 inID) => mSubGroupID = inID;
+	public void SetSubGroupID(uint32 id) => mSubGroupID = id;
 
 	public readonly uint32 GetSubGroupID() => mSubGroupID;
 
 	/// <summary>
 	/// Check if this object collides with another object
 	/// </summary>
-	public readonly bool CanCollide(in CollisionGroup inOther)
+	public readonly bool CanCollide(in CollisionGroup other)
 	{
 		// Call the CanCollide function of the first group filter that's not null
 		if (mGroupFilter != null)
-			return mGroupFilter.CanCollide(this, inOther);
-		else if (inOther.mGroupFilter != null)
-			return inOther.mGroupFilter.CanCollide(inOther, this);
+			return mGroupFilter.CanCollide(this, other);
+		else if (other.mGroupFilter != null)
+			return other.mGroupFilter.CanCollide(other, this);
 		else
 			return true;
 	}
@@ -87,19 +87,19 @@ public struct CollisionGroup
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream. Does not save group filter.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mGroupID);
-		inStream.Write(mSubGroupID);
+		stream.Write(mGroupID);
+		stream.Write(mSubGroupID);
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream. Does not save group filter.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mGroupID);
-		inStream.Read(ref mSubGroupID);
+		stream.Read(ref mGroupID);
+		stream.Read(ref mSubGroupID);
 	}
 
 	/// <summary>

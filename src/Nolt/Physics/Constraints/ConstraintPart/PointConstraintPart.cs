@@ -41,10 +41,10 @@ public struct PointConstraintPart
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body ioBody1, Body ioBody2, Vec3Arg inLambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != Vec3.sZero())
+		if (lambda != Vec3.sZero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -53,17 +53,17 @@ public struct PointConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (ioBody1.IsDynamic())
+			if (body1.IsDynamic())
 			{
-				MotionProperties mp1 = ioBody1.GetMotionProperties();
-				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * inLambda);
-				mp1.SubAngularVelocityStep(mInvI1_R1X * inLambda);
+				MotionProperties mp1 = body1.GetMotionProperties();
+				mp1.SubLinearVelocityStep(mp1.GetInverseMass() * lambda);
+				mp1.SubAngularVelocityStep(mInvI1_R1X * lambda);
 			}
-			if (ioBody2.IsDynamic())
+			if (body2.IsDynamic())
 			{
-				MotionProperties mp2 = ioBody2.GetMotionProperties();
-				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * inLambda);
-				mp2.AddAngularVelocityStep(mInvI2_R2X * inLambda);
+				MotionProperties mp2 = body2.GetMotionProperties();
+				mp2.AddLinearVelocityStep(mp2.GetInverseMass() * lambda);
+				mp2.AddAngularVelocityStep(mInvI2_R2X * lambda);
 			}
 			return true;
 		}
@@ -80,20 +80,20 @@ public struct PointConstraintPart
 	/// @param inR1 Local space vector from center of mass to constraint point for body 1
 	/// @param inR2 Local space vector from center of mass to constraint point for body 2
 	/// </summary>
-	public void CalculateConstraintProperties(Body inBody1, Mat44Arg inRotation1, Vec3Arg inR1, Body inBody2, Mat44Arg inRotation2, Vec3Arg inR2)
+	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Vec3Arg r1, Body body2, Mat44Arg rotation2, Vec3Arg r2)
 	{
 		// Positions where the point constraint acts on (middle point between center of masses) in world space
-		mR1 = inRotation1.Multiply3x3(inR1);
-		mR2 = inRotation2.Multiply3x3(inR2);
+		mR1 = rotation1.Multiply3x3(r1);
+		mR2 = rotation2.Multiply3x3(r2);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		// Using: I^-1 = R * Ibody^-1 * R^T
 		float summed_inv_mass;
 		Mat44 inv_effective_mass;
-		if (inBody1.IsDynamic())
+		if (body1.IsDynamic())
 		{
-			MotionProperties mp1 = inBody1.GetMotionProperties();
-			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(inRotation1);
+			MotionProperties mp1 = body1.GetMotionProperties();
+			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
 			summed_inv_mass = mp1.GetInverseMass();
 
 			Mat44 r1x = Mat44.sCrossProduct(mR1);
@@ -110,10 +110,10 @@ public struct PointConstraintPart
 			inv_effective_mass = Mat44.sZero();
 		}
 
-		if (inBody2.IsDynamic())
+		if (body2.IsDynamic())
 		{
-			MotionProperties mp2 = inBody2.GetMotionProperties();
-			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(inRotation2);
+			MotionProperties mp2 = body2.GetMotionProperties();
+			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
 			summed_inv_mass += mp2.GetInverseMass();
 
 			Mat44 r2x = Mat44.sCrossProduct(mR2);
@@ -155,10 +155,10 @@ public struct PointConstraintPart
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ioBody1, ioBody2, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, mTotalLambda);
 	}
 
 	/// <summary>
@@ -167,14 +167,14 @@ public struct PointConstraintPart
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(Body ioBody1, Body ioBody2)
+	public bool SolveVelocityConstraint(Body body1, Body body2)
 	{
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 lambda = mEffectiveMass * (ioBody1.GetLinearVelocity() - mR1.Cross(ioBody1.GetAngularVelocity()) - ioBody2.GetLinearVelocity() + mR2.Cross(ioBody2.GetAngularVelocity()));
+		Vec3 lambda = mEffectiveMass * (body1.GetLinearVelocity() - mR1.Cross(body1.GetAngularVelocity()) - body2.GetLinearVelocity() + mR2.Cross(body2.GetAngularVelocity()));
 		mTotalLambda += lambda; // Store accumulated lambda
-		return ApplyVelocityStep(ioBody1, ioBody2, lambda);
+		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
 	/// <summary>
@@ -183,9 +183,9 @@ public struct PointConstraintPart
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, float baumgarte)
 	{
-		Vec3 separation = ((Vec3)(ioBody2.GetCenterOfMassPosition() - ioBody1.GetCenterOfMassPosition()) + mR2 - mR1);
+		Vec3 separation = ((Vec3)(body2.GetCenterOfMassPosition() - body1.GetCenterOfMassPosition()) + mR2 - mR1);
 		if (separation != Vec3.sZero())
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
@@ -193,7 +193,7 @@ public struct PointConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vec3 lambda = mEffectiveMass * -inBaumgarte * separation;
+			Vec3 lambda = mEffectiveMass * -baumgarte * separation;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -210,15 +210,15 @@ public struct PointConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (ioBody1.IsDynamic())
+			if (body1.IsDynamic())
 			{
-				ioBody1.SubPositionStep(ioBody1.GetMotionProperties().GetInverseMass() * lambda);
-				ioBody1.SubRotationStepInlined(mInvI1_R1X * lambda);
+				body1.SubPositionStep(body1.GetMotionProperties().GetInverseMass() * lambda);
+				body1.SubRotationStepInlined(mInvI1_R1X * lambda);
 			}
-			if (ioBody2.IsDynamic())
+			if (body2.IsDynamic())
 			{
-				ioBody2.AddPositionStep(ioBody2.GetMotionProperties().GetInverseMass() * lambda);
-				ioBody2.AddRotationStepInlined(mInvI2_R2X * lambda);
+				body2.AddPositionStep(body2.GetMotionProperties().GetInverseMass() * lambda);
+				body2.AddRotationStepInlined(mInvI2_R2X * lambda);
 			}
 
 			return true;
@@ -235,12 +235,12 @@ public struct PointConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	private Vec3 mR1;
 	private Vec3 mR2;

@@ -12,7 +12,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 {
 	public override string GetName() => "ConvexVsMesh";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		const int n = 100;
 		const float cell_size = 3.0f;
@@ -75,16 +75,16 @@ public class ConvexVsMeshScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
 		// Reduce the solver iteration count, the scene doesn't have any constraints so we don't need the default amount of iterations
-		PhysicsSettings settings = inPhysicsSystem.GetPhysicsSettings();
+		PhysicsSettings settings = physicsSystem.GetPhysicsSettings();
 		settings.mNumVelocitySteps = 4;
 		settings.mNumPositionSteps = 1;
-		inPhysicsSystem.SetPhysicsSettings(settings);
+		physicsSystem.SetPhysicsSettings(settings);
 
 		// Create background
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 		bi.CreateAndAddBody(mMeshSettings, EActivation.DontActivate);
 
 		// Construct bodies
@@ -94,7 +94,7 @@ public class ConvexVsMeshScene : PerformanceTestScene
 				{
 					BodyCreationSettings creation_settings = new();
 					creation_settings.mMotionType = EMotionType.Dynamic;
-					creation_settings.mMotionQuality = inMotionQuality;
+					creation_settings.mMotionQuality = motionQuality;
 					creation_settings.mObjectLayer = Layers.MOVING;
 					creation_settings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
 					creation_settings.mFriction = 0.5f;

@@ -60,13 +60,13 @@ public static class BodyLockMultiBaseExtensions
 	/// <summary>
 	/// Access the body (returns null if body was not properly locked)
 	/// </summary>
-	public static Body? GetBody<T>(this ref T inThis, int inBodyIndex) where T : struct, IBodyLockMultiBase, allows ref struct
+	public static Body? GetBody<T>(this ref T inThis, int bodyIndex) where T : struct, IBodyLockMultiBase, allows ref struct
 	{
 		// Range check
-		JPH.Assert(inBodyIndex >= 0 && inBodyIndex < inThis.mNumBodyIDs);
+		JPH.Assert(bodyIndex >= 0 && bodyIndex < inThis.mNumBodyIDs);
 
 		// Get body ID
-		ref readonly BodyID body_id = ref inThis.mBodyIDs[inBodyIndex];
+		ref readonly BodyID body_id = ref inThis.mBodyIDs[bodyIndex];
 		if (body_id.IsInvalid())
 			return null;
 
@@ -118,17 +118,17 @@ public ref struct BodyLockMultiRead : IBodyLockMultiBase
 	/// <summary>
 	/// Constructor will lock the bodies
 	/// </summary>
-	public BodyLockMultiRead(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs)
+	public BodyLockMultiRead(BodyLockInterface bodyLockInterface, ReadOnlySpan<BodyID> bodyIDs)
 	{
-		mBodyLockInterface = inBodyLockInterface;
-		mMutexMask = inBodyLockInterface.GetMutexMask(inBodyIDs);
-		mBodyIDs = inBodyIDs;
-		mNumBodyIDs = inBodyIDs.Length;
+		mBodyLockInterface = bodyLockInterface;
+		mMutexMask = bodyLockInterface.GetMutexMask(bodyIDs);
+		mBodyIDs = bodyIDs;
+		mNumBodyIDs = bodyIDs.Length;
 
 		if (mMutexMask != 0)
 		{
 			// Get mutex
-			inBodyLockInterface.LockRead(mMutexMask);
+			bodyLockInterface.LockRead(mMutexMask);
 		}
 	}
 
@@ -140,7 +140,7 @@ public ref struct BodyLockMultiRead : IBodyLockMultiBase
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
 	public int GetNumBodies() => BodyLockMultiBaseExtensions.GetNumBodies(ref this);
-	public Body? GetBody(int inBodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, inBodyIndex);
+	public Body? GetBody(int bodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, bodyIndex);
 }
 
 /// <summary>
@@ -164,17 +164,17 @@ public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 	/// <summary>
 	/// Constructor will lock the bodies
 	/// </summary>
-	public BodyLockMultiWrite(BodyLockInterface inBodyLockInterface, ReadOnlySpan<BodyID> inBodyIDs)
+	public BodyLockMultiWrite(BodyLockInterface bodyLockInterface, ReadOnlySpan<BodyID> bodyIDs)
 	{
-		mBodyLockInterface = inBodyLockInterface;
-		mMutexMask = inBodyLockInterface.GetMutexMask(inBodyIDs);
-		mBodyIDs = inBodyIDs;
-		mNumBodyIDs = inBodyIDs.Length;
+		mBodyLockInterface = bodyLockInterface;
+		mMutexMask = bodyLockInterface.GetMutexMask(bodyIDs);
+		mBodyIDs = bodyIDs;
+		mNumBodyIDs = bodyIDs.Length;
 
 		if (mMutexMask != 0)
 		{
 			// Get mutex
-			inBodyLockInterface.LockWrite(mMutexMask);
+			bodyLockInterface.LockWrite(mMutexMask);
 		}
 	}
 
@@ -186,5 +186,5 @@ public ref struct BodyLockMultiWrite : IBodyLockMultiBase
 	// Mixin methods forwarded so they can be called on a `using var` (a using variable cannot be passed by ref)
 	public void ReleaseLocks() => BodyLockMultiBaseExtensions.ReleaseLocks(ref this);
 	public int GetNumBodies() => BodyLockMultiBaseExtensions.GetNumBodies(ref this);
-	public Body? GetBody(int inBodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, inBodyIndex);
+	public Body? GetBody(int bodyIndex) => BodyLockMultiBaseExtensions.GetBody(ref this, bodyIndex);
 }

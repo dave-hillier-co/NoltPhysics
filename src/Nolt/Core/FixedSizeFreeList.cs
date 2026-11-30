@@ -72,8 +72,8 @@ public class FixedSizeFreeList<Object>
 	/// Access the object storage given the object index
 	/// </summary>
 	/// <remarks>Port: GetStorage(i).mObject and GetStorage(i).mNextFreeObject are these two accessors.</remarks>
-	private ref Object GetStorageObject(uint32 inObjectIndex) => ref mPages[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask];
-	private ref uint32 GetStorageNextFreeObject(uint32 inObjectIndex) => ref mNextFreeObjects[inObjectIndex >> (int)mPageShift][inObjectIndex & mObjectMask];
+	private ref Object GetStorageObject(uint32 objectIndex) => ref mPages[objectIndex >> (int)mPageShift][objectIndex & mObjectMask];
+	private ref uint32 GetStorageNextFreeObject(uint32 objectIndex) => ref mNextFreeObjects[objectIndex >> (int)mPageShift][objectIndex & mObjectMask];
 
 	/// <summary>
 	/// Size (in objects) of a single page
@@ -161,19 +161,19 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Initialize the free list, up to inMaxObjects can be allocated
 	/// </summary>
-	public void Init(uint inMaxObjects, uint inPageSize)
+	public void Init(uint maxObjects, uint pageSize)
 	{
 		// Check sanity
-		Assert(inPageSize > 0 && IsPowerOf2(inPageSize));
+		Assert(pageSize > 0 && IsPowerOf2(pageSize));
 		Assert(mPages == null);
 
 		// Store configuration parameters
-		mNumPages = (inMaxObjects + inPageSize - 1) / inPageSize;
-		mPageSize = inPageSize;
-		mPageShift = CountTrailingZeros(inPageSize);
-		mObjectMask = inPageSize - 1;
+		mNumPages = (maxObjects + pageSize - 1) / pageSize;
+		mPageSize = pageSize;
+		mPageShift = CountTrailingZeros(pageSize);
+		mObjectMask = pageSize - 1;
 #if JPH_ENABLE_ASSERTS
-		Volatile.Write(ref mNumFreeObjects, mNumPages * inPageSize);
+		Volatile.Write(ref mNumFreeObjects, mNumPages * pageSize);
 #endif
 
 		// Allocate page table
@@ -255,24 +255,24 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Port: the placement new and the store of mNextFreeObject that follow a successful allocation in ConstructObject
 	/// </summary>
-	private void ConstructAt(uint32 inObjectIndex, in Object inObject)
+	private void ConstructAt(uint32 objectIndex, in Object inObject)
 	{
-		GetStorageObject(inObjectIndex) = inObject;
+		GetStorageObject(objectIndex) = inObject;
 		if (mObjectToIndex != null)
-			mObjectToIndex[inObject] = inObjectIndex;
+			mObjectToIndex[inObject] = objectIndex;
 		else if (!typeof(Object).IsValueType && inObject is IFreeListObjectIndex indexed)
-			indexed.FreeListObjectIndex = inObjectIndex;
-		Volatile.Write(ref GetStorageNextFreeObject(inObjectIndex), inObjectIndex);
+			indexed.FreeListObjectIndex = objectIndex;
+		Volatile.Write(ref GetStorageNextFreeObject(objectIndex), objectIndex);
 	}
 
 	/// <summary>
 	/// Port: the destructor call, clears the slot when Object is or contains references
 	/// </summary>
-	private void DestructAt(uint32 inObjectIndex)
+	private void DestructAt(uint32 objectIndex)
 	{
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<Object>())
 		{
-			ref Object obj = ref GetStorageObject(inObjectIndex);
+			ref Object obj = ref GetStorageObject(objectIndex);
 			if (mObjectToIndex != null && obj != null)
 				mObjectToIndex.TryRemove(obj, out _);
 			obj = default;
@@ -282,13 +282,13 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Lockless destruct an object and return it to the free pool
 	/// </summary>
-	public void DestructObject(uint32 inObjectIndex)
+	public void DestructObject(uint32 objectIndex)
 	{
-		Assert(inObjectIndex != cInvalidObjectIndex);
+		Assert(objectIndex != cInvalidObjectIndex);
 
 		// Call destructor
-		DestructAt(inObjectIndex);
-		ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(inObjectIndex);
+		DestructAt(objectIndex);
+		ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(objectIndex);
 
 		// Add to object free list
 		for (;;)
@@ -301,7 +301,7 @@ public class FixedSizeFreeList<Object>
 			Volatile.Write(ref storage_next_free_object, first_free);
 
 			// Construct a new first free object tag
-			uint64 new_first_free_object_and_tag = (uint64)inObjectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
+			uint64 new_first_free_object_and_tag = (uint64)objectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
 
 			// Compare and swap
 			if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref first_free_object_and_tag, new_first_free_object_and_tag))
@@ -342,35 +342,35 @@ public class FixedSizeFreeList<Object>
 	/// Adding objects to a batch does not destroy or modify the objects, this will merely link them
 	/// so that the entire batch can be returned to the free list in a single atomic operation
 	/// </summary>
-	public void AddObjectToBatch(ref Batch ioBatch, uint32 inObjectIndex)
+	public void AddObjectToBatch(ref Batch batch, uint32 objectIndex)
 	{
-		Assert(ioBatch.mNumObjects != unchecked((uint32)(-1)), "Trying to reuse a batch that has already been freed");
+		Assert(batch.mNumObjects != unchecked((uint32)(-1)), "Trying to reuse a batch that has already been freed");
 
 		// Reset next index
-		ref uint32 next_free_object = ref GetStorageNextFreeObject(inObjectIndex);
-		Assert(Volatile.Read(ref next_free_object) == inObjectIndex, "Trying to add a object to the batch that is already in a free list");
+		ref uint32 next_free_object = ref GetStorageNextFreeObject(objectIndex);
+		Assert(Volatile.Read(ref next_free_object) == objectIndex, "Trying to add a object to the batch that is already in a free list");
 		Volatile.Write(ref next_free_object, cInvalidObjectIndex);
 
 		// Link object in batch to free
-		if (ioBatch.mFirstObjectIndex == cInvalidObjectIndex)
-			ioBatch.mFirstObjectIndex = inObjectIndex;
+		if (batch.mFirstObjectIndex == cInvalidObjectIndex)
+			batch.mFirstObjectIndex = objectIndex;
 		else
-			Volatile.Write(ref GetStorageNextFreeObject(ioBatch.mLastObjectIndex), inObjectIndex);
-		ioBatch.mLastObjectIndex = inObjectIndex;
-		ioBatch.mNumObjects++;
+			Volatile.Write(ref GetStorageNextFreeObject(batch.mLastObjectIndex), objectIndex);
+		batch.mLastObjectIndex = objectIndex;
+		batch.mNumObjects++;
 	}
 
 	/// <summary>
 	/// Lockless destruct batch of objects
 	/// </summary>
-	public void DestructObjectBatch(ref Batch ioBatch)
+	public void DestructObjectBatch(ref Batch batch)
 	{
-		if (ioBatch.mFirstObjectIndex != cInvalidObjectIndex)
+		if (batch.mFirstObjectIndex != cInvalidObjectIndex)
 		{
 			// Call destructors
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<Object>())
 			{
-				uint32 object_idx = ioBatch.mFirstObjectIndex;
+				uint32 object_idx = batch.mFirstObjectIndex;
 				do
 				{
 					DestructAt(object_idx);
@@ -380,7 +380,7 @@ public class FixedSizeFreeList<Object>
 			}
 
 			// Add to objects free list
-			ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(ioBatch.mLastObjectIndex);
+			ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(batch.mLastObjectIndex);
 			for (;;)
 			{
 				// Get first object from the list
@@ -391,19 +391,19 @@ public class FixedSizeFreeList<Object>
 				Volatile.Write(ref storage_next_free_object, first_free);
 
 				// Construct a new first free object tag
-				uint64 new_first_free_object_and_tag = (uint64)ioBatch.mFirstObjectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
+				uint64 new_first_free_object_and_tag = (uint64)batch.mFirstObjectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
 
 				// Compare and swap
 				if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref first_free_object_and_tag, new_first_free_object_and_tag))
 				{
 					// Free successful
 #if JPH_ENABLE_ASSERTS
-					Interlocked.Add(ref mNumFreeObjects, ioBatch.mNumObjects);
+					Interlocked.Add(ref mNumFreeObjects, batch.mNumObjects);
 #endif
 
 					// Mark the batch as freed
 #if JPH_ENABLE_ASSERTS
-					ioBatch.mNumObjects = unchecked((uint32)(-1));
+					batch.mNumObjects = unchecked((uint32)(-1));
 #endif
 					return;
 				}
@@ -414,7 +414,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Access an object by index.
 	/// </summary>
-	public ref Object Get(uint32 inObjectIndex) => ref GetStorageObject(inObjectIndex);
+	public ref Object Get(uint32 objectIndex) => ref GetStorageObject(objectIndex);
 
 	/// <summary>
 	/// Get the index of an object that was created by this free list

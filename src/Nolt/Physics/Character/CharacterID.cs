@@ -27,9 +27,9 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Construct with specific value, make sure you don't use the same value twice!
 	/// </summary>
-	public CharacterID(uint32 inID)
+	public CharacterID(uint32 id)
 	{
-		mID = inID;
+		mID = id;
 	}
 
 	/// <summary>
@@ -45,22 +45,22 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID == inRHS.mID;
+	public static bool operator ==(in CharacterID lhs, in CharacterID rhs) => lhs.mID == rhs.mID;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID != inRHS.mID;
+	public static bool operator !=(in CharacterID lhs, in CharacterID rhs) => lhs.mID != rhs.mID;
 
 	/// <summary>
 	/// Smaller than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator <(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID < inRHS.mID;
+	public static bool operator <(in CharacterID lhs, in CharacterID rhs) => lhs.mID < rhs.mID;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting characters
 	/// </summary>
-	public static bool operator >(in CharacterID inLHS, in CharacterID inRHS) => inLHS.mID > inRHS.mID;
+	public static bool operator >(in CharacterID lhs, in CharacterID rhs) => lhs.mID > rhs.mID;
 
 	public override readonly bool Equals(object obj) => obj is CharacterID other && this == other;
 
@@ -87,7 +87,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Set the next available character ID, can be used after destroying all character to prepare for a second deterministic run
 	/// </summary>
-	public static void sSetNextCharacterID(uint32 inNextValue = 1) => Volatile.Write(ref sNextID, inNextValue);
+	public static void sSetNextCharacterID(uint32 nextValue = 1) => Volatile.Write(ref sNextID, nextValue);
 
 	/// <summary>
 	/// Next character ID to be assigned

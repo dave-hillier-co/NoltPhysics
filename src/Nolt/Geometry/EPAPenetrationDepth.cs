@@ -92,20 +92,20 @@ public struct EPAPenetrationDepth
 		/// <summary>
 		/// Calculate and add new support point to the list of points
 		/// </summary>
-		public Vec3 Add<A, B>(ref A inA, ref B inB, Vec3Arg inDirection, out int outIndex)
+		public Vec3 Add<A, B>(ref A a, ref B b, Vec3Arg direction, out int index)
 			where A : ISupport, allows ref struct
 			where B : ISupport, allows ref struct
 		{
 			// Get support point of the minkowski sum A - B
-			Vec3 p = inA.GetSupport(inDirection);
-			Vec3 q = inB.GetSupport(-inDirection);
+			Vec3 p = a.GetSupport(direction);
+			Vec3 q = b.GetSupport(-direction);
 			Vec3 w = p - q;
 
 			// Store new point
-			outIndex = (int)mY.mBase.size();
+			index = (int)mY.mBase.size();
 			mY.mBase.push_back(w);
-			mP[outIndex] = p;
-			mQ[outIndex] = q;
+			mP[index] = p;
+			mQ[index] = q;
 
 			return w;
 		}
@@ -143,15 +143,15 @@ public struct EPAPenetrationDepth
 	/// @param outPointB Position on B that has the least amount of penetration.
 	/// Use |outPointB - outPointA| to get the distance of penetration.
 	/// </summary>
-	public EStatus GetPenetrationDepthStepGJK<AE, BE>(ref AE inAExcludingConvexRadius, float inConvexRadiusA, ref BE inBExcludingConvexRadius, float inConvexRadiusB, float inTolerance, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	public EStatus GetPenetrationDepthStepGJK<AE, BE>(ref AE aExcludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AE : ISupport, allows ref struct
 		where BE : ISupport, allows ref struct
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = inTolerance;
+		mGJKTolerance = tolerance;
 #endif
 
 		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
@@ -159,12 +159,12 @@ public struct EPAPenetrationDepth
 		// Note that if the assert below triggers, it is very likely that you have a MeshShape that contains a degenerate triangle (e.g. a sliver).
 		// Go up a couple of levels in the call stack to see if we're indeed testing a triangle and if it is degenerate.
 		// If this is the case then fix the triangles you supply to the MeshShape.
-		JPH.Assert(!ioV.IsNearZero());
+		JPH.Assert(!v.IsNearZero());
 
 		// Get closest points
-		float combined_radius = inConvexRadiusA + inConvexRadiusB;
+		float combined_radius = convexRadiusA + convexRadiusB;
 		float combined_radius_sq = combined_radius * combined_radius;
-		float closest_points_dist_sq = mGJK.GetClosestPoints(ref inAExcludingConvexRadius, ref inBExcludingConvexRadius, inTolerance, combined_radius_sq, ref ioV, out outPointA, out outPointB);
+		float closest_points_dist_sq = mGJK.GetClosestPoints(ref aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combined_radius_sq, ref v, out pointA, out pointB);
 		if (closest_points_dist_sq > combined_radius_sq)
 		{
 			// No collision
@@ -174,8 +174,8 @@ public struct EPAPenetrationDepth
 		{
 			// Collision within convex radius, adjust points for convex radius
 			float v_len = Sqrt(closest_points_dist_sq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
-			outPointA += ioV * (inConvexRadiusA / v_len);
-			outPointB -= ioV * (inConvexRadiusB / v_len);
+			pointA += v * (convexRadiusA / v_len);
+			pointB -= v * (convexRadiusB / v_len);
 			return EStatus.Colliding;
 		}
 
@@ -183,13 +183,13 @@ public struct EPAPenetrationDepth
 	}
 
 	// Port: GetPenetrationDepthStepGJK for a ConvexShape.Support vs a triangle, calling the GJK GetClosestPoints specialised for them
-	public EStatus GetPenetrationDepthStepGJK(ConvexShape.Support inAExcludingConvexRadius, float inConvexRadiusA, ref TriangleConvexSupport inBExcludingConvexRadius, float inConvexRadiusB, float inTolerance, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	public EStatus GetPenetrationDepthStepGJK(ConvexShape.Support aExcludingConvexRadius, float convexRadiusA, ref TriangleConvexSupport bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = inTolerance;
+		mGJKTolerance = tolerance;
 #endif
 
 		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
@@ -197,12 +197,12 @@ public struct EPAPenetrationDepth
 		// Note that if the assert below triggers, it is very likely that you have a MeshShape that contains a degenerate triangle (e.g. a sliver).
 		// Go up a couple of levels in the call stack to see if we're indeed testing a triangle and if it is degenerate.
 		// If this is the case then fix the triangles you supply to the MeshShape.
-		JPH.Assert(!ioV.IsNearZero());
+		JPH.Assert(!v.IsNearZero());
 
 		// Get closest points
-		float combined_radius = inConvexRadiusA + inConvexRadiusB;
+		float combined_radius = convexRadiusA + convexRadiusB;
 		float combined_radius_sq = combined_radius * combined_radius;
-		float closest_points_dist_sq = mGJK.GetClosestPoints(inAExcludingConvexRadius, ref inBExcludingConvexRadius, inTolerance, combined_radius_sq, ref ioV, out outPointA, out outPointB);
+		float closest_points_dist_sq = mGJK.GetClosestPoints(aExcludingConvexRadius, ref bExcludingConvexRadius, tolerance, combined_radius_sq, ref v, out pointA, out pointB);
 		if (closest_points_dist_sq > combined_radius_sq)
 		{
 			// No collision
@@ -212,8 +212,8 @@ public struct EPAPenetrationDepth
 		{
 			// Collision within convex radius, adjust points for convex radius
 			float v_len = Sqrt(closest_points_dist_sq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
-			outPointA += ioV * (inConvexRadiusA / v_len);
-			outPointB -= ioV * (inConvexRadiusB / v_len);
+			pointA += v * (convexRadiusA / v_len);
+			pointB -= v * (convexRadiusB / v_len);
 			return EStatus.Colliding;
 		}
 
@@ -236,16 +236,16 @@ public struct EPAPenetrationDepth
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised, support_points.mP and mQ are 4 KB); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public bool GetPenetrationDepthStepEPA<AI, BI>(scoped ref AI inAIncludingConvexRadius, scoped ref BI inBIncludingConvexRadius, float inTolerance, out Vec3 outV, out Vec3 outPointA, out Vec3 outPointB)
+	public bool GetPenetrationDepthStepEPA<AI, BI>(scoped ref AI aIncludingConvexRadius, scoped ref BI bIncludingConvexRadius, float tolerance, out Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AI : ISupport, allows ref struct
 		where BI : ISupport, allows ref struct
 	{
-		outV = default;
-		outPointA = default;
-		outPointB = default;
+		v = default;
+		pointA = default;
+		pointB = default;
 
 		// Check that the tolerance makes sense (smaller value than this will just result in needless iterations)
-		JPH.Assert(inTolerance >= FLT_EPSILON);
+		JPH.Assert(tolerance >= FLT_EPSILON);
 
 		// Fetch the simplex from GJK algorithm
 		SupportPoints support_points = new();
@@ -270,10 +270,10 @@ public struct EPAPenetrationDepth
 
 				// Add support points in 4 directions to form a tetrahedron around the origin
 				int idx1, idx2, idx3, idx4;
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, new Vec3(0, 1, 0), out idx1);
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, new Vec3(-1, -1, -1), out idx2);
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, new Vec3(1, -1, -1), out idx3);
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, new Vec3(0, -1, 1), out idx4);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, new Vec3(0, 1, 0), out idx1);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, new Vec3(-1, -1, -1), out idx2);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, new Vec3(1, -1, -1), out idx3);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, new Vec3(0, -1, 1), out idx4);
 				JPH.Assert(idx1 == 0);
 				JPH.Assert(idx2 == 1);
 				JPH.Assert(idx3 == 2);
@@ -290,9 +290,9 @@ public struct EPAPenetrationDepth
 				Vec3 dir2 = rotation * dir1;
 				Vec3 dir3 = rotation * dir2;
 				int idx1, idx2, idx3;
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, dir1, out idx1);
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, dir2, out idx2);
-				support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, dir3, out idx3);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, dir1, out idx1);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, dir2, out idx2);
+				support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, dir3, out idx3);
 				JPH.Assert(idx1 == 2);
 				JPH.Assert(idx2 == 3);
 				JPH.Assert(idx3 == 4);
@@ -360,7 +360,7 @@ public struct EPAPenetrationDepth
 
 			// Add a support point to get the origin inside the hull
 			int new_index;
-			Vec3 w = support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, t.mNormal, out new_index);
+			Vec3 w = support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.mNormal, out new_index);
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
@@ -415,7 +415,7 @@ public struct EPAPenetrationDepth
 			// Note that the article uses the closest point between the origin and plane, but this always has the exact same direction as the normal (if the origin is behind the plane)
 			// and this way we do less calculations and lose less precision
 			int new_index;
-			Vec3 w = support_points.Add(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, t.mNormal, out new_index);
+			Vec3 w = support_points.Add(ref aIncludingConvexRadius, ref bIncludingConvexRadius, t.mNormal, out new_index);
 
 			// Project w onto the triangle normal
 			float dot = t.mNormal.Dot(w);
@@ -430,7 +430,7 @@ public struct EPAPenetrationDepth
 
 
 			// If the error became small enough, we've converged
-			if (dist_sq - t.mClosestLenSq < t.mClosestLenSq * inTolerance)
+			if (dist_sq - t.mClosestLenSq < t.mClosestLenSq * tolerance)
 			{
 				break;
 			}
@@ -465,7 +465,7 @@ public struct EPAPenetrationDepth
 				// When the hull has defects it is possible that the origin has been classified on the wrong side of the triangle
 				// so we do an additional check to see if the penetration in the -triangle normal direction is smaller than
 				// the penetration in the triangle normal direction. If so we must flip the sign of the penetration depth.
-				Vec3 w2 = inAIncludingConvexRadius.GetSupport(-t.mNormal) - inBIncludingConvexRadius.GetSupport(t.mNormal);
+				Vec3 w2 = aIncludingConvexRadius.GetSupport(-t.mNormal) - bIncludingConvexRadius.GetSupport(t.mNormal);
 				float dot2 = -t.mNormal.Dot(w2);
 				if (dot2 < dot)
 					flip_v_sign = true;
@@ -482,15 +482,15 @@ public struct EPAPenetrationDepth
 
 		// Calculate penetration by getting the vector from the origin to the closest point on the triangle:
 		// distance = (centroid - origin) . normal / |normal|, closest = origin + distance * normal / |normal|
-		outV = (last_triangle.mCentroid.Dot(last_triangle.mNormal) / last_triangle.mNormal.LengthSq()) * last_triangle.mNormal;
+		v = (last_triangle.mCentroid.Dot(last_triangle.mNormal) / last_triangle.mNormal.LengthSq()) * last_triangle.mNormal;
 
 		// If penetration is near zero, treat this as a non collision since we cannot find a good normal
-		if (outV.IsNearZero())
+		if (v.IsNearZero())
 			return false;
 
 		// Check if we have to flip the sign of the penetration depth
 		if (flip_v_sign)
-			outV = -outV;
+			v = -v;
 
 		// Use the barycentric coordinates for the closest point to the origin to find the contact points on A and B
 		Vec3 p0 = support_points.mP[last_triangle.mEdge[0].mStartIdx];
@@ -504,14 +504,14 @@ public struct EPAPenetrationDepth
 		if (last_triangle.mLambdaRelativeTo0)
 		{
 			// y0 was the reference vertex
-			outPointA = p0 + last_triangle.mLambda[0] * (p1 - p0) + last_triangle.mLambda[1] * (p2 - p0);
-			outPointB = q0 + last_triangle.mLambda[0] * (q1 - q0) + last_triangle.mLambda[1] * (q2 - q0);
+			pointA = p0 + last_triangle.mLambda[0] * (p1 - p0) + last_triangle.mLambda[1] * (p2 - p0);
+			pointB = q0 + last_triangle.mLambda[0] * (q1 - q0) + last_triangle.mLambda[1] * (q2 - q0);
 		}
 		else
 		{
 			// y1 was the reference vertex
-			outPointA = p1 + last_triangle.mLambda[0] * (p0 - p1) + last_triangle.mLambda[1] * (p2 - p1);
-			outPointB = q1 + last_triangle.mLambda[0] * (q0 - q1) + last_triangle.mLambda[1] * (q2 - q1);
+			pointA = p1 + last_triangle.mLambda[0] * (p0 - p1) + last_triangle.mLambda[1] * (p2 - p1);
+			pointB = q1 + last_triangle.mLambda[0] * (q0 - q1) + last_triangle.mLambda[1] * (q2 - q1);
 		}
 
 		return true;
@@ -522,17 +522,17 @@ public struct EPAPenetrationDepth
 	/// Note: less performant since you're providing all support functions in one go
 	/// Note 2: You need to initialize ioV, see documentation at GetPenetrationDepthStepGJK!
 	/// </summary>
-	public bool GetPenetrationDepth<AE, AI, BE, BI>(ref AE inAExcludingConvexRadius, ref AI inAIncludingConvexRadius, float inConvexRadiusA, ref BE inBExcludingConvexRadius, ref BI inBIncludingConvexRadius, float inConvexRadiusB, float inCollisionToleranceSq, float inPenetrationTolerance, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	public bool GetPenetrationDepth<AE, AI, BE, BI>(ref AE aExcludingConvexRadius, ref AI aIncludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, ref BI bIncludingConvexRadius, float convexRadiusB, float collisionToleranceSq, float penetrationTolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AE : ISupport, allows ref struct
 		where AI : ISupport, allows ref struct
 		where BE : ISupport, allows ref struct
 		where BI : ISupport, allows ref struct
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
 		// Check result of collision detection
-		switch (GetPenetrationDepthStepGJK(ref inAExcludingConvexRadius, inConvexRadiusA, ref inBExcludingConvexRadius, inConvexRadiusB, inCollisionToleranceSq, ref ioV, out outPointA, out outPointB))
+		switch (GetPenetrationDepthStepGJK(ref aExcludingConvexRadius, convexRadiusA, ref bExcludingConvexRadius, convexRadiusB, collisionToleranceSq, ref v, out pointA, out pointB))
 		{
 		case EPAPenetrationDepth.EStatus.Colliding:
 			return true;
@@ -541,7 +541,7 @@ public struct EPAPenetrationDepth
 			return false;
 
 		case EPAPenetrationDepth.EStatus.Indeterminate:
-			return GetPenetrationDepthStepEPA(ref inAIncludingConvexRadius, ref inBIncludingConvexRadius, inPenetrationTolerance, out ioV, out outPointA, out outPointB);
+			return GetPenetrationDepthStepEPA(ref aIncludingConvexRadius, ref bIncludingConvexRadius, penetrationTolerance, out v, out pointA, out pointB);
 		}
 
 		JPH.Assert(false);
@@ -567,92 +567,92 @@ public struct EPAPenetrationDepth
 	///
 	/// @return true if the a hit was found, in which case ioLambda, outPointA, outPointB and outSurfaceNormal are updated.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg inStart, Vec3Arg inDirection, float inCollisionTolerance, float inPenetrationTolerance, ref A inA, ref B inB, float inConvexRadiusA, float inConvexRadiusB, bool inReturnDeepestPoint, ref float ioLambda, ref Vec3 outPointA, ref Vec3 outPointB, ref Vec3 outContactNormal)
+	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float collisionTolerance, float penetrationTolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = inCollisionTolerance;
+		mGJKTolerance = collisionTolerance;
 #endif
 
 		// First determine if there's a collision at all
 		// GJK takes its outputs as out parameters (reset on entry), C++ leaves the caller's values untouched on a miss, so receive in locals and copy on a hit
-		if (!mGJK.CastShape(inStart, inDirection, inCollisionTolerance, ref inA, ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out Vec3 gjk_point_a, out Vec3 gjk_point_b, out Vec3 gjk_normal))
+		if (!mGJK.CastShape(start, direction, collisionTolerance, ref a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjk_point_a, out Vec3 gjk_point_b, out Vec3 gjk_normal))
 			return false;
-		outPointA = gjk_point_a;
-		outPointB = gjk_point_b;
-		outContactNormal = gjk_normal;
+		pointA = gjk_point_a;
+		pointB = gjk_point_b;
+		contactNormal = gjk_normal;
 
 		// When our contact normal is too small, we don't have an accurate result
-		bool contact_normal_invalid = outContactNormal.IsNearZero(Square(inCollisionTolerance));
+		bool contact_normal_invalid = contactNormal.IsNearZero(Square(collisionTolerance));
 
-		if (inReturnDeepestPoint
-			&& ioLambda == 0.0f // Only when lambda = 0 we can have the bodies overlap
-			&& (inConvexRadiusA + inConvexRadiusB == 0.0f // When no convex radius was provided we can never trust contact points at lambda = 0
+		if (returnDeepestPoint
+			&& lambda == 0.0f // Only when lambda = 0 we can have the bodies overlap
+			&& (convexRadiusA + convexRadiusB == 0.0f // When no convex radius was provided we can never trust contact points at lambda = 0
 				|| contact_normal_invalid))
 		{
 			// If we're initially intersecting, we need to run the EPA algorithm in order to find the deepest contact point
-			scoped AddConvexRadius<A> add_convex_a = new AddConvexRadius<A>(inA, inConvexRadiusA);
-			scoped AddConvexRadius<B> add_convex_b = new AddConvexRadius<B>(inB, inConvexRadiusB);
-			scoped TransformedConvexObject<AddConvexRadius<A>> transformed_a = new TransformedConvexObject<AddConvexRadius<A>>(inStart, add_convex_a);
-			if (GetPenetrationDepthStepEPA(ref transformed_a, ref add_convex_b, inPenetrationTolerance, out Vec3 epa_v, out Vec3 epa_point_a, out Vec3 epa_point_b))
+			scoped AddConvexRadius<A> add_convex_a = new AddConvexRadius<A>(a, convexRadiusA);
+			scoped AddConvexRadius<B> add_convex_b = new AddConvexRadius<B>(b, convexRadiusB);
+			scoped TransformedConvexObject<AddConvexRadius<A>> transformed_a = new TransformedConvexObject<AddConvexRadius<A>>(start, add_convex_a);
+			if (GetPenetrationDepthStepEPA(ref transformed_a, ref add_convex_b, penetrationTolerance, out Vec3 epa_v, out Vec3 epa_point_a, out Vec3 epa_point_b))
 			{
-				outContactNormal = epa_v;
-				outPointA = epa_point_a;
-				outPointB = epa_point_b;
+				contactNormal = epa_v;
+				pointA = epa_point_a;
+				pointB = epa_point_b;
 			}
 			else
-				outContactNormal = inDirection; // Failed to get the deepest point, use points returned by GJK and use cast direction as normal
+				contactNormal = direction; // Failed to get the deepest point, use points returned by GJK and use cast direction as normal
 		}
 		else if (contact_normal_invalid)
 		{
 			// If we weren't able to calculate a contact normal, use the cast direction instead
-			outContactNormal = inDirection;
+			contactNormal = direction;
 		}
 
 		return true;
 	}
 
 	// Port: CastShape for a ConvexShape.Support vs a triangle, calling the GJK CastShape specialised for them (see GJKClosestPoint.CastShape for a triangle)
-	public bool CastShape(Mat44Arg inStart, Vec3Arg inDirection, float inCollisionTolerance, float inPenetrationTolerance, ConvexShape.Support inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, bool inReturnDeepestPoint, ref float ioLambda, ref Vec3 outPointA, ref Vec3 outPointB, ref Vec3 outContactNormal)
+	public bool CastShape(Mat44Arg start, Vec3Arg direction, float collisionTolerance, float penetrationTolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 	{
 #if JPH_ENABLE_ASSERTS
-		mGJKTolerance = inCollisionTolerance;
+		mGJKTolerance = collisionTolerance;
 #endif
 
 		// First determine if there's a collision at all
 		// GJK takes its outputs as out parameters (reset on entry), C++ leaves the caller's values untouched on a miss, so receive in locals and copy on a hit
-		if (!mGJK.CastShape(inStart, inDirection, inCollisionTolerance, inA, ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out Vec3 gjk_point_a, out Vec3 gjk_point_b, out Vec3 gjk_normal))
+		if (!mGJK.CastShape(start, direction, collisionTolerance, a, ref b, convexRadiusA, convexRadiusB, ref lambda, out Vec3 gjk_point_a, out Vec3 gjk_point_b, out Vec3 gjk_normal))
 			return false;
-		outPointA = gjk_point_a;
-		outPointB = gjk_point_b;
-		outContactNormal = gjk_normal;
+		pointA = gjk_point_a;
+		pointB = gjk_point_b;
+		contactNormal = gjk_normal;
 
 		// When our contact normal is too small, we don't have an accurate result
-		bool contact_normal_invalid = outContactNormal.IsNearZero(Square(inCollisionTolerance));
+		bool contact_normal_invalid = contactNormal.IsNearZero(Square(collisionTolerance));
 
-		if (inReturnDeepestPoint
-			&& ioLambda == 0.0f // Only when lambda = 0 we can have the bodies overlap
-			&& (inConvexRadiusA + inConvexRadiusB == 0.0f // When no convex radius was provided we can never trust contact points at lambda = 0
+		if (returnDeepestPoint
+			&& lambda == 0.0f // Only when lambda = 0 we can have the bodies overlap
+			&& (convexRadiusA + convexRadiusB == 0.0f // When no convex radius was provided we can never trust contact points at lambda = 0
 				|| contact_normal_invalid))
 		{
 			// If we're initially intersecting, we need to run the EPA algorithm in order to find the deepest contact point
-			scoped AddConvexRadius<ConvexShape.Support> add_convex_a = new AddConvexRadius<ConvexShape.Support>(inA, inConvexRadiusA);
-			scoped AddConvexRadius<TriangleConvexSupport> add_convex_b = new AddConvexRadius<TriangleConvexSupport>(inB, inConvexRadiusB);
-			scoped TransformedConvexObject<AddConvexRadius<ConvexShape.Support>> transformed_a = new TransformedConvexObject<AddConvexRadius<ConvexShape.Support>>(inStart, add_convex_a);
-			if (GetPenetrationDepthStepEPA(ref transformed_a, ref add_convex_b, inPenetrationTolerance, out Vec3 epa_v, out Vec3 epa_point_a, out Vec3 epa_point_b))
+			scoped AddConvexRadius<ConvexShape.Support> add_convex_a = new AddConvexRadius<ConvexShape.Support>(a, convexRadiusA);
+			scoped AddConvexRadius<TriangleConvexSupport> add_convex_b = new AddConvexRadius<TriangleConvexSupport>(b, convexRadiusB);
+			scoped TransformedConvexObject<AddConvexRadius<ConvexShape.Support>> transformed_a = new TransformedConvexObject<AddConvexRadius<ConvexShape.Support>>(start, add_convex_a);
+			if (GetPenetrationDepthStepEPA(ref transformed_a, ref add_convex_b, penetrationTolerance, out Vec3 epa_v, out Vec3 epa_point_a, out Vec3 epa_point_b))
 			{
-				outContactNormal = epa_v;
-				outPointA = epa_point_a;
-				outPointB = epa_point_b;
+				contactNormal = epa_v;
+				pointA = epa_point_a;
+				pointB = epa_point_b;
 			}
 			else
-				outContactNormal = inDirection; // Failed to get the deepest point, use points returned by GJK and use cast direction as normal
+				contactNormal = direction; // Failed to get the deepest point, use points returned by GJK and use cast direction as normal
 		}
 		else if (contact_normal_invalid)
 		{
 			// If we weren't able to calculate a contact normal, use the cast direction instead
-			outContactNormal = inDirection;
+			contactNormal = direction;
 		}
 
 		return true;

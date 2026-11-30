@@ -8,7 +8,7 @@ namespace Nolt;
 public sealed class BroadPhaseBruteForce : BroadPhase
 {
 	// Implementing interface of BroadPhase (see BroadPhase for documentation)
-	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? inAddState)
+	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? addState)
 	{
 		using var @lock = mMutex.WriteScope();
 
@@ -36,7 +36,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		}
 
 		// Resort
-		QuickSort(CollectionsMarshal.AsSpan(mBodyIDs), 0, mBodyIDs.Count, (BodyID inLHS, BodyID inRHS) => inLHS < inRHS);
+		QuickSort(CollectionsMarshal.AsSpan(mBodyIDs), 0, mBodyIDs.Count, (BodyID lhs, BodyID rhs) => lhs < rhs);
 	}
 
 	public override void RemoveBodies(Span<BodyID> ioBodies)
@@ -57,7 +57,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			JPH.Assert(body.IsInBroadPhase());
 
 			// Find body id
-			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(mBodyIDs), body.GetID(), (BodyID inElement, BodyID inValue) => inElement < inValue);
+			int it = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(mBodyIDs), body.GetID(), (BodyID element, BodyID value) => element < value);
 			JPH.Assert(it != mBodyIDs.Count);
 
 			// Remove element
@@ -68,32 +68,32 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		}
 	}
 
-	public override void NotifyBodiesAABBChanged(Span<BodyID> ioBodies, bool inTakeLock)
+	public override void NotifyBodiesAABBChanged(Span<BodyID> bodies, bool takeLock)
 	{
 		// Do nothing, we directly reference the body
 	}
 
-	public override void NotifyBodiesLayerChanged(Span<BodyID> ioBodies)
+	public override void NotifyBodiesLayerChanged(Span<BodyID> bodies)
 	{
 		// Do nothing, we directly reference the body
 	}
 
-	public override void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CastRay(in RayCast ray, RayCastBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = mMutex.ReadScope();
 
 		// Load ray
-		Vec3 origin = inRay.mOrigin;
-		RayInvDirection inv_direction = new(inRay.mDirection);
+		Vec3 origin = ray.mOrigin;
+		RayInvDirection inv_direction = new(ray.mDirection);
 
 		// For all bodies
-		float early_out_fraction = ioCollector.GetEarlyOutFraction();
+		float early_out_fraction = collector.GetEarlyOutFraction();
 		foreach (BodyID b in mBodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
 			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
@@ -102,16 +102,16 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 				{
 					// Store hit
 					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
-					ioCollector.AddHit(result);
-					if (ioCollector.ShouldEarlyOut())
+					collector.AddHit(result);
+					if (collector.ShouldEarlyOut())
 						break;
-					early_out_fraction = ioCollector.GetEarlyOutFraction();
+					early_out_fraction = collector.GetEarlyOutFraction();
 				}
 			}
 		}
 	}
 
-	public override void CollideAABox(in AABox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideAABox(in AABox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = mMutex.ReadScope();
 
@@ -121,26 +121,26 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			Body body = mBodyManager.GetBody(b);
 
 			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				if (bounds.Overlaps(inBox))
+				if (bounds.Overlaps(box))
 				{
 					// Store hit
-					ioCollector.AddHit(b);
-					if (ioCollector.ShouldEarlyOut())
+					collector.AddHit(b);
+					if (collector.ShouldEarlyOut())
 						break;
 				}
 			}
 		}
 	}
 
-	public override void CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = mMutex.ReadScope();
 
-		float radius_sq = Square(inRadius);
+		float radius_sq = Square(radius);
 
 		// For all bodies
 		foreach (BodyID b in mBodyIDs)
@@ -148,47 +148,22 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			Body body = mBodyManager.GetBody(b);
 
 			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				if (bounds.GetSqDistanceTo(inCenter) <= radius_sq)
+				if (bounds.GetSqDistanceTo(center) <= radius_sq)
 				{
 					// Store hit
-					ioCollector.AddHit(b);
-					if (ioCollector.ShouldEarlyOut())
+					collector.AddHit(b);
+					if (collector.ShouldEarlyOut())
 						break;
 				}
 			}
 		}
 	}
 
-	public override void CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
-	{
-		using var @lock = mMutex.ReadScope();
-
-		// For all bodies
-		foreach (BodyID b in mBodyIDs)
-		{
-			Body body = mBodyManager.GetBody(b);
-
-			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
-			{
-				// Test intersection with box
-				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				if (bounds.Contains(inPoint))
-				{
-					// Store hit
-					ioCollector.AddHit(b);
-					if (ioCollector.ShouldEarlyOut())
-						break;
-				}
-			}
-		}
-	}
-
-	public override void CollideOrientedBox(in OrientedBox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = mMutex.ReadScope();
 
@@ -198,38 +173,63 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			Body body = mBodyManager.GetBody(b);
 
 			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with box
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				if (inBox.Overlaps(bounds))
+				if (bounds.Contains(point))
 				{
 					// Store hit
-					ioCollector.AddHit(b);
-					if (ioCollector.ShouldEarlyOut())
+					collector.AddHit(b);
+					if (collector.ShouldEarlyOut())
 						break;
 				}
 			}
 		}
 	}
 
-	public override void CastAABoxNoLock(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideOrientedBox(in OrientedBox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
+	{
+		using var @lock = mMutex.ReadScope();
+
+		// For all bodies
+		foreach (BodyID b in mBodyIDs)
+		{
+			Body body = mBodyManager.GetBody(b);
+
+			// Test layer
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			{
+				// Test intersection with box
+				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
+				if (box.Overlaps(bounds))
+				{
+					// Store hit
+					collector.AddHit(b);
+					if (collector.ShouldEarlyOut())
+						break;
+				}
+			}
+		}
+	}
+
+	public override void CastAABoxNoLock(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		using var @lock = mMutex.ReadScope();
 
 		// Load box
-		Vec3 origin = inBox.mBox.GetCenter();
-		Vec3 extent = inBox.mBox.GetExtent();
-		RayInvDirection inv_direction = new(inBox.mDirection);
+		Vec3 origin = box.mBox.GetCenter();
+		Vec3 extent = box.mBox.GetExtent();
+		RayInvDirection inv_direction = new(box.mDirection);
 
 		// For all bodies
-		float early_out_fraction = ioCollector.GetPositiveEarlyOutFraction();
+		float early_out_fraction = collector.GetPositiveEarlyOutFraction();
 		foreach (BodyID b in mBodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
 
 			// Test layer
-			if (inObjectLayerFilter.ShouldCollide(body.GetObjectLayer()))
+			if (objectLayerFilter.ShouldCollide(body.GetObjectLayer()))
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
@@ -238,32 +238,32 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 				{
 					// Store hit
 					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
-					ioCollector.AddHit(result);
-					if (ioCollector.ShouldEarlyOut())
+					collector.AddHit(result);
+					if (collector.ShouldEarlyOut())
 						break;
-					early_out_fraction = ioCollector.GetPositiveEarlyOutFraction();
+					early_out_fraction = collector.GetPositiveEarlyOutFraction();
 				}
 			}
 		}
 	}
 
-	public override void CastAABox(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter) => CastAABoxNoLock(inBox, ioCollector, inBroadPhaseLayerFilter, inObjectLayerFilter);
+	public override void CastAABox(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter) => CastAABoxNoLock(box, collector, broadPhaseLayerFilter, objectLayerFilter);
 
-	public override void FindCollidingPairs(Span<BodyID> ioActiveBodies, float inSpeculativeContactDistance, ObjectVsBroadPhaseLayerFilter inObjectVsBroadPhaseLayerFilter, ObjectLayerPairFilter inObjectLayerPairFilter, ref BodyPairCollector ioPairCollector)
+	public override void FindCollidingPairs(Span<BodyID> activeBodies, float speculativeContactDistance, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter, ref BodyPairCollector pairCollector)
 	{
 		using var @lock = mMutex.ReadScope();
 
 		// Loop through all active bodies
 		size_t num_bodies = (size_t)mBodyIDs.Count;
-		for (int b1 = 0; b1 < ioActiveBodies.Length; ++b1)
+		for (int b1 = 0; b1 < activeBodies.Length; ++b1)
 		{
-			BodyID b1_id = ioActiveBodies[b1];
+			BodyID b1_id = activeBodies[b1];
 			Body body1 = mBodyManager.GetBody(b1_id);
 			ObjectLayer layer1 = body1.GetObjectLayer();
 
 			// Expand the bounding box by the speculative contact distance
 			AABox bounds1 = body1.GetWorldSpaceBounds();
-			bounds1.ExpandBy(Vec3.sReplicate(inSpeculativeContactDistance));
+			bounds1.ExpandBy(Vec3.sReplicate(speculativeContactDistance));
 
 			// For all other bodies
 			for (size_t b2 = 0; b2 < num_bodies; ++b2)
@@ -276,7 +276,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 				// Check if layers can collide
 				ObjectLayer layer2 = body2.GetObjectLayer();
-				if (!inObjectLayerPairFilter.ShouldCollide(layer1, layer2))
+				if (!objectLayerPairFilter.ShouldCollide(layer1, layer2))
 					continue;
 
 				// Check if bounds overlap
@@ -285,7 +285,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 					continue;
 
 				// Store overlapping pair
-				ioPairCollector.AddHit(new BodyPair(b1_id, b2_id));
+				pairCollector.AddHit(new BodyPair(b1_id, b2_id));
 			}
 		}
 	}

@@ -18,10 +18,10 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShapeSettings(Vec3Arg inHalfExtent, float inConvexRadius = cDefaultConvexRadius, PhysicsMaterial inMaterial = null) : base(inMaterial)
+	public BoxShapeSettings(Vec3Arg halfExtent, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
-		mHalfExtent = inHalfExtent;
-		mConvexRadius = inConvexRadius;
+		mHalfExtent = halfExtent;
+		mConvexRadius = convexRadius;
 	}
 
 	// See: ShapeSettings
@@ -67,39 +67,39 @@ public sealed class BoxShape : ConvexShape
 
 	public BoxShape() : base(EShapeSubType.Box) { }
 
-	public BoxShape(BoxShapeSettings inSettings, ref Result<Shape> outResult) : base(EShapeSubType.Box, inSettings, out outResult)
+	public BoxShape(BoxShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Box, settings, out result)
 	{
-		mHalfExtent = inSettings.mHalfExtent;
-		mConvexRadius = (inSettings.mHalfExtent.ReduceMin() < inSettings.mConvexRadius ? inSettings.mHalfExtent.ReduceMin() : inSettings.mConvexRadius);
+		mHalfExtent = settings.mHalfExtent;
+		mConvexRadius = (settings.mHalfExtent.ReduceMin() < settings.mConvexRadius ? settings.mHalfExtent.ReduceMin() : settings.mConvexRadius);
 
 		// Check half extents
-		if (inSettings.mHalfExtent.ReduceMin() < 0.0f)
+		if (settings.mHalfExtent.ReduceMin() < 0.0f)
 		{
-			outResult.SetError("Invalid half extent");
+			result.SetError("Invalid half extent");
 			return;
 		}
 
 		// Check convex radius
-		if (inSettings.mConvexRadius < 0.0f)
+		if (settings.mConvexRadius < 0.0f)
 		{
-			outResult.SetError("Invalid convex radius");
+			result.SetError("Invalid convex radius");
 			return;
 		}
 
 		// Result is valid
-		outResult.Set(this);
+		result.Set(this);
 	}
 
 	/// <summary>
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShape(Vec3Arg inHalfExtent, float inConvexRadius = cDefaultConvexRadius, PhysicsMaterial inMaterial = null) : base(EShapeSubType.Box, inMaterial)
+	public BoxShape(Vec3Arg halfExtent, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Box, material)
 	{
-		mHalfExtent = inHalfExtent;
-		mConvexRadius = (inHalfExtent.ReduceMin() < inConvexRadius ? inHalfExtent.ReduceMin() : inConvexRadius);
-		JPH.Assert(inHalfExtent.ReduceMin() >= 0.0f);
-		JPH.Assert(inConvexRadius >= 0.0f);
+		mHalfExtent = halfExtent;
+		mConvexRadius = (halfExtent.ReduceMin() < convexRadius ? halfExtent.ReduceMin() : convexRadius);
+		JPH.Assert(halfExtent.ReduceMin() >= 0.0f);
+		JPH.Assert(convexRadius >= 0.0f);
 	}
 
 	/// <summary>
@@ -122,41 +122,41 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
-		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Get component that is closest to the surface of the box
-		int index = (inLocalSurfacePosition.Abs() - mHalfExtent).Abs().GetLowestComponentIndex();
+		int index = (localSurfacePosition.Abs() - mHalfExtent).Abs().GetLowestComponentIndex();
 
 		// Calculate normal
 		Vec3 normal = Vec3.sZero();
-		normal.SetComponent((uint)index, inLocalSurfacePosition[(uint)index] > 0.0f ? 1.0f : -1.0f);
+		normal.SetComponent((uint)index, localSurfacePosition[(uint)index] > 0.0f ? 1.0f : -1.0f);
 		return normal;
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		Vec3 scaled_half_extent = inScale.Abs() * mHalfExtent;
+		Vec3 scaled_half_extent = scale.Abs() * mHalfExtent;
 		AABox box = new(-scaled_half_extent, scaled_half_extent);
-		box.GetSupportingFace(inDirection, ref outVertices);
+		box.GetSupportingFace(direction, ref vertices);
 
 		// Transform to world space (range-for by reference: assign whole elements, the indexer returns a copy)
 		// Port: a span over the elements in use, so the loop has no indexer bounds check or throw path
-		foreach (ref Vec3 v in outVertices.AsSpan())
-			v = inCenterOfMassTransform * v;
+		foreach (ref Vec3 v in vertices.AsSpan())
+			v = centerOfMassTransform * v;
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode inMode, ref SupportBuffer inBuffer, Vec3Arg inScale)
+	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Scale our half extents
-		Vec3 scaled_half_extent = inScale.Abs() * mHalfExtent;
+		Vec3 scaled_half_extent = scale.Abs() * mHalfExtent;
 
-		switch (inMode)
+		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
@@ -164,18 +164,18 @@ public sealed class BoxShape : ConvexShape
 				// Make box out of our half extents
 				AABox box = new(-scaled_half_extent, scaled_half_extent);
 				JPH.Assert(box.IsValid());
-				return inBuffer.Construct<Box>().Init(box, 0.0f);
+				return buffer.Construct<Box>().Init(box, 0.0f);
 			}
 
 		case ESupportMode.ExcludeConvexRadius:
 			{
 				// Reduce the box by our convex radius
-				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, inScale);
+				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
 				Vec3 convex_radius3 = Vec3.sReplicate(convex_radius);
 				Vec3 reduced_half_extent = scaled_half_extent - convex_radius3;
 				AABox box = new(-reduced_half_extent, reduced_half_extent);
 				JPH.Assert(box.IsValid());
-				return inBuffer.Construct<Box>().Init(box, convex_radius);
+				return buffer.Construct<Box>().Init(box, convex_radius);
 			}
 		}
 
@@ -185,84 +185,84 @@ public sealed class BoxShape : ConvexShape
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode draw_mode = inDrawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		inRenderer.DrawBox(inCenterOfMassTransform * Mat44.sScale(inScale.Abs()), GetLocalBounds(), inUseMaterialColors ? GetMaterial().GetDebugColor() : inColor, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawBox(centerOfMassTransform * Mat44.sScale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// See Shape::CastRay
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test hit against box
-		float ray_aabox_result = RayAABox(inRay.mOrigin, new RayInvDirection(inRay.mDirection), -mHalfExtent, mHalfExtent);
+		float ray_aabox_result = RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent);
 		float fraction = (ray_aabox_result < 0.0f ? 0.0f : ray_aabox_result);
-		if (fraction < ioHit.mFraction)
+		if (fraction < hit.mFraction)
 		{
-			ioHit.mFraction = fraction;
-			ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+			hit.mFraction = fraction;
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
 	}
 
-	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
 		float min_fraction, max_fraction;
-		RayAABox(inRay.mOrigin, new RayInvDirection(inRay.mDirection), -mHalfExtent, mHalfExtent, out min_fraction, out max_fraction);
+		RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent, out min_fraction, out max_fraction);
 		if (min_fraction <= max_fraction // Ray should intersect
 			&& max_fraction >= 0.0f // End of ray should be inside box
-			&& min_fraction < ioCollector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
+			&& min_fraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
-			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side
-			if (inRayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
+			if (rayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
 			{
 				hit.mFraction = (0.0f < min_fraction ? min_fraction : 0.0f);
-				ioCollector.AddHit(hit);
+				collector.AddHit(hit);
 			}
 
 			// Check back side hit
-			if (inRayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-				&& max_fraction < ioCollector.GetEarlyOutFraction())
+			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+				&& max_fraction < collector.GetEarlyOutFraction())
 			{
 				hit.mFraction = max_fraction;
-				ioCollector.AddHit(hit);
+				collector.AddHit(hit);
 			}
 		}
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		if (Vec3.sLessOrEqual(inPoint.Abs(), mHalfExtent).TestAllXYZTrue())
-			ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = inSubShapeIDCreator.GetID() });
+		if (Vec3.sLessOrEqual(point.Abs(), mHalfExtent).TestAllXYZTrue())
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
-		Mat44 inverse_transform = inCenterOfMassTransform.InversedRotationTranslation();
-		Vec3 half_extent = inScale.Abs() * mHalfExtent;
+		Mat44 inverse_transform = centerOfMassTransform.InversedRotationTranslation();
+		Vec3 half_extent = scale.Abs() * mHalfExtent;
 
-		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				// Convert to local space
@@ -286,7 +286,7 @@ public sealed class BoxShape : ConvexShape
 						Vec3 point = normal * half_extent;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(inCenterOfMassTransform), inCollidingShapeIndex);
+						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 				else
@@ -302,25 +302,25 @@ public sealed class BoxShape : ConvexShape
 						normal /= normal_length;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(clamped_point, normal).GetTransformed(inCenterOfMassTransform), inCollidingShapeIndex);
+						v.SetCollision(Plane.sFromPointAndNormal(clamped_point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 			}
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale) => ioContext.mData = new GetTrianglesContextVertexList(inPositionCOM, inRotation, inScale, Mat44.sScale(mHalfExtent), sUnitBoxTriangles, GetMaterial());
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale) => context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, Mat44.sScale(mHalfExtent), sUnitBoxTriangles, GetMaterial());
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mHalfExtent);
-		inStream.Write(mConvexRadius);
+		stream.Write(mHalfExtent);
+		stream.Write(mConvexRadius);
 	}
 
 	// See Shape::GetStats
@@ -343,28 +343,28 @@ public sealed class BoxShape : ConvexShape
 	}
 
 	// See: Shape::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mHalfExtent);
-		inStream.Read(ref mConvexRadius);
+		stream.Read(ref mHalfExtent);
+		stream.Read(ref mConvexRadius);
 	}
 
 	// Class for GetSupportFunction
 	private sealed class Box : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public Box Init(in AABox inBox, float inConvexRadius)
+		public Box Init(in AABox box, float convexRadius)
 		{
-			mBox = inBox;
-			mConvexRadius = inConvexRadius;
+			mBox = box;
+			mConvexRadius = convexRadius;
 			// static_assert(sizeof(Box) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(Box)));
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection) => mBox.GetSupport(inDirection);
+		public override Vec3 GetSupport(Vec3Arg direction) => mBox.GetSupport(direction);
 
 		public override float GetConvexRadius() => mConvexRadius;
 

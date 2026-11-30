@@ -4,7 +4,7 @@
 
 namespace Nolt;
 
-public delegate void StreamReadElement<T>(StreamIn inS, ref T outElement);
+public delegate void StreamReadElement<T>(StreamIn s, ref T element);
 
 /// <summary>
 /// Simple binary input stream
@@ -16,7 +16,7 @@ public abstract class StreamIn
 	/// <summary>
 	/// Read a string of bytes from the binary stream
 	/// </summary>
-	public abstract void ReadBytes(Span<byte> outData);
+	public abstract void ReadBytes(Span<byte> data);
 
 	/// <summary>
 	/// Returns true when an attempt has been made to read past the end of the file.
@@ -32,39 +32,39 @@ public abstract class StreamIn
 	/// <summary>
 	/// Read a primitive (e.g. float, int, etc.) from the binary stream
 	/// </summary>
-	public void Read<T>(ref T outT) where T : unmanaged => ReadBytes(MemoryMarshal.AsBytes(new Span<T>(ref outT)));
+	public void Read<T>(ref T t) where T : unmanaged => ReadBytes(MemoryMarshal.AsBytes(new Span<T>(ref t)));
 
 	/// <summary>
 	/// Read a vector of primitives from the binary stream
 	/// </summary>
-	public void Read<T>(ref List<T> outT) where T : unmanaged
+	public void Read<T>(ref List<T> t) where T : unmanaged
 	{
-		uint32 len = (uint32)outT.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
+		uint32 len = (uint32)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
 		Read(ref len);
 		if (!IsEOF() && !IsFailed())
 		{
-			outT.Resize((int)len);
+			t.Resize((int)len);
 			if (typeof(T) == typeof(Vec3) || typeof(T) == typeof(DVec3) || typeof(T) == typeof(DMat44))
 			{
 				// These types have unused components that we don't want to read
 				for (int i = 0; i < len; ++i)
 				{
 					if (typeof(T) == typeof(Vec3))
-						Read(ref Unsafe.As<T, Vec3>(ref CollectionsMarshal.AsSpan(outT)[i]));
+						Read(ref Unsafe.As<T, Vec3>(ref CollectionsMarshal.AsSpan(t)[i]));
 					else if (typeof(T) == typeof(DVec3))
-						Read(ref Unsafe.As<T, DVec3>(ref CollectionsMarshal.AsSpan(outT)[i]));
+						Read(ref Unsafe.As<T, DVec3>(ref CollectionsMarshal.AsSpan(t)[i]));
 					else
-						Read(ref Unsafe.As<T, DMat44>(ref CollectionsMarshal.AsSpan(outT)[i]));
+						Read(ref Unsafe.As<T, DMat44>(ref CollectionsMarshal.AsSpan(t)[i]));
 				}
 			}
 			else
 			{
 				// Read all elements at once
-				ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(outT)));
+				ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(t)));
 			}
 		}
 		else
-			outT.Clear();
+			t.Clear();
 	}
 
 	/// <summary>
@@ -92,50 +92,50 @@ public abstract class StreamIn
 	/// <summary>
 	/// Read a vector of primitives from the binary stream using a custom function to read the elements
 	/// </summary>
-	public void Read<T>(List<T> outT, StreamReadElement<T> inReadElement)
+	public void Read<T>(List<T> t, StreamReadElement<T> readElement)
 	{
-		uint32 len = (uint32)outT.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
+		uint32 len = (uint32)t.Count; // Initialize to previous array size, this is used for validation in the StateRecorder class
 		Read(ref len);
 		if (!IsEOF() && !IsFailed())
 		{
-			outT.Resize((int)len);
+			t.Resize((int)len);
 			for (int i = 0; i < len; ++i)
-				inReadElement(this, ref CollectionsMarshal.AsSpan(outT)[i]);
+				readElement(this, ref CollectionsMarshal.AsSpan(t)[i]);
 		}
 		else
-			outT.Clear();
+			t.Clear();
 	}
 
 	/// <summary>
 	/// Read a Vec3 (don't read W)
 	/// </summary>
-	public void Read(ref Vec3 outVec)
+	public void Read(ref Vec3 vec)
 	{
 		// ReadBytes(&outVec, 3 * sizeof(float));
 		Span<float> lanes = stackalloc float[4];
-		outVec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
+		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
-		outVec.mValue = Vector128.Create<float>(lanes);
-		outVec = Vec3.sFixW(outVec.mValue);
+		vec.mValue = Vector128.Create<float>(lanes);
+		vec = Vec3.sFixW(vec.mValue);
 	}
 
 	/// <summary>
 	/// Read a DVec3 (don't read W)
 	/// </summary>
-	public void Read(ref DVec3 outVec)
+	public void Read(ref DVec3 vec)
 	{
 		// ReadBytes(&outVec, 3 * sizeof(double));
 		Span<double> lanes = stackalloc double[4];
-		outVec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
+		vec.mValue.CopyTo(lanes); // ReadBytes reads into the existing value, which StateRecorder validation compares against
 		ReadBytes(MemoryMarshal.AsBytes(lanes.Slice(0, 3)));
-		outVec.mValue = Vector256.Create<double>(lanes);
-		outVec = DVec3.sFixW(outVec.mValue);
+		vec.mValue = Vector256.Create<double>(lanes);
+		vec = DVec3.sFixW(vec.mValue);
 	}
 
 	/// <summary>
 	/// Read a DMat44 (don't read W component of translation)
 	/// </summary>
-	public void Read(ref DMat44 outVec)
+	public void Read(ref DMat44 vec)
 	{
 		Vec4 x = new(), y = new(), z = new();
 		Read(ref x);
@@ -145,6 +145,6 @@ public abstract class StreamIn
 		DVec3 t = new();
 		Read(ref t);
 
-		outVec = new DMat44(x, y, z, t);
+		vec = new DMat44(x, y, z, t);
 	}
 }

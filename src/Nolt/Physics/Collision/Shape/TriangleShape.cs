@@ -12,12 +12,12 @@ public sealed class TriangleShapeSettings : ConvexShapeSettings
 
 	/// Create a triangle with points (inV1, inV2, inV3) (counter clockwise) and convex radius inConvexRadius.
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
-	public TriangleShapeSettings(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius = 0.0f, PhysicsMaterial? inMaterial = null) : base(inMaterial)
+	public TriangleShapeSettings(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(material)
 	{
-		mV1 = inV1;
-		mV2 = inV2;
-		mV3 = inV3;
-		mConvexRadius = inConvexRadius;
+		mV1 = v1;
+		mV2 = v2;
+		mV3 = v3;
+		mConvexRadius = convexRadius;
 	}
 
 	// See: ShapeSettings
@@ -46,31 +46,31 @@ public sealed class TriangleShape : ConvexShape
 	/// Constructor
 	public TriangleShape() : base(EShapeSubType.Triangle) { }
 
-	public TriangleShape(TriangleShapeSettings inSettings, out Result<Shape> outResult) : base(EShapeSubType.Triangle, inSettings, out outResult)
+	public TriangleShape(TriangleShapeSettings settings, out Result<Shape> result) : base(EShapeSubType.Triangle, settings, out result)
 	{
-		mV1 = inSettings.mV1;
-		mV2 = inSettings.mV2;
-		mV3 = inSettings.mV3;
-		mConvexRadius = inSettings.mConvexRadius;
+		mV1 = settings.mV1;
+		mV2 = settings.mV2;
+		mV3 = settings.mV3;
+		mConvexRadius = settings.mConvexRadius;
 
-		if (inSettings.mConvexRadius < 0.0f)
+		if (settings.mConvexRadius < 0.0f)
 		{
-			outResult.SetError("Invalid convex radius");
+			result.SetError("Invalid convex radius");
 			return;
 		}
 
-		outResult.Set(this);
+		result.Set(this);
 	}
 
 	/// Create a triangle with points (inV1, inV2, inV3) (counter clockwise) and convex radius inConvexRadius.
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
-	public TriangleShape(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius = 0.0f, PhysicsMaterial? inMaterial = null) : base(EShapeSubType.Triangle, inMaterial)
+	public TriangleShape(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(EShapeSubType.Triangle, material)
 	{
-		mV1 = inV1;
-		mV2 = inV2;
-		mV3 = inV3;
-		mConvexRadius = inConvexRadius;
-		JPH.Assert(inConvexRadius >= 0.0f);
+		mV1 = v1;
+		mV2 = v2;
+		mV3 = v3;
+		mConvexRadius = convexRadius;
+		JPH.Assert(convexRadius >= 0.0f);
 	}
 
 	/// Get the vertices of the triangle
@@ -92,18 +92,18 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
+	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		JPH.Assert(IsValidScale(inScale));
+		JPH.Assert(IsValidScale(scale));
 
-		Vec3 v1 = inCenterOfMassTransform * (inScale * mV1);
-		Vec3 v2 = inCenterOfMassTransform * (inScale * mV2);
-		Vec3 v3 = inCenterOfMassTransform * (inScale * mV3);
+		Vec3 v1 = centerOfMassTransform * (scale * mV1);
+		Vec3 v2 = centerOfMassTransform * (scale * mV2);
+		Vec3 v3 = centerOfMassTransform * (scale * mV3);
 
 		AABox bounds = new(v1, v1);
 		bounds.Encapsulate(v2);
 		bounds.Encapsulate(v3);
-		bounds.ExpandBy(inScale * mConvexRadius);
+		bounds.ExpandBy(scale * mConvexRadius);
 		return bounds;
 	}
 	// using Shape::GetWorldSpaceBounds;
@@ -126,9 +126,9 @@ public sealed class TriangleShape : ConvexShape
 		new MassProperties();
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
-		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
 		Vec3 cross = (mV2 - mV1).Cross(mV3 - mV1);
 		float len = cross.Length();
@@ -136,44 +136,44 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
-		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Calculate transform with scale
-		Mat44 transform = inCenterOfMassTransform.PreScaled(inScale);
+		Mat44 transform = centerOfMassTransform.PreScaled(scale);
 
 		// Flip triangle if scaled inside out
-		if (ScaleHelpers.IsInsideOut(inScale))
+		if (ScaleHelpers.IsInsideOut(scale))
 		{
-			outVertices.Add(transform * mV1);
-			outVertices.Add(transform * mV3);
-			outVertices.Add(transform * mV2);
+			vertices.Add(transform * mV1);
+			vertices.Add(transform * mV3);
+			vertices.Add(transform * mV2);
 		}
 		else
 		{
-			outVertices.Add(transform * mV1);
-			outVertices.Add(transform * mV2);
-			outVertices.Add(transform * mV3);
+			vertices.Add(transform * mV1);
+			vertices.Add(transform * mV2);
+			vertices.Add(transform * mV3);
 		}
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support? GetSupportFunction(ESupportMode inMode, ref SupportBuffer inBuffer, Vec3Arg inScale)
+	public override Support? GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Calculate scaled convex radius
-		float convex_radius = MathF.Abs(inScale.GetX()) * mConvexRadius;
+		float convex_radius = MathF.Abs(scale.GetX()) * mConvexRadius;
 
-		switch (inMode)
+		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
 			if (convex_radius > 0.0f)
-				return inBuffer.Construct<TriangleWithConvex>().Init(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
+				return buffer.Construct<TriangleWithConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convex_radius);
 			goto case ESupportMode.ExcludeConvexRadius;
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return inBuffer.Construct<TriangleNoConvex>().Init(inScale * mV1, inScale * mV2, inScale * mV3, convex_radius);
+			return buffer.Construct<TriangleNoConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convex_radius);
 		}
 
 		JPH.Assert(false);
@@ -181,109 +181,109 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
+	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
-		, RVec3Arg inBaseOffset
+		, RVec3Arg baseOffset
 #endif
 	)
 	{
 		// A triangle has no volume
-		outTotalVolume = outSubmergedVolume = 0.0f;
-		outCenterOfBuoyancy = Vec3.sZero();
+		totalVolume = submergedVolume = 0.0f;
+		centerOfBuoyancy = Vec3.sZero();
 	}
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		RVec3 v1 = inCenterOfMassTransform * (inScale * mV1);
-		RVec3 v2 = inCenterOfMassTransform * (inScale * mV2);
-		RVec3 v3 = inCenterOfMassTransform * (inScale * mV3);
+		RVec3 v1 = centerOfMassTransform * (scale * mV1);
+		RVec3 v2 = centerOfMassTransform * (scale * mV2);
+		RVec3 v3 = centerOfMassTransform * (scale * mV3);
 
-		if (ScaleHelpers.IsInsideOut(inScale))
+		if (ScaleHelpers.IsInsideOut(scale))
 			(v1, v2) = (v2, v1);
 
-		if (inDrawWireframe)
-			inRenderer.DrawWireTriangle(v1, v2, v3, inUseMaterialColors ? GetMaterial().GetDebugColor() : inColor);
+		if (drawWireframe)
+			renderer.DrawWireTriangle(v1, v2, v3, useMaterialColors ? GetMaterial().GetDebugColor() : color);
 		else
-			inRenderer.DrawTriangle(v1, v2, v3, inUseMaterialColors ? GetMaterial().GetDebugColor() : inColor);
+			renderer.DrawTriangle(v1, v2, v3, useMaterialColors ? GetMaterial().GetDebugColor() : color);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// See Shape::CastRay
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RayTriangle(inRay.mOrigin, inRay.mDirection, mV1, mV2, mV3);
-		if (fraction < ioHit.mFraction)
+		float fraction = RayTriangle(ray.mOrigin, ray.mDirection, mV1, mV2, mV3);
+		if (fraction < hit.mFraction)
 		{
-			ioHit.mFraction = fraction;
-			ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+			hit.mFraction = fraction;
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
 	}
 
-	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
 		// Back facing check
-		if (inRayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && (mV2 - mV1).Cross(mV3 - mV1).Dot(inRay.mDirection) > 0.0f)
+		if (rayCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && (mV2 - mV1).Cross(mV3 - mV1).Dot(ray.mDirection) > 0.0f)
 			return;
 
 		// Test ray against triangle
-		float fraction = RayTriangle(inRay.mOrigin, inRay.mDirection, mV1, mV2, mV3);
-		if (fraction < ioCollector.GetEarlyOutFraction())
+		float fraction = RayTriangle(ray.mOrigin, ray.mDirection, mV1, mV2, mV3);
+		if (fraction < collector.GetEarlyOutFraction())
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
+			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
 			hit.mFraction = fraction;
-			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
-			ioCollector.AddHit(hit);
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
+			collector.AddHit(hit);
 		}
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Can't be inside a triangle
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
-		CollideSoftBodyVerticesVsTriangles collider = new(inCenterOfMassTransform, inScale);
+		CollideSoftBodyVerticesVsTriangles collider = new(centerOfMassTransform, scale);
 
-		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				collider.StartVertex(v);
 				collider.ProcessTriangle(mV1, mV2, mV3);
-				collider.FinishVertex(v, inCollidingShapeIndex);
+				collider.FinishVertex(v, collidingShapeIndex);
 			}
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
 		// static_assert(sizeof(TSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(TSGetTrianglesContext)));
 
-		Mat44 m = Mat44.sRotationTranslation(inRotation, inPositionCOM) * Mat44.sScale(inScale);
+		Mat44 m = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale);
 
 		// new (&ioContext) TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
-		ioContext.mData = new TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
+		context.mData = new TSGetTrianglesContext(m * mV1, m * mV2, m * mV3);
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default)
+	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 3, "cGetTrianglesMinTrianglesRequested is too small");
-		JPH.Assert(inMaxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
 
 		ref TSGetTrianglesContext context = ref Unsafe.Unbox<TSGetTrianglesContext>(ioContext.mData);
 
@@ -293,26 +293,26 @@ public sealed class TriangleShape : ConvexShape
 		context.mIsDone = true;
 
 		// Store triangle
-		context.mV1.StoreFloat3(out outTriangleVertices[0]);
-		context.mV2.StoreFloat3(out outTriangleVertices[1]);
-		context.mV3.StoreFloat3(out outTriangleVertices[2]);
+		context.mV1.StoreFloat3(out triangleVertices[0]);
+		context.mV2.StoreFloat3(out triangleVertices[1]);
+		context.mV3.StoreFloat3(out triangleVertices[2]);
 
 		// Store material
-		if (!outMaterials.IsEmpty)
-			outMaterials[0] = GetMaterial();
+		if (!materials.IsEmpty)
+			materials[0] = GetMaterial();
 
 		return 1;
 	}
 
 	// See Shape
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mV1);
-		inStream.Write(mV2);
-		inStream.Write(mV3);
-		inStream.Write(mConvexRadius);
+		stream.Write(mV1);
+		stream.Write(mV2);
+		stream.Write(mV3);
+		stream.Write(mConvexRadius);
 	}
 
 	// See Shape::GetStats
@@ -322,7 +322,7 @@ public sealed class TriangleShape : ConvexShape
 	public override float GetVolume() => 0;
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && (mConvexRadius == 0.0f || ScaleHelpers.IsUniformScale(inScale.Abs()));
+	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && (mConvexRadius == 0.0f || ScaleHelpers.IsUniformScale(scale.Abs()));
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -361,28 +361,28 @@ public sealed class TriangleShape : ConvexShape
 	}
 
 	// See: Shape::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mV1);
-		inStream.Read(ref mV2);
-		inStream.Read(ref mV3);
-		inStream.Read(ref mConvexRadius);
+		stream.Read(ref mV1);
+		stream.Read(ref mV2);
+		stream.Read(ref mV3);
+		stream.Read(ref mConvexRadius);
 	}
 
 	// Helper functions called by CollisionDispatch
-	private static void sCollideConvexVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideConvexVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetType() == EShapeType.Convex);
 		ConvexShape shape1 = JPH.sStaticCast<ConvexShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
 		TriangleShape shape2 = JPH.sStaticCast<TriangleShape>(inShape2);
 
-		CollideConvexVsTriangles collider = new(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
+		CollideConvexVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
 		try
 		{
-			collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, inSubShapeIDCreator2.GetID());
+			collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, subShapeIDCreator2.GetID());
 		}
 		finally
 		{
@@ -390,26 +390,26 @@ public sealed class TriangleShape : ConvexShape
 		}
 	}
 
-	private static void sCollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideSphereVsTriangle(Shape inShape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.Sphere);
 		SphereShape shape1 = JPH.sStaticCast<SphereShape>(inShape1);
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.Triangle);
 		TriangleShape shape2 = JPH.sStaticCast<TriangleShape>(inShape2);
 
-		CollideSphereVsTriangles collider = new(shape1, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1.GetID(), inCollideShapeSettings, ioCollector);
-		collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		CollideSphereVsTriangles collider = new(shape1, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1.GetID(), collideShapeSettings, collector);
+		collider.Collide(shape2.mV1, shape2.mV2, shape2.mV3, 0b111, subShapeIDCreator2.GetID());
 	}
 
-	private static void sCastConvexVsTriangle(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	private static void sCastConvexVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
 		TriangleShape shape = JPH.sStaticCast<TriangleShape>(inShape);
 
-		CastConvexVsTriangles caster = new(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
+		CastConvexVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
 		try
 		{
-			caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, inSubShapeIDCreator2.GetID());
+			caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, subShapeIDCreator2.GetID());
 		}
 		finally
 		{
@@ -417,19 +417,19 @@ public sealed class TriangleShape : ConvexShape
 		}
 	}
 
-	private static void sCastSphereVsTriangle(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	private static void sCastSphereVsTriangle(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.Triangle);
 		TriangleShape shape = JPH.sStaticCast<TriangleShape>(inShape);
 
-		CastSphereVsTriangles caster = new(inShapeCast, inShapeCastSettings, inScale, inCenterOfMassTransform2, inSubShapeIDCreator1, ioCollector);
-		caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, inSubShapeIDCreator2.GetID());
+		CastSphereVsTriangles caster = new(shapeCast, shapeCastSettings, scale, centerOfMassTransform2, subShapeIDCreator1, collector);
+		caster.Cast(shape.mV1, shape.mV2, shape.mV3, 0b111, subShapeIDCreator2.GetID());
 	}
 
 	// Context for GetTrianglesStart/Next
 	private struct TSGetTrianglesContext
 	{
-		public TSGetTrianglesContext(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3) { mV1 = inV1; mV2 = inV2; mV3 = inV3; }
+		public TSGetTrianglesContext(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) { mV1 = v1; mV2 = v2; mV3 = v3; }
 
 		public TSGetTrianglesContext() { }
 
@@ -444,16 +444,16 @@ public sealed class TriangleShape : ConvexShape
 	private sealed class TriangleNoConvex : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public TriangleNoConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
+		public TriangleNoConvex Init(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius)
 		{
-			mTriangleSupport = new TriangleConvexSupport(inV1, inV2, inV3);
-			mConvexRadius = inConvexRadius;
+			mTriangleSupport = new TriangleConvexSupport(v1, v2, v3);
+			mConvexRadius = convexRadius;
 			// static_assert(sizeof(TriangleNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TriangleNoConvex)));
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection) => mTriangleSupport.GetSupport(inDirection);
+		public override Vec3 GetSupport(Vec3Arg direction) => mTriangleSupport.GetSupport(direction);
 
 		public override float GetConvexRadius() => mConvexRadius;
 
@@ -464,21 +464,21 @@ public sealed class TriangleShape : ConvexShape
 	private sealed class TriangleWithConvex : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public TriangleWithConvex Init(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, float inConvexRadius)
+		public TriangleWithConvex Init(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, float convexRadius)
 		{
-			mConvexRadius = inConvexRadius;
-			mTriangleSupport = new TriangleConvexSupport(inV1, inV2, inV3);
+			mConvexRadius = convexRadius;
+			mTriangleSupport = new TriangleConvexSupport(v1, v2, v3);
 			// static_assert(sizeof(TriangleWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// JPH.Assert(IsAligned(this, alignof(TriangleWithConvex)));
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection)
+		public override Vec3 GetSupport(Vec3Arg direction)
 		{
-			Vec3 support = mTriangleSupport.GetSupport(inDirection);
-			float len = inDirection.Length();
+			Vec3 support = mTriangleSupport.GetSupport(direction);
+			float len = direction.Length();
 			if (len > 0.0f)
-				support += (mConvexRadius / len) * inDirection;
+				support += (mConvexRadius / len) * direction;
 			return support;
 		}
 

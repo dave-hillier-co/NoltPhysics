@@ -14,22 +14,22 @@ public struct Triangle
 	/// </summary>
 	public Triangle() { }
 
-	public Triangle(in Float3 inV1, in Float3 inV2, in Float3 inV3, uint32 inMaterialIndex = 0, uint32 inUserData = 0)
+	public Triangle(in Float3 v1, in Float3 v2, in Float3 v3, uint32 materialIndex = 0, uint32 userData = 0)
 	{
-		mV[0] = inV1;
-		mV[1] = inV2;
-		mV[2] = inV3;
-		mMaterialIndex = inMaterialIndex;
-		mUserData = inUserData;
+		mV[0] = v1;
+		mV[1] = v2;
+		mV[2] = v3;
+		mMaterialIndex = materialIndex;
+		mUserData = userData;
 	}
 
-	public Triangle(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, uint32 inMaterialIndex = 0, uint32 inUserData = 0)
+	public Triangle(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, uint32 materialIndex = 0, uint32 userData = 0)
 	{
-		mMaterialIndex = inMaterialIndex;
-		mUserData = inUserData;
-		inV1.StoreFloat3(out mV[0]);
-		inV2.StoreFloat3(out mV[1]);
-		inV3.StoreFloat3(out mV[2]);
+		mMaterialIndex = materialIndex;
+		mUserData = userData;
+		v1.StoreFloat3(out mV[0]);
+		v2.StoreFloat3(out mV[1]);
+		v3.StoreFloat3(out mV[2]);
 	}
 
 	/// <summary>

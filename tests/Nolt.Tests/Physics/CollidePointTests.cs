@@ -56,32 +56,32 @@ public class CollidePointTests
 		new( 1.0f,  1.0f,  1.0f)
 	};
 
-	private static void sTestHit(Shape inShape, Vec3Arg inPosition)
+	private static void sTestHit(Shape shape, Vec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-		inShape.CollidePoint(inPosition - inShape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
+		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 1);
 	}
 
-	private static void sTestHit(NarrowPhaseQuery inNarrowPhase, RVec3Arg inPosition, in BodyID inBodyID)
+	private static void sTestHit(NarrowPhaseQuery narrowPhase, RVec3Arg position, in BodyID bodyID)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-		inNarrowPhase.CollidePoint(inPosition, collector);
+		narrowPhase.CollidePoint(position, collector);
 		CHECK(collector.mHits.Count == 1);
-		CHECK(collector.mHits[0].mBodyID == inBodyID);
+		CHECK(collector.mHits[0].mBodyID == bodyID);
 	}
 
-	private static void sTestMiss(Shape inShape, Vec3Arg inPosition)
+	private static void sTestMiss(Shape shape, Vec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-		inShape.CollidePoint(inPosition - inShape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
+		shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 0);
 	}
 
-	private static void sTestMiss(NarrowPhaseQuery inNarrowPhase, RVec3Arg inPosition)
+	private static void sTestMiss(NarrowPhaseQuery narrowPhase, RVec3Arg position)
 	{
 		AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-		inNarrowPhase.CollidePoint(inPosition, collector);
+		narrowPhase.CollidePoint(position, collector);
 		CHECK(collector.mHits.Count == 0);
 	}
 

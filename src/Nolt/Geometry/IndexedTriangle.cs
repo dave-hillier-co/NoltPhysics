@@ -12,23 +12,23 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public IndexedTriangleNoMaterial(uint32 inI1, uint32 inI2, uint32 inI3)
+	public IndexedTriangleNoMaterial(uint32 i1, uint32 i2, uint32 i3)
 	{
-		mIdx[0] = inI1;
-		mIdx[1] = inI2;
-		mIdx[2] = inI3;
+		mIdx[0] = i1;
+		mIdx[1] = i2;
+		mIdx[2] = i3;
 	}
 
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS) => inLHS.mIdx[0] == inRHS.mIdx[0] && inLHS.mIdx[1] == inRHS.mIdx[1] && inLHS.mIdx[2] == inRHS.mIdx[2];
+	public static bool operator ==(in IndexedTriangleNoMaterial lhs, in IndexedTriangleNoMaterial rhs) => lhs.mIdx[0] == rhs.mIdx[0] && lhs.mIdx[1] == rhs.mIdx[1] && lhs.mIdx[2] == rhs.mIdx[2];
 
 	// Required by C#: not in the source
-	public static bool operator !=(in IndexedTriangleNoMaterial inLHS, in IndexedTriangleNoMaterial inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in IndexedTriangleNoMaterial lhs, in IndexedTriangleNoMaterial rhs) => !(lhs == rhs);
 
 	// Required by C#: not in the source
-	public override readonly bool Equals(object inObj) => inObj is IndexedTriangleNoMaterial other && this == other;
+	public override readonly bool Equals(object obj) => obj is IndexedTriangleNoMaterial other && this == other;
 
 	// Required by C#: not in the source
 	public override readonly int GetHashCode() => (int)GetHash();
@@ -36,31 +36,31 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Check if two triangles are equivalent (using the same vertices)
 	/// </summary>
-	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial inRHS)
+	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == inRHS.mIdx[0] && mIdx[1] == inRHS.mIdx[1] && mIdx[2] == inRHS.mIdx[2])
-			|| (mIdx[0] == inRHS.mIdx[1] && mIdx[1] == inRHS.mIdx[2] && mIdx[2] == inRHS.mIdx[0])
-			|| (mIdx[0] == inRHS.mIdx[2] && mIdx[1] == inRHS.mIdx[0] && mIdx[2] == inRHS.mIdx[1]);
+		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[2])
+			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[0])
+			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[1]);
 	}
 
 	/// <summary>
 	/// Check if two triangles are opposite (using the same vertices but in opposing order)
 	/// </summary>
-	public readonly bool IsOpposite(in IndexedTriangleNoMaterial inRHS)
+	public readonly bool IsOpposite(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == inRHS.mIdx[0] && mIdx[1] == inRHS.mIdx[2] && mIdx[2] == inRHS.mIdx[1])
-			|| (mIdx[0] == inRHS.mIdx[1] && mIdx[1] == inRHS.mIdx[0] && mIdx[2] == inRHS.mIdx[2])
-			|| (mIdx[0] == inRHS.mIdx[2] && mIdx[1] == inRHS.mIdx[1] && mIdx[2] == inRHS.mIdx[0]);
+		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[1])
+			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[2])
+			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[0]);
 	}
 
 	/// <summary>
 	/// Check if triangle is degenerate
 	/// </summary>
-	public readonly bool IsDegenerate(VertexList inVertices)
+	public readonly bool IsDegenerate(VertexList vertices)
 	{
-		Vec3 v0 = new(inVertices[(int)mIdx[0]]);
-		Vec3 v1 = new(inVertices[(int)mIdx[1]]);
-		Vec3 v2 = new(inVertices[(int)mIdx[2]]);
+		Vec3 v0 = new(vertices[(int)mIdx[0]]);
+		Vec3 v1 = new(vertices[(int)mIdx[1]]);
+		Vec3 v2 = new(vertices[(int)mIdx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}
@@ -79,7 +79,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList inVertices) => (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
+	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)mIdx[0]]) + new Vec3(vertices[(int)mIdx[1]]) + new Vec3(vertices[(int)mIdx[2]])) / 3.0f;
 
 	/// <summary>
 	/// Get the hash value of this structure
@@ -107,31 +107,31 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Check if two triangles are equivalent (using the same vertices)
 	/// </summary>
-	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial inRHS)
+	public readonly bool IsEquivalent(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == inRHS.mIdx[0] && mIdx[1] == inRHS.mIdx[1] && mIdx[2] == inRHS.mIdx[2])
-			|| (mIdx[0] == inRHS.mIdx[1] && mIdx[1] == inRHS.mIdx[2] && mIdx[2] == inRHS.mIdx[0])
-			|| (mIdx[0] == inRHS.mIdx[2] && mIdx[1] == inRHS.mIdx[0] && mIdx[2] == inRHS.mIdx[1]);
+		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[2])
+			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[0])
+			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[1]);
 	}
 
 	/// <summary>
 	/// Check if two triangles are opposite (using the same vertices but in opposing order)
 	/// </summary>
-	public readonly bool IsOpposite(in IndexedTriangleNoMaterial inRHS)
+	public readonly bool IsOpposite(in IndexedTriangleNoMaterial rhs)
 	{
-		return (mIdx[0] == inRHS.mIdx[0] && mIdx[1] == inRHS.mIdx[2] && mIdx[2] == inRHS.mIdx[1])
-			|| (mIdx[0] == inRHS.mIdx[1] && mIdx[1] == inRHS.mIdx[0] && mIdx[2] == inRHS.mIdx[2])
-			|| (mIdx[0] == inRHS.mIdx[2] && mIdx[1] == inRHS.mIdx[1] && mIdx[2] == inRHS.mIdx[0]);
+		return (mIdx[0] == rhs.mIdx[0] && mIdx[1] == rhs.mIdx[2] && mIdx[2] == rhs.mIdx[1])
+			|| (mIdx[0] == rhs.mIdx[1] && mIdx[1] == rhs.mIdx[0] && mIdx[2] == rhs.mIdx[2])
+			|| (mIdx[0] == rhs.mIdx[2] && mIdx[1] == rhs.mIdx[1] && mIdx[2] == rhs.mIdx[0]);
 	}
 
 	/// <summary>
 	/// Check if triangle is degenerate
 	/// </summary>
-	public readonly bool IsDegenerate(VertexList inVertices)
+	public readonly bool IsDegenerate(VertexList vertices)
 	{
-		Vec3 v0 = new(inVertices[(int)mIdx[0]]);
-		Vec3 v1 = new(inVertices[(int)mIdx[1]]);
-		Vec3 v2 = new(inVertices[(int)mIdx[2]]);
+		Vec3 v0 = new(vertices[(int)mIdx[0]]);
+		Vec3 v1 = new(vertices[(int)mIdx[1]]);
+		Vec3 v2 = new(vertices[(int)mIdx[2]]);
 
 		return (v1 - v0).Cross(v2 - v0).IsNearZero();
 	}
@@ -150,7 +150,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Get center of triangle
 	/// </summary>
-	public readonly Vec3 GetCentroid(VertexList inVertices) => (new Vec3(inVertices[(int)mIdx[0]]) + new Vec3(inVertices[(int)mIdx[1]]) + new Vec3(inVertices[(int)mIdx[2]])) / 3.0f;
+	public readonly Vec3 GetCentroid(VertexList vertices) => (new Vec3(vertices[(int)mIdx[0]]) + new Vec3(vertices[(int)mIdx[1]]) + new Vec3(vertices[(int)mIdx[2]])) / 3.0f;
 
 	[System.Runtime.CompilerServices.InlineArray(3)]
 	public struct mIdx_Array
@@ -160,7 +160,7 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 
 	public mIdx_Array mIdx;
 
-	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle inValue) => new IndexedTriangleNoMaterial(inValue.mIdx[0], inValue.mIdx[1], inValue.mIdx[2]);
+	public static implicit operator IndexedTriangleNoMaterial(in IndexedTriangle value) => new IndexedTriangleNoMaterial(value.mIdx[0], value.mIdx[1], value.mIdx[2]);
 
 	// Members of IndexedTriangle
 
@@ -171,38 +171,38 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// <summary>
 	/// Constructor (inherited from IndexedTriangleNoMaterial by using-declaration)
 	/// </summary>
-	public IndexedTriangle(uint32 inI1, uint32 inI2, uint32 inI3)
+	public IndexedTriangle(uint32 i1, uint32 i2, uint32 i3)
 	{
-		mIdx[0] = inI1;
-		mIdx[1] = inI2;
-		mIdx[2] = inI3;
+		mIdx[0] = i1;
+		mIdx[1] = i2;
+		mIdx[2] = i3;
 	}
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public IndexedTriangle(uint32 inI1, uint32 inI2, uint32 inI3, uint32 inMaterialIndex, uint inUserData = 0)
+	public IndexedTriangle(uint32 i1, uint32 i2, uint32 i3, uint32 materialIndex, uint userData = 0)
 	{
-		mIdx[0] = inI1;
-		mIdx[1] = inI2;
-		mIdx[2] = inI3;
-		mMaterialIndex = inMaterialIndex;
-		mUserData = inUserData;
+		mIdx[0] = i1;
+		mIdx[1] = i2;
+		mIdx[2] = i3;
+		mMaterialIndex = materialIndex;
+		mUserData = userData;
 	}
 
 	/// <summary>
 	/// Check if two triangles are identical
 	/// </summary>
-	public static bool operator ==(in IndexedTriangle inLHS, in IndexedTriangle inRHS) => inLHS.mMaterialIndex == inRHS.mMaterialIndex && inLHS.mUserData == inRHS.mUserData && (IndexedTriangleNoMaterial)inLHS == (IndexedTriangleNoMaterial)inRHS;
+	public static bool operator ==(in IndexedTriangle lhs, in IndexedTriangle rhs) => lhs.mMaterialIndex == rhs.mMaterialIndex && lhs.mUserData == rhs.mUserData && (IndexedTriangleNoMaterial)lhs == (IndexedTriangleNoMaterial)rhs;
 
 	// Required by C#: not in the source
-	public static bool operator !=(in IndexedTriangle inLHS, in IndexedTriangle inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in IndexedTriangle lhs, in IndexedTriangle rhs) => !(lhs == rhs);
 
 	// Required by C#: not in the source
-	public override readonly bool Equals(object inObj) => inObj is IndexedTriangle other && this == other;
+	public override readonly bool Equals(object obj) => obj is IndexedTriangle other && this == other;
 
 	// Port: so that the hash table's default KeyEqual compares without boxing
-	public readonly bool Equals(IndexedTriangle inRHS) => this == inRHS;
+	public readonly bool Equals(IndexedTriangle rhs) => this == rhs;
 
 	// Required by C#: not in the source
 	public override readonly int GetHashCode() => (int)GetHash();

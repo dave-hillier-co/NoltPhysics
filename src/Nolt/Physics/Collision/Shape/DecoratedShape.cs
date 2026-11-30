@@ -19,14 +19,14 @@ public abstract class DecoratedShapeSettings : ShapeSettings
 	/// <summary>
 	/// Constructor that decorates another shape
 	/// </summary>
-	public DecoratedShapeSettings(ShapeSettings inShape)
+	public DecoratedShapeSettings(ShapeSettings shape)
 	{
-		mInnerShape = inShape;
+		mInnerShape = shape;
 	}
 
-	public DecoratedShapeSettings(Shape inShape)
+	public DecoratedShapeSettings(Shape shape)
 	{
-		mInnerShapePtr = inShape;
+		mInnerShapePtr = shape;
 	}
 
 	/// <summary>
@@ -41,10 +41,10 @@ public abstract class DecoratedShapeSettings : ShapeSettings
 	public Shape mInnerShapePtr;
 
 	// Memberwise copy: not in the source
-	public DecoratedShapeSettings(DecoratedShapeSettings inRHS)
+	public DecoratedShapeSettings(DecoratedShapeSettings rhs)
 	{
-		mInnerShape = inRHS.mInnerShape;
-		mInnerShapePtr = inRHS.mInnerShapePtr;
+		mInnerShape = rhs.mInnerShape;
+		mInnerShapePtr = rhs.mInnerShapePtr;
 	}
 }
 
@@ -56,36 +56,36 @@ public abstract class DecoratedShape : Shape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DecoratedShape(EShapeSubType inSubType) : base(EShapeType.Decorated, inSubType)
+	public DecoratedShape(EShapeSubType subType) : base(EShapeType.Decorated, subType)
 	{
 	}
 
-	public DecoratedShape(EShapeSubType inSubType, Shape inInnerShape) : base(EShapeType.Decorated, inSubType)
+	public DecoratedShape(EShapeSubType subType, Shape innerShape) : base(EShapeType.Decorated, subType)
 	{
-		mInnerShape = inInnerShape;
+		mInnerShape = innerShape;
 	}
 
-	public DecoratedShape(EShapeSubType inSubType, DecoratedShapeSettings inSettings, out Result<Shape> outResult) : base(EShapeType.Decorated, inSubType, inSettings, out outResult)
+	public DecoratedShape(EShapeSubType subType, DecoratedShapeSettings settings, out Result<Shape> result) : base(EShapeType.Decorated, subType, settings, out result)
 	{
 		// Check that there's a shape
-		if (inSettings.mInnerShape == null && inSettings.mInnerShapePtr == null)
+		if (settings.mInnerShape == null && settings.mInnerShapePtr == null)
 		{
-			outResult.SetError("Inner shape is null!");
+			result.SetError("Inner shape is null!");
 			return;
 		}
 
-		if (inSettings.mInnerShapePtr != null)
+		if (settings.mInnerShapePtr != null)
 		{
 			// Use provided shape
-			mInnerShape = inSettings.mInnerShapePtr;
+			mInnerShape = settings.mInnerShapePtr;
 		}
 		else
 		{
 			// Create child shape
-			Result<Shape> child_result = inSettings.mInnerShape.Create();
+			Result<Shape> child_result = settings.mInnerShape.Create();
 			if (!child_result.IsValid())
 			{
-				outResult = child_result;
+				result = child_result;
 				return;
 			}
 			mInnerShape = child_result.Get();
@@ -107,38 +107,38 @@ public abstract class DecoratedShape : Shape
 	public override uint GetSubShapeIDBitsRecursive() => mInnerShape.GetSubShapeIDBitsRecursive();
 
 	// See Shape::GetLeafShape
-	public override Shape GetLeafShape(in SubShapeID inSubShapeID, out SubShapeID outRemainder) => mInnerShape.GetLeafShape(inSubShapeID, out outRemainder);
+	public override Shape GetLeafShape(in SubShapeID subShapeID, out SubShapeID remainder) => mInnerShape.GetLeafShape(subShapeID, out remainder);
 
 	// See Shape::GetMaterial
-	public override PhysicsMaterial GetMaterial(in SubShapeID inSubShapeID) => mInnerShape.GetMaterial(inSubShapeID);
+	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => mInnerShape.GetMaterial(subShapeID);
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices) => mInnerShape.GetSupportingFace(inSubShapeID, inDirection, inScale, inCenterOfMassTransform, ref outVertices);
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => mInnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform, ref vertices);
 
 	// See Shape::GetSubShapeUserData
-	public override uint64 GetSubShapeUserData(in SubShapeID inSubShapeID) => mInnerShape.GetSubShapeUserData(inSubShapeID);
+	public override uint64 GetSubShapeUserData(in SubShapeID subShapeID) => mInnerShape.GetSubShapeUserData(subShapeID);
 
 	// See Shape
-	public override void SaveSubShapeState(ShapeList outSubShapes)
+	public override void SaveSubShapeState(ShapeList subShapes)
 	{
-		outSubShapes.Clear();
-		outSubShapes.Add(mInnerShape);
+		subShapes.Clear();
+		subShapes.Add(mInnerShape);
 	}
 
-	public override void RestoreSubShapeState(ReadOnlySpan<ShapeRefC> inSubShapes)
+	public override void RestoreSubShapeState(ReadOnlySpan<ShapeRefC> subShapes)
 	{
-		JPH.Assert(inSubShapes.Length == 1);
-		mInnerShape = inSubShapes[0];
+		JPH.Assert(subShapes.Length == 1);
+		mInnerShape = subShapes[0];
 	}
 
 	// See Shape::GetStatsRecursive
-	public override Stats GetStatsRecursive(ref HashSet<Shape> ioVisitedShapes)
+	public override Stats GetStatsRecursive(ref HashSet<Shape> visitedShapes)
 	{
 		// Get own stats
-		Stats stats = base.GetStatsRecursive(ref ioVisitedShapes);
+		Stats stats = base.GetStatsRecursive(ref visitedShapes);
 
 		// Add child stats
-		Stats child_stats = mInnerShape.GetStatsRecursive(ref ioVisitedShapes);
+		Stats child_stats = mInnerShape.GetStatsRecursive(ref visitedShapes);
 		stats.mSizeBytes += child_stats.mSizeBytes;
 		stats.mNumTriangles += child_stats.mNumTriangles;
 
@@ -146,10 +146,10 @@ public abstract class DecoratedShape : Shape
 	}
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale) => mInnerShape.IsValidScale(inScale);
+	public override bool IsValidScale(Vec3Arg scale) => mInnerShape.IsValidScale(scale);
 
 	// See Shape::MakeScaleValid
-	public override Vec3 MakeScaleValid(Vec3Arg inScale) => mInnerShape.MakeScaleValid(inScale);
+	public override Vec3 MakeScaleValid(Vec3Arg scale) => mInnerShape.MakeScaleValid(scale);
 
 	protected Shape mInnerShape;
 }

@@ -20,18 +20,18 @@ public class MaxBodiesScene : PerformanceTestScene
 
 	public override uint GetMaxContactConstraints() => PhysicsSystem.cMaxContactConstraintsLimit;
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		// Reduce the solver iteration count in the interest of performance
-		PhysicsSettings settings = inPhysicsSystem.GetPhysicsSettings();
+		PhysicsSettings settings = physicsSystem.GetPhysicsSettings();
 		settings.mNumVelocitySteps = 4;
 		settings.mNumPositionSteps = 1;
-		inPhysicsSystem.SetPhysicsSettings(settings);
+		physicsSystem.SetPhysicsSettings(settings);
 
 		// Create the bodies
-		uint num_bodies = inPhysicsSystem.GetMaxBodies();
+		uint num_bodies = physicsSystem.GetMaxBodies();
 		uint num_constraints = 0;
 		BodyIDVector body_ids = new();
 		body_ids.EnsureCapacity((int)num_bodies);

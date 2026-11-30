@@ -50,12 +50,12 @@ public struct SubShapeID
 	/// <summary>
 	/// Get the next id in the chain of ids (pops parents before children)
 	/// </summary>
-	public readonly uint32 PopID(uint inBits, out SubShapeID outRemainder)
+	public readonly uint32 PopID(uint bits, out SubShapeID remainder)
 	{
-		uint32 mask_bits = (uint32)(((uint64)1 << (int)inBits) - 1);
-		uint32 fill_bits = (uint32)((uint64)cEmpty << (int)(MaxBits - inBits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
+		uint32 mask_bits = (uint32)(((uint64)1 << (int)bits) - 1);
+		uint32 fill_bits = (uint32)((uint64)cEmpty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
 		uint32 v = mValue & mask_bits;
-		outRemainder = new SubShapeID((uint32)((uint64)mValue >> (int)inBits) | fill_bits);
+		remainder = new SubShapeID((uint32)((uint64)mValue >> (int)bits) | fill_bits);
 		return v;
 	}
 
@@ -67,7 +67,7 @@ public struct SubShapeID
 	/// <summary>
 	/// Set the value of the sub shape ID (use with care!)
 	/// </summary>
-	public void SetValue(uint32 inValue) => mValue = inValue;
+	public void SetValue(uint32 value) => mValue = value;
 
 	/// <summary>
 	/// Check if there is any bits of subshape ID left.
@@ -78,12 +78,12 @@ public struct SubShapeID
 	/// <summary>
 	/// Check equal
 	/// </summary>
-	public static bool operator ==(in SubShapeID inLHS, in SubShapeID inRHS) => inLHS.mValue == inRHS.mValue;
+	public static bool operator ==(in SubShapeID lhs, in SubShapeID rhs) => lhs.mValue == rhs.mValue;
 
 	/// <summary>
 	/// Check not-equal
 	/// </summary>
-	public static bool operator !=(in SubShapeID inLHS, in SubShapeID inRHS) => inLHS.mValue != inRHS.mValue;
+	public static bool operator !=(in SubShapeID lhs, in SubShapeID rhs) => lhs.mValue != rhs.mValue;
 
 	public override readonly bool Equals(object obj) => obj is SubShapeID other && this == other;
 
@@ -97,9 +97,9 @@ public struct SubShapeID
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	internal SubShapeID(in uint32 inValue)
+	internal SubShapeID(in uint32 value)
 	{
-		mValue = inValue;
+		mValue = value;
 	}
 
 	/// <summary>
@@ -108,13 +108,13 @@ public struct SubShapeID
 	/// </summary>
 	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	internal void PushID(uint32 inValue, uint inFirstBit, uint inBits)
+	internal void PushID(uint32 value, uint firstBit, uint bits)
 	{
 		// First clear the bits
-		mValue &= ~((uint32)(((uint64)1 << (int)inBits) - 1) << (int)inFirstBit);
+		mValue &= ~((uint32)(((uint64)1 << (int)bits) - 1) << (int)firstBit);
 
 		// Then set them to the new value
-		mValue |= inValue << (int)inFirstBit;
+		mValue |= value << (int)firstBit;
 	}
 
 	internal uint32 mValue = cEmpty;
@@ -135,12 +135,12 @@ public struct SubShapeIDCreator
 	/// </summary>
 	// Port: small function defined in the class body in the source (inline there); a separate frame under Native AOT in the mesh triangle walk
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public readonly SubShapeIDCreator PushID(uint inValue, uint inBits)
+	public readonly SubShapeIDCreator PushID(uint value, uint bits)
 	{
-		JPH.Assert(inValue < ((uint64)1 << (int)inBits));
+		JPH.Assert(value < ((uint64)1 << (int)bits));
 		SubShapeIDCreator copy = this;
-		copy.mID.PushID(inValue, mCurrentBit, inBits);
-		copy.mCurrentBit += inBits;
+		copy.mID.PushID(value, mCurrentBit, bits);
+		copy.mCurrentBit += bits;
 		JPH.Assert(copy.mCurrentBit <= SubShapeID.MaxBits);
 		return copy;
 	}

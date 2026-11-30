@@ -12,47 +12,47 @@ public static partial class JPH
 	/// <summary>
 	/// Implementation of the insertion sort algorithm.
 	/// </summary>
-	public static void InsertionSort<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inCompare) where TLess : ILess<T>, allows ref struct
+	public static void InsertionSort<T, TLess>(Span<T> elements, int begin, int end, TLess compare) where TLess : ILess<T>, allows ref struct
 	{
 		// Port: the source walks iterators; the range is asserted and walked through a ref, so there is no bounds check per element
-		JPH.Assert(inBegin >= 0 && inBegin <= inEnd && inEnd <= ioElements.Length);
-		InsertionSort(ref MemoryMarshal.GetReference(ioElements), inBegin, inEnd, inCompare);
+		JPH.Assert(begin >= 0 && begin <= end && end <= elements.Length);
+		InsertionSort(ref MemoryMarshal.GetReference(elements), begin, end, compare);
 	}
 
-	private static void InsertionSort<T, TLess>(ref T ioElements, int inBegin, int inEnd, TLess inCompare) where TLess : ILess<T>, allows ref struct
+	private static void InsertionSort<T, TLess>(ref T elements, int begin, int end, TLess compare) where TLess : ILess<T>, allows ref struct
 	{
 		// Empty arrays don't need to be sorted
-		if (inBegin != inEnd)
+		if (begin != end)
 		{
 			// Start at the second element
-			for (int i = inBegin + 1; i != inEnd; ++i)
+			for (int i = begin + 1; i != end; ++i)
 			{
 				// Move this element to a temporary value
-				var x = Unsafe.Add(ref ioElements, i);
+				var x = Unsafe.Add(ref elements, i);
 
 				// Check if the element goes before inBegin (we can't decrement the iterator before inBegin so this needs to be a separate branch)
-				if (inCompare.Invoke(x, Unsafe.Add(ref ioElements, inBegin)))
+				if (compare.Invoke(x, Unsafe.Add(ref elements, begin)))
 				{
 					// Move all elements to the right to make space for x
 					int prev;
-					for (int j = i; j != inBegin; j = prev)
+					for (int j = i; j != begin; j = prev)
 					{
 						prev = j - 1;
-						Unsafe.Add(ref ioElements, j) = Unsafe.Add(ref ioElements, prev);
+						Unsafe.Add(ref elements, j) = Unsafe.Add(ref elements, prev);
 					}
 
 					// Move x to the first place
-					Unsafe.Add(ref ioElements, inBegin) = x;
+					Unsafe.Add(ref elements, begin) = x;
 				}
 				else
 				{
 					// Move elements to the right as long as they are bigger than x
 					int j = i;
-					for (int prev = j - 1; inCompare.Invoke(x, Unsafe.Add(ref ioElements, prev)); j = prev, --prev)
-						Unsafe.Add(ref ioElements, j) = Unsafe.Add(ref ioElements, prev);
+					for (int prev = j - 1; compare.Invoke(x, Unsafe.Add(ref elements, prev)); j = prev, --prev)
+						Unsafe.Add(ref elements, j) = Unsafe.Add(ref elements, prev);
 
 					// Move x into place
-					Unsafe.Add(ref ioElements, j) = x;
+					Unsafe.Add(ref elements, j) = x;
 				}
 			}
 		}
@@ -61,8 +61,8 @@ public static partial class JPH
 	/// <summary>
 	/// Implementation of insertion sort algorithm without comparator.
 	/// </summary>
-	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd) where T : IComparable<T> => InsertionSort(ioElements, inBegin, inEnd, new DefaultLess<T>());
+	public static void InsertionSort<T>(Span<T> elements, int begin, int end) where T : IComparable<T> => InsertionSort(elements, begin, end, new DefaultLess<T>());
 
 	// Overloads taking a delegate, for call sites that keep the source's lambda
-	public static void InsertionSort<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inCompare) => InsertionSort(ioElements, inBegin, inEnd, new FuncLess<T>(inCompare));
+	public static void InsertionSort<T>(Span<T> elements, int begin, int end, Func<T, T, bool> compare) => InsertionSort(elements, begin, end, new FuncLess<T>(compare));
 }

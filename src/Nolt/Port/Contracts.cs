@@ -8,11 +8,11 @@ public interface IMatrix
 {
 	uint GetRows();
 	uint GetCols();
-	ref float this[uint inRow, uint inColumn] { get; }
+	ref float this[uint row, uint column] { get; }
 }
 
 public interface IVector
 {
 	uint GetRows();
-	ref float this[uint inIndex] { get; }
+	ref float this[uint index] { get; }
 }

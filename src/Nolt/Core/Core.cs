@@ -14,12 +14,12 @@ public class AssertFailedException : Exception
 	public string File { get; }
 	public int Line { get; }
 
-	public AssertFailedException(string inExpression, string? inMessage, string inFile, int inLine)
-		: base($"{inFile}:{inLine}: Assert failed: {inExpression}" + (inMessage != null ? $" ({inMessage})" : ""))
+	public AssertFailedException(string expression, string? message, string file, int line)
+		: base($"{file}:{line}: Assert failed: {expression}" + (message != null ? $" ({message})" : ""))
 	{
-		Expression = inExpression;
-		File = inFile;
-		Line = inLine;
+		Expression = expression;
+		File = file;
+		Line = line;
 	}
 }
 
@@ -97,22 +97,22 @@ public static partial class JPH
 	}
 
 	[Conditional("JPH_ENABLE_ASSERTS")]
-	public static void Assert(bool inCondition,
-		[CallerLineNumber] int inLine = 0,
-		[CallerFilePath] string inFile = "",
-		[CallerArgumentExpression(nameof(inCondition))] string inExpression = "")
+	public static void Assert(bool condition,
+		[CallerLineNumber] int line = 0,
+		[CallerFilePath] string file = "",
+		[CallerArgumentExpression(nameof(condition))] string expression = "")
 	{
-		if (!inCondition)
-			AssertFailedHelper(inExpression, null, inFile, inLine);
+		if (!condition)
+			AssertFailedHelper(expression, null, file, line);
 	}
 
 	[Conditional("JPH_ENABLE_ASSERTS")]
-	public static void Assert(bool inCondition, string inMessage,
-		[CallerArgumentExpression(nameof(inCondition))] string inExpression = "",
-		[CallerFilePath] string inFile = "",
-		[CallerLineNumber] int inLine = 0)
+	public static void Assert(bool condition, string message,
+		[CallerArgumentExpression(nameof(condition))] string expression = "",
+		[CallerFilePath] string file = "",
+		[CallerLineNumber] int line = 0)
 	{
-		if (!inCondition)
-			AssertFailedHelper(inExpression, inMessage, inFile, inLine);
+		if (!condition)
+			AssertFailedHelper(expression, message, file, line);
 	}
 }

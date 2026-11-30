@@ -18,11 +18,11 @@ public abstract class BodyActivationListener
 	/// Called whenever a body activates, note this can be called from any thread so make sure your code is thread safe.
 	/// At the time of the callback the body inBodyID will be locked and no bodies can be written/activated/deactivated from the callback.
 	/// </summary>
-	public abstract void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData);
+	public abstract void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData);
 
 	/// <summary>
 	/// Called whenever a body deactivates, note this can be called from any thread so make sure your code is thread safe.
 	/// At the time of the callback the body inBodyID will be locked and no bodies can be written/activated/deactivated from the callback.
 	/// </summary>
-	public abstract void OnBodyDeactivated(in BodyID inBodyID, uint64 inBodyUserData);
+	public abstract void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData);
 }

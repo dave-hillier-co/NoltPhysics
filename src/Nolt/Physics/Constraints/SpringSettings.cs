@@ -41,31 +41,31 @@ public struct SpringSettings
 	// SpringSettings(const SpringSettings &) = default;
 	// SpringSettings &operator = (const SpringSettings &) = default;
 
-	public SpringSettings(ESpringMode inMode, float inFrequencyOrStiffness, float inDamping)
+	public SpringSettings(ESpringMode mode, float frequencyOrStiffness, float damping)
 	{
-		mMode = inMode;
-		mFrequency = inFrequencyOrStiffness;
-		mDamping = inDamping;
+		mMode = mode;
+		mFrequency = frequencyOrStiffness;
+		mDamping = damping;
 	}
 
 	/// <summary>
 	/// Saves the contents of the spring settings in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mMode);
-		inStream.Write(mFrequency);
-		inStream.Write(mDamping);
+		stream.Write(mMode);
+		stream.Write(mFrequency);
+		stream.Write(mDamping);
 	}
 
 	/// <summary>
 	/// Restores contents from the binary stream inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mMode);
-		inStream.Read(ref mFrequency);
-		inStream.Read(ref mDamping);
+		stream.Read(ref mMode);
+		stream.Read(ref mFrequency);
+		stream.Read(ref mDamping);
 	}
 
 	/// <summary>

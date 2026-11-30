@@ -15,18 +15,18 @@ public static partial class JPH
 	/// @param inCylinderRadius Radius of the infinite cylinder
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCylinder(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, float inCylinderRadius)
+	public static float RayCylinder(Vec3Arg rayOrigin, Vec3Arg rayDirection, float cylinderRadius)
 	{
 		// Remove Y component of ray to see of ray intersects with infinite cylinder
 		UVec4 mask_y = new(0, 0xffffffff, 0, 0);
-		Vec3 origin_xz = Vec3.sSelect(inRayOrigin, Vec3.sZero(), mask_y);
+		Vec3 origin_xz = Vec3.sSelect(rayOrigin, Vec3.sZero(), mask_y);
 		float origin_xz_len_sq = origin_xz.LengthSq();
-		float r_sq = Square(inCylinderRadius);
+		float r_sq = Square(cylinderRadius);
 		if (origin_xz_len_sq > r_sq)
 		{
 			// Ray starts outside of the infinite cylinder
 			// Solve: |RayOrigin_xz + fraction * RayDirection_xz|^2 = r^2 to find fraction
-			Vec3 direction_xz = Vec3.sSelect(inRayDirection, Vec3.sZero(), mask_y);
+			Vec3 direction_xz = Vec3.sSelect(rayDirection, Vec3.sZero(), mask_y);
 			float a = direction_xz.LengthSq();
 			float b = 2.0f * origin_xz.Dot(direction_xz);
 			float c = origin_xz_len_sq - r_sq;
@@ -58,19 +58,19 @@ public static partial class JPH
 	/// @param inCylinderHalfHeight Distance from the origin to the top (or bottom) of the cylinder
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCylinder(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, float inCylinderHalfHeight, float inCylinderRadius)
+	public static float RayCylinder(Vec3Arg rayOrigin, Vec3Arg rayDirection, float cylinderHalfHeight, float cylinderRadius)
 	{
 		// Test infinite cylinder
-		float fraction = RayCylinder(inRayOrigin, inRayDirection, inCylinderRadius);
+		float fraction = RayCylinder(rayOrigin, rayDirection, cylinderRadius);
 		if (fraction == FLT_MAX)
 			return FLT_MAX;
 
 		// If this hit is in the finite cylinder we have our fraction
-		if (MathF.Abs(inRayOrigin.GetY() + fraction * inRayDirection.GetY()) <= inCylinderHalfHeight)
+		if (MathF.Abs(rayOrigin.GetY() + fraction * rayDirection.GetY()) <= cylinderHalfHeight)
 			return fraction;
 
 		// Check if ray could hit the top or bottom plane of the cylinder
-		float direction_y = inRayDirection.GetY();
+		float direction_y = rayDirection.GetY();
 		if (direction_y != 0.0f)
 		{
 			// Solving line equation: x = ray_origin + fraction * ray_direction
@@ -80,20 +80,20 @@ public static partial class JPH
 			// plane_constant = -cylinder_half_height, plane_normal = (0, 1, 0)
 			// else
 			// plane_constant = -cylinder_half_height, plane_normal = (0, -1, 0)
-			float origin_y = inRayOrigin.GetY();
+			float origin_y = rayOrigin.GetY();
 			float plane_fraction;
 			if (direction_y < 0.0f)
-				plane_fraction = (inCylinderHalfHeight - origin_y) / direction_y;
+				plane_fraction = (cylinderHalfHeight - origin_y) / direction_y;
 			else
-				plane_fraction = -(inCylinderHalfHeight + origin_y) / direction_y;
+				plane_fraction = -(cylinderHalfHeight + origin_y) / direction_y;
 
 			// Check if the hit is in front of the ray
 			if (plane_fraction >= 0.0f)
 			{
 				// Test if this hit is inside the cylinder
-				Vec3 point = inRayOrigin + plane_fraction * inRayDirection;
+				Vec3 point = rayOrigin + plane_fraction * rayDirection;
 				float dist_sq = Square(point.GetX()) + Square(point.GetZ());
-				if (dist_sq <= Square(inCylinderRadius))
+				if (dist_sq <= Square(cylinderRadius))
 					return plane_fraction;
 			}
 		}

@@ -27,7 +27,7 @@ public class ObjectLayerFilter
 	/// <summary>
 	/// Function to filter out object layers when doing collision query test (return true to allow testing against objects with this layer)
 	/// </summary>
-	public virtual bool ShouldCollide(ObjectLayer inLayer) => true;
+	public virtual bool ShouldCollide(ObjectLayer layer) => true;
 
 }
 
@@ -41,7 +41,7 @@ public class ObjectLayerPairFilter
 	/// <summary>
 	/// Returns true if two layers can collide
 	/// </summary>
-	public virtual bool ShouldCollide(ObjectLayer inLayer1, ObjectLayer inLayer2) => true;
+	public virtual bool ShouldCollide(ObjectLayer layer1, ObjectLayer layer2) => true;
 }
 
 /// <summary>
@@ -52,23 +52,23 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public DefaultObjectLayerFilter(ObjectLayerPairFilter inObjectLayerPairFilter, ObjectLayer inLayer)
+	public DefaultObjectLayerFilter(ObjectLayerPairFilter objectLayerPairFilter, ObjectLayer layer)
 	{
-		mObjectLayerPairFilter = inObjectLayerPairFilter;
-		mLayer = inLayer;
+		mObjectLayerPairFilter = objectLayerPairFilter;
+		mLayer = layer;
 	}
 
 	/// <summary>
 	/// Copy constructor
 	/// </summary>
-	public DefaultObjectLayerFilter(DefaultObjectLayerFilter inRHS)
+	public DefaultObjectLayerFilter(DefaultObjectLayerFilter rhs)
 	{
-		mObjectLayerPairFilter = inRHS.mObjectLayerPairFilter;
-		mLayer = inRHS.mLayer;
+		mObjectLayerPairFilter = rhs.mObjectLayerPairFilter;
+		mLayer = rhs.mLayer;
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer inLayer) => mObjectLayerPairFilter.ShouldCollide(mLayer, inLayer);
+	public override bool ShouldCollide(ObjectLayer layer) => mObjectLayerPairFilter.ShouldCollide(mLayer, layer);
 
 	private readonly ObjectLayerPairFilter mObjectLayerPairFilter;
 	private readonly ObjectLayer mLayer;
@@ -82,13 +82,13 @@ public class SpecifiedObjectLayerFilter : ObjectLayerFilter
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public SpecifiedObjectLayerFilter(ObjectLayer inLayer)
+	public SpecifiedObjectLayerFilter(ObjectLayer layer)
 	{
-		mLayer = inLayer;
+		mLayer = layer;
 	}
 
 	// See ObjectLayerFilter::ShouldCollide
-	public override bool ShouldCollide(ObjectLayer inLayer) => mLayer == inLayer;
+	public override bool ShouldCollide(ObjectLayer layer) => mLayer == layer;
 
 	private readonly ObjectLayer mLayer;
 }

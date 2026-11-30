@@ -29,61 +29,61 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 		mStride = 0;
 	}
 
-	public StridedPtr(T* inPtr)
+	public StridedPtr(T* ptr)
 	{
-		mPtr = (byte*)inPtr;
+		mPtr = (byte*)ptr;
 		mStride = sizeof(T);
 	}
 
-	public StridedPtr(T* inPtr, int inStride)
+	public StridedPtr(T* ptr, int stride)
 	{
-		mPtr = (byte*)inPtr;
-		mStride = inStride;
+		mPtr = (byte*)ptr;
+		mStride = stride;
 	}
 
 	/// Incrementing / decrementing (postfix forms are derived by C# and return the old value)
-	public static StridedPtr<T> operator ++(StridedPtr<T> inPtr)
+	public static StridedPtr<T> operator ++(StridedPtr<T> ptr)
 	{
-		inPtr.mPtr += inPtr.mStride;
-		return inPtr;
+		ptr.mPtr += ptr.mStride;
+		return ptr;
 	}
 
-	public static StridedPtr<T> operator --(StridedPtr<T> inPtr)
+	public static StridedPtr<T> operator --(StridedPtr<T> ptr)
 	{
-		inPtr.mPtr -= inPtr.mStride;
-		return inPtr;
+		ptr.mPtr -= ptr.mStride;
+		return ptr;
 	}
 
-	public static StridedPtr<T> operator +(StridedPtr<T> inLHS, int inOffset)
+	public static StridedPtr<T> operator +(StridedPtr<T> lhs, int offset)
 	{
-		StridedPtr<T> new_ptr = inLHS;
-		new_ptr.mPtr += inOffset * inLHS.mStride;
+		StridedPtr<T> new_ptr = lhs;
+		new_ptr.mPtr += offset * lhs.mStride;
 		return new_ptr;
 	}
 
-	public static StridedPtr<T> operator -(StridedPtr<T> inLHS, int inOffset)
+	public static StridedPtr<T> operator -(StridedPtr<T> lhs, int offset)
 	{
-		StridedPtr<T> new_ptr = inLHS;
-		new_ptr.mPtr -= inOffset * inLHS.mStride;
+		StridedPtr<T> new_ptr = lhs;
+		new_ptr.mPtr -= offset * lhs.mStride;
 		return new_ptr;
 	}
 
 	/// Distance between two pointers in elements
-	public static int operator -(StridedPtr<T> inLHS, StridedPtr<T> inRHS)
+	public static int operator -(StridedPtr<T> lhs, StridedPtr<T> rhs)
 	{
-		Assert(inRHS.mStride == inLHS.mStride);
-		return (int)((inLHS.mPtr - inRHS.mPtr) / inLHS.mStride);
+		Assert(rhs.mStride == lhs.mStride);
+		return (int)((lhs.mPtr - rhs.mPtr) / lhs.mStride);
 	}
 
 	/// Comparison operators
-	public static bool operator ==(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr == inRHS.mPtr;
-	public static bool operator !=(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr != inRHS.mPtr;
-	public static bool operator <=(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr <= inRHS.mPtr;
-	public static bool operator >=(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr >= inRHS.mPtr;
-	public static bool operator <(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr < inRHS.mPtr;
-	public static bool operator >(StridedPtr<T> inLHS, StridedPtr<T> inRHS) => inLHS.mPtr > inRHS.mPtr;
+	public static bool operator ==(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr == rhs.mPtr;
+	public static bool operator !=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr != rhs.mPtr;
+	public static bool operator <=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr <= rhs.mPtr;
+	public static bool operator >=(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr >= rhs.mPtr;
+	public static bool operator <(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr < rhs.mPtr;
+	public static bool operator >(StridedPtr<T> lhs, StridedPtr<T> rhs) => lhs.mPtr > rhs.mPtr;
 
-	public readonly bool Equals(StridedPtr<T> inRHS) => mPtr == inRHS.mPtr;
+	public readonly bool Equals(StridedPtr<T> rhs) => mPtr == rhs.mPtr;
 	public override readonly bool Equals(object? inRHS) => inRHS is StridedPtr<T> rhs && Equals(rhs);
 	public override readonly int GetHashCode() => ((nint)mPtr).GetHashCode();
 
@@ -91,11 +91,11 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 	public readonly ref T Value => ref *(T*)mPtr;
 
 	/// operator []
-	public readonly ref T this[int inOffset]
+	public readonly ref T this[int offset]
 	{
 		get
 		{
-			byte* ptr = mPtr + inOffset * mStride;
+			byte* ptr = mPtr + offset * mStride;
 			return ref *(T*)ptr;
 		}
 	}

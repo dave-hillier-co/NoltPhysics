@@ -12,9 +12,9 @@ public struct MassProperties
 	/// <summary>
 	/// Test if two MassProperties are equal
 	/// </summary>
-	public static bool operator ==(in MassProperties inLHS, in MassProperties inRHS) => inLHS.mMass == inRHS.mMass && inLHS.mInertia == inRHS.mInertia;
+	public static bool operator ==(in MassProperties lhs, in MassProperties rhs) => lhs.mMass == rhs.mMass && lhs.mInertia == rhs.mInertia;
 
-	public static bool operator !=(in MassProperties inLHS, in MassProperties inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in MassProperties lhs, in MassProperties rhs) => !(lhs == rhs);
 
 	public override readonly bool Equals(object inObject) => inObject is MassProperties other && this == other;
 
@@ -27,9 +27,9 @@ public struct MassProperties
 	/// @param outDiagonal The diagonal of the diagonal matrix D
 	/// @return True if successful, false if failed
 	/// </summary>
-	public readonly bool DecomposePrincipalMomentsOfInertia(out Mat44 outRotation, ref Vec3 outDiagonal)
+	public readonly bool DecomposePrincipalMomentsOfInertia(out Mat44 rotation, ref Vec3 diagonal)
 	{
-		outRotation = default;
+		rotation = default;
 
 		// Using eigendecomposition to get the principal components of the inertia tensor
 		// See: https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix
@@ -42,24 +42,24 @@ public struct MassProperties
 
 		// Sort so that the biggest value goes first
 		int[] indices = { 0, 1, 2 };
-		InsertionSort(indices, 0, 3, (int inLeft, int inRight) => eigen_val[(uint)inLeft] > eigen_val[(uint)inRight]);
+		InsertionSort(indices, 0, 3, (int left, int right) => eigen_val[(uint)left] > eigen_val[(uint)right]);
 
 		// Convert to a regular Mat44 and Vec3
-		outRotation = Mat44.sIdentity();
+		rotation = Mat44.sIdentity();
 		for (int i = 0; i < 3; ++i)
 		{
-			outRotation.SetColumn3((uint)i, new Vec3(Unsafe.As<Vector_3, Float3>(ref eigen_vec.GetColumn(indices[i]))));
-			outDiagonal.SetComponent((uint)i, eigen_val[(uint)indices[i]]);
+			rotation.SetColumn3((uint)i, new Vec3(Unsafe.As<Vector_3, Float3>(ref eigen_vec.GetColumn(indices[i]))));
+			diagonal.SetComponent((uint)i, eigen_val[(uint)indices[i]]);
 		}
 
 		// Make sure that the rotation matrix is a right handed matrix
-		if (outRotation.GetAxisX().Cross(outRotation.GetAxisY()).Dot(outRotation.GetAxisZ()) < 0.0f)
-			outRotation.SetAxisZ(-outRotation.GetAxisZ());
+		if (rotation.GetAxisX().Cross(rotation.GetAxisY()).Dot(rotation.GetAxisZ()) < 0.0f)
+			rotation.SetAxisZ(-rotation.GetAxisZ());
 
 #if JPH_ENABLE_ASSERTS
 		// Validate that the solution is correct, for each axis we want to make sure that the difference in inertia is
 		// smaller than some fraction of the inertia itself in that axis
-		Mat44 new_inertia = outRotation * Mat44.sScale(outDiagonal) * outRotation.Inversed();
+		Mat44 new_inertia = rotation * Mat44.sScale(diagonal) * rotation.Inversed();
 		for (int i = 0; i < 3; ++i)
 			JPH.Assert(new_inertia.GetColumn3((uint)i).IsClose(mInertia.GetColumn3((uint)i), mInertia.GetColumn3((uint)i).LengthSq() * 1.0e-10f));
 #endif
@@ -70,13 +70,13 @@ public struct MassProperties
 	/// <summary>
 	/// Set the mass and inertia of a box with edge size inBoxSize and density inDensity
 	/// </summary>
-	public void SetMassAndInertiaOfSolidBox(Vec3Arg inBoxSize, float inDensity)
+	public void SetMassAndInertiaOfSolidBox(Vec3Arg boxSize, float density)
 	{
 		// Calculate mass
-		mMass = inBoxSize.GetX() * inBoxSize.GetY() * inBoxSize.GetZ() * inDensity;
+		mMass = boxSize.GetX() * boxSize.GetY() * boxSize.GetZ() * density;
 
 		// Calculate inertia
-		Vec3 size_sq = inBoxSize * inBoxSize;
+		Vec3 size_sq = boxSize * boxSize;
 		Vec3 scale = (size_sq.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_X) + size_sq.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Y)) * (mMass / 12.0f);
 		mInertia = Mat44.sScale(scale);
 	}
@@ -84,15 +84,15 @@ public struct MassProperties
 	/// <summary>
 	/// Set the mass and scale the inertia tensor to match the mass
 	/// </summary>
-	public void ScaleToMass(float inMass)
+	public void ScaleToMass(float mass)
 	{
 		if (mMass > 0.0f)
 		{
 			// Calculate how much we have to scale the inertia tensor
-			float mass_scale = inMass / mMass;
+			float mass_scale = mass / mMass;
 
 			// Update mass
-			mMass = inMass;
+			mMass = mass;
 
 			// Update inertia tensor
 			for (int i = 0; i < 3; ++i)
@@ -101,36 +101,36 @@ public struct MassProperties
 		else
 		{
 			// Just set the mass
-			mMass = inMass;
+			mMass = mass;
 		}
 	}
 
 	/// <summary>
 	/// Calculates the size of the solid box that has an inertia tensor diagonal inInertiaDiagonal
 	/// </summary>
-	public static Vec3 sGetEquivalentSolidBoxSize(float inMass, Vec3Arg inInertiaDiagonal)
+	public static Vec3 sGetEquivalentSolidBoxSize(float mass, Vec3Arg inertiaDiagonal)
 	{
 		// Moment of inertia of a solid box has diagonal:
 		// mass / 12 * [size_y^2 + size_z^2, size_x^2 + size_z^2, size_x^2 + size_y^2]
 		// Solving for size_x, size_y and size_y (diagonal and mass are known):
-		Vec3 diagonal = inInertiaDiagonal * (12.0f / inMass);
+		Vec3 diagonal = inertiaDiagonal * (12.0f / mass);
 		return new Vec3(Sqrt(0.5f * (-diagonal[0] + diagonal[1] + diagonal[2])), Sqrt(0.5f * (diagonal[0] - diagonal[1] + diagonal[2])), Sqrt(0.5f * (diagonal[0] + diagonal[1] - diagonal[2])));
 	}
 
 	/// <summary>
 	/// Rotate the inertia by 3x3 matrix inRotation
 	/// </summary>
-	public void Rotate(Mat44Arg inRotation) => mInertia = inRotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(inRotation);
+	public void Rotate(Mat44Arg rotation) => mInertia = rotation.Multiply3x3(mInertia).Multiply3x3RightTransposed(rotation);
 
 	/// <summary>
 	/// Translate the inertia by a vector inTranslation
 	/// </summary>
-	public void Translate(Vec3Arg inTranslation)
+	public void Translate(Vec3Arg translation)
 	{
 		// Transform the inertia using the parallel axis theorem: I' = I + m * (translation^2 E - translation translation^T)
 		// Where I is the original body's inertia and E the identity matrix
 		// See: https://en.wikipedia.org/wiki/Parallel_axis_theorem
-		mInertia += mMass * (Mat44.sScale(inTranslation.Dot(inTranslation)) - Mat44.sOuterProduct(inTranslation, inTranslation));
+		mInertia += mMass * (Mat44.sScale(translation.Dot(translation)) - Mat44.sOuterProduct(translation, translation));
 
 		// Ensure that inertia is a 3x3 matrix, adding inertias causes the bottom right element to change
 		mInertia.SetColumn4(3, new Vec4(0, 0, 0, 1));
@@ -139,7 +139,7 @@ public struct MassProperties
 	/// <summary>
 	/// Scale the mass and inertia by inScale, note that elements can be &lt; 0 to flip the shape
 	/// </summary>
-	public void Scale(Vec3Arg inScale)
+	public void Scale(Vec3Arg scale)
 	{
 		// See: https://en.wikipedia.org/wiki/Moment_of_inertia#Inertia_tensor
 		// The diagonal of the inertia tensor can be calculated like this:
@@ -157,7 +157,7 @@ public struct MassProperties
 		// sum_{k = 1 to n}(m_k * (scale_x * x_k)^2) = scale_x^2 * sum_{k = 1 to n}(m_k * x_k^2)
 		// Same for y_k and z_k
 		// Using these terms we can calculate the new diagonal of the inertia tensor:
-		Vec3 xyz_scaled_sq = inScale * inScale * xyz_sq;
+		Vec3 xyz_scaled_sq = scale * scale * xyz_sq;
 		float i_xx = xyz_scaled_sq.GetY() + xyz_scaled_sq.GetZ();
 		float i_yy = xyz_scaled_sq.GetX() + xyz_scaled_sq.GetZ();
 		float i_zz = xyz_scaled_sq.GetX() + xyz_scaled_sq.GetY();
@@ -167,9 +167,9 @@ public struct MassProperties
 		// Ixz = -sum_{k = 1 to n}(x_k z_k)
 		// Iyz = -sum_{k = 1 to n}(y_k z_k)
 		// Scaling these is simple:
-		float i_xy = inScale.GetX() * inScale.GetY() * mInertia[0, 1];
-		float i_xz = inScale.GetX() * inScale.GetZ() * mInertia[0, 2];
-		float i_yz = inScale.GetY() * inScale.GetZ() * mInertia[1, 2];
+		float i_xy = scale.GetX() * scale.GetY() * mInertia[0, 1];
+		float i_xz = scale.GetX() * scale.GetZ() * mInertia[0, 2];
+		float i_yz = scale.GetY() * scale.GetZ() * mInertia[1, 2];
 
 		// Update inertia tensor
 		mInertia[0, 0] = i_xx;
@@ -183,7 +183,7 @@ public struct MassProperties
 		mInertia[2, 2] = i_zz;
 
 		// Mass scales linear with volume (note that the scaling can be negative and we don't want the mass to become negative)
-		float mass_scale = MathF.Abs(inScale.GetX() * inScale.GetY() * inScale.GetZ());
+		float mass_scale = MathF.Abs(scale.GetX() * scale.GetY() * scale.GetZ());
 		mMass *= mass_scale;
 
 		// Inertia scales linear with mass. This updates the m_k terms above.
@@ -196,19 +196,19 @@ public struct MassProperties
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mMass);
-		inStream.Write(mInertia);
+		stream.Write(mMass);
+		stream.Write(mInertia);
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mMass);
-		inStream.Read(ref mInertia);
+		stream.Read(ref mMass);
+		stream.Read(ref mInertia);
 	}
 
 	/// <summary>

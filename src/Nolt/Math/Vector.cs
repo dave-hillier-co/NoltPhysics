@@ -57,52 +57,52 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
 	/// </summary>
-	public void CopyPart<OtherVector>(in OtherVector inV, uint inSourceRow, uint inNumRows, uint inDestRow) where OtherVector : struct, IVector
+	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
-		for (uint r = 0; r < inNumRows; ++r)
-			mF32[(int)(inDestRow + r)] = inV[inSourceRow + r];
+		for (uint r = 0; r < numRows; ++r)
+			mF32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
 	/// Get float component by index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inCoordinate]
+	public ref float this[uint coordinate]
 	{
 		get
 		{
-			Assert(inCoordinate < Rows);
-			return ref mF32[(int)inCoordinate];
+			Assert(coordinate < Rows);
+			return ref mF32[(int)coordinate];
 		}
 	}
 
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint index]
 	{
 		get
 		{
-			Assert(inIndex < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)inIndex);
+			Assert(index < Rows);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Vector_2 inLHS, in Vector_2 inV2)
+	public static bool operator ==(in Vector_2 lhs, in Vector_2 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Vector_2 inLHS, in Vector_2 inV2)
+	public static bool operator !=(in Vector_2 lhs, in Vector_2 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return true;
 		return false;
 	}
@@ -125,81 +125,81 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
+	public readonly bool IsNearZero(float maxDistSq = 1.0e-12f) => LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_2 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
+	public readonly bool IsClose(in Vector_2 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_2 operator *(in Vector_2 inLHS, float inV2)
+	public static Vector_2 operator *(in Vector_2 lhs, float v2)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_2 operator *(float inV1, in Vector_2 inV2) => inV2 * inV1;
+	public static Vector_2 operator *(float v1, in Vector_2 v2) => v2 * v1;
 
 	/// <summary>
 	/// Divide vector by float
 	/// </summary>
-	public static Vector_2 operator /(in Vector_2 inLHS, float inV2)
+	public static Vector_2 operator /(in Vector_2 lhs, float v2)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Add two float vectors (component wise)
 	/// </summary>
-	public static Vector_2 operator +(in Vector_2 inLHS, in Vector_2 inV2)
+	public static Vector_2 operator +(in Vector_2 lhs, in Vector_2 v2)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Negate
 	/// </summary>
-	public static Vector_2 operator -(in Vector_2 inLHS)
+	public static Vector_2 operator -(in Vector_2 lhs)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -inLHS.mF32[(int)r];
+			v.mF32[(int)r] = -lhs.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Subtract two float vectors (component wise)
 	/// </summary>
-	public static Vector_2 operator -(in Vector_2 inLHS, in Vector_2 inV2)
+	public static Vector_2 operator -(in Vector_2 lhs, in Vector_2 v2)
 	{
 		Vector_2 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
-	public readonly float Dot(in Vector_2 inV2)
+	public readonly float Dot(in Vector_2 v2)
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * inV2.mF32[(int)r];
+			dot += mF32[(int)r] * v2.mF32[(int)r];
 		return dot;
 	}
 
@@ -216,7 +216,7 @@ public struct Vector_2 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
+	public readonly bool IsNormalized(float toleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= toleranceSq;
 
 	/// <summary>
 	/// Normalize vector
@@ -277,52 +277,52 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
 	/// </summary>
-	public void CopyPart<OtherVector>(in OtherVector inV, uint inSourceRow, uint inNumRows, uint inDestRow) where OtherVector : struct, IVector
+	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
-		for (uint r = 0; r < inNumRows; ++r)
-			mF32[(int)(inDestRow + r)] = inV[inSourceRow + r];
+		for (uint r = 0; r < numRows; ++r)
+			mF32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
 	/// Get float component by index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inCoordinate]
+	public ref float this[uint coordinate]
 	{
 		get
 		{
-			Assert(inCoordinate < Rows);
-			return ref mF32[(int)inCoordinate];
+			Assert(coordinate < Rows);
+			return ref mF32[(int)coordinate];
 		}
 	}
 
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint index]
 	{
 		get
 		{
-			Assert(inIndex < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)inIndex);
+			Assert(index < Rows);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Vector_3 inLHS, in Vector_3 inV2)
+	public static bool operator ==(in Vector_3 lhs, in Vector_3 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Vector_3 inLHS, in Vector_3 inV2)
+	public static bool operator !=(in Vector_3 lhs, in Vector_3 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return true;
 		return false;
 	}
@@ -345,81 +345,81 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
+	public readonly bool IsNearZero(float maxDistSq = 1.0e-12f) => LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_3 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
+	public readonly bool IsClose(in Vector_3 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_3 operator *(in Vector_3 inLHS, float inV2)
+	public static Vector_3 operator *(in Vector_3 lhs, float v2)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_3 operator *(float inV1, in Vector_3 inV2) => inV2 * inV1;
+	public static Vector_3 operator *(float v1, in Vector_3 v2) => v2 * v1;
 
 	/// <summary>
 	/// Divide vector by float
 	/// </summary>
-	public static Vector_3 operator /(in Vector_3 inLHS, float inV2)
+	public static Vector_3 operator /(in Vector_3 lhs, float v2)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Add two float vectors (component wise)
 	/// </summary>
-	public static Vector_3 operator +(in Vector_3 inLHS, in Vector_3 inV2)
+	public static Vector_3 operator +(in Vector_3 lhs, in Vector_3 v2)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Negate
 	/// </summary>
-	public static Vector_3 operator -(in Vector_3 inLHS)
+	public static Vector_3 operator -(in Vector_3 lhs)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -inLHS.mF32[(int)r];
+			v.mF32[(int)r] = -lhs.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Subtract two float vectors (component wise)
 	/// </summary>
-	public static Vector_3 operator -(in Vector_3 inLHS, in Vector_3 inV2)
+	public static Vector_3 operator -(in Vector_3 lhs, in Vector_3 v2)
 	{
 		Vector_3 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
-	public readonly float Dot(in Vector_3 inV2)
+	public readonly float Dot(in Vector_3 v2)
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * inV2.mF32[(int)r];
+			dot += mF32[(int)r] * v2.mF32[(int)r];
 		return dot;
 	}
 
@@ -436,7 +436,7 @@ public struct Vector_3 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
+	public readonly bool IsNormalized(float toleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= toleranceSq;
 
 	/// <summary>
 	/// Normalize vector
@@ -497,52 +497,52 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
 	/// </summary>
-	public void CopyPart<OtherVector>(in OtherVector inV, uint inSourceRow, uint inNumRows, uint inDestRow) where OtherVector : struct, IVector
+	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
-		for (uint r = 0; r < inNumRows; ++r)
-			mF32[(int)(inDestRow + r)] = inV[inSourceRow + r];
+		for (uint r = 0; r < numRows; ++r)
+			mF32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
 	/// Get float component by index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inCoordinate]
+	public ref float this[uint coordinate]
 	{
 		get
 		{
-			Assert(inCoordinate < Rows);
-			return ref mF32[(int)inCoordinate];
+			Assert(coordinate < Rows);
+			return ref mF32[(int)coordinate];
 		}
 	}
 
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint index]
 	{
 		get
 		{
-			Assert(inIndex < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)inIndex);
+			Assert(index < Rows);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Vector_4 inLHS, in Vector_4 inV2)
+	public static bool operator ==(in Vector_4 lhs, in Vector_4 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Vector_4 inLHS, in Vector_4 inV2)
+	public static bool operator !=(in Vector_4 lhs, in Vector_4 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return true;
 		return false;
 	}
@@ -565,81 +565,81 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
+	public readonly bool IsNearZero(float maxDistSq = 1.0e-12f) => LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_4 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
+	public readonly bool IsClose(in Vector_4 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_4 operator *(in Vector_4 inLHS, float inV2)
+	public static Vector_4 operator *(in Vector_4 lhs, float v2)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_4 operator *(float inV1, in Vector_4 inV2) => inV2 * inV1;
+	public static Vector_4 operator *(float v1, in Vector_4 v2) => v2 * v1;
 
 	/// <summary>
 	/// Divide vector by float
 	/// </summary>
-	public static Vector_4 operator /(in Vector_4 inLHS, float inV2)
+	public static Vector_4 operator /(in Vector_4 lhs, float v2)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Add two float vectors (component wise)
 	/// </summary>
-	public static Vector_4 operator +(in Vector_4 inLHS, in Vector_4 inV2)
+	public static Vector_4 operator +(in Vector_4 lhs, in Vector_4 v2)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Negate
 	/// </summary>
-	public static Vector_4 operator -(in Vector_4 inLHS)
+	public static Vector_4 operator -(in Vector_4 lhs)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -inLHS.mF32[(int)r];
+			v.mF32[(int)r] = -lhs.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Subtract two float vectors (component wise)
 	/// </summary>
-	public static Vector_4 operator -(in Vector_4 inLHS, in Vector_4 inV2)
+	public static Vector_4 operator -(in Vector_4 lhs, in Vector_4 v2)
 	{
 		Vector_4 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
-	public readonly float Dot(in Vector_4 inV2)
+	public readonly float Dot(in Vector_4 v2)
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * inV2.mF32[(int)r];
+			dot += mF32[(int)r] * v2.mF32[(int)r];
 		return dot;
 	}
 
@@ -656,7 +656,7 @@ public struct Vector_4 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
+	public readonly bool IsNormalized(float toleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= toleranceSq;
 
 	/// <summary>
 	/// Normalize vector
@@ -717,52 +717,52 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Copy a (part) of another vector into this vector
 	/// </summary>
-	public void CopyPart<OtherVector>(in OtherVector inV, uint inSourceRow, uint inNumRows, uint inDestRow) where OtherVector : struct, IVector
+	public void CopyPart<OtherVector>(in OtherVector v, uint sourceRow, uint numRows, uint destRow) where OtherVector : struct, IVector
 	{
-		for (uint r = 0; r < inNumRows; ++r)
-			mF32[(int)(inDestRow + r)] = inV[inSourceRow + r];
+		for (uint r = 0; r < numRows; ++r)
+			mF32[(int)(destRow + r)] = v[sourceRow + r];
 	}
 
 	/// <summary>
 	/// Get float component by index
 	/// </summary>
 	[UnscopedRef]
-	public ref float this[uint inCoordinate]
+	public ref float this[uint coordinate]
 	{
 		get
 		{
-			Assert(inCoordinate < Rows);
-			return ref mF32[(int)inCoordinate];
+			Assert(coordinate < Rows);
+			return ref mF32[(int)coordinate];
 		}
 	}
 
 	/// <summary>
 	/// Port: IVector access for generic algorithms (GaussianElimination, EigenValueSymmetric)
 	/// </summary>
-	readonly ref float IVector.this[uint inIndex]
+	readonly ref float IVector.this[uint index]
 	{
 		get
 		{
-			Assert(inIndex < Rows);
-			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)inIndex);
+			Assert(index < Rows);
+			return ref Unsafe.Add(ref Unsafe.As<F32Array, float>(ref Unsafe.AsRef(in mF32)), (int)index);
 		}
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(in Vector_5 inLHS, in Vector_5 inV2)
+	public static bool operator ==(in Vector_5 lhs, in Vector_5 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in Vector_5 inLHS, in Vector_5 inV2)
+	public static bool operator !=(in Vector_5 lhs, in Vector_5 v2)
 	{
 		for (uint r = 0; r < Rows; ++r)
-			if (inLHS.mF32[(int)r] != inV2.mF32[(int)r])
+			if (lhs.mF32[(int)r] != v2.mF32[(int)r])
 				return true;
 		return false;
 	}
@@ -785,81 +785,81 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
-	public readonly bool IsNearZero(float inMaxDistSq = 1.0e-12f) => LengthSq() <= inMaxDistSq;
+	public readonly bool IsNearZero(float maxDistSq = 1.0e-12f) => LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if two vectors are close to each other
 	/// </summary>
-	public readonly bool IsClose(in Vector_5 inV2, float inMaxDistSq = 1.0e-12f) => (inV2 - this).LengthSq() <= inMaxDistSq;
+	public readonly bool IsClose(in Vector_5 v2, float maxDistSq = 1.0e-12f) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_5 operator *(in Vector_5 inLHS, float inV2)
+	public static Vector_5 operator *(in Vector_5 lhs, float v2)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] * inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] * v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Multiply vector with float
 	/// </summary>
-	public static Vector_5 operator *(float inV1, in Vector_5 inV2) => inV2 * inV1;
+	public static Vector_5 operator *(float v1, in Vector_5 v2) => v2 * v1;
 
 	/// <summary>
 	/// Divide vector by float
 	/// </summary>
-	public static Vector_5 operator /(in Vector_5 inLHS, float inV2)
+	public static Vector_5 operator /(in Vector_5 lhs, float v2)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] / inV2;
+			v.mF32[(int)r] = lhs.mF32[(int)r] / v2;
 		return v;
 	}
 
 	/// <summary>
 	/// Add two float vectors (component wise)
 	/// </summary>
-	public static Vector_5 operator +(in Vector_5 inLHS, in Vector_5 inV2)
+	public static Vector_5 operator +(in Vector_5 lhs, in Vector_5 v2)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] + inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] + v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Negate
 	/// </summary>
-	public static Vector_5 operator -(in Vector_5 inLHS)
+	public static Vector_5 operator -(in Vector_5 lhs)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = -inLHS.mF32[(int)r];
+			v.mF32[(int)r] = -lhs.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Subtract two float vectors (component wise)
 	/// </summary>
-	public static Vector_5 operator -(in Vector_5 inLHS, in Vector_5 inV2)
+	public static Vector_5 operator -(in Vector_5 lhs, in Vector_5 v2)
 	{
 		Vector_5 v = new();
 		for (uint r = 0; r < Rows; ++r)
-			v.mF32[(int)r] = inLHS.mF32[(int)r] - inV2.mF32[(int)r];
+			v.mF32[(int)r] = lhs.mF32[(int)r] - v2.mF32[(int)r];
 		return v;
 	}
 
 	/// <summary>
 	/// Dot product
 	/// </summary>
-	public readonly float Dot(in Vector_5 inV2)
+	public readonly float Dot(in Vector_5 v2)
 	{
 		float dot = 0.0f;
 		for (uint r = 0; r < Rows; ++r)
-			dot += mF32[(int)r] * inV2.mF32[(int)r];
+			dot += mF32[(int)r] * v2.mF32[(int)r];
 		return dot;
 	}
 
@@ -876,7 +876,7 @@ public struct Vector_5 : IVector
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inToleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= inToleranceSq;
+	public readonly bool IsNormalized(float toleranceSq = 1.0e-6f) => MathF.Abs(LengthSq() - 1.0f) <= toleranceSq;
 
 	/// <summary>
 	/// Normalize vector

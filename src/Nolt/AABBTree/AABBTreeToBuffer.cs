@@ -62,12 +62,12 @@ public struct AABBTreeToBuffer
 	/// <summary>
 	/// Convert AABB tree. Returns false if failed.
 	/// </summary>
-	public bool Convert(List<IndexedTriangle> inTriangles, List<AABBTreeBuilder.Node> inNodes, VertexList inVertices, uint inRoot, bool inStoreUserData, out string outError)
+	public bool Convert(List<IndexedTriangle> triangles, List<AABBTreeBuilder.Node> nodes, VertexList vertices, uint inRoot, bool storeUserData, out string error)
 	{
-		outError = default;
+		error = default;
 
 		NodeCodecQuadTreeHalfFloat.EncodingContext node_ctx = new();
-		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext tri_ctx = new(inVertices);
+		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext tri_ctx = new(vertices);
 
 		// Child nodes out of loop so we don't constantly realloc it
 		List<uint> child_nodes = new();
@@ -92,7 +92,7 @@ public struct AABBTreeToBuffer
 					// Get the next node to process
 					uint node_index = to_estimate[^1];
 					to_estimate.RemoveAt(to_estimate.Count - 1);
-					ref readonly AABBTreeBuilder.Node node = ref CollectionsMarshal.AsSpan(inNodes)[(int)node_index];
+					ref readonly AABBTreeBuilder.Node node = ref CollectionsMarshal.AsSpan(nodes)[(int)node_index];
 
 					// Update total size
 					node_ctx.PrepareNodeAllocate(node, ref total_size);
@@ -101,7 +101,7 @@ public struct AABBTreeToBuffer
 					{
 						// Collect the first NumChildrenPerNode sub-nodes in the tree
 						child_nodes.Clear(); // Won't free the memory
-						node.GetNChildren(inNodes, (uint)NumChildrenPerNode, ref child_nodes);
+						node.GetNChildren(nodes, (uint)NumChildrenPerNode, ref child_nodes);
 
 						// Increment the number of nodes we're going to store
 						node_count += (size_t)child_nodes.Count;
@@ -111,7 +111,7 @@ public struct AABBTreeToBuffer
 						{
 							// Store triangles in separate list so we process them last
 							uint child = child_nodes[idx];
-							if (inNodes[(int)child].HasChildren())
+							if (nodes[(int)child].HasChildren())
 							{
 								to_estimate.Add(child);
 								to_process_max_size = ((size_t)to_estimate.Count < to_process_max_size ? to_process_max_size : (size_t)to_estimate.Count);
@@ -126,7 +126,7 @@ public struct AABBTreeToBuffer
 					else
 					{
 						// Update total size
-						tri_ctx.PreparePack(CollectionsMarshal.AsSpan(inTriangles).Slice((int)node.mTrianglesBegin, (int)node.mNumTriangles), inStoreUserData, ref total_size);
+						tri_ctx.PreparePack(CollectionsMarshal.AsSpan(triangles).Slice((int)node.mTrianglesBegin, (int)node.mNumTriangles), storeUserData, ref total_size);
 					}
 				}
 
@@ -144,7 +144,7 @@ public struct AABBTreeToBuffer
 		// Reserve the buffer
 		if ((size_t)total_size != total_size)
 		{
-			outError = "AABBTreeToBuffer: Out of memory!";
+			error = "AABBTreeToBuffer: Out of memory!";
 			return false;
 		}
 		mTree.EnsureCapacity((int)total_size);
@@ -165,8 +165,8 @@ public struct AABBTreeToBuffer
 
 		Convert_NodeData root = new();
 		root.mNode = inRoot;
-		root.mNodeBoundsMin = inNodes[(int)inRoot].mBounds.mMin;
-		root.mNodeBoundsMax = inNodes[(int)inRoot].mBounds.mMax;
+		root.mNodeBoundsMin = nodes[(int)inRoot].mBounds.mMin;
+		root.mNodeBoundsMax = nodes[(int)inRoot].mBounds.mMax;
 		node_list.Add(root);
 		to_process.Add(node_list.Count - 1);
 
@@ -184,19 +184,19 @@ public struct AABBTreeToBuffer
 				ref Convert_NodeData node_data = ref CollectionsMarshal.AsSpan(node_list)[node_data_index];
 
 				// Due to quantization box could have become bigger, not smaller
-				JPH.Assert(new AABox(node_data.mNodeBoundsMin, node_data.mNodeBoundsMax).Contains(inNodes[(int)node_data.mNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+				JPH.Assert(new AABox(node_data.mNodeBoundsMin, node_data.mNodeBoundsMax).Contains(nodes[(int)node_data.mNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 				// Collect the first NumChildrenPerNode sub-nodes in the tree
 				child_nodes.Clear(); // Won't free the memory
-				inNodes[(int)node_data.mNode].GetNChildren(inNodes, (uint)NumChildrenPerNode, ref child_nodes);
+				nodes[(int)node_data.mNode].GetNChildren(nodes, (uint)NumChildrenPerNode, ref child_nodes);
 				node_data.mNumChildren = (uint)child_nodes.Count;
 
 				// Fill in default child bounds
 				for (size_t i = 0; i < (size_t)NumChildrenPerNode; ++i)
 					if (i < (size_t)child_nodes.Count)
 					{
-						child_bounds_min[(int)i] = inNodes[(int)child_nodes[(int)i]].mBounds.mMin;
-						child_bounds_max[(int)i] = inNodes[(int)child_nodes[(int)i]].mBounds.mMax;
+						child_bounds_min[(int)i] = nodes[(int)child_nodes[(int)i]].mBounds.mMin;
+						child_bounds_max[(int)i] = nodes[(int)child_nodes[(int)i]].mBounds.mMax;
 					}
 					else
 					{
@@ -205,11 +205,11 @@ public struct AABBTreeToBuffer
 					}
 
 				// Start a new node
-				node_data.mNodeStart = node_ctx.NodeAllocate(inNodes, inNodes[(int)node_data.mNode], node_data.mNodeBoundsMin, node_data.mNodeBoundsMax, ref child_nodes, child_bounds_min, child_bounds_max, ref mTree, out outError);
+				node_data.mNodeStart = node_ctx.NodeAllocate(nodes, nodes[(int)node_data.mNode], node_data.mNodeBoundsMin, node_data.mNodeBoundsMax, ref child_nodes, child_bounds_min, child_bounds_max, ref mTree, out error);
 				if (node_data.mNodeStart == unchecked((size_t)(-1)))
 					return false;
 
-				if (inNodes[(int)node_data.mNode].HasChildren())
+				if (nodes[(int)node_data.mNode].HasChildren())
 				{
 					// Insert in reverse order so we process left child first when taking nodes from the back
 					for (int idx = (int)child_nodes.Count - 1; idx >= 0; --idx)
@@ -217,7 +217,7 @@ public struct AABBTreeToBuffer
 						uint child_node = child_nodes[idx];
 
 						// Due to quantization box could have become bigger, not smaller
-						JPH.Assert(new AABox(child_bounds_min[idx], child_bounds_max[idx]).Contains(inNodes[(int)child_node].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+						JPH.Assert(new AABox(child_bounds_min[idx], child_bounds_max[idx]).Contains(nodes[(int)child_node].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 						// Add child to list of nodes to be processed
 						Convert_NodeData child = new();
@@ -229,7 +229,7 @@ public struct AABBTreeToBuffer
 						node_list.Add(child);
 
 						// Store triangles in separate list so we process them last
-						if (inNodes[(int)child_node].HasChildren())
+						if (nodes[(int)child_node].HasChildren())
 							to_process.Add(node_list.Count - 1);
 						else
 							to_process_triangles.Add(node_list.Count - 1);
@@ -238,7 +238,7 @@ public struct AABBTreeToBuffer
 				else
 				{
 					// Add triangles
-					node_data.mTriangleStart = tri_ctx.Pack(CollectionsMarshal.AsSpan(inTriangles).Slice((int)inNodes[(int)node_data.mNode].mTrianglesBegin, (int)inNodes[(int)node_data.mNode].mNumTriangles), inStoreUserData, ref mTree, out outError);
+					node_data.mTriangleStart = tri_ctx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)node_data.mNode].mTrianglesBegin, (int)nodes[(int)node_data.mNode].mNumTriangles), storeUserData, ref mTree, out error);
 					if (node_data.mTriangleStart == unchecked((size_t)(-1)))
 						return false;
 				}
@@ -265,26 +265,26 @@ public struct AABBTreeToBuffer
 
 		// Finalize all nodes
 		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(node_list))
-			if (!node_ctx.NodeFinalize(inNodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref mTree, out outError))
+			if (!node_ctx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref mTree, out error))
 				return false;
 
 		// Finalize the triangles
-		tri_ctx.Finalize(inVertices, ref triangle_header, ref mTree);
+		tri_ctx.Finalize(vertices, ref triangle_header, ref mTree);
 
 		// Validate that our reservations were correct
 		if (node_count != (size_t)node_list.Count)
 		{
-			outError = "Internal Error: Node memory estimate was incorrect, memory corruption!";
+			error = "Internal Error: Node memory estimate was incorrect, memory corruption!";
 			return false;
 		}
 		if (total_size != (uint64)mTree.Count)
 		{
-			outError = "Internal Error: Tree memory estimate was incorrect, memory corruption!";
+			error = "Internal Error: Tree memory estimate was incorrect, memory corruption!";
 			return false;
 		}
 
 		// Finalize the nodes
-		return node_ctx.Finalize(ref header, inNodes[(int)inRoot], node_list[0].mNodeStart, node_list[0].mTriangleStart, out outError);
+		return node_ctx.Finalize(ref header, nodes[(int)inRoot], node_list[0].mNodeStart, node_list[0].mTriangleStart, out error);
 	}
 
 	/// <summary>

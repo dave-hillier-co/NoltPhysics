@@ -14,9 +14,9 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	/// Constructor
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public CalculateSolverSteps(in PhysicsSettings inSettings)
+	public CalculateSolverSteps(in PhysicsSettings settings)
 	{
-		mSettings = inSettings;
+		mSettings = settings;
 	}
 
 	// Required by C#: not in the source

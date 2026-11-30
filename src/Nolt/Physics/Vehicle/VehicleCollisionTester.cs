@@ -14,31 +14,31 @@ public abstract class VehicleCollisionTester
 	/// <summary>
 	/// Constructors
 	/// </summary>
-	public VehicleCollisionTester(ObjectLayer inObjectLayer) { mObjectLayer = inObjectLayer; }
+	public VehicleCollisionTester(ObjectLayer objectLayer) { mObjectLayer = objectLayer; }
 
 	/// <summary>
 	/// The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
 	/// Used only when the ObjectLayerFilter is not overridden.
 	/// </summary>
 	public ObjectLayer GetObjectLayer() => mObjectLayer;
-	public void SetObjectLayer(ObjectLayer inObjectLayer) => mObjectLayer = inObjectLayer;
+	public void SetObjectLayer(ObjectLayer objectLayer) => mObjectLayer = objectLayer;
 
 	/// <summary>
 	/// Access to the broad phase layer filter, when set this overrides the object layer supplied in the constructor
 	/// </summary>
-	public void SetBroadPhaseLayerFilter(BroadPhaseLayerFilter inFilter) => mBroadPhaseLayerFilter = inFilter;
+	public void SetBroadPhaseLayerFilter(BroadPhaseLayerFilter filter) => mBroadPhaseLayerFilter = filter;
 	public BroadPhaseLayerFilter? GetBroadPhaseLayerFilter() => mBroadPhaseLayerFilter;
 
 	/// <summary>
 	/// Access to the object layer filter, when set this overrides the object layer supplied in the constructor
 	/// </summary>
-	public void SetObjectLayerFilter(ObjectLayerFilter inFilter) => mObjectLayerFilter = inFilter;
+	public void SetObjectLayerFilter(ObjectLayerFilter filter) => mObjectLayerFilter = filter;
 	public ObjectLayerFilter? GetObjectLayerFilter() => mObjectLayerFilter;
 
 	/// <summary>
 	/// Access to the body filter, when set this overrides the default filter that filters out the vehicle body
 	/// </summary>
-	public void SetBodyFilter(BodyFilter inFilter) => mBodyFilter = inFilter;
+	public void SetBodyFilter(BodyFilter filter) => mBodyFilter = filter;
 	public BodyFilter? GetBodyFilter() => mBodyFilter;
 
 	/// <summary>
@@ -56,7 +56,7 @@ public abstract class VehicleCollisionTester
 	/// @param outSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
 	/// @return True when collision found, false if not
 	/// </summary>
-	public abstract bool Collide(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, out Body outBody, out SubShapeID outSubShapeID, out RVec3 outContactPosition, out Vec3 outContactNormal, out float outSuspensionLength);
+	public abstract bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength);
 
 	/// <summary>
 	/// Do a cheap contact properties prediction based on the contact properties from the last collision test (provided as input parameters)
@@ -72,7 +72,7 @@ public abstract class VehicleCollisionTester
 	/// @param ioContactNormal Contact normal between wheel and floor during the last check, pointing away from the floor
 	/// @param ioSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
 	/// </summary>
-	public abstract void PredictContactProperties(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, ref Body ioBody, ref SubShapeID ioSubShapeID, ref RVec3 ioContactPosition, ref Vec3 ioContactNormal, ref float ioSuspensionLength);
+	public abstract void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength);
 
 	protected BroadPhaseLayerFilter? mBroadPhaseLayerFilter = null;
 	protected ObjectLayerFilter? mObjectLayerFilter = null;
@@ -91,28 +91,28 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 	/// @param inUp World space up vector, used to avoid colliding with vertical walls.
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
-	public VehicleCollisionTesterRay(ObjectLayer inObjectLayer) : this(inObjectLayer, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterRay(ObjectLayer inObjectLayer, Vec3Arg inUp) : this(inObjectLayer, inUp, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterRay(ObjectLayer inObjectLayer, Vec3Arg inUp, float inMaxSlopeAngle) : base(inObjectLayer) { mUp = inUp; mCosMaxSlopeAngle = Cos(inMaxSlopeAngle); }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { mUp = up; mCosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastRayCollector
 	{
-		public Collide_MyCollector(PhysicsSystem inPhysicsSystem, in RRayCast inRay, Vec3Arg inUpDirection, float inCosMaxSlopeAngle)
+		public Collide_MyCollector(PhysicsSystem physicsSystem, in RRayCast ray, Vec3Arg upDirection, float cosMaxSlopeAngle)
 		{
-			mPhysicsSystem = inPhysicsSystem;
-			mRay = inRay;
-			mUpDirection = inUpDirection;
-			mCosMaxSlopeAngle = inCosMaxSlopeAngle;
+			mPhysicsSystem = physicsSystem;
+			mRay = ray;
+			mUpDirection = upDirection;
+			mCosMaxSlopeAngle = cosMaxSlopeAngle;
 		}
 
-		public override void AddHit(in RayCastResult inResult)
+		public override void AddHit(in RayCastResult result)
 		{
 			// Test if this collision is closer than the previous one
-			if (inResult.mFraction < GetEarlyOutFraction())
+			if (result.mFraction < GetEarlyOutFraction())
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), inResult.mBodyID);
+				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), result.mBodyID);
 				JPH.Assert(@lock.Succeeded()); // When this runs all bodies are locked so this should not fail
 				Body body = @lock.GetBody();
 
@@ -120,16 +120,16 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 					return;
 
 				// Test that we're not hitting a vertical wall
-				RVec3 contact_pos = mRay.GetPointOnRay(inResult.mFraction);
-				Vec3 normal = body.GetWorldSpaceSurfaceNormal(inResult.mSubShapeID2, contact_pos);
+				RVec3 contact_pos = mRay.GetPointOnRay(result.mFraction);
+				Vec3 normal = body.GetWorldSpaceSurfaceNormal(result.mSubShapeID2, contact_pos);
 				if (normal.Dot(mUpDirection) > mCosMaxSlopeAngle)
 				{
 					// Update early out fraction to this hit
-					UpdateEarlyOutFraction(inResult.mFraction);
+					UpdateEarlyOutFraction(result.mFraction);
 
 					// Get the contact properties
 					mBody = body;
-					mSubShapeID2 = inResult.mSubShapeID2;
+					mSubShapeID2 = result.mSubShapeID2;
 					mContactPosition = contact_pos;
 					mContactNormal = normal;
 				}
@@ -149,61 +149,61 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		public Vec3 mContactNormal;
 	}
 
-	public override bool Collide(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, out Body outBody, out SubShapeID outSubShapeID, out RVec3 outContactPosition, out Vec3 outContactNormal, out float outSuspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
-		outBody = default;
-		outSubShapeID = default;
-		outContactPosition = default;
-		outContactNormal = default;
-		outSuspensionLength = default;
+		body = default;
+		subShapeID = default;
+		contactPosition = default;
+		contactNormal = default;
+		suspensionLength = default;
 
-		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
+		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = physicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
 		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
-		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
+		DefaultObjectLayerFilter default_object_layer_filter = physicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(vehicleBodyID);
 		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
 		float wheel_radius = wheel_settings.mRadius;
 		float ray_length = wheel_settings.mSuspensionMaxLength + wheel_radius;
-		RRayCast ray = new(inOrigin, ray_length * inDirection);
+		RRayCast ray = new(origin, ray_length * direction);
 
 		RayCastSettings settings = new();
 
-		Collide_MyCollector collector = new(inPhysicsSystem, ray, mUp, mCosMaxSlopeAngle);
-		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastRay(ray, settings, collector, broadphase_layer_filter, object_layer_filter, body_filter);
+		Collide_MyCollector collector = new(physicsSystem, ray, mUp, mCosMaxSlopeAngle);
+		physicsSystem.GetNarrowPhaseQueryNoLock().CastRay(ray, settings, collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
 
-		outBody = collector.mBody;
-		outSubShapeID = collector.mSubShapeID2;
-		outContactPosition = collector.mContactPosition;
-		outContactNormal = collector.mContactNormal;
-		outSuspensionLength = (0.0f < (ray_length * collector.GetEarlyOutFraction() - wheel_radius) ? (ray_length * collector.GetEarlyOutFraction() - wheel_radius) : 0.0f);
+		body = collector.mBody;
+		subShapeID = collector.mSubShapeID2;
+		contactPosition = collector.mContactPosition;
+		contactNormal = collector.mContactNormal;
+		suspensionLength = (0.0f < (ray_length * collector.GetEarlyOutFraction() - wheel_radius) ? (ray_length * collector.GetEarlyOutFraction() - wheel_radius) : 0.0f);
 
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, ref Body ioBody, ref SubShapeID ioSubShapeID, ref RVec3 ioContactPosition, ref Vec3 ioContactNormal, ref float ioSuspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
-		float d_dot_n = inDirection.Dot(ioContactNormal);
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		float d_dot_n = direction.Dot(contactNormal);
 		if (d_dot_n < -1.0e-6f)
 		{
 			// Reproject the contact position using the suspension ray and the plane formed by the contact position and normal
-			ioContactPosition = inOrigin + ((Vec3)(ioContactPosition - inOrigin)).Dot(ioContactNormal) / d_dot_n * inDirection;
+			contactPosition = origin + ((Vec3)(contactPosition - origin)).Dot(contactNormal) / d_dot_n * direction;
 
 			// The suspension length is simply the distance between the contact position and the suspension origin excluding the wheel radius
-			ioSuspensionLength = Clamp(((Vec3)(ioContactPosition - inOrigin)).Dot(inDirection) - wheel_settings.mRadius, 0.0f, wheel_settings.mSuspensionMaxLength);
+			suspensionLength = Clamp(((Vec3)(contactPosition - origin)).Dot(direction) - wheel_settings.mRadius, 0.0f, wheel_settings.mSuspensionMaxLength);
 		}
 		else
 		{
 			// If the normal is pointing away we assume there's no collision anymore
-			ioSuspensionLength = wheel_settings.mSuspensionMaxLength;
+			suspensionLength = wheel_settings.mSuspensionMaxLength;
 		}
 	}
 
@@ -223,29 +223,29 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 	/// @param inRadius Radius of sphere
 	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
-	public VehicleCollisionTesterCastSphere(ObjectLayer inObjectLayer, float inRadius) : this(inObjectLayer, inRadius, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterCastSphere(ObjectLayer inObjectLayer, float inRadius, Vec3Arg inUp) : this(inObjectLayer, inRadius, inUp, DegreesToRadians(80.0f)) { }
-	public VehicleCollisionTesterCastSphere(ObjectLayer inObjectLayer, float inRadius, Vec3Arg inUp, float inMaxSlopeAngle) : base(inObjectLayer) { mRadius = inRadius; mUp = inUp; mCosMaxSlopeAngle = Cos(inMaxSlopeAngle); }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.sAxisY(), DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
+	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3Arg up, float maxSlopeAngle) : base(objectLayer) { mRadius = radius; mUp = up; mCosMaxSlopeAngle = Cos(maxSlopeAngle); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastShapeCollector
 	{
-		public Collide_MyCollector(PhysicsSystem inPhysicsSystem, in RShapeCast inShapeCast, Vec3Arg inUpDirection, float inCosMaxSlopeAngle)
+		public Collide_MyCollector(PhysicsSystem physicsSystem, in RShapeCast shapeCast, Vec3Arg upDirection, float cosMaxSlopeAngle)
 		{
-			mPhysicsSystem = inPhysicsSystem;
-			mShapeCast = inShapeCast;
-			mUpDirection = inUpDirection;
-			mCosMaxSlopeAngle = inCosMaxSlopeAngle;
+			mPhysicsSystem = physicsSystem;
+			mShapeCast = shapeCast;
+			mUpDirection = upDirection;
+			mCosMaxSlopeAngle = cosMaxSlopeAngle;
 		}
 
-		public override void AddHit(in ShapeCastResult inResult)
+		public override void AddHit(in ShapeCastResult result)
 		{
 			// Test if this collision is closer/deeper than the previous one
-			float early_out = inResult.GetEarlyOutFraction();
+			float early_out = result.GetEarlyOutFraction();
 			if (early_out < GetEarlyOutFraction())
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), inResult.mBodyID2);
+				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), result.mBodyID2);
 				JPH.Assert(@lock.Succeeded()); // When this runs all bodies are locked so this should not fail
 				Body body = @lock.GetBody();
 
@@ -253,7 +253,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 					return;
 
 				// Test that we're not hitting a vertical wall
-				Vec3 normal = -inResult.mPenetrationAxis.Normalized();
+				Vec3 normal = -result.mPenetrationAxis.Normalized();
 				if (normal.Dot(mUpDirection) > mCosMaxSlopeAngle)
 				{
 					// Update early out fraction to this hit
@@ -261,10 +261,10 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 
 					// Get the contact properties
 					mBody = body;
-					mSubShapeID2 = inResult.mSubShapeID2;
-					mContactPosition = mShapeCast.mCenterOfMassStart.GetTranslation() + inResult.mContactPointOn2;
+					mSubShapeID2 = result.mSubShapeID2;
+					mContactPosition = mShapeCast.mCenterOfMassStart.GetTranslation() + result.mContactPointOn2;
 					mContactNormal = normal;
-					mFraction = inResult.mFraction;
+					mFraction = result.mFraction;
 				}
 			}
 		}
@@ -283,68 +283,68 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		public float mFraction;
 	}
 
-	public override bool Collide(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, out Body outBody, out SubShapeID outSubShapeID, out RVec3 outContactPosition, out Vec3 outContactNormal, out float outSuspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
-		outBody = default;
-		outSubShapeID = default;
-		outContactPosition = default;
-		outContactNormal = default;
-		outSuspensionLength = default;
+		body = default;
+		subShapeID = default;
+		contactPosition = default;
+		contactNormal = default;
+		suspensionLength = default;
 
-		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
+		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = physicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
 		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
-		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
+		DefaultObjectLayerFilter default_object_layer_filter = physicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(vehicleBodyID);
 		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
 		SphereShape sphere = new(mRadius);
 
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
 		float wheel_radius = wheel_settings.mRadius;
 		float shape_cast_length = wheel_settings.mSuspensionMaxLength + wheel_radius - mRadius;
-		RShapeCast shape_cast = new(sphere, Vec3.sOne(), RMat44.sTranslation(inOrigin), inDirection * shape_cast_length);
+		RShapeCast shape_cast = new(sphere, Vec3.sOne(), RMat44.sTranslation(origin), direction * shape_cast_length);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = true;
 
-		Collide_MyCollector collector = new(inPhysicsSystem, shape_cast, mUp, mCosMaxSlopeAngle);
-		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
+		Collide_MyCollector collector = new(physicsSystem, shape_cast, mUp, mCosMaxSlopeAngle);
+		physicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
 
-		outBody = collector.mBody;
-		outSubShapeID = collector.mSubShapeID2;
-		outContactPosition = collector.mContactPosition;
-		outContactNormal = collector.mContactNormal;
-		outSuspensionLength = (0.0f < (shape_cast_length * collector.mFraction + mRadius - wheel_radius) ? (shape_cast_length * collector.mFraction + mRadius - wheel_radius) : 0.0f);
+		body = collector.mBody;
+		subShapeID = collector.mSubShapeID2;
+		contactPosition = collector.mContactPosition;
+		contactNormal = collector.mContactNormal;
+		suspensionLength = (0.0f < (shape_cast_length * collector.mFraction + mRadius - wheel_radius) ? (shape_cast_length * collector.mFraction + mRadius - wheel_radius) : 0.0f);
 
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, ref Body ioBody, ref SubShapeID ioSubShapeID, ref RVec3 ioContactPosition, ref Vec3 ioContactNormal, ref float ioSuspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
-		float d_dot_n = inDirection.Dot(ioContactNormal);
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		float d_dot_n = direction.Dot(contactNormal);
 		if (d_dot_n < -1.0e-6f)
 		{
 			// Reproject the contact position using the suspension cast sphere and the plane formed by the contact position and normal
 			// This solves x = inOrigin + fraction * inDirection and (x - ioContactPosition) . ioContactNormal = mRadius for fraction
-			float oc_dot_n = ((Vec3)(ioContactPosition - inOrigin)).Dot(ioContactNormal);
+			float oc_dot_n = ((Vec3)(contactPosition - origin)).Dot(contactNormal);
 			float fraction = (mRadius + oc_dot_n) / d_dot_n;
-			ioContactPosition = inOrigin + fraction * inDirection - mRadius * ioContactNormal;
+			contactPosition = origin + fraction * direction - mRadius * contactNormal;
 
 			// Calculate the new suspension length in the same way as the cast sphere normally does
-			ioSuspensionLength = Clamp(fraction + mRadius - wheel_settings.mRadius, 0.0f, wheel_settings.mSuspensionMaxLength);
+			suspensionLength = Clamp(fraction + mRadius - wheel_settings.mRadius, 0.0f, wheel_settings.mSuspensionMaxLength);
 		}
 		else
 		{
 			// If the normal is pointing away we assume there's no collision anymore
-			ioSuspensionLength = wheel_settings.mSuspensionMaxLength;
+			suspensionLength = wheel_settings.mSuspensionMaxLength;
 		}
 	}
 
@@ -363,25 +363,25 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 	/// @param inObjectLayer The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
 	/// @param inConvexRadiusFraction Fraction of half the wheel width (or wheel radius if it is smaller) that is used as the convex radius
 	/// </summary>
-	public VehicleCollisionTesterCastCylinder(ObjectLayer inObjectLayer, float inConvexRadiusFraction = 0.1f) : base(inObjectLayer) { mConvexRadiusFraction = inConvexRadiusFraction; JPH.Assert(mConvexRadiusFraction >= 0.0f && mConvexRadiusFraction <= 1.0f); }
+	public VehicleCollisionTesterCastCylinder(ObjectLayer objectLayer, float convexRadiusFraction = 0.1f) : base(objectLayer) { mConvexRadiusFraction = convexRadiusFraction; JPH.Assert(mConvexRadiusFraction >= 0.0f && mConvexRadiusFraction <= 1.0f); }
 
 	// See: VehicleCollisionTester
 	private class Collide_MyCollector : CastShapeCollector
 	{
-		public Collide_MyCollector(PhysicsSystem inPhysicsSystem, in RShapeCast inShapeCast)
+		public Collide_MyCollector(PhysicsSystem physicsSystem, in RShapeCast shapeCast)
 		{
-			mPhysicsSystem = inPhysicsSystem;
-			mShapeCast = inShapeCast;
+			mPhysicsSystem = physicsSystem;
+			mShapeCast = shapeCast;
 		}
 
-		public override void AddHit(in ShapeCastResult inResult)
+		public override void AddHit(in ShapeCastResult result)
 		{
 			// Test if this collision is closer/deeper than the previous one
-			float early_out = inResult.GetEarlyOutFraction();
+			float early_out = result.GetEarlyOutFraction();
 			if (early_out < GetEarlyOutFraction())
 			{
 				// Lock the body
-				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), inResult.mBodyID2);
+				using var @lock = new BodyLockRead(mPhysicsSystem.GetBodyLockInterfaceNoLock(), result.mBodyID2);
 				JPH.Assert(@lock.Succeeded()); // When this runs all bodies are locked so this should not fail
 				Body body = @lock.GetBody();
 
@@ -393,10 +393,10 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 
 				// Get the contact properties
 				mBody = body;
-				mSubShapeID2 = inResult.mSubShapeID2;
-				mContactPosition = mShapeCast.mCenterOfMassStart.GetTranslation() + inResult.mContactPointOn2;
-				mContactNormal = -inResult.mPenetrationAxis.Normalized();
-				mFraction = inResult.mFraction;
+				mSubShapeID2 = result.mSubShapeID2;
+				mContactPosition = mShapeCast.mCenterOfMassStart.GetTranslation() + result.mContactPointOn2;
+				mContactNormal = -result.mPenetrationAxis.Normalized();
+				mFraction = result.mFraction;
 			}
 		}
 
@@ -412,59 +412,59 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		public float mFraction;
 	}
 
-	public override bool Collide(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, out Body outBody, out SubShapeID outSubShapeID, out RVec3 outContactPosition, out Vec3 outContactNormal, out float outSuspensionLength)
+	public override bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3Arg direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength)
 	{
-		outBody = default;
-		outSubShapeID = default;
-		outContactPosition = default;
-		outContactNormal = default;
-		outSuspensionLength = default;
+		body = default;
+		subShapeID = default;
+		contactPosition = default;
+		contactNormal = default;
+		suspensionLength = default;
 
-		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
+		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = physicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
 		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
-		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
+		DefaultObjectLayerFilter default_object_layer_filter = physicsSystem.GetDefaultLayerFilter(mObjectLayer);
 		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
-		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
+		IgnoreSingleBodyFilter default_body_filter = new(vehicleBodyID);
 		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
 		float max_suspension_length = wheel_settings.mSuspensionMaxLength;
 
 		// Get the wheel transform given that the cylinder rotates around the Y axis
-		RMat44 shape_cast_start = inVehicleConstraint.GetWheelWorldTransform(inWheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
-		shape_cast_start.SetTranslation(inOrigin);
+		RMat44 shape_cast_start = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
+		shape_cast_start.SetTranslation(origin);
 
 		// Construct a cylinder with the dimensions of the wheel
 		float wheel_half_width = 0.5f * wheel_settings.mWidth;
 		CylinderShape cylinder = new(wheel_half_width, wheel_settings.mRadius, (wheel_settings.mRadius < wheel_half_width ? wheel_settings.mRadius : wheel_half_width) * mConvexRadiusFraction);
 
-		RShapeCast shape_cast = new(cylinder, Vec3.sOne(), shape_cast_start, inDirection * max_suspension_length);
+		RShapeCast shape_cast = new(cylinder, Vec3.sOne(), shape_cast_start, direction * max_suspension_length);
 
 		ShapeCastSettings settings = new();
 		settings.mUseShrunkenShapeAndConvexRadius = true;
 		settings.mReturnDeepestPoint = true;
 
-		Collide_MyCollector collector = new(inPhysicsSystem, shape_cast);
-		inPhysicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
+		Collide_MyCollector collector = new(physicsSystem, shape_cast);
+		physicsSystem.GetNarrowPhaseQueryNoLock().CastShape(shape_cast, settings, shape_cast.mCenterOfMassStart.GetTranslation(), collector, broadphase_layer_filter, object_layer_filter, body_filter);
 		if (collector.mBody == null)
 			return false;
 
-		outBody = collector.mBody;
-		outSubShapeID = collector.mSubShapeID2;
-		outContactPosition = collector.mContactPosition;
-		outContactNormal = collector.mContactNormal;
-		outSuspensionLength = max_suspension_length * collector.mFraction;
+		body = collector.mBody;
+		subShapeID = collector.mSubShapeID2;
+		contactPosition = collector.mContactPosition;
+		contactNormal = collector.mContactNormal;
+		suspensionLength = max_suspension_length * collector.mFraction;
 
 		return true;
 	}
 
-	public override void PredictContactProperties(PhysicsSystem inPhysicsSystem, VehicleConstraint inVehicleConstraint, uint inWheelIndex, RVec3Arg inOrigin, Vec3Arg inDirection, in BodyID inVehicleBodyID, ref Body ioBody, ref SubShapeID ioSubShapeID, ref RVec3 ioContactPosition, ref Vec3 ioContactNormal, ref float ioSuspensionLength)
+	public override void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg inOrigin, Vec3Arg direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength)
 	{
 		// Recalculate the contact points assuming the contact point is on an infinite plane
-		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
-		float d_dot_n = inDirection.Dot(ioContactNormal);
+		WheelSettings wheel_settings = vehicleConstraint.GetWheel(wheelIndex).GetSettings();
+		float d_dot_n = direction.Dot(contactNormal);
 		if (d_dot_n < -1.0e-6f)
 		{
 			// Wheel size
@@ -472,8 +472,8 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 			float radius = wheel_settings.mRadius;
 
 			// Get the inverse local space contact normal for a cylinder pointing along Y
-			RMat44 wheel_transform = inVehicleConstraint.GetWheelWorldTransform(inWheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
-			Vec3 inverse_local_normal = -wheel_transform.Multiply3x3Transposed(ioContactNormal);
+			RMat44 wheel_transform = vehicleConstraint.GetWheelWorldTransform(wheelIndex, Vec3.sAxisY(), Vec3.sAxisX());
+			Vec3 inverse_local_normal = -wheel_transform.Multiply3x3Transposed(contactNormal);
 
 			// Get the support point of this normal in local space of the cylinder
 			// See CylinderShape::Cylinder::GetSupport
@@ -494,14 +494,14 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 
 			// Calculate contact position and suspension length, the is the same as VehicleCollisionTesterRay
 			// but we don't need to take the radius into account anymore
-			Vec3 oc = ioContactPosition - origin;
-			ioContactPosition = origin + oc.Dot(ioContactNormal) / d_dot_n * inDirection;
-			ioSuspensionLength = Clamp(oc.Dot(inDirection), 0.0f, wheel_settings.mSuspensionMaxLength);
+			Vec3 oc = contactPosition - origin;
+			contactPosition = origin + oc.Dot(contactNormal) / d_dot_n * direction;
+			suspensionLength = Clamp(oc.Dot(direction), 0.0f, wheel_settings.mSuspensionMaxLength);
 		}
 		else
 		{
 			// If the normal is pointing away we assume there's no collision anymore
-			ioSuspensionLength = wheel_settings.mSuspensionMaxLength;
+			suspensionLength = wheel_settings.mSuspensionMaxLength;
 		}
 	}
 

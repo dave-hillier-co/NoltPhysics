@@ -11,30 +11,30 @@ namespace Nolt;
 public class MotorcycleControllerSettings : WheeledVehicleControllerSettings
 {
 	// See: VehicleControllerSettings
-	public override VehicleController ConstructController(VehicleConstraint inConstraint) => new MotorcycleController(this, inConstraint);
+	public override VehicleController ConstructController(VehicleConstraint constraint) => new MotorcycleController(this, constraint);
 
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mMaxLeanAngle);
-		inStream.Write(mLeanSpringConstant);
-		inStream.Write(mLeanSpringDamping);
-		inStream.Write(mLeanSpringIntegrationCoefficient);
-		inStream.Write(mLeanSpringIntegrationCoefficientDecay);
-		inStream.Write(mLeanSmoothingFactor);
+		stream.Write(mMaxLeanAngle);
+		stream.Write(mLeanSpringConstant);
+		stream.Write(mLeanSpringDamping);
+		stream.Write(mLeanSpringIntegrationCoefficient);
+		stream.Write(mLeanSpringIntegrationCoefficientDecay);
+		stream.Write(mLeanSmoothingFactor);
 	}
 
-	public override void RestoreBinaryState(StreamIn inStream)
+	public override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mMaxLeanAngle);
-		inStream.Read(ref mLeanSpringConstant);
-		inStream.Read(ref mLeanSpringDamping);
-		inStream.Read(ref mLeanSpringIntegrationCoefficient);
-		inStream.Read(ref mLeanSpringIntegrationCoefficientDecay);
-		inStream.Read(ref mLeanSmoothingFactor);
+		stream.Read(ref mMaxLeanAngle);
+		stream.Read(ref mLeanSpringConstant);
+		stream.Read(ref mLeanSpringDamping);
+		stream.Read(ref mLeanSpringIntegrationCoefficient);
+		stream.Read(ref mLeanSpringIntegrationCoefficientDecay);
+		stream.Read(ref mLeanSmoothingFactor);
 	}
 
 	/// <summary>
@@ -83,14 +83,14 @@ public class MotorcycleController : WheeledVehicleController
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public MotorcycleController(MotorcycleControllerSettings inSettings, VehicleConstraint inConstraint) : base(inSettings, inConstraint)
+	public MotorcycleController(MotorcycleControllerSettings settings, VehicleConstraint constraint) : base(settings, constraint)
 	{
-		mMaxLeanAngle = inSettings.mMaxLeanAngle;
-		mLeanSpringConstant = inSettings.mLeanSpringConstant;
-		mLeanSpringDamping = inSettings.mLeanSpringDamping;
-		mLeanSpringIntegrationCoefficient = inSettings.mLeanSpringIntegrationCoefficient;
-		mLeanSpringIntegrationCoefficientDecay = inSettings.mLeanSpringIntegrationCoefficientDecay;
-		mLeanSmoothingFactor = inSettings.mLeanSmoothingFactor;
+		mMaxLeanAngle = settings.mMaxLeanAngle;
+		mLeanSpringConstant = settings.mLeanSpringConstant;
+		mLeanSpringDamping = settings.mLeanSpringDamping;
+		mLeanSpringIntegrationCoefficient = settings.mLeanSpringIntegrationCoefficient;
+		mLeanSpringIntegrationCoefficientDecay = settings.mLeanSpringIntegrationCoefficientDecay;
+		mLeanSmoothingFactor = settings.mLeanSmoothingFactor;
 	}
 
 	/// <summary>
@@ -121,7 +121,7 @@ public class MotorcycleController : WheeledVehicleController
 	/// <summary>
 	/// Enable or disable the lean spring. This allows you to temporarily disable the lean spring to allow the motorcycle to fall over.
 	/// </summary>
-	public void EnableLeanController(bool inEnable) => mEnableLeanController = inEnable;
+	public void EnableLeanController(bool enable) => mEnableLeanController = enable;
 
 	/// <summary>
 	/// Check if the lean spring is enabled.
@@ -131,35 +131,35 @@ public class MotorcycleController : WheeledVehicleController
 	/// <summary>
 	/// Enable or disable the lean steering limit. When enabled (default) the steering angle is limited based on the vehicle speed to prevent steering that would cause an inertial force that causes the motorcycle to topple over.
 	/// </summary>
-	public void EnableLeanSteeringLimit(bool inEnable) => mEnableLeanSteeringLimit = inEnable;
+	public void EnableLeanSteeringLimit(bool enable) => mEnableLeanSteeringLimit = enable;
 
 	public bool IsLeanSteeringLimitEnabled() => mEnableLeanSteeringLimit;
 
 	/// <summary>
 	/// Spring constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringConstant(float inConstant) => mLeanSpringConstant = inConstant;
+	public void SetLeanSpringConstant(float constant) => mLeanSpringConstant = constant;
 
 	public float GetLeanSpringConstant() => mLeanSpringConstant;
 
 	/// <summary>
 	/// Spring damping constant for the lean spring
 	/// </summary>
-	public void SetLeanSpringDamping(float inDamping) => mLeanSpringDamping = inDamping;
+	public void SetLeanSpringDamping(float damping) => mLeanSpringDamping = damping;
 
 	public float GetLeanSpringDamping() => mLeanSpringDamping;
 
 	/// <summary>
 	/// The lean spring applies an additional force equal to this coefficient * Integral(delta angle, 0, t), this effectively makes the lean spring a PID controller
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficient(float inCoefficient) => mLeanSpringIntegrationCoefficient = inCoefficient;
+	public void SetLeanSpringIntegrationCoefficient(float coefficient) => mLeanSpringIntegrationCoefficient = coefficient;
 
 	public float GetLeanSpringIntegrationCoefficient() => mLeanSpringIntegrationCoefficient;
 
 	/// <summary>
 	/// How much to decay the angle integral when the wheels are not touching the floor: new_value = e^(-decay * t) * initial_value
 	/// </summary>
-	public void SetLeanSpringIntegrationCoefficientDecay(float inDecay) => mLeanSpringIntegrationCoefficientDecay = inDecay;
+	public void SetLeanSpringIntegrationCoefficientDecay(float decay) => mLeanSpringIntegrationCoefficientDecay = decay;
 
 	public float GetLeanSpringIntegrationCoefficientDecay() => mLeanSpringIntegrationCoefficientDecay;
 
@@ -167,7 +167,7 @@ public class MotorcycleController : WheeledVehicleController
 	/// How much to smooth the lean angle (0 = no smoothing, 1 = lean angle never changes)
 	/// Note that this is frame rate dependent because the formula is: smoothing_factor * previous + (1 - smoothing_factor) * current
 	/// </summary>
-	public void SetLeanSmoothingFactor(float inFactor) => mLeanSmoothingFactor = inFactor;
+	public void SetLeanSmoothingFactor(float factor) => mLeanSmoothingFactor = factor;
 
 	public float GetLeanSmoothingFactor() => mLeanSmoothingFactor;
 
@@ -186,9 +186,9 @@ public class MotorcycleController : WheeledVehicleController
 	}
 
 	// See: VehicleController
-	internal override void PreCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
+	internal override void PreCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
-		base.PreCollide(inDeltaTime, inPhysicsSystem);
+		base.PreCollide(deltaTime, physicsSystem);
 
 		Body body = mConstraint.GetVehicleBody();
 		Vec3 forward = body.GetRotation() * mConstraint.GetLocalForward();
@@ -223,7 +223,7 @@ public class MotorcycleController : WheeledVehicleController
 			// Integrate the delta angle
 			Vec3 up = body.GetRotation() * mConstraint.GetLocalUp();
 			float d_angle = -Sign(mTargetLean.Cross(up).Dot(forward)) * ACos(mTargetLean.Dot(up));
-			mLeanSpringIntegratedDeltaAngle += d_angle * inDeltaTime;
+			mLeanSpringIntegratedDeltaAngle += d_angle * deltaTime;
 		}
 		else
 		{
@@ -242,7 +242,7 @@ public class MotorcycleController : WheeledVehicleController
 		// TurnRadius = WheelBase / (Sin(SteerAngle) * Cos(CasterAngle))
 		// => SteerAngle = ASin(WheelBase * Tan(LeanAngle) * Gravity / (Velocity^2 * Cos(CasterAngle))
 		// The caster angle is different for each wheel so we can only calculate part of the equation here
-		float max_steer_angle_factor = wheel_base * Tan(mMaxLeanAngle) * (mConstraint.IsGravityOverridden() ? mConstraint.GetGravityOverride() : inPhysicsSystem.GetGravity()).Length();
+		float max_steer_angle_factor = wheel_base * Tan(mMaxLeanAngle) * (mConstraint.IsGravityOverridden() ? mConstraint.GetGravityOverride() : physicsSystem.GetGravity()).Length();
 
 		// Calculate forward velocity
 		float velocity = body.GetLinearVelocity().Dot(forward);
@@ -283,9 +283,9 @@ public class MotorcycleController : WheeledVehicleController
 		mAppliedImpulse = 0;
 	}
 
-	internal override bool SolveLongitudinalAndLateralConstraints(float inDeltaTime)
+	internal override bool SolveLongitudinalAndLateralConstraints(float deltaTime)
 	{
-		bool impulse = base.SolveLongitudinalAndLateralConstraints(inDeltaTime);
+		bool impulse = base.SolveLongitudinalAndLateralConstraints(deltaTime);
 
 		if (mEnableLeanController)
 		{
@@ -311,7 +311,7 @@ public class MotorcycleController : WheeledVehicleController
 				float ddt_angle = body.GetAngularVelocity().Dot(forward);
 
 				// Calculate impulse to apply to get to target lean angle
-				float total_impulse = (mLeanSpringConstant * d_angle - mLeanSpringDamping * ddt_angle + mLeanSpringIntegrationCoefficient * mLeanSpringIntegratedDeltaAngle) * inDeltaTime;
+				float total_impulse = (mLeanSpringConstant * d_angle - mLeanSpringDamping * ddt_angle + mLeanSpringIntegrationCoefficient * mLeanSpringIntegratedDeltaAngle) * deltaTime;
 
 				// Remember angular velocity pre angular impulse
 				Vec3 old_w = mp.GetAngularVelocity();
@@ -349,38 +349,38 @@ public class MotorcycleController : WheeledVehicleController
 			{
 				// Decay the integrated angle because we won't be applying a torque this frame
 				// Uses 1st order Taylor approximation of e^(-decay * dt) = 1 - decay * dt
-				mLeanSpringIntegratedDeltaAngle *= (0.0f < (1.0f - mLeanSpringIntegrationCoefficientDecay * inDeltaTime) ? (1.0f - mLeanSpringIntegrationCoefficientDecay * inDeltaTime) : 0.0f);
+				mLeanSpringIntegratedDeltaAngle *= (0.0f < (1.0f - mLeanSpringIntegrationCoefficientDecay * deltaTime) ? (1.0f - mLeanSpringIntegrationCoefficientDecay * deltaTime) : 0.0f);
 			}
 		}
 
 		return impulse;
 	}
 
-	internal override void SaveState(StateRecorder inStream)
+	internal override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		inStream.Write(mTargetLean);
+		stream.Write(mTargetLean);
 	}
 
-	internal override void RestoreState(StateRecorder inStream)
+	internal override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		inStream.Read(ref mTargetLean);
+		stream.Read(ref mTargetLean);
 	}
 
 #if JPH_DEBUG_RENDERER
-	internal override void Draw(DebugRenderer inRenderer)
+	internal override void Draw(DebugRenderer renderer)
 	{
-		base.Draw(inRenderer);
+		base.Draw(renderer);
 
 		// Draw current and desired lean angle
 		Body body = mConstraint.GetVehicleBody();
 		RVec3 center_of_mass = body.GetCenterOfMassPosition();
 		Vec3 up = body.GetRotation() * mConstraint.GetLocalUp();
-		inRenderer.DrawArrow(center_of_mass, center_of_mass + up, Color.sYellow, 0.1f);
-		inRenderer.DrawArrow(center_of_mass, center_of_mass + mTargetLean, Color.sRed, 0.1f);
+		renderer.DrawArrow(center_of_mass, center_of_mass + up, Color.sYellow, 0.1f);
+		renderer.DrawArrow(center_of_mass, center_of_mass + mTargetLean, Color.sRed, 0.1f);
 	}
 #endif // JPH_DEBUG_RENDERER
 

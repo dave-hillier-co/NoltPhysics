@@ -12,7 +12,7 @@ public readonly struct UnorderedSetDetail<Key> : IHashTableDetail<Key, Key>
 	/// <summary>
 	/// The key is the key, just return it
 	/// </summary>
-	public static ref readonly Key sGetKey(in Key inKey) => ref inKey;
+	public static ref readonly Key sGetKey(in Key key) => ref key;
 }
 
 /// <summary>
@@ -29,7 +29,7 @@ public class UnorderedSet<Key, Hash, KeyEqual> : HashTable<Key, Key, UnorderedSe
 	{
 	}
 
-	public UnorderedSet(UnorderedSet<Key, Hash, KeyEqual> inRHS) : base(inRHS)
+	public UnorderedSet(UnorderedSet<Key, Hash, KeyEqual> rhs) : base(rhs)
 	{
 	}
 }
@@ -44,7 +44,7 @@ public class UnorderedSet<Key> : UnorderedSet<Key, DefaultHash<Key>, DefaultKeyE
 	{
 	}
 
-	public UnorderedSet(UnorderedSet<Key> inRHS) : base(inRHS)
+	public UnorderedSet(UnorderedSet<Key> rhs) : base(rhs)
 	{
 	}
 }

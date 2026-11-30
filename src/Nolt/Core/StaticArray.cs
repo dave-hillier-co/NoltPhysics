@@ -29,9 +29,9 @@ public interface IStaticArray
 	uint capacity();
 	uint size();
 	void clear();
-	void resize(uint inNewSize);
-	object? GetElement(int inIndex);
-	void SetElement(int inIndex, object? inValue);
+	void resize(uint newSize);
+	object? GetElement(int index);
+	void SetElement(int index, object? value);
 }
 
 /// <summary>The inline buffer of a StaticArray: Storage_N holds N elements and gives the capacity</summary>
@@ -160,12 +160,12 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	/// <summary>Constructor from initializer list</summary>
-	public StaticArray(ReadOnlySpan<T> inList)
+	public StaticArray(ReadOnlySpan<T> list)
 	{
-		Assert(inList.Length <= Capacity);
+		Assert(list.Length <= Capacity);
 		mSize = 0;
 		mElements = default;
-		foreach (T v in inList)
+		foreach (T v in list)
 			All[(int)mSize++] = v;
 	}
 
@@ -179,19 +179,19 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	/// <summary>Add element to the back of the array</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void push_back(in T inElement)
+	public void push_back(in T element)
 	{
 		Assert(mSize < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
 	}
 
 	/// <summary>Construct element at the back of the array: the value is constructed at the call site</summary>
-	public void emplace_back(T inElement)
+	public void emplace_back(T element)
 	{
 		Assert(mSize < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
 	}
 
 	/// <summary>Add an element at the back of the array and return it for the caller to assign every field</summary>
@@ -235,31 +235,31 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public readonly uint capacity() => Capacity;
 
 	/// <summary>Resize array to new length (new elements are default(T))</summary>
-	public void resize(uint inNewSize)
+	public void resize(uint newSize)
 	{
-		Assert(inNewSize <= Capacity);
+		Assert(newSize <= Capacity);
 		Span<T> all = All;
-		if (inNewSize < mSize)
+		if (newSize < mSize)
 		{
 			// Port: the source calls the destructor of the removed elements, which does nothing for a trivially destructible T;
 			// they are only cleared when they hold references, so the GC does not see dead ones
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-				all.Slice((int)inNewSize, (int)(mSize - inNewSize)).Clear();
+				all.Slice((int)newSize, (int)(mSize - newSize)).Clear();
 		}
 		else if (!sIsTriviallyConstructible)
 		{
 			// Port: the source default constructs the new elements. For a type with a constructor, or one that holds references, they are default(T)
-			all.Slice((int)mSize, (int)(inNewSize - mSize)).Clear();
+			all.Slice((int)mSize, (int)(newSize - mSize)).Clear();
 		}
 #if JPH_ENABLE_ASSERTS
 		else
 		{
 			// Port: the source leaves the new elements uninitialised (the constructor of a trivially constructible T is not called). Poison them so that a read before a write fails a test
-			Span<T> added = all.Slice((int)mSize, (int)(inNewSize - mSize));
+			Span<T> added = all.Slice((int)mSize, (int)(newSize - mSize));
 			MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(added)), added.Length * Unsafe.SizeOf<T>()).Fill(0xcd);
 		}
 #endif // JPH_ENABLE_ASSERTS
-		mSize = inNewSize;
+		mSize = newSize;
 	}
 
 	/// <summary>
@@ -268,7 +268,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	/// </summary>
 	private static bool sIsTriviallyConstructible => typeof(T).IsPrimitive || typeof(T) == typeof(Vec3);
 
-	public void resize(int inNewSize) => resize((uint)inNewSize);
+	public void resize(int newSize) => resize((uint)newSize);
 
 	/// <summary>The elements 0 to size(): the source's data(), begin() and end()</summary>
 	[UnscopedRef]
@@ -283,40 +283,40 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// readonly getter. A non-readonly member called on an `in` parameter or readonly field makes the compiler copy the
 	// whole array first (1 KB for a ContactManifold's contact points, per element read); the source's const operator[]
 	// copies nothing. Writing through the reference on a value the caller passed as `in` is not done by any caller.
-	public readonly ref T this[uint inIdx]
+	public readonly ref T this[uint idx]
 	{
 		[UnscopedRef]
 		get
 		{
-			Assert(inIdx < mSize);
+			Assert(idx < mSize);
 			// Perf: the source's operator[] is unchecked (an assert only); no span bounds check or throw path
-			return ref Unsafe.Add(ref GetStorageReference(), (int)inIdx);
+			return ref Unsafe.Add(ref GetStorageReference(), (int)idx);
 		}
 	}
 
-	public readonly ref T this[int inIdx]
+	public readonly ref T this[int idx]
 	{
 		[UnscopedRef]
 		get
 		{
-			Assert((uint)inIdx < mSize);
-			return ref Unsafe.Add(ref GetStorageReference(), inIdx);
+			Assert((uint)idx < mSize);
+			return ref Unsafe.Add(ref GetStorageReference(), idx);
 		}
 	}
 
 	/// <summary>Access element</summary>
 	[UnscopedRef]
-	public readonly ref T at(uint inIdx)
+	public readonly ref T at(uint idx)
 	{
-		Assert(inIdx < mSize);
-		return ref All[(int)inIdx];
+		Assert(idx < mSize);
+		return ref All[(int)idx];
 	}
 
 	[UnscopedRef]
-	public readonly ref T at(int inIdx)
+	public readonly ref T at(int idx)
 	{
-		Assert((uint)inIdx < mSize);
-		return ref All[inIdx];
+		Assert((uint)idx < mSize);
+		return ref All[idx];
 	}
 
 	/// <summary>First element in the array</summary>
@@ -336,9 +336,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	/// <summary>Remove one element from the array (the source's iterator is the element index here)</summary>
-	public void erase(uint inIndex)
+	public void erase(uint index)
 	{
-		uint p = inIndex;
+		uint p = index;
 		Assert(p < mSize);
 		Span<T> all = All;
 		if (p + 1 < mSize)
@@ -347,14 +347,14 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		--mSize;
 	}
 
-	public void erase(int inIndex) => erase((uint)inIndex);
+	public void erase(int index) => erase((uint)index);
 
 	/// <summary>Remove multiple elements from the array: the range inBegin (inclusive) to inEnd (exclusive) as element indices</summary>
-	public void erase(uint inBegin, uint inEnd)
+	public void erase(uint begin, uint end)
 	{
-		uint p = inBegin;
-		uint n = inEnd - inBegin;
-		Assert(inEnd <= mSize);
+		uint p = begin;
+		uint n = end - begin;
+		Assert(end <= mSize);
 		Span<T> all = All;
 		if (p + n < mSize)
 			all.Slice((int)(p + n), (int)(mSize - p - n)).CopyTo(all.Slice((int)p));
@@ -364,7 +364,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		mSize -= n;
 	}
 
-	public void erase(int inBegin, int inEnd) => erase((uint)inBegin, (uint)inEnd);
+	public void erase(int begin, int end) => erase((uint)begin, (uint)end);
 
 	// IList<T> support. The existing ref indexers stay the public indexers; the interface indexer is explicit.
 	// Generic code constrained to IList<T> and passed this struct by ref reaches the original storage.
@@ -373,11 +373,11 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public readonly int Count => (int)mSize;
 
 	/// <summary>Add element to the back of the array (IList: same as push_back)</summary>
-	public void Add(T inElement)
+	public void Add(T element)
 	{
 		Assert(mSize < Capacity);
 		// Perf: as the source's unchecked mElements[mSize++]; the span indexer's bounds check (and its throw path) is dropped, the Assert above keeps the check in assert builds
-		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = inElement;
+		Unsafe.Add(ref GetStorageReference(), (int)mSize++) = element;
 	}
 
 	/// <summary>Set length to zero (IList: same as clear())</summary>
@@ -455,9 +455,9 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	readonly IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<T>)this).GetEnumerator();
 
-	private static IEnumerator<T> EnumerateSnapshot(T[] inSnapshot)
+	private static IEnumerator<T> EnumerateSnapshot(T[] snapshot)
 	{
-		foreach (T v in inSnapshot)
+		foreach (T v in snapshot)
 			yield return v;
 	}
 
@@ -465,48 +465,48 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
 	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
 	// assigned whole so no slot holds garbage.
-	public void InitCopy(in StaticArray<T, TStorage> inRHS)
+	public void InitCopy(in StaticArray<T, TStorage> rhs)
 	{
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			this = inRHS;
+			this = rhs;
 		else
 		{
-			mSize = inRHS.mSize;
-			inRHS.All.Slice(0, (int)inRHS.mSize).CopyTo(All);
+			mSize = rhs.mSize;
+			rhs.All.Slice(0, (int)rhs.mSize).CopyTo(All);
 		}
 	}
 
 	/// <summary>Assignment from a static array of different max length: array_a.Assign(array_b.AsSpan())</summary>
-	public void Assign(ReadOnlySpan<T> inRHS)
+	public void Assign(ReadOnlySpan<T> rhs)
 	{
-		Assert(inRHS.Length <= Capacity);
+		Assert(rhs.Length <= Capacity);
 		clear();
-		inRHS.CopyTo(All);
-		mSize = (uint)inRHS.Length;
+		rhs.CopyTo(All);
+		mSize = (uint)rhs.Length;
 	}
 
 	/// <summary>Comparing arrays</summary>
-	public static bool operator ==(in StaticArray<T, TStorage> inLHS, in StaticArray<T, TStorage> inRHS)
+	public static bool operator ==(in StaticArray<T, TStorage> lhs, in StaticArray<T, TStorage> rhs)
 	{
-		if (inLHS.mSize != inRHS.mSize)
+		if (lhs.mSize != rhs.mSize)
 			return false;
-		for (int i = 0; i < (int)inLHS.mSize; ++i)
-			if (!System.Collections.Generic.EqualityComparer<T>.Default.Equals(inLHS.All[i], inRHS.All[i]))
+		for (int i = 0; i < (int)lhs.mSize; ++i)
+			if (!System.Collections.Generic.EqualityComparer<T>.Default.Equals(lhs.All[i], rhs.All[i]))
 				return false;
 		return true;
 	}
 
-	public static bool operator !=(in StaticArray<T, TStorage> inLHS, in StaticArray<T, TStorage> inRHS)
+	public static bool operator !=(in StaticArray<T, TStorage> lhs, in StaticArray<T, TStorage> rhs)
 	{
-		if (inLHS.mSize != inRHS.mSize)
+		if (lhs.mSize != rhs.mSize)
 			return true;
-		for (int i = 0; i < (int)inLHS.mSize; ++i)
-			if (System.Collections.Generic.EqualityComparer<T>.Default.Equals(inLHS.All[i], inRHS.All[i]) == false)
+		for (int i = 0; i < (int)lhs.mSize; ++i)
+			if (System.Collections.Generic.EqualityComparer<T>.Default.Equals(lhs.All[i], rhs.All[i]) == false)
 				return true;
 		return false;
 	}
 
-	public readonly bool Equals(StaticArray<T, TStorage> inRHS) => this == inRHS;
+	public readonly bool Equals(StaticArray<T, TStorage> rhs) => this == rhs;
 
 	public override readonly bool Equals([NotNullWhen(true)] object? inRHS) => inRHS is StaticArray<T, TStorage> rhs && this == rhs;
 
@@ -526,16 +526,16 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	}
 
 	// IStaticArray support: an element as an object, for code that does not know T
-	readonly object? IStaticArray.GetElement(int inIndex)
+	readonly object? IStaticArray.GetElement(int index)
 	{
-		Assert((uint)inIndex < mSize);
-		return All[inIndex];
+		Assert((uint)index < mSize);
+		return All[index];
 	}
 
-	readonly void IStaticArray.SetElement(int inIndex, object? inValue)
+	readonly void IStaticArray.SetElement(int index, object? value)
 	{
-		Assert((uint)inIndex < mSize);
-		All[inIndex] = (T)inValue!;
+		Assert((uint)index < mSize);
+		All[index] = (T)value!;
 	}
 
 	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes mSize once (the source's pointer into the buffer); unchecked</summary>

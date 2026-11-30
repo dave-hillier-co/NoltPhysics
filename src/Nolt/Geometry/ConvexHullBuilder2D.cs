@@ -18,9 +18,9 @@ public class ConvexHullBuilder2D : IDisposable
 	/// Constructor
 	/// @param inPositions Positions used to make the hull. Uses X and Y component of Vec3 only!
 	/// </summary>
-	public ConvexHullBuilder2D(List<Vec3> inPositions)
+	public ConvexHullBuilder2D(List<Vec3> positions)
 	{
-		mPositions = inPositions;
+		mPositions = positions;
 	}
 
 	/// <summary>
@@ -53,7 +53,7 @@ public class ConvexHullBuilder2D : IDisposable
 	/// @param outEdges On success this will contain the list of indices that form the hull (counter clockwise)
 	/// @return Status code that reports if the hull was created or not
 	/// </summary>
-	public EResult Initialize(int inIdx1, int inIdx2, int inIdx3, int inMaxVertices, float inTolerance, ref List<int> outEdges)
+	public EResult Initialize(int idx1, int idx2, int idx3, int maxVertices, float tolerance, ref List<int> outEdges)
 	{
 		// Clear any leftovers
 		FreeEdges();
@@ -70,17 +70,17 @@ public class ConvexHullBuilder2D : IDisposable
 		float colinear_tolerance_sq = Square(2.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY()));
 
 		// Increase desired tolerance if accuracy doesn't allow it
-		float tolerance_sq = (colinear_tolerance_sq < Square(inTolerance) ? Square(inTolerance) : colinear_tolerance_sq);
+		float tolerance_sq = (colinear_tolerance_sq < Square(tolerance) ? Square(tolerance) : colinear_tolerance_sq);
 
 		// Start with the initial indices in counter clockwise order
-		float z = (mPositions[inIdx2] - mPositions[inIdx1]).Cross(mPositions[inIdx3] - mPositions[inIdx1]).GetZ();
+		float z = (mPositions[idx2] - mPositions[idx1]).Cross(mPositions[idx3] - mPositions[idx1]).GetZ();
 		if (z < 0.0f)
-			(inIdx1, inIdx2) = (inIdx2, inIdx1);
+			(idx1, idx2) = (idx2, idx1);
 
 		// Create and link edges
-		Edge e1 = new(inIdx1);
-		Edge e2 = new(inIdx2);
-		Edge e3 = new(inIdx3);
+		Edge e1 = new(idx1);
+		Edge e2 = new(idx2);
+		Edge e3 = new(idx3);
 		e1.mNextEdge = e2;
 		e1.mPrevEdge = e3;
 		e2.mNextEdge = e3;
@@ -95,7 +95,7 @@ public class ConvexHullBuilder2D : IDisposable
 		foreach (Edge edge in edges)
 			edge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(mPositions));
 		for (int idx = 0; idx < (int)mPositions.Count; ++idx)
-			if (idx != inIdx1 && idx != inIdx2 && idx != inIdx3)
+			if (idx != idx1 && idx != idx2 && idx != idx3)
 				AssignPointToEdge(idx, edges);
 
 #if JPH_ENABLE_ASSERTS
@@ -106,7 +106,7 @@ public class ConvexHullBuilder2D : IDisposable
 		for (;;)
 		{
 			// Check if we've reached the max amount of vertices that are allowed
-			if (mNumEdges >= inMaxVertices)
+			if (mNumEdges >= maxVertices)
 			{
 				result = EResult.MaxVerticesReached;
 				break;
@@ -228,15 +228,15 @@ public class ConvexHullBuilder2D : IDisposable
 	/// @param inPositionIdx Index of the position to add
 	/// @param inEdges List of edges to consider
 	/// </summary>
-	private void AssignPointToEdge(int inPositionIdx, List<Edge> inEdges)
+	private void AssignPointToEdge(int positionIdx, List<Edge> edges)
 	{
-		Vec3 point = mPositions[inPositionIdx];
+		Vec3 point = mPositions[positionIdx];
 
 		Edge? best_edge = null;
 		float best_dist_sq = 0.0f;
 
 		// Test against all edges
-		foreach (Edge edge in inEdges)
+		foreach (Edge edge in edges)
 		{
 			// Determine distance to edge
 			float dot = edge.mNormal.Dot(point - edge.mCenter);
@@ -258,12 +258,12 @@ public class ConvexHullBuilder2D : IDisposable
 			{
 				// This point is further away than any others, update the distance and add point as last point
 				best_edge.mFurthestPointDistanceSq = best_dist_sq;
-				best_edge.mConflictList.Add(inPositionIdx);
+				best_edge.mConflictList.Add(positionIdx);
 			}
 			else
 			{
 				// Not the furthest point, add it as the before last point
-				best_edge.mConflictList.Insert(best_edge.mConflictList.Count - 1, inPositionIdx);
+				best_edge.mConflictList.Insert(best_edge.mConflictList.Count - 1, positionIdx);
 			}
 		}
 	}
@@ -308,18 +308,18 @@ public class ConvexHullBuilder2D : IDisposable
 		/// <summary>
 		/// Constructor
 		/// </summary>
-		public Edge(int inStartIdx)
+		public Edge(int startIdx)
 		{
-			mStartIdx = inStartIdx;
+			mStartIdx = startIdx;
 		}
 
 		/// <summary>
 		/// Calculate the center of the edge and the edge normal
 		/// </summary>
-		public void CalculateNormalAndCenter(ReadOnlySpan<Vec3> inPositions)
+		public void CalculateNormalAndCenter(ReadOnlySpan<Vec3> positions)
 		{
-			Vec3 p1 = inPositions[mStartIdx];
-			Vec3 p2 = inPositions[mNextEdge.mStartIdx];
+			Vec3 p1 = positions[mStartIdx];
+			Vec3 p2 = positions[mNextEdge.mStartIdx];
 
 			// Center of edge
 			mCenter = 0.5f * (p1 + p2);
@@ -336,7 +336,7 @@ public class ConvexHullBuilder2D : IDisposable
 		/// <summary>
 		/// Check if this edge is facing inPosition
 		/// </summary>
-		public bool IsFacing(Vec3Arg inPosition) => mNormal.Dot(inPosition - mCenter) > 0.0f;
+		public bool IsFacing(Vec3Arg position) => mNormal.Dot(position - mCenter) > 0.0f;
 
 		/// <summary>
 		/// Normal of the edge (not normalized)

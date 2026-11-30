@@ -121,52 +121,52 @@ public readonly struct ShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ShapeCast(Shape inShape, Vec3Arg inScale, Mat44Arg inCenterOfMassStart, Vec3Arg inDirection, in AABox inWorldSpaceBounds)
+	public ShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction, in AABox worldSpaceBounds)
 	{
-		mShape = inShape;
-		mScale = inScale;
-		mCenterOfMassStart = inCenterOfMassStart;
-		mDirection = inDirection;
-		mShapeWorldBounds = inWorldSpaceBounds;
+		mShape = shape;
+		mScale = scale;
+		mCenterOfMassStart = centerOfMassStart;
+		mDirection = direction;
+		mShapeWorldBounds = worldSpaceBounds;
 	}
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ShapeCast(Shape inShape, Vec3Arg inScale, Mat44Arg inCenterOfMassStart, Vec3Arg inDirection)
+	public ShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
-		mShape = inShape;
-		mScale = inScale;
-		mCenterOfMassStart = inCenterOfMassStart;
-		mDirection = inDirection;
-		mShapeWorldBounds = inShape.GetWorldSpaceBounds(inCenterOfMassStart, inScale);
+		mShape = shape;
+		mScale = scale;
+		mCenterOfMassStart = centerOfMassStart;
+		mDirection = direction;
+		mShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
 	}
 
 	/// <summary>
 	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
 	/// </summary>
-	public readonly ShapeCast PostTransformed(Mat44Arg inTransform)
+	public readonly ShapeCast PostTransformed(Mat44Arg transform)
 	{
-		Mat44 start = inTransform * mCenterOfMassStart;
-		Vec3 direction = inTransform.Multiply3x3(mDirection);
+		Mat44 start = transform * mCenterOfMassStart;
+		Vec3 direction = transform.Multiply3x3(mDirection);
 		return new ShapeCast(mShape, mScale, start, direction);
 	}
 
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly ShapeCast PostTranslated(Vec3Arg inTranslation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
+	public readonly ShapeCast PostTranslated(Vec3Arg translation) => new ShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float inFraction) => mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
+	public readonly Vec3 GetPointOnRay(float fraction) => mCenterOfMassStart.GetTranslation() + fraction * mDirection;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static ShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection) => new ShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
+	public static ShapeCast sFromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new ShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -211,52 +211,52 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public RShapeCast(Shape inShape, Vec3Arg inScale, Mat44Arg inCenterOfMassStart, Vec3Arg inDirection, in AABox inWorldSpaceBounds)
+	public RShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction, in AABox worldSpaceBounds)
 	{
-		mShape = inShape;
-		mScale = inScale;
-		mCenterOfMassStart = inCenterOfMassStart;
-		mDirection = inDirection;
-		mShapeWorldBounds = inWorldSpaceBounds;
+		mShape = shape;
+		mScale = scale;
+		mCenterOfMassStart = centerOfMassStart;
+		mDirection = direction;
+		mShapeWorldBounds = worldSpaceBounds;
 	}
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public RShapeCast(Shape inShape, Vec3Arg inScale, Mat44Arg inCenterOfMassStart, Vec3Arg inDirection)
+	public RShapeCast(Shape shape, Vec3Arg scale, Mat44Arg centerOfMassStart, Vec3Arg direction)
 	{
 		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
-		mShape = inShape;
-		mScale = inScale;
-		mCenterOfMassStart = inCenterOfMassStart;
-		mDirection = inDirection;
-		mShapeWorldBounds = inShape.GetWorldSpaceBounds(inCenterOfMassStart, inScale);
+		mShape = shape;
+		mScale = scale;
+		mCenterOfMassStart = centerOfMassStart;
+		mDirection = direction;
+		mShapeWorldBounds = shape.GetWorldSpaceBounds(centerOfMassStart, scale);
 	}
 
 	/// <summary>
 	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
 	/// </summary>
-	public readonly RShapeCast PostTransformed(Mat44Arg inTransform)
+	public readonly RShapeCast PostTransformed(Mat44Arg transform)
 	{
-		Mat44 start = inTransform * mCenterOfMassStart;
-		Vec3 direction = inTransform.Multiply3x3(mDirection);
+		Mat44 start = transform * mCenterOfMassStart;
+		Vec3 direction = transform.Multiply3x3(mDirection);
 		return new RShapeCast(mShape, mScale, start, direction);
 	}
 
 	/// <summary>
 	/// Translate this shape cast by inTranslation.
 	/// </summary>
-	public readonly RShapeCast PostTranslated(Vec3Arg inTranslation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(inTranslation), mDirection);
+	public readonly RShapeCast PostTranslated(Vec3Arg translation) => new RShapeCast(mShape, mScale, mCenterOfMassStart.PostTranslated(translation), mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float inFraction) => mCenterOfMassStart.GetTranslation() + inFraction * mDirection;
+	public readonly RVec3 GetPointOnRay(float fraction) => mCenterOfMassStart.GetTranslation() + fraction * mDirection;
 
 	/// <summary>
 	/// Construct a shape cast using a world transform for a shape instead of a center of mass transform
 	/// </summary>
-	public static RShapeCast sFromWorldTransform(Shape inShape, Vec3Arg inScale, Mat44Arg inWorldTransform, Vec3Arg inDirection) => new RShapeCast(inShape, inScale, inWorldTransform.PreTranslated(inShape.GetCenterOfMass()), inDirection);
+	public static RShapeCast sFromWorldTransform(Shape shape, Vec3Arg scale, Mat44Arg worldTransform, Vec3Arg direction) => new RShapeCast(shape, scale, worldTransform.PreTranslated(shape.GetCenterOfMass()), direction);
 
 	// 	/// <summary>
 	// 	/// Implicit conversion to the flattened base ShapeCastT, a copy of the repeated fields
@@ -273,15 +273,15 @@ public readonly struct RShapeCast
 	/// <summary>
 	/// Convert from ShapeCast, converts single to double precision
 	/// </summary>
-	public RShapeCast(in ShapeCast inCast) :
-		this(inCast.mShape, inCast.mScale, (RMat44)inCast.mCenterOfMassStart, inCast.mDirection, inCast.mShapeWorldBounds)
+	public RShapeCast(in ShapeCast cast) :
+		this(cast.mShape, cast.mScale, (RMat44)cast.mCenterOfMassStart, cast.mDirection, cast.mShapeWorldBounds)
 	{
 	}
 
 	/// <summary>
 	/// Convert to ShapeCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator ShapeCast(in RShapeCast inLHS) => new ShapeCast(inLHS.mShape, inLHS.mScale, inLHS.mCenterOfMassStart.ToMat44(), inLHS.mDirection, inLHS.mShapeWorldBounds);
+	public static explicit operator ShapeCast(in RShapeCast lhs) => new ShapeCast(lhs.mShape, lhs.mScale, lhs.mCenterOfMassStart.ToMat44(), lhs.mDirection, lhs.mShapeWorldBounds);
 }
 
 /// <summary>
@@ -319,15 +319,15 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// Implicit conversion to the flattened base CollideSettingsBase, a copy of the repeated fields
 	/// </summary>
-	public static implicit operator CollideSettingsBase(in ShapeCastSettings inValue)
+	public static implicit operator CollideSettingsBase(in ShapeCastSettings value)
 	{
 		return new CollideSettingsBase
 		{
-			mActiveEdgeMode = inValue.mActiveEdgeMode,
-			mCollectFacesMode = inValue.mCollectFacesMode,
-			mCollisionTolerance = inValue.mCollisionTolerance,
-			mPenetrationTolerance = inValue.mPenetrationTolerance,
-			mActiveEdgeMovementDirection = inValue.mActiveEdgeMovementDirection
+			mActiveEdgeMode = value.mActiveEdgeMode,
+			mCollectFacesMode = value.mCollectFacesMode,
+			mCollisionTolerance = value.mCollisionTolerance,
+			mPenetrationTolerance = value.mPenetrationTolerance,
+			mActiveEdgeMovementDirection = value.mActiveEdgeMovementDirection
 		};
 	}
 
@@ -343,7 +343,7 @@ public struct ShapeCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode inMode) => mBackFaceModeTriangles = mBackFaceModeConvex = inMode;
+	public void SetBackFaceMode(EBackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
 
 	/// <summary>
 	/// When &gt; 0 the query shape is inflated by an extra convex radius, this makes it bigger in every direction by this margin. (unit: meter)
@@ -446,7 +446,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// @param inBodyID2 BodyID that was hit
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public ShapeCastResult(float inFraction, Vec3Arg inContactPoint1, Vec3Arg inContactPoint2, Vec3Arg inContactNormalOrPenetrationDepth, bool inBackFaceHit, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2, BodyID inBodyID2)
+	public ShapeCastResult(float fraction, Vec3Arg contactPoint1, Vec3Arg contactPoint2, Vec3Arg contactNormalOrPenetrationDepth, bool backFaceHit, SubShapeID subShapeID1, SubShapeID subShapeID2, BodyID bodyID2)
 	{
 		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are unmanaged, so the
 		// struct is not cleared (1 KB per cast otherwise): the face storage is left uninitialised and only the face sizes are set. The IDs are
@@ -455,15 +455,15 @@ public struct ShapeCastResult : ICollisionCollectorResult
 		mShape1Face.InitUninitialized();
 		mShape2Face.InitUninitialized();
 		// Inlined from CollideShapeResult(inContactPoint1, inContactPoint2, inContactNormalOrPenetrationDepth, (inContactPoint2 - inContactPoint1).Length(), inSubShapeID1, inSubShapeID2, inBodyID2)
-		mContactPointOn1 = inContactPoint1;
-		mContactPointOn2 = inContactPoint2;
-		mPenetrationAxis = inContactNormalOrPenetrationDepth;
-		mPenetrationDepth = (inContactPoint2 - inContactPoint1).Length();
-		mSubShapeID1 = inSubShapeID1;
-		mSubShapeID2 = inSubShapeID2;
-		mBodyID2 = inBodyID2;
-		mFraction = inFraction;
-		mIsBackFaceHit = inBackFaceHit;
+		mContactPointOn1 = contactPoint1;
+		mContactPointOn2 = contactPoint2;
+		mPenetrationAxis = contactNormalOrPenetrationDepth;
+		mPenetrationDepth = (contactPoint2 - contactPoint1).Length();
+		mSubShapeID1 = subShapeID1;
+		mSubShapeID2 = subShapeID2;
+		mBodyID2 = bodyID2;
+		mFraction = fraction;
+		mIsBackFaceHit = backFaceHit;
 	}
 
 	/// <summary>
@@ -475,10 +475,10 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.
 	/// @param inWorldSpaceCastDirection Direction of the shape cast in world space
 	/// </summary>
-	public readonly ShapeCastResult Reversed(Vec3Arg inWorldSpaceCastDirection)
+	public readonly ShapeCastResult Reversed(Vec3Arg worldSpaceCastDirection)
 	{
 		// Calculate by how much to shift the contact points
-		Vec3 delta = mFraction * inWorldSpaceCastDirection;
+		Vec3 delta = mFraction * worldSpaceCastDirection;
 
 		ShapeCastResult result = new();
 		result.mContactPointOn2 = mContactPointOn1 - delta;
@@ -515,19 +515,19 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Implicit conversion to the flattened base CollideShapeResult, a copy of the repeated fields
 	/// </summary>
-	public static implicit operator CollideShapeResult(in ShapeCastResult inValue)
+	public static implicit operator CollideShapeResult(in ShapeCastResult value)
 	{
 		return new CollideShapeResult
 		{
-			mContactPointOn1 = inValue.mContactPointOn1,
-			mContactPointOn2 = inValue.mContactPointOn2,
-			mPenetrationAxis = inValue.mPenetrationAxis,
-			mPenetrationDepth = inValue.mPenetrationDepth,
-			mSubShapeID1 = inValue.mSubShapeID1,
-			mSubShapeID2 = inValue.mSubShapeID2,
-			mBodyID2 = inValue.mBodyID2,
-			mShape1Face = inValue.mShape1Face,
-			mShape2Face = inValue.mShape2Face
+			mContactPointOn1 = value.mContactPointOn1,
+			mContactPointOn2 = value.mContactPointOn2,
+			mPenetrationAxis = value.mPenetrationAxis,
+			mPenetrationDepth = value.mPenetrationDepth,
+			mSubShapeID1 = value.mSubShapeID1,
+			mSubShapeID2 = value.mSubShapeID2,
+			mBodyID2 = value.mBodyID2,
+			mShape1Face = value.mShape1Face,
+			mShape2Face = value.mShape2Face
 		};
 	}
 }

@@ -10,21 +10,21 @@ namespace Nolt;
 public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mHingeAxis);
-		inStream.Write(mSliderAxis);
-		inStream.Write(mRatio);
+		stream.Write(mSpace);
+		stream.Write(mHingeAxis);
+		stream.Write(mSliderAxis);
+		stream.Write(mRatio);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint.
 	/// Body1 should be the pinion (gear) and body 2 the rack (slider).
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new RackAndPinionConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new RackAndPinionConstraint(body1, body2, this);
 
 	/// <summary>
 	/// Defines the ratio between the rotation of the pinion and the translation of the rack.
@@ -33,7 +33,7 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	/// @param inRackLength Length of the rack
 	/// @param inNumTeethPinion Number of teeth the pinion has
 	/// </summary>
-	public void SetRatio(int inNumTeethRack, float inRackLength, int inNumTeethPinion) => mRatio = 2.0f * JPH_PI * inNumTeethRack / (inRackLength * inNumTeethPinion);
+	public void SetRatio(int numTeethRack, float rackLength, int numTeethPinion) => mRatio = 2.0f * JPH_PI * numTeethRack / (rackLength * numTeethPinion);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -60,14 +60,14 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	public float mRatio = 1.0f;
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mHingeAxis);
-		inStream.Read(ref mSliderAxis);
-		inStream.Read(ref mRatio);
+		stream.Read(ref mSpace);
+		stream.Read(ref mHingeAxis);
+		stream.Read(ref mSliderAxis);
+		stream.Read(ref mRatio);
 	}
 }
 
@@ -80,29 +80,29 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct gear constraint
 	/// </summary>
-	public RackAndPinionConstraint(Body inBody1, Body inBody2, RackAndPinionConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public RackAndPinionConstraint(Body body1, Body body2, RackAndPinionConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mLocalSpaceHingeAxis = inSettings.mHingeAxis;
-		mLocalSpaceSliderAxis = inSettings.mSliderAxis;
-		mRatio = inSettings.mRatio;
+		mLocalSpaceHingeAxis = settings.mHingeAxis;
+		mLocalSpaceSliderAxis = settings.mSliderAxis;
+		mRatio = settings.mRatio;
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpaceHingeAxis = inBody1.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis).Normalized();
-			mLocalSpaceSliderAxis = inBody2.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceSliderAxis).Normalized();
+			mLocalSpaceHingeAxis = body1.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis).Normalized();
+			mLocalSpaceSliderAxis = body2.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceSliderAxis).Normalized();
 		}
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.RackAndPinion;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
 		/* Nothing */
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Calculate constraint properties that are constant while bodies don't move
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
@@ -112,13 +112,13 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 
 	public override void ResetWarmStart() => mRackAndPinionConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) =>
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
-		mRackAndPinionConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+		mRackAndPinionConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float inDeltaTime) => mRackAndPinionConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis, mBody2, mWorldSpaceSliderAxis, mRatio);
+	public override bool SolveVelocityConstraint(float deltaTime) => mRackAndPinionConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis, mBody2, mWorldSpaceSliderAxis, mRatio);
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		if (mRackConstraint == null || mPinionConstraint == null)
 			return false;
@@ -152,34 +152,34 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
 		CalculateConstraintProperties(rotation1, rotation2);
-		return mRackAndPinionConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, inBaumgarte);
+		return mRackAndPinionConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, baumgarte);
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint axis
-		inRenderer.DrawArrow(transform1.GetTranslation(), transform1 * mLocalSpaceHingeAxis, Color.sGreen, 0.01f);
-		inRenderer.DrawArrow(transform2.GetTranslation(), transform2 * mLocalSpaceSliderAxis, Color.sBlue, 0.01f);
+		renderer.DrawArrow(transform1.GetTranslation(), transform1 * mLocalSpaceHingeAxis, Color.sGreen, 0.01f);
+		renderer.DrawArrow(transform2.GetTranslation(), transform2 * mLocalSpaceSliderAxis, Color.sBlue, 0.01f);
 	}
 
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mRackAndPinionConstraintPart.SaveState(inStream);
+		mRackAndPinionConstraintPart.SaveState(stream);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mRackAndPinionConstraintPart.RestoreState(inStream);
+		mRackAndPinionConstraintPart.RestoreState(stream);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -209,10 +209,10 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	/// <summary>
 	/// The constraints that constrain the rack and pinion (a slider and a hinge), optional and used to calculate the position error and fix numerical drift.
 	/// </summary>
-	public void SetConstraints(Constraint inPinion, Constraint inRack)
+	public void SetConstraints(Constraint pinion, Constraint rack)
 	{
-		mPinionConstraint = inPinion;
-		mRackConstraint = inRack;
+		mPinionConstraint = pinion;
+		mRackConstraint = rack;
 	}
 
 	/// <summary>
@@ -221,11 +221,11 @@ public sealed class RackAndPinionConstraint : TwoBodyConstraint
 	public float GetTotalLambda() => mRackAndPinionConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)
+	private void CalculateConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Calculate world space normals
-		mWorldSpaceHingeAxis = inRotation1 * mLocalSpaceHingeAxis;
-		mWorldSpaceSliderAxis = inRotation2 * mLocalSpaceSliderAxis;
+		mWorldSpaceHingeAxis = rotation1 * mLocalSpaceHingeAxis;
+		mWorldSpaceSliderAxis = rotation2 * mLocalSpaceSliderAxis;
 
 		mRackAndPinionConstraintPart.CalculateConstraintProperties(mBody1, mWorldSpaceHingeAxis, mBody2, mWorldSpaceSliderAxis, mRatio);
 	}

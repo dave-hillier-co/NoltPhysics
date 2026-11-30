@@ -13,10 +13,10 @@ public unsafe class LockFreeHashMapTests
 	[StructLayout(LayoutKind.Sequential)]
 	private struct TestKey
 	{
-		public TestKey(uint inA, uint inB) { mA = inA; mB = inB; }
+		public TestKey(uint a, uint b) { mA = a; mB = b; }
 
-		public static bool operator ==(in TestKey inLHS, in TestKey inRHS) => inLHS.mA == inRHS.mA && inLHS.mB == inRHS.mB;
-		public static bool operator !=(in TestKey inLHS, in TestKey inRHS) => !(inLHS == inRHS);
+		public static bool operator ==(in TestKey lhs, in TestKey rhs) => lhs.mA == rhs.mA && lhs.mB == rhs.mB;
+		public static bool operator !=(in TestKey lhs, in TestKey rhs) => !(lhs == rhs);
 		public override readonly bool Equals(object obj) => obj is TestKey other && this == other;
 		public override int GetHashCode() => throw new System.NotSupportedException();
 
@@ -32,13 +32,13 @@ public unsafe class LockFreeHashMapTests
 	{
 		public TestValue() { }
 
-		public static int sGetRequiredExtraSize(int inNumPoints) => System.Math.Max(0, inNumPoints - 1) * sizeof(float);
+		public static int sGetRequiredExtraSize(int numPoints) => System.Math.Max(0, numPoints - 1) * sizeof(float);
 
 		public int mNumPoints = 0;
 		public float mPoints0 = 0.0f;					// First element of the tail
 	}
 
-	private static float* GetPoints(LockFreeHashMap<TestKey, TestValue>.KeyValue* inKV) => (float*)Unsafe.AsPointer(ref inKV->GetValue().mPoints0);
+	private static float* GetPoints(LockFreeHashMap<TestKey, TestValue>.KeyValue* kv) => (float*)Unsafe.AsPointer(ref kv->GetValue().mPoints0);
 
 	[Fact]
 	public void CreateFindIterate()

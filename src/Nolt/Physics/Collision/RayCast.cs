@@ -36,22 +36,22 @@ public struct RayCast
 	/// <summary>
 	/// Transform this ray using inTransform
 	/// </summary>
-	public readonly RayCast Transformed(Mat44Arg inTransform)
+	public readonly RayCast Transformed(Mat44Arg transform)
 	{
-		Vec3 ray_origin = inTransform * mOrigin;
-		Vec3 ray_direction = inTransform * (mOrigin + mDirection) - ray_origin;
+		Vec3 ray_origin = transform * mOrigin;
+		Vec3 ray_direction = transform * (mOrigin + mDirection) - ray_origin;
 		return new RayCast(ray_origin, ray_direction);
 	}
 
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RayCast Translated(Vec3Arg inTranslation) => new RayCast(inTranslation + mOrigin, mDirection);
+	public readonly RayCast Translated(Vec3Arg translation) => new RayCast(translation + mOrigin, mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly Vec3 GetPointOnRay(float inFraction) => mOrigin + inFraction * mDirection;
+	public readonly Vec3 GetPointOnRay(float fraction) => mOrigin + fraction * mDirection;
 
 	/// <summary>
 	/// Origin of the ray
@@ -66,10 +66,10 @@ public struct RayCast
 	// Members of RayCast
 
 	// using RayCastT<Vec3, Mat44, RayCast>::RayCastT;
-	public RayCast(Vec3Arg inOrigin, Vec3Arg inDirection)
+	public RayCast(Vec3Arg origin, Vec3Arg direction)
 	{
-		mOrigin = inOrigin;
-		mDirection = inDirection;
+		mOrigin = origin;
+		mDirection = direction;
 	}
 }
 
@@ -80,22 +80,22 @@ public struct RRayCast
 	/// <summary>
 	/// Transform this ray using inTransform
 	/// </summary>
-	public readonly RRayCast Transformed(RMat44Arg inTransform)
+	public readonly RRayCast Transformed(RMat44Arg transform)
 	{
-		RVec3 ray_origin = inTransform * mOrigin;
-		Vec3 ray_direction = (Vec3)(inTransform * (mOrigin + mDirection) - ray_origin);
+		RVec3 ray_origin = transform * mOrigin;
+		Vec3 ray_direction = (Vec3)(transform * (mOrigin + mDirection) - ray_origin);
 		return new RRayCast(ray_origin, ray_direction);
 	}
 
 	/// <summary>
 	/// Translate ray using inTranslation
 	/// </summary>
-	public readonly RRayCast Translated(RVec3Arg inTranslation) => new RRayCast(inTranslation + mOrigin, mDirection);
+	public readonly RRayCast Translated(RVec3Arg translation) => new RRayCast(translation + mOrigin, mDirection);
 
 	/// <summary>
 	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
-	public readonly RVec3 GetPointOnRay(float inFraction) => mOrigin + inFraction * mDirection;
+	public readonly RVec3 GetPointOnRay(float fraction) => mOrigin + fraction * mDirection;
 
 	/// <summary>
 	/// Origin of the ray
@@ -110,23 +110,23 @@ public struct RRayCast
 	// Members of RRayCast
 
 	// using RayCastT<RVec3, RMat44, RRayCast>::RayCastT;
-	public RRayCast(RVec3Arg inOrigin, Vec3Arg inDirection)
+	public RRayCast(RVec3Arg origin, Vec3Arg direction)
 	{
-		mOrigin = inOrigin;
-		mDirection = inDirection;
+		mOrigin = origin;
+		mDirection = direction;
 	}
 
 	/// <summary>
 	/// Convert from RayCast, converts single to double precision
 	/// </summary>
-	public RRayCast(in RayCast inRay) : this((RVec3)inRay.mOrigin, inRay.mDirection)
+	public RRayCast(in RayCast ray) : this((RVec3)ray.mOrigin, ray.mDirection)
 	{
 	}
 
 	/// <summary>
 	/// Convert to RayCast, which implies casting from double precision to single precision
 	/// </summary>
-	public static explicit operator RayCast(in RRayCast inLHS) => new RayCast((Vec3)inLHS.mOrigin, inLHS.mDirection);
+	public static explicit operator RayCast(in RRayCast lhs) => new RayCast((Vec3)lhs.mOrigin, lhs.mDirection);
 }
 
 /// <summary>
@@ -141,7 +141,7 @@ public struct RayCastSettings
 	/// <summary>
 	/// Set the backfacing mode for all shapes
 	/// </summary>
-	public void SetBackFaceMode(EBackFaceMode inMode) => mBackFaceModeTriangles = mBackFaceModeConvex = inMode;
+	public void SetBackFaceMode(EBackFaceMode mode) => mBackFaceModeTriangles = mBackFaceModeConvex = mode;
 
 	/// <summary>
 	/// How backfacing triangles should be treated (should we report back facing hits for triangle based shapes, e.g. MeshShape/HeightFieldShape?)

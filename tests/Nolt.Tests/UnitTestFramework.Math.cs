@@ -12,58 +12,58 @@ namespace Nolt.Tests;
 
 public static partial class UnitTestFramework
 {
-	public static void CHECK_APPROX_EQUAL(in Vec3 inLHS, in Vec3 inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in Vec3 lhs, in Vec3 rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		float diff = (inLHS - inRHS).Length();
-		if (!(diff <= inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} diff={diff:R} inTolerance={inTolerance:R}");
+		float diff = (lhs - rhs).Length();
+		if (!(diff <= tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} diff={diff:R} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in Vec4 inLHS, in Vec4 inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in Vec4 lhs, in Vec4 rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		float diff = (inLHS - inRHS).Length();
-		if (!(diff <= inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} diff={diff:R} inTolerance={inTolerance:R}");
+		float diff = (lhs - rhs).Length();
+		if (!(diff <= tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} diff={diff:R} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in Mat44 inLHS, in Mat44 inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in Mat44 lhs, in Mat44 rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		if (!inLHS.IsClose(inRHS, inTolerance * inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} inTolerance={inTolerance:R}");
+		if (!lhs.IsClose(rhs, tolerance * tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in DMat44 inLHS, in DMat44 inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in DMat44 lhs, in DMat44 rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		if (!inLHS.IsClose(inRHS, inTolerance * inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} inTolerance={inTolerance:R}");
+		if (!lhs.IsClose(rhs, tolerance * tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in Quat inLHS, in Quat inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in Quat lhs, in Quat rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		bool close = inLHS.IsClose(inRHS, inTolerance * inTolerance) || inLHS.IsClose(-inRHS, inTolerance * inTolerance);
+		bool close = lhs.IsClose(rhs, tolerance * tolerance) || lhs.IsClose(-rhs, tolerance * tolerance);
 		if (!close)
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} inTolerance={inTolerance:R}");
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in DVec3 inLHS, in DVec3 inRHS, double inTolerance = 1.0e-6,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in DVec3 lhs, in DVec3 rhs, double tolerance = 1.0e-6,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		if (!inLHS.IsClose(inRHS, inTolerance * inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} inTolerance={inTolerance:R}");
+		if (!lhs.IsClose(rhs, tolerance * tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} inTolerance={tolerance:R}");
 	}
 
-	public static void CHECK_APPROX_EQUAL(in Float2 inLHS, in Float2 inRHS, float inTolerance = 1.0e-6f,
-		[CallerFilePath] string inFile = "", [CallerLineNumber] int inLine = 0)
+	public static void CHECK_APPROX_EQUAL(in Float2 lhs, in Float2 rhs, float tolerance = 1.0e-6f,
+		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		Float2 vdiff = new(inLHS.x - inRHS.x, inLHS.y - inRHS.y);
+		Float2 vdiff = new(lhs.x - rhs.x, lhs.y - rhs.y);
 		float diff = MathF.Sqrt(Square(vdiff.x) + Square(vdiff.y));
-		if (!(diff <= inTolerance))
-			XAssert.Fail($"{inFile}:{inLine}: CHECK_APPROX_EQUAL failed: inLHS={inLHS} inRHS={inRHS} diff={diff:R} inTolerance={inTolerance:R}");
+		if (!(diff <= tolerance))
+			XAssert.Fail($"{file}:{line}: CHECK_APPROX_EQUAL failed: inLHS={lhs} inRHS={rhs} diff={diff:R} inTolerance={tolerance:R}");
 	}
 }
 

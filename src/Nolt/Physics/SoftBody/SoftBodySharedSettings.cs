@@ -18,22 +18,22 @@ public class SoftBodySharedSettings
 	{
 	}
 
-	public SoftBodySharedSettings(SoftBodySharedSettings inRHS)
+	public SoftBodySharedSettings(SoftBodySharedSettings rhs)
 	{
-		mVertices = new List<Vertex>(inRHS.mVertices);
-		mFaces = new List<Face>(inRHS.mFaces);
-		mEdgeConstraints = new List<Edge>(inRHS.mEdgeConstraints);
-		mDihedralBendConstraints = new List<DihedralBend>(inRHS.mDihedralBendConstraints);
-		mVolumeConstraints = new List<Volume>(inRHS.mVolumeConstraints);
-		mSkinnedConstraints = new List<Skinned>(inRHS.mSkinnedConstraints);
-		mInvBindMatrices = new List<InvBind>(inRHS.mInvBindMatrices);
-		mLRAConstraints = new List<LRA>(inRHS.mLRAConstraints);
-		mRodStretchShearConstraints = new List<RodStretchShear>(inRHS.mRodStretchShearConstraints);
-		mRodBendTwistConstraints = new List<RodBendTwist>(inRHS.mRodBendTwistConstraints);
-		mMaterials = new PhysicsMaterialList(inRHS.mMaterials);
-		mClosestKinematic = new List<ClosestKinematic>(inRHS.mClosestKinematic);
-		mUpdateGroups = new List<UpdateGroup>(inRHS.mUpdateGroups);
-		mSkinnedConstraintNormals = new List<uint32>(inRHS.mSkinnedConstraintNormals);
+		mVertices = new List<Vertex>(rhs.mVertices);
+		mFaces = new List<Face>(rhs.mFaces);
+		mEdgeConstraints = new List<Edge>(rhs.mEdgeConstraints);
+		mDihedralBendConstraints = new List<DihedralBend>(rhs.mDihedralBendConstraints);
+		mVolumeConstraints = new List<Volume>(rhs.mVolumeConstraints);
+		mSkinnedConstraints = new List<Skinned>(rhs.mSkinnedConstraints);
+		mInvBindMatrices = new List<InvBind>(rhs.mInvBindMatrices);
+		mLRAConstraints = new List<LRA>(rhs.mLRAConstraints);
+		mRodStretchShearConstraints = new List<RodStretchShear>(rhs.mRodStretchShearConstraints);
+		mRodBendTwistConstraints = new List<RodBendTwist>(rhs.mRodBendTwistConstraints);
+		mMaterials = new PhysicsMaterialList(rhs.mMaterials);
+		mClosestKinematic = new List<ClosestKinematic>(rhs.mClosestKinematic);
+		mUpdateGroups = new List<UpdateGroup>(rhs.mUpdateGroups);
+		mSkinnedConstraintNormals = new List<uint32>(rhs.mSkinnedConstraintNormals);
 	}
 
 	/// <summary>
@@ -88,13 +88,13 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public VertexAttributes(float inCompliance, float inShearCompliance, float inBendCompliance, ELRAType inLRAType = ELRAType.None, float inLRAMaxDistanceMultiplier = 1.0f)
+		public VertexAttributes(float compliance, float shearCompliance, float bendCompliance, ELRAType lraType = ELRAType.None, float lraMaxDistanceMultiplier = 1.0f)
 		{
-			mCompliance = inCompliance;
-			mShearCompliance = inShearCompliance;
-			mBendCompliance = inBendCompliance;
-			mLRAType = inLRAType;
-			mLRAMaxDistanceMultiplier = inLRAMaxDistanceMultiplier;
+			mCompliance = compliance;
+			mShearCompliance = shearCompliance;
+			mBendCompliance = bendCompliance;
+			mLRAType = lraType;
+			mLRAMaxDistanceMultiplier = lraMaxDistanceMultiplier;
 		}
 
 		/// <summary>
@@ -128,9 +128,9 @@ public class SoftBodySharedSettings
 	/// @param inBendType The type of bend constraint to create
 	/// @param inAngleTolerance Shear edges are created when two connected triangles form a quad (are roughly in the same plane and form a square with roughly 90 degree angles). This defines the tolerance (in radians).
 	/// </summary>
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes) => CreateConstraints(inVertexAttributes, EBendType.Distance, DegreesToRadians(8.0f));
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes) => CreateConstraints(vertexAttributes, EBendType.Distance, DegreesToRadians(8.0f));
 
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes, EBendType inBendType) => CreateConstraints(inVertexAttributes, inBendType, DegreesToRadians(8.0f));
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, EBendType bendType) => CreateConstraints(vertexAttributes, bendType, DegreesToRadians(8.0f));
 
 	private struct CreateConstraints_EdgeHelper
 	{
@@ -144,7 +144,7 @@ public class SoftBodySharedSettings
 		public uint32 mEdgeIdx;
 	}
 
-	public void CreateConstraints(ReadOnlySpan<VertexAttributes> inVertexAttributes, EBendType inBendType, float inAngleTolerance)
+	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, EBendType bendType, float angleTolerance)
 	{
 		// Create list of all edges
 		List<CreateConstraints_EdgeHelper> edges = new();
@@ -166,18 +166,18 @@ public class SoftBodySharedSettings
 		}
 
 		// Sort the edges
-		QuickSort(CollectionsMarshal.AsSpan(edges), 0, edges.Count, (CreateConstraints_EdgeHelper inLHS, CreateConstraints_EdgeHelper inRHS) => inLHS.mVertex[0] < inRHS.mVertex[0] || (inLHS.mVertex[0] == inRHS.mVertex[0] && inLHS.mVertex[1] < inRHS.mVertex[1]));
+		QuickSort(CollectionsMarshal.AsSpan(edges), 0, edges.Count, (CreateConstraints_EdgeHelper lhs, CreateConstraints_EdgeHelper rhs) => lhs.mVertex[0] < rhs.mVertex[0] || (lhs.mVertex[0] == rhs.mVertex[0] && lhs.mVertex[1] < rhs.mVertex[1]));
 
 		// Only add edges if one of the vertices is movable
-		Action<uint32, uint32, float, float> add_edge = (uint32 inVtx1, uint32 inVtx2, float inCompliance1, float inCompliance2) => {
-			if ((mVertices[(int)inVtx1].mInvMass > 0.0f || mVertices[(int)inVtx2].mInvMass > 0.0f)
-				&& inCompliance1 < FLT_MAX && inCompliance2 < FLT_MAX)
+		Action<uint32, uint32, float, float> add_edge = (uint32 vtx1, uint32 vtx2, float compliance1, float compliance2) => {
+			if ((mVertices[(int)vtx1].mInvMass > 0.0f || mVertices[(int)vtx2].mInvMass > 0.0f)
+				&& compliance1 < FLT_MAX && compliance2 < FLT_MAX)
 			{
 				Edge temp_edge = new();
-				temp_edge.mVertex[0] = inVtx1;
-				temp_edge.mVertex[1] = inVtx2;
-				temp_edge.mCompliance = 0.5f * (inCompliance1 + inCompliance2);
-				temp_edge.mRestLength = (new Vec3(mVertices[(int)inVtx2].mPosition) - new Vec3(mVertices[(int)inVtx1].mPosition)).Length();
+				temp_edge.mVertex[0] = vtx1;
+				temp_edge.mVertex[1] = vtx2;
+				temp_edge.mCompliance = 0.5f * (compliance1 + compliance2);
+				temp_edge.mRestLength = (new Vec3(mVertices[(int)vtx2].mPosition) - new Vec3(mVertices[(int)vtx1].mPosition)).Length();
 				JPH.Assert(temp_edge.mRestLength > 0.0f);
 				mEdgeConstraints.Add(temp_edge);
 			}
@@ -185,11 +185,11 @@ public class SoftBodySharedSettings
 
 		// Helper function to get the attributes of a vertex
 		// (a static local function taking the span as a parameter, because a local function may not capture a span)
-		static VertexAttributes attr(ReadOnlySpan<VertexAttributes> inAttributes, uint32 inVertex) => inAttributes[(int)min(inVertex, (uint)inAttributes.Length - 1)];
+		static VertexAttributes attr(ReadOnlySpan<VertexAttributes> attributes, uint32 vertex) => attributes[(int)min(vertex, (uint)attributes.Length - 1)];
 
 		// Create the constraints
-		float sq_sin_tolerance = Square(Sin(inAngleTolerance));
-		float sq_cos_tolerance = Square(Cos(inAngleTolerance));
+		float sq_sin_tolerance = Square(Sin(angleTolerance));
+		float sq_cos_tolerance = Square(Cos(angleTolerance));
 		mEdgeConstraints.Clear();
 		mEdgeConstraints.EnsureCapacity(edges.Count);
 		for (size_t i = 0; i < (size_t)edges.Count; ++i)
@@ -197,8 +197,8 @@ public class SoftBodySharedSettings
 			CreateConstraints_EdgeHelper e0 = edges[(int)i];
 
 			// Get attributes for the vertices of the edge
-			VertexAttributes a0 = attr(inVertexAttributes, e0.mVertex[0]);
-			VertexAttributes a1 = attr(inVertexAttributes, e0.mVertex[1]);
+			VertexAttributes a0 = attr(vertexAttributes, e0.mVertex[0]);
+			VertexAttributes a1 = attr(vertexAttributes, e0.mVertex[1]);
 
 			// Flag that indicates if this edge is a shear edge (if 2 triangles form a quad-like shape and this edge is on the diagonal)
 			bool is_shear = false;
@@ -214,8 +214,8 @@ public class SoftBodySharedSettings
 					Face f1 = mFaces[(int)(e1.mEdgeIdx / 3)];
 					uint32 vopposite0 = f0.mVertex[(int)((e0.mEdgeIdx + 2) % 3)];
 					uint32 vopposite1 = f1.mVertex[(int)((e1.mEdgeIdx + 2) % 3)];
-					VertexAttributes a_opposite0 = attr(inVertexAttributes, vopposite0);
-					VertexAttributes a_opposite1 = attr(inVertexAttributes, vopposite1);
+					VertexAttributes a_opposite0 = attr(vertexAttributes, vopposite0);
+					VertexAttributes a_opposite1 = attr(vertexAttributes, vopposite1);
 
 					// If the opposite vertices happen to be the same vertex then we have 2 triangles back to back and we skip creating shear / bend constraints
 					if (vopposite0 == vopposite1)
@@ -240,7 +240,7 @@ public class SoftBodySharedSettings
 					}
 
 					// Bend constraint
-					switch (inBendType)
+					switch (bendType)
 					{
 					case EBendType.None:
 						// Do nothing
@@ -283,8 +283,8 @@ public class SoftBodySharedSettings
 
 		// Check if any vertices have LRA constraints
 		bool has_lra_constraints = false;
-		for (int va_idx = 0; va_idx < inVertexAttributes.Length; ++va_idx)
-			if (inVertexAttributes[va_idx].mLRAType != ELRAType.None)
+		for (int va_idx = 0; va_idx < vertexAttributes.Length; ++va_idx)
+			if (vertexAttributes[va_idx].mLRAType != ELRAType.None)
 			{
 				has_lra_constraints = true;
 				break;
@@ -303,7 +303,7 @@ public class SoftBodySharedSettings
 					if (closest != 0xffffffff)
 					{
 						// Check which LRA constraint to create
-						VertexAttributes va = attr(inVertexAttributes, v);
+						VertexAttributes va = attr(vertexAttributes, v);
 						switch (va.mLRAType)
 						{
 						case ELRAType.None:
@@ -447,12 +447,12 @@ public class SoftBodySharedSettings
 	/// Calculate the max lengths for the long range attachment constraints based on Euclidean distance (if you use CreateConstraints, this is already done)
 	/// @param inMaxDistanceMultiplier Multiplier for the max distance of the LRA constraint, e.g. 1.01 means the max distance is 1% longer than the calculated distance in the rest pose.
 	/// </summary>
-	public void CalculateLRALengths(float inMaxDistanceMultiplier = 1.0f)
+	public void CalculateLRALengths(float maxDistanceMultiplier = 1.0f)
 	{
 		foreach (ref LRA l in CollectionsMarshal.AsSpan(mLRAConstraints))
 		{
 			JPH.Assert(l.mVertex[0] != l.mVertex[1], "LRA constraints need to connect 2 different vertices");
-			l.mMaxDistance = inMaxDistanceMultiplier * (new Vec3(mVertices[(int)l.mVertex[1]].mPosition) - new Vec3(mVertices[(int)l.mVertex[0]].mPosition)).Length();
+			l.mMaxDistance = maxDistanceMultiplier * (new Vec3(mVertices[(int)l.mVertex[1]].mPosition) - new Vec3(mVertices[(int)l.mVertex[0]].mPosition)).Length();
 			JPH.Assert(l.mMaxDistance > 0.0f);
 		}
 	}
@@ -603,15 +603,15 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public OptimizationResults(OptimizationResults inRHS)
+		public OptimizationResults(OptimizationResults rhs)
 		{
-			mEdgeRemap = new List<uint>(inRHS.mEdgeRemap);
-			mLRARemap = new List<uint>(inRHS.mLRARemap);
-			mRodStretchShearConstraintRemap = new List<uint>(inRHS.mRodStretchShearConstraintRemap);
-			mRodBendTwistConstraintRemap = new List<uint>(inRHS.mRodBendTwistConstraintRemap);
-			mDihedralBendRemap = new List<uint>(inRHS.mDihedralBendRemap);
-			mVolumeRemap = new List<uint>(inRHS.mVolumeRemap);
-			mSkinnedRemap = new List<uint>(inRHS.mSkinnedRemap);
+			mEdgeRemap = new List<uint>(rhs.mEdgeRemap);
+			mLRARemap = new List<uint>(rhs.mLRARemap);
+			mRodStretchShearConstraintRemap = new List<uint>(rhs.mRodStretchShearConstraintRemap);
+			mRodBendTwistConstraintRemap = new List<uint>(rhs.mRodBendTwistConstraintRemap);
+			mDihedralBendRemap = new List<uint>(rhs.mDihedralBendRemap);
+			mVolumeRemap = new List<uint>(rhs.mVolumeRemap);
+			mSkinnedRemap = new List<uint>(rhs.mSkinnedRemap);
 		}
 
 		/// <summary>
@@ -656,15 +656,15 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public Optimize_Group(Optimize_Group inRHS)
+		public Optimize_Group(Optimize_Group rhs)
 		{
-			mEdgeConstraints = new List<uint>(inRHS.mEdgeConstraints);
-			mLRAConstraints = new List<uint>(inRHS.mLRAConstraints);
-			mRodStretchShearConstraints = new List<uint>(inRHS.mRodStretchShearConstraints);
-			mRodBendTwistConstraints = new List<uint>(inRHS.mRodBendTwistConstraints);
-			mDihedralBendConstraints = new List<uint>(inRHS.mDihedralBendConstraints);
-			mVolumeConstraints = new List<uint>(inRHS.mVolumeConstraints);
-			mSkinnedConstraints = new List<uint>(inRHS.mSkinnedConstraints);
+			mEdgeConstraints = new List<uint>(rhs.mEdgeConstraints);
+			mLRAConstraints = new List<uint>(rhs.mLRAConstraints);
+			mRodStretchShearConstraints = new List<uint>(rhs.mRodStretchShearConstraints);
+			mRodBendTwistConstraints = new List<uint>(rhs.mRodBendTwistConstraints);
+			mDihedralBendConstraints = new List<uint>(rhs.mDihedralBendConstraints);
+			mVolumeConstraints = new List<uint>(rhs.mVolumeConstraints);
+			mSkinnedConstraints = new List<uint>(rhs.mSkinnedConstraints);
 		}
 
 		public uint GetSize() => (uint)mEdgeConstraints.Count + (uint)mLRAConstraints.Count + (uint)mRodStretchShearConstraints.Count + (uint)mRodBendTwistConstraints.Count + (uint)mDihedralBendConstraints.Count + (uint)mVolumeConstraints.Count + (uint)mSkinnedConstraints.Count;
@@ -681,7 +681,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Optimize the soft body settings for simulation. This will reorder constraints so they can be executed in parallel.
 	/// </summary>
-	public void Optimize(OptimizationResults outResults)
+	public void Optimize(OptimizationResults results)
 	{
 		// Clear any previous results
 		mUpdateGroups.Clear();
@@ -949,7 +949,7 @@ public class SoftBodySharedSettings
 		}
 
 		// Sort the parallel groups from big to small (this means the big groups will be scheduled first and have more time to complete)
-		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group inLHS, Optimize_Group inRHS) => inLHS.GetSize() > inRHS.GetSize());
+		QuickSort(CollectionsMarshal.AsSpan(groups), 0, groups.Count - 1, (Optimize_Group lhs, Optimize_Group rhs) => lhs.GetSize() > rhs.GetSize());
 
 		// Make sure we know the closest kinematic vertex so we can sort
 		CalculateClosestKinematic();
@@ -958,10 +958,10 @@ public class SoftBodySharedSettings
 		foreach (Optimize_Group group in groups)
 		{
 			// Sort the edge constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mEdgeConstraints), 0, group.mEdgeConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mEdgeConstraints), 0, group.mEdgeConstraints.Count, (uint lhs, uint rhs) =>
 				{
-					Edge e1 = mEdgeConstraints[(int)inLHS];
-					Edge e2 = mEdgeConstraints[(int)inRHS];
+					Edge e1 = mEdgeConstraints[(int)lhs];
+					Edge e2 = mEdgeConstraints[(int)rhs];
 
 					// First sort so that the edge with the smallest distance to a kinematic vertex comes first
 					float d1 = min(mClosestKinematic[(int)e1.mVertex[0]].mDistance, mClosestKinematic[(int)e1.mVertex[1]].mDistance);
@@ -976,14 +976,14 @@ public class SoftBodySharedSettings
 					if (m1 != m2)
 						return m1 < m2;
 
-					return inLHS < inRHS;
+					return lhs < rhs;
 				});
 
 			// Sort the LRA constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mLRAConstraints), 0, group.mLRAConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mLRAConstraints), 0, group.mLRAConstraints.Count, (uint lhs, uint rhs) =>
 				{
-					LRA l1 = mLRAConstraints[(int)inLHS];
-					LRA l2 = mLRAConstraints[(int)inRHS];
+					LRA l1 = mLRAConstraints[(int)lhs];
+					LRA l2 = mLRAConstraints[(int)rhs];
 
 					// First sort so that the longest constraint comes first (meaning the shortest constraint has the most influence on the end result)
 					// Most of the time there will be a single LRA constraint per vertex and since the LRA constraint only modifies a single vertex,
@@ -997,14 +997,14 @@ public class SoftBodySharedSettings
 					if (m1 != m2)
 						return m1 < m2;
 
-					return inLHS < inRHS;
+					return lhs < rhs;
 				});
 
 			// Sort the rod stretch shear constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mRodStretchShearConstraints), 0, group.mRodStretchShearConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mRodStretchShearConstraints), 0, group.mRodStretchShearConstraints.Count, (uint lhs, uint rhs) =>
 				{
-					RodStretchShear r1 = mRodStretchShearConstraints[(int)inLHS];
-					RodStretchShear r2 = mRodStretchShearConstraints[(int)inRHS];
+					RodStretchShear r1 = mRodStretchShearConstraints[(int)lhs];
+					RodStretchShear r2 = mRodStretchShearConstraints[(int)rhs];
 
 					// First sort so that the rod with the smallest distance to a kinematic vertex comes first
 					float d1 = min(mClosestKinematic[(int)r1.mVertex[0]].mDistance, mClosestKinematic[(int)r1.mVertex[1]].mDistance);
@@ -1024,17 +1024,17 @@ public class SoftBodySharedSettings
 					if (m1 != m2)
 						return m1 < m2;
 
-					return inLHS < inRHS;
+					return lhs < rhs;
 				});
 
 			// Sort the rod bend twist constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mRodBendTwistConstraints), 0, group.mRodBendTwistConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mRodBendTwistConstraints), 0, group.mRodBendTwistConstraints.Count, (uint lhs, uint rhs) =>
 				{
-					RodBendTwist b1 = mRodBendTwistConstraints[(int)inLHS];
+					RodBendTwist b1 = mRodBendTwistConstraints[(int)lhs];
 					RodStretchShear b1_r1 = mRodStretchShearConstraints[(int)b1.mRod[0]];
 					RodStretchShear b1_r2 = mRodStretchShearConstraints[(int)b1.mRod[1]];
 
-					RodBendTwist b2 = mRodBendTwistConstraints[(int)inRHS];
+					RodBendTwist b2 = mRodBendTwistConstraints[(int)rhs];
 					RodStretchShear b2_r1 = mRodStretchShearConstraints[(int)b2.mRod[0]];
 					RodStretchShear b2_r2 = mRodStretchShearConstraints[(int)b2.mRod[1]];
 
@@ -1067,7 +1067,7 @@ public class SoftBodySharedSettings
 					if (m1 != m2)
 						return m1 < m2;
 
-					return inLHS < inRHS;
+					return lhs < rhs;
 				});
 
 			// Bilateral interleaving, see figure 4 of "Position and Orientation Based Cosserat Rods" - Kugelstadt and Schoemer - SIGGRAPH 2016
@@ -1076,10 +1076,10 @@ public class SoftBodySharedSettings
 				(group.mRodBendTwistConstraints[(int)i], group.mRodBendTwistConstraints[(int)(s - i)]) = (group.mRodBendTwistConstraints[(int)(s - i)], group.mRodBendTwistConstraints[(int)i]);
 
 			// Sort the dihedral bend constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mDihedralBendConstraints), 0, group.mDihedralBendConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mDihedralBendConstraints), 0, group.mDihedralBendConstraints.Count, (uint lhs, uint rhs) =>
 			{
-				DihedralBend b1 = mDihedralBendConstraints[(int)inLHS];
-				DihedralBend b2 = mDihedralBendConstraints[(int)inRHS];
+				DihedralBend b1 = mDihedralBendConstraints[(int)lhs];
+				DihedralBend b2 = mDihedralBendConstraints[(int)rhs];
 
 				// First sort so that the constraint with the smallest distance to a kinematic vertex comes first
 				float d1 = min(
@@ -1097,14 +1097,14 @@ public class SoftBodySharedSettings
 				if (m1 != m2)
 					return m1 < m2;
 
-				return inLHS < inRHS;
+				return lhs < rhs;
 			});
 
 			// Sort the volume constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mVolumeConstraints), 0, group.mVolumeConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mVolumeConstraints), 0, group.mVolumeConstraints.Count, (uint lhs, uint rhs) =>
 			{
-				Volume v1 = mVolumeConstraints[(int)inLHS];
-				Volume v2 = mVolumeConstraints[(int)inRHS];
+				Volume v1 = mVolumeConstraints[(int)lhs];
+				Volume v2 = mVolumeConstraints[(int)rhs];
 
 				// First sort so that the constraint with the smallest distance to a kinematic vertex comes first
 				float d1 = min(
@@ -1122,20 +1122,20 @@ public class SoftBodySharedSettings
 				if (m1 != m2)
 					return m1 < m2;
 
-				return inLHS < inRHS;
+				return lhs < rhs;
 			});
 
 			// Sort the skinned constraints
-			QuickSort(CollectionsMarshal.AsSpan(group.mSkinnedConstraints), 0, group.mSkinnedConstraints.Count, (uint inLHS, uint inRHS) =>
+			QuickSort(CollectionsMarshal.AsSpan(group.mSkinnedConstraints), 0, group.mSkinnedConstraints.Count, (uint lhs, uint rhs) =>
 				{
-					Skinned s1 = mSkinnedConstraints[(int)inLHS];
-					Skinned s2 = mSkinnedConstraints[(int)inRHS];
+					Skinned s1 = mSkinnedConstraints[(int)lhs];
+					Skinned s2 = mSkinnedConstraints[(int)rhs];
 
 					// Order the skinned constraints so that the ones with the smallest index go first (hoping to get better cache locality when we process the edges).
 					if (s1.mVertex != s2.mVertex)
 						return s1.mVertex < s2.mVertex;
 
-					return inLHS < inRHS;
+					return lhs < rhs;
 				});
 		}
 
@@ -1143,37 +1143,37 @@ public class SoftBodySharedSettings
 		List<Edge> temp_edges = new();
 		(temp_edges, mEdgeConstraints) = (mEdgeConstraints, temp_edges);
 		mEdgeConstraints.EnsureCapacity(temp_edges.Count);
-		outResults.mEdgeRemap.Resize(temp_edges.Count, ~(uint)0);
+		results.mEdgeRemap.Resize(temp_edges.Count, ~(uint)0);
 
 		List<LRA> temp_lra = new();
 		(temp_lra, mLRAConstraints) = (mLRAConstraints, temp_lra);
 		mLRAConstraints.EnsureCapacity(temp_lra.Count);
-		outResults.mLRARemap.Resize(temp_lra.Count, ~(uint)0);
+		results.mLRARemap.Resize(temp_lra.Count, ~(uint)0);
 
 		List<RodStretchShear> temp_rod_stretch_shear = new();
 		(temp_rod_stretch_shear, mRodStretchShearConstraints) = (mRodStretchShearConstraints, temp_rod_stretch_shear);
 		mRodStretchShearConstraints.EnsureCapacity(temp_rod_stretch_shear.Count);
-		outResults.mRodStretchShearConstraintRemap.Resize(temp_rod_stretch_shear.Count, ~(uint)0);
+		results.mRodStretchShearConstraintRemap.Resize(temp_rod_stretch_shear.Count, ~(uint)0);
 
 		List<RodBendTwist> temp_rod_bend_twist = new();
 		(temp_rod_bend_twist, mRodBendTwistConstraints) = (mRodBendTwistConstraints, temp_rod_bend_twist);
 		mRodBendTwistConstraints.EnsureCapacity(temp_rod_bend_twist.Count);
-		outResults.mRodBendTwistConstraintRemap.Resize(temp_rod_bend_twist.Count, ~(uint)0);
+		results.mRodBendTwistConstraintRemap.Resize(temp_rod_bend_twist.Count, ~(uint)0);
 
 		List<DihedralBend> temp_dihedral_bend = new();
 		(temp_dihedral_bend, mDihedralBendConstraints) = (mDihedralBendConstraints, temp_dihedral_bend);
 		mDihedralBendConstraints.EnsureCapacity(temp_dihedral_bend.Count);
-		outResults.mDihedralBendRemap.Resize(temp_dihedral_bend.Count, ~(uint)0);
+		results.mDihedralBendRemap.Resize(temp_dihedral_bend.Count, ~(uint)0);
 
 		List<Volume> temp_volume = new();
 		(temp_volume, mVolumeConstraints) = (mVolumeConstraints, temp_volume);
 		mVolumeConstraints.EnsureCapacity(temp_volume.Count);
-		outResults.mVolumeRemap.Resize(temp_volume.Count, ~(uint)0);
+		results.mVolumeRemap.Resize(temp_volume.Count, ~(uint)0);
 
 		List<Skinned> temp_skinned = new();
 		(temp_skinned, mSkinnedConstraints) = (mSkinnedConstraints, temp_skinned);
 		mSkinnedConstraints.EnsureCapacity(temp_skinned.Count);
-		outResults.mSkinnedRemap.Resize(temp_skinned.Count, ~(uint)0);
+		results.mSkinnedRemap.Resize(temp_skinned.Count, ~(uint)0);
 
 		// Finalize update groups
 		foreach (Optimize_Group group in groups)
@@ -1181,49 +1181,49 @@ public class SoftBodySharedSettings
 			// Reorder edge constraints for this group
 			foreach (uint idx in group.mEdgeConstraints)
 			{
-				outResults.mEdgeRemap[(int)idx] = (uint)mEdgeConstraints.Count;
+				results.mEdgeRemap[(int)idx] = (uint)mEdgeConstraints.Count;
 				mEdgeConstraints.Add(temp_edges[(int)idx]);
 			}
 
 			// Reorder LRA constraints for this group
 			foreach (uint idx in group.mLRAConstraints)
 			{
-				outResults.mLRARemap[(int)idx] = (uint)mLRAConstraints.Count;
+				results.mLRARemap[(int)idx] = (uint)mLRAConstraints.Count;
 				mLRAConstraints.Add(temp_lra[(int)idx]);
 			}
 
 			// Reorder rod stretch shear constraints for this group
 			foreach (uint idx in group.mRodStretchShearConstraints)
 			{
-				outResults.mRodStretchShearConstraintRemap[(int)idx] = (uint)mRodStretchShearConstraints.Count;
+				results.mRodStretchShearConstraintRemap[(int)idx] = (uint)mRodStretchShearConstraints.Count;
 				mRodStretchShearConstraints.Add(temp_rod_stretch_shear[(int)idx]);
 			}
 
 			// Reorder rod bend twist constraints for this group
 			foreach (uint idx in group.mRodBendTwistConstraints)
 			{
-				outResults.mRodBendTwistConstraintRemap[(int)idx] = (uint)mRodBendTwistConstraints.Count;
+				results.mRodBendTwistConstraintRemap[(int)idx] = (uint)mRodBendTwistConstraints.Count;
 				mRodBendTwistConstraints.Add(temp_rod_bend_twist[(int)idx]);
 			}
 
 			// Reorder dihedral bend constraints for this group
 			foreach (uint idx in group.mDihedralBendConstraints)
 			{
-				outResults.mDihedralBendRemap[(int)idx] = (uint)mDihedralBendConstraints.Count;
+				results.mDihedralBendRemap[(int)idx] = (uint)mDihedralBendConstraints.Count;
 				mDihedralBendConstraints.Add(temp_dihedral_bend[(int)idx]);
 			}
 
 			// Reorder volume constraints for this group
 			foreach (uint idx in group.mVolumeConstraints)
 			{
-				outResults.mVolumeRemap[(int)idx] = (uint)mVolumeConstraints.Count;
+				results.mVolumeRemap[(int)idx] = (uint)mVolumeConstraints.Count;
 				mVolumeConstraints.Add(temp_volume[(int)idx]);
 			}
 
 			// Reorder skinned constraints for this group
 			foreach (uint idx in group.mSkinnedConstraints)
 			{
-				outResults.mSkinnedRemap[(int)idx] = (uint)mSkinnedConstraints.Count;
+				results.mSkinnedRemap[(int)idx] = (uint)mSkinnedConstraints.Count;
 				mSkinnedConstraints.Add(temp_skinned[(int)idx]);
 			}
 
@@ -1234,7 +1234,7 @@ public class SoftBodySharedSettings
 		// Remap bend twist indices because mRodStretchShearConstraints has been reordered
 		foreach (ref RodBendTwist r in CollectionsMarshal.AsSpan(mRodBendTwistConstraints))
 			for (int i = 0; i < 2; ++i)
-				r.mRod[i] = outResults.mRodStretchShearConstraintRemap[(int)r.mRod[i]];
+				r.mRod[i] = results.mRodStretchShearConstraintRemap[(int)r.mRod[i]];
 
 		// Free closest kinematic buffer
 		mClosestKinematic.Clear();
@@ -1271,73 +1271,73 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream. Doesn't store the material list.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mVertices);
-		inStream.Write(mFaces);
-		inStream.Write(mEdgeConstraints);
-		inStream.Write(mDihedralBendConstraints);
-		inStream.Write(mVolumeConstraints);
-		inStream.Write(mSkinnedConstraints);
-		inStream.Write(mSkinnedConstraintNormals);
-		inStream.Write(mLRAConstraints);
-		inStream.Write(mUpdateGroups);
+		stream.Write(mVertices);
+		stream.Write(mFaces);
+		stream.Write(mEdgeConstraints);
+		stream.Write(mDihedralBendConstraints);
+		stream.Write(mVolumeConstraints);
+		stream.Write(mSkinnedConstraints);
+		stream.Write(mSkinnedConstraintNormals);
+		stream.Write(mLRAConstraints);
+		stream.Write(mUpdateGroups);
 
 		// Can't write mRodStretchShearConstraints directly because the class contains padding
-		inStream.Write(mRodStretchShearConstraints, (in RodStretchShear inElement, StreamOut inS) => {
-			inS.Write(inElement.mVertex);
-			inS.Write(inElement.mLength);
-			inS.Write(inElement.mInvMass);
-			inS.Write(inElement.mCompliance);
-			inS.Write(inElement.mBishop);
+		stream.Write(mRodStretchShearConstraints, (in RodStretchShear element, StreamOut s) => {
+			s.Write(element.mVertex);
+			s.Write(element.mLength);
+			s.Write(element.mInvMass);
+			s.Write(element.mCompliance);
+			s.Write(element.mBishop);
 		});
 
 		// Can't write mRodBendTwistConstraints directly because the class contains padding
-		inStream.Write(mRodBendTwistConstraints, (in RodBendTwist inElement, StreamOut inS) => {
-			inS.Write(inElement.mRod);
-			inS.Write(inElement.mCompliance);
-			inS.Write(inElement.mOmega0);
+		stream.Write(mRodBendTwistConstraints, (in RodBendTwist element, StreamOut s) => {
+			s.Write(element.mRod);
+			s.Write(element.mCompliance);
+			s.Write(element.mOmega0);
 		});
 
 		// Can't write mInvBindMatrices directly because the class contains padding
-		inStream.Write(mInvBindMatrices, (in InvBind inElement, StreamOut inS) => {
-			inS.Write(inElement.mJointIndex);
-			inS.Write(inElement.mInvBind);
+		stream.Write(mInvBindMatrices, (in InvBind element, StreamOut s) => {
+			s.Write(element.mJointIndex);
+			s.Write(element.mInvBind);
 		});
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream. Doesn't restore the material list.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mVertices);
-		inStream.Read(ref mFaces);
-		inStream.Read(ref mEdgeConstraints);
-		inStream.Read(ref mDihedralBendConstraints);
-		inStream.Read(ref mVolumeConstraints);
-		inStream.Read(ref mSkinnedConstraints);
-		inStream.Read(ref mSkinnedConstraintNormals);
-		inStream.Read(ref mLRAConstraints);
-		inStream.Read(ref mUpdateGroups);
+		stream.Read(ref mVertices);
+		stream.Read(ref mFaces);
+		stream.Read(ref mEdgeConstraints);
+		stream.Read(ref mDihedralBendConstraints);
+		stream.Read(ref mVolumeConstraints);
+		stream.Read(ref mSkinnedConstraints);
+		stream.Read(ref mSkinnedConstraintNormals);
+		stream.Read(ref mLRAConstraints);
+		stream.Read(ref mUpdateGroups);
 
-		inStream.Read(mRodStretchShearConstraints, (StreamIn inS, ref RodStretchShear outElement) => {
-			inS.Read(ref outElement.mVertex);
-			inS.Read(ref outElement.mLength);
-			inS.Read(ref outElement.mInvMass);
-			inS.Read(ref outElement.mCompliance);
-			inS.Read(ref outElement.mBishop);
+		stream.Read(mRodStretchShearConstraints, (StreamIn s, ref RodStretchShear element) => {
+			s.Read(ref element.mVertex);
+			s.Read(ref element.mLength);
+			s.Read(ref element.mInvMass);
+			s.Read(ref element.mCompliance);
+			s.Read(ref element.mBishop);
 		});
 
-		inStream.Read(mRodBendTwistConstraints, (StreamIn inS, ref RodBendTwist outElement) => {
-			inS.Read(ref outElement.mRod);
-			inS.Read(ref outElement.mCompliance);
-			inS.Read(ref outElement.mOmega0);
+		stream.Read(mRodBendTwistConstraints, (StreamIn s, ref RodBendTwist element) => {
+			s.Read(ref element.mRod);
+			s.Read(ref element.mCompliance);
+			s.Read(ref element.mOmega0);
 		});
 
-		inStream.Read(mInvBindMatrices, (StreamIn inS, ref InvBind outElement) => {
-			inS.Read(ref outElement.mJointIndex);
-			inS.Read(ref outElement.mInvBind);
+		stream.Read(mInvBindMatrices, (StreamIn s, ref InvBind element) => {
+			s.Read(ref element.mJointIndex);
+			s.Read(ref element.mInvBind);
 		});
 	}
 
@@ -1349,25 +1349,25 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Save this shared settings and its materials. Pass in an empty map ioSettingsMap / ioMaterialMap or reuse the same map while saving multiple settings objects to the same stream in order to avoid writing duplicates.
 	/// </summary>
-	public void SaveWithMaterials(StreamOut inStream, Dictionary<SoftBodySharedSettings, uint32> ioSettingsMap, Dictionary<PhysicsMaterial, uint32> ioMaterialMap)
+	public void SaveWithMaterials(StreamOut stream, Dictionary<SoftBodySharedSettings, uint32> settingsMap, Dictionary<PhysicsMaterial, uint32> materialMap)
 	{
-		if (!ioSettingsMap.TryGetValue(this, out uint32 settings_iter))
+		if (!settingsMap.TryGetValue(this, out uint32 settings_iter))
 		{
 			// Write settings ID
-			uint32 settings_id = (uint32)ioSettingsMap.Count;
-			ioSettingsMap[this] = settings_id;
-			inStream.Write(settings_id);
+			uint32 settings_id = (uint32)settingsMap.Count;
+			settingsMap[this] = settings_id;
+			stream.Write(settings_id);
 
 			// Write the settings
-			SaveBinaryState(inStream);
+			SaveBinaryState(stream);
 
 			// Write materials
-			StreamUtils.SaveObjectArray(inStream, mMaterials, ioMaterialMap);
+			StreamUtils.SaveObjectArray(stream, mMaterials, materialMap);
 		}
 		else
 		{
 			// Known settings, just write the ID
-			inStream.Write(settings_iter);
+			stream.Write(settings_iter);
 		}
 	}
 
@@ -1376,14 +1376,14 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Restore a shape and materials. Pass in an empty map in ioSettingsMap / ioMaterialMap or reuse the same map while reading multiple settings objects from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<SoftBodySharedSettings> sRestoreWithMaterials(StreamIn inStream, List<SoftBodySharedSettings> ioSettingsMap, List<PhysicsMaterial> ioMaterialMap)
+	public static Result<SoftBodySharedSettings> sRestoreWithMaterials(StreamIn stream, List<SoftBodySharedSettings> settingsMap, List<PhysicsMaterial> materialMap)
 	{
 		Result<SoftBodySharedSettings> result = new();
 
 		// Read settings id
 		uint32 settings_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		inStream.Read(ref settings_id);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		stream.Read(ref settings_id);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read settings id");
 			return result;
@@ -1397,9 +1397,9 @@ public class SoftBodySharedSettings
 		}
 
 		// Check if we already read this settings
-		if (settings_id < ioSettingsMap.Count)
+		if (settings_id < settingsMap.Count)
 		{
-			result.Set(ioSettingsMap[(int)settings_id]);
+			result.Set(settingsMap[(int)settings_id]);
 			return result;
 		}
 
@@ -1407,10 +1407,10 @@ public class SoftBodySharedSettings
 		SoftBodySharedSettings settings = new();
 
 		// Read state
-		settings.RestoreBinaryState(inStream);
+		settings.RestoreBinaryState(stream);
 
 		// Read materials
-		var mlresult = StreamUtils.RestoreObjectArray(inStream, ref ioMaterialMap);
+		var mlresult = StreamUtils.RestoreObjectArray(stream, ref materialMap);
 		if (mlresult.HasError())
 		{
 			result.SetError(mlresult.GetError());
@@ -1419,7 +1419,7 @@ public class SoftBodySharedSettings
 		settings.mMaterials = mlresult.Get();
 
 		// Add the settings to the map
-		ioSettingsMap.Add(settings);
+		settingsMap.Add(settings);
 
 		result.Set(settings);
 		return result;
@@ -1431,42 +1431,42 @@ public class SoftBodySharedSettings
 	/// @param inGridSize Number of points along each axis
 	/// @param inGridSpacing Distance between points
 	/// </summary>
-	public static SoftBodySharedSettings sCreateCube(uint inGridSize, float inGridSpacing)
+	public static SoftBodySharedSettings sCreateCube(uint gridSize, float gridSpacing)
 	{
-		Vec3 cOffset = Vec3.sReplicate(-0.5f * inGridSpacing * (inGridSize - 1));
+		Vec3 cOffset = Vec3.sReplicate(-0.5f * gridSpacing * (gridSize - 1));
 
 		// Create settings
 		SoftBodySharedSettings settings = new();
-		for (uint z = 0; z < inGridSize; ++z)
-			for (uint y = 0; y < inGridSize; ++y)
-				for (uint x = 0; x < inGridSize; ++x)
+		for (uint z = 0; z < gridSize; ++z)
+			for (uint y = 0; y < gridSize; ++y)
+				for (uint x = 0; x < gridSize; ++x)
 				{
 					SoftBodySharedSettings.Vertex v = new();
-					(cOffset + Vec3.sReplicate(inGridSpacing) * new Vec3((float)x, (float)y, (float)z)).StoreFloat3(out v.mPosition);
+					(cOffset + Vec3.sReplicate(gridSpacing) * new Vec3((float)x, (float)y, (float)z)).StoreFloat3(out v.mPosition);
 					settings.mVertices.Add(v);
 				}
 
 		// Function to get the vertex index of a point on the cube
-		Func<uint, uint, uint, uint> vertex_index = (uint inX, uint inY, uint inZ) => inX + inY * inGridSize + inZ * inGridSize * inGridSize;
+		Func<uint, uint, uint, uint> vertex_index = (uint inX, uint inY, uint inZ) => inX + inY * gridSize + inZ * gridSize * gridSize;
 
 		// Create edges
-		for (uint z = 0; z < inGridSize; ++z)
-			for (uint y = 0; y < inGridSize; ++y)
-				for (uint x = 0; x < inGridSize; ++x)
+		for (uint z = 0; z < gridSize; ++z)
+			for (uint y = 0; y < gridSize; ++y)
+				for (uint x = 0; x < gridSize; ++x)
 				{
 					SoftBodySharedSettings.Edge e = new();
 					e.mVertex[0] = vertex_index(x, y, z);
-					if (x < inGridSize - 1)
+					if (x < gridSize - 1)
 					{
 						e.mVertex[1] = vertex_index(x + 1, y, z);
 						settings.mEdgeConstraints.Add(e);
 					}
-					if (y < inGridSize - 1)
+					if (y < gridSize - 1)
 					{
 						e.mVertex[1] = vertex_index(x, y + 1, z);
 						settings.mEdgeConstraints.Add(e);
 					}
-					if (z < inGridSize - 1)
+					if (z < gridSize - 1)
 					{
 						e.mVertex[1] = vertex_index(x, y, z + 1);
 						settings.mEdgeConstraints.Add(e);
@@ -1486,9 +1486,9 @@ public class SoftBodySharedSettings
 		];
 
 		// Create volume constraints
-		for (uint z = 0; z < inGridSize - 1; ++z)
-			for (uint y = 0; y < inGridSize - 1; ++y)
-				for (uint x = 0; x < inGridSize - 1; ++x)
+		for (uint z = 0; z < gridSize - 1; ++z)
+			for (uint y = 0; y < gridSize - 1; ++y)
+				for (uint x = 0; x < gridSize - 1; ++x)
 					for (uint t = 0; t < 6; ++t)
 					{
 						SoftBodySharedSettings.Volume v = new();
@@ -1500,8 +1500,8 @@ public class SoftBodySharedSettings
 		settings.CalculateVolumeConstraintVolumes();
 
 		// Create faces
-		for (uint y = 0; y < inGridSize - 1; ++y)
-			for (uint x = 0; x < inGridSize - 1; ++x)
+		for (uint y = 0; y < gridSize - 1; ++y)
+			for (uint x = 0; x < gridSize - 1; ++x)
 			{
 				SoftBodySharedSettings.Face f = new();
 
@@ -1516,13 +1516,13 @@ public class SoftBodySharedSettings
 				settings.AddFace(f);
 
 				// Face 2
-				f.mVertex[0] = vertex_index(x, y, inGridSize - 1);
-				f.mVertex[1] = vertex_index(x + 1, y + 1, inGridSize - 1);
-				f.mVertex[2] = vertex_index(x, y + 1, inGridSize - 1);
+				f.mVertex[0] = vertex_index(x, y, gridSize - 1);
+				f.mVertex[1] = vertex_index(x + 1, y + 1, gridSize - 1);
+				f.mVertex[2] = vertex_index(x, y + 1, gridSize - 1);
 				settings.AddFace(f);
 
-				f.mVertex[1] = vertex_index(x + 1, y, inGridSize - 1);
-				f.mVertex[2] = vertex_index(x + 1, y + 1, inGridSize - 1);
+				f.mVertex[1] = vertex_index(x + 1, y, gridSize - 1);
+				f.mVertex[2] = vertex_index(x + 1, y + 1, gridSize - 1);
 				settings.AddFace(f);
 
 				// Face 3
@@ -1536,13 +1536,13 @@ public class SoftBodySharedSettings
 				settings.AddFace(f);
 
 				// Face 4
-				f.mVertex[0] = vertex_index(x, inGridSize - 1, y);
-				f.mVertex[1] = vertex_index(x, inGridSize - 1, y + 1);
-				f.mVertex[2] = vertex_index(x + 1, inGridSize - 1, y + 1);
+				f.mVertex[0] = vertex_index(x, gridSize - 1, y);
+				f.mVertex[1] = vertex_index(x, gridSize - 1, y + 1);
+				f.mVertex[2] = vertex_index(x + 1, gridSize - 1, y + 1);
 				settings.AddFace(f);
 
-				f.mVertex[1] = vertex_index(x + 1, inGridSize - 1, y + 1);
-				f.mVertex[2] = vertex_index(x + 1, inGridSize - 1, y);
+				f.mVertex[1] = vertex_index(x + 1, gridSize - 1, y + 1);
+				f.mVertex[2] = vertex_index(x + 1, gridSize - 1, y);
 				settings.AddFace(f);
 
 				// Face 5
@@ -1556,13 +1556,13 @@ public class SoftBodySharedSettings
 				settings.AddFace(f);
 
 				// Face 6
-				f.mVertex[0] = vertex_index(inGridSize - 1, x, y);
-				f.mVertex[1] = vertex_index(inGridSize - 1, x + 1, y + 1);
-				f.mVertex[2] = vertex_index(inGridSize - 1, x, y + 1);
+				f.mVertex[0] = vertex_index(gridSize - 1, x, y);
+				f.mVertex[1] = vertex_index(gridSize - 1, x + 1, y + 1);
+				f.mVertex[2] = vertex_index(gridSize - 1, x, y + 1);
 				settings.AddFace(f);
 
-				f.mVertex[1] = vertex_index(inGridSize - 1, x + 1, y);
-				f.mVertex[2] = vertex_index(inGridSize - 1, x + 1, y + 1);
+				f.mVertex[1] = vertex_index(gridSize - 1, x + 1, y);
+				f.mVertex[2] = vertex_index(gridSize - 1, x + 1, y + 1);
 				settings.AddFace(f);
 			}
 
@@ -1585,11 +1585,11 @@ public class SoftBodySharedSettings
 		}
 
 		// The source default of inVelocity is Float3(0, 0, 0), which equals default(Float3)
-		public Vertex(in Float3 inPosition, in Float3 inVelocity = default, float inInvMass = 1.0f)
+		public Vertex(in Float3 position, in Float3 velocity = default, float invMass = 1.0f)
 		{
-			mPosition = inPosition;
-			mVelocity = inVelocity;
-			mInvMass = inInvMass;
+			mPosition = position;
+			mVelocity = velocity;
+			mInvMass = invMass;
 		}
 
 		/// <summary>
@@ -1621,12 +1621,12 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public Face(uint32 inVertex1, uint32 inVertex2, uint32 inVertex3, uint32 inMaterialIndex = 0)
+		public Face(uint32 vertex1, uint32 vertex2, uint32 vertex3, uint32 materialIndex = 0)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mVertex[2] = inVertex3;
-			mMaterialIndex = inMaterialIndex;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mVertex[2] = vertex3;
+			mMaterialIndex = materialIndex;
 		}
 
 		/// <summary>
@@ -1664,11 +1664,11 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public Edge(uint32 inVertex1, uint32 inVertex2, float inCompliance = 0.0f)
+		public Edge(uint32 vertex1, uint32 vertex2, float compliance = 0.0f)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mCompliance = inCompliance;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mCompliance = compliance;
 		}
 
 		/// <summary>
@@ -1726,13 +1726,13 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public DihedralBend(uint32 inVertex1, uint32 inVertex2, uint32 inVertex3, uint32 inVertex4, float inCompliance = 0.0f)
+		public DihedralBend(uint32 vertex1, uint32 vertex2, uint32 vertex3, uint32 vertex4, float compliance = 0.0f)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mVertex[2] = inVertex3;
-			mVertex[3] = inVertex4;
-			mCompliance = inCompliance;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mVertex[2] = vertex3;
+			mVertex[3] = vertex4;
+			mCompliance = compliance;
 		}
 
 		/// <summary>
@@ -1775,13 +1775,13 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public Volume(uint32 inVertex1, uint32 inVertex2, uint32 inVertex3, uint32 inVertex4, float inCompliance = 0.0f)
+		public Volume(uint32 vertex1, uint32 vertex2, uint32 vertex3, uint32 vertex4, float compliance = 0.0f)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mVertex[2] = inVertex3;
-			mVertex[3] = inVertex4;
-			mCompliance = inCompliance;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mVertex[2] = vertex3;
+			mVertex[3] = vertex4;
+			mCompliance = compliance;
 		}
 
 		/// <summary>
@@ -1824,10 +1824,10 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public InvBind(uint32 inJointIndex, Mat44Arg inInvBind)
+		public InvBind(uint32 jointIndex, Mat44Arg invBind)
 		{
-			mJointIndex = inJointIndex;
-			mInvBind = inInvBind;
+			mJointIndex = jointIndex;
+			mInvBind = invBind;
 		}
 
 		/// <summary>
@@ -1854,10 +1854,10 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public SkinWeight(uint32 inInvBindIndex, float inWeight)
+		public SkinWeight(uint32 invBindIndex, float weight)
 		{
-			mInvBindIndex = inInvBindIndex;
-			mWeight = inWeight;
+			mInvBindIndex = invBindIndex;
+			mWeight = weight;
 		}
 
 		/// <summary>
@@ -1884,12 +1884,12 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public Skinned(uint32 inVertex, float inMaxDistance, float inBackStopDistance, float inBackStopRadius)
+		public Skinned(uint32 vertex, float maxDistance, float backStopDistance, float backStopRadius)
 		{
-			mVertex = inVertex;
-			mMaxDistance = inMaxDistance;
-			mBackStopDistance = inBackStopDistance;
-			mBackStopRadius = inBackStopRadius;
+			mVertex = vertex;
+			mMaxDistance = maxDistance;
+			mBackStopDistance = backStopDistance;
+			mBackStopRadius = backStopRadius;
 		}
 
 		/// <summary>
@@ -1966,11 +1966,11 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public LRA(uint32 inVertex1, uint32 inVertex2, float inMaxDistance)
+		public LRA(uint32 vertex1, uint32 vertex2, float maxDistance)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mMaxDistance = inMaxDistance;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mMaxDistance = maxDistance;
 		}
 
 		/// <summary>
@@ -2014,11 +2014,11 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public RodStretchShear(uint32 inVertex1, uint32 inVertex2, float inCompliance = 0.0f)
+		public RodStretchShear(uint32 vertex1, uint32 vertex2, float compliance = 0.0f)
 		{
-			mVertex[0] = inVertex1;
-			mVertex[1] = inVertex2;
-			mCompliance = inCompliance;
+			mVertex[0] = vertex1;
+			mVertex[1] = vertex2;
+			mCompliance = compliance;
 		}
 
 		/// <summary>
@@ -2071,11 +2071,11 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		public RodBendTwist(uint32 inRod1, uint32 inRod2, float inCompliance = 0.0f)
+		public RodBendTwist(uint32 rod1, uint32 rod2, float compliance = 0.0f)
 		{
-			mRod[0] = inRod1;
-			mRod[1] = inRod2;
-			mCompliance = inCompliance;
+			mRod[0] = rod1;
+			mRod[1] = rod2;
+			mCompliance = compliance;
 		}
 
 		/// <summary>
@@ -2104,7 +2104,7 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Add a face to this soft body
 	/// </summary>
-	public void AddFace(in Face inFace) { JPH.Assert(!inFace.IsDegenerate()); mFaces.Add(inFace); }
+	public void AddFace(in Face face) { JPH.Assert(!face.IsDegenerate()); mFaces.Add(face); }
 
 	/// <summary>
 	/// The list of vertices or particles of the body
@@ -2238,10 +2238,10 @@ public class SoftBodySharedSettings
 	private struct CalculateClosestKinematic_Open
 	{
 		// Order so that we get the shortest distance first
-		public static bool operator <(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS) => inLHS.mDistance > inRHS.mDistance;
+		public static bool operator <(in CalculateClosestKinematic_Open lhs, in CalculateClosestKinematic_Open rhs) => lhs.mDistance > rhs.mDistance;
 
 		// Required by C#: not in the source
-		public static bool operator >(in CalculateClosestKinematic_Open inLHS, in CalculateClosestKinematic_Open inRHS) => inRHS < inLHS;
+		public static bool operator >(in CalculateClosestKinematic_Open lhs, in CalculateClosestKinematic_Open rhs) => rhs < lhs;
 
 		public uint32 mVertex;
 		public float mDistance;
@@ -2289,7 +2289,7 @@ public class SoftBodySharedSettings
 				closest_kinematic[(int)v].mHops = 0;
 				closest_kinematic[(int)v].mDistance = 0.0f;
 				to_visit.Add(new CalculateClosestKinematic_Open { mVertex = v, mDistance = 0.0f });
-				BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
+				BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open lhs, CalculateClosestKinematic_Open rhs) => lhs < rhs);
 			}
 
 		// Visit all vertices remembering the closest kinematic vertex and its distance
@@ -2299,7 +2299,7 @@ public class SoftBodySharedSettings
 		while (to_visit.Count != 0)
 		{
 			// Pop element from the open list
-			BinaryHeapPop(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
+			BinaryHeapPop(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open lhs, CalculateClosestKinematic_Open rhs) => lhs < rhs);
 			CalculateClosestKinematic_Open current = to_visit[^1];
 			to_visit.RemoveAt(to_visit.Count - 1);
 #if JPH_ENABLE_ASSERTS
@@ -2319,7 +2319,7 @@ public class SoftBodySharedSettings
 					closest_kinematic[(int)v].mHops = closest_kinematic[(int)current.mVertex].mHops + 1;
 					closest_kinematic[(int)v].mDistance = new_distance;
 					to_visit.Add(new CalculateClosestKinematic_Open { mVertex = v, mDistance = new_distance });
-					BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open inLHS, CalculateClosestKinematic_Open inRHS) => inLHS < inRHS);
+					BinaryHeapPush(CollectionsMarshal.AsSpan(to_visit), 0, to_visit.Count, (CalculateClosestKinematic_Open lhs, CalculateClosestKinematic_Open rhs) => lhs < rhs);
 				}
 			}
 		}

@@ -93,17 +93,17 @@ public class TaperedCylinderShapeTests
 
 		Shape shape = new TaperedCylinderShapeSettings(cHalfHeight, cTopRadius, cBottomRadius).Create().Get();
 
-		Action<Vec3Arg> test_inside = (Vec3Arg inPoint) =>
+		Action<Vec3Arg> test_inside = (Vec3Arg point) =>
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-			shape.CollidePoint(inPoint - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
+			shape.CollidePoint(point - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 		};
 
-		Action<Vec3Arg> test_outside = (Vec3Arg inPoint) =>
+		Action<Vec3Arg> test_outside = (Vec3Arg point) =>
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-			shape.CollidePoint(inPoint - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
+			shape.CollidePoint(point - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 		};
 

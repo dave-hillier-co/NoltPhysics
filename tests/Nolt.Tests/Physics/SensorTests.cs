@@ -370,22 +370,22 @@ public class SensorTests
 	// Hoisted from the local class SensorOverridingListener in TestContactListenerMakesSensor
 	private class TestContactListenerMakesSensor_SensorOverridingListener : LoggingContactListener
 	{
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			base.OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
+			base.OnContactAdded(body1, body2, manifold, ref settings);
 
-			JPH.Assert(ioSettings.mIsSensor == false);
-			if (inBody1.GetID() == mBodyThatSeesSensorID || inBody2.GetID() == mBodyThatSeesSensorID)
-				ioSettings.mIsSensor = true;
+			JPH.Assert(settings.mIsSensor == false);
+			if (body1.GetID() == mBodyThatSeesSensorID || body2.GetID() == mBodyThatSeesSensorID)
+				settings.mIsSensor = true;
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			base.OnContactPersisted(inBody1, inBody2, inManifold, ref ioSettings);
+			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
-			JPH.Assert(ioSettings.mIsSensor == false);
-			if (inBody1.GetID() == mBodyThatSeesSensorID || inBody2.GetID() == mBodyThatSeesSensorID)
-				ioSettings.mIsSensor = true;
+			JPH.Assert(settings.mIsSensor == false);
+			if (body1.GetID() == mBodyThatSeesSensorID || body2.GetID() == mBodyThatSeesSensorID)
+				settings.mIsSensor = true;
 		}
 
 		public BodyID mBodyThatSeesSensorID = new();
@@ -445,22 +445,22 @@ public class SensorTests
 	// Hoisted from the local class SensorOverridingListener in TestContactListenerMakesSensorCCD
 	private class TestContactListenerMakesSensorCCD_SensorOverridingListener : LoggingContactListener
 	{
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			base.OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
+			base.OnContactAdded(body1, body2, manifold, ref settings);
 
-			JPH.Assert(ioSettings.mIsSensor == false);
-			if (inBody1.GetID() == mBodyThatBecomesSensor || inBody2.GetID() == mBodyThatBecomesSensor)
-				ioSettings.mIsSensor = true;
+			JPH.Assert(settings.mIsSensor == false);
+			if (body1.GetID() == mBodyThatBecomesSensor || body2.GetID() == mBodyThatBecomesSensor)
+				settings.mIsSensor = true;
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			base.OnContactPersisted(inBody1, inBody2, inManifold, ref ioSettings);
+			base.OnContactPersisted(body1, body2, manifold, ref settings);
 
-			JPH.Assert(ioSettings.mIsSensor == false);
-			if (inBody1.GetID() == mBodyThatBecomesSensor || inBody2.GetID() == mBodyThatBecomesSensor)
-				ioSettings.mIsSensor = true;
+			JPH.Assert(settings.mIsSensor == false);
+			if (body1.GetID() == mBodyThatBecomesSensor || body2.GetID() == mBodyThatBecomesSensor)
+				settings.mIsSensor = true;
 		}
 
 		public BodyID mBodyThatBecomesSensor = new();
@@ -663,30 +663,30 @@ public class SensorTests
 		listener.Clear();
 	}
 
-	private static void sCollideBodyVsBodyAll(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideBodyVsBodyAll(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Override the back face mode so we get hits with all triangles
-		ioCollideShapeSettings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-		PhysicsSystem.sDefaultSimCollideBodyVsBody(inBody1, inBody2, inCenterOfMassTransform1, inCenterOfMassTransform2, ref ioCollideShapeSettings, ioCollector, inShapeFilter);
+		collideShapeSettings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+		PhysicsSystem.sDefaultSimCollideBodyVsBody(body1, body2, centerOfMassTransform1, centerOfMassTransform2, ref collideShapeSettings, collector, shapeFilter);
 	}
 
-	private static void sCollideBodyVsBodyPerBody(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideBodyVsBodyPerBody(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter)
 	{
 		// Max 1 hit per body pair
 		AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
 		SubShapeIDCreator part1 = new();
 		SubShapeIDCreator part2 = new();
-		CollisionDispatch.sCollideShapeVsShape(inBody1.GetShape(), inBody2.GetShape(), Vec3.sOne(), Vec3.sOne(), inCenterOfMassTransform1, inCenterOfMassTransform2, part1, part2, ioCollideShapeSettings, collector);
+		CollisionDispatch.sCollideShapeVsShape(body1.GetShape(), body2.GetShape(), Vec3.sOne(), Vec3.sOne(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, collector);
 		if (collector.HadHit())
 			ioCollector.AddHit(collector.mHit);
 	}
 
-	private static void sCollideBodyVsBodyPerLeaf(Body inBody1, Body inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, ref CollideShapeSettings ioCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideBodyVsBodyPerLeaf(Body body1, Body body2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Max 1 hit per leaf shape pair
 		SubShapeIDCreator part1 = new();
 		SubShapeIDCreator part2 = new();
-		CollideShapeVsShapePerLeaf<AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>>(inBody1.GetShape(), inBody2.GetShape(), Vec3.sOne(), Vec3.sOne(), inCenterOfMassTransform1, inCenterOfMassTransform2, part1, part2, ioCollideShapeSettings, ioCollector, inShapeFilter);
+		CollideShapeVsShapePerLeaf<AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>>(body1.GetShape(), body2.GetShape(), Vec3.sOne(), Vec3.sOne(), centerOfMassTransform1, centerOfMassTransform2, part1, part2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	[Fact]

@@ -45,19 +45,19 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Construct from index and sequence number combined in a single uint32 (use with care!)
 	/// </summary>
-	public BodyID(uint32 inID)
+	public BodyID(uint32 id)
 	{
-		mID = inID;
-		JPH.Assert((inID & cBroadPhaseBit) == 0 || inID == cInvalidBodyID); // Check bit used by broadphase
+		mID = id;
+		JPH.Assert((id & cBroadPhaseBit) == 0 || id == cInvalidBodyID); // Check bit used by broadphase
 	}
 
 	/// <summary>
 	/// Construct from index and sequence number
 	/// </summary>
-	public BodyID(uint32 inID, uint8 inSequenceNumber)
+	public BodyID(uint32 id, uint8 sequenceNumber)
 	{
-		mID = ((uint32)inSequenceNumber << (int)cSequenceNumberShift) | inID;
-		JPH.Assert(inID <= cMaxBodyIndex); // Should not overlap with broadphase bit or sequence number
+		mID = ((uint32)sequenceNumber << (int)cSequenceNumberShift) | id;
+		JPH.Assert(id <= cMaxBodyIndex); // Should not overlap with broadphase bit or sequence number
 	}
 
 	/// <summary>
@@ -86,12 +86,12 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Equals check
 	/// </summary>
-	public static bool operator ==(in BodyID inLHS, in BodyID inRHS) => inLHS.mID == inRHS.mID;
+	public static bool operator ==(in BodyID lhs, in BodyID rhs) => lhs.mID == rhs.mID;
 
 	/// <summary>
 	/// Not equals check
 	/// </summary>
-	public static bool operator !=(in BodyID inLHS, in BodyID inRHS) => inLHS.mID != inRHS.mID;
+	public static bool operator !=(in BodyID lhs, in BodyID rhs) => lhs.mID != rhs.mID;
 
 	/// <summary>
 	/// Equals check for object
@@ -99,7 +99,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	public override readonly bool Equals(object obj) => obj is BodyID other && this == other;
 
 	// Port: so that the hash table's default KeyEqual compares without boxing
-	public readonly bool Equals(BodyID inRHS) => this == inRHS;
+	public readonly bool Equals(BodyID rhs) => this == rhs;
 
 	/// <summary>
 	/// Hash code for use in hash containers
@@ -109,12 +109,12 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Smaller than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator <(in BodyID inLHS, in BodyID inRHS) => inLHS.mID < inRHS.mID;
+	public static bool operator <(in BodyID lhs, in BodyID rhs) => lhs.mID < rhs.mID;
 
 	/// <summary>
 	/// Greater than operator, can be used for sorting bodies
 	/// </summary>
-	public static bool operator >(in BodyID inLHS, in BodyID inRHS) => inLHS.mID > inRHS.mID;
+	public static bool operator >(in BodyID lhs, in BodyID rhs) => lhs.mID > rhs.mID;
 
 	private readonly uint32 mID;
 

@@ -27,7 +27,7 @@ public static partial class JPH
 	/// @param outEigVec will contain a matrix whose columns contain the normalized eigenvectors (must be identity before call)
 	/// @param outEigVal will contain the eigenvalues
 	/// </summary>
-	public static bool EigenValueSymmetric(in Matrix_3_3 inMatrix, ref Matrix_3_3 outEigVec, ref Vector_3 outEigVal)
+	public static bool EigenValueSymmetric(in Matrix_3_3 matrix, ref Matrix_3_3 eigVec, ref Vector_3 eigVal)
 	{
 		// This algorithm can generate infinite values, see comment below
 		FPExceptionDisableInvalid disable_invalid = new();
@@ -37,18 +37,18 @@ public static partial class JPH
 		const int cMaxSweeps = 50;
 
 		// Get problem dimension
-		uint n = inMatrix.GetRows();
+		uint n = matrix.GetRows();
 
 		// Make sure the dimensions are right
-		JPH.Assert(inMatrix.GetRows() == n);
-		JPH.Assert(inMatrix.GetCols() == n);
-		JPH.Assert(outEigVec.GetRows() == n);
-		JPH.Assert(outEigVec.GetCols() == n);
-		JPH.Assert(outEigVal.GetRows() == n);
-		JPH.Assert(outEigVec.IsIdentity());
+		JPH.Assert(matrix.GetRows() == n);
+		JPH.Assert(matrix.GetCols() == n);
+		JPH.Assert(eigVec.GetRows() == n);
+		JPH.Assert(eigVec.GetCols() == n);
+		JPH.Assert(eigVal.GetRows() == n);
+		JPH.Assert(eigVec.IsIdentity());
 
 		// Get the matrix in a so we can mess with it
-		Matrix_3_3 a = inMatrix;
+		Matrix_3_3 a = matrix;
 
 		Vector_3 b = new();
 		Vector_3 z = new();
@@ -59,7 +59,7 @@ public static partial class JPH
 			b[ip] = a[ip, ip];
 
 			// Initialize output to diagonal of a
-			outEigVal[ip] = a[ip, ip];
+			eigVal[ip] = a[ip, ip];
 
 			// Reset z
 			z[ip] = 0.0f;
@@ -82,11 +82,11 @@ public static partial class JPH
 					for (uint c = 0; c < n; ++c)
 					{
 						// Check if the eigenvector is normalized
-						JPH.Assert(outEigVec.GetColumn((int)c).IsNormalized());
+						JPH.Assert(eigVec.GetColumn((int)c).IsNormalized());
 
 						// Check if inMatrix * eigen_vector = eigen_value * eigen_vector
-						Vector_3 mat_eigvec = inMatrix * outEigVec.GetColumn((int)c);
-						Vector_3 eigval_eigvec = outEigVal[c] * outEigVec.GetColumn((int)c);
+						Vector_3 mat_eigvec = matrix * eigVec.GetColumn((int)c);
+						Vector_3 eigval_eigvec = eigVal[c] * eigVec.GetColumn((int)c);
 						JPH.Assert(mat_eigvec.IsClose(eigval_eigvec, (mat_eigvec.LengthSq() < eigval_eigvec.LengthSq() ? eigval_eigvec.LengthSq() : mat_eigvec.LengthSq()) * 1.0e-6f));
 					}
 				#endif
@@ -103,8 +103,8 @@ public static partial class JPH
 				for (uint iq = ip + 1; iq < n; ++iq)
 				{
 					ref float a_pq = ref a[ip, iq];
-					ref float eigval_p = ref outEigVal[ip];
-					ref float eigval_q = ref outEigVal[iq];
+					ref float eigval_p = ref eigVal[ip];
+					ref float eigval_q = ref eigVal[iq];
 
 					float abs_a_pq = Math.Abs(a_pq);
 					float g = 100.0f * abs_a_pq;
@@ -159,7 +159,7 @@ public static partial class JPH
 						for (j = 0; j < ip; ++j)		JPH_EVS_ROTATE(ref a, j, ip, j, iq, ref g, ref h, s, tau);
 						for (j = ip + 1; j < iq; ++j)	JPH_EVS_ROTATE(ref a, ip, j, j, iq, ref g, ref h, s, tau);
 						for (j = iq + 1; j < n; ++j)	JPH_EVS_ROTATE(ref a, ip, j, iq, j, ref g, ref h, s, tau);
-						for (j = 0; j < n; ++j)			JPH_EVS_ROTATE(ref outEigVec, j, ip, j, iq, ref g, ref h, s, tau);
+						for (j = 0; j < n; ++j)			JPH_EVS_ROTATE(ref eigVec, j, ip, j, iq, ref g, ref h, s, tau);
 					}
 				}
 
@@ -167,7 +167,7 @@ public static partial class JPH
 			for (uint ip = 0; ip < n; ++ip)
 			{
 				b[ip] += z[ip];
-				outEigVal[ip] = b[ip];
+				eigVal[ip] = b[ip];
 				z[ip] = 0.0f;
 			}
 		}

@@ -27,33 +27,33 @@ public static partial class JPH
 	/// Convert a value from degrees to radians
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float DegreesToRadians(float inV) => inV * (JPH_PI / 180.0f);
+	public static float DegreesToRadians(float v) => v * (JPH_PI / 180.0f);
 
 	/// <summary>
 	/// Convert a value from radians to degrees
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RadiansToDegrees(float inV) => inV * (180.0f / JPH_PI);
+	public static float RadiansToDegrees(float v) => v * (180.0f / JPH_PI);
 
 	/// <summary>
 	/// Convert angle in radians to the range \f$[-\pi, \pi]\f$
 	/// </summary>
-	public static float CenterAngleAroundZero(float inV)
+	public static float CenterAngleAroundZero(float v)
 	{
-		if (inV < -JPH_PI)
+		if (v < -JPH_PI)
 		{
 			do
-				inV += 2.0f * JPH_PI;
-			while (inV < -JPH_PI);
+				v += 2.0f * JPH_PI;
+			while (v < -JPH_PI);
 		}
-		else if (inV > JPH_PI)
+		else if (v > JPH_PI)
 		{
 			do
-				inV -= 2.0f * JPH_PI;
-			while (inV > JPH_PI);
+				v -= 2.0f * JPH_PI;
+			while (v > JPH_PI);
 		}
-		JPH.Assert(inV >= -JPH_PI && inV <= JPH_PI);
-		return inV;
+		JPH.Assert(v >= -JPH_PI && v <= JPH_PI);
+		return v;
 	}
 
 	/// <summary>
@@ -62,19 +62,19 @@ public static partial class JPH
 	/// See: https://pharr.org/matt/blog/2019/11/03/difference-of-floats (or search for Kahan's algorithm)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float DifferenceOfProducts(float inA, float inB, float inC, float inD)
+	public static float DifferenceOfProducts(float a, float b, float c, float d)
 	{
 #if JPH_USE_FMADD
 		{
 			// Port: std::fma is MathF.FusedMultiplyAdd
-			float cd = inC * inD;
-			float err = MathF.FusedMultiplyAdd(-inC, inD, cd);
-			float dop = MathF.FusedMultiplyAdd(inA, inB, -cd);
+			float cd = c * d;
+			float err = MathF.FusedMultiplyAdd(-c, d, cd);
+			float dop = MathF.FusedMultiplyAdd(a, b, -cd);
 			return dop + err;
 		}
 #else
 		{
-			return inA * inB - inC * inD;
+			return a * b - c * d;
 		}
 #endif
 	}
@@ -83,31 +83,31 @@ public static partial class JPH
 	/// Clamp a value between two values
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Clamp<T>(T inV, T inMin, T inMax) where T : INumber<T> => T.Min(T.Max(inV, inMin), inMax);
+	public static T Clamp<T>(T v, T min, T max) where T : INumber<T> => T.Min(T.Max(v, min), max);
 
 	/// <summary>
 	/// Square a value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Square<T>(T inV) where T : INumber<T> => inV * inV;
+	public static T Square<T>(T v) where T : INumber<T> => v * v;
 
 	/// <summary>
 	/// Take the square root of a float value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Sqrt(float inV)
+	public static float Sqrt(float v)
 	{
 #if JPH_USE_SSE
 		{
-			return Sse.SqrtScalar(Vector128.CreateScalar(inV)).ToScalar();
+			return Sse.SqrtScalar(Vector128.CreateScalar(v)).ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.Sqrt(Vector64.Create(inV)).GetElement(0);
+			return AdvSimd.Arm64.Sqrt(Vector64.Create(v)).GetElement(0);
 		}
 #else
 		{
-			return MathF.Sqrt(inV);
+			return MathF.Sqrt(v);
 		}
 #endif
 	}
@@ -116,19 +116,19 @@ public static partial class JPH
 	/// Take the square root of a double value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static double Sqrt(double inV)
+	public static double Sqrt(double v)
 	{
 #if JPH_USE_SSE
 		{
-			return Sse2.SqrtScalar(Vector128<double>.Zero, Vector128.CreateScalar(inV)).ToScalar();
+			return Sse2.SqrtScalar(Vector128<double>.Zero, Vector128.CreateScalar(v)).ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.Sqrt(Vector128.CreateScalar(inV)).GetElement(0);
+			return AdvSimd.Arm64.Sqrt(Vector128.CreateScalar(v)).GetElement(0);
 		}
 #else
 		{
-			return Math.Sqrt(inV);
+			return Math.Sqrt(v);
 		}
 #endif
 	}
@@ -137,7 +137,7 @@ public static partial class JPH
 	/// Returns \f$inV^3\f$.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Cubed<T>(T inV) where T : INumber<T> => inV * inV * inV;
+	public static T Cubed<T>(T v) where T : INumber<T> => v * v * v;
 
 	/// <summary>
 	/// Calculates approximate inA / Sqrt(inB).
@@ -146,7 +146,7 @@ public static partial class JPH
 	/// Note that inB must be bigger or equal than FLT_MIN, otherwise the result can be Inf.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float MulRSqrtApproximate(float inA, float inB)
+	public static float MulRSqrtApproximate(float a, float inB)
 	{
 		JPH.Assert(inB >= FLT_MIN);
 
@@ -157,7 +157,7 @@ public static partial class JPH
 			Vector128<float> b = Vector128.CreateScalarUnsafe(inB);
 			Vector128<float> rsqrtb = Sse.ReciprocalSqrtScalar(b);
 			rsqrtb = Sse.MultiplyScalar(rsqrtb, Sse.SubtractScalar(Vector128.CreateScalarUnsafe(1.5f), Sse.MultiplyScalar(Sse.MultiplyScalar(Vector128.CreateScalarUnsafe(0.5f), b), Sse.MultiplyScalar(rsqrtb, rsqrtb))));
-			return inA * rsqrtb.ToScalar();
+			return a * rsqrtb.ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
@@ -166,15 +166,15 @@ public static partial class JPH
 			Vector64<float> rsqrtb = AdvSimd.ReciprocalSquareRootEstimate(b);
 			rsqrtb = AdvSimd.Multiply(rsqrtb, AdvSimd.ReciprocalSquareRootStep(b, AdvSimd.Multiply(rsqrtb, rsqrtb)));
 			rsqrtb = AdvSimd.Multiply(rsqrtb, AdvSimd.ReciprocalSquareRootStep(b, AdvSimd.Multiply(rsqrtb, rsqrtb)));
-			return inA * rsqrtb.ToScalar();
+			return a * rsqrtb.ToScalar();
 		}
 #else
 		{
-			return inA / Sqrt(inB);
+			return a / Sqrt(inB);
 		}
 #endif
 #else
-		return inA / Sqrt(inB);
+		return a / Sqrt(inB);
 #endif // JPH_CROSS_PLATFORM_DETERMINISTIC
 	}
 
@@ -182,59 +182,59 @@ public static partial class JPH
 	/// Get the sign of a value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static T Sign<T>(T inV) where T : INumber<T> => inV < T.Zero ? T.CreateChecked(-1) : T.One;
+	public static T Sign<T>(T v) where T : INumber<T> => v < T.Zero ? T.CreateChecked(-1) : T.One;
 
 	/// <summary>
 	/// Check if inV is a power of 2
 	/// </summary>
-	public static bool IsPowerOf2<T>(T inV) where T : IBinaryInteger<T> => inV > T.Zero && (inV & (inV - T.One)) == T.Zero;
+	public static bool IsPowerOf2<T>(T v) where T : IBinaryInteger<T> => v > T.Zero && (v & (v - T.One)) == T.Zero;
 
 	/// <summary>
 	/// Align inV up to the next inAlignment bytes
 	/// </summary>
-	public static T AlignUp<T>(T inV, uint64 inAlignment) where T : INumber<T>
+	public static T AlignUp<T>(T v, uint64 alignment) where T : INumber<T>
 	{
-		JPH.Assert(IsPowerOf2(inAlignment));
-		return T.CreateTruncating((uint64.CreateTruncating(inV) + inAlignment - 1) & ~(inAlignment - 1));
+		JPH.Assert(IsPowerOf2(alignment));
+		return T.CreateTruncating((uint64.CreateTruncating(v) + alignment - 1) & ~(alignment - 1));
 	}
 
 	/// <summary>
 	/// Check if inV is inAlignment aligned
 	/// </summary>
-	public static bool IsAligned<T>(T inV, uint64 inAlignment) where T : INumber<T>
+	public static bool IsAligned<T>(T v, uint64 alignment) where T : INumber<T>
 	{
-		JPH.Assert(IsPowerOf2(inAlignment));
-		return (uint64.CreateTruncating(inV) & (inAlignment - 1)) == 0;
+		JPH.Assert(IsPowerOf2(alignment));
+		return (uint64.CreateTruncating(v) & (alignment - 1)) == 0;
 	}
 
 	/// <summary>
 	/// Compute number of trailing zero bits (how many low bits are zero)
 	/// </summary>
-	public static uint CountTrailingZeros(uint32 inValue) => (uint)BitOperations.TrailingZeroCount(inValue);
+	public static uint CountTrailingZeros(uint32 value) => (uint)BitOperations.TrailingZeroCount(value);
 
 	/// <summary>
 	/// Compute the number of leading zero bits (how many high bits are zero)
 	/// </summary>
-	public static uint CountLeadingZeros(uint32 inValue) => (uint)BitOperations.LeadingZeroCount(inValue);
+	public static uint CountLeadingZeros(uint32 value) => (uint)BitOperations.LeadingZeroCount(value);
 
 	/// <summary>
 	/// Count the number of 1 bits in a value
 	/// </summary>
-	public static uint CountBits(uint32 inValue) => (uint)BitOperations.PopCount(inValue);
+	public static uint CountBits(uint32 value) => (uint)BitOperations.PopCount(value);
 
 	/// <summary>
 	/// Get the next higher power of 2 of a value, or the value itself if the value is already a power of 2
 	/// </summary>
-	public static uint32 GetNextPowerOf2(uint32 inValue) => inValue <= 1 ? (uint32)1 : (uint32)1 << (int)(32 - CountLeadingZeros(inValue - 1));
+	public static uint32 GetNextPowerOf2(uint32 value) => value <= 1 ? (uint32)1 : (uint32)1 << (int)(32 - CountLeadingZeros(value - 1));
 
 	/// <summary>
 	/// Simple implementation of C++20 std::bit_cast
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static To BitCast<To, From>(in From inValue)
+	public static To BitCast<To, From>(in From value)
 		where To : struct
 		where From : struct =>
 		// static_assert(std::is_trivially_constructible_v<To>);
 		// static_assert(sizeof(From) == sizeof(To));
-		Unsafe.BitCast<From, To>(inValue);
+		Unsafe.BitCast<From, To>(value);
 }

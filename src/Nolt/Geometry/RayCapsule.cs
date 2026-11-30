@@ -16,21 +16,21 @@ public static partial class JPH
 	/// @param inCapsuleRadius Radius of the top/bottom sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayCapsule(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, float inCapsuleHalfHeight, float inCapsuleRadius)
+	public static float RayCapsule(Vec3Arg rayOrigin, Vec3Arg rayDirection, float capsuleHalfHeight, float capsuleRadius)
 	{
 		// Test infinite cylinder
-		float cylinder = RayCylinder(inRayOrigin, inRayDirection, inCapsuleRadius);
+		float cylinder = RayCylinder(rayOrigin, rayDirection, capsuleRadius);
 		if (cylinder == FLT_MAX)
 			return FLT_MAX;
 
 		// If this hit is in the finite cylinder we have our fraction
-		if (MathF.Abs(inRayOrigin.GetY() + cylinder * inRayDirection.GetY()) <= inCapsuleHalfHeight)
+		if (MathF.Abs(rayOrigin.GetY() + cylinder * rayDirection.GetY()) <= capsuleHalfHeight)
 			return cylinder;
 
 		// Test upper and lower sphere
-		Vec3 sphere_center = new(0, inCapsuleHalfHeight, 0);
-		float upper = RaySphere(inRayOrigin, inRayDirection, sphere_center, inCapsuleRadius);
-		float lower = RaySphere(inRayOrigin, inRayDirection, -sphere_center, inCapsuleRadius);
+		Vec3 sphere_center = new(0, capsuleHalfHeight, 0);
+		float upper = RaySphere(rayOrigin, rayDirection, sphere_center, capsuleRadius);
+		float lower = RaySphere(rayOrigin, rayDirection, -sphere_center, capsuleRadius);
 		return (lower < upper ? lower : upper);
 	}
 }

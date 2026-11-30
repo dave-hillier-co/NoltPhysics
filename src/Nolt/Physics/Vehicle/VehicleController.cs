@@ -12,17 +12,17 @@ public abstract class VehicleControllerSettings : SerializableObject
 	/// <summary>
 	/// Saves the contents of the controller settings in binary form to inStream.
 	/// </summary>
-	public abstract void SaveBinaryState(StreamOut inStream);
+	public abstract void SaveBinaryState(StreamOut stream);
 
 	/// <summary>
 	/// Restore the contents of the controller settings in binary form from inStream.
 	/// </summary>
-	public abstract void RestoreBinaryState(StreamIn inStream);
+	public abstract void RestoreBinaryState(StreamIn stream);
 
 	/// <summary>
 	/// Create an instance of the vehicle controller class
 	/// </summary>
-	public abstract VehicleController ConstructController(VehicleConstraint inConstraint);
+	public abstract VehicleController ConstructController(VehicleConstraint constraint);
 }
 
 /// <summary>
@@ -33,9 +33,9 @@ public abstract class VehicleController
 	/// <summary>
 	/// Constructor / destructor
 	/// </summary>
-	public VehicleController(VehicleConstraint inConstraint)
+	public VehicleController(VehicleConstraint constraint)
 	{
-		mConstraint = inConstraint;
+		mConstraint = constraint;
 	}
 
 	/// <summary>
@@ -53,27 +53,27 @@ public abstract class VehicleController
 	// The functions below are only for the VehicleConstraint
 
 	// Create a new instance of wheel
-	internal abstract Wheel ConstructWheel(WheelSettings inWheel);
+	internal abstract Wheel ConstructWheel(WheelSettings wheel);
 
 	// If the vehicle is allowed to go to sleep
 	internal abstract bool AllowSleep();
 
 	// Called before the wheel probes have been done
-	internal abstract void PreCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem);
+	internal abstract void PreCollide(float deltaTime, PhysicsSystem physicsSystem);
 
 	// Called after the wheel probes have been done
-	internal abstract void PostCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem);
+	internal abstract void PostCollide(float deltaTime, PhysicsSystem physicsSystem);
 
 	// Solve longitudinal and lateral constraint parts for all of the wheels
-	internal abstract bool SolveLongitudinalAndLateralConstraints(float inDeltaTime);
+	internal abstract bool SolveLongitudinalAndLateralConstraints(float deltaTime);
 
 	// Saving state for replay
-	internal abstract void SaveState(StateRecorder inStream);
-	internal abstract void RestoreState(StateRecorder inStream);
+	internal abstract void SaveState(StateRecorder stream);
+	internal abstract void RestoreState(StateRecorder stream);
 
 #if JPH_DEBUG_RENDERER
 	// Drawing interface
-	internal abstract void Draw(DebugRenderer inRenderer);
+	internal abstract void Draw(DebugRenderer renderer);
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>

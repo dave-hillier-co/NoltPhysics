@@ -9,12 +9,12 @@ public class StepListenerTest
 	// Custom step listener that keeps track how often it has been called
 	public class TestStepListener : PhysicsStepListener
 	{
-		public void OnStep(in PhysicsStepListenerContext inContext)
+		public void OnStep(in PhysicsStepListenerContext context)
 		{
-			CHECK(inContext.mDeltaTime == mExpectedDeltaTime);
-			CHECK(inContext.mIsFirstStep == ((Volatile.Read(ref mCount) % mExpectedSteps) == 0));
+			CHECK(context.mDeltaTime == mExpectedDeltaTime);
+			CHECK(context.mIsFirstStep == ((Volatile.Read(ref mCount) % mExpectedSteps) == 0));
 			int new_count = Interlocked.Add(ref mCount, 1) - 1 + 1;
-			CHECK(inContext.mIsLastStep == ((new_count % mExpectedSteps) == 0));
+			CHECK(context.mIsLastStep == ((new_count % mExpectedSteps) == 0));
 		}
 
 		public int mCount = 0;
@@ -23,9 +23,9 @@ public class StepListenerTest
 	}
 
 	// Perform the actual listener test with a variable amount of collision steps
-	private static void DoTest(int inCollisionSteps)
+	private static void DoTest(int collisionSteps)
 	{
-		PhysicsTestContext c = new(1.0f / 60.0f, inCollisionSteps);
+		PhysicsTestContext c = new(1.0f / 60.0f, collisionSteps);
 
 		// Initialize and add listeners
 		TestStepListener[] listeners = new TestStepListener[10];
@@ -33,8 +33,8 @@ public class StepListenerTest
 			listeners[i] = new TestStepListener();
 		foreach (TestStepListener l in listeners)
 		{
-			l.mExpectedDeltaTime = 1.0f / 60.0f / inCollisionSteps;
-			l.mExpectedSteps = inCollisionSteps;
+			l.mExpectedDeltaTime = 1.0f / 60.0f / collisionSteps;
+			l.mExpectedSteps = collisionSteps;
 		}
 		foreach (TestStepListener l in listeners)
 			c.GetSystem().AddStepListener(l);
@@ -47,7 +47,7 @@ public class StepListenerTest
 		// Stepping with delta time should call the step listeners as they can activate bodies
 		c.SimulateSingleStep();
 		foreach (TestStepListener l in listeners)
-			CHECK(Volatile.Read(ref l.mCount) == inCollisionSteps);
+			CHECK(Volatile.Read(ref l.mCount) == collisionSteps);
 
 		// Adding an active body should have no effect, step listeners should still be called
 		c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne());
@@ -55,7 +55,7 @@ public class StepListenerTest
 		// Step the simulation
 		c.SimulateSingleStep();
 		foreach (TestStepListener l in listeners)
-			CHECK(Volatile.Read(ref l.mCount) == 2 * inCollisionSteps);
+			CHECK(Volatile.Read(ref l.mCount) == 2 * collisionSteps);
 
 		// Unregister all listeners
 		foreach (TestStepListener l in listeners)
@@ -66,7 +66,7 @@ public class StepListenerTest
 
 		// Check that no further callbacks were triggered
 		foreach (TestStepListener l in listeners)
-			CHECK(Volatile.Read(ref l.mCount) == 2 * inCollisionSteps);
+			CHECK(Volatile.Read(ref l.mCount) == 2 * collisionSteps);
 	}
 
 	// Test the step listeners with a single collision step
@@ -84,15 +84,15 @@ public class StepListenerTest
 	// Activate a body in a step listener
 	private class TestActivateInStepListener_MyStepListener : PhysicsStepListener
 	{
-		public TestActivateInStepListener_MyStepListener(in BodyID inBodyID, BodyInterface inBodyInterface)
+		public TestActivateInStepListener_MyStepListener(in BodyID bodyID, BodyInterface bodyInterface)
 		{
-			mBodyInterface = inBodyInterface;
-			mBodyID = inBodyID;
+			mBodyInterface = bodyInterface;
+			mBodyID = bodyID;
 		}
 
-		public void OnStep(in PhysicsStepListenerContext inContext)
+		public void OnStep(in PhysicsStepListenerContext context)
 		{
-			if (inContext.mIsFirstStep)
+			if (context.mIsFirstStep)
 			{
 				// We activate the body and set a velocity in the first step
 				CHECK(!mBodyInterface.IsActive(mBodyID));

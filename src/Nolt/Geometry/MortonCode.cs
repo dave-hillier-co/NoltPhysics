@@ -25,10 +25,10 @@ public struct MortonCode
 	/// <summary>
 	/// Calculate the morton code for inVector, given that all vectors lie in inVectorBounds
 	/// </summary>
-	public static uint32 sGetMortonCode(Vec3Arg inVector, in AABox inVectorBounds)
+	public static uint32 sGetMortonCode(Vec3Arg vector, in AABox vectorBounds)
 	{
 		// Convert to 10 bit fixed point
-		Vec3 scaled = (inVector - inVectorBounds.mMin) / inVectorBounds.GetSize();
+		Vec3 scaled = (vector - vectorBounds.mMin) / vectorBounds.GetSize();
 		uint x = sExpandBits(scaled.GetX());
 		uint y = sExpandBits(scaled.GetY());
 		uint z = sExpandBits(scaled.GetZ());

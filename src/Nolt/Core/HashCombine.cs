@@ -41,29 +41,29 @@ public static partial class JPH
 	/// @param inData Data block of bytes (its length is the number of bytes)
 	/// @param inSeed Seed of the hash (can be used to pass in the hash of a previous operation, otherwise leave default)
 	/// @return Hash
-	public static uint64 HashBytes(ReadOnlySpan<byte> inData, uint64 inSeed = 0xcbf29ce484222325UL)
+	public static uint64 HashBytes(ReadOnlySpan<byte> data, uint64 seed = 0xcbf29ce484222325UL)
 	{
-		uint64 hash = inSeed;
-		for (int i = 0; i < inData.Length; ++i)
+		uint64 hash = seed;
+		for (int i = 0; i < data.Length; ++i)
 		{
-			hash ^= (uint64)inData[i];
+			hash ^= (uint64)data[i];
 			hash *= 0x100000001b3UL;
 		}
 		return hash;
 	}
 
 	/// As above for a block of memory given as pointer and size, as the source passes it
-	public static unsafe uint64 HashBytes(void* inData, uint inSize, uint64 inSeed = 0xcbf29ce484222325UL) => HashBytes(new ReadOnlySpan<byte>(inData, (int)inSize), inSeed);
+	public static unsafe uint64 HashBytes(void* data, uint size, uint64 seed = 0xcbf29ce484222325UL) => HashBytes(new ReadOnlySpan<byte>(data, (int)size), seed);
 
 	/// Hash the memory image of a value (the source's HashBytes(&value, sizeof(value)) and HashBytes(this, sizeof(Type))).
 	/// The result depends on the field layout of T, so it is only bit-identical to the source for types with the source's layout.
-	public static uint64 HashBytes<T>(in T inValue, uint64 inSeed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inValue)), inSeed);
+	public static uint64 HashBytes<T>(in T value, uint64 seed = 0xcbf29ce484222325UL) where T : unmanaged => HashBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in value)), seed);
 
 	/// Calculate the FNV-1a hash of inString (hashed as UTF-8 bytes, zero extended: identical to the source for ASCII).
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
-	public static uint64 HashString(string inString, uint64 inSeed = 0xcbf29ce484222325UL)
+	public static uint64 HashString(string inString, uint64 seed = 0xcbf29ce484222325UL)
 	{
-		uint64 hash = inSeed;
+		uint64 hash = seed;
 
 		bool ascii = true;
 		foreach (char c in inString)
@@ -83,7 +83,7 @@ public static partial class JPH
 			return hash;
 		}
 
-		return HashBytes(Encoding.UTF8.GetBytes(inString), inSeed);
+		return HashBytes(Encoding.UTF8.GetBytes(inString), seed);
 	}
 
 	/// A 64 bit hash function by Thomas Wang, Jan 1997
@@ -92,9 +92,9 @@ public static partial class JPH
 	/// @return Hash
 	// Port: the source inlines this into its callers; as a call its dependent chain cannot overlap the surrounding work
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static uint64 Hash64(uint64 inValue)
+	public static uint64 Hash64(uint64 value)
 	{
-		uint64 hash = inValue;
+		uint64 hash = value;
 		hash = (~hash) + (hash << 21); // hash = (hash << 21) - hash - 1;
 		hash ^= (hash >> 24);
 		hash = (hash + (hash << 3)) + (hash << 8); // hash * 265
@@ -147,12 +147,12 @@ public static partial class JPH
 
 	/// Helper function that hashes a single value into ioSeed
 	/// Based on https://github.com/jonmaiga/mx3 by Jon Maiga
-	public static void HashCombine<T>(ref uint64 ioSeed, in T inValue)
+	public static void HashCombine<T>(ref uint64 seed, in T value)
 	{
 		const uint64 c = 0xbea225f9eb34556dUL;
 
-		uint64 h = ioSeed;
-		uint64 x = Hash(inValue);
+		uint64 h = seed;
+		uint64 x = Hash(value);
 
 		// See: https://github.com/jonmaiga/mx3/blob/master/mx3.h
 		// mix_stream(h, x)
@@ -170,7 +170,7 @@ public static partial class JPH
 		h *= c;
 		h ^= h >> 29;
 
-		ioSeed = h;
+		seed = h;
 	}
 
 	/// Hash combiner to use a custom struct in an unordered map or set
@@ -178,80 +178,80 @@ public static partial class JPH
 	/// Usage (see JPH_MAKE_HASHABLE, which becomes a GetHash member):
 	///
 	///		public uint64 GetHash() { return HashCombineArgs(key1, key2, key3); }
-	public static uint64 HashCombineArgs<T1>(T1 inFirstValue)
+	public static uint64 HashCombineArgs<T1>(T1 firstValue)
 	{
 		// Prime the seed by hashing the first value
-		uint64 seed = Hash(inFirstValue);
+		uint64 seed = Hash(firstValue);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2>(T1 inFirstValue, T2 inValue2)
+	public static uint64 HashCombineArgs<T1, T2>(T1 firstValue, T2 value2)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3>(T1 inFirstValue, T2 inValue2, T3 inValue3)
+	public static uint64 HashCombineArgs<T1, T2, T3>(T1 firstValue, T2 value2, T3 value3)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4>(T1 inFirstValue, T2 inValue2, T3 inValue3, T4 inValue4)
+	public static uint64 HashCombineArgs<T1, T2, T3, T4>(T1 firstValue, T2 value2, T3 value3, T4 value4)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
-		HashCombine(ref seed, inValue4);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
+		HashCombine(ref seed, value4);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5>(T1 inFirstValue, T2 inValue2, T3 inValue3, T4 inValue4, T5 inValue5)
+	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
-		HashCombine(ref seed, inValue4);
-		HashCombine(ref seed, inValue5);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
+		HashCombine(ref seed, value4);
+		HashCombine(ref seed, value5);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6>(T1 inFirstValue, T2 inValue2, T3 inValue3, T4 inValue4, T5 inValue5, T6 inValue6)
+	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
-		HashCombine(ref seed, inValue4);
-		HashCombine(ref seed, inValue5);
-		HashCombine(ref seed, inValue6);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
+		HashCombine(ref seed, value4);
+		HashCombine(ref seed, value5);
+		HashCombine(ref seed, value6);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7>(T1 inFirstValue, T2 inValue2, T3 inValue3, T4 inValue4, T5 inValue5, T6 inValue6, T7 inValue7)
+	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
-		HashCombine(ref seed, inValue4);
-		HashCombine(ref seed, inValue5);
-		HashCombine(ref seed, inValue6);
-		HashCombine(ref seed, inValue7);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
+		HashCombine(ref seed, value4);
+		HashCombine(ref seed, value5);
+		HashCombine(ref seed, value6);
+		HashCombine(ref seed, value7);
 		return seed;
 	}
 
-	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7, T8>(T1 inFirstValue, T2 inValue2, T3 inValue3, T4 inValue4, T5 inValue5, T6 inValue6, T7 inValue7, T8 inValue8)
+	public static uint64 HashCombineArgs<T1, T2, T3, T4, T5, T6, T7, T8>(T1 firstValue, T2 value2, T3 value3, T4 value4, T5 value5, T6 value6, T7 value7, T8 value8)
 	{
-		uint64 seed = Hash(inFirstValue);
-		HashCombine(ref seed, inValue2);
-		HashCombine(ref seed, inValue3);
-		HashCombine(ref seed, inValue4);
-		HashCombine(ref seed, inValue5);
-		HashCombine(ref seed, inValue6);
-		HashCombine(ref seed, inValue7);
-		HashCombine(ref seed, inValue8);
+		uint64 seed = Hash(firstValue);
+		HashCombine(ref seed, value2);
+		HashCombine(ref seed, value3);
+		HashCombine(ref seed, value4);
+		HashCombine(ref seed, value5);
+		HashCombine(ref seed, value6);
+		HashCombine(ref seed, value7);
+		HashCombine(ref seed, value8);
 		return seed;
 	}
 

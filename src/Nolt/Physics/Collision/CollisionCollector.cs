@@ -99,7 +99,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// Constructor to initialize from another collector
 	/// </summary>
 	// template <class ResultTypeArg2>: C# has no generic constructors, so the argument is the ICollisionCollector<TraitsType> that every CollisionCollector<ResultTypeArg2, TraitsType> implements
-	public CollisionCollector(ICollisionCollector<TraitsType> inRHS) { mEarlyOutFraction = inRHS.GetEarlyOutFraction(); mContext = inRHS.GetContext(); }
+	public CollisionCollector(ICollisionCollector<TraitsType> rhs) { mEarlyOutFraction = rhs.GetEarlyOutFraction(); mContext = rhs.GetContext(); }
 	// CollisionCollector(const CollisionCollector<ResultTypeArg, TraitsType> &inRHS) = default; (covered by the constructor above with ResultTypeArg2 = ResultTypeArg)
 
 	/// <summary>
@@ -117,7 +117,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// It allows collecting additional information needed by the collision collector implementation from the body under lock protection
 	/// before AddHit is called (e.g. the user data pointer or the velocity of the body).
 	/// </summary>
-	public virtual void OnBody(Body inBody) { /* Collects nothing by default */ }
+	public virtual void OnBody(Body body) { /* Collects nothing by default */ }
 
 	/// <summary>
 	/// When running a query through the NarrowPhaseQuery class, this will be called after all AddHit calls have been made for a particular body.
@@ -128,30 +128,30 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// Set by the collision detection functions to the current TransformedShape that we're colliding against before calling the AddHit function.
 	/// Note: Only valid during AddHit! For performance reasons, the pointer is not reset after leaving AddHit so the context may point to freed memory.
 	/// </summary>
-	public void SetContext(TransformedShape inContext) => mContext = inContext;
+	public void SetContext(TransformedShape context) => mContext = context;
 
 	public TransformedShape GetContext() => mContext;
 
 	/// <summary>
 	/// This function can be used to set some user data on the collision collector
 	/// </summary>
-	public virtual void SetUserData(uint64 inUserData) { /* Does nothing by default */ }
+	public virtual void SetUserData(uint64 userData) { /* Does nothing by default */ }
 
 	/// <summary>
 	/// This function will be called for every hit found, it's up to the application to decide how to store the hit
 	/// </summary>
-	public abstract void AddHit(in ResultTypeArg inResult);
+	public abstract void AddHit(in ResultTypeArg result);
 
 	/// <summary>
 	/// Update the early out fraction (should be lower than before)
 	/// </summary>
-	public void UpdateEarlyOutFraction(float inFraction) { JPH.Assert(inFraction <= mEarlyOutFraction); mEarlyOutFraction = inFraction; }
+	public void UpdateEarlyOutFraction(float fraction) { JPH.Assert(fraction <= mEarlyOutFraction); mEarlyOutFraction = fraction; }
 
 	/// <summary>
 	/// Reset the early out fraction to a specific value
 	/// </summary>
 	// The default argument TraitsType::InitialEarlyOutFraction is not a C# constant: the call without an argument is the overload below
-	public void ResetEarlyOutFraction(float inFraction) => mEarlyOutFraction = inFraction;
+	public void ResetEarlyOutFraction(float fraction) => mEarlyOutFraction = fraction;
 	public void ResetEarlyOutFraction() => ResetEarlyOutFraction(TraitsType.InitialEarlyOutFraction);
 
 	/// <summary>

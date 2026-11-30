@@ -93,13 +93,13 @@ public class StaticArrayTests
 	private struct Item
 	{
 		public int mValue;
-		public Item(int inValue) { mValue = inValue; }
+		public Item(int value) { mValue = value; }
 	}
 
 	private class Node
 	{
 		public int mValue;
-		public Node(int inValue) { mValue = inValue; }
+		public Node(int value) { mValue = value; }
 	}
 
 	[Fact]

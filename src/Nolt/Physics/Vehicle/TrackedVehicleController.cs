@@ -14,20 +14,20 @@ namespace Nolt;
 public class WheelSettingsTV : WheelSettings
 {
 	// See: WheelSettings
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mLongitudinalFriction);
-		inStream.Write(mLateralFriction);
+		stream.Write(mLongitudinalFriction);
+		stream.Write(mLateralFriction);
 	}
 
-	public override void RestoreBinaryState(StreamIn inStream)
+	public override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mLongitudinalFriction);
-		inStream.Read(ref mLateralFriction);
+		stream.Read(ref mLongitudinalFriction);
+		stream.Read(ref mLateralFriction);
 	}
 
 	/// <summary>
@@ -51,7 +51,7 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public WheelTV(WheelSettingsTV inSettings) : base(inSettings)
+	public WheelTV(WheelSettingsTV settings) : base(settings)
 	{
 	}
 
@@ -63,11 +63,11 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Update the angular velocity of the wheel based on the angular velocity of the track
 	/// </summary>
-	public void CalculateAngularVelocity(VehicleConstraint inConstraint)
+	public void CalculateAngularVelocity(VehicleConstraint constraint)
 	{
 		WheelSettingsTV settings = GetSettings();
-		Wheels wheels = inConstraint.GetWheels();
-		VehicleTrack track = ((TrackedVehicleController)inConstraint.GetController()).GetTracks()[mTrackIndex];
+		Wheels wheels = constraint.GetWheels();
+		VehicleTrack track = ((TrackedVehicleController)constraint.GetController()).GetTracks()[mTrackIndex];
 
 		// Calculate angular velocity of this wheel
 		mAngularVelocity = track.mAngularVelocity * wheels[(int)track.mDrivenWheel].GetSettings().mRadius / settings.mRadius;
@@ -76,12 +76,12 @@ public class WheelTV : Wheel
 	/// <summary>
 	/// Update the wheel rotation based on the current angular velocity
 	/// </summary>
-	public void Update(uint inWheelIndex, float inDeltaTime, VehicleConstraint inConstraint)
+	public void Update(uint wheelIndex, float deltaTime, VehicleConstraint constraint)
 	{
-		CalculateAngularVelocity(inConstraint);
+		CalculateAngularVelocity(constraint);
 
 		// Update rotation of wheel
-		mAngle = (mAngle + mAngularVelocity * inDeltaTime) % (2.0f * JPH_PI);
+		mAngle = (mAngle + mAngularVelocity * deltaTime) % (2.0f * JPH_PI);
 
 		// Reset brake impulse, will be set during post collision again
 		mBrakeImpulse = 0.0f;
@@ -90,10 +90,10 @@ public class WheelTV : Wheel
 		{
 			// Friction at the point of this wheel between track and floor
 			WheelSettingsTV settings = GetSettings();
-			var combine_friction = inConstraint.GetCombineFriction();
+			var combine_friction = constraint.GetCombineFriction();
 			mCombinedLongitudinalFriction = settings.mLongitudinalFriction;
 			mCombinedLateralFriction = settings.mLateralFriction;
-			combine_friction(inWheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, mContactBody, in mContactSubShapeID);
+			combine_friction(wheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, mContactBody, in mContactSubShapeID);
 		}
 		else
 		{
@@ -149,26 +149,26 @@ public class TrackedVehicleControllerSettings : VehicleControllerSettings
 	}
 
 	// See: VehicleControllerSettings
-	public override VehicleController ConstructController(VehicleConstraint inConstraint) => new TrackedVehicleController(this, inConstraint);
+	public override VehicleController ConstructController(VehicleConstraint constraint) => new TrackedVehicleController(this, constraint);
 
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		mEngine.SaveBinaryState(inStream);
+		mEngine.SaveBinaryState(stream);
 
-		mTransmission.SaveBinaryState(inStream);
+		mTransmission.SaveBinaryState(stream);
 
 		foreach (VehicleTrackSettings t in mTracks)
-			t.SaveBinaryState(inStream);
+			t.SaveBinaryState(stream);
 	}
 
-	public override void RestoreBinaryState(StreamIn inStream)
+	public override void RestoreBinaryState(StreamIn stream)
 	{
-		mEngine.RestoreBinaryState(inStream);
+		mEngine.RestoreBinaryState(stream);
 
-		mTransmission.RestoreBinaryState(inStream);
+		mTransmission.RestoreBinaryState(stream);
 
 		foreach (VehicleTrackSettings t in mTracks)
-			t.RestoreBinaryState(inStream);
+			t.RestoreBinaryState(stream);
 	}
 
 	/// <summary>
@@ -201,7 +201,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TrackedVehicleController(TrackedVehicleControllerSettings inSettings, VehicleConstraint inConstraint) : base(inConstraint)
+	public TrackedVehicleController(TrackedVehicleControllerSettings settings, VehicleConstraint constraint) : base(constraint)
 	{
 		mTracks = new VehicleTrack[(int)ETrackSide.Num];
 		for (int i = 0; i < mTracks.Length; ++i)
@@ -209,42 +209,42 @@ public class TrackedVehicleController : VehicleController
 
 		// Copy engine settings
 		// static_cast<VehicleEngineSettings &>(mEngine) = inSettings.mEngine;
-		mEngine.mMaxTorque = inSettings.mEngine.mMaxTorque;
-		mEngine.mMinRPM = inSettings.mEngine.mMinRPM;
-		mEngine.mMaxRPM = inSettings.mEngine.mMaxRPM;
-		mEngine.mNormalizedTorque = new LinearCurve { mPoints = new List<LinearCurve.Point>(inSettings.mEngine.mNormalizedTorque.mPoints) };
-		mEngine.mInertia = inSettings.mEngine.mInertia;
-		mEngine.mAngularDamping = inSettings.mEngine.mAngularDamping;
-		JPH.Assert(inSettings.mEngine.mMinRPM >= 0.0f);
-		JPH.Assert(inSettings.mEngine.mMinRPM <= inSettings.mEngine.mMaxRPM);
+		mEngine.mMaxTorque = settings.mEngine.mMaxTorque;
+		mEngine.mMinRPM = settings.mEngine.mMinRPM;
+		mEngine.mMaxRPM = settings.mEngine.mMaxRPM;
+		mEngine.mNormalizedTorque = new LinearCurve { mPoints = new List<LinearCurve.Point>(settings.mEngine.mNormalizedTorque.mPoints) };
+		mEngine.mInertia = settings.mEngine.mInertia;
+		mEngine.mAngularDamping = settings.mEngine.mAngularDamping;
+		JPH.Assert(settings.mEngine.mMinRPM >= 0.0f);
+		JPH.Assert(settings.mEngine.mMinRPM <= settings.mEngine.mMaxRPM);
 		mEngine.SetCurrentRPM(mEngine.mMinRPM);
 
 		// Copy transmission settings
 		// static_cast<VehicleTransmissionSettings &>(mTransmission) = inSettings.mTransmission;
-		mTransmission.mMode = inSettings.mTransmission.mMode;
-		mTransmission.mGearRatios = new List<float>(inSettings.mTransmission.mGearRatios);
-		mTransmission.mReverseGearRatios = new List<float>(inSettings.mTransmission.mReverseGearRatios);
-		mTransmission.mSwitchTime = inSettings.mTransmission.mSwitchTime;
-		mTransmission.mClutchReleaseTime = inSettings.mTransmission.mClutchReleaseTime;
-		mTransmission.mSwitchLatency = inSettings.mTransmission.mSwitchLatency;
-		mTransmission.mShiftUpRPM = inSettings.mTransmission.mShiftUpRPM;
-		mTransmission.mShiftDownRPM = inSettings.mTransmission.mShiftDownRPM;
-		mTransmission.mClutchStrength = inSettings.mTransmission.mClutchStrength;
+		mTransmission.mMode = settings.mTransmission.mMode;
+		mTransmission.mGearRatios = new List<float>(settings.mTransmission.mGearRatios);
+		mTransmission.mReverseGearRatios = new List<float>(settings.mTransmission.mReverseGearRatios);
+		mTransmission.mSwitchTime = settings.mTransmission.mSwitchTime;
+		mTransmission.mClutchReleaseTime = settings.mTransmission.mClutchReleaseTime;
+		mTransmission.mSwitchLatency = settings.mTransmission.mSwitchLatency;
+		mTransmission.mShiftUpRPM = settings.mTransmission.mShiftUpRPM;
+		mTransmission.mShiftDownRPM = settings.mTransmission.mShiftDownRPM;
+		mTransmission.mClutchStrength = settings.mTransmission.mClutchStrength;
 #if JPH_ENABLE_ASSERTS
-		foreach (float r in inSettings.mTransmission.mGearRatios)
+		foreach (float r in settings.mTransmission.mGearRatios)
 			JPH.Assert(r > 0.0f);
-		foreach (float r in inSettings.mTransmission.mReverseGearRatios)
+		foreach (float r in settings.mTransmission.mReverseGearRatios)
 			JPH.Assert(r < 0.0f);
 #endif // JPH_ENABLE_ASSERTS
-		JPH.Assert(inSettings.mTransmission.mSwitchTime >= 0.0f);
-		JPH.Assert(inSettings.mTransmission.mShiftDownRPM > 0.0f);
-		JPH.Assert(inSettings.mTransmission.mMode != ETransmissionMode.Auto || inSettings.mTransmission.mShiftUpRPM < inSettings.mEngine.mMaxRPM);
-		JPH.Assert(inSettings.mTransmission.mShiftUpRPM > inSettings.mTransmission.mShiftDownRPM);
+		JPH.Assert(settings.mTransmission.mSwitchTime >= 0.0f);
+		JPH.Assert(settings.mTransmission.mShiftDownRPM > 0.0f);
+		JPH.Assert(settings.mTransmission.mMode != ETransmissionMode.Auto || settings.mTransmission.mShiftUpRPM < settings.mEngine.mMaxRPM);
+		JPH.Assert(settings.mTransmission.mShiftUpRPM > settings.mTransmission.mShiftDownRPM);
 
 		// Copy track settings
 		for (uint i = 0; i < mTracks.Length; ++i)
 		{
-			VehicleTrackSettings d = inSettings.mTracks[i];
+			VehicleTrackSettings d = settings.mTracks[i];
 			// static_cast<VehicleTrackSettings &>(mTracks[i]) = d;
 			mTracks[i].mDrivenWheel = d.mDrivenWheel;
 			mTracks[i].mWheels = new List<uint>(d.mWheels);
@@ -266,29 +266,29 @@ public class TrackedVehicleController : VehicleController
 	/// @param inRightRatio Value between -1 and 1 indicating an extra multiplier to the rotation rate of the right track (used for steering)
 	/// @param inBrake Value between 0 and 1 indicating how strong the brake pedal is pressed
 	/// </summary>
-	public void SetDriverInput(float inForward, float inLeftRatio, float inRightRatio, float inBrake)
+	public void SetDriverInput(float forward, float leftRatio, float rightRatio, float brake)
 	{
-		JPH.Assert(inLeftRatio != 0.0f && inRightRatio != 0.0f);
-		mForwardInput = inForward;
-		mLeftRatio = inLeftRatio;
-		mRightRatio = inRightRatio;
-		mBrakeInput = inBrake;
+		JPH.Assert(leftRatio != 0.0f && rightRatio != 0.0f);
+		mForwardInput = forward;
+		mLeftRatio = leftRatio;
+		mRightRatio = rightRatio;
+		mBrakeInput = brake;
 	}
 
 	/// <summary>
 	/// Value between -1 and 1 for auto transmission and value between 0 and 1 indicating desired driving direction and amount the gas pedal is pressed
 	/// </summary>
-	public void SetForwardInput(float inForward) => mForwardInput = inForward;
+	public void SetForwardInput(float forward) => mForwardInput = forward;
 
 	public float GetForwardInput() => mForwardInput;
 
 	/// <summary>
 	/// Value between -1 and 1 indicating an extra multiplier to the rotation rate of the left track (used for steering)
 	/// </summary>
-	public void SetLeftRatio(float inLeftRatio)
+	public void SetLeftRatio(float leftRatio)
 	{
-		JPH.Assert(inLeftRatio != 0.0f);
-		mLeftRatio = inLeftRatio;
+		JPH.Assert(leftRatio != 0.0f);
+		mLeftRatio = leftRatio;
 	}
 
 	public float GetLeftRatio() => mLeftRatio;
@@ -296,10 +296,10 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Value between -1 and 1 indicating an extra multiplier to the rotation rate of the right track (used for steering)
 	/// </summary>
-	public void SetRightRatio(float inRightRatio)
+	public void SetRightRatio(float rightRatio)
 	{
-		JPH.Assert(inRightRatio != 0.0f);
-		mRightRatio = inRightRatio;
+		JPH.Assert(rightRatio != 0.0f);
+		mRightRatio = rightRatio;
 	}
 
 	public float GetRightRatio() => mRightRatio;
@@ -307,7 +307,7 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Value between 0 and 1 indicating how strong the brake pedal is pressed
 	/// </summary>
-	public void SetBrakeInput(float inBrake) => mBrakeInput = inBrake;
+	public void SetBrakeInput(float brake) => mBrakeInput = brake;
 
 	public float GetBrakeInput() => mBrakeInput;
 
@@ -339,10 +339,10 @@ public class TrackedVehicleController : VehicleController
 	/// <summary>
 	/// Debug drawing of RPM meter
 	/// </summary>
-	public void SetRPMMeter(Vec3Arg inPosition, float inSize)
+	public void SetRPMMeter(Vec3Arg position, float size)
 	{
-		mRPMMeterPosition = inPosition;
-		mRPMMeterSize = inSize;
+		mRPMMeterPosition = position;
+		mRPMMeterSize = size;
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -383,10 +383,10 @@ public class TrackedVehicleController : VehicleController
 	}
 
 	// See: VehicleController
-	internal override Wheel ConstructWheel(WheelSettings inSettings)
+	internal override Wheel ConstructWheel(WheelSettings settings)
 	{
-		JPH.Assert(inSettings is WheelSettingsTV);
-		return new WheelTV((WheelSettingsTV)inSettings);
+		JPH.Assert(settings is WheelSettingsTV);
+		return new WheelTV((WheelSettingsTV)settings);
 	}
 
 	// See: VehicleController
@@ -398,7 +398,7 @@ public class TrackedVehicleController : VehicleController
 	}
 
 	// See: VehicleController
-	internal override void PreCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
+	internal override void PreCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
 		Wheels wheels = mConstraint.GetWheels();
 
@@ -412,11 +412,11 @@ public class TrackedVehicleController : VehicleController
 		// Taylor expansion of e^(-c * dt) = 1 - c * dt + ...
 		// Since dt is usually in the order of 1/60 and c is a low number too this approximation is good enough
 		foreach (VehicleTrack t in mTracks)
-			t.mAngularVelocity *= (0.0f < (1.0f - t.mAngularDamping * inDeltaTime) ? (1.0f - t.mAngularDamping * inDeltaTime) : 0.0f);
+			t.mAngularVelocity *= (0.0f < (1.0f - t.mAngularDamping * deltaTime) ? (1.0f - t.mAngularDamping * deltaTime) : 0.0f);
 	}
 
 	// See: VehicleController
-	internal override void PostCollide(float inDeltaTime, PhysicsSystem inPhysicsSystem)
+	internal override void PostCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
 		Wheels wheels = mConstraint.GetWheels();
 
@@ -424,7 +424,7 @@ public class TrackedVehicleController : VehicleController
 		for (uint wheel_index = 0, num_wheels = (uint)wheels.Count; wheel_index < num_wheels; ++wheel_index)
 		{
 			WheelTV w = (WheelTV)wheels[(int)wheel_index];
-			w.Update(wheel_index, inDeltaTime, mConstraint);
+			w.Update(wheel_index, deltaTime, mConstraint);
 		}
 
 		// First calculate engine speed based on speed of all wheels
@@ -455,18 +455,18 @@ public class TrackedVehicleController : VehicleController
 		else
 		{
 			// Update engine with damping
-			mEngine.ApplyDamping(inDeltaTime);
+			mEngine.ApplyDamping(deltaTime);
 
 			// In auto transmission mode, don't accelerate the engine when switching gears
 			float forward_input = mTransmission.mMode == ETransmissionMode.Manual? MathF.Abs(mForwardInput) : 0.0f;
 
 			// Engine not connected to wheels, update RPM based on engine inertia alone
-			mEngine.ApplyTorque(mEngine.GetTorque(forward_input), inDeltaTime);
+			mEngine.ApplyTorque(mEngine.GetTorque(forward_input), deltaTime);
 		}
 
 		// Update transmission
 		// Note: only allow switching gears up when the tracks are rolling in the same direction
-		mTransmission.Update(inDeltaTime, mEngine.GetCurrentRPM(), mForwardInput, mLeftRatio * mRightRatio > 0.0f && can_engine_apply_torque);
+		mTransmission.Update(deltaTime, mEngine.GetCurrentRPM(), mForwardInput, mLeftRatio * mRightRatio > 0.0f && can_engine_apply_torque);
 
 		// Calculate the amount of torque the transmission gives to the differentials
 		float transmission_ratio = mTransmission.GetCurrentRatio();
@@ -490,7 +490,7 @@ public class TrackedVehicleController : VehicleController
 
 				// Apply torque to driven wheel
 				if (t.mAngularVelocity * track_max_angular_velocity < 0.0f || MathF.Abs(t.mAngularVelocity) < MathF.Abs(track_max_angular_velocity))
-					t.mAngularVelocity += differential_torque * inDeltaTime / t.mInertia;
+					t.mAngularVelocity += differential_torque * deltaTime / t.mInertia;
 			}
 		}
 
@@ -505,7 +505,7 @@ public class TrackedVehicleController : VehicleController
 			if (brake_torque > 0.0f)
 			{
 				// Calculate how much torque is needed to stop the track from rotating in this time step
-				float brake_torque_to_lock_track = MathF.Abs(t.mAngularVelocity) * t.mInertia / inDeltaTime;
+				float brake_torque_to_lock_track = MathF.Abs(t.mAngularVelocity) * t.mInertia / deltaTime;
 				if (brake_torque > brake_torque_to_lock_track)
 				{
 					// Wheels are locked
@@ -515,7 +515,7 @@ public class TrackedVehicleController : VehicleController
 				else
 				{
 					// Slow down the track
-					t.mAngularVelocity -= Sign(t.mAngularVelocity) * brake_torque * inDeltaTime / t.mInertia;
+					t.mAngularVelocity -= Sign(t.mAngularVelocity) * brake_torque * deltaTime / t.mInertia;
 				}
 			}
 
@@ -540,7 +540,7 @@ public class TrackedVehicleController : VehicleController
 						if (w.HasContact())
 						{
 							// Impulse: p = F * dt = Torque / Wheel_Radius * dt, Torque = Total_Torque * Wheel_Radius / Summed_Radius => p = Total_Torque * dt / Summed_Radius
-							w.mBrakeImpulse = brake_torque * inDeltaTime;
+							w.mBrakeImpulse = brake_torque * deltaTime;
 						}
 					}
 				}
@@ -556,7 +556,7 @@ public class TrackedVehicleController : VehicleController
 	}
 
 	// See: VehicleController
-	internal override bool SolveLongitudinalAndLateralConstraints(float inDeltaTime)
+	internal override bool SolveLongitudinalAndLateralConstraints(float deltaTime)
 	{
 		bool impulse = false;
 
@@ -632,38 +632,38 @@ public class TrackedVehicleController : VehicleController
 	}
 
 	// See: VehicleController
-	internal override void SaveState(StateRecorder inStream)
+	internal override void SaveState(StateRecorder stream)
 	{
-		inStream.Write(mForwardInput);
-		inStream.Write(mLeftRatio);
-		inStream.Write(mRightRatio);
-		inStream.Write(mBrakeInput);
+		stream.Write(mForwardInput);
+		stream.Write(mLeftRatio);
+		stream.Write(mRightRatio);
+		stream.Write(mBrakeInput);
 
-		mEngine.SaveState(inStream);
-		mTransmission.SaveState(inStream);
+		mEngine.SaveState(stream);
+		mTransmission.SaveState(stream);
 
 		foreach (VehicleTrack t in mTracks)
-			t.SaveState(inStream);
+			t.SaveState(stream);
 	}
 
 	// See: VehicleController
-	internal override void RestoreState(StateRecorder inStream)
+	internal override void RestoreState(StateRecorder stream)
 	{
-		inStream.Read(ref mForwardInput);
-		inStream.Read(ref mLeftRatio);
-		inStream.Read(ref mRightRatio);
-		inStream.Read(ref mBrakeInput);
+		stream.Read(ref mForwardInput);
+		stream.Read(ref mLeftRatio);
+		stream.Read(ref mRightRatio);
+		stream.Read(ref mBrakeInput);
 
-		mEngine.RestoreState(inStream);
-		mTransmission.RestoreState(inStream);
+		mEngine.RestoreState(stream);
+		mTransmission.RestoreState(stream);
 
 		foreach (VehicleTrack t in mTracks)
-			t.RestoreState(inStream);
+			t.RestoreState(stream);
 	}
 
 #if JPH_DEBUG_RENDERER
 	// See: VehicleController
-	internal override void Draw(DebugRenderer inRenderer)
+	internal override void Draw(DebugRenderer renderer)
 	{
 		float constraint_size = mConstraint.GetDrawConstraintSize();
 
@@ -672,11 +672,11 @@ public class TrackedVehicleController : VehicleController
 		Vec3 rpm_meter_up = body.GetRotation() * mConstraint.GetLocalUp();
 		RVec3 rpm_meter_pos = body.GetPosition() + body.GetRotation() * mRPMMeterPosition;
 		Vec3 rpm_meter_fwd = body.GetRotation() * mConstraint.GetLocalForward();
-		mEngine.DrawRPM(inRenderer, rpm_meter_pos, rpm_meter_fwd, rpm_meter_up, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
+		mEngine.DrawRPM(renderer, rpm_meter_pos, rpm_meter_fwd, rpm_meter_up, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
 
 		// Draw current vehicle state
 		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)mForwardInput:F1}, LRatio: {(double)mLeftRatio:F1}, RRatio: {(double)mRightRatio:F1}, Brake: {(double)mBrakeInput:F1}\nGear: {mTransmission.GetCurrentGear()}, Clutch: {(double)mTransmission.GetClutchFriction():F1}, EngineRPM: {(double)mEngine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
-		inRenderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraint_size);
+		renderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraint_size);
 
 		foreach (VehicleTrack t in mTracks)
 		{
@@ -703,12 +703,12 @@ public class TrackedVehicleController : VehicleController
 			// Draw suspension
 			RVec3 min_suspension_pos = ws_position + ws_direction * settings.mSuspensionMinLength;
 			RVec3 max_suspension_pos = ws_position + ws_direction * settings.mSuspensionMaxLength;
-			inRenderer.DrawLine(ws_position, min_suspension_pos, Color.sRed);
-			inRenderer.DrawLine(min_suspension_pos, max_suspension_pos, Color.sGreen);
+			renderer.DrawLine(ws_position, min_suspension_pos, Color.sRed);
+			renderer.DrawLine(min_suspension_pos, max_suspension_pos, Color.sGreen);
 
 			// Draw current length
 			RVec3 wheel_pos = ws_position + ws_direction * w.GetSuspensionLength();
-			inRenderer.DrawMarker(wheel_pos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, constraint_size);
+			renderer.DrawMarker(wheel_pos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, constraint_size);
 
 			// Draw wheel basis
 			Vec3 wheel_forward, wheel_up, wheel_right;
@@ -717,22 +717,22 @@ public class TrackedVehicleController : VehicleController
 			wheel_up = body_transform.Multiply3x3(wheel_up);
 			wheel_right = body_transform.Multiply3x3(wheel_right);
 			Vec3 steering_axis = body_transform.Multiply3x3(settings.mSteeringAxis);
-			inRenderer.DrawLine(wheel_pos, wheel_pos + wheel_forward, Color.sRed);
-			inRenderer.DrawLine(wheel_pos, wheel_pos + wheel_up, Color.sGreen);
-			inRenderer.DrawLine(wheel_pos, wheel_pos + wheel_right, Color.sBlue);
-			inRenderer.DrawLine(wheel_pos, wheel_pos + steering_axis, Color.sYellow);
+			renderer.DrawLine(wheel_pos, wheel_pos + wheel_forward, Color.sRed);
+			renderer.DrawLine(wheel_pos, wheel_pos + wheel_up, Color.sGreen);
+			renderer.DrawLine(wheel_pos, wheel_pos + wheel_right, Color.sBlue);
+			renderer.DrawLine(wheel_pos, wheel_pos + steering_axis, Color.sYellow);
 
 			// Draw wheel
 			RMat44 wheel_transform = new RMat44(new Vec4(wheel_up, 0.0f), new Vec4(wheel_right, 0.0f), new Vec4(wheel_forward, 0.0f), wheel_pos);
 			wheel_transform.SetRotation(wheel_transform.GetRotation() * Mat44.sRotationY(-w.GetRotationAngle()));
-			inRenderer.DrawCylinder(wheel_transform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
+			renderer.DrawCylinder(wheel_transform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
 
 			if (w.HasContact())
 			{
 				// Draw contact
-				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactNormal(), Color.sYellow);
-				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
-				inRenderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactNormal(), Color.sYellow);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
+				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
 
 				DebugRenderer.sInstance.DrawText3D(w.GetContactPosition(), string.Create(CultureInfo.InvariantCulture, $"S: {(double)w.GetSuspensionLength():F2}"), Color.sWhite, constraint_size);
 			}

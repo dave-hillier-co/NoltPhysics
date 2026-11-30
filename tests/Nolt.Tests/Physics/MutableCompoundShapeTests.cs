@@ -14,10 +14,10 @@ public class MutableCompoundShapeTests
 		settings.AddShape(Vec3.sZero(), Quat.sIdentity(), sphere1);
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
 
-		var check_shape_hit = (Vec3Arg inPosition) =>
+		var check_shape_hit = (Vec3Arg position) =>
 		{
 			AllHitCollisionCollector<CollidePointResult, CollisionCollectorTraitsCollidePoint> collector = new();
-			shape.CollidePoint(inPosition - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector, new ShapeFilter());
+			shape.CollidePoint(position - shape.GetCenterOfMass(), new SubShapeIDCreator(), collector, new ShapeFilter());
 			SubShapeID remainder = new();
 			CHECK(collector.mHits.Count <= 1);
 			return collector.mHits.Count != 0 ? shape.GetSubShape(shape.GetSubShapeIndexFromID(collector.mHits[0].mSubShapeID2, out remainder)).mShape : null;

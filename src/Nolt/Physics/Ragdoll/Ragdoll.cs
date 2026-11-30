@@ -171,17 +171,17 @@ public class RagdollSettings
 	/// than constraints near the root of the ragdoll.
 	/// @param inBasePriority The lowest priority that will be used in the ragdoll.
 	/// </summary>
-	public void CalculateConstraintPriorities(uint32 inBasePriority = 0)
+	public void CalculateConstraintPriorities(uint32 basePriority = 0)
 	{
-		JPH.Assert(inBasePriority + (uint32)mParts.Count > inBasePriority, "Base priority is too high and will cause overflows");
+		JPH.Assert(basePriority + (uint32)mParts.Count > basePriority, "Base priority is too high and will cause overflows");
 		JPH.Assert(mSkeleton.AreJointsCorrectlyOrdered());
 
 		// Calculate priority for each part. Start with the base priority and increment towards the root
 		List<uint32> priorities = new();
-		priorities.Resize(mParts.Count, inBasePriority);
+		priorities.Resize(mParts.Count, basePriority);
 		for (int i = (int)mParts.Count - 1; i >= 0; --i)
 		{
-			uint32 cur_priority = inBasePriority;
+			uint32 cur_priority = basePriority;
 			int j = i;
 			do
 			{
@@ -216,7 +216,7 @@ public class RagdollSettings
 	/// When you create an instance using Ragdoll::CreateRagdoll pass in a unique GroupID for each ragdoll (e.g. a simple counter), note that this number
 	/// should be unique throughout the PhysicsSystem, so if you have different types of ragdolls they should not share the same GroupID.
 	/// </summary>
-	public void DisableParentChildCollisions(ReadOnlySpan<Mat44> inJointMatrices = default, float inMinSeparationDistance = 0.0f)
+	public void DisableParentChildCollisions(ReadOnlySpan<Mat44> jointMatrices = default, float minSeparationDistance = 0.0f)
 	{
 		int joint_count = mSkeleton.GetJointCount();
 		JPH.Assert(joint_count == (int)mParts.Count);
@@ -231,7 +231,7 @@ public class RagdollSettings
 		}
 
 		// If joint matrices are provided
-		if (!inJointMatrices.IsEmpty)
+		if (!jointMatrices.IsEmpty)
 		{
 			// Loop over all joints
 			for (int j1 = 0; j1 < joint_count; ++j1)
@@ -240,7 +240,7 @@ public class RagdollSettings
 				Part part1 = mParts[j1];
 				Shape shape1 = part1.GetShape();
 				Vec3 scale1;
-				Mat44 com1 = (inJointMatrices[j1].PreTranslated(shape1.GetCenterOfMass())).Decompose(out scale1);
+				Mat44 com1 = (jointMatrices[j1].PreTranslated(shape1.GetCenterOfMass())).Decompose(out scale1);
 
 				// Loop over all other joints
 				for (int j2 = j1 + 1; j2 < joint_count; ++j2)
@@ -250,13 +250,13 @@ public class RagdollSettings
 						Part part2 = mParts[j2];
 						Shape shape2 = part2.GetShape();
 						Vec3 scale2;
-						Mat44 com2 = (inJointMatrices[j2].PreTranslated(shape2.GetCenterOfMass())).Decompose(out scale2);
+						Mat44 com2 = (jointMatrices[j2].PreTranslated(shape2.GetCenterOfMass())).Decompose(out scale2);
 
 						// Collision settings
 						CollideShapeSettings settings = new();
 						settings.mActiveEdgeMode = EActiveEdgeMode.CollideWithAll;
 						settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-						settings.mMaxSeparationDistance = inMinSeparationDistance;
+						settings.mMaxSeparationDistance = minSeparationDistance;
 
 						// Only check if one of the two bodies can become dynamic
 						if (part1.HasMassProperties() || part2.HasMassProperties())
@@ -289,36 +289,36 @@ public class RagdollSettings
 	/// @param inSaveShapes If the shapes should be saved as well (these could be shared between ragdolls, in which case the calling application may want to write custom code to restore them)
 	/// @param inSaveGroupFilter If the group filter should be saved as well (these could be shared)
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream, bool inSaveShapes, bool inSaveGroupFilter)
+	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
 		Dictionary<Shape, uint32> shape_to_id = new();
 		Dictionary<PhysicsMaterial, uint32> material_to_id = new();
 		Dictionary<GroupFilter, uint32> group_filter_to_id = new();
 
 		// Save skeleton
-		mSkeleton.SaveBinaryState(inStream);
+		mSkeleton.SaveBinaryState(stream);
 
 		// Save parts
-		inStream.Write((uint32)mParts.Count);
+		stream.Write((uint32)mParts.Count);
 		foreach (Part p in mParts)
 		{
 			// Write body creation settings
-			p.SaveWithChildren(inStream, inSaveShapes ? shape_to_id : null, inSaveShapes ? material_to_id : null, inSaveGroupFilter ? group_filter_to_id : null);
+			p.SaveWithChildren(stream, saveShapes ? shape_to_id : null, saveShapes ? material_to_id : null, saveGroupFilter ? group_filter_to_id : null);
 
 			// Save constraint
-			inStream.Write(p.mToParent != null);
-			p.mToParent?.SaveBinaryState(inStream);
+			stream.Write(p.mToParent != null);
+			p.mToParent?.SaveBinaryState(stream);
 		}
 
 		// Save additional constraints
-		inStream.Write((uint32)mAdditionalConstraints.Count);
+		stream.Write((uint32)mAdditionalConstraints.Count);
 		foreach (AdditionalConstraint c in mAdditionalConstraints)
 		{
 			// Save bodies indices
-			inStream.Write(c.mBodyIdx);
+			stream.Write(c.mBodyIdx);
 
 			// Save constraint
-			c.mConstraint.SaveBinaryState(inStream);
+			c.mConstraint.SaveBinaryState(stream);
 		}
 	}
 
@@ -327,12 +327,12 @@ public class RagdollSettings
 	/// <summary>
 	/// Restore a saved ragdoll from inStream
 	/// </summary>
-	public static Result<RagdollSettings> sRestoreFromBinaryState(StreamIn inStream)
+	public static Result<RagdollSettings> sRestoreFromBinaryState(StreamIn stream)
 	{
 		Result<RagdollSettings> result = new();
 
 		// Restore skeleton
-		Result<Skeleton> skeleton_result = Skeleton.sRestoreFromBinaryState(inStream);
+		Result<Skeleton> skeleton_result = Skeleton.sRestoreFromBinaryState(stream);
 		if (skeleton_result.HasError())
 		{
 			result.SetError(skeleton_result.GetError());
@@ -354,12 +354,12 @@ public class RagdollSettings
 
 		// Read parts
 		uint32 len = 0;
-		inStream.Read(ref len);
+		stream.Read(ref len);
 		ragdoll.mParts.Resize((int)len);
 		foreach (Part p in ragdoll.mParts)
 		{
 			// Read creation settings
-			Result<BodyCreationSettings> bcs_result = BodyCreationSettings.sRestoreWithChildren(inStream, ref id_to_shape, ref id_to_material, ref id_to_group_filter);
+			Result<BodyCreationSettings> bcs_result = BodyCreationSettings.sRestoreWithChildren(stream, ref id_to_shape, ref id_to_material, ref id_to_group_filter);
 			if (bcs_result.HasError())
 			{
 				result.SetError(bcs_result.GetError());
@@ -370,10 +370,10 @@ public class RagdollSettings
 
 			// Read constraint
 			bool has_constraint = false;
-			inStream.Read(ref has_constraint);
+			stream.Read(ref has_constraint);
 			if (has_constraint)
 			{
-				Result<ConstraintSettings> constraint_result = ConstraintSettings.sRestoreFromBinaryState(inStream);
+				Result<ConstraintSettings> constraint_result = ConstraintSettings.sRestoreFromBinaryState(stream);
 				if (constraint_result.HasError())
 				{
 					result.SetError(constraint_result.GetError());
@@ -385,15 +385,15 @@ public class RagdollSettings
 
 		// Read additional constraints
 		len = 0;
-		inStream.Read(ref len);
+		stream.Read(ref len);
 		ragdoll.mAdditionalConstraints.Resize((int)len);
 		foreach (ref AdditionalConstraint c in CollectionsMarshal.AsSpan(ragdoll.mAdditionalConstraints))
 		{
 			// Read body indices
-			inStream.Read(ref c.mBodyIdx);
+			stream.Read(ref c.mBodyIdx);
 
 			// Read constraint
-			Result<ConstraintSettings> constraint_result = ConstraintSettings.sRestoreFromBinaryState(inStream);
+			Result<ConstraintSettings> constraint_result = ConstraintSettings.sRestoreFromBinaryState(stream);
 			if (constraint_result.HasError())
 			{
 				result.SetError(constraint_result.GetError());
@@ -414,15 +414,15 @@ public class RagdollSettings
 	/// Create ragdoll instance from these settings
 	/// @return Newly created ragdoll or null when out of bodies
 	/// </summary>
-	public Ragdoll CreateRagdoll(uint32 inCollisionGroup, uint64 inUserData, PhysicsSystem inSystem)
+	public Ragdoll CreateRagdoll(uint32 collisionGroup, uint64 userData, PhysicsSystem system)
 	{
-		Ragdoll r = new(inSystem);
+		Ragdoll r = new(system);
 		r.mRagdollSettings = this;
 		r.mBodyIDs.EnsureCapacity(mParts.Count);
 		r.mConstraints.EnsureCapacity(mParts.Count + mAdditionalConstraints.Count);
 
 		// Create bodies and constraints
-		BodyInterface bi = inSystem.GetBodyInterface();
+		BodyInterface bi = system.GetBodyInterface();
 		Body[] bodies = System.Buffers.ArrayPool<Body>.Shared.Rent(mParts.Count);
 		try
 		{
@@ -436,8 +436,8 @@ public class RagdollSettings
 					r.Dispose();
 					return null;
 				}
-				body2.GetCollisionGroup().SetGroupID(inCollisionGroup);
-				body2.SetUserData(inUserData);
+				body2.GetCollisionGroup().SetGroupID(collisionGroup);
+				body2.SetUserData(userData);
 
 				// Temporarily store body pointer for hooking up constraints
 				bodies[joint_idx] = body2;
@@ -505,7 +505,7 @@ public class RagdollSettings
 	/// <summary>
 	/// Map a single body index to a constraint index
 	/// </summary>
-	public int GetConstraintIndexForBodyIndex(int inBodyIndex) => mBodyIndexToConstraintIndex[inBodyIndex];
+	public int GetConstraintIndexForBodyIndex(int bodyIndex) => mBodyIndexToConstraintIndex[bodyIndex];
 
 	/// <summary>
 	/// Calculate the map needed for GetConstraintIndexToBodyIdxPair()
@@ -543,7 +543,7 @@ public class RagdollSettings
 	/// <summary>
 	/// Map a single constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
 	/// </summary>
-	public System.ValueTuple<int, int> GetBodyIndicesForConstraintIndex(int inConstraintIndex) => mConstraintIndexToBodyIdxPair[inConstraintIndex];
+	public System.ValueTuple<int, int> GetBodyIndicesForConstraintIndex(int constraintIndex) => mConstraintIndexToBodyIdxPair[constraintIndex];
 
 	/// <summary>
 	/// A single rigid body sub part of the ragdoll
@@ -559,12 +559,12 @@ public class RagdollSettings
 	/// </summary>
 	public class PartVector : List<Part>
 	{
-		public void Resize(int inNewSize)
+		public void Resize(int newSize)
 		{
-			if (inNewSize < Count)
-				RemoveRange(inNewSize, Count - inNewSize);
+			if (newSize < Count)
+				RemoveRange(newSize, Count - newSize);
 			else
-				while (Count < inNewSize)
+				while (Count < newSize)
 					Add(new Part());
 		}
 	}
@@ -585,12 +585,12 @@ public class RagdollSettings
 		/// <summary>
 		/// Constructors
 		/// </summary>
-		public AdditionalConstraint(int inBodyIdx1, int inBodyIdx2, TwoBodyConstraintSettings inConstraint)
+		public AdditionalConstraint(int bodyIdx1, int bodyIdx2, TwoBodyConstraintSettings constraint)
 		{
 			mBodyIdx = default;
-			mBodyIdx[0] = inBodyIdx1;
-			mBodyIdx[1] = inBodyIdx2;
-			mConstraint = inConstraint;
+			mBodyIdx[0] = bodyIdx1;
+			mBodyIdx[1] = bodyIdx2;
+			mConstraint = constraint;
 		}
 
 		[Serialize(0)]
@@ -640,19 +640,19 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Access the body interface, locked or unlocked
 	/// </summary>
-	private static BodyInterface sRagdollGetBodyInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? inSystem.GetBodyInterface() : inSystem.GetBodyInterfaceNoLock();
+	private static BodyInterface sRagdollGetBodyInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? system.GetBodyInterface() : system.GetBodyInterfaceNoLock();
 
 	/// <summary>
 	/// Access the body lock interface, locked or unlocked
 	/// </summary>
-	private static BodyLockInterface sRagdollGetBodyLockInterface(PhysicsSystem inSystem, bool inLockBodies) => inLockBodies ? (BodyLockInterface)inSystem.GetBodyLockInterface() : (BodyLockInterface)inSystem.GetBodyLockInterfaceNoLock();
+	private static BodyLockInterface sRagdollGetBodyLockInterface(PhysicsSystem system, bool lockBodies) => lockBodies ? (BodyLockInterface)system.GetBodyLockInterface() : (BodyLockInterface)system.GetBodyLockInterfaceNoLock();
 
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public Ragdoll(PhysicsSystem inSystem)
+	public Ragdoll(PhysicsSystem system)
 	{
-		mSystem = inSystem;
+		mSystem = system;
 	}
 
 	/// <summary>
@@ -665,7 +665,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Add bodies and constraints to the system and optionally activate the bodies
 	/// </summary>
-	public void AddToPhysicsSystem(EActivation inActivationMode, bool inLockBodies = true)
+	public void AddToPhysicsSystem(EActivation activationMode, bool lockBodies = true)
 	{
 		// Scope for JPH_STACK_ALLOC
 		{
@@ -675,9 +675,9 @@ public class Ragdoll : IDisposable
 			CollectionsMarshal.AsSpan(mBodyIDs).CopyTo(bodies);
 
 			// Insert bodies as a batch
-			BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+			BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 			object add_state = bi.AddBodiesPrepare(bodies);
-			bi.AddBodiesFinalize(bodies, add_state, inActivationMode);
+			bi.AddBodiesFinalize(bodies, add_state, activationMode);
 		}
 
 		// Add all constraints
@@ -691,7 +691,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Remove bodies and constraints from the system
 	/// </summary>
-	public void RemoveFromPhysicsSystem(bool inLockBodies = true)
+	public void RemoveFromPhysicsSystem(bool lockBodies = true)
 	{
 		// Remove all constraints before removing the bodies
 		// The C++ (Constraint **) cast passes the same constraint references; copy them into an array of the base type
@@ -708,14 +708,14 @@ public class Ragdoll : IDisposable
 			CollectionsMarshal.AsSpan(mBodyIDs).CopyTo(bodies);
 
 			// Remove all bodies as a batch
-			sRagdollGetBodyInterface(mSystem, inLockBodies).RemoveBodies(bodies);
+			sRagdollGetBodyInterface(mSystem, lockBodies).RemoveBodies(bodies);
 		}
 	}
 
 	/// <summary>
 	/// Wake up all bodies in the ragdoll
 	/// </summary>
-	public void Activate(bool inLockBodies = true) => sRagdollGetBodyInterface(mSystem, inLockBodies).ActivateBodies(CollectionsMarshal.AsSpan(mBodyIDs));
+	public void Activate(bool lockBodies = true) => sRagdollGetBodyInterface(mSystem, lockBodies).ActivateBodies(CollectionsMarshal.AsSpan(mBodyIDs));
 
 	/// <summary>
 	/// Check if one or more of the bodies in the ragdoll are active.
@@ -723,11 +723,11 @@ public class Ragdoll : IDisposable
 	/// way could be to install a BodyActivationListener and count the number of active bodies of a ragdoll as they're activated / deactivated
 	/// (basically check if the body that activates / deactivates is in GetBodyIDs() and increment / decrement a counter).
 	/// </summary>
-	public bool IsActive(bool inLockBodies = true)
+	public bool IsActive(bool lockBodies = true)
 	{
 		// Lock the bodies
 		int body_count = (int)mBodyIDs.Count;
-		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, inLockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
+		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, lockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
 
 		// Test if any body is active
 		for (int b = 0; b < body_count; ++b)
@@ -743,82 +743,82 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Set the group ID on all bodies in the ragdoll
 	/// </summary>
-	public void SetGroupID(uint32 inGroupID, bool inLockBodies = true)
+	public void SetGroupID(uint32 groupID, bool lockBodies = true)
 	{
 		// Lock the bodies
 		int body_count = (int)mBodyIDs.Count;
-		using var @lock = new BodyLockMultiWrite(sRagdollGetBodyLockInterface(mSystem, inLockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
+		using var @lock = new BodyLockMultiWrite(sRagdollGetBodyLockInterface(mSystem, lockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
 
 		// Update group ID
 		for (int b = 0; b < body_count; ++b)
 		{
 			Body body = @lock.GetBody(b);
-			body.GetCollisionGroup().SetGroupID(inGroupID);
+			body.GetCollisionGroup().SetGroupID(groupID);
 		}
 	}
 
 	/// <summary>
 	/// Set the ragdoll to a pose (calls BodyInterface::SetPositionAndRotation to instantly move the ragdoll)
 	/// </summary>
-	public void SetPose(in SkeletonPose inPose, bool inLockBodies = true)
+	public void SetPose(in SkeletonPose pose, bool lockBodies = true)
 	{
-		JPH.Assert(inPose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(pose.GetSkeleton() == mRagdollSettings.mSkeleton);
 
-		SetPose(inPose.GetRootOffset(), CollectionsMarshal.AsSpan(inPose.GetJointMatrices()), inLockBodies);
+		SetPose(pose.GetRootOffset(), CollectionsMarshal.AsSpan(pose.GetJointMatrices()), lockBodies);
 	}
 
 	/// <summary>
 	/// Lower level version of SetPose that directly takes the world space joint matrices
 	/// </summary>
-	public void SetPose(RVec3Arg inRootOffset, ReadOnlySpan<Mat44> inJointMatrices, bool inLockBodies = true)
+	public void SetPose(RVec3Arg rootOffset, ReadOnlySpan<Mat44> jointMatrices, bool lockBodies = true)
 	{
 		// Move bodies instantly into the correct position
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		for (int i = 0; i < (int)mBodyIDs.Count; ++i)
 		{
-			ref readonly Mat44 joint = ref inJointMatrices[i];
-			bi.SetPositionAndRotation(mBodyIDs[i], inRootOffset + joint.GetTranslation(), joint.GetQuaternion(), EActivation.DontActivate);
+			ref readonly Mat44 joint = ref jointMatrices[i];
+			bi.SetPositionAndRotation(mBodyIDs[i], rootOffset + joint.GetTranslation(), joint.GetQuaternion(), EActivation.DontActivate);
 		}
 	}
 
 	/// <summary>
 	/// Get the ragdoll pose (uses the world transform of the bodies to calculate the pose)
 	/// </summary>
-	public void GetPose(ref SkeletonPose outPose, bool inLockBodies = true)
+	public void GetPose(ref SkeletonPose pose, bool lockBodies = true)
 	{
-		JPH.Assert(outPose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(pose.GetSkeleton() == mRagdollSettings.mSkeleton);
 
 		RVec3 root_offset;
-		GetPose(out root_offset, CollectionsMarshal.AsSpan(outPose.GetJointMatrices()), inLockBodies);
-		outPose.SetRootOffset(root_offset);
+		GetPose(out root_offset, CollectionsMarshal.AsSpan(pose.GetJointMatrices()), lockBodies);
+		pose.SetRootOffset(root_offset);
 	}
 
 	/// <summary>
 	/// Lower level version of GetPose that directly returns the world space joint matrices
 	/// </summary>
-	public void GetPose(out RVec3 outRootOffset, Span<Mat44> outJointMatrices, bool inLockBodies = true)
+	public void GetPose(out RVec3 rootOffset, Span<Mat44> jointMatrices, bool lockBodies = true)
 	{
 		// Lock the bodies
 		int body_count = (int)mBodyIDs.Count;
 		if (body_count == 0)
 		{
-			outRootOffset = default;
+			rootOffset = default;
 			return;
 		}
-		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, inLockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
+		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, lockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
 
 		// Get root matrix
 		Body root = @lock.GetBody(0);
 		RMat44 root_transform = root.GetWorldTransform();
-		outRootOffset = root_transform.GetTranslation();
-		outJointMatrices[0] = new Mat44(root_transform.GetColumn4(0), root_transform.GetColumn4(1), root_transform.GetColumn4(2), new Vec4(0, 0, 0, 1));
+		rootOffset = root_transform.GetTranslation();
+		jointMatrices[0] = new Mat44(root_transform.GetColumn4(0), root_transform.GetColumn4(1), root_transform.GetColumn4(2), new Vec4(0, 0, 0, 1));
 
 		// Get other matrices
 		for (int b = 1; b < body_count; ++b)
 		{
 			Body body = @lock.GetBody(b);
 			RMat44 transform = body.GetWorldTransform();
-			outJointMatrices[b] = new Mat44(transform.GetColumn4(0), transform.GetColumn4(1), transform.GetColumn4(2), new Vec4(transform.GetTranslation() - outRootOffset, 1));
+			jointMatrices[b] = new Mat44(transform.GetColumn4(0), transform.GetColumn4(1), transform.GetColumn4(2), new Vec4(transform.GetTranslation() - rootOffset, 1));
 		}
 	}
 
@@ -834,42 +834,42 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Drive the ragdoll to a specific pose by setting velocities on each of the bodies so that it will reach inPose in inDeltaTime
 	/// </summary>
-	public void DriveToPoseUsingKinematics(in SkeletonPose inPose, float inDeltaTime, bool inLockBodies = true)
+	public void DriveToPoseUsingKinematics(in SkeletonPose pose, float deltaTime, bool lockBodies = true)
 	{
-		JPH.Assert(inPose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(pose.GetSkeleton() == mRagdollSettings.mSkeleton);
 
-		DriveToPoseUsingKinematics(inPose.GetRootOffset(), CollectionsMarshal.AsSpan(inPose.GetJointMatrices()), inDeltaTime, inLockBodies);
+		DriveToPoseUsingKinematics(pose.GetRootOffset(), CollectionsMarshal.AsSpan(pose.GetJointMatrices()), deltaTime, lockBodies);
 	}
 
 	/// <summary>
 	/// Lower level version of DriveToPoseUsingKinematics that directly takes the world space joint matrices
 	/// </summary>
-	public void DriveToPoseUsingKinematics(RVec3Arg inRootOffset, ReadOnlySpan<Mat44> inJointMatrices, float inDeltaTime, bool inLockBodies = true)
+	public void DriveToPoseUsingKinematics(RVec3Arg rootOffset, ReadOnlySpan<Mat44> jointMatrices, float deltaTime, bool lockBodies = true)
 	{
 		// Move bodies into the correct position using kinematics
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		for (int i = 0; i < (int)mBodyIDs.Count; ++i)
 		{
-			ref readonly Mat44 joint = ref inJointMatrices[i];
-			bi.MoveKinematic(mBodyIDs[i], inRootOffset + joint.GetTranslation(), joint.GetQuaternion(), inDeltaTime);
+			ref readonly Mat44 joint = ref jointMatrices[i];
+			bi.MoveKinematic(mBodyIDs[i], rootOffset + joint.GetTranslation(), joint.GetQuaternion(), deltaTime);
 		}
 	}
 
 	/// <summary>
 	/// Drive the ragdoll to a specific pose by activating the motors on each constraint.
 	/// </summary>
-	public void DriveToPoseUsingMotors(in SkeletonPose inPose)
+	public void DriveToPoseUsingMotors(in SkeletonPose pose)
 	{
-		JPH.Assert(inPose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(pose.GetSkeleton() == mRagdollSettings.mSkeleton);
 
 		// Move bodies into the correct position using constraints
-		for (int i = 0; i < (int)inPose.GetJointMatrices().Count; ++i)
+		for (int i = 0; i < (int)pose.GetJointMatrices().Count; ++i)
 		{
 			int constraint_idx = mRagdollSettings.GetConstraintIndexForBodyIndex(i);
 			if (constraint_idx >= 0)
 			{
 				// Get desired rotation of this body relative to its parent
-				SkeletalAnimation.JointState joint_state = inPose.GetJoint(i);
+				SkeletalAnimation.JointState joint_state = pose.GetJoint(i);
 
 				// Drive constraint to target
 				TwoBodyConstraint constraint = mConstraints[constraint_idx];
@@ -899,24 +899,24 @@ public class Ragdoll : IDisposable
 	/// @param inPose The target pose of the ragdoll, used to calculate the target position for each motor
 	/// @param inDeltaTime The time between inPrevPose and inPose, used to calculate the target velocity for each motor
 	/// </summary>
-	public void DriveToPoseUsingMotors(in SkeletonPose inPrevPose, in SkeletonPose inPose, float inDeltaTime)
+	public void DriveToPoseUsingMotors(in SkeletonPose prevPose, in SkeletonPose pose, float deltaTime)
 	{
-		JPH.Assert(inPrevPose.GetSkeleton() == mRagdollSettings.mSkeleton);
-		JPH.Assert(inPose.GetSkeleton() == mRagdollSettings.mSkeleton);
-		JPH.Assert(inDeltaTime > 0.0f);
+		JPH.Assert(prevPose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(pose.GetSkeleton() == mRagdollSettings.mSkeleton);
+		JPH.Assert(deltaTime > 0.0f);
 
 		// Move bodies into the correct position using constraints
-		for (int i = 0; i < (int)inPose.GetJointMatrices().Count; ++i)
+		for (int i = 0; i < (int)pose.GetJointMatrices().Count; ++i)
 		{
 			int constraint_idx = mRagdollSettings.GetConstraintIndexForBodyIndex(i);
 			if (constraint_idx >= 0)
 			{
 				// Get desired rotation of this body relative to its parent
-				SkeletalAnimation.JointState prev_joint_state = inPrevPose.GetJoint(i);
-				SkeletalAnimation.JointState joint_state = inPose.GetJoint(i);
+				SkeletalAnimation.JointState prev_joint_state = prevPose.GetJoint(i);
+				SkeletalAnimation.JointState joint_state = pose.GetJoint(i);
 
 				// Calculate the angular velocity needed to get from the previous pose to the current pose in the given delta time in body 1 space
-				Vec3 angular_velocity = (joint_state.mRotation * prev_joint_state.mRotation.Conjugated()).GetAngularVelocity(inDeltaTime);
+				Vec3 angular_velocity = (joint_state.mRotation * prev_joint_state.mRotation.Conjugated()).GetAngularVelocity(deltaTime);
 
 				// Drive constraint to target
 				TwoBodyConstraint constraint = mConstraints[constraint_idx];
@@ -946,59 +946,59 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Control the linear and velocity of all bodies in the ragdoll
 	/// </summary>
-	public void SetLinearAndAngularVelocity(Vec3Arg inLinearVelocity, Vec3Arg inAngularVelocity, bool inLockBodies = true)
+	public void SetLinearAndAngularVelocity(Vec3Arg linearVelocity, Vec3Arg angularVelocity, bool lockBodies = true)
 	{
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		foreach (BodyID body_id in mBodyIDs)
-			bi.SetLinearAndAngularVelocity(body_id, inLinearVelocity, inAngularVelocity);
+			bi.SetLinearAndAngularVelocity(body_id, linearVelocity, angularVelocity);
 	}
 
 	/// <summary>
 	/// Set the world space linear velocity of all bodies in the ragdoll.
 	/// </summary>
-	public void SetLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true)
+	public void SetLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true)
 	{
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		foreach (BodyID body_id in mBodyIDs)
-			bi.SetLinearVelocity(body_id, inLinearVelocity);
+			bi.SetLinearVelocity(body_id, linearVelocity);
 	}
 
 	/// <summary>
 	/// Add a world space velocity (in m/s) to all bodies in the ragdoll.
 	/// </summary>
-	public void AddLinearVelocity(Vec3Arg inLinearVelocity, bool inLockBodies = true)
+	public void AddLinearVelocity(Vec3Arg linearVelocity, bool lockBodies = true)
 	{
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		foreach (BodyID body_id in mBodyIDs)
-			bi.AddLinearVelocity(body_id, inLinearVelocity);
+			bi.AddLinearVelocity(body_id, linearVelocity);
 	}
 
 	/// <summary>
 	/// Add impulse to all bodies of the ragdoll (center of mass of each of them)
 	/// </summary>
-	public void AddImpulse(Vec3Arg inImpulse, bool inLockBodies = true)
+	public void AddImpulse(Vec3Arg impulse, bool lockBodies = true)
 	{
-		BodyInterface bi = sRagdollGetBodyInterface(mSystem, inLockBodies);
+		BodyInterface bi = sRagdollGetBodyInterface(mSystem, lockBodies);
 		foreach (BodyID body_id in mBodyIDs)
-			bi.AddImpulse(body_id, inImpulse);
+			bi.AddImpulse(body_id, impulse);
 	}
 
 	/// <summary>
 	/// Get the position and orientation of the root of the ragdoll
 	/// </summary>
-	public void GetRootTransform(out RVec3 outPosition, out Quat outRotation, bool inLockBodies = true)
+	public void GetRootTransform(out RVec3 position, out Quat rotation, bool lockBodies = true)
 	{
-		using var @lock = new BodyLockRead(sRagdollGetBodyLockInterface(mSystem, inLockBodies), mBodyIDs[0]);
+		using var @lock = new BodyLockRead(sRagdollGetBodyLockInterface(mSystem, lockBodies), mBodyIDs[0]);
 		if (@lock.Succeeded())
 		{
 			Body body = @lock.GetBody();
-			outPosition = body.GetPosition();
-			outRotation = body.GetRotation();
+			position = body.GetPosition();
+			rotation = body.GetRotation();
 		}
 		else
 		{
-			outPosition = RVec3.sZero();
-			outRotation = Quat.sIdentity();
+			position = RVec3.sZero();
+			rotation = Quat.sIdentity();
 		}
 	}
 
@@ -1010,7 +1010,7 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Access a body ID
 	/// </summary>
-	public BodyID GetBodyID(int inBodyIndex) => mBodyIDs[inBodyIndex];
+	public BodyID GetBodyID(int bodyIndex) => mBodyIDs[bodyIndex];
 
 	/// <summary>
 	/// Access to the array of body IDs
@@ -1025,18 +1025,18 @@ public class Ragdoll : IDisposable
 	/// <summary>
 	/// Access a constraint by index
 	/// </summary>
-	public TwoBodyConstraint GetConstraint(int inConstraintIndex) => mConstraints[inConstraintIndex];
+	public TwoBodyConstraint GetConstraint(int constraintIndex) => mConstraints[constraintIndex];
 
 	// const TwoBodyConstraint *GetConstraint(int inConstraintIndex) const { return mConstraints[inConstraintIndex]; }
 
 	/// <summary>
 	/// Get world space bounding box for all bodies of the ragdoll
 	/// </summary>
-	public AABox GetWorldSpaceBounds(bool inLockBodies = true)
+	public AABox GetWorldSpaceBounds(bool lockBodies = true)
 	{
 		// Lock the bodies
 		int body_count = (int)mBodyIDs.Count;
-		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, inLockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
+		using var @lock = new BodyLockMultiRead(sRagdollGetBodyLockInterface(mSystem, lockBodies), CollectionsMarshal.AsSpan(mBodyIDs));
 
 		// Encapsulate all bodies
 		AABox bounds = new();

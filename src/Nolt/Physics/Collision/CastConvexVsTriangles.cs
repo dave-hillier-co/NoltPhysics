@@ -25,19 +25,19 @@ public struct CastConvexVsTriangles
 	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
 	/// @param ioCollector The collector that receives the results.
 	/// </summary>
-	public CastConvexVsTriangles(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, CastShapeCollector ioCollector)
+	public CastConvexVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3Arg scale, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
-		mShapeCast = inShapeCast;
-		mShapeCastSettings = inShapeCastSettings;
-		mCenterOfMassTransform2 = inCenterOfMassTransform2;
-		mScale = inScale;
-		mSubShapeIDCreator1 = inSubShapeIDCreator1;
-		mCollector = ioCollector;
+		mShapeCast = shapeCast;
+		mShapeCastSettings = shapeCastSettings;
+		mCenterOfMassTransform2 = centerOfMassTransform2;
+		mScale = scale;
+		mSubShapeIDCreator1 = subShapeIDCreator1;
+		mCollector = collector;
 
-		JPH.Assert(inShapeCast.mShape.GetType() == EShapeType.Convex);
+		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
 
 		// Determine if shape is inside out or not
-		mScaleSign = ScaleHelpers.IsInsideOut(inScale) ? -1.0f : 1.0f;
+		mScaleSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 	}
 
 	/// <summary>
@@ -48,7 +48,7 @@ public struct CastConvexVsTriangles
 	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
-	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+	public void Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle
 		Vec3 v0 = mScale * inV0;
@@ -83,7 +83,7 @@ public struct CastConvexVsTriangles
 		{
 			// Check if we have enabled active edge detection
 			if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
-				&& inActiveEdges != 0b111
+				&& activeEdges != 0b111
 				&& !triangle_normal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
@@ -91,7 +91,7 @@ public struct CastConvexVsTriangles
 
 				// Update the contact normal to account for active edges
 				// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
-				contact_normal = ActiveEdges.FixNormal(v0, v1, v2, back_facing ? triangle_normal : -triangle_normal, inActiveEdges, contact_point_b, contact_normal, active_edge_movement_direction);
+				contact_normal = ActiveEdges.FixNormal(v0, v1, v2, back_facing ? triangle_normal : -triangle_normal, activeEdges, contact_point_b, contact_normal, active_edge_movement_direction);
 			}
 
 			// Convert to world space
@@ -100,7 +100,7 @@ public struct CastConvexVsTriangles
 			Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contact_normal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
 			if (fraction == 0.0f && -result.mPenetrationDepth >= mCollector.GetEarlyOutFraction())

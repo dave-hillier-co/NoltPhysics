@@ -19,13 +19,13 @@ public static partial class JPH
 	// compiler removes a load whose value is unused, so the byte is returned: callers add it into a local and hand that to
 	// sKeepPrefetches once, after their loop.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static unsafe uint PrefetchL1<T>(in T inAddress)
+	public static unsafe uint PrefetchL1<T>(in T address)
 	{
 #if JPH_USE_SSE
-		Sse.Prefetch0(Unsafe.AsPointer(ref Unsafe.AsRef(in inAddress)));
+		Sse.Prefetch0(Unsafe.AsPointer(ref Unsafe.AsRef(in address)));
 		return 0;
 #else
-		return Unsafe.As<T, byte>(ref Unsafe.AsRef(in inAddress));
+		return Unsafe.As<T, byte>(ref Unsafe.AsRef(in address));
 #endif
 	}
 

@@ -10,20 +10,20 @@ namespace Nolt;
 public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mHingeAxis1);
-		inStream.Write(mHingeAxis2);
-		inStream.Write(mRatio);
+		stream.Write(mSpace);
+		stream.Write(mHingeAxis1);
+		stream.Write(mHingeAxis2);
+		stream.Write(mRatio);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint.
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new GearConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new GearConstraint(body1, body2, this);
 
 	/// <summary>
 	/// Defines the ratio between the rotation of both gears
@@ -31,7 +31,7 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// @param inNumTeethGear1 Number of teeth that body 1 has
 	/// @param inNumTeethGear2 Number of teeth that body 2 has
 	/// </summary>
-	public void SetRatio(int inNumTeethGear1, int inNumTeethGear2) => mRatio = (float)inNumTeethGear2 / (float)inNumTeethGear1;
+	public void SetRatio(int numTeethGear1, int numTeethGear2) => mRatio = (float)numTeethGear2 / (float)numTeethGear1;
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -58,14 +58,14 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	public float mRatio = 1.0f;
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mHingeAxis1);
-		inStream.Read(ref mHingeAxis2);
-		inStream.Read(ref mRatio);
+		stream.Read(ref mSpace);
+		stream.Read(ref mHingeAxis1);
+		stream.Read(ref mHingeAxis2);
+		stream.Read(ref mRatio);
 	}
 }
 
@@ -78,29 +78,29 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct gear constraint
 	/// </summary>
-	public GearConstraint(Body inBody1, Body inBody2, GearConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public GearConstraint(Body body1, Body body2, GearConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mLocalSpaceHingeAxis1 = inSettings.mHingeAxis1;
-		mLocalSpaceHingeAxis2 = inSettings.mHingeAxis2;
-		mRatio = inSettings.mRatio;
+		mLocalSpaceHingeAxis1 = settings.mHingeAxis1;
+		mLocalSpaceHingeAxis2 = settings.mHingeAxis2;
+		mRatio = settings.mRatio;
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpaceHingeAxis1 = inBody1.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis1).Normalized();
-			mLocalSpaceHingeAxis2 = inBody2.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis2).Normalized();
+			mLocalSpaceHingeAxis1 = body1.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis1).Normalized();
+			mLocalSpaceHingeAxis2 = body2.GetInverseCenterOfMassTransform().Multiply3x3(mLocalSpaceHingeAxis2).Normalized();
 		}
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Gear;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
 		/* Do nothing */
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Calculate constraint properties that are constant while bodies don't move
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
@@ -110,13 +110,13 @@ public sealed class GearConstraint : TwoBodyConstraint
 
 	public override void ResetWarmStart() => mGearConstraintPart.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) =>
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) =>
 		// Warm starting: Apply previous frame impulse
-		mGearConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+		mGearConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float inDeltaTime) => mGearConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
+	public override bool SolveVelocityConstraint(float deltaTime) => mGearConstraintPart.SolveVelocityConstraint(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		if (mGear1Constraint == null || mGear2Constraint == null)
 			return false;
@@ -150,34 +150,34 @@ public sealed class GearConstraint : TwoBodyConstraint
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
 		CalculateConstraintProperties(rotation1, rotation2);
-		return mGearConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, inBaumgarte);
+		return mGearConstraintPart.SolvePositionConstraint(mBody1, mBody2, error, baumgarte);
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint axis
-		inRenderer.DrawArrow(transform1.GetTranslation(), transform1 * mLocalSpaceHingeAxis1, Color.sGreen, 0.01f);
-		inRenderer.DrawArrow(transform2.GetTranslation(), transform2 * mLocalSpaceHingeAxis2, Color.sBlue, 0.01f);
+		renderer.DrawArrow(transform1.GetTranslation(), transform1 * mLocalSpaceHingeAxis1, Color.sGreen, 0.01f);
+		renderer.DrawArrow(transform2.GetTranslation(), transform2 * mLocalSpaceHingeAxis2, Color.sBlue, 0.01f);
 	}
 
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mGearConstraintPart.SaveState(inStream);
+		mGearConstraintPart.SaveState(stream);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mGearConstraintPart.RestoreState(inStream);
+		mGearConstraintPart.RestoreState(stream);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -207,10 +207,10 @@ public sealed class GearConstraint : TwoBodyConstraint
 	/// <summary>
 	/// The constraints that constrain both gears (2 hinges), optional and used to calculate the rotation error and fix numerical drift.
 	/// </summary>
-	public void SetConstraints(Constraint inGear1, Constraint inGear2)
+	public void SetConstraints(Constraint gear1, Constraint gear2)
 	{
-		mGear1Constraint = inGear1;
-		mGear2Constraint = inGear2;
+		mGear1Constraint = gear1;
+		mGear2Constraint = gear2;
 	}
 
 	/// <summary>
@@ -219,11 +219,11 @@ public sealed class GearConstraint : TwoBodyConstraint
 	public float GetTotalLambda() => mGearConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)
+	private void CalculateConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Calculate world space normals
-		mWorldSpaceHingeAxis1 = inRotation1 * mLocalSpaceHingeAxis1;
-		mWorldSpaceHingeAxis2 = inRotation2 * mLocalSpaceHingeAxis2;
+		mWorldSpaceHingeAxis1 = rotation1 * mLocalSpaceHingeAxis1;
+		mWorldSpaceHingeAxis2 = rotation2 * mLocalSpaceHingeAxis2;
 
 		mGearConstraintPart.CalculateConstraintProperties(mBody1, mWorldSpaceHingeAxis1, mBody2, mWorldSpaceHingeAxis2, mRatio);
 	}

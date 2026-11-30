@@ -14,26 +14,26 @@ public abstract class GroupFilter : SerializableObject, IBinarySaveable<GroupFil
 	/// <summary>
 	/// Check if two groups collide
 	/// </summary>
-	public abstract bool CanCollide(in CollisionGroup inGroup1, in CollisionGroup inGroup2);
+	public abstract bool CanCollide(in CollisionGroup group1, in CollisionGroup group2);
 
 	/// <summary>
 	/// Saves the contents of the group filter in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream) => inStream.Write(PortRTTI.GetHash(GetType()));
+	public virtual void SaveBinaryState(StreamOut stream) => stream.Write(PortRTTI.GetHash(GetType()));
 
 	// using GroupFilterResult = Result<Ref<GroupFilter>>;
 
 	/// <summary>
 	/// Creates a GroupFilter of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<GroupFilter> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<GroupFilter>(inStream, (inObject, inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
+	public static Result<GroupFilter> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<GroupFilter>(stream, (inObject, restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
 
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream)
+	protected virtual void RestoreBinaryState(StreamIn stream)
 	{
 		// RTTI hash is read in sRestoreFromBinaryState
 	}

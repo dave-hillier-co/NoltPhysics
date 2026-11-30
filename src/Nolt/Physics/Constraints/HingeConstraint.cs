@@ -10,28 +10,28 @@ namespace Nolt;
 public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mPoint1);
-		inStream.Write(mHingeAxis1);
-		inStream.Write(mNormalAxis1);
-		inStream.Write(mPoint2);
-		inStream.Write(mHingeAxis2);
-		inStream.Write(mNormalAxis2);
-		inStream.Write(mLimitsMin);
-		inStream.Write(mLimitsMax);
-		inStream.Write(mMaxFrictionTorque);
-		mLimitsSpringSettings.SaveBinaryState(inStream);
-		mMotorSettings.SaveBinaryState(inStream);
+		stream.Write(mSpace);
+		stream.Write(mPoint1);
+		stream.Write(mHingeAxis1);
+		stream.Write(mNormalAxis1);
+		stream.Write(mPoint2);
+		stream.Write(mHingeAxis2);
+		stream.Write(mNormalAxis2);
+		stream.Write(mLimitsMin);
+		stream.Write(mLimitsMax);
+		stream.Write(mMaxFrictionTorque);
+		mLimitsSpringSettings.SaveBinaryState(stream);
+		mMotorSettings.SaveBinaryState(stream);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new HingeConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new HingeConstraint(body1, body2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -92,22 +92,22 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	public MotorSettings mMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mPoint1);
-		inStream.Read(ref mHingeAxis1);
-		inStream.Read(ref mNormalAxis1);
-		inStream.Read(ref mPoint2);
-		inStream.Read(ref mHingeAxis2);
-		inStream.Read(ref mNormalAxis2);
-		inStream.Read(ref mLimitsMin);
-		inStream.Read(ref mLimitsMax);
-		inStream.Read(ref mMaxFrictionTorque);
-		mLimitsSpringSettings.RestoreBinaryState(inStream);
-		mMotorSettings.RestoreBinaryState(inStream);
+		stream.Read(ref mSpace);
+		stream.Read(ref mPoint1);
+		stream.Read(ref mHingeAxis1);
+		stream.Read(ref mNormalAxis1);
+		stream.Read(ref mPoint2);
+		stream.Read(ref mHingeAxis2);
+		stream.Read(ref mNormalAxis2);
+		stream.Read(ref mLimitsMin);
+		stream.Read(ref mLimitsMax);
+		stream.Read(ref mMaxFrictionTorque);
+		mLimitsSpringSettings.RestoreBinaryState(stream);
+		mMotorSettings.RestoreBinaryState(stream);
 	}
 }
 
@@ -119,62 +119,62 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct hinge constraint
 	/// </summary>
-	public HingeConstraint(Body inBody1, Body inBody2, HingeConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public HingeConstraint(Body body1, Body body2, HingeConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mMaxFrictionTorque = inSettings.mMaxFrictionTorque;
-		mMotorSettings = inSettings.mMotorSettings;
+		mMaxFrictionTorque = settings.mMaxFrictionTorque;
+		mMotorSettings = settings.mMotorSettings;
 
 		// Store limits
-		JPH.Assert(inSettings.mLimitsMin != inSettings.mLimitsMax || inSettings.mLimitsSpringSettings.mFrequency > 0.0f, "Better use a fixed constraint in this case");
-		SetLimits(inSettings.mLimitsMin, inSettings.mLimitsMax);
+		JPH.Assert(settings.mLimitsMin != settings.mLimitsMax || settings.mLimitsSpringSettings.mFrequency > 0.0f, "Better use a fixed constraint in this case");
+		SetLimits(settings.mLimitsMin, settings.mLimitsMax);
 
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
-		mInvInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXZ(inSettings.mNormalAxis1, inSettings.mHingeAxis1, inSettings.mNormalAxis2, inSettings.mHingeAxis2);
+		mInvInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXZ(settings.mNormalAxis1, settings.mHingeAxis1, settings.mNormalAxis2, settings.mHingeAxis2);
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			RMat44 inv_transform1 = inBody1.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition1 = (Vec3)(inv_transform1 * inSettings.mPoint1);
-			mLocalSpaceHingeAxis1 = inv_transform1.Multiply3x3(inSettings.mHingeAxis1).Normalized();
-			mLocalSpaceNormalAxis1 = inv_transform1.Multiply3x3(inSettings.mNormalAxis1).Normalized();
+			RMat44 inv_transform1 = body1.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition1 = (Vec3)(inv_transform1 * settings.mPoint1);
+			mLocalSpaceHingeAxis1 = inv_transform1.Multiply3x3(settings.mHingeAxis1).Normalized();
+			mLocalSpaceNormalAxis1 = inv_transform1.Multiply3x3(settings.mNormalAxis1).Normalized();
 
-			RMat44 inv_transform2 = inBody2.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition2 = (Vec3)(inv_transform2 * inSettings.mPoint2);
-			mLocalSpaceHingeAxis2 = inv_transform2.Multiply3x3(inSettings.mHingeAxis2).Normalized();
-			mLocalSpaceNormalAxis2 = inv_transform2.Multiply3x3(inSettings.mNormalAxis2).Normalized();
+			RMat44 inv_transform2 = body2.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition2 = (Vec3)(inv_transform2 * settings.mPoint2);
+			mLocalSpaceHingeAxis2 = inv_transform2.Multiply3x3(settings.mHingeAxis2).Normalized();
+			mLocalSpaceNormalAxis2 = inv_transform2.Multiply3x3(settings.mNormalAxis2).Normalized();
 
 			// Constraints were specified in world space, so we should have replaced c1 with q10^-1 c1 and c2 with q20^-1 c2
 			// => r0^-1 = (q20^-1 c2) (q10^-1 c1)^1 = q20^-1 (c2 c1^-1) q10
-			mInvInitialOrientation = inBody2.GetRotation().Conjugated() * mInvInitialOrientation * inBody1.GetRotation();
+			mInvInitialOrientation = body2.GetRotation().Conjugated() * mInvInitialOrientation * body1.GetRotation();
 		}
 		else
 		{
-			mLocalSpacePosition1 = (Vec3)inSettings.mPoint1;
-			mLocalSpaceHingeAxis1 = inSettings.mHingeAxis1;
-			mLocalSpaceNormalAxis1 = inSettings.mNormalAxis1;
+			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
+			mLocalSpaceHingeAxis1 = settings.mHingeAxis1;
+			mLocalSpaceNormalAxis1 = settings.mNormalAxis1;
 
-			mLocalSpacePosition2 = (Vec3)inSettings.mPoint2;
-			mLocalSpaceHingeAxis2 = inSettings.mHingeAxis2;
-			mLocalSpaceNormalAxis2 = inSettings.mNormalAxis2;
+			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
+			mLocalSpaceHingeAxis2 = settings.mHingeAxis2;
+			mLocalSpaceNormalAxis2 = settings.mNormalAxis2;
 		}
 
 		// Store spring settings
-		SetLimitsSpringSettings(inSettings.mLimitsSpringSettings);
+		SetLimitsSpringSettings(settings.mLimitsSpringSettings);
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Hinge;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mLocalSpacePosition1 -= inDeltaCOM;
-		else if (mBody2.GetID() == inBodyID)
-			mLocalSpacePosition2 -= inDeltaCOM;
+		if (mBody1.GetID() == bodyID)
+			mLocalSpacePosition1 -= deltaCOM;
+		else if (mBody2.GetID() == bodyID)
+			mLocalSpacePosition2 -= deltaCOM;
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Cache constraint values that are valid until the bodies move
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
@@ -182,8 +182,8 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		mPointConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mLocalSpacePosition1, mBody2, rotation2, mLocalSpacePosition2);
 		mRotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, rotation1.Multiply3x3(mLocalSpaceHingeAxis1), mBody2, rotation2, rotation2.Multiply3x3(mLocalSpaceHingeAxis2));
 		CalculateA1AndTheta();
-		CalculateRotationLimitsConstraintProperties(inDeltaTime);
-		CalculateMotorConstraintProperties(inDeltaTime);
+		CalculateRotationLimitsConstraintProperties(deltaTime);
+		CalculateMotorConstraintProperties(deltaTime);
 	}
 
 	public override void ResetWarmStart()
@@ -194,16 +194,16 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		mRotationLimitsConstraintPart.Deactivate();
 	}
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		// Warm starting: Apply previous frame impulse
-		mMotorConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-		mPointConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-		mRotationConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-		mRotationLimitsConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
+		mMotorConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		mPointConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		mRotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		mRotationLimitsConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
 	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		// Solve motor
 		bool motor = false;
@@ -213,7 +213,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			{
 			case EMotorState.Off:
 				{
-					float max_lambda = mMaxFrictionTorque * inDeltaTime;
+					float max_lambda = mMaxFrictionTorque * deltaTime;
 					motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, -max_lambda, max_lambda);
 					break;
 				}
@@ -221,7 +221,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			case EMotorState.Velocity:
 			case EMotorState.Position:
 			case EMotorState.PositionAndVelocity:
-				motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, inDeltaTime * mMotorSettings.mMinTorqueLimit, inDeltaTime * mMotorSettings.mMaxTorqueLimit);
+				motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, deltaTime * mMotorSettings.mMinTorqueLimit, deltaTime * mMotorSettings.mMaxTorqueLimit);
 				break;
 			}
 		}
@@ -258,51 +258,51 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		return motor || pos || rot || limit;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Motor operates on velocities only, don't call SolvePositionConstraint
 
 		// Solve point constraint
 		mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mLocalSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
-		bool pos = mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, inBaumgarte);
+		bool pos = mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		// Solve rotation constraint
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation()); // Note that previous call to GetRotation() is out of date since the rotation has changed
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
 		mRotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, rotation1.Multiply3x3(mLocalSpaceHingeAxis1), mBody2, rotation2, rotation2.Multiply3x3(mLocalSpaceHingeAxis2));
-		bool rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, inBaumgarte);
+		bool rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 
 		// Solve rotation limits
 		bool limit = false;
 		if (mHasLimits && mLimitsSpringSettings.mFrequency <= 0.0f)
 		{
 			CalculateA1AndTheta();
-			CalculateRotationLimitsConstraintProperties(inDeltaTime);
+			CalculateRotationLimitsConstraintProperties(deltaTime);
 			if (mRotationLimitsConstraintPart.IsActive())
-				limit = mRotationLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, GetSmallestAngleToLimit(), inBaumgarte);
+				limit = mRotationLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, GetSmallestAngleToLimit(), baumgarte);
 		}
 
 		return pos || rot || limit;
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint
 		RVec3 constraint_pos1 = transform1 * mLocalSpacePosition1;
-		inRenderer.DrawMarker(constraint_pos1, Color.sRed, 0.1f);
-		inRenderer.DrawLine(constraint_pos1, transform1 * (mLocalSpacePosition1 + mDrawConstraintSize * mLocalSpaceHingeAxis1), Color.sRed);
+		renderer.DrawMarker(constraint_pos1, Color.sRed, 0.1f);
+		renderer.DrawLine(constraint_pos1, transform1 * (mLocalSpacePosition1 + mDrawConstraintSize * mLocalSpaceHingeAxis1), Color.sRed);
 
 		RVec3 constraint_pos2 = transform2 * mLocalSpacePosition2;
-		inRenderer.DrawMarker(constraint_pos2, Color.sGreen, 0.1f);
-		inRenderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceHingeAxis2), Color.sGreen);
-		inRenderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceNormalAxis2), Color.sWhite);
+		renderer.DrawMarker(constraint_pos2, Color.sGreen, 0.1f);
+		renderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceHingeAxis2), Color.sGreen);
+		renderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceNormalAxis2), Color.sWhite);
 	}
 
-	public override void DrawConstraintLimits(DebugRenderer inRenderer)
+	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		if (mHasLimits && mLimitsMax > mLimitsMin)
 		{
@@ -312,37 +312,37 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			Vec3 hinge_axis1 = transform1.Multiply3x3(mLocalSpaceHingeAxis1);
 			Vec3 normal_axis1 = transform1.Multiply3x3(mLocalSpaceNormalAxis1);
 
-			inRenderer.DrawPie(position1, mDrawConstraintSize, hinge_axis1, normal_axis1, mLimitsMin, mLimitsMax, Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawPie(position1, mDrawConstraintSize, hinge_axis1, normal_axis1, mLimitsMin, mLimitsMax, Color.sPurple, DebugRenderer.ECastShadow.Off);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mMotorConstraintPart.SaveState(inStream);
-		mRotationConstraintPart.SaveState(inStream);
-		mPointConstraintPart.SaveState(inStream);
-		mRotationLimitsConstraintPart.SaveState(inStream);
+		mMotorConstraintPart.SaveState(stream);
+		mRotationConstraintPart.SaveState(stream);
+		mPointConstraintPart.SaveState(stream);
+		mRotationLimitsConstraintPart.SaveState(stream);
 
-		inStream.Write(mMotorState);
-		inStream.Write(mTargetAngularVelocity);
-		inStream.Write(mTargetAngle);
+		stream.Write(mMotorState);
+		stream.Write(mTargetAngularVelocity);
+		stream.Write(mTargetAngle);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mMotorConstraintPart.RestoreState(inStream);
-		mRotationConstraintPart.RestoreState(inStream);
-		mPointConstraintPart.RestoreState(inStream);
-		mRotationLimitsConstraintPart.RestoreState(inStream);
+		mMotorConstraintPart.RestoreState(stream);
+		mRotationConstraintPart.RestoreState(stream);
+		mPointConstraintPart.RestoreState(stream);
+		mRotationLimitsConstraintPart.RestoreState(stream);
 
-		inStream.Read(ref mMotorState);
-		inStream.Read(ref mTargetAngularVelocity);
-		inStream.Read(ref mTargetAngle);
+		stream.Read(ref mMotorState);
+		stream.Read(ref mTargetAngularVelocity);
+		stream.Read(ref mTargetAngle);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -401,7 +401,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	}
 
 	// Friction control
-	public void SetMaxFrictionTorque(float inFrictionTorque) => mMaxFrictionTorque = inFrictionTorque;
+	public void SetMaxFrictionTorque(float frictionTorque) => mMaxFrictionTorque = frictionTorque;
 
 	public float GetMaxFrictionTorque() => mMaxFrictionTorque;
 
@@ -415,19 +415,19 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// }
 
 	// Motor controls
-	public void SetMotorState(EMotorState inState)
+	public void SetMotorState(EMotorState state)
 	{
-		JPH.Assert(inState == EMotorState.Off || mMotorSettings.IsValid());
-		mMotorState = inState;
+		JPH.Assert(state == EMotorState.Off || mMotorSettings.IsValid());
+		mMotorState = state;
 	}
 
 	public EMotorState GetMotorState() => mMotorState;
 
-	public void SetTargetAngularVelocity(float inAngularVelocity) => mTargetAngularVelocity = inAngularVelocity; // rad/s
+	public void SetTargetAngularVelocity(float angularVelocity) => mTargetAngularVelocity = angularVelocity; // rad/s
 
 	public float GetTargetAngularVelocity() => mTargetAngularVelocity;
 
-	public void SetTargetAngle(float inAngle) => mTargetAngle = mHasLimits ? Clamp(inAngle, mLimitsMin, mLimitsMax) : inAngle; // rad
+	public void SetTargetAngle(float angle) => mTargetAngle = mHasLimits ? Clamp(angle, mLimitsMin, mLimitsMax) : angle; // rad
 
 	public float GetTargetAngle() => mTargetAngle;
 
@@ -436,7 +436,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	/// Calculates the local space target angle and calls SetTargetAngle. Motor state must be EMotorState::Position or EMotorState::PositionAndVelocity for this to have any effect.
 	/// May set the wrong angle if inOrientation contains large rotations around other axis than the hinge axis.
 	/// </summary>
-	public void SetTargetOrientationBS(QuatArg inOrientation)
+	public void SetTargetOrientationBS(QuatArg orientation)
 	{
 		// See: CalculateA1AndTheta
 		//
@@ -451,19 +451,19 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		// This means:
 		//
 		// rh1 r0 = inOrientation <=> rh1 = inOrientation * r0^-1
-		Quat rh1 = inOrientation * mInvInitialOrientation;
+		Quat rh1 = orientation * mInvInitialOrientation;
 		SetTargetAngle(rh1.GetRotationAngle(mLocalSpaceHingeAxis1));
 	}
 
 	/// <summary>
 	/// Update the rotation limits of the hinge, value in radians (see HingeConstraintSettings)
 	/// </summary>
-	public void SetLimits(float inLimitsMin, float inLimitsMax)
+	public void SetLimits(float limitsMin, float limitsMax)
 	{
-		JPH.Assert(inLimitsMin <= 0.0f && inLimitsMin >= -JPH_PI);
-		JPH.Assert(inLimitsMax >= 0.0f && inLimitsMax <= JPH_PI);
-		mLimitsMin = inLimitsMin;
-		mLimitsMax = inLimitsMax;
+		JPH.Assert(limitsMin <= 0.0f && limitsMin >= -JPH_PI);
+		JPH.Assert(limitsMax >= 0.0f && limitsMax <= JPH_PI);
+		mLimitsMin = limitsMin;
+		mLimitsMax = limitsMax;
 		mHasLimits = mLimitsMin > -JPH_PI || mLimitsMax < JPH_PI;
 	}
 
@@ -484,7 +484,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	// 	return ref mLimitsSpringSettings;
 	// }
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
+	public void SetLimitsSpringSettings(in SpringSettings limitsSpringSettings) => mLimitsSpringSettings = limitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
@@ -529,16 +529,16 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		}
 	}
 
-	private void CalculateRotationLimitsConstraintProperties(float inDeltaTime)
+	private void CalculateRotationLimitsConstraintProperties(float deltaTime)
 	{
 		// Apply constraint if outside of limits
 		if (mHasLimits && (mTheta <= mLimitsMin || mTheta >= mLimitsMax))
-			mRotationLimitsConstraintPart.CalculateConstraintPropertiesWithSettingsForLimit(inDeltaTime, mBody1, mBody2, mA1, 0.0f, GetSmallestAngleToLimit(), mLimitsSpringSettings);
+			mRotationLimitsConstraintPart.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, mBody2, mA1, 0.0f, GetSmallestAngleToLimit(), mLimitsSpringSettings);
 		else
 			mRotationLimitsConstraintPart.Deactivate();
 	}
 
-	private void CalculateMotorConstraintProperties(float inDeltaTime)
+	private void CalculateMotorConstraintProperties(float deltaTime)
 	{
 		switch (mMotorState)
 		{
@@ -555,14 +555,14 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 		case EMotorState.Position:
 			if (mMotorSettings.mSpringSettings.HasStiffness())
-				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mBody2, mA1, 0.0f, CenterAngleAroundZero(mTheta - mTargetAngle), mMotorSettings.mSpringSettings);
+				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, mA1, 0.0f, CenterAngleAroundZero(mTheta - mTargetAngle), mMotorSettings.mSpringSettings);
 			else
 				mMotorConstraintPart.Deactivate();
 			break;
 
 		case EMotorState.PositionAndVelocity:
 			if (mMotorSettings.mSpringSettings.HasStiffnessOrDamping())
-				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mBody2, mA1, -mTargetAngularVelocity, CenterAngleAroundZero(mTheta - mTargetAngle), mMotorSettings.mSpringSettings);
+				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, mA1, -mTargetAngularVelocity, CenterAngleAroundZero(mTheta - mTargetAngle), mMotorSettings.mSpringSettings);
 			else
 				mMotorConstraintPart.Deactivate();
 			break;

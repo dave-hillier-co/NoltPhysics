@@ -10,10 +10,10 @@ namespace Nolt.Tests.Hand;
 public class JobSystemThreadPoolTests
 {
 	// A hang (a leaked job slot makes AllocateJob stall forever, a lost wake-up makes WaitForJobs block) fails the test instead of blocking the run
-	private static void RunWithTimeout(Action inAction, int inSeconds = 60)
+	private static void RunWithTimeout(Action action, int seconds = 60)
 	{
-		Task task = Task.Factory.StartNew(inAction, TaskCreationOptions.LongRunning);
-		Xunit.Assert.True(task.Wait(TimeSpan.FromSeconds(inSeconds)), "Timed out");
+		Task task = Task.Factory.StartNew(action, TaskCreationOptions.LongRunning);
+		Xunit.Assert.True(task.Wait(TimeSpan.FromSeconds(seconds)), "Timed out");
 	}
 
 	[Fact]
@@ -361,12 +361,12 @@ public class JobSystemThreadPoolTests
 			ConcurrentDictionary<int, string> names = new();
 
 			JobSystemThreadPool system = new();
-			system.SetThreadInitFunction((int inIndex) =>
+			system.SetThreadInitFunction((int index) =>
 			{
-				init_calls.AddOrUpdate(inIndex, 1, (int _, int v) => v + 1);
-				names[inIndex] = Thread.CurrentThread.Name;
+				init_calls.AddOrUpdate(index, 1, (int _, int v) => v + 1);
+				names[index] = Thread.CurrentThread.Name;
 			});
-			system.SetThreadExitFunction((int inIndex) => exit_calls.AddOrUpdate(inIndex, 1, (int _, int v) => v + 1));
+			system.SetThreadExitFunction((int index) => exit_calls.AddOrUpdate(index, 1, (int _, int v) => v + 1));
 			system.Init(64, 2, cNumThreads);
 
 			while (init_calls.Count < cNumThreads)

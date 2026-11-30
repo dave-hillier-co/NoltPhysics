@@ -17,10 +17,10 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert from a local space matrix
 		/// </summary>
-		public void FromMatrix(Mat44Arg inMatrix)
+		public void FromMatrix(Mat44Arg matrix)
 		{
-			mRotation = inMatrix.GetQuaternion();
-			mTranslation = inMatrix.GetTranslation();
+			mRotation = matrix.GetQuaternion();
+			mTranslation = matrix.GetTranslation();
 		}
 
 		/// <summary>
@@ -55,10 +55,10 @@ public class SkeletalAnimation
 		/// <summary>
 		/// Convert from a local space matrix
 		/// </summary>
-		public void FromMatrix(Mat44Arg inMatrix)
+		public void FromMatrix(Mat44Arg matrix)
 		{
-			mRotation = inMatrix.GetQuaternion();
-			mTranslation = inMatrix.GetTranslation();
+			mRotation = matrix.GetQuaternion();
+			mTranslation = matrix.GetTranslation();
 		}
 
 		/// <summary>
@@ -87,7 +87,7 @@ public class SkeletalAnimation
 		public float mTime = 0.0f;
 
 		// Slicing copy to the base, as in the source
-		public static implicit operator JointState(in Keyframe inValue) => new JointState { mRotation = inValue.mRotation, mTranslation = inValue.mTranslation };
+		public static implicit operator JointState(in Keyframe value) => new JointState { mRotation = value.mRotation, mTranslation = value.mTranslation };
 
 		public Keyframe()
 		{
@@ -134,24 +134,24 @@ public class SkeletalAnimation
 	/// <summary>
 	/// Scale the size of all joints by inScale
 	/// </summary>
-	public void ScaleJoints(float inScale)
+	public void ScaleJoints(float scale)
 	{
 		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(mAnimatedJoints))
 			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.mKeyframes))
-				k.mTranslation *= inScale;
+				k.mTranslation *= scale;
 	}
 
 	/// <summary>
 	/// If the animation is looping or not. If an animation is looping, the animation will continue playing after completion
 	/// </summary>
-	public void SetIsLooping(bool inIsLooping) => mIsLooping = inIsLooping;
+	public void SetIsLooping(bool isLooping) => mIsLooping = isLooping;
 
 	public bool IsLooping() => mIsLooping;
 
 	/// <summary>
 	/// Get the (interpolated) joint transforms at time inTime
 	/// </summary>
-	public void Sample(float inTime, ref SkeletonPose ioPose)
+	public void Sample(float inTime, ref SkeletonPose pose)
 	{
 		// Correct time when animation is looping
 		JPH.Assert(inTime >= 0.0f);
@@ -171,7 +171,7 @@ public class SkeletalAnimation
 					high = probe;
 			}
 
-			ref JointState state = ref ioPose.GetJoint(ioPose.GetSkeleton().GetJointIndex(aj.mJointName));
+			ref JointState state = ref pose.GetJoint(pose.GetSkeleton().GetJointIndex(aj.mJointName));
 
 			if (low == -1)
 			{
@@ -210,24 +210,24 @@ public class SkeletalAnimation
 	/// <summary>
 	/// Saves the state of this animation in binary form to inStream.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write((uint32)mAnimatedJoints.Count);
+		stream.Write((uint32)mAnimatedJoints.Count);
 		foreach (AnimatedJoint j in mAnimatedJoints)
 		{
 			// Write Joint name and number of keyframes
-			inStream.Write(j.mJointName);
-			inStream.Write((uint32)j.mKeyframes.Count);
+			stream.Write(j.mJointName);
+			stream.Write((uint32)j.mKeyframes.Count);
 			foreach (Keyframe k in j.mKeyframes)
 			{
-				inStream.Write(k.mTime);
-				inStream.Write(k.mRotation);
-				inStream.Write(k.mTranslation);
+				stream.Write(k.mTime);
+				stream.Write(k.mRotation);
+				stream.Write(k.mTranslation);
 			}
 		}
 
 		// Save additional parameters
-		inStream.Write(mIsLooping);
+		stream.Write(mIsLooping);
 	}
 
 	// using AnimationResult = Result<Ref<SkeletalAnimation>>;
@@ -235,7 +235,7 @@ public class SkeletalAnimation
 	/// <summary>
 	/// Restore a saved ragdoll from inStream
 	/// </summary>
-	public static Result<SkeletalAnimation> sRestoreFromBinaryState(StreamIn inStream)
+	public static Result<SkeletalAnimation> sRestoreFromBinaryState(StreamIn stream)
 	{
 		Result<SkeletalAnimation> result = new();
 
@@ -243,27 +243,27 @@ public class SkeletalAnimation
 
 		// Restore animated joints
 		uint32 len = 0;
-		inStream.Read(ref len);
+		stream.Read(ref len);
 		animation.mAnimatedJoints.Resize((int)len);
 		foreach (ref AnimatedJoint j in CollectionsMarshal.AsSpan(animation.mAnimatedJoints))
 		{
 			// Read joint name
-			inStream.Read(ref j.mJointName);
+			stream.Read(ref j.mJointName);
 
 			// Read keyframes
 			len = 0;
-			inStream.Read(ref len);
+			stream.Read(ref len);
 			j.mKeyframes.Resize((int)len);
 			foreach (ref Keyframe k in CollectionsMarshal.AsSpan(j.mKeyframes))
 			{
-				inStream.Read(ref k.mTime);
-				inStream.Read(ref k.mRotation);
-				inStream.Read(ref k.mTranslation);
+				stream.Read(ref k.mTime);
+				stream.Read(ref k.mRotation);
+				stream.Read(ref k.mTranslation);
 			}
 		}
 
 		// Read additional parameters
-		inStream.Read(ref animation.mIsLooping);
+		stream.Read(ref animation.mIsLooping);
 		result.Set(animation);
 		return result;
 	}

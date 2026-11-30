@@ -41,19 +41,19 @@ public struct Quat
 	// Quat() = default; ///< Intentionally not initialized for performance reasons
 	// Quat(const Quat &inRHS) = default;
 	// Quat &operator = (const Quat &inRHS) = default;
-	public Quat(float inX, float inY, float inZ, float inW)
+	public Quat(float x, float y, float z, float w)
 	{
-		mValue = new Vec4(inX, inY, inZ, inW);
+		mValue = new Vec4(x, y, z, w);
 	}
 
-	public Quat(in Float4 inV)
+	public Quat(in Float4 v)
 	{
-		mValue = Vec4.sLoadFloat4(inV);
+		mValue = Vec4.sLoadFloat4(v);
 	}
 
-	public Quat(Vec4Arg inV)
+	public Quat(Vec4Arg v)
 	{
-		mValue = inV;
+		mValue = v;
 	}
 	// @}
 
@@ -63,26 +63,26 @@ public struct Quat
 	/// <summary>
 	/// Check if two quaternions are exactly equal
 	/// </summary>
-	public static bool operator ==(QuatArg inLHS, QuatArg inRHS) => inLHS.mValue == inRHS.mValue;
+	public static bool operator ==(QuatArg lhs, QuatArg rhs) => lhs.mValue == rhs.mValue;
 
 	/// <summary>
 	/// Check if two quaternions are different
 	/// </summary>
-	public static bool operator !=(QuatArg inLHS, QuatArg inRHS) => inLHS.mValue != inRHS.mValue;
+	public static bool operator !=(QuatArg lhs, QuatArg rhs) => lhs.mValue != rhs.mValue;
 
-	public override readonly bool Equals(object? inObj) => inObj is Quat q && this == q;
+	public override readonly bool Equals(object? obj) => obj is Quat q && this == q;
 
 	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
 	/// If this quaternion is close to inRHS. Note that q and -q represent the same rotation, this is not checked here.
 	/// </summary>
-	public readonly bool IsClose(QuatArg inRHS, float inMaxDistSq = 1.0e-12f) => mValue.IsClose(inRHS.mValue, inMaxDistSq);
+	public readonly bool IsClose(QuatArg rhs, float maxDistSq = 1.0e-12f) => mValue.IsClose(rhs.mValue, maxDistSq);
 
 	/// <summary>
 	/// If the length^2 of this quaternion is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
-	public readonly bool IsNormalized(float inTolerance = 1.0e-5f) => mValue.IsNormalized(inTolerance);
+	public readonly bool IsNormalized(float tolerance = 1.0e-5f) => mValue.IsNormalized(tolerance);
 
 	/// <summary>
 	/// If any component of this quaternion is a NaN (not a number)
@@ -133,19 +133,19 @@ public struct Quat
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(float inX) => mValue.SetX(inX);
+	public void SetX(float x) => mValue.SetX(x);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(float inY) => mValue.SetY(inY);
+	public void SetY(float y) => mValue.SetY(y);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(float inZ) => mValue.SetZ(inZ);
+	public void SetZ(float z) => mValue.SetZ(z);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetW(float inW) => mValue.SetW(inW);
+	public void SetW(float w) => mValue.SetW(w);
 
 	/// <summary>
 	/// Set all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void Set(float inX, float inY, float inZ, float inW) => mValue.Set(inX, inY, inZ, inW);
+	public void Set(float x, float y, float z, float w) => mValue.Set(x, y, z, w);
 
 	// @}
 	// @name Default quaternions
@@ -169,33 +169,33 @@ public struct Quat
 	/// Rotation from axis and angle
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sRotation(Vec3Arg inAxis, float inAngle)
+	public static Quat sRotation(Vec3Arg axis, float angle)
 	{
 		// returns [inAxis * sin(0.5f * inAngle), cos(0.5f * inAngle)]
-		Assert(inAxis.IsNormalized());
+		Assert(axis.IsNormalized());
 		Vec4 s, c;
-		Vec4.sReplicate(0.5f * inAngle).SinCos(out s, out c);
-		return new Quat(Vec4.sSelect(new Vec4(inAxis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
+		Vec4.sReplicate(0.5f * angle).SinCos(out s, out c);
+		return new Quat(Vec4.sSelect(new Vec4(axis) * s, c, new UVec4(0, 0, 0, 0xffffffffU)));
 	}
 
 	/// <summary>
 	/// Get axis and angle that represents this quaternion, outAngle will always be in the range \f$[0, \pi]\f$
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void GetAxisAngle(out Vec3 outAxis, out float outAngle)
+	public readonly void GetAxisAngle(out Vec3 axis, out float angle)
 	{
 		Assert(IsNormalized());
 		Quat w_pos = EnsureWPositive();
 		float abs_w = w_pos.GetW();
 		if (abs_w >= 1.0f)
 		{
-			outAxis = Vec3.sZero();
-			outAngle = 0.0f;
+			axis = Vec3.sZero();
+			angle = 0.0f;
 		}
 		else
 		{
-			outAngle = 2.0f * ACos(abs_w);
-			outAxis = w_pos.GetXYZ().NormalizedOr(Vec3.sZero());
+			angle = 2.0f * ACos(abs_w);
+			axis = w_pos.GetXYZ().NormalizedOr(Vec3.sZero());
 		}
 	}
 
@@ -203,7 +203,7 @@ public struct Quat
 	/// Calculate angular velocity given that this quaternion represents the rotation that is reached after inDeltaTime when starting from identity rotation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 GetAngularVelocity(float inDeltaTime)
+	public readonly Vec3 GetAngularVelocity(float deltaTime)
 	{
 		Assert(IsNormalized());
 
@@ -215,12 +215,12 @@ public struct Quat
 		Vec3 xyz = w_pos.GetXYZ();
 		float xyz_len_sq = xyz.LengthSq();
 		if (xyz_len_sq < 4.0e-4f) // Max error introduced is sin(0.02) - 0.02 = 7e-5 (when w is near 1 the angle becomes more inaccurate in the code below, so don't make this number too small)
-			return (2.0f / inDeltaTime) * xyz;
+			return (2.0f / deltaTime) * xyz;
 
 		// Otherwise calculate the angle from w = cos(angle / 2) and determine the axis by normalizing the imaginary part
 		// Note that it is also possible to calculate the angle through angle = 2 * atan2(|xyz|, w). This is more accurate but also 2x as expensive.
 		float angle = 2.0f * ACos(w_pos.GetW());
-		return (xyz / (Sqrt(xyz_len_sq) * inDeltaTime)) * angle;
+		return (xyz / (Sqrt(xyz_len_sq) * deltaTime)) * angle;
 	}
 
 	/// <summary>
@@ -228,7 +228,7 @@ public struct Quat
 	/// @see https://www.euclideanspace.com/maths/algebra/vectors/angleBetween/index.htm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sFromTo(Vec3Arg inFrom, Vec3Arg inTo)
+	public static Quat sFromTo(Vec3Arg from, Vec3Arg to)
 	{
 		/*
 			Uses (inFrom = v1, inTo = v2):
@@ -260,8 +260,8 @@ public struct Quat
 			which then needs to be normalized because the whole equation was multiplied by 2 cos(angle / 2)
 		*/
 
-		float len_v1_v2 = Sqrt(inFrom.LengthSq() * inTo.LengthSq());
-		float w = len_v1_v2 + inFrom.Dot(inTo);
+		float len_v1_v2 = Sqrt(from.LengthSq() * to.LengthSq());
+		float w = len_v1_v2 + from.Dot(to);
 
 		if (w == 0.0f)
 		{
@@ -273,24 +273,24 @@ public struct Quat
 			else
 			{
 				// If vectors are perpendicular, take one of the many 180 degree rotations that exist
-				return new Quat(new Vec4(inFrom.GetNormalizedPerpendicular(), 0));
+				return new Quat(new Vec4(from.GetNormalizedPerpendicular(), 0));
 			}
 		}
 
-		Vec3 v = inFrom.Cross(inTo);
+		Vec3 v = from.Cross(to);
 		return new Quat(new Vec4(v, w)).Normalized();
 	}
 
 	/// <summary>
 	/// Random unit quaternion
 	/// </summary>
-	public static Quat sRandom<Random>(Random inRandom) where Random : class, IRandomEngine
+	public static Quat sRandom<Random>(Random random) where Random : class, IRandomEngine
 	{
 		// Using Uniform Random Rotations - Graphics Gems III - Ken Shoemake
-		float x0 = (float)(inRandom.Invoke() - inRandom.min()) / (float)(inRandom.max() - inRandom.min());
+		float x0 = (float)(random.Invoke() - random.min()) / (float)(random.max() - random.min());
 		float r1 = Sqrt(1.0f - x0), r2 = Sqrt(x0);
-		float theta1 = 2.0f * JPH_PI * (float)(inRandom.Invoke() - inRandom.min()) / (float)(inRandom.max() - inRandom.min());
-		float theta2 = 2.0f * JPH_PI * (float)(inRandom.Invoke() - inRandom.min()) / (float)(inRandom.max() - inRandom.min());
+		float theta1 = 2.0f * JPH_PI * (float)(random.Invoke() - random.min()) / (float)(random.max() - random.min());
+		float theta2 = 2.0f * JPH_PI * (float)(random.Invoke() - random.min()) / (float)(random.max() - random.min());
 		Vec4 s, c;
 		new Vec4(theta1, theta2, 0, 0).SinCos(out s, out c);
 		return new Quat(s.GetX() * r1, c.GetX() * r1, s.GetY() * r2, c.GetY() * r2);
@@ -299,9 +299,9 @@ public struct Quat
 	/// <summary>
 	/// Conversion from Euler angles. Rotation order is X then Y then Z (RotZ * RotY * RotX). Angles in radians.
 	/// </summary>
-	public static Quat sEulerAngles(Vec3Arg inAngles)
+	public static Quat sEulerAngles(Vec3Arg angles)
 	{
-		Vec4 half = new(0.5f * inAngles);
+		Vec4 half = new(0.5f * angles);
 		Vec4 s, c;
 		half.SinCos(out s, out c);
 
@@ -372,18 +372,18 @@ public struct Quat
 
 	// operator += (QuatArg inRHS), operator -= (QuatArg inRHS), operator *= (float inValue) and operator /= (float inValue) are derived by C# from the binary operators
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator -(QuatArg inLHS) => new Quat(-inLHS.mValue);
+	public static Quat operator -(QuatArg lhs) => new Quat(-lhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator +(QuatArg inLHS, QuatArg inRHS) => new Quat(inLHS.mValue + inRHS.mValue);
+	public static Quat operator +(QuatArg lhs, QuatArg rhs) => new Quat(lhs.mValue + rhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator -(QuatArg inLHS, QuatArg inRHS) => new Quat(inLHS.mValue - inRHS.mValue);
+	public static Quat operator -(QuatArg lhs, QuatArg rhs) => new Quat(lhs.mValue - rhs.mValue);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator *(QuatArg inLHS, QuatArg inRHS)
+	public static Quat operator *(QuatArg lhs, QuatArg rhs)
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> abcd = inLHS.mValue.mValue;
-			Vector128<float> xyzw = inRHS.mValue.mValue;
+			Vector128<float> abcd = lhs.mValue.mValue;
+			Vector128<float> xyzw = rhs.mValue.mValue;
 
 			// Names based on logical order, opposite of shuffle order.
 			Vector128<float> abca = Sse.Shuffle(abcd, abcd, (byte)((0 << 6) | (2 << 4) | (1 << 2) | 0));
@@ -422,8 +422,8 @@ public struct Quat
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> abcd = inLHS.mValue.mValue;
-			Vector128<float> xyzw = inRHS.mValue.mValue;
+			Vector128<float> abcd = lhs.mValue.mValue;
+			Vector128<float> xyzw = rhs.mValue.mValue;
 
 			Vector128<float> abca = AdvSimd.Arm64.InsertSelectedScalar(abcd, 3, abcd, 0);
 			Vector128<float> bcab = Vector128.Shuffle(abcd, Vector128.Create(1, 2, 0, 1));
@@ -450,15 +450,15 @@ public struct Quat
 		}
 #else
 		{
-			float a = inLHS.mValue.GetX();
-			float b = inLHS.mValue.GetY();
-			float c = inLHS.mValue.GetZ();
-			float d = inLHS.mValue.GetW();
+			float a = lhs.mValue.GetX();
+			float b = lhs.mValue.GetY();
+			float c = lhs.mValue.GetZ();
+			float d = lhs.mValue.GetW();
 
-			float x = inRHS.mValue.GetX();
-			float y = inRHS.mValue.GetY();
-			float z = inRHS.mValue.GetZ();
-			float w = inRHS.mValue.GetW();
+			float x = rhs.mValue.GetX();
+			float y = rhs.mValue.GetY();
+			float z = rhs.mValue.GetZ();
+			float w = rhs.mValue.GetW();
 
 			return new Quat((a * w + b * z) + (d * x - c * y),
 							(b * w + c * x) + (d * y - a * z),
@@ -468,10 +468,10 @@ public struct Quat
 #endif
 	}
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator *(QuatArg inLHS, float inValue) => new Quat(inLHS.mValue * inValue);
-	public static Quat operator *(float inValue, QuatArg inRHS) => new Quat(inRHS.mValue * inValue);
+	public static Quat operator *(QuatArg lhs, float value) => new Quat(lhs.mValue * value);
+	public static Quat operator *(float value, QuatArg rhs) => new Quat(rhs.mValue * value);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat operator /(QuatArg inLHS, float inValue) => new Quat(inLHS.mValue / inValue);
+	public static Quat operator /(QuatArg lhs, float value) => new Quat(lhs.mValue / value);
 
 	// @}
 
@@ -479,7 +479,7 @@ public struct Quat
 	/// Rotate a vector by this quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec3 operator *(QuatArg inLHS, Vec3Arg inValue)
+	public static Vec3 operator *(QuatArg lhs, Vec3Arg value)
 	{
 		// Rotating a vector by a quaternion is done by: p' = q * (p, 0) * q^-1 (q^-1 = conjugated(q) for a unit quaternion)
 		// Using Rodrigues formula: https://en.m.wikipedia.org/wiki/Euler%E2%80%93Rodrigues_formula
@@ -494,25 +494,25 @@ public struct Quat
 		// return inValue + (v + v);
 		//
 		// But we can write out the cross products in a more efficient way:
-		Assert(inLHS.IsNormalized());
-		Vec3 xyz = inLHS.GetXYZ();
+		Assert(lhs.IsNormalized());
+		Vec3 xyz = lhs.GetXYZ();
 		Vec3 yzx = xyz.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_p = (inValue.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * inValue).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 q_cross_p = (value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * value).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 		Vec3 q_cross_q_cross_p = (q_cross_p.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * q_cross_p).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 v = inLHS.mValue.SplatW3() * q_cross_p + q_cross_q_cross_p;
-		return inValue + (v + v);
+		Vec3 v = lhs.mValue.SplatW3() * q_cross_p + q_cross_q_cross_p;
+		return value + (v + v);
 	}
 
 	/// <summary>
 	/// Multiply a quaternion with imaginary components and no real component (x, y, z, 0) with a quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sMultiplyImaginary(Vec3Arg inLHS, QuatArg inRHS)
+	public static Quat sMultiplyImaginary(Vec3Arg lhs, QuatArg rhs)
 	{
 #if JPH_USE_SSE
 		{
-			Vector128<float> abc0 = inLHS.mValue;
-			Vector128<float> xyzw = inRHS.mValue.mValue;
+			Vector128<float> abc0 = lhs.mValue;
+			Vector128<float> xyzw = rhs.mValue.mValue;
 
 			// Names based on logical order, opposite of shuffle order.
 			Vector128<float> abca = Sse.Shuffle(abc0, abc0, (byte)((0 << 6) | (2 << 4) | (1 << 2) | 0));
@@ -542,8 +542,8 @@ public struct Quat
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> abc0 = inLHS.mValue;
-			Vector128<float> xyzw = inRHS.mValue.mValue;
+			Vector128<float> abc0 = lhs.mValue;
+			Vector128<float> xyzw = rhs.mValue.mValue;
 
 			Vector128<float> abca = AdvSimd.Arm64.InsertSelectedScalar(abc0, 3, abc0, 0);
 			Vector128<float> bcab = Vector128.Shuffle(abc0, Vector128.Create(1, 2, 0, 1));
@@ -567,14 +567,14 @@ public struct Quat
 		}
 #else
 		{
-			float a = inLHS.GetX();
-			float b = inLHS.GetY();
-			float c = inLHS.GetZ();
+			float a = lhs.GetX();
+			float b = lhs.GetY();
+			float c = lhs.GetZ();
 
-			float x = inRHS.mValue.GetX();
-			float y = inRHS.mValue.GetY();
-			float z = inRHS.mValue.GetZ();
-			float w = inRHS.mValue.GetW();
+			float x = rhs.mValue.GetX();
+			float y = rhs.mValue.GetY();
+			float z = rhs.mValue.GetZ();
+			float w = rhs.mValue.GetW();
 
 			return new Quat((a * w + b * z) - c * y,
 							(b * w + c * x) - a * z,
@@ -588,15 +588,15 @@ public struct Quat
 	/// Rotate a vector by the inverse of this quaternion
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Vec3 InverseRotate(Vec3Arg inValue)
+	public readonly Vec3 InverseRotate(Vec3Arg value)
 	{
 		Assert(IsNormalized());
 		Vec3 xyz = GetXYZ(); // Needs to be negated, but we do this in the equations below
 		Vec3 yzx = xyz.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_p = (yzx * inValue - inValue.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 q_cross_p = (yzx * value - value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 		Vec3 q_cross_q_cross_p = (yzx * q_cross_p - q_cross_p.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
 		Vec3 v = mValue.SplatW3() * q_cross_p + q_cross_q_cross_p;
-		return inValue + (v + v);
+		return value + (v + v);
 	}
 
 	/// <summary>
@@ -639,7 +639,7 @@ public struct Quat
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float Dot(QuatArg inRHS) => mValue.Dot(inRHS.mValue);
+	public readonly float Dot(QuatArg rhs) => mValue.Dot(rhs.mValue);
 
 	/// <summary>
 	/// The conjugate [w, -x, -y, -z] is the same as the inverse for unit quaternions
@@ -669,7 +669,7 @@ public struct Quat
 	/// Get rotation angle around inAxis (uses Swing Twist Decomposition to get the twist quaternion and uses q(axis, angle) = [cos(angle / 2), axis * sin(angle / 2)])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float GetRotationAngle(Vec3Arg inAxis) => GetW() == 0.0f ? JPH_PI : 2.0f * ATan(GetXYZ().Dot(inAxis) / GetW());
+	public readonly float GetRotationAngle(Vec3Arg axis) => GetW() == 0.0f ? JPH_PI : 2.0f * ATan(GetXYZ().Dot(axis) / GetW());
 
 	/// <summary>
 	/// Swing Twist Decomposition: any quaternion can be split up as:
@@ -691,9 +691,9 @@ public struct Quat
 	/// Where \f$q_{twist}^*\f$ = complex conjugate of \f$q_{twist}\f$
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat GetTwist(Vec3Arg inAxis)
+	public readonly Quat GetTwist(Vec3Arg axis)
 	{
-		Quat twist = new(new Vec4(GetXYZ().Dot(inAxis) * inAxis, GetW()));
+		Quat twist = new(new Vec4(GetXYZ().Dot(axis) * axis, GetW()));
 		float twist_len = twist.LengthSq();
 		if (twist_len != 0.0f)
 			return twist / Sqrt(twist_len);
@@ -716,20 +716,20 @@ public struct Quat
 	/// @see Gino van den Bergen - Rotational Joint Limits in Quaternion Space - GDC 2016
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void GetSwingTwist(out Quat outSwing, out Quat outTwist)
+	public readonly void GetSwingTwist(out Quat swing, out Quat twist)
 	{
 		float x = GetX(), y = GetY(), z = GetZ(), w = GetW();
 		float s = Sqrt(Square(w) + Square(x));
 		if (s != 0.0f)
 		{
-			outTwist = new Quat(x / s, 0, 0, w / s);
-			outSwing = new Quat(0, (w * y - x * z) / s, (w * z + x * y) / s, s);
+			twist = new Quat(x / s, 0, 0, w / s);
+			swing = new Quat(0, (w * y - x * z) / s, (w * z + x * y) / s, s);
 		}
 		else
 		{
 			// If both x and w are zero, this must be a 180 degree rotation around either y or z
-			outTwist = Quat.sIdentity();
-			outSwing = this;
+			twist = Quat.sIdentity();
+			swing = this;
 		}
 	}
 
@@ -740,10 +740,10 @@ public struct Quat
 	/// @return (1 - inFraction) * this + fraction * inDestination
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat LERP(QuatArg inDestination, float inFraction)
+	public readonly Quat LERP(QuatArg destination, float fraction)
 	{
-		float scale0 = 1.0f - inFraction;
-		return new Quat(scale0 * mValue + inFraction * inDestination.mValue);
+		float scale0 = 1.0f - fraction;
+		return new Quat(scale0 * mValue + fraction * destination.mValue);
 	}
 
 	/// <summary>
@@ -754,14 +754,14 @@ public struct Quat
 	/// When fraction is between 0 and 1 an interpolation along the shortest path is returned.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Quat SLERP(QuatArg inDestination, float inFraction)
+	public readonly Quat SLERP(QuatArg destination, float fraction)
 	{
 		// Difference at which to LERP instead of SLERP
 		const float delta = 0.0001f;
 
 		// Calc cosine
 		float sign_scale1 = 1.0f;
-		float cos_omega = Dot(inDestination);
+		float cos_omega = Dot(destination);
 
 		// Adjust signs (if necessary)
 		if (cos_omega < 0.0f)
@@ -777,18 +777,18 @@ public struct Quat
 			// Standard case (slerp)
 			float omega = ACos(cos_omega);
 			float sin_omega = Sin(omega);
-			scale0 = Sin((1.0f - inFraction) * omega) / sin_omega;
-			scale1 = sign_scale1 * Sin(inFraction * omega) / sin_omega;
+			scale0 = Sin((1.0f - fraction) * omega) / sin_omega;
+			scale1 = sign_scale1 * Sin(fraction * omega) / sin_omega;
 		}
 		else
 		{
 			// Quaternions are very close so we can do a linear interpolation
-			scale0 = 1.0f - inFraction;
-			scale1 = sign_scale1 * inFraction;
+			scale0 = 1.0f - fraction;
+			scale1 = sign_scale1 * fraction;
 		}
 
 		// Interpolate between the two quaternions
-		return new Quat(scale0 * mValue + scale1 * inDestination.mValue).Normalized();
+		return new Quat(scale0 * mValue + scale1 * destination.mValue).Normalized();
 	}
 
 	/// <summary>
@@ -807,17 +807,17 @@ public struct Quat
 	/// Store as 3 floats to memory (X, Y and Z component). Ensures that W is positive before storing.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void StoreFloat3(out Float3 outV)
+	public readonly void StoreFloat3(out Float3 v)
 	{
 		Assert(IsNormalized());
-		EnsureWPositive().GetXYZ().StoreFloat3(out outV);
+		EnsureWPositive().GetXYZ().StoreFloat3(out v);
 	}
 
 	/// <summary>
 	/// Store as 4 floats
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void StoreFloat4(out Float4 outV) => mValue.StoreFloat4(out outV);
+	public readonly void StoreFloat4(out Float4 v) => mValue.StoreFloat4(out v);
 
 	/// <summary>
 	/// Compress a unit quaternion to a 32 bit value, precision is around 0.5 degree
@@ -829,12 +829,12 @@ public struct Quat
 	/// Decompress a unit quaternion from a 32 bit value
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Quat sDecompressUnitQuat(uint32 inValue) => new Quat(Vec4.sDecompressUnitVector(inValue));
+	public static Quat sDecompressUnitQuat(uint32 value) => new Quat(Vec4.sDecompressUnitVector(value));
 
 	/// <summary>
 	/// To String
 	/// </summary>
-	public static TextWriter WriteToStream(TextWriter inStream, in Quat inV) { Vec4.WriteToStream(inStream, inV.mValue); return inStream; }
+	public static TextWriter WriteToStream(TextWriter stream, in Quat v) { Vec4.WriteToStream(stream, v.mValue); return stream; }
 
 	public override readonly string ToString()
 	{

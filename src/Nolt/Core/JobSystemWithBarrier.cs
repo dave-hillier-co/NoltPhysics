@@ -22,9 +22,9 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	/// Constructs barriers
 	/// @see JobSystemWithBarrier::Init
 	/// </summary>
-	public JobSystemWithBarrier(uint inMaxBarriers)
+	public JobSystemWithBarrier(uint maxBarriers)
 	{
-		Init(inMaxBarriers);
+		Init(maxBarriers);
 	}
 
 	public JobSystemWithBarrier()
@@ -45,14 +45,14 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	/// Initialize the barriers
 	/// @param inMaxBarriers Max number of barriers that can be allocated at any time
 	/// </summary>
-	public void Init(uint inMaxBarriers)
+	public void Init(uint maxBarriers)
 	{
 		JPH.Assert(mBarriers == null); // Already initialized?
 
 		// Init freelist of barriers
-		mMaxBarriers = inMaxBarriers;
-		mBarriers = new BarrierImpl[inMaxBarriers];
-		for (uint b_index = 0; b_index < inMaxBarriers; ++b_index)
+		mMaxBarriers = maxBarriers;
+		mBarriers = new BarrierImpl[maxBarriers];
+		for (uint b_index = 0; b_index < maxBarriers; ++b_index)
 			mBarriers[b_index] = new BarrierImpl();
 	}
 
@@ -70,20 +70,20 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		return null;
 	}
 
-	public override void DestroyBarrier(Barrier inBarrier)
+	public override void DestroyBarrier(Barrier barrier)
 	{
 		// Check that no jobs are in the barrier
-		JPH.Assert(((BarrierImpl)inBarrier).IsEmpty());
+		JPH.Assert(((BarrierImpl)barrier).IsEmpty());
 
 		// Flag the barrier as unused
 		bool expected = true;
-		PortAtomic.CompareExchange(ref ((BarrierImpl)inBarrier).mInUse, ref expected, false);
+		PortAtomic.CompareExchange(ref ((BarrierImpl)barrier).mInUse, ref expected, false);
 		JPH.Assert(expected);
 	}
 
-	public override void WaitForJobs(Barrier inBarrier) =>
+	public override void WaitForJobs(Barrier barrier) =>
 		// Let our barrier implementation wait for the jobs
-		((BarrierImpl)inBarrier).Wait();
+		((BarrierImpl)barrier).Wait();
 
 	private class BarrierImpl : Barrier, IDisposable
 	{
@@ -142,13 +142,13 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			}
 		}
 
-		public override void AddJobs(ReadOnlySpan<JobHandle> inHandles)
+		public override void AddJobs(ReadOnlySpan<JobHandle> handles)
 		{
 			bool release_semaphore = false;
 
-			for (int handle_index = 0; handle_index < inHandles.Length; ++handle_index)
+			for (int handle_index = 0; handle_index < handles.Length; ++handle_index)
 			{
-				JobHandle handle = inHandles[handle_index];
+				JobHandle handle = handles[handle_index];
 
 				// First increment mNumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
 				// the job to finish and call OnJobFinished before we increment mNumToAcquire, which would cause WaitForJobs to return too early.
@@ -271,7 +271,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		public bool mInUse = false;
 
 		// Called by a Job to mark that it is finished
-		internal override void OnJobFinished(Job inJob) => mSemaphore.Release();
+		internal override void OnJobFinished(Job job) => mSemaphore.Release();
 
 		/// <summary>
 		/// Jobs queue for the barrier

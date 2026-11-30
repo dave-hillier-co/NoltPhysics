@@ -39,26 +39,26 @@ public struct ContactManifold
 	/// Access to the world space contact positions
 	/// </summary>
 	/// <summary>Perf: SwapShapes writing into outManifold (every field) instead of returning a copy; outManifold must not be this</summary>
-	public readonly void SwapShapes(out ContactManifold outManifold)
+	public readonly void SwapShapes(out ContactManifold manifold)
 	{
 		// Perf: the source builds the result with the StaticArray copy constructor, which copies only the used contact points;
 		// ContactManifold is unmanaged, so the arrays are copied with InitCopy into the uninitialised result instead of whole
-		System.Runtime.CompilerServices.Unsafe.SkipInit(out outManifold);
-		outManifold.mBaseOffset = mBaseOffset;
-		outManifold.mWorldSpaceNormal = -mWorldSpaceNormal;
-		outManifold.mPenetrationDepth = mPenetrationDepth;
-		outManifold.mSubShapeID1 = mSubShapeID2;
-		outManifold.mSubShapeID2 = mSubShapeID1;
-		outManifold.mRelativeContactPointsOn1.InitCopy(mRelativeContactPointsOn2);
-		outManifold.mRelativeContactPointsOn2.InitCopy(mRelativeContactPointsOn1);
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out manifold);
+		manifold.mBaseOffset = mBaseOffset;
+		manifold.mWorldSpaceNormal = -mWorldSpaceNormal;
+		manifold.mPenetrationDepth = mPenetrationDepth;
+		manifold.mSubShapeID1 = mSubShapeID2;
+		manifold.mSubShapeID2 = mSubShapeID1;
+		manifold.mRelativeContactPointsOn1.InitCopy(mRelativeContactPointsOn2);
+		manifold.mRelativeContactPointsOn2.InitCopy(mRelativeContactPointsOn1);
 	}
 
-	public readonly RVec3 GetWorldSpaceContactPointOn1(uint inIndex) => mBaseOffset + mRelativeContactPointsOn1[inIndex];
+	public readonly RVec3 GetWorldSpaceContactPointOn1(uint index) => mBaseOffset + mRelativeContactPointsOn1[index];
 
 	/// <summary>
 	/// Access to the world space contact positions
 	/// </summary>
-	public readonly RVec3 GetWorldSpaceContactPointOn2(uint inIndex) => mBaseOffset + mRelativeContactPointsOn2[inIndex];
+	public readonly RVec3 GetWorldSpaceContactPointOn2(uint index) => mBaseOffset + mRelativeContactPointsOn2[index];
 
 	/// <summary>
 	/// Offset to which all the contact points are relative
@@ -208,7 +208,7 @@ public class ContactListener
 	///
 	/// The collision result (inCollisionResult) is reported relative to inBaseOffset.
 	/// </summary>
-	public virtual ValidateResult OnContactValidate(Body inBody1, Body inBody2, RVec3Arg inBaseOffset, in CollideShapeResult inCollisionResult) => ValidateResult.AcceptAllContactsForThisBodyPair;
+	public virtual ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult) => ValidateResult.AcceptAllContactsForThisBodyPair;
 
 	/// <summary>
 	/// Called whenever a new contact point is detected.
@@ -224,7 +224,7 @@ public class ContactListener
 	/// The velocities of inBody1 and inBody2 are the velocities before the contact has been resolved, so you can use this to
 	/// estimate the collision impulse to e.g. determine the volume of the impact sound to play (see: EstimateCollisionResponse).
 	/// </summary>
-	public virtual void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) { /* Do nothing */ }
+	public virtual void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) { /* Do nothing */ }
 
 	/// <summary>
 	/// Called whenever a contact is detected that was also detected last update.
@@ -239,7 +239,7 @@ public class ContactListener
 	/// detect this by keeping the old shape (before adding/removing a part) around until the next PhysicsSystem::Update (when the OnContactPersisted
 	/// callbacks are triggered) and resolving the sub shape ID against both the old and new shape to see if they still refer to the same child shape.
 	/// </summary>
-	public virtual void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) { /* Do nothing */ }
+	public virtual void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) { /* Do nothing */ }
 
 	/// <summary>
 	/// Called whenever a contact was detected last update but is not detected anymore.
@@ -263,5 +263,5 @@ public class ContactListener
 	/// the sub shape ID may not be valid / may not point to the same sub shape anymore.
 	/// If you want to know if this is the last contact between the two bodies, use PhysicsSystem::WereBodiesInContact.
 	/// </summary>
-	public virtual void OnContactRemoved(in SubShapeIDPair inSubShapePair) { /* Do nothing */ }
+	public virtual void OnContactRemoved(in SubShapeIDPair subShapePair) { /* Do nothing */ }
 }

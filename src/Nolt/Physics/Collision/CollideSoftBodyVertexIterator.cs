@@ -16,25 +16,25 @@ public struct CollideSoftBodyVertexIterator
 	/// <summary>
 	/// Construct using (strided) pointers
 	/// </summary>
-	public CollideSoftBodyVertexIterator(in StridedPtr<Vec3> inPosition, in StridedPtr<float> inInvMass, in StridedPtr<Plane> inCollisionPlane, in StridedPtr<float> inLargestPenetration, in StridedPtr<int> inCollidingShapeIndex)
+	public CollideSoftBodyVertexIterator(in StridedPtr<Vec3> position, in StridedPtr<float> invMass, in StridedPtr<Plane> collisionPlane, in StridedPtr<float> largestPenetration, in StridedPtr<int> collidingShapeIndex)
 	{
-		mPosition = inPosition;
-		mInvMass = inInvMass;
-		mCollisionPlane = inCollisionPlane;
-		mLargestPenetration = inLargestPenetration;
-		mCollidingShapeIndex = inCollidingShapeIndex;
+		mPosition = position;
+		mInvMass = invMass;
+		mCollisionPlane = collisionPlane;
+		mLargestPenetration = largestPenetration;
+		mCollidingShapeIndex = collidingShapeIndex;
 	}
 
 	/// <summary>
 	/// Construct using a soft body vertex
 	/// </summary>
-	public unsafe CollideSoftBodyVertexIterator(ref SoftBodyVertex inVertices)
+	public unsafe CollideSoftBodyVertexIterator(ref SoftBodyVertex vertices)
 	{
-		mPosition = new StridedPtr<Vec3>((Vec3*)Unsafe.AsPointer(ref inVertices.mPosition), Unsafe.SizeOf<SoftBodyVertex>());
-		mInvMass = new StridedPtr<float>((float*)Unsafe.AsPointer(ref inVertices.mInvMass), Unsafe.SizeOf<SoftBodyVertex>());
-		mCollisionPlane = new StridedPtr<Plane>((Plane*)Unsafe.AsPointer(ref inVertices.mCollisionPlane), Unsafe.SizeOf<SoftBodyVertex>());
-		mLargestPenetration = new StridedPtr<float>((float*)Unsafe.AsPointer(ref inVertices.mLargestPenetration), Unsafe.SizeOf<SoftBodyVertex>());
-		mCollidingShapeIndex = new StridedPtr<int>((int*)Unsafe.AsPointer(ref inVertices.mCollidingShapeIndex), Unsafe.SizeOf<SoftBodyVertex>());
+		mPosition = new StridedPtr<Vec3>((Vec3*)Unsafe.AsPointer(ref vertices.mPosition), Unsafe.SizeOf<SoftBodyVertex>());
+		mInvMass = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.mInvMass), Unsafe.SizeOf<SoftBodyVertex>());
+		mCollisionPlane = new StridedPtr<Plane>((Plane*)Unsafe.AsPointer(ref vertices.mCollisionPlane), Unsafe.SizeOf<SoftBodyVertex>());
+		mLargestPenetration = new StridedPtr<float>((float*)Unsafe.AsPointer(ref vertices.mLargestPenetration), Unsafe.SizeOf<SoftBodyVertex>());
+		mCollidingShapeIndex = new StridedPtr<int>((int*)Unsafe.AsPointer(ref vertices.mCollidingShapeIndex), Unsafe.SizeOf<SoftBodyVertex>());
 	}
 
 	// Default assignment: CollideSoftBodyVertexIterator &operator = (const CollideSoftBodyVertexIterator &) = default; (C# assignment copies the fields)
@@ -43,10 +43,10 @@ public struct CollideSoftBodyVertexIterator
 	/// Equality operator.
 	/// Note: Only used to determine end iterator, so we only compare position.
 	/// </summary>
-	public static bool operator !=(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS) => inLHS.mPosition != inRHS.mPosition;
+	public static bool operator !=(in CollideSoftBodyVertexIterator lhs, in CollideSoftBodyVertexIterator rhs) => lhs.mPosition != rhs.mPosition;
 
 	// Required by C#: not in the source
-	public static bool operator ==(in CollideSoftBodyVertexIterator inLHS, in CollideSoftBodyVertexIterator inRHS) => !(inLHS != inRHS);
+	public static bool operator ==(in CollideSoftBodyVertexIterator lhs, in CollideSoftBodyVertexIterator rhs) => !(lhs != rhs);
 
 	// Required by C#: not in the source
 	public override readonly bool Equals(object inObject) => inObject is CollideSoftBodyVertexIterator other && this == other;
@@ -57,21 +57,21 @@ public struct CollideSoftBodyVertexIterator
 	/// <summary>
 	/// Next vertex
 	/// </summary>
-	public static CollideSoftBodyVertexIterator operator ++(CollideSoftBodyVertexIterator inLHS)
+	public static CollideSoftBodyVertexIterator operator ++(CollideSoftBodyVertexIterator lhs)
 	{
-		++inLHS.mPosition;
-		++inLHS.mInvMass;
-		++inLHS.mCollisionPlane;
-		++inLHS.mLargestPenetration;
-		++inLHS.mCollidingShapeIndex;
-		return inLHS;
+		++lhs.mPosition;
+		++lhs.mInvMass;
+		++lhs.mCollisionPlane;
+		++lhs.mLargestPenetration;
+		++lhs.mCollidingShapeIndex;
+		return lhs;
 	}
 
 	/// <summary>
 	/// Add an offset
 	/// Note: Only used to determine end iterator, so we only set position.
 	/// </summary>
-	public static CollideSoftBodyVertexIterator operator +(in CollideSoftBodyVertexIterator inLHS, int inOffset) => new CollideSoftBodyVertexIterator(inLHS.mPosition + inOffset, new StridedPtr<float>(), new StridedPtr<Plane>(), new StridedPtr<float>(), new StridedPtr<int>());
+	public static CollideSoftBodyVertexIterator operator +(in CollideSoftBodyVertexIterator lhs, int offset) => new CollideSoftBodyVertexIterator(lhs.mPosition + offset, new StridedPtr<float>(), new StridedPtr<Plane>(), new StridedPtr<float>(), new StridedPtr<int>());
 
 	/// <summary>
 	/// Get the position of the current vertex
@@ -87,12 +87,12 @@ public struct CollideSoftBodyVertexIterator
 	/// Update penetration of the current vertex
 	/// @return Returns true if the vertex has the largest penetration so far, this means you need to follow up by calling SetCollision
 	/// </summary>
-	public readonly bool UpdatePenetration(float inLargestPenetration)
+	public readonly bool UpdatePenetration(float largestPenetration)
 	{
 		ref float penetration = ref mLargestPenetration.Value;
-		if (penetration >= inLargestPenetration)
+		if (penetration >= largestPenetration)
 			return false;
-		penetration = inLargestPenetration;
+		penetration = largestPenetration;
 		return true;
 	}
 

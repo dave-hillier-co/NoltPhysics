@@ -37,13 +37,13 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// <summary>
 	/// Main function to read an object from a file
 	/// </summary>
-	public static bool sReadObject<T>(string inFileName, out T? outObject)
+	public static bool sReadObject<T>(string fileName, out T? outObject)
 	{
 		outObject = default;
 		FileStream stream;
 		try
 		{
-			stream = new FileStream(inFileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+			stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 		}
 		catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
 		{
@@ -175,9 +175,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		}
 	}
 
-	public object? ReadObject(out System.Type? outRTTI)
+	public object? ReadObject(out System.Type? rtti)
 	{
-		outRTTI = null;
+		rtti = null;
 
 		// Read the object class
 		object? @object = null;
@@ -198,14 +198,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 						&& !class_desc.mRTTI.IsInterface)
 					{
 						// Create object instance
-						outRTTI = class_desc.mRTTI;
-						@object = PortRTTI.CreateObject(outRTTI)!;
+						rtti = class_desc.mRTTI;
+						@object = PortRTTI.CreateObject(rtti)!;
 
 						// Read object attributes
 						if (ReadClassData(class_desc, @object, null))
 						{
 							// Add object to identifier map
-							mIdentifierMap.TryAdd(identifier, new ObjectInfo(@object, outRTTI));
+							mIdentifierMap.TryAdd(identifier, new ObjectInfo(@object, rtti));
 						}
 						else
 						{
@@ -332,32 +332,32 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadClassData(string inClassName, object? inInstance) => ReadClassData(inClassName, inInstance, null);
+	public override bool ReadClassData(string className, object? instance) => ReadClassData(className, instance, null);
 
-	internal override bool ReadClassData(string inClassName, object? inInstance, OSLocation? inInstanceLocation)
+	internal override bool ReadClassData(string className, object? instance, OSLocation? instanceLocation)
 	{
 		// Find the class description
-		if (mClassDescriptionMap.TryGetValue(inClassName, out ClassDescription? i))
-			return ReadClassData(i, inInstance, inInstanceLocation);
+		if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? i))
+			return ReadClassData(i, instance, instanceLocation);
 
 		return false;
 	}
 
-	private bool ReadClassData(ClassDescription inClassDesc, object? inInstance, OSLocation? inInstanceLocation)
+	private bool ReadClassData(ClassDescription classDesc, object? instance, OSLocation? instanceLocation)
 	{
 		// Read data for this class
 		bool continue_reading = true;
 
-		SerializableAttribute[]? attributes = inClassDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(inClassDesc.mRTTI) : null;
-		foreach (AttributeDescription attr_desc in inClassDesc.mAttributes)
+		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(classDesc.mRTTI) : null;
+		foreach (AttributeDescription attr_desc in classDesc.mAttributes)
 		{
 			// Read or skip the attribute data
-			if (attr_desc.mIndex >= 0 && inInstance != null)
+			if (attr_desc.mIndex >= 0 && instance != null)
 			{
 				SerializableAttribute attr = attributes![attr_desc.mIndex];
 				if (attr_desc.mSourceType == attr_desc.mDestinationType)
 				{
-					continue_reading = attr.ReadData(this, inInstance, inInstanceLocation);
+					continue_reading = attr.ReadData(this, instance, instanceLocation);
 				}
 				else if (attr_desc.mSourceType == EOSDataType.T_Vec3 && attr_desc.mDestinationType == EOSDataType.T_DVec3)
 				{
@@ -365,7 +365,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					Vec3 tmp;
 					continue_reading = ReadPrimitiveData(out tmp);
 					if (continue_reading)
-						attr.SetMemberValue(inInstance, inInstanceLocation, new DVec3(tmp));
+						attr.SetMemberValue(instance, instanceLocation, new DVec3(tmp));
 				}
 				else if (attr_desc.mSourceType == EOSDataType.T_DVec3 && attr_desc.mDestinationType == EOSDataType.T_Vec3)
 				{
@@ -373,7 +373,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					DVec3 tmp;
 					continue_reading = ReadPrimitiveData(out tmp);
 					if (continue_reading)
-						attr.SetMemberValue(inInstance, inInstanceLocation, (Vec3)tmp);
+						attr.SetMemberValue(instance, instanceLocation, (Vec3)tmp);
 				}
 				else
 				{
@@ -391,7 +391,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return continue_reading;
 	}
 
-	public override bool ReadPointerData(System.Type inRTTI, Action<object?> inPointer)
+	public override bool ReadPointerData(System.Type rtti, Action<object?> pointer)
 	{
 		uint32 identifier;
 		if (ReadIdentifier(out identifier))
@@ -404,9 +404,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			{
 				// Put pointer on the list to be resolved later on
 				Link link = new();
-				link.mPointer = inPointer;
+				link.mPointer = pointer;
 				link.mIdentifier = identifier;
-				link.mRTTI = inRTTI;
+				link.mRTTI = rtti;
 				mUnresolvedLinks.Add(link);
 			}
 
@@ -416,13 +416,13 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return false;
 	}
 
-	public bool SkipAttributeData(int inArrayDepth, EOSDataType inDataType, string inClassName)
+	public bool SkipAttributeData(int arrayDepth, EOSDataType dataType, string className)
 	{
 		bool continue_reading = true;
 
 		// Get number of items to read
 		uint32 count = 1;
-		for (; inArrayDepth > 0; --inArrayDepth)
+		for (; arrayDepth > 0; --arrayDepth)
 		{
 			uint32 temporary;
 			if (ReadCount(out temporary))
@@ -441,10 +441,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// Read data for all items
 		if (continue_reading)
 		{
-			if (inDataType == EOSDataType.Instance)
+			if (dataType == EOSDataType.Instance)
 			{
 				// Get the class description
-				if (mClassDescriptionMap.TryGetValue(inClassName, out ClassDescription? i))
+				if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? i))
 				{
 					for (; count > 0 && continue_reading; --count)
 						continue_reading = ReadClassData(i, null, null);
@@ -452,14 +452,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				else
 				{
 					continue_reading = false;
-					Trace($"ObjectStreamIn: Found instance of unknown class {inClassName}.");
+					Trace($"ObjectStreamIn: Found instance of unknown class {className}.");
 				}
 			}
 			else
 			{
 				for (; count > 0 && continue_reading; --count)
 				{
-					switch (inDataType)
+					switch (dataType)
 					{
 					case EOSDataType.Pointer:
 						{
@@ -620,25 +620,25 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	protected ObjectStreamIn(Stream inStream)
+	protected ObjectStreamIn(Stream stream)
 	{
-		mStream = inStream;
+		mStream = stream;
 	}
 
 	/// <summary>
 	/// Determine the type and version of an object stream
 	/// </summary>
-	protected static bool GetInfo(Stream inStream, out EStreamType outType, out int outVersion, out int outRevision)
+	protected static bool GetInfo(Stream stream, out EStreamType type, out int version, out int revision)
 	{
-		outType = EStreamType.Text;
-		outVersion = 0;
-		outRevision = 0;
+		type = EStreamType.Text;
+		version = 0;
+		revision = 0;
 
 		// Read header and check if it is the correct format, e.g. "TOS 1.00"
 		byte[] header = new byte[9];
 		try
 		{
-			inStream.ReadAtLeast(header.AsSpan(0, 8), 8, false);
+			stream.ReadAtLeast(header.AsSpan(0, 8), 8, false);
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
 		{
@@ -650,15 +650,15 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			// Check if this is a binary or text objectfile
 			switch (header[0])
 			{
-			case (byte)'T':	outType = ObjectStream.EStreamType.Text;		break;
-			case (byte)'B':	outType = ObjectStream.EStreamType.Binary;		break;
+			case (byte)'T':	type = ObjectStream.EStreamType.Text;		break;
+			case (byte)'B':	type = ObjectStream.EStreamType.Binary;		break;
 			default:		Assert(false);									break;
 			}
 
 			// Extract version and revision
 			header[5] = 0;
-			outVersion = sAtoi(header, 3);
-			outRevision = sAtoi(header, 6);
+			version = sAtoi(header, 3);
+			revision = sAtoi(header, 6);
 
 			return true;
 		}
@@ -670,21 +670,21 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// <summary>
 	/// Static constructor
 	/// </summary>
-	protected static ObjectStreamIn? Open(Stream inStream)
+	protected static ObjectStreamIn? Open(Stream stream)
 	{
 		// Check if file is an ObjectStream of the correct version and revision
 		EStreamType type;
 		int version;
 		int revision;
-		if (GetInfo(inStream, out type, out version, out revision))
+		if (GetInfo(stream, out type, out version, out revision))
 		{
 			if (version == sVersion && revision == sRevision)
 			{
 				// Create an input stream of the correct type
 				switch (type)
 				{
-				case EStreamType.Text:		return new ObjectStreamTextIn(inStream);
-				case EStreamType.Binary:	return new ObjectStreamBinaryIn(inStream);
+				case EStreamType.Text:		return new ObjectStreamTextIn(stream);
+				case EStreamType.Binary:	return new ObjectStreamBinaryIn(stream);
 				default:					Assert(false); break;
 				}
 			}
@@ -705,13 +705,13 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	/// <summary>
 	/// istream::read: true when all bytes were read. A short read puts the stream in the fail state, after which every read fails.
 	/// </summary>
-	protected bool StreamRead(Span<byte> outData)
+	protected bool StreamRead(Span<byte> data)
 	{
 		if (mFail)
 			return false;
 		try
 		{
-			if (mStream.ReadAtLeast(outData, outData.Length, false) == outData.Length)
+			if (mStream.ReadAtLeast(data, data.Length, false) == data.Length)
 				return true;
 		}
 		catch (Exception e) when (e is IOException || e is NotSupportedException || e is ObjectDisposedException)
@@ -747,31 +747,31 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return true;
 	}
 
-	private static bool sIsDigit(byte inC) => inC >= '0' && inC <= '9';
+	private static bool sIsDigit(byte c) => c >= '0' && c <= '9';
 
 	// atoi on a zero terminated run of the header
-	private static int sAtoi(byte[] inBuffer, int inStart)
+	private static int sAtoi(byte[] buffer, int start)
 	{
-		int i = inStart;
-		while (i < inBuffer.Length && inBuffer[i] == ' ')
+		int i = start;
+		while (i < buffer.Length && buffer[i] == ' ')
 			++i;
 		int result = 0;
-		while (i < inBuffer.Length && sIsDigit(inBuffer[i]))
-			result = result * 10 + (inBuffer[i++] - '0');
+		while (i < buffer.Length && sIsDigit(buffer[i]))
+			result = result * 10 + (buffer[i++] - '0');
 		return result;
 	}
 
 	// Factory::sInstance->Find(name). Factory keys a type by its C# name and registers only the attribute types it recognises, so a
 	// nested class (stream name Outer::Inner) or a type reachable only through attributes is also searched for among the attribute
 	// types of the registered classes, which is the set the source's Factory::Register reaches.
-	private System.Type? FindRTTI(string inName)
+	private System.Type? FindRTTI(string name)
 	{
 		if (Factory.sInstance == null)
 			return null;
 		Factory factory = Factory.sInstance;
 
-		System.Type? rtti = factory.Find(inName);
-		if (rtti != null && OSType.sGetClassName(rtti) == inName)
+		System.Type? rtti = factory.Find(name);
+		if (rtti != null && OSType.sGetClassName(rtti) == name)
 			return rtti;
 
 		if (mReachableClasses == null)
@@ -796,7 +796,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 		}
 
-		return mReachableClasses.TryGetValue(inName, out System.Type? found) ? found : null;
+		return mReachableClasses.TryGetValue(name, out System.Type? found) ? found : null;
 	}
 
 	private Dictionary<string, System.Type>? mReachableClasses;
@@ -813,9 +813,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 	private sealed class ClassDescription
 	{
-		public ClassDescription(System.Type? inRTTI)
+		public ClassDescription(System.Type? rtti)
 		{
-			mRTTI = inRTTI;
+			mRTTI = rtti;
 		}
 
 		public System.Type? mRTTI = null;
@@ -824,10 +824,10 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 	private struct ObjectInfo
 	{
-		public ObjectInfo(object inInstance, System.Type inRTTI)
+		public ObjectInfo(object instance, System.Type rtti)
 		{
-			mInstance = inInstance;
-			mRTTI = inRTTI;
+			mInstance = instance;
+			mRTTI = rtti;
 		}
 
 		public object mInstance;

@@ -26,7 +26,7 @@ public abstract class PathConstraintPath : SerializableObject
 	/// @param inFractionHint Last known fraction along the path (can be used to speed up the search)
 	/// @return Fraction of closest point along the path
 	/// </summary>
-	public abstract float GetClosestPoint(Vec3Arg inPosition, float inFractionHint);
+	public abstract float GetClosestPoint(Vec3Arg position, float fractionHint);
 
 	/// <summary>
 	/// Given the fraction along the path, get the point, tangent and normal.
@@ -36,41 +36,41 @@ public abstract class PathConstraintPath : SerializableObject
 	/// @param outPathNormal Return the normal to the path at outPathPosition (a vector that's perpendicular to outPathTangent)
 	/// @param outPathBinormal Returns the binormal to the path at outPathPosition (a vector so that normal cross tangent = binormal)
 	/// </summary>
-	public abstract void GetPointOnPath(float inFraction, out Vec3 outPathPosition, out Vec3 outPathTangent, out Vec3 outPathNormal, out Vec3 outPathBinormal);
+	public abstract void GetPointOnPath(float fraction, out Vec3 pathPosition, out Vec3 pathTangent, out Vec3 pathNormal, out Vec3 pathBinormal);
 
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.
 	/// </summary>
-	public void SetIsLooping(bool inIsLooping) => mIsLooping = inIsLooping;
+	public void SetIsLooping(bool isLooping) => mIsLooping = isLooping;
 	public bool IsLooping() => mIsLooping;
 
 #if JPH_DEBUG_RENDERER
 	// Helper function to transform the results of GetPointOnPath to world space
-	private static void sTransformPathPoint(RMat44Arg inTransform, Vec3Arg inPosition, out RVec3 outPosition, ref Vec3 ioNormal, ref Vec3 ioBinormal)
+	private static void sTransformPathPoint(RMat44Arg transform, Vec3Arg inPosition, out RVec3 outPosition, ref Vec3 normal, ref Vec3 binormal)
 	{
-		outPosition = inTransform * inPosition;
-		ioNormal = inTransform.Multiply3x3(ioNormal);
-		ioBinormal = inTransform.Multiply3x3(ioBinormal);
+		outPosition = transform * inPosition;
+		normal = transform.Multiply3x3(normal);
+		binormal = transform.Multiply3x3(binormal);
 	}
 
 	// Helper function to draw a path segment
-	private static void sDrawPathSegment(DebugRenderer inRenderer, RVec3Arg inPrevPosition, RVec3Arg inPosition, Vec3Arg inNormal, Vec3Arg inBinormal)
+	private static void sDrawPathSegment(DebugRenderer renderer, RVec3Arg prevPosition, RVec3Arg position, Vec3Arg normal, Vec3Arg binormal)
 	{
-		inRenderer.DrawLine(inPrevPosition, inPosition, Color.sWhite);
-		inRenderer.DrawArrow(inPosition, inPosition + 0.1f * inNormal, Color.sRed, 0.02f);
-		inRenderer.DrawArrow(inPosition, inPosition + 0.1f * inBinormal, Color.sGreen, 0.02f);
+		renderer.DrawLine(prevPosition, position, Color.sWhite);
+		renderer.DrawArrow(position, position + 0.1f * normal, Color.sRed, 0.02f);
+		renderer.DrawArrow(position, position + 0.1f * binormal, Color.sGreen, 0.02f);
 	}
 
 	/// <summary>
 	/// Draw the path relative to inBaseTransform. Used for debug purposes.
 	/// </summary>
-	public void DrawPath(DebugRenderer inRenderer, RMat44Arg inBaseTransform)
+	public void DrawPath(DebugRenderer renderer, RMat44Arg baseTransform)
 	{
 		// Calculate first point
 		Vec3 lfirst_pos, first_tangent, first_normal, first_binormal;
 		GetPointOnPath(0.0f, out lfirst_pos, out first_tangent, out first_normal, out first_binormal);
 		RVec3 first_pos;
-		sTransformPathPoint(inBaseTransform, lfirst_pos, out first_pos, ref first_normal, ref first_binormal);
+		sTransformPathPoint(baseTransform, lfirst_pos, out first_pos, ref first_normal, ref first_binormal);
 
 		float t_max = GetPathMaxFraction();
 
@@ -81,8 +81,8 @@ public abstract class PathConstraintPath : SerializableObject
 			Vec3 lpos, tangent, normal, binormal;
 			GetPointOnPath(t, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
-			sTransformPathPoint(inBaseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(inRenderer, prev_pos, pos, normal, binormal);
+			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
+			sDrawPathSegment(renderer, prev_pos, pos, normal, binormal);
 			prev_pos = pos;
 		}
 
@@ -91,8 +91,8 @@ public abstract class PathConstraintPath : SerializableObject
 			Vec3 lpos, tangent, normal, binormal;
 			GetPointOnPath(t_max, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
-			sTransformPathPoint(inBaseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(inRenderer, prev_pos, pos, normal, binormal);
+			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
+			sDrawPathSegment(renderer, prev_pos, pos, normal, binormal);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -100,16 +100,16 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// Saves the contents of the path in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
+	public virtual void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(PortRTTI.GetHash(GetType()));
-		inStream.Write(mIsLooping);
+		stream.Write(PortRTTI.GetHash(GetType()));
+		stream.Write(mIsLooping);
 	}
 
 	/// <summary>
 	/// Creates a Shape of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<PathConstraintPath> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<PathConstraintPath>(inStream, (PathConstraintPath inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
+	public static Result<PathConstraintPath> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PathConstraintPath>(stream, (PathConstraintPath inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	/// <summary>
 	/// Don't allow (copy) constructing this base class, but allow derived classes to (copy) construct themselves
@@ -118,9 +118,9 @@ public abstract class PathConstraintPath : SerializableObject
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream) =>
+	protected virtual void RestoreBinaryState(StreamIn stream) =>
 		// Type hash read by sRestoreFromBinaryState
-		inStream.Read(ref mIsLooping);
+		stream.Read(ref mIsLooping);
 
 	/// <summary>
 	/// If the path is looping or not. If a path is looping, the first and last point are automatically connected to each other. They should not be the same points.

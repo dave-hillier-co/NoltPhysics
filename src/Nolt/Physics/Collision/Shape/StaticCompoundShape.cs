@@ -22,7 +22,7 @@ public class StaticCompoundShapeSettings : CompoundShapeSettings
 	/// <summary>
 	/// Specialization of Create() function that allows specifying a temp allocator to avoid temporary memory allocations on the heap
 	/// </summary>
-	public Result<Shape> Create(TempAllocator inTempAllocator)
+	public Result<Shape> Create(TempAllocator tempAllocator)
 	{
 		if (mCachedResult.IsEmpty())
 		{
@@ -60,7 +60,7 @@ public class StaticCompoundShapeSettings : CompoundShapeSettings
 			else
 			{
 				// Build a regular compound shape
-				Shape shape = new StaticCompoundShape(this, inTempAllocator, ref mCachedResult);
+				Shape shape = new StaticCompoundShape(this, tempAllocator, ref mCachedResult);
 			}
 		}
 		return mCachedResult;
@@ -99,14 +99,14 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public unsafe StaticCompoundShape(StaticCompoundShapeSettings inSettings, TempAllocator inTempAllocator, ref Result<Shape> outResult) :
-		base(EShapeSubType.StaticCompound, inSettings, out outResult)
+	public unsafe StaticCompoundShape(StaticCompoundShapeSettings settings, TempAllocator tempAllocator, ref Result<Shape> result) :
+		base(EShapeSubType.StaticCompound, settings, out result)
 	{
 		// Check that there's at least 1 shape
-		uint num_subshapes = (uint)inSettings.mSubShapes.Count;
+		uint num_subshapes = (uint)settings.mSubShapes.Count;
 		if (num_subshapes < 2)
 		{
-			outResult.SetError("Compound needs at least 2 sub shapes, otherwise you should use a RotatedTranslatedShape!");
+			result.SetError("Compound needs at least 2 sub shapes, otherwise you should use a RotatedTranslatedShape!");
 			return;
 		}
 
@@ -116,11 +116,11 @@ public class StaticCompoundShape : CompoundShape
 		mSubShapes.Resize((int)num_subshapes);
 		for (uint i = 0; i < num_subshapes; ++i)
 		{
-			ref readonly CompoundShapeSettings.SubShapeSettings shape = ref CollectionsMarshal.AsSpan(inSettings.mSubShapes)[(int)i];
+			ref readonly CompoundShapeSettings.SubShapeSettings shape = ref CollectionsMarshal.AsSpan(settings.mSubShapes)[(int)i];
 
 			// Start constructing the runtime sub shape
 			ref SubShape out_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)i];
-			if (!out_shape.FromSettings(shape, out outResult))
+			if (!out_shape.FromSettings(shape, out result))
 				return;
 
 			// Calculate mass properties of child
@@ -139,12 +139,12 @@ public class StaticCompoundShape : CompoundShape
 
 		// Temporary storage for the bounding boxes of all shapes
 		uint bounds_size = num_subshapes * (uint)Unsafe.SizeOf<AABox>();
-		AABox* bounds = (AABox*)inTempAllocator.Allocate(bounds_size);
+		AABox* bounds = (AABox*)tempAllocator.Allocate(bounds_size);
 		try
 		{
 			// Temporary storage for body indexes (we're shuffling them)
 			uint body_idx_size = num_subshapes * 4;
-			uint* body_idx = (uint*)inTempAllocator.Allocate(body_idx_size);
+			uint* body_idx = (uint*)tempAllocator.Allocate(body_idx_size);
 			try
 			{
 				// Shift all shapes so that the center of mass is now at the origin and calculate bounds
@@ -169,7 +169,7 @@ public class StaticCompoundShape : CompoundShape
 
 				// The algorithm is a recursive tree build, but to avoid the call overhead we keep track of a stack here
 				uint stack_size = num_subshapes * (uint)Unsafe.SizeOf<StaticCompoundShape_StackEntry>();
-				StaticCompoundShape_StackEntry* stack = (StaticCompoundShape_StackEntry*)inTempAllocator.Allocate(stack_size);
+				StaticCompoundShape_StackEntry* stack = (StaticCompoundShape_StackEntry*)tempAllocator.Allocate(stack_size);
 				try
 				{
 					int top = 0;
@@ -258,32 +258,32 @@ public class StaticCompoundShape : CompoundShape
 					// Check if we ran out of bits for addressing a node
 					if (next_node_idx > IS_SUBSHAPE)
 					{
-						outResult.SetError("Compound hierarchy has too many nodes");
+						result.SetError("Compound hierarchy has too many nodes");
 						return;
 					}
 
 					// Check if we're not exceeding the amount of sub shape id bits
 					if (GetSubShapeIDBitsRecursive() > SubShapeID.MaxBits)
 					{
-						outResult.SetError("Compound hierarchy is too deep and exceeds the amount of available sub shape ID bits");
+						result.SetError("Compound hierarchy is too deep and exceeds the amount of available sub shape ID bits");
 						return;
 					}
 
-					outResult.Set(this);
+					result.Set(this);
 				}
 				finally
 				{
-					inTempAllocator.Free(stack, stack_size);
+					tempAllocator.Free(stack, stack_size);
 				}
 			}
 			finally
 			{
-				inTempAllocator.Free(body_idx, body_idx_size);
+				tempAllocator.Free(body_idx, body_idx_size);
 			}
 		}
 		finally
 		{
-			inTempAllocator.Free(bounds, bounds_size);
+			tempAllocator.Free(bounds, bounds_size);
 		}
 	}
 
@@ -298,15 +298,15 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CastRay_Visitor(in RayCast inRay, StaticCompoundShape inShape, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+		public CastRay_Visitor(in RayCast ray, StaticCompoundShape shape, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 		{
-			mRay = ref inRay;
-			mHit = ref ioHit;
-			mSubShapeIDCreator = inSubShapeIDCreator;
-			mSubShapeBits = inShape.GetSubShapeIDBits();
+			mRay = ref ray;
+			mHit = ref hit;
+			mSubShapeIDCreator = subShapeIDCreator;
+			mSubShapeBits = shape.GetSubShapeIDBits();
 
 			// Determine ray properties of cast
-			mInvDirection.Set(inRay.mDirection);
+			mInvDirection.Set(ray.mDirection);
 		}
 
 		/// <summary>
@@ -319,21 +319,21 @@ public class StaticCompoundShape : CompoundShape
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+		public readonly Vec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(inSubShape.GetRotation(), inSubShape.GetPositionCOM());
+			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			if (inSubShape.mShape.CastRay(ray, shape2_sub_shape_id, ref mHit))
+			if (subShape.mShape.CastRay(ray, shape2_sub_shape_id, ref mHit))
 				mReturnValue = true;
 		}
 
@@ -350,19 +350,19 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mHit.mFraction;
+		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mHit.mFraction;
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test bounds of 4 children
-			Vec4 distance = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mHit.mFraction, ref ioProperties, MemoryMarshal.CreateSpan(ref mDistanceStack[inStackTop], cStackSize - inStackTop));
+			return SortReverseAndStore(distance, mHit.mFraction, ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
@@ -374,9 +374,9 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape::CastRay
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		CastRay_Visitor visitor = new(inRay, this, inSubShapeIDCreator, ref ioHit);
+		CastRay_Visitor visitor = new(ray, this, subShapeIDCreator, ref hit);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 		return visitor.mReturnValue;
@@ -393,17 +393,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CastRay_Visitor_2(in RayCast inRay, in RayCastSettings inRayCastSettings, StaticCompoundShape inShape, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter)
+		public CastRay_Visitor_2(in RayCast ray, in RayCastSettings rayCastSettings, StaticCompoundShape shape, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter)
 		{
-			mRay = ref inRay;
-			mCollector = ioCollector;
-			mSubShapeIDCreator = inSubShapeIDCreator;
-			mSubShapeBits = inShape.GetSubShapeIDBits();
-			mRayCastSettings = inRayCastSettings;
-			mShapeFilter = inShapeFilter;
+			mRay = ref ray;
+			mCollector = collector;
+			mSubShapeIDCreator = subShapeIDCreator;
+			mSubShapeBits = shape.GetSubShapeIDBits();
+			mRayCastSettings = rayCastSettings;
+			mShapeFilter = shapeFilter;
 
 			// Determine ray properties of cast
-			mInvDirection.Set(inRay.mDirection);
+			mInvDirection.Set(ray.mDirection);
 		}
 
 		/// <summary>
@@ -416,21 +416,21 @@ public class StaticCompoundShape : CompoundShape
 		/// Test ray against 4 bounding boxes and returns the distance where the ray enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+		public readonly Vec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ) => RayAABox4(mRay.mOrigin, mInvDirection, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the ray against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
-			Mat44 transform = Mat44.sInverseRotationTranslation(inSubShape.GetRotation(), inSubShape.GetPositionCOM());
+			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			inSubShape.mShape.CastRay(ray, mRayCastSettings, shape2_sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CastRay(ray, mRayCastSettings, shape2_sub_shape_id, mCollector, mShapeFilter);
 		}
 
 		public RayInvDirection mInvDirection;
@@ -447,19 +447,19 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mCollector.GetEarlyOutFraction();
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test bounds of 4 children
-			Vec4 distance = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetEarlyOutFraction(), ref ioProperties, MemoryMarshal.CreateSpan(ref mDistanceStack[inStackTop], cStackSize - inStackTop));
+			return SortReverseAndStore(distance, mCollector.GetEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
@@ -471,17 +471,17 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape::CastRay
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		CastRay_Visitor_2 visitor = new(inRay, inRayCastSettings, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
+		CastRay_Visitor_2 visitor = new(ray, rayCastSettings, this, subShapeIDCreator, collector, shapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 	}
@@ -497,13 +497,13 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CollidePoint_Visitor(Vec3Arg inPoint, StaticCompoundShape inShape, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter)
+		public CollidePoint_Visitor(Vec3Arg point, StaticCompoundShape shape, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter)
 		{
-			mPoint = inPoint;
-			mSubShapeIDCreator = inSubShapeIDCreator;
-			mCollector = ioCollector;
-			mSubShapeBits = inShape.GetSubShapeIDBits();
-			mShapeFilter = inShapeFilter;
+			mPoint = point;
+			mSubShapeIDCreator = subShapeIDCreator;
+			mCollector = collector;
+			mSubShapeBits = shape.GetSubShapeIDBits();
+			mShapeFilter = shapeFilter;
 		}
 
 		/// <summary>
@@ -516,20 +516,20 @@ public class StaticCompoundShape : CompoundShape
 		/// Test if point overlaps with 4 boxes, returns true for the ones that do
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ) => AABox4VsPoint(mPoint, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+		public readonly UVec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ) => AABox4VsPoint(mPoint, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 		/// <summary>
 		/// Test the point against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
-			Mat44 transform = Mat44.sInverseRotationTranslation(inSubShape.GetRotation(), inSubShape.GetPositionCOM());
-			inSubShape.mShape.CollidePoint(transform * mPoint, shape2_sub_shape_id, mCollector, mShapeFilter);
+			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
+			subShape.mShape.CollidePoint(transform * mPoint, shape2_sub_shape_id, mCollector, mShapeFilter);
 		}
 
 		public Vec3 mPoint;
@@ -544,17 +544,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => true;
+		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test if point overlaps with box
-			UVec4 collides = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-			return CountAndSortTrues(collides, ref ioProperties);
+			UVec4 collides = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return CountAndSortTrues(collides, ref properties);
 		}
 	}
 
@@ -562,11 +562,11 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape::CollidePoint
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
-		CollidePoint_Visitor visitor = new(inPoint, this, inSubShapeIDCreator, ioCollector, inShapeFilter);
+		CollidePoint_Visitor visitor = new(point, this, subShapeIDCreator, collector, shapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 	}
@@ -582,17 +582,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public CollectTransformedShapes_Visitor(in AABox inBox, StaticCompoundShape inShape, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, ref TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public CollectTransformedShapes_Visitor(in AABox box, StaticCompoundShape shape, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, ref TransformedShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mBox = inBox;
-			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(inRotation, inPositionCOM), inBox);
-			mPositionCOM = inPositionCOM;
-			mRotation = inRotation;
-			mScale = inScale;
-			mSubShapeIDCreator = inSubShapeIDCreator;
-			mCollector = ioCollector;
-			mSubShapeBits = inShape.GetSubShapeIDBits();
-			mShapeFilter = inShapeFilter;
+			mBox = box;
+			mLocalBox = new OrientedBox(Mat44.sInverseRotationTranslation(rotation, positionCOM), box);
+			mPositionCOM = positionCOM;
+			mRotation = rotation;
+			mScale = scale;
+			mSubShapeIDCreator = subShapeIDCreator;
+			mCollector = collector;
+			mSubShapeBits = shape.GetSubShapeIDBits();
+			mShapeFilter = shapeFilter;
 		}
 
 		/// <summary>
@@ -605,11 +605,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Tests 4 bounding boxes against the query box, returns true for the ones that collide
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
+		public readonly UVec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 		{
 			// Scale the bounding boxes of this node
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which nodes collide
 			return AABox4VsBox(mLocalBox, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
@@ -619,19 +619,19 @@ public class StaticCompoundShape : CompoundShape
 		/// Collect the transformed sub shapes for a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
-			JPH.Assert(inSubShape.IsValidScale(mScale));
+			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate world transform for sub shape
-			Vec3 position = mPositionCOM + mRotation * (mScale * inSubShape.GetPositionCOM());
-			Quat rotation = mRotation * inSubShape.GetRotation();
+			Vec3 position = mPositionCOM + mRotation * (mScale * subShape.GetPositionCOM());
+			Quat rotation = mRotation * subShape.GetRotation();
 
 			// Recurse to sub shape
-			inSubShape.mShape.CollectTransformedShapes(mBox, position, rotation, inSubShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
 		}
 
 		public AABox mBox = new();
@@ -650,17 +650,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => true;
+		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test which nodes collide
-			UVec4 collides = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-			return CountAndSortTrues(collides, ref ioProperties);
+			UVec4 collides = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return CountAndSortTrues(collides, ref properties);
 		}
 	}
 
@@ -668,13 +668,13 @@ public class StaticCompoundShape : CompoundShape
 	/// See Shape::CollectTransformedShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override void CollectTransformedShapes(in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, in SubShapeIDCreator inSubShapeIDCreator, TransformedShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	public override void CollectTransformedShapes(in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		CollectTransformedShapes_Visitor visitor = new(inBox, this, inPositionCOM, inRotation, inScale, inSubShapeIDCreator, ref ioCollector, inShapeFilter);
+		CollectTransformedShapes_Visitor visitor = new(box, this, positionCOM, rotation, scale, subShapeIDCreator, ref collector, shapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 	}
@@ -683,9 +683,9 @@ public class StaticCompoundShape : CompoundShape
 	/// See: CompoundShape::GetIntersectingSubShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override int GetIntersectingSubShapes(in AABox inBox, Span<uint> outSubShapeIndices)
+	public override int GetIntersectingSubShapes(in AABox box, Span<uint> subShapeIndices)
 	{
-		GetIntersectingSubShapesVisitorSC<AABox> visitor = new(inBox, outSubShapeIndices);
+		GetIntersectingSubShapesVisitorSC<AABox> visitor = new(box, subShapeIndices);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 		return visitor.GetNumResults();
@@ -695,9 +695,9 @@ public class StaticCompoundShape : CompoundShape
 	/// See: CompoundShape::GetIntersectingSubShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public override int GetIntersectingSubShapes(in OrientedBox inBox, Span<uint> outSubShapeIndices)
+	public override int GetIntersectingSubShapes(in OrientedBox box, Span<uint> subShapeIndices)
 	{
-		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new(inBox, outSubShapeIndices);
+		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new(box, subShapeIndices);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		WalkTree(ref visitor, node_stack);
 		return visitor.GetNumResults();
@@ -706,11 +706,11 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See Shape
 	/// </summary>
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mNodes);
+		stream.Write(mNodes);
 	}
 
 	/// <summary>
@@ -738,11 +738,11 @@ public class StaticCompoundShape : CompoundShape
 	/// <summary>
 	/// See: Shape::RestoreBinaryState
 	/// </summary>
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mNodes);
+		stream.Read(ref mNodes);
 	}
 
 	/// <summary>
@@ -756,11 +756,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public GetIntersectingSubShapesVisitorSC(in BoxType inBox, Span<uint> outSubShapeIndices)
+		public GetIntersectingSubShapesVisitorSC(in BoxType box, Span<uint> subShapeIndices)
 		{
-			mBox = inBox;
-			mSubShapeIndices = outSubShapeIndices;
-			mMaxSubShapeIndices = outSubShapeIndices.Length;
+			mBox = box;
+			mSubShapeIndices = subShapeIndices;
+			mMaxSubShapeIndices = subShapeIndices.Length;
 		}
 
 		/// <summary>
@@ -773,23 +773,23 @@ public class StaticCompoundShape : CompoundShape
 		/// Tests the box vs 4 bounding boxes, returns true for the ones that intersect
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
+		public readonly UVec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 		{
 			// Test which bounding boxes collide
 			if (typeof(BoxType) == typeof(AABox))
-				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in mBox)), inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, AABox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 			else
-				return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in mBox)), inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+				return AABox4VsBox(Unsafe.As<BoxType, OrientedBox>(ref Unsafe.AsRef(in mBox)), boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 		}
 
 		/// <summary>
 		/// Records a hit
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			JPH.Assert(mNumResults < mMaxSubShapeIndices);
-			mSubShapeIndices[mNumResults] = inSubShapeIndex;
+			mSubShapeIndices[mNumResults] = subShapeIndex;
 			mNumResults++;
 		}
 
@@ -810,17 +810,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => true;
+		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		/// <summary>
 		/// Test if point overlaps with box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test if point overlaps with box
-			UVec4 collides = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-			return CountAndSortTrues(collides, ref ioProperties);
+			UVec4 collides = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return CountAndSortTrues(collides, ref properties);
 		}
 	}
 
@@ -828,21 +828,21 @@ public class StaticCompoundShape : CompoundShape
 	/// Sorts ioBodyIdx spatially into 2 groups. Second groups starts at ioBodyIdx + outMidPoint.
 	/// After the function returns ioBodyIdx and ioBounds will be shuffled
 	/// </summary>
-	private static void sPartition(Span<uint> ioBodyIdx, Span<AABox> ioBounds, out int outMidPoint)
+	private static void sPartition(Span<uint> bodyIdx, Span<AABox> bounds, out int midPoint)
 	{
 		// Handle trivial case
-		if (ioBodyIdx.Length <= 4)
+		if (bodyIdx.Length <= 4)
 		{
-			outMidPoint = ioBodyIdx.Length / 2;
+			midPoint = bodyIdx.Length / 2;
 			return;
 		}
 
 		// Calculate bounding box of box centers
 		Vec3 center_min = Vec3.sReplicate(FLT_MAX);
 		Vec3 center_max = Vec3.sReplicate(-FLT_MAX);
-		for (int b = 0; b < ioBodyIdx.Length; ++b)
+		for (int b = 0; b < bodyIdx.Length; ++b)
 		{
-			Vec3 center = ioBounds[b].GetCenter();
+			Vec3 center = bounds[b].GetCenter();
 			center_min = Vec3.sMin(center_min, center);
 			center_max = Vec3.sMax(center_max, center);
 		}
@@ -852,37 +852,37 @@ public class StaticCompoundShape : CompoundShape
 		float split = 0.5f * (center_min + center_max)[(uint)dimension];
 
 		// Divide bodies
-		int start = 0, end = ioBodyIdx.Length;
+		int start = 0, end = bodyIdx.Length;
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && ioBounds[start].GetCenter()[(uint)dimension] < split)
+			while (start < end && bounds[start].GetCenter()[(uint)dimension] < split)
 				++start;
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && ioBounds[end - 1].GetCenter()[(uint)dimension] >= split)
+			while (start < end && bounds[end - 1].GetCenter()[(uint)dimension] >= split)
 				--end;
 
 			if (start < end)
 			{
 				// Swap the two elements
-				(ioBodyIdx[start], ioBodyIdx[end - 1]) = (ioBodyIdx[end - 1], ioBodyIdx[start]);
-				(ioBounds[start], ioBounds[end - 1]) = (ioBounds[end - 1], ioBounds[start]);
+				(bodyIdx[start], bodyIdx[end - 1]) = (bodyIdx[end - 1], bodyIdx[start]);
+				(bounds[start], bounds[end - 1]) = (bounds[end - 1], bounds[start]);
 				++start;
 				--end;
 			}
 		}
 		JPH.Assert(start == end);
 
-		if (start > 0 && start < ioBodyIdx.Length)
+		if (start > 0 && start < bodyIdx.Length)
 		{
 			// Success!
-			outMidPoint = start;
+			midPoint = start;
 		}
 		else
 		{
 			// Failed to divide bodies
-			outMidPoint = ioBodyIdx.Length / 2;
+			midPoint = bodyIdx.Length / 2;
 		}
 	}
 
@@ -891,27 +891,27 @@ public class StaticCompoundShape : CompoundShape
 	/// outSplit needs to be 5 ints long, when the function returns each group runs from outSplit[i] to (but excluding) outSplit[i + 1]
 	/// After the function returns ioBodyIdx and ioBounds will be shuffled
 	/// </summary>
-	private static void sPartition4(Span<uint> ioBodyIdx, Span<AABox> ioBounds, int inBegin, int inEnd, Span<int> outSplit)
+	private static void sPartition4(Span<uint> bodyIdx, Span<AABox> bounds, int begin, int end, Span<int> split)
 	{
-		Span<uint> body_idx = ioBodyIdx[inBegin..inEnd];
-		Span<AABox> node_bounds = ioBounds[inBegin..inEnd];
-		int number = inEnd - inBegin;
+		Span<uint> body_idx = bodyIdx[begin..end];
+		Span<AABox> node_bounds = bounds[begin..end];
+		int number = end - begin;
 
 		// Partition entire range
-		sPartition(body_idx, node_bounds, out outSplit[2]);
+		sPartition(body_idx, node_bounds, out split[2]);
 
 		// Partition lower half
-		sPartition(body_idx.Slice(0, outSplit[2]), node_bounds.Slice(0, outSplit[2]), out outSplit[1]);
+		sPartition(body_idx.Slice(0, split[2]), node_bounds.Slice(0, split[2]), out split[1]);
 
 		// Partition upper half
-		sPartition(body_idx.Slice(outSplit[2]), node_bounds.Slice(outSplit[2]), out outSplit[3]);
+		sPartition(body_idx.Slice(split[2]), node_bounds.Slice(split[2]), out split[3]);
 
 		// Convert to proper range
-		outSplit[0] = inBegin;
-		outSplit[1] += inBegin;
-		outSplit[2] += inBegin;
-		outSplit[3] += outSplit[2];
-		outSplit[4] = inEnd;
+		split[0] = begin;
+		split[1] += begin;
+		split[2] += begin;
+		split[3] += split[2];
+		split[4] = end;
 	}
 
 	/// <summary>
@@ -925,25 +925,25 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Init(StaticCompoundShape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public void Init(StaticCompoundShape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mCollector = ioCollector;
-			mShape2 = inShape2;
-			mScale1 = inScale1;
-			mScale2 = inScale2;
-			mTransform1 = inCenterOfMassTransform1;
-			mTransform2 = inCenterOfMassTransform2;
-			mSubShapeIDCreator1 = inSubShapeIDCreator1;
-			mSubShapeIDCreator2 = inSubShapeIDCreator2;
-			mSubShapeBits = inShape1.GetSubShapeIDBits();
-			mShapeFilter = inShapeFilter;
+			mCollector = collector;
+			mShape2 = shape2;
+			mScale1 = scale1;
+			mScale2 = scale2;
+			mTransform1 = centerOfMassTransform1;
+			mTransform2 = centerOfMassTransform2;
+			mSubShapeIDCreator1 = subShapeIDCreator1;
+			mSubShapeIDCreator2 = subShapeIDCreator2;
+			mSubShapeBits = shape1.GetSubShapeIDBits();
+			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 2 to shape 1
-			Mat44 transform2_to_1 = inCenterOfMassTransform1.InversedRotationTranslation() * inCenterOfMassTransform2;
+			Mat44 transform2_to_1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
 
 			// Convert bounding box of 2 into space of 1
-			mBoundsOf2InSpaceOf1 = inShape2.GetLocalBounds().Scaled(inScale2).Transformed(transform2_to_1);
-			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(inCollideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2_to_1);
+			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -956,11 +956,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Tests the bounds of shape 2 vs 4 bounding boxes, returns true for the ones that intersect
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
+		public readonly UVec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale1, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(mScale1, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which boxes collide
 			return AABox4VsBox(mBoundsOf2InSpaceOf1, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
@@ -970,15 +970,15 @@ public class StaticCompoundShape : CompoundShape
 		/// Test the shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Get world transform of 1
-			Mat44 transform1 = mTransform1 * inSubShape.GetLocalTransformNoScale(mScale1);
+			Mat44 transform1 = mTransform1 * subShape.GetLocalTransformNoScale(mScale1);
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape1_sub_shape_id = mSubShapeIDCreator1.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape1_sub_shape_id = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(inSubShape.mShape, mShape2, inSubShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1_sub_shape_id, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1_sub_shape_id, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1000,17 +1000,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => true;
+		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test which nodes collide
-			UVec4 collides = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-			return CountAndSortTrues(collides, ref ioProperties);
+			UVec4 collides = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return CountAndSortTrues(collides, ref properties);
 		}
 	}
 
@@ -1018,15 +1018,15 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCollideCompoundVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideCompoundVsShape(Shape inShape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape1.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape1 = JPH.sStaticCast<StaticCompoundShape>(inShape1);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideCompoundVsShape_Visitor visitor = default;
-		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
-		visitor.Init(shape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		visitor.mCollideShapeSettings = ref collideShapeSettings;
+		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		shape1.WalkTree(ref visitor, node_stack);
 	}
@@ -1042,23 +1042,23 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Init(Shape inShape1, StaticCompoundShape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+		public void Init(Shape shape1, StaticCompoundShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 		{
-			mCollector = ioCollector;
-			mShape1 = inShape1;
-			mScale1 = inScale1;
-			mScale2 = inScale2;
-			mSubShapeIDCreator1 = inSubShapeIDCreator1;
-			mSubShapeIDCreator2 = inSubShapeIDCreator2;
-			mSubShapeBits = inShape2.GetSubShapeIDBits();
-			mShapeFilter = inShapeFilter;
+			mCollector = collector;
+			mShape1 = shape1;
+			mScale1 = scale1;
+			mScale2 = scale2;
+			mSubShapeIDCreator1 = subShapeIDCreator1;
+			mSubShapeIDCreator2 = subShapeIDCreator2;
+			mSubShapeBits = shape2.GetSubShapeIDBits();
+			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 1 to shape 2
-			Mat44 transform1_to_2 = inCenterOfMassTransform2.InversedRotationTranslation() * inCenterOfMassTransform1;
+			Mat44 transform1_to_2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
 
 			// Convert bounding box of 1 into space of 2
-			mBoundsOf1InSpaceOf2 = inShape1.GetLocalBounds().Scaled(inScale1).Transformed(transform1_to_2);
-			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(inCollideShapeSettings.mMaxSeparationDistance));
+			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1_to_2);
+			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
 		/// <summary>
@@ -1071,11 +1071,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Tests the bounds of shape 1 vs 4 bounding boxes, returns true for the ones that intersect
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly UVec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
+		public readonly UVec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale2, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(mScale2, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Test which bounding boxes collide
 			return AABox4VsBox(mBoundsOf1InSpaceOf2, bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z);
@@ -1085,15 +1085,15 @@ public class StaticCompoundShape : CompoundShape
 		/// Test the shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Get world transform of 2
-			Mat44 transform2 = mTransform2 * inSubShape.GetLocalTransformNoScale(mScale2);
+			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, inSubShape.mShape, mScale1, inSubShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1116,17 +1116,17 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => true;
+		public readonly bool ShouldVisitNode(int stackTop) => true;
 
 		/// <summary>
 		/// Test which nodes collide and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public readonly int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test which nodes collide
-			UVec4 collides = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
-			return CountAndSortTrues(collides, ref ioProperties);
+			UVec4 collides = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
+			return CountAndSortTrues(collides, ref properties);
 		}
 	}
 
@@ -1134,17 +1134,17 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCollideShapeVsCompound(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	private static void sCollideShapeVsCompound(Shape shape1, Shape inShape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter)
 	{
 		JPH.Assert(inShape2.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape2 = JPH.sStaticCast<StaticCompoundShape>(inShape2);
 
 		// Port: constructed in place with Init, a constructor call leaves a 256 byte copy of the visitor in the caller
 		scoped sCollideShapeVsCompound_Visitor visitor = default;
-		visitor.mCollideShapeSettings = ref inCollideShapeSettings;
-		visitor.mTransform1 = ref inCenterOfMassTransform1;
-		visitor.mTransform2 = ref inCenterOfMassTransform2;
-		visitor.Init(inShape1, shape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		visitor.mCollideShapeSettings = ref collideShapeSettings;
+		visitor.mTransform1 = ref centerOfMassTransform1;
+		visitor.mTransform2 = ref centerOfMassTransform2;
+		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		shape2.WalkTree(ref visitor, node_stack);
 	}
@@ -1160,20 +1160,20 @@ public class StaticCompoundShape : CompoundShape
 		/// Constructor
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void Init(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, StaticCompoundShape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, StaticCompoundShape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 		{
-			mBoxCenter = inShapeCast.mShapeWorldBounds.GetCenter();
-			mBoxExtent = inShapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(inShapeCastSettings.mExtraConvexRadius);
-			mScale = inScale;
-			mShapeFilter = inShapeFilter;
-			mCollector = ioCollector;
-			mCenterOfMassTransform2 = inCenterOfMassTransform2;
-			mSubShapeIDCreator1 = inSubShapeIDCreator1;
-			mSubShapeIDCreator2 = inSubShapeIDCreator2;
-			mSubShapeBits = inShape.GetSubShapeIDBits();
+			mBoxCenter = shapeCast.mShapeWorldBounds.GetCenter();
+			mBoxExtent = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
+			mScale = scale;
+			mShapeFilter = shapeFilter;
+			mCollector = collector;
+			mCenterOfMassTransform2 = centerOfMassTransform2;
+			mSubShapeIDCreator1 = subShapeIDCreator1;
+			mSubShapeIDCreator2 = subShapeIDCreator2;
+			mSubShapeBits = shape.GetSubShapeIDBits();
 
 			// Determine ray properties of cast
-			mInvDirection.Set(inShapeCast.mDirection);
+			mInvDirection.Set(shapeCast.mDirection);
 		}
 
 		/// <summary>
@@ -1186,11 +1186,11 @@ public class StaticCompoundShape : CompoundShape
 		/// Tests the shape cast against 4 bounding boxes, returns the distance along the shape cast where the shape first enters the bounding box
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly Vec4 TestBounds(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ)
+		public readonly Vec4 TestBounds(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ)
 		{
 			// Scale the bounding boxes
 			Vec4 bounds_min_x, bounds_min_y, bounds_min_z, bounds_max_x, bounds_max_y, bounds_max_z;
-			AABox4Scale(mScale, inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
+			AABox4Scale(mScale, boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ, out bounds_min_x, out bounds_min_y, out bounds_min_z, out bounds_max_x, out bounds_max_y, out bounds_max_z);
 
 			// Enlarge them by the casted shape's box extents
 			AABox4EnlargeWithExtent(mBoxExtent, ref bounds_min_x, ref bounds_min_y, ref bounds_min_z, ref bounds_max_x, ref bounds_max_y, ref bounds_max_z);
@@ -1203,15 +1203,15 @@ public class StaticCompoundShape : CompoundShape
 		/// Test the cast shape against a single subshape
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly void VisitShape(in CompoundShape.SubShape inSubShape, uint32 inSubShapeIndex)
+		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
-			JPH.Assert(inSubShape.IsValidScale(mScale));
+			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(inSubShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 local_transform = Mat44.sRotationTranslation(inSubShape.GetRotation(), mScale * inSubShape.GetPositionCOM());
+			Mat44 local_transform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
 			Mat44 center_of_mass_transform2 = mCenterOfMassTransform2 * local_transform;
@@ -1219,7 +1219,7 @@ public class StaticCompoundShape : CompoundShape
 			// Transform the shape cast
 			ShapeCast shape_cast = mShapeCast.PostTransformed(local_transform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, mShapeCastSettings, inSubShape.mShape, inSubShape.TransformScale(mScale), mShapeFilter, center_of_mass_transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, center_of_mass_transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollector);
 		}
 
 		public RayInvDirection mInvDirection;
@@ -1241,19 +1241,19 @@ public class StaticCompoundShape : CompoundShape
 		/// Returns true when the node should be visited
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public readonly bool ShouldVisitNode(int inStackTop) => mDistanceStack[inStackTop] < mCollector.GetPositiveEarlyOutFraction();
+		public readonly bool ShouldVisitNode(int stackTop) => mDistanceStack[stackTop] < mCollector.GetPositiveEarlyOutFraction();
 
 		/// <summary>
 		/// Test bounds of 4 children and sort them
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public int VisitNodes(Vec4Arg inBoundsMinX, Vec4Arg inBoundsMinY, Vec4Arg inBoundsMinZ, Vec4Arg inBoundsMaxX, Vec4Arg inBoundsMaxY, Vec4Arg inBoundsMaxZ, ref UVec4 ioProperties, int inStackTop)
+		public int VisitNodes(Vec4Arg boundsMinX, Vec4Arg boundsMinY, Vec4Arg boundsMinZ, Vec4Arg boundsMaxX, Vec4Arg boundsMaxY, Vec4Arg boundsMaxZ, ref UVec4 properties, int stackTop)
 		{
 			// Test bounds of 4 children
-			Vec4 distance = TestBounds(inBoundsMinX, inBoundsMinY, inBoundsMinZ, inBoundsMaxX, inBoundsMaxY, inBoundsMaxZ);
+			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref ioProperties, MemoryMarshal.CreateSpan(ref mDistanceStack[inStackTop], cStackSize - inStackTop));
+			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
 		}
 
 		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
@@ -1265,16 +1265,16 @@ public class StaticCompoundShape : CompoundShape
 	/// Helper functions called by CollisionDispatch
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private static void sCastShapeVsCompound(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	private static void sCastShapeVsCompound(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		JPH.Assert(inShape.GetSubType() == EShapeSubType.StaticCompound);
 		StaticCompoundShape shape = JPH.sStaticCast<StaticCompoundShape>(inShape);
 
 		// Port: constructed in place with Init, a constructor call leaves a copy of the visitor in the caller
 		scoped sCastShapeVsCompound_Visitor visitor = default;
-		visitor.mShapeCast = ref inShapeCast;
-		visitor.mShapeCastSettings = ref inShapeCastSettings;
-		visitor.Init(inShapeCast, inShapeCastSettings, shape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
+		visitor.mShapeCast = ref shapeCast;
+		visitor.mShapeCastSettings = ref shapeCastSettings;
+		visitor.Init(shapeCast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 		Span<uint> node_stack = stackalloc uint[cStackSize];
 		shape.WalkTree(ref visitor, node_stack);
 	}
@@ -1288,11 +1288,11 @@ public class StaticCompoundShape : CompoundShape
 	/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitShape for each sub shape encountered
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void WalkTree<Visitor>(ref Visitor ioVisitor, scoped Span<uint> node_stack) where Visitor : IStaticCompoundVisitor, allows ref struct
+	private void WalkTree<Visitor>(ref Visitor visitor, scoped Span<uint> nodeStack) where Visitor : IStaticCompoundVisitor, allows ref struct
 	{
 		// Port: the stack is allocated by the caller (uninitialised, as in the source) because a method with stackalloc is never inlined
 		// Port: the node stack, node and sub shape accesses below skip bounds checks (the source has none): the indices come from the tree built by this class and are asserted
-		ref uint stack0 = ref MemoryMarshal.GetReference(node_stack);
+		ref uint stack0 = ref MemoryMarshal.GetReference(nodeStack);
 		stack0 = 0;
 		int top = 0;
 
@@ -1328,7 +1328,7 @@ public class StaticCompoundShape : CompoundShape
 					UVec4 properties = new(Vector128.Create<uint>(node.mNodeProperties));
 
 					// Check which sub nodes to visit
-					int num_results = ioVisitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, top);
+					int num_results = visitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, top);
 
 					// Push them onto the stack
 					JPH.Assert(top + 4 < cStackSize);
@@ -1342,18 +1342,18 @@ public class StaticCompoundShape : CompoundShape
 					JPH.Assert(sub_shape_idx < (uint)mSubShapes.Count);
 					ref readonly SubShape sub_shape = ref Unsafe.Add(ref sub_shapes0, (int)sub_shape_idx);
 
-					ioVisitor.VisitShape(sub_shape, sub_shape_idx);
+					visitor.VisitShape(sub_shape, sub_shape_idx);
 				}
 
 				// Check if we're done
-				if (ioVisitor.ShouldAbort())
+				if (visitor.ShouldAbort())
 					break;
 			}
 
 			// Fetch next node until we find one that the visitor wants to see
 			do
 				--top;
-			while (top >= 0 && !ioVisitor.ShouldVisitNode(top));
+			while (top >= 0 && !visitor.ShouldVisitNode(top));
 		}
 		while (top >= 0);
 	}
@@ -1377,32 +1377,32 @@ public class StaticCompoundShape : CompoundShape
 		/// Set bounding box for child inIndex to inBounds
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void SetChildBounds(uint inIndex, in AABox inBounds)
+		public void SetChildBounds(uint index, in AABox bounds)
 		{
-			mBoundsMinX[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
-			mBoundsMinY[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMin.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
-			mBoundsMinZ[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMin.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
-			mBoundsMaxX[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMax.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
-			mBoundsMaxY[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMax.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
-			mBoundsMaxZ[(int)inIndex] = HalfFloatConversion.FromFloat(inBounds.mMax.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
+			mBoundsMinX[(int)index] = HalfFloatConversion.FromFloat(bounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
+			mBoundsMinY[(int)index] = HalfFloatConversion.FromFloat(bounds.mMin.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
+			mBoundsMinZ[(int)index] = HalfFloatConversion.FromFloat(bounds.mMin.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
+			mBoundsMaxX[(int)index] = HalfFloatConversion.FromFloat(bounds.mMax.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
+			mBoundsMaxY[(int)index] = HalfFloatConversion.FromFloat(bounds.mMax.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
+			mBoundsMaxZ[(int)index] = HalfFloatConversion.FromFloat(bounds.mMax.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
 		}
 
 		/// <summary>
 		/// Mark the child inIndex as invalid and set its bounding box to invalid
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void SetChildInvalid(uint inIndex)
+		public void SetChildInvalid(uint index)
 		{
 			// Make this an invalid node
-			mNodeProperties[(int)inIndex] = INVALID_NODE;
+			mNodeProperties[(int)index] = INVALID_NODE;
 
 			// Make bounding box invalid
-			mBoundsMinX[(int)inIndex] = HALF_FLT_MAX;
-			mBoundsMinY[(int)inIndex] = HALF_FLT_MAX;
-			mBoundsMinZ[(int)inIndex] = HALF_FLT_MAX;
-			mBoundsMaxX[(int)inIndex] = HALF_FLT_MAX;
-			mBoundsMaxY[(int)inIndex] = HALF_FLT_MAX;
-			mBoundsMaxZ[(int)inIndex] = HALF_FLT_MAX;
+			mBoundsMinX[(int)index] = HALF_FLT_MAX;
+			mBoundsMinY[(int)index] = HALF_FLT_MAX;
+			mBoundsMinZ[(int)index] = HALF_FLT_MAX;
+			mBoundsMaxX[(int)index] = HALF_FLT_MAX;
+			mBoundsMaxY[(int)index] = HALF_FLT_MAX;
+			mBoundsMaxZ[(int)index] = HALF_FLT_MAX;
 		}
 
 		/// <summary>

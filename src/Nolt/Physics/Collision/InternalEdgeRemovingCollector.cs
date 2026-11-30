@@ -21,11 +21,11 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Check if a vertex is voided
 	/// </summary>
-	private bool IsVoided(in SubShapeID inSubShapeID, Vec3 inV)
+	private bool IsVoided(in SubShapeID subShapeID, Vec3 v)
 	{
 		foreach (Voided vf in mVoidedFeatures)
-			if (vf.mSubShapeID == inSubShapeID
-				&& inV.IsClose(Vec3.sLoadFloat3Unsafe(vf.mFeature), mVertexToleranceSq))
+			if (vf.mSubShapeID == subShapeID
+				&& v.IsClose(Vec3.sLoadFloat3Unsafe(vf.mFeature), mVertexToleranceSq))
 				return true;
 		return false;
 	}
@@ -33,14 +33,14 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Add all vertices of a face to the voided features
 	/// </summary>
-	private void VoidFeatures(in CollideShapeResult inResult)
+	private void VoidFeatures(in CollideShapeResult result)
 	{
-		foreach (Vec3 v in inResult.mShape2Face)
-			if (!IsVoided(inResult.mSubShapeID1, v))
+		foreach (Vec3 v in result.mShape2Face)
+			if (!IsVoided(result.mSubShapeID1, v))
 			{
 				Voided vf = new();
 				v.StoreFloat3(out vf.mFeature);
-				vf.mSubShapeID = inResult.mSubShapeID1;
+				vf.mSubShapeID = result.mSubShapeID1;
 				mVoidedFeatures.Add(vf);
 			}
 	}
@@ -48,13 +48,13 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Call the chained collector
 	/// </summary>
-	private void Chain(in CollideShapeResult inResult)
+	private void Chain(in CollideShapeResult result)
 	{
 		// Make sure the chained collector has the same context as we do
 		mChainedCollector.SetContext(GetContext());
 
 		// Forward the hit
-		mChainedCollector.AddHit(inResult);
+		mChainedCollector.AddHit(result);
 
 		// If our chained collector updated its early out fraction, we need to follow
 		UpdateEarlyOutFraction(mChainedCollector.GetEarlyOutFraction());
@@ -63,23 +63,23 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Call the chained collector and void all features of inResult
 	/// </summary>
-	private void ChainAndVoid(in CollideShapeResult inResult)
+	private void ChainAndVoid(in CollideShapeResult result)
 	{
-		Chain(inResult);
-		VoidFeatures(inResult);
+		Chain(result);
+		VoidFeatures(result);
 
 	}
 
 	/// <summary>
 	/// Constructor, configures a collector to be called with all the results that do not hit internal edges
 	/// </summary>
-	public InternalEdgeRemovingCollector(CollideShapeCollector inChainedCollector, float inVertexToleranceSq)
+	public InternalEdgeRemovingCollector(CollideShapeCollector chainedCollector, float vertexToleranceSq)
 	{
 		// CollideShapeCollector(inChainedCollector): copy the early out fraction and the context of the chained collector
-		ResetEarlyOutFraction(inChainedCollector.GetEarlyOutFraction());
-		SetContext(inChainedCollector.GetContext());
-		mChainedCollector = inChainedCollector;
-		mVertexToleranceSq = inVertexToleranceSq;
+		ResetEarlyOutFraction(chainedCollector.GetEarlyOutFraction());
+		SetContext(chainedCollector.GetContext());
+		mChainedCollector = chainedCollector;
+		mVertexToleranceSq = vertexToleranceSq;
 
 		// Initialize arrays to full capacity to avoid needless reallocation calls
 		mVoidedFeatures.EnsureCapacity((int)cMaxLocalVoidedFeatures);
@@ -98,41 +98,41 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	}
 
 	// See: CollideShapeCollector::OnBody
-	public override void OnBody(Body inBody) =>
+	public override void OnBody(Body body) =>
 		// Just forward the call to our chained collector
-		mChainedCollector.OnBody(inBody);
+		mChainedCollector.OnBody(body);
 
 	// See: CollideShapeCollector::AddHit
-	public override void AddHit(in CollideShapeResult inResult)
+	public override void AddHit(in CollideShapeResult result)
 	{
 		// We only support welding when the shape is a triangle or has more vertices so that we can calculate a normal
-		if (inResult.mShape2Face.Count < 3)
+		if (result.mShape2Face.Count < 3)
 		{
-			ChainAndVoid(inResult);
+			ChainAndVoid(result);
 			return;
 		}
 
 		// Get the triangle normal of shape 2 face
-		Vec3 triangle_normal = (inResult.mShape2Face[1] - inResult.mShape2Face[0]).Cross(inResult.mShape2Face[2] - inResult.mShape2Face[0]);
+		Vec3 triangle_normal = (result.mShape2Face[1] - result.mShape2Face[0]).Cross(result.mShape2Face[2] - result.mShape2Face[0]);
 		float triangle_normal_len = triangle_normal.Length();
 		if (triangle_normal_len < 1e-6f)
 		{
-			ChainAndVoid(inResult);
+			ChainAndVoid(result);
 			return;
 		}
 
 		// If the triangle normal matches the contact normal within 1 degree, we can process the contact immediately
 		// We make the assumption here that if the contact normal and the triangle normal align that the we're dealing with a 'face contact'
-		Vec3 contact_normal = -inResult.mPenetrationAxis;
-		float contact_normal_len = inResult.mPenetrationAxis.Length();
+		Vec3 contact_normal = -result.mPenetrationAxis;
+		float contact_normal_len = result.mPenetrationAxis.Length();
 		if (triangle_normal.Dot(contact_normal) > 0.999848f * contact_normal_len * triangle_normal_len) // cos(1 degree)
 		{
-			ChainAndVoid(inResult);
+			ChainAndVoid(result);
 			return;
 		}
 
 		// Delayed processing
-		mDelayedResults.Add(inResult);
+		mDelayedResults.Add(result);
 	}
 
 	/// <summary>
@@ -145,7 +145,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		sorted_indices.Resize(mDelayedResults.Count);
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
 			sorted_indices[(int)i] = i;
-		QuickSort(sorted_indices.AsSpan(), 0, sorted_indices.Count, (uint inLHS, uint inRHS) => mDelayedResults[(int)inLHS].mPenetrationDepth > mDelayedResults[(int)inRHS].mPenetrationDepth);
+		QuickSort(sorted_indices.AsSpan(), 0, sorted_indices.Count, (uint lhs, uint rhs) => mDelayedResults[(int)lhs].mPenetrationDepth > mDelayedResults[(int)rhs].mPenetrationDepth);
 
 		// Loop over all results
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
@@ -237,17 +237,17 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// <summary>
 	/// Version of CollisionDispatch::sCollideShapeVsShape that removes internal edges
 	/// </summary>
-	public static void sCollideShapeVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, ref CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public static void sCollideShapeVsShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// The C++ default argument is a default constructed ShapeFilter
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
-		JPH.Assert(inCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
-		JPH.Assert(inCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces); // Won't work without collecting faces
+		JPH.Assert(collideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideWithAll); // Won't work without colliding with all edges
+		JPH.Assert(collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces); // Won't work without collecting faces
 
-		InternalEdgeRemovingCollector wrapper = new(ioCollector, inCollideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
+		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
 		CollideShapeCollector wrapper_collector = wrapper;
-		CollisionDispatch.sCollideShapeVsShape(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, wrapper_collector, inShapeFilter);
+		CollisionDispatch.sCollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapper_collector, shapeFilter);
 		wrapper.Flush();
 	}
 

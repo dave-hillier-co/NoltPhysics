@@ -88,48 +88,48 @@ public class HeightFieldShapeTests
 		}
 	}
 
-	private static void sRandomizeMaterials(HeightFieldShapeSettings ioSettings, uint inMaxMaterials)
+	private static void sRandomizeMaterials(HeightFieldShapeSettings settings, uint maxMaterials)
 	{
 		// Create materials
-		for (uint i = 0; i < inMaxMaterials; ++i)
-			ioSettings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.sGetDistinctColor((int)i)));
+		for (uint i = 0; i < maxMaterials; ++i)
+			settings.mMaterials.Add(new PhysicsMaterialSimple("Material " + ConvertToString(i), Color.sGetDistinctColor((int)i)));
 
-		if (inMaxMaterials > 1)
+		if (maxMaterials > 1)
 		{
 			// Make random material indices
 			UnitTestRandom random = new();
-			var index_distribution = new UniformIntDistribution<uint>(0, inMaxMaterials - 1);
-			ioSettings.mMaterialIndices.Resize((int)Square(ioSettings.mSampleCount - 1));
-			for (uint y = 0; y < ioSettings.mSampleCount - 1; ++y)
-				for (uint x = 0; x < ioSettings.mSampleCount - 1; ++x)
-					ioSettings.mMaterialIndices[(int)(y * (ioSettings.mSampleCount - 1) + x)] = (uint8)index_distribution.Invoke(random);
+			var index_distribution = new UniformIntDistribution<uint>(0, maxMaterials - 1);
+			settings.mMaterialIndices.Resize((int)Square(settings.mSampleCount - 1));
+			for (uint y = 0; y < settings.mSampleCount - 1; ++y)
+				for (uint x = 0; x < settings.mSampleCount - 1; ++x)
+					settings.mMaterialIndices[(int)(y * (settings.mSampleCount - 1) + x)] = (uint8)index_distribution.Invoke(random);
 		}
 	}
 
-	private static HeightFieldShape sValidateGetPosition(HeightFieldShapeSettings inSettings, float inMaxError)
+	private static HeightFieldShape sValidateGetPosition(HeightFieldShapeSettings settings, float maxError)
 	{
 		// Create shape
-		HeightFieldShape shape = (HeightFieldShape)inSettings.Create().Get();
+		HeightFieldShape shape = (HeightFieldShape)settings.Create().Get();
 
 		// Validate it
 		float max_diff = -1.0f;
-		for (uint y = 0; y < inSettings.mSampleCount; ++y)
-			for (uint x = 0; x < inSettings.mSampleCount; ++x)
+		for (uint y = 0; y < settings.mSampleCount; ++y)
+			for (uint x = 0; x < settings.mSampleCount; ++x)
 			{
 				// Perform a raycast from above the height field on this location
-				RayCast ray = new(inSettings.mOffset + inSettings.mScale * new Vec3((float)x, 100.0f, (float)y), inSettings.mScale.GetY() * new Vec3(0, -200, 0));
+				RayCast ray = new(settings.mOffset + settings.mScale * new Vec3((float)x, 100.0f, (float)y), settings.mScale.GetY() * new Vec3(0, -200, 0));
 				RayCastResult hit = new();
 				shape.CastRay(ray, new SubShapeIDCreator(), ref hit);
 
 				// Get original (unscaled) height
-				float height = inSettings.mHeightSamples[(int)(y * inSettings.mSampleCount + x)];
+				float height = settings.mHeightSamples[(int)(y * settings.mSampleCount + x)];
 				if (height != HeightFieldShapeConstants.cNoCollisionValue)
 				{
 					// Check there is collision
 					CHECK(!shape.IsNoCollision(x, y));
 
 					// Calculate position
-					Vec3 original_pos = inSettings.mOffset + inSettings.mScale * new Vec3((float)x, height, (float)y);
+					Vec3 original_pos = settings.mOffset + settings.mScale * new Vec3((float)x, height, (float)y);
 
 					// Calculate position from the shape
 					Vec3 shape_pos = shape.GetPosition(x, y);
@@ -139,20 +139,20 @@ public class HeightFieldShapeTests
 					max_diff = (max_diff < diff ? diff : max_diff);
 
 					// Materials are defined on the triangle, not on the sample points
-					if (x < inSettings.mSampleCount - 1 && y < inSettings.mSampleCount - 1)
+					if (x < settings.mSampleCount - 1 && y < settings.mSampleCount - 1)
 					{
 						PhysicsMaterial m1 = PhysicsMaterial.sDefault;
-						if (!(inSettings.mMaterialIndices.Count == 0))
-							m1 = inSettings.mMaterials[inSettings.mMaterialIndices[(int)(y * (inSettings.mSampleCount - 1) + x)]];
-						else if (!(inSettings.mMaterials.Count == 0))
-							m1 = inSettings.mMaterials[0];
+						if (!(settings.mMaterialIndices.Count == 0))
+							m1 = settings.mMaterials[settings.mMaterialIndices[(int)(y * (settings.mSampleCount - 1) + x)]];
+						else if (!(settings.mMaterials.Count == 0))
+							m1 = settings.mMaterials[0];
 
 						PhysicsMaterial m2 = shape.GetMaterial(x, y);
 						CHECK(m1 == m2);
 					}
 
 					// Don't test borders, the ray may or may not hit
-					if (x > 0 && y > 0 && x < inSettings.mSampleCount - 1 && y < inSettings.mSampleCount - 1)
+					if (x > 0 && y > 0 && x < settings.mSampleCount - 1 && y < settings.mSampleCount - 1)
 					{
 						// Check that the ray hit the height field
 						Vec3 hit_pos = ray.GetPointOnRay(hit.mFraction);
@@ -170,7 +170,7 @@ public class HeightFieldShapeTests
 			}
 
 		// Check error
-		CHECK(max_diff <= inMaxError);
+		CHECK(max_diff <= maxError);
 
 		return shape;
 	}
@@ -671,10 +671,10 @@ public class HeightFieldShapeTests
 		check_materials();
 
 		// Function to randomize materials
-		var update_materials = (uint inStartX, uint inStartY, uint inSizeX, uint inSizeY, PhysicsMaterialList? inMaterialList) => {
+		var update_materials = (uint startX, uint startY, uint sizeX, uint sizeY, PhysicsMaterialList? materialList) => {
 			TempAllocatorMalloc temp_allocator = new();
 
-			PhysicsMaterialList material_list = inMaterialList ?? height_field.GetMaterialList();
+			PhysicsMaterialList material_list = materialList ?? height_field.GetMaterialList();
 
 			UnitTestRandom random = new();
 			var index_distribution = new UniformIntDistribution<uint>(0, (uint)material_list.Count - 1);
@@ -682,18 +682,18 @@ public class HeightFieldShapeTests
 			uint sample_count_min_1 = height_field.GetSampleCount() - 1;
 
 			List<uint8> patched_materials = new();
-			patched_materials.Resize((int)(inSizeX * inSizeY));
-			for (uint y = 0; y < inSizeY; ++y)
-				for (uint x = 0; x < inSizeX; ++x)
+			patched_materials.Resize((int)(sizeX * sizeY));
+			for (uint y = 0; y < sizeY; ++y)
+				for (uint x = 0; x < sizeX; ++x)
 				{
 					// Initialize the patch
 					uint8 index = (uint8)index_distribution.Invoke(random);
-					patched_materials[(int)(y * inSizeX + x)] = index;
+					patched_materials[(int)(y * sizeX + x)] = index;
 
 					// Update reference state
-					current_state[(int)((inStartY + y) * sample_count_min_1 + inStartX + x)] = material_list[index];
+					current_state[(int)((startY + y) * sample_count_min_1 + startX + x)] = material_list[index];
 				}
-			CHECK(height_field.SetMaterials(inStartX, inStartY, inSizeX, inSizeY, CollectionsMarshal.AsSpan(patched_materials), 0, (nint)inSizeX, inMaterialList, temp_allocator));
+			CHECK(height_field.SetMaterials(startX, startY, sizeX, sizeY, CollectionsMarshal.AsSpan(patched_materials), 0, (nint)sizeX, materialList, temp_allocator));
 		};
 
 		{
@@ -768,47 +768,47 @@ public class HeightFieldShapeTests
 		public const uint cHoleX = 10;
 		public const uint cHoleY = 13;
 
-		public SinCosHeightField(uint inSampleCount, uint inBlockSize = 2)
+		public SinCosHeightField(uint sampleCount, uint blockSize = 2)
 		{
 			mSettings = new HeightFieldShapeSettings();
 			mSettings.mOffset = new Vec3(-20.0f, 3.0f, -15.0f);
 			mSettings.mScale = new Vec3(1.5f, 2.0f, 1.25f);
-			mSettings.mSampleCount = inSampleCount;
-			mSettings.mBlockSize = inBlockSize;
+			mSettings.mSampleCount = sampleCount;
+			mSettings.mBlockSize = blockSize;
 			mSettings.mBitsPerSample = HeightFieldShapeConstants.cMaxBitsPerSample; // Minimize quantization error so we can compare with the analytic surface
-			mSettings.mHeightSamples.Resize((int)Square(inSampleCount));
-			for (uint y = 0; y < inSampleCount; ++y)
-				for (uint x = 0; x < inSampleCount; ++x)
-					mSettings.mHeightSamples[(int)(y * inSampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.cNoCollisionValue : sHeight(x, y);
+			mSettings.mHeightSamples.Resize((int)Square(sampleCount));
+			for (uint y = 0; y < sampleCount; ++y)
+				for (uint x = 0; x < sampleCount; ++x)
+					mSettings.mHeightSamples[(int)(y * sampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.cNoCollisionValue : sHeight(x, y);
 
 			mShape = (HeightFieldShape)mSettings.Create().Get();
 		}
 
 		// Analytic height function
-		public static float sHeight(uint inX, uint inY) => Sin(0.3f * (float)inX) * Cos(0.25f * (float)inY);
+		public static float sHeight(uint x, uint y) => Sin(0.3f * (float)x) * Cos(0.25f * (float)y);
 
 		// Check if a sample is the hole
-		public static bool IsHole(uint inX, uint inY) => inX == cHoleX && inY == cHoleY;
+		public static bool IsHole(uint x, uint y) => x == cHoleX && y == cHoleY;
 
 		// Get the position of a sample in the local space of the height field
-		public readonly Vec3 GetPosition(uint inX, uint inY) => mSettings.mOffset + mSettings.mScale * new Vec3((float)inX, sHeight(inX, inY), (float)inY);
+		public readonly Vec3 GetPosition(uint x, uint y) => mSettings.mOffset + mSettings.mScale * new Vec3((float)x, sHeight(x, y), (float)y);
 
 		// Get the vertices of a triangle, triangle 0 is (x, y), (x, y + 1), (x + 1, y + 1) and triangle 1 is (x, y), (x + 1, y + 1), (x + 1, y)
 		// @return False if the triangle has no collision because it touches the hole
-		public readonly bool GetTriangle(uint inX, uint inY, uint inTriangle, out Vec3 outV0, out Vec3 outV1, out Vec3 outV2)
+		public readonly bool GetTriangle(uint x, uint y, uint triangle, out Vec3 v0, out Vec3 v1, out Vec3 v2)
 		{
-			uint x2 = inTriangle == 0? inX : inX + 1;
-			uint y2 = inTriangle == 0? inY + 1 : inY;
-			outV0 = GetPosition(inX, inY);
-			outV1 = GetPosition(x2, y2);
-			outV2 = GetPosition(inX + 1, inY + 1);
-			if (inTriangle == 1)
-				(outV1, outV2) = (outV2, outV1); // Triangle 1 is (x, y), (x + 1, y + 1), (x + 1, y) to keep the normal pointing up
-			return !IsHole(inX, inY) && !IsHole(x2, y2) && !IsHole(inX + 1, inY + 1);
+			uint x2 = triangle == 0? x : x + 1;
+			uint y2 = triangle == 0? y + 1 : y;
+			v0 = GetPosition(x, y);
+			v1 = GetPosition(x2, y2);
+			v2 = GetPosition(x + 1, y + 1);
+			if (triangle == 1)
+				(v1, v2) = (v2, v1); // Triangle 1 is (x, y), (x + 1, y + 1), (x + 1, y) to keep the normal pointing up
+			return !IsHole(x, y) && !IsHole(x2, y2) && !IsHole(x + 1, y + 1);
 		}
 
 		// Iterate all triangles and call inFunction(x, y, triangle, has_collision, centroid, normal)
-		public readonly void ForEachTriangle(Action<uint, uint, uint, bool, Vec3, Vec3> inFunction)
+		public readonly void ForEachTriangle(Action<uint, uint, uint, bool, Vec3, Vec3> function)
 		{
 			for (uint y = 0; y < mSettings.mSampleCount - 1; ++y)
 				for (uint x = 0; x < mSettings.mSampleCount - 1; ++x)
@@ -819,18 +819,18 @@ public class HeightFieldShapeTests
 						Vec3 centroid = (v0 + v1 + v2) / 3.0f;
 						Vec3 normal = (v1 - v0).Cross(v2 - v0).Normalized();
 						CHECK(normal.GetY() > 0.0f); // Normal should point up
-						inFunction(x, y, t, has_collision, centroid, normal);
+						function(x, y, t, has_collision, centroid, normal);
 					}
 		}
 
 		// Check that a sub shape ID refers to the expected triangle
-		public readonly void CheckSubShapeID(in SubShapeID inSubShapeID, uint inX, uint inY, uint inTriangle)
+		public readonly void CheckSubShapeID(in SubShapeID subShapeID, uint inX, uint inY, uint triangle)
 		{
 			uint x, y, t;
-			mShape.GetSubShapeCoordinates(inSubShapeID, out x, out y, out t);
+			mShape.GetSubShapeCoordinates(subShapeID, out x, out y, out t);
 			CHECK(x == inX);
 			CHECK(y == inY);
-			CHECK(t == inTriangle);
+			CHECK(t == triangle);
 		}
 
 		public HeightFieldShapeSettings mSettings;
@@ -850,26 +850,26 @@ public class HeightFieldShapeTests
 			SinCosHeightField height_field = new(sample_count);
 
 			uint num_hits = 0, num_misses = 0;
-			height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
+			height_field.ForEachTriangle((uint x, uint y, uint triangle, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
 				// Cast the sphere along the normal towards the centroid of the triangle, it should touch the triangle halfway
-				Vec3 start = inCentroid + (cRadius + cDistance) * inNormal;
-				Vec3 direction = -2.0f * cDistance * inNormal;
+				Vec3 start = centroid + (cRadius + cDistance) * normal;
+				Vec3 direction = -2.0f * cDistance * normal;
 				ShapeCast shape_cast = ShapeCast.sFromWorldTransform(sphere, Vec3.sOne(), Mat44.sTranslation(start), direction);
 				ShapeCastSettings settings = new();
 				ClosestHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
 				CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, settings, height_field.mShape, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 
-				if (inHasCollision)
+				if (hasCollision)
 				{
 					++num_hits;
 					CHECK(collector.HadHit());
 					ShapeCastResult hit = collector.mHit;
 					CHECK_APPROX_EQUAL(hit.mFraction, 0.5f, 1.0e-5f);
-					CHECK_APPROX_EQUAL(hit.mContactPointOn1, inCentroid, 1.0e-5f);
-					CHECK_APPROX_EQUAL(hit.mContactPointOn2, inCentroid, 1.0e-5f);
-					CHECK_APPROX_EQUAL(-hit.mPenetrationAxis.Normalized(), inNormal, 1.0e-4f);
+					CHECK_APPROX_EQUAL(hit.mContactPointOn1, centroid, 1.0e-5f);
+					CHECK_APPROX_EQUAL(hit.mContactPointOn2, centroid, 1.0e-5f);
+					CHECK_APPROX_EQUAL(-hit.mPenetrationAxis.Normalized(), normal, 1.0e-4f);
 					CHECK(hit.mPenetrationDepth == 0.0f);
-					height_field.CheckSubShapeID(hit.mSubShapeID2, inX, inY, inTriangle);
+					height_field.CheckSubShapeID(hit.mSubShapeID2, x, y, triangle);
 					CHECK(!hit.mIsBackFaceHit);
 				}
 				else
@@ -894,15 +894,15 @@ public class HeightFieldShapeTests
 			SinCosHeightField height_field = new(sample_count);
 
 			uint num_hits = 0, num_misses = 0;
-			height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
+			height_field.ForEachTriangle((uint x, uint y, uint triangle, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
 				// Cast a ray along the normal towards the centroid of the triangle, it should hit halfway
-				RayCast ray = new(inCentroid + inNormal, -2.0f * inNormal);
+				RayCast ray = new(centroid + normal, -2.0f * normal);
 
 				// Cast ray without collector
 				RayCastResult hit = new();
 				bool had_hit = height_field.mShape.CastRay(ray, new SubShapeIDCreator(), ref hit);
-				CHECK(had_hit == inHasCollision);
-				if (inHasCollision)
+				CHECK(had_hit == hasCollision);
+				if (hasCollision)
 					CHECK_APPROX_EQUAL(hit.mFraction, 0.5f, 1.0e-5f);
 				else
 					CHECK(hit.mFraction > 1.0f);
@@ -910,16 +910,16 @@ public class HeightFieldShapeTests
 				// Cast ray with collector
 				AllHitCollisionCollector<RayCastResult, CollisionCollectorTraitsCastRay> collector = new();
 				height_field.mShape.CastRay(ray, new RayCastSettings(), new SubShapeIDCreator(), collector);
-				if (inHasCollision)
+				if (hasCollision)
 				{
 					++num_hits;
 
 					// Check result without collector
 					CHECK_APPROX_EQUAL(hit.mFraction, 0.5f, 1.0e-5f);
-					height_field.CheckSubShapeID(hit.mSubShapeID2, inX, inY, inTriangle);
+					height_field.CheckSubShapeID(hit.mSubShapeID2, x, y, triangle);
 					Vec3 hit_pos = ray.GetPointOnRay(hit.mFraction);
-					CHECK_APPROX_EQUAL(hit_pos, inCentroid, 1.0e-5f);
-					CHECK_APPROX_EQUAL(height_field.mShape.GetSurfaceNormal(hit.mSubShapeID2, hit_pos), inNormal, 1.0e-4f);
+					CHECK_APPROX_EQUAL(hit_pos, centroid, 1.0e-5f);
+					CHECK_APPROX_EQUAL(height_field.mShape.GetSurfaceNormal(hit.mSubShapeID2, hit_pos), normal, 1.0e-4f);
 
 					// Check result with collector, back faces are ignored by default so we should only hit the front face
 					CHECK(collector.mHits.Count == 1);
@@ -927,10 +927,10 @@ public class HeightFieldShapeTests
 					{
 						RayCastResult collector_hit = collector.mHits[0];
 						CHECK_APPROX_EQUAL(collector_hit.mFraction, 0.5f, 1.0e-5f);
-						height_field.CheckSubShapeID(collector_hit.mSubShapeID2, inX, inY, inTriangle);
+						height_field.CheckSubShapeID(collector_hit.mSubShapeID2, x, y, triangle);
 						Vec3 collector_hit_pos = ray.GetPointOnRay(collector_hit.mFraction);
-						CHECK_APPROX_EQUAL(collector_hit_pos, inCentroid, 1.0e-5f);
-						CHECK_APPROX_EQUAL(height_field.mShape.GetSurfaceNormal(collector_hit.mSubShapeID2, collector_hit_pos), inNormal, 1.0e-4f);
+						CHECK_APPROX_EQUAL(collector_hit_pos, centroid, 1.0e-5f);
+						CHECK_APPROX_EQUAL(height_field.mShape.GetSurfaceNormal(collector_hit.mSubShapeID2, collector_hit_pos), normal, 1.0e-4f);
 					}
 				}
 				else
@@ -955,18 +955,18 @@ public class HeightFieldShapeTests
 			SinCosHeightField height_field = new(sample_count);
 
 			uint num_hits = 0, num_misses = 0;
-			height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
+			height_field.ForEachTriangle((uint x, uint y, uint triangle, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
 				// Project a point above the centroid onto the surface, it should land on the centroid
 				Vec3 surface_pos;
 				SubShapeID sub_shape_id;
-				bool had_hit = height_field.mShape.ProjectOntoSurface(inCentroid + new Vec3(0, 10, 0), out surface_pos, out sub_shape_id);
-				CHECK(had_hit == inHasCollision);
+				bool had_hit = height_field.mShape.ProjectOntoSurface(centroid + new Vec3(0, 10, 0), out surface_pos, out sub_shape_id);
+				CHECK(had_hit == hasCollision);
 
-				if (inHasCollision)
+				if (hasCollision)
 				{
 					++num_hits;
-					CHECK_APPROX_EQUAL(surface_pos, inCentroid, 1.0e-5f);
-					height_field.CheckSubShapeID(sub_shape_id, inX, inY, inTriangle);
+					CHECK_APPROX_EQUAL(surface_pos, centroid, 1.0e-5f);
+					height_field.CheckSubShapeID(sub_shape_id, x, y, triangle);
 				}
 				else
 				{
@@ -1012,11 +1012,11 @@ public class HeightFieldShapeTests
 			// Create a vertex slightly above the centroid of every triangle
 			List<TestHeightFieldCollideSoftBodyVertices_Expected> expected = new();
 			List<SoftBodyVertex> vertices = new();
-			height_field.ForEachTriangle((uint _, uint _, uint _, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
-				expected.Add(new TestHeightFieldCollideSoftBodyVertices_Expected { mHasCollision = inHasCollision, mCentroid = inCentroid, mNormal = inNormal });
+			height_field.ForEachTriangle((uint _, uint _, uint _, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
+				expected.Add(new TestHeightFieldCollideSoftBodyVertices_Expected { mHasCollision = hasCollision, mCentroid = centroid, mNormal = normal });
 
 				SoftBodyVertex v = new();
-				v.mPreviousPosition = v.mPosition = inCentroid + cDistance * inNormal;
+				v.mPreviousPosition = v.mPosition = centroid + cDistance * normal;
 				v.mVelocity = Vec3.sZero();
 				v.mInvMass = 1.0f;
 				v.ResetCollision();
@@ -1053,18 +1053,18 @@ public class HeightFieldShapeTests
 		{
 			SinCosHeightField height_field = new(sample_count);
 
-			height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
-				if (!inHasCollision)
+			height_field.ForEachTriangle((uint x, uint y, uint triangle, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
+				if (!hasCollision)
 					return;
 
 				// Get the sub shape ID of this triangle
 				Vec3 surface_pos;
 				SubShapeID sub_shape_id;
-				CHECK(height_field.mShape.ProjectOntoSurface(inCentroid + new Vec3(0, 10, 0), out surface_pos, out sub_shape_id));
-				height_field.CheckSubShapeID(sub_shape_id, inX, inY, inTriangle);
+				CHECK(height_field.mShape.ProjectOntoSurface(centroid + new Vec3(0, 10, 0), out surface_pos, out sub_shape_id));
+				height_field.CheckSubShapeID(sub_shape_id, x, y, triangle);
 
 				Vec3 v0, v1, v2;
-				height_field.GetTriangle(inX, inY, inTriangle, out v0, out v1, out v2);
+				height_field.GetTriangle(x, y, triangle, out v0, out v1, out v2);
 
 				// Get the supporting face in local space
 				StaticArray<Vec3, Storage_32<Vec3>> face = new();
@@ -1127,17 +1127,17 @@ public class HeightFieldShapeTests
 		{
 			SinCosHeightField height_field = new(sample_count);
 
-			height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
+			height_field.ForEachTriangle((uint x, uint y, uint triangle, bool hasCollision, Vec3Arg centroid, Vec3Arg normal) => {
 				// Get the triangles of the quad that contains the centroid.
 				// Note that the height field culls at the level of a quad, so we can get both triangles of the quad.
 				Vec3[,] quad_vertices = new Vec3[2, 3];
 				Span<bool> quad_has_collision = stackalloc bool[2];
 				for (uint t = 0; t < 2; ++t)
-					quad_has_collision[(int)t] = height_field.GetTriangle(inX, inY, t, out quad_vertices[t, 0], out quad_vertices[t, 1], out quad_vertices[t, 2]);
+					quad_has_collision[(int)t] = height_field.GetTriangle(x, y, t, out quad_vertices[t, 0], out quad_vertices[t, 1], out quad_vertices[t, 2]);
 
 				// Collect triangles in a small box around the centroid
 				Shape.GetTrianglesContext context = new();
-				height_field.mShape.GetTrianglesStart(ref context, AABox.sFromTwoPoints(inCentroid - Vec3.sReplicate(cHalfExtent), inCentroid + Vec3.sReplicate(cHalfExtent)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
+				height_field.mShape.GetTrianglesStart(ref context, AABox.sFromTwoPoints(centroid - Vec3.sReplicate(cHalfExtent), centroid + Vec3.sReplicate(cHalfExtent)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
 				Span<Float3> vertices = stackalloc Float3[3 * Shape.cGetTrianglesMinTrianglesRequested];
 				int num_triangles = height_field.mShape.GetTrianglesNext(ref context, Shape.cGetTrianglesMinTrianglesRequested, vertices);
 				CHECK(height_field.mShape.GetTrianglesNext(ref context, Shape.cGetTrianglesMinTrianglesRequested, vertices.Slice(3 * num_triangles)) == 0);
@@ -1160,13 +1160,13 @@ public class HeightFieldShapeTests
 				}
 
 				// When the triangle has collision, it should be returned together with the other triangle in the quad (if it has collision)
-				if (inHasCollision)
+				if (hasCollision)
 				{
-					CHECK(found[(int)inTriangle]);
+					CHECK(found[(int)triangle]);
 					CHECK(num_triangles == (quad_has_collision[0] ? 1 : 0) + (quad_has_collision[1] ? 1 : 0));
 				}
 				else
-					CHECK(!found[(int)inTriangle]);
+					CHECK(!found[(int)triangle]);
 			});
 		}
 	}
@@ -1223,11 +1223,11 @@ public class HeightFieldShapeTests
 					}
 
 					// Each triangle that has collision should be returned exactly once
-					height_field.ForEachTriangle((uint inX, uint inY, uint inTriangle, bool inHasCollision, Vec3Arg inCentroid, Vec3Arg inNormal) => {
+					height_field.ForEachTriangle((uint inX, uint inY, uint triangle, bool hasCollision, Vec3Arg inCentroid, Vec3Arg normal) => {
 						// CAPTURE(inX);
 						// CAPTURE(inY);
 						// CAPTURE(inTriangle);
-						CHECK(count[(int)(2 * (inY * num_quads + inX) + inTriangle)] == (inHasCollision ? 1u : 0u));
+						CHECK(count[(int)(2 * (inY * num_quads + inX) + triangle)] == (hasCollision ? 1u : 0u));
 					});
 				}
 			}

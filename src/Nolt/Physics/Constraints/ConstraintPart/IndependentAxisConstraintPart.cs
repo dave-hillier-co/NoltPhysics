@@ -51,10 +51,10 @@ public struct IndependentAxisConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Body ioBody1, ref Body ioBody2, Vec3Arg inN1, Vec3Arg inN2, float inRatio, float inLambda)
+	private readonly bool ApplyVelocityStep(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != 0.0f)
+		if (lambda != 0.0f)
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -63,17 +63,17 @@ public struct IndependentAxisConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (ioBody1.IsDynamic())
+			if (body1.IsDynamic())
 			{
-				MotionProperties mp1 = ioBody1.GetMotionProperties();
-				mp1.AddLinearVelocityStep((mp1.GetInverseMass() * inLambda) * inN1);
-				mp1.AddAngularVelocityStep(mInvI1_R1xN1 * inLambda);
+				MotionProperties mp1 = body1.GetMotionProperties();
+				mp1.AddLinearVelocityStep((mp1.GetInverseMass() * lambda) * n1);
+				mp1.AddAngularVelocityStep(mInvI1_R1xN1 * lambda);
 			}
-			if (ioBody2.IsDynamic())
+			if (body2.IsDynamic())
 			{
-				MotionProperties mp2 = ioBody2.GetMotionProperties();
-				mp2.AddLinearVelocityStep((inRatio * mp2.GetInverseMass() * inLambda) * inN2);
-				mp2.AddAngularVelocityStep(mInvI2_RatioR2xN2 * inLambda);
+				MotionProperties mp2 = body2.GetMotionProperties();
+				mp2.AddLinearVelocityStep((ratio * mp2.GetInverseMass() * lambda) * n2);
+				mp2.AddAngularVelocityStep(mInvI2_RatioR2xN2 * lambda);
 			}
 			return true;
 		}
@@ -91,30 +91,30 @@ public struct IndependentAxisConstraintPart
 	/// @param inN2 The world space normal in which the constraint operates for body 2
 	/// @param inRatio The ratio how forces are applied between bodies
 	/// </summary>
-	public void CalculateConstraintProperties(Body inBody1, Body inBody2, Vec3Arg inR1, Vec3Arg inN1, Vec3Arg inR2, Vec3Arg inN2, float inRatio)
+	public void CalculateConstraintProperties(Body body1, Body body2, Vec3Arg r1, Vec3Arg n1, Vec3Arg r2, Vec3Arg n2, float ratio)
 	{
-		JPH.Assert(inN1.IsNormalized(1.0e-4f) && inN2.IsNormalized(1.0e-4f));
+		JPH.Assert(n1.IsNormalized(1.0e-4f) && n2.IsNormalized(1.0e-4f));
 
 		float inv_effective_mass = 0.0f;
 
-		if (!inBody1.IsStatic())
+		if (!body1.IsStatic())
 		{
-			MotionProperties mp1 = inBody1.GetMotionProperties();
+			MotionProperties mp1 = body1.GetMotionProperties();
 
-			mR1xN1 = inR1.Cross(inN1);
-			mInvI1_R1xN1 = mp1.MultiplyWorldSpaceInverseInertiaByVector(inBody1.GetRotation(), mR1xN1);
+			mR1xN1 = r1.Cross(n1);
+			mInvI1_R1xN1 = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), mR1xN1);
 
 			inv_effective_mass += mp1.GetInverseMass() + mInvI1_R1xN1.Dot(mR1xN1);
 		}
 
-		if (!inBody2.IsStatic())
+		if (!body2.IsStatic())
 		{
-			MotionProperties mp2 = inBody2.GetMotionProperties();
+			MotionProperties mp2 = body2.GetMotionProperties();
 
-			mRatioR2xN2 = inRatio * inR2.Cross(inN2);
-			mInvI2_RatioR2xN2 = mp2.MultiplyWorldSpaceInverseInertiaByVector(inBody2.GetRotation(), mRatioR2xN2);
+			mRatioR2xN2 = ratio * r2.Cross(n2);
+			mInvI2_RatioR2xN2 = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), mRatioR2xN2);
 
-			inv_effective_mass += Square(inRatio) * mp2.GetInverseMass() + mInvI2_RatioR2xN2.Dot(mRatioR2xN2);
+			inv_effective_mass += Square(ratio) * mp2.GetInverseMass() + mInvI2_RatioR2xN2.Dot(mRatioR2xN2);
 		}
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
@@ -147,10 +147,10 @@ public struct IndependentAxisConstraintPart
 	/// @param inRatio The ratio how forces are applied between bodies
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
-	public void WarmStart(ref Body ioBody1, ref Body ioBody2, Vec3Arg inN1, Vec3Arg inN2, float inRatio, float inWarmStartImpulseRatio)
+	public void WarmStart(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ref ioBody1, ref ioBody2, inN1, inN2, inRatio, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, mTotalLambda);
 	}
 
 	/// <summary>
@@ -163,17 +163,17 @@ public struct IndependentAxisConstraintPart
 	/// @param inMinLambda Minimum angular impulse to apply (N m s)
 	/// @param inMaxLambda Maximum angular impulse to apply (N m s)
 	/// </summary>
-	public bool SolveVelocityConstraint(ref Body ioBody1, ref Body ioBody2, Vec3Arg inN1, Vec3Arg inN2, float inRatio, float inMinLambda, float inMaxLambda)
+	public bool SolveVelocityConstraint(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float minLambda, float maxLambda)
 	{
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = -mEffectiveMass * (inN1.Dot(ioBody1.GetLinearVelocity()) + mR1xN1.Dot(ioBody1.GetAngularVelocity()) + inRatio * inN2.Dot(ioBody2.GetLinearVelocity()) + mRatioR2xN2.Dot(ioBody2.GetAngularVelocity()));
-		float new_lambda = Clamp(mTotalLambda + lambda, inMinLambda, inMaxLambda); // Clamp impulse
+		float lambda = -mEffectiveMass * (n1.Dot(body1.GetLinearVelocity()) + mR1xN1.Dot(body1.GetAngularVelocity()) + ratio * n2.Dot(body2.GetLinearVelocity()) + mRatioR2xN2.Dot(body2.GetAngularVelocity()));
+		float new_lambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
 		lambda = new_lambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
 		mTotalLambda = new_lambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ref ioBody1, ref ioBody2, inN1, inN2, inRatio, lambda);
+		return ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, lambda);
 	}
 
 	/// <summary>
@@ -191,16 +191,16 @@ public struct IndependentAxisConstraintPart
 	/// @param inC Value of the constraint equation (C)
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(ref Body ioBody1, ref Body ioBody2, Vec3Arg inN1, Vec3Arg inN2, float inRatio, float inC, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(ref Body body1, ref Body body2, Vec3Arg n1, Vec3Arg n2, float ratio, float c, float baumgarte)
 	{
-		if (inC != 0.0f)
+		if (c != 0.0f)
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * inBaumgarte * inC;
+			float lambda = -mEffectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -217,15 +217,15 @@ public struct IndependentAxisConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (ioBody1.IsDynamic())
+			if (body1.IsDynamic())
 			{
-				ioBody1.AddPositionStep((lambda * ioBody1.GetMotionPropertiesUnchecked().GetInverseMass()) * inN1);
-				ioBody1.AddRotationStepInlined(lambda * mInvI1_R1xN1);
+				body1.AddPositionStep((lambda * body1.GetMotionPropertiesUnchecked().GetInverseMass()) * n1);
+				body1.AddRotationStepInlined(lambda * mInvI1_R1xN1);
 			}
-			if (ioBody2.IsDynamic())
+			if (body2.IsDynamic())
 			{
-				ioBody2.AddPositionStep((lambda * inRatio * ioBody2.GetMotionPropertiesUnchecked().GetInverseMass()) * inN2);
-				ioBody2.AddRotationStepInlined(lambda * mInvI2_RatioR2xN2);
+				body2.AddPositionStep((lambda * ratio * body2.GetMotionPropertiesUnchecked().GetInverseMass()) * n2);
+				body2.AddRotationStepInlined(lambda * mInvI2_RatioR2xN2);
 			}
 			return true;
 		}
@@ -236,12 +236,12 @@ public struct IndependentAxisConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	private Vec3 mR1xN1;
 	private Vec3 mInvI1_R1xN1;

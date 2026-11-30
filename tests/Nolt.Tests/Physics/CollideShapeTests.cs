@@ -7,25 +7,25 @@ namespace Nolt;
 public class CollideShapeTests
 {
 	// Compares CollideShapeResult for two spheres with given positions and radii
-	private static void sCompareCollideShapeResultSphere(Vec3Arg inPosition1, float inRadius1, Vec3Arg inPosition2, float inRadius2, in CollideShapeResult inResult)
+	private static void sCompareCollideShapeResultSphere(Vec3Arg position1, float radius1, Vec3Arg position2, float radius2, in CollideShapeResult result)
 	{
 		// Test if spheres overlap
-		Vec3 delta = inPosition2 - inPosition1;
+		Vec3 delta = position2 - position1;
 		float len = delta.Length();
 		CHECK(len > 0.0f);
-		CHECK(len <= inRadius1 + inRadius2);
+		CHECK(len <= radius1 + radius2);
 
 		// Calculate points on surface + vector that will push 2 out of collision
-		Vec3 expected_point1 = inPosition1 + delta * (inRadius1 / len);
-		Vec3 expected_point2 = inPosition2 - delta * (inRadius2 / len);
+		Vec3 expected_point1 = position1 + delta * (radius1 / len);
+		Vec3 expected_point2 = position2 - delta * (radius2 / len);
 		Vec3 expected_penetration_axis = delta / len;
 
 		// Get actual results
-		Vec3 penetration_axis = inResult.mPenetrationAxis.Normalized();
+		Vec3 penetration_axis = result.mPenetrationAxis.Normalized();
 
 		// Compare
-		CHECK_APPROX_EQUAL(expected_point1, inResult.mContactPointOn1);
-		CHECK_APPROX_EQUAL(expected_point2, inResult.mContactPointOn2);
+		CHECK_APPROX_EQUAL(expected_point1, result.mContactPointOn1);
+		CHECK_APPROX_EQUAL(expected_point2, result.mContactPointOn2);
 		CHECK_APPROX_EQUAL(expected_penetration_axis, penetration_axis);
 	}
 
@@ -42,21 +42,21 @@ public class CollideShapeTests
 	// Collector that fails the test
 	private class TestCollideShapeSphere_FailCollideShapeCollector : CollideShapeCollector
 	{
-		public override void AddHit(in CollideShapeResult inResult) => FAIL("Callback should not be called");
+		public override void AddHit(in CollideShapeResult result) => FAIL("Callback should not be called");
 	}
 
 	// Collector that tests that collision happens at position A
 	private class TestCollideShapeSphere_PositionACollideShapeCollector : CollideShapeCollector
 	{
-		public TestCollideShapeSphere_PositionACollideShapeCollector(Body inBody2)
+		public TestCollideShapeSphere_PositionACollideShapeCollector(Body body2)
 		{
-			mBody2 = inBody2;
+			mBody2 = body2;
 		}
 
-		public override void AddHit(in CollideShapeResult inResult)
+		public override void AddHit(in CollideShapeResult result)
 		{
 			CHECK(mBody2.GetID() == GetContext().mBodyID);
-			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1A, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, inResult);
+			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1A, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2A, TestCollideShapeSphere_cRadius2, result);
 			mWasHit = true;
 		}
 
@@ -68,9 +68,9 @@ public class CollideShapeTests
 	// Callback that tests that collision happens at position B
 	private class TestCollideShapeSphere_PositionBCollideShapeCollector : CollideShapeCollector
 	{
-		public TestCollideShapeSphere_PositionBCollideShapeCollector(Body inBody2)
+		public TestCollideShapeSphere_PositionBCollideShapeCollector(Body body2)
 		{
-			mBody2 = inBody2;
+			mBody2 = body2;
 		}
 
 		public override void Reset()
@@ -80,10 +80,10 @@ public class CollideShapeTests
 			mWasHit = false;
 		}
 
-		public override void AddHit(in CollideShapeResult inResult)
+		public override void AddHit(in CollideShapeResult result)
 		{
 			CHECK(mBody2.GetID() == GetContext().mBodyID);
-			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1B, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2B, TestCollideShapeSphere_cRadius2, inResult);
+			sCompareCollideShapeResultSphere((Vec3)TestCollideShapeSphere_cPosition1B, TestCollideShapeSphere_cRadius1, (Vec3)TestCollideShapeSphere_cPosition2B, TestCollideShapeSphere_cRadius2, result);
 			mWasHit = true;
 		}
 

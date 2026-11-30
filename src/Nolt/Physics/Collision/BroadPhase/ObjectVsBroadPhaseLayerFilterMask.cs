@@ -13,17 +13,17 @@ public class ObjectVsBroadPhaseLayerFilterMask : ObjectVsBroadPhaseLayerFilter
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ObjectVsBroadPhaseLayerFilterMask(BroadPhaseLayerInterfaceMask inBroadPhaseLayerInterface)
+	public ObjectVsBroadPhaseLayerFilterMask(BroadPhaseLayerInterfaceMask broadPhaseLayerInterface)
 	{
-		mBroadPhaseLayerInterface = inBroadPhaseLayerInterface;
+		mBroadPhaseLayerInterface = broadPhaseLayerInterface;
 	}
 
 	/// <summary>
 	/// Returns true if an object layer should collide with a broadphase layer
 	/// </summary>
-	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2) =>
+	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2) =>
 		// Just defer to BroadPhaseLayerInterface
-		mBroadPhaseLayerInterface.ShouldCollide(inLayer1, inLayer2);
+		mBroadPhaseLayerInterface.ShouldCollide(layer1, layer2);
 
 	private readonly BroadPhaseLayerInterfaceMask mBroadPhaseLayerInterface;
 }

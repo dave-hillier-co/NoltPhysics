@@ -10,40 +10,40 @@ namespace Nolt;
 public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mAutoDetectPoint);
-		inStream.Write(mPoint1);
-		inStream.Write(mSliderAxis1);
-		inStream.Write(mNormalAxis1);
-		inStream.Write(mPoint2);
-		inStream.Write(mSliderAxis2);
-		inStream.Write(mNormalAxis2);
-		inStream.Write(mLimitsMin);
-		inStream.Write(mLimitsMax);
-		inStream.Write(mMaxFrictionForce);
-		mLimitsSpringSettings.SaveBinaryState(inStream);
-		mMotorSettings.SaveBinaryState(inStream);
+		stream.Write(mSpace);
+		stream.Write(mAutoDetectPoint);
+		stream.Write(mPoint1);
+		stream.Write(mSliderAxis1);
+		stream.Write(mNormalAxis1);
+		stream.Write(mPoint2);
+		stream.Write(mSliderAxis2);
+		stream.Write(mNormalAxis2);
+		stream.Write(mLimitsMin);
+		stream.Write(mLimitsMax);
+		stream.Write(mMaxFrictionForce);
+		mLimitsSpringSettings.SaveBinaryState(stream);
+		mMotorSettings.SaveBinaryState(stream);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint.
 	/// Note that the rotation constraint will be solved from body 1. This means that if body 1 and body 2 have different masses / inertias (kinematic body = infinite mass / inertia), body 1 should be the heaviest body.
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new SliderConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new SliderConstraint(body1, body2, this);
 
 	/// <summary>
 	/// Simple way of setting the slider and normal axis in world space (assumes the bodies are already oriented correctly when the constraint is created)
 	/// </summary>
-	public void SetSliderAxis(Vec3Arg inSliderAxis)
+	public void SetSliderAxis(Vec3Arg sliderAxis)
 	{
 		JPH.Assert(mSpace == EConstraintSpace.WorldSpace);
 
-		mSliderAxis1 = mSliderAxis2 = inSliderAxis;
-		mNormalAxis1 = mNormalAxis2 = inSliderAxis.GetNormalizedPerpendicular();
+		mSliderAxis1 = mSliderAxis2 = sliderAxis;
+		mNormalAxis1 = mNormalAxis2 = sliderAxis.GetNormalizedPerpendicular();
 	}
 
 	/// <summary>
@@ -108,23 +108,23 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	public MotorSettings mMotorSettings = new();
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mAutoDetectPoint);
-		inStream.Read(ref mPoint1);
-		inStream.Read(ref mSliderAxis1);
-		inStream.Read(ref mNormalAxis1);
-		inStream.Read(ref mPoint2);
-		inStream.Read(ref mSliderAxis2);
-		inStream.Read(ref mNormalAxis2);
-		inStream.Read(ref mLimitsMin);
-		inStream.Read(ref mLimitsMax);
-		inStream.Read(ref mMaxFrictionForce);
-		mLimitsSpringSettings.RestoreBinaryState(inStream);
-		mMotorSettings.RestoreBinaryState(inStream);
+		stream.Read(ref mSpace);
+		stream.Read(ref mAutoDetectPoint);
+		stream.Read(ref mPoint1);
+		stream.Read(ref mSliderAxis1);
+		stream.Read(ref mNormalAxis1);
+		stream.Read(ref mPoint2);
+		stream.Read(ref mSliderAxis2);
+		stream.Read(ref mNormalAxis2);
+		stream.Read(ref mLimitsMin);
+		stream.Read(ref mLimitsMax);
+		stream.Read(ref mMaxFrictionForce);
+		mLimitsSpringSettings.RestoreBinaryState(stream);
+		mMotorSettings.RestoreBinaryState(stream);
 	}
 }
 
@@ -136,37 +136,37 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct slider constraint
 	/// </summary>
-	public SliderConstraint(Body inBody1, Body inBody2, SliderConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public SliderConstraint(Body body1, Body body2, SliderConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mMaxFrictionForce = inSettings.mMaxFrictionForce;
-		mMotorSettings = inSettings.mMotorSettings;
+		mMaxFrictionForce = settings.mMaxFrictionForce;
+		mMotorSettings = settings.mMotorSettings;
 
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space
-		mInvInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXY(inSettings.mSliderAxis1, inSettings.mNormalAxis1, inSettings.mSliderAxis2, inSettings.mNormalAxis2);
+		mInvInitialOrientation = RotationEulerConstraintPart.sGetInvInitialOrientationXY(settings.mSliderAxis1, settings.mNormalAxis1, settings.mSliderAxis2, settings.mNormalAxis2);
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
-			RMat44 inv_transform1 = inBody1.GetInverseCenterOfMassTransform();
-			RMat44 inv_transform2 = inBody2.GetInverseCenterOfMassTransform();
+			RMat44 inv_transform1 = body1.GetInverseCenterOfMassTransform();
+			RMat44 inv_transform2 = body2.GetInverseCenterOfMassTransform();
 
-			if (inSettings.mAutoDetectPoint)
+			if (settings.mAutoDetectPoint)
 			{
 				// Determine anchor point: If any of the bodies can never be dynamic use the other body as anchor point
 				RVec3 anchor;
-				if (!inBody1.CanBeKinematicOrDynamic())
-					anchor = inBody2.GetCenterOfMassPosition();
-				else if (!inBody2.CanBeKinematicOrDynamic())
-					anchor = inBody1.GetCenterOfMassPosition();
+				if (!body1.CanBeKinematicOrDynamic())
+					anchor = body2.GetCenterOfMassPosition();
+				else if (!body2.CanBeKinematicOrDynamic())
+					anchor = body1.GetCenterOfMassPosition();
 				else
 				{
 					// Otherwise use weighted anchor point towards the lightest body
-					Real inv_m1 = (Real)inBody1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
-					Real inv_m2 = (Real)inBody2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real inv_m1 = (Real)body1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real inv_m2 = (Real)body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
 					Real total_inv_mass = inv_m1 + inv_m2;
 					if (total_inv_mass != (Real)0.0)
-						anchor = (inv_m1 * inBody1.GetCenterOfMassPosition() + inv_m2 * inBody2.GetCenterOfMassPosition()) / total_inv_mass;
+						anchor = (inv_m1 * body1.GetCenterOfMassPosition() + inv_m2 * body2.GetCenterOfMassPosition()) / total_inv_mass;
 					else
-						anchor = inBody1.GetCenterOfMassPosition();
+						anchor = body1.GetCenterOfMassPosition();
 				}
 
 				// Store local positions
@@ -176,52 +176,52 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			else
 			{
 				// Store local positions
-				mLocalSpacePosition1 = (Vec3)(inv_transform1 * inSettings.mPoint1);
-				mLocalSpacePosition2 = (Vec3)(inv_transform2 * inSettings.mPoint2);
+				mLocalSpacePosition1 = (Vec3)(inv_transform1 * settings.mPoint1);
+				mLocalSpacePosition2 = (Vec3)(inv_transform2 * settings.mPoint2);
 			}
 
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpaceSliderAxis1 = inv_transform1.Multiply3x3(inSettings.mSliderAxis1).Normalized();
-			mLocalSpaceNormal1 = inv_transform1.Multiply3x3(inSettings.mNormalAxis1).Normalized();
+			mLocalSpaceSliderAxis1 = inv_transform1.Multiply3x3(settings.mSliderAxis1).Normalized();
+			mLocalSpaceNormal1 = inv_transform1.Multiply3x3(settings.mNormalAxis1).Normalized();
 
 			// Constraints were specified in world space, so we should have replaced c1 with q10^-1 c1 and c2 with q20^-1 c2
 			// => r0^-1 = (q20^-1 c2) (q10^-1 c1)^1 = q20^-1 (c2 c1^-1) q10
-			mInvInitialOrientation = inBody2.GetRotation().Conjugated() * mInvInitialOrientation * inBody1.GetRotation();
+			mInvInitialOrientation = body2.GetRotation().Conjugated() * mInvInitialOrientation * body1.GetRotation();
 		}
 		else
 		{
 			// Store local positions
-			mLocalSpacePosition1 = (Vec3)inSettings.mPoint1;
-			mLocalSpacePosition2 = (Vec3)inSettings.mPoint2;
+			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
+			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
 
 			// Store local space axis
-			mLocalSpaceSliderAxis1 = inSettings.mSliderAxis1;
-			mLocalSpaceNormal1 = inSettings.mNormalAxis1;
+			mLocalSpaceSliderAxis1 = settings.mSliderAxis1;
+			mLocalSpaceNormal1 = settings.mNormalAxis1;
 		}
 
 		// Calculate 2nd local space normal
 		mLocalSpaceNormal2 = mLocalSpaceSliderAxis1.Cross(mLocalSpaceNormal1);
 
 		// Store limits
-		JPH.Assert(inSettings.mLimitsMin != inSettings.mLimitsMax || inSettings.mLimitsSpringSettings.mFrequency > 0.0f, "Better use a fixed constraint");
-		SetLimits(inSettings.mLimitsMin, inSettings.mLimitsMax);
+		JPH.Assert(settings.mLimitsMin != settings.mLimitsMax || settings.mLimitsSpringSettings.mFrequency > 0.0f, "Better use a fixed constraint");
+		SetLimits(settings.mLimitsMin, settings.mLimitsMax);
 
 		// Store spring settings
-		SetLimitsSpringSettings(inSettings.mLimitsSpringSettings);
+		SetLimitsSpringSettings(settings.mLimitsSpringSettings);
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Slider;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mLocalSpacePosition1 -= inDeltaCOM;
-		else if (mBody2.GetID() == inBodyID)
-			mLocalSpacePosition2 -= inDeltaCOM;
+		if (mBody1.GetID() == bodyID)
+			mLocalSpacePosition1 -= deltaCOM;
+		else if (mBody2.GetID() == bodyID)
+			mLocalSpacePosition2 -= deltaCOM;
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Calculate constraint properties that are constant while bodies don't move
 		Mat44 rotation1 = Mat44.sRotation(mBody1.GetRotation());
@@ -230,8 +230,8 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		CalculatePositionConstraintProperties(rotation1, rotation2);
 		mRotationConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mBody2, rotation2);
 		CalculateSlidingAxisAndPosition(rotation1);
-		CalculatePositionLimitsConstraintProperties(inDeltaTime);
-		CalculateMotorConstraintProperties(inDeltaTime);
+		CalculatePositionLimitsConstraintProperties(deltaTime);
+		CalculateMotorConstraintProperties(deltaTime);
 	}
 
 	public override void ResetWarmStart()
@@ -242,16 +242,16 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		mPositionLimitsConstraintPart.Deactivate();
 	}
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		// Warm starting: Apply previous frame impulse
-		mMotorConstraintPart.WarmStart(mBody1, mBody2, mWorldSpaceSliderAxis, inWarmStartImpulseRatio);
-		mPositionConstraintPart.WarmStart(mBody1, mBody2, mN1, mN2, inWarmStartImpulseRatio);
-		mRotationConstraintPart.WarmStart(mBody1, mBody2, inWarmStartImpulseRatio);
-		mPositionLimitsConstraintPart.WarmStart(mBody1, mBody2, mWorldSpaceSliderAxis, inWarmStartImpulseRatio);
+		mMotorConstraintPart.WarmStart(mBody1, mBody2, mWorldSpaceSliderAxis, warmStartImpulseRatio);
+		mPositionConstraintPart.WarmStart(mBody1, mBody2, mN1, mN2, warmStartImpulseRatio);
+		mRotationConstraintPart.WarmStart(mBody1, mBody2, warmStartImpulseRatio);
+		mPositionLimitsConstraintPart.WarmStart(mBody1, mBody2, mWorldSpaceSliderAxis, warmStartImpulseRatio);
 	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		// Solve motor
 		bool motor = false;
@@ -261,7 +261,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			{
 			case EMotorState.Off:
 				{
-					float max_lambda = mMaxFrictionForce * inDeltaTime;
+					float max_lambda = mMaxFrictionForce * deltaTime;
 					motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, -max_lambda, max_lambda);
 					break;
 				}
@@ -269,7 +269,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			case EMotorState.Velocity:
 			case EMotorState.Position:
 			case EMotorState.PositionAndVelocity:
-				motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, inDeltaTime * mMotorSettings.mMinForceLimit, inDeltaTime * mMotorSettings.mMaxForceLimit);
+				motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, deltaTime * mMotorSettings.mMinForceLimit, deltaTime * mMotorSettings.mMaxForceLimit);
 				break;
 			}
 		}
@@ -306,7 +306,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		return motor || pos || rot || limit;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Motor operates on velocities only, don't call SolvePositionConstraint
 
@@ -315,11 +315,11 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		Mat44 rotation2 = Mat44.sRotation(mBody2.GetRotation());
 		CalculateR1R2U(rotation1, rotation2);
 		CalculatePositionConstraintProperties(rotation1, rotation2);
-		bool pos = mPositionConstraintPart.SolvePositionConstraint(mBody1, mBody2, mU, mN1, mN2, inBaumgarte);
+		bool pos = mPositionConstraintPart.SolvePositionConstraint(mBody1, mBody2, mU, mN1, mN2, baumgarte);
 
 		// Solve rotation constraint
 		mRotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
-		bool rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, mInvInitialOrientation, inBaumgarte);
+		bool rot = mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, mInvInitialOrientation, baumgarte);
 
 		// Solve limits along slider axis
 		bool limit = false;
@@ -329,15 +329,15 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			rotation2 = Mat44.sRotation(mBody2.GetRotation());
 			CalculateR1R2U(rotation1, rotation2);
 			CalculateSlidingAxisAndPosition(rotation1);
-			CalculatePositionLimitsConstraintProperties(inDeltaTime);
+			CalculatePositionLimitsConstraintProperties(deltaTime);
 			if (mPositionLimitsConstraintPart.IsActive())
 			{
 				if (mD <= mLimitsMin)
-					limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, mD - mLimitsMin, inBaumgarte);
+					limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, mD - mLimitsMin, baumgarte);
 				else
 				{
 					JPH.Assert(mD >= mLimitsMax);
-					limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, mD - mLimitsMax, inBaumgarte);
+					limit = mPositionLimitsConstraintPart.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceSliderAxis, mD - mLimitsMax, baumgarte);
 				}
 			}
 		}
@@ -346,7 +346,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
@@ -357,23 +357,23 @@ public sealed class SliderConstraint : TwoBodyConstraint
 		RVec3 position2 = transform2 * mLocalSpacePosition2;
 
 		// Draw constraint
-		inRenderer.DrawMarker(position1, Color.sRed, 0.1f);
-		inRenderer.DrawMarker(position2, Color.sGreen, 0.1f);
-		inRenderer.DrawLine(position1, position2, Color.sGreen);
+		renderer.DrawMarker(position1, Color.sRed, 0.1f);
+		renderer.DrawMarker(position2, Color.sGreen, 0.1f);
+		renderer.DrawLine(position1, position2, Color.sGreen);
 
 		// Draw motor
 		if (IsPositionMotor(mMotorState))
-			inRenderer.DrawMarker(position1 + mTargetPosition * slider_axis, Color.sYellow, 1.0f);
+			renderer.DrawMarker(position1 + mTargetPosition * slider_axis, Color.sYellow, 1.0f);
 
 		if (IsVelocityMotor(mMotorState))
 		{
 			Vec3 cur_vel = (mBody2.GetLinearVelocity() - mBody1.GetLinearVelocity()).Dot(slider_axis) * slider_axis;
-			inRenderer.DrawLine(position2, position2 + cur_vel, Color.sBlue);
-			inRenderer.DrawArrow(position2 + cur_vel, position2 + mTargetVelocity * slider_axis, Color.sRed, 0.1f);
+			renderer.DrawLine(position2, position2 + cur_vel, Color.sBlue);
+			renderer.DrawArrow(position2 + cur_vel, position2 + mTargetVelocity * slider_axis, Color.sRed, 0.1f);
 		}
 	}
 
-	public override void DrawConstraintLimits(DebugRenderer inRenderer)
+	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		if (mHasLimits)
 		{
@@ -389,41 +389,41 @@ public sealed class SliderConstraint : TwoBodyConstraint
 			RVec3 limits_min = position1 + mLimitsMin * slider_axis;
 			RVec3 limits_max = position1 + mLimitsMax * slider_axis;
 
-			inRenderer.DrawLine(limits_min, position1, Color.sWhite);
-			inRenderer.DrawLine(position2, limits_max, Color.sWhite);
+			renderer.DrawLine(limits_min, position1, Color.sWhite);
+			renderer.DrawLine(position2, limits_max, Color.sWhite);
 
-			inRenderer.DrawMarker(limits_min, Color.sWhite, 0.1f);
-			inRenderer.DrawMarker(limits_max, Color.sWhite, 0.1f);
+			renderer.DrawMarker(limits_min, Color.sWhite, 0.1f);
+			renderer.DrawMarker(limits_max, Color.sWhite, 0.1f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mMotorConstraintPart.SaveState(inStream);
-		mPositionConstraintPart.SaveState(inStream);
-		mRotationConstraintPart.SaveState(inStream);
-		mPositionLimitsConstraintPart.SaveState(inStream);
+		mMotorConstraintPart.SaveState(stream);
+		mPositionConstraintPart.SaveState(stream);
+		mRotationConstraintPart.SaveState(stream);
+		mPositionLimitsConstraintPart.SaveState(stream);
 
-		inStream.Write(mMotorState);
-		inStream.Write(mTargetVelocity);
-		inStream.Write(mTargetPosition);
+		stream.Write(mMotorState);
+		stream.Write(mTargetVelocity);
+		stream.Write(mTargetPosition);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mMotorConstraintPart.RestoreState(inStream);
-		mPositionConstraintPart.RestoreState(inStream);
-		mRotationConstraintPart.RestoreState(inStream);
-		mPositionLimitsConstraintPart.RestoreState(inStream);
+		mMotorConstraintPart.RestoreState(stream);
+		mPositionConstraintPart.RestoreState(stream);
+		mRotationConstraintPart.RestoreState(stream);
+		mPositionLimitsConstraintPart.RestoreState(stream);
 
-		inStream.Read(ref mMotorState);
-		inStream.Read(ref mTargetVelocity);
-		inStream.Read(ref mTargetPosition);
+		stream.Read(ref mMotorState);
+		stream.Read(ref mTargetVelocity);
+		stream.Read(ref mTargetPosition);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -471,7 +471,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float inFrictionForce) => mMaxFrictionForce = inFrictionForce;
+	public void SetMaxFrictionForce(float frictionForce) => mMaxFrictionForce = frictionForce;
 
 	public float GetMaxFrictionForce() => mMaxFrictionForce;
 
@@ -483,31 +483,31 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	// public ref readonly MotorSettings GetMotorSettings() { return ref mMotorSettings; }
 
 	// Motor controls
-	public void SetMotorState(EMotorState inState)
+	public void SetMotorState(EMotorState state)
 	{
-		JPH.Assert(inState == EMotorState.Off || mMotorSettings.IsValid());
-		mMotorState = inState;
+		JPH.Assert(state == EMotorState.Off || mMotorSettings.IsValid());
+		mMotorState = state;
 	}
 
 	public EMotorState GetMotorState() => mMotorState;
 
-	public void SetTargetVelocity(float inVelocity) => mTargetVelocity = inVelocity;
+	public void SetTargetVelocity(float velocity) => mTargetVelocity = velocity;
 
 	public float GetTargetVelocity() => mTargetVelocity;
 
-	public void SetTargetPosition(float inPosition) => mTargetPosition = mHasLimits ? Clamp(inPosition, mLimitsMin, mLimitsMax) : inPosition;
+	public void SetTargetPosition(float position) => mTargetPosition = mHasLimits ? Clamp(position, mLimitsMin, mLimitsMax) : position;
 
 	public float GetTargetPosition() => mTargetPosition;
 
 	/// <summary>
 	/// Update the limits of the slider constraint (see SliderConstraintSettings)
 	/// </summary>
-	public void SetLimits(float inLimitsMin, float inLimitsMax)
+	public void SetLimits(float limitsMin, float limitsMax)
 	{
-		JPH.Assert(inLimitsMin <= 0.0f);
-		JPH.Assert(inLimitsMax >= 0.0f);
-		mLimitsMin = inLimitsMin;
-		mLimitsMax = inLimitsMax;
+		JPH.Assert(limitsMin <= 0.0f);
+		JPH.Assert(limitsMax >= 0.0f);
+		mLimitsMin = limitsMin;
+		mLimitsMax = limitsMax;
 		mHasLimits = mLimitsMin != -FLT_MAX || mLimitsMax != FLT_MAX;
 	}
 
@@ -524,7 +524,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	// public ref readonly SpringSettings GetLimitsSpringSettings() { return ref mLimitsSpringSettings; }
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
+	public void SetLimitsSpringSettings(in SpringSettings limitsSpringSettings) => mLimitsSpringSettings = limitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear/angular impulse applied to satisfy the constraint)
@@ -538,48 +538,48 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	public float GetTotalLambdaMotor() => mMotorConstraintPart.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateR1R2U(Mat44Arg inRotation1, Mat44Arg inRotation2)
+	private void CalculateR1R2U(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Calculate points relative to body
-		mR1 = inRotation1 * mLocalSpacePosition1;
-		mR2 = inRotation2 * mLocalSpacePosition2;
+		mR1 = rotation1 * mLocalSpacePosition1;
+		mR2 = rotation2 * mLocalSpacePosition2;
 
 		// Calculate X2 + R2 - X1 - R1
 		mU = (Vec3)(mBody2.GetCenterOfMassPosition() - mBody1.GetCenterOfMassPosition()) + mR2 - mR1;
 	}
 
-	private void CalculateSlidingAxisAndPosition(Mat44Arg inRotation1)
+	private void CalculateSlidingAxisAndPosition(Mat44Arg rotation1)
 	{
 		if (mHasLimits || mMotorState != EMotorState.Off || mMaxFrictionForce > 0.0f)
 		{
 			// Calculate world space slider axis
-			mWorldSpaceSliderAxis = inRotation1 * mLocalSpaceSliderAxis1;
+			mWorldSpaceSliderAxis = rotation1 * mLocalSpaceSliderAxis1;
 
 			// Calculate slide distance along axis
 			mD = mU.Dot(mWorldSpaceSliderAxis);
 		}
 	}
 
-	private void CalculatePositionConstraintProperties(Mat44Arg inRotation1, Mat44Arg inRotation2)
+	private void CalculatePositionConstraintProperties(Mat44Arg rotation1, Mat44Arg rotation2)
 	{
 		// Calculate world space normals
-		mN1 = inRotation1 * mLocalSpaceNormal1;
-		mN2 = inRotation1 * mLocalSpaceNormal2;
+		mN1 = rotation1 * mLocalSpaceNormal1;
+		mN2 = rotation1 * mLocalSpaceNormal2;
 
-		mPositionConstraintPart.CalculateConstraintProperties(mBody1, inRotation1, mR1 + mU, mBody2, inRotation2, mR2, mN1, mN2);
+		mPositionConstraintPart.CalculateConstraintProperties(mBody1, rotation1, mR1 + mU, mBody2, rotation2, mR2, mN1, mN2);
 	}
 
-	private void CalculatePositionLimitsConstraintProperties(float inDeltaTime)
+	private void CalculatePositionLimitsConstraintProperties(float deltaTime)
 	{
 		// Check if distance is within limits
 		bool below_min = mD <= mLimitsMin;
 		if (mHasLimits && (below_min || mD >= mLimitsMax))
-			mPositionLimitsConstraintPart.CalculateConstraintPropertiesWithSettingsForLimit(inDeltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, 0.0f, mD - (below_min ? mLimitsMin : mLimitsMax), mLimitsSpringSettings);
+			mPositionLimitsConstraintPart.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, 0.0f, mD - (below_min ? mLimitsMin : mLimitsMax), mLimitsSpringSettings);
 		else
 			mPositionLimitsConstraintPart.Deactivate();
 	}
 
-	private void CalculateMotorConstraintProperties(float inDeltaTime)
+	private void CalculateMotorConstraintProperties(float deltaTime)
 	{
 		switch (mMotorState)
 		{
@@ -596,14 +596,14 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 		case EMotorState.Position:
 			if (mMotorSettings.mSpringSettings.HasStiffness())
-				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, 0.0f, mD - mTargetPosition, mMotorSettings.mSpringSettings);
+				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, 0.0f, mD - mTargetPosition, mMotorSettings.mSpringSettings);
 			else
 				mMotorConstraintPart.Deactivate();
 			break;
 
 		case EMotorState.PositionAndVelocity:
 			if (mMotorSettings.mSpringSettings.HasStiffnessOrDamping())
-				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(inDeltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, -mTargetVelocity, mD - mTargetPosition, mMotorSettings.mSpringSettings);
+				mMotorConstraintPart.CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mR1 + mU, mBody2, mR2, mWorldSpaceSliderAxis, -mTargetVelocity, mD - mTargetPosition, mMotorSettings.mSpringSettings);
 			else
 				mMotorConstraintPart.Deactivate();
 			break;

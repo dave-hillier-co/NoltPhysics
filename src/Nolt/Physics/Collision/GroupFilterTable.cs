@@ -37,20 +37,20 @@ public sealed class GroupFilterTable : GroupFilter
 	/// <summary>
 	/// Get which bit corresponds to the pair (inSubGroup1, inSubGroup2)
 	/// </summary>
-	private int GetBit(uint32 inSubGroup1, uint32 inSubGroup2)
+	private int GetBit(uint32 subGroup1, uint32 subGroup2)
 	{
-		JPH.Assert(inSubGroup1 != inSubGroup2);
+		JPH.Assert(subGroup1 != subGroup2);
 
 		// We store the lower left half only, so swap the inputs when trying to access the top right half
-		if (inSubGroup1 > inSubGroup2)
-			(inSubGroup1, inSubGroup2) = (inSubGroup2, inSubGroup1);
+		if (subGroup1 > subGroup2)
+			(subGroup1, subGroup2) = (subGroup2, subGroup1);
 
-		JPH.Assert(inSubGroup2 < mNumSubGroups);
+		JPH.Assert(subGroup2 < mNumSubGroups);
 
 		// Calculate at which bit the entry for this pair resides
 		// We use the fact that a row always starts at inSubGroup2 * (inSubGroup2 - 1) / 2
 		// (this is the amount of bits needed to store a table of inSubGroup2 entries)
-		return (int)((inSubGroup2 * (inSubGroup2 - 1)) / 2 + inSubGroup1);
+		return (int)((subGroup2 * (subGroup2 - 1)) / 2 + subGroup1);
 	}
 
 	/// <summary>
@@ -60,93 +60,93 @@ public sealed class GroupFilterTable : GroupFilter
 	{
 	}
 
-	public GroupFilterTable(uint inNumSubGroups)
+	public GroupFilterTable(uint numSubGroups)
 	{
-		mNumSubGroups = inNumSubGroups;
+		mNumSubGroups = numSubGroups;
 
 		// By default everything collides
-		int table_size = (int)(((inNumSubGroups * (inNumSubGroups - 1)) / 2 + 7) / 8);
+		int table_size = (int)(((numSubGroups * (numSubGroups - 1)) / 2 + 7) / 8);
 		mTable.Resize(table_size, (uint8)0xff);
 	}
 
 	/// <summary>
 	/// Copy constructor
 	/// </summary>
-	public GroupFilterTable(GroupFilterTable inRHS)
+	public GroupFilterTable(GroupFilterTable rhs)
 	{
-		mNumSubGroups = inRHS.mNumSubGroups;
-		mTable = new List<uint8>(inRHS.mTable);
+		mNumSubGroups = rhs.mNumSubGroups;
+		mTable = new List<uint8>(rhs.mTable);
 	}
 
 	/// <summary>
 	/// Disable collision between two sub groups
 	/// </summary>
-	public void DisableCollision(uint32 inSubGroup1, uint32 inSubGroup2)
+	public void DisableCollision(uint32 subGroup1, uint32 subGroup2)
 	{
-		int bit = GetBit(inSubGroup1, inSubGroup2);
+		int bit = GetBit(subGroup1, subGroup2);
 		mTable[bit >> 3] &= (uint8)(0xff ^ (1 << (bit & 0b111)));
 	}
 
 	/// <summary>
 	/// Enable collision between two sub groups
 	/// </summary>
-	public void EnableCollision(uint32 inSubGroup1, uint32 inSubGroup2)
+	public void EnableCollision(uint32 subGroup1, uint32 subGroup2)
 	{
-		int bit = GetBit(inSubGroup1, inSubGroup2);
+		int bit = GetBit(subGroup1, subGroup2);
 		mTable[bit >> 3] |= (uint8)(1 << (bit & 0b111));
 	}
 
 	/// <summary>
 	/// Check if the collision between two subgroups is enabled
 	/// </summary>
-	public bool IsCollisionEnabled(uint32 inSubGroup1, uint32 inSubGroup2)
+	public bool IsCollisionEnabled(uint32 subGroup1, uint32 subGroup2)
 	{
 		// Test if the bit is set for this group pair
-		int bit = GetBit(inSubGroup1, inSubGroup2);
+		int bit = GetBit(subGroup1, subGroup2);
 		return (mTable[bit >> 3] & (1 << (bit & 0b111))) != 0;
 	}
 
 	/// <summary>
 	/// Checks if two CollisionGroups collide
 	/// </summary>
-	public override bool CanCollide(in CollisionGroup inGroup1, in CollisionGroup inGroup2)
+	public override bool CanCollide(in CollisionGroup group1, in CollisionGroup group2)
 	{
 		// If one of the groups is cInvalidGroup the objects will collide (note that the if following this if will ensure that group2 is not cInvalidGroup)
-		if (inGroup1.GetGroupID() == CollisionGroup.cInvalidGroup)
+		if (group1.GetGroupID() == CollisionGroup.cInvalidGroup)
 			return true;
 
 		// If the objects are in different groups, they collide
-		if (inGroup1.GetGroupID() != inGroup2.GetGroupID())
+		if (group1.GetGroupID() != group2.GetGroupID())
 			return true;
 
 		// If the collision filters do not match, but they're in the same group we ignore the collision
-		if (inGroup1.GetGroupFilter() != inGroup2.GetGroupFilter())
+		if (group1.GetGroupFilter() != group2.GetGroupFilter())
 			return false;
 
 		// If they are in the same sub group, they don't collide
-		if (inGroup1.GetSubGroupID() == inGroup2.GetSubGroupID())
+		if (group1.GetSubGroupID() == group2.GetSubGroupID())
 			return false;
 
 		// Check the bit table
-		return IsCollisionEnabled(inGroup1.GetSubGroupID(), inGroup2.GetSubGroupID());
+		return IsCollisionEnabled(group1.GetSubGroupID(), group2.GetSubGroupID());
 	}
 
 	// See: GroupFilter::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mNumSubGroups);
-		inStream.Write(mTable);
+		stream.Write(mNumSubGroups);
+		stream.Write(mTable);
 	}
 
 	// See: GroupFilter::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mNumSubGroups);
-		inStream.Read(ref mTable);
+		stream.Read(ref mNumSubGroups);
+		stream.Read(ref mTable);
 	}
 
 	/// <summary>

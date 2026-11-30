@@ -24,22 +24,22 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	}
 
 	// Implementing interface of BroadPhase (see BroadPhase for documentation)
-	public override void Init(BodyManager inBodyManager, BroadPhaseLayerInterface inLayerInterface)
+	public override void Init(BodyManager bodyManager, BroadPhaseLayerInterface layerInterface)
 	{
-		base.Init(inBodyManager, inLayerInterface);
+		base.Init(bodyManager, layerInterface);
 
 		// Store input parameters
-		mBroadPhaseLayerInterface = inLayerInterface;
-		mNumLayers = inLayerInterface.GetNumBroadPhaseLayers();
+		mBroadPhaseLayerInterface = layerInterface;
+		mNumLayers = layerInterface.GetNumBroadPhaseLayers();
 		JPH.Assert(mNumLayers < (uint8)cBroadPhaseLayerInvalid);
 
 #if JPH_ENABLE_ASSERTS
 		// Store lock context
-		mLockContext = inBodyManager;
+		mLockContext = bodyManager;
 #endif // JPH_ENABLE_ASSERTS
 
 		// Store max bodies
-		mMaxBodies = inBodyManager.GetMaxBodies();
+		mMaxBodies = bodyManager.GetMaxBodies();
 
 		// Initialize tracking data
 		mTracking.Resize((int)mMaxBodies, new QuadTree.Tracking());
@@ -144,13 +144,13 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		return update_state;
 	}
 
-	public override void UpdateFinalize(in UpdateState inUpdateState)
+	public override void UpdateFinalize(in UpdateState updateState)
 	{
 		// LockModifications should have been called
 		JPH.Assert(mUpdateMutex.IsWriteLockHeld);
 
 		// Test if a tree was updated
-		UpdateStateImpl update_state_impl = (UpdateStateImpl)inUpdateState.mData[0]!;
+		UpdateStateImpl update_state_impl = (UpdateStateImpl)updateState.mData[0]!;
 		if (update_state_impl.mTree == null)
 			return;
 
@@ -221,11 +221,11 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		return state;
 	}
 
-	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? inAddState)
+	public override void AddBodiesFinalize(Span<BodyID> ioBodies, object? addState)
 	{
 		if (ioBodies.Length <= 0)
 		{
-			JPH.Assert(inAddState == null);
+			JPH.Assert(addState == null);
 			return;
 		}
 
@@ -239,7 +239,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		BodyVector bodies = mBodyManager.GetBodies();
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
-		LayerState[] state = (LayerState[])inAddState;
+		LayerState[] state = (LayerState[])addState;
 
 		for (uint8 broadphase_layer = 0; broadphase_layer < mNumLayers; broadphase_layer++)
 		{
@@ -263,11 +263,11 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		}
 	}
 
-	public override void AddBodiesAbort(Span<BodyID> ioBodies, object? inAddState)
+	public override void AddBodiesAbort(Span<BodyID> ioBodies, object? addState)
 	{
 		if (ioBodies.Length <= 0)
 		{
-			JPH.Assert(inAddState == null);
+			JPH.Assert(addState == null);
 			return;
 		}
 
@@ -276,7 +276,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 #endif
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
-		LayerState[] state = (LayerState[])inAddState;
+		LayerState[] state = (LayerState[])addState;
 
 		for (uint8 broadphase_layer = 0; broadphase_layer < mNumLayers; broadphase_layer++)
 		{
@@ -355,13 +355,13 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		}
 	}
 
-	public override void NotifyBodiesAABBChanged(Span<BodyID> ioBodies, bool inTakeLock)
+	public override void NotifyBodiesAABBChanged(Span<BodyID> ioBodies, bool takeLock)
 	{
 		if (ioBodies.Length <= 0)
 			return;
 
 		// This cannot run concurrently with UpdatePrepare()/UpdateFinalize()
-		if (inTakeLock)
+		if (takeLock)
 #if JPH_ENABLE_ASSERTS
 			PhysicsLock.sLockShared(mUpdateMutex, mLockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
@@ -394,7 +394,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 			b_start = b_mid;
 		}
 
-		if (inTakeLock)
+		if (takeLock)
 #if JPH_ENABLE_ASSERTS
 			PhysicsLock.sUnlockShared(mUpdateMutex, mLockContext, EPhysicsLockTypes.BroadPhaseUpdate);
 #else
@@ -438,7 +438,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		}
 	}
 
-	public override void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CastRay(in RayCast ray, RayCastBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -449,16 +449,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CastRay(inRay, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CastRay(ray, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CollideAABox(in AABox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideAABox(in AABox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -469,16 +469,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CollideAABox(inBox, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CollideAABox(box, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -489,16 +489,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CollideSphere(inCenter, inRadius, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CollideSphere(center, radius, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -509,16 +509,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CollidePoint(inPoint, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CollidePoint(point, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CollideOrientedBox(in OrientedBox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CollideOrientedBox(in OrientedBox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -529,16 +529,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CollideOrientedBox(inBox, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CollideOrientedBox(box, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CastAABoxNoLock(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CastAABoxNoLock(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
 
@@ -546,24 +546,24 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		for (uint8 l = 0; l < mNumLayers; ++l)
 		{
 			QuadTree tree = mLayers[l];
-			if (tree.HasBodies() && inBroadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
+			if (tree.HasBodies() && broadPhaseLayerFilter.ShouldCollide(new BroadPhaseLayer(l)))
 			{
-				tree.CastAABox(inBox, ioCollector, inObjectLayerFilter, mTracking);
-				if (ioCollector.ShouldEarlyOut())
+				tree.CastAABox(box, collector, objectLayerFilter, mTracking);
+				if (collector.ShouldEarlyOut())
 					break;
 			}
 		}
 	}
 
-	public override void CastAABox(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter, ObjectLayerFilter inObjectLayerFilter)
+	public override void CastAABox(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter)
 	{
 		// Prevent this from running in parallel with node deletion in FrameSync(), see notes there
 		using var @lock = mQueryLocks[Volatile.Read(ref mQueryLockIdx)].ReadScope();
 
-		CastAABoxNoLock(inBox, ioCollector, inBroadPhaseLayerFilter, inObjectLayerFilter);
+		CastAABoxNoLock(box, collector, broadPhaseLayerFilter, objectLayerFilter);
 	}
 
-	public override void FindCollidingPairs(Span<BodyID> ioActiveBodies, float inSpeculativeContactDistance, ObjectVsBroadPhaseLayerFilter inObjectVsBroadPhaseLayerFilter, ObjectLayerPairFilter inObjectLayerPairFilter, ref BodyPairCollector ioPairCollector)
+	public override void FindCollidingPairs(Span<BodyID> activeBodies, float speculativeContactDistance, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter, ref BodyPairCollector pairCollector)
 	{
 		BodyVector bodies = mBodyManager.GetBodies();
 		JPH.Assert(mMaxBodies == mBodyManager.GetMaxBodies());
@@ -572,25 +572,25 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Sort bodies on layer
 		List<Tracking> tracking = mTracking; // C pointer or else sort is incredibly slow in debug mode
-		QuickSort(ioActiveBodies, 0, ioActiveBodies.Length, new TrackingObjectLayer_Less(tracking));
+		QuickSort(activeBodies, 0, activeBodies.Length, new TrackingObjectLayer_Less(tracking));
 
-		int b_start = 0, b_end = ioActiveBodies.Length;
+		int b_start = 0, b_end = activeBodies.Length;
 		while (b_start < b_end)
 		{
 			// Get broadphase layer
-			ObjectLayer object_layer = tracking[(int)ioActiveBodies[b_start].GetIndex()].mObjectLayer;
+			ObjectLayer object_layer = tracking[(int)activeBodies[b_start].GetIndex()].mObjectLayer;
 			JPH.Assert(object_layer != cObjectLayerInvalid);
 
 			// Find first body with different layer
-			int b_mid = b_start + PortAlgorithms.UpperBound(ioActiveBodies.Slice(b_start, b_end - b_start), object_layer, new TrackingObjectLayer_UpperLess(tracking));
+			int b_mid = b_start + PortAlgorithms.UpperBound(activeBodies.Slice(b_start, b_end - b_start), object_layer, new TrackingObjectLayer_UpperLess(tracking));
 
 			// Loop over all layers and test the ones that could hit
 			for (uint8 l = 0; l < mNumLayers; ++l)
 			{
 				QuadTree tree = mLayers[l];
-				if (tree.HasBodies() && inObjectVsBroadPhaseLayerFilter.ShouldCollide(object_layer, new BroadPhaseLayer(l)))
+				if (tree.HasBodies() && objectVsBroadPhaseLayerFilter.ShouldCollide(object_layer, new BroadPhaseLayer(l)))
 				{
-					tree.FindCollidingPairs(bodies, ioActiveBodies.Slice(b_start, (int)(b_mid - b_start)), inSpeculativeContactDistance, ioPairCollector, inObjectLayerPairFilter);
+					tree.FindCollidingPairs(bodies, activeBodies.Slice(b_start, (int)(b_mid - b_start)), speculativeContactDistance, pairCollector, objectLayerPairFilter);
 				}
 			}
 
@@ -700,54 +700,54 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	private readonly struct BodyBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
 	{
 		private readonly BodyVector mBodies;
-		public BodyBroadPhaseLayer_UpperLess(BodyVector inBodies) { mBodies = inBodies; }
+		public BodyBroadPhaseLayer_UpperLess(BodyVector bodies) { mBodies = bodies; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 inLayer, BodyID inBodyID) => inLayer < (uint8)mBodies[(int)inBodyID.GetIndex()].GetBroadPhaseLayer();
+		public bool Invoke(uint8 layer, BodyID bodyID) => layer < (uint8)mBodies[(int)bodyID.GetIndex()].GetBroadPhaseLayer();
 	}
 
 	private readonly struct TrackingBroadPhaseLayer_UpperLess : ILess<uint8, BodyID>
 	{
 		private readonly List<Tracking> mTracking;
-		public TrackingBroadPhaseLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
+		public TrackingBroadPhaseLayer_UpperLess(List<Tracking> tracking) { mTracking = tracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(uint8 inLayer, BodyID inBodyID) => inLayer < mTracking[(int)inBodyID.GetIndex()].mBroadPhaseLayer;
+		public bool Invoke(uint8 layer, BodyID bodyID) => layer < mTracking[(int)bodyID.GetIndex()].mBroadPhaseLayer;
 	}
 
 	private readonly struct TrackingObjectLayer_UpperLess : ILess<ObjectLayer, BodyID>
 	{
 		private readonly List<Tracking> mTracking;
-		public TrackingObjectLayer_UpperLess(List<Tracking> inTracking) { mTracking = inTracking; }
+		public TrackingObjectLayer_UpperLess(List<Tracking> tracking) { mTracking = tracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(ObjectLayer inLayer, BodyID inBodyID) => inLayer < mTracking[(int)inBodyID.GetIndex()].mObjectLayer;
+		public bool Invoke(ObjectLayer layer, BodyID bodyID) => layer < mTracking[(int)bodyID.GetIndex()].mObjectLayer;
 	}
 
 	private readonly struct BodyBroadPhaseLayer_Less : ILess<BodyID>
 	{
 		private readonly BodyVector mBodies;
-		public BodyBroadPhaseLayer_Less(BodyVector inBodies) { mBodies = inBodies; }
+		public BodyBroadPhaseLayer_Less(BodyVector bodies) { mBodies = bodies; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) => mBodies[(int)inLHS.GetIndex()].GetBroadPhaseLayer() < mBodies[(int)inRHS.GetIndex()].GetBroadPhaseLayer();
+		public bool Invoke(BodyID lhs, BodyID rhs) => mBodies[(int)lhs.GetIndex()].GetBroadPhaseLayer() < mBodies[(int)rhs.GetIndex()].GetBroadPhaseLayer();
 	}
 
 	private readonly struct TrackingBroadPhaseLayer_Less : ILess<BodyID>
 	{
 		private readonly List<Tracking> mTracking;
-		public TrackingBroadPhaseLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
+		public TrackingBroadPhaseLayer_Less(List<Tracking> tracking) { mTracking = tracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) => mTracking[(int)inLHS.GetIndex()].mBroadPhaseLayer < mTracking[(int)inRHS.GetIndex()].mBroadPhaseLayer;
+		public bool Invoke(BodyID lhs, BodyID rhs) => mTracking[(int)lhs.GetIndex()].mBroadPhaseLayer < mTracking[(int)rhs.GetIndex()].mBroadPhaseLayer;
 	}
 
 	private readonly struct TrackingObjectLayer_Less : ILess<BodyID>
 	{
 		private readonly List<Tracking> mTracking;
-		public TrackingObjectLayer_Less(List<Tracking> inTracking) { mTracking = inTracking; }
+		public TrackingObjectLayer_Less(List<Tracking> tracking) { mTracking = tracking; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public bool Invoke(BodyID inLHS, BodyID inRHS) => mTracking[(int)inLHS.GetIndex()].mObjectLayer < mTracking[(int)inRHS.GetIndex()].mObjectLayer;
+		public bool Invoke(BodyID lhs, BodyID rhs) => mTracking[(int)lhs.GetIndex()].mObjectLayer < mTracking[(int)rhs.GetIndex()].mObjectLayer;
 	}
 }

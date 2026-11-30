@@ -8,13 +8,13 @@ public class ShapeFilterTests
 {
 	private class TestSimShapeFilter_Filter : SimShapeFilter
 	{
-		public override bool ShouldCollide(Body inBody1, Shape inShape1, in SubShapeID inSubShapeIDOfShape1, Body inBody2, Shape inShape2, in SubShapeID inSubShapeIDOfShape2)
+		public override bool ShouldCollide(Body body1, Shape shape1, in SubShapeID subShapeIDOfShape1, Body body2, Shape shape2, in SubShapeID subShapeIDOfShape2)
 		{
 			// If the platform is colliding with the compound, filter out collisions where the shape has user data 1
-			if (inBody1.GetID() == mPlatformID && inBody2.GetID() == mCompoundID)
-				return inShape2.GetUserData() != 1;
-			else if (inBody1.GetID() == mCompoundID && inBody2.GetID() == mPlatformID)
-				return inShape1.GetUserData() != 1;
+			if (body1.GetID() == mPlatformID && body2.GetID() == mCompoundID)
+				return shape2.GetUserData() != 1;
+			else if (body1.GetID() == mCompoundID && body2.GetID() == mPlatformID)
+				return shape1.GetUserData() != 1;
 			return true;
 		}
 

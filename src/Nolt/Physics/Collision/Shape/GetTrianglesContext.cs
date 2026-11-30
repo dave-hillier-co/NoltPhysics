@@ -18,36 +18,36 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Constructor, to be called in GetTrianglesStart
 	/// </summary>
-	public GetTrianglesContextVertexList(Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale, Mat44Arg inLocalTransform, ReadOnlySpan<Vec3> inTriangleVertices, PhysicsMaterial inMaterial)
+	public GetTrianglesContextVertexList(Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale, Mat44Arg localTransform, ReadOnlySpan<Vec3> triangleVertices, PhysicsMaterial material)
 	{
-		mLocalToWorld = Mat44.sRotationTranslation(inRotation, inPositionCOM) * Mat44.sScale(inScale) * inLocalTransform;
-		mTriangleVertices = inTriangleVertices.ToArray();
-		mNumTriangleVertices = (size_t)inTriangleVertices.Length;
-		mMaterial = inMaterial;
-		mIsInsideOut = ScaleHelpers.IsInsideOut(inScale);
+		mLocalToWorld = Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale) * localTransform;
+		mTriangleVertices = triangleVertices.ToArray();
+		mNumTriangleVertices = (size_t)triangleVertices.Length;
+		mMaterial = material;
+		mIsInsideOut = ScaleHelpers.IsInsideOut(scale);
 		// static_assert(sizeof(GetTrianglesContextVertexList) <= sizeof(Shape::GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(this, alignof(GetTrianglesContextVertexList)));
-		JPH.Assert(inTriangleVertices.Length % 3 == 0);
+		JPH.Assert(triangleVertices.Length % 3 == 0);
 	}
 
 	/// <summary>
 	/// @see Shape::GetTrianglesNext
 	/// </summary>
-	public int GetTrianglesNext(int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials)
+	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{
-		JPH.Assert(inMaxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
 
 		int out_index = 0;
-		int total_num_vertices = ((int)(mNumTriangleVertices - mCurrentVertex) < inMaxTrianglesRequested * 3) ? (int)(mNumTriangleVertices - mCurrentVertex) : inMaxTrianglesRequested * 3;
+		int total_num_vertices = ((int)(mNumTriangleVertices - mCurrentVertex) < maxTrianglesRequested * 3) ? (int)(mNumTriangleVertices - mCurrentVertex) : maxTrianglesRequested * 3;
 
 		if (mIsInsideOut)
 		{
 			// Store triangles flipped
 			for (int v = (int)mCurrentVertex, v_end = v + total_num_vertices; v < v_end; v += 3)
 			{
-				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out outTriangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out outTriangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out outTriangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
 			}
 		}
 		else
@@ -55,9 +55,9 @@ public struct GetTrianglesContextVertexList
 			// Store triangles
 			for (int v = (int)mCurrentVertex, v_end = v + total_num_vertices; v < v_end; v += 3)
 			{
-				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out outTriangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out outTriangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out outTriangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
 			}
 		}
 
@@ -66,9 +66,9 @@ public struct GetTrianglesContextVertexList
 		int total_num_triangles = total_num_vertices / 3;
 
 		// Store materials
-		if (!outMaterials.IsEmpty)
+		if (!materials.IsEmpty)
 			for (int m = 0, m_end = total_num_triangles; m < m_end; ++m)
-				outMaterials[m] = mMaterial;
+				materials[m] = mMaterial;
 
 		return total_num_triangles;
 	}
@@ -76,35 +76,35 @@ public struct GetTrianglesContextVertexList
 	/// <summary>
 	/// Helper function that creates a vertex list of a half unit sphere (top part)
 	/// </summary>
-	public static void sCreateHalfUnitSphereTop<A>(ref A ioVertices, int inDetailLevel)
+	public static void sCreateHalfUnitSphereTop<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		sCreateUnitSphereHelper(ref ioVertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), inDetailLevel);
+		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), detailLevel);
 	}
 
 	/// <summary>
 	/// Helper function that creates a vertex list of a half unit sphere (bottom part)
 	/// </summary>
-	public static void sCreateHalfUnitSphereBottom<A>(ref A ioVertices, int inDetailLevel)
+	public static void sCreateHalfUnitSphereBottom<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		sCreateUnitSphereHelper(ref ioVertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), inDetailLevel);
-		sCreateUnitSphereHelper(ref ioVertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), inDetailLevel);
+		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), detailLevel);
+		sCreateUnitSphereHelper(ref vertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), detailLevel);
 	}
 
 	/// <summary>
 	/// Helper function that creates an open cylinder of half height 1 and radius 1
 	/// </summary>
-	public static void sCreateUnitOpenCylinder<A>(ref A ioVertices, int inDetailLevel)
+	public static void sCreateUnitOpenCylinder<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
 		Vec3 bottom_offset = new(0.0f, -2.0f, 0.0f);
-		int num_verts = 4 * (1 << inDetailLevel);
+		int num_verts = 4 * (1 << detailLevel);
 		for (int i = 0; i < num_verts; ++i)
 		{
 			float angle1 = 2.0f * JPH_PI * ((float)i / num_verts);
@@ -115,39 +115,39 @@ public struct GetTrianglesContextVertexList
 			Vec3 b1 = t1 + bottom_offset;
 			Vec3 b2 = t2 + bottom_offset;
 
-			ioVertices.Add(t1);
-			ioVertices.Add(b1);
-			ioVertices.Add(t2);
+			vertices.Add(t1);
+			vertices.Add(b1);
+			vertices.Add(t2);
 
-			ioVertices.Add(t2);
-			ioVertices.Add(b1);
-			ioVertices.Add(b2);
+			vertices.Add(t2);
+			vertices.Add(b1);
+			vertices.Add(b2);
 		}
 	}
 
 	/// <summary>
 	/// Recursive helper function for creating a sphere
 	/// </summary>
-	private static void sCreateUnitSphereHelper<A>(ref A ioVertices, Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3, int inLevel)
+	private static void sCreateUnitSphereHelper<A>(ref A vertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, int level)
 		where A : IList<Vec3>, allows ref struct
 	{
-		Vec3 center1 = (inV1 + inV2).Normalized();
-		Vec3 center2 = (inV2 + inV3).Normalized();
-		Vec3 center3 = (inV3 + inV1).Normalized();
+		Vec3 center1 = (v1 + v2).Normalized();
+		Vec3 center2 = (v2 + v3).Normalized();
+		Vec3 center3 = (v3 + v1).Normalized();
 
-		if (inLevel > 0)
+		if (level > 0)
 		{
-			int new_level = inLevel - 1;
-			sCreateUnitSphereHelper(ref ioVertices, inV1, center1, center3, new_level);
-			sCreateUnitSphereHelper(ref ioVertices, center1, center2, center3, new_level);
-			sCreateUnitSphereHelper(ref ioVertices, center1, inV2, center2, new_level);
-			sCreateUnitSphereHelper(ref ioVertices, center3, center2, inV3, new_level);
+			int new_level = level - 1;
+			sCreateUnitSphereHelper(ref vertices, v1, center1, center3, new_level);
+			sCreateUnitSphereHelper(ref vertices, center1, center2, center3, new_level);
+			sCreateUnitSphereHelper(ref vertices, center1, v2, center2, new_level);
+			sCreateUnitSphereHelper(ref vertices, center3, center2, v3, new_level);
 		}
 		else
 		{
-			ioVertices.Add(inV1);
-			ioVertices.Add(inV2);
-			ioVertices.Add(inV3);
+			vertices.Add(v1);
+			vertices.Add(v2);
+			vertices.Add(v3);
 		}
 	}
 
@@ -171,10 +171,10 @@ public struct GetTrianglesContextMultiVertexList
 	/// <summary>
 	/// Constructor, to be called in GetTrianglesStart
 	/// </summary>
-	public GetTrianglesContextMultiVertexList(bool inIsInsideOut, PhysicsMaterial inMaterial)
+	public GetTrianglesContextMultiVertexList(bool isInsideOut, PhysicsMaterial material)
 	{
-		mMaterial = inMaterial;
-		mIsInsideOut = inIsInsideOut;
+		mMaterial = material;
+		mIsInsideOut = isInsideOut;
 		// static_assert(sizeof(GetTrianglesContextMultiVertexList) <= sizeof(Shape::GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(this, alignof(GetTrianglesContextMultiVertexList)));
 	}
@@ -182,23 +182,23 @@ public struct GetTrianglesContextMultiVertexList
 	/// <summary>
 	/// Add a mesh part and its transform
 	/// </summary>
-	public void AddPart(Mat44Arg inLocalToWorld, ReadOnlySpan<Vec3> inTriangleVertices)
+	public void AddPart(Mat44Arg localToWorld, ReadOnlySpan<Vec3> triangleVertices)
 	{
-		JPH.Assert(inTriangleVertices.Length % 3 == 0);
+		JPH.Assert(triangleVertices.Length % 3 == 0);
 
-		mParts.push_back(new Part { mLocalToWorld = inLocalToWorld, mTriangleVertices = inTriangleVertices.ToArray(), mNumTriangleVertices = (size_t)inTriangleVertices.Length });
+		mParts.push_back(new Part { mLocalToWorld = localToWorld, mTriangleVertices = triangleVertices.ToArray(), mNumTriangleVertices = (size_t)triangleVertices.Length });
 	}
 
 	/// <summary>
 	/// @see Shape::GetTrianglesNext
 	/// </summary>
-	public int GetTrianglesNext(int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials)
+	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{
-		JPH.Assert(inMaxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
 
 		int out_index = 0;
 		int total_num_vertices = 0;
-		int max_vertices_requested = inMaxTrianglesRequested * 3;
+		int max_vertices_requested = maxTrianglesRequested * 3;
 
 		// Loop over parts
 		for (; mCurrentPart < mParts.size(); ++mCurrentPart)
@@ -218,9 +218,9 @@ public struct GetTrianglesContextMultiVertexList
 				// Store triangles flipped
 				for (int v = (int)mCurrentVertex, v_end = v + part_num_vertices; v < v_end; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out outTriangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out outTriangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out outTriangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
 				}
 			}
 			else
@@ -228,9 +228,9 @@ public struct GetTrianglesContextMultiVertexList
 				// Store triangles
 				for (int v = (int)mCurrentVertex, v_end = v + part_num_vertices; v < v_end; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out outTriangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out outTriangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out outTriangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
 				}
 			}
 
@@ -248,9 +248,9 @@ public struct GetTrianglesContextMultiVertexList
 		int total_num_triangles = total_num_vertices / 3;
 
 		// Store materials
-		if (!outMaterials.IsEmpty)
+		if (!materials.IsEmpty)
 			for (int m = 0, m_end = total_num_triangles; m < m_end; ++m)
-				outMaterials[m] = mMaterial;
+				materials[m] = mMaterial;
 
 		return total_num_triangles;
 	}

@@ -135,9 +135,9 @@ public class LocalListTests
 		}
 	}
 
-	private static void AddMany(ref LocalList<int> ioList, int inCount)
+	private static void AddMany(ref LocalList<int> list, int count)
 	{
-		for (int i = 0; i < inCount; ++i)
-			ioList.Add(i);
+		for (int i = 0; i < count; ++i)
+			list.Add(i);
 	}
 }

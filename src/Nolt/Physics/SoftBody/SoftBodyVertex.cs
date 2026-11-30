@@ -25,10 +25,10 @@ public struct SoftBodyVertex
 	/// <summary>
 	/// Mark this vertex as being in contact with inBodyID
 	/// </summary>
-	public void MarkCCDContact(in BodyID inBodyID, in Plane inContactPlane)
+	public void MarkCCDContact(in BodyID bodyID, in Plane contactPlane)
 	{
-		mCollisionPlane = inContactPlane;
-		mCollidingShapeIndex = (int)(inBodyID.GetIndexAndSequenceNumber() | BodyID.cBroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
+		mCollisionPlane = contactPlane;
+		mCollidingShapeIndex = (int)(bodyID.GetIndexAndSequenceNumber() | BodyID.cBroadPhaseBit); // We reuse the broad phase bit to indicate this is a CCD contact
 		mHasContact = true;
 	}
 

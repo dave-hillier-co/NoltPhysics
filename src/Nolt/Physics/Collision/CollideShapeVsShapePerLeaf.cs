@@ -18,13 +18,13 @@ public static partial class JPH
 		public Shape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
 
-		public CollideShapeVsShapePerLeaf_LeafShape(in AABox inBounds, Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, Shape inShape, in SubShapeIDCreator inSubShapeIDCreator)
+		public CollideShapeVsShapePerLeaf_LeafShape(in AABox bounds, Mat44Arg centerOfMassTransform, Vec3Arg scale, Shape shape, in SubShapeIDCreator subShapeIDCreator)
 		{
-			mBounds = inBounds;
-			mCenterOfMassTransform = inCenterOfMassTransform;
-			mScale = inScale;
-			mShape = inShape;
-			mSubShapeIDCreator = inSubShapeIDCreator;
+			mBounds = bounds;
+			mCenterOfMassTransform = centerOfMassTransform;
+			mScale = scale;
+			mShape = shape;
+			mSubShapeIDCreator = subShapeIDCreator;
 		}
 	}
 
@@ -36,7 +36,7 @@ public static partial class JPH
 			mHits.EnsureCapacity((int)cMaxLocalLeafShapes);
 		}
 
-		public override void AddHit(in TransformedShape inShape) => mHits.Add(new CollideShapeVsShapePerLeaf_LeafShape(inShape.GetWorldSpaceBounds(), inShape.GetCenterOfMassTransform().ToMat44(), inShape.GetShapeScale(), inShape.mShape, inShape.mSubShapeIDCreator));
+		public override void AddHit(in TransformedShape shape) => mHits.Add(new CollideShapeVsShapePerLeaf_LeafShape(shape.GetWorldSpaceBounds(), shape.GetCenterOfMassTransform().ToMat44(), shape.GetShapeScale(), shape.mShape, shape.mSubShapeIDCreator));
 
 		public List<CollideShapeVsShapePerLeaf_LeafShape> mHits = new();
 	}
@@ -58,19 +58,19 @@ public static partial class JPH
 	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
 	/// @tparam LeafCollector The type of the collector that will be used to collect hits between leaf pairs. Must be either AnyHitCollisionCollector&lt;CollideShapeCollector&gt; to get any hit (cheapest) or ClosestHitCollisionCollector&lt;CollideShapeCollector&gt; to get the deepest hit (more expensive).
 	/// </summary>
-	public static void CollideShapeVsShapePerLeaf<LeafCollector>(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null) where LeafCollector : CollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>, new()
+	public static void CollideShapeVsShapePerLeaf<LeafCollector>(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter = null) where LeafCollector : CollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>, new()
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Get bounds of both shapes
-		AABox bounds1 = inShape1.GetWorldSpaceBounds(inCenterOfMassTransform1, inScale1);
-		AABox bounds2 = inShape2.GetWorldSpaceBounds(inCenterOfMassTransform2, inScale2);
+		AABox bounds1 = shape1.GetWorldSpaceBounds(centerOfMassTransform1, scale1);
+		AABox bounds2 = shape2.GetWorldSpaceBounds(centerOfMassTransform2, scale2);
 
 		// Get leaf shapes that overlap with the bounds of the other shape
 		CollideShapeVsShapePerLeaf_MyCollector leaf_shapes1 = new();
 		CollideShapeVsShapePerLeaf_MyCollector leaf_shapes2 = new();
-		inShape1.CollectTransformedShapes(bounds2, inCenterOfMassTransform1.GetTranslation(), inCenterOfMassTransform1.GetQuaternion(), inScale1, inSubShapeIDCreator1, leaf_shapes1, inShapeFilter);
-		inShape2.CollectTransformedShapes(bounds1, inCenterOfMassTransform2.GetTranslation(), inCenterOfMassTransform2.GetQuaternion(), inScale2, inSubShapeIDCreator2, leaf_shapes2, inShapeFilter);
+		shape1.CollectTransformedShapes(bounds2, centerOfMassTransform1.GetTranslation(), centerOfMassTransform1.GetQuaternion(), scale1, subShapeIDCreator1, leaf_shapes1, shapeFilter);
+		shape2.CollectTransformedShapes(bounds1, centerOfMassTransform2.GetTranslation(), centerOfMassTransform2.GetQuaternion(), scale2, subShapeIDCreator2, leaf_shapes2, shapeFilter);
 
 		// Now test each leaf shape against each other leaf
 		foreach (CollideShapeVsShapePerLeaf_LeafShape leaf1 in leaf_shapes1.mHits)
@@ -79,7 +79,7 @@ public static partial class JPH
 				{
 					// Use the leaf collector to collect max 1 hit for this pair and pass it on to ioCollector
 					LeafCollector collector = new();
-					CollisionDispatch.sCollideShapeVsShape(leaf1.mShape, leaf2.mShape, leaf1.mScale, leaf2.mScale, leaf1.mCenterOfMassTransform, leaf2.mCenterOfMassTransform, leaf1.mSubShapeIDCreator, leaf2.mSubShapeIDCreator, inCollideShapeSettings, collector, inShapeFilter);
+					CollisionDispatch.sCollideShapeVsShape(leaf1.mShape, leaf2.mShape, leaf1.mScale, leaf2.mScale, leaf1.mCenterOfMassTransform, leaf2.mCenterOfMassTransform, leaf1.mSubShapeIDCreator, leaf2.mSubShapeIDCreator, collideShapeSettings, collector, shapeFilter);
 					// HadHit and mHit are declared separately on AnyHitCollisionCollector and ClosestHitCollisionCollector, which share no base declaring them
 					if (collector is AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> any_hit)
 					{

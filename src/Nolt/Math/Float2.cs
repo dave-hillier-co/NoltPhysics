@@ -23,9 +23,9 @@ public struct Float2
 		y = inY;
 	}
 
-	public static bool operator ==(in Float2 inLHS, in Float2 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y;
+	public static bool operator ==(in Float2 lhs, in Float2 rhs) => lhs.x == rhs.x && lhs.y == rhs.y;
 
-	public static bool operator !=(in Float2 inLHS, in Float2 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y;
+	public static bool operator !=(in Float2 lhs, in Float2 rhs) => lhs.x != rhs.x || lhs.y != rhs.y;
 
 	public readonly override bool Equals(object obj) => obj is Float2 other && this == other;
 
@@ -34,12 +34,12 @@ public struct Float2
 	/// <summary>
 	/// To String
 	/// </summary>
-	public static TextWriter WriteToStream(TextWriter inStream, in Float2 inV)
+	public static TextWriter WriteToStream(TextWriter stream, in Float2 v)
 	{
-		inStream.Write(inV.x.ToString("R", CultureInfo.InvariantCulture));
-		inStream.Write(", ");
-		inStream.Write(inV.y.ToString("R", CultureInfo.InvariantCulture));
-		return inStream;
+		stream.Write(v.x.ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(", ");
+		stream.Write(v.y.ToString("R", CultureInfo.InvariantCulture));
+		return stream;
 	}
 
 	public float x;

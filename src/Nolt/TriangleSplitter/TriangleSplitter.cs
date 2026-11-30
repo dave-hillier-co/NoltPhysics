@@ -12,21 +12,21 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TriangleSplitter(VertexList inVertices, IndexedTriangleList inTriangles)
+	public TriangleSplitter(VertexList vertices, IndexedTriangleList triangles)
 	{
-		mVertices = inVertices;
-		mTriangles = inTriangles;
-		mSortedTriangleIdx.Resize(inTriangles.Count);
-		mCentroids.Resize(inTriangles.Count + 1); // Add 1 so we can load with Vec3::sLoadFloat3Unsafe
+		mVertices = vertices;
+		mTriangles = triangles;
+		mSortedTriangleIdx.Resize(triangles.Count);
+		mCentroids.Resize(triangles.Count + 1); // Add 1 so we can load with Vec3::sLoadFloat3Unsafe
 
-		for (uint t = 0; t < (uint)inTriangles.Count; ++t)
+		for (uint t = 0; t < (uint)triangles.Count; ++t)
 		{
 			// Initially triangles start unsorted
 			mSortedTriangleIdx[(int)t] = t;
 
 			// Calculate centroid
 			ref Float3 centroid = ref CollectionsMarshal.AsSpan(mCentroids)[(int)t];
-			inTriangles[(int)t].GetCentroid(inVertices).StoreFloat3(out centroid);
+			triangles[(int)t].GetCentroid(vertices).StoreFloat3(out centroid);
 		}
 
 		// Make sure Vec3::sLoatFloat3Unsafe doesn't read uninitialized data
@@ -46,7 +46,7 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Get stats of splitter
 	/// </summary>
-	public abstract void GetStats(ref Stats outStats);
+	public abstract void GetStats(ref Stats stats);
 
 	/// <summary>
 	/// Helper struct to indicate triangle range before and after the split
@@ -56,10 +56,10 @@ public abstract class TriangleSplitter
 		/// <summary>
 		/// Constructor
 		/// </summary>
-		public Range(uint inBegin, uint inEnd)
+		public Range(uint begin, uint end)
 		{
-			mBegin = inBegin;
-			mEnd = inEnd;
+			mBegin = begin;
+			mEnd = end;
 		}
 
 		/// <summary>
@@ -86,7 +86,7 @@ public abstract class TriangleSplitter
 	/// @param outRight On return this will contain the ranges for the right subpart. mSortedTriangleIdx may have been shuffled.
 	/// @return Returns true when a split was found
 	/// </summary>
-	public abstract bool Split(in Range inTriangles, out Range outLeft, out Range outRight);
+	public abstract bool Split(in Range triangles, out Range left, out Range right);
 
 	/// <summary>
 	/// Get the list of vertices
@@ -96,24 +96,24 @@ public abstract class TriangleSplitter
 	/// <summary>
 	/// Get triangle by index
 	/// </summary>
-	public ref readonly IndexedTriangle GetTriangle(uint inIdx) => ref CollectionsMarshal.AsSpan(mTriangles)[(int)mSortedTriangleIdx[(int)inIdx]];
+	public ref readonly IndexedTriangle GetTriangle(uint idx) => ref CollectionsMarshal.AsSpan(mTriangles)[(int)mSortedTriangleIdx[(int)idx]];
 
 	/// <summary>
 	/// Helper function to split triangles based on dimension and split value
 	/// </summary>
-	protected bool SplitInternal(in Range inTriangles, uint inDimension, float inSplit, out Range outLeft, out Range outRight)
+	protected bool SplitInternal(in Range triangles, uint dimension, float split, out Range left, out Range right)
 	{
 		// Divide triangles
-		int start = (int)inTriangles.mBegin;
-		int end = (int)inTriangles.mEnd;
+		int start = (int)triangles.mBegin;
+		int end = (int)triangles.mEnd;
 		while (start < end)
 		{
 			// Search for first element that is on the right hand side of the split plane
-			while (start < end && mCentroids[(int)mSortedTriangleIdx[start]][(int)inDimension] < inSplit)
+			while (start < end && mCentroids[(int)mSortedTriangleIdx[start]][(int)dimension] < split)
 				++start;
 
 			// Search for the first element that is on the left hand side of the split plane
-			while (start < end && mCentroids[(int)mSortedTriangleIdx[end - 1]][(int)inDimension] >= inSplit)
+			while (start < end && mCentroids[(int)mSortedTriangleIdx[end - 1]][(int)dimension] >= split)
 				--end;
 
 			if (start < end)
@@ -130,17 +130,17 @@ public abstract class TriangleSplitter
 
 #if JPH_ENABLE_ASSERTS
 		// Validate division algorithm
-		JPH.Assert(inTriangles.mBegin <= start_idx);
-		JPH.Assert(start_idx <= inTriangles.mEnd);
-		for (uint i = inTriangles.mBegin; i < start_idx; ++i)
-			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)inDimension] < inSplit);
-		for (uint i = start_idx; i < inTriangles.mEnd; ++i)
-			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)inDimension] >= inSplit);
+		JPH.Assert(triangles.mBegin <= start_idx);
+		JPH.Assert(start_idx <= triangles.mEnd);
+		for (uint i = triangles.mBegin; i < start_idx; ++i)
+			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] < split);
+		for (uint i = start_idx; i < triangles.mEnd; ++i)
+			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] >= split);
 #endif
 
-		outLeft = new Range(inTriangles.mBegin, start_idx);
-		outRight = new Range(start_idx, inTriangles.mEnd);
-		return outLeft.Count() > 0 && outRight.Count() > 0;
+		left = new Range(triangles.mBegin, start_idx);
+		right = new Range(start_idx, triangles.mEnd);
+		return left.Count() > 0 && right.Count() > 0;
 	}
 
 	/// <summary>

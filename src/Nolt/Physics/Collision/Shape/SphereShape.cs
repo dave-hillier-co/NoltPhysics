@@ -19,9 +19,9 @@ public sealed class SphereShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Create a sphere with radius inRadius
 	/// </summary>
-	public SphereShapeSettings(float inRadius, PhysicsMaterial? inMaterial = null) : base(inMaterial)
+	public SphereShapeSettings(float radius, PhysicsMaterial? material = null) : base(material)
 	{
-		mRadius = inRadius;
+		mRadius = radius;
 	}
 
 	// See: ShapeSettings
@@ -49,26 +49,26 @@ public sealed class SphereShape : ConvexShape
 	/// </summary>
 	public SphereShape() : base(EShapeSubType.Sphere) { }
 
-	public SphereShape(SphereShapeSettings inSettings, ref Result<Shape> outResult) : base(EShapeSubType.Sphere, inSettings, out outResult)
+	public SphereShape(SphereShapeSettings settings, ref Result<Shape> result) : base(EShapeSubType.Sphere, settings, out result)
 	{
-		mRadius = inSettings.mRadius;
+		mRadius = settings.mRadius;
 
-		if (inSettings.mRadius <= 0.0f)
+		if (settings.mRadius <= 0.0f)
 		{
-			outResult.SetError("Invalid radius");
+			result.SetError("Invalid radius");
 			return;
 		}
 
-		outResult.Set(this);
+		result.Set(this);
 	}
 
 	/// <summary>
 	/// Create a sphere with radius inRadius
 	/// </summary>
-	public SphereShape(float inRadius, PhysicsMaterial? inMaterial = null) : base(EShapeSubType.Sphere, inMaterial)
+	public SphereShape(float radius, PhysicsMaterial? material = null) : base(EShapeSubType.Sphere, material)
 	{
-		mRadius = inRadius;
-		JPH.Assert(inRadius > 0.0f);
+		mRadius = radius;
+		JPH.Assert(radius > 0.0f);
 	}
 
 	/// <summary>
@@ -84,12 +84,12 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See Shape::GetWorldSpaceBounds
-	public override AABox GetWorldSpaceBounds(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
+	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(inScale);
+		float scaled_radius = GetScaledRadius(scale);
 		Vec3 half_extent = Vec3.sReplicate(scaled_radius);
 		AABox bounds = new(-half_extent, half_extent);
-		bounds.Translate(inCenterOfMassTransform.GetTranslation());
+		bounds.Translate(centerOfMassTransform.GetTranslation());
 		return bounds;
 	}
 	// using Shape::GetWorldSpaceBounds;
@@ -114,33 +114,33 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See Shape::GetSurfaceNormal
-	public override Vec3 GetSurfaceNormal(in SubShapeID inSubShapeID, Vec3Arg inLocalSurfacePosition)
+	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3Arg localSurfacePosition)
 	{
-		JPH.Assert(inSubShapeID.IsEmpty(), "Invalid subshape ID");
+		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		float len = inLocalSurfacePosition.Length();
-		return len != 0.0f ? inLocalSurfacePosition / len : Vec3.sAxisY();
+		float len = localSurfacePosition.Length();
+		return len != 0.0f ? localSurfacePosition / len : Vec3.sAxisY();
 	}
 
 	// See Shape::GetSupportingFace
-	public override void GetSupportingFace(in SubShapeID inSubShapeID, Vec3Arg inDirection, Vec3Arg inScale, Mat44Arg inCenterOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
+	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3Arg direction, Vec3Arg scale, Mat44Arg centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		/* Hit is always a single point, no point in returning anything */
 	}
 
 	// See ConvexShape::GetSupportFunction
-	public override Support GetSupportFunction(ESupportMode inMode, ref SupportBuffer inBuffer, Vec3Arg inScale)
+	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(inScale);
+		float scaled_radius = GetScaledRadius(scale);
 
-		switch (inMode)
+		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			return inBuffer.Construct<SphereWithConvex>().Init(scaled_radius);
+			return buffer.Construct<SphereWithConvex>().Init(scaled_radius);
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return inBuffer.Construct<SphereNoConvex>().Init(scaled_radius);
+			return buffer.Construct<SphereNoConvex>().Init(scaled_radius);
 		}
 
 		JPH.Assert(false);
@@ -148,27 +148,27 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See Shape::GetSubmergedVolume
-	public override void GetSubmergedVolume(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in Plane inSurface, out float outTotalVolume, out float outSubmergedVolume, out Vec3 outCenterOfBuoyancy
+	public override void GetSubmergedVolume(Mat44Arg centerOfMassTransform, Vec3Arg scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
-		, RVec3Arg inBaseOffset
+		, RVec3Arg baseOffset
 #endif
 	)
 	{
-		float scaled_radius = GetScaledRadius(inScale);
-		outTotalVolume = (4.0f / 3.0f * JPH_PI) * Cubed(scaled_radius);
+		float scaled_radius = GetScaledRadius(scale);
+		totalVolume = (4.0f / 3.0f * JPH_PI) * Cubed(scaled_radius);
 
-		float distance_to_surface = inSurface.SignedDistance(inCenterOfMassTransform.GetTranslation());
+		float distance_to_surface = surface.SignedDistance(centerOfMassTransform.GetTranslation());
 		if (distance_to_surface >= scaled_radius)
 		{
 			// Above surface
-			outSubmergedVolume = 0.0f;
-			outCenterOfBuoyancy = Vec3.sZero();
+			submergedVolume = 0.0f;
+			centerOfBuoyancy = Vec3.sZero();
 		}
 		else if (distance_to_surface <= -scaled_radius)
 		{
 			// Under surface
-			outSubmergedVolume = outTotalVolume;
-			outCenterOfBuoyancy = inCenterOfMassTransform.GetTranslation();
+			submergedVolume = totalVolume;
+			centerOfBuoyancy = centerOfMassTransform.GetTranslation();
 		}
 		else
 		{
@@ -176,19 +176,19 @@ public sealed class SphereShape : ConvexShape
 
 			// Calculate submerged volume, see: https://en.wikipedia.org/wiki/Spherical_cap
 			float h = scaled_radius - distance_to_surface;
-			outSubmergedVolume = (JPH_PI / 3.0f) * Square(h) * (3.0f * scaled_radius - h);
+			submergedVolume = (JPH_PI / 3.0f) * Square(h) * (3.0f * scaled_radius - h);
 
 			// Calculate center of buoyancy, see: http://mathworld.wolfram.com/SphericalCap.html (eq 10)
 			float z = (3.0f / 4.0f) * Square(2.0f * scaled_radius - h) / (3.0f * scaled_radius - h);
-			outCenterOfBuoyancy = inCenterOfMassTransform.GetTranslation() - z * inSurface.GetNormal(); // Negative normal since we want the portion under the water
+			centerOfBuoyancy = centerOfMassTransform.GetTranslation() - z * surface.GetNormal(); // Negative normal since we want the portion under the water
 
 #if JPH_DEBUG_RENDERER
 			// Draw intersection between sphere and water plane
 			if (sDrawSubmergedVolumes)
 			{
-				Vec3 circle_center = inCenterOfMassTransform.GetTranslation() - distance_to_surface * inSurface.GetNormal();
+				Vec3 circle_center = centerOfMassTransform.GetTranslation() - distance_to_surface * surface.GetNormal();
 				float circle_radius = Sqrt(Square(scaled_radius) - Square(distance_to_surface));
-				DebugRenderer.sInstance.DrawPie(inBaseOffset + circle_center, circle_radius, inSurface.GetNormal(), inSurface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.sGreen, DebugRenderer.ECastShadow.Off);
+				DebugRenderer.sInstance.DrawPie(baseOffset + circle_center, circle_radius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.sGreen, DebugRenderer.ECastShadow.Off);
 			}
 #endif // JPH_DEBUG_RENDERER
 		}
@@ -196,89 +196,89 @@ public sealed class SphereShape : ConvexShape
 #if JPH_DEBUG_RENDERER
 		// Draw center of buoyancy
 		if (sDrawSubmergedVolumes)
-			DebugRenderer.sInstance.DrawWireSphere(inBaseOffset + outCenterOfBuoyancy, 0.05f, Color.sRed, 1);
+			DebugRenderer.sInstance.DrawWireSphere(baseOffset + centerOfBuoyancy, 0.05f, Color.sRed, 1);
 #endif // JPH_DEBUG_RENDERER
 	}
 
 #if JPH_DEBUG_RENDERER
 	// See Shape::Draw
-	public override void Draw(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, Vec3Arg inScale, ColorArg inColor, bool inUseMaterialColors, bool inDrawWireframe)
+	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode draw_mode = inDrawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		inRenderer.DrawUnitSphere(inCenterOfMassTransform * Mat44.sScale(mRadius * inScale.Abs().GetX()), inUseMaterialColors ? GetMaterial().GetDebugColor() : inColor, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(mRadius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	// See Shape::CastRay
-	public override bool CastRay(in RayCast inRay, in SubShapeIDCreator inSubShapeIDCreator, ref RayCastResult ioHit)
+	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		float fraction = RaySphere(inRay.mOrigin, inRay.mDirection, Vec3.sZero(), mRadius);
-		if (fraction < ioHit.mFraction)
+		float fraction = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius);
+		if (fraction < hit.mFraction)
 		{
-			ioHit.mFraction = fraction;
-			ioHit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+			hit.mFraction = fraction;
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
 		return false;
 	}
 
-	public override void CastRay(in RayCast inRay, in RayCastSettings inRayCastSettings, in SubShapeIDCreator inSubShapeIDCreator, CastRayCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
 		float min_fraction, max_fraction;
-		int num_results = RaySphere(inRay.mOrigin, inRay.mDirection, Vec3.sZero(), mRadius, out min_fraction, out max_fraction);
+		int num_results = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius, out min_fraction, out max_fraction);
 		if (num_results > 0 // Ray should intersect
 			&& max_fraction >= 0.0f // End of ray should be inside sphere
-			&& min_fraction < ioCollector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
+			&& min_fraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
-			hit.mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext());
-			hit.mSubShapeID2 = inSubShapeIDCreator.GetID();
+			hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
-			if (inRayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
+			if (rayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
 			{
 				hit.mFraction = (0.0f < min_fraction ? min_fraction : 0.0f);
-				ioCollector.AddHit(hit);
+				collector.AddHit(hit);
 			}
 
 			// Check back side hit
-			if (inRayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
+			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
 				&& num_results > 1 // Ray should have 2 intersections
-				&& max_fraction < ioCollector.GetEarlyOutFraction()) // End of ray should be before early out fraction
+				&& max_fraction < collector.GetEarlyOutFraction()) // End of ray should be before early out fraction
 			{
 				hit.mFraction = max_fraction;
-				ioCollector.AddHit(hit);
+				collector.AddHit(hit);
 			}
 		}
 	}
 
 	// See: Shape::CollidePoint
-	public override void CollidePoint(Vec3Arg inPoint, in SubShapeIDCreator inSubShapeIDCreator, CollidePointCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public override void CollidePoint(Vec3Arg point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
-		inShapeFilter ??= new ShapeFilter();
+		shapeFilter ??= new ShapeFilter();
 
 		// Test shape filter
-		if (!inShapeFilter.ShouldCollide(this, inSubShapeIDCreator.GetID()))
+		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		if (inPoint.LengthSq() <= Square(mRadius))
-			ioCollector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(ioCollector.GetContext()), mSubShapeID2 = inSubShapeIDCreator.GetID() });
+		if (point.LengthSq() <= Square(mRadius))
+			collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 	}
 
 	// See: Shape::CollideSoftBodyVertices
-	public override void CollideSoftBodyVertices(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale, in CollideSoftBodyVertexIterator inVertices, uint inNumVertices, int inCollidingShapeIndex)
+	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
-		Vec3 center = inCenterOfMassTransform.GetTranslation();
-		float radius = GetScaledRadius(inScale);
+		Vec3 center = centerOfMassTransform.GetTranslation();
+		float radius = GetScaledRadius(scale);
 
-		for (CollideSoftBodyVertexIterator v = inVertices, sbv_end = inVertices + (int)inNumVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				// Calculate penetration
@@ -292,27 +292,27 @@ public sealed class SphereShape : ConvexShape
 					Vec3 point = center + radius * normal;
 
 					// Store collision
-					v.SetCollision(Plane.sFromPointAndNormal(point, normal), inCollidingShapeIndex);
+					v.SetCollision(Plane.sFromPointAndNormal(point, normal), collidingShapeIndex);
 				}
 			}
 	}
 
 	// See Shape::GetTrianglesStart
-	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox inBox, Vec3Arg inPositionCOM, QuatArg inRotation, Vec3Arg inScale)
+	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(inScale);
-		ioContext.mData = new GetTrianglesContextVertexList(inPositionCOM, inRotation, Vec3.sOne(), Mat44.sScale(scaled_radius), sUnitSphereTriangles.AsSpan(), GetMaterial());
+		float scaled_radius = GetScaledRadius(scale);
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaled_radius), sUnitSphereTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
-	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int inMaxTrianglesRequested, Span<Float3> outTriangleVertices, Span<PhysicsMaterial> outMaterials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(ioContext.mData).GetTrianglesNext(inMaxTrianglesRequested, outTriangleVertices, outMaterials);
+	public override int GetTrianglesNext(ref GetTrianglesContext context, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default) => Unsafe.Unbox<GetTrianglesContextVertexList>(context.mData).GetTrianglesNext(maxTrianglesRequested, triangleVertices, materials);
 
 	// See Shape
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mRadius);
+		stream.Write(mRadius);
 	}
 
 	// See Shape::GetStats
@@ -322,7 +322,7 @@ public sealed class SphereShape : ConvexShape
 	public override float GetVolume() => 4.0f / 3.0f * JPH_PI * Cubed(mRadius);
 
 	// See Shape::IsValidScale
-	public override bool IsValidScale(Vec3Arg inScale) => base.IsValidScale(inScale) && ScaleHelpers.IsUniformScale(inScale.Abs());
+	public override bool IsValidScale(Vec3Arg scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
 
 	// See Shape::MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3Arg inScale)
@@ -341,19 +341,19 @@ public sealed class SphereShape : ConvexShape
 	}
 
 	// See: Shape::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mRadius);
+		stream.Read(ref mRadius);
 	}
 
 	// Get the radius of this sphere scaled by inScale
-	private float GetScaledRadius(Vec3Arg inScale)
+	private float GetScaledRadius(Vec3Arg scale)
 	{
-		JPH.Assert(IsValidScale(inScale));
+		JPH.Assert(IsValidScale(scale));
 
-		Vec3 abs_scale = inScale.Abs();
+		Vec3 abs_scale = scale.Abs();
 		return abs_scale.GetX() * mRadius;
 	}
 
@@ -361,16 +361,16 @@ public sealed class SphereShape : ConvexShape
 	private sealed class SphereNoConvex : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public SphereNoConvex Init(float inRadius)
+		public SphereNoConvex Init(float radius)
 		{
-			mRadius = inRadius;
+			mRadius = radius;
 			// static_assert(sizeof(SphereNoConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereNoConvex)));
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection) => Vec3.sZero();
+		public override Vec3 GetSupport(Vec3Arg direction) => Vec3.sZero();
 
 		public override float GetConvexRadius() => mRadius;
 
@@ -380,19 +380,19 @@ public sealed class SphereShape : ConvexShape
 	private sealed class SphereWithConvex : Support
 	{
 		// Port: the C++ constructor, run by GetSupportFunction on the object its SupportBuffer holds (the placement new)
-		public SphereWithConvex Init(float inRadius)
+		public SphereWithConvex Init(float radius)
 		{
-			mRadius = inRadius;
+			mRadius = radius;
 			// static_assert(sizeof(SphereWithConvex) <= sizeof(SupportBuffer), "Buffer size too small");
 			// The alignment check of an object placed in a SupportBuffer has no managed equivalent
 			// JPH.Assert(IsAligned(this, alignof(SphereWithConvex)));
 			return this;
 		}
 
-		public override Vec3 GetSupport(Vec3Arg inDirection)
+		public override Vec3 GetSupport(Vec3Arg direction)
 		{
-			float len = inDirection.Length();
-			return len > 0.0f ? (mRadius / len) * inDirection : Vec3.sZero();
+			float len = direction.Length();
+			return len > 0.0f ? (mRadius / len) * direction : Vec3.sZero();
 		}
 
 		public override float GetConvexRadius() => 0.0f;

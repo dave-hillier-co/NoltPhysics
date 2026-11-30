@@ -17,20 +17,20 @@ public struct CollideShapeResult : ICollisionCollectorResult
 	/// </summary>
 	// Perf: the IDs are taken by value (4 byte types, the source's const & has the same meaning): with `in` parameters C# builds the
 	// result in a temporary that the JIT zeroes and then copies (1.1 KB); without them `var r = new CollideShapeResult(...)` is built in place
-	public CollideShapeResult(Vec3Arg inContactPointOn1, Vec3Arg inContactPointOn2, Vec3Arg inPenetrationAxis, float inPenetrationDepth, SubShapeID inSubShapeID1, SubShapeID inSubShapeID2, BodyID inBodyID2)
+	public CollideShapeResult(Vec3Arg contactPointOn1, Vec3Arg contactPointOn2, Vec3Arg penetrationAxis, float penetrationDepth, SubShapeID subShapeID1, SubShapeID subShapeID2, BodyID bodyID2)
 	{
 		// Perf: the C++ constructor default constructs the two faces (size 0, storage uninitialised). All fields are
 		// unmanaged; the face storage is left uninitialised and only the face sizes are set, below.
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
 		mShape1Face.InitUninitialized();
 		mShape2Face.InitUninitialized();
-		mContactPointOn1 = inContactPointOn1;
-		mContactPointOn2 = inContactPointOn2;
-		mPenetrationAxis = inPenetrationAxis;
-		mPenetrationDepth = inPenetrationDepth;
-		mSubShapeID1 = inSubShapeID1;
-		mSubShapeID2 = inSubShapeID2;
-		mBodyID2 = inBodyID2;
+		mContactPointOn1 = contactPointOn1;
+		mContactPointOn2 = contactPointOn2;
+		mPenetrationAxis = penetrationAxis;
+		mPenetrationDepth = penetrationDepth;
+		mSubShapeID1 = subShapeID1;
+		mSubShapeID2 = subShapeID2;
+		mBodyID2 = bodyID2;
 	}
 
 	/// <summary>
@@ -173,14 +173,14 @@ public struct CollideShapeSettings
 
 	public CollideShapeSettings() { }
 
-	public static implicit operator CollideSettingsBase(in CollideShapeSettings inValue)
+	public static implicit operator CollideSettingsBase(in CollideShapeSettings value)
 	{
 		CollideSettingsBase result = new();
-		result.mActiveEdgeMode = inValue.mActiveEdgeMode;
-		result.mCollectFacesMode = inValue.mCollectFacesMode;
-		result.mCollisionTolerance = inValue.mCollisionTolerance;
-		result.mPenetrationTolerance = inValue.mPenetrationTolerance;
-		result.mActiveEdgeMovementDirection = inValue.mActiveEdgeMovementDirection;
+		result.mActiveEdgeMode = value.mActiveEdgeMode;
+		result.mCollectFacesMode = value.mCollectFacesMode;
+		result.mCollisionTolerance = value.mCollisionTolerance;
+		result.mPenetrationTolerance = value.mPenetrationTolerance;
+		result.mActiveEdgeMovementDirection = value.mActiveEdgeMovementDirection;
 		return result;
 	}
 

@@ -17,14 +17,14 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public BodyLockInterface(BodyManager inBodyManager) { mBodyManager = inBodyManager; }
+	public BodyLockInterface(BodyManager bodyManager) { mBodyManager = bodyManager; }
 
 	// @name Locking functions
 	// @{
-	public abstract SharedMutex? LockRead(in BodyID inBodyID);
-	public abstract void UnlockRead(SharedMutex? inMutex);
-	public abstract SharedMutex? LockWrite(in BodyID inBodyID);
-	public abstract void UnlockWrite(SharedMutex? inMutex);
+	public abstract SharedMutex? LockRead(in BodyID bodyID);
+	public abstract void UnlockRead(SharedMutex? mutex);
+	public abstract SharedMutex? LockWrite(in BodyID bodyID);
+	public abstract void UnlockWrite(SharedMutex? mutex);
 	// @}
 
 	/// <summary>
@@ -34,17 +34,17 @@ public abstract class BodyLockInterface
 
 	// @name Batch locking functions
 	// @{
-	public abstract uint64 GetMutexMask(ReadOnlySpan<BodyID> inBodies);
-	public abstract void LockRead(uint64 inMutexMask);
-	public abstract void UnlockRead(uint64 inMutexMask);
-	public abstract void LockWrite(uint64 inMutexMask);
-	public abstract void UnlockWrite(uint64 inMutexMask);
+	public abstract uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies);
+	public abstract void LockRead(uint64 mutexMask);
+	public abstract void UnlockRead(uint64 mutexMask);
+	public abstract void LockWrite(uint64 mutexMask);
+	public abstract void UnlockWrite(uint64 mutexMask);
 	// @}
 
 	/// <summary>
 	/// Convert body ID to body
 	/// </summary>
-	public Body? TryGetBody(in BodyID inBodyID) => mBodyManager.TryGetBody(inBodyID);
+	public Body? TryGetBody(in BodyID bodyID) => mBodyManager.TryGetBody(bodyID);
 
 	protected BodyManager mBodyManager;
 }
@@ -55,23 +55,23 @@ public abstract class BodyLockInterface
 public sealed class BodyLockInterfaceNoLock : BodyLockInterface
 {
 	// using BodyLockInterface::BodyLockInterface;
-	public BodyLockInterfaceNoLock(BodyManager inBodyManager) : base(inBodyManager) { }
+	public BodyLockInterfaceNoLock(BodyManager bodyManager) : base(bodyManager) { }
 
 	// @name Locking functions
-	public override SharedMutex? LockRead(in BodyID inBodyID) => null;
+	public override SharedMutex? LockRead(in BodyID bodyID) => null;
 
-	public override void UnlockRead(SharedMutex? inMutex) { /* Nothing to do */ }
-	public override SharedMutex? LockWrite(in BodyID inBodyID) => null;
+	public override void UnlockRead(SharedMutex? mutex) { /* Nothing to do */ }
+	public override SharedMutex? LockWrite(in BodyID bodyID) => null;
 
-	public override void UnlockWrite(SharedMutex? inMutex) { /* Nothing to do */ }
+	public override void UnlockWrite(SharedMutex? mutex) { /* Nothing to do */ }
 
 	// @name Batch locking functions
-	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> inBodies) => 0;
+	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies) => 0;
 
-	public override void LockRead(uint64 inMutexMask) { /* Nothing to do */ }
-	public override void UnlockRead(uint64 inMutexMask) { /* Nothing to do */ }
-	public override void LockWrite(uint64 inMutexMask) { /* Nothing to do */ }
-	public override void UnlockWrite(uint64 inMutexMask) { /* Nothing to do */ }
+	public override void LockRead(uint64 mutexMask) { /* Nothing to do */ }
+	public override void UnlockRead(uint64 mutexMask) { /* Nothing to do */ }
+	public override void LockWrite(uint64 mutexMask) { /* Nothing to do */ }
+	public override void UnlockWrite(uint64 mutexMask) { /* Nothing to do */ }
 }
 
 /// <summary>
@@ -80,12 +80,12 @@ public sealed class BodyLockInterfaceNoLock : BodyLockInterface
 public sealed class BodyLockInterfaceLocking : BodyLockInterface
 {
 	// using BodyLockInterface::BodyLockInterface;
-	public BodyLockInterfaceLocking(BodyManager inBodyManager) : base(inBodyManager) { }
+	public BodyLockInterfaceLocking(BodyManager bodyManager) : base(bodyManager) { }
 
 	// @name Locking functions
-	public override SharedMutex? LockRead(in BodyID inBodyID)
+	public override SharedMutex? LockRead(in BodyID bodyID)
 	{
-		SharedMutex mutex = mBodyManager.GetMutexForBody(inBodyID);
+		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.sLockShared(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
@@ -94,18 +94,18 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 		return mutex;
 	}
 
-	public override void UnlockRead(SharedMutex? inMutex)
+	public override void UnlockRead(SharedMutex? mutex)
 	{
-		PhysicsLock.sUnlockShared(inMutex
+		PhysicsLock.sUnlockShared(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
 #endif
 		);
 	}
 
-	public override SharedMutex? LockWrite(in BodyID inBodyID)
+	public override SharedMutex? LockWrite(in BodyID bodyID)
 	{
-		SharedMutex mutex = mBodyManager.GetMutexForBody(inBodyID);
+		SharedMutex mutex = mBodyManager.GetMutexForBody(bodyID);
 		PhysicsLock.sLock(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
@@ -114,9 +114,9 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 		return mutex;
 	}
 
-	public override void UnlockWrite(SharedMutex? inMutex)
+	public override void UnlockWrite(SharedMutex? mutex)
 	{
-		PhysicsLock.sUnlock(inMutex
+		PhysicsLock.sUnlock(mutex
 #if JPH_ENABLE_ASSERTS
 			, mBodyManager, EPhysicsLockTypes.PerBody
 #endif
@@ -124,13 +124,13 @@ public sealed class BodyLockInterfaceLocking : BodyLockInterface
 	}
 
 	// @name Batch locking functions
-	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> inBodies) => mBodyManager.GetMutexMask(inBodies);
+	public override uint64 GetMutexMask(ReadOnlySpan<BodyID> bodies) => mBodyManager.GetMutexMask(bodies);
 
-	public override void LockRead(uint64 inMutexMask) => mBodyManager.LockRead(inMutexMask);
+	public override void LockRead(uint64 mutexMask) => mBodyManager.LockRead(mutexMask);
 
-	public override void UnlockRead(uint64 inMutexMask) => mBodyManager.UnlockRead(inMutexMask);
+	public override void UnlockRead(uint64 mutexMask) => mBodyManager.UnlockRead(mutexMask);
 
-	public override void LockWrite(uint64 inMutexMask) => mBodyManager.LockWrite(inMutexMask);
+	public override void LockWrite(uint64 mutexMask) => mBodyManager.LockWrite(mutexMask);
 
-	public override void UnlockWrite(uint64 inMutexMask) => mBodyManager.UnlockWrite(inMutexMask);
+	public override void UnlockWrite(uint64 mutexMask) => mBodyManager.UnlockWrite(mutexMask);
 }

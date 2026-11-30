@@ -16,10 +16,10 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 	{
 	}
 
-	public PhysicsMaterialSimple(string inName, ColorArg inColor)
+	public PhysicsMaterialSimple(string name, ColorArg color)
 	{
-		mDebugName = inName;
-		mDebugColor = inColor;
+		mDebugName = name;
+		mDebugColor = color;
 	}
 
 	// Properties
@@ -28,21 +28,21 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 	public override Color GetDebugColor() => mDebugColor;
 
 	// See: PhysicsMaterial::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mDebugName);
-		inStream.Write(mDebugColor);
+		stream.Write(mDebugName);
+		stream.Write(mDebugColor);
 	}
 
 	// See: PhysicsMaterial::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mDebugName);
-		inStream.Read(ref mDebugColor);
+		stream.Read(ref mDebugName);
+		stream.Read(ref mDebugColor);
 	}
 
 	/// <summary>

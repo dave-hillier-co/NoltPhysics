@@ -66,25 +66,25 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// Saves the contents of the constraint settings in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream) => SaveBinaryStateConstraintSettings(inStream);
+	public virtual void SaveBinaryState(StreamOut stream) => SaveBinaryStateConstraintSettings(stream);
 
 	/// <summary>
 	/// Non-virtual body of ConstraintSettings::SaveBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
 	/// </summary>
-	protected void SaveBinaryStateConstraintSettings(StreamOut inStream)
+	protected void SaveBinaryStateConstraintSettings(StreamOut stream)
 	{
-		inStream.Write(PortRTTI.GetHash(GetType()));
-		inStream.Write(mEnabled);
-		inStream.Write(mDrawConstraintSize);
-		inStream.Write(mConstraintPriority);
-		inStream.Write(mNumVelocityStepsOverride);
-		inStream.Write(mNumPositionStepsOverride);
+		stream.Write(PortRTTI.GetHash(GetType()));
+		stream.Write(mEnabled);
+		stream.Write(mDrawConstraintSize);
+		stream.Write(mConstraintPriority);
+		stream.Write(mNumVelocityStepsOverride);
+		stream.Write(mNumPositionStepsOverride);
 	}
 
 	/// <summary>
 	/// Creates a constraint of the correct type and restores its contents from the binary stream inStream.
 	/// </summary>
-	public static Result<ConstraintSettings> sRestoreFromBinaryState(StreamIn inStream) => StreamUtils.RestoreObject<ConstraintSettings>(inStream, (ConstraintSettings inObject, StreamIn inRestoreStream) => inObject.RestoreBinaryState(inRestoreStream));
+	public static Result<ConstraintSettings> sRestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<ConstraintSettings>(stream, (ConstraintSettings inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	/// <summary>
 	/// If this constraint is enabled initially. Use Constraint::SetEnabled to toggle after creation.
@@ -133,19 +133,19 @@ public class ConstraintSettings : SerializableObject
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected virtual void RestoreBinaryState(StreamIn inStream) => RestoreBinaryStateConstraintSettings(inStream);
+	protected virtual void RestoreBinaryState(StreamIn stream) => RestoreBinaryStateConstraintSettings(stream);
 
 	/// <summary>
 	/// Non-virtual body of ConstraintSettings::RestoreBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
 	/// </summary>
-	protected void RestoreBinaryStateConstraintSettings(StreamIn inStream)
+	protected void RestoreBinaryStateConstraintSettings(StreamIn stream)
 	{
 		// Type hash read by sRestoreFromBinaryState
-		inStream.Read(ref mEnabled);
-		inStream.Read(ref mDrawConstraintSize);
-		inStream.Read(ref mConstraintPriority);
-		inStream.Read(ref mNumVelocityStepsOverride);
-		inStream.Read(ref mNumPositionStepsOverride);
+		stream.Read(ref mEnabled);
+		stream.Read(ref mDrawConstraintSize);
+		stream.Read(ref mConstraintPriority);
+		stream.Read(ref mNumVelocityStepsOverride);
+		stream.Read(ref mNumPositionStepsOverride);
 	}
 }
 
@@ -157,19 +157,19 @@ public abstract class Constraint
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public Constraint(ConstraintSettings inSettings)
+	public Constraint(ConstraintSettings settings)
 	{
 #if JPH_DEBUG_RENDERER
-		mDrawConstraintSize = inSettings.mDrawConstraintSize;
+		mDrawConstraintSize = settings.mDrawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
-		mConstraintPriority = inSettings.mConstraintPriority;
-		mNumVelocityStepsOverride = (uint8)inSettings.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = (uint8)inSettings.mNumPositionStepsOverride;
-		mEnabled = inSettings.mEnabled;
-		mUserData = inSettings.mUserData;
+		mConstraintPriority = settings.mConstraintPriority;
+		mNumVelocityStepsOverride = (uint8)settings.mNumVelocityStepsOverride;
+		mNumPositionStepsOverride = (uint8)settings.mNumPositionStepsOverride;
+		mEnabled = settings.mEnabled;
+		mUserData = settings.mUserData;
 
-		JPH.Assert(inSettings.mNumVelocityStepsOverride < 256);
-		JPH.Assert(inSettings.mNumPositionStepsOverride < 256);
+		JPH.Assert(settings.mNumVelocityStepsOverride < 256);
+		JPH.Assert(settings.mNumPositionStepsOverride < 256);
 	}
 
 	// Virtual destructor
@@ -190,15 +190,15 @@ public abstract class Constraint
 	/// </summary>
 	public uint32 GetConstraintPriority() => mConstraintPriority;
 
-	public void SetConstraintPriority(uint32 inPriority) => mConstraintPriority = inPriority;
+	public void SetConstraintPriority(uint32 priority) => mConstraintPriority = priority;
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	public void SetNumVelocityStepsOverride(uint inN)
+	public void SetNumVelocityStepsOverride(uint n)
 	{
-		JPH.Assert(inN < 256);
-		mNumVelocityStepsOverride = (uint8)inN;
+		JPH.Assert(n < 256);
+		mNumVelocityStepsOverride = (uint8)n;
 	}
 
 	public uint GetNumVelocityStepsOverride() => mNumVelocityStepsOverride;
@@ -206,10 +206,10 @@ public abstract class Constraint
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
-	public void SetNumPositionStepsOverride(uint inN)
+	public void SetNumPositionStepsOverride(uint n)
 	{
-		JPH.Assert(inN < 256);
-		mNumPositionStepsOverride = (uint8)inN;
+		JPH.Assert(n < 256);
+		mNumPositionStepsOverride = (uint8)n;
 	}
 
 	public uint GetNumPositionStepsOverride() => mNumPositionStepsOverride;
@@ -220,7 +220,7 @@ public abstract class Constraint
 	/// Note that although a disabled constraint will not affect the simulation in any way anymore, it does incur some processing overhead.
 	/// Alternatively you can remove a constraint from the constraint manager (which may be more costly if you want to disable the constraint for a short while).
 	/// </summary>
-	public void SetEnabled(bool inEnabled) => mEnabled = inEnabled;
+	public void SetEnabled(bool enabled) => mEnabled = enabled;
 
 	/// <summary>
 	/// Test if a constraint is enabled.
@@ -232,7 +232,7 @@ public abstract class Constraint
 	/// </summary>
 	public uint64 GetUserData() => mUserData;
 
-	public void SetUserData(uint64 inUserData) => mUserData = inUserData;
+	public void SetUserData(uint64 userData) => mUserData = userData;
 
 	/// <summary>
 	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.
@@ -240,7 +240,7 @@ public abstract class Constraint
 	/// @param inBodyID ID of the body that has changed
 	/// @param inDeltaCOM The delta of the center of mass of the body (shape-&gt;GetCenterOfMass() - shape_before_change-&gt;GetCenterOfMass())
 	/// </summary>
-	public abstract void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM);
+	public abstract void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM);
 
 	/// <summary>
 	/// Notify the system that the configuration of the bodies and/or constraint has changed enough so that the warm start impulses should not be applied the next frame.
@@ -258,13 +258,13 @@ public abstract class Constraint
 	/// </summary>
 	public virtual bool IsActive() => mEnabled;
 
-	public abstract void SetupVelocityConstraint(float inDeltaTime);
+	public abstract void SetupVelocityConstraint(float deltaTime);
 
-	public abstract void WarmStartVelocityConstraint(float inWarmStartImpulseRatio);
+	public abstract void WarmStartVelocityConstraint(float warmStartImpulseRatio);
 
-	public abstract bool SolveVelocityConstraint(float inDeltaTime);
+	public abstract bool SolveVelocityConstraint(float deltaTime);
 
-	public abstract bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte);
+	public abstract bool SolvePositionConstraint(float deltaTime, float baumgarte);
 
 	/// <summary>
 	/// @}
@@ -273,20 +273,20 @@ public abstract class Constraint
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the island builder
 	/// </summary>
-	public abstract void BuildIslands(uint32 inConstraintIndex, ref IslandBuilder ioBuilder, BodyManager inBodyManager);
+	public abstract void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager);
 
 	/// <summary>
 	/// Link bodies that are connected by this constraint in the same split. Returns the split index.
 	/// </summary>
-	public abstract uint BuildIslandSplits(LargeIslandSplitter ioSplitter);
+	public abstract uint BuildIslandSplits(LargeIslandSplitter splitter);
 
 #if JPH_DEBUG_RENDERER
 	// Drawing interface
-	public abstract void DrawConstraint(DebugRenderer inRenderer);
+	public abstract void DrawConstraint(DebugRenderer renderer);
 
-	public virtual void DrawConstraintLimits(DebugRenderer inRenderer) { }
+	public virtual void DrawConstraintLimits(DebugRenderer renderer) { }
 
-	public virtual void DrawConstraintReferenceFrame(DebugRenderer inRenderer) { }
+	public virtual void DrawConstraintReferenceFrame(DebugRenderer renderer) { }
 
 	/// <summary>
 	/// Size of constraint when drawing it through the debug renderer
@@ -296,21 +296,21 @@ public abstract class Constraint
 		return mDrawConstraintSize;
 	}
 
-	public void SetDrawConstraintSize(float inSize)
+	public void SetDrawConstraintSize(float size)
 	{
-		mDrawConstraintSize = inSize;
+		mDrawConstraintSize = size;
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public virtual void SaveState(StateRecorder inStream) => inStream.Write(mEnabled);
+	public virtual void SaveState(StateRecorder stream) => stream.Write(mEnabled);
 
 	/// <summary>
 	/// Restoring state for replay
 	/// </summary>
-	public virtual void RestoreState(StateRecorder inStream) => inStream.Read(ref mEnabled);
+	public virtual void RestoreState(StateRecorder stream) => stream.Read(ref mEnabled);
 
 	/// <summary>
 	/// Debug function to convert a constraint to its settings, note that this will not save to which bodies the constraint is connected to
@@ -320,15 +320,15 @@ public abstract class Constraint
 	/// <summary>
 	/// Helper function to copy settings back to constraint settings for this base class
 	/// </summary>
-	internal void ToConstraintSettings(ConstraintSettings outSettings)
+	internal void ToConstraintSettings(ConstraintSettings settings)
 	{
-		outSettings.mEnabled = mEnabled;
-		outSettings.mConstraintPriority = mConstraintPriority;
-		outSettings.mNumVelocityStepsOverride = mNumVelocityStepsOverride;
-		outSettings.mNumPositionStepsOverride = mNumPositionStepsOverride;
-		outSettings.mUserData = mUserData;
+		settings.mEnabled = mEnabled;
+		settings.mConstraintPriority = mConstraintPriority;
+		settings.mNumVelocityStepsOverride = mNumVelocityStepsOverride;
+		settings.mNumPositionStepsOverride = mNumPositionStepsOverride;
+		settings.mUserData = mUserData;
 #if JPH_DEBUG_RENDERER
-		outSettings.mDrawConstraintSize = mDrawConstraintSize;
+		settings.mDrawConstraintSize = mDrawConstraintSize;
 #endif // JPH_DEBUG_RENDERER
 	}
 

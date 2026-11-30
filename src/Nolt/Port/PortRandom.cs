@@ -35,19 +35,19 @@ public class Mt19937 : IRandomEngine
 		seed(inSeed);
 	}
 
-	public Mt19937(Mt19937 inRHS)
+	public Mt19937(Mt19937 rhs)
 	{
-		Array.Copy(inRHS.mState, mState, N);
-		mIndex = inRHS.mIndex;
+		Array.Copy(rhs.mState, mState, N);
+		mIndex = rhs.mIndex;
 	}
 
 	public uint32 min() => 0u;
 	public uint32 max() => 0xFFFFFFFFu;
 
 	/// <summary>Reinitialise the engine from a seed</summary>
-	public void seed(uint32 inSeed)
+	public void seed(uint32 seed)
 	{
-		mState[0] = inSeed;
+		mState[0] = seed;
 		for (int i = 1; i < N; ++i)
 			mState[i] = 1812433253u * (mState[i - 1] ^ (mState[i - 1] >> 30)) + (uint32)i;
 		mIndex = N;
@@ -86,19 +86,19 @@ public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 	{
 	}
 
-	public UniformRealDistribution(T inA, T inB)
+	public UniformRealDistribution(T a, T b)
 	{
-		mA = inA;
-		mB = inB;
+		mA = a;
+		mB = b;
 	}
 
 	public T min() => mA;
 	public T max() => mB;
 
-	public T Invoke(IRandomEngine inRandom) => (GenerateCanonical(inRandom) * (mB - mA)) + mA;
+	public T Invoke(IRandomEngine random) => (GenerateCanonical(random) * (mB - mA)) + mA;
 
 	/// <summary>std::generate_canonical with the full mantissa: float needs 1 draw of the 32 bit engine, double 2</summary>
-	private static T GenerateCanonical(IRandomEngine inRandom)
+	private static T GenerateCanonical(IRandomEngine random)
 	{
 		int k = System.Runtime.CompilerServices.Unsafe.SizeOf<T>() <= 4 ? 1 : 2;
 		T r = T.CreateChecked(4294967296.0);
@@ -106,7 +106,7 @@ public class UniformRealDistribution<T> where T : IFloatingPointIeee754<T>
 		T tmp = T.One;
 		for (int i = 0; i < k; ++i)
 		{
-			sum += T.CreateChecked(inRandom.Invoke()) * tmp;
+			sum += T.CreateChecked(random.Invoke()) * tmp;
 			tmp *= r;
 		}
 		T ret = sum / tmp;
@@ -127,53 +127,53 @@ public class UniformIntDistribution<T> where T : IBinaryInteger<T>, IMinMaxValue
 	{
 	}
 
-	public UniformIntDistribution(T inA, T inB)
+	public UniformIntDistribution(T a, T b)
 	{
-		mA = inA;
-		mB = inB;
+		mA = a;
+		mB = b;
 	}
 
 	public T min() => mA;
 	public T max() => mB;
 
-	public T Invoke(IRandomEngine inRandom)
+	public T Invoke(IRandomEngine random)
 	{
 		Int128 a = Int128.CreateTruncating(mA);
 		Int128 b = Int128.CreateTruncating(mB);
 		uint64 urange = (uint64)(b - a);
-		return T.CreateTruncating(a + (Int128)Draw(inRandom, urange));
+		return T.CreateTruncating(a + (Int128)Draw(random, urange));
 	}
 
 	// Result in [0, inURange] using a 32 bit engine, the algorithm of libstdc++'s uniform_int_distribution::operator()
-	private static uint64 Draw(IRandomEngine inRandom, uint64 inURange)
+	private static uint64 Draw(IRandomEngine random, uint64 uRange)
 	{
 		const uint64 urngrange = 0xFFFFFFFFu;
 		uint64 ret;
-		if (urngrange > inURange)
+		if (urngrange > uRange)
 		{
 			// Downscaling
-			uint64 uerange = inURange + 1; // inURange can't wrap here
+			uint64 uerange = uRange + 1; // inURange can't wrap here
 			uint64 scaling = urngrange / uerange;
 			uint64 past = uerange * scaling;
 			do
-				ret = inRandom.Invoke();
+				ret = random.Invoke();
 			while (ret >= past);
 			ret /= scaling;
 		}
-		else if (urngrange < inURange)
+		else if (urngrange < uRange)
 		{
 			// Upscaling
 			const uint64 uerngrange = urngrange + 1;
 			uint64 tmp;
 			do
 			{
-				tmp = uerngrange * Draw(inRandom, inURange / uerngrange);
-				ret = tmp + inRandom.Invoke();
+				tmp = uerngrange * Draw(random, uRange / uerngrange);
+				ret = tmp + random.Invoke();
 			}
-			while (ret > inURange || ret < tmp);
+			while (ret > uRange || ret < tmp);
 		}
 		else
-			ret = inRandom.Invoke();
+			ret = random.Invoke();
 		return ret;
 	}
 }

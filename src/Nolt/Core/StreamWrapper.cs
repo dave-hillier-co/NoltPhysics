@@ -12,15 +12,15 @@ public class StreamOutWrapper : StreamOut
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public StreamOutWrapper(Stream? ioWrapped)
+	public StreamOutWrapper(Stream? wrapped)
 	{
-		mWrapped = ioWrapped;
+		mWrapped = wrapped;
 	}
 
 	/// <summary>
 	/// Write a string of bytes to the binary stream
 	/// </summary>
-	public override void WriteBytes(ReadOnlySpan<byte> inData)
+	public override void WriteBytes(ReadOnlySpan<byte> data)
 	{
 		// C#: a std::ofstream that was never opened maps to a null Stream (type map: is_open is stream != null); writing to it sets the fail flag, as write() on an unopened ofstream sets badbit
 		if (mWrapped == null)
@@ -30,7 +30,7 @@ public class StreamOutWrapper : StreamOut
 		}
 		try
 		{
-			mWrapped.Write(inData);
+			mWrapped.Write(data);
 		}
 		catch (IOException)
 		{
@@ -55,15 +55,15 @@ public class StreamInWrapper : StreamIn
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public StreamInWrapper(Stream? ioWrapped)
+	public StreamInWrapper(Stream? wrapped)
 	{
-		mWrapped = ioWrapped;
+		mWrapped = wrapped;
 	}
 
 	/// <summary>
 	/// Write a string of bytes to the binary stream
 	/// </summary>
-	public override void ReadBytes(Span<byte> outData)
+	public override void ReadBytes(Span<byte> data)
 	{
 		// C#: a std::ifstream that was never opened maps to a null Stream (type map: is_open is stream != null); read() on it sets failbit
 		if (mWrapped == null)
@@ -73,7 +73,7 @@ public class StreamInWrapper : StreamIn
 		}
 		try
 		{
-			mWrapped.ReadExactly(outData);
+			mWrapped.ReadExactly(data);
 		}
 		catch (EndOfStreamException)
 		{

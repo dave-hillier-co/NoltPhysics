@@ -13,7 +13,7 @@ public readonly struct UnorderedMapDetail<Key, Value> : IHashTableDetail<Key, (K
 	/// <summary>
 	/// Get key from key value pair
 	/// </summary>
-	public static ref readonly Key sGetKey(in (Key, Value) inKeyValue) => ref inKeyValue.Item1;
+	public static ref readonly Key sGetKey(in (Key, Value) keyValue) => ref keyValue.Item1;
 }
 
 /// <summary>
@@ -38,7 +38,7 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	{
 	}
 
-	public UnorderedMap(UnorderedMap<Key, Value, Hash, KeyEqual> inRHS) : base(inRHS)
+	public UnorderedMap(UnorderedMap<Key, Value, Hash, KeyEqual> rhs) : base(rhs)
 	{
 	}
 
@@ -47,26 +47,26 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	/// </summary>
 	// Port: the new value is default(Value), which differs from the source's Value() for a Value with a default constructor
 	// that sets state or for a class kind; such a caller passes the value to try_emplace instead
-	public ref Value this[in Key inKey]
+	public ref Value this[in Key key]
 	{
 		get
 		{
 			uint32 index;
-			bool inserted = InsertKey(inKey, out index);
+			bool inserted = InsertKey(key, out index);
 			ref (Key, Value) key_value = ref GetElement(index);
 			if (inserted)
-				key_value = (inKey, default!);
+				key_value = (key, default!);
 			return ref key_value.Item2;
 		}
 	}
 
 	// Port: the Args of the source are the value; the rvalue overload of the key is the same overload
-	public (iterator, bool) try_emplace(in Key inKey, Value inValue)
+	public (iterator, bool) try_emplace(in Key key, Value value)
 	{
 		uint32 index;
-		bool inserted = InsertKey(inKey, out index);
+		bool inserted = InsertKey(key, out index);
 		if (inserted)
-			GetElement(index) = (inKey, inValue);
+			GetElement(index) = (key, value);
 		return (new iterator(this, index), inserted);
 	}
 
@@ -75,9 +75,9 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	/// <summary>
 	/// Non-const version of find
 	/// </summary>
-	public new iterator find(in Key inKey)
+	public new iterator find(in Key key)
 	{
-		const_iterator it = base.find(inKey);
+		const_iterator it = base.find(key);
 		return new iterator(this, it.mIndex);
 	}
 }
@@ -92,7 +92,7 @@ public class UnorderedMap<Key, Value> : UnorderedMap<Key, Value, DefaultHash<Key
 	{
 	}
 
-	public UnorderedMap(UnorderedMap<Key, Value> inRHS) : base(inRHS)
+	public UnorderedMap(UnorderedMap<Key, Value> rhs) : base(rhs)
 	{
 	}
 }

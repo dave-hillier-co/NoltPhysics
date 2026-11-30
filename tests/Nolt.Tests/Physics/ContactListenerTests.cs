@@ -265,18 +265,18 @@ public class ContactListenerTests
 
 	private class TestWereBodiesInContact_ContactListenerImpl : ContactListener
 	{
-		public TestWereBodiesInContact_ContactListenerImpl(PhysicsSystem inSystem)
+		public TestWereBodiesInContact_ContactListenerImpl(PhysicsSystem system)
 		{
-			mSystem = inSystem;
+			mSystem = system;
 		}
 
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => ++mAdded;
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => ++mAdded;
 
-		public override void OnContactRemoved(in SubShapeIDPair inSubShapePair)
+		public override void OnContactRemoved(in SubShapeIDPair subShapePair)
 		{
 			++mRemoved;
-			mWasInContact = mSystem.WereBodiesInContact(inSubShapePair.GetBody1ID(), inSubShapePair.GetBody2ID());
-			CHECK(mWasInContact == mSystem.WereBodiesInContact(inSubShapePair.GetBody2ID(), inSubShapePair.GetBody1ID())); // Returned value should be the same regardless of order
+			mWasInContact = mSystem.WereBodiesInContact(subShapePair.GetBody1ID(), subShapePair.GetBody2ID());
+			CHECK(mWasInContact == mSystem.WereBodiesInContact(subShapePair.GetBody2ID(), subShapePair.GetBody1ID())); // Returned value should be the same regardless of order
 		}
 
 		public int GetAddCount() => mAdded - mRemoved;
@@ -362,23 +362,23 @@ public class ContactListenerTests
 
 	private class TestSurfaceVelocity_ContactListenerImpl : ContactListener
 	{
-		public TestSurfaceVelocity_ContactListenerImpl(Body inFloor, Body inBox)
+		public TestSurfaceVelocity_ContactListenerImpl(Body floor, Body box)
 		{
-			mFloor = inFloor;
-			mBox = inBox;
+			mFloor = floor;
+			mBox = box;
 		}
 
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			// Ensure that the body order is as expected
-			JPH.Assert(inBody1.GetID() == mFloor.GetID() || inBody2.GetID() == mBox.GetID());
+			JPH.Assert(body1.GetID() == mFloor.GetID() || body2.GetID() == mBox.GetID());
 
 			// Calculate the relative surface velocity
-			ioSettings.mRelativeLinearSurfaceVelocity = -(inBody1.GetRotation() * mLocalSpaceLinearVelocity);
-			ioSettings.mRelativeAngularSurfaceVelocity = -(inBody1.GetRotation() * mLocalSpaceAngularVelocity);
+			settings.mRelativeLinearSurfaceVelocity = -(body1.GetRotation() * mLocalSpaceLinearVelocity);
+			settings.mRelativeAngularSurfaceVelocity = -(body1.GetRotation() * mLocalSpaceAngularVelocity);
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => OnContactAdded(body1, body2, manifold, ref settings);
 
 		public Body mFloor;
 		public Body mBox;
@@ -416,9 +416,9 @@ public class ContactListenerTests
 		}
 	}
 
-	private static float sGetInvMassScale(Body inBody)
+	private static float sGetInvMassScale(Body body)
 	{
-		uint64 ud = inBody.GetUserData();
+		uint64 ud = body.GetUserData();
 		int index = (int)(((ud & 1) != 0 ? (ud >> 1) : (ud >> 3)) & 0b11);
 		float[] mass_overrides = new float[] { 1.0f, 0.0f, 0.5f, 2.0f };
 		return mass_overrides[index];
@@ -426,20 +426,20 @@ public class ContactListenerTests
 
 	private class TestMassOverride_ContactListenerImpl : ContactListener
 	{
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
 			// Override the mass of body 1
-			float scale1 = sGetInvMassScale(inBody1);
-			ioSettings.mInvMassScale1 = scale1;
-			ioSettings.mInvInertiaScale1 = scale1;
+			float scale1 = sGetInvMassScale(body1);
+			settings.mInvMassScale1 = scale1;
+			settings.mInvInertiaScale1 = scale1;
 
 			// Override the mass of body 2
-			float scale2 = sGetInvMassScale(inBody2);
-			ioSettings.mInvMassScale2 = scale2;
-			ioSettings.mInvInertiaScale2 = scale2;
+			float scale2 = sGetInvMassScale(body2);
+			settings.mInvMassScale2 = scale2;
+			settings.mInvInertiaScale2 = scale2;
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => OnContactAdded(body1, body2, manifold, ref settings);
 	}
 
 	[Fact]
@@ -511,26 +511,26 @@ public class ContactListenerTests
 
 	private class TestInfiniteMassOverride_ContactListenerImpl : ContactListener
 	{
-		public TestInfiniteMassOverride_ContactListenerImpl(in BodyID inBodyID)
+		public TestInfiniteMassOverride_ContactListenerImpl(in BodyID bodyID)
 		{
-			mBodyID = inBodyID;
+			mBodyID = bodyID;
 		}
 
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			if (mBodyID == inBody1.GetID())
+			if (mBodyID == body1.GetID())
 			{
-				ioSettings.mInvInertiaScale1 = 0.0f;
-				ioSettings.mInvMassScale1 = 0.0f;
+				settings.mInvInertiaScale1 = 0.0f;
+				settings.mInvMassScale1 = 0.0f;
 			}
-			else if (mBodyID == inBody2.GetID())
+			else if (mBodyID == body2.GetID())
 			{
-				ioSettings.mInvInertiaScale2 = 0.0f;
-				ioSettings.mInvMassScale2 = 0.0f;
+				settings.mInvInertiaScale2 = 0.0f;
+				settings.mInvMassScale2 = 0.0f;
 			}
 		}
 
-		public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => OnContactAdded(inBody1, inBody2, inManifold, ref ioSettings);
+		public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => OnContactAdded(body1, body2, manifold, ref settings);
 
 		private BodyID mBodyID = new();
 	}

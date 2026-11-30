@@ -12,7 +12,7 @@ public class HighSpeedScene : PerformanceTestScene
 {
 	public override string GetName() => "HighSpeed";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		const float shape_size = 0.5f;
 
@@ -29,9 +29,9 @@ public class HighSpeedScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		const float speed = 250.0f;
 		const float wall_thickness = 0.2f;
@@ -62,7 +62,7 @@ public class HighSpeedScene : PerformanceTestScene
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
 		Mt19937 rnd = new();
-		var random_float = (Mt19937 inRnd, float inMin, float inMax) => inMin + (float)(inRnd.Invoke() - inRnd.min()) * (inMax - inMin) / (float)(inRnd.max() - inRnd.min());
+		var random_float = (Mt19937 inRnd, float min, float max) => min + (float)(inRnd.Invoke() - inRnd.min()) * (max - min) / (float)(inRnd.max() - inRnd.min());
 		for (int i = 0; i < 5000; ++i)
 		{
 			// Note that we explicitly order x, y and z. Calling this in the constructor means they get called in a different order on different platforms. This breaks cross platform determinism.

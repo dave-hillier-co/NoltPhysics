@@ -34,14 +34,14 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// Constructs the table with inNumObjectLayers Layers, initially all layer pairs are disabled
 	/// </summary>
-	public ObjectLayerPairFilterTable(uint inNumObjectLayers)
+	public ObjectLayerPairFilterTable(uint numObjectLayers)
 	{
-		mNumObjectLayers = inNumObjectLayers;
+		mNumObjectLayers = numObjectLayers;
 
 		// By default nothing collides
 		// For the first layer we only need to store 1 bit, for the second 2 bits, for the third 3 bits, etc.
 		// We use the formula Sum_i=1^N i = N * (N + 1) / 2 to calculate the size of the table
-		int table_size = (int)((inNumObjectLayers * (inNumObjectLayers + 1) / 2 + 7) / 8);
+		int table_size = (int)((numObjectLayers * (numObjectLayers + 1) / 2 + 7) / 8);
 		mTable.Resize(table_size, (uint8)0);
 	}
 
@@ -53,28 +53,28 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	/// <summary>
 	/// Disable collision between two object layers
 	/// </summary>
-	public void DisableCollision(ObjectLayer inLayer1, ObjectLayer inLayer2)
+	public void DisableCollision(ObjectLayer layer1, ObjectLayer layer2)
 	{
-		size_t bit = GetBit(inLayer1, inLayer2);
+		size_t bit = GetBit(layer1, layer2);
 		mTable[(int)(bit >> 3)] &= (byte)(0xff ^ (1 << (int)(bit & 0b111)));
 	}
 
 	/// <summary>
 	/// Enable collision between two object layers
 	/// </summary>
-	public void EnableCollision(ObjectLayer inLayer1, ObjectLayer inLayer2)
+	public void EnableCollision(ObjectLayer layer1, ObjectLayer layer2)
 	{
-		size_t bit = GetBit(inLayer1, inLayer2);
+		size_t bit = GetBit(layer1, layer2);
 		mTable[(int)(bit >> 3)] |= (byte)(1 << (int)(bit & 0b111));
 	}
 
 	/// <summary>
 	/// Returns true if two layers can collide
 	/// </summary>
-	public override bool ShouldCollide(ObjectLayer inObject1, ObjectLayer inObject2)
+	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
 		// Test if the bit is set for this group pair
-		size_t bit = GetBit(inObject1, inObject2);
+		size_t bit = GetBit(object1, object2);
 		return (mTable[(int)(bit >> 3)] & (1 << (int)(bit & 0b111))) != 0;
 	}
 

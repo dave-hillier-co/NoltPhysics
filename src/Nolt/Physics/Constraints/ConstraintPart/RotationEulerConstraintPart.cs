@@ -35,10 +35,10 @@ public struct RotationEulerConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body ioBody1, Body ioBody2, Vec3Arg inLambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, Vec3Arg lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != Vec3.sZero())
+		if (lambda != Vec3.sZero())
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -47,10 +47,10 @@ public struct RotationEulerConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			if (ioBody1.IsDynamic())
-				ioBody1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(inLambda));
-			if (ioBody2.IsDynamic())
-				ioBody2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(inLambda));
+			if (body1.IsDynamic())
+				body1.GetMotionProperties().SubAngularVelocityStep(mInvI1.Multiply3x3(lambda));
+			if (body2.IsDynamic())
+				body2.GetMotionProperties().AddAngularVelocityStep(mInvI2.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -60,7 +60,7 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Return inverse of initial rotation from body 1 to body 2 in body 1 space
 	/// </summary>
-	public static Quat sGetInvInitialOrientation(Body inBody1, Body inBody2) =>
+	public static Quat sGetInvInitialOrientation(Body body1, Body body2) =>
 		// q20 = q10 r0
 		// <=> r0 = q10^-1 q20
 		// <=> r0^-1 = q20^-1 q10
@@ -70,7 +70,7 @@ public struct RotationEulerConstraintPart
 		// q20 = initial orientation of body 2
 		// q10 = initial orientation of body 1
 		// r0 = initial rotation from body 1 to body 2
-		inBody2.GetRotation().Conjugated() * inBody1.GetRotation();
+		body2.GetRotation().Conjugated() * body1.GetRotation();
 
 	/// <summary>
 	/// @brief Return inverse of initial rotation from body 1 to body 2 in body 1 space
@@ -79,7 +79,7 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisY2 Reference axis Y for body 2
 	/// </summary>
-	public static Quat sGetInvInitialOrientationXY(Vec3Arg inAxisX1, Vec3Arg inAxisY1, Vec3Arg inAxisX2, Vec3Arg inAxisY2)
+	public static Quat sGetInvInitialOrientationXY(Vec3Arg axisX1, Vec3Arg axisY1, Vec3Arg axisX2, Vec3Arg axisY2)
 	{
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space:
 		//
@@ -102,15 +102,15 @@ public struct RotationEulerConstraintPart
 		// where:
 		//
 		// c1, c2 = matrix that takes us from body 1 and 2 COM to constraint space 1 and 2
-		if (inAxisX1 == inAxisX2 && inAxisY1 == inAxisY2)
+		if (axisX1 == axisX2 && axisY1 == axisY2)
 		{
 			// Axis are the same -> identity transform
 			return Quat.sIdentity();
 		}
 		else
 		{
-			Mat44 constraint1 = new(new Vec4(inAxisX1, 0), new Vec4(inAxisY1, 0), new Vec4(inAxisX1.Cross(inAxisY1), 0), new Vec4(0, 0, 0, 1));
-			Mat44 constraint2 = new(new Vec4(inAxisX2, 0), new Vec4(inAxisY2, 0), new Vec4(inAxisX2.Cross(inAxisY2), 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint1 = new(new Vec4(axisX1, 0), new Vec4(axisY1, 0), new Vec4(axisX1.Cross(axisY1), 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint2 = new(new Vec4(axisX2, 0), new Vec4(axisY2, 0), new Vec4(axisX2.Cross(axisY2), 0), new Vec4(0, 0, 0, 1));
 			return constraint2.GetQuaternion() * constraint1.GetQuaternion().Conjugated();
 		}
 	}
@@ -122,17 +122,17 @@ public struct RotationEulerConstraintPart
 	/// @param inAxisX2 Reference axis X for body 2
 	/// @param inAxisZ2 Reference axis Z for body 2
 	/// </summary>
-	public static Quat sGetInvInitialOrientationXZ(Vec3Arg inAxisX1, Vec3Arg inAxisZ1, Vec3Arg inAxisX2, Vec3Arg inAxisZ2)
+	public static Quat sGetInvInitialOrientationXZ(Vec3Arg axisX1, Vec3Arg axisZ1, Vec3Arg axisX2, Vec3Arg axisZ2)
 	{
 		// See comment at sGetInvInitialOrientationXY
-		if (inAxisX1 == inAxisX2 && inAxisZ1 == inAxisZ2)
+		if (axisX1 == axisX2 && axisZ1 == axisZ2)
 		{
 			return Quat.sIdentity();
 		}
 		else
 		{
-			Mat44 constraint1 = new(new Vec4(inAxisX1, 0), new Vec4(inAxisZ1.Cross(inAxisX1), 0), new Vec4(inAxisZ1, 0), new Vec4(0, 0, 0, 1));
-			Mat44 constraint2 = new(new Vec4(inAxisX2, 0), new Vec4(inAxisZ2.Cross(inAxisX2), 0), new Vec4(inAxisZ2, 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint1 = new(new Vec4(axisX1, 0), new Vec4(axisZ1.Cross(axisX1), 0), new Vec4(axisZ1, 0), new Vec4(0, 0, 0, 1));
+			Mat44 constraint2 = new(new Vec4(axisX2, 0), new Vec4(axisZ2.Cross(axisX2), 0), new Vec4(axisZ2, 0), new Vec4(0, 0, 0, 1));
 			return constraint2.GetQuaternion() * constraint1.GetQuaternion().Conjugated();
 		}
 	}
@@ -140,11 +140,11 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Calculate properties used during the functions below
 	/// </summary>
-	public void CalculateConstraintProperties(Body inBody1, Mat44Arg inRotation1, Body inBody2, Mat44Arg inRotation2)
+	public void CalculateConstraintProperties(Body body1, Mat44Arg rotation1, Body body2, Mat44Arg rotation2)
 	{
 		// Calculate properties used during constraint solving
-		mInvI1 = inBody1.IsDynamic() ? inBody1.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation1) : Mat44.sZero();
-		mInvI2 = inBody2.IsDynamic() ? inBody2.GetMotionProperties().GetInverseInertiaForRotationInlined(inRotation2) : Mat44.sZero();
+		mInvI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
+		mInvI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		Mat44 inertia_sum = mInvI1 + mInvI2;
@@ -181,29 +181,29 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
 	/// </summary>
-	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ioBody1, ioBody2, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, mTotalLambda);
 	}
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
 	/// </summary>
-	public bool SolveVelocityConstraint(Body ioBody1, Body ioBody2)
+	public bool SolveVelocityConstraint(Body body1, Body body2)
 	{
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 lambda = mEffectiveMass.Multiply3x3(ioBody1.GetAngularVelocity() - ioBody2.GetAngularVelocity());
+		Vec3 lambda = mEffectiveMass.Multiply3x3(body1.GetAngularVelocity() - body2.GetAngularVelocity());
 		mTotalLambda += lambda;
-		return ApplyVelocityStep(ioBody1, ioBody2, lambda);
+		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, QuatArg inInvInitialOrientation, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, QuatArg invInitialOrientation, float baumgarte)
 	{
 		// Calculate difference in rotation
 		//
@@ -220,7 +220,7 @@ public struct RotationEulerConstraintPart
 		// q1 = current rotation of body 1
 		// q2 = current rotation of body 2
 		// diff = error that needs to be reduced to zero
-		Quat diff = ioBody2.GetRotation() * inInvInitialOrientation * ioBody1.GetRotation().Conjugated();
+		Quat diff = body2.GetRotation() * invInitialOrientation * body1.GetRotation().Conjugated();
 
 		// A quaternion can be seen as:
 		//
@@ -239,7 +239,7 @@ public struct RotationEulerConstraintPart
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			Vec3 lambda = -inBaumgarte * mEffectiveMass * error;
+			Vec3 lambda = -baumgarte * mEffectiveMass * error;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -256,10 +256,10 @@ public struct RotationEulerConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (ioBody1.IsDynamic())
-				ioBody1.SubRotationStepInlined(mInvI1.Multiply3x3(lambda));
-			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStepInlined(mInvI2.Multiply3x3(lambda));
+			if (body1.IsDynamic())
+				body1.SubRotationStepInlined(mInvI1.Multiply3x3(lambda));
+			if (body2.IsDynamic())
+				body2.AddRotationStepInlined(mInvI2.Multiply3x3(lambda));
 			return true;
 		}
 
@@ -274,12 +274,12 @@ public struct RotationEulerConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	private Mat44 mInvI1;
 	private Mat44 mInvI2;

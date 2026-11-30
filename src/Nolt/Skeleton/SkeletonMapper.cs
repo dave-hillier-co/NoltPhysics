@@ -14,12 +14,12 @@ public class SkeletonMapper
 	/// </summary>
 	public struct Mapping
 	{
-		public Mapping(int inJointIdx1, int inJointIdx2, Mat44Arg inJoint1To2)
+		public Mapping(int jointIdx1, int jointIdx2, Mat44Arg joint1To2)
 		{
-			mJointIdx1 = inJointIdx1;
-			mJointIdx2 = inJointIdx2;
-			mJoint1To2 = inJoint1To2;
-			mJoint2To1 = inJoint1To2.Inversed();
+			mJointIdx1 = jointIdx1;
+			mJointIdx2 = jointIdx2;
+			mJoint1To2 = joint1To2;
+			mJoint2To1 = joint1To2.Inversed();
 			// Ensure bottom right element is 1 (numerical imprecision in the inverse can make this not so)
 			mJoint2To1[3, 3] = 1.0f;
 		}
@@ -50,16 +50,16 @@ public class SkeletonMapper
 	/// </summary>
 	public class Chain
 	{
-		public Chain(List<int> inJointIndices1, List<int> inJointIndices2)
+		public Chain(List<int> jointIndices1, List<int> jointIndices2)
 		{
-			mJointIndices1 = inJointIndices1;
-			mJointIndices2 = inJointIndices2;
+			mJointIndices1 = jointIndices1;
+			mJointIndices2 = jointIndices2;
 		}
 
-		public Chain(Chain inRHS)
+		public Chain(Chain rhs)
 		{
-			mJointIndices1 = new List<int>(inRHS.mJointIndices1);
-			mJointIndices2 = new List<int>(inRHS.mJointIndices2);
+			mJointIndices1 = new List<int>(rhs.mJointIndices1);
+			mJointIndices2 = new List<int>(rhs.mJointIndices2);
 		}
 
 		/// <summary>
@@ -78,10 +78,10 @@ public class SkeletonMapper
 	/// </summary>
 	public struct Unmapped
 	{
-		public Unmapped(int inJointIdx, int inParentJointIdx)
+		public Unmapped(int jointIdx, int parentJointIdx)
 		{
-			mJointIdx = inJointIdx;
-			mParentJointIdx = inParentJointIdx;
+			mJointIdx = jointIdx;
+			mParentJointIdx = parentJointIdx;
 		}
 
 		/// <summary>
@@ -121,7 +121,7 @@ public class SkeletonMapper
 	/// <summary>
 	/// Default function that checks if the names of the joints are equal
 	/// </summary>
-	public static bool sDefaultCanMapJoint(Skeleton inSkeleton1, int inIndex1, Skeleton inSkeleton2, int inIndex2) => inSkeleton1.GetJoint(inIndex1).mName == inSkeleton2.GetJoint(inIndex2).mName;
+	public static bool sDefaultCanMapJoint(Skeleton skeleton1, int index1, Skeleton skeleton2, int index2) => skeleton1.GetJoint(index1).mName == skeleton2.GetJoint(index2).mName;
 
 	/// <summary>
 	/// Initialize the skeleton mapper. Skeleton 1 should be the (low detail) ragdoll skeleton and skeleton 2 the (high detail) animation skeleton.
@@ -133,13 +133,13 @@ public class SkeletonMapper
 	/// @param inNeutralPose2 Neutral pose of the target skeleton (model space), inNeutralPose1 and inNeutralPose2 must match as closely as possible, preferably the position of the mappable joints should be identical.
 	/// @param inCanMapJoint Function that checks if joints in skeleton 1 and skeleton 2 are equal.
 	/// </summary>
-	public void Initialize(Skeleton inSkeleton1, ReadOnlySpan<Mat44> inNeutralPose1, Skeleton inSkeleton2, ReadOnlySpan<Mat44> inNeutralPose2, Func<Skeleton, int, Skeleton, int, bool> inCanMapJoint)
+	public void Initialize(Skeleton skeleton1, ReadOnlySpan<Mat44> neutralPose1, Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2, Func<Skeleton, int, Skeleton, int, bool> canMapJoint)
 	{
 		JPH.Assert(mMappings.Count == 0 && mChains.Count == 0 && mUnmapped.Count == 0); // Should not be initialized yet
 
 		// Count joints
-		int n1 = inSkeleton1.GetJointCount();
-		int n2 = inSkeleton2.GetJointCount();
+		int n1 = skeleton1.GetJointCount();
+		int n2 = skeleton2.GetJointCount();
 		JPH.Assert(n1 <= n2, "Skeleton 1 should be the low detail skeleton!");
 
 		// Keep track of mapped joints (initialize to false)
@@ -151,10 +151,10 @@ public class SkeletonMapper
 		// Find joints that can be mapped directly
 		for (int j1 = 0; j1 < n1; ++j1)
 			for (int j2 = 0; j2 < n2; ++j2)
-				if (inCanMapJoint(inSkeleton1, j1, inSkeleton2, j2))
+				if (canMapJoint(skeleton1, j1, skeleton2, j2))
 				{
 					// Calculate the transform that takes this joint from skeleton 1 to 2
-					Mat44 joint_1_to_2 = inNeutralPose1[j1].Inversed() * inNeutralPose2[j2];
+					Mat44 joint_1_to_2 = neutralPose1[j1].Inversed() * neutralPose2[j2];
 
 					// Ensure bottom right element is 1 (numerical imprecision in the inverse can make this not so)
 					joint_1_to_2[3, 3] = 1.0f;
@@ -183,7 +183,7 @@ public class SkeletonMapper
 				do
 				{
 					cur_chain.Add(cur);
-					cur = inSkeleton2.GetJoint(cur).mParentJointIndex;
+					cur = skeleton2.GetJoint(cur).mParentJointIndex;
 				}
 				while (cur >= 0 && cur != start && !mapped2[cur]);
 				cur_chain.Add(start);
@@ -206,7 +206,7 @@ public class SkeletonMapper
 				do
 				{
 					chain1.Add(cur);
-					cur = inSkeleton1.GetJoint(cur).mParentJointIndex;
+					cur = skeleton1.GetJoint(cur).mParentJointIndex;
 				}
 				while (cur >= 0 && cur != start && !mapped1[cur]);
 				chain1.Add(start);
@@ -233,13 +233,13 @@ public class SkeletonMapper
 		// Collect unmapped joints from 2
 		for (int j2 = 0; j2 < n2; ++j2)
 			if (!mapped2[j2])
-				mUnmapped.Add(new Unmapped(j2, inSkeleton2.GetJoint(j2).mParentJointIndex));
+				mUnmapped.Add(new Unmapped(j2, skeleton2.GetJoint(j2).mParentJointIndex));
 	}
 
 	/// <summary>
 	/// Initialize with the default joint comparison, which is the default argument of the source
 	/// </summary>
-	public void Initialize(Skeleton inSkeleton1, ReadOnlySpan<Mat44> inNeutralPose1, Skeleton inSkeleton2, ReadOnlySpan<Mat44> inNeutralPose2) => Initialize(inSkeleton1, inNeutralPose1, inSkeleton2, inNeutralPose2, sDefaultCanMapJoint);
+	public void Initialize(Skeleton skeleton1, ReadOnlySpan<Mat44> neutralPose1, Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2) => Initialize(skeleton1, neutralPose1, skeleton2, neutralPose2, sDefaultCanMapJoint);
 
 	/// <summary>
 	/// After Initialize(), this can be called to lock the translation of all joints in skeleton 2 below the first mapped joint to those of the neutral pose.
@@ -247,23 +247,23 @@ public class SkeletonMapper
 	/// Locking the translations of the pose will remove the visual stretch from the ragdoll but will introduce a difference between the
 	/// physical simulation and the visual representation.
 	/// </summary>
-	public void LockTranslations(Skeleton inSkeleton2, ReadOnlySpan<bool> inLockedTranslations, ReadOnlySpan<Mat44> inNeutralPose2)
+	public void LockTranslations(Skeleton skeleton2, ReadOnlySpan<bool> lockedTranslations, ReadOnlySpan<Mat44> neutralPose2)
 	{
-		JPH.Assert(inSkeleton2.AreJointsCorrectlyOrdered());
+		JPH.Assert(skeleton2.AreJointsCorrectlyOrdered());
 
-		int n = inSkeleton2.GetJointCount();
+		int n = skeleton2.GetJointCount();
 
 		// Copy locked joints to array but don't actually include the first joint (this is physics driven)
 		for (int i = 0; i < n; ++i)
-			if (inLockedTranslations[i])
+			if (lockedTranslations[i])
 			{
 				Locked l = new();
 				l.mJointIdx = i;
-				l.mParentJointIdx = inSkeleton2.GetJoint(i).mParentJointIndex;
+				l.mParentJointIdx = skeleton2.GetJoint(i).mParentJointIndex;
 				if (l.mParentJointIdx >= 0)
-					l.mTranslation = inNeutralPose2[l.mParentJointIdx].Inversed() * inNeutralPose2[i].GetTranslation();
+					l.mTranslation = neutralPose2[l.mParentJointIdx].Inversed() * neutralPose2[i].GetTranslation();
 				else
-					l.mTranslation = inNeutralPose2[i].GetTranslation();
+					l.mTranslation = neutralPose2[i].GetTranslation();
 				mLockedTranslations.Add(l);
 			}
 	}
@@ -276,17 +276,17 @@ public class SkeletonMapper
 	/// @param inSkeleton2 Target skeleton to map to.
 	/// @param inNeutralPose2 Neutral pose to take reference translations from
 	/// </summary>
-	public void LockAllTranslations(Skeleton inSkeleton2, ReadOnlySpan<Mat44> inNeutralPose2)
+	public void LockAllTranslations(Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2)
 	{
 		JPH.Assert(mMappings.Count != 0, "Call Initialize first!");
-		JPH.Assert(inSkeleton2.AreJointsCorrectlyOrdered());
+		JPH.Assert(skeleton2.AreJointsCorrectlyOrdered());
 
 		// The first mapping is the top most one (remember that joints should be ordered so that parents go before children).
 		// Because we created the mappings from the lowest joint first, this should contain the first mappable joint.
 		int root_idx = mMappings[0].mJointIdx2;
 
 		// Create temp array to hold locked joints
-		int n = inSkeleton2.GetJointCount();
+		int n = skeleton2.GetJointCount();
 		Span<bool> locked_translations = stackalloc bool[n];
 		locked_translations.Clear();
 
@@ -296,7 +296,7 @@ public class SkeletonMapper
 		// Loop over all joints and propagate the locked flag to all children
 		for (int i = root_idx + 1; i < n; ++i)
 		{
-			int parent_idx = inSkeleton2.GetJoint(i).mParentJointIndex;
+			int parent_idx = skeleton2.GetJoint(i).mParentJointIndex;
 			if (parent_idx >= 0)
 				locked_translations[i] = locked_translations[parent_idx];
 		}
@@ -305,7 +305,7 @@ public class SkeletonMapper
 		locked_translations[root_idx] = false;
 
 		// Call the generic function
-		LockTranslations(inSkeleton2, locked_translations, inNeutralPose2);
+		LockTranslations(skeleton2, locked_translations, neutralPose2);
 	}
 
 	/// <summary>
@@ -317,24 +317,24 @@ public class SkeletonMapper
 	/// @param inPose2LocalSpace Pose on skeleton 2 in local space (used for the joints that cannot be mapped)
 	/// @param outPose2ModelSpace Model space pose on skeleton 2 (the output of the mapping)
 	/// </summary>
-	public void Map(ReadOnlySpan<Mat44> inPose1ModelSpace, ReadOnlySpan<Mat44> inPose2LocalSpace, Span<Mat44> outPose2ModelSpace)
+	public void Map(ReadOnlySpan<Mat44> pose1ModelSpace, ReadOnlySpan<Mat44> pose2LocalSpace, Span<Mat44> pose2ModelSpace)
 	{
 		// Apply direct mappings
 		foreach (Mapping m in mMappings)
-			outPose2ModelSpace[m.mJointIdx2] = inPose1ModelSpace[m.mJointIdx1] * m.mJoint1To2;
+			pose2ModelSpace[m.mJointIdx2] = pose1ModelSpace[m.mJointIdx1] * m.mJoint1To2;
 
 		// Apply chain mappings
 		foreach (Chain c in mChains)
 		{
 			// Calculate end of chain given local space transforms of the joints of the chain
-			ref Mat44 chain_start = ref outPose2ModelSpace[c.mJointIndices2[0]];
+			ref Mat44 chain_start = ref pose2ModelSpace[c.mJointIndices2[0]];
 			Mat44 chain_end = chain_start;
 			for (int j = 1; j < (int)c.mJointIndices2.Count; ++j)
-				chain_end *= inPose2LocalSpace[c.mJointIndices2[j]];
+				chain_end *= pose2LocalSpace[c.mJointIndices2[j]];
 
 			// Calculate the direction in world space for skeleton 1 and skeleton 2 and the rotation between them
 			Vec3 actual = chain_end.GetTranslation() - chain_start.GetTranslation();
-			Vec3 desired = inPose1ModelSpace[c.mJointIndices1[^1]].GetTranslation() - inPose1ModelSpace[c.mJointIndices1[0]].GetTranslation();
+			Vec3 desired = pose1ModelSpace[c.mJointIndices1[^1]].GetTranslation() - pose1ModelSpace[c.mJointIndices1[0]].GetTranslation();
 			Quat rotation = Quat.sFromTo(actual, desired);
 
 			// Rotate the start of the chain
@@ -345,7 +345,7 @@ public class SkeletonMapper
 			{
 				int parent = c.mJointIndices2[j - 1];
 				int child = c.mJointIndices2[j];
-				outPose2ModelSpace[child] = outPose2ModelSpace[parent] * inPose2LocalSpace[child];
+				pose2ModelSpace[child] = pose2ModelSpace[parent] * pose2LocalSpace[child];
 			}
 		}
 
@@ -354,14 +354,14 @@ public class SkeletonMapper
 			if (u.mParentJointIdx >= 0)
 			{
 				JPH.Assert(u.mParentJointIdx < u.mJointIdx, "Joints must be ordered: parents first");
-				outPose2ModelSpace[u.mJointIdx] = outPose2ModelSpace[u.mParentJointIdx] * inPose2LocalSpace[u.mJointIdx];
+				pose2ModelSpace[u.mJointIdx] = pose2ModelSpace[u.mParentJointIdx] * pose2LocalSpace[u.mJointIdx];
 			}
 			else
-				outPose2ModelSpace[u.mJointIdx] = inPose2LocalSpace[u.mJointIdx];
+				pose2ModelSpace[u.mJointIdx] = pose2LocalSpace[u.mJointIdx];
 
 		// Update all locked joint translations
 		foreach (Locked l in mLockedTranslations)
-			outPose2ModelSpace[l.mJointIdx].SetTranslation(outPose2ModelSpace[l.mParentJointIdx] * l.mTranslation);
+			pose2ModelSpace[l.mJointIdx].SetTranslation(pose2ModelSpace[l.mParentJointIdx] * l.mTranslation);
 	}
 
 	/// <summary>
@@ -369,20 +369,20 @@ public class SkeletonMapper
 	/// @param inPose2ModelSpace Model space pose on skeleton 2
 	/// @param outPose1ModelSpace When the function returns this will contain the model space pose for skeleton 1
 	/// </summary>
-	public void MapReverse(ReadOnlySpan<Mat44> inPose2ModelSpace, Span<Mat44> outPose1ModelSpace)
+	public void MapReverse(ReadOnlySpan<Mat44> pose2ModelSpace, Span<Mat44> pose1ModelSpace)
 	{
 		// Normally each joint in skeleton 1 should be present in the mapping, so we only need to apply the direct mappings
 		foreach (Mapping m in mMappings)
-			outPose1ModelSpace[m.mJointIdx1] = inPose2ModelSpace[m.mJointIdx2] * m.mJoint2To1;
+			pose1ModelSpace[m.mJointIdx1] = pose2ModelSpace[m.mJointIdx2] * m.mJoint2To1;
 	}
 
 	/// <summary>
 	/// Search through the directly mapped joints (mMappings) and find inJoint1Idx, returns the corresponding Joint2Idx or -1 if not found.
 	/// </summary>
-	public int GetMappedJointIdx(int inJoint1Idx)
+	public int GetMappedJointIdx(int joint1Idx)
 	{
 		foreach (Mapping m in mMappings)
-			if (m.mJointIdx1 == inJoint1Idx)
+			if (m.mJointIdx1 == joint1Idx)
 				return m.mJointIdx2;
 
 		return -1;
@@ -391,10 +391,10 @@ public class SkeletonMapper
 	/// <summary>
 	/// Search through the locked translations (mLockedTranslations) and find if joint inJoint2Idx is locked.
 	/// </summary>
-	public bool IsJointTranslationLocked(int inJoint2Idx)
+	public bool IsJointTranslationLocked(int joint2Idx)
 	{
 		foreach (Locked l in mLockedTranslations)
-			if (l.mJointIdx == inJoint2Idx)
+			if (l.mJointIdx == joint2Idx)
 				return true;
 
 		return false;
@@ -421,14 +421,14 @@ public class SkeletonMapper
 	/// @}
 	/// </summary>
 
-	public SkeletonMapper(SkeletonMapper inRHS)
+	public SkeletonMapper(SkeletonMapper rhs)
 	{
-		mMappings = new List<Mapping>(inRHS.mMappings);
-		mChains = new List<Chain>(inRHS.mChains.Count);
-		foreach (Chain c in inRHS.mChains)
+		mMappings = new List<Mapping>(rhs.mMappings);
+		mChains = new List<Chain>(rhs.mChains.Count);
+		foreach (Chain c in rhs.mChains)
 			mChains.Add(new Chain(c));
-		mUnmapped = new List<Unmapped>(inRHS.mUnmapped);
-		mLockedTranslations = new List<Locked>(inRHS.mLockedTranslations);
+		mUnmapped = new List<Unmapped>(rhs.mUnmapped);
+		mLockedTranslations = new List<Locked>(rhs.mLockedTranslations);
 	}
 
 	/// <summary>

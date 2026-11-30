@@ -25,16 +25,16 @@ public class LoggingBodyActivationListener : BodyActivationListener
 		public BodyID mBodyID = new();
 	}
 
-	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData)
+	public override void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData)
 	{
 		using var @lock = mLogMutex.EnterScope();
-		mLog.Add(new LogEntry { mType = EType.Activated, mBodyID = inBodyID });
+		mLog.Add(new LogEntry { mType = EType.Activated, mBodyID = bodyID });
 	}
 
-	public override void OnBodyDeactivated(in BodyID inBodyID, uint64 inBodyUserData)
+	public override void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData)
 	{
 		using var @lock = mLogMutex.EnterScope();
-		mLog.Add(new LogEntry { mType = EType.Deactivated, mBodyID = inBodyID });
+		mLog.Add(new LogEntry { mType = EType.Deactivated, mBodyID = bodyID });
 	}
 
 	public void Clear() => mLog.Clear();
@@ -42,10 +42,10 @@ public class LoggingBodyActivationListener : BodyActivationListener
 	public size_t GetEntryCount() => (size_t)mLog.Count;
 
 	// Check if we have logged an event with a particular type and involving a particular body
-	public bool Contains(EType inType, in BodyID inBodyID)
+	public bool Contains(EType type, in BodyID bodyID)
 	{
 		foreach (LogEntry e in mLog)
-			if (e.mType == inType && e.mBodyID == inBodyID)
+			if (e.mType == type && e.mBodyID == bodyID)
 				return true;
 
 		return false;

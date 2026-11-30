@@ -17,26 +17,26 @@ public class VehicleConstraintSettings : ConstraintSettings
 	/// <summary>
 	/// Saves the contents of the constraint settings in binary form to inStream.
 	/// </summary>
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mUp);
-		inStream.Write(mForward);
-		inStream.Write(mMaxPitchRollAngle);
+		stream.Write(mUp);
+		stream.Write(mForward);
+		stream.Write(mMaxPitchRollAngle);
 
 		uint32 num_anti_rollbars = (uint32)mAntiRollBars.Count;
-		inStream.Write(num_anti_rollbars);
+		stream.Write(num_anti_rollbars);
 		foreach (VehicleAntiRollBar r in mAntiRollBars)
-			r.SaveBinaryState(inStream);
+			r.SaveBinaryState(stream);
 
 		uint32 num_wheels = (uint32)mWheels.Count;
-		inStream.Write(num_wheels);
+		stream.Write(num_wheels);
 		foreach (WheelSettings w in mWheels)
-			w.SaveBinaryState(inStream);
+			w.SaveBinaryState(stream);
 
-		inStream.Write(PortRTTI.GetHash(mController.GetType()));
-		mController.SaveBinaryState(inStream);
+		stream.Write(PortRTTI.GetHash(mController.GetType()));
+		mController.SaveBinaryState(stream);
 	}
 
 	/// <summary>
@@ -78,31 +78,31 @@ public class VehicleConstraintSettings : ConstraintSettings
 	/// <summary>
 	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
 	/// </summary>
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mUp);
-		inStream.Read(ref mForward);
-		inStream.Read(ref mMaxPitchRollAngle);
+		stream.Read(ref mUp);
+		stream.Read(ref mForward);
+		stream.Read(ref mMaxPitchRollAngle);
 
 		uint32 num_anti_rollbars = 0;
-		inStream.Read(ref num_anti_rollbars);
+		stream.Read(ref num_anti_rollbars);
 		mAntiRollBars.Resize((int)num_anti_rollbars);
 		foreach (ref VehicleAntiRollBar r in CollectionsMarshal.AsSpan(mAntiRollBars))
-			r.RestoreBinaryState(inStream);
+			r.RestoreBinaryState(stream);
 
 		uint32 num_wheels = 0;
-		inStream.Read(ref num_wheels);
+		stream.Read(ref num_wheels);
 		mWheels.Resize((int)num_wheels);
 		foreach (WheelSettings w in mWheels)
-			w.RestoreBinaryState(inStream);
+			w.RestoreBinaryState(stream);
 
 		uint32 hash = 0;
-		inStream.Read(ref hash);
+		stream.Read(ref hash);
 		System.Type rtti = Factory.sInstance.Find(hash);
 		mController = (VehicleControllerSettings)PortRTTI.CreateObject(rtti);
-		mController.RestoreBinaryState(inStream);
+		mController.RestoreBinaryState(stream);
 	}
 }
 
@@ -139,12 +139,12 @@ public class VehicleConstraint : Constraint, IDisposable
 
 	private sealed class StepListener : PhysicsStepListener
 	{
-		public StepListener(VehicleConstraint inVehicle)
+		public StepListener(VehicleConstraint vehicle)
 		{
-			mVehicle = inVehicle;
+			mVehicle = vehicle;
 		}
 
-		public void OnStep(in PhysicsStepListenerContext inContext) => mVehicle.OnStep(inContext);
+		public void OnStep(in PhysicsStepListenerContext context) => mVehicle.OnStep(context);
 
 		private readonly VehicleConstraint mVehicle;
 	}
@@ -154,32 +154,32 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Constructor / destructor
 	/// </summary>
-	public VehicleConstraint(Body inVehicleBody, VehicleConstraintSettings inSettings) : base(inSettings)
+	public VehicleConstraint(Body vehicleBody, VehicleConstraintSettings settings) : base(settings)
 	{
-		mBody = inVehicleBody;
-		mForward = inSettings.mForward;
-		mUp = inSettings.mUp;
-		mWorldUp = inSettings.mUp;
-		mAntiRollBars = new VehicleAntiRollBars(inSettings.mAntiRollBars);
+		mBody = vehicleBody;
+		mForward = settings.mForward;
+		mUp = settings.mUp;
+		mWorldUp = settings.mUp;
+		mAntiRollBars = new VehicleAntiRollBars(settings.mAntiRollBars);
 
 		// Check sanity of incoming settings
-		JPH.Assert(inSettings.mUp.IsNormalized());
-		JPH.Assert(inSettings.mForward.IsNormalized());
-		JPH.Assert(inSettings.mWheels.Count != 0);
+		JPH.Assert(settings.mUp.IsNormalized());
+		JPH.Assert(settings.mForward.IsNormalized());
+		JPH.Assert(settings.mWheels.Count != 0);
 
 		// Store max pitch/roll angle
-		SetMaxPitchRollAngle(inSettings.mMaxPitchRollAngle);
+		SetMaxPitchRollAngle(settings.mMaxPitchRollAngle);
 
 		// Construct our controller class
-		mController = inSettings.mController.ConstructController(this);
+		mController = settings.mController.ConstructController(this);
 
 		// Create wheels
-		mWheels.Resize(inSettings.mWheels.Count);
+		mWheels.Resize(settings.mWheels.Count);
 		for (uint i = 0; i < mWheels.Count; ++i)
-			mWheels[(int)i] = mController.ConstructWheel(inSettings.mWheels[(int)i]);
+			mWheels[(int)i] = mController.ConstructWheel(settings.mWheels[(int)i]);
 
 		// Use the body ID as a seed for the step counter so that not all vehicles will update at the same time
-		mCurrentStep = (uint32)Hash64(inVehicleBody.GetID().GetIndex());
+		mCurrentStep = (uint32)Hash64(vehicleBody.GetID().GetIndex());
 	}
 
 	public void Dispose()
@@ -197,14 +197,14 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
 	/// </summary>
-	public void SetMaxPitchRollAngle(float inMaxPitchRollAngle) => mCosMaxPitchRollAngle = Cos(inMaxPitchRollAngle);
+	public void SetMaxPitchRollAngle(float maxPitchRollAngle) => mCosMaxPitchRollAngle = Cos(maxPitchRollAngle);
 
 	public float GetMaxPitchRollAngle() => ACos(mCosMaxPitchRollAngle);
 
 	/// <summary>
 	/// Set the interface that tests collision between wheel and ground
 	/// </summary>
-	public void SetVehicleCollisionTester(VehicleCollisionTester inTester) => mVehicleCollisionTester = inTester;
+	public void SetVehicleCollisionTester(VehicleCollisionTester tester) => mVehicleCollisionTester = tester;
 
 	public VehicleCollisionTester GetVehicleCollisionTester() => mVehicleCollisionTester;
 
@@ -212,14 +212,14 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// Callback function to combine the friction of a tire with the friction of the body it is colliding with.
 	/// On input ioLongitudinalFriction and ioLateralFriction contain the friction of the tire, on output they should contain the combined friction with inBody2.
 	/// </summary>
-	public delegate void CombineFunction(uint inWheelIndex, ref float ioLongitudinalFriction, ref float ioLateralFriction, Body inBody2, in SubShapeID inSubShapeID2);
+	public delegate void CombineFunction(uint wheelIndex, ref float longitudinalFriction, ref float lateralFriction, Body body2, in SubShapeID subShapeID2);
 	// using CombineFunction = function<void(uint inWheelIndex, float &ioLongitudinalFriction, float &ioLateralFriction, const Body &inBody2, const SubShapeID &inSubShapeID2)>;
 
 	/// <summary>
 	/// Set the function that combines the friction of two bodies and returns it
 	/// Default method is the geometric mean: sqrt(friction1 * friction2).
 	/// </summary>
-	public void SetCombineFriction(CombineFunction inCombineFriction) => mCombineFriction = inCombineFriction;
+	public void SetCombineFriction(CombineFunction combineFriction) => mCombineFriction = combineFriction;
 
 	public CombineFunction GetCombineFriction() => mCombineFriction;
 
@@ -235,7 +235,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// </summary>
 	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPreStepCallback() => mPreStepCallback;
 
-	public void SetPreStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPreStepCallback) => mPreStepCallback = inPreStepCallback;
+	public void SetPreStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> preStepCallback) => mPreStepCallback = preStepCallback;
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has just completed wheel collision checks. Default is to do nothing.
@@ -244,7 +244,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// </summary>
 	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostCollideCallback() => mPostCollideCallback;
 
-	public void SetPostCollideCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostCollideCallback) => mPostCollideCallback = inPostCollideCallback;
+	public void SetPostCollideCallback(Action<VehicleConstraint, PhysicsStepListenerContext> postCollideCallback) => mPostCollideCallback = postCollideCallback;
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has completed for this vehicle. Default is to do nothing.
@@ -253,14 +253,14 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// </summary>
 	public Action<VehicleConstraint, PhysicsStepListenerContext> GetPostStepCallback() => mPostStepCallback;
 
-	public void SetPostStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> inPostStepCallback) => mPostStepCallback = inPostStepCallback;
+	public void SetPostStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> postStepCallback) => mPostStepCallback = postStepCallback;
 
 	/// <summary>
 	/// Override gravity for this vehicle. Note that overriding gravity will set the gravity factor of the vehicle body to 0 and apply gravity in the PhysicsStepListener instead.
 	/// </summary>
-	public void OverrideGravity(Vec3Arg inGravity)
+	public void OverrideGravity(Vec3Arg gravity)
 	{
-		mGravityOverride = inGravity;
+		mGravityOverride = gravity;
 		mIsGravityOverridden = true;
 	}
 
@@ -316,41 +316,41 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the state of a wheel
 	/// </summary>
-	public Wheel GetWheel(uint inIdx) => mWheels[(int)inIdx];
+	public Wheel GetWheel(uint idx) => mWheels[(int)idx];
 
 	/// <summary>
 	/// Get the basis vectors for the wheel in local space to the vehicle body (note: basis does not rotate when the wheel rotates around its axis)
 	/// </summary>
-	/// <param name="inWheel">Wheel to fetch basis for</param>
-	/// <param name="outForward">Forward vector for the wheel</param>
-	/// <param name="outUp">Up vector for the wheel</param>
-	/// <param name="outRight">Right vector for the wheel</param>
-	public void GetWheelLocalBasis(Wheel inWheel, out Vec3 outForward, out Vec3 outUp, out Vec3 outRight)
+	/// <param name="wheel">Wheel to fetch basis for</param>
+	/// <param name="forward">Forward vector for the wheel</param>
+	/// <param name="up">Up vector for the wheel</param>
+	/// <param name="right">Right vector for the wheel</param>
+	public void GetWheelLocalBasis(Wheel wheel, out Vec3 forward, out Vec3 up, out Vec3 right)
 	{
-		WheelSettings settings = inWheel.mSettings;
+		WheelSettings settings = wheel.mSettings;
 
-		Quat steer_rotation = Quat.sRotation(settings.mSteeringAxis, inWheel.mSteerAngle);
-		outUp = steer_rotation * settings.mWheelUp;
-		outForward = steer_rotation * settings.mWheelForward;
-		outRight = outForward.Cross(outUp).Normalized();
-		outForward = outUp.Cross(outRight).Normalized();
+		Quat steer_rotation = Quat.sRotation(settings.mSteeringAxis, wheel.mSteerAngle);
+		up = steer_rotation * settings.mWheelUp;
+		forward = steer_rotation * settings.mWheelForward;
+		right = forward.Cross(up).Normalized();
+		forward = up.Cross(right).Normalized();
 	}
 
 	/// <summary>
 	/// Get the transform of a wheel in local space to the vehicle body, returns a matrix that transforms a cylinder aligned with the Y axis in body space (not COM space)
 	/// </summary>
-	/// <param name="inWheelIndex">Index of the wheel to fetch</param>
-	/// <param name="inWheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
-	/// <param name="inWheelUp">Unit vector that indicates up in model space of the wheel</param>
-	public Mat44 GetWheelLocalTransform(uint inWheelIndex, Vec3Arg inWheelRight, Vec3Arg inWheelUp)
+	/// <param name="wheelIndex">Index of the wheel to fetch</param>
+	/// <param name="wheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
+	/// <param name="wheelUp">Unit vector that indicates up in model space of the wheel</param>
+	public Mat44 GetWheelLocalTransform(uint wheelIndex, Vec3Arg wheelRight, Vec3Arg wheelUp)
 	{
-		JPH.Assert(inWheelIndex < mWheels.Count);
+		JPH.Assert(wheelIndex < mWheels.Count);
 
-		Wheel wheel = mWheels[(int)inWheelIndex];
+		Wheel wheel = mWheels[(int)wheelIndex];
 		WheelSettings settings = wheel.mSettings;
 
 		// Use the two vectors provided to calculate a matrix that takes us from wheel model space to X = right, Y = up, Z = forward (the space where we will rotate the wheel)
-		Mat44 wheel_to_rotational = new Mat44(new Vec4(inWheelRight, 0), new Vec4(inWheelUp, 0), new Vec4(inWheelUp.Cross(inWheelRight), 0), new Vec4(0, 0, 0, 1)).Transposed();
+		Mat44 wheel_to_rotational = new Mat44(new Vec4(wheelRight, 0), new Vec4(wheelUp, 0), new Vec4(wheelUp.Cross(wheelRight), 0), new Vec4(0, 0, 0, 1)).Transposed();
 
 		// Calculate the matrix that takes us from the rotational space to vehicle local space
 		Vec3 local_forward, local_up, local_right;
@@ -365,10 +365,10 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// <summary>
 	/// Get the transform of a wheel in world space, returns a matrix that transforms a cylinder aligned with the Y axis in world space
 	/// </summary>
-	/// <param name="inWheelIndex">Index of the wheel to fetch</param>
-	/// <param name="inWheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
-	/// <param name="inWheelUp">Unit vector that indicates up in model space of the wheel</param>
-	public RMat44 GetWheelWorldTransform(uint inWheelIndex, Vec3Arg inWheelRight, Vec3Arg inWheelUp) => mBody.GetWorldTransform() * GetWheelLocalTransform(inWheelIndex, inWheelRight, inWheelUp);
+	/// <param name="wheelIndex">Index of the wheel to fetch</param>
+	/// <param name="wheelRight">Unit vector that indicates right in model space of the wheel (so if you only have 1 wheel model, you probably want to specify the opposite direction for the left and right wheels)</param>
+	/// <param name="wheelUp">Unit vector that indicates up in model space of the wheel</param>
+	public RMat44 GetWheelWorldTransform(uint wheelIndex, Vec3Arg wheelRight, Vec3Arg wheelUp) => mBody.GetWorldTransform() * GetWheelLocalTransform(wheelIndex, wheelRight, wheelUp);
 
 	// const overload: const is dropped, see the non-const method below
 	// public const VehicleAntiRollBars GetAntiRollBars() const { return mAntiRollBars; }
@@ -384,7 +384,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// If there are multiple vehicles, the tests will be spread out based on the BodyID of the vehicle.
 	/// If you set this to test less than every step, you may see simulation artifacts. This setting can be used to reduce the cost of simulating vehicles in the distance.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestActive(uint inSteps) => mNumStepsBetweenCollisionTestActive = inSteps;
+	public void SetNumStepsBetweenCollisionTestActive(uint steps) => mNumStepsBetweenCollisionTestActive = steps;
 
 	public uint GetNumStepsBetweenCollisionTestActive() => mNumStepsBetweenCollisionTestActive;
 
@@ -395,19 +395,19 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// This number can be lower than the number of steps when the vehicle is active as the only purpose of this test is
 	/// to allow the vehicle to wake up in response to bodies moving into the wheels but not touching the body of the vehicle.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestInactive(uint inSteps) => mNumStepsBetweenCollisionTestInactive = inSteps;
+	public void SetNumStepsBetweenCollisionTestInactive(uint steps) => mNumStepsBetweenCollisionTestInactive = steps;
 
 	public uint GetNumStepsBetweenCollisionTestInactive() => mNumStepsBetweenCollisionTestInactive;
 
 	// Generic interface of a constraint
 	public override bool IsActive() => mIsActive && mBody.IsInBroadPhase() && base.IsActive();
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
 		/* Do nothing */
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime)
+	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		RMat44 body_transform = mBody.GetWorldTransform();
 
@@ -490,7 +490,7 @@ public class VehicleConstraint : Constraint, IDisposable
 					// Get the value of the constraint equation
 					float c = w.mSuspensionLength - settings.mSuspensionMaxLength - settings.mSuspensionPreloadLength;
 
-					w.mSuspensionPart.CalculateConstraintPropertiesWithStiffnessAndDamping(inDeltaTime, mBody, r1_plus_u, w.mContactBody, r2, neg_contact_normal, w.mAntiRollBarImpulse, c, stiffness, damping);
+					w.mSuspensionPart.CalculateConstraintPropertiesWithStiffnessAndDamping(deltaTime, mBody, r1_plus_u, w.mContactBody, r2, neg_contact_normal, w.mAntiRollBarImpulse, c, stiffness, damping);
 				}
 				else
 					w.mSuspensionPart.Deactivate();
@@ -530,23 +530,23 @@ public class VehicleConstraint : Constraint, IDisposable
 		mPitchRollPart.Deactivate();
 	}
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio)
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio)
 	{
 		foreach (Wheel w in mWheels)
 			if (w.mContactBody != null)
 			{
 				Vec3 neg_contact_normal = -w.mContactNormal;
 
-				w.mSuspensionPart.WarmStart(mBody, w.mContactBody, neg_contact_normal, inWarmStartImpulseRatio);
-				w.mSuspensionMaxUpPart.WarmStart(mBody, w.mContactBody, neg_contact_normal, inWarmStartImpulseRatio);
+				w.mSuspensionPart.WarmStart(mBody, w.mContactBody, neg_contact_normal, warmStartImpulseRatio);
+				w.mSuspensionMaxUpPart.WarmStart(mBody, w.mContactBody, neg_contact_normal, warmStartImpulseRatio);
 				w.mLongitudinalPart.WarmStart(mBody, w.mContactBody, -w.mContactLongitudinal, 0.0f); // Don't warm start the longitudinal part (the engine/brake force, we don't want to preserve anything from the last frame)
-				w.mLateralPart.WarmStart(mBody, w.mContactBody, -w.mContactLateral, inWarmStartImpulseRatio);
+				w.mLateralPart.WarmStart(mBody, w.mContactBody, -w.mContactLateral, warmStartImpulseRatio);
 			}
 
-		mPitchRollPart.WarmStart(mBody, Body.sFixedToWorld, inWarmStartImpulseRatio);
+		mPitchRollPart.WarmStart(mBody, Body.sFixedToWorld, warmStartImpulseRatio);
 	}
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		bool impulse = false;
 
@@ -566,7 +566,7 @@ public class VehicleConstraint : Constraint, IDisposable
 			}
 
 		// Solve the horizontal movement of the vehicle
-		impulse |= mController.SolveLongitudinalAndLateralConstraints(inDeltaTime);
+		impulse |= mController.SolveLongitudinalAndLateralConstraints(deltaTime);
 
 		// Apply the pitch / roll constraint to avoid the vehicle from toppling over
 		if (mPitchRollPart.IsActive())
@@ -575,7 +575,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		return impulse;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		bool impulse = false;
 
@@ -603,19 +603,19 @@ public class VehicleConstraint : Constraint, IDisposable
 					CalculateSuspensionForcePoint(w, out r1_plus_u, out r2);
 					w.mSuspensionMaxUpPart.CalculateConstraintProperties(mBody, r1_plus_u, w.mContactBody, r2, neg_contact_normal);
 
-					impulse |= w.mSuspensionMaxUpPart.SolvePositionConstraint(mBody, w.mContactBody, neg_contact_normal, max_up_error, inBaumgarte);
+					impulse |= w.mSuspensionMaxUpPart.SolvePositionConstraint(mBody, w.mContactBody, neg_contact_normal, max_up_error, baumgarte);
 				}
 			}
 
 		// Apply the pitch / roll constraint to avoid the vehicle from toppling over
 		CalculatePitchRollConstraintProperties(body_transform);
 		if (mPitchRollPart.IsActive())
-			impulse |= mPitchRollPart.SolvePositionConstraint(mBody, Body.sFixedToWorld, mCosPitchRollAngle - mCosMaxPitchRollAngle, inBaumgarte);
+			impulse |= mPitchRollPart.SolvePositionConstraint(mBody, Body.sFixedToWorld, mCosPitchRollAngle - mCosMaxPitchRollAngle, baumgarte);
 
 		return impulse;
 	}
 
-	public override void BuildIslands(uint32 inConstraintIndex, ref IslandBuilder ioBuilder, BodyManager inBodyManager)
+	public override void BuildIslands(uint32 constraintIndex, ref IslandBuilder builder, BodyManager bodyManager)
 	{
 		// Find dynamic bodies that our wheels are touching
 		Span<BodyID> body_ids = stackalloc BodyID[mWheels.Count + 1];
@@ -648,92 +648,92 @@ public class VehicleConstraint : Constraint, IDisposable
 		{
 			// Our main body is not active, activate it too
 			body_ids[num_bodies] = mBody.GetID();
-			inBodyManager.ActivateBodies(body_ids.Slice(0, num_bodies + 1));
+			bodyManager.ActivateBodies(body_ids.Slice(0, num_bodies + 1));
 		}
 		else if (needs_to_activate)
 		{
 			// Only activate bodies the wheels are touching
-			inBodyManager.ActivateBodies(body_ids.Slice(0, num_bodies));
+			bodyManager.ActivateBodies(body_ids.Slice(0, num_bodies));
 		}
 
 		// Link dynamic bodies into the same island as the vehicle
 		for (int i = 0; i < num_bodies; ++i)
 		{
-			Body body = inBodyManager.GetBody(body_ids[i]);
+			Body body = bodyManager.GetBody(body_ids[i]);
 			if (body.IsDynamic())
-				ioBuilder.LinkBodies(mBody.GetIndexInActiveBodiesInternal(), body.GetIndexInActiveBodiesInternal());
+				builder.LinkBodies(mBody.GetIndexInActiveBodiesInternal(), body.GetIndexInActiveBodiesInternal());
 		}
 
 		// Link the vehicle constraint to the car body
-		ioBuilder.LinkConstraint(inConstraintIndex, mBody.GetIndexInActiveBodiesInternal());
+		builder.LinkConstraint(constraintIndex, mBody.GetIndexInActiveBodiesInternal());
 	}
 
-	public override uint BuildIslandSplits(LargeIslandSplitter ioSplitter) => ioSplitter.AssignToNonParallelSplit(mBody);
+	public override uint BuildIslandSplits(LargeIslandSplitter splitter) => splitter.AssignToNonParallelSplit(mBody);
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
-		mController.Draw(inRenderer);
+		mController.Draw(renderer);
 	}
 
-	public override void DrawConstraintLimits(DebugRenderer inRenderer)
+	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mController.SaveState(inStream);
+		mController.SaveState(stream);
 
 		foreach (Wheel w in mWheels)
 		{
-			inStream.Write(w.mAngularVelocity);
-			inStream.Write(w.mAngle);
-			inStream.Write(w.mContactBodyID); // Used by MotorcycleController::PreCollide
-			inStream.Write(w.mContactPosition); // Used by VehicleCollisionTester::PredictContactProperties
-			inStream.Write(w.mContactNormal); // Used by MotorcycleController::PreCollide
-			inStream.Write(w.mContactLateral); // Used by MotorcycleController::PreCollide
-			inStream.Write(w.mSuspensionLength); // Used by VehicleCollisionTester::PredictContactProperties
+			stream.Write(w.mAngularVelocity);
+			stream.Write(w.mAngle);
+			stream.Write(w.mContactBodyID); // Used by MotorcycleController::PreCollide
+			stream.Write(w.mContactPosition); // Used by VehicleCollisionTester::PredictContactProperties
+			stream.Write(w.mContactNormal); // Used by MotorcycleController::PreCollide
+			stream.Write(w.mContactLateral); // Used by MotorcycleController::PreCollide
+			stream.Write(w.mSuspensionLength); // Used by VehicleCollisionTester::PredictContactProperties
 
-			w.mSuspensionPart.SaveState(inStream);
-			w.mSuspensionMaxUpPart.SaveState(inStream);
-			w.mLongitudinalPart.SaveState(inStream);
-			w.mLateralPart.SaveState(inStream);
+			w.mSuspensionPart.SaveState(stream);
+			w.mSuspensionMaxUpPart.SaveState(stream);
+			w.mLongitudinalPart.SaveState(stream);
+			w.mLateralPart.SaveState(stream);
 		}
 
-		inStream.Write(mPitchRollRotationAxis); // When rotation is too small we use last frame so we need to store it
-		mPitchRollPart.SaveState(inStream);
-		inStream.Write(mCurrentStep);
+		stream.Write(mPitchRollRotationAxis); // When rotation is too small we use last frame so we need to store it
+		mPitchRollPart.SaveState(stream);
+		stream.Write(mCurrentStep);
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mController.RestoreState(inStream);
+		mController.RestoreState(stream);
 
 		foreach (Wheel w in mWheels)
 		{
-			inStream.Read(ref w.mAngularVelocity);
-			inStream.Read(ref w.mAngle);
-			inStream.Read(ref w.mContactBodyID);
-			inStream.Read(ref w.mContactPosition);
-			inStream.Read(ref w.mContactNormal);
-			inStream.Read(ref w.mContactLateral);
-			inStream.Read(ref w.mSuspensionLength);
+			stream.Read(ref w.mAngularVelocity);
+			stream.Read(ref w.mAngle);
+			stream.Read(ref w.mContactBodyID);
+			stream.Read(ref w.mContactPosition);
+			stream.Read(ref w.mContactNormal);
+			stream.Read(ref w.mContactLateral);
+			stream.Read(ref w.mSuspensionLength);
 			w.mContactBody = null; // No longer valid
 
-			w.mSuspensionPart.RestoreState(inStream);
-			w.mSuspensionMaxUpPart.RestoreState(inStream);
-			w.mLongitudinalPart.RestoreState(inStream);
-			w.mLateralPart.RestoreState(inStream);
+			w.mSuspensionPart.RestoreState(stream);
+			w.mSuspensionMaxUpPart.RestoreState(stream);
+			w.mLongitudinalPart.RestoreState(stream);
+			w.mLateralPart.RestoreState(stream);
 		}
 
-		inStream.Read(ref mPitchRollRotationAxis);
-		mPitchRollPart.RestoreState(inStream);
-		inStream.Read(ref mCurrentStep);
+		stream.Read(ref mPitchRollRotationAxis);
+		mPitchRollPart.RestoreState(stream);
+		stream.Read(ref mCurrentStep);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -752,7 +752,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	}
 
 	// See: PhysicsStepListener
-	public void OnStep(in PhysicsStepListenerContext inContext)
+	public void OnStep(in PhysicsStepListenerContext context)
 	{
 		// Step only if we're in the broadphase
 		if (!mBody.IsInBroadPhase())
@@ -760,7 +760,7 @@ public class VehicleConstraint : Constraint, IDisposable
 
 		// Callback to higher-level systems. We do it before PreCollide, in case steering changes.
 		if (mPreStepCallback != null)
-			mPreStepCallback(this, inContext);
+			mPreStepCallback(this, context);
 
 		if (mIsGravityOverridden)
 		{
@@ -778,11 +778,11 @@ public class VehicleConstraint : Constraint, IDisposable
 		else
 		{
 			// Calculate new world up vector by inverting gravity
-			mWorldUp = (-inContext.mPhysicsSystem.GetGravity()).NormalizedOr(mWorldUp);
+			mWorldUp = (-context.mPhysicsSystem.GetGravity()).NormalizedOr(mWorldUp);
 		}
 
 		// Callback on our controller
-		mController.PreCollide(inContext.mDeltaTime, inContext.mPhysicsSystem);
+		mController.PreCollide(context.mDeltaTime, context.mPhysicsSystem);
 
 		// Calculate if this constraint is active by checking if our main vehicle body is active or any of the bodies we touch are active
 		mIsActive = mBody.IsActive();
@@ -810,7 +810,7 @@ public class VehicleConstraint : Constraint, IDisposable
 				if (!w.mContactBodyID.IsInvalid())
 				{
 					// Test if the body is still valid
-					w.mContactBody = inContext.mPhysicsSystem.GetBodyLockInterfaceNoLock().TryGetBody(w.mContactBodyID);
+					w.mContactBody = context.mPhysicsSystem.GetBodyLockInterfaceNoLock().TryGetBody(w.mContactBodyID);
 					if (w.mContactBody == null)
 					{
 						// It's not, forget the contact
@@ -821,7 +821,7 @@ public class VehicleConstraint : Constraint, IDisposable
 					else
 					{
 						// Extrapolate the wheel contact properties
-						mVehicleCollisionTester.PredictContactProperties(inContext.mPhysicsSystem, this, wheel_index, ws_origin, ws_direction, mBody.GetID(), ref w.mContactBody, ref w.mContactSubShapeID, ref w.mContactPosition, ref w.mContactNormal, ref w.mSuspensionLength);
+						mVehicleCollisionTester.PredictContactProperties(context.mPhysicsSystem, this, wheel_index, ws_origin, ws_direction, mBody.GetID(), ref w.mContactBody, ref w.mContactSubShapeID, ref w.mContactPosition, ref w.mContactNormal, ref w.mSuspensionLength);
 					}
 				}
 			}
@@ -834,7 +834,7 @@ public class VehicleConstraint : Constraint, IDisposable
 				w.mSuspensionLength = settings.mSuspensionMaxLength;
 
 				// Test collision to find the floor
-				if (mVehicleCollisionTester.Collide(inContext.mPhysicsSystem, this, wheel_index, ws_origin, ws_direction, mBody.GetID(), out w.mContactBody, out w.mContactSubShapeID, out w.mContactPosition, out w.mContactNormal, out w.mSuspensionLength))
+				if (mVehicleCollisionTester.Collide(context.mPhysicsSystem, this, wheel_index, ws_origin, ws_direction, mBody.GetID(), out w.mContactBody, out w.mContactSubShapeID, out w.mContactPosition, out w.mContactNormal, out w.mSuspensionLength))
 				{
 					// Store ID (pointer is not valid outside of the simulation step)
 					w.mContactBodyID = w.mContactBody.GetID();
@@ -875,7 +875,7 @@ public class VehicleConstraint : Constraint, IDisposable
 
 		// Callback to higher-level systems. We do it immediately after wheel collision.
 		if (mPostCollideCallback != null)
-			mPostCollideCallback(this, inContext);
+			mPostCollideCallback(this, context);
 
 		// Calculate anti-rollbar impulses
 		foreach (VehicleAntiRollBar r in mAntiRollBars)
@@ -889,7 +889,7 @@ public class VehicleConstraint : Constraint, IDisposable
 			{
 				// Calculate the impulse to apply based on the difference in suspension length
 				float difference = rw.mSuspensionLength - lw.mSuspensionLength;
-				float impulse = difference * r.mStiffness * inContext.mDeltaTime;
+				float impulse = difference * r.mStiffness * context.mDeltaTime;
 				lw.mAntiRollBarImpulse = -impulse;
 				rw.mAntiRollBarImpulse = impulse;
 			}
@@ -901,11 +901,11 @@ public class VehicleConstraint : Constraint, IDisposable
 		}
 
 		// Callback on our controller
-		mController.PostCollide(inContext.mDeltaTime, inContext.mPhysicsSystem);
+		mController.PostCollide(context.mDeltaTime, context.mPhysicsSystem);
 
 		// Callback to higher-level systems. We do it before the sleep section, in case velocities change.
 		if (mPostStepCallback != null)
-			mPostStepCallback(this, inContext);
+			mPostStepCallback(this, context);
 
 		// If the wheels are rotating, we don't want to go to sleep yet
 		if (mBody.GetAllowSleeping())
@@ -927,28 +927,28 @@ public class VehicleConstraint : Constraint, IDisposable
 	}
 
 	// Calculate the position where the suspension and traction forces should be applied in world space, relative to the center of mass of both bodies
-	private void CalculateSuspensionForcePoint(Wheel inWheel, out Vec3 outR1PlusU, out Vec3 outR2)
+	private void CalculateSuspensionForcePoint(Wheel wheel, out Vec3 r1PlusU, out Vec3 r2)
 	{
 		// Determine point to apply force to
 		RVec3 force_point;
-		if (inWheel.mSettings.mEnableSuspensionForcePoint)
-			force_point = mBody.GetWorldTransform() * inWheel.mSettings.mSuspensionForcePoint;
+		if (wheel.mSettings.mEnableSuspensionForcePoint)
+			force_point = mBody.GetWorldTransform() * wheel.mSettings.mSuspensionForcePoint;
 		else
-			force_point = inWheel.mContactPosition;
+			force_point = wheel.mContactPosition;
 
 		// Calculate r1 + u and r2
-		outR1PlusU = (Vec3)(force_point - mBody.GetCenterOfMassPosition());
-		outR2 = (Vec3)(force_point - inWheel.mContactBody.GetCenterOfMassPosition());
+		r1PlusU = (Vec3)(force_point - mBody.GetCenterOfMassPosition());
+		r2 = (Vec3)(force_point - wheel.mContactBody.GetCenterOfMassPosition());
 	}
 
 	// Calculate the constraint properties for mPitchRollPart
-	private void CalculatePitchRollConstraintProperties(RMat44Arg inBodyTransform)
+	private void CalculatePitchRollConstraintProperties(RMat44Arg bodyTransform)
 	{
 		// Check if a limit was specified
 		if (mCosMaxPitchRollAngle > -1.0f)
 		{
 			// Calculate cos of angle between world up vector and vehicle up vector
-			Vec3 vehicle_up = inBodyTransform.Multiply3x3(mUp);
+			Vec3 vehicle_up = bodyTransform.Multiply3x3(mUp);
 			mCosPitchRollAngle = mWorldUp.Dot(vehicle_up);
 			if (mCosPitchRollAngle < mCosMaxPitchRollAngle)
 			{
@@ -1061,12 +1061,12 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// </summary>
 	private VehicleCollisionTester mVehicleCollisionTester;
 
-	private CombineFunction mCombineFriction = (uint _, ref float ioLongitudinalFriction, ref float ioLateralFriction, Body inBody2, in SubShapeID _) =>
+	private CombineFunction mCombineFriction = (uint _, ref float longitudinalFriction, ref float lateralFriction, Body body2, in SubShapeID _) =>
 	{
-		float body_friction = inBody2.GetFriction();
+		float body_friction = body2.GetFriction();
 
-		ioLongitudinalFriction = Sqrt(ioLongitudinalFriction * body_friction);
-		ioLateralFriction = Sqrt(ioLateralFriction * body_friction);
+		longitudinalFriction = Sqrt(longitudinalFriction * body_friction);
+		lateralFriction = Sqrt(lateralFriction * body_friction);
 	};
 
 	// Callbacks

@@ -35,142 +35,142 @@ public class BodyCreationSettings
 	/// </summary>
 	public BodyCreationSettings() { }
 
-	public BodyCreationSettings(ShapeSettings? inShape, RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, ObjectLayer inObjectLayer)
+	public BodyCreationSettings(ShapeSettings? shape, RVec3Arg position, QuatArg rotation, EMotionType motionType, ObjectLayer objectLayer)
 	{
-		mPosition = inPosition;
-		mRotation = inRotation;
-		mObjectLayer = inObjectLayer;
-		mMotionType = inMotionType;
-		mShape = inShape;
+		mPosition = position;
+		mRotation = rotation;
+		mObjectLayer = objectLayer;
+		mMotionType = motionType;
+		mShape = shape;
 	}
 
-	public BodyCreationSettings(Shape? inShape, RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, ObjectLayer inObjectLayer)
+	public BodyCreationSettings(Shape? shape, RVec3Arg position, QuatArg rotation, EMotionType motionType, ObjectLayer objectLayer)
 	{
-		mPosition = inPosition;
-		mRotation = inRotation;
-		mObjectLayer = inObjectLayer;
-		mMotionType = inMotionType;
-		mShapePtr = inShape;
+		mPosition = position;
+		mRotation = rotation;
+		mObjectLayer = objectLayer;
+		mMotionType = motionType;
+		mShapePtr = shape;
 	}
 
 	/// <summary>
 	/// Memberwise copy (the implicit C++ copy constructor)
 	/// </summary>
-	public BodyCreationSettings(BodyCreationSettings inRHS)
+	public BodyCreationSettings(BodyCreationSettings rhs)
 	{
-		mPosition = inRHS.mPosition;
-		mRotation = inRHS.mRotation;
-		mLinearVelocity = inRHS.mLinearVelocity;
-		mAngularVelocity = inRHS.mAngularVelocity;
-		mUserData = inRHS.mUserData;
-		mObjectLayer = inRHS.mObjectLayer;
-		mCollisionGroup = inRHS.mCollisionGroup;
-		mMotionType = inRHS.mMotionType;
-		mAllowedDOFs = inRHS.mAllowedDOFs;
-		mAllowDynamicOrKinematic = inRHS.mAllowDynamicOrKinematic;
-		mIsSensor = inRHS.mIsSensor;
-		mCollideKinematicVsNonDynamic = inRHS.mCollideKinematicVsNonDynamic;
-		mUseManifoldReduction = inRHS.mUseManifoldReduction;
-		mApplyGyroscopicForce = inRHS.mApplyGyroscopicForce;
-		mMotionQuality = inRHS.mMotionQuality;
-		mEnhancedInternalEdgeRemoval = inRHS.mEnhancedInternalEdgeRemoval;
-		mAllowSleeping = inRHS.mAllowSleeping;
-		mFriction = inRHS.mFriction;
-		mRestitution = inRHS.mRestitution;
-		mLinearDamping = inRHS.mLinearDamping;
-		mAngularDamping = inRHS.mAngularDamping;
-		mMaxLinearVelocity = inRHS.mMaxLinearVelocity;
-		mMaxAngularVelocity = inRHS.mMaxAngularVelocity;
-		mGravityFactor = inRHS.mGravityFactor;
-		mNumVelocityStepsOverride = inRHS.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = inRHS.mNumPositionStepsOverride;
-		mOverrideMassProperties = inRHS.mOverrideMassProperties;
-		mInertiaMultiplier = inRHS.mInertiaMultiplier;
-		mMassPropertiesOverride = inRHS.mMassPropertiesOverride;
-		mShape = inRHS.mShape;
-		mShapePtr = inRHS.mShapePtr;
+		mPosition = rhs.mPosition;
+		mRotation = rhs.mRotation;
+		mLinearVelocity = rhs.mLinearVelocity;
+		mAngularVelocity = rhs.mAngularVelocity;
+		mUserData = rhs.mUserData;
+		mObjectLayer = rhs.mObjectLayer;
+		mCollisionGroup = rhs.mCollisionGroup;
+		mMotionType = rhs.mMotionType;
+		mAllowedDOFs = rhs.mAllowedDOFs;
+		mAllowDynamicOrKinematic = rhs.mAllowDynamicOrKinematic;
+		mIsSensor = rhs.mIsSensor;
+		mCollideKinematicVsNonDynamic = rhs.mCollideKinematicVsNonDynamic;
+		mUseManifoldReduction = rhs.mUseManifoldReduction;
+		mApplyGyroscopicForce = rhs.mApplyGyroscopicForce;
+		mMotionQuality = rhs.mMotionQuality;
+		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
+		mAllowSleeping = rhs.mAllowSleeping;
+		mFriction = rhs.mFriction;
+		mRestitution = rhs.mRestitution;
+		mLinearDamping = rhs.mLinearDamping;
+		mAngularDamping = rhs.mAngularDamping;
+		mMaxLinearVelocity = rhs.mMaxLinearVelocity;
+		mMaxAngularVelocity = rhs.mMaxAngularVelocity;
+		mGravityFactor = rhs.mGravityFactor;
+		mNumVelocityStepsOverride = rhs.mNumVelocityStepsOverride;
+		mNumPositionStepsOverride = rhs.mNumPositionStepsOverride;
+		mOverrideMassProperties = rhs.mOverrideMassProperties;
+		mInertiaMultiplier = rhs.mInertiaMultiplier;
+		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
+		mShape = rhs.mShape;
+		mShapePtr = rhs.mShapePtr;
 	}
 
 	/// <summary>
 	/// Memberwise assignment (the implicit C++ copy assignment operator), for assigning into a derived class's base subobject
 	/// </summary>
-	public void CopyFrom(BodyCreationSettings inRHS)
+	public void CopyFrom(BodyCreationSettings rhs)
 	{
-		mPosition = inRHS.mPosition;
-		mRotation = inRHS.mRotation;
-		mLinearVelocity = inRHS.mLinearVelocity;
-		mAngularVelocity = inRHS.mAngularVelocity;
-		mUserData = inRHS.mUserData;
-		mObjectLayer = inRHS.mObjectLayer;
-		mCollisionGroup = inRHS.mCollisionGroup;
-		mMotionType = inRHS.mMotionType;
-		mAllowedDOFs = inRHS.mAllowedDOFs;
-		mAllowDynamicOrKinematic = inRHS.mAllowDynamicOrKinematic;
-		mIsSensor = inRHS.mIsSensor;
-		mCollideKinematicVsNonDynamic = inRHS.mCollideKinematicVsNonDynamic;
-		mUseManifoldReduction = inRHS.mUseManifoldReduction;
-		mApplyGyroscopicForce = inRHS.mApplyGyroscopicForce;
-		mMotionQuality = inRHS.mMotionQuality;
-		mEnhancedInternalEdgeRemoval = inRHS.mEnhancedInternalEdgeRemoval;
-		mAllowSleeping = inRHS.mAllowSleeping;
-		mFriction = inRHS.mFriction;
-		mRestitution = inRHS.mRestitution;
-		mLinearDamping = inRHS.mLinearDamping;
-		mAngularDamping = inRHS.mAngularDamping;
-		mMaxLinearVelocity = inRHS.mMaxLinearVelocity;
-		mMaxAngularVelocity = inRHS.mMaxAngularVelocity;
-		mGravityFactor = inRHS.mGravityFactor;
-		mNumVelocityStepsOverride = inRHS.mNumVelocityStepsOverride;
-		mNumPositionStepsOverride = inRHS.mNumPositionStepsOverride;
-		mOverrideMassProperties = inRHS.mOverrideMassProperties;
-		mInertiaMultiplier = inRHS.mInertiaMultiplier;
-		mMassPropertiesOverride = inRHS.mMassPropertiesOverride;
-		mShape = inRHS.mShape;
-		mShapePtr = inRHS.mShapePtr;
+		mPosition = rhs.mPosition;
+		mRotation = rhs.mRotation;
+		mLinearVelocity = rhs.mLinearVelocity;
+		mAngularVelocity = rhs.mAngularVelocity;
+		mUserData = rhs.mUserData;
+		mObjectLayer = rhs.mObjectLayer;
+		mCollisionGroup = rhs.mCollisionGroup;
+		mMotionType = rhs.mMotionType;
+		mAllowedDOFs = rhs.mAllowedDOFs;
+		mAllowDynamicOrKinematic = rhs.mAllowDynamicOrKinematic;
+		mIsSensor = rhs.mIsSensor;
+		mCollideKinematicVsNonDynamic = rhs.mCollideKinematicVsNonDynamic;
+		mUseManifoldReduction = rhs.mUseManifoldReduction;
+		mApplyGyroscopicForce = rhs.mApplyGyroscopicForce;
+		mMotionQuality = rhs.mMotionQuality;
+		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
+		mAllowSleeping = rhs.mAllowSleeping;
+		mFriction = rhs.mFriction;
+		mRestitution = rhs.mRestitution;
+		mLinearDamping = rhs.mLinearDamping;
+		mAngularDamping = rhs.mAngularDamping;
+		mMaxLinearVelocity = rhs.mMaxLinearVelocity;
+		mMaxAngularVelocity = rhs.mMaxAngularVelocity;
+		mGravityFactor = rhs.mGravityFactor;
+		mNumVelocityStepsOverride = rhs.mNumVelocityStepsOverride;
+		mNumPositionStepsOverride = rhs.mNumPositionStepsOverride;
+		mOverrideMassProperties = rhs.mOverrideMassProperties;
+		mInertiaMultiplier = rhs.mInertiaMultiplier;
+		mMassPropertiesOverride = rhs.mMassPropertiesOverride;
+		mShape = rhs.mShape;
+		mShapePtr = rhs.mShapePtr;
 	}
 
 	/// <summary>
 	/// Test if two BodyCreationSettings are equal
 	/// </summary>
-	public static bool operator ==(BodyCreationSettings inLHS, BodyCreationSettings inRHS)
+	public static bool operator ==(BodyCreationSettings lhs, BodyCreationSettings rhs)
 	{
-		return inLHS.mPosition == inRHS.mPosition
-			&& inLHS.mRotation == inRHS.mRotation
-			&& inLHS.mLinearVelocity == inRHS.mLinearVelocity
-			&& inLHS.mAngularVelocity == inRHS.mAngularVelocity
-			&& inLHS.mUserData == inRHS.mUserData
-			&& inLHS.mObjectLayer == inRHS.mObjectLayer
-			&& inLHS.mCollisionGroup == inRHS.mCollisionGroup
-			&& inLHS.mMotionType == inRHS.mMotionType
-			&& inLHS.mAllowedDOFs == inRHS.mAllowedDOFs
-			&& inLHS.mAllowDynamicOrKinematic == inRHS.mAllowDynamicOrKinematic
-			&& inLHS.mIsSensor == inRHS.mIsSensor
-			&& inLHS.mCollideKinematicVsNonDynamic == inRHS.mCollideKinematicVsNonDynamic
-			&& inLHS.mUseManifoldReduction == inRHS.mUseManifoldReduction
-			&& inLHS.mApplyGyroscopicForce == inRHS.mApplyGyroscopicForce
-			&& inLHS.mMotionQuality == inRHS.mMotionQuality
-			&& inLHS.mEnhancedInternalEdgeRemoval == inRHS.mEnhancedInternalEdgeRemoval
-			&& inLHS.mAllowSleeping == inRHS.mAllowSleeping
-			&& inLHS.mFriction == inRHS.mFriction
-			&& inLHS.mRestitution == inRHS.mRestitution
-			&& inLHS.mLinearDamping == inRHS.mLinearDamping
-			&& inLHS.mAngularDamping == inRHS.mAngularDamping
-			&& inLHS.mMaxLinearVelocity == inRHS.mMaxLinearVelocity
-			&& inLHS.mMaxAngularVelocity == inRHS.mMaxAngularVelocity
-			&& inLHS.mGravityFactor == inRHS.mGravityFactor
-			&& inLHS.mNumVelocityStepsOverride == inRHS.mNumVelocityStepsOverride
-			&& inLHS.mNumPositionStepsOverride == inRHS.mNumPositionStepsOverride
-			&& inLHS.mOverrideMassProperties == inRHS.mOverrideMassProperties
-			&& inLHS.mInertiaMultiplier == inRHS.mInertiaMultiplier
-			&& inLHS.mMassPropertiesOverride == inRHS.mMassPropertiesOverride
-			&& inLHS.mShape == inRHS.mShape
-			&& inLHS.mShapePtr == inRHS.mShapePtr;
+		return lhs.mPosition == rhs.mPosition
+			&& lhs.mRotation == rhs.mRotation
+			&& lhs.mLinearVelocity == rhs.mLinearVelocity
+			&& lhs.mAngularVelocity == rhs.mAngularVelocity
+			&& lhs.mUserData == rhs.mUserData
+			&& lhs.mObjectLayer == rhs.mObjectLayer
+			&& lhs.mCollisionGroup == rhs.mCollisionGroup
+			&& lhs.mMotionType == rhs.mMotionType
+			&& lhs.mAllowedDOFs == rhs.mAllowedDOFs
+			&& lhs.mAllowDynamicOrKinematic == rhs.mAllowDynamicOrKinematic
+			&& lhs.mIsSensor == rhs.mIsSensor
+			&& lhs.mCollideKinematicVsNonDynamic == rhs.mCollideKinematicVsNonDynamic
+			&& lhs.mUseManifoldReduction == rhs.mUseManifoldReduction
+			&& lhs.mApplyGyroscopicForce == rhs.mApplyGyroscopicForce
+			&& lhs.mMotionQuality == rhs.mMotionQuality
+			&& lhs.mEnhancedInternalEdgeRemoval == rhs.mEnhancedInternalEdgeRemoval
+			&& lhs.mAllowSleeping == rhs.mAllowSleeping
+			&& lhs.mFriction == rhs.mFriction
+			&& lhs.mRestitution == rhs.mRestitution
+			&& lhs.mLinearDamping == rhs.mLinearDamping
+			&& lhs.mAngularDamping == rhs.mAngularDamping
+			&& lhs.mMaxLinearVelocity == rhs.mMaxLinearVelocity
+			&& lhs.mMaxAngularVelocity == rhs.mMaxAngularVelocity
+			&& lhs.mGravityFactor == rhs.mGravityFactor
+			&& lhs.mNumVelocityStepsOverride == rhs.mNumVelocityStepsOverride
+			&& lhs.mNumPositionStepsOverride == rhs.mNumPositionStepsOverride
+			&& lhs.mOverrideMassProperties == rhs.mOverrideMassProperties
+			&& lhs.mInertiaMultiplier == rhs.mInertiaMultiplier
+			&& lhs.mMassPropertiesOverride == rhs.mMassPropertiesOverride
+			&& lhs.mShape == rhs.mShape
+			&& lhs.mShapePtr == rhs.mShapePtr;
 	}
 
 	/// <summary>
 	/// Test if two BodyCreationSettings are not equal
 	/// </summary>
-	public static bool operator !=(BodyCreationSettings inLHS, BodyCreationSettings inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(BodyCreationSettings lhs, BodyCreationSettings rhs) => !(lhs == rhs);
 
 	public override bool Equals(object? inObject) => inObject is BodyCreationSettings other && this == other;
 
@@ -181,9 +181,9 @@ public class BodyCreationSettings
 	/// </summary>
 	public ShapeSettings? GetShapeSettings() => mShape;
 
-	public void SetShapeSettings(ShapeSettings? inShape)
+	public void SetShapeSettings(ShapeSettings? shape)
 	{
-		mShape = inShape;
+		mShape = shape;
 		mShapePtr = null;
 	}
 
@@ -241,9 +241,9 @@ public class BodyCreationSettings
 		return null;
 	}
 
-	public void SetShape(Shape? inShape)
+	public void SetShape(Shape? shape)
 	{
-		mShapePtr = inShape;
+		mShapePtr = shape;
 		mShape = null;
 	}
 
@@ -282,71 +282,71 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream. Doesn't store the shape nor the group filter.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mPosition);
-		inStream.Write(mRotation);
-		inStream.Write(mLinearVelocity);
-		inStream.Write(mAngularVelocity);
-		mCollisionGroup.SaveBinaryState(inStream);
-		inStream.Write(mObjectLayer);
-		inStream.Write(mMotionType);
-		inStream.Write(mAllowedDOFs);
-		inStream.Write(mAllowDynamicOrKinematic);
-		inStream.Write(mIsSensor);
-		inStream.Write(mCollideKinematicVsNonDynamic);
-		inStream.Write(mUseManifoldReduction);
-		inStream.Write(mApplyGyroscopicForce);
-		inStream.Write(mMotionQuality);
-		inStream.Write(mEnhancedInternalEdgeRemoval);
-		inStream.Write(mAllowSleeping);
-		inStream.Write(mFriction);
-		inStream.Write(mRestitution);
-		inStream.Write(mLinearDamping);
-		inStream.Write(mAngularDamping);
-		inStream.Write(mMaxLinearVelocity);
-		inStream.Write(mMaxAngularVelocity);
-		inStream.Write(mGravityFactor);
-		inStream.Write(mNumVelocityStepsOverride);
-		inStream.Write(mNumPositionStepsOverride);
-		inStream.Write(mOverrideMassProperties);
-		inStream.Write(mInertiaMultiplier);
-		mMassPropertiesOverride.SaveBinaryState(inStream);
+		stream.Write(mPosition);
+		stream.Write(mRotation);
+		stream.Write(mLinearVelocity);
+		stream.Write(mAngularVelocity);
+		mCollisionGroup.SaveBinaryState(stream);
+		stream.Write(mObjectLayer);
+		stream.Write(mMotionType);
+		stream.Write(mAllowedDOFs);
+		stream.Write(mAllowDynamicOrKinematic);
+		stream.Write(mIsSensor);
+		stream.Write(mCollideKinematicVsNonDynamic);
+		stream.Write(mUseManifoldReduction);
+		stream.Write(mApplyGyroscopicForce);
+		stream.Write(mMotionQuality);
+		stream.Write(mEnhancedInternalEdgeRemoval);
+		stream.Write(mAllowSleeping);
+		stream.Write(mFriction);
+		stream.Write(mRestitution);
+		stream.Write(mLinearDamping);
+		stream.Write(mAngularDamping);
+		stream.Write(mMaxLinearVelocity);
+		stream.Write(mMaxAngularVelocity);
+		stream.Write(mGravityFactor);
+		stream.Write(mNumVelocityStepsOverride);
+		stream.Write(mNumPositionStepsOverride);
+		stream.Write(mOverrideMassProperties);
+		stream.Write(mInertiaMultiplier);
+		mMassPropertiesOverride.SaveBinaryState(stream);
 	}
 
 	/// <summary>
 	/// Restore the state of this object from inStream. Doesn't restore the shape nor the group filter.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mPosition);
-		inStream.Read(ref mRotation);
-		inStream.Read(ref mLinearVelocity);
-		inStream.Read(ref mAngularVelocity);
-		mCollisionGroup.RestoreBinaryState(inStream);
-		inStream.Read(ref mObjectLayer);
-		inStream.Read(ref mMotionType);
-		inStream.Read(ref mAllowedDOFs);
-		inStream.Read(ref mAllowDynamicOrKinematic);
-		inStream.Read(ref mIsSensor);
-		inStream.Read(ref mCollideKinematicVsNonDynamic);
-		inStream.Read(ref mUseManifoldReduction);
-		inStream.Read(ref mApplyGyroscopicForce);
-		inStream.Read(ref mMotionQuality);
-		inStream.Read(ref mEnhancedInternalEdgeRemoval);
-		inStream.Read(ref mAllowSleeping);
-		inStream.Read(ref mFriction);
-		inStream.Read(ref mRestitution);
-		inStream.Read(ref mLinearDamping);
-		inStream.Read(ref mAngularDamping);
-		inStream.Read(ref mMaxLinearVelocity);
-		inStream.Read(ref mMaxAngularVelocity);
-		inStream.Read(ref mGravityFactor);
-		inStream.Read(ref mNumVelocityStepsOverride);
-		inStream.Read(ref mNumPositionStepsOverride);
-		inStream.Read(ref mOverrideMassProperties);
-		inStream.Read(ref mInertiaMultiplier);
-		mMassPropertiesOverride.RestoreBinaryState(inStream);
+		stream.Read(ref mPosition);
+		stream.Read(ref mRotation);
+		stream.Read(ref mLinearVelocity);
+		stream.Read(ref mAngularVelocity);
+		mCollisionGroup.RestoreBinaryState(stream);
+		stream.Read(ref mObjectLayer);
+		stream.Read(ref mMotionType);
+		stream.Read(ref mAllowedDOFs);
+		stream.Read(ref mAllowDynamicOrKinematic);
+		stream.Read(ref mIsSensor);
+		stream.Read(ref mCollideKinematicVsNonDynamic);
+		stream.Read(ref mUseManifoldReduction);
+		stream.Read(ref mApplyGyroscopicForce);
+		stream.Read(ref mMotionQuality);
+		stream.Read(ref mEnhancedInternalEdgeRemoval);
+		stream.Read(ref mAllowSleeping);
+		stream.Read(ref mFriction);
+		stream.Read(ref mRestitution);
+		stream.Read(ref mLinearDamping);
+		stream.Read(ref mAngularDamping);
+		stream.Read(ref mMaxLinearVelocity);
+		stream.Read(ref mMaxAngularVelocity);
+		stream.Read(ref mGravityFactor);
+		stream.Read(ref mNumVelocityStepsOverride);
+		stream.Read(ref mNumPositionStepsOverride);
+		stream.Read(ref mOverrideMassProperties);
+		stream.Read(ref mInertiaMultiplier);
+		mMassPropertiesOverride.RestoreBinaryState(stream);
 	}
 
 	// using GroupFilterToIDMap = StreamUtils::ObjectToIDMap<GroupFilter>;
@@ -361,19 +361,19 @@ public class BodyCreationSettings
 	/// Pass nullptr to ioShapeMap and ioMaterial map to skip saving shapes
 	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
 	/// </summary>
-	public void SaveWithChildren(StreamOut inStream, Dictionary<Shape, uint32>? ioShapeMap, Dictionary<PhysicsMaterial, uint32>? ioMaterialMap, Dictionary<GroupFilter, uint32>? ioGroupFilterMap)
+	public void SaveWithChildren(StreamOut stream, Dictionary<Shape, uint32>? shapeMap, Dictionary<PhysicsMaterial, uint32>? materialMap, Dictionary<GroupFilter, uint32>? groupFilterMap)
 	{
 		// Save creation settings
-		SaveBinaryState(inStream);
+		SaveBinaryState(stream);
 
 		// Save shape
-		if (ioShapeMap != null && ioMaterialMap != null)
-			GetShape().SaveWithChildren(inStream, ref ioShapeMap, ref ioMaterialMap);
+		if (shapeMap != null && materialMap != null)
+			GetShape().SaveWithChildren(stream, ref shapeMap, ref materialMap);
 		else
-			inStream.Write(~(uint32)0);
+			stream.Write(~(uint32)0);
 
 		// Save group filter
-		StreamUtils.SaveObjectReference(inStream, mCollisionGroup.GetGroupFilter(), ioGroupFilterMap);
+		StreamUtils.SaveObjectReference(stream, mCollisionGroup.GetGroupFilter(), groupFilterMap);
 	}
 
 	// using BCSResult = Result<BodyCreationSettings>;
@@ -381,21 +381,21 @@ public class BodyCreationSettings
 	/// <summary>
 	/// Restore body creation settings, its shape, materials and group filter. Pass in an empty map in ioShapeMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
-	public static Result<BodyCreationSettings> sRestoreWithChildren(StreamIn inStream, ref List<Shape> ioShapeMap, ref List<PhysicsMaterial> ioMaterialMap, ref List<GroupFilter> ioGroupFilterMap)
+	public static Result<BodyCreationSettings> sRestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
 		Result<BodyCreationSettings> result = new();
 
 		// Read creation settings
 		BodyCreationSettings settings = new();
-		settings.RestoreBinaryState(inStream);
-		if (inStream.IsEOF() || inStream.IsFailed())
+		settings.RestoreBinaryState(stream);
+		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Error reading body creation settings");
 			return result;
 		}
 
 		// Read shape
-		Result<Shape> shape_result = Shape.sRestoreWithChildren(inStream, ref ioShapeMap, ref ioMaterialMap);
+		Result<Shape> shape_result = Shape.sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
 		if (shape_result.HasError())
 		{
 			result.SetError(shape_result.GetError());
@@ -404,7 +404,7 @@ public class BodyCreationSettings
 		settings.SetShape(shape_result.Get());
 
 		// Read group filter
-		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(inStream, ref ioGroupFilterMap);
+		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);
 		if (gfresult.HasError())
 		{
 			result.SetError(gfresult.GetError());

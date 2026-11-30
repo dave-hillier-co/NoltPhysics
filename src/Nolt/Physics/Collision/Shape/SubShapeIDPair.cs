@@ -10,12 +10,12 @@ namespace Nolt;
 public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 {
 	/// <summary>Constructor</summary>
-	public SubShapeIDPair(in BodyID inBody1ID, in SubShapeID inSubShapeID1, in BodyID inBody2ID, in SubShapeID inSubShapeID2)
+	public SubShapeIDPair(in BodyID body1ID, in SubShapeID subShapeID1, in BodyID body2ID, in SubShapeID subShapeID2)
 	{
-		mBody1ID = inBody1ID;
-		mSubShapeID1 = inSubShapeID1;
-		mBody2ID = inBody2ID;
-		mSubShapeID2 = inSubShapeID2;
+		mBody1ID = body1ID;
+		mSubShapeID1 = subShapeID1;
+		mBody2ID = body2ID;
+		mSubShapeID2 = subShapeID2;
 	}
 
 	/// <summary>Equality operator</summary>
@@ -28,32 +28,32 @@ public struct SubShapeIDPair : IEquatable<SubShapeIDPair>, IHashable
 		return ((Unsafe.ReadUnaligned<uint64>(ref lhs) ^ Unsafe.ReadUnaligned<uint64>(ref rhs)) | (Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref lhs, 8)) ^ Unsafe.ReadUnaligned<uint64>(ref Unsafe.Add(ref rhs, 8)))) == 0;
 	}
 
-	public static bool operator !=(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in SubShapeIDPair lhs, in SubShapeIDPair rhs) => !(lhs == rhs);
 
 	public override readonly bool Equals(object obj) => obj is SubShapeIDPair other && this == other;
 
 	// Required by C#: not in the source. LockFreeHashMap compares keys through EqualityComparer<Key>.Default, which boxes both keys per compare unless the key implements IEquatable<Key>
-	public readonly bool Equals(SubShapeIDPair inRHS) => this == inRHS;
+	public readonly bool Equals(SubShapeIDPair rhs) => this == rhs;
 
 	public override readonly int GetHashCode() => (int)GetHash();
 
 	/// <summary>Less than operator, used to consistently order contact points for a deterministic simulation</summary>
-	public static bool operator <(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS)
+	public static bool operator <(in SubShapeIDPair lhs, in SubShapeIDPair rhs)
 	{
-		if (inLHS.mBody1ID != inRHS.mBody1ID)
-			return inLHS.mBody1ID < inRHS.mBody1ID;
+		if (lhs.mBody1ID != rhs.mBody1ID)
+			return lhs.mBody1ID < rhs.mBody1ID;
 
-		if (inLHS.mSubShapeID1.GetValue() != inRHS.mSubShapeID1.GetValue())
-			return inLHS.mSubShapeID1.GetValue() < inRHS.mSubShapeID1.GetValue();
+		if (lhs.mSubShapeID1.GetValue() != rhs.mSubShapeID1.GetValue())
+			return lhs.mSubShapeID1.GetValue() < rhs.mSubShapeID1.GetValue();
 
-		if (inLHS.mBody2ID != inRHS.mBody2ID)
-			return inLHS.mBody2ID < inRHS.mBody2ID;
+		if (lhs.mBody2ID != rhs.mBody2ID)
+			return lhs.mBody2ID < rhs.mBody2ID;
 
-		return inLHS.mSubShapeID2.GetValue() < inRHS.mSubShapeID2.GetValue();
+		return lhs.mSubShapeID2.GetValue() < rhs.mSubShapeID2.GetValue();
 	}
 
 	// Required by C#: not in the source
-	public static bool operator >(in SubShapeIDPair inLHS, in SubShapeIDPair inRHS) => inRHS < inLHS;
+	public static bool operator >(in SubShapeIDPair lhs, in SubShapeIDPair rhs) => rhs < lhs;
 
 	public readonly BodyID GetBody1ID() => mBody1ID;
 

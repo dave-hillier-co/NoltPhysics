@@ -13,7 +13,7 @@ public class ConvexHullPileScene : PerformanceTestScene
 {
 	public override string GetName() => "ConvexHullPile";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		var random = new Mt19937();
 		var random_float = () => (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f;
@@ -32,9 +32,9 @@ public class ConvexHullPileScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		// Create floor
 		BodyCreationSettings floor = new(new BoxShape(new Vec3(50.0f, 1.0f, 50.0f)), new RVec3(0, -(Real)0.5, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);

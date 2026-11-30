@@ -13,7 +13,7 @@ namespace Nolt;
 /// </summary>
 public interface IHashFunction<Key>
 {
-	uint64 Invoke(in Key inKey);
+	uint64 Invoke(in Key key);
 }
 
 /// <summary>
@@ -21,7 +21,7 @@ public interface IHashFunction<Key>
 /// </summary>
 public interface IKeyEqual<Key>
 {
-	bool Invoke(in Key inLHS, in Key inRHS);
+	bool Invoke(in Key lhs, in Key rhs);
 }
 
 /// <summary>
@@ -29,7 +29,7 @@ public interface IKeyEqual<Key>
 /// </summary>
 public interface IHashTableDetail<Key, KeyValue>
 {
-	static abstract ref readonly Key sGetKey(in KeyValue inKeyValue);
+	static abstract ref readonly Key sGetKey(in KeyValue keyValue);
 }
 
 /// <summary>
@@ -38,7 +38,7 @@ public interface IHashTableDetail<Key, KeyValue>
 public readonly struct DefaultHash<Key> : IHashFunction<Key>
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public uint64 Invoke(in Key inKey) => Hash(inKey);
+	public uint64 Invoke(in Key key) => Hash(key);
 }
 
 /// <summary>
@@ -48,7 +48,7 @@ public readonly struct DefaultHash<Key> : IHashFunction<Key>
 public readonly struct DefaultKeyEqual<Key> : IKeyEqual<Key>
 {
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool Invoke(in Key inLHS, in Key inRHS) => EqualityComparer<Key>.Default.Equals(inLHS, inRHS);
+	public bool Invoke(in Key lhs, in Key rhs) => EqualityComparer<Key>.Default.Equals(lhs, rhs);
 }
 
 /// <summary>
@@ -75,14 +75,14 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// repeated in both (flattened bases). C# has no operator -> and operator *, they are GetValue().
 
 	// Get the maximum number of elements that we can support given a number of buckets
-	private static uint32 sGetMaxLoad(uint32 inBucketCount) => (uint32)((cMaxLoadFactorNumerator * inBucketCount) / cMaxLoadFactorDenominator);
+	private static uint32 sGetMaxLoad(uint32 bucketCount) => (uint32)((cMaxLoadFactorNumerator * bucketCount) / cMaxLoadFactorDenominator);
 
 	// Update the control value for a bucket
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void SetControlValue(uint32 inIndex, uint8 inValue)
+	private void SetControlValue(uint32 index, uint8 value)
 	{
-		Assert(inIndex < mMaxSize);
-		mControl![inIndex] = inValue;
+		Assert(index < mMaxSize);
+		mControl![index] = value;
 
 		// Mirror the first 15 bytes to the 15 bytes beyond mMaxSize
 		// Note that this is equivalent to:
@@ -91,28 +91,28 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// else
 		//   mControl[inIndex] = inValue
 		// Which performs a needless write if inIndex >= 15 but at least it is branch-less
-		mControl[((inIndex - 15) & (mMaxSize - 1)) + 15] = inValue;
+		mControl[((index - 15) & (mMaxSize - 1)) + 15] = value;
 	}
 
 	// Get the index and control value for a particular key
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void GetIndexAndControlValue(in Key inKey, out uint32 outIndex, out uint8 outControl)
+	private void GetIndexAndControlValue(in Key key, out uint32 index, out uint8 control)
 	{
 		// Calculate hash
-		uint64 hash_value = default(Hash).Invoke(inKey);
+		uint64 hash_value = default(Hash).Invoke(key);
 
 		// Split hash into index and control value
-		outIndex = (uint32)(hash_value >> 7) & (mMaxSize - 1);
-		outControl = (uint8)(cBucketUsed | (uint8)hash_value);
+		index = (uint32)(hash_value >> 7) & (mMaxSize - 1);
+		control = (uint8)(cBucketUsed | (uint8)hash_value);
 	}
 
 	// Allocate space for the hash table
-	private void AllocateTable(uint32 inMaxSize)
+	private void AllocateTable(uint32 maxSize)
 	{
 		Assert(mData == null);
 
-		mMaxSize = inMaxSize;
-		mLoadLeft = sGetMaxLoad(inMaxSize);
+		mMaxSize = maxSize;
+		mLoadLeft = sGetMaxLoad(maxSize);
 		// Port: two arrays, the second with 15 bytes added to mirror the first 15 bytes of the control values.
 		// cNeedsAlignedAllocate has no counterpart: managed arrays are aligned.
 		mData = new KeyValue[mMaxSize];
@@ -120,26 +120,26 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	}
 
 	// Copy the contents of another hash table
-	private void CopyTable(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inRHS)
+	private void CopyTable(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> rhs)
 	{
-		if (inRHS.empty())
+		if (rhs.empty())
 			return;
 
-		AllocateTable(inRHS.mMaxSize);
+		AllocateTable(rhs.mMaxSize);
 
 		// Copy control bytes
-		Array.Copy(inRHS.mControl!, mControl!, mMaxSize + 15);
+		Array.Copy(rhs.mControl!, mControl!, mMaxSize + 15);
 
 		// Copy elements
 		uint index = 0;
 		for (int control = 0, control_end = (int)mMaxSize; control != control_end; ++control, ++index)
 			if ((mControl![control] & cBucketUsed) != 0)
-				mData![index] = inRHS.mData![index];
-		mSize = inRHS.mSize;
+				mData![index] = rhs.mData![index];
+		mSize = rhs.mSize;
 	}
 
 	// Grow the table to a new size
-	private void GrowTable(uint32 inNewMaxSize)
+	private void GrowTable(uint32 newMaxSize)
 	{
 		// Move the old table to a temporary structure
 		uint32 old_max_size = mMaxSize;
@@ -152,7 +152,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		mLoadLeft = 0;
 
 		// Allocate new table
-		AllocateTable(inNewMaxSize);
+		AllocateTable(newMaxSize);
 
 		// Reset all control bytes
 		// Port: a new array is already zero, which is cBucketEmpty
@@ -179,14 +179,14 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Get an element by index
 	/// </summary>
-	protected ref KeyValue GetElement(uint32 inIndex) => ref mData![inIndex];
+	protected ref KeyValue GetElement(uint32 index) => ref mData![index];
 
 	/// <summary>
 	/// Insert a key into the map, returns true if the element was inserted, false if it already existed.
 	/// outIndex is the index at which the element should be constructed / where it is located.
 	/// </summary>
 	// Port: the template argument InsertAfterGrow is the last parameter (conventions, templates)
-	protected bool InsertKey(in Key inKey, out uint32 outIndex, bool InsertAfterGrow = false)
+	protected bool InsertKey(in Key key, out uint32 outIndex, bool InsertAfterGrow = false)
 	{
 		outIndex = 0;
 
@@ -217,7 +217,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Split hash into index and control value
 		uint32 index;
 		uint8 control;
-		GetIndexAndControlValue(inKey, out index, out control);
+		GetIndexAndControlValue(key, out index, out control);
 
 		// Keeps track of the index of the first deleted bucket we found
 		const uint32 cNoDeleted = ~(uint32)0;
@@ -260,7 +260,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 					local_index &= bucket_mask;
 
 					// We found a bucket with same control value
-					if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), inKey))
+					if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), key))
 					{
 						// Element already exists
 						outIndex = local_index;
@@ -333,9 +333,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Iterator at start of table
 		/// </summary>
-		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inTable)
+		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table)
 		{
-			mTable = inTable;
+			mTable = table;
 			mIndex = 0;
 			while (mIndex < mTable.mMaxSize && (mTable.mControl![mIndex] & cBucketUsed) == 0)
 				++mIndex;
@@ -344,10 +344,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Iterator at specific index
 		/// </summary>
-		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inTable, uint32 inIndex)
+		public iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table, uint32 index)
 		{
-			mTable = inTable;
-			mIndex = inIndex;
+			mTable = table;
+			mIndex = index;
 		}
 
 		/// <summary>
@@ -379,11 +379,11 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(iterator inLHS, iterator inRHS) => inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
+		public static bool operator ==(iterator lhs, iterator rhs) => lhs.mIndex == rhs.mIndex && lhs.mTable == rhs.mTable;
 
-		public static bool operator !=(iterator inLHS, iterator inRHS) => !(inLHS == inRHS);
+		public static bool operator !=(iterator lhs, iterator rhs) => !(lhs == rhs);
 
-		public override readonly bool Equals(object? inObj) => inObj is iterator inRHS && this == inRHS;
+		public override readonly bool Equals(object? obj) => obj is iterator inRHS && this == inRHS;
 
 		public override readonly int GetHashCode() => (int)mIndex;
 
@@ -410,9 +410,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Iterator at start of table
 		/// </summary>
-		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inTable)
+		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table)
 		{
-			mTable = inTable;
+			mTable = table;
 			mIndex = 0;
 			while (mIndex < mTable.mMaxSize && (mTable.mControl![mIndex] & cBucketUsed) == 0)
 				++mIndex;
@@ -421,26 +421,26 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Iterator at specific index
 		/// </summary>
-		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inTable, uint32 inIndex)
+		public const_iterator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table, uint32 index)
 		{
-			mTable = inTable;
-			mIndex = inIndex;
+			mTable = table;
+			mIndex = index;
 		}
 
 		/// <summary>
 		/// Prefix and postfix increment
 		/// </summary>
-		public static const_iterator operator ++(const_iterator inIterator)
+		public static const_iterator operator ++(const_iterator iterator)
 		{
-			Assert(inIterator.IsValid());
+			Assert(iterator.IsValid());
 
 			do
 			{
-				++inIterator.mIndex;
+				++iterator.mIndex;
 			}
-			while (inIterator.mIndex < inIterator.mTable.mMaxSize && (inIterator.mTable.mControl![inIterator.mIndex] & cBucketUsed) == 0);
+			while (iterator.mIndex < iterator.mTable.mMaxSize && (iterator.mTable.mControl![iterator.mIndex] & cBucketUsed) == 0);
 
-			return inIterator;
+			return iterator;
 		}
 
 		/// <summary>
@@ -455,11 +455,11 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		/// <summary>
 		/// Equality operator
 		/// </summary>
-		public static bool operator ==(const_iterator inLHS, const_iterator inRHS) => inLHS.mIndex == inRHS.mIndex && inLHS.mTable == inRHS.mTable;
+		public static bool operator ==(const_iterator lhs, const_iterator rhs) => lhs.mIndex == rhs.mIndex && lhs.mTable == rhs.mTable;
 
-		public static bool operator !=(const_iterator inLHS, const_iterator inRHS) => !(inLHS == inRHS);
+		public static bool operator !=(const_iterator lhs, const_iterator rhs) => !(lhs == rhs);
 
-		public override readonly bool Equals(object? inObj) => inObj is const_iterator inRHS && this == inRHS;
+		public override readonly bool Equals(object? obj) => obj is const_iterator inRHS && this == inRHS;
 
 		public override readonly int GetHashCode() => (int)mIndex;
 
@@ -493,9 +493,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Copy constructor
 	/// </summary>
-	public HashTable(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inRHS)
+	public HashTable(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> rhs)
 	{
-		CopyTable(inRHS);
+		CopyTable(rhs);
 	}
 
 	// Move constructor: see the comment at the top of the class
@@ -505,13 +505,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// </summary>
 	// Port: operator = (const HashTable &) and the move assignment operator, which for a reference type is the same thing
 	// as assigning the contents of the other table (the other table is left alone)
-	public void Assign(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inRHS)
+	public void Assign(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> rhs)
 	{
-		if (this != inRHS)
+		if (this != rhs)
 		{
 			clear();
 
-			CopyTable(inRHS);
+			CopyTable(rhs);
 		}
 	}
 
@@ -520,10 +520,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Reserve memory for a certain number of elements
 	/// </summary>
-	public void reserve(uint32 inMaxSize)
+	public void reserve(uint32 maxSize)
 	{
 		// Calculate max size based on load factor
-		uint32 max_size = GetNextPowerOf2(uint32.Max((uint32)((cMaxLoadFactorDenominator * inMaxSize) / cMaxLoadFactorNumerator), 16));
+		uint32 max_size = GetNextPowerOf2(uint32.Max((uint32)((cMaxLoadFactorDenominator * maxSize) / cMaxLoadFactorNumerator), 16));
 		if (max_size <= mMaxSize)
 			return;
 
@@ -608,9 +608,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// is how a non-const range-for modifies the second of a pair; the key must not be modified
 	public struct Enumerator
 	{
-		public Enumerator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> inTable)
+		public Enumerator(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> table)
 		{
-			mTable = inTable;
+			mTable = table;
 			mIndex = ~(uint32)0;
 		}
 
@@ -665,19 +665,19 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Insert a new element, returns iterator and if the element was inserted
 	/// </summary>
-	public (iterator, bool) insert(in KeyValue inValue)
+	public (iterator, bool) insert(in KeyValue value)
 	{
 		uint32 index;
-		bool inserted = InsertKey(HashTableDetail.sGetKey(inValue), out index);
+		bool inserted = InsertKey(HashTableDetail.sGetKey(value), out index);
 		if (inserted)
-			mData![index] = inValue;
+			mData![index] = value;
 		return (new iterator(this, index), inserted);
 	}
 
 	/// <summary>
 	/// Find an element, returns iterator to element or end() if not found
 	/// </summary>
-	public const_iterator find(in Key inKey)
+	public const_iterator find(in Key key)
 	{
 		// Check if we have any data
 		if (empty())
@@ -686,7 +686,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Split hash into index and control value
 		uint32 index;
 		uint8 control;
-		GetIndexAndControlValue(inKey, out index, out control);
+		GetIndexAndControlValue(key, out index, out control);
 
 		// Linear probing
 		KeyEqual equal = default;
@@ -721,7 +721,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				local_index &= bucket_mask;
 
 				// We found a bucket with same control value
-				if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), inKey))
+				if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), key))
 				{
 					// Element found
 					return new const_iterator(this, local_index);
@@ -748,14 +748,14 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Erase an element by iterator
 	/// </summary>
-	public void erase(in const_iterator inIterator)
+	public void erase(in const_iterator iterator)
 	{
-		Assert(inIterator.IsValid());
+		Assert(iterator.IsValid());
 
 		// Read 16 control values before and after the current index
 		// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-		BVec16 control_bytes_before = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)((inIterator.mIndex - 16) & (mMaxSize - 1)), 16));
-		BVec16 control_bytes_after = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)inIterator.mIndex, 16));
+		BVec16 control_bytes_before = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)((iterator.mIndex - 16) & (mMaxSize - 1)), 16));
+		BVec16 control_bytes_after = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)iterator.mIndex, 16));
 		BVec16 bucket_empty = BVec16.sZero();
 		uint32 control_empty_before = (uint32)BVec16.sEquals(control_bytes_before, bucket_empty).GetTrues();
 		uint32 control_empty_after = (uint32)BVec16.sEquals(control_bytes_after, bucket_empty).GetTrues();
@@ -767,10 +767,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		uint8 control_value = CountLeadingZeros(control_empty_before) - 16 + CountTrailingZeros(control_empty_after) < 16 ? cBucketEmpty : cBucketDeleted;
 
 		// Mark the bucket as empty/deleted
-		SetControlValue(inIterator.mIndex, control_value);
+		SetControlValue(iterator.mIndex, control_value);
 
 		// Destruct the element
-		mData![inIterator.mIndex] = default!;
+		mData![iterator.mIndex] = default!;
 
 		// If we marked the bucket as empty we can increase the load left
 		if (control_value == cBucketEmpty)
@@ -783,9 +783,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Erase an element by key
 	/// </summary>
-	public uint32 erase(in Key inKey)
+	public uint32 erase(in Key key)
 	{
-		const_iterator it = find(inKey);
+		const_iterator it = find(key);
 		if (it == cend())
 			return 0;
 
@@ -796,13 +796,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Swap the contents of two hash tables
 	/// </summary>
-	public void swap(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> ioRHS)
+	public void swap(HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> rhs)
 	{
-		(mData, ioRHS.mData) = (ioRHS.mData, mData);
-		(mControl, ioRHS.mControl) = (ioRHS.mControl, mControl);
-		(mSize, ioRHS.mSize) = (ioRHS.mSize, mSize);
-		(mMaxSize, ioRHS.mMaxSize) = (ioRHS.mMaxSize, mMaxSize);
-		(mLoadLeft, ioRHS.mLoadLeft) = (ioRHS.mLoadLeft, mLoadLeft);
+		(mData, rhs.mData) = (rhs.mData, mData);
+		(mControl, rhs.mControl) = (rhs.mControl, mControl);
+		(mSize, rhs.mSize) = (rhs.mSize, mSize);
+		(mMaxSize, rhs.mMaxSize) = (rhs.mMaxSize, mMaxSize);
+		(mLoadLeft, rhs.mLoadLeft) = (rhs.mLoadLeft, mLoadLeft);
 	}
 
 	/// <summary>

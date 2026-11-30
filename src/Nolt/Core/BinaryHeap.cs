@@ -12,27 +12,27 @@ public static partial class JPH
 	/// inPred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
-	public static void BinaryHeapPush<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inPred) where TLess : ILess<T>, allows ref struct
+	public static void BinaryHeapPush<T, TLess>(Span<T> elements, int begin, int end, TLess pred) where TLess : ILess<T>, allows ref struct
 	{
 		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
 		// using elem_t = typename std::iterator_traits<Iterator>::value_type;
 
 		// New heap size
-		int count = inEnd - inBegin;
+		int count = end - begin;
 
 		// Start from the last element
 		int current = count - 1;
 		while (current > 0)
 		{
 			// Get current element
-			ref T current_elem = ref ioElements[inBegin + current];
+			ref T current_elem = ref elements[begin + current];
 
 			// Get parent element
 			int parent = (current - 1) >> 1;
-			ref T parent_elem = ref ioElements[inBegin + parent];
+			ref T parent_elem = ref elements[begin + parent];
 
 			// Sort them so that the parent is larger than the child
-			if (inPred.Invoke(parent_elem, current_elem))
+			if (pred.Invoke(parent_elem, current_elem))
 			{
 				(parent_elem, current_elem) = (current_elem, parent_elem);
 				current = parent;
@@ -51,15 +51,15 @@ public static partial class JPH
 	/// inPred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
-	public static void BinaryHeapPop<T, TLess>(Span<T> ioElements, int inBegin, int inEnd, TLess inPred) where TLess : ILess<T>, allows ref struct
+	public static void BinaryHeapPop<T, TLess>(Span<T> elements, int begin, int end, TLess pred) where TLess : ILess<T>, allows ref struct
 	{
 		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
 
 		// Begin by moving the highest element to the end, this is the popped element
-		(ioElements[inEnd - 1], ioElements[inBegin]) = (ioElements[inBegin], ioElements[inEnd - 1]);
+		(elements[end - 1], elements[begin]) = (elements[begin], elements[end - 1]);
 
 		// New heap size
-		int count = inEnd - inBegin - 1;
+		int count = end - begin - 1;
 
 		// Start from the root
 		int largest = 0;
@@ -76,14 +76,14 @@ public static partial class JPH
 			int prev_largest = largest;
 
 			// Check if first child is bigger, if so select it
-			if (inPred.Invoke(ioElements[inBegin + largest], ioElements[inBegin + child]))
+			if (pred.Invoke(elements[begin + largest], elements[begin + child]))
 				largest = child;
 
 			// Switch to the second child
 			++child;
 
 			// Check if second child is bigger, if so select it
-			if (child < count && inPred.Invoke(ioElements[inBegin + largest], ioElements[inBegin + child]))
+			if (child < count && pred.Invoke(elements[begin + largest], elements[begin + child]))
 				largest = child;
 
 			// If there was no change, we're done
@@ -91,12 +91,12 @@ public static partial class JPH
 				break;
 
 			// Swap element
-			(ioElements[inBegin + prev_largest], ioElements[inBegin + largest]) = (ioElements[inBegin + largest], ioElements[inBegin + prev_largest]);
+			(elements[begin + prev_largest], elements[begin + largest]) = (elements[begin + largest], elements[begin + prev_largest]);
 		}
 	}
 
 	// Overloads taking a delegate, for call sites that keep the source's lambda
-	public static void BinaryHeapPush<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred) => BinaryHeapPush(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
+	public static void BinaryHeapPush<T>(Span<T> elements, int begin, int end, Func<T, T, bool> pred) => BinaryHeapPush(elements, begin, end, new FuncLess<T>(pred));
 
-	public static void BinaryHeapPop<T>(Span<T> ioElements, int inBegin, int inEnd, Func<T, T, bool> inPred) => BinaryHeapPop(ioElements, inBegin, inEnd, new FuncLess<T>(inPred));
+	public static void BinaryHeapPop<T>(Span<T> elements, int begin, int end, Func<T, T, bool> pred) => BinaryHeapPop(elements, begin, end, new FuncLess<T>(pred));
 }

@@ -13,28 +13,28 @@ namespace Nolt;
 /// </summary>
 public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 {
-	public BroadPhaseLayerInterfaceMask(uint inNumBroadPhaseLayers)
+	public BroadPhaseLayerInterfaceMask(uint numBroadPhaseLayers)
 	{
-		JPH.Assert(inNumBroadPhaseLayers > 0);
-		mMapping.Resize((int)inNumBroadPhaseLayers);
+		JPH.Assert(numBroadPhaseLayers > 0);
+		mMapping.Resize((int)numBroadPhaseLayers);
 
 	}
 
 	// Configures a broadphase layer.
-	public void ConfigureLayer(BroadPhaseLayer inBroadPhaseLayer, uint32 inGroupsToInclude, uint32 inGroupsToExclude)
+	public void ConfigureLayer(BroadPhaseLayer broadPhaseLayer, uint32 groupsToInclude, uint32 groupsToExclude)
 	{
-		JPH.Assert((uint8)inBroadPhaseLayer < (uint)mMapping.Count);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)inBroadPhaseLayer];
-		m.mGroupsToInclude = inGroupsToInclude;
-		m.mGroupsToExclude = inGroupsToExclude;
+		JPH.Assert((uint8)broadPhaseLayer < (uint)mMapping.Count);
+		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)broadPhaseLayer];
+		m.mGroupsToInclude = groupsToInclude;
+		m.mGroupsToExclude = groupsToExclude;
 	}
 
 	public override uint GetNumBroadPhaseLayers() => (uint)mMapping.Count;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
 		// Try to find the first broadphase layer that matches
-		uint32 group = ObjectLayerPairFilterMask.sGetGroup(inLayer);
+		uint32 group = ObjectLayerPairFilterMask.sGetGroup(layer);
 		for (int i = 0; i < mMapping.Count; i++)
 		{
 			Mapping m = mMapping[i];
@@ -49,10 +49,10 @@ public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface
 	/// <summary>
 	/// Returns true if an object layer should collide with a broadphase layer, this function is being called from ObjectVsBroadPhaseLayerFilterMask
 	/// </summary>
-	public bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
+	public bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		uint32 mask = ObjectLayerPairFilterMask.sGetMask(inLayer1);
-		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)inLayer2];
+		uint32 mask = ObjectLayerPairFilterMask.sGetMask(layer1);
+		ref Mapping m = ref CollectionsMarshal.AsSpan(mMapping)[(uint8)layer2];
 		return Unsafe.AreSame(ref m, ref CollectionsMarshal.AsSpan(mMapping)[^1]) // Last layer may collide with anything
 			|| (m.mGroupsToInclude & mask) != 0; // Mask allows it to collide with objects that could reside in this layer
 	}

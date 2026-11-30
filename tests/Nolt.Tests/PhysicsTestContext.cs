@@ -8,19 +8,19 @@ namespace Nolt;
 public struct PhysicsTestContext : IDisposable
 {
 	// Constructor / destructor
-	public PhysicsTestContext(float inDeltaTime = 1.0f / 60.0f, int inCollisionSteps = 1, int inWorkerThreads = 0, uint inMaxBodies = 1024, uint inMaxBodyPairs = 4096, uint inMaxContactConstraints = 1024)
+	public PhysicsTestContext(float deltaTime = 1.0f / 60.0f, int collisionSteps = 1, int workerThreads = 0, uint maxBodies = 1024, uint maxBodyPairs = 4096, uint maxContactConstraints = 1024)
 	{
 		mTempAllocator = new TempAllocatorImpl(4 * 1024 * 1024);
-		mJobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, inWorkerThreads);
+		mJobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, workerThreads);
 		mBroadPhaseLayerInterface = new BPLayerInterfaceImpl();
 		mObjectVsBroadPhaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
 		mObjectVsObjectLayerFilter = new ObjectLayerPairFilterImpl();
-		mDeltaTime = inDeltaTime;
-		mCollisionSteps = inCollisionSteps;
+		mDeltaTime = deltaTime;
+		mCollisionSteps = collisionSteps;
 
 		// Create physics system
 		mSystem = new PhysicsSystem();
-		mSystem.Init(inMaxBodies, 0, inMaxBodyPairs, inMaxContactConstraints, mBroadPhaseLayerInterface, mObjectVsBroadPhaseLayerFilter, mObjectVsObjectLayerFilter);
+		mSystem.Init(maxBodies, 0, maxBodyPairs, maxContactConstraints, mBroadPhaseLayerInterface, mObjectVsBroadPhaseLayerFilter, mObjectVsObjectLayerFilter);
 	}
 
 	// Port: the source's default arguments; a struct needs this constructor for `new PhysicsTestContext()` to use them
@@ -58,41 +58,41 @@ public struct PhysicsTestContext : IDisposable
 	/// <summary>
 	/// Create a body and add it to the world
 	/// </summary>
-	public readonly Body CreateBody(BodyCreationSettings inSettings, EActivation inActivation)
+	public readonly Body CreateBody(BodyCreationSettings settings, EActivation activation)
 	{
-		Body body = mSystem.GetBodyInterface().CreateBody(inSettings);
-		mSystem.GetBodyInterface().AddBody(body.GetID(), inActivation);
+		Body body = mSystem.GetBodyInterface().CreateBody(settings);
+		mSystem.GetBodyInterface().AddBody(body.GetID(), activation);
 		return body;
 	}
 
 	/// <summary>
 	/// Create a body and add it to the world
 	/// </summary>
-	public Body CreateBody(ShapeSettings inShapeSettings, RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, EActivation inActivation)
+	public Body CreateBody(ShapeSettings shapeSettings, RVec3Arg position, QuatArg rotation, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, EActivation activation)
 	{
 		BodyCreationSettings settings = new();
-		settings.SetShapeSettings(inShapeSettings);
-		settings.mPosition = inPosition;
-		settings.mRotation = inRotation;
-		settings.mMotionType = inMotionType;
-		settings.mMotionQuality = inMotionQuality;
-		settings.mObjectLayer = inLayer;
+		settings.SetShapeSettings(shapeSettings);
+		settings.mPosition = position;
+		settings.mRotation = rotation;
+		settings.mMotionType = motionType;
+		settings.mMotionQuality = motionQuality;
+		settings.mObjectLayer = layer;
 		settings.mLinearDamping = 0.0f;
 		settings.mAngularDamping = 0.0f;
 		settings.mCollisionGroup.SetGroupID(0);
-		return CreateBody(settings, inActivation);
+		return CreateBody(settings, activation);
 	}
 
 	// Create a box and add it to the world
-	public Body CreateBox(RVec3Arg inPosition, QuatArg inRotation, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, Vec3Arg inHalfExtent, EActivation inActivation = EActivation.Activate) => CreateBody(new BoxShapeSettings(inHalfExtent), inPosition, inRotation, inMotionType, inMotionQuality, inLayer, inActivation);
+	public Body CreateBox(RVec3Arg position, QuatArg rotation, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, Vec3Arg halfExtent, EActivation activation = EActivation.Activate) => CreateBody(new BoxShapeSettings(halfExtent), position, rotation, motionType, motionQuality, layer, activation);
 
 	// Create a sphere and add it to the world
-	public Body CreateSphere(RVec3Arg inPosition, float inRadius, EMotionType inMotionType, EMotionQuality inMotionQuality, ObjectLayer inLayer, EActivation inActivation = EActivation.Activate) => CreateBody(new SphereShapeSettings(inRadius), inPosition, Quat.sIdentity(), inMotionType, inMotionQuality, inLayer, inActivation);
+	public Body CreateSphere(RVec3Arg position, float radius, EMotionType motionType, EMotionQuality motionQuality, ObjectLayer layer, EActivation activation = EActivation.Activate) => CreateBody(new SphereShapeSettings(radius), position, Quat.sIdentity(), motionType, motionQuality, layer, activation);
 
 	// Create a constraint and add it to the world
-	public readonly T CreateConstraint<T>(Body inBody1, Body inBody2, TwoBodyConstraintSettings inSettings) where T : TwoBodyConstraint
+	public readonly T CreateConstraint<T>(Body body1, Body body2, TwoBodyConstraintSettings settings) where T : TwoBodyConstraint
 	{
-		T constraint = (T)inSettings.Create(inBody1, inBody2);
+		T constraint = (T)settings.Create(body1, body2);
 		mSystem.AddConstraint(constraint);
 		return constraint;
 	}
@@ -123,17 +123,17 @@ public struct PhysicsTestContext : IDisposable
 
 	// Simulate the world for inTotalTime time
 	// C++ default argument is a lambda ([]() { }); C# default values must be constants, so the default is this overload
-	public EPhysicsUpdateError Simulate(float inTotalTime) => Simulate(inTotalTime, () => { });
+	public EPhysicsUpdateError Simulate(float totalTime) => Simulate(totalTime, () => { });
 
 	// Simulate the world for inTotalTime time
-	public EPhysicsUpdateError Simulate(float inTotalTime, Action inPreStepCallback)
+	public EPhysicsUpdateError Simulate(float totalTime, Action preStepCallback)
 	{
 		EPhysicsUpdateError errors = EPhysicsUpdateError.None;
 
-		int cNumSteps = (int)Math.Round(inTotalTime / mDeltaTime, MidpointRounding.AwayFromZero);
+		int cNumSteps = (int)Math.Round(totalTime / mDeltaTime, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < cNumSteps; ++s)
 		{
-			inPreStepCallback();
+			preStepCallback();
 			errors |= SimulateSingleStep();
 		}
 
@@ -141,34 +141,34 @@ public struct PhysicsTestContext : IDisposable
 	}
 
 	// Predict position assuming ballistic motion using initial position, velocity acceleration and time
-	public readonly RVec3 PredictPosition(RVec3Arg inPosition, Vec3Arg inVelocity, Vec3Arg inAcceleration, float inTotalTime)
+	public readonly RVec3 PredictPosition(RVec3Arg position, Vec3Arg velocity, Vec3Arg acceleration, float totalTime)
 	{
 		// Integrate position using a Symplectic Euler step (just like the PhysicsSystem)
-		RVec3 pos = inPosition;
-		Vec3 vel = inVelocity;
+		RVec3 pos = position;
+		Vec3 vel = velocity;
 
 		float delta_time = GetStepDeltaTime();
-		int cNumSteps = (int)Math.Round(inTotalTime / delta_time, MidpointRounding.AwayFromZero);
+		int cNumSteps = (int)Math.Round(totalTime / delta_time, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < cNumSteps; ++s)
 		{
-			vel += inAcceleration * delta_time;
+			vel += acceleration * delta_time;
 			pos += vel * delta_time;
 		}
 		return pos;
 	}
 
 	// Predict rotation assuming ballistic motion using initial orientation, angular velocity angular acceleration and time
-	public readonly Quat PredictOrientation(QuatArg inRotation, Vec3Arg inAngularVelocity, Vec3Arg inAngularAcceleration, float inTotalTime)
+	public readonly Quat PredictOrientation(QuatArg rotation, Vec3Arg angularVelocity, Vec3Arg angularAcceleration, float totalTime)
 	{
 		// Integrate position using a Symplectic Euler step (just like the PhysicsSystem)
-		Quat rot = inRotation;
-		Vec3 vel = inAngularVelocity;
+		Quat rot = rotation;
+		Vec3 vel = angularVelocity;
 
 		float delta_time = GetStepDeltaTime();
-		int cNumSteps = (int)Math.Round(inTotalTime / delta_time, MidpointRounding.AwayFromZero);
+		int cNumSteps = (int)Math.Round(totalTime / delta_time, MidpointRounding.AwayFromZero);
 		for (int s = 0; s < cNumSteps; ++s)
 		{
-			vel += inAngularAcceleration * delta_time;
+			vel += angularAcceleration * delta_time;
 			float vel_len = vel.Length();
 			if (vel_len != 0.0f)
 				rot = Quat.sRotation(vel / vel_len, vel_len * delta_time) * rot;
@@ -197,11 +197,11 @@ public struct PhysicsTestContext : IDisposable
 #if JPH_DEBUG_RENDERER
 
 	// Write the debug output to a file to be able to replay it with JoltViewer
-	public void RecordDebugOutput(string inFileName)
+	public void RecordDebugOutput(string fileName)
 	{
 		try
 		{
-			mStream = File.Open(inFileName, FileMode.Create, FileAccess.Write);
+			mStream = File.Open(fileName, FileMode.Create, FileAccess.Write);
 		}
 		catch (IOException)
 		{

@@ -20,7 +20,7 @@ public abstract class SerializableObject
 	{
 	}
 
-	protected SerializableObject(SerializableObject inRHS)
+	protected SerializableObject(SerializableObject rhs)
 	{
 	}
 }

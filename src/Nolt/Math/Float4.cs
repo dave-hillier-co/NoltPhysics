@@ -22,18 +22,18 @@ public struct Float4
 		w = inW;
 	}
 
-	public readonly float this[int inCoordinate]
+	public readonly float this[int coordinate]
 	{
 		get
 		{
-			JPH.Assert(inCoordinate < 4);
-			return Unsafe.Add(ref Unsafe.AsRef(in x), inCoordinate);
+			JPH.Assert(coordinate < 4);
+			return Unsafe.Add(ref Unsafe.AsRef(in x), coordinate);
 		}
 	}
 
-	public static bool operator ==(in Float4 inLHS, in Float4 inRHS) => inLHS.x == inRHS.x && inLHS.y == inRHS.y && inLHS.z == inRHS.z && inLHS.w == inRHS.w;
+	public static bool operator ==(in Float4 lhs, in Float4 rhs) => lhs.x == rhs.x && lhs.y == rhs.y && lhs.z == rhs.z && lhs.w == rhs.w;
 
-	public static bool operator !=(in Float4 inLHS, in Float4 inRHS) => inLHS.x != inRHS.x || inLHS.y != inRHS.y || inLHS.z != inRHS.z || inLHS.w != inRHS.w;
+	public static bool operator !=(in Float4 lhs, in Float4 rhs) => lhs.x != rhs.x || lhs.y != rhs.y || lhs.z != rhs.z || lhs.w != rhs.w;
 
 	public override readonly bool Equals(object inObject) => inObject is Float4 other && this == other;
 

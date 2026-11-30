@@ -22,33 +22,33 @@ public struct Color
 	// Color(const Color &inRHS) = default;
 	// Color &operator = (const Color &inRHS) = default;
 
-	public Color(uint32 inColor)
+	public Color(uint32 color)
 	{
-		mU32 = inColor;
+		mU32 = color;
 	}
 
-	public Color(uint8 inRed, uint8 inGreen, uint8 inBlue, uint8 inAlpha = 255)
+	public Color(uint8 red, uint8 green, uint8 blue, uint8 alpha = 255)
 	{
-		r = inRed;
-		g = inGreen;
-		b = inBlue;
-		a = inAlpha;
+		r = red;
+		g = green;
+		b = blue;
+		a = alpha;
 	}
 
-	public Color(ColorArg inRHS, uint8 inAlpha)
+	public Color(ColorArg rhs, uint8 alpha)
 	{
-		r = inRHS.r;
-		g = inRHS.g;
-		b = inRHS.b;
-		a = inAlpha;
+		r = rhs.r;
+		g = rhs.g;
+		b = rhs.b;
+		a = alpha;
 	}
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
-	public static bool operator ==(Color inLHS, ColorArg inRHS) => inLHS.mU32 == inRHS.mU32;
+	public static bool operator ==(Color lhs, ColorArg rhs) => lhs.mU32 == rhs.mU32;
 
-	public static bool operator !=(Color inLHS, ColorArg inRHS) => inLHS.mU32 != inRHS.mU32;
+	public static bool operator !=(Color lhs, ColorArg rhs) => lhs.mU32 != rhs.mU32;
 
 	public override readonly bool Equals(object? inObject) => inObject is Color other && this == other;
 
@@ -65,21 +65,21 @@ public struct Color
 	// inline uint8 operator () (uint inIdx) const { JPH_ASSERT(inIdx < 4); return (&r)[inIdx]; }
 	// Not declared: the ref-returning overload below is the only Invoke, as for operator [] (section 6)
 	[UnscopedRef]
-	public ref uint8 Invoke(uint inIdx)
+	public ref uint8 Invoke(uint idx)
 	{
-		JPH.Assert(inIdx < 4);
-		return ref Unsafe.Add(ref r, (int)inIdx);
+		JPH.Assert(idx < 4);
+		return ref Unsafe.Add(ref r, (int)idx);
 	}
 
 	/// <summary>
 	/// Multiply two colors
 	/// </summary>
-	public static Color operator *(Color inLHS, in Color inRHS) => new Color((uint8)(((uint32)inLHS.r * inRHS.r) >> 8), (uint8)(((uint32)inLHS.g * inRHS.g) >> 8), (uint8)(((uint32)inLHS.b * inRHS.b) >> 8), (uint8)(((uint32)inLHS.a * inRHS.a) >> 8));
+	public static Color operator *(Color lhs, in Color rhs) => new Color((uint8)(((uint32)lhs.r * rhs.r) >> 8), (uint8)(((uint32)lhs.g * rhs.g) >> 8), (uint8)(((uint32)lhs.b * rhs.b) >> 8), (uint8)(((uint32)lhs.a * rhs.a) >> 8));
 
 	/// <summary>
 	/// Multiply color with intensity in the range [0, 1]
 	/// </summary>
-	public static Color operator *(Color inLHS, float inIntensity) => new Color((uint8)(inLHS.r * inIntensity), (uint8)(inLHS.g * inIntensity), (uint8)(inLHS.b * inIntensity), inLHS.a);
+	public static Color operator *(Color lhs, float intensity) => new Color((uint8)(lhs.r * intensity), (uint8)(lhs.g * intensity), (uint8)(lhs.b * intensity), lhs.a);
 
 	/// <summary>
 	/// Convert to Vec4 with range [0, 1]
@@ -94,25 +94,25 @@ public struct Color
 	/// <summary>
 	/// Get a visually distinct color
 	/// </summary>
-	public static Color sGetDistinctColor(int inIndex)
+	public static Color sGetDistinctColor(int index)
 	{
-		JPH.Assert(inIndex >= 0);
+		JPH.Assert(index >= 0);
 
-		return sColors[inIndex % (sColors.Length * Unsafe.SizeOf<Color>() / 4)];
+		return sColors[index % (sColors.Length * Unsafe.SizeOf<Color>() / 4)];
 	}
 
 	/// <summary>
 	/// Get a color value on the gradient from green through yellow to red
 	/// @param inValue Value in the range [0, 1], 0 = green, 0.5 = yellow, 1 = red
 	/// </summary>
-	public static Color sGreenRedGradient(float inValue)
+	public static Color sGreenRedGradient(float value)
 	{
-		if (inValue < 0.0f)
+		if (value < 0.0f)
 			return Color.sGreen;
-		else if (inValue < 0.5f)
-			return new Color((uint8)(510.0f * inValue), 255, 0);
-		else if (inValue < 1.0f)
-			return new Color(255, (uint8)(510.0f * (1.0f - inValue)), 0);
+		else if (value < 0.5f)
+			return new Color((uint8)(510.0f * value), 255, 0);
+		else if (value < 1.0f)
+			return new Color(255, (uint8)(510.0f * (1.0f - value)), 0);
 		else
 			return Color.sRed;
 	}

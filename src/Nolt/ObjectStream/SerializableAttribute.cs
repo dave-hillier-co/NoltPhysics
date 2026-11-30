@@ -76,21 +76,21 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public SerializableAttribute(PortSerializableField inField)
+	public SerializableAttribute(PortSerializableField field)
 	{
-		mField = inField;
-		mName = inField.Name;
-		FieldInfo marked = inField.Member ?? inField.Field;
+		mField = field;
+		mName = field.Name;
+		FieldInfo marked = field.Member ?? field.Field;
 		EOSClassMode mode = marked.GetCustomAttribute<SerializePointerAttribute>(false) != null ? EOSClassMode.Pointer
 			: marked.GetCustomAttribute<SerializeInstanceAttribute>(false) != null ? EOSClassMode.Instance
 			: EOSClassMode.Reference;
-		mType = OSType.sGet(inField.FieldType, mode);
+		mType = OSType.sGet(field.FieldType, mode);
 	}
 
 	/// <summary>
 	/// Name of the attribute
 	/// </summary>
-	public void SetName(string inName) => mName = inName;
+	public void SetName(string name) => mName = name;
 	public string GetName() => mName;
 
 	/// <summary>
@@ -106,52 +106,52 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// Check if this attribute is of a specific type
 	/// </summary>
-	public bool IsType(int inArrayDepth, EOSDataType inDataType, string inClassName) => mType.IsType(inArrayDepth, inDataType, inClassName);
+	public bool IsType(int arrayDepth, EOSDataType dataType, string className) => mType.IsType(arrayDepth, dataType, className);
 
 	/// <summary>
 	/// Read the data for this attribute into attribute containing class inObject (a class instance, or a boxed struct that is modified in place)
 	/// </summary>
-	public bool ReadData(IObjectStreamIn ioStream, object inObject) => ReadData(ioStream, inObject, null);
+	public bool ReadData(IObjectStreamIn stream, object inObject) => ReadData(stream, inObject, null);
 
-	internal bool ReadData(IObjectStreamIn ioStream, object inObject, OSLocation? inObjectLocation) => mType.ReadData(ioStream, sLocation(inObject, inObjectLocation));
+	internal bool ReadData(IObjectStreamIn stream, object inObject, OSLocation? objectLocation) => mType.ReadData(stream, sLocation(inObject, objectLocation));
 
 	/// <summary>
 	/// Write the data for this attribute from attribute containing class inObject
 	/// </summary>
-	public void WriteData(IObjectStreamOut ioStream, object inObject) => mType.WriteData(ioStream, mField.GetValue(inObject));
+	public void WriteData(IObjectStreamOut stream, object inObject) => mType.WriteData(stream, mField.GetValue(inObject));
 
 	/// <summary>
 	/// Write the data type of this attribute to a stream
 	/// </summary>
-	public void WriteDataType(IObjectStreamOut ioStream) => mType.WriteDataType(ioStream);
+	public void WriteDataType(IObjectStreamOut stream) => mType.WriteDataType(stream);
 
-	private OSLocation sLocation(object inObject, OSLocation? inObjectLocation)
+	private OSLocation sLocation(object inObject, OSLocation? objectLocation)
 	{
-		return mField.Member != null ? new OSNestedFieldLocation(inObject, mField.Field, mField.Member, inObjectLocation)
-			: new OSFieldLocation(inObject, mField.Field, inObjectLocation);
+		return mField.Member != null ? new OSNestedFieldLocation(inObject, mField.Field, mField.Member, objectLocation)
+			: new OSFieldLocation(inObject, mField.Field, objectLocation);
 	}
 
 	// Store a converted value in the member (the source writes through GetMemberPointer)
-	internal void SetMemberValue(object inObject, OSLocation? inObjectLocation, object inValue) => sLocation(inObject, inObjectLocation).Set(inValue);
+	internal void SetMemberValue(object inObject, OSLocation? objectLocation, object value) => sLocation(inObject, objectLocation).Set(value);
 
 	/// <summary>
 	/// RTTI::GetAttributeCount and RTTI::GetAttribute: the attributes of a class in the order the source writes them, attributes of base classes first
 	/// </summary>
-	public static SerializableAttribute[] sGetAttributes(System.Type inRTTI)
+	public static SerializableAttribute[] sGetAttributes(System.Type rtti)
 	{
 		// A type that is not declared with PortRTTI has no attributes (and is not cached, it may be declared later)
-		if (!PortRTTI.IsDeclared(inRTTI))
+		if (!PortRTTI.IsDeclared(rtti))
 			return System.Array.Empty<SerializableAttribute>();
-		return sAttributes.GetOrAdd(inRTTI, sCollect);
+		return sAttributes.GetOrAdd(rtti, sCollect);
 	}
 
-	private static SerializableAttribute[] sCollect(System.Type inRTTI)
+	private static SerializableAttribute[] sCollect(System.Type rtti)
 	{
-		PortSerializableField[] fields = PortRTTI.GetAttributes(inRTTI);
+		PortSerializableField[] fields = PortRTTI.GetAttributes(rtti);
 
 		// Types registered by TypeDeclarations.cpp, whose attribute list the translated units do not carry
-		if (fields.Length == 0 && inRTTI.Namespace == "Nolt" && !inRTTI.IsNested && sTypeDeclarations.TryGetValue(inRTTI.Name, out string[]? names)
-			&& PortRTTI.FindDeclared(inRTTI) is PortDeclaredType declared_type)
+		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && sTypeDeclarations.TryGetValue(rtti.Name, out string[]? names)
+			&& PortRTTI.FindDeclared(rtti) is PortDeclaredType declared_type)
 		{
 			var declared = new List<PortSerializableField>();
 			for (int i = 0; i < names.Length; ++i)
@@ -174,19 +174,19 @@ public sealed class SerializableAttribute
 	// A struct that derives from another struct in the source repeats the members of its base, with the base's [Serialize] numbers.
 	// Within one declaring type, when numbers repeat, the fields are split into runs in declaration order (a run ends where the number
 	// does not increase past the run's largest), so the base's attributes stay in front of the struct's own, as JPH_ADD_BASE_CLASS puts them.
-	private static PortSerializableField[] sOrderFlattenedFields(PortSerializableField[] inFields)
+	private static PortSerializableField[] sOrderFlattenedFields(PortSerializableField[] fields)
 	{
-		var result = new List<PortSerializableField>(inFields.Length);
+		var result = new List<PortSerializableField>(fields.Length);
 		int start = 0;
-		while (start < inFields.Length)
+		while (start < fields.Length)
 		{
 			int end = start;
-			while (end < inFields.Length && inFields[end].DeclaringType == inFields[start].DeclaringType)
+			while (end < fields.Length && fields[end].DeclaringType == fields[start].DeclaringType)
 				++end;
 
 			var group = new List<PortSerializableField>(end - start);
 			for (int i = start; i < end; ++i)
-				group.Add(inFields[i]);
+				group.Add(fields[i]);
 
 			var orders = new HashSet<int>();
 			bool duplicates = false;

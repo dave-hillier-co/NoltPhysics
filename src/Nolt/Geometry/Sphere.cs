@@ -9,25 +9,25 @@ public struct Sphere : ISupport
 	// Constructor
 	// Sphere() = default: C# structs get a zeroed parameterless constructor
 
-	public Sphere(in Float3 inCenter, float inRadius)
+	public Sphere(in Float3 center, float radius)
 	{
-		mCenter = inCenter;
-		mRadius = inRadius;
+		mCenter = center;
+		mRadius = radius;
 	}
 
-	public Sphere(Vec3Arg inCenter, float inRadius)
+	public Sphere(Vec3Arg center, float radius)
 	{
-		mRadius = inRadius;
-		inCenter.StoreFloat3(out mCenter);
+		mRadius = radius;
+		center.StoreFloat3(out mCenter);
 	}
 
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
-	public readonly Vec3 GetSupport(Vec3Arg inDirection)
+	public readonly Vec3 GetSupport(Vec3Arg direction)
 	{
-		float length = inDirection.Length();
-		return length > 0.0f ? Vec3.sLoadFloat3Unsafe(mCenter) + (mRadius / length) * inDirection : Vec3.sLoadFloat3Unsafe(mCenter);
+		float length = direction.Length();
+		return length > 0.0f ? Vec3.sLoadFloat3Unsafe(mCenter) + (mRadius / length) * direction : Vec3.sLoadFloat3Unsafe(mCenter);
 	}
 
 	// Properties
@@ -38,21 +38,21 @@ public struct Sphere : ISupport
 	/// <summary>
 	/// Test if two spheres overlap
 	/// </summary>
-	public readonly bool Overlaps(in Sphere inB) => (Vec3.sLoadFloat3Unsafe(mCenter) - Vec3.sLoadFloat3Unsafe(inB.mCenter)).LengthSq() <= Square(mRadius + inB.mRadius);
+	public readonly bool Overlaps(in Sphere b) => (Vec3.sLoadFloat3Unsafe(mCenter) - Vec3.sLoadFloat3Unsafe(b.mCenter)).LengthSq() <= Square(mRadius + b.mRadius);
 
 	/// <summary>
 	/// Check if this sphere overlaps with a box
 	/// </summary>
-	public readonly bool Overlaps(in AABox inOther) => inOther.GetSqDistanceTo(GetCenter()) <= Square(mRadius);
+	public readonly bool Overlaps(in AABox other) => other.GetSqDistanceTo(GetCenter()) <= Square(mRadius);
 
 	/// <summary>
 	/// Create the minimal sphere that encapsulates this sphere and inPoint
 	/// </summary>
-	public void EncapsulatePoint(Vec3Arg inPoint)
+	public void EncapsulatePoint(Vec3Arg point)
 	{
 		// Calculate distance between point and center
 		Vec3 center = GetCenter();
-		Vec3 d_vec = inPoint - center;
+		Vec3 d_vec = point - center;
 		float d_sq = d_vec.LengthSq();
 		if (d_sq > Square(mRadius))
 		{

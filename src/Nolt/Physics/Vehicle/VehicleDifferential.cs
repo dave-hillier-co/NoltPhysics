@@ -13,27 +13,27 @@ public struct VehicleDifferentialSettings
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream)
+	public readonly void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mLeftWheel);
-		inStream.Write(mRightWheel);
-		inStream.Write(mDifferentialRatio);
-		inStream.Write(mLeftRightSplit);
-		inStream.Write(mLimitedSlipRatio);
-		inStream.Write(mEngineTorqueRatio);
+		stream.Write(mLeftWheel);
+		stream.Write(mRightWheel);
+		stream.Write(mDifferentialRatio);
+		stream.Write(mLeftRightSplit);
+		stream.Write(mLimitedSlipRatio);
+		stream.Write(mEngineTorqueRatio);
 	}
 
 	/// <summary>
 	/// Restores the contents in binary form to inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mLeftWheel);
-		inStream.Read(ref mRightWheel);
-		inStream.Read(ref mDifferentialRatio);
-		inStream.Read(ref mLeftRightSplit);
-		inStream.Read(ref mLimitedSlipRatio);
-		inStream.Read(ref mEngineTorqueRatio);
+		stream.Read(ref mLeftWheel);
+		stream.Read(ref mRightWheel);
+		stream.Read(ref mDifferentialRatio);
+		stream.Read(ref mLeftRightSplit);
+		stream.Read(ref mLimitedSlipRatio);
+		stream.Read(ref mEngineTorqueRatio);
 	}
 
 	/// <summary>
@@ -43,19 +43,19 @@ public struct VehicleDifferentialSettings
 	/// @param outLeftTorqueFraction Fraction of torque that should go to the left wheel
 	/// @param outRightTorqueFraction Fraction of torque that should go to the right wheel
 	/// </summary>
-	public readonly void CalculateTorqueRatio(float inLeftAngularVelocity, float inRightAngularVelocity, out float outLeftTorqueFraction, out float outRightTorqueFraction)
+	public readonly void CalculateTorqueRatio(float leftAngularVelocity, float rightAngularVelocity, out float leftTorqueFraction, out float rightTorqueFraction)
 	{
 		// Start with the default torque ratio
-		outLeftTorqueFraction = 1.0f - mLeftRightSplit;
-		outRightTorqueFraction = mLeftRightSplit;
+		leftTorqueFraction = 1.0f - mLeftRightSplit;
+		rightTorqueFraction = mLeftRightSplit;
 
 		if (mLimitedSlipRatio < FLT_MAX)
 		{
 			JPH.Assert(mLimitedSlipRatio > 1.0f);
 
 			// This is a limited slip differential, adjust torque ratios according to wheel speeds
-			float omega_l = (1.0e-3f < MathF.Abs(inLeftAngularVelocity) ? MathF.Abs(inLeftAngularVelocity) : 1.0e-3f); // prevent div by zero by setting a minimum velocity and ignoring that the wheels may be rotating in different directions
-			float omega_r = (1.0e-3f < MathF.Abs(inRightAngularVelocity) ? MathF.Abs(inRightAngularVelocity) : 1.0e-3f);
+			float omega_l = (1.0e-3f < MathF.Abs(leftAngularVelocity) ? MathF.Abs(leftAngularVelocity) : 1.0e-3f); // prevent div by zero by setting a minimum velocity and ignoring that the wheels may be rotating in different directions
+			float omega_r = (1.0e-3f < MathF.Abs(rightAngularVelocity) ? MathF.Abs(rightAngularVelocity) : 1.0e-3f);
 			float omega_min = (omega_r < omega_l ? omega_r : omega_l);
 			float omega_max = (omega_l < omega_r ? omega_r : omega_l);
 
@@ -67,19 +67,19 @@ public struct VehicleDifferentialSettings
 			if (omega_l < omega_r)
 			{
 				// Redirect more power to the left wheel
-				outLeftTorqueFraction = outLeftTorqueFraction * one_min_alpha + alpha;
-				outRightTorqueFraction *= one_min_alpha;
+				leftTorqueFraction = leftTorqueFraction * one_min_alpha + alpha;
+				rightTorqueFraction *= one_min_alpha;
 			}
 			else
 			{
 				// Redirect more power to the right wheel
-				outLeftTorqueFraction *= one_min_alpha;
-				outRightTorqueFraction = outRightTorqueFraction * one_min_alpha + alpha;
+				leftTorqueFraction *= one_min_alpha;
+				rightTorqueFraction = rightTorqueFraction * one_min_alpha + alpha;
 			}
 		}
 
 		// Assert the values add up to 1
-		JPH.Assert(MathF.Abs(outLeftTorqueFraction + outRightTorqueFraction - 1.0f) < 1.0e-6f);
+		JPH.Assert(MathF.Abs(leftTorqueFraction + rightTorqueFraction - 1.0f) < 1.0e-6f);
 	}
 
 	/// <summary>

@@ -7,28 +7,28 @@ namespace Nolt;
 public class ConvexHullShapeTests
 {
 	// Create a convex hull of a box centered around the origin
-	private static ConvexHullShape sCreateBoxHull(Vec3Arg inHalfExtent, float inConvexRadius)
+	private static ConvexHullShape sCreateBoxHull(Vec3Arg halfExtent, float convexRadius)
 	{
 		List<Vec3> points = new();
 		for (int i = 0; i < 8; ++i)
-			points.Add(inHalfExtent * new Vec3((i & 1) != 0 ? 1.0f : -1.0f, (i & 2) != 0 ? 1.0f : -1.0f, (i & 4) != 0 ? 1.0f : -1.0f));
-		ConvexHullShapeSettings settings = new(points, inConvexRadius);
+			points.Add(halfExtent * new Vec3((i & 1) != 0 ? 1.0f : -1.0f, (i & 2) != 0 ? 1.0f : -1.0f, (i & 4) != 0 ? 1.0f : -1.0f));
+		ConvexHullShapeSettings settings = new(points, convexRadius);
 		Result<Shape> result = settings.Create();
 		CHECK(result.IsValid());
 		return (ConvexHullShape)result.Get();
 	}
 
 	// Create a convex hull that approximates a sphere
-	private static ConvexHullShape sCreateSphereHull(float inRadius)
+	private static ConvexHullShape sCreateSphereHull(float radius)
 	{
 		List<Vec3> points = new();
 		int cNumTheta = 8;
 		int cNumPhi = 12;
-		points.Add(new Vec3(0, inRadius, 0));
-		points.Add(new Vec3(0, -inRadius, 0));
+		points.Add(new Vec3(0, radius, 0));
+		points.Add(new Vec3(0, -radius, 0));
 		for (int t = 1; t < cNumTheta; ++t)
 			for (int p = 0; p < cNumPhi; ++p)
-				points.Add(Vec3.sUnitSpherical(JPH_PI * t / cNumTheta, 2.0f * JPH_PI * p / cNumPhi) * inRadius);
+				points.Add(Vec3.sUnitSpherical(JPH_PI * t / cNumTheta, 2.0f * JPH_PI * p / cNumPhi) * radius);
 		ConvexHullShapeSettings settings = new(points);
 		Result<Shape> result = settings.Create();
 		CHECK(result.IsValid());

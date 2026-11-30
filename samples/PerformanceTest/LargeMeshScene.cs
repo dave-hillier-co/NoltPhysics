@@ -14,7 +14,7 @@ public class LargeMeshScene : PerformanceTestScene
 {
 	public override string GetName() => "LargeMeshScene";
 
-	public override bool Load(string inAssetPath)
+	public override bool Load(string assetPath)
 	{
 		// Create mesh shape creation settings
 		mMeshCreationSettings.mMotionType = EMotionType.Static;
@@ -79,16 +79,16 @@ public class LargeMeshScene : PerformanceTestScene
 		return true;
 	}
 
-	public override void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality)
+	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
 		// Create background
-		BodyInterface bi = inPhysicsSystem.GetBodyInterface();
+		BodyInterface bi = physicsSystem.GetBodyInterface();
 		bi.CreateAndAddBody(mMeshCreationSettings, EActivation.DontActivate);
 
 		// Construct bodies
 		BodyCreationSettings creation_settings = new();
 		creation_settings.mMotionType = EMotionType.Dynamic;
-		creation_settings.mMotionQuality = inMotionQuality;
+		creation_settings.mMotionQuality = motionQuality;
 		creation_settings.mObjectLayer = Layers.MOVING;
 		creation_settings.mFriction = 0.5f;
 		creation_settings.mRestitution = 0.6f;

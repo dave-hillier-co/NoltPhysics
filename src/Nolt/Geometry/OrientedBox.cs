@@ -16,35 +16,35 @@ public struct OrientedBox
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public OrientedBox(Mat44Arg inOrientation, Vec3Arg inHalfExtents)
+	public OrientedBox(Mat44Arg orientation, Vec3Arg halfExtents)
 	{
-		mOrientation = inOrientation;
-		mHalfExtents = inHalfExtents;
+		mOrientation = orientation;
+		mHalfExtents = halfExtents;
 	}
 
 	/// <summary>
 	/// Construct from axis aligned box and transform. Only works for rotation/translation matrix (no scaling / shearing).
 	/// </summary>
-	public OrientedBox(Mat44Arg inOrientation, in AABox inBox) : this(inOrientation.PreTranslated(inBox.GetCenter()), inBox.GetExtent())
+	public OrientedBox(Mat44Arg orientation, in AABox box) : this(orientation.PreTranslated(box.GetCenter()), box.GetExtent())
 	{
 	}
 
 	/// <summary>
 	/// Test if oriented box overlaps with axis aligned box each other
 	/// </summary>
-	public readonly bool Overlaps(in AABox inBox, float inEpsilon = 1.0e-6f)
+	public readonly bool Overlaps(in AABox box, float epsilon = 1.0e-6f)
 	{
 		// Note that the code is swapped around: A is the aabox and B is the oriented box (this saves us from having to invert the orientation of the oriented box)
-		Mat44 rot = new(mOrientation.GetColumn4(0), mOrientation.GetColumn4(1), mOrientation.GetColumn4(2), mOrientation.GetColumn4(3) - new Vec4(inBox.GetCenter(), 0));
-		return sOverlaps(rot, inBox.GetExtent(), mHalfExtents, inEpsilon);
+		Mat44 rot = new(mOrientation.GetColumn4(0), mOrientation.GetColumn4(1), mOrientation.GetColumn4(2), mOrientation.GetColumn4(3) - new Vec4(box.GetCenter(), 0));
+		return sOverlaps(rot, box.GetExtent(), mHalfExtents, epsilon);
 	}
 
 	/// <summary>
 	/// Test if two oriented boxes overlap each other
 	/// </summary>
-	public readonly bool Overlaps(in OrientedBox inBox, float inEpsilon = 1.0e-6f) =>
+	public readonly bool Overlaps(in OrientedBox box, float epsilon = 1.0e-6f) =>
 		// Note that A is this, B is inBox
-		sOverlaps(mOrientation.InversedRotationTranslation() * inBox.mOrientation, mHalfExtents, inBox.mHalfExtents, inEpsilon);
+		sOverlaps(mOrientation.InversedRotationTranslation() * box.mOrientation, mHalfExtents, box.mHalfExtents, epsilon);
 
 	/// <summary>
 	/// Transform that positions and rotates the local space axis aligned box into world space
@@ -61,36 +61,36 @@ public struct OrientedBox
 	/// Taken from: Real Time Collision Detection - Christer Ericson, Chapter 4.4.1, page 103-105.
 	/// The 15 axes are tested 3 at a time.
 	/// </summary>
-	private static bool sOverlaps(Mat44Arg inRot, Vec3Arg inHalfExtentsA, Vec3Arg inHalfExtentsB, float inEpsilon)
+	private static bool sOverlaps(Mat44Arg rot, Vec3Arg halfExtentsA, Vec3Arg halfExtentsB, float inEpsilon)
 	{
 		// Add in an epsilon term to counteract arithmetic errors when two edges are parallel and their cross product is (near) null (see text for details)
 		Vec3 epsilon = Vec3.sReplicate(inEpsilon);
 
 		// Columns of the rotation (B's axes in A's space) and their absolute values
-		Vec3 c0 = inRot.GetAxisX(), c1 = inRot.GetAxisY(), c2 = inRot.GetAxisZ();
+		Vec3 c0 = rot.GetAxisX(), c1 = rot.GetAxisY(), c2 = rot.GetAxisZ();
 		Vec3 abs_c0 = c0.Abs() + epsilon, abs_c1 = c1.Abs() + epsilon, abs_c2 = c2.Abs() + epsilon;
 
-		Vec3 t = inRot.GetTranslation();
-		Vec3 bx = inHalfExtentsB.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), by = inHalfExtentsB.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), bz = inHalfExtentsB.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
+		Vec3 t = rot.GetTranslation();
+		Vec3 bx = halfExtentsB.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), by = halfExtentsB.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), bz = halfExtentsB.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
 
 		// Test axes L = A0, L = A1, L = A2
 		Vec3 rb = abs_c0 * bx + abs_c1 * by + abs_c2 * bz;
-		UVec4 separated = Vec3.sLess(inHalfExtentsA + rb, t.Abs());
+		UVec4 separated = Vec3.sLess(halfExtentsA + rb, t.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 
 		// Rows of the rotation and their absolute values
-		Mat44 rot_t = inRot.Transposed3x3();
+		Mat44 rot_t = rot.Transposed3x3();
 		Vec3 r0 = rot_t.GetAxisX(), r1 = rot_t.GetAxisY(), r2 = rot_t.GetAxisZ();
 		Vec3 abs_r0 = r0.Abs() + epsilon, abs_r1 = r1.Abs() + epsilon, abs_r2 = r2.Abs() + epsilon;
 
 		Vec3 tx = t.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), ty = t.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), tz = t.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
-		Vec3 ax = inHalfExtentsA.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), ay = inHalfExtentsA.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), az = inHalfExtentsA.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
+		Vec3 ax = halfExtentsA.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), ay = halfExtentsA.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), az = halfExtentsA.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
 
 		// Test axes L = B0, L = B1, L = B2
 		Vec3 ra = abs_r0 * ax + abs_r1 * ay + abs_r2 * az;
 		Vec3 dist = r0 * tx + r1 * ty + r2 * tz;
-		separated = Vec3.sLess(ra + inHalfExtentsB, dist.Abs());
+		separated = Vec3.sLess(ra + halfExtentsB, dist.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 

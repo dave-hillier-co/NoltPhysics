@@ -43,41 +43,41 @@ public struct DVec3 : IHashable
 	// DVec3(const DVec3 &inRHS) = default;
 	// DVec3 &operator = (const DVec3 &inRHS) = default;
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(Vec3Arg inRHS)
+	public DVec3(Vec3Arg rhs)
 	{
 #if JPH_USE_AVX
 		{
-			mValue = Avx.ConvertToVector256Double(inRHS.mValue);
+			mValue = Avx.ConvertToVector256Double(rhs.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithLower(Sse2.ConvertToVector128Double(inRHS.mValue));
-			mValue = mValue.WithUpper(Sse2.ConvertToVector128Double(Sse.Shuffle(inRHS.mValue, inRHS.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			mValue = mValue.WithLower(Sse2.ConvertToVector128Double(rhs.mValue));
+			mValue = mValue.WithUpper(Sse2.ConvertToVector128Double(Sse.Shuffle(rhs.mValue, rhs.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithLower(AdvSimd.Arm64.ConvertToDouble(inRHS.mValue.GetLower()));
-			mValue = mValue.WithUpper(AdvSimd.Arm64.ConvertToDoubleUpper(inRHS.mValue));
+			mValue = mValue.WithLower(AdvSimd.Arm64.ConvertToDouble(rhs.mValue.GetLower()));
+			mValue = mValue.WithUpper(AdvSimd.Arm64.ConvertToDoubleUpper(rhs.mValue));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, (double)inRHS.GetX());
-			mValue = mValue.WithElement(1, (double)inRHS.GetY());
-			mValue = mValue.WithElement(2, (double)inRHS.GetZ());
+			mValue = mValue.WithElement(0, (double)rhs.GetX());
+			mValue = mValue.WithElement(1, (double)rhs.GetY());
+			mValue = mValue.WithElement(2, (double)rhs.GetZ());
 		}
 #endif
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(Vec4Arg inRHS) :
-		this(new Vec3(inRHS))
+	public DVec3(Vec4Arg rhs) :
+		this(new Vec3(rhs))
 	{
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(Vector256<double> inRHS)
+	public DVec3(Vector256<double> rhs)
 	{
-		mValue = inRHS;
+		mValue = rhs;
 		CheckW();
 	}
 
@@ -87,27 +87,27 @@ public struct DVec3 : IHashable
 	/// Create a vector from 3 components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(double inX, double inY, double inZ)
+	public DVec3(double x, double y, double z)
 	{
 #if JPH_USE_AVX
 		{
-			mValue = Vector256.Create(inX, inY, inZ, inZ); // Assure Z and W are the same
+			mValue = Vector256.Create(x, y, z, z); // Assure Z and W are the same
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithLower(Vector128.Create(inX, inY));
-			mValue = mValue.WithUpper(Vector128.Create(inZ));
+			mValue = mValue.WithLower(Vector128.Create(x, y));
+			mValue = mValue.WithUpper(Vector128.Create(z));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithLower(Vector128.Create(Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inX))), Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inY)))));
-			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(inZ));
+			mValue = mValue.WithLower(Vector128.Create(Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x))), Vector64.Create(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(y)))));
+			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(z));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, inX);
-			mValue = mValue.WithElement(1, inY);
-			mValue = mValue.WithElement(2, inZ);
+			mValue = mValue.WithElement(0, x);
+			mValue = mValue.WithElement(1, y);
+			mValue = mValue.WithElement(2, z);
 		}
 #endif
 	}
@@ -116,31 +116,31 @@ public struct DVec3 : IHashable
 	/// Load 3 doubles from memory
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public DVec3(in Double3 inV)
+	public DVec3(in Double3 v)
 	{
 #if JPH_USE_AVX
 		{
-			mValue = mValue.WithElement(0, inV.x);
-			mValue = mValue.WithElement(1, inV.y);
-			mValue = mValue.WithElement(2, inV.z);
+			mValue = mValue.WithElement(0, v.x);
+			mValue = mValue.WithElement(1, v.y);
+			mValue = mValue.WithElement(2, v.z);
 		}
 #elif JPH_USE_SSE
 		{
-			mValue = mValue.WithElement(0, inV.x);
-			mValue = mValue.WithElement(1, inV.y);
-			mValue = mValue.WithUpper(Vector128.Create(inV.z));
+			mValue = mValue.WithElement(0, v.x);
+			mValue = mValue.WithElement(1, v.y);
+			mValue = mValue.WithUpper(Vector128.Create(v.z));
 		}
 #elif JPH_USE_NEON
 		{
-			mValue = mValue.WithElement(0, inV.x);
-			mValue = mValue.WithElement(1, inV.y);
-			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(inV.z));
+			mValue = mValue.WithElement(0, v.x);
+			mValue = mValue.WithElement(1, v.y);
+			mValue = mValue.WithUpper(AdvSimd.Arm64.DuplicateToVector128(v.z));
 		}
 #else
 		{
-			mValue = mValue.WithElement(0, inV.x);
-			mValue = mValue.WithElement(1, inV.y);
-			mValue = mValue.WithElement(2, inV.z);
+			mValue = mValue.WithElement(0, v.x);
+			mValue = mValue.WithElement(1, v.y);
+			mValue = mValue.WithElement(2, v.z);
 		}
 #endif
 	}
@@ -192,25 +192,25 @@ public struct DVec3 : IHashable
 	/// Replicate inV across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sReplicate(double inV)
+	public static DVec3 sReplicate(double v)
 	{
 #if JPH_USE_AVX
 		{
-			return Vector256.Create(inV);
+			return Vector256.Create(v);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> value = Vector128.Create(inV);
+			Vector128<double> value = Vector128.Create(v);
 			return new DVec3(Vector256.Create(value, value));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> value = AdvSimd.Arm64.DuplicateToVector128(inV);
+			Vector128<double> value = AdvSimd.Arm64.DuplicateToVector128(v);
 			return new DVec3(Vector256.Create(value, value));
 		}
 #else
 		{
-			return new DVec3(inV, inV, inV);
+			return new DVec3(v, v, v);
 		}
 #endif
 	}
@@ -255,31 +255,31 @@ public struct DVec3 : IHashable
 	/// Store 3 doubles to memory
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void StoreDouble3(ref Double3 outV)
+	public readonly void StoreDouble3(ref Double3 v)
 	{
 #if JPH_USE_AVX
 		{
-			outV.x = mValue.GetElement(0);
-			outV.y = mValue.GetElement(1);
-			outV.z = mValue.GetElement(2);
+			v.x = mValue.GetElement(0);
+			v.y = mValue.GetElement(1);
+			v.z = mValue.GetElement(2);
 		}
 #elif JPH_USE_SSE
 		{
-			outV.x = mValue.GetElement(0);
-			outV.y = mValue.GetElement(1);
-			outV.z = mValue.GetElement(2);
+			v.x = mValue.GetElement(0);
+			v.y = mValue.GetElement(1);
+			v.z = mValue.GetElement(2);
 		}
 #elif JPH_USE_NEON
 		{
-			outV.x = mValue.GetElement(0);
-			outV.y = mValue.GetElement(1);
-			outV.z = mValue.GetElement(2);
+			v.x = mValue.GetElement(0);
+			v.y = mValue.GetElement(1);
+			v.z = mValue.GetElement(2);
 		}
 #else
 		{
-			outV.x = mValue.GetElement(0);
-			outV.y = mValue.GetElement(1);
-			outV.z = mValue.GetElement(2);
+			v.x = mValue.GetElement(0);
+			v.y = mValue.GetElement(1);
+			v.z = mValue.GetElement(2);
 		}
 #endif
 	}
@@ -288,25 +288,25 @@ public struct DVec3 : IHashable
 	/// Convert to float vector 3 rounding to nearest
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static explicit operator Vec3(DVec3 inLHS)
+	public static explicit operator Vec3(DVec3 lhs)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.ConvertToVector128Single(inLHS.mValue);
+			return Avx.ConvertToVector128Single(lhs.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> low = Sse2.ConvertToVector128Single(inLHS.mValue.GetLower());
-			Vector128<float> high = Sse2.ConvertToVector128Single(inLHS.mValue.GetUpper());
+			Vector128<float> low = Sse2.ConvertToVector128Single(lhs.mValue.GetLower());
+			Vector128<float> high = Sse2.ConvertToVector128Single(lhs.mValue.GetUpper());
 			return Sse.Shuffle(low, high, (byte)((1 << 6) | (0 << 4) | (1 << 2) | 0));
 		}
 #elif JPH_USE_NEON
 		{
-			return AdvSimd.Arm64.ConvertToSingleUpper(AdvSimd.Arm64.ConvertToSingleLower(inLHS.mValue.GetLower()), inLHS.mValue.GetUpper());
+			return AdvSimd.Arm64.ConvertToSingleUpper(AdvSimd.Arm64.ConvertToSingleLower(lhs.mValue.GetLower()), lhs.mValue.GetUpper());
 		}
 #else
 		{
-			return new Vec3((float)inLHS.GetX(), (float)inLHS.GetY(), (float)inLHS.GetZ());
+			return new Vec3((float)lhs.GetX(), (float)lhs.GetY(), (float)lhs.GetZ());
 		}
 #endif
 	}
@@ -442,25 +442,25 @@ public struct DVec3 : IHashable
 	/// Return the minimum value of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sMin(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sMin(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Min(inV1.mValue, inV2.mValue);
+			return Avx.Min(v1.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Min(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Min(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Min(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Min(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Min(inV1.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Min(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Min(v1.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Min(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inV2.mValue.GetElement(0) < inV1.mValue.GetElement(0) ? inV2.mValue.GetElement(0) : inV1.mValue.GetElement(0),
-							 inV2.mValue.GetElement(1) < inV1.mValue.GetElement(1) ? inV2.mValue.GetElement(1) : inV1.mValue.GetElement(1),
-							 inV2.mValue.GetElement(2) < inV1.mValue.GetElement(2) ? inV2.mValue.GetElement(2) : inV1.mValue.GetElement(2));
+			return new DVec3(v2.mValue.GetElement(0) < v1.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0),
+							 v2.mValue.GetElement(1) < v1.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1),
+							 v2.mValue.GetElement(2) < v1.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -469,25 +469,25 @@ public struct DVec3 : IHashable
 	/// Return the maximum of each of the components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sMax(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sMax(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Max(inV1.mValue, inV2.mValue);
+			return Avx.Max(v1.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Max(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Max(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Max(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Max(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Max(inV1.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Max(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Max(v1.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Max(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) < inV2.mValue.GetElement(0) ? inV2.mValue.GetElement(0) : inV1.mValue.GetElement(0),
-							 inV1.mValue.GetElement(1) < inV2.mValue.GetElement(1) ? inV2.mValue.GetElement(1) : inV1.mValue.GetElement(1),
-							 inV1.mValue.GetElement(2) < inV2.mValue.GetElement(2) ? inV2.mValue.GetElement(2) : inV1.mValue.GetElement(2));
+			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? v2.mValue.GetElement(0) : v1.mValue.GetElement(0),
+							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? v2.mValue.GetElement(1) : v1.mValue.GetElement(1),
+							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? v2.mValue.GetElement(2) : v1.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -496,31 +496,31 @@ public struct DVec3 : IHashable
 	/// Clamp a vector between min and max (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sClamp(DVec3Arg inV, DVec3Arg inMin, DVec3Arg inMax) => sMax(sMin(inV, inMax), inMin);
+	public static DVec3 sClamp(DVec3Arg v, DVec3Arg min, DVec3Arg max) => sMax(sMin(v, max), min);
 
 	/// <summary>
 	/// Equals (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sEquals(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sEquals(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(inV1.mValue, inV2.mValue, FloatComparisonMode.OrderedEqualNonSignaling);
+			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.CompareEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) == inV2.mValue.GetElement(0) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(1) == inV2.mValue.GetElement(1) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(2) == inV2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) == v2.mValue.GetElement(0) ? cTrue : cFalse,
+							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1) ? cTrue : cFalse,
+							 v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? cTrue : cFalse);
 		}
 #endif
 	}
@@ -529,25 +529,25 @@ public struct DVec3 : IHashable
 	/// Less than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sLess(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sLess(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(inV1.mValue, inV2.mValue, FloatComparisonMode.OrderedLessThanNonSignaling);
+			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedLessThanNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareLessThan(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.CompareLessThan(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareLessThan(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareLessThan(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThan(inV1.mValue.GetLower(), inV2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThan(inV1.mValue.GetUpper(), inV2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThan(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThan(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) < inV2.mValue.GetElement(0) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(1) < inV2.mValue.GetElement(1) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(2) < inV2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? cTrue : cFalse,
+							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? cTrue : cFalse,
+							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? cTrue : cFalse);
 		}
 #endif
 	}
@@ -556,25 +556,25 @@ public struct DVec3 : IHashable
 	/// Less than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sLessOrEqual(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sLessOrEqual(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(inV1.mValue, inV2.mValue, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling);
+			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareLessThanOrEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.CompareLessThanOrEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareLessThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareLessThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThanOrEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThanOrEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareLessThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareLessThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) <= inV2.mValue.GetElement(0) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(1) <= inV2.mValue.GetElement(1) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(2) <= inV2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0) ? cTrue : cFalse,
+							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1) ? cTrue : cFalse,
+							 v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? cTrue : cFalse);
 		}
 #endif
 	}
@@ -583,25 +583,25 @@ public struct DVec3 : IHashable
 	/// Greater than (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sGreater(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sGreater(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(inV1.mValue, inV2.mValue, FloatComparisonMode.OrderedGreaterThanNonSignaling);
+			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedGreaterThanNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareGreaterThan(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.CompareGreaterThan(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareGreaterThan(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareGreaterThan(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThan(inV1.mValue.GetLower(), inV2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThan(inV1.mValue.GetUpper(), inV2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThan(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThan(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) > inV2.mValue.GetElement(0) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(1) > inV2.mValue.GetElement(1) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(2) > inV2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) > v2.mValue.GetElement(0) ? cTrue : cFalse,
+							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1) ? cTrue : cFalse,
+							 v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? cTrue : cFalse);
 		}
 #endif
 	}
@@ -610,25 +610,25 @@ public struct DVec3 : IHashable
 	/// Greater than or equal (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sGreaterOrEqual(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sGreaterOrEqual(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Compare(inV1.mValue, inV2.mValue, FloatComparisonMode.OrderedGreaterThanOrEqualNonSignaling);
+			return Avx.Compare(v1.mValue, v2.mValue, FloatComparisonMode.OrderedGreaterThanOrEqualNonSignaling);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.CompareGreaterThanOrEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.CompareGreaterThanOrEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.CompareGreaterThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.CompareGreaterThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThanOrEqual(inV1.mValue.GetLower(), inV2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThanOrEqual(inV1.mValue.GetUpper(), inV2.mValue.GetUpper()).AsUInt64().AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.mValue.GetLower(), v2.mValue.GetLower()).AsUInt64().AsDouble(), AdvSimd.Arm64.CompareGreaterThanOrEqual(v1.mValue.GetUpper(), v2.mValue.GetUpper()).AsUInt64().AsDouble()));
 		}
 #else
 		{
-			return new DVec3(inV1.mValue.GetElement(0) >= inV2.mValue.GetElement(0) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(1) >= inV2.mValue.GetElement(1) ? cTrue : cFalse,
-							 inV1.mValue.GetElement(2) >= inV2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0) ? cTrue : cFalse,
+							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1) ? cTrue : cFalse,
+							 v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? cTrue : cFalse);
 		}
 #endif
 	}
@@ -637,27 +637,27 @@ public struct DVec3 : IHashable
 	/// Calculates inMul1 * inMul2 + inAdd
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sFusedMultiplyAdd(DVec3Arg inMul1, DVec3Arg inMul2, DVec3Arg inAdd)
+	public static DVec3 sFusedMultiplyAdd(DVec3Arg mul1, DVec3Arg mul2, DVec3Arg add)
 	{
 #if JPH_USE_FMADD
 #if JPH_USE_AVX
 		{
-			return Fma.MultiplyAdd(inMul1.mValue, inMul2.mValue, inAdd.mValue);
+			return Fma.MultiplyAdd(mul1.mValue, mul2.mValue, add.mValue);
 		}
 #elif JPH_USE_NEON
 		{
 			// Port: vfmaq_f64(add, mul1, mul2) is AdvSimd.Arm64.FusedMultiplyAdd(add, mul1, mul2)
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.FusedMultiplyAdd(inAdd.mValue.GetLower(), inMul1.mValue.GetLower(), inMul2.mValue.GetLower()), AdvSimd.Arm64.FusedMultiplyAdd(inAdd.mValue.GetUpper(), inMul1.mValue.GetUpper(), inMul2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.FusedMultiplyAdd(add.mValue.GetLower(), mul1.mValue.GetLower(), mul2.mValue.GetLower()), AdvSimd.Arm64.FusedMultiplyAdd(add.mValue.GetUpper(), mul1.mValue.GetUpper(), mul2.mValue.GetUpper())));
 		}
 #else
 		{
 			// Port: fuses per component without the vector instruction, as Vec3.sFusedMultiplyAdd
-			return new DVec3(Math.FusedMultiplyAdd(inMul1.mValue.GetElement(0), inMul2.mValue.GetElement(0), inAdd.mValue.GetElement(0)), Math.FusedMultiplyAdd(inMul1.mValue.GetElement(1), inMul2.mValue.GetElement(1), inAdd.mValue.GetElement(1)), Math.FusedMultiplyAdd(inMul1.mValue.GetElement(2), inMul2.mValue.GetElement(2), inAdd.mValue.GetElement(2)));
+			return new DVec3(Math.FusedMultiplyAdd(mul1.mValue.GetElement(0), mul2.mValue.GetElement(0), add.mValue.GetElement(0)), Math.FusedMultiplyAdd(mul1.mValue.GetElement(1), mul2.mValue.GetElement(1), add.mValue.GetElement(1)), Math.FusedMultiplyAdd(mul1.mValue.GetElement(2), mul2.mValue.GetElement(2), add.mValue.GetElement(2)));
 		}
 #endif
 #else
 		{
-			return inMul1 * inMul2 + inAdd;
+			return mul1 * mul2 + add;
 		}
 #endif
 	}
@@ -666,28 +666,28 @@ public struct DVec3 : IHashable
 	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sSelect(DVec3Arg inNotSet, DVec3Arg inSet, DVec3Arg inControl)
+	public static DVec3 sSelect(DVec3Arg notSet, DVec3Arg set, DVec3Arg control)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.BlendVariable(inNotSet.mValue, inSet.mValue, inControl.mValue);
+			return Avx.BlendVariable(notSet.mValue, set.mValue, control.mValue);
 		}
 #elif JPH_USE_SSE4_1
 		{
-			Vector256<double> v = Vector256.Create(Sse41.BlendVariable(inNotSet.mValue.GetLower(), inSet.mValue.GetLower(), inControl.mValue.GetLower()), Sse41.BlendVariable(inNotSet.mValue.GetUpper(), inSet.mValue.GetUpper(), inControl.mValue.GetUpper()));
+			Vector256<double> v = Vector256.Create(Sse41.BlendVariable(notSet.mValue.GetLower(), set.mValue.GetLower(), control.mValue.GetLower()), Sse41.BlendVariable(notSet.mValue.GetUpper(), set.mValue.GetUpper(), control.mValue.GetUpper()));
 			return sFixW(v);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector256<double> v = Vector256.Create(AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(inControl.mValue.GetLower().AsInt64(), 63).AsUInt64().AsDouble(), inSet.mValue.GetLower(), inNotSet.mValue.GetLower()),
-												   AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(inControl.mValue.GetUpper().AsInt64(), 63).AsUInt64().AsDouble(), inSet.mValue.GetUpper(), inNotSet.mValue.GetUpper()));
+			Vector256<double> v = Vector256.Create(AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetLower().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetLower(), notSet.mValue.GetLower()),
+												   AdvSimd.BitwiseSelect(AdvSimd.ShiftRightArithmetic(control.mValue.GetUpper().AsInt64(), 63).AsUInt64().AsDouble(), set.mValue.GetUpper(), notSet.mValue.GetUpper()));
 			return sFixW(v);
 		}
 #else
 		{
 			DVec3 result = new DVec3();
 			for (int i = 0; i < 3; i++)
-				result.mValue = result.mValue.WithElement(i, (BitConverter.DoubleToUInt64Bits(inControl.mValue.GetElement(i)) & ((uint64)1 << 63)) != 0 ? inSet.mValue.GetElement(i) : inNotSet.mValue.GetElement(i));
+				result.mValue = result.mValue.WithElement(i, (BitConverter.DoubleToUInt64Bits(control.mValue.GetElement(i)) & ((uint64)1 << 63)) != 0 ? set.mValue.GetElement(i) : notSet.mValue.GetElement(i));
 			return result;
 		}
 #endif
@@ -697,26 +697,26 @@ public struct DVec3 : IHashable
 	/// Logical or (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sOr(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sOr(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Or(inV1.mValue, inV2.mValue);
+			return Avx.Or(v1.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Or(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Or(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Or(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Or(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Or(inV1.mValue.GetLower().AsUInt64(), inV2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.Or(inV1.mValue.GetUpper().AsUInt64(), inV2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Or(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.Or(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(0)) | BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(1)) | BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(2)) | BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) | BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
 		}
 #endif
 	}
@@ -725,26 +725,26 @@ public struct DVec3 : IHashable
 	/// Logical xor (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sXor(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sXor(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Xor(inV1.mValue, inV2.mValue);
+			return Avx.Xor(v1.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Xor(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Xor(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Xor(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Xor(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Xor(inV1.mValue.GetLower().AsUInt64(), inV2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.Xor(inV1.mValue.GetUpper().AsUInt64(), inV2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Xor(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.Xor(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(0)) ^ BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(1)) ^ BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(2)) ^ BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) ^ BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
 		}
 #endif
 	}
@@ -753,26 +753,26 @@ public struct DVec3 : IHashable
 	/// Logical and (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 sAnd(DVec3Arg inV1, DVec3Arg inV2)
+	public static DVec3 sAnd(DVec3Arg v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.And(inV1.mValue, inV2.mValue);
+			return Avx.And(v1.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.And(inV1.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.And(inV1.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.And(v1.mValue.GetLower(), v2.mValue.GetLower()), Sse2.And(v1.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.And(inV1.mValue.GetLower().AsUInt64(), inV2.mValue.GetLower().AsUInt64()).AsDouble(),
-											  AdvSimd.And(inV1.mValue.GetUpper().AsUInt64(), inV2.mValue.GetUpper().AsUInt64()).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.And(v1.mValue.GetLower().AsUInt64(), v2.mValue.GetLower().AsUInt64()).AsDouble(),
+											  AdvSimd.And(v1.mValue.GetUpper().AsUInt64(), v2.mValue.GetUpper().AsUInt64()).AsDouble()));
 		}
 #else
 		{
-			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(0)) & BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(0))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(1)) & BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(1))),
-							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(inV1.mValue.GetElement(2)) & BitConverter.DoubleToUInt64Bits(inV2.mValue.GetElement(2))));
+			return new DVec3(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(0)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(0))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(1)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(1))),
+							 BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(v1.mValue.GetElement(2)) & BitConverter.DoubleToUInt64Bits(v2.mValue.GetElement(2))));
 		}
 #endif
 	}
@@ -883,43 +883,43 @@ public struct DVec3 : IHashable
 	/// Set individual components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetX(double inX) => mValue = mValue.WithElement(0, inX);
+	public void SetX(double x) => mValue = mValue.WithElement(0, x);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetY(double inY) => mValue = mValue.WithElement(1, inY);
+	public void SetY(double y) => mValue = mValue.WithElement(1, y);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetZ(double inZ) { mValue = mValue.WithElement(3, inZ); mValue = mValue.WithElement(2, inZ); } // Assure Z and W are the same
+	public void SetZ(double z) { mValue = mValue.WithElement(3, z); mValue = mValue.WithElement(2, z); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Set all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void Set(double inX, double inY, double inZ) => this = new DVec3(inX, inY, inZ);
+	public void Set(double x, double y, double z) => this = new DVec3(x, y, z);
 
 	/// <summary>
 	/// Get double component by index
 	/// </summary>
-	public readonly double this[uint inCoordinate]
+	public readonly double this[uint coordinate]
 	{
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		get { JPH.Assert(inCoordinate < 3); return mValue.GetElement((int)inCoordinate); }
+		get { JPH.Assert(coordinate < 3); return mValue.GetElement((int)coordinate); }
 	}
 
 	/// <summary>
 	/// Set double component by index
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void SetComponent(uint inCoordinate, double inValue) { JPH.Assert(inCoordinate < 3); mValue = mValue.WithElement((int)inCoordinate, inValue); mValue = sFixW(mValue); } // Assure Z and W are the same
+	public void SetComponent(uint coordinate, double value) { JPH.Assert(coordinate < 3); mValue = mValue.WithElement((int)coordinate, value); mValue = sFixW(mValue); } // Assure Z and W are the same
 
 	/// <summary>
 	/// Comparison
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator ==(DVec3 inLHS, DVec3Arg inV2) => sEquals(inLHS, inV2).TestAllTrue();
+	public static bool operator ==(DVec3 lhs, DVec3Arg v2) => sEquals(lhs, v2).TestAllTrue();
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool operator !=(DVec3 inLHS, DVec3Arg inV2) => !(inLHS == inV2);
+	public static bool operator !=(DVec3 lhs, DVec3Arg v2) => !(lhs == v2);
 
-	public override readonly bool Equals(object? inObj) => inObj is DVec3 inOther && this == inOther;
+	public override readonly bool Equals(object? obj) => obj is DVec3 inOther && this == inOther;
 
 	public override readonly int GetHashCode() => (int)GetHash();
 
@@ -927,19 +927,19 @@ public struct DVec3 : IHashable
 	/// Test if two vectors are close
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsClose(DVec3Arg inV2, double inMaxDistSq = 1.0e-24) => (inV2 - this).LengthSq() <= inMaxDistSq;
+	public readonly bool IsClose(DVec3Arg v2, double maxDistSq = 1.0e-24) => (v2 - this).LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if vector is near zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNearZero(double inMaxDistSq = 1.0e-24) => LengthSq() <= inMaxDistSq;
+	public readonly bool IsNearZero(double maxDistSq = 1.0e-24) => LengthSq() <= maxDistSq;
 
 	/// <summary>
 	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool IsNormalized(double inTolerance = 1.0e-12) => Math.Abs(LengthSq() - 1.0) <= inTolerance;
+	public readonly bool IsNormalized(double tolerance = 1.0e-12) => Math.Abs(LengthSq() - 1.0) <= tolerance;
 
 	/// <summary>
 	/// Test if vector contains NaN elements
@@ -970,23 +970,23 @@ public struct DVec3 : IHashable
 	/// Multiply two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator *(DVec3 inLHS, DVec3Arg inV2)
+	public static DVec3 operator *(DVec3 lhs, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(inLHS.mValue, inV2.mValue);
+			return Avx.Multiply(lhs.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Multiply(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Multiply(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Multiply(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Multiply(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Multiply(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Multiply(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Multiply(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) * inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) * inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) * inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) * v2.mValue.GetElement(0), lhs.mValue.GetElement(1) * v2.mValue.GetElement(1), lhs.mValue.GetElement(2) * v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -995,24 +995,24 @@ public struct DVec3 : IHashable
 	/// Multiply vector with double
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator *(DVec3 inLHS, double inV2)
+	public static DVec3 operator *(DVec3 lhs, double v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(inLHS.mValue, Vector256.Create(inV2));
+			return Avx.Multiply(lhs.mValue, Vector256.Create(v2));
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> v = Vector128.Create(inV2);
-			return new DVec3(Vector256.Create(Sse2.Multiply(inLHS.mValue.GetLower(), v), Sse2.Multiply(inLHS.mValue.GetUpper(), v)));
+			Vector128<double> v = Vector128.Create(v2);
+			return new DVec3(Vector256.Create(Sse2.Multiply(lhs.mValue.GetLower(), v), Sse2.Multiply(lhs.mValue.GetUpper(), v)));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(inLHS.mValue.GetLower(), Vector64.Create(inV2)), AdvSimd.Arm64.MultiplyByScalar(inLHS.mValue.GetUpper(), Vector64.Create(inV2))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(lhs.mValue.GetLower(), Vector64.Create(v2)), AdvSimd.Arm64.MultiplyByScalar(lhs.mValue.GetUpper(), Vector64.Create(v2))));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) * inV2, inLHS.mValue.GetElement(1) * inV2, inLHS.mValue.GetElement(2) * inV2);
+			return new DVec3(lhs.mValue.GetElement(0) * v2, lhs.mValue.GetElement(1) * v2, lhs.mValue.GetElement(2) * v2);
 		}
 #endif
 	}
@@ -1021,24 +1021,24 @@ public struct DVec3 : IHashable
 	/// Multiply vector with double
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator *(double inV1, DVec3Arg inV2)
+	public static DVec3 operator *(double v1, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Multiply(Vector256.Create(inV1), inV2.mValue);
+			return Avx.Multiply(Vector256.Create(v1), v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> v = Vector128.Create(inV1);
-			return new DVec3(Vector256.Create(Sse2.Multiply(v, inV2.mValue.GetLower()), Sse2.Multiply(v, inV2.mValue.GetUpper())));
+			Vector128<double> v = Vector128.Create(v1);
+			return new DVec3(Vector256.Create(Sse2.Multiply(v, v2.mValue.GetLower()), Sse2.Multiply(v, v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(inV2.mValue.GetLower(), Vector64.Create(inV1)), AdvSimd.Arm64.MultiplyByScalar(inV2.mValue.GetUpper(), Vector64.Create(inV1))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.MultiplyByScalar(v2.mValue.GetLower(), Vector64.Create(v1)), AdvSimd.Arm64.MultiplyByScalar(v2.mValue.GetUpper(), Vector64.Create(v1))));
 		}
 #else
 		{
-			return new DVec3(inV1 * inV2.mValue.GetElement(0), inV1 * inV2.mValue.GetElement(1), inV1 * inV2.mValue.GetElement(2));
+			return new DVec3(v1 * v2.mValue.GetElement(0), v1 * v2.mValue.GetElement(1), v1 * v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1047,25 +1047,25 @@ public struct DVec3 : IHashable
 	/// Divide vector by double
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator /(DVec3 inLHS, double inV2)
+	public static DVec3 operator /(DVec3 lhs, double v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Divide(inLHS.mValue, Vector256.Create(inV2));
+			return Avx.Divide(lhs.mValue, Vector256.Create(v2));
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> v = Vector128.Create(inV2);
-			return new DVec3(Vector256.Create(Sse2.Divide(inLHS.mValue.GetLower(), v), Sse2.Divide(inLHS.mValue.GetUpper(), v)));
+			Vector128<double> v = Vector128.Create(v2);
+			return new DVec3(Vector256.Create(Sse2.Divide(lhs.mValue.GetLower(), v), Sse2.Divide(lhs.mValue.GetUpper(), v)));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> v = AdvSimd.Arm64.DuplicateToVector128(inV2);
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(inLHS.mValue.GetLower(), v), AdvSimd.Arm64.Divide(inLHS.mValue.GetUpper(), v)));
+			Vector128<double> v = AdvSimd.Arm64.DuplicateToVector128(v2);
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.mValue.GetLower(), v), AdvSimd.Arm64.Divide(lhs.mValue.GetUpper(), v)));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) / inV2, inLHS.mValue.GetElement(1) / inV2, inLHS.mValue.GetElement(2) / inV2);
+			return new DVec3(lhs.mValue.GetElement(0) / v2, lhs.mValue.GetElement(1) / v2, lhs.mValue.GetElement(2) / v2);
 		}
 #endif
 	}
@@ -1083,23 +1083,23 @@ public struct DVec3 : IHashable
 	/// Add two vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator +(DVec3 inLHS, Vec3Arg inV2)
+	public static DVec3 operator +(DVec3 lhs, Vec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Add(inLHS.mValue, Avx.ConvertToVector256Double(inV2.mValue));
+			return Avx.Add(lhs.mValue, Avx.ConvertToVector256Double(v2.mValue));
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Add(inLHS.mValue.GetLower(), Sse2.ConvertToVector128Double(inV2.mValue)), Sse2.Add(inLHS.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(inV2.mValue, inV2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
+			return new DVec3(Vector256.Create(Sse2.Add(lhs.mValue.GetLower(), Sse2.ConvertToVector128Double(v2.mValue)), Sse2.Add(lhs.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.mValue, v2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(inLHS.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(inV2.mValue.GetLower())), AdvSimd.Arm64.Add(inLHS.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(inV2.mValue))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.mValue.GetLower())), AdvSimd.Arm64.Add(lhs.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.mValue))));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) + inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) + inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) + inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) + v2.mValue.GetElement(0), lhs.mValue.GetElement(1) + v2.mValue.GetElement(1), lhs.mValue.GetElement(2) + v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1108,23 +1108,23 @@ public struct DVec3 : IHashable
 	/// Add two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator +(DVec3 inLHS, DVec3Arg inV2)
+	public static DVec3 operator +(DVec3 lhs, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Add(inLHS.mValue, inV2.mValue);
+			return Avx.Add(lhs.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Add(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Add(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Add(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Add(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Add(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Add(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Add(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) + inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) + inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) + inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) + v2.mValue.GetElement(0), lhs.mValue.GetElement(1) + v2.mValue.GetElement(1), lhs.mValue.GetElement(2) + v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1139,27 +1139,27 @@ public struct DVec3 : IHashable
 	/// Negate
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator -(DVec3 inLHS)
+	public static DVec3 operator -(DVec3 lhs)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(Vector256<double>.Zero, inLHS.mValue);
+			return Avx.Subtract(Vector256<double>.Zero, lhs.mValue);
 		}
 #elif JPH_USE_SSE
 		{
 			Vector128<double> zero = Vector128<double>.Zero;
-			return new DVec3(Vector256.Create(Sse2.Subtract(zero, inLHS.mValue.GetLower()), Sse2.Subtract(zero, inLHS.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Subtract(zero, lhs.mValue.GetLower()), Sse2.Subtract(zero, lhs.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
 				Vector128<double> zero = AdvSimd.Arm64.DuplicateToVector128(0.0);
-				return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetLower()), AdvSimd.Arm64.Subtract(zero, inLHS.mValue.GetUpper())));
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(zero, lhs.mValue.GetLower()), AdvSimd.Arm64.Subtract(zero, lhs.mValue.GetUpper())));
 			}
 #else
 			{
-				return new DVec3(Vector256.Create(AdvSimd.Arm64.Negate(inLHS.mValue.GetLower()), AdvSimd.Arm64.Negate(inLHS.mValue.GetUpper())));
+				return new DVec3(Vector256.Create(AdvSimd.Arm64.Negate(lhs.mValue.GetLower()), AdvSimd.Arm64.Negate(lhs.mValue.GetUpper())));
 			}
 #endif
 		}
@@ -1167,11 +1167,11 @@ public struct DVec3 : IHashable
 		{
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 			{
-				return new DVec3(0.0 - inLHS.mValue.GetElement(0), 0.0 - inLHS.mValue.GetElement(1), 0.0 - inLHS.mValue.GetElement(2));
+				return new DVec3(0.0 - lhs.mValue.GetElement(0), 0.0 - lhs.mValue.GetElement(1), 0.0 - lhs.mValue.GetElement(2));
 			}
 #else
 			{
-				return new DVec3(-inLHS.mValue.GetElement(0), -inLHS.mValue.GetElement(1), -inLHS.mValue.GetElement(2));
+				return new DVec3(-lhs.mValue.GetElement(0), -lhs.mValue.GetElement(1), -lhs.mValue.GetElement(2));
 			}
 #endif
 		}
@@ -1182,23 +1182,23 @@ public struct DVec3 : IHashable
 	/// Subtract two vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator -(DVec3 inLHS, Vec3Arg inV2)
+	public static DVec3 operator -(DVec3 lhs, Vec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(inLHS.mValue, Avx.ConvertToVector256Double(inV2.mValue));
+			return Avx.Subtract(lhs.mValue, Avx.ConvertToVector256Double(v2.mValue));
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Subtract(inLHS.mValue.GetLower(), Sse2.ConvertToVector128Double(inV2.mValue)), Sse2.Subtract(inLHS.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(inV2.mValue, inV2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
+			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.mValue.GetLower(), Sse2.ConvertToVector128Double(v2.mValue)), Sse2.Subtract(lhs.mValue.GetUpper(), Sse2.ConvertToVector128Double(Sse.Shuffle(v2.mValue, v2.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))))));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(inLHS.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(inV2.mValue.GetLower())), AdvSimd.Arm64.Subtract(inLHS.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(inV2.mValue))));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.mValue.GetLower(), AdvSimd.Arm64.ConvertToDouble(v2.mValue.GetLower())), AdvSimd.Arm64.Subtract(lhs.mValue.GetUpper(), AdvSimd.Arm64.ConvertToDoubleUpper(v2.mValue))));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) - inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) - inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) - inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) - v2.mValue.GetElement(0), lhs.mValue.GetElement(1) - v2.mValue.GetElement(1), lhs.mValue.GetElement(2) - v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1207,23 +1207,23 @@ public struct DVec3 : IHashable
 	/// Subtract two double vectors (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator -(DVec3 inLHS, DVec3Arg inV2)
+	public static DVec3 operator -(DVec3 lhs, DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			return Avx.Subtract(inLHS.mValue, inV2.mValue);
+			return Avx.Subtract(lhs.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Subtract(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Subtract(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Subtract(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Subtract(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Subtract(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Subtract(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Subtract(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) - inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) - inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) - inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) - v2.mValue.GetElement(0), lhs.mValue.GetElement(1) - v2.mValue.GetElement(1), lhs.mValue.GetElement(2) - v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1238,24 +1238,24 @@ public struct DVec3 : IHashable
 	/// Divide (component wise)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static DVec3 operator /(DVec3 inLHS, DVec3Arg inV2)
+	public static DVec3 operator /(DVec3 lhs, DVec3Arg v2)
 	{
-		inV2.CheckW();
+		v2.CheckW();
 #if JPH_USE_AVX
 		{
-			return Avx.Divide(inLHS.mValue, inV2.mValue);
+			return Avx.Divide(lhs.mValue, v2.mValue);
 		}
 #elif JPH_USE_SSE
 		{
-			return new DVec3(Vector256.Create(Sse2.Divide(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), Sse2.Divide(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(Sse2.Divide(lhs.mValue.GetLower(), v2.mValue.GetLower()), Sse2.Divide(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #elif JPH_USE_NEON
 		{
-			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(inLHS.mValue.GetLower(), inV2.mValue.GetLower()), AdvSimd.Arm64.Divide(inLHS.mValue.GetUpper(), inV2.mValue.GetUpper())));
+			return new DVec3(Vector256.Create(AdvSimd.Arm64.Divide(lhs.mValue.GetLower(), v2.mValue.GetLower()), AdvSimd.Arm64.Divide(lhs.mValue.GetUpper(), v2.mValue.GetUpper())));
 		}
 #else
 		{
-			return new DVec3(inLHS.mValue.GetElement(0) / inV2.mValue.GetElement(0), inLHS.mValue.GetElement(1) / inV2.mValue.GetElement(1), inLHS.mValue.GetElement(2) / inV2.mValue.GetElement(2));
+			return new DVec3(lhs.mValue.GetElement(0) / v2.mValue.GetElement(0), lhs.mValue.GetElement(1) / v2.mValue.GetElement(1), lhs.mValue.GetElement(2) / v2.mValue.GetElement(2));
 		}
 #endif
 	}
@@ -1300,22 +1300,22 @@ public struct DVec3 : IHashable
 	/// Cross product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly DVec3 Cross(DVec3Arg inV2)
+	public readonly DVec3 Cross(DVec3Arg v2)
 	{
 #if JPH_USE_AVX2
 		{
-			Vector256<double> t1 = Avx2.Permute4x64(inV2.mValue, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
+			Vector256<double> t1 = Avx2.Permute4x64(v2.mValue, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
 			t1 = Avx.Multiply(t1, mValue);
 			Vector256<double> t2 = Avx2.Permute4x64(mValue, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
-			t2 = Avx.Multiply(t2, inV2.mValue);
+			t2 = Avx.Multiply(t2, v2.mValue);
 			Vector256<double> t3 = Avx.Subtract(t1, t2);
 			return Avx2.Permute4x64(t3, (byte)((0 << 6) | (0 << 4) | (2 << 2) | 1)); // Assure Z and W are the same
 		}
 #else
 		{
-			return new DVec3(mValue.GetElement(1) * inV2.mValue.GetElement(2) - mValue.GetElement(2) * inV2.mValue.GetElement(1),
-							 mValue.GetElement(2) * inV2.mValue.GetElement(0) - mValue.GetElement(0) * inV2.mValue.GetElement(2),
-							 mValue.GetElement(0) * inV2.mValue.GetElement(1) - mValue.GetElement(1) * inV2.mValue.GetElement(0));
+			return new DVec3(mValue.GetElement(1) * v2.mValue.GetElement(2) - mValue.GetElement(2) * v2.mValue.GetElement(1),
+							 mValue.GetElement(2) * v2.mValue.GetElement(0) - mValue.GetElement(0) * v2.mValue.GetElement(2),
+							 mValue.GetElement(0) * v2.mValue.GetElement(1) - mValue.GetElement(1) * v2.mValue.GetElement(0));
 		}
 #endif
 	}
@@ -1324,11 +1324,11 @@ public struct DVec3 : IHashable
 	/// Dot product
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly double Dot(DVec3Arg inV2)
+	public readonly double Dot(DVec3Arg v2)
 	{
 #if JPH_USE_AVX
 		{
-			Vector256<double> mul = Avx.Multiply(mValue, inV2.mValue);
+			Vector256<double> mul = Avx.Multiply(mValue, v2.mValue);
 			Vector128<double> xy = mul.GetLower();
 			Vector128<double> yx = Sse2.Shuffle(xy, xy, 1);
 			Vector128<double> sum = Sse2.Add(xy, yx);
@@ -1338,24 +1338,24 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> xy = Sse2.Multiply(mValue.GetLower(), inV2.mValue.GetLower());
+			Vector128<double> xy = Sse2.Multiply(mValue.GetLower(), v2.mValue.GetLower());
 			Vector128<double> yx = Sse2.Shuffle(xy, xy, 1);
 			Vector128<double> sum = Sse2.Add(xy, yx);
-			Vector128<double> z = Sse2.MultiplyScalar(mValue.GetUpper(), inV2.mValue.GetUpper());
+			Vector128<double> z = Sse2.MultiplyScalar(mValue.GetUpper(), v2.mValue.GetUpper());
 			sum = Sse2.Add(sum, z);
 			return sum.ToScalar();
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> mul_low = AdvSimd.Arm64.Multiply(mValue.GetLower(), inV2.mValue.GetLower());
-			Vector128<double> mul_high = AdvSimd.Arm64.Multiply(mValue.GetUpper(), inV2.mValue.GetUpper());
+			Vector128<double> mul_low = AdvSimd.Arm64.Multiply(mValue.GetLower(), v2.mValue.GetLower());
+			Vector128<double> mul_high = AdvSimd.Arm64.Multiply(mValue.GetUpper(), v2.mValue.GetUpper());
 			return AdvSimd.Arm64.AddPairwiseScalar(mul_low).ToScalar() + mul_high.GetElement(0);
 		}
 #else
 		{
 			double dot = 0.0;
 			for (int i = 0; i < 3; i++)
-				dot += mValue.GetElement(i) * inV2.mValue.GetElement(i);
+				dot += mValue.GetElement(i) * v2.mValue.GetElement(i);
 			return dot;
 		}
 #endif
@@ -1446,14 +1446,14 @@ public struct DVec3 : IHashable
 	/// <summary>
 	/// To String
 	/// </summary>
-	public static TextWriter WriteToStream(TextWriter inStream, in DVec3 inV)
+	public static TextWriter WriteToStream(TextWriter stream, in DVec3 v)
 	{
-		inStream.Write(inV.mValue.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
-		inStream.Write(", ");
-		inStream.Write(inV.mValue.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
-		inStream.Write(", ");
-		inStream.Write(inV.mValue.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
-		return inStream;
+		stream.Write(v.mValue.GetElement(0).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(", ");
+		stream.Write(v.mValue.GetElement(1).ToString("R", CultureInfo.InvariantCulture));
+		stream.Write(", ");
+		stream.Write(v.mValue.GetElement(2).ToString("R", CultureInfo.InvariantCulture));
+		return stream;
 	}
 
 	public override readonly string ToString()
@@ -1475,7 +1475,7 @@ public struct DVec3 : IHashable
 	/// Internal helper function that ensures that the Z component is replicated to the W component to prevent divisions by zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vector256<double> sFixW(Vector256<double> inValue) => inValue;
+	public static Vector256<double> sFixW(Vector256<double> value) => value;
 
 	/// <summary>
 	/// Representations of true and false for boolean operations

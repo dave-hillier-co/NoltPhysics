@@ -49,16 +49,16 @@ public class ActiveEdgesTest
 
 	// Compare expected hits with returned hits
 	// C++ template <class ResultType> is instantiated with CollideShapeResult and ShapeCastResult, which are unrelated structs in C#, so one overload per instantiation
-	private static void sCheckMatch(List<CollideShapeResult> inResult, List<ExpectedHit> inExpectedHits, float inAccuracySq)
+	private static void sCheckMatch(List<CollideShapeResult> inResult, List<ExpectedHit> expectedHits, float accuracySq)
 	{
-		CHECK(inResult.Count == inExpectedHits.Count);
+		CHECK(inResult.Count == expectedHits.Count);
 
-		foreach (ExpectedHit hit in inExpectedHits)
+		foreach (ExpectedHit hit in expectedHits)
 		{
 			bool found = false;
 			foreach (CollideShapeResult result in inResult)
-				if (result.mContactPointOn2.IsClose(hit.mPosition, inAccuracySq)
-					&& result.mPenetrationAxis.Normalized().IsClose(hit.mPenetrationAxis, inAccuracySq))
+				if (result.mContactPointOn2.IsClose(hit.mPosition, accuracySq)
+					&& result.mPenetrationAxis.Normalized().IsClose(hit.mPenetrationAxis, accuracySq))
 				{
 					found = true;
 					break;
@@ -67,16 +67,16 @@ public class ActiveEdgesTest
 		}
 	}
 
-	private static void sCheckMatch(List<ShapeCastResult> inResult, List<ExpectedHit> inExpectedHits, float inAccuracySq)
+	private static void sCheckMatch(List<ShapeCastResult> inResult, List<ExpectedHit> expectedHits, float accuracySq)
 	{
-		CHECK(inResult.Count == inExpectedHits.Count);
+		CHECK(inResult.Count == expectedHits.Count);
 
-		foreach (ExpectedHit hit in inExpectedHits)
+		foreach (ExpectedHit hit in expectedHits)
 		{
 			bool found = false;
 			foreach (ShapeCastResult result in inResult)
-				if (result.mContactPointOn2.IsClose(hit.mPosition, inAccuracySq)
-					&& result.mPenetrationAxis.Normalized().IsClose(hit.mPenetrationAxis, inAccuracySq))
+				if (result.mContactPointOn2.IsClose(hit.mPosition, accuracySq)
+					&& result.mPenetrationAxis.Normalized().IsClose(hit.mPenetrationAxis, accuracySq))
 				{
 					found = true;
 					break;
@@ -86,35 +86,35 @@ public class ActiveEdgesTest
 	}
 
 	// Collide our probe against the test shape and validate the hit results
-	private static void sTestCollideShape(Shape inProbeShape, Shape inTestShape, Vec3Arg inTestShapeScale, in CollideShapeSettings inSettings, Vec3Arg inProbeShapePos, List<ExpectedHit> inExpectedHits)
+	private static void sTestCollideShape(Shape probeShape, Shape testShape, Vec3Arg testShapeScale, in CollideShapeSettings settings, Vec3Arg probeShapePos, List<ExpectedHit> expectedHits)
 	{
 		AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-		CollisionDispatch.sCollideShapeVsShape(inProbeShape, inTestShape, Vec3.sOne(), inTestShapeScale, Mat44.sTranslation(inProbeShapePos), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), inSettings, collector);
+		CollisionDispatch.sCollideShapeVsShape(probeShape, testShape, Vec3.sOne(), testShapeScale, Mat44.sTranslation(probeShapePos), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 
-		sCheckMatch(collector.mHits, inExpectedHits, 1.0e-8f);
+		sCheckMatch(collector.mHits, expectedHits, 1.0e-8f);
 	}
 
 	// Collide a probe shape against our test shape in various locations to verify active edge behavior
-	private static void sTestCollideShape(ShapeSettings inTestShape, Vec3Arg inTestShapeScale, bool inActiveEdgesOnly)
+	private static void sTestCollideShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
 	{
 		CollideShapeSettings settings = new();
-		settings.mActiveEdgeMode = inActiveEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+		settings.mActiveEdgeMode = activeEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 
-		Shape test_shape = inTestShape.Create().Get();
+		Shape test_shape = testShape.Create().Get();
 		Shape capsule = sCreateProbeCapsule();
 
 		// Test hitting all active edges
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(-3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
 
 		// Test hitting internal edges, this should return two hits
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(-2.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
 
 		// Test hitting an interior diagonal, this should return two hits
-		sTestCollideShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(-3.0f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : (inTestShapeScale * new Vec3(1, 0, -1)).Normalized() }, new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : (inTestShapeScale * new Vec3(-1, 0, 1)).Normalized() }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.0f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(1, 0, -1)).Normalized() }, new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(-1, 0, 1)).Normalized() }]);
 	}
 
 	[Fact]
@@ -146,34 +146,34 @@ public class ActiveEdgesTest
 	}
 
 	// Cast our probe against the test shape and validate the hit results
-	private static void sTestCastShape(Shape inProbeShape, Shape inTestShape, Vec3Arg inTestShapeScale, in ShapeCastSettings inSettings, Vec3Arg inProbeShapePos, Vec3Arg inProbeShapeDirection, List<ExpectedHit> inExpectedHits)
+	private static void sTestCastShape(Shape probeShape, Shape testShape, Vec3Arg testShapeScale, in ShapeCastSettings settings, Vec3Arg probeShapePos, Vec3Arg probeShapeDirection, List<ExpectedHit> expectedHits)
 	{
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		ShapeCast shape_cast = new(inProbeShape, Vec3.sOne(), Mat44.sTranslation(inProbeShapePos), inProbeShapeDirection);
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, inSettings, inTestShape, inTestShapeScale, new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+		ShapeCast shape_cast = new(probeShape, Vec3.sOne(), Mat44.sTranslation(probeShapePos), probeShapeDirection);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, settings, testShape, testShapeScale, new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 
-		sCheckMatch(collector.mHits, inExpectedHits, 1.0e-6f);
+		sCheckMatch(collector.mHits, expectedHits, 1.0e-6f);
 	}
 
 	// Cast a probe shape against our test shape in various locations to verify active edge behavior
-	private static void sTestCastShape(ShapeSettings inTestShape, Vec3Arg inTestShapeScale, bool inActiveEdgesOnly)
+	private static void sTestCastShape(ShapeSettings testShape, Vec3Arg testShapeScale, bool activeEdgesOnly)
 	{
 		ShapeCastSettings settings = new();
-		settings.mActiveEdgeMode = inActiveEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
+		settings.mActiveEdgeMode = activeEdgesOnly ? EActiveEdgeMode.CollideOnlyWithActive : EActiveEdgeMode.CollideWithAll;
 		settings.mReturnDeepestPoint = true;
 
-		Shape test_shape = inTestShape.Create().Get();
+		Shape test_shape = testShape.Create().Get();
 		Shape capsule = sCreateProbeCapsule();
 
 		// Test hitting all active edges
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(-4, cCapsuleProbeOffset, 0), new Vec3(0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(4, cCapsuleProbeOffset, 0), new Vec3(-0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -4), new Vec3(0, 0, 0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 4), new Vec3(0, 0, -0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-4, cCapsuleProbeOffset, 0), new Vec3(0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(4, cCapsuleProbeOffset, 0), new Vec3(-0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -4), new Vec3(0, 0, 0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 4), new Vec3(0, 0, -0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
 
 		// Test hitting internal edges, this should return two hits
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(-2.5f - 1.1f * cCapsuleRadius, cCapsuleProbeOffset, 0), new Vec3(0.2f * cCapsuleRadius, 0, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, inTestShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f - 1.1f * cCapsuleRadius), new Vec3(0, 0, 0.2f * cCapsuleRadius), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = inActiveEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f - 1.1f * cCapsuleRadius, cCapsuleProbeOffset, 0), new Vec3(0.2f * cCapsuleRadius, 0, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f - 1.1f * cCapsuleRadius), new Vec3(0, 0, 0.2f * cCapsuleRadius), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
 	}
 
 	[Fact]
@@ -205,7 +205,7 @@ public class ActiveEdgesTest
 	}
 
 	// Tests a discrete cube sliding over a mesh / heightfield shape
-	private static void sDiscreteCubeSlide(ShapeSettings inShape, bool inCheckActiveEdges)
+	private static void sDiscreteCubeSlide(ShapeSettings shape, bool checkActiveEdges)
 	{
 		PhysicsTestContext c = new();
 
@@ -213,11 +213,11 @@ public class ActiveEdgesTest
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
-		settings.mCheckActiveEdges = inCheckActiveEdges;
+		settings.mCheckActiveEdges = checkActiveEdges;
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		// Create frictionless floor
-		Body floor = c.CreateBody(inShape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body floor = c.CreateBody(shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 		floor.SetFriction(0.0f);
 
 		// Create box sliding over the floor
@@ -232,7 +232,7 @@ public class ActiveEdgesTest
 		c.Simulate(cSimulationTime);
 
 		RVec3 expected_position = initial_position + cSimulationTime * initial_velocity;
-		if (inCheckActiveEdges)
+		if (checkActiveEdges)
 		{
 			// Box should have slided frictionless over the plane without encountering any collisions
 			CHECK_APPROX_EQUAL(box.GetPosition(), expected_position, 1.0e-3f);
@@ -278,7 +278,7 @@ public class ActiveEdgesTest
 	}
 
 	// Tests a linear cast cube sliding over a mesh / heightfield shape
-	private static void sLinearCastCubeSlide(ShapeSettings inShape, bool inCheckActiveEdges)
+	private static void sLinearCastCubeSlide(ShapeSettings shape, bool checkActiveEdges)
 	{
 		PhysicsTestContext c = new();
 
@@ -286,11 +286,11 @@ public class ActiveEdgesTest
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
-		settings.mCheckActiveEdges = inCheckActiveEdges;
+		settings.mCheckActiveEdges = checkActiveEdges;
 		c.GetSystem().SetPhysicsSettings(settings);
 
 		// Create frictionless floor
-		Body floor = c.CreateBody(inShape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
+		Body floor = c.CreateBody(shape, RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, EActivation.DontActivate);
 		floor.SetFriction(0.0f);
 
 		// Create box starting a little bit above the floor and ending 0.5 * cPenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
@@ -308,7 +308,7 @@ public class ActiveEdgesTest
 		c.SimulateSingleStep();
 
 		RVec3 expected_position = initial_position + initial_velocity / 60.0f;
-		if (inCheckActiveEdges)
+		if (checkActiveEdges)
 		{
 			// Box should stepped in one frame over the plane without encountering any linear cast collisions
 			CHECK_APPROX_EQUAL(box.GetPosition(), expected_position, 1.0e-4f);

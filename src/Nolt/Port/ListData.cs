@@ -12,8 +12,8 @@ public static class ListData<T>
 {
 	// The accessor is a member of a generic class, not a generic method: the runtime does not resolve a field of List<T> through a generic method's type parameter
 	[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_items")]
-	private static extern ref T[] Items(List<T> inList);
+	private static extern ref T[] Items(List<T> list);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static ref T DataRef(List<T> inList) => ref MemoryMarshal.GetArrayDataReference(Items(inList));
+	public static ref T DataRef(List<T> list) => ref MemoryMarshal.GetArrayDataReference(Items(list));
 }

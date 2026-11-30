@@ -25,17 +25,17 @@ public abstract class PerformanceTestScene
 	public virtual uint GetMaxContactConstraints() => 20480;
 
 	// Load assets for the scene
-	public virtual bool Load(string inAssetPath) => true;
+	public virtual bool Load(string assetPath) => true;
 
 	// Start a new test by adding objects to inPhysicsSystem
-	public abstract void StartTest(PhysicsSystem inPhysicsSystem, EMotionQuality inMotionQuality);
+	public abstract void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality);
 
 	// Step the test
-	public virtual void UpdateTest(PhysicsSystem inPhysicsSystem, TempAllocator ioTempAllocator, float inDeltaTime) { }
+	public virtual void UpdateTest(PhysicsSystem physicsSystem, TempAllocator tempAllocator, float deltaTime) { }
 
 	// Update the hash with the state of the scene
-	public virtual void UpdateHash(ref uint64 ioHash) { }
+	public virtual void UpdateHash(ref uint64 hash) { }
 
 	// Stop a test and remove objects from inPhysicsSystem
-	public virtual void StopTest(PhysicsSystem inPhysicsSystem) { }
+	public virtual void StopTest(PhysicsSystem physicsSystem) { }
 }

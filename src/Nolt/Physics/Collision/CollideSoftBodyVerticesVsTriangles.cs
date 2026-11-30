@@ -9,18 +9,18 @@ namespace Nolt;
 /// </summary>
 public struct CollideSoftBodyVerticesVsTriangles
 {
-	public CollideSoftBodyVerticesVsTriangles(Mat44Arg inCenterOfMassTransform, Vec3Arg inScale)
+	public CollideSoftBodyVerticesVsTriangles(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		mTransform = inCenterOfMassTransform;
+		mTransform = centerOfMassTransform;
 		mInvTransform = mTransform.InversedRotationTranslation();
-		mScale = inScale;
-		mNormalSign = ScaleHelpers.IsInsideOut(inScale) ? -1.0f : 1.0f;
+		mScale = scale;
+		mNormalSign = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void StartVertex(in CollideSoftBodyVertexIterator inVertex)
+	public void StartVertex(in CollideSoftBodyVertexIterator vertex)
 	{
-		mLocalPosition = mInvTransform * inVertex.GetPosition();
+		mLocalPosition = mInvTransform * vertex.GetPosition();
 		mClosestDistanceSq = FLT_MAX;
 	}
 
@@ -48,7 +48,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly void FinishVertex(in CollideSoftBodyVertexIterator ioVertex, int inCollidingShapeIndex)
+	public readonly void FinishVertex(in CollideSoftBodyVertexIterator vertex, int collidingShapeIndex)
 	{
 		if (mClosestDistanceSq < FLT_MAX)
 		{
@@ -62,21 +62,21 @@ public struct CollideSoftBodyVerticesVsTriangles
 			{
 				// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
-				float penetration = triangle_normal.Dot(v0 - ioVertex.GetPosition());
-				if (penetration < sTriangleThickness && ioVertex.UpdatePenetration(penetration))
-					ioVertex.SetCollision(Plane.sFromPointAndNormal(v0, triangle_normal), inCollidingShapeIndex);
+				float penetration = triangle_normal.Dot(v0 - vertex.GetPosition());
+				if (penetration < sTriangleThickness && vertex.UpdatePenetration(penetration))
+					vertex.SetCollision(Plane.sFromPointAndNormal(v0, triangle_normal), collidingShapeIndex);
 			}
 			else
 			{
 				// Closest point is on an edge or vertex, use closest point as collision plane
 				Vec3 closest_point = mTransform * (mLocalPosition + mClosestPoint);
-				Vec3 normal = ioVertex.GetPosition() - closest_point;
+				Vec3 normal = vertex.GetPosition() - closest_point;
 				if (normal.Dot(triangle_normal) > 0.0f) // Ignore back facing edges
 				{
 					float normal_length = normal.Length();
 					float penetration = -normal_length;
-					if (ioVertex.UpdatePenetration(penetration))
-						ioVertex.SetCollision(Plane.sFromPointAndNormal(closest_point, normal_length > 0.0f ? normal / normal_length : triangle_normal), inCollidingShapeIndex);
+					if (vertex.UpdatePenetration(penetration))
+						vertex.SetCollision(Plane.sFromPointAndNormal(closest_point, normal_length > 0.0f ? normal / normal_length : triangle_normal), collidingShapeIndex);
 				}
 			}
 		}

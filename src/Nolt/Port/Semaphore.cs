@@ -7,26 +7,26 @@ namespace Nolt;
 public sealed class Semaphore
 {
 	/// Release the semaphore, signaling the thread waiting on the barrier that there may be work
-	public void Release(uint inNumber = 1)
+	public void Release(uint number = 1)
 	{
-		Assert(inNumber > 0);
+		Assert(number > 0);
 
-		int old_value = Interlocked.Add(ref mCount, (int)inNumber) - (int)inNumber;
+		int old_value = Interlocked.Add(ref mCount, (int)number) - (int)number;
 		if (old_value < 0)
 		{
-			int new_value = old_value + (int)inNumber;
+			int new_value = old_value + (int)number;
 			int num_to_release = (0 < new_value ? 0 : new_value) - old_value;
 			mSemaphore.Release(num_to_release);
 		}
 	}
 
 	/// Acquire the semaphore inNumber times
-	public void Acquire(uint inNumber = 1)
+	public void Acquire(uint number = 1)
 	{
-		Assert(inNumber > 0);
+		Assert(number > 0);
 
-		int old_value = Interlocked.Add(ref mCount, -(int)inNumber) + (int)inNumber;
-		int new_value = old_value - (int)inNumber;
+		int old_value = Interlocked.Add(ref mCount, -(int)number) + (int)number;
+		int new_value = old_value - (int)number;
 		if (new_value < 0)
 		{
 			int num_to_acquire = (0 < old_value ? 0 : old_value) - new_value;

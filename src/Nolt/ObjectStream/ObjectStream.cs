@@ -50,49 +50,49 @@ public abstract class ObjectStream
 public abstract class IObjectStreamIn : ObjectStream
 {
 	///@name Input type specific operations
-	public abstract bool ReadDataType(out EOSDataType outType);
-	public abstract bool ReadName(out string outName);
-	public abstract bool ReadIdentifier(out uint32 outIdentifier);
-	public abstract bool ReadCount(out uint32 outCount);
+	public abstract bool ReadDataType(out EOSDataType type);
+	public abstract bool ReadName(out string name);
+	public abstract bool ReadIdentifier(out uint32 identifier);
+	public abstract bool ReadCount(out uint32 count);
 
 	///@name Read primitives
-	public abstract bool ReadPrimitiveData(out uint8 outPrimitive);
-	public abstract bool ReadPrimitiveData(out uint16 outPrimitive);
-	public abstract bool ReadPrimitiveData(out int outPrimitive);
-	public abstract bool ReadPrimitiveData(out uint32 outPrimitive);
-	public abstract bool ReadPrimitiveData(out uint64 outPrimitive);
-	public abstract bool ReadPrimitiveData(out float outPrimitive);
-	public abstract bool ReadPrimitiveData(out double outPrimitive);
-	public abstract bool ReadPrimitiveData(out bool outPrimitive);
-	public abstract bool ReadPrimitiveData(out string outPrimitive);
-	public abstract bool ReadPrimitiveData(out Float3 outPrimitive);
-	public abstract bool ReadPrimitiveData(out Float4 outPrimitive);
-	public abstract bool ReadPrimitiveData(out Double3 outPrimitive);
-	public abstract bool ReadPrimitiveData(out Vec3 outPrimitive);
-	public abstract bool ReadPrimitiveData(out DVec3 outPrimitive);
-	public abstract bool ReadPrimitiveData(out Vec4 outPrimitive);
-	public abstract bool ReadPrimitiveData(out UVec4 outPrimitive);
-	public abstract bool ReadPrimitiveData(out Quat outPrimitive);
-	public abstract bool ReadPrimitiveData(out Mat44 outPrimitive);
-	public abstract bool ReadPrimitiveData(out DMat44 outPrimitive);
+	public abstract bool ReadPrimitiveData(out uint8 primitive);
+	public abstract bool ReadPrimitiveData(out uint16 primitive);
+	public abstract bool ReadPrimitiveData(out int primitive);
+	public abstract bool ReadPrimitiveData(out uint32 primitive);
+	public abstract bool ReadPrimitiveData(out uint64 primitive);
+	public abstract bool ReadPrimitiveData(out float primitive);
+	public abstract bool ReadPrimitiveData(out double primitive);
+	public abstract bool ReadPrimitiveData(out bool primitive);
+	public abstract bool ReadPrimitiveData(out string primitive);
+	public abstract bool ReadPrimitiveData(out Float3 primitive);
+	public abstract bool ReadPrimitiveData(out Float4 primitive);
+	public abstract bool ReadPrimitiveData(out Double3 primitive);
+	public abstract bool ReadPrimitiveData(out Vec3 primitive);
+	public abstract bool ReadPrimitiveData(out DVec3 primitive);
+	public abstract bool ReadPrimitiveData(out Vec4 primitive);
+	public abstract bool ReadPrimitiveData(out UVec4 primitive);
+	public abstract bool ReadPrimitiveData(out Quat primitive);
+	public abstract bool ReadPrimitiveData(out Mat44 primitive);
+	public abstract bool ReadPrimitiveData(out DMat44 primitive);
 
 	///@name Read compounds
 	/// <summary>
 	/// Read the attributes of class inClassName into inInstance (a class instance, or a boxed struct that is modified in place)
 	/// </summary>
-	public abstract bool ReadClassData(string inClassName, object? inInstance);
+	public abstract bool ReadClassData(string className, object? instance);
 
 	/// <summary>
 	/// Read an identifier and resolve it when the whole stream has been read: inPointer is called with the object (the source passes void **).
 	/// The source's inRefCountOffset is gone: there is no reference count to increment.
 	/// </summary>
-	public abstract bool ReadPointerData(System.Type inRTTI, Action<object?> inPointer);
+	public abstract bool ReadPointerData(System.Type rtti, Action<object?> pointer);
 
 	// Reads class data into an instance whose location is known, so that pointers resolved later can be stored into a boxed struct and copied back to its owner
-	internal virtual bool ReadClassData(string inClassName, object? inInstance, OSLocation? inInstanceLocation) => ReadClassData(inClassName, inInstance);
+	internal virtual bool ReadClassData(string className, object? instance, OSLocation? instanceLocation) => ReadClassData(className, instance);
 
 	// Reads a pointer whose location is known (see above)
-	internal virtual bool ReadPointerData(System.Type inRTTI, OSLocation inPointer) => ReadPointerData(inRTTI, inPointer.SetDeferred);
+	internal virtual bool ReadPointerData(System.Type rtti, OSLocation pointer) => ReadPointerData(rtti, pointer.SetDeferred);
 }
 
 /// <summary>
@@ -101,35 +101,35 @@ public abstract class IObjectStreamIn : ObjectStream
 public abstract class IObjectStreamOut : ObjectStream
 {
 	///@name Output type specific operations
-	public abstract void WriteDataType(EOSDataType inType);
-	public abstract void WriteName(string inName);
-	public abstract void WriteIdentifier(uint32 inIdentifier);
-	public abstract void WriteCount(uint32 inCount);
+	public abstract void WriteDataType(EOSDataType type);
+	public abstract void WriteName(string name);
+	public abstract void WriteIdentifier(uint32 identifier);
+	public abstract void WriteCount(uint32 count);
 
 	///@name Write primitives
-	public abstract void WritePrimitiveData(uint8 inPrimitive);
-	public abstract void WritePrimitiveData(uint16 inPrimitive);
-	public abstract void WritePrimitiveData(int inPrimitive);
-	public abstract void WritePrimitiveData(uint32 inPrimitive);
-	public abstract void WritePrimitiveData(uint64 inPrimitive);
-	public abstract void WritePrimitiveData(float inPrimitive);
-	public abstract void WritePrimitiveData(double inPrimitive);
-	public abstract void WritePrimitiveData(bool inPrimitive);
-	public abstract void WritePrimitiveData(string inPrimitive);
-	public abstract void WritePrimitiveData(in Float3 inPrimitive);
-	public abstract void WritePrimitiveData(in Float4 inPrimitive);
-	public abstract void WritePrimitiveData(in Double3 inPrimitive);
-	public abstract void WritePrimitiveData(in Vec3 inPrimitive);
-	public abstract void WritePrimitiveData(in DVec3 inPrimitive);
-	public abstract void WritePrimitiveData(in Vec4 inPrimitive);
-	public abstract void WritePrimitiveData(in UVec4 inPrimitive);
-	public abstract void WritePrimitiveData(in Quat inPrimitive);
-	public abstract void WritePrimitiveData(in Mat44 inPrimitive);
-	public abstract void WritePrimitiveData(in DMat44 inPrimitive);
+	public abstract void WritePrimitiveData(uint8 primitive);
+	public abstract void WritePrimitiveData(uint16 primitive);
+	public abstract void WritePrimitiveData(int primitive);
+	public abstract void WritePrimitiveData(uint32 primitive);
+	public abstract void WritePrimitiveData(uint64 primitive);
+	public abstract void WritePrimitiveData(float primitive);
+	public abstract void WritePrimitiveData(double primitive);
+	public abstract void WritePrimitiveData(bool primitive);
+	public abstract void WritePrimitiveData(string primitive);
+	public abstract void WritePrimitiveData(in Float3 primitive);
+	public abstract void WritePrimitiveData(in Float4 primitive);
+	public abstract void WritePrimitiveData(in Double3 primitive);
+	public abstract void WritePrimitiveData(in Vec3 primitive);
+	public abstract void WritePrimitiveData(in DVec3 primitive);
+	public abstract void WritePrimitiveData(in Vec4 primitive);
+	public abstract void WritePrimitiveData(in UVec4 primitive);
+	public abstract void WritePrimitiveData(in Quat primitive);
+	public abstract void WritePrimitiveData(in Mat44 primitive);
+	public abstract void WritePrimitiveData(in DMat44 primitive);
 
 	///@name Write compounds
-	public abstract void WritePointerData(System.Type? inRTTI, object? inPointer);
-	public abstract void WriteClassData(System.Type inRTTI, object inInstance);
+	public abstract void WritePointerData(System.Type? rtti, object? pointer);
+	public abstract void WriteClassData(System.Type rtti, object instance);
 
 	///@name Layout hints (for text output)
 	public virtual void HintNextItem() { /* Default is do nothing */ }
@@ -229,7 +229,7 @@ internal sealed class OSType
 	/// <summary>
 	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
 	/// </summary>
-	public static OSType sGet(System.Type inType, EOSClassMode inMode) => sCache.GetOrAdd((inType, inMode), static key => new OSType(key.Item1, key.Item2));
+	public static OSType sGet(System.Type type, EOSClassMode mode) => sCache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
 
 	/// <summary>
 	/// The primitive data type of a type, Invalid if it is not one of the source's primitives
@@ -239,61 +239,61 @@ internal sealed class OSType
 	/// <summary>
 	/// Name of a class in the stream: the Jolt class name, Outer::Inner for a nested type (the name JPH_IMPLEMENT_SERIALIZABLE_* registers)
 	/// </summary>
-	public static string sGetClassName(System.Type inType)
+	public static string sGetClassName(System.Type type)
 	{
-		string name = inType.Name;
+		string name = type.Name;
 		int tick = name.IndexOf('`');
 		if (tick >= 0)
 			name = name.Substring(0, tick);
-		return inType.IsNested && !inType.IsGenericParameter ? sGetClassName(inType.DeclaringType!) + "::" + name : name;
+		return type.IsNested && !type.IsGenericParameter ? sGetClassName(type.DeclaringType!) + "::" + name : name;
 	}
 
 	/// <summary>
 	/// The List<T> that inType is or derives from, or null
 	/// </summary>
-	private static System.Type? sGetListBase(System.Type inType)
+	private static System.Type? sGetListBase(System.Type type)
 	{
-		for (System.Type? t = inType; t != null && t != typeof(object); t = t.BaseType)
+		for (System.Type? t = type; t != null && t != typeof(object); t = t.BaseType)
 			if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>))
 				return t;
 		return null;
 	}
 
-	private OSType(System.Type inType, EOSClassMode inMode)
+	private OSType(System.Type type, EOSClassMode mode)
 	{
-		mType = inType;
-		mDeclared = PortRTTI.FindDeclared(inType);
+		mType = type;
+		mDeclared = PortRTTI.FindDeclared(type);
 		mAccess = mDeclared?.mAccess;
 
-		EOSDataType primitive = sGetPrimitiveDataType(inType);
+		EOSDataType primitive = sGetPrimitiveDataType(type);
 		if (primitive != EOSDataType.Invalid)
 		{
 			mKind = EOSKind.Primitive;
 			mDataType = primitive;
-			mAccess = sPrimitiveAccess[inType];
+			mAccess = sPrimitiveAccess[type];
 		}
-		else if (inType.IsEnum)
+		else if (type.IsEnum)
 		{
 			mKind = EOSKind.Enum;
-			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(inType));
+			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(type));
 			mDataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? EOSDataType.T_uint64 : EOSDataType.T_uint32;
 		}
-		else if (sGetListBase(inType) is System.Type list_type)
+		else if (sGetListBase(type) is System.Type list_type)
 		{
 			// Array<T> is List<T>, or a class derived from List<T> where the element needs construction on resize (RagdollSettings::PartVector)
 			mKind = EOSKind.DynamicArray;
-			mElement = sGet(list_type.GetGenericArguments()[0], inMode);
+			mElement = sGet(list_type.GetGenericArguments()[0], mode);
 		}
-		else if (inType.IsArray && inType.GetArrayRank() == 1)
+		else if (type.IsArray && type.GetArrayRank() == 1)
 		{
 			mKind = EOSKind.CArray;
-			mElement = sGet(inType.GetElementType()!, inMode);
+			mElement = sGet(type.GetElementType()!, mode);
 		}
 		else if (mDeclared?.mInlineArray is OSInlineArrayAccess inline_array)
 		{
 			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
 			mFixedCount = inline_array.mLength;
-			mElement = sGet(inline_array.mElementType, inMode);
+			mElement = sGet(inline_array.mElementType, mode);
 			if (mElement.mAccess != null)
 			{
 				mKind = EOSKind.InlineArray;
@@ -302,22 +302,22 @@ internal sealed class OSType
 			else
 				mKind = EOSKind.Unsupported;
 		}
-		else if (inType.IsValueType && inType.IsGenericType && typeof(IStaticArray).IsAssignableFrom(inType))
+		else if (type.IsValueType && type.IsGenericType && typeof(IStaticArray).IsAssignableFrom(type))
 		{
 			mKind = EOSKind.StaticArray;
-			mElement = sGet(inType.GetGenericArguments()[0], inMode);
+			mElement = sGet(type.GetGenericArguments()[0], mode);
 			mSpanAccessor = OSStaticArrayAccessor.sInstance;
 		}
-		else if (inType.IsClass && !inType.IsArray && inType != typeof(string) && !typeof(Delegate).IsAssignableFrom(inType))
+		else if (type.IsClass && !type.IsArray && type != typeof(string) && !typeof(Delegate).IsAssignableFrom(type))
 		{
-			mKind = inMode switch
+			mKind = mode switch
 			{
 				EOSClassMode.Pointer => EOSKind.Pointer,
 				EOSClassMode.Instance => EOSKind.Instance,
 				_ => EOSKind.Reference,
 			};
 		}
-		else if (inType.IsValueType && !inType.IsPrimitive && SerializableAttribute.sGetAttributes(inType).Length > 0)
+		else if (type.IsValueType && !type.IsPrimitive && SerializableAttribute.sGetAttributes(type).Length > 0)
 		{
 			mKind = EOSKind.Instance;
 		}
@@ -348,14 +348,14 @@ internal sealed class OSType
 	/// <summary>
 	/// OSIsType
 	/// </summary>
-	public bool IsType(int inArrayDepth, EOSDataType inDataType, string inClassName)
+	public bool IsType(int arrayDepth, EOSDataType dataType, string className)
 	{
 		return mKind switch
 		{
-			EOSKind.Primitive or EOSKind.Enum => inArrayDepth == 0 && inDataType == mDataType,
-			EOSKind.DynamicArray or EOSKind.CArray or EOSKind.InlineArray or EOSKind.StaticArray => inArrayDepth > 0 && mElement!.IsType(inArrayDepth - 1, inDataType, inClassName),
-			EOSKind.Reference or EOSKind.Instance => inArrayDepth == 0 && inDataType == EOSDataType.Instance && inClassName == sGetClassName(mType),
-			EOSKind.Pointer => inArrayDepth == 0 && inDataType == EOSDataType.Pointer && inClassName == sGetClassName(mType),
+			EOSKind.Primitive or EOSKind.Enum => arrayDepth == 0 && dataType == mDataType,
+			EOSKind.DynamicArray or EOSKind.CArray or EOSKind.InlineArray or EOSKind.StaticArray => arrayDepth > 0 && mElement!.IsType(arrayDepth - 1, dataType, className),
+			EOSKind.Reference or EOSKind.Instance => arrayDepth == 0 && dataType == EOSDataType.Instance && className == sGetClassName(mType),
+			EOSKind.Pointer => arrayDepth == 0 && dataType == EOSDataType.Pointer && className == sGetClassName(mType),
 			_ => false,
 		};
 	}
@@ -363,33 +363,33 @@ internal sealed class OSType
 	/// <summary>
 	/// OSWriteDataType
 	/// </summary>
-	public void WriteDataType(IObjectStreamOut ioStream)
+	public void WriteDataType(IObjectStreamOut stream)
 	{
 		switch (mKind)
 		{
 		case EOSKind.Primitive:
 		case EOSKind.Enum:
-			ioStream.WriteDataType(mDataType);
+			stream.WriteDataType(mDataType);
 			break;
 
 		case EOSKind.DynamicArray:
 		case EOSKind.CArray:
 		case EOSKind.InlineArray:
 		case EOSKind.StaticArray:
-			ioStream.WriteDataType(EOSDataType.Array);
-			mElement!.WriteDataType(ioStream);
+			stream.WriteDataType(EOSDataType.Array);
+			mElement!.WriteDataType(stream);
 			break;
 
 		case EOSKind.Reference:
 			// OSWriteDataType(Ref<T> *) forwards to OSWriteDataType(T *), which writes Instance
 		case EOSKind.Instance:
-			ioStream.WriteDataType(EOSDataType.Instance);
-			ioStream.WriteName(sGetClassName(mType));
+			stream.WriteDataType(EOSDataType.Instance);
+			stream.WriteName(sGetClassName(mType));
 			break;
 
 		case EOSKind.Pointer:
-			ioStream.WriteDataType(EOSDataType.Pointer);
-			ioStream.WriteName(sGetClassName(mType));
+			stream.WriteDataType(EOSDataType.Pointer);
+			stream.WriteName(sGetClassName(mType));
 			break;
 
 		case EOSKind.Unsupported:
@@ -402,88 +402,88 @@ internal sealed class OSType
 	/// <summary>
 	/// OSWriteData
 	/// </summary>
-	public void WriteData(IObjectStreamOut ioStream, object? inValue)
+	public void WriteData(IObjectStreamOut stream, object? value)
 	{
 		switch (mKind)
 		{
 		case EOSKind.Primitive:
-			ioStream.HintNextItem();
-			WritePrimitive(ioStream, inValue);
+			stream.HintNextItem();
+			WritePrimitive(stream, value);
 			break;
 
 		case EOSKind.Enum:
 			{
-				uint64 temporary = sEnumToUInt64(inValue!);
-				ioStream.HintNextItem();
+				uint64 temporary = sEnumToUInt64(value!);
+				stream.HintNextItem();
 				if (mDataType == EOSDataType.T_uint32)
-					ioStream.WritePrimitiveData((uint32)temporary);
+					stream.WritePrimitiveData((uint32)temporary);
 				else
-					ioStream.WritePrimitiveData(temporary);
+					stream.WritePrimitiveData(temporary);
 				break;
 			}
 
 		case EOSKind.DynamicArray:
 			{
-				IList? array = (IList?)inValue;
+				IList? array = (IList?)value;
 
 				// Write size of array
-				ioStream.HintNextItem();
-				ioStream.WriteCount(array != null ? (uint32)array.Count : 0);
+				stream.HintNextItem();
+				stream.WriteCount(array != null ? (uint32)array.Count : 0);
 
 				// Write data in array
-				ioStream.HintIndentUp();
+				stream.HintIndentUp();
 				if (array != null)
 					foreach (object? v in array)
-						mElement!.WriteData(ioStream, v);
-				ioStream.HintIndentDown();
+						mElement!.WriteData(stream, v);
+				stream.HintIndentDown();
 				break;
 			}
 
 		case EOSKind.CArray:
 			{
-				Array? array = (Array?)inValue;
+				Array? array = (Array?)value;
 
 				// Write size of array
-				ioStream.HintNextItem();
-				ioStream.WriteCount(array != null ? (uint32)array.Length : 0);
+				stream.HintNextItem();
+				stream.WriteCount(array != null ? (uint32)array.Length : 0);
 
 				// Write data in array
-				ioStream.HintIndentUp();
+				stream.HintIndentUp();
 				if (array != null)
 					foreach (object? v in array)
-						mElement!.WriteData(ioStream, v);
-				ioStream.HintIndentDown();
+						mElement!.WriteData(stream, v);
+				stream.HintIndentDown();
 				break;
 			}
 
 		case EOSKind.InlineArray:
 		case EOSKind.StaticArray:
 			{
-				object box = inValue ?? CreateDefault()!;
+				object box = value ?? CreateDefault()!;
 				int count = mKind == EOSKind.InlineArray ? mFixedCount : (int)((IStaticArray)box).size();
 
 				// Write size of array
-				ioStream.HintNextItem();
-				ioStream.WriteCount((uint32)count);
+				stream.HintNextItem();
+				stream.WriteCount((uint32)count);
 
 				// Write data in array
-				ioStream.HintIndentUp();
+				stream.HintIndentUp();
 				for (int i = 0; i < count; ++i)
-					mElement!.WriteData(ioStream, mSpanAccessor!.Get(box, i));
-				ioStream.HintIndentDown();
+					mElement!.WriteData(stream, mSpanAccessor!.Get(box, i));
+				stream.HintIndentDown();
 				break;
 			}
 
 		case EOSKind.Reference:
 		case EOSKind.Pointer:
-			if (inValue != null)
-				ioStream.WritePointerData(inValue.GetType(), inValue);
+			if (value != null)
+				stream.WritePointerData(value.GetType(), value);
 			else
-				ioStream.WritePointerData(null, null);
+				stream.WritePointerData(null, null);
 			break;
 
 		case EOSKind.Instance:
-			ioStream.WriteClassData(mType, inValue ?? CreateDefault()!);
+			stream.WriteClassData(mType, value ?? CreateDefault()!);
 			break;
 
 		case EOSKind.Unsupported:
@@ -496,27 +496,27 @@ internal sealed class OSType
 	/// <summary>
 	/// OSReadData: read a value and store it in inLocation
 	/// </summary>
-	public bool ReadData(IObjectStreamIn ioStream, OSLocation inLocation)
+	public bool ReadData(IObjectStreamIn stream, OSLocation location)
 	{
 		switch (mKind)
 		{
 		case EOSKind.Primitive:
-			return ReadPrimitive(ioStream, inLocation);
+			return ReadPrimitive(stream, location);
 
 		case EOSKind.Enum:
 			if (mDataType == EOSDataType.T_uint32)
 			{
-				if (ioStream.ReadPrimitiveData(out uint32 temporary))
+				if (stream.ReadPrimitiveData(out uint32 temporary))
 				{
-					inLocation.Set(Enum.ToObject(mType, (uint64)temporary));
+					location.Set(Enum.ToObject(mType, (uint64)temporary));
 					return true;
 				}
 			}
 			else
 			{
-				if (ioStream.ReadPrimitiveData(out uint64 temporary))
+				if (stream.ReadPrimitiveData(out uint64 temporary))
 				{
-					inLocation.Set(Enum.ToObject(mType, temporary));
+					location.Set(Enum.ToObject(mType, temporary));
 					return true;
 				}
 			}
@@ -528,18 +528,18 @@ internal sealed class OSType
 
 				// Read array length
 				uint32 array_length;
-				continue_reading = ioStream.ReadCount(out array_length);
+				continue_reading = stream.ReadCount(out array_length);
 
 				// Read array items
 				if (continue_reading)
 				{
-					IList array = inLocation.Get() as IList ?? (IList)CreateDefault()!;
+					IList array = location.Get() as IList ?? (IList)CreateDefault()!;
 					array.Clear();
 					for (uint32 el = 0; el < array_length; ++el)
 						array.Add(mElement!.CreateDefault());
-					inLocation.Set(array);
+					location.Set(array);
 					for (uint32 el = 0; el < array_length && continue_reading; ++el)
-						continue_reading = mElement!.ReadData(ioStream, new OSListElementLocation(array, (int)el));
+						continue_reading = mElement!.ReadData(stream, new OSListElementLocation(array, (int)el));
 				}
 
 				return continue_reading;
@@ -551,22 +551,22 @@ internal sealed class OSType
 
 				// Read array length
 				uint32 array_length;
-				continue_reading = ioStream.ReadCount(out array_length);
+				continue_reading = stream.ReadCount(out array_length);
 
 					// The length of a C array is part of its type in the source; here it is the length of the array the field holds
-					if (inLocation.Get() is not Array array)
+					if (location.Get() is not Array array)
 					{
 						array = Array.CreateInstanceFromArrayType(mType, (int)array_length);
 						for (int el = 0; el < array.Length; ++el)
 							array.SetValue(mElement.CreateDefault(), el);
-						inLocation.Set(array);
+						location.Set(array);
 					}
 					if (array_length != (uint32)array.Length)
 					return false;
 
 				// Read array items
 				for (uint32 el = 0; el < array_length && continue_reading; ++el)
-					continue_reading = mElement!.ReadData(ioStream, new OSArrayElementLocation(array, (int)el));
+					continue_reading = mElement!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
 
 				return continue_reading;
 			}
@@ -577,15 +577,15 @@ internal sealed class OSType
 
 				// Read array length
 				uint32 array_length;
-				continue_reading = ioStream.ReadCount(out array_length);
+				continue_reading = stream.ReadCount(out array_length);
 				if (array_length != (uint32)mFixedCount)
 					return false;
 
 				// Read array items
-				object box = inLocation.Get() ?? CreateDefault()!;
+				object box = location.Get() ?? CreateDefault()!;
 				for (int el = 0; el < mFixedCount && continue_reading; ++el)
-					continue_reading = mElement!.ReadData(ioStream, new OSSpanElementLocation(mSpanAccessor!, box, el, inLocation));
-				inLocation.Set(box);
+					continue_reading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+				location.Set(box);
 
 				return continue_reading;
 			}
@@ -596,10 +596,10 @@ internal sealed class OSType
 
 				// Read array length
 				uint32 array_length;
-				continue_reading = ioStream.ReadCount(out array_length);
+				continue_reading = stream.ReadCount(out array_length);
 
 				// Check if we can fit this many elements
-				object box = inLocation.Get() ?? CreateDefault()!;
+				object box = location.Get() ?? CreateDefault()!;
 				IStaticArray static_array = (IStaticArray)box;
 				if (array_length > static_array.capacity())
 					return false;
@@ -612,8 +612,8 @@ internal sealed class OSType
 					for (int el = 0; el < (int)array_length; ++el)
 						mSpanAccessor!.Set(box, el, mElement!.CreateDefault());
 					for (int el = 0; el < (int)array_length && continue_reading; ++el)
-						continue_reading = mElement!.ReadData(ioStream, new OSSpanElementLocation(mSpanAccessor!, box, el, inLocation));
-					inLocation.Set(box);
+						continue_reading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+					location.Set(box);
 				}
 
 				return continue_reading;
@@ -621,20 +621,20 @@ internal sealed class OSType
 
 		case EOSKind.Reference:
 		case EOSKind.Pointer:
-			return ioStream.ReadPointerData(mType, inLocation);
+			return stream.ReadPointerData(mType, location);
 
 		case EOSKind.Instance:
 			{
-				object? instance = inLocation.Get();
+				object? instance = location.Get();
 				if (instance == null)
 				{
 					instance = CreateDefault()!;
 					if (!mType.IsValueType)
-						inLocation.Set(instance);
+						location.Set(instance);
 				}
-				bool result = ioStream.ReadClassData(sGetClassName(mType), instance, mType.IsValueType ? inLocation : null);
+				bool result = stream.ReadClassData(sGetClassName(mType), instance, mType.IsValueType ? location : null);
 				if (mType.IsValueType)
-					inLocation.Set(instance);
+					location.Set(instance);
 				return result;
 			}
 
@@ -683,65 +683,65 @@ internal sealed class OSType
 		return result;
 	}
 
-	private static uint64 sEnumToUInt64(object inValue)
+	private static uint64 sEnumToUInt64(object value)
 	{
-		return System.Type.GetTypeCode(Enum.GetUnderlyingType(inValue.GetType())) switch
+		return System.Type.GetTypeCode(Enum.GetUnderlyingType(value.GetType())) switch
 		{
-			TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64 => (uint64)Convert.ToInt64(inValue, System.Globalization.CultureInfo.InvariantCulture),
-			_ => Convert.ToUInt64(inValue, System.Globalization.CultureInfo.InvariantCulture),
+			TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64 => (uint64)Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture),
+			_ => Convert.ToUInt64(value, System.Globalization.CultureInfo.InvariantCulture),
 		};
 	}
 
-	private void WritePrimitive(IObjectStreamOut ioStream, object? inValue)
+	private void WritePrimitive(IObjectStreamOut stream, object? value)
 	{
 		switch (mDataType)
 		{
-		case EOSDataType.T_uint8:		ioStream.WritePrimitiveData((uint8)inValue!);				break;
-		case EOSDataType.T_uint16:		ioStream.WritePrimitiveData((uint16)inValue!);				break;
-		case EOSDataType.T_int:			ioStream.WritePrimitiveData((int)inValue!);					break;
-		case EOSDataType.T_uint32:		ioStream.WritePrimitiveData((uint32)inValue!);				break;
-		case EOSDataType.T_uint64:		ioStream.WritePrimitiveData((uint64)inValue!);				break;
-		case EOSDataType.T_float:		ioStream.WritePrimitiveData((float)inValue!);				break;
-		case EOSDataType.T_double:		ioStream.WritePrimitiveData((double)inValue!);				break;
-		case EOSDataType.T_bool:		ioStream.WritePrimitiveData((bool)inValue!);				break;
-		case EOSDataType.T_String:		ioStream.WritePrimitiveData((string?)inValue ?? "");		break;
-		case EOSDataType.T_Float3:		ioStream.WritePrimitiveData((Float3)inValue!);				break;
-		case EOSDataType.T_Float4:		ioStream.WritePrimitiveData((Float4)inValue!);				break;
-		case EOSDataType.T_Double3:		ioStream.WritePrimitiveData((Double3)inValue!);				break;
-		case EOSDataType.T_Vec3:		ioStream.WritePrimitiveData((Vec3)inValue!);				break;
-		case EOSDataType.T_DVec3:		ioStream.WritePrimitiveData((DVec3)inValue!);				break;
-		case EOSDataType.T_Vec4:		ioStream.WritePrimitiveData((Vec4)inValue!);				break;
-		case EOSDataType.T_UVec4:		ioStream.WritePrimitiveData((UVec4)inValue!);				break;
-		case EOSDataType.T_Quat:		ioStream.WritePrimitiveData((Quat)inValue!);				break;
-		case EOSDataType.T_Mat44:		ioStream.WritePrimitiveData((Mat44)inValue!);				break;
-		case EOSDataType.T_DMat44:		ioStream.WritePrimitiveData((DMat44)inValue!);				break;
+		case EOSDataType.T_uint8:		stream.WritePrimitiveData((uint8)value!);				break;
+		case EOSDataType.T_uint16:		stream.WritePrimitiveData((uint16)value!);				break;
+		case EOSDataType.T_int:			stream.WritePrimitiveData((int)value!);					break;
+		case EOSDataType.T_uint32:		stream.WritePrimitiveData((uint32)value!);				break;
+		case EOSDataType.T_uint64:		stream.WritePrimitiveData((uint64)value!);				break;
+		case EOSDataType.T_float:		stream.WritePrimitiveData((float)value!);				break;
+		case EOSDataType.T_double:		stream.WritePrimitiveData((double)value!);				break;
+		case EOSDataType.T_bool:		stream.WritePrimitiveData((bool)value!);				break;
+		case EOSDataType.T_String:		stream.WritePrimitiveData((string?)value ?? "");		break;
+		case EOSDataType.T_Float3:		stream.WritePrimitiveData((Float3)value!);				break;
+		case EOSDataType.T_Float4:		stream.WritePrimitiveData((Float4)value!);				break;
+		case EOSDataType.T_Double3:		stream.WritePrimitiveData((Double3)value!);				break;
+		case EOSDataType.T_Vec3:		stream.WritePrimitiveData((Vec3)value!);				break;
+		case EOSDataType.T_DVec3:		stream.WritePrimitiveData((DVec3)value!);				break;
+		case EOSDataType.T_Vec4:		stream.WritePrimitiveData((Vec4)value!);				break;
+		case EOSDataType.T_UVec4:		stream.WritePrimitiveData((UVec4)value!);				break;
+		case EOSDataType.T_Quat:		stream.WritePrimitiveData((Quat)value!);				break;
+		case EOSDataType.T_Mat44:		stream.WritePrimitiveData((Mat44)value!);				break;
+		case EOSDataType.T_DMat44:		stream.WritePrimitiveData((DMat44)value!);				break;
 		default:						Assert(false);												break;
 		}
 	}
 
-	private bool ReadPrimitive(IObjectStreamIn ioStream, OSLocation inLocation)
+	private bool ReadPrimitive(IObjectStreamIn stream, OSLocation location)
 	{
 		switch (mDataType)
 		{
-		case EOSDataType.T_uint8:		{ if (!ioStream.ReadPrimitiveData(out uint8 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_uint16:		{ if (!ioStream.ReadPrimitiveData(out uint16 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_int:			{ if (!ioStream.ReadPrimitiveData(out int v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_uint32:		{ if (!ioStream.ReadPrimitiveData(out uint32 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_uint64:		{ if (!ioStream.ReadPrimitiveData(out uint64 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_float:		{ if (!ioStream.ReadPrimitiveData(out float v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_double:		{ if (!ioStream.ReadPrimitiveData(out double v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_bool:		{ if (!ioStream.ReadPrimitiveData(out bool v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_String:		{ if (!ioStream.ReadPrimitiveData(out string v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Float3:		{ if (!ioStream.ReadPrimitiveData(out Float3 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Float4:		{ if (!ioStream.ReadPrimitiveData(out Float4 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Double3:		{ if (!ioStream.ReadPrimitiveData(out Double3 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Vec3:		{ if (!ioStream.ReadPrimitiveData(out Vec3 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_DVec3:		{ if (!ioStream.ReadPrimitiveData(out DVec3 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Vec4:		{ if (!ioStream.ReadPrimitiveData(out Vec4 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_UVec4:		{ if (!ioStream.ReadPrimitiveData(out UVec4 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Quat:		{ if (!ioStream.ReadPrimitiveData(out Quat v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_Mat44:		{ if (!ioStream.ReadPrimitiveData(out Mat44 v)) return false; inLocation.Set(v); return true; }
-		case EOSDataType.T_DMat44:		{ if (!ioStream.ReadPrimitiveData(out DMat44 v)) return false; inLocation.Set(v); return true; }
+		case EOSDataType.T_uint8:		{ if (!stream.ReadPrimitiveData(out uint8 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_uint16:		{ if (!stream.ReadPrimitiveData(out uint16 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_int:			{ if (!stream.ReadPrimitiveData(out int v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_uint32:		{ if (!stream.ReadPrimitiveData(out uint32 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_uint64:		{ if (!stream.ReadPrimitiveData(out uint64 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_float:		{ if (!stream.ReadPrimitiveData(out float v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_double:		{ if (!stream.ReadPrimitiveData(out double v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_bool:		{ if (!stream.ReadPrimitiveData(out bool v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_String:		{ if (!stream.ReadPrimitiveData(out string v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Float3:		{ if (!stream.ReadPrimitiveData(out Float3 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Float4:		{ if (!stream.ReadPrimitiveData(out Float4 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Double3:		{ if (!stream.ReadPrimitiveData(out Double3 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Vec3:		{ if (!stream.ReadPrimitiveData(out Vec3 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_DVec3:		{ if (!stream.ReadPrimitiveData(out DVec3 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Vec4:		{ if (!stream.ReadPrimitiveData(out Vec4 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_UVec4:		{ if (!stream.ReadPrimitiveData(out UVec4 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Quat:		{ if (!stream.ReadPrimitiveData(out Quat v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_Mat44:		{ if (!stream.ReadPrimitiveData(out Mat44 v)) return false; location.Set(v); return true; }
+		case EOSDataType.T_DMat44:		{ if (!stream.ReadPrimitiveData(out DMat44 v)) return false; location.Set(v); return true; }
 		default:						return false;
 		}
 	}
@@ -754,12 +754,12 @@ internal sealed class OSType
 internal abstract class OSLocation
 {
 	public abstract object? Get();
-	public abstract void Set(object? inValue);
+	public abstract void Set(object? value);
 
 	/// <summary>
 	/// Set the value and copy the box that holds it back to its owner
 	/// </summary>
-	public abstract void SetDeferred(object? inValue);
+	public abstract void SetDeferred(object? value);
 }
 
 /// <summary>
@@ -771,19 +771,19 @@ internal sealed class OSFieldLocation : OSLocation
 	private readonly FieldInfo mField;
 	private readonly OSLocation? mOwnerLocation;									///< Set when mOwner is a boxed struct
 
-	public OSFieldLocation(object inOwner, FieldInfo inField, OSLocation? inOwnerLocation)
+	public OSFieldLocation(object owner, FieldInfo field, OSLocation? ownerLocation)
 	{
-		mOwner = inOwner;
-		mField = inField;
-		mOwnerLocation = inOwner.GetType().IsValueType ? inOwnerLocation : null;
+		mOwner = owner;
+		mField = field;
+		mOwnerLocation = owner.GetType().IsValueType ? ownerLocation : null;
 	}
 
 	public override object? Get() => mField.GetValue(mOwner);
-	public override void Set(object? inValue) => mField.SetValue(mOwner, inValue);
+	public override void Set(object? value) => mField.SetValue(mOwner, value);
 
-	public override void SetDeferred(object? inValue)
+	public override void SetDeferred(object? value)
 	{
-		Set(inValue);
+		Set(value);
 		mOwnerLocation?.SetDeferred(mOwner);
 	}
 }
@@ -798,27 +798,27 @@ internal sealed class OSNestedFieldLocation : OSLocation
 	private readonly FieldInfo mMember;
 	private readonly OSLocation? mOwnerLocation;									///< Set when mOwner is a boxed struct
 
-	public OSNestedFieldLocation(object inOwner, FieldInfo inOuter, FieldInfo inMember, OSLocation? inOwnerLocation)
+	public OSNestedFieldLocation(object owner, FieldInfo outer, FieldInfo member, OSLocation? ownerLocation)
 	{
-		mOwner = inOwner;
-		mOuter = inOuter;
-		mMember = inMember;
-		mOwnerLocation = inOwner.GetType().IsValueType ? inOwnerLocation : null;
+		mOwner = owner;
+		mOuter = outer;
+		mMember = member;
+		mOwnerLocation = owner.GetType().IsValueType ? ownerLocation : null;
 	}
 
 	public override object? Get() => mMember.GetValue(mOuter.GetValue(mOwner));
 
-	public override void Set(object? inValue)
+	public override void Set(object? value)
 	{
 		object? outer = mOuter.GetValue(mOwner);
-		mMember.SetValue(outer, inValue);
+		mMember.SetValue(outer, value);
 		if (mOuter.FieldType.IsValueType)
 			mOuter.SetValue(mOwner, outer);
 	}
 
-	public override void SetDeferred(object? inValue)
+	public override void SetDeferred(object? value)
 	{
-		Set(inValue);
+		Set(value);
 		mOwnerLocation?.SetDeferred(mOwner);
 	}
 }
@@ -831,15 +831,15 @@ internal sealed class OSListElementLocation : OSLocation
 	private readonly IList mList;
 	private readonly int mIndex;
 
-	public OSListElementLocation(IList inList, int inIndex)
+	public OSListElementLocation(IList list, int index)
 	{
-		mList = inList;
-		mIndex = inIndex;
+		mList = list;
+		mIndex = index;
 	}
 
 	public override object? Get() => mList[mIndex];
-	public override void Set(object? inValue) => mList[mIndex] = inValue;
-	public override void SetDeferred(object? inValue) => Set(inValue);
+	public override void Set(object? value) => mList[mIndex] = value;
+	public override void SetDeferred(object? value) => Set(value);
 }
 
 /// <summary>
@@ -850,15 +850,15 @@ internal sealed class OSArrayElementLocation : OSLocation
 	private readonly Array mArray;
 	private readonly int mIndex;
 
-	public OSArrayElementLocation(Array inArray, int inIndex)
+	public OSArrayElementLocation(Array array, int index)
 	{
-		mArray = inArray;
-		mIndex = inIndex;
+		mArray = array;
+		mIndex = index;
 	}
 
 	public override object? Get() => mArray.GetValue(mIndex);
-	public override void Set(object? inValue) => mArray.SetValue(inValue, mIndex);
-	public override void SetDeferred(object? inValue) => Set(inValue);
+	public override void Set(object? value) => mArray.SetValue(value, mIndex);
+	public override void SetDeferred(object? value) => Set(value);
 }
 
 /// <summary>
@@ -871,20 +871,20 @@ internal sealed class OSSpanElementLocation : OSLocation
 	private readonly int mIndex;
 	private readonly OSLocation mBoxLocation;
 
-	public OSSpanElementLocation(OSSpanAccessor inAccessor, object inBox, int inIndex, OSLocation inBoxLocation)
+	public OSSpanElementLocation(OSSpanAccessor accessor, object box, int index, OSLocation boxLocation)
 	{
-		mAccessor = inAccessor;
-		mBox = inBox;
-		mIndex = inIndex;
-		mBoxLocation = inBoxLocation;
+		mAccessor = accessor;
+		mBox = box;
+		mIndex = index;
+		mBoxLocation = boxLocation;
 	}
 
 	public override object? Get() => mAccessor.Get(mBox, mIndex);
-	public override void Set(object? inValue) => mAccessor.Set(mBox, mIndex, inValue);
+	public override void Set(object? value) => mAccessor.Set(mBox, mIndex, value);
 
-	public override void SetDeferred(object? inValue)
+	public override void SetDeferred(object? value)
 	{
-		Set(inValue);
+		Set(value);
 		mBoxLocation.SetDeferred(mBox);
 	}
 }
@@ -896,14 +896,14 @@ internal sealed class OSValueLocation : OSLocation
 {
 	public object? mValue;
 
-	public OSValueLocation(object? inValue)
+	public OSValueLocation(object? value)
 	{
-		mValue = inValue;
+		mValue = value;
 	}
 
 	public override object? Get() => mValue;
-	public override void Set(object? inValue) => mValue = inValue;
-	public override void SetDeferred(object? inValue) => Set(inValue);
+	public override void Set(object? value) => mValue = value;
+	public override void SetDeferred(object? value) => Set(value);
 }
 
 /// <summary>
@@ -911,8 +911,8 @@ internal sealed class OSValueLocation : OSLocation
 /// </summary>
 internal abstract class OSSpanAccessor
 {
-	public abstract object? Get(object inBox, int inIndex);
-	public abstract void Set(object inBox, int inIndex, object? inValue);
+	public abstract object? Get(object box, int index);
+	public abstract void Set(object box, int index, object? value);
 }
 
 /// <summary>
@@ -923,22 +923,22 @@ internal sealed class OSInlineArrayAccessor : OSSpanAccessor
 	private readonly OSInlineArrayAccess mArray;
 	private readonly OSElementAccess mElement;
 
-	public OSInlineArrayAccessor(OSInlineArrayAccess inArray, OSElementAccess inElement)
+	public OSInlineArrayAccessor(OSInlineArrayAccess array, OSElementAccess element)
 	{
-		mArray = inArray;
-		mElement = inElement;
+		mArray = array;
+		mElement = element;
 	}
 
-	public override object? Get(object inBox, int inIndex)
+	public override object? Get(object box, int index)
 	{
-		Assert((uint)inIndex < (uint)mArray.mLength);
-		return mElement.Get(ref mArray.GetStorage(inBox), inIndex);
+		Assert((uint)index < (uint)mArray.mLength);
+		return mElement.Get(ref mArray.GetStorage(box), index);
 	}
 
-	public override void Set(object inBox, int inIndex, object? inValue)
+	public override void Set(object box, int index, object? value)
 	{
-		Assert((uint)inIndex < (uint)mArray.mLength);
-		mElement.Set(ref mArray.GetStorage(inBox), inIndex, inValue);
+		Assert((uint)index < (uint)mArray.mLength);
+		mElement.Set(ref mArray.GetStorage(box), index, value);
 	}
 }
 
@@ -949,8 +949,8 @@ internal sealed class OSStaticArrayAccessor : OSSpanAccessor
 {
 	public static readonly OSStaticArrayAccessor sInstance = new();
 
-	public override object? Get(object inBox, int inIndex) => ((IStaticArray)inBox).GetElement(inIndex);
-	public override void Set(object inBox, int inIndex, object? inValue) => ((IStaticArray)inBox).SetElement(inIndex, inValue);
+	public override object? Get(object box, int index) => ((IStaticArray)box).GetElement(index);
+	public override void Set(object box, int index, object? value) => ((IStaticArray)box).SetElement(index, value);
 }
 
 /// <summary>
@@ -959,8 +959,8 @@ internal sealed class OSStaticArrayAccessor : OSSpanAccessor
 /// </summary>
 internal abstract class OSElementAccess
 {
-	public abstract object? Get(ref byte inStorage, int inIndex);
-	public abstract void Set(ref byte inStorage, int inIndex, object? inValue);
+	public abstract object? Get(ref byte storage, int index);
+	public abstract void Set(ref byte storage, int index, object? value);
 	public abstract IList CreateList();
 
 	/// default(T) as an object, "" for a string
@@ -969,8 +969,8 @@ internal abstract class OSElementAccess
 
 internal sealed class OSElementAccess<T> : OSElementAccess
 {
-	public override object? Get(ref byte inStorage, int inIndex) => Unsafe.Add(ref Unsafe.As<byte, T>(ref inStorage), inIndex);
-	public override void Set(ref byte inStorage, int inIndex, object? inValue) => Unsafe.Add(ref Unsafe.As<byte, T>(ref inStorage), inIndex) = (T)inValue!;
+	public override object? Get(ref byte storage, int index) => Unsafe.Add(ref Unsafe.As<byte, T>(ref storage), index);
+	public override void Set(ref byte storage, int index, object? value) => Unsafe.Add(ref Unsafe.As<byte, T>(ref storage), index) = (T)value!;
 	public override IList CreateList() => new List<T>();
 	public override object? CreateDefault() => typeof(T) == typeof(string) ? "" : default(T);
 }
@@ -983,21 +983,21 @@ internal abstract class OSInlineArrayAccess
 	public readonly System.Type mElementType;
 	public readonly int mLength;
 
-	protected OSInlineArrayAccess(System.Type inElementType, int inLength)
+	protected OSInlineArrayAccess(System.Type elementType, int length)
 	{
-		mElementType = inElementType;
-		mLength = inLength;
+		mElementType = elementType;
+		mLength = length;
 	}
 
 	/// The first element of the array in the box, modified in place
-	public abstract ref byte GetStorage(object inBox);
+	public abstract ref byte GetStorage(object box);
 }
 
 internal sealed class OSInlineArrayAccess<TArr> : OSInlineArrayAccess where TArr : struct
 {
-	public OSInlineArrayAccess(System.Type inElementType, int inLength) : base(inElementType, inLength)
+	public OSInlineArrayAccess(System.Type elementType, int length) : base(elementType, length)
 	{
 	}
 
-	public override ref byte GetStorage(object inBox) => ref Unsafe.As<TArr, byte>(ref Unsafe.Unbox<TArr>(inBox));
+	public override ref byte GetStorage(object box) => ref Unsafe.As<TArr, byte>(ref Unsafe.Unbox<TArr>(box));
 }

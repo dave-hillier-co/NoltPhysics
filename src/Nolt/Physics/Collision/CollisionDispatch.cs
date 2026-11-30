@@ -23,14 +23,14 @@ public unsafe struct CollisionDispatch
 	/// @param ioCollector The collector that receives the results.
 	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
 	/// </summary>
-	public static void sCollideShapeVsShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter = null)
+	public static void sCollideShapeVsShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Port: the default argument is a stack object in the source; the allocation is kept out of line so inlined callers carry no allocation path
-		inShapeFilter ??= sNewDefaultShapeFilter();
+		shapeFilter ??= sNewDefaultShapeFilter();
 
 		// Only test shape if it passes the shape filter
-		if (inShapeFilter.ShouldCollide(inShape1, inSubShapeIDCreator1.GetID(), inShape2, inSubShapeIDCreator2.GetID()))
-			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref sCollideShape[0], (int)inShape1.GetSubType() * NumSubShapeTypes + (int)inShape2.GetSubType()))(inShape1, inShape2, inScale1, inScale2, inCenterOfMassTransform1, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, inCollideShapeSettings, ioCollector, inShapeFilter);
+		if (shapeFilter.ShouldCollide(shape1, subShapeIDCreator1.GetID(), shape2, subShapeIDCreator2.GetID()))
+			((delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void>)System.Runtime.CompilerServices.Unsafe.Add(ref sCollideShape[0], (int)shape1.GetSubType() * NumSubShapeTypes + (int)shape2.GetSubType()))(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -49,11 +49,11 @@ public unsafe struct CollisionDispatch
 	/// @param inSubShapeIDCreator2 Class that tracks the current sub shape ID for the shape we're casting against
 	/// @param ioCollector The collector that receives the results.
 	/// </summary>
-	public static void sCastShapeVsShapeLocalSpace(in ShapeCast inShapeCastLocal, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	public static void sCastShapeVsShapeLocalSpace(in ShapeCast shapeCastLocal, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only test shape if it passes the shape filter
-		if (inShapeFilter.ShouldCollide(inShapeCastLocal.mShape, inSubShapeIDCreator1.GetID(), inShape, inSubShapeIDCreator2.GetID()))
-			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)sCastShape[(int)inShapeCastLocal.mShape.GetSubType() * NumSubShapeTypes + (int)inShape.GetSubType()])(in inShapeCastLocal, in inShapeCastSettings, inShape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
+		if (shapeFilter.ShouldCollide(shapeCastLocal.mShape, subShapeIDCreator1.GetID(), shape, subShapeIDCreator2.GetID()))
+			((delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void>)sCastShape[(int)shapeCastLocal.mShape.GetSubType() * NumSubShapeTypes + (int)shape.GetSubType()])(in shapeCastLocal, in shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>
@@ -61,10 +61,10 @@ public unsafe struct CollisionDispatch
 	/// The only difference is that the shape cast (inShapeCastWorld) is provided in world space.
 	/// Note: A shape cast contains the center of mass start of the shape, if you have the world transform of the shape you probably want to construct it using ShapeCast::sFromWorldTransform.
 	/// </summary>
-	public static void sCastShapeVsShapeWorldSpace(in ShapeCast inShapeCastWorld, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	public static void sCastShapeVsShapeWorldSpace(in ShapeCast shapeCastWorld, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
-		ShapeCast local_shape_cast = inShapeCastWorld.PostTransformed(inCenterOfMassTransform2.InversedRotationTranslation());
-		sCastShapeVsShapeLocalSpace(local_shape_cast, inShapeCastSettings, inShape, inScale, inShapeFilter, inCenterOfMassTransform2, inSubShapeIDCreator1, inSubShapeIDCreator2, ioCollector);
+		ShapeCast local_shape_cast = shapeCastWorld.PostTransformed(centerOfMassTransform2.InversedRotationTranslation());
+		sCastShapeVsShapeLocalSpace(local_shape_cast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>
@@ -101,27 +101,27 @@ public unsafe struct CollisionDispatch
 	/// <summary>
 	/// Register a collide shape function in the collision table
 	/// </summary>
-	public static void sRegisterCollideShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> inFunction) => sCollideShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
+	public static void sRegisterCollideShape(EShapeSubType type1, EShapeSubType type2, delegate*<Shape, Shape, Vec3Arg, Vec3Arg, Mat44Arg, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, in CollideShapeSettings, CollideShapeCollector, ShapeFilter, void> function) => sCollideShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	/// <summary>
 	/// Register a cast shape function in the collision table
 	/// </summary>
-	public static void sRegisterCastShape(EShapeSubType inType1, EShapeSubType inType2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> inFunction) => sCastShape[(int)inType1 * NumSubShapeTypes + (int)inType2] = (nint)inFunction;
+	public static void sRegisterCastShape(EShapeSubType type1, EShapeSubType type2, delegate*<in ShapeCast, in ShapeCastSettings, Shape, Vec3Arg, ShapeFilter, Mat44Arg, in SubShapeIDCreator, in SubShapeIDCreator, CastShapeCollector, void> function) => sCastShape[(int)type1 * NumSubShapeTypes + (int)type2] = (nint)function;
 
 	// A collision collector that flips the collision results
 	private class sReversedCollideShape_ReversedCollector : CollideShapeCollector
 	{
-		public sReversedCollideShape_ReversedCollector(CollideShapeCollector ioCollector)
+		public sReversedCollideShape_ReversedCollector(CollideShapeCollector collector)
 		{
-			ResetEarlyOutFraction(ioCollector.GetEarlyOutFraction());
-			SetContext(ioCollector.GetContext());
-			mCollector = ioCollector;
+			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
+			SetContext(collector.GetContext());
+			mCollector = collector;
 		}
 
-		public override void AddHit(in CollideShapeResult inResult)
+		public override void AddHit(in CollideShapeResult result)
 		{
 			// Add the reversed hit
-			mCollector.AddHit(inResult.Reversed());
+			mCollector.AddHit(result.Reversed());
 
 			// If our chained collector updated its early out fraction, we need to follow
 			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
@@ -133,28 +133,28 @@ public unsafe struct CollisionDispatch
 	/// <summary>
 	/// An implementation of CollideShape that swaps inShape1 and inShape2 and swaps the result back, can be registered if the collision function only exists the other way around
 	/// </summary>
-	public static void sReversedCollideShape(Shape inShape1, Shape inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter inShapeFilter)
+	public static void sReversedCollideShape(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter)
 	{
-		ReversedShapeFilter shape_filter = new(inShapeFilter);
+		ReversedShapeFilter shape_filter = new(shapeFilter);
 		CollideShapeCollector collector = new sReversedCollideShape_ReversedCollector(ioCollector);
-		sCollideShapeVsShape(inShape2, inShape1, inScale2, inScale1, inCenterOfMassTransform2, inCenterOfMassTransform1, inSubShapeIDCreator2, inSubShapeIDCreator1, inCollideShapeSettings, collector, shape_filter);
+		sCollideShapeVsShape(shape2, shape1, scale2, scale1, centerOfMassTransform2, centerOfMassTransform1, subShapeIDCreator2, subShapeIDCreator1, collideShapeSettings, collector, shape_filter);
 	}
 
 	// A collision collector that flips the collision results
 	private class sReversedCastShape_ReversedCollector : CastShapeCollector
 	{
-		public sReversedCastShape_ReversedCollector(CastShapeCollector ioCollector, Vec3Arg inWorldDirection)
+		public sReversedCastShape_ReversedCollector(CastShapeCollector collector, Vec3Arg worldDirection)
 		{
-			ResetEarlyOutFraction(ioCollector.GetEarlyOutFraction());
-			SetContext(ioCollector.GetContext());
-			mCollector = ioCollector;
-			mWorldDirection = inWorldDirection;
+			ResetEarlyOutFraction(collector.GetEarlyOutFraction());
+			SetContext(collector.GetContext());
+			mCollector = collector;
+			mWorldDirection = worldDirection;
 		}
 
-		public override void AddHit(in ShapeCastResult inResult)
+		public override void AddHit(in ShapeCastResult result)
 		{
 			// Add the reversed hit
-			mCollector.AddHit(inResult.Reversed(mWorldDirection));
+			mCollector.AddHit(result.Reversed(mWorldDirection));
 
 			// If our chained collector updated its early out fraction, we need to follow
 			UpdateEarlyOutFraction(mCollector.GetEarlyOutFraction());
@@ -167,22 +167,22 @@ public unsafe struct CollisionDispatch
 	/// <summary>
 	/// An implementation of CastShape that swaps inShape1 and inShape2 and swaps the result back, can be registered if the collision function only exists the other way around
 	/// </summary>
-	public static void sReversedCastShape(in ShapeCast inShapeCast, in ShapeCastSettings inShapeCastSettings, Shape inShape, Vec3Arg inScale, ShapeFilter inShapeFilter, Mat44Arg inCenterOfMassTransform2, in SubShapeIDCreator inSubShapeIDCreator1, in SubShapeIDCreator inSubShapeIDCreator2, CastShapeCollector ioCollector)
+	public static void sReversedCastShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector ioCollector)
 	{
 		// Reverse the shape cast (shape cast is in local space to shape 2)
-		Mat44 com_start_inv = inShapeCast.mCenterOfMassStart.InversedRotationTranslation();
-		ShapeCast local_shape_cast = new(inShape, inScale, com_start_inv, -com_start_inv.Multiply3x3(inShapeCast.mDirection));
+		Mat44 com_start_inv = shapeCast.mCenterOfMassStart.InversedRotationTranslation();
+		ShapeCast local_shape_cast = new(shape, scale, com_start_inv, -com_start_inv.Multiply3x3(shapeCast.mDirection));
 
 		// Calculate the center of mass of shape 1 at start of sweep
-		Mat44 shape1_com = inCenterOfMassTransform2 * inShapeCast.mCenterOfMassStart;
+		Mat44 shape1_com = centerOfMassTransform2 * shapeCast.mCenterOfMassStart;
 
 		// Calculate the world space direction vector of the shape cast
-		Vec3 world_direction = -inCenterOfMassTransform2.Multiply3x3(inShapeCast.mDirection);
+		Vec3 world_direction = -centerOfMassTransform2.Multiply3x3(shapeCast.mDirection);
 
 		// Forward the cast
-		ReversedShapeFilter shape_filter = new(inShapeFilter);
+		ReversedShapeFilter shape_filter = new(shapeFilter);
 		CastShapeCollector collector = new sReversedCastShape_ReversedCollector(ioCollector, world_direction);
-		sCastShapeVsShapeLocalSpace(local_shape_cast, inShapeCastSettings, inShapeCast.mShape, inShapeCast.mScale, shape_filter, shape1_com, inSubShapeIDCreator2, inSubShapeIDCreator1, collector);
+		sCastShapeVsShapeLocalSpace(local_shape_cast, shapeCastSettings, shapeCast.mShape, shapeCast.mScale, shape_filter, shape1_com, subShapeIDCreator2, subShapeIDCreator1, collector);
 	}
 
 	[System.Runtime.CompilerServices.InlineArray((int)(NumSubShapeTypes * NumSubShapeTypes))]

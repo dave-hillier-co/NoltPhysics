@@ -69,5 +69,5 @@ public struct RayCastResult : ICollisionCollectorResult
 	/// <summary>
 	/// Copies the members of BroadPhaseCastResult, as slicing does in the source
 	/// </summary>
-	public static implicit operator BroadPhaseCastResult(in RayCastResult inValue) => new() { mBodyID = inValue.mBodyID, mFraction = inValue.mFraction };
+	public static implicit operator BroadPhaseCastResult(in RayCastResult value) => new() { mBodyID = value.mBodyID, mFraction = value.mFraction };
 }

@@ -23,7 +23,7 @@ public struct AngularFrictionConstraintPart1
 	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
+	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
 
 	/// Return lagrange multiplier
 	public readonly float GetTotalLambda() => mTotalLambda;
@@ -34,7 +34,7 @@ public struct AngularFrictionConstraintPart1
 	internal Float3 mInvI1_Axis;
 
 	/// Conversion to the base type ContactConstraintPart1 from the repeated fields
-	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 inValue) => new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda };
+	public static implicit operator ContactConstraintPart1(in AngularFrictionConstraintPart1 value) => new ContactConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda };
 }
 
 // template <EMotionType Type2>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation
@@ -65,7 +65,7 @@ public struct AngularFrictionConstraintPart
 	public readonly bool IsActive() => mEffectiveMass != 0.0f;
 
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
-	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
+	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
 
 	/// Return lagrange multiplier
 	public readonly float GetTotalLambda() => mTotalLambda;
@@ -75,25 +75,25 @@ public struct AngularFrictionConstraintPart
 	internal Float3 mInvI2_Axis;
 
 	/// Conversion to the base type AngularFrictionConstraintPart1 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart inValue) => new AngularFrictionConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mInvI1_Axis = inValue.mInvI1_Axis };
+	public static implicit operator AngularFrictionConstraintPart1(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda, mInvI1_Axis = value.mInvI1_Axis };
 
 	/// Conversion to the base type AngularFrictionConstraintPart2 from the repeated fields
-	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart inValue) => new AngularFrictionConstraintPart2 { mInvI2_Axis = inValue.mInvI2_Axis };
+	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart2 { mInvI2_Axis = value.mInvI2_Axis };
 
 	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
 	private float mBias;
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Vec3 ioAngularVelocity1, ref Vec3 ioAngularVelocity2, float inLambda, EMotionType Type1, EMotionType Type2)
+	private readonly bool ApplyVelocityStep(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float lambda, EMotionType Type1, EMotionType Type2)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != 0.0f)
+		if (lambda != 0.0f)
 		{
 			if (Type1 == EMotionType.Dynamic)
-				ioAngularVelocity1 -= inLambda * Vec3.sLoadFloat3Unsafe(mInvI1_Axis);
+				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(mInvI1_Axis);
 			if (Type2 == EMotionType.Dynamic)
-				ioAngularVelocity2 += inLambda * Vec3.sLoadFloat3Unsafe(mInvI2_Axis);
+				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(mInvI2_Axis);
 			return true;
 		}
 
@@ -101,32 +101,32 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::CalculateConstraintProperties
-	public void CalculateConstraintProperties(Mat44Arg inInvI1, Mat44Arg inInvI2, Vec3Arg inWorldSpaceAxis, EMotionType Type1, EMotionType Type2, float inBias = 0.0f)
+	public void CalculateConstraintProperties(Mat44Arg invI1, Mat44Arg invI2, Vec3Arg worldSpaceAxis, EMotionType Type1, EMotionType Type2, float bias = 0.0f)
 	{
-		JPH.Assert(inWorldSpaceAxis.IsNormalized(1.0e-4f));
+		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
 
 		// Store bias
-		mBias = inBias;
+		mBias = bias;
 
 		Vec3 invi1_axis = default, invi2_axis = default;
 		if (Type1 == EMotionType.Dynamic)
 		{
-			invi1_axis = inInvI1.Multiply3x3(inWorldSpaceAxis);
+			invi1_axis = invI1.Multiply3x3(worldSpaceAxis);
 			invi1_axis.StoreFloat3(out mInvI1_Axis);
 		}
 		if (Type2 == EMotionType.Dynamic)
 		{
-			invi2_axis = inInvI2.Multiply3x3(inWorldSpaceAxis);
+			invi2_axis = invI2.Multiply3x3(worldSpaceAxis);
 			invi2_axis.StoreFloat3(out mInvI2_Axis);
 		}
 
 		float inv_effective_mass = 0.0f;
 		if (Type1 == EMotionType.Dynamic && Type2 == EMotionType.Dynamic)
-			inv_effective_mass = inWorldSpaceAxis.Dot(invi1_axis + invi2_axis);
+			inv_effective_mass = worldSpaceAxis.Dot(invi1_axis + invi2_axis);
 		else if (Type1 == EMotionType.Dynamic)
-			inv_effective_mass = inWorldSpaceAxis.Dot(invi1_axis);
+			inv_effective_mass = worldSpaceAxis.Dot(invi1_axis);
 		else if (Type2 == EMotionType.Dynamic)
-			inv_effective_mass = inWorldSpaceAxis.Dot(invi2_axis);
+			inv_effective_mass = worldSpaceAxis.Dot(invi2_axis);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
 
@@ -137,34 +137,34 @@ public struct AngularFrictionConstraintPart
 	}
 
 	/// See: AngleConstraintPart::WarmStart
-	public bool WarmStart(ref Vec3 ioAngularVelocity1, ref Vec3 ioAngularVelocity2, float inWarmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
+	public bool WarmStart(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float warmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		return ApplyVelocityStep(ref ioAngularVelocity1, ref ioAngularVelocity2, mTotalLambda, Type1, Type2);
+		mTotalLambda *= warmStartImpulseRatio;
+		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, mTotalLambda, Type1, Type2);
 	}
 
 	/// See: AngleConstraintPart::SolveVelocityConstraint
 	// Perf: inlined, as clang does: the caller passes its velocity locals by reference, and an out-of-line call makes them
 	// address-exposed, so the caller's whole solve loop reads and writes them through memory
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(ref Vec3 ioAngularVelocity1, ref Vec3 ioAngularVelocity2, Vec3Arg inWorldSpaceAxis, float inMinLambda, float inMaxLambda, EMotionType Type1, EMotionType Type2)
+	public bool SolveVelocityConstraint(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, EMotionType Type1, EMotionType Type2)
 	{
 		float jv = 0.0f;
 		if (Type1 != EMotionType.Static && Type2 != EMotionType.Static)
-			jv = inWorldSpaceAxis.Dot(ioAngularVelocity1 - ioAngularVelocity2);
+			jv = worldSpaceAxis.Dot(angularVelocity1 - angularVelocity2);
 		else if (Type1 != EMotionType.Static)
-			jv = inWorldSpaceAxis.Dot(ioAngularVelocity1);
+			jv = worldSpaceAxis.Dot(angularVelocity1);
 		else if (Type2 != EMotionType.Static)
-			jv = -inWorldSpaceAxis.Dot(ioAngularVelocity2);
+			jv = -worldSpaceAxis.Dot(angularVelocity2);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
 
 		float lambda = mEffectiveMass * (jv - mBias);
-		float new_lambda = Clamp(mTotalLambda + lambda, inMinLambda, inMaxLambda); // Clamp impulse
+		float new_lambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
 		lambda = new_lambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
 		mTotalLambda = new_lambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ref ioAngularVelocity1, ref ioAngularVelocity2, lambda, Type1, Type2);
+		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, lambda, Type1, Type2);
 	}
 }
 

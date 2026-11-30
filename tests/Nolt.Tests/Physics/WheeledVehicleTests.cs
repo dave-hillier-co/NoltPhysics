@@ -48,15 +48,15 @@ public class WheeledVehicleTests
 	}
 
 	// Helper function to create a vehicle
-	private static VehicleConstraint AddVehicle(ref PhysicsTestContext inContext, ref VehicleSettings inSettings)
+	private static VehicleConstraint AddVehicle(ref PhysicsTestContext context, ref VehicleSettings settings)
 	{
 		// Create vehicle body
-		Shape car_shape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -inSettings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(inSettings.mHalfVehicleWidth, inSettings.mHalfVehicleHeight, inSettings.mHalfVehicleLength))).Create().Get();
-		BodyCreationSettings car_body_settings = new(car_shape, inSettings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		Shape car_shape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -settings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(settings.mHalfVehicleWidth, settings.mHalfVehicleHeight, settings.mHalfVehicleLength))).Create().Get();
+		BodyCreationSettings car_body_settings = new(car_shape, settings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		car_body_settings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
 		car_body_settings.mMassPropertiesOverride.mMass = 1500.0f;
-		Body car_body = inContext.GetBodyInterface().CreateBody(car_body_settings);
-		inContext.GetBodyInterface().AddBody(car_body.GetID(), EActivation.Activate);
+		Body car_body = context.GetBodyInterface().CreateBody(car_body_settings);
+		context.GetBodyInterface().AddBody(car_body.GetID(), EActivation.Activate);
 
 		// Create vehicle constraint
 		VehicleConstraintSettings vehicle = new();
@@ -65,21 +65,21 @@ public class WheeledVehicleTests
 
 		// Wheels
 		WheelSettingsWV fl = new();
-		fl.mPosition = new Vec3(inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, inSettings.mWheelOffsetHorizontal);
-		fl.mMaxSteerAngle = inSettings.mMaxSteeringAngle;
+		fl.mPosition = new Vec3(settings.mHalfVehicleWidth, -settings.mWheelOffsetVertical, settings.mWheelOffsetHorizontal);
+		fl.mMaxSteerAngle = settings.mMaxSteeringAngle;
 		fl.mMaxHandBrakeTorque = 0.0f; // Front wheel doesn't have hand brake
 
 		WheelSettingsWV fr = new();
-		fr.mPosition = new Vec3(-inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, inSettings.mWheelOffsetHorizontal);
-		fr.mMaxSteerAngle = inSettings.mMaxSteeringAngle;
+		fr.mPosition = new Vec3(-settings.mHalfVehicleWidth, -settings.mWheelOffsetVertical, settings.mWheelOffsetHorizontal);
+		fr.mMaxSteerAngle = settings.mMaxSteeringAngle;
 		fr.mMaxHandBrakeTorque = 0.0f; // Front wheel doesn't have hand brake
 
 		WheelSettingsWV bl = new();
-		bl.mPosition = new Vec3(inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, -inSettings.mWheelOffsetHorizontal);
+		bl.mPosition = new Vec3(settings.mHalfVehicleWidth, -settings.mWheelOffsetVertical, -settings.mWheelOffsetHorizontal);
 		bl.mMaxSteerAngle = 0.0f;
 
 		WheelSettingsWV br = new();
-		br.mPosition = new Vec3(-inSettings.mHalfVehicleWidth, -inSettings.mWheelOffsetVertical, -inSettings.mWheelOffsetHorizontal);
+		br.mPosition = new Vec3(-settings.mHalfVehicleWidth, -settings.mWheelOffsetVertical, -settings.mWheelOffsetHorizontal);
 		br.mMaxSteerAngle = 0.0f;
 
 		vehicle.mWheels.Resize(4);
@@ -90,29 +90,29 @@ public class WheeledVehicleTests
 
 		foreach (WheelSettings w in vehicle.mWheels)
 		{
-			w.mRadius = inSettings.mWheelRadius;
-			w.mWidth = inSettings.mWheelWidth;
-			w.mSuspensionMinLength = inSettings.mSuspensionMinLength;
-			w.mSuspensionMaxLength = inSettings.mSuspensionMaxLength;
+			w.mRadius = settings.mWheelRadius;
+			w.mWidth = settings.mWheelWidth;
+			w.mSuspensionMinLength = settings.mSuspensionMinLength;
+			w.mSuspensionMaxLength = settings.mSuspensionMaxLength;
 		}
 
 		WheeledVehicleControllerSettings controller = new();
 		vehicle.mController = controller;
 
 		// Differential
-		controller.mDifferentials.Resize(inSettings.mFourWheelDrive ? 2 : 1, new VehicleDifferentialSettings());
+		controller.mDifferentials.Resize(settings.mFourWheelDrive ? 2 : 1, new VehicleDifferentialSettings());
 		VehicleDifferentialSettings differential0 = controller.mDifferentials[0];
 		differential0.mLeftWheel = FL_WHEEL;
 		differential0.mRightWheel = FR_WHEEL;
-		differential0.mLimitedSlipRatio = inSettings.mLeftRightLimitedSlipRatio;
+		differential0.mLimitedSlipRatio = settings.mLeftRightLimitedSlipRatio;
 		controller.mDifferentials[0] = differential0;
-		controller.mDifferentialLimitedSlipRatio = inSettings.mFrontBackLimitedSlipRatio;
-		if (inSettings.mFourWheelDrive)
+		controller.mDifferentialLimitedSlipRatio = settings.mFrontBackLimitedSlipRatio;
+		if (settings.mFourWheelDrive)
 		{
 			VehicleDifferentialSettings differential1 = controller.mDifferentials[1];
 			differential1.mLeftWheel = BL_WHEEL;
 			differential1.mRightWheel = BR_WHEEL;
-			differential1.mLimitedSlipRatio = inSettings.mLeftRightLimitedSlipRatio;
+			differential1.mLimitedSlipRatio = settings.mLeftRightLimitedSlipRatio;
 
 			// Split engine torque
 			differential0.mEngineTorqueRatio = differential1.mEngineTorqueRatio = 0.5f;
@@ -121,7 +121,7 @@ public class WheeledVehicleTests
 		}
 
 		// Anti rollbars
-		if (inSettings.mAntiRollbar)
+		if (settings.mAntiRollbar)
 		{
 			vehicle.mAntiRollBars.Resize(2);
 			VehicleAntiRollBar antiRollBar0 = vehicle.mAntiRollBars[0];
@@ -139,28 +139,28 @@ public class WheeledVehicleTests
 
 		// Create collision tester
 		VehicleCollisionTester tester;
-		if (inSettings.mUseCastSphere)
-			tester = new VehicleCollisionTesterCastSphere(Layers.MOVING, 0.5f * inSettings.mWheelWidth);
+		if (settings.mUseCastSphere)
+			tester = new VehicleCollisionTesterCastSphere(Layers.MOVING, 0.5f * settings.mWheelWidth);
 		else
 			tester = new VehicleCollisionTesterRay(Layers.MOVING);
 		constraint.SetVehicleCollisionTester(tester);
 
 		// Add to the world
-		inContext.GetSystem().AddConstraint(constraint);
-		inContext.GetSystem().AddStepListener(constraint.GetStepListener());
+		context.GetSystem().AddConstraint(constraint);
+		context.GetSystem().AddStepListener(constraint.GetStepListener());
 		return constraint;
 	}
 
-	private static void CheckOnGround(VehicleConstraint inConstraint, in VehicleSettings inSettings, in BodyID inGroundID)
+	private static void CheckOnGround(VehicleConstraint constraint, in VehicleSettings settings, in BodyID groundID)
 	{
 		// Between min and max suspension length
-		RVec3 pos = inConstraint.GetVehicleBody().GetPosition();
-		CHECK(pos.GetY() > inSettings.mSuspensionMinLength + inSettings.mWheelOffsetVertical + inSettings.mHalfVehicleHeight);
-		CHECK(pos.GetY() < inSettings.mSuspensionMaxLength + inSettings.mWheelOffsetVertical + inSettings.mHalfVehicleHeight);
+		RVec3 pos = constraint.GetVehicleBody().GetPosition();
+		CHECK(pos.GetY() > settings.mSuspensionMinLength + settings.mWheelOffsetVertical + settings.mHalfVehicleHeight);
+		CHECK(pos.GetY() < settings.mSuspensionMaxLength + settings.mWheelOffsetVertical + settings.mHalfVehicleHeight);
 
 		// Wheels touching ground
-		foreach (Wheel w in inConstraint.GetWheels())
-			CHECK(w.GetContactBodyID() == inGroundID);
+		foreach (Wheel w in constraint.GetWheels())
+			CHECK(w.GetContactBodyID() == groundID);
 	}
 
 	[Fact]
@@ -312,10 +312,10 @@ public class WheeledVehicleTests
 
 			// Give the wheels extra grip
 			controller.SetTireMaxImpulseCallback(
-				(uint _, out float outLongitudinalImpulse, out float outLateralImpulse, float inSuspensionImpulse, float inLongitudinalFriction, float inLateralFriction, float _, float _, float _) =>
+				(uint _, out float longitudinalImpulse, out float lateralImpulse, float suspensionImpulse, float longitudinalFriction, float lateralFriction, float _, float _, float _) =>
 				{
-					outLongitudinalImpulse = 10.0f * inLongitudinalFriction * inSuspensionImpulse;
-					outLateralImpulse = inLateralFriction * inSuspensionImpulse;
+					longitudinalImpulse = 10.0f * longitudinalFriction * suspensionImpulse;
+					lateralImpulse = lateralFriction * suspensionImpulse;
 				});
 
 			// Simulate till vehicle rests on block

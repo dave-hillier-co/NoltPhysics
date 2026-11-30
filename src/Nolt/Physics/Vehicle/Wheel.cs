@@ -14,41 +14,41 @@ public class WheelSettings : SerializableObject
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
-	public virtual void SaveBinaryState(StreamOut inStream)
+	public virtual void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mSuspensionForcePoint);
-		inStream.Write(mPosition);
-		inStream.Write(mSuspensionDirection);
-		inStream.Write(mSteeringAxis);
-		inStream.Write(mWheelForward);
-		inStream.Write(mWheelUp);
-		inStream.Write(mSuspensionMinLength);
-		inStream.Write(mSuspensionMaxLength);
-		inStream.Write(mSuspensionPreloadLength);
-		mSuspensionSpring.SaveBinaryState(inStream);
-		inStream.Write(mRadius);
-		inStream.Write(mWidth);
-		inStream.Write(mEnableSuspensionForcePoint);
+		stream.Write(mSuspensionForcePoint);
+		stream.Write(mPosition);
+		stream.Write(mSuspensionDirection);
+		stream.Write(mSteeringAxis);
+		stream.Write(mWheelForward);
+		stream.Write(mWheelUp);
+		stream.Write(mSuspensionMinLength);
+		stream.Write(mSuspensionMaxLength);
+		stream.Write(mSuspensionPreloadLength);
+		mSuspensionSpring.SaveBinaryState(stream);
+		stream.Write(mRadius);
+		stream.Write(mWidth);
+		stream.Write(mEnableSuspensionForcePoint);
 	}
 
 	/// <summary>
 	/// Restores the contents in binary form to inStream.
 	/// </summary>
-	public virtual void RestoreBinaryState(StreamIn inStream)
+	public virtual void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mSuspensionForcePoint);
-		inStream.Read(ref mPosition);
-		inStream.Read(ref mSuspensionDirection);
-		inStream.Read(ref mSteeringAxis);
-		inStream.Read(ref mWheelForward);
-		inStream.Read(ref mWheelUp);
-		inStream.Read(ref mSuspensionMinLength);
-		inStream.Read(ref mSuspensionMaxLength);
-		inStream.Read(ref mSuspensionPreloadLength);
-		mSuspensionSpring.RestoreBinaryState(inStream);
-		inStream.Read(ref mRadius);
-		inStream.Read(ref mWidth);
-		inStream.Read(ref mEnableSuspensionForcePoint);
+		stream.Read(ref mSuspensionForcePoint);
+		stream.Read(ref mPosition);
+		stream.Read(ref mSuspensionDirection);
+		stream.Read(ref mSteeringAxis);
+		stream.Read(ref mWheelForward);
+		stream.Read(ref mWheelUp);
+		stream.Read(ref mSuspensionMinLength);
+		stream.Read(ref mSuspensionMaxLength);
+		stream.Read(ref mSuspensionPreloadLength);
+		mSuspensionSpring.RestoreBinaryState(stream);
+		stream.Read(ref mRadius);
+		stream.Read(ref mWidth);
+		stream.Read(ref mEnableSuspensionForcePoint);
 	}
 
 	/// <summary>
@@ -139,22 +139,22 @@ public class Wheel
 	/// <summary>
 	/// Constructor / destructor
 	/// </summary>
-	public Wheel(WheelSettings inSettings)
+	public Wheel(WheelSettings settings)
 	{
-		mSettings = inSettings;
-		mSuspensionLength = inSettings.mSuspensionMaxLength;
+		mSettings = settings;
+		mSuspensionLength = settings.mSuspensionMaxLength;
 
-		JPH.Assert(inSettings.mSuspensionDirection.IsNormalized());
-		JPH.Assert(inSettings.mSteeringAxis.IsNormalized());
-		JPH.Assert(inSettings.mWheelForward.IsNormalized());
-		JPH.Assert(inSettings.mWheelUp.IsNormalized());
-		JPH.Assert(inSettings.mSuspensionMinLength >= 0.0f);
-		JPH.Assert(inSettings.mSuspensionMaxLength >= inSettings.mSuspensionMinLength);
-		JPH.Assert(inSettings.mSuspensionPreloadLength >= 0.0f);
-		JPH.Assert(inSettings.mSuspensionSpring.mFrequency > 0.0f);
-		JPH.Assert(inSettings.mSuspensionSpring.mDamping >= 0.0f);
-		JPH.Assert(inSettings.mRadius > 0.0f);
-		JPH.Assert(inSettings.mWidth >= 0.0f);
+		JPH.Assert(settings.mSuspensionDirection.IsNormalized());
+		JPH.Assert(settings.mSteeringAxis.IsNormalized());
+		JPH.Assert(settings.mWheelForward.IsNormalized());
+		JPH.Assert(settings.mWheelUp.IsNormalized());
+		JPH.Assert(settings.mSuspensionMinLength >= 0.0f);
+		JPH.Assert(settings.mSuspensionMaxLength >= settings.mSuspensionMinLength);
+		JPH.Assert(settings.mSuspensionPreloadLength >= 0.0f);
+		JPH.Assert(settings.mSuspensionSpring.mFrequency > 0.0f);
+		JPH.Assert(settings.mSuspensionSpring.mDamping >= 0.0f);
+		JPH.Assert(settings.mRadius > 0.0f);
+		JPH.Assert(settings.mWidth >= 0.0f);
 	}
 
 	/// <summary>
@@ -170,7 +170,7 @@ public class Wheel
 	/// <summary>
 	/// Update the angular velocity (rad/s)
 	/// </summary>
-	public void SetAngularVelocity(float inVel) => mAngularVelocity = inVel;
+	public void SetAngularVelocity(float vel) => mAngularVelocity = vel;
 
 	/// <summary>
 	/// Get the current rotation angle of the wheel in radians [0, 2 pi]
@@ -180,7 +180,7 @@ public class Wheel
 	/// <summary>
 	/// Set the current rotation angle of the wheel in radians [0, 2 pi]
 	/// </summary>
-	public void SetRotationAngle(float inAngle) => mAngle = inAngle;
+	public void SetRotationAngle(float angle) => mAngle = angle;
 
 	/// <summary>
 	/// Get the current steer angle of the wheel in radians [-pi, pi], positive is to the left
@@ -190,7 +190,7 @@ public class Wheel
 	/// <summary>
 	/// Set the current steer angle of the wheel in radians [-pi, pi]
 	/// </summary>
-	public void SetSteerAngle(float inAngle) => mSteerAngle = inAngle;
+	public void SetSteerAngle(float angle) => mSteerAngle = angle;
 
 	/// <summary>
 	/// Returns true if the wheel is touching an object
@@ -280,12 +280,12 @@ public class Wheel
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the forward direction of the vehicle.
 	/// </summary>
-	public bool SolveLongitudinalConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse) => mLongitudinalPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLongitudinal, inMinImpulse, inMaxImpulse);
+	public bool SolveLongitudinalConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => mLongitudinalPart.SolveVelocityConstraint(constraint.GetVehicleBody(), mContactBody, -mContactLongitudinal, minImpulse, maxImpulse);
 
 	/// <summary>
 	/// Internal function that should only be called by the controller. Used to apply impulses in the sideways direction of the vehicle.
 	/// </summary>
-	public bool SolveLateralConstraintPart(VehicleConstraint inConstraint, float inMinImpulse, float inMaxImpulse) => mLateralPart.SolveVelocityConstraint(inConstraint.GetVehicleBody(), mContactBody, -mContactLateral, inMinImpulse, inMaxImpulse);
+	public bool SolveLateralConstraintPart(VehicleConstraint constraint, float minImpulse, float maxImpulse) => mLateralPart.SolveVelocityConstraint(constraint.GetVehicleBody(), mContactBody, -mContactLateral, minImpulse, maxImpulse);
 
 	/// <summary>
 	/// Configuration settings for this wheel

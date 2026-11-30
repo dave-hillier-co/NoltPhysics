@@ -11,21 +11,21 @@ namespace Nolt;
 /// </summary>
 public class BroadPhaseLayerInterfaceTable : BroadPhaseLayerInterface
 {
-	public BroadPhaseLayerInterfaceTable(uint inNumObjectLayers, uint inNumBroadPhaseLayers)
+	public BroadPhaseLayerInterfaceTable(uint numObjectLayers, uint numBroadPhaseLayers)
 	{
-		mNumBroadPhaseLayers = inNumBroadPhaseLayers;
-		mObjectToBroadPhase.Resize((int)inNumObjectLayers, new BroadPhaseLayer(0));
+		mNumBroadPhaseLayers = numBroadPhaseLayers;
+		mObjectToBroadPhase.Resize((int)numObjectLayers, new BroadPhaseLayer(0));
 	}
 
-	public void MapObjectToBroadPhaseLayer(ObjectLayer inObjectLayer, BroadPhaseLayer inBroadPhaseLayer)
+	public void MapObjectToBroadPhaseLayer(ObjectLayer objectLayer, BroadPhaseLayer broadPhaseLayer)
 	{
-		JPH.Assert((uint8)inBroadPhaseLayer < mNumBroadPhaseLayers);
-		mObjectToBroadPhase[inObjectLayer] = inBroadPhaseLayer;
+		JPH.Assert((uint8)broadPhaseLayer < mNumBroadPhaseLayers);
+		mObjectToBroadPhase[objectLayer] = broadPhaseLayer;
 	}
 
 	public override uint GetNumBroadPhaseLayers() => mNumBroadPhaseLayers;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer) => mObjectToBroadPhase[inLayer];
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer) => mObjectToBroadPhase[layer];
 
 	private readonly uint mNumBroadPhaseLayers;
 	private readonly List<BroadPhaseLayer> mObjectToBroadPhase = new();

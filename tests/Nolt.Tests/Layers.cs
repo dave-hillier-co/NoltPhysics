@@ -28,9 +28,9 @@ public static partial class Layers
 /// </summary>
 public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 {
-	public override bool ShouldCollide(ObjectLayer inObject1, ObjectLayer inObject2)
+	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
-		switch (inObject1)
+		switch (object1)
 		{
 		case Layers.UNUSED1:
 		case Layers.UNUSED2:
@@ -39,17 +39,17 @@ public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 		case Layers.UNUSED5:
 			return false;
 		case Layers.NON_MOVING:
-			return inObject2 == Layers.MOVING || inObject2 == Layers.MOVING2 || inObject2 == Layers.HQ_DEBRIS || inObject2 == Layers.LQ_DEBRIS;
+			return object2 == Layers.MOVING || object2 == Layers.MOVING2 || object2 == Layers.HQ_DEBRIS || object2 == Layers.LQ_DEBRIS;
 		case Layers.MOVING:
-			return inObject2 == Layers.NON_MOVING || inObject2 == Layers.MOVING || inObject2 == Layers.HQ_DEBRIS || inObject2 == Layers.SENSOR;
+			return object2 == Layers.NON_MOVING || object2 == Layers.MOVING || object2 == Layers.HQ_DEBRIS || object2 == Layers.SENSOR;
 		case Layers.MOVING2:
-			return inObject2 == Layers.NON_MOVING || inObject2 == Layers.MOVING2 || inObject2 == Layers.HQ_DEBRIS || inObject2 == Layers.SENSOR;
+			return object2 == Layers.NON_MOVING || object2 == Layers.MOVING2 || object2 == Layers.HQ_DEBRIS || object2 == Layers.SENSOR;
 		case Layers.HQ_DEBRIS:
-			return inObject2 == Layers.NON_MOVING || inObject2 == Layers.MOVING || inObject2 == Layers.MOVING2;
+			return object2 == Layers.NON_MOVING || object2 == Layers.MOVING || object2 == Layers.MOVING2;
 		case Layers.LQ_DEBRIS:
-			return inObject2 == Layers.NON_MOVING;
+			return object2 == Layers.NON_MOVING;
 		case Layers.SENSOR:
-			return inObject2 == Layers.MOVING || inObject2 == Layers.MOVING2;
+			return object2 == Layers.MOVING || object2 == Layers.MOVING2;
 		default:
 			JPH.Assert(false);
 			return false;
@@ -93,18 +93,18 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 	}
 
 	// Copies the elements of the C array member, as the implicit C++ copy constructor does.
-	public BPLayerInterfaceImpl(BPLayerInterfaceImpl inRHS)
+	public BPLayerInterfaceImpl(BPLayerInterfaceImpl rhs)
 	{
 		for (int i = 0; i < mObjectToBroadPhase.Length; ++i)
-			mObjectToBroadPhase[i] = inRHS.mObjectToBroadPhase[i];
+			mObjectToBroadPhase[i] = rhs.mObjectToBroadPhase[i];
 	}
 
 	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
-		JPH.Assert(inLayer < Layers.NUM_LAYERS);
-		return mObjectToBroadPhase[inLayer];
+		JPH.Assert(layer < Layers.NUM_LAYERS);
+		return mObjectToBroadPhase[layer];
 	}
 
 	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
@@ -115,21 +115,21 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 /// </summary>
 public class ObjectVsBroadPhaseLayerFilterImpl : ObjectVsBroadPhaseLayerFilter
 {
-	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
+	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		switch (inLayer1)
+		switch (layer1)
 		{
 		case Layers.NON_MOVING:
-			return inLayer2 == BroadPhaseLayers.MOVING;
+			return layer2 == BroadPhaseLayers.MOVING;
 		case Layers.MOVING:
 		case Layers.HQ_DEBRIS:
-			return inLayer2 == BroadPhaseLayers.NON_MOVING || inLayer2 == BroadPhaseLayers.MOVING || inLayer2 == BroadPhaseLayers.SENSOR;
+			return layer2 == BroadPhaseLayers.NON_MOVING || layer2 == BroadPhaseLayers.MOVING || layer2 == BroadPhaseLayers.SENSOR;
 		case Layers.MOVING2:
-			return inLayer2 == BroadPhaseLayers.NON_MOVING || inLayer2 == BroadPhaseLayers.MOVING2 || inLayer2 == BroadPhaseLayers.SENSOR;
+			return layer2 == BroadPhaseLayers.NON_MOVING || layer2 == BroadPhaseLayers.MOVING2 || layer2 == BroadPhaseLayers.SENSOR;
 		case Layers.LQ_DEBRIS:
-			return inLayer2 == BroadPhaseLayers.NON_MOVING;
+			return layer2 == BroadPhaseLayers.NON_MOVING;
 		case Layers.SENSOR:
-			return inLayer2 == BroadPhaseLayers.MOVING;
+			return layer2 == BroadPhaseLayers.MOVING;
 		case Layers.UNUSED1:
 		case Layers.UNUSED2:
 		case Layers.UNUSED3:

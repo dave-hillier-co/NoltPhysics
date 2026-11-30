@@ -10,16 +10,16 @@ namespace Nolt;
 public sealed class JobSystemSingleThreaded : JobSystem
 {
 	// Constructor
-	public JobSystemSingleThreaded(uint inMaxJobs)
+	public JobSystemSingleThreaded(uint maxJobs)
 	{
-		Init(inMaxJobs);
+		Init(maxJobs);
 	}
 
 	/// <summary>
 	/// Initialize the job system
 	/// @param inMaxJobs Max number of jobs that can be allocated at any time
 	/// </summary>
-	public void Init(uint inMaxJobs)
+	public void Init(uint maxJobs)
 	{
 	}
 
@@ -27,15 +27,15 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	public override int GetMaxConcurrency() => 1;
 
 	// See JobSystem
-	public override JobHandle CreateJob(string inJobName, ColorArg inColor, Action inJobFunction, uint32 inNumDependencies = 0)
+	public override JobHandle CreateJob(string jobName, ColorArg color, Action jobFunction, uint32 numDependencies = 0)
 	{
-		Job job = new(inJobName, inColor, this, inJobFunction, inNumDependencies);
+		Job job = new(jobName, color, this, jobFunction, numDependencies);
 
 		// Construct the handle, the job is queued below and will immediately complete
 		JobHandle handle = new(job);
 
 		// If there are no dependencies, queue the job now
-		if (inNumDependencies == 0)
+		if (numDependencies == 0)
 			QueueJob(job);
 
 		// Return the handle
@@ -43,23 +43,23 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	}
 
 	// See JobSystem
-	public override void CreateJobs(string inName, ColorArg inColor, Action inJobFunction, Span<JobHandle> outJobs, uint32 inNumDependencies = 0)
+	public override void CreateJobs(string name, ColorArg color, Action jobFunction, Span<JobHandle> jobs, uint32 numDependencies = 0)
 	{
-		for (uint32 i = 0; i < (uint32)outJobs.Length; ++i)
-			outJobs[(int)i] = CreateJob(inName, inColor, inJobFunction, inNumDependencies);
+		for (uint32 i = 0; i < (uint32)jobs.Length; ++i)
+			jobs[(int)i] = CreateJob(name, color, jobFunction, numDependencies);
 	}
 
 	// See JobSystem
 	public override Barrier CreateBarrier() => mDummyBarrier;
 
 	// See JobSystem
-	public override void DestroyBarrier(Barrier inBarrier)
+	public override void DestroyBarrier(Barrier barrier)
 	{
 		// There's nothing to do here, the barrier is just a dummy
 	}
 
 	// See JobSystem
-	public override void WaitForJobs(Barrier inBarrier)
+	public override void WaitForJobs(Barrier barrier)
 	{
 		// There's nothing to do here, the barrier is just a dummy, we just execute the jobs immediately
 	}
@@ -70,13 +70,13 @@ public sealed class JobSystemSingleThreaded : JobSystem
 	private class BarrierImpl : Barrier
 	{
 		// See Barrier
-		public override void AddJob(JobHandle inJob)
+		public override void AddJob(JobHandle job)
 		{
 			/* We don't need to track jobs */
 		}
 
 		// See Barrier
-		public override void AddJobs(ReadOnlySpan<JobHandle> inHandles)
+		public override void AddJobs(ReadOnlySpan<JobHandle> handles)
 		{
 			/* We don't need to track jobs */
 		}
@@ -84,20 +84,20 @@ public sealed class JobSystemSingleThreaded : JobSystem
 		/// <summary>
 		/// Called by a Job to mark that it is finished
 		/// </summary>
-		internal override void OnJobFinished(Job inJob)
+		internal override void OnJobFinished(Job job)
 		{
 			/* We don't need to track jobs */
 		}
 	}
 
 	// See JobSystem
-	protected override void QueueJob(Job inJob) => inJob.Execute();
+	protected override void QueueJob(Job job) => job.Execute();
 
 	// See JobSystem
-	protected override void QueueJobs(Span<Job> inJobs)
+	protected override void QueueJobs(Span<Job> jobs)
 	{
-		for (uint i = 0; i < (uint)inJobs.Length; ++i)
-			QueueJob(inJobs[(int)i]);
+		for (uint i = 0; i < (uint)jobs.Length; ++i)
+			QueueJob(jobs[(int)i]);
 	}
 
 	/// <summary>

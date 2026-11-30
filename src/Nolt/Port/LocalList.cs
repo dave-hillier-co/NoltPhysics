@@ -26,9 +26,9 @@ public ref struct LocalList<T>
 	}
 
 	/// List that starts on inBuffer (STLLocalAllocator<T, N>: stackalloc T[N] or an InlineArray as span)
-	public LocalList(Span<T> inBuffer)
+	public LocalList(Span<T> buffer)
 	{
-		mBuffer = inBuffer;
+		mBuffer = buffer;
 		mRented = null;
 		mCount = 0;
 	}
@@ -37,13 +37,13 @@ public ref struct LocalList<T>
 
 	public readonly int Capacity => mBuffer.Length;
 
-	public ref T this[int inIndex]
+	public ref T this[int index]
 	{
 		get
 		{
-			if ((uint)inIndex >= (uint)mCount)
+			if ((uint)index >= (uint)mCount)
 				ThrowIndexOutOfRange();
-			return ref mBuffer[inIndex];
+			return ref mBuffer[index];
 		}
 	}
 
@@ -58,42 +58,42 @@ public ref struct LocalList<T>
 		}
 	}
 
-	public void Add(T inItem)
+	public void Add(T item)
 	{
 		if (mCount == mBuffer.Length)
 			Grow(mCount + 1);
-		mBuffer[mCount++] = inItem;
+		mBuffer[mCount++] = item;
 	}
 
-	public void AddRange(ReadOnlySpan<T> inItems)
+	public void AddRange(ReadOnlySpan<T> items)
 	{
-		if (mCount + inItems.Length > mBuffer.Length)
-			Grow(mCount + inItems.Length);
-		inItems.CopyTo(mBuffer.Slice(mCount));
-		mCount += inItems.Length;
+		if (mCount + items.Length > mBuffer.Length)
+			Grow(mCount + items.Length);
+		items.CopyTo(mBuffer.Slice(mCount));
+		mCount += items.Length;
 	}
 
-	public void Insert(int inIndex, T inItem)
+	public void Insert(int index, T item)
 	{
-		if ((uint)inIndex > (uint)mCount)
+		if ((uint)index > (uint)mCount)
 			ThrowIndexOutOfRange();
 		if (mCount == mBuffer.Length)
 			Grow(mCount + 1);
-		mBuffer.Slice(inIndex, mCount - inIndex).CopyTo(mBuffer.Slice(inIndex + 1));
-		mBuffer[inIndex] = inItem;
+		mBuffer.Slice(index, mCount - index).CopyTo(mBuffer.Slice(index + 1));
+		mBuffer[index] = item;
 		++mCount;
 	}
 
-	public void RemoveAt(int inIndex) => RemoveRange(inIndex, 1);
+	public void RemoveAt(int index) => RemoveRange(index, 1);
 
-	public void RemoveRange(int inIndex, int inCount)
+	public void RemoveRange(int index, int count)
 	{
-		if (inIndex < 0 || inCount < 0 || inIndex > mCount - inCount)
+		if (index < 0 || count < 0 || index > mCount - count)
 			ThrowIndexOutOfRange();
-		mBuffer.Slice(inIndex + inCount, mCount - inIndex - inCount).CopyTo(mBuffer.Slice(inIndex));
-		mCount -= inCount;
+		mBuffer.Slice(index + count, mCount - index - count).CopyTo(mBuffer.Slice(index));
+		mCount -= count;
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			mBuffer.Slice(mCount, inCount).Clear();
+			mBuffer.Slice(mCount, count).Clear();
 	}
 
 	public void Clear()
@@ -104,41 +104,41 @@ public ref struct LocalList<T>
 	}
 
 	/// a.reserve(n)
-	public void EnsureCapacity(int inCapacity)
+	public void EnsureCapacity(int capacity)
 	{
-		if (inCapacity > mBuffer.Length)
-			Grow(inCapacity);
+		if (capacity > mBuffer.Length)
+			Grow(capacity);
 	}
 
 	/// a.resize(n): new elements are default(T)
-	public void Resize(int inNewSize)
+	public void Resize(int newSize)
 	{
-		if (inNewSize > mCount)
+		if (newSize > mCount)
 		{
-			EnsureCapacity(inNewSize);
-			mBuffer.Slice(mCount, inNewSize - mCount).Clear();
+			EnsureCapacity(newSize);
+			mBuffer.Slice(mCount, newSize - mCount).Clear();
 		}
 		else if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-			mBuffer.Slice(inNewSize, mCount - inNewSize).Clear();
-		mCount = inNewSize;
+			mBuffer.Slice(newSize, mCount - newSize).Clear();
+		mCount = newSize;
 	}
 
 	/// Perf: a.resize(n) for a type the source default constructs trivially (no initialisation): the new elements are left as they are.
 	/// Only for unmanaged T whose new elements are written before they are read.
-	public void ResizeUninitialized(int inNewSize)
+	public void ResizeUninitialized(int newSize)
 	{
-		if (inNewSize > mCount)
-			EnsureCapacity(inNewSize);
-		mCount = inNewSize;
+		if (newSize > mCount)
+			EnsureCapacity(newSize);
+		mCount = newSize;
 	}
 
 	/// a.resize(n, value)
-	public void Resize(int inNewSize, T inValue)
+	public void Resize(int newSize, T value)
 	{
 		int old_count = mCount;
-		Resize(inNewSize);
-		if (inNewSize > old_count)
-			mBuffer.Slice(old_count, inNewSize - old_count).Fill(inValue);
+		Resize(newSize);
+		if (newSize > old_count)
+			mBuffer.Slice(old_count, newSize - old_count).Fill(value);
 	}
 
 	/// The elements as a span (a.data() with a.size()). Invalidated by any later Add or Resize that spills.
@@ -159,11 +159,11 @@ public ref struct LocalList<T>
 			ReturnRented(rented);
 	}
 
-	private static void ReturnRented(T[] inRented) => ArrayPool<T>.Shared.Return(inRented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
+	private static void ReturnRented(T[] rented) => ArrayPool<T>.Shared.Return(rented, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
 
-	private void Grow(int inMinCapacity)
+	private void Grow(int minCapacity)
 	{
-		int new_capacity = Math.Max(Math.Max(inMinCapacity, mBuffer.Length * 2), 4);
+		int new_capacity = Math.Max(Math.Max(minCapacity, mBuffer.Length * 2), 4);
 		T[] new_array = ArrayPool<T>.Shared.Rent(new_capacity);
 		mBuffer.Slice(0, mCount).CopyTo(new_array);
 

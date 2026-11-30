@@ -44,71 +44,71 @@ public abstract class DebugRendererSimple : DebugRenderer
 	/// Should be called every frame by the application to provide the camera position.
 	/// This is used to determine the correct LOD for rendering.
 	/// </summary>
-	public void SetCameraPos(RVec3Arg inCameraPos)
+	public void SetCameraPos(RVec3Arg cameraPos)
 	{
-		mCameraPos = inCameraPos;
+		mCameraPos = cameraPos;
 		mCameraPosSet = true;
 	}
 
 	/// <summary>
 	/// Fallback implementation that uses DrawLine to draw a triangle (override this if you have a version that renders solid triangles)
 	/// </summary>
-	public override void DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow)
+	public override void DrawTriangle(RVec3Arg v1, RVec3Arg v2, RVec3Arg v3, ColorArg color, ECastShadow castShadow)
 	{
-		DrawLine(inV1, inV2, inColor);
-		DrawLine(inV2, inV3, inColor);
-		DrawLine(inV3, inV1, inColor);
+		DrawLine(v1, v2, color);
+		DrawLine(v2, v3, color);
+		DrawLine(v3, v1, color);
 	}
 
 	/// <summary>
 	/// Implementation of DebugRenderer interface
 	/// </summary>
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> inTriangles)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Triangle> triangles)
 	{
 		BatchImpl batch = new BatchImpl();
-		if (inTriangles.IsEmpty)
+		if (triangles.IsEmpty)
 			return batch;
 
-		batch.mTriangles.Assign(inTriangles);
+		batch.mTriangles.Assign(triangles);
 		return batch;
 	}
 
-	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> inVertices, ReadOnlySpan<uint32> inIndices)
+	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices)
 	{
 		BatchImpl batch = new BatchImpl();
-		if (inVertices.IsEmpty || inIndices.IsEmpty)
+		if (vertices.IsEmpty || indices.IsEmpty)
 			return batch;
 
 		// Convert indexed triangle list to triangle list
-		batch.mTriangles.Resize(inIndices.Length / 3);
+		batch.mTriangles.Resize(indices.Length / 3);
 		for (size_t t = 0; t < (size_t)batch.mTriangles.Count; ++t)
 		{
 			ref Triangle triangle = ref CollectionsMarshal.AsSpan(batch.mTriangles)[(int)t];
-			triangle.mV[0] = inVertices[(int)inIndices[(int)(t * 3 + 0)]];
-			triangle.mV[1] = inVertices[(int)inIndices[(int)(t * 3 + 1)]];
-			triangle.mV[2] = inVertices[(int)inIndices[(int)(t * 3 + 2)]];
+			triangle.mV[0] = vertices[(int)indices[(int)(t * 3 + 0)]];
+			triangle.mV[1] = vertices[(int)indices[(int)(t * 3 + 1)]];
+			triangle.mV[2] = vertices[(int)indices[(int)(t * 3 + 2)]];
 		}
 
 		return batch;
 	}
 
-	public override void DrawGeometry(RMat44Arg inModelMatrix, in AABox inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, Geometry inGeometry, ECullMode inCullMode, ECastShadow inCastShadow, EDrawMode inDrawMode)
+	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
 	{
 		// Figure out which LOD to use
-		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(inGeometry.mLODs));
+		LOD lod = MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(geometry.mLODs));
 		if (mCameraPosSet)
-			lod = inGeometry.GetLOD((Vec3)mCameraPos, inWorldSpaceBounds, inLODScaleSq);
+			lod = geometry.GetLOD((Vec3)mCameraPos, worldSpaceBounds, lodScaleSq);
 
 		// Draw the batch
 		BatchImpl batch = (BatchImpl)lod.mTriangleBatch;
 		foreach (Triangle triangle in batch.mTriangles)
 		{
-			RVec3 v0 = inModelMatrix * new Vec3(triangle.mV[0].mPosition);
-			RVec3 v1 = inModelMatrix * new Vec3(triangle.mV[1].mPosition);
-			RVec3 v2 = inModelMatrix * new Vec3(triangle.mV[2].mPosition);
-			Color color = inModelColor * triangle.mV[0].mColor;
+			RVec3 v0 = modelMatrix * new Vec3(triangle.mV[0].mPosition);
+			RVec3 v1 = modelMatrix * new Vec3(triangle.mV[1].mPosition);
+			RVec3 v2 = modelMatrix * new Vec3(triangle.mV[2].mPosition);
+			Color color = modelColor * triangle.mV[0].mColor;
 
-			switch (inDrawMode)
+			switch (drawMode)
 			{
 			case EDrawMode.Wireframe:
 				DrawLine(v0, v1, color);
@@ -117,7 +117,7 @@ public abstract class DebugRendererSimple : DebugRenderer
 				break;
 
 			case EDrawMode.Solid:
-				DrawTriangle(v0, v1, v2, color, inCastShadow);
+				DrawTriangle(v0, v1, v2, color, castShadow);
 				break;
 			}
 		}

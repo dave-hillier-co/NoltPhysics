@@ -21,29 +21,29 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Construct an ObjectLayer from a group and mask bits
 	/// </summary>
-	public static ObjectLayer sGetObjectLayer(uint32 inGroup, uint32 inMask = cMask)
+	public static ObjectLayer sGetObjectLayer(uint32 group, uint32 mask = cMask)
 	{
-		JPH.Assert((inGroup & ~cMask) == 0);
-		JPH.Assert((inMask & ~cMask) == 0);
-		return (ObjectLayer)((ObjectLayer)(inGroup & cMask) | (ObjectLayer)((ObjectLayer)inMask << (int)cNumBits));
+		JPH.Assert((group & ~cMask) == 0);
+		JPH.Assert((mask & ~cMask) == 0);
+		return (ObjectLayer)((ObjectLayer)(group & cMask) | (ObjectLayer)((ObjectLayer)mask << (int)cNumBits));
 	}
 
 	/// <summary>
 	/// Get the group bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetGroup(ObjectLayer inObjectLayer) => (uint32)inObjectLayer & cMask;
+	public static uint32 sGetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & cMask;
 
 	/// <summary>
 	/// Get the mask bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetMask(ObjectLayer inObjectLayer) => (uint32)(inObjectLayer >> (int)cNumBits);
+	public static uint32 sGetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)cNumBits);
 
 	/// <summary>
 	/// Returns true if two layers can collide
 	/// </summary>
-	public override bool ShouldCollide(ObjectLayer inObject1, ObjectLayer inObject2)
+	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
-		return (sGetGroup(inObject1) & sGetMask(inObject2)) != 0
-			&& (sGetGroup(inObject2) & sGetMask(inObject1)) != 0;
+		return (sGetGroup(object1) & sGetMask(object2)) != 0
+			&& (sGetGroup(object2) & sGetMask(object1)) != 0;
 	}
 }

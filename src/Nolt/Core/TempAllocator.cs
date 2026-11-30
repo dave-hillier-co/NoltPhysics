@@ -30,12 +30,12 @@ public abstract unsafe class TempAllocator
 	/// <summary>
 	/// Allocates inSize bytes of memory, returned memory address must be JPH_RVECTOR_ALIGNMENT byte aligned
 	/// </summary>
-	public abstract void *Allocate(uint inSize);
+	public abstract void *Allocate(uint size);
 
 	/// <summary>
 	/// Frees inSize bytes of memory located at inAddress
 	/// </summary>
-	public abstract void Free(void *inAddress, uint inSize);
+	public abstract void Free(void *address, uint size);
 }
 
 /// <summary>
@@ -46,16 +46,16 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Constructs the allocator with a maximum allocatable size of inSize
 	/// </summary>
-	public TempAllocatorImpl(size_t inSize)
+	public TempAllocatorImpl(size_t size)
 	{
-		mSize = inSize;
+		mSize = size;
 #pragma warning disable CS0162 // needs_aligned_allocate is a constant, as in the source
 		if (needs_aligned_allocate)
-			mBase = (uint8 *)NativeMemory.AlignedAlloc(inSize, JPH_RVECTOR_ALIGNMENT);
+			mBase = (uint8 *)NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
 		else
-			mBase = (uint8 *)NativeMemory.Alloc(inSize);
+			mBase = (uint8 *)NativeMemory.Alloc(size);
 #pragma warning restore CS0162
-		GC.AddMemoryPressure((long)inSize);
+		GC.AddMemoryPressure((long)size);
 	}
 
 	/// <summary>
@@ -92,18 +92,18 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	}
 
 	// See: TempAllocator
-	public override void *Allocate(uint inSize)
+	public override void *Allocate(uint size)
 	{
-		if (inSize == 0)
+		if (size == 0)
 		{
 			return null;
 		}
 		else
 		{
-			size_t new_top = mTop + AlignUp(inSize, JPH_RVECTOR_ALIGNMENT);
+			size_t new_top = mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
 			if (new_top > mSize)
 			{
-				Trace($"TempAllocator: Out of memory trying to allocate {inSize} bytes");
+				Trace($"TempAllocator: Out of memory trying to allocate {size} bytes");
 				Environment.FailFast("TempAllocator: Out of memory");
 			}
 			void *address = mBase + mTop;
@@ -113,16 +113,16 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	}
 
 	// See: TempAllocator
-	public override void Free(void *inAddress, uint inSize)
+	public override void Free(void *address, uint size)
 	{
-		if (inAddress == null)
+		if (address == null)
 		{
-			Assert(inSize == 0);
+			Assert(size == 0);
 		}
 		else
 		{
-			mTop -= AlignUp(inSize, JPH_RVECTOR_ALIGNMENT);
-			if (mBase + mTop != inAddress)
+			mTop -= AlignUp(size, JPH_RVECTOR_ALIGNMENT);
+			if (mBase + mTop != address)
 			{
 				Trace("TempAllocator: Freeing in the wrong order");
 				Environment.FailFast("TempAllocator: Freeing in the wrong order");
@@ -148,12 +148,12 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	/// <summary>
 	/// Check if an allocation of inSize can be made in this fixed buffer allocator
 	/// </summary>
-	public bool CanAllocate(uint inSize) => mTop + AlignUp(inSize, JPH_RVECTOR_ALIGNMENT) <= mSize;
+	public bool CanAllocate(uint size) => mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT) <= mSize;
 
 	/// <summary>
 	/// Check if memory block at inAddress is owned by this allocator
 	/// </summary>
-	public bool OwnsMemory(void* inAddress) => inAddress >= mBase && inAddress < mBase + mSize;
+	public bool OwnsMemory(void* address) => address >= mBase && address < mBase + mSize;
 
 	private uint8 *mBase;							///< Base address of the memory block
 	private readonly size_t mSize;							///< Size of the memory block
@@ -167,15 +167,15 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 public sealed unsafe class TempAllocatorMalloc : TempAllocator
 {
 	// See: TempAllocator
-	public override void *Allocate(uint inSize)
+	public override void *Allocate(uint size)
 	{
-		if (inSize > 0)
+		if (size > 0)
 		{
 #pragma warning disable CS0162
 			if (needs_aligned_allocate)
-				return NativeMemory.AlignedAlloc(inSize, JPH_RVECTOR_ALIGNMENT);
+				return NativeMemory.AlignedAlloc(size, JPH_RVECTOR_ALIGNMENT);
 			else
-				return NativeMemory.Alloc(inSize);
+				return NativeMemory.Alloc(size);
 #pragma warning restore CS0162
 		}
 		else
@@ -183,15 +183,15 @@ public sealed unsafe class TempAllocatorMalloc : TempAllocator
 	}
 
 	// See: TempAllocator
-	public override void Free(void *inAddress, uint inSize)
+	public override void Free(void *address, uint size)
 	{
-		if (inAddress != null)
+		if (address != null)
 		{
 #pragma warning disable CS0162
 			if (needs_aligned_allocate)
-				NativeMemory.AlignedFree(inAddress);
+				NativeMemory.AlignedFree(address);
 			else
-				NativeMemory.Free(inAddress);
+				NativeMemory.Free(address);
 #pragma warning restore CS0162
 		}
 	}
@@ -205,9 +205,9 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 	/// <summary>
 	/// Constructs the allocator with an initial fixed block if inSize
 	/// </summary>
-	public TempAllocatorImplWithMallocFallback(uint inSize)
+	public TempAllocatorImplWithMallocFallback(uint size)
 	{
-		mAllocator = new TempAllocatorImpl(inSize);
+		mAllocator = new TempAllocatorImpl(size);
 	}
 
 	/// <summary>
@@ -216,27 +216,27 @@ public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, 
 	public void Dispose() => mAllocator.Dispose();
 
 	// See: TempAllocator
-	public override void *Allocate(uint inSize)
+	public override void *Allocate(uint size)
 	{
-		if (mAllocator.CanAllocate(inSize))
-			return mAllocator.Allocate(inSize);
+		if (mAllocator.CanAllocate(size))
+			return mAllocator.Allocate(size);
 		else
-			return mFallbackAllocator.Allocate(inSize);
+			return mFallbackAllocator.Allocate(size);
 	}
 
 	// See: TempAllocator
-	public override void Free(void *inAddress, uint inSize)
+	public override void Free(void *address, uint size)
 	{
-		if (inAddress == null)
+		if (address == null)
 		{
-			Assert(inSize == 0);
+			Assert(size == 0);
 		}
 		else
 		{
-			if (mAllocator.OwnsMemory(inAddress))
-				mAllocator.Free(inAddress, inSize);
+			if (mAllocator.OwnsMemory(address))
+				mAllocator.Free(address, size);
 			else
-				mFallbackAllocator.Free(inAddress, inSize);
+				mFallbackAllocator.Free(address, size);
 		}
 	}
 

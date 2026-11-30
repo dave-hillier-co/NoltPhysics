@@ -15,22 +15,22 @@ public static partial class JPH
 	/// Formats like printf %.{inPrecision}g (invariant culture): inPrecision significant digits, exponent form for exponents
 	/// below -4 or at least inPrecision, trailing zeros removed. Used where text must match the precision of the source's streams.
 	/// </summary>
-	public static string FormatG(double inValue, int inPrecision)
+	public static string FormatG(double value, int precision)
 	{
-		if (double.IsNaN(inValue))
+		if (double.IsNaN(value))
 			return "nan";
-		if (double.IsInfinity(inValue))
-			return inValue < 0 ? "-inf" : "inf";
+		if (double.IsInfinity(value))
+			return value < 0 ? "-inf" : "inf";
 
-		if (inPrecision == 0)
-			inPrecision = 1;
+		if (precision == 0)
+			precision = 1;
 
 		// Round to inPrecision significant digits to find the decimal exponent, "d.ddde+XXX"
-		string exponential = inValue.ToString("e" + (inPrecision - 1), CultureInfo.InvariantCulture);
+		string exponential = value.ToString("e" + (precision - 1), CultureInfo.InvariantCulture);
 		int e = exponential.IndexOf('e');
 		int exponent = int.Parse(exponential.AsSpan(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
 
-		if (exponent < -4 || exponent >= inPrecision)
+		if (exponent < -4 || exponent >= precision)
 		{
 			string mantissa = exponential.Substring(0, e);
 			if (mantissa.Contains('.'))
@@ -38,49 +38,49 @@ public static partial class JPH
 			return $"{mantissa}e{(exponent < 0 ? '-' : '+')}{Math.Abs(exponent):00}";
 		}
 
-		string fixedPoint = inValue.ToString("F" + (inPrecision - 1 - exponent), CultureInfo.InvariantCulture);
+		string fixedPoint = value.ToString("F" + (precision - 1 - exponent), CultureInfo.InvariantCulture);
 		return fixedPoint.Contains('.') ? fixedPoint.TrimEnd('0').TrimEnd('.') : fixedPoint;
 	}
 
 	/// <summary>
 	/// Convert type to string
 	/// </summary>
-	public static string ConvertToString<T>(in T inValue)
+	public static string ConvertToString<T>(in T value)
 	{
 		// using OStringStream = std::basic_ostringstream<char, std::char_traits<char>, STLAllocator<char>>;
 		StringBuilder oss = new();
-		oss.Append(CultureInfo.InvariantCulture, $"{inValue}");
+		oss.Append(CultureInfo.InvariantCulture, $"{value}");
 		return oss.ToString();
 	}
 
 	/// <summary>
 	/// Replace substring with other string
 	/// </summary>
-	public static void StringReplace(ref string ioString, string inSearch, string inReplace)
+	public static void StringReplace(ref string ioString, string search, string replace)
 	{
 		int index = 0;
 		for (;;)
 		{
-			index = ioString.IndexOf(inSearch, index, StringComparison.Ordinal);
+			index = ioString.IndexOf(search, index, StringComparison.Ordinal);
 			if (index == -1)
 				break;
 
-			ioString = ioString.Substring(0, index) + inReplace + ioString.Substring(index + inSearch.Length);
+			ioString = ioString.Substring(0, index) + replace + ioString.Substring(index + search.Length);
 
-			index += inReplace.Length;
+			index += replace.Length;
 		}
 	}
 
 	/// <summary>
 	/// Convert a delimited string to an array of strings
 	/// </summary>
-	public static void StringToVector(string inString, ref List<string> outVector, string inDelimiter = ",", bool inClearVector = true)
+	public static void StringToVector(string inString, ref List<string> vector, string delimiter = ",", bool clearVector = true)
 	{
-		JPH.Assert(inDelimiter.Length > 0);
+		JPH.Assert(delimiter.Length > 0);
 
 		// Ensure vector empty
-		if (inClearVector)
-			outVector.Clear();
+		if (clearVector)
+			vector.Clear();
 
 		// No string? no elements
 		if (inString.Length == 0)
@@ -91,29 +91,29 @@ public static partial class JPH
 
 		// Add to vector while we have a delimiter
 		int i;
-		while (s.Length != 0 && (i = s.IndexOf(inDelimiter, StringComparison.Ordinal)) != -1)
+		while (s.Length != 0 && (i = s.IndexOf(delimiter, StringComparison.Ordinal)) != -1)
 		{
-			outVector.Add(s.Substring(0, i));
-			s = s.Substring(i + inDelimiter.Length);
+			vector.Add(s.Substring(0, i));
+			s = s.Substring(i + delimiter.Length);
 		}
 
 		// Add final element
-		outVector.Add(s);
+		vector.Add(s);
 	}
 
 	/// <summary>
 	/// Convert an array strings to a delimited string
 	/// </summary>
-	public static void VectorToString(List<string> inVector, out string outString, string inDelimiter = ",")
+	public static void VectorToString(List<string> vector, out string outString, string delimiter = ",")
 	{
 		// Ensure string empty
 		outString = "";
 
-		foreach (string s in inVector)
+		foreach (string s in vector)
 		{
 			// Add delimiter if not first element
 			if (outString.Length != 0)
-				outString += inDelimiter;
+				outString += delimiter;
 
 			// Add element
 			outString += s;
@@ -137,5 +137,5 @@ public static partial class JPH
 	/// <summary>
 	/// Converts the lower 4 bits of inNibble to a string that represents the number in binary format
 	/// </summary>
-	public static string NibbleToBinary(uint32 inNibble) => NibbleToBinary_nibbles[inNibble & 0xf];
+	public static string NibbleToBinary(uint32 nibble) => NibbleToBinary_nibbles[nibble & 0xf];
 }

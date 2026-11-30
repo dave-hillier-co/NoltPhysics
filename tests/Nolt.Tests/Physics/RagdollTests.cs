@@ -19,7 +19,7 @@ public class RagdollTests
 	// 3 -- 0 -- 1 -- 2
 	//
 	// 0 is the root, 1 and 3 are connected to 0 with a swing twist constraint, 2 is connected to 1 with a hinge constraint
-	private static RagdollSettings sCreateRagdollSettings(EMotionType inMotionType, ReadOnlySpan<float> inDensities = default)
+	private static RagdollSettings sCreateRagdollSettings(EMotionType motionType, ReadOnlySpan<float> densities = default)
 	{
 		Skeleton skeleton = new();
 		skeleton.AddJoint("Root");
@@ -35,12 +35,12 @@ public class RagdollTests
 			RagdollSettings.Part part = settings.mParts[p];
 			part.SetShape(new BoxShape(Vec3.sReplicate(cHalfExtent), 0.05f));
 			part.mPosition = (RVec3)cPositions[p];
-			part.mMotionType = inMotionType;
+			part.mMotionType = motionType;
 			part.mObjectLayer = Layers.MOVING;
-			if (!inDensities.IsEmpty)
+			if (!densities.IsEmpty)
 			{
 				part.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
-				part.mMassPropertiesOverride.mMass = inDensities[p] * Cubed(2.0f * cHalfExtent);
+				part.mMassPropertiesOverride.mMass = densities[p] * Cubed(2.0f * cHalfExtent);
 			}
 		}
 

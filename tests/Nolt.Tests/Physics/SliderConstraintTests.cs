@@ -544,7 +544,7 @@ public class SliderConstraintTests
 					// Nothing should have collided
 					CHECK(listener.GetEntryCount() == 0);
 
-					Func<Body, uint32> get_island_index = (Body inBody) => inBody.IsStatic() ? MotionProperties.cInactiveIndex : inBody.GetMotionProperties().GetIslandIndexInternal();
+					Func<Body, uint32> get_island_index = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
 					uint32 island_index1 = get_island_index(b1);
 					uint32 island_index2 = get_island_index(b2);

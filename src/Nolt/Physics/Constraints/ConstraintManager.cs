@@ -21,24 +21,24 @@ public class ConstraintManager
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ConstraintManager(PhysicsLockContext inContext)
+	public ConstraintManager(PhysicsLockContext context)
 	{
-		mLockContext = inContext;
+		mLockContext = context;
 	}
 #endif // JPH_ENABLE_ASSERTS
 
 	/// <summary>
 	/// Add a new constraint. This is thread safe.
 	/// </summary>
-	public void Add(Span<Constraint> inConstraints)
+	public void Add(Span<Constraint> constraints)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
-		mConstraints.EnsureCapacity(mConstraints.Count + inConstraints.Length);
+		mConstraints.EnsureCapacity(mConstraints.Count + constraints.Length);
 
-		for (int c = 0, c_end = inConstraints.Length; c < c_end; ++c)
+		for (int c = 0, c_end = constraints.Length; c < c_end; ++c)
 		{
-			Constraint constraint = inConstraints[c];
+			Constraint constraint = constraints[c];
 
 			// Assume this constraint has not been added yet
 			JPH.Assert(constraint.mConstraintIndex == Constraint.cInvalidConstraintIndex);
@@ -52,13 +52,13 @@ public class ConstraintManager
 	/// <summary>
 	/// Remove a constraint. This is thread safe.
 	/// </summary>
-	public void Remove(Span<Constraint> inConstraints)
+	public void Remove(Span<Constraint> constraints)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
-		for (int c = 0, c_end = inConstraints.Length; c < c_end; ++c)
+		for (int c = 0, c_end = constraints.Length; c < c_end; ++c)
 		{
-			Constraint constraint = inConstraints[c];
+			Constraint constraint = constraints[c];
 
 			// Reset constraint index for this constraint
 			uint32 this_constraint_idx = constraint.mConstraintIndex;
@@ -98,63 +98,63 @@ public class ConstraintManager
 	/// <summary>
 	/// Determine the active constraints of a subset of the constraints
 	/// </summary>
-	public void GetActiveConstraints(uint32 inStartConstraintIdx, uint32 inEndConstraintIdx, Span<Constraint> outActiveConstraints, out uint32 outNumActiveConstraints)
+	public void GetActiveConstraints(uint32 startConstraintIdx, uint32 endConstraintIdx, Span<Constraint> activeConstraints, out uint32 numActiveConstraints)
 	{
-		JPH.Assert(inEndConstraintIdx <= (uint32)mConstraints.Count);
+		JPH.Assert(endConstraintIdx <= (uint32)mConstraints.Count);
 
 		uint32 num_active_constraints = 0;
 		int out_idx = 0;
-		for (uint32 constraint_idx = inStartConstraintIdx; constraint_idx < inEndConstraintIdx; ++constraint_idx)
+		for (uint32 constraint_idx = startConstraintIdx; constraint_idx < endConstraintIdx; ++constraint_idx)
 		{
 			Constraint c = mConstraints[(int)constraint_idx];
 			JPH.Assert(c.mConstraintIndex == constraint_idx);
 			if (c.IsActive())
 			{
-				outActiveConstraints[out_idx++] = c;
+				activeConstraints[out_idx++] = c;
 				num_active_constraints++;
 			}
 		}
 
-		outNumActiveConstraints = num_active_constraints;
+		numActiveConstraints = num_active_constraints;
 	}
 
 	/// <summary>
 	/// Link bodies to form islands
 	/// </summary>
-	public static void sBuildIslands(Span<Constraint> inActiveConstraints, ref IslandBuilder ioBuilder, BodyManager inBodyManager)
+	public static void sBuildIslands(Span<Constraint> activeConstraints, ref IslandBuilder builder, BodyManager bodyManager)
 	{
-		for (uint32 constraint_idx = 0; constraint_idx < (uint32)inActiveConstraints.Length; ++constraint_idx)
+		for (uint32 constraint_idx = 0; constraint_idx < (uint32)activeConstraints.Length; ++constraint_idx)
 		{
-			Constraint c = inActiveConstraints[(int)constraint_idx];
-			c.BuildIslands(constraint_idx, ref ioBuilder, inBodyManager);
+			Constraint c = activeConstraints[(int)constraint_idx];
+			c.BuildIslands(constraint_idx, ref builder, bodyManager);
 		}
 	}
 
 	/// <summary>
 	/// In order to have a deterministic simulation, we need to sort the constraints of an island before solving them
 	/// </summary>
-	public static void sSortConstraints(Span<Constraint> inActiveConstraints, Span<uint> inConstraintIdxBegin) => QuickSort(inConstraintIdxBegin, 0, inConstraintIdxBegin.Length, new SortConstraints_Less(inActiveConstraints));
+	public static void sSortConstraints(Span<Constraint> activeConstraints, Span<uint> constraintIdxBegin) => QuickSort(constraintIdxBegin, 0, constraintIdxBegin.Length, new SortConstraints_Less(activeConstraints));
 
 	/// <summary>
 	/// Prior to solving the velocity constraints, you must call SetupVelocityConstraints once to precalculate values that are independent of velocity
 	/// </summary>
-	public static void sSetupVelocityConstraints(Span<Constraint> inActiveConstraints, float inDeltaTime)
+	public static void sSetupVelocityConstraints(Span<Constraint> activeConstraints, float deltaTime)
 	{
-		for (int c = 0, c_end = inActiveConstraints.Length; c < c_end; ++c)
-			inActiveConstraints[c].SetupVelocityConstraint(inDeltaTime);
+		for (int c = 0, c_end = activeConstraints.Length; c < c_end; ++c)
+			activeConstraints[c].SetupVelocityConstraint(deltaTime);
 	}
 
 	/// <summary>
 	/// Apply last frame's impulses, must be called prior to SolveVelocityConstraints
 	/// </summary>
-	public static void sWarmStartVelocityConstraints<ConstraintCallback>(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inWarmStartImpulseRatio, ref ConstraintCallback ioCallback)
+	public static void sWarmStartVelocityConstraints<ConstraintCallback>(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float warmStartImpulseRatio, ref ConstraintCallback callback)
 		where ConstraintCallback : struct, IConstraintCallback
 	{
-		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
+		for (int constraint_idx = 0, constraint_idx_end = constraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
 		{
-			Constraint c = inActiveConstraints[(int)inConstraintIdxBegin[constraint_idx]];
-			ioCallback.Invoke(c);
-			c.WarmStartVelocityConstraint(inWarmStartImpulseRatio);
+			Constraint c = activeConstraints[(int)constraintIdxBegin[constraint_idx]];
+			callback.Invoke(c);
+			c.WarmStartVelocityConstraint(warmStartImpulseRatio);
 		}
 	}
 	// Specialize for the two constraint callback types
@@ -162,14 +162,14 @@ public class ConstraintManager
 	/// <summary>
 	/// This function is called multiple times to iteratively come to a solution that meets all velocity constraints
 	/// </summary>
-	public static bool sSolveVelocityConstraints(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inDeltaTime)
+	public static bool sSolveVelocityConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime)
 	{
 		bool any_impulse_applied = false;
 
-		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
+		for (int constraint_idx = 0, constraint_idx_end = constraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
 		{
-			Constraint c = inActiveConstraints[(int)inConstraintIdxBegin[constraint_idx]];
-			any_impulse_applied |= c.SolveVelocityConstraint(inDeltaTime);
+			Constraint c = activeConstraints[(int)constraintIdxBegin[constraint_idx]];
+			any_impulse_applied |= c.SolveVelocityConstraint(deltaTime);
 		}
 
 		return any_impulse_applied;
@@ -178,14 +178,14 @@ public class ConstraintManager
 	/// <summary>
 	/// This function is called multiple times to iteratively come to a solution that meets all position constraints
 	/// </summary>
-	public static bool sSolvePositionConstraints(Span<Constraint> inActiveConstraints, ReadOnlySpan<uint> inConstraintIdxBegin, float inDeltaTime, float inBaumgarte)
+	public static bool sSolvePositionConstraints(Span<Constraint> activeConstraints, ReadOnlySpan<uint> constraintIdxBegin, float deltaTime, float baumgarte)
 	{
 		bool any_impulse_applied = false;
 
-		for (int constraint_idx = 0, constraint_idx_end = inConstraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
+		for (int constraint_idx = 0, constraint_idx_end = constraintIdxBegin.Length; constraint_idx < constraint_idx_end; ++constraint_idx)
 		{
-			Constraint c = inActiveConstraints[(int)inConstraintIdxBegin[constraint_idx]];
-			any_impulse_applied |= c.SolvePositionConstraint(inDeltaTime, inBaumgarte);
+			Constraint c = activeConstraints[(int)constraintIdxBegin[constraint_idx]];
+			any_impulse_applied |= c.SolvePositionConstraint(deltaTime, baumgarte);
 		}
 
 		return any_impulse_applied;
@@ -195,72 +195,72 @@ public class ConstraintManager
 	/// <summary>
 	/// Draw all constraints
 	/// </summary>
-	public void DrawConstraints(DebugRenderer inRenderer)
+	public void DrawConstraints(DebugRenderer renderer)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)
-			c.DrawConstraint(inRenderer);
+			c.DrawConstraint(renderer);
 	}
 
 	/// <summary>
 	/// Draw all constraint limits
 	/// </summary>
-	public void DrawConstraintLimits(DebugRenderer inRenderer)
+	public void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)
-			c.DrawConstraintLimits(inRenderer);
+			c.DrawConstraintLimits(renderer);
 	}
 
 	/// <summary>
 	/// Draw all constraint reference frames
 	/// </summary>
-	public void DrawConstraintReferenceFrame(DebugRenderer inRenderer)
+	public void DrawConstraintReferenceFrame(DebugRenderer renderer)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		foreach (Constraint c in mConstraints)
-			c.DrawConstraintReferenceFrame(inRenderer);
+			c.DrawConstraintReferenceFrame(renderer);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
 	/// Save state of constraints
 	/// </summary>
-	public void SaveState(StateRecorder inStream, StateRecorderFilter? inFilter)
+	public void SaveState(StateRecorder stream, StateRecorderFilter? filter)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
 		// Write state of constraints
-		if (inFilter != null)
+		if (filter != null)
 		{
 			// Determine which constraints to save
 			List<Constraint> constraints = new();
 			constraints.EnsureCapacity(mConstraints.Count);
 			foreach (Constraint c in mConstraints)
-				if (inFilter.ShouldSaveConstraint(c))
+				if (filter.ShouldSaveConstraint(c))
 					constraints.Add(c);
 
 			// Save them
 			uint32 num_constraints = (uint32)constraints.Count;
-			inStream.Write(num_constraints);
+			stream.Write(num_constraints);
 			foreach (Constraint c in constraints)
 			{
-				inStream.Write(c.mConstraintIndex);
-				c.SaveState(inStream);
+				stream.Write(c.mConstraintIndex);
+				c.SaveState(stream);
 			}
 		}
 		else
 		{
 			// Save all constraints
 			uint32 num_constraints = (uint32)mConstraints.Count;
-			inStream.Write(num_constraints);
+			stream.Write(num_constraints);
 			foreach (Constraint c in mConstraints)
 			{
-				inStream.Write(c.mConstraintIndex);
-				c.SaveState(inStream);
+				stream.Write(c.mConstraintIndex);
+				c.SaveState(stream);
 			}
 		}
 	}
@@ -268,15 +268,15 @@ public class ConstraintManager
 	/// <summary>
 	/// Restore the state of constraints. Returns false if failed.
 	/// </summary>
-	public bool RestoreState(StateRecorder inStream)
+	public bool RestoreState(StateRecorder stream)
 	{
 		using var @lock = mConstraintsMutex.EnterScope();
 
-		if (inStream.IsValidating())
+		if (stream.IsValidating())
 		{
 			// Read state of constraints
 			uint32 num_constraints = (uint32)mConstraints.Count; // Initialize to current value for validation
-			inStream.Read(ref num_constraints);
+			stream.Read(ref num_constraints);
 			if (num_constraints != (uint32)mConstraints.Count)
 			{
 				JPH.Assert(false, "Cannot handle adding/removing constraints");
@@ -285,31 +285,31 @@ public class ConstraintManager
 			foreach (Constraint c in mConstraints)
 			{
 				uint32 constraint_index = c.mConstraintIndex;
-				inStream.Read(ref constraint_index);
+				stream.Read(ref constraint_index);
 				if (constraint_index != c.mConstraintIndex)
 				{
 					JPH.Assert(false, "Unexpected constraint index");
 					return false;
 				}
-				c.RestoreState(inStream);
+				c.RestoreState(stream);
 			}
 		}
 		else
 		{
 			// Not validating, use more flexible reading, read number of constraints
 			uint32 num_constraints = 0;
-			inStream.Read(ref num_constraints);
+			stream.Read(ref num_constraints);
 
 			for (uint32 idx = 0; idx < num_constraints; ++idx)
 			{
 				uint32 constraint_index = 0;
-				inStream.Read(ref constraint_index);
+				stream.Read(ref constraint_index);
 				if ((uint32)mConstraints.Count <= constraint_index)
 				{
 					JPH.Assert(false, "Restoring state for non-existing constraint");
 					return false;
 				}
-				mConstraints[(int)constraint_index].RestoreState(inStream);
+				mConstraints[(int)constraint_index].RestoreState(stream);
 			}
 		}
 
@@ -347,7 +347,7 @@ public class ConstraintManager
 	private readonly ref struct SortConstraints_Less : ILess<uint>
 	{
 		private readonly Span<Constraint> mActiveConstraints;
-		public SortConstraints_Less(Span<Constraint> inActiveConstraints) { mActiveConstraints = inActiveConstraints; }
+		public SortConstraints_Less(Span<Constraint> activeConstraints) { mActiveConstraints = activeConstraints; }
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public bool Invoke(uint inLHS, uint inRHS)

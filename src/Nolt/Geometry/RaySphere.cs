@@ -15,13 +15,13 @@ public static partial class JPH
 	/// @param inSphereRadius Radius of the sphere
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RaySphere(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, Vec3Arg inSphereCenter, float inSphereRadius)
+	public static float RaySphere(Vec3Arg rayOrigin, Vec3Arg rayDirection, Vec3Arg sphereCenter, float sphereRadius)
 	{
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction
-		Vec3 center_origin = inRayOrigin - inSphereCenter;
-		float a = inRayDirection.LengthSq();
-		float b = 2.0f * inRayDirection.Dot(center_origin);
-		float c = center_origin.LengthSq() - inSphereRadius * inSphereRadius;
+		Vec3 center_origin = rayOrigin - sphereCenter;
+		float a = rayDirection.LengthSq();
+		float b = 2.0f * rayDirection.Dot(center_origin);
+		float c = center_origin.LengthSq() - sphereRadius * sphereRadius;
 		float fraction1, fraction2;
 		if (FindRoot(a, b, c, out fraction1, out fraction2) == 0)
 			return c <= 0.0f? 0.0f : FLT_MAX; // Return if origin is inside the sphere
@@ -55,14 +55,14 @@ public static partial class JPH
 	/// If 1 intersection is returned outMinFraction will be equal to outMaxFraction
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int RaySphere(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, Vec3Arg inSphereCenter, float inSphereRadius, out float outMinFraction, out float outMaxFraction)
+	public static int RaySphere(Vec3Arg rayOrigin, Vec3Arg rayDirection, Vec3Arg sphereCenter, float sphereRadius, out float minFraction, out float maxFraction)
 	{
-		outMinFraction = outMaxFraction = default;
+		minFraction = maxFraction = default;
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction
-		Vec3 center_origin = inRayOrigin - inSphereCenter;
-		float a = inRayDirection.LengthSq();
-		float b = 2.0f * inRayDirection.Dot(center_origin);
-		float c = center_origin.LengthSq() - inSphereRadius * inSphereRadius;
+		Vec3 center_origin = rayOrigin - sphereCenter;
+		float a = rayDirection.LengthSq();
+		float b = 2.0f * rayDirection.Dot(center_origin);
+		float c = center_origin.LengthSq() - sphereRadius * sphereRadius;
 		float fraction1, fraction2;
 		switch (FindRoot(a, b, c, out fraction1, out fraction2))
 		{
@@ -70,7 +70,7 @@ public static partial class JPH
 			if (c <= 0.0f)
 			{
 				// Origin inside sphere
-				outMinFraction = outMaxFraction = 0.0f;
+				minFraction = maxFraction = 0.0f;
 				return 1;
 			}
 			else
@@ -82,7 +82,7 @@ public static partial class JPH
 
 		case 1:
 			// Ray is touching the sphere
-			outMinFraction = outMaxFraction = fraction1;
+			minFraction = maxFraction = fraction1;
 			return 1;
 
 		default:
@@ -92,8 +92,8 @@ public static partial class JPH
 			if (fraction1 > fraction2)
 				(fraction1, fraction2) = (fraction2, fraction1);
 
-			outMinFraction = fraction1;
-			outMaxFraction = fraction2;
+			minFraction = fraction1;
+			maxFraction = fraction2;
 			return 2;
 		}
 	}

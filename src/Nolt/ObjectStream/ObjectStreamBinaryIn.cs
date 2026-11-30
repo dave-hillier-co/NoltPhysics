@@ -15,8 +15,8 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public ObjectStreamBinaryIn(Stream inStream) :
-		base(inStream)
+	public ObjectStreamBinaryIn(Stream stream) :
+		base(stream)
 	{
 	}
 
@@ -32,80 +32,80 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadName(out string outName) => ReadPrimitiveData(out outName);
+	public override bool ReadName(out string name) => ReadPrimitiveData(out name);
 
-	public override bool ReadIdentifier(out uint32 outIdentifier) => ReadUInt32(out outIdentifier);
+	public override bool ReadIdentifier(out uint32 identifier) => ReadUInt32(out identifier);
 
-	public override bool ReadCount(out uint32 outCount) => ReadUInt32(out outCount);
+	public override bool ReadCount(out uint32 count) => ReadUInt32(out count);
 
-	public override bool ReadPrimitiveData(out uint8 outPrimitive)
+	public override bool ReadPrimitiveData(out uint8 primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[1];
 		if (!StreamRead(b)) return false;
-		outPrimitive = b[0];
+		primitive = b[0];
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint16 outPrimitive)
+	public override bool ReadPrimitiveData(out uint16 primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[sizeof(uint16)];
 		if (!StreamRead(b)) return false;
-		outPrimitive = BinaryPrimitives.ReadUInt16LittleEndian(b);
+		primitive = BinaryPrimitives.ReadUInt16LittleEndian(b);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out int outPrimitive)
+	public override bool ReadPrimitiveData(out int primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[sizeof(int)];
 		if (!StreamRead(b)) return false;
-		outPrimitive = BinaryPrimitives.ReadInt32LittleEndian(b);
+		primitive = BinaryPrimitives.ReadInt32LittleEndian(b);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out uint32 outPrimitive) => ReadUInt32(out outPrimitive);
+	public override bool ReadPrimitiveData(out uint32 primitive) => ReadUInt32(out primitive);
 
-	public override bool ReadPrimitiveData(out uint64 outPrimitive)
+	public override bool ReadPrimitiveData(out uint64 primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[sizeof(uint64)];
 		if (!StreamRead(b)) return false;
-		outPrimitive = BinaryPrimitives.ReadUInt64LittleEndian(b);
+		primitive = BinaryPrimitives.ReadUInt64LittleEndian(b);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out float outPrimitive)
+	public override bool ReadPrimitiveData(out float primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[sizeof(float)];
 		if (!StreamRead(b)) return false;
-		outPrimitive = BinaryPrimitives.ReadSingleLittleEndian(b);
+		primitive = BinaryPrimitives.ReadSingleLittleEndian(b);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out double outPrimitive)
+	public override bool ReadPrimitiveData(out double primitive)
 	{
-		outPrimitive = 0;
+		primitive = 0;
 		Span<byte> b = stackalloc byte[sizeof(double)];
 		if (!StreamRead(b)) return false;
-		outPrimitive = BinaryPrimitives.ReadDoubleLittleEndian(b);
+		primitive = BinaryPrimitives.ReadDoubleLittleEndian(b);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out bool outPrimitive)
+	public override bool ReadPrimitiveData(out bool primitive)
 	{
-		outPrimitive = false;
+		primitive = false;
 		Span<byte> b = stackalloc byte[1];
 		if (!StreamRead(b)) return false;
-		outPrimitive = b[0] != 0;
+		primitive = b[0] != 0;
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out string outPrimitive)
+	public override bool ReadPrimitiveData(out string primitive)
 	{
-		outPrimitive = "";
+		primitive = "";
 
 		// Read length or ID of string
 		uint32 len;
@@ -115,7 +115,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		// Check empty string
 		if (len == 0)
 		{
-			outPrimitive = "";
+			primitive = "";
 			return true;
 		}
 
@@ -124,7 +124,7 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		{
 			if (!mStringTable.TryGetValue(len, out string? i))
 				return false;
-			outPrimitive = i;
+			primitive = i;
 			return true;
 		}
 
@@ -132,38 +132,38 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		byte[] data = new byte[len];
 		if (!StreamRead(data)) return false;
 		int terminator = Array.IndexOf(data, (byte)0); // The source makes a C string of the bytes
-		outPrimitive = Encoding.UTF8.GetString(data, 0, terminator >= 0 ? terminator : data.Length);
+		primitive = Encoding.UTF8.GetString(data, 0, terminator >= 0 ? terminator : data.Length);
 
 		// Insert string in table
-		mStringTable.TryAdd(mNextStringID, outPrimitive);
+		mStringTable.TryAdd(mNextStringID, primitive);
 		mNextStringID++;
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Float3 outPrimitive)
+	public override bool ReadPrimitiveData(out Float3 primitive)
 	{
-		outPrimitive = new Float3();
+		primitive = new Float3();
 		float x, y, z;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z)) return false;
-		outPrimitive = new Float3(x, y, z);
+		primitive = new Float3(x, y, z);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Float4 outPrimitive)
+	public override bool ReadPrimitiveData(out Float4 primitive)
 	{
-		outPrimitive = new Float4();
+		primitive = new Float4();
 		float x, y, z, w;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z) || !ReadPrimitiveData(out w)) return false;
-		outPrimitive = new Float4(x, y, z, w);
+		primitive = new Float4(x, y, z, w);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Double3 outPrimitive)
+	public override bool ReadPrimitiveData(out Double3 primitive)
 	{
-		outPrimitive = new Double3();
+		primitive = new Double3();
 		double x, y, z;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z)) return false;
-		outPrimitive = new Double3(x, y, z);
+		primitive = new Double3(x, y, z);
 		return true;
 	}
 
@@ -185,59 +185,59 @@ public class ObjectStreamBinaryIn : ObjectStreamIn
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Vec4 outPrimitive)
+	public override bool ReadPrimitiveData(out Vec4 primitive)
 	{
-		outPrimitive = new Vec4();
+		primitive = new Vec4();
 		float x, y, z, w;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z) || !ReadPrimitiveData(out w)) return false;
-		outPrimitive = new Vec4(x, y, z, w);
+		primitive = new Vec4(x, y, z, w);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out UVec4 outPrimitive)
+	public override bool ReadPrimitiveData(out UVec4 primitive)
 	{
-		outPrimitive = new UVec4();
+		primitive = new UVec4();
 		uint32 x, y, z, w;
 		if (!ReadUInt32(out x) || !ReadUInt32(out y) || !ReadUInt32(out z) || !ReadUInt32(out w)) return false;
-		outPrimitive = new UVec4(x, y, z, w);
+		primitive = new UVec4(x, y, z, w);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Quat outPrimitive)
+	public override bool ReadPrimitiveData(out Quat primitive)
 	{
-		outPrimitive = new Quat();
+		primitive = new Quat();
 		float x, y, z, w;
 		if (!ReadPrimitiveData(out x) || !ReadPrimitiveData(out y) || !ReadPrimitiveData(out z) || !ReadPrimitiveData(out w)) return false;
-		outPrimitive = new Quat(x, y, z, w);
+		primitive = new Quat(x, y, z, w);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out Mat44 outPrimitive)
+	public override bool ReadPrimitiveData(out Mat44 primitive)
 	{
-		outPrimitive = new Mat44();
+		primitive = new Mat44();
 		Vec4 c0, c1, c2, c3;
 		if (!ReadPrimitiveData(out c0) || !ReadPrimitiveData(out c1) || !ReadPrimitiveData(out c2) || !ReadPrimitiveData(out c3)) return false;
-		outPrimitive = new Mat44(c0, c1, c2, c3);
+		primitive = new Mat44(c0, c1, c2, c3);
 		return true;
 	}
 
-	public override bool ReadPrimitiveData(out DMat44 outPrimitive)
+	public override bool ReadPrimitiveData(out DMat44 primitive)
 	{
-		outPrimitive = new DMat44();
+		primitive = new DMat44();
 		Vec4 c0, c1, c2;
 		DVec3 c3;
 		if (!ReadPrimitiveData(out c0) || !ReadPrimitiveData(out c1) || !ReadPrimitiveData(out c2) || !ReadPrimitiveData(out c3))
 			return false;
-		outPrimitive = new DMat44(c0, c1, c2, c3);
+		primitive = new DMat44(c0, c1, c2, c3);
 		return true;
 	}
 
-	private bool ReadUInt32(out uint32 outValue)
+	private bool ReadUInt32(out uint32 value)
 	{
-		outValue = 0;
+		value = 0;
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
 		if (!StreamRead(b)) return false;
-		outValue = BinaryPrimitives.ReadUInt32LittleEndian(b);
+		value = BinaryPrimitives.ReadUInt32LittleEndian(b);
 		return true;
 	}
 

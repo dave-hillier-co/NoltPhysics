@@ -11,7 +11,7 @@ public static partial class JPH
 	/// Adapted from: http://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float RayTriangle(Vec3Arg inOrigin, Vec3Arg inDirection, Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2)
+	public static float RayTriangle(Vec3Arg origin, Vec3Arg direction, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2)
 	{
 		// Epsilon
 		Vec3 epsilon = Vec3.sReplicate(1.0e-12f);
@@ -21,11 +21,11 @@ public static partial class JPH
 		Vec3 one = Vec3.sOne();
 
 		// Find vectors for two edges sharing inV0
-		Vec3 e1 = inV1 - inV0;
-		Vec3 e2 = inV2 - inV0;
+		Vec3 e1 = v1 - v0;
+		Vec3 e2 = v2 - v0;
 
 		// Begin calculating determinant - also used to calculate u parameter
-		Vec3 p = inDirection.CrossPrecise(e2);
+		Vec3 p = direction.CrossPrecise(e2);
 
 		// if determinant is near zero, ray lies in plane of triangle
 		Vec3 det = Vec3.sReplicate(e1.Dot(p));
@@ -37,7 +37,7 @@ public static partial class JPH
 		det = Vec3.sSelect(det, Vec3.sOne(), det_near_zero);
 
 		// Calculate distance from inV0 to ray origin
-		Vec3 s = inOrigin - inV0;
+		Vec3 s = origin - v0;
 
 		// Calculate u parameter
 		Vec3 u = Vec3.sReplicate(s.Dot(p)) / det;
@@ -46,7 +46,7 @@ public static partial class JPH
 		Vec3 q = s.CrossPrecise(e1);
 
 		// Calculate v parameter
-		Vec3 v = Vec3.sReplicate(inDirection.Dot(q)) / det;
+		Vec3 v = Vec3.sReplicate(direction.Dot(q)) / det;
 
 		// Get intersection point
 		Vec3 t = Vec3.sReplicate(e2.Dot(q)) / det;
@@ -79,7 +79,7 @@ public static partial class JPH
 	/// Intersect ray with 4 triangles in SOA format, returns 4 vector of closest points or FLT_MAX if no hit (uses bit tricks to do less divisions)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Vec4 RayTriangle4(Vec3Arg inOrigin, Vec3Arg inDirection, Vec4Arg inV0X, Vec4Arg inV0Y, Vec4Arg inV0Z, Vec4Arg inV1X, Vec4Arg inV1Y, Vec4Arg inV1Z, Vec4Arg inV2X, Vec4Arg inV2Y, Vec4Arg inV2Z)
+	public static Vec4 RayTriangle4(Vec3Arg origin, Vec3Arg direction, Vec4Arg v0X, Vec4Arg v0Y, Vec4Arg v0Z, Vec4Arg v1X, Vec4Arg v1Y, Vec4Arg v1Z, Vec4Arg v2X, Vec4Arg v2Y, Vec4Arg v2Z)
 	{
 		// Epsilon
 		Vec4 epsilon = Vec4.sReplicate(1.0e-12f);
@@ -88,17 +88,17 @@ public static partial class JPH
 		Vec4 zero = Vec4.sZero();
 
 		// Find vectors for two edges sharing inV0
-		Vec4 e1x = inV1X - inV0X;
-		Vec4 e1y = inV1Y - inV0Y;
-		Vec4 e1z = inV1Z - inV0Z;
-		Vec4 e2x = inV2X - inV0X;
-		Vec4 e2y = inV2Y - inV0Y;
-		Vec4 e2z = inV2Z - inV0Z;
+		Vec4 e1x = v1X - v0X;
+		Vec4 e1y = v1Y - v0Y;
+		Vec4 e1z = v1Z - v0Z;
+		Vec4 e2x = v2X - v0X;
+		Vec4 e2y = v2Y - v0Y;
+		Vec4 e2z = v2Z - v0Z;
 
 		// Get direction vector components
-		Vec4 dx = inDirection.SplatX();
-		Vec4 dy = inDirection.SplatY();
-		Vec4 dz = inDirection.SplatZ();
+		Vec4 dx = direction.SplatX();
+		Vec4 dy = direction.SplatY();
+		Vec4 dz = direction.SplatZ();
 
 		// Begin calculating determinant - also used to calculate u parameter
 		Vec4 px = Vec4.sDifferenceOfProducts(dy, e2z, dz, e2y);
@@ -119,9 +119,9 @@ public static partial class JPH
 		det = Vec4.sSelect(det, Vec4.sOne(), det_near_zero);
 
 		// Calculate distance from inV0 to ray origin
-		Vec4 sx = inOrigin.SplatX() - inV0X;
-		Vec4 sy = inOrigin.SplatY() - inV0Y;
-		Vec4 sz = inOrigin.SplatZ() - inV0Z;
+		Vec4 sx = origin.SplatX() - v0X;
+		Vec4 sy = origin.SplatY() - v0Y;
+		Vec4 sz = origin.SplatZ() - v0Z;
 
 		// Calculate u parameter and flip sign if determinant was negative
 		Vec4 u = Vec4.sXor(sx * px + sy * py + sz * pz, det_sign);

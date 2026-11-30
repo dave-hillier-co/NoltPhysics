@@ -27,22 +27,22 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Initialize the soft body motion properties
 	/// </summary>
-	public void Initialize(in SoftBodyCreationSettings inSettings)
+	public void Initialize(in SoftBodyCreationSettings settings)
 	{
 		// Store settings
-		mSettings = inSettings.mSettings;
-		mNumIterations = inSettings.mNumIterations;
-		mPressure = inSettings.mPressure;
-		mUpdatePosition = inSettings.mUpdatePosition;
-		mFacesDoubleSided = inSettings.mFacesDoubleSided;
-		SetVertexRadius(inSettings.mVertexRadius);
+		mSettings = settings.mSettings;
+		mNumIterations = settings.mNumIterations;
+		mPressure = settings.mPressure;
+		mUpdatePosition = settings.mUpdatePosition;
+		mFacesDoubleSided = settings.mFacesDoubleSided;
+		SetVertexRadius(settings.mVertexRadius);
 
 		// Initialize vertices
-		mVertices.Resize(inSettings.mSettings.mVertices.Count);
-		Mat44 rotation = inSettings.mMakeRotationIdentity ? Mat44.sRotation(inSettings.mRotation) : Mat44.sIdentity();
+		mVertices.Resize(settings.mSettings.mVertices.Count);
+		Mat44 rotation = settings.mMakeRotationIdentity ? Mat44.sRotation(settings.mRotation) : Mat44.sIdentity();
 		for (size_t v = 0, s = (size_t)mVertices.Count; v < s; ++v)
 		{
-			ref readonly SoftBodySharedSettings.Vertex in_vertex = ref CollectionsMarshal.AsSpan(inSettings.mSettings.mVertices)[(int)v];
+			ref readonly SoftBodySharedSettings.Vertex in_vertex = ref CollectionsMarshal.AsSpan(settings.mSettings.mVertices)[(int)v];
 			ref SoftBodyVertex out_vertex = ref CollectionsMarshal.AsSpan(mVertices)[(int)v];
 			out_vertex.mPreviousPosition = out_vertex.mPosition = rotation * new Vec3(in_vertex.mPosition);
 			out_vertex.mVelocity = rotation.Multiply3x3(new Vec3(in_vertex.mVelocity));
@@ -52,13 +52,13 @@ public class SoftBodyMotionProperties : MotionProperties
 		}
 
 		// Initialize rods
-		if (!(inSettings.mSettings.mRodStretchShearConstraints.Count == 0))
+		if (!(settings.mSettings.mRodStretchShearConstraints.Count == 0))
 		{
-			mRodStates.Resize(inSettings.mSettings.mRodStretchShearConstraints.Count);
+			mRodStates.Resize(settings.mSettings.mRodStretchShearConstraints.Count);
 			Quat rotation_q = rotation.GetQuaternion();
 			for (size_t r = 0, s = (size_t)mRodStates.Count; r < s; ++r)
 			{
-				ref readonly SoftBodySharedSettings.RodStretchShear in_rod = ref CollectionsMarshal.AsSpan(inSettings.mSettings.mRodStretchShearConstraints)[(int)r];
+				ref readonly SoftBodySharedSettings.RodStretchShear in_rod = ref CollectionsMarshal.AsSpan(settings.mSettings.mRodStretchShearConstraints)[(int)r];
 				ref RodState out_rod = ref CollectionsMarshal.AsSpan(mRodStates)[(int)r];
 				out_rod.mRotation = rotation_q * in_rod.mBishop;
 				out_rod.mAngularVelocity = Vec3.sZero();
@@ -66,7 +66,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		}
 
 		// Allocate space for skinned vertices
-		if (!(inSettings.mSettings.mSkinnedConstraints.Count == 0))
+		if (!(settings.mSettings.mSkinnedConstraints.Count == 0))
 			mSkinState.Resize(mVertices.Count, new SkinState());
 
 		// We don't know delta time yet, so we can't predict the bounds and use the local bounds as the predicted bounds
@@ -90,13 +90,13 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// Access an individual vertex
 	/// </summary>
 	// public ref readonly SoftBodyVertex GetVertex(uint inIndex) const { return mVertices[inIndex]; }
-	public ref SoftBodyVertex GetVertex(uint inIndex) => ref CollectionsMarshal.AsSpan(mVertices)[(int)inIndex];
+	public ref SoftBodyVertex GetVertex(uint index) => ref CollectionsMarshal.AsSpan(mVertices)[(int)index];
 
 	/// <summary>
 	/// Access to the state of rods
 	/// </summary>
-	public Quat GetRodRotation(uint inIndex) => mRodStates[(int)inIndex].mRotation;
-	public Vec3 GetRodAngularVelocity(uint inIndex) => mRodStates[(int)inIndex].mAngularVelocity;
+	public Quat GetRodRotation(uint index) => mRodStates[(int)index].mRotation;
+	public Vec3 GetRodAngularVelocity(uint index) => mRodStates[(int)index].mAngularVelocity;
 
 	/// <summary>
 	/// Get the materials of the soft body
@@ -111,49 +111,49 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Access to an individual face
 	/// </summary>
-	public ref readonly SoftBodySharedSettings.Face GetFace(uint inIndex) => ref CollectionsMarshal.AsSpan(mSettings.mFaces)[(int)inIndex];
+	public ref readonly SoftBodySharedSettings.Face GetFace(uint index) => ref CollectionsMarshal.AsSpan(mSettings.mFaces)[(int)index];
 
 	/// <summary>
 	/// Get the number of solver iterations
 	/// </summary>
 	public uint32 GetNumIterations() => mNumIterations;
-	public void SetNumIterations(uint32 inNumIterations) => mNumIterations = inNumIterations;
+	public void SetNumIterations(uint32 numIterations) => mNumIterations = numIterations;
 
 	/// <summary>
 	/// Get the pressure of the soft body
 	/// </summary>
 	public float GetPressure() => mPressure;
-	public void SetPressure(float inPressure) => mPressure = inPressure;
+	public void SetPressure(float pressure) => mPressure = pressure;
 
 	/// <summary>
 	/// Update the position of the body while simulating (set to false for something that is attached to the static world)
 	/// </summary>
 	public bool GetUpdatePosition() => mUpdatePosition;
-	public void SetUpdatePosition(bool inUpdatePosition) => mUpdatePosition = inUpdatePosition;
+	public void SetUpdatePosition(bool updatePosition) => mUpdatePosition = updatePosition;
 
 	/// <summary>
 	/// If the faces in this soft body should be treated as double sided for the purpose of collision detection (ray cast / collide shape / cast shape)
 	/// </summary>
 	public bool GetFacesDoubleSided() => mFacesDoubleSided;
-	public void SetFacesDoubleSided(bool inDoubleSided) => mFacesDoubleSided = inDoubleSided;
+	public void SetFacesDoubleSided(bool doubleSided) => mFacesDoubleSided = doubleSided;
 
 	/// <summary>
 	/// Global setting to turn on/off skin constraints
 	/// </summary>
 	public bool GetEnableSkinConstraints() => mEnableSkinConstraints;
-	public void SetEnableSkinConstraints(bool inEnableSkinConstraints) => mEnableSkinConstraints = inEnableSkinConstraints;
+	public void SetEnableSkinConstraints(bool enableSkinConstraints) => mEnableSkinConstraints = enableSkinConstraints;
 
 	/// <summary>
 	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
 	/// </summary>
 	public float GetSkinnedMaxDistanceMultiplier() => mSkinnedMaxDistanceMultiplier;
-	public void SetSkinnedMaxDistanceMultiplier(float inSkinnedMaxDistanceMultiplier) => mSkinnedMaxDistanceMultiplier = inSkinnedMaxDistanceMultiplier;
+	public void SetSkinnedMaxDistanceMultiplier(float skinnedMaxDistanceMultiplier) => mSkinnedMaxDistanceMultiplier = skinnedMaxDistanceMultiplier;
 
 	/// <summary>
 	/// How big the particles are, can be used to push the vertices a little bit away from the surface of other bodies to prevent z-fighting
 	/// </summary>
 	public float GetVertexRadius() => mVertexRadius;
-	public void SetVertexRadius(float inVertexRadius) { JPH.Assert(inVertexRadius >= 0.0f); mVertexRadius = inVertexRadius; }
+	public void SetVertexRadius(float vertexRadius) { JPH.Assert(vertexRadius >= 0.0f); mVertexRadius = vertexRadius; }
 
 	/// <summary>
 	/// Get local bounding box
@@ -207,229 +207,229 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Draw the state of a soft body
 	/// </summary>
-	public void DrawVertices(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform)
+	public void DrawVertices(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
-			inRenderer.DrawMarker(inCenterOfMassTransform * v.mPosition, v.mInvMass > 0.0f ? Color.sGreen : Color.sRed, 0.05f);
+			renderer.DrawMarker(centerOfMassTransform * v.mPosition, v.mInvMass > 0.0f ? Color.sGreen : Color.sRed, 0.05f);
 	}
 
-	public void DrawVertexVelocities(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform)
+	public void DrawVertexVelocities(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
-			inRenderer.DrawArrow(inCenterOfMassTransform * v.mPosition, inCenterOfMassTransform * (v.mPosition + v.mVelocity), Color.sYellow, 0.01f);
+			renderer.DrawArrow(centerOfMassTransform * v.mPosition, centerOfMassTransform * (v.mPosition + v.mVelocity), Color.sYellow, 0.01f);
 	}
 
-	public void DrawEdgeConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawEdgeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mEdgeEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mEdgeEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.Edge e = ref CollectionsMarshal.AsSpan(mSettings.mEdgeConstraints)[(int)inIndex];
-				inRenderer.DrawLine(inCenterOfMassTransform * mVertices[(int)e.mVertex[0]].mPosition, inCenterOfMassTransform * mVertices[(int)e.mVertex[1]].mPosition, inColor);
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.Edge e = ref CollectionsMarshal.AsSpan(mSettings.mEdgeConstraints)[(int)index];
+				renderer.DrawLine(centerOfMassTransform * mVertices[(int)e.mVertex[0]].mPosition, centerOfMassTransform * mVertices[(int)e.mVertex[1]].mPosition, color);
 			},
 			Color.sWhite);
 	}
 
-	public void DrawRods(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawRods(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mRodStretchShearEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mRodStretchShearEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)inIndex];
-				inRenderer.DrawLine(inCenterOfMassTransform * mVertices[(int)r.mVertex[0]].mPosition, inCenterOfMassTransform * mVertices[(int)r.mVertex[1]].mPosition, inColor);
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)index];
+				renderer.DrawLine(centerOfMassTransform * mVertices[(int)r.mVertex[0]].mPosition, centerOfMassTransform * mVertices[(int)r.mVertex[1]].mPosition, color);
 			},
 			Color.sWhite);
 	}
 
-	public void DrawRodStates(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawRodStates(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mRodStretchShearEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mRodStretchShearEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly RodState state = ref CollectionsMarshal.AsSpan(mRodStates)[(int)inIndex];
-				ref readonly SoftBodySharedSettings.RodStretchShear rod = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)inIndex];
+			(uint index, ColorArg color) => {
+				ref readonly RodState state = ref CollectionsMarshal.AsSpan(mRodStates)[(int)index];
+				ref readonly SoftBodySharedSettings.RodStretchShear rod = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)index];
 
-				RVec3 x0 = inCenterOfMassTransform * mVertices[(int)rod.mVertex[0]].mPosition;
-				RVec3 x1 = inCenterOfMassTransform * mVertices[(int)rod.mVertex[1]].mPosition;
+				RVec3 x0 = centerOfMassTransform * mVertices[(int)rod.mVertex[0]].mPosition;
+				RVec3 x1 = centerOfMassTransform * mVertices[(int)rod.mVertex[1]].mPosition;
 
-				RMat44 rod_center = inCenterOfMassTransform;
+				RMat44 rod_center = centerOfMassTransform;
 				rod_center.SetTranslation(0.5f /* 0.5_r */ * (x0 + x1));
-				inRenderer.DrawArrow(rod_center.GetTranslation(), rod_center.GetTranslation() + state.mAngularVelocity, inColor, 0.01f * rod.mLength);
+				renderer.DrawArrow(rod_center.GetTranslation(), rod_center.GetTranslation() + state.mAngularVelocity, color, 0.01f * rod.mLength);
 
 				RMat44 rod_frame = rod_center * RMat44.sRotation(state.mRotation);
-				inRenderer.DrawCoordinateSystem(rod_frame, 0.3f * rod.mLength);
+				renderer.DrawCoordinateSystem(rod_frame, 0.3f * rod.mLength);
 			},
 			Color.sOrange);
 	}
 
-	public void DrawRodBendTwistConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawRodBendTwistConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mRodBendTwistEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mRodBendTwistEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				uint r1 = mSettings.mRodBendTwistConstraints[(int)inIndex].mRod[0];
-				uint r2 = mSettings.mRodBendTwistConstraints[(int)inIndex].mRod[1];
+			(uint index, ColorArg color) => {
+				uint r1 = mSettings.mRodBendTwistConstraints[(int)index].mRod[0];
+				uint r2 = mSettings.mRodBendTwistConstraints[(int)index].mRod[1];
 				ref readonly SoftBodySharedSettings.RodStretchShear rod1 = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)r1];
 				ref readonly SoftBodySharedSettings.RodStretchShear rod2 = ref CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints)[(int)r2];
 
-				RVec3 x0 = inCenterOfMassTransform * (0.4f * mVertices[(int)rod1.mVertex[0]].mPosition + 0.6f * mVertices[(int)rod1.mVertex[1]].mPosition);
-				RVec3 x1 = inCenterOfMassTransform * (0.6f * mVertices[(int)rod2.mVertex[0]].mPosition + 0.4f * mVertices[(int)rod2.mVertex[1]].mPosition);
+				RVec3 x0 = centerOfMassTransform * (0.4f * mVertices[(int)rod1.mVertex[0]].mPosition + 0.6f * mVertices[(int)rod1.mVertex[1]].mPosition);
+				RVec3 x1 = centerOfMassTransform * (0.6f * mVertices[(int)rod2.mVertex[0]].mPosition + 0.4f * mVertices[(int)rod2.mVertex[1]].mPosition);
 
-				inRenderer.DrawLine(x0, x1, inColor);
+				renderer.DrawLine(x0, x1, color);
 			},
 			Color.sGreen);
 	}
 
-	public void DrawBendConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawBendConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mDihedralBendEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mDihedralBendEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.DihedralBend b = ref CollectionsMarshal.AsSpan(mSettings.mDihedralBendConstraints)[(int)inIndex];
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.DihedralBend b = ref CollectionsMarshal.AsSpan(mSettings.mDihedralBendConstraints)[(int)index];
 
-				RVec3 x0 = inCenterOfMassTransform * mVertices[(int)b.mVertex[0]].mPosition;
-				RVec3 x1 = inCenterOfMassTransform * mVertices[(int)b.mVertex[1]].mPosition;
-				RVec3 x2 = inCenterOfMassTransform * mVertices[(int)b.mVertex[2]].mPosition;
-				RVec3 x3 = inCenterOfMassTransform * mVertices[(int)b.mVertex[3]].mPosition;
+				RVec3 x0 = centerOfMassTransform * mVertices[(int)b.mVertex[0]].mPosition;
+				RVec3 x1 = centerOfMassTransform * mVertices[(int)b.mVertex[1]].mPosition;
+				RVec3 x2 = centerOfMassTransform * mVertices[(int)b.mVertex[2]].mPosition;
+				RVec3 x3 = centerOfMassTransform * mVertices[(int)b.mVertex[3]].mPosition;
 				RVec3 c_edge = 0.5f /* 0.5_r */ * (x0 + x1);
 				RVec3 c0 = (x0 + x1 + x2) / 3.0f /* 3.0_r */;
 				RVec3 c1 = (x0 + x1 + x3) / 3.0f /* 3.0_r */;
 
-				inRenderer.DrawArrow(0.9f /* 0.9_r */ * x0 + 0.1f /* 0.1_r */ * x1, 0.1f /* 0.1_r */ * x0 + 0.9f /* 0.9_r */ * x1, inColor, 0.01f);
-				inRenderer.DrawLine(c_edge, 0.1f /* 0.1_r */ * c_edge + 0.9f /* 0.9_r */ * c0, inColor);
-				inRenderer.DrawLine(c_edge, 0.1f /* 0.1_r */ * c_edge + 0.9f /* 0.9_r */ * c1, inColor);
+				renderer.DrawArrow(0.9f /* 0.9_r */ * x0 + 0.1f /* 0.1_r */ * x1, 0.1f /* 0.1_r */ * x0 + 0.9f /* 0.9_r */ * x1, color, 0.01f);
+				renderer.DrawLine(c_edge, 0.1f /* 0.1_r */ * c_edge + 0.9f /* 0.9_r */ * c0, color);
+				renderer.DrawLine(c_edge, 0.1f /* 0.1_r */ * c_edge + 0.9f /* 0.9_r */ * c1, color);
 			},
 			Color.sGreen);
 	}
 
-	public void DrawVolumeConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawVolumeConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mVolumeEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mVolumeEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.Volume v = ref CollectionsMarshal.AsSpan(mSettings.mVolumeConstraints)[(int)inIndex];
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.Volume v = ref CollectionsMarshal.AsSpan(mSettings.mVolumeConstraints)[(int)index];
 
-				RVec3 x1 = inCenterOfMassTransform * mVertices[(int)v.mVertex[0]].mPosition;
-				RVec3 x2 = inCenterOfMassTransform * mVertices[(int)v.mVertex[1]].mPosition;
-				RVec3 x3 = inCenterOfMassTransform * mVertices[(int)v.mVertex[2]].mPosition;
-				RVec3 x4 = inCenterOfMassTransform * mVertices[(int)v.mVertex[3]].mPosition;
+				RVec3 x1 = centerOfMassTransform * mVertices[(int)v.mVertex[0]].mPosition;
+				RVec3 x2 = centerOfMassTransform * mVertices[(int)v.mVertex[1]].mPosition;
+				RVec3 x3 = centerOfMassTransform * mVertices[(int)v.mVertex[2]].mPosition;
+				RVec3 x4 = centerOfMassTransform * mVertices[(int)v.mVertex[3]].mPosition;
 
-				inRenderer.DrawTriangle(x1, x3, x2, inColor, DebugRenderer.ECastShadow.On);
-				inRenderer.DrawTriangle(x2, x3, x4, inColor, DebugRenderer.ECastShadow.On);
-				inRenderer.DrawTriangle(x1, x4, x3, inColor, DebugRenderer.ECastShadow.On);
-				inRenderer.DrawTriangle(x1, x2, x4, inColor, DebugRenderer.ECastShadow.On);
+				renderer.DrawTriangle(x1, x3, x2, color, DebugRenderer.ECastShadow.On);
+				renderer.DrawTriangle(x2, x3, x4, color, DebugRenderer.ECastShadow.On);
+				renderer.DrawTriangle(x1, x4, x3, color, DebugRenderer.ECastShadow.On);
+				renderer.DrawTriangle(x1, x2, x4, color, DebugRenderer.ECastShadow.On);
 			},
 			Color.sYellow);
 	}
 
-	public void DrawSkinConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawSkinConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mSkinnedEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mSkinnedEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.Skinned s = ref CollectionsMarshal.AsSpan(mSettings.mSkinnedConstraints)[(int)inIndex];
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.Skinned s = ref CollectionsMarshal.AsSpan(mSettings.mSkinnedConstraints)[(int)index];
 				ref readonly SkinState skin_state = ref CollectionsMarshal.AsSpan(mSkinState)[(int)s.mVertex];
-				inRenderer.DrawArrow(mSkinStateTransform * skin_state.mPosition, mSkinStateTransform * (skin_state.mPosition + 0.1f * skin_state.mNormal), inColor, 0.01f);
-				inRenderer.DrawLine(mSkinStateTransform * skin_state.mPosition, inCenterOfMassTransform * mVertices[(int)s.mVertex].mPosition, Color.sBlue);
+				renderer.DrawArrow(mSkinStateTransform * skin_state.mPosition, mSkinStateTransform * (skin_state.mPosition + 0.1f * skin_state.mNormal), color, 0.01f);
+				renderer.DrawLine(mSkinStateTransform * skin_state.mPosition, centerOfMassTransform * mVertices[(int)s.mVertex].mPosition, Color.sBlue);
 			},
 			Color.sOrange);
 	}
 
-	public void DrawLRAConstraints(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform, ESoftBodyConstraintColor inConstraintColor)
+	public void DrawLRAConstraints(DebugRenderer renderer, RMat44Arg centerOfMassTransform, ESoftBodyConstraintColor constraintColor)
 	{
-		DrawConstraints(inConstraintColor,
-			(in SoftBodySharedSettings.UpdateGroup inGroup) => {
-				return inGroup.mLRAEndIndex;
+		DrawConstraints(constraintColor,
+			(in SoftBodySharedSettings.UpdateGroup group) => {
+				return group.mLRAEndIndex;
 			},
-			(uint inIndex, ColorArg inColor) => {
-				ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(mSettings.mLRAConstraints)[(int)inIndex];
-				inRenderer.DrawLine(inCenterOfMassTransform * mVertices[(int)l.mVertex[0]].mPosition, inCenterOfMassTransform * mVertices[(int)l.mVertex[1]].mPosition, inColor);
+			(uint index, ColorArg color) => {
+				ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(mSettings.mLRAConstraints)[(int)index];
+				renderer.DrawLine(centerOfMassTransform * mVertices[(int)l.mVertex[0]].mPosition, centerOfMassTransform * mVertices[(int)l.mVertex[1]].mPosition, color);
 			},
 			Color.sGrey);
 	}
 
-	public void DrawPredictedBounds(DebugRenderer inRenderer, RMat44Arg inCenterOfMassTransform)
+	public void DrawPredictedBounds(DebugRenderer renderer, RMat44Arg centerOfMassTransform)
 	{
-		inRenderer.DrawWireBox(inCenterOfMassTransform, mLocalPredictedBounds, Color.sRed);
+		renderer.DrawWireBox(centerOfMassTransform, mLocalPredictedBounds, Color.sRed);
 	}
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public new void SaveState(StateRecorder inStream)
+	public new void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
 		foreach (ref readonly SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 		{
-			inStream.Write(v.mPosition);
-			inStream.Write(v.mVelocity);
+			stream.Write(v.mPosition);
+			stream.Write(v.mVelocity);
 		}
 
 		foreach (ref readonly RodState r in CollectionsMarshal.AsSpan(mRodStates))
 		{
-			inStream.Write(r.mRotation);
-			inStream.Write(r.mAngularVelocity);
+			stream.Write(r.mRotation);
+			stream.Write(r.mAngularVelocity);
 		}
 
 		foreach (ref readonly SkinState s in CollectionsMarshal.AsSpan(mSkinState))
 		{
-			inStream.Write(s.mPreviousPosition);
-			inStream.Write(s.mPosition);
-			inStream.Write(s.mNormal);
+			stream.Write(s.mPreviousPosition);
+			stream.Write(s.mPosition);
+			stream.Write(s.mNormal);
 		}
 
-		inStream.Write(mLocalBounds.mMin);
-		inStream.Write(mLocalBounds.mMax);
-		inStream.Write(mLocalPredictedBounds.mMin);
-		inStream.Write(mLocalPredictedBounds.mMax);
+		stream.Write(mLocalBounds.mMin);
+		stream.Write(mLocalBounds.mMax);
+		stream.Write(mLocalPredictedBounds.mMin);
+		stream.Write(mLocalPredictedBounds.mMax);
 	}
 
 	/// <summary>
 	/// Restoring state for replay
 	/// </summary>
-	public new void RestoreState(StateRecorder inStream)
+	public new void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
 		foreach (ref SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 		{
-			inStream.Read(ref v.mPosition);
-			inStream.Read(ref v.mVelocity);
+			stream.Read(ref v.mPosition);
+			stream.Read(ref v.mVelocity);
 		}
 
 		foreach (ref RodState r in CollectionsMarshal.AsSpan(mRodStates))
 		{
-			inStream.Read(ref r.mRotation);
-			inStream.Read(ref r.mAngularVelocity);
+			stream.Read(ref r.mRotation);
+			stream.Read(ref r.mAngularVelocity);
 		}
 
 		foreach (ref SkinState s in CollectionsMarshal.AsSpan(mSkinState))
 		{
-			inStream.Read(ref s.mPreviousPosition);
-			inStream.Read(ref s.mPosition);
-			inStream.Read(ref s.mNormal);
+			stream.Read(ref s.mPreviousPosition);
+			stream.Read(ref s.mPosition);
+			stream.Read(ref s.mNormal);
 		}
 
-		inStream.Read(ref mLocalBounds.mMin);
-		inStream.Read(ref mLocalBounds.mMax);
-		inStream.Read(ref mLocalPredictedBounds.mMin);
-		inStream.Read(ref mLocalPredictedBounds.mMax);
+		stream.Read(ref mLocalBounds.mMin);
+		stream.Read(ref mLocalBounds.mMax);
+		stream.Read(ref mLocalPredictedBounds.mMin);
+		stream.Read(ref mLocalPredictedBounds.mMax);
 	}
 
 	/// <summary>
@@ -440,12 +440,12 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// @param inHardSkinAll Can be used to position all vertices on the skinned vertices and can be used to hard reset the soft body.
 	/// @param ioTempAllocator Allocator.
 	/// </summary>
-	public unsafe void SkinVertices(RMat44Arg inCenterOfMassTransform, ReadOnlySpan<Mat44> inJointMatrices, bool inHardSkinAll, TempAllocator ioTempAllocator)
+	public unsafe void SkinVertices(RMat44Arg centerOfMassTransform, ReadOnlySpan<Mat44> jointMatrices, bool hardSkinAll, TempAllocator tempAllocator)
 	{
 		// Calculate the skin matrices
 		uint num_skin_matrices = (uint)mSettings.mInvBindMatrices.Count;
 		uint skin_matrices_size = num_skin_matrices * (uint)sizeof(Mat44);
-		Mat44* skin_matrices = (Mat44*)ioTempAllocator.Allocate(skin_matrices_size);
+		Mat44* skin_matrices = (Mat44*)tempAllocator.Allocate(skin_matrices_size);
 		try
 		{
 			Mat44* skin_matrices_end = skin_matrices + num_skin_matrices;
@@ -453,12 +453,12 @@ public class SoftBodyMotionProperties : MotionProperties
 			int inv_bind_matrix = 0;
 			for (Mat44* s = skin_matrices; s < skin_matrices_end; ++s, ++inv_bind_matrix)
 			{
-				JPH.Assert(inv_bind_matrices[inv_bind_matrix].mJointIndex < inJointMatrices.Length);
-				*s = inJointMatrices[(int)inv_bind_matrices[inv_bind_matrix].mJointIndex] * inv_bind_matrices[inv_bind_matrix].mInvBind;
+				JPH.Assert(inv_bind_matrices[inv_bind_matrix].mJointIndex < jointMatrices.Length);
+				*s = jointMatrices[(int)inv_bind_matrices[inv_bind_matrix].mJointIndex] * inv_bind_matrices[inv_bind_matrix].mInvBind;
 			}
 
 			// Skin the vertices
-			mSkinStateTransform = inCenterOfMassTransform;
+			mSkinStateTransform = centerOfMassTransform;
 #if JPH_ENABLE_ASSERTS
 			uint num_vertices = (uint)mSettings.mVertices.Count;
 			JPH.Assert(mSkinState.Count == num_vertices);
@@ -513,7 +513,7 @@ public class SoftBodyMotionProperties : MotionProperties
 				CollectionsMarshal.AsSpan(mSkinState)[(int)s.mVertex].mNormal = normal;
 			}
 
-			if (inHardSkinAll)
+			if (hardSkinAll)
 			{
 				// Hard skin all vertices and reset their velocities
 				foreach (ref readonly SoftBodySharedSettings.Skinned s in CollectionsMarshal.AsSpan(mSettings.mSkinnedConstraints))
@@ -541,7 +541,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		}
 		finally
 		{
-			ioTempAllocator.Free(skin_matrices, skin_matrices_size);
+			tempAllocator.Free(skin_matrices, skin_matrices_size);
 		}
 	}
 
@@ -555,10 +555,10 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
 	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
-	public unsafe void GetSkinnedVertexPreviousPositions(Action<StridedPtr<Vec3>> inUse)
+	public unsafe void GetSkinnedVertexPreviousPositions(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skin_state_data = CollectionsMarshal.AsSpan(mSkinState))
-			inUse(new StridedPtr<Vec3>(&skin_state_data->mPreviousPosition, sizeof(SkinState)));
+			use(new StridedPtr<Vec3>(&skin_state_data->mPreviousPosition, sizeof(SkinState)));
 	}
 
 	/// <summary>
@@ -566,10 +566,10 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
 	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
-	public unsafe void GetSkinnedVertexPositions(Action<StridedPtr<Vec3>> inUse)
+	public unsafe void GetSkinnedVertexPositions(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skin_state_data = CollectionsMarshal.AsSpan(mSkinState))
-			inUse(new StridedPtr<Vec3>(&skin_state_data->mPosition, sizeof(SkinState)));
+			use(new StridedPtr<Vec3>(&skin_state_data->mPosition, sizeof(SkinState)));
 	}
 
 	/// <summary>
@@ -577,10 +577,10 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
 	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
-	public unsafe void GetSkinnedVertexNormals(Action<StridedPtr<Vec3>> inUse)
+	public unsafe void GetSkinnedVertexNormals(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skin_state_data = CollectionsMarshal.AsSpan(mSkinState))
-			inUse(new StridedPtr<Vec3>(&skin_state_data->mNormal, sizeof(SkinState)));
+			use(new StridedPtr<Vec3>(&skin_state_data->mNormal, sizeof(SkinState)));
 	}
 
 	/// <summary>
@@ -596,28 +596,28 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// will not move during this call, there can be simulation artifacts if you call this function multiple times
 	/// without running the physics simulation step.
 	/// </summary>
-	public void CustomUpdate(float inDeltaTime, Body ioSoftBody, PhysicsSystem inSystem)
+	public void CustomUpdate(float deltaTime, Body softBody, PhysicsSystem system)
 	{
 		// Create update context
 		SoftBodyUpdateContext context = new();
-		InitializeUpdateContext(inDeltaTime, ioSoftBody, inSystem, context);
+		InitializeUpdateContext(deltaTime, softBody, system, context);
 
 		// Determine bodies we're colliding with
-		DetermineCollidingShapes(context, inSystem, inSystem.GetBodyLockInterface());
+		DetermineCollidingShapes(context, system, system.GetBodyLockInterface());
 
 		// Call the internal update until it finishes
 		EStatus status;
-		ref readonly PhysicsSettings settings = ref inSystem.GetPhysicsSettings();
+		ref readonly PhysicsSettings settings = ref system.GetPhysicsSettings();
 		while ((status = ParallelUpdate(context, settings)) == EStatus.DidWork)
 			continue;
 		JPH.Assert(status == EStatus.Done);
 
 		// Update the state of the bodies we've collided with
-		UpdateRigidBodyVelocities(context, inSystem.GetBodyInterface());
+		UpdateRigidBodyVelocities(context, system.GetBodyInterface());
 
 		// Update position of the soft body
 		if (mUpdatePosition)
-			inSystem.GetBodyInterface().SetPosition(ioSoftBody.GetID(), ioSoftBody.GetPosition() + context.mDeltaPosition, EActivation.DontActivate);
+			system.GetBodyInterface().SetPosition(softBody.GetID(), softBody.GetPosition() + context.mDeltaPosition, EActivation.DontActivate);
 	}
 
 	////////////////////////////////////////////////////////////
@@ -627,57 +627,57 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Initialize the update context. Not part of the public API.
 	/// </summary>
-	public void InitializeUpdateContext(float inDeltaTime, Body inSoftBody, PhysicsSystem inSystem, SoftBodyUpdateContext ioContext)
+	public void InitializeUpdateContext(float deltaTime, Body softBody, PhysicsSystem system, SoftBodyUpdateContext context)
 	{
 		// Store body
-		ioContext.mBody = inSoftBody;
-		ioContext.mMotionProperties = this;
-		ioContext.mContactListener = inSystem.GetSoftBodyContactListener();
-		ioContext.mSimShapeFilter = inSystem.GetSimShapeFilter();
+		context.mBody = softBody;
+		context.mMotionProperties = this;
+		context.mContactListener = system.GetSoftBodyContactListener();
+		context.mSimShapeFilter = system.GetSimShapeFilter();
 
 		// Convert gravity to local space
-		ioContext.mCenterOfMassTransform = inSoftBody.GetCenterOfMassTransform();
-		ioContext.mGravity = ioContext.mCenterOfMassTransform.Multiply3x3Transposed(GetGravityFactor() * inSystem.GetGravity());
+		context.mCenterOfMassTransform = softBody.GetCenterOfMassTransform();
+		context.mGravity = context.mCenterOfMassTransform.Multiply3x3Transposed(GetGravityFactor() * system.GetGravity());
 
 		// Calculate delta time for sub step
-		ioContext.mDeltaTime = inDeltaTime;
-		ioContext.mSubStepDeltaTime = inDeltaTime / mNumIterations;
+		context.mDeltaTime = deltaTime;
+		context.mSubStepDeltaTime = deltaTime / mNumIterations;
 
 		// Calculate total displacement we'll have due to gravity over all sub steps
 		// The total displacement as produced by our integrator can be written as: Sum(i * g * dt^2, i = 0..mNumIterations).
 		// This is bigger than 0.5 * g * dt^2 because we first increment the velocity and then update the position
 		// Using Sum(i, i = 0..n) = n * (n + 1) / 2 we can write this as:
-		ioContext.mDisplacementDueToGravity = (0.5f * mNumIterations * (mNumIterations + 1) * Square(ioContext.mSubStepDeltaTime)) * ioContext.mGravity;
+		context.mDisplacementDueToGravity = (0.5f * mNumIterations * (mNumIterations + 1) * Square(context.mSubStepDeltaTime)) * context.mGravity;
 	}
 
 	// Hoisted from DetermineCollidingShapes
 	private unsafe class DetermineCollidingShapes_Collector : CollideShapeBodyCollector
 	{
-		public DetermineCollidingShapes_Collector(SoftBodyUpdateContext inContext, PhysicsSystem inSystem, BodyLockInterface inBodyLockInterface, in AABox inLocalBounds, in AABox inWorldBounds, SimShapeFilterWrapper inShapeFilter, List<CollidingShape> ioHits, List<CollidingSensor> ioSensors)
+		public DetermineCollidingShapes_Collector(SoftBodyUpdateContext context, PhysicsSystem system, BodyLockInterface bodyLockInterface, in AABox localBounds, in AABox worldBounds, SimShapeFilterWrapper shapeFilter, List<CollidingShape> hits, List<CollidingSensor> sensors)
 		{
-			mContext = inContext;
-			mInverseTransform = inContext.mCenterOfMassTransform.InversedRotationTranslation();
-			mLocalBounds = inLocalBounds;
-			mWorldBounds = inWorldBounds;
-			mBodyLockInterface = inBodyLockInterface;
-			mCombineFriction = inSystem.GetCombineFriction();
-			mCombineRestitution = inSystem.GetCombineRestitution();
-			mShapeFilter = inShapeFilter;
-			mHits = ioHits;
-			mSensors = ioSensors;
+			mContext = context;
+			mInverseTransform = context.mCenterOfMassTransform.InversedRotationTranslation();
+			mLocalBounds = localBounds;
+			mWorldBounds = worldBounds;
+			mBodyLockInterface = bodyLockInterface;
+			mCombineFriction = system.GetCombineFriction();
+			mCombineRestitution = system.GetCombineRestitution();
+			mShapeFilter = shapeFilter;
+			mHits = hits;
+			mSensors = sensors;
 		}
 
 		// Hoisted from AddHit
 		private class AddHit_LeafShapeCollector : TransformedShapeCollector
 		{
-			public override void AddHit(in TransformedShape inResult) => mHits.Add(new LeafShape(Mat44.sRotationTranslation(inResult.mShapeRotation, inResult.mShapePositionCOM), inResult.GetShapeScale(), inResult.mShape));
+			public override void AddHit(in TransformedShape result) => mHits.Add(new LeafShape(Mat44.sRotationTranslation(result.mShapeRotation, result.mShapePositionCOM), result.GetShapeScale(), result.mShape));
 
 			public List<LeafShape> mHits = new();
 		}
 
-		public override void AddHit(in BodyID inResult)
+		public override void AddHit(in BodyID result)
 		{
-			using var @lock = new BodyLockRead(mBodyLockInterface, inResult);
+			using var @lock = new BodyLockRead(mBodyLockInterface, result);
 			if (@lock.Succeeded())
 			{
 				Body soft_body = mContext.mBody;
@@ -723,7 +723,7 @@ public class SoftBodyMotionProperties : MotionProperties
 						CollidingSensor cs = new();
 						cs.mCenterOfMassTransform = com;
 						cs.mShapes = collector.mHits;
-						cs.mBodyID = inResult;
+						cs.mBodyID = result;
 						mSensors.Add(new CollidingSensor(cs));
 					}
 					else
@@ -731,7 +731,7 @@ public class SoftBodyMotionProperties : MotionProperties
 						CollidingShape cs = new();
 						cs.mCenterOfMassTransform = com;
 						cs.mShapes = collector.mHits;
-						cs.mBodyID = inResult;
+						cs.mBodyID = result;
 						cs.mMotionType = body.GetMotionType();
 						cs.mUpdateVelocities = false;
 						cs.mFriction = mCombineFriction(soft_body, new SubShapeID(), body, new SubShapeID());
@@ -766,7 +766,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Do a broad phase check and collect all bodies that can possibly collide with this soft body. Not part of the public API.
 	/// </summary>
-	public void DetermineCollidingShapes(SoftBodyUpdateContext inContext, PhysicsSystem inSystem, BodyLockInterface inBodyLockInterface)
+	public void DetermineCollidingShapes(SoftBodyUpdateContext context, PhysicsSystem system, BodyLockInterface bodyLockInterface)
 	{
 		// Calculate local bounding box
 		AABox local_bounds = mLocalBounds;
@@ -774,16 +774,16 @@ public class SoftBodyMotionProperties : MotionProperties
 		local_bounds.ExpandBy(Vec3.sReplicate(mVertexRadius));
 
 		// Calculate world space bounding box
-		AABox world_bounds = local_bounds.Transformed(inContext.mCenterOfMassTransform);
+		AABox world_bounds = local_bounds.Transformed(context.mCenterOfMassTransform);
 
 		// Create shape filter
-		SimShapeFilterWrapper shape_filter = new(inContext.mSimShapeFilter, inContext.mBody);
+		SimShapeFilterWrapper shape_filter = new(context.mSimShapeFilter, context.mBody);
 
-		DetermineCollidingShapes_Collector collector = new(inContext, inSystem, inBodyLockInterface, local_bounds, world_bounds, shape_filter, mCollidingShapes, mCollidingSensors);
-		ObjectLayer layer = inContext.mBody.GetObjectLayer();
-		DefaultBroadPhaseLayerFilter broadphase_layer_filter = inSystem.GetDefaultBroadPhaseLayerFilter(layer);
-		DefaultObjectLayerFilter object_layer_filter = inSystem.GetDefaultLayerFilter(layer);
-		inSystem.GetBroadPhaseQuery().CollideAABox(world_bounds, collector, broadphase_layer_filter, object_layer_filter);
+		DetermineCollidingShapes_Collector collector = new(context, system, bodyLockInterface, local_bounds, world_bounds, shape_filter, mCollidingShapes, mCollidingSensors);
+		ObjectLayer layer = context.mBody.GetObjectLayer();
+		DefaultBroadPhaseLayerFilter broadphase_layer_filter = system.GetDefaultBroadPhaseLayerFilter(layer);
+		DefaultObjectLayerFilter object_layer_filter = system.GetDefaultLayerFilter(layer);
+		system.GetBroadPhaseQuery().CollideAABox(world_bounds, collector, broadphase_layer_filter, object_layer_filter);
 		mNumSensors = (uint)mCollidingSensors.Count; // Workaround for TSAN false positive: store mCollidingSensors.size() in a separate variable.
 	}
 
@@ -809,18 +809,18 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Update the soft body, will process a batch of work. Not part of the public API.
 	/// </summary>
-	public EStatus ParallelUpdate(SoftBodyUpdateContext ioContext, in PhysicsSettings inPhysicsSettings)
+	public EStatus ParallelUpdate(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
 	{
-		switch ((SoftBodyUpdateContext.EState)Volatile.Read(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref ioContext.mState)))
+		switch ((SoftBodyUpdateContext.EState)Volatile.Read(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState)))
 		{
 		case SoftBodyUpdateContext.EState.DetermineCollisionPlanes:
-			return ParallelDetermineCollisionPlanes(ioContext);
+			return ParallelDetermineCollisionPlanes(context);
 
 		case SoftBodyUpdateContext.EState.DetermineSensorCollisions:
-			return ParallelDetermineSensorCollisions(ioContext);
+			return ParallelDetermineSensorCollisions(context);
 
 		case SoftBodyUpdateContext.EState.ApplyConstraints:
-			return ParallelApplyConstraints(ioContext, inPhysicsSettings);
+			return ParallelApplyConstraints(context, physicsSettings);
 
 		case SoftBodyUpdateContext.EState.Done:
 			return EStatus.Done;
@@ -834,12 +834,12 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Update the velocities of all rigid bodies that we collided with. Not part of the public API.
 	/// </summary>
-	public void UpdateRigidBodyVelocities(SoftBodyUpdateContext inContext, BodyInterface inBodyInterface)
+	public void UpdateRigidBodyVelocities(SoftBodyUpdateContext context, BodyInterface bodyInterface)
 	{
 		// Write back velocity deltas
 		foreach (CollidingShape cs in mCollidingShapes)
 			if (cs.mUpdateVelocities)
-				inBodyInterface.AddLinearAndAngularVelocity(cs.mBodyID, inContext.mCenterOfMassTransform.Multiply3x3(cs.mLinearVelocity - cs.mOriginalLinearVelocity), inContext.mCenterOfMassTransform.Multiply3x3(cs.mAngularVelocity - cs.mOriginalAngularVelocity));
+				bodyInterface.AddLinearAndAngularVelocity(cs.mBodyID, context.mCenterOfMassTransform.Multiply3x3(cs.mLinearVelocity - cs.mOriginalLinearVelocity), context.mCenterOfMassTransform.Multiply3x3(cs.mAngularVelocity - cs.mOriginalAngularVelocity));
 
 		// Clear colliding shapes/sensors to avoid hanging on to references to shapes
 		mCollidingShapes.Clear();
@@ -858,11 +858,11 @@ public class SoftBodyMotionProperties : MotionProperties
 	internal struct LeafShape
 	{
 		// LeafShape() = default;
-		public LeafShape(Mat44Arg inTransform, Vec3Arg inScale, Shape inShape)
+		public LeafShape(Mat44Arg transform, Vec3Arg scale, Shape shape)
 		{
-			mTransform = inTransform;
-			mScale = inScale;
-			mShape = inShape;
+			mTransform = transform;
+			mScale = scale;
+			mShape = shape;
 		}
 
 		/// <summary>
@@ -886,28 +886,28 @@ public class SoftBodyMotionProperties : MotionProperties
 		{
 		}
 
-		public CollidingShape(CollidingShape inRHS)
+		public CollidingShape(CollidingShape rhs)
 		{
-			mCenterOfMassTransform = inRHS.mCenterOfMassTransform;
-			mShapes = new List<LeafShape>(inRHS.mShapes);
-			mBodyID = inRHS.mBodyID;
-			mMotionType = inRHS.mMotionType;
-			mInvMass = inRHS.mInvMass;
-			mFriction = inRHS.mFriction;
-			mRestitution = inRHS.mRestitution;
-			mSoftBodyInvMassScale = inRHS.mSoftBodyInvMassScale;
-			mUpdateVelocities = inRHS.mUpdateVelocities;
-			mInvInertia = inRHS.mInvInertia;
-			mLinearVelocity = inRHS.mLinearVelocity;
-			mAngularVelocity = inRHS.mAngularVelocity;
-			mOriginalLinearVelocity = inRHS.mOriginalLinearVelocity;
-			mOriginalAngularVelocity = inRHS.mOriginalAngularVelocity;
+			mCenterOfMassTransform = rhs.mCenterOfMassTransform;
+			mShapes = new List<LeafShape>(rhs.mShapes);
+			mBodyID = rhs.mBodyID;
+			mMotionType = rhs.mMotionType;
+			mInvMass = rhs.mInvMass;
+			mFriction = rhs.mFriction;
+			mRestitution = rhs.mRestitution;
+			mSoftBodyInvMassScale = rhs.mSoftBodyInvMassScale;
+			mUpdateVelocities = rhs.mUpdateVelocities;
+			mInvInertia = rhs.mInvInertia;
+			mLinearVelocity = rhs.mLinearVelocity;
+			mAngularVelocity = rhs.mAngularVelocity;
+			mOriginalLinearVelocity = rhs.mOriginalLinearVelocity;
+			mOriginalAngularVelocity = rhs.mOriginalAngularVelocity;
 		}
 
 		/// <summary>
 		/// Get the velocity of a point on this body
 		/// </summary>
-		public Vec3 GetPointVelocity(Vec3Arg inPointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(inPointRelativeToCOM);
+		public Vec3 GetPointVelocity(Vec3Arg pointRelativeToCOM) => mLinearVelocity + mAngularVelocity.Cross(pointRelativeToCOM);
 
 		/// <summary>
 		/// Transform of the body relative to the soft body
@@ -974,12 +974,12 @@ public class SoftBodyMotionProperties : MotionProperties
 		{
 		}
 
-		public CollidingSensor(CollidingSensor inRHS)
+		public CollidingSensor(CollidingSensor rhs)
 		{
-			mCenterOfMassTransform = inRHS.mCenterOfMassTransform;
-			mShapes = new List<LeafShape>(inRHS.mShapes);
-			mBodyID = inRHS.mBodyID;
-			mHasContact = inRHS.mHasContact;
+			mCenterOfMassTransform = rhs.mCenterOfMassTransform;
+			mShapes = new List<LeafShape>(rhs.mShapes);
+			mBodyID = rhs.mBodyID;
+			mHasContact = rhs.mHasContact;
 		}
 
 		/// <summary>
@@ -1045,7 +1045,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Do a narrow phase check and determine the closest feature that we can collide with
 	/// </summary>
-	internal unsafe void DetermineCollisionPlanes(uint inVertexStart, uint inNumVertices)
+	internal unsafe void DetermineCollisionPlanes(uint vertexStart, uint numVertices)
 	{
 		// Generate collision planes
 		// mVertices is pinned for the whole loop; the iterator is a by-value struct that the shapes only copy into locals, and mVertices does not grow here
@@ -1055,7 +1055,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			{
 				CollidingShape cs = mCollidingShapes[cs_index];
 				foreach (ref readonly LeafShape shape in CollectionsMarshal.AsSpan(cs.mShapes))
-					shape.mShape.CollideSoftBodyVertices(shape.mTransform, shape.mScale, new CollideSoftBodyVertexIterator(ref *(vertices_data + inVertexStart)), inNumVertices, cs_index);
+					shape.mShape.CollideSoftBodyVertices(shape.mTransform, shape.mScale, new CollideSoftBodyVertexIterator(ref *(vertices_data + vertexStart)), numVertices, cs_index);
 			}
 		}
 	}
@@ -1063,7 +1063,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Do a narrow phase check between a single sensor and the soft body
 	/// </summary>
-	internal unsafe void DetermineSensorCollisions(CollidingSensor ioSensor)
+	internal unsafe void DetermineSensorCollisions(CollidingSensor sensor)
 	{
 		Plane collision_plane = new();
 		float largest_penetration = -FLT_MAX;
@@ -1079,22 +1079,22 @@ public class SoftBodyMotionProperties : MotionProperties
 				new StridedPtr<Plane>(&collision_plane, 0), // We want all vertices to result in a single collision so we pass stride 0
 				new StridedPtr<float>(&largest_penetration, 0),
 				new StridedPtr<int>(&colliding_shape_idx, 0));
-			foreach (ref readonly LeafShape shape in CollectionsMarshal.AsSpan(ioSensor.mShapes))
+			foreach (ref readonly LeafShape shape in CollectionsMarshal.AsSpan(sensor.mShapes))
 				shape.mShape.CollideSoftBodyVertices(shape.mTransform, shape.mScale, vertex_iterator, (uint)mVertices.Count, 0);
 		}
-		ioSensor.mHasContact = largest_penetration > 0.0f;
+		sensor.mHasContact = largest_penetration > 0.0f;
 
 		// We need a contact callback if one of the sensors collided
-		if (ioSensor.mHasContact)
+		if (sensor.mHasContact)
 			RequestContactCallback();
 	}
 
 	/// <summary>
 	/// Apply pressure force and update the vertex velocities
 	/// </summary>
-	internal void ApplyPressure(SoftBodyUpdateContext inContext)
+	internal void ApplyPressure(SoftBodyUpdateContext context)
 	{
-		float dt = inContext.mSubStepDeltaTime;
+		float dt = context.mSubStepDeltaTime;
 		float pressure_coefficient = mPressure;
 		if (pressure_coefficient > 0.0f)
 		{
@@ -1127,13 +1127,13 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Integrate the positions of all vertices by 1 sub step
 	/// </summary>
-	internal void IntegratePositions(SoftBodyUpdateContext inContext)
+	internal void IntegratePositions(SoftBodyUpdateContext context)
 	{
-		float dt = inContext.mSubStepDeltaTime;
+		float dt = context.mSubStepDeltaTime;
 		float linear_damping = (0.0f < 1.0f - GetLinearDamping() * dt ? 1.0f - GetLinearDamping() * dt : 0.0f); // See: MotionProperties::ApplyForceTorqueAndDragInternal
 
 		// Integrate
-		Vec3 sub_step_gravity = inContext.mGravity * dt;
+		Vec3 sub_step_gravity = context.mGravity * dt;
 		Vec3 sub_step_impulse = GetAccumulatedForce() * dt / ((float)mVertices.Count < 1.0f ? 1.0f : (float)mVertices.Count);
 		foreach (ref SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 		{
@@ -1170,11 +1170,11 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all bend constraints
 	/// </summary>
-	internal void ApplyDihedralBendConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplyDihedralBendConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
-		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
+		float inv_dt_sq = 1.0f / Square(context.mSubStepDeltaTime);
 
-		foreach (ref readonly SoftBodySharedSettings.DihedralBend b in CollectionsMarshal.AsSpan(mSettings.mDihedralBendConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.DihedralBend b in CollectionsMarshal.AsSpan(mSettings.mDihedralBendConstraints)[(int)startIndex..(int)endIndex])
 		{
 			ref SoftBodyVertex v0 = ref CollectionsMarshal.AsSpan(mVertices)[(int)b.mVertex[0]];
 			ref SoftBodyVertex v1 = ref CollectionsMarshal.AsSpan(mVertices)[(int)b.mVertex[1]];
@@ -1262,12 +1262,12 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all volume constraints
 	/// </summary>
-	internal void ApplyVolumeConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplyVolumeConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
-		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
+		float inv_dt_sq = 1.0f / Square(context.mSubStepDeltaTime);
 
 		// Satisfy volume constraints
-		foreach (ref readonly SoftBodySharedSettings.Volume v in CollectionsMarshal.AsSpan(mSettings.mVolumeConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.Volume v in CollectionsMarshal.AsSpan(mSettings.mVolumeConstraints)[(int)startIndex..(int)endIndex])
 		{
 			ref SoftBodyVertex v1 = ref CollectionsMarshal.AsSpan(mVertices)[(int)v.mVertex[0]];
 			ref SoftBodyVertex v2 = ref CollectionsMarshal.AsSpan(mVertices)[(int)v.mVertex[1]];
@@ -1314,7 +1314,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all skin constraints
 	/// </summary>
-	internal void ApplySkinConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplySkinConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
 		// Early out if nothing to do
 		if (mSettings.mSkinnedConstraints.Count == 0 || !mEnableSkinConstraints)
@@ -1322,13 +1322,13 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		// We're going to iterate multiple times over the skin constraints, update the skinned position accordingly.
 		// If we don't do this, the simulation will see a big jump and the first iteration will cause a big velocity change in the system.
-		float factor = mSkinStatePreviousPositionValid ? Volatile.Read(ref inContext.mNextIteration) / (float)mNumIterations : 1.0f;
+		float factor = mSkinStatePreviousPositionValid ? Volatile.Read(ref context.mNextIteration) / (float)mNumIterations : 1.0f;
 		float prev_factor = 1.0f - factor;
 
 		// Apply the constraints
 		Span<SoftBodyVertex> vertices = CollectionsMarshal.AsSpan(mVertices);
 		ReadOnlySpan<SkinState> skin_states = CollectionsMarshal.AsSpan(mSkinState);
-		foreach (ref readonly SoftBodySharedSettings.Skinned s in CollectionsMarshal.AsSpan(mSettings.mSkinnedConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.Skinned s in CollectionsMarshal.AsSpan(mSettings.mSkinnedConstraints)[(int)startIndex..(int)endIndex])
 		{
 			ref SoftBodyVertex vertex = ref vertices[(int)s.mVertex];
 			ref readonly SkinState skin_state = ref skin_states[(int)s.mVertex];
@@ -1379,12 +1379,12 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all edge constraints
 	/// </summary>
-	internal void ApplyEdgeConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplyEdgeConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
-		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
+		float inv_dt_sq = 1.0f / Square(context.mSubStepDeltaTime);
 
 		// Satisfy edge constraints
-		foreach (ref readonly SoftBodySharedSettings.Edge e in CollectionsMarshal.AsSpan(mSettings.mEdgeConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.Edge e in CollectionsMarshal.AsSpan(mSettings.mEdgeConstraints)[(int)startIndex..(int)endIndex])
 		{
 			ref SoftBodyVertex v0 = ref CollectionsMarshal.AsSpan(mVertices)[(int)e.mVertex[0]];
 			ref SoftBodyVertex v1 = ref CollectionsMarshal.AsSpan(mVertices)[(int)e.mVertex[1]];
@@ -1410,14 +1410,14 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all rod constraints
 	/// </summary>
-	internal void ApplyRodStretchShearConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplyRodStretchShearConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
-		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
+		float inv_dt_sq = 1.0f / Square(context.mSubStepDeltaTime);
 
 		Span<RodState> rod_states = CollectionsMarshal.AsSpan(mRodStates);
-		int rod_state = (int)inStartIndex;
+		int rod_state = (int)startIndex;
 		ReadOnlySpan<SoftBodySharedSettings.RodStretchShear> rods = CollectionsMarshal.AsSpan(mSettings.mRodStretchShearConstraints);
-		for (int r_index = (int)inStartIndex, r_end = (int)inEndIndex; r_index < r_end; ++r_index, ++rod_state)
+		for (int r_index = (int)startIndex, r_end = (int)endIndex; r_index < r_end; ++r_index, ++rod_state)
 		{
 			ref readonly SoftBodySharedSettings.RodStretchShear r = ref rods[r_index];
 
@@ -1446,13 +1446,13 @@ public class SoftBodyMotionProperties : MotionProperties
 		}
 	}
 
-	internal void ApplyRodBendTwistConstraints(SoftBodyUpdateContext inContext, uint inStartIndex, uint inEndIndex)
+	internal void ApplyRodBendTwistConstraints(SoftBodyUpdateContext context, uint startIndex, uint endIndex)
 	{
-		float inv_dt_sq = 1.0f / Square(inContext.mSubStepDeltaTime);
+		float inv_dt_sq = 1.0f / Square(context.mSubStepDeltaTime);
 
 		List<SoftBodySharedSettings.RodStretchShear> rods = mSettings.mRodStretchShearConstraints;
 
-		foreach (ref readonly SoftBodySharedSettings.RodBendTwist r in CollectionsMarshal.AsSpan(mSettings.mRodBendTwistConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.RodBendTwist r in CollectionsMarshal.AsSpan(mSettings.mRodBendTwistConstraints)[(int)startIndex..(int)endIndex])
 		{
 			uint32 rod1_index = r.mRod[0];
 			uint32 rod2_index = r.mRod[1];
@@ -1489,11 +1489,11 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all LRA constraints
 	/// </summary>
-	internal void ApplyLRAConstraints(uint inStartIndex, uint inEndIndex)
+	internal void ApplyLRAConstraints(uint startIndex, uint endIndex)
 	{
 		// Satisfy LRA constraints
 		Span<SoftBodyVertex> vertices = CollectionsMarshal.AsSpan(mVertices);
-		foreach (ref readonly SoftBodySharedSettings.LRA lra in CollectionsMarshal.AsSpan(mSettings.mLRAConstraints)[(int)inStartIndex..(int)inEndIndex])
+		foreach (ref readonly SoftBodySharedSettings.LRA lra in CollectionsMarshal.AsSpan(mSettings.mLRAConstraints)[(int)startIndex..(int)endIndex])
 		{
 			JPH.Assert(lra.mVertex[0] < mVertices.Count);
 			JPH.Assert(lra.mVertex[1] < mVertices.Count);
@@ -1511,10 +1511,10 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Enforce all collision constraints and update all velocities according the XPBD algorithm
 	/// </summary>
-	internal void ApplyCollisionConstraintsAndUpdateVelocities(SoftBodyUpdateContext inContext)
+	internal void ApplyCollisionConstraintsAndUpdateVelocities(SoftBodyUpdateContext context)
 	{
-		float dt = inContext.mSubStepDeltaTime;
-		float restitution_threshold = -2.0f * inContext.mGravity.Length() * dt;
+		float dt = context.mSubStepDeltaTime;
+		float restitution_threshold = -2.0f * context.mGravity.Length() * dt;
 		float vertex_radius = mVertexRadius;
 		foreach (ref SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 			if (v.mInvMass > 0.0f)
@@ -1639,10 +1639,10 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Update the state of the soft body (position, velocity, bounds)
 	/// </summary>
-	internal void UpdateSoftBodyState(SoftBodyUpdateContext ioContext, in PhysicsSettings inPhysicsSettings)
+	internal void UpdateSoftBodyState(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
 	{
 		// Contact callback
-		if (Volatile.Read(ref mNeedContactCallback) && ioContext.mContactListener != null)
+		if (Volatile.Read(ref mNeedContactCallback) && context.mContactListener != null)
 		{
 			// Remove non-colliding sensors from the list
 			for (int i = (int)mCollidingSensors.Count - 1; i >= 0; --i)
@@ -1652,13 +1652,13 @@ public class SoftBodyMotionProperties : MotionProperties
 					mCollidingSensors.RemoveAt(mCollidingSensors.Count - 1);
 				}
 
-			ioContext.mContactListener.OnSoftBodyContactAdded(ioContext.mBody, new SoftBodyManifold(this));
+			context.mContactListener.OnSoftBodyContactAdded(context.mBody, new SoftBodyManifold(this));
 
 			Volatile.Write(ref mNeedContactCallback, false);
 		}
 
 		// Loop through vertices once more to update the global state
-		float dt = ioContext.mDeltaTime;
+		float dt = context.mDeltaTime;
 		float max_linear_velocity_sq = Square(GetMaxLinearVelocity());
 		float max_v_sq = 0.0f;
 		Vec3 linear_velocity = Vec3.sZero(), angular_velocity = Vec3.sZero();
@@ -1681,7 +1681,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			mLocalBounds.Encapsulate(v.mPosition);
 
 			// Create predicted position for the next frame in order to detect collisions before they happen
-			mLocalPredictedBounds.Encapsulate(v.mPosition + v.mVelocity * dt + ioContext.mDisplacementDueToGravity);
+			mLocalPredictedBounds.Encapsulate(v.mPosition + v.mVelocity * dt + context.mDisplacementDueToGravity);
 
 			// Reset collision data for the next iteration
 			v.ResetCollision();
@@ -1689,42 +1689,42 @@ public class SoftBodyMotionProperties : MotionProperties
 
 		// Calculate linear/angular velocity of the body by averaging all vertices and bringing the value to world space
 		float num_vertices_divider = (float)((int)mVertices.Count < 1 ? 1 : (int)mVertices.Count);
-		SetLinearVelocityClamped(ioContext.mCenterOfMassTransform.Multiply3x3(linear_velocity / num_vertices_divider));
-		SetAngularVelocity(ioContext.mCenterOfMassTransform.Multiply3x3(angular_velocity / num_vertices_divider));
+		SetLinearVelocityClamped(context.mCenterOfMassTransform.Multiply3x3(linear_velocity / num_vertices_divider));
+		SetAngularVelocity(context.mCenterOfMassTransform.Multiply3x3(angular_velocity / num_vertices_divider));
 
 		if (mUpdatePosition)
 		{
 			// Shift the body so that the position is the center of the local bounds
 			Vec3 delta = mLocalBounds.GetCenter();
-			ioContext.mDeltaPosition = ioContext.mCenterOfMassTransform.Multiply3x3(delta);
+			context.mDeltaPosition = context.mCenterOfMassTransform.Multiply3x3(delta);
 			foreach (ref SoftBodyVertex v in CollectionsMarshal.AsSpan(mVertices))
 				v.mPosition -= delta;
 
 			// Update the skin state too since we will use this position as the previous position in the next update
 			foreach (ref SkinState s in CollectionsMarshal.AsSpan(mSkinState))
 				s.mPosition -= delta;
-			mSkinStateTransform.SetTranslation(mSkinStateTransform.GetTranslation() + ioContext.mDeltaPosition);
+			mSkinStateTransform.SetTranslation(mSkinStateTransform.GetTranslation() + context.mDeltaPosition);
 
 			// Offset bounds to match new position
 			mLocalBounds.Translate(-delta);
 			mLocalPredictedBounds.Translate(-delta);
 		}
 		else
-			ioContext.mDeltaPosition = Vec3.sZero();
+			context.mDeltaPosition = Vec3.sZero();
 
 		// Test if we should go to sleep
 		if (GetAllowSleeping())
 		{
-			if (max_v_sq > inPhysicsSettings.mPointVelocitySleepThreshold)
+			if (max_v_sq > physicsSettings.mPointVelocitySleepThreshold)
 			{
 				ResetSleepTestTimer();
-				ioContext.mCanSleep = ECanSleep.CannotSleep;
+				context.mCanSleep = ECanSleep.CannotSleep;
 			}
 			else
-				ioContext.mCanSleep = AccumulateSleepTime(dt, inPhysicsSettings.mTimeBeforeSleep);
+				context.mCanSleep = AccumulateSleepTime(dt, physicsSettings.mTimeBeforeSleep);
 		}
 		else
-			ioContext.mCanSleep = ECanSleep.CannotSleep;
+			context.mCanSleep = ECanSleep.CannotSleep;
 
 		// If SkinVertices is not called after this then don't use the previous position as the skin is static
 		mSkinStatePreviousPositionValid = false;
@@ -1736,55 +1736,55 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Start the first solver iteration
 	/// </summary>
-	internal void StartFirstIteration(SoftBodyUpdateContext ioContext)
+	internal void StartFirstIteration(SoftBodyUpdateContext context)
 	{
 		// Start the first iteration
 #if JPH_ENABLE_ASSERTS
-		uint iteration = Interlocked.Add(ref ioContext.mNextIteration, 1) - 1;
+		uint iteration = Interlocked.Add(ref context.mNextIteration, 1) - 1;
 #else
-		Interlocked.Add(ref ioContext.mNextIteration, 1);
+		Interlocked.Add(ref context.mNextIteration, 1);
 #endif
 #if JPH_ENABLE_ASSERTS
 		JPH.Assert(iteration == 0);
 #endif
-		StartNextIteration(ioContext);
-		Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref ioContext.mState), (int)SoftBodyUpdateContext.EState.ApplyConstraints);
+		StartNextIteration(context);
+		Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.ApplyConstraints);
 	}
 
 	/// <summary>
 	/// Executes tasks that need to run on the start of an iteration (i.e. the stuff that can't run in parallel)
 	/// </summary>
-	internal void StartNextIteration(SoftBodyUpdateContext ioContext)
+	internal void StartNextIteration(SoftBodyUpdateContext context)
 	{
-		ApplyPressure(ioContext);
+		ApplyPressure(context);
 
-		IntegratePositions(ioContext);
+		IntegratePositions(context);
 	}
 
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on batches of collision planes
 	/// </summary>
-	internal EStatus ParallelDetermineCollisionPlanes(SoftBodyUpdateContext ioContext)
+	internal EStatus ParallelDetermineCollisionPlanes(SoftBodyUpdateContext context)
 	{
 		// Do a relaxed read first to see if there is any work to do (this prevents us from doing expensive atomic operations and also prevents us from continuously incrementing the counter and overflowing it)
 		uint num_vertices = (uint)mVertices.Count;
-		if (Volatile.Read(ref ioContext.mNextCollisionVertex) < num_vertices)
+		if (Volatile.Read(ref context.mNextCollisionVertex) < num_vertices)
 		{
 			// Fetch next batch of vertices to process
-			uint next_vertex = Interlocked.Add(ref ioContext.mNextCollisionVertex, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch;
+			uint next_vertex = Interlocked.Add(ref context.mNextCollisionVertex, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch;
 			if (next_vertex < num_vertices)
 			{
 				// Process collision planes
 				uint num_vertices_to_process = (num_vertices - next_vertex < SoftBodyUpdateContext.cVertexCollisionBatch ? num_vertices - next_vertex : SoftBodyUpdateContext.cVertexCollisionBatch);
 				DetermineCollisionPlanes(next_vertex, num_vertices_to_process);
-				uint vertices_processed = Interlocked.Add(ref ioContext.mNumCollisionVerticesProcessed, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch + num_vertices_to_process;
+				uint vertices_processed = Interlocked.Add(ref context.mNumCollisionVerticesProcessed, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch + num_vertices_to_process;
 				if (vertices_processed >= num_vertices)
 				{
 					// Determine next state
 					if (mCollidingSensors.Count == 0)
-						StartFirstIteration(ioContext);
+						StartFirstIteration(context);
 					else
-						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref ioContext.mState), (int)SoftBodyUpdateContext.EState.DetermineSensorCollisions);
+						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.DetermineSensorCollisions);
 				}
 				return EStatus.DidWork;
 			}
@@ -1796,22 +1796,22 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on sensor collisions
 	/// </summary>
-	internal EStatus ParallelDetermineSensorCollisions(SoftBodyUpdateContext ioContext)
+	internal EStatus ParallelDetermineSensorCollisions(SoftBodyUpdateContext context)
 	{
 		// Do a relaxed read to see if there are more sensors to process
-		if (Volatile.Read(ref ioContext.mNextSensorIndex) < mNumSensors)
+		if (Volatile.Read(ref context.mNextSensorIndex) < mNumSensors)
 		{
 			// Fetch next sensor to process
-			uint sensor_index = Interlocked.Add(ref ioContext.mNextSensorIndex, 1) - 1;
+			uint sensor_index = Interlocked.Add(ref context.mNextSensorIndex, 1) - 1;
 			if (sensor_index < mNumSensors)
 			{
 				// Process this sensor
 				DetermineSensorCollisions(mCollidingSensors[(int)sensor_index]);
 
 				// Determine next state
-				uint sensors_processed = Interlocked.Add(ref ioContext.mNumSensorsProcessed, 1) - 1 + 1;
+				uint sensors_processed = Interlocked.Add(ref context.mNumSensorsProcessed, 1) - 1 + 1;
 				if (sensors_processed >= mNumSensors)
-					StartFirstIteration(ioContext);
+					StartFirstIteration(context);
 				return EStatus.DidWork;
 			}
 		}
@@ -1822,28 +1822,28 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function for ParallelUpdate that works on batches of constraints
 	/// </summary>
-	internal EStatus ParallelApplyConstraints(SoftBodyUpdateContext ioContext, in PhysicsSettings inPhysicsSettings)
+	internal EStatus ParallelApplyConstraints(SoftBodyUpdateContext context, in PhysicsSettings physicsSettings)
 	{
 		uint num_groups = (uint)mSettings.mUpdateGroups.Count;
 		JPH.Assert(num_groups > 0, "SoftBodySharedSettings::Optimize should have been called!");
 		--num_groups; // Last group is the non-parallel group, we don't want to execute it in parallel
 
 		// Do a relaxed read first to see if there is any work to do (this prevents us from doing expensive atomic operations and also prevents us from continuously incrementing the counter and overflowing it)
-		uint next_group = Volatile.Read(ref ioContext.mNextConstraintGroup);
+		uint next_group = Volatile.Read(ref context.mNextConstraintGroup);
 		if (next_group < num_groups || (num_groups == 0 && next_group == 0))
 		{
 			// Fetch the next group process
-			next_group = Interlocked.Add(ref ioContext.mNextConstraintGroup, 1) - 1;
+			next_group = Interlocked.Add(ref context.mNextConstraintGroup, 1) - 1;
 			if (next_group < num_groups || (num_groups == 0 && next_group == 0))
 			{
 				uint num_groups_processed = 0;
 				if (num_groups > 0)
 				{
 					// Process this group
-					ProcessGroup(ioContext, next_group);
+					ProcessGroup(context, next_group);
 
 					// Increment total number of groups processed
-					num_groups_processed = Interlocked.Add(ref ioContext.mNumConstraintGroupsProcessed, 1) - 1 + 1;
+					num_groups_processed = Interlocked.Add(ref context.mNumConstraintGroupsProcessed, 1) - 1 + 1;
 				}
 
 				if (num_groups_processed >= num_groups)
@@ -1851,26 +1851,26 @@ public class SoftBodyMotionProperties : MotionProperties
 					// Finish the iteration
 
 					// Process non-parallel group
-					ProcessGroup(ioContext, num_groups);
+					ProcessGroup(context, num_groups);
 
-					ApplyCollisionConstraintsAndUpdateVelocities(ioContext);
+					ApplyCollisionConstraintsAndUpdateVelocities(context);
 
-					uint iteration = Interlocked.Add(ref ioContext.mNextIteration, 1) - 1;
+					uint iteration = Interlocked.Add(ref context.mNextIteration, 1) - 1;
 					if (iteration < mNumIterations)
 					{
 						// Start a new iteration
-						StartNextIteration(ioContext);
+						StartNextIteration(context);
 
 						// Reset group logic
-						Volatile.Write(ref ioContext.mNumConstraintGroupsProcessed, 0);
-						Volatile.Write(ref ioContext.mNextConstraintGroup, 0);
+						Volatile.Write(ref context.mNumConstraintGroupsProcessed, 0);
+						Volatile.Write(ref context.mNextConstraintGroup, 0);
 					}
 					else
 					{
 						// On final iteration we update the state
-						UpdateSoftBodyState(ioContext, inPhysicsSettings);
+						UpdateSoftBodyState(context, physicsSettings);
 
-						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref ioContext.mState), (int)SoftBodyUpdateContext.EState.Done);
+						Volatile.Write(ref Unsafe.As<SoftBodyUpdateContext.EState, int>(ref context.mState), (int)SoftBodyUpdateContext.EState.Done);
 						return EStatus.Done;
 					}
 				}
@@ -1884,28 +1884,28 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Helper function to update a single group of constraints
 	/// </summary>
-	internal void ProcessGroup(SoftBodyUpdateContext ioContext, uint inGroupIndex)
+	internal void ProcessGroup(SoftBodyUpdateContext context, uint groupIndex)
 	{
 		// Determine start and end
 		SoftBodySharedSettings.UpdateGroup start = new(); // { 0, 0, 0, 0, 0, 0, 0 }
-		ref readonly SoftBodySharedSettings.UpdateGroup prev = ref (inGroupIndex > 0 ? ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)inGroupIndex - 1] : ref start);
-		ref readonly SoftBodySharedSettings.UpdateGroup current = ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)inGroupIndex];
+		ref readonly SoftBodySharedSettings.UpdateGroup prev = ref (groupIndex > 0 ? ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)groupIndex - 1] : ref start);
+		ref readonly SoftBodySharedSettings.UpdateGroup current = ref CollectionsMarshal.AsSpan(mSettings.mUpdateGroups)[(int)groupIndex];
 
 		// Process volume constraints
-		ApplyVolumeConstraints(ioContext, prev.mVolumeEndIndex, current.mVolumeEndIndex);
+		ApplyVolumeConstraints(context, prev.mVolumeEndIndex, current.mVolumeEndIndex);
 
 		// Process bend constraints
-		ApplyDihedralBendConstraints(ioContext, prev.mDihedralBendEndIndex, current.mDihedralBendEndIndex);
+		ApplyDihedralBendConstraints(context, prev.mDihedralBendEndIndex, current.mDihedralBendEndIndex);
 
 		// Process skinned constraints
-		ApplySkinConstraints(ioContext, prev.mSkinnedEndIndex, current.mSkinnedEndIndex);
+		ApplySkinConstraints(context, prev.mSkinnedEndIndex, current.mSkinnedEndIndex);
 
 		// Process edges
-		ApplyEdgeConstraints(ioContext, prev.mEdgeEndIndex, current.mEdgeEndIndex);
+		ApplyEdgeConstraints(context, prev.mEdgeEndIndex, current.mEdgeEndIndex);
 
 		// Process rods
-		ApplyRodStretchShearConstraints(ioContext, prev.mRodStretchShearEndIndex, current.mRodStretchShearEndIndex);
-		ApplyRodBendTwistConstraints(ioContext, prev.mRodBendTwistEndIndex, current.mRodBendTwistEndIndex);
+		ApplyRodStretchShearConstraints(context, prev.mRodStretchShearEndIndex, current.mRodStretchShearEndIndex);
+		ApplyRodBendTwistConstraints(context, prev.mRodBendTwistEndIndex, current.mRodBendTwistEndIndex);
 
 		// Process LRA constraints
 		ApplyLRAConstraints(prev.mLRAEndIndex, current.mLRAEndIndex);
@@ -1928,28 +1928,28 @@ public class SoftBodyMotionProperties : MotionProperties
 	}
 
 #if JPH_DEBUG_RENDERER
-	internal delegate uint GetEndIndex(in SoftBodySharedSettings.UpdateGroup inGroup);
+	internal delegate uint GetEndIndex(in SoftBodySharedSettings.UpdateGroup group);
 
 	/// <summary>
 	/// Helper function to draw constraints
 	/// </summary>
-	internal void DrawConstraints(ESoftBodyConstraintColor inConstraintColor, GetEndIndex inGetEndIndex, Action<uint, Color> inDrawConstraint, ColorArg inBaseColor)
+	internal void DrawConstraints(ESoftBodyConstraintColor constraintColor, GetEndIndex getEndIndex, Action<uint, Color> drawConstraint, ColorArg baseColor)
 	{
 		uint start = 0;
 		for (uint i = 0; i < (uint)mSettings.mUpdateGroups.Count; ++i)
 		{
-			uint end = inGetEndIndex(mSettings.mUpdateGroups[(int)i]);
+			uint end = getEndIndex(mSettings.mUpdateGroups[(int)i]);
 
 			Color base_color;
-			if (inConstraintColor != ESoftBodyConstraintColor.ConstraintType)
+			if (constraintColor != ESoftBodyConstraintColor.ConstraintType)
 				base_color = Color.sGetDistinctColor((int)((uint)mSettings.mUpdateGroups.Count - i - 1)); // Ensure that color 0 is always the last group
 			else
-				base_color = inBaseColor;
+				base_color = baseColor;
 
 			for (uint idx = start; idx < end; ++idx)
 			{
-				Color color = inConstraintColor == ESoftBodyConstraintColor.ConstraintOrder ? base_color * ((float)(idx - start) / (end - start)) : base_color;
-				inDrawConstraint(idx, color);
+				Color color = constraintColor == ESoftBodyConstraintColor.ConstraintOrder ? base_color * ((float)(idx - start) / (end - start)) : base_color;
+				drawConstraint(idx, color);
 			}
 
 			start = end;

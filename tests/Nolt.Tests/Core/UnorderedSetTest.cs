@@ -116,7 +116,7 @@ public class UnorderedSetTest
 
 	private readonly struct ConstantHash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int inValue) => 0;
+		public uint64 Invoke(in int value) => 0;
 	}
 
 	[Fact]
@@ -204,7 +204,7 @@ public class UnorderedSetTest
 	// A hash function that makes sure that consecutive ints end up in consecutive buckets starting at bucket 63
 	private readonly struct ConsecutiveFrom63Hash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int inValue) => (uint64)(uint32)((inValue + 63) << 7);
+		public uint64 Invoke(in int value) => (uint64)(uint32)((value + 63) << 7);
 	}
 
 	[Fact]
@@ -269,7 +269,7 @@ public class UnorderedSetTest
 	// A hash function for which we can switch the hashing algorithm
 	private readonly struct SwitchableHash : IHashFunction<int>
 	{
-		public uint64 Invoke(in int inValue) => (uint64)(uint32)((sReversedHash ? 127 - inValue : inValue) << 7);
+		public uint64 Invoke(in int value) => (uint64)(uint32)((sReversedHash ? 127 - value : value) << 7);
 	}
 
 	[Fact]
@@ -381,12 +381,12 @@ public class UnorderedSetTest
 		AssertOrder(new UnorderedSet<int>(set), 3, 4, 10, 0, 5, 11, 12, 1, 8, 13, 6, 9, 2, 7, 14);
 	}
 
-	private static void AssertOrder(UnorderedSet<int> inSet, params int[] inExpected)
+	private static void AssertOrder(UnorderedSet<int> set, params int[] expected)
 	{
-		CHECK(inSet.size() == inExpected.Length);
+		CHECK(set.size() == expected.Length);
 		int index = 0;
-		foreach (int i in inSet)
-			CHECK(i == inExpected[index++]);
-		CHECK(index == inExpected.Length);
+		foreach (int i in set)
+			CHECK(i == expected[index++]);
+		CHECK(index == expected.Length);
 	}
 }

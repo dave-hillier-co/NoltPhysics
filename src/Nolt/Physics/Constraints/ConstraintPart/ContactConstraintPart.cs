@@ -27,7 +27,7 @@ public struct ContactConstraintPart1
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
+	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
@@ -87,7 +87,7 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Override total lagrange multiplier, can be used to set the initial value for warm starting
 	/// </summary>
-	public void SetTotalLambda(float inLambda) => mTotalLambda = inLambda;
+	public void SetTotalLambda(float lambda) => mTotalLambda = lambda;
 
 	/// <summary>
 	/// Return lagrange multiplier
@@ -107,31 +107,31 @@ public struct ContactConstraintPart
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart1
 	/// </summary>
-	public static implicit operator ContactConstraintPart1(in ContactConstraintPart inValue) => new ContactConstraintPart1 { mEffectiveMass = inValue.mEffectiveMass, mTotalLambda = inValue.mTotalLambda, mR1PlusUxAxis = inValue.mR1PlusUxAxis, mInvI1_R1PlusUxAxis = inValue.mInvI1_R1PlusUxAxis };
+	public static implicit operator ContactConstraintPart1(in ContactConstraintPart value) => new ContactConstraintPart1 { mEffectiveMass = value.mEffectiveMass, mTotalLambda = value.mTotalLambda, mR1PlusUxAxis = value.mR1PlusUxAxis, mInvI1_R1PlusUxAxis = value.mInvI1_R1PlusUxAxis };
 
 	/// <summary>
 	/// Conversion to the flattened base ContactConstraintPart2
 	/// </summary>
-	public static implicit operator ContactConstraintPart2(in ContactConstraintPart inValue) => new ContactConstraintPart2 { mR2xAxis = inValue.mR2xAxis, mInvI2_R2xAxis = inValue.mInvI2_R2xAxis };
+	public static implicit operator ContactConstraintPart2(in ContactConstraintPart value) => new ContactConstraintPart2 { mR2xAxis = value.mR2xAxis, mInvI2_R2xAxis = value.mInvI2_R2xAxis };
 
 	// Members of ContactConstraintPart
 	/// <summary>
 	/// See AxisConstraintPart::ApplyVelocityStep
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(ref Vec3 ioLinearVelocity1, ref Vec3 ioAngularVelocity1, ref Vec3 ioLinearVelocity2, ref Vec3 ioAngularVelocity2, float inInvMass1, float inInvMass2, Vec3Arg inWorldSpaceAxis, float inLambda, EMotionType Type1, EMotionType Type2)
+	private readonly bool ApplyVelocityStep(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float lambda, EMotionType Type1, EMotionType Type2)
 	{
-		if (inLambda != 0.0f)
+		if (lambda != 0.0f)
 		{
 			if (Type1 == EMotionType.Dynamic)
 			{
-				ioLinearVelocity1 -= (inLambda * inInvMass1) * inWorldSpaceAxis;
-				ioAngularVelocity1 -= inLambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis);
+				linearVelocity1 -= (lambda * invMass1) * worldSpaceAxis;
+				angularVelocity1 -= lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis);
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
-				ioLinearVelocity2 += (inLambda * inInvMass2) * inWorldSpaceAxis;
-				ioAngularVelocity2 += inLambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis);
+				linearVelocity2 += (lambda * invMass2) * worldSpaceAxis;
+				angularVelocity2 += lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis);
 			}
 			return true;
 		}
@@ -143,27 +143,27 @@ public struct ContactConstraintPart
 	/// See AxisConstraintPart::CalculateConstraintProperties
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public void CalculateConstraintProperties(float inInvMass1, Mat44Arg inInvI1, Vec3Arg inR1PlusU, float inInvMass2, Mat44Arg inInvI2, Vec3Arg inR2, Vec3Arg inWorldSpaceAxis, EMotionType Type1, EMotionType Type2, float inBias = 0.0f)
+	public void CalculateConstraintProperties(float invMass1, Mat44Arg invI1, Vec3Arg r1PlusU, float invMass2, Mat44Arg invI2, Vec3Arg r2, Vec3Arg worldSpaceAxis, EMotionType Type1, EMotionType Type2, float bias = 0.0f)
 	{
-		JPH.Assert(inWorldSpaceAxis.IsNormalized(1.0e-5f));
+		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-5f));
 
 		// Store bias
-		mBias = inBias;
+		mBias = bias;
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
 		float inv_effective_mass;
 
 		if (Type1 != EMotionType.Static)
 		{
-			Vec3 r1_plus_u_x_axis = inR1PlusU.Cross(inWorldSpaceAxis);
+			Vec3 r1_plus_u_x_axis = r1PlusU.Cross(worldSpaceAxis);
 			r1_plus_u_x_axis.StoreFloat3(out mR1PlusUxAxis);
 
 			if (Type1 == EMotionType.Dynamic)
 			{
-				Vec3 invi1_r1_plus_u_x_axis = inInvI1.Multiply3x3(r1_plus_u_x_axis);
+				Vec3 invi1_r1_plus_u_x_axis = invI1.Multiply3x3(r1_plus_u_x_axis);
 				invi1_r1_plus_u_x_axis.StoreFloat3(out mInvI1_R1PlusUxAxis);
 
-				inv_effective_mass = inInvMass1 + invi1_r1_plus_u_x_axis.Dot(r1_plus_u_x_axis);
+				inv_effective_mass = invMass1 + invi1_r1_plus_u_x_axis.Dot(r1_plus_u_x_axis);
 			}
 			else
 				inv_effective_mass = 0.0f;
@@ -173,15 +173,15 @@ public struct ContactConstraintPart
 
 		if (Type2 != EMotionType.Static)
 		{
-			Vec3 r2_x_axis = inR2.Cross(inWorldSpaceAxis);
+			Vec3 r2_x_axis = r2.Cross(worldSpaceAxis);
 			r2_x_axis.StoreFloat3(out mR2xAxis);
 
 			if (Type2 == EMotionType.Dynamic)
 			{
-				Vec3 invi2_r2_x_axis = inInvI2.Multiply3x3(r2_x_axis);
+				Vec3 invi2_r2_x_axis = invI2.Multiply3x3(r2_x_axis);
 				invi2_r2_x_axis.StoreFloat3(out mInvI2_R2xAxis);
 
-				inv_effective_mass += inInvMass2 + invi2_r2_x_axis.Dot(r2_x_axis);
+				inv_effective_mass += invMass2 + invi2_r2_x_axis.Dot(r2_x_axis);
 			}
 		}
 
@@ -195,34 +195,34 @@ public struct ContactConstraintPart
 	/// See AxisConstraintPart::WarmStart
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool WarmStart(ref Vec3 ioLinearVelocity1, ref Vec3 ioAngularVelocity1, ref Vec3 ioLinearVelocity2, ref Vec3 ioAngularVelocity2, float inInvMass1, float inInvMass2, Vec3Arg inWorldSpaceAxis, float inWarmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
+	public bool WarmStart(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float warmStartImpulseRatio, EMotionType Type1, EMotionType Type2)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
+		mTotalLambda *= warmStartImpulseRatio;
 
-		return ApplyVelocityStep(ref ioLinearVelocity1, ref ioAngularVelocity1, ref ioLinearVelocity2, ref ioAngularVelocity2, inInvMass1, inInvMass2, inWorldSpaceAxis, mTotalLambda, Type1, Type2);
+		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, mTotalLambda, Type1, Type2);
 	}
 
 	/// <summary>
 	/// Part 1 of AxisConstraint::SolveVelocityConstraint: get the total lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly float SolveVelocityConstraintGetTotalLambda(Vec3Arg inLinearVelocity1, Vec3Arg inAngularVelocity1, Vec3Arg inLinearVelocity2, Vec3Arg inAngularVelocity2, Vec3Arg inWorldSpaceAxis, EMotionType Type1, EMotionType Type2)
+	public readonly float SolveVelocityConstraintGetTotalLambda(Vec3Arg linearVelocity1, Vec3Arg angularVelocity1, Vec3Arg linearVelocity2, Vec3Arg angularVelocity2, Vec3Arg worldSpaceAxis, EMotionType Type1, EMotionType Type2)
 	{
 		// Calculate jacobian multiplied by linear velocity
 		Vec3 acc = default;
 		if (Type1 != EMotionType.Static && Type2 != EMotionType.Static)
-			acc = inWorldSpaceAxis * (inLinearVelocity1 - inLinearVelocity2);
+			acc = worldSpaceAxis * (linearVelocity1 - linearVelocity2);
 		else if (Type1 != EMotionType.Static)
-			acc = inWorldSpaceAxis * inLinearVelocity1;
+			acc = worldSpaceAxis * linearVelocity1;
 		else if (Type2 != EMotionType.Static)
-			acc = inWorldSpaceAxis * (-inLinearVelocity2);
+			acc = worldSpaceAxis * (-linearVelocity2);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
 
 		if (Type1 != EMotionType.Static)
-			acc += Vec3.sLoadFloat3Unsafe(mR1PlusUxAxis) * inAngularVelocity1;
+			acc += Vec3.sLoadFloat3Unsafe(mR1PlusUxAxis) * angularVelocity1;
 		if (Type2 != EMotionType.Static)
-			acc -= Vec3.sLoadFloat3Unsafe(mR2xAxis) * inAngularVelocity2;
+			acc -= Vec3.sLoadFloat3Unsafe(mR2xAxis) * angularVelocity2;
 
 		float jv = acc.ReduceSum();
 
@@ -239,46 +239,46 @@ public struct ContactConstraintPart
 	/// Part 2 of AxisConstraint::SolveVelocityConstraint: apply new lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraintApplyLambda(ref Vec3 ioLinearVelocity1, ref Vec3 ioAngularVelocity1, ref Vec3 ioLinearVelocity2, ref Vec3 ioAngularVelocity2, float inInvMass1, float inInvMass2, Vec3Arg inWorldSpaceAxis, float inTotalLambda, EMotionType Type1, EMotionType Type2)
+	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float totalLambda, EMotionType Type1, EMotionType Type2)
 	{
-		float delta_lambda = inTotalLambda - mTotalLambda; // Calculate change in lambda
-		mTotalLambda = inTotalLambda; // Store accumulated impulse
+		float delta_lambda = totalLambda - mTotalLambda; // Calculate change in lambda
+		mTotalLambda = totalLambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ref ioLinearVelocity1, ref ioAngularVelocity1, ref ioLinearVelocity2, ref ioAngularVelocity2, inInvMass1, inInvMass2, inWorldSpaceAxis, delta_lambda, Type1, Type2);
+		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, delta_lambda, Type1, Type2);
 	}
 
 	/// <summary>
 	/// See: AxisConstraintPart::SolveVelocityConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public bool SolveVelocityConstraint(ref Vec3 ioLinearVelocity1, ref Vec3 ioAngularVelocity1, ref Vec3 ioLinearVelocity2, ref Vec3 ioAngularVelocity2, float inInvMass1, float inInvMass2, Vec3Arg inWorldSpaceAxis, float inMinLambda, float inMaxLambda, EMotionType Type1, EMotionType Type2)
+	public bool SolveVelocityConstraint(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, EMotionType Type1, EMotionType Type2)
 	{
-		float total_lambda = SolveVelocityConstraintGetTotalLambda(ioLinearVelocity1, ioAngularVelocity1, ioLinearVelocity2, ioAngularVelocity2, inWorldSpaceAxis, Type1, Type2);
+		float total_lambda = SolveVelocityConstraintGetTotalLambda(linearVelocity1, angularVelocity1, linearVelocity2, angularVelocity2, worldSpaceAxis, Type1, Type2);
 
 		// Clamp impulse to specified range
-		total_lambda = Clamp(total_lambda, inMinLambda, inMaxLambda);
+		total_lambda = Clamp(total_lambda, minLambda, maxLambda);
 
-		return SolveVelocityConstraintApplyLambda(ref ioLinearVelocity1, ref ioAngularVelocity1, ref ioLinearVelocity2, ref ioAngularVelocity2, inInvMass1, inInvMass2, inWorldSpaceAxis, total_lambda, Type1, Type2);
+		return SolveVelocityConstraintApplyLambda(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, total_lambda, Type1, Type2);
 	}
 
 	/// <summary>
 	/// See: AxisConstraintPart::SolvePositionConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly bool SolvePositionConstraint(Body ioBody1, float inInvMass1, Body ioBody2, float inInvMass2, Vec3Arg inWorldSpaceAxis, float inC, float inBaumgarte, EMotionType Type1, EMotionType Type2)
+	public readonly bool SolvePositionConstraint(Body body1, float invMass1, Body body2, float invMass2, Vec3Arg worldSpaceAxis, float c, float baumgarte, EMotionType Type1, EMotionType Type2)
 	{
-		if (inC != 0.0f)
+		if (c != 0.0f)
 		{
-			float lambda = -mEffectiveMass * inBaumgarte * inC;
+			float lambda = -mEffectiveMass * baumgarte * c;
 			if (Type1 == EMotionType.Dynamic)
 			{
-				ioBody1.SubPositionStep((lambda * inInvMass1) * inWorldSpaceAxis);
-				ioBody1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis));
+				body1.SubPositionStep((lambda * invMass1) * worldSpaceAxis);
+				body1.SubRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI1_R1PlusUxAxis));
 			}
 			if (Type2 == EMotionType.Dynamic)
 			{
-				ioBody2.AddPositionStep((lambda * inInvMass2) * inWorldSpaceAxis);
-				ioBody2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis));
+				body2.AddPositionStep((lambda * invMass2) * worldSpaceAxis);
+				body2.AddRotationStep(lambda * Vec3.sLoadFloat3Unsafe(mInvI2_R2xAxis));
 			}
 			return true;
 		}

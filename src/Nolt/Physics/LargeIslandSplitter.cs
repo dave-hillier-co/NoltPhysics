@@ -52,18 +52,18 @@ public unsafe class LargeIslandSplitter : IDisposable
 	{
 		public readonly uint GetNumSplits() => mNumSplits;
 
-		public readonly void GetConstraintsInSplit(uint inSplitIndex, out uint32 outConstraintsBegin, out uint32 outConstraintsEnd)
+		public readonly void GetConstraintsInSplit(uint splitIndex, out uint32 constraintsBegin, out uint32 constraintsEnd)
 		{
-			ref readonly Split split = ref mSplits[(int)inSplitIndex];
-			outConstraintsBegin = split.mConstraintBufferBegin;
-			outConstraintsEnd = split.mConstraintBufferEnd;
+			ref readonly Split split = ref mSplits[(int)splitIndex];
+			constraintsBegin = split.mConstraintBufferBegin;
+			constraintsEnd = split.mConstraintBufferEnd;
 		}
 
-		public readonly void GetContactsInSplit(uint inSplitIndex, out uint32 outContactsBegin, out uint32 outContactsEnd)
+		public readonly void GetContactsInSplit(uint splitIndex, out uint32 contactsBegin, out uint32 contactsEnd)
 		{
-			ref readonly Split split = ref mSplits[(int)inSplitIndex];
-			outContactsBegin = split.mContactBufferBegin;
-			outContactsEnd = split.mContactBufferEnd;
+			ref readonly Split split = ref mSplits[(int)splitIndex];
+			contactsBegin = split.mContactBufferBegin;
+			contactsEnd = split.mContactBufferEnd;
 		}
 
 		/// <summary>
@@ -83,13 +83,13 @@ public unsafe class LargeIslandSplitter : IDisposable
 		/// <summary>
 		/// Fetch the next batch to process
 		/// </summary>
-		public EStatus FetchNextBatch(out uint32 outConstraintsBegin, out uint32 outConstraintsEnd, out uint32 outContactsBegin, out uint32 outContactsEnd, out bool outFirstIteration)
+		public EStatus FetchNextBatch(out uint32 constraintsBegin, out uint32 constraintsEnd, out uint32 contactsBegin, out uint32 contactsEnd, out bool firstIteration)
 		{
-			outConstraintsBegin = default;
-			outConstraintsEnd = default;
-			outContactsBegin = default;
-			outContactsEnd = default;
-			outFirstIteration = default;
+			constraintsBegin = default;
+			constraintsEnd = default;
+			contactsBegin = default;
+			contactsEnd = default;
+			firstIteration = default;
 
 			{
 				// First check if we can get a new batch (doing a read to avoid hammering an atomic with an atomic subtract)
@@ -139,11 +139,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 				if (item_begin == 0)
 				{
 					// Non-parallel split always goes as a single batch
-					outConstraintsBegin = split.mConstraintBufferBegin;
-					outConstraintsEnd = split.mConstraintBufferEnd;
-					outContactsBegin = split.mContactBufferBegin;
-					outContactsEnd = split.mContactBufferEnd;
-					outFirstIteration = iteration == 0;
+					constraintsBegin = split.mConstraintBufferBegin;
+					constraintsEnd = split.mConstraintBufferEnd;
+					contactsBegin = split.mContactBufferBegin;
+					contactsEnd = split.mContactBufferEnd;
+					firstIteration = iteration == 0;
 					return EStatus.BatchRetrieved;
 				}
 				else
@@ -166,37 +166,37 @@ public unsafe class LargeIslandSplitter : IDisposable
 				if (item_begin < num_constraints)
 				{
 					// Partially from constraints and partially from contacts
-					outConstraintsBegin = split.mConstraintBufferBegin + item_begin;
-					outConstraintsEnd = split.mConstraintBufferEnd;
+					constraintsBegin = split.mConstraintBufferBegin + item_begin;
+					constraintsEnd = split.mConstraintBufferEnd;
 				}
 				else
 				{
 					// Only contacts
-					outConstraintsBegin = 0;
-					outConstraintsEnd = 0;
+					constraintsBegin = 0;
+					constraintsEnd = 0;
 				}
 
-				outContactsBegin = split.mContactBufferBegin + ((item_begin < num_constraints ? num_constraints : item_begin) - num_constraints);
-				outContactsEnd = split.mContactBufferBegin + (item_end - num_constraints);
+				contactsBegin = split.mContactBufferBegin + ((item_begin < num_constraints ? num_constraints : item_begin) - num_constraints);
+				contactsEnd = split.mContactBufferBegin + (item_end - num_constraints);
 			}
 			else
 			{
 				// Only constraints
-				outConstraintsBegin = split.mConstraintBufferBegin + item_begin;
-				outConstraintsEnd = split.mConstraintBufferBegin + item_end;
+				constraintsBegin = split.mConstraintBufferBegin + item_begin;
+				constraintsEnd = split.mConstraintBufferBegin + item_end;
 
-				outContactsBegin = 0;
-				outContactsEnd = 0;
+				contactsBegin = 0;
+				contactsEnd = 0;
 			}
 
-			outFirstIteration = iteration == 0;
+			firstIteration = iteration == 0;
 			return EStatus.BatchRetrieved;
 		}
 
 		/// <summary>
 		/// Mark a batch as processed
 		/// </summary>
-		public void MarkBatchProcessed(uint inNumProcessed, out bool outLastIteration, out bool outFinalBatch)
+		public void MarkBatchProcessed(uint numProcessed, out bool lastIteration, out bool finalBatch)
 		{
 			// We fetched this batch, nobody should change the split and or iteration until we mark the last batch as processed so we can safely get the current status
 			uint64 status = Volatile.Read(ref mStatus);
@@ -207,12 +207,12 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 			// Determine if this is the last iteration before possibly incrementing it
 			int iteration = sGetIteration(status);
-			outLastIteration = iteration == mNumIterations - 1;
+			lastIteration = iteration == mNumIterations - 1;
 
 			// Add the number of items we processed to the total number of items processed
 			// Note: This needs to happen after we read the status as other threads may update the status after we mark items as processed
-			JPH.Assert(inNumProcessed > 0); // Logic will break if we mark a block of 0 items as processed
-			uint total_items_processed = (Interlocked.Add(ref mItemsProcessed, inNumProcessed) - inNumProcessed) + inNumProcessed;
+			JPH.Assert(numProcessed > 0); // Logic will break if we mark a block of 0 items as processed
+			uint total_items_processed = (Interlocked.Add(ref mItemsProcessed, numProcessed) - numProcessed) + numProcessed;
 
 			// Check if we're at the end of the split
 			if (total_items_processed >= num_items_in_split)
@@ -248,7 +248,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			}
 
 			// Track if this is the final batch
-			outFinalBatch = iteration >= mNumIterations;
+			finalBatch = iteration >= mNumIterations;
 		}
 
 		public enum EIterationStatus : uint64
@@ -266,11 +266,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public const uint64 StatusSplitShift = 32;
 		public const uint64 StatusItemMask = 0x00000000ffffffff;
 
-		public static int sGetIteration(uint64 inStatus) => (int)((inStatus & StatusIterationMask) >> (int)StatusIterationShift);
+		public static int sGetIteration(uint64 status) => (int)((status & StatusIterationMask) >> (int)StatusIterationShift);
 
-		public static uint sGetSplit(uint64 inStatus) => (uint)((inStatus & StatusSplitMask) >> (int)StatusSplitShift);
+		public static uint sGetSplit(uint64 status) => (uint)((status & StatusSplitMask) >> (int)StatusSplitShift);
 
-		public static uint sGetItem(uint64 inStatus) => (uint)(inStatus & StatusItemMask);
+		public static uint sGetItem(uint64 status) => (uint)(status & StatusItemMask);
 
 		[System.Runtime.CompilerServices.InlineArray((int)cNumSplits)]
 		public struct mSplits_Array
@@ -297,17 +297,17 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Memberwise copy constructor
 	/// </summary>
-	public LargeIslandSplitter(LargeIslandSplitter inRHS)
+	public LargeIslandSplitter(LargeIslandSplitter rhs)
 	{
-		mNumActiveBodies = inRHS.mNumActiveBodies;
-		mSplitMasks = inRHS.mSplitMasks;
-		mContactAndConstraintsSplitIdx = inRHS.mContactAndConstraintsSplitIdx;
-		mContactAndConstraintIndices = inRHS.mContactAndConstraintIndices;
-		mContactAndConstraintsSize = inRHS.mContactAndConstraintsSize;
-		mContactAndConstraintsNextFree = inRHS.mContactAndConstraintsNextFree;
-		mNumSplitIslands = inRHS.mNumSplitIslands;
-		mSplitIslands = inRHS.mSplitIslands;
-		mNextSplitIsland = inRHS.mNextSplitIsland;
+		mNumActiveBodies = rhs.mNumActiveBodies;
+		mSplitMasks = rhs.mSplitMasks;
+		mContactAndConstraintsSplitIdx = rhs.mContactAndConstraintsSplitIdx;
+		mContactAndConstraintIndices = rhs.mContactAndConstraintIndices;
+		mContactAndConstraintsSize = rhs.mContactAndConstraintsSize;
+		mContactAndConstraintsNextFree = rhs.mContactAndConstraintsNextFree;
+		mNumSplitIslands = rhs.mNumSplitIslands;
+		mSplitIslands = rhs.mSplitIslands;
+		mNextSplitIsland = rhs.mNextSplitIsland;
 	}
 
 	/// <summary>
@@ -324,21 +324,21 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Prepare the island splitter by allocating memory
 	/// </summary>
-	public void Prepare(IslandBuilder inIslandBuilder, uint32 inNumActiveBodies, TempAllocator inTempAllocator)
+	public void Prepare(IslandBuilder islandBuilder, uint32 numActiveBodies, TempAllocator tempAllocator)
 	{
 		// Count the total number of constraints and contacts that we will be putting in splits
 		JPH.Assert(mNumSplitIslands == 0);
 		JPH.Assert(mContactAndConstraintsSize == 0);
-		for (uint32 island = 0; island < inIslandBuilder.GetNumIslands(); ++island)
+		for (uint32 island = 0; island < islandBuilder.GetNumIslands(); ++island)
 		{
 			// Get the contacts in this island
 			uint32* contacts_start, contacts_end;
-			inIslandBuilder.GetContactsInIsland(island, out contacts_start, out contacts_end);
+			islandBuilder.GetContactsInIsland(island, out contacts_start, out contacts_end);
 			uint num_contacts_in_island = (uint)(contacts_end - contacts_start);
 
 			// Get the constraints in this island
 			uint32* constraints_start, constraints_end;
-			inIslandBuilder.GetConstraintsInIsland(island, out constraints_start, out constraints_end);
+			islandBuilder.GetConstraintsInIsland(island, out constraints_start, out constraints_end);
 			uint num_constraints_in_island = (uint)(constraints_end - constraints_start);
 
 			uint island_size = num_contacts_in_island + num_constraints_in_island;
@@ -353,18 +353,18 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 		if (mContactAndConstraintsSize > 0)
 		{
-			mNumActiveBodies = inNumActiveBodies;
+			mNumActiveBodies = numActiveBodies;
 
 			// Allocate split mask buffer
-			mSplitMasks = (uint32*)inTempAllocator.Allocate(mNumActiveBodies * 4);
+			mSplitMasks = (uint32*)tempAllocator.Allocate(mNumActiveBodies * 4);
 
 			// Allocate contact and constraint buffer
 			uint contact_and_constraint_indices_size = mContactAndConstraintsSize * 4;
-			mContactAndConstraintsSplitIdx = (uint32*)inTempAllocator.Allocate(contact_and_constraint_indices_size);
-			mContactAndConstraintIndices = (uint32*)inTempAllocator.Allocate(contact_and_constraint_indices_size);
+			mContactAndConstraintsSplitIdx = (uint32*)tempAllocator.Allocate(contact_and_constraint_indices_size);
+			mContactAndConstraintIndices = (uint32*)tempAllocator.Allocate(contact_and_constraint_indices_size);
 
 			// Allocate island split buffer
-			mSplitIslands = (Splits*)inTempAllocator.Allocate(mNumSplitIslands * (uint)Unsafe.SizeOf<Splits>());
+			mSplitIslands = (Splits*)tempAllocator.Allocate(mNumSplitIslands * (uint)Unsafe.SizeOf<Splits>());
 
 			// Prevent any of the splits from being picked up as work
 			for (uint i = 0; i < mNumSplitIslands; ++i)
@@ -375,13 +375,13 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Assign two bodies to a split. Returns the split index.
 	/// </summary>
-	public uint AssignSplit(Body inBody1, Body inBody2)
+	public uint AssignSplit(Body body1, Body body2)
 	{
-		uint32 idx1 = inBody1.GetIndexInActiveBodiesInternal();
-		uint32 idx2 = inBody2.GetIndexInActiveBodiesInternal();
+		uint32 idx1 = body1.GetIndexInActiveBodiesInternal();
+		uint32 idx2 = body2.GetIndexInActiveBodiesInternal();
 
 		// Test if either index is negative
-		if (idx1 == Body.cInactiveIndex || !inBody1.IsDynamic())
+		if (idx1 == Body.cInactiveIndex || !body1.IsDynamic())
 		{
 			// Body 1 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx2 < mNumActiveBodies);
@@ -390,7 +390,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 			mask |= (uint32)(1U << (int)split);
 			return split;
 		}
-		else if (idx2 == Body.cInactiveIndex || !inBody2.IsDynamic())
+		else if (idx2 == Body.cInactiveIndex || !body2.IsDynamic())
 		{
 			// Body 2 is not active or a kinematic body, so we only need to set 1 body
 			JPH.Assert(idx1 < mNumActiveBodies);
@@ -417,9 +417,9 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Force a body to be in a non parallel split. Returns the split index.
 	/// </summary>
-	public uint AssignToNonParallelSplit(Body inBody)
+	public uint AssignToNonParallelSplit(Body body)
 	{
-		uint32 idx = inBody.GetIndexInActiveBodiesInternal();
+		uint32 idx = body.GetIndexInActiveBodiesInternal();
 		if (idx != Body.cInactiveIndex)
 		{
 			JPH.Assert(idx < mNumActiveBodies);
@@ -432,16 +432,16 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Splits up an island, the created splits will be added to the list of batches and can be fetched with FetchNextBatch. Returns false if the island did not need splitting.
 	/// </summary>
-	public bool SplitIsland(uint32 inIslandIndex, IslandBuilder inIslandBuilder, BodyManager inBodyManager, ContactConstraintManager inContactManager, Span<Constraint> inActiveConstraints, ref CalculateSolverSteps ioStepsCalculator)
+	public bool SplitIsland(uint32 islandIndex, IslandBuilder islandBuilder, BodyManager bodyManager, ContactConstraintManager contactManager, Span<Constraint> activeConstraints, ref CalculateSolverSteps stepsCalculator)
 	{
 		// Get the contacts in this island
 		uint32* contacts_start, contacts_end;
-		inIslandBuilder.GetContactsInIsland(inIslandIndex, out contacts_start, out contacts_end);
+		islandBuilder.GetContactsInIsland(islandIndex, out contacts_start, out contacts_end);
 		uint num_contacts_in_island = (uint)(contacts_end - contacts_start);
 
 		// Get the constraints in this island
 		uint32* constraints_start, constraints_end;
-		inIslandBuilder.GetConstraintsInIsland(inIslandIndex, out constraints_start, out constraints_end);
+		islandBuilder.GetConstraintsInIsland(islandIndex, out constraints_start, out constraints_end);
 		uint num_constraints_in_island = (uint)(constraints_end - constraints_start);
 
 		// Check if it exceeds the threshold
@@ -453,10 +453,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 		// Get bodies in this island
 		BodyID* bodies_start, bodies_end;
-		inIslandBuilder.GetBodiesInIsland(inIslandIndex, out bodies_start, out bodies_end);
+		islandBuilder.GetBodiesInIsland(islandIndex, out bodies_start, out bodies_end);
 
 		// Reset the split mask for all bodies in this island
-		Span<Body> bodies = CollectionsMarshal.AsSpan(inBodyManager.GetBodies());
+		Span<Body> bodies = CollectionsMarshal.AsSpan(bodyManager.GetBodies());
 		for (BodyID* b = bodies_start; b < bodies_end; ++b)
 			mSplitMasks[bodies[(int)b->GetIndex()].GetIndexInActiveBodiesInternal()] = 0;
 
@@ -474,41 +474,41 @@ public unsafe class LargeIslandSplitter : IDisposable
 		for (uint32* c = contacts_start; c < contacts_end; ++c)
 		{
 			Body body1, body2;
-			inContactManager.GetAffectedBodies(*c, out body1, out body2);
+			contactManager.GetAffectedBodies(*c, out body1, out body2);
 			uint split = AssignSplit(body1, body2);
 			num_contacts_in_split[(int)split]++;
 			*cur_contact_split_idx++ = split;
 
 			if (body1.IsDynamic())
-				ioStepsCalculator.Invoke(body1.GetMotionPropertiesUnchecked());
+				stepsCalculator.Invoke(body1.GetMotionPropertiesUnchecked());
 			if (body2.IsDynamic())
-				ioStepsCalculator.Invoke(body2.GetMotionPropertiesUnchecked());
+				stepsCalculator.Invoke(body2.GetMotionPropertiesUnchecked());
 		}
 
 		// Assign the constraints to a split
 		uint32* cur_constraint_split_idx = constraint_split_idx;
 		for (uint32* c = constraints_start; c < constraints_end; ++c)
 		{
-			Constraint constraint = inActiveConstraints[(int)*c];
+			Constraint constraint = activeConstraints[(int)*c];
 			uint split = constraint.BuildIslandSplits(this);
 			num_constraints_in_split[(int)split]++;
 			*cur_constraint_split_idx++ = split;
 
-			ioStepsCalculator.Invoke(constraint);
+			stepsCalculator.Invoke(constraint);
 		}
 
-		ioStepsCalculator.Finalize();
+		stepsCalculator.Finalize();
 
 		// Start with 0 splits
 		Span<uint> split_remap_table = stackalloc uint[(int)cNumSplits];
 		uint new_split_idx = Interlocked.Add(ref mNextSplitIsland, 1) - 1;
 		JPH.Assert(new_split_idx < mNumSplitIslands);
 		ref Splits splits = ref mSplitIslands[new_split_idx];
-		splits.mIslandIndex = inIslandIndex;
+		splits.mIslandIndex = islandIndex;
 		splits.mNumSplits = 0;
-		splits.mNumIterations = (int)(ioStepsCalculator.GetNumVelocitySteps() + 1); // Iteration 0 is used for warm starting
-		splits.mNumVelocitySteps = (int)ioStepsCalculator.GetNumVelocitySteps();
-		splits.mNumPositionSteps = (int)ioStepsCalculator.GetNumPositionSteps();
+		splits.mNumIterations = (int)(stepsCalculator.GetNumVelocitySteps() + 1); // Iteration 0 is used for warm starting
+		splits.mNumVelocitySteps = (int)stepsCalculator.GetNumVelocitySteps();
+		splits.mNumPositionSteps = (int)stepsCalculator.GetNumPositionSteps();
 		Volatile.Write(ref splits.mItemsProcessed, 0);
 
 		// Allocate space to store the sorted constraint and contact indices per split
@@ -623,14 +623,14 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Fetch the next batch to process, returns a handle in outSplitIslandIndex that must be provided to MarkBatchProcessed when complete
 	/// </summary>
-	public EStatus FetchNextBatch(out uint outSplitIslandIndex, out uint32* outConstraintsBegin, out uint32* outConstraintsEnd, out uint32* outContactsBegin, out uint32* outContactsEnd, out bool outFirstIteration)
+	public EStatus FetchNextBatch(out uint splitIslandIndex, out uint32* constraintsBegin, out uint32* constraintsEnd, out uint32* contactsBegin, out uint32* contactsEnd, out bool firstIteration)
 	{
-		outSplitIslandIndex = default;
-		outConstraintsBegin = default;
-		outConstraintsEnd = default;
-		outContactsBegin = default;
-		outContactsEnd = default;
-		outFirstIteration = default;
+		splitIslandIndex = default;
+		constraintsBegin = default;
+		constraintsEnd = default;
+		contactsBegin = default;
+		contactsEnd = default;
+		firstIteration = default;
 
 		// We can't be done when all islands haven't been submitted yet
 		uint num_splits_created = Volatile.Read(ref mNextSplitIsland);
@@ -639,7 +639,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Loop over all split islands to find work
 		uint32 constraints_begin, constraints_end, contacts_begin, contacts_end;
 		for (Splits* s = mSplitIslands; s < mSplitIslands + num_splits_created; ++s)
-			switch (s->FetchNextBatch(out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out outFirstIteration))
+			switch (s->FetchNextBatch(out constraints_begin, out constraints_end, out contacts_begin, out contacts_end, out firstIteration))
 			{
 			case EStatus.AllBatchesDone:
 				break;
@@ -649,11 +649,11 @@ public unsafe class LargeIslandSplitter : IDisposable
 				break;
 
 			case EStatus.BatchRetrieved:
-				outSplitIslandIndex = (uint)(s - mSplitIslands);
-				outConstraintsBegin = mContactAndConstraintIndices + constraints_begin;
-				outConstraintsEnd = mContactAndConstraintIndices + constraints_end;
-				outContactsBegin = mContactAndConstraintIndices + contacts_begin;
-				outContactsEnd = mContactAndConstraintIndices + contacts_end;
+				splitIslandIndex = (uint)(s - mSplitIslands);
+				constraintsBegin = mContactAndConstraintIndices + constraints_begin;
+				constraintsEnd = mContactAndConstraintIndices + constraints_end;
+				contactsBegin = mContactAndConstraintIndices + contacts_begin;
+				contactsEnd = mContactAndConstraintIndices + contacts_end;
 				return EStatus.BatchRetrieved;
 			}
 
@@ -663,22 +663,22 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Mark a batch as processed
 	/// </summary>
-	public void MarkBatchProcessed(uint inSplitIslandIndex, uint32* inConstraintsBegin, uint32* inConstraintsEnd, uint32* inContactsBegin, uint32* inContactsEnd, out bool outLastIteration, out bool outFinalBatch)
+	public void MarkBatchProcessed(uint splitIslandIndex, uint32* constraintsBegin, uint32* constraintsEnd, uint32* contactsBegin, uint32* contactsEnd, out bool lastIteration, out bool finalBatch)
 	{
-		uint num_items_processed = (uint)(inConstraintsEnd - inConstraintsBegin) + (uint)(inContactsEnd - inContactsBegin);
+		uint num_items_processed = (uint)(constraintsEnd - constraintsBegin) + (uint)(contactsEnd - contactsBegin);
 
-		JPH.Assert(inSplitIslandIndex < Volatile.Read(ref mNextSplitIsland));
-		ref Splits splits = ref mSplitIslands[inSplitIslandIndex];
-		splits.MarkBatchProcessed(num_items_processed, out outLastIteration, out outFinalBatch);
+		JPH.Assert(splitIslandIndex < Volatile.Read(ref mNextSplitIsland));
+		ref Splits splits = ref mSplitIslands[splitIslandIndex];
+		splits.MarkBatchProcessed(num_items_processed, out lastIteration, out finalBatch);
 	}
 
 	/// <summary>
 	/// Get the island index of the island that was split for a particular split island index
 	/// </summary>
-	public uint32 GetIslandIndex(uint inSplitIslandIndex)
+	public uint32 GetIslandIndex(uint splitIslandIndex)
 	{
-		JPH.Assert(inSplitIslandIndex < mNumSplitIslands);
-		return mSplitIslands[inSplitIslandIndex].mIslandIndex;
+		JPH.Assert(splitIslandIndex < mNumSplitIslands);
+		return mSplitIslands[splitIslandIndex].mIslandIndex;
 	}
 
 	/// <summary>
@@ -699,7 +699,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	/// <summary>
 	/// Reset the island splitter
 	/// </summary>
-	public void Reset(TempAllocator inTempAllocator)
+	public void Reset(TempAllocator tempAllocator)
 	{
 		// Everything should have been used
 		JPH.Assert(Volatile.Read(ref mContactAndConstraintsNextFree) == mContactAndConstraintsSize);
@@ -708,7 +708,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Free split islands
 		if (mNumSplitIslands > 0)
 		{
-			inTempAllocator.Free(mSplitIslands, mNumSplitIslands * (uint)Unsafe.SizeOf<Splits>());
+			tempAllocator.Free(mSplitIslands, mNumSplitIslands * (uint)Unsafe.SizeOf<Splits>());
 			mSplitIslands = null;
 
 			mNumSplitIslands = 0;
@@ -718,10 +718,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Free contact and constraint buffers
 		if (mContactAndConstraintsSize > 0)
 		{
-			inTempAllocator.Free(mContactAndConstraintIndices, mContactAndConstraintsSize * 4);
+			tempAllocator.Free(mContactAndConstraintIndices, mContactAndConstraintsSize * 4);
 			mContactAndConstraintIndices = null;
 
-			inTempAllocator.Free(mContactAndConstraintsSplitIdx, mContactAndConstraintsSize * 4);
+			tempAllocator.Free(mContactAndConstraintsSplitIdx, mContactAndConstraintsSize * 4);
 			mContactAndConstraintsSplitIdx = null;
 
 			mContactAndConstraintsSize = 0;
@@ -731,7 +731,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		// Free split masks
 		if (mSplitMasks != null)
 		{
-			inTempAllocator.Free(mSplitMasks, mNumActiveBodies * 4);
+			tempAllocator.Free(mSplitMasks, mNumActiveBodies * 4);
 			mSplitMasks = null;
 
 			mNumActiveBodies = 0;

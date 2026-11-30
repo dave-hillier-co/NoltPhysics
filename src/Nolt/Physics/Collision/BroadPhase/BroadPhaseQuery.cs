@@ -20,32 +20,32 @@ public abstract class BroadPhaseQuery
 	/// <summary>
 	/// Cast a ray and add any hits to ioCollector
 	/// </summary>
-	public abstract void CastRay(in RayCast inRay, RayCastBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CastRay(in RayCast ray, RayCastBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with inBox and any hits to ioCollector
 	/// </summary>
-	public abstract void CollideAABox(in AABox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CollideAABox(in AABox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with a sphere and any hits to ioCollector
 	/// </summary>
-	public abstract void CollideSphere(Vec3Arg inCenter, float inRadius, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CollideSphere(Vec3Arg center, float radius, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with a point and any hits to ioCollector
 	/// </summary>
-	public abstract void CollidePoint(Vec3Arg inPoint, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CollidePoint(Vec3Arg point, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get bodies intersecting with an oriented box and any hits to ioCollector
 	/// </summary>
-	public abstract void CollideOrientedBox(in OrientedBox inBox, CollideShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CollideOrientedBox(in OrientedBox box, CollideShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Cast a box and add any hits to ioCollector
 	/// </summary>
-	public abstract void CastAABox(in AABoxCast inBox, CastShapeBodyCollector ioCollector, BroadPhaseLayerFilter inBroadPhaseLayerFilter = null, ObjectLayerFilter inObjectLayerFilter = null);
+	public abstract void CastAABox(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null);
 
 	/// <summary>
 	/// Get the bounding box of all objects in the broadphase

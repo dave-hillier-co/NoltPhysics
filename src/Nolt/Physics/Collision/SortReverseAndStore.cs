@@ -15,19 +15,19 @@ public static partial class JPH
 	/// @return The number of values that were kept
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int SortReverseAndStore(Vec4Arg inValues, float inMaxValue, ref UVec4 ioIdentifiers, Span<float> outValues)
+	public static int SortReverseAndStore(Vec4Arg inValues, float maxValue, ref UVec4 identifiers, Span<float> outValues)
 	{
 		// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
 		Vec4 values = inValues;
-		Vec4.sSort4Reverse(ref values, ref ioIdentifiers);
+		Vec4.sSort4Reverse(ref values, ref identifiers);
 
 		// Count how many results are less than the max value
-		UVec4 closer = Vec4.sLess(values, Vec4.sReplicate(inMaxValue));
+		UVec4 closer = Vec4.sLess(values, Vec4.sReplicate(maxValue));
 		int num_results = closer.CountTrues();
 
 		// Shift the values so that only the ones that are less than max are kept
 		values = values.ReinterpretAsInt().ShiftComponents4Minus(num_results).ReinterpretAsFloat();
-		ioIdentifiers = ioIdentifiers.ShiftComponents4Minus(num_results);
+		identifiers = identifiers.ShiftComponents4Minus(num_results);
 
 		// Store the values
 		values.StoreFloat4(out Unsafe.As<float, Float4>(ref outValues[0]));
@@ -42,12 +42,12 @@ public static partial class JPH
 	/// @return The number of trues
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static int CountAndSortTrues(UVec4Arg inValue, ref UVec4 ioIdentifiers)
+	public static int CountAndSortTrues(UVec4Arg value, ref UVec4 identifiers)
 	{
 		// Sort the hits
-		ioIdentifiers = UVec4.sSort4True(inValue, ioIdentifiers);
+		identifiers = UVec4.sSort4True(value, identifiers);
 
 		// Return the amount of hits
-		return inValue.CountTrues();
+		return value.CountTrues();
 	}
 }

@@ -38,10 +38,10 @@ public struct GJKClosestPoint
 	// Port: GetClosest is inlined into GetClosestPoints, CastRay and CastShape as the source's in-class definition is; Intersects
 	// calls a non-inlined copy so its code does not grow
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private bool GetClosest(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature) => GetClosestInline(inPrevVLenSq, ref outV, ref outVLenSq, ref outSet, LastPointPartOfClosestFeature);
+	private bool GetClosest(float prevVLenSq, ref Vec3 v, ref float vLenSq, ref uint32 set, bool LastPointPartOfClosestFeature) => GetClosestInline(prevVLenSq, ref v, ref vLenSq, ref set, LastPointPartOfClosestFeature);
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool GetClosestInline(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestInline(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
 
 		uint32 set;
@@ -77,11 +77,11 @@ public struct GJKClosestPoint
 
 
 		float v_len_sq = v.LengthSq();
-		if (v_len_sq < inPrevVLenSq) // Note, comparison order important: If v_len_sq is NaN then this expression will be false so we will return false
+		if (v_len_sq < prevVLenSq) // Note, comparison order important: If v_len_sq is NaN then this expression will be false so we will return false
 		{
 			// Return closest point
 			outV = v;
-			outVLenSq = v_len_sq;
+			vLenSq = v_len_sq;
 			outSet = set;
 			return true;
 		}
@@ -92,7 +92,7 @@ public struct GJKClosestPoint
 
 	// Port: GetClosestInline with the line and triangle closest point functions inlined too, for CastShape vs a triangle
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool GetClosestForCast(float inPrevVLenSq, ref Vec3 outV, ref float outVLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
+	private readonly bool GetClosestForCast(float prevVLenSq, ref Vec3 outV, ref float vLenSq, ref uint32 outSet, bool LastPointPartOfClosestFeature)
 	{
 
 		uint32 set;
@@ -128,11 +128,11 @@ public struct GJKClosestPoint
 
 
 		float v_len_sq = v.LengthSq();
-		if (v_len_sq < inPrevVLenSq) // Note, comparison order important: If v_len_sq is NaN then this expression will be false so we will return false
+		if (v_len_sq < prevVLenSq) // Note, comparison order important: If v_len_sq is NaN then this expression will be false so we will return false
 		{
 			// Return closest point
 			outV = v;
-			outVLenSq = v_len_sq;
+			vLenSq = v_len_sq;
 			outSet = set;
 			return true;
 		}
@@ -144,10 +144,10 @@ public struct GJKClosestPoint
 	// Port: element access without the bounds check of the inline array (the index is always below mNumPoints <= 4, which the
 	// source does not check either); the assert keeps the check in the asserting builds
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private static ref Vec3 At(ref Vec3_Array4 inArray, int inIndex)
+	private static ref Vec3 At(ref Vec3_Array4 array, int index)
 	{
-		JPH.Assert((uint)inIndex < 4);
-		return ref Unsafe.Add(ref Unsafe.As<Vec3_Array4, Vec3>(ref inArray), inIndex);
+		JPH.Assert((uint)index < 4);
+		return ref Unsafe.Add(ref Unsafe.As<Vec3_Array4, Vec3>(ref array), index);
 	}
 
 	// Get max(|Y_0|^2 .. |Y_n|^2)
@@ -167,12 +167,12 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mY
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetY(uint32 inSet)
+	private void UpdatePointSetY(uint32 set)
 	{
 		int num_points = 0;
 		int old_num_points = mNumPoints;
 		for (int i = 0; i < old_num_points; ++i)
-			if ((inSet & (uint)(1 << i)) != 0)
+			if ((set & (uint)(1 << i)) != 0)
 			{
 				At(ref mY, num_points) = At(ref mY, i);
 				++num_points;
@@ -182,12 +182,12 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mP
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetP(uint32 inSet)
+	private void UpdatePointSetP(uint32 set)
 	{
 		int num_points = 0;
 		int old_num_points = mNumPoints;
 		for (int i = 0; i < old_num_points; ++i)
-			if ((inSet & (uint)(1 << i)) != 0)
+			if ((set & (uint)(1 << i)) != 0)
 			{
 				At(ref mP, num_points) = At(ref mP, i);
 				++num_points;
@@ -197,12 +197,12 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, only updates mP and mQ
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetPQ(uint32 inSet)
+	private void UpdatePointSetPQ(uint32 set)
 	{
 		int num_points = 0;
 		int old_num_points = mNumPoints;
 		for (int i = 0; i < old_num_points; ++i)
-			if ((inSet & (uint)(1 << i)) != 0)
+			if ((set & (uint)(1 << i)) != 0)
 			{
 				At(ref mP, num_points) = At(ref mP, i);
 				At(ref mQ, num_points) = At(ref mQ, i);
@@ -213,12 +213,12 @@ public struct GJKClosestPoint
 
 	// Remove points that are not in the set, updates mY, mP and mQ
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private void UpdatePointSetYPQ(uint32 inSet)
+	private void UpdatePointSetYPQ(uint32 set)
 	{
 		int num_points = 0;
 		int old_num_points = mNumPoints;
 		for (int i = 0; i < old_num_points; ++i)
-			if ((inSet & (uint)(1 << i)) != 0)
+			if ((set & (uint)(1 << i)) != 0)
 			{
 				At(ref mY, num_points) = At(ref mY, i);
 				At(ref mP, num_points) = At(ref mP, i);
@@ -229,24 +229,24 @@ public struct GJKClosestPoint
 	}
 
 	// Calculate closest points on A and B
-	private readonly void CalculatePointAAndB(out Vec3 outPointA, out Vec3 outPointB)
+	private readonly void CalculatePointAAndB(out Vec3 pointA, out Vec3 pointB)
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
 		switch (mNumPoints)
 		{
 		case 1:
-			outPointA = mP[0];
-			outPointB = mQ[0];
+			pointA = mP[0];
+			pointB = mQ[0];
 			break;
 
 		case 2:
 			{
 				float u, v;
 				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], out u, out v);
-				outPointA = u * mP[0] + v * mP[1];
-				outPointB = u * mQ[0] + v * mQ[1];
+				pointA = u * mP[0] + v * mP[1];
+				pointB = u * mQ[0] + v * mQ[1];
 			}
 			break;
 
@@ -254,15 +254,15 @@ public struct GJKClosestPoint
 			{
 				float u, v, w;
 				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], mY[2], out u, out v, out w);
-				outPointA = u * mP[0] + v * mP[1] + w * mP[2];
-				outPointB = u * mQ[0] + v * mQ[1] + w * mQ[2];
+				pointA = u * mP[0] + v * mP[1] + w * mP[2];
+				pointB = u * mQ[0] + v * mQ[1] + w * mQ[2];
 			}
 			break;
 
 		case 4:
 #if DEBUG
-			outPointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-			outPointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+			pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+			pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 			// memset(&outPointA, 0xcd, sizeof(outPointA));
 			// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -281,11 +281,11 @@ public struct GJKClosestPoint
 	///	@return True if they intersect (in which case ioV = (0, 0, 0)).
 	///	False if they don't intersect in which case ioV is a separating axis in the direction from A to B (magnitude is meaningless)
 	/// </summary>
-	public bool Intersects<A, B>(ref A inA, ref B inB, float inTolerance, ref Vec3 ioV)
+	public bool Intersects<A, B>(ref A a, ref B b, float tolerance, ref Vec3 v)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Reset state
 		mNumPoints = 0;
@@ -298,14 +298,14 @@ public struct GJKClosestPoint
 		{
 
 			// Get support points for shape A and B in the direction of v
-			Vec3 p = inA.GetSupport(ioV);
-			Vec3 q = inB.GetSupport(-ioV);
+			Vec3 p = a.GetSupport(v);
+			Vec3 q = b.GetSupport(-v);
 
 			// Get support point of the minkowski sum A - B of v
 			Vec3 w = p - q;
 
 			// If the support point sA-B(v) is in the opposite direction as v, then we have found a separating axis and there is no intersection
-			if (ioV.Dot(w) < 0.0f)
+			if (v.Dot(w) < 0.0f)
 			{
 				// Separating axis found
 				return false;
@@ -319,33 +319,33 @@ public struct GJKClosestPoint
 			// Determine the new closest point
 			float v_len_sq = 0.0f;			// Length^2 of v
 			uint32 set = 0;				// Set of points that form the new simplex
-			if (!GetClosest(prev_v_len_sq, ref ioV, ref v_len_sq, ref set, true))
+			if (!GetClosest(prev_v_len_sq, ref v, ref v_len_sq, ref set, true))
 				return false;
 
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				return true;
 			}
 
 			// If v is very close to zero, we consider this a collision
 			if (v_len_sq <= tolerance_sq)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				return true;
 			}
 
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (v_len_sq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				return true;
 			}
 
 			// The next separation axis to test is the negative of the closest point of the Minkowski sum to the origin
 			// Note: This must be done before terminating as converged since the separating axis is -v
-			ioV = -ioV;
+			v = -v;
 
 			// If the squared length of v is not changing enough, we've converged and there is no collision
 			JPH.Assert(prev_v_len_sq >= v_len_sq);
@@ -379,21 +379,21 @@ public struct GJKClosestPoint
 	///
 	///	@return The squared distance between A and B or FLT_MAX when they are further away than inMaxDistSq.
 	/// </summary>
-	public float GetClosestPoints<A, B>(ref A inA, ref B inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	public float GetClosestPoints<A, B>(ref A a, ref B b, float tolerance, float maxDistSq, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Reset state
 		mNumPoints = 0;
 
 
 		// Length^2 of v
-		float v_len_sq = ioV.LengthSq();
+		float v_len_sq = v.LengthSq();
 
 		// Previous length^2 of v
 		float prev_v_len_sq = FLT_MAX;
@@ -402,21 +402,21 @@ public struct GJKClosestPoint
 		{
 
 			// Get support points for shape A and B in the direction of v
-			Vec3 p = inA.GetSupport(ioV);
-			Vec3 q = inB.GetSupport(-ioV);
+			Vec3 p = a.GetSupport(v);
+			Vec3 q = b.GetSupport(-v);
 
 			// Get support point of the minkowski sum A - B of v
 			Vec3 w = p - q;
 
-			float dot = ioV.Dot(w);
+			float dot = v.Dot(w);
 
 
 			// Test if we have a separation of more than inMaxDistSq, in which case we terminate early
-			if (dot < 0.0f && dot * dot > v_len_sq * inMaxDistSq)
+			if (dot < 0.0f && dot * dot > v_len_sq * maxDistSq)
 			{
 #if DEBUG
-				outPointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-				outPointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 				// memset(&outPointA, 0xcd, sizeof(outPointA));
 				// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -431,7 +431,7 @@ public struct GJKClosestPoint
 
 
 			uint32 set = 0;
-			if (!GetClosestInline(prev_v_len_sq, ref ioV, ref v_len_sq, ref set, true))
+			if (!GetClosestInline(prev_v_len_sq, ref v, ref v_len_sq, ref set, true))
 			{
 				--mNumPoints; // Undo add last point
 				break;
@@ -440,7 +440,7 @@ public struct GJKClosestPoint
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
@@ -451,7 +451,7 @@ public struct GJKClosestPoint
 			// If v is very close to zero, we consider this a collision
 			if (v_len_sq <= tolerance_sq)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
@@ -459,14 +459,14 @@ public struct GJKClosestPoint
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (v_len_sq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
 
 			// The next separation axis to test is the negative of the closest point of the Minkowski sum to the origin
 			// Note: This must be done before terminating as converged since the separating axis is -v
-			ioV = -ioV;
+			v = -v;
 
 			// If the squared length of v is not changing enough, we've converged and there is no collision
 			JPH.Assert(prev_v_len_sq >= v_len_sq);
@@ -479,40 +479,40 @@ public struct GJKClosestPoint
 		}
 
 		// Get the closest points
-		CalculatePointAAndB(out outPointA, out outPointB);
+		CalculatePointAAndB(out pointA, out pointB);
 
 
-		JPH.Assert(ioV.LengthSq() == v_len_sq);
+		JPH.Assert(v.LengthSq() == v_len_sq);
 		return v_len_sq;
 	}
 
 	// Port: GetClosestPoints specialised for a ConvexShape.Support vs a triangle (CollideConvexVsTriangles.Collide, the per triangle collide of a mesh
 	// or height field), with GetClosest and the line and triangle closest point functions inlined, so that the loop compiles to one function as the
 	// source's template instantiation does. Same arithmetic in the same order as the generic GetClosestPoints above.
-	public float GetClosestPoints(ConvexShape.Support inA, ref TriangleConvexSupport inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	public float GetClosestPoints(ConvexShape.Support a, ref TriangleConvexSupport b, float tolerance, float maxDistSq, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 	{
 		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
-		if (inA is CapsuleShape.CapsuleNoConvex capsule)
-			return GetClosestPointsTriangle(new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref inB, inTolerance, inMaxDistSq, ref ioV, out outPointA, out outPointB);
-		return GetClosestPointsTriangle(new ConvexShape.SupportRef(inA), ref inB, inTolerance, inMaxDistSq, ref ioV, out outPointA, out outPointB);
+		if (a is CapsuleShape.CapsuleNoConvex capsule)
+			return GetClosestPointsTriangle(new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref b, tolerance, maxDistSq, ref v, out pointA, out pointB);
+		return GetClosestPointsTriangle(new ConvexShape.SupportRef(a), ref b, tolerance, maxDistSq, ref v, out pointA, out pointB);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private float GetClosestPointsTriangle<A>(A inA, ref TriangleConvexSupport inB, float inTolerance, float inMaxDistSq, ref Vec3 ioV, out Vec3 outPointA, out Vec3 outPointB)
+	private float GetClosestPointsTriangle<A>(A a, ref TriangleConvexSupport b, float tolerance, float maxDistSq, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where A : struct, ISupport
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Reset state
 		mNumPoints = 0;
 
 
 		// Length^2 of v
-		float v_len_sq = ioV.LengthSq();
+		float v_len_sq = v.LengthSq();
 
 		// Previous length^2 of v
 		float prev_v_len_sq = FLT_MAX;
@@ -521,21 +521,21 @@ public struct GJKClosestPoint
 		{
 
 			// Get support points for shape A and B in the direction of v
-			Vec3 p = inA.GetSupport(ioV);
-			Vec3 q = inB.GetSupport(-ioV);
+			Vec3 p = a.GetSupport(v);
+			Vec3 q = b.GetSupport(-v);
 
 			// Get support point of the minkowski sum A - B of v
 			Vec3 w = p - q;
 
-			float dot = ioV.Dot(w);
+			float dot = v.Dot(w);
 
 
 			// Test if we have a separation of more than inMaxDistSq, in which case we terminate early
-			if (dot < 0.0f && dot * dot > v_len_sq * inMaxDistSq)
+			if (dot < 0.0f && dot * dot > v_len_sq * maxDistSq)
 			{
 #if DEBUG
-				outPointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
-				outPointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointA = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
+				pointB = Vec3.sReplicate(BitConverter.UInt32BitsToSingle(0xcdcdcdcd));
 				// memset(&outPointA, 0xcd, sizeof(outPointA));
 				// memset(&outPointB, 0xcd, sizeof(outPointB));
 #endif
@@ -550,7 +550,7 @@ public struct GJKClosestPoint
 
 
 			uint32 set = 0;
-			if (!GetClosestForCast(prev_v_len_sq, ref ioV, ref v_len_sq, ref set, true))
+			if (!GetClosestForCast(prev_v_len_sq, ref v, ref v_len_sq, ref set, true))
 			{
 				--mNumPoints; // Undo add last point
 				break;
@@ -559,7 +559,7 @@ public struct GJKClosestPoint
 			// If there are 4 points, the origin is inside the tetrahedron and we're done
 			if (set == 0xf)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
@@ -570,7 +570,7 @@ public struct GJKClosestPoint
 			// If v is very close to zero, we consider this a collision
 			if (v_len_sq <= tolerance_sq)
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
@@ -578,14 +578,14 @@ public struct GJKClosestPoint
 			// If v is very small compared to the length of y, we also consider this a collision
 			if (v_len_sq <= FLT_EPSILON * GetMaxYLengthSq())
 			{
-				ioV = Vec3.sZero();
+				v = Vec3.sZero();
 				v_len_sq = 0.0f;
 				break;
 			}
 
 			// The next separation axis to test is the negative of the closest point of the Minkowski sum to the origin
 			// Note: This must be done before terminating as converged since the separating axis is -v
-			ioV = -ioV;
+			v = -v;
 
 			// If the squared length of v is not changing enough, we've converged and there is no collision
 			JPH.Assert(prev_v_len_sq >= v_len_sq);
@@ -598,10 +598,10 @@ public struct GJKClosestPoint
 		}
 
 		// Get the closest points
-		CalculatePointAAndB(out outPointA, out outPointB);
+		CalculatePointAAndB(out pointA, out pointB);
 
 
-		JPH.Assert(ioV.LengthSq() == v_len_sq);
+		JPH.Assert(v.LengthSq() == v_len_sq);
 		return v_len_sq;
 	}
 
@@ -609,13 +609,13 @@ public struct GJKClosestPoint
 	/// Get the resulting simplex after the GetClosestPoints algorithm finishes.
 	/// If it returned a squared distance of 0, the origin will be contained in the simplex.
 	/// </summary>
-	public readonly void GetClosestPointsSimplex(Span<Vec3> outY, Span<Vec3> outP, Span<Vec3> outQ, out uint outNumPoints)
+	public readonly void GetClosestPointsSimplex(Span<Vec3> y, Span<Vec3> p, Span<Vec3> q, out uint numPoints)
 	{
 		uint size = (uint)(Unsafe.SizeOf<Vec3>() * mNumPoints);
-		((ReadOnlySpan<Vec3>)mY).Slice(0, mNumPoints).CopyTo(outY);
-		((ReadOnlySpan<Vec3>)mP).Slice(0, mNumPoints).CopyTo(outP);
-		((ReadOnlySpan<Vec3>)mQ).Slice(0, mNumPoints).CopyTo(outQ);
-		outNumPoints = (uint)mNumPoints;
+		((ReadOnlySpan<Vec3>)mY).Slice(0, mNumPoints).CopyTo(y);
+		((ReadOnlySpan<Vec3>)mP).Slice(0, mNumPoints).CopyTo(p);
+		((ReadOnlySpan<Vec3>)mQ).Slice(0, mNumPoints).CopyTo(q);
+		numPoints = (uint)mNumPoints;
 	}
 
 	/// <summary>
@@ -631,17 +631,17 @@ public struct GJKClosestPoint
 	///
 	///	@return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
-	public bool CastRay<A>(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, float inTolerance, ref A inA, ref float ioLambda)
+	public bool CastRay<A>(Vec3Arg rayOrigin, Vec3Arg rayDirection, float tolerance, ref A a, ref float ioLambda)
 		where A : ISupport, allows ref struct
 	{
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Reset state
 		mNumPoints = 0;
 
 		float lambda = 0.0f;
-		Vec3 x = inRayOrigin;
-		Vec3 v = x - inA.GetSupport(Vec3.sZero());
+		Vec3 x = rayOrigin;
+		Vec3 v = x - a.GetSupport(Vec3.sZero());
 		float v_len_sq = FLT_MAX;
 		bool allow_restart = false;
 
@@ -649,7 +649,7 @@ public struct GJKClosestPoint
 		{
 
 			// Get new support point
-			Vec3 p = inA.GetSupport(v);
+			Vec3 p = a.GetSupport(v);
 			Vec3 w = x - p;
 
 
@@ -657,7 +657,7 @@ public struct GJKClosestPoint
 			if (v_dot_w > 0.0f)
 			{
 				// If ray and normal are in the same direction, we've passed A and there's no collision
-				float v_dot_r = v.Dot(inRayDirection);
+				float v_dot_r = v.Dot(rayDirection);
 				if (v_dot_r >= -1.0e-18f) // Instead of checking >= 0, check with epsilon as we don't want the division below to overflow to infinity as it can cause a float exception
 					return false;
 
@@ -675,7 +675,7 @@ public struct GJKClosestPoint
 					return false;
 
 				// Update x to new closest point on the ray
-				x = inRayOrigin + lambda * inRayDirection;
+				x = rayOrigin + lambda * rayDirection;
 
 				// We've shifted x, so reset v_len_sq so that it is not used as early out for GetClosest
 				v_len_sq = FLT_MAX;
@@ -748,19 +748,19 @@ public struct GJKClosestPoint
 	///
 	/// @return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, ref A inA, ref B inB, ref float ioLambda)
+	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float tolerance, ref A a, ref B b, ref float lambda)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
 		// Transform the shape to be cast to the starting position
-		TransformedConvexObject<A> transformed_a = new(inStart, inA);
+		TransformedConvexObject<A> transformed_a = new(start, a);
 
 		// Calculate the minkowski difference inB - inA
 		// inA is moving, so we need to add the back side of inB to the front side of inA
-		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new(inB, transformed_a);
+		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new(b, transformed_a);
 
 		// Do a raycast against the Minkowski difference
-		return CastRay(Vec3.sZero(), inDirection, inTolerance, ref difference, ref ioLambda);
+		return CastRay(Vec3.sZero(), direction, tolerance, ref difference, ref lambda);
 	}
 
 	/// <summary>
@@ -782,28 +782,28 @@ public struct GJKClosestPoint
 	///
 	///	@return true if a hit was found, ioLambda is the solution for lambda and outPoint and outSeparatingAxis are valid.
 	/// </summary>
-	public bool CastShape<A, B>(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, ref A inA, ref B inB, float inConvexRadiusA, float inConvexRadiusB, ref float ioLambda, out Vec3 outPointA, out Vec3 outPointB, out Vec3 outSeparatingAxis)
+	public bool CastShape<A, B>(Mat44Arg start, Vec3Arg direction, float tolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
 	{
-		outPointA = default;
-		outPointB = default;
-		outSeparatingAxis = default;
+		pointA = default;
+		pointB = default;
+		separatingAxis = default;
 
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Calculate how close A and B (without their convex radius) need to be to each other in order for us to consider this a collision
-		float sum_convex_radius = inConvexRadiusA + inConvexRadiusB;
+		float sum_convex_radius = convexRadiusA + convexRadiusB;
 
 		// Transform the shape to be cast to the starting position
-		TransformedConvexObject<A> transformed_a = new(inStart, inA);
+		TransformedConvexObject<A> transformed_a = new(start, a);
 
 		// Reset state
 		mNumPoints = 0;
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -inB.GetSupport(Vec3.sZero()) + transformed_a.GetSupport(Vec3.sZero()); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed_a (see CastShape above) and x is zero
+		Vec3 v = -b.GetSupport(Vec3.sZero()) + transformed_a.GetSupport(Vec3.sZero()); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed_a (see CastShape above) and x is zero
 		float v_len_sq = FLT_MAX;
 		bool allow_restart = false;
 
@@ -818,7 +818,7 @@ public struct GJKClosestPoint
 			// inA is moving, so we need to add the back side of inB to the front side of inA
 			// Keep the support points on A and B separate so that in the end we can calculate a contact point
 			Vec3 p = transformed_a.GetSupport(-v);
-			Vec3 q = inB.GetSupport(v);
+			Vec3 q = b.GetSupport(v);
 			Vec3 w = x - (q - p);
 
 
@@ -833,7 +833,7 @@ public struct GJKClosestPoint
 			if (v_dot_w > 0.0f)
 			{
 				// If ray and normal are in the same direction, we've passed A and there's no collision
-				float v_dot_r = v.Dot(inDirection);
+				float v_dot_r = v.Dot(direction);
 				if (v_dot_r >= -1.0e-18f) // Instead of checking >= 0, check with epsilon as we don't want the division below to overflow to infinity as it can cause a float exception
 					return false;
 
@@ -851,14 +851,14 @@ public struct GJKClosestPoint
 					return false;
 
 				// Update x to new closest point on the ray
-				x = lambda * inDirection;
+				x = lambda * direction;
 
 				// We've shifted x, so reset v_len_sq so that it is not used as early out when GetClosest returns false
 				v_len_sq = FLT_MAX;
 
 				// Now that we've moved, we know that A and B are not intersecting at lambda = 0, so we can update our tolerance to stop iterating
 				// as soon as A and B are inConvexRadiusA + inConvexRadiusB apart
-				tolerance_sq = Square(inTolerance + sum_convex_radius);
+				tolerance_sq = Square(tolerance + sum_convex_radius);
 
 				// We allow rebuilding the simplex once after x changes because the simplex was built
 				// for another x and numerical round off builds up as you keep adding points to an
@@ -927,24 +927,24 @@ public struct GJKClosestPoint
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
 		Vec3 normalized_v = v.NormalizedOr(Vec3.sZero());
-		Vec3 convex_radius_a = inConvexRadiusA * normalized_v;
-		Vec3 convex_radius_b = inConvexRadiusB * normalized_v;
+		Vec3 convex_radius_a = convexRadiusA * normalized_v;
+		Vec3 convex_radius_b = convexRadiusB * normalized_v;
 
 		// Get the contact point
 		// Note that A and B will coincide when lambda > 0. In this case we calculate only B as it is more accurate as it contains less terms.
 		switch (mNumPoints)
 		{
 		case 1:
-			outPointB = mQ[0] + convex_radius_b;
-			outPointA = lambda > 0.0f ? outPointB : mP[0] - convex_radius_a;
+			pointB = mQ[0] + convex_radius_b;
+			pointA = lambda > 0.0f ? pointB : mP[0] - convex_radius_a;
 			break;
 
 		case 2:
 			{
 				float bu, bv;
 				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], out bu, out bv);
-				outPointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
-				outPointA = lambda > 0.0f ? outPointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
+				pointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
 			}
 			break;
 
@@ -953,15 +953,15 @@ public struct GJKClosestPoint
 			{
 				float bu, bv, bw;
 				ClosestPoint.GetBaryCentricCoordinates(mY[0], mY[1], mY[2], out bu, out bv, out bw);
-				outPointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
-				outPointA = lambda > 0.0f ? outPointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
+				pointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
 			}
 			break;
 		}
 
 		// Store separating axis, in case we have a convex radius we can just return v,
 		// otherwise v will be very small and we resort to returning previous v as an approximation.
-		outSeparatingAxis = sum_convex_radius > 0.0f ? -v : -prev_v;
+		separatingAxis = sum_convex_radius > 0.0f ? -v : -prev_v;
 
 		// Store hit fraction
 		ioLambda = lambda;
@@ -971,10 +971,10 @@ public struct GJKClosestPoint
 	// Port: the contact point calculation at the end of CastShape for a triangle, outlined (it runs once per hit, not per iteration) so that
 	// the loop's function is small enough for the closest point functions to be inlined into it
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private void CalculateCastContactPoints(Vec3Arg x, float lambda, Vec3Arg v, float inConvexRadiusA, float inConvexRadiusB, out Vec3 outPointA, out Vec3 outPointB)
+	private void CalculateCastContactPoints(Vec3Arg x, float lambda, Vec3Arg v, float convexRadiusA, float convexRadiusB, out Vec3 pointA, out Vec3 pointB)
 	{
-		outPointA = default;
-		outPointB = default;
+		pointA = default;
+		pointB = default;
 
 		// Calculate Y = {x} - (Q - P) again so we can calculate the contact points
 		for (int i = 0; i < mNumPoints; ++i)
@@ -982,24 +982,24 @@ public struct GJKClosestPoint
 
 		// Calculate the offset we need to apply to A and B to correct for the convex radius
 		Vec3 normalized_v = v.NormalizedOr(Vec3.sZero());
-		Vec3 convex_radius_a = inConvexRadiusA * normalized_v;
-		Vec3 convex_radius_b = inConvexRadiusB * normalized_v;
+		Vec3 convex_radius_a = convexRadiusA * normalized_v;
+		Vec3 convex_radius_b = convexRadiusB * normalized_v;
 
 		// Get the contact point
 		// Note that A and B will coincide when lambda > 0. In this case we calculate only B as it is more accurate as it contains less terms.
 		switch (mNumPoints)
 		{
 		case 1:
-			outPointB = mQ[0] + convex_radius_b;
-			outPointA = lambda > 0.0f ? outPointB : mP[0] - convex_radius_a;
+			pointB = mQ[0] + convex_radius_b;
+			pointA = lambda > 0.0f ? pointB : mP[0] - convex_radius_a;
 			break;
 
 		case 2:
 			{
 				float bu, bv;
 				ClosestPoint.GetBaryCentricCoordinatesInline(mY[0], mY[1], out bu, out bv);
-				outPointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
-				outPointA = lambda > 0.0f ? outPointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
+				pointB = bu * mQ[0] + bv * mQ[1] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] - convex_radius_a;
 			}
 			break;
 
@@ -1008,8 +1008,8 @@ public struct GJKClosestPoint
 			{
 				float bu, bv, bw;
 				ClosestPoint.GetBaryCentricCoordinatesInline(mY[0], mY[1], mY[2], out bu, out bv, out bw);
-				outPointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
-				outPointA = lambda > 0.0f ? outPointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
+				pointB = bu * mQ[0] + bv * mQ[1] + bw * mQ[2] + convex_radius_b;
+				pointA = lambda > 0.0f ? pointB : bu * mP[0] + bv * mP[1] + bw * mP[2] - convex_radius_a;
 			}
 			break;
 		}
@@ -1018,39 +1018,39 @@ public struct GJKClosestPoint
 	// Port: CastShape of GJK specialised for the cast of a ConvexShape.Support vs a triangle (CastConvexVsTriangles.Cast, the per triangle
 	// cast of a mesh), with the transform of A held in local variables and GetClosest inlined, so that the loop compiles to one
 	// function as the source's template instantiation does. Same arithmetic in the same order as the generic CastShape above.
-	public bool CastShape(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, ConvexShape.Support inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, ref float ioLambda, out Vec3 outPointA, out Vec3 outPointB, out Vec3 outSeparatingAxis)
+	public bool CastShape(Mat44Arg start, Vec3Arg direction, float tolerance, ConvexShape.Support a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float lambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 	{
 		// Port: one instantiation of the loop for the capsule without convex radius (the character of CharacterVirtual), whose support is then inlined, and one for any other support (virtual call)
-		if (inA is CapsuleShape.CapsuleNoConvex capsule)
-			return CastShapeTriangle(inStart, inDirection, inTolerance, new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out outPointA, out outPointB, out outSeparatingAxis);
-		return CastShapeTriangle(inStart, inDirection, inTolerance, new ConvexShape.SupportRef(inA), ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out outPointA, out outPointB, out outSeparatingAxis);
+		if (a is CapsuleShape.CapsuleNoConvex capsule)
+			return CastShapeTriangle(start, direction, tolerance, new CapsuleShape.CapsuleNoConvexSupport(capsule.GetHalfHeightOfCylinder()), ref b, convexRadiusA, convexRadiusB, ref lambda, out pointA, out pointB, out separatingAxis);
+		return CastShapeTriangle(start, direction, tolerance, new ConvexShape.SupportRef(a), ref b, convexRadiusA, convexRadiusB, ref lambda, out pointA, out pointB, out separatingAxis);
 	}
 
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	private bool CastShapeTriangle<A>(Mat44Arg inStart, Vec3Arg inDirection, float inTolerance, A inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, ref float ioLambda, out Vec3 outPointA, out Vec3 outPointB, out Vec3 outSeparatingAxis)
+	private bool CastShapeTriangle<A>(Mat44Arg start, Vec3Arg direction, float tolerance, A a, ref TriangleConvexSupport b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 		where A : struct, ISupport
 	{
-		outPointA = default;
-		outPointB = default;
-		outSeparatingAxis = default;
+		pointA = default;
+		pointB = default;
+		separatingAxis = default;
 
-		float tolerance_sq = Square(inTolerance);
+		float tolerance_sq = Square(tolerance);
 
 		// Calculate how close A and B (without their convex radius) need to be to each other in order for us to consider this a collision
-		float sum_convex_radius = inConvexRadiusA + inConvexRadiusB;
+		float sum_convex_radius = convexRadiusA + convexRadiusB;
 
 		// Transform the shape to be cast to the starting position
 		// Port: TransformedConvexObject<A> held as two Mat44 locals (the transform and its transposed 3x3, see its constructor) so they stay in registers
-		Mat44 transform_a = inStart;
-		Mat44 transform_a_transposed = inStart.Transposed3x3();
+		Mat44 transform_a = start;
+		Mat44 transform_a_transposed = start.Transposed3x3();
 
 		// Reset state
 		mNumPoints = 0;
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.sZero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -inB.GetSupport(Vec3.sZero()) + transform_a.Multiply(inA.GetSupport(transform_a_transposed.Multiply3x3(Vec3.sZero()))); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed A (see CastShape above) and x is zero
+		Vec3 v = -b.GetSupport(Vec3.sZero()) + transform_a.Multiply(a.GetSupport(transform_a_transposed.Multiply3x3(Vec3.sZero()))); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed A (see CastShape above) and x is zero
 		float v_len_sq = FLT_MAX;
 		bool allow_restart = false;
 
@@ -1064,8 +1064,8 @@ public struct GJKClosestPoint
 			// Calculate the minkowski difference inB - inA
 			// inA is moving, so we need to add the back side of inB to the front side of inA
 			// Keep the support points on A and B separate so that in the end we can calculate a contact point
-			Vec3 p = transform_a.Multiply(inA.GetSupport(transform_a_transposed.Multiply3x3(-v)));
-			Vec3 q = inB.GetSupport(v);
+			Vec3 p = transform_a.Multiply(a.GetSupport(transform_a_transposed.Multiply3x3(-v)));
+			Vec3 q = b.GetSupport(v);
 			Vec3 w = x - (q - p);
 
 
@@ -1080,7 +1080,7 @@ public struct GJKClosestPoint
 			if (v_dot_w > 0.0f)
 			{
 				// If ray and normal are in the same direction, we've passed A and there's no collision
-				float v_dot_r = v.Dot(inDirection);
+				float v_dot_r = v.Dot(direction);
 				if (v_dot_r >= -1.0e-18f) // Instead of checking >= 0, check with epsilon as we don't want the division below to overflow to infinity as it can cause a float exception
 					return false;
 
@@ -1098,14 +1098,14 @@ public struct GJKClosestPoint
 					return false;
 
 				// Update x to new closest point on the ray
-				x = lambda * inDirection;
+				x = lambda * direction;
 
 				// We've shifted x, so reset v_len_sq so that it is not used as early out when GetClosest returns false
 				v_len_sq = FLT_MAX;
 
 				// Now that we've moved, we know that A and B are not intersecting at lambda = 0, so we can update our tolerance to stop iterating
 				// as soon as A and B are inConvexRadiusA + inConvexRadiusB apart
-				tolerance_sq = Square(inTolerance + sum_convex_radius);
+				tolerance_sq = Square(tolerance + sum_convex_radius);
 
 				// We allow rebuilding the simplex once after x changes because the simplex was built
 				// for another x and numerical round off builds up as you keep adding points to an
@@ -1168,11 +1168,11 @@ public struct GJKClosestPoint
 			prev_v = v;
 		}
 
-		CalculateCastContactPoints(x, lambda, v, inConvexRadiusA, inConvexRadiusB, out outPointA, out outPointB);
+		CalculateCastContactPoints(x, lambda, v, convexRadiusA, convexRadiusB, out pointA, out pointB);
 
 		// Store separating axis, in case we have a convex radius we can just return v,
 		// otherwise v will be very small and we resort to returning previous v as an approximation.
-		outSeparatingAxis = sum_convex_radius > 0.0f ? -v : -prev_v;
+		separatingAxis = sum_convex_radius > 0.0f ? -v : -prev_v;
 
 		// Store hit fraction
 		ioLambda = lambda;

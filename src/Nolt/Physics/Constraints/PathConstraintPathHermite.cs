@@ -11,7 +11,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	public override float GetPathMaxFraction() => (float)(IsLooping() ? mPoints.Count : mPoints.Count - 1);
 
 	// See PathConstraintPath::GetClosestPoint
-	public override float GetClosestPoint(Vec3Arg inPosition, float inFractionHint)
+	public override float GetClosestPoint(Vec3Arg inPosition, float fractionHint)
 	{
 		int num_points = (int)mPoints.Count;
 
@@ -69,12 +69,12 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	// See PathConstraintPath::GetPointOnPath
-	public override void GetPointOnPath(float inFraction, out Vec3 outPathPosition, out Vec3 outPathTangent, out Vec3 outPathNormal, out Vec3 outPathBinormal)
+	public override void GetPointOnPath(float fraction, out Vec3 pathPosition, out Vec3 pathTangent, out Vec3 pathNormal, out Vec3 pathBinormal)
 	{
 		// Determine which hermite spline segment we need
 		int index;
 		float t;
-		GetIndexAndT(inFraction, out index, out t);
+		GetIndexAndT(fraction, out index, out t);
 
 		// Get the points on the segment
 		ref readonly Point p1 = ref CollectionsMarshal.AsSpan(mPoints)[index];
@@ -82,29 +82,29 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 
 		// Calculate the position and tangent on the path
 		Vec3 tangent;
-		sCalculatePositionAndTangent(p1.mPosition, p1.mTangent, p2.mPosition, p2.mTangent, t, out outPathPosition, out tangent);
-		outPathTangent = tangent.Normalized();
+		sCalculatePositionAndTangent(p1.mPosition, p1.mTangent, p2.mPosition, p2.mTangent, t, out pathPosition, out tangent);
+		pathTangent = tangent.Normalized();
 
 		// Just linearly interpolate the normal
 		Vec3 normal = (1.0f - t) * p1.mNormal + t * p2.mNormal;
 
 		// Calculate binormal
-		outPathBinormal = normal.Cross(outPathTangent).Normalized();
+		pathBinormal = normal.Cross(pathTangent).Normalized();
 
 		// Recalculate normal so it is perpendicular to both (linear interpolation will cause it not to be)
-		outPathNormal = outPathTangent.Cross(outPathBinormal);
-		JPH.Assert(outPathNormal.IsNormalized());
+		pathNormal = pathTangent.Cross(pathBinormal);
+		JPH.Assert(pathNormal.IsNormalized());
 	}
 
 	/// <summary>Adds a point to the path</summary>
-	public void AddPoint(Vec3Arg inPosition, Vec3Arg inTangent, Vec3Arg inNormal) => mPoints.Add(new Point { mPosition = inPosition, mTangent = inTangent, mNormal = inNormal });
+	public void AddPoint(Vec3Arg position, Vec3Arg tangent, Vec3Arg normal) => mPoints.Add(new Point { mPosition = position, mTangent = tangent, mNormal = normal });
 
 	// See: PathConstraintPath::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mPoints);
+		stream.Write(mPoints);
 	}
 
 	public struct Point
@@ -123,21 +123,21 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	// See: PathConstraintPath::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mPoints);
+		stream.Read(ref mPoints);
 	}
 
 	/// <summary>Helper function that returns the index of the path segment and the fraction t on the path segment based on the full path fraction</summary>
-	private void GetIndexAndT(float inFraction, out int outIndex, out float outT)
+	private void GetIndexAndT(float fraction, out int outIndex, out float outT)
 	{
 		int num_points = (int)mPoints.Count;
 
 		// Start by truncating the fraction to get the index and storing the remainder in t
-		int index = (int)MathF.Truncate(inFraction);
-		float t = inFraction - (float)index;
+		int index = (int)MathF.Truncate(fraction);
+		float t = fraction - (float)index;
 
 		if (IsLooping())
 		{
@@ -176,25 +176,25 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	private List<Point> mPoints = new();
 
 	// Calculate position and tangent for a Cubic Hermite Spline segment
-	private static void sCalculatePositionAndTangent(Vec3Arg inP1, Vec3Arg inM1, Vec3Arg inP2, Vec3Arg inM2, float inT, out Vec3 outPosition, out Vec3 outTangent)
+	private static void sCalculatePositionAndTangent(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float t, out Vec3 position, out Vec3 tangent)
 	{
 		// Calculate factors for Cubic Hermite Spline
 		// See: https://en.wikipedia.org/wiki/Cubic_Hermite_spline
-		float t2 = inT * inT;
-		float t3 = inT * t2;
+		float t2 = t * t;
+		float t3 = t * t2;
 		float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;
-		float h10 = t3 - 2.0f * t2 + inT;
+		float h10 = t3 - 2.0f * t2 + t;
 		float h01 = -2.0f * t3 + 3.0f * t2;
 		float h11 = t3 - t2;
 
 		// Calculate d/dt for factors to calculate the tangent
-		float ddt_h00 = 6.0f * (t2 - inT);
-		float ddt_h10 = 3.0f * t2 - 4.0f * inT + 1.0f;
+		float ddt_h00 = 6.0f * (t2 - t);
+		float ddt_h10 = 3.0f * t2 - 4.0f * t + 1.0f;
 		float ddt_h01 = -ddt_h00;
-		float ddt_h11 = 3.0f * t2 - 2.0f * inT;
+		float ddt_h11 = 3.0f * t2 - 2.0f * t;
 
-		outPosition = h00 * inP1 + h10 * inM1 + h01 * inP2 + h11 * inM2;
-		outTangent = ddt_h00 * inP1 + ddt_h10 * inM1 + ddt_h01 * inP2 + ddt_h11 * inM2;
+		position = h00 * p1 + h10 * m1 + h01 * p2 + h11 * m2;
+		tangent = ddt_h00 * p1 + ddt_h10 * m1 + ddt_h01 * p2 + ddt_h11 * m2;
 	}
 
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
@@ -202,10 +202,10 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// the interval [0, 1] is too big for Newton Raphson to work on because it is solving a 5th degree polynomial which may
 	// have multiple local minima that are not the root. This happens especially when the path is straight (tangents aligned with inP2 - inP1).
 	// Based on the bisection method: https://en.wikipedia.org/wiki/Bisection_method
-	private static void sCalculateClosestPointThroughBisection(Vec3Arg inP1, Vec3Arg inM1, Vec3Arg inP2, Vec3Arg inM2, out float outTMin, out float outTMax)
+	private static void sCalculateClosestPointThroughBisection(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, out float tMin, out float tMax)
 	{
-		outTMin = 0.0f;
-		outTMax = 1.0f;
+		tMin = 0.0f;
+		tMax = 1.0f;
 
 		// To get the closest point of the curve to the origin we need to solve:
 		// d/dt P(t) . P(t) = 0 for t, where P(t) is the point on the curve segment
@@ -214,21 +214,21 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		// d/dt P(t) . P(t) = 2 P(t) d/dt P(t) = 2 P(t) . Tangent(t)
 
 		// Calculate the derivative at t = 0, we know P(0) = inP1 and Tangent(0) = inM1
-		float ddt_min = inP1.Dot(inM1); // Leaving out factor 2, we're only interested in the root
+		float ddt_min = p1.Dot(m1); // Leaving out factor 2, we're only interested in the root
 		if (MathF.Abs(ddt_min) < 1.0e-6f)
 		{
 			// Derivative is near zero, we found our root
-			outTMax = 0.0f;
+			tMax = 0.0f;
 			return;
 		}
 		bool ddt_min_negative = ddt_min < 0.0f;
 
 		// Calculate derivative at t = 1, we know P(1) = inP2 and Tangent(1) = inM2
-		float ddt_max = inP2.Dot(inM2);
+		float ddt_max = p2.Dot(m2);
 		if (MathF.Abs(ddt_max) < 1.0e-6f)
 		{
 			// Derivative is near zero, we found our root
-			outTMin = 1.0f;
+			tMin = 1.0f;
 			return;
 		}
 		bool ddt_max_negative = ddt_max < 0.0f;
@@ -240,45 +240,45 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		// With 4 iterations we'll get a result accurate to 1 / 2^4 = 0.0625
 		for (int iteration = 0; iteration < 4; ++iteration)
 		{
-			float t_mid = 0.5f * (outTMin + outTMax);
+			float t_mid = 0.5f * (tMin + tMax);
 			Vec3 position, tangent;
-			sCalculatePositionAndTangent(inP1, inM1, inP2, inM2, t_mid, out position, out tangent);
+			sCalculatePositionAndTangent(p1, m1, p2, m2, t_mid, out position, out tangent);
 			float ddt_mid = position.Dot(tangent);
 			if (MathF.Abs(ddt_mid) < 1.0e-6f)
 			{
 				// Derivative is near zero, we found our root
-				outTMin = outTMax = t_mid;
+				tMin = tMax = t_mid;
 				return;
 			}
 			bool ddt_mid_negative = ddt_mid < 0.0f;
 
 			// Update the search interval so that the signs of the derivative at both ends of the interval are still different
 			if (ddt_mid_negative == ddt_min_negative)
-				outTMin = t_mid;
+				tMin = t_mid;
 			else
-				outTMax = t_mid;
+				tMax = t_mid;
 		}
 	}
 
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
 	// Only considers the range t e [inTMin, inTMax] and will stop as soon as the closest point falls outside of that range
-	private static float sCalculateClosestPointThroughNewtonRaphson(Vec3Arg inP1, Vec3Arg inM1, Vec3Arg inP2, Vec3Arg inM2, float inTMin, float inTMax, out float outDistanceSq)
+	private static float sCalculateClosestPointThroughNewtonRaphson(Vec3Arg p1, Vec3Arg m1, Vec3Arg p2, Vec3Arg m2, float tMin, float tMax, out float distanceSq)
 	{
 		// This is the closest position on the curve to the origin that we found
 		Vec3 position = default;
 
 		// Calculate the size of the interval
-		float interval = inTMax - inTMin;
+		float interval = tMax - tMin;
 
 		// Start in the middle of the interval
-		float t = 0.5f * (inTMin + inTMax);
+		float t = 0.5f * (tMin + tMax);
 
 		// Do max 10 iterations to prevent taking too much CPU time
 		for (int iteration = 0; iteration < 10; ++iteration)
 		{
 			// Calculate derivative at t, see comment at sCalculateClosestPointThroughBisection for derivation of the equations
 			Vec3 tangent;
-			sCalculatePositionAndTangent(inP1, inM1, inP2, inM2, t, out position, out tangent);
+			sCalculatePositionAndTangent(p1, m1, p2, m2, t, out position, out tangent);
 			float ddt = position.Dot(tangent); // Leaving out factor 2, we're only interested in the root
 
 			// Calculate derivative of ddt: d^2/dt P(t) . P(t) = d/dt (2 P(t) . Tangent(t))
@@ -287,7 +287,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			float d2dt_h10 = 6.0f * t - 4.0f;
 			float d2dt_h01 = -d2dt_h00;
 			float d2dt_h11 = 6.0f * t - 2.0f;
-			Vec3 ddt_tangent = d2dt_h00 * inP1 + d2dt_h10 * inM1 + d2dt_h01 * inP2 + d2dt_h11 * inM2;
+			Vec3 ddt_tangent = d2dt_h00 * p1 + d2dt_h10 * m1 + d2dt_h01 * p2 + d2dt_h11 * m2;
 			float d2dt = tangent.Dot(tangent) + position.Dot(ddt_tangent); // Leaving out factor 2, because we left it out above too
 
 			// If d2dt is zero, the curve is flat and there are multiple t's for which we are closest to the origin, stop now
@@ -300,7 +300,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			float delta = Clamp(-ddt / d2dt, -interval, interval);
 
 			// If we're stepping away further from t e [inTMin, inTMax] stop now
-			if ((t > inTMax && delta > 0.0f) || (t < inTMin && delta < 0.0f))
+			if ((t > tMax && delta > 0.0f) || (t < tMin && delta < 0.0f))
 				break;
 
 			// If we've converged, stop now
@@ -310,7 +310,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		}
 
 		// Calculate the distance squared for the origin to the curve
-		outDistanceSq = position.LengthSq();
+		distanceSq = position.LengthSq();
 		return t;
 	}
 }

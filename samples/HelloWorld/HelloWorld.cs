@@ -36,12 +36,12 @@ public static class Layers
 /// </summary>
 public class ObjectLayerPairFilterImpl : ObjectLayerPairFilter
 {
-	public override bool ShouldCollide(ObjectLayer inObject1, ObjectLayer inObject2)
+	public override bool ShouldCollide(ObjectLayer object1, ObjectLayer object2)
 	{
-		switch (inObject1)
+		switch (object1)
 		{
 		case Layers.NON_MOVING:
-			return inObject2 == Layers.MOVING; // Non moving only collides with moving
+			return object2 == Layers.MOVING; // Non moving only collides with moving
 		case Layers.MOVING:
 			return true; // Moving collides with everything
 		default:
@@ -76,10 +76,10 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 
 	public override uint GetNumBroadPhaseLayers() => BroadPhaseLayers.NUM_LAYERS;
 
-	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer inLayer)
+	public override BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer)
 	{
-		Assert(inLayer < Layers.NUM_LAYERS);
-		return mObjectToBroadPhase[inLayer];
+		Assert(layer < Layers.NUM_LAYERS);
+		return mObjectToBroadPhase[layer];
 	}
 
 	private readonly BroadPhaseLayer[] mObjectToBroadPhase = new BroadPhaseLayer[Layers.NUM_LAYERS];
@@ -90,12 +90,12 @@ public sealed class BPLayerInterfaceImpl : BroadPhaseLayerInterface
 /// </summary>
 public class ObjectVsBroadPhaseLayerFilterImpl : ObjectVsBroadPhaseLayerFilter
 {
-	public override bool ShouldCollide(ObjectLayer inLayer1, BroadPhaseLayer inLayer2)
+	public override bool ShouldCollide(ObjectLayer layer1, BroadPhaseLayer layer2)
 	{
-		switch (inLayer1)
+		switch (layer1)
 		{
 		case Layers.NON_MOVING:
-			return inLayer2 == BroadPhaseLayers.MOVING;
+			return layer2 == BroadPhaseLayers.MOVING;
 		case Layers.MOVING:
 			return true;
 		default:
@@ -109,7 +109,7 @@ public class ObjectVsBroadPhaseLayerFilterImpl : ObjectVsBroadPhaseLayerFilter
 public class MyContactListener : ContactListener
 {
 	// See: ContactListener
-	public override ValidateResult OnContactValidate(Body inBody1, Body inBody2, RVec3Arg inBaseOffset, in CollideShapeResult inCollisionResult)
+	public override ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult)
 	{
 		Console.WriteLine("Contact validate callback");
 
@@ -117,35 +117,35 @@ public class MyContactListener : ContactListener
 		return ValidateResult.AcceptAllContactsForThisBodyPair;
 	}
 
-	public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => Console.WriteLine("A contact was added");
+	public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => Console.WriteLine("A contact was added");
 
-	public override void OnContactPersisted(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings) => Console.WriteLine("A contact was persisted");
+	public override void OnContactPersisted(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) => Console.WriteLine("A contact was persisted");
 
-	public override void OnContactRemoved(in SubShapeIDPair inSubShapePair) => Console.WriteLine("A contact was removed");
+	public override void OnContactRemoved(in SubShapeIDPair subShapePair) => Console.WriteLine("A contact was removed");
 }
 
 // An example activation listener
 public class MyBodyActivationListener : BodyActivationListener
 {
-	public override void OnBodyActivated(in BodyID inBodyID, uint64 inBodyUserData) => Console.WriteLine("A body got activated");
+	public override void OnBodyActivated(in BodyID bodyID, uint64 bodyUserData) => Console.WriteLine("A body got activated");
 
-	public override void OnBodyDeactivated(in BodyID inBodyID, uint64 inBodyUserData) => Console.WriteLine("A body went to sleep");
+	public override void OnBodyDeactivated(in BodyID bodyID, uint64 bodyUserData) => Console.WriteLine("A body went to sleep");
 }
 
 public static class Program
 {
 	// Callback for traces, connect this to your own trace function if you have one
-	private static void TraceImpl(string inMessage) =>
+	private static void TraceImpl(string message) =>
 		// Print to the TTY
-		Console.WriteLine(inMessage);
+		Console.WriteLine(message);
 
 #if JPH_ENABLE_ASSERTS
 
 	// Callback for asserts, connect this to your own assert handler if you have one
-	private static bool AssertFailedImpl(string inExpression, string? inMessage, string inFile, uint inLine)
+	private static bool AssertFailedImpl(string expression, string? message, string file, uint line)
 	{
 		// Print to the TTY
-		Console.WriteLine(inFile + ":" + inLine.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": (" + inExpression + ") " + (inMessage ?? ""));
+		Console.WriteLine(file + ":" + line.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": (" + expression + ") " + (message ?? ""));
 
 		// Breakpoint
 		return true;

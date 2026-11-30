@@ -14,67 +14,67 @@ public struct Plane
 	/// </summary>
 	// Plane() = default; (no C# counterpart needed: struct default constructor, no member initialisers)
 
-	public Plane(Vec4Arg inNormalAndConstant)
+	public Plane(Vec4Arg normalAndConstant)
 	{
-		mNormalAndConstant = inNormalAndConstant;
+		mNormalAndConstant = normalAndConstant;
 	}
 
-	public Plane(Vec3Arg inNormal, float inConstant)
+	public Plane(Vec3Arg normal, float constant)
 	{
-		mNormalAndConstant = new Vec4(inNormal, inConstant);
+		mNormalAndConstant = new Vec4(normal, constant);
 	}
 
 	/// <summary>
 	/// Create from point and normal
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static Plane sFromPointAndNormal(Vec3Arg inPoint, Vec3Arg inNormal) => new Plane(new Vec4(inNormal, -inNormal.Dot(inPoint)));
+	public static Plane sFromPointAndNormal(Vec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -normal.Dot(point)));
 
 	/// <summary>
 	/// Create from point and normal, double precision version that more accurately calculates the plane constant
 	/// </summary>
-	public static Plane sFromPointAndNormal(DVec3Arg inPoint, Vec3Arg inNormal) => new Plane(new Vec4(inNormal, -(float)(new DVec3(inNormal).Dot(inPoint))));
+	public static Plane sFromPointAndNormal(DVec3Arg point, Vec3Arg normal) => new Plane(new Vec4(normal, -(float)(new DVec3(normal).Dot(point))));
 
 	/// <summary>
 	/// Create from 3 counter clockwise points
 	/// </summary>
-	public static Plane sFromPointsCCW(Vec3Arg inV1, Vec3Arg inV2, Vec3Arg inV3) => sFromPointAndNormal(inV1, (inV2 - inV1).Cross(inV3 - inV1).Normalized());
+	public static Plane sFromPointsCCW(Vec3Arg v1, Vec3Arg v2, Vec3Arg v3) => sFromPointAndNormal(v1, (v2 - v1).Cross(v3 - v1).Normalized());
 
 	// Properties
 	public readonly Vec3 GetNormal() => new Vec3(mNormalAndConstant);
 
-	public void SetNormal(Vec3Arg inNormal) => mNormalAndConstant = new Vec4(inNormal, mNormalAndConstant.GetW());
+	public void SetNormal(Vec3Arg normal) => mNormalAndConstant = new Vec4(normal, mNormalAndConstant.GetW());
 
 	public readonly float GetConstant() => mNormalAndConstant.GetW();
 
-	public void SetConstant(float inConstant) => mNormalAndConstant.SetW(inConstant);
+	public void SetConstant(float constant) => mNormalAndConstant.SetW(constant);
 
 	/// <summary>
 	/// Store as 4 floats
 	/// </summary>
-	public readonly void StoreFloat4(ref Float4 outV) => mNormalAndConstant.StoreFloat4(out outV);
+	public readonly void StoreFloat4(ref Float4 v) => mNormalAndConstant.StoreFloat4(out v);
 
 	/// <summary>
 	/// Offset the plane (positive value means move it in the direction of the plane normal)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public readonly Plane Offset(float inDistance) => new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), inDistance));
+	public readonly Plane Offset(float distance) => new Plane(mNormalAndConstant - new Vec4(Vec3.sZero(), distance));
 
 	/// <summary>
 	/// Transform the plane by a matrix
 	/// </summary>
-	public readonly Plane GetTransformed(Mat44Arg inTransform)
+	public readonly Plane GetTransformed(Mat44Arg transform)
 	{
-		Vec3 transformed_normal = inTransform.Multiply3x3(GetNormal());
-		return new Plane(transformed_normal, GetConstant() - inTransform.GetTranslation().Dot(transformed_normal));
+		Vec3 transformed_normal = transform.Multiply3x3(GetNormal());
+		return new Plane(transformed_normal, GetConstant() - transform.GetTranslation().Dot(transformed_normal));
 	}
 
 	/// <summary>
 	/// Scale the plane, can handle non-uniform and negative scaling
 	/// </summary>
-	public readonly Plane Scaled(Vec3Arg inScale)
+	public readonly Plane Scaled(Vec3Arg scale)
 	{
-		Vec3 scaled_normal = GetNormal() / inScale;
+		Vec3 scaled_normal = GetNormal() / scale;
 		float scaled_normal_length = scaled_normal.Length();
 		return new Plane(scaled_normal / scaled_normal_length, GetConstant() / scaled_normal_length);
 	}
@@ -82,20 +82,20 @@ public struct Plane
 	/// <summary>
 	/// Distance point to plane
 	/// </summary>
-	public readonly float SignedDistance(Vec3Arg inPoint) => inPoint.Dot(GetNormal()) + GetConstant();
+	public readonly float SignedDistance(Vec3Arg point) => point.Dot(GetNormal()) + GetConstant();
 
 	/// <summary>
 	/// Project inPoint onto the plane
 	/// </summary>
-	public readonly Vec3 ProjectPointOnPlane(Vec3Arg inPoint) => inPoint - GetNormal() * SignedDistance(inPoint);
+	public readonly Vec3 ProjectPointOnPlane(Vec3Arg point) => point - GetNormal() * SignedDistance(point);
 
 	/// <summary>
 	/// Returns intersection point between 3 planes
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool sIntersectPlanes(in Plane inP1, in Plane inP2, in Plane inP3, out Vec3 outPoint)
+	public static bool sIntersectPlanes(in Plane p1, in Plane p2, in Plane p3, out Vec3 point)
 	{
-		outPoint = default;
+		point = default;
 
 		// We solve the equation:
 		// |ax, ay, az, aw|   | x |   | 0 |
@@ -106,9 +106,9 @@ public struct Plane
 		// This involves inverting the matrix and multiplying it with [0, 0, 0, 1]
 
 		// Fetch the normals and plane constants for the three planes
-		Vec4 a = inP1.mNormalAndConstant;
-		Vec4 b = inP2.mNormalAndConstant;
-		Vec4 c = inP3.mNormalAndConstant;
+		Vec4 a = p1.mNormalAndConstant;
+		Vec4 b = p2.mNormalAndConstant;
+		Vec4 c = p3.mNormalAndConstant;
 
 		// Result is a vector that we have to divide by:
 		float denominator = new Vec3(a).Dot(new Vec3(b).Cross(new Vec3(c)));
@@ -124,7 +124,7 @@ public struct Plane
 			+ a.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_X, SWIZZLE_UNUSED) * (b.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED) * c.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Y, SWIZZLE_UNUSED) - b.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_Y, SWIZZLE_UNUSED) * c.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_UNUSED))
 			+ a.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_UNUSED) * (b.Swizzle(SWIZZLE_Y, SWIZZLE_W, SWIZZLE_X, SWIZZLE_UNUSED) * c.Swizzle(SWIZZLE_W, SWIZZLE_X, SWIZZLE_W, SWIZZLE_UNUSED) - b.Swizzle(SWIZZLE_W, SWIZZLE_X, SWIZZLE_W, SWIZZLE_UNUSED) * c.Swizzle(SWIZZLE_Y, SWIZZLE_W, SWIZZLE_X, SWIZZLE_UNUSED));
 
-		outPoint = new Vec3(numerator) / denominator;
+		point = new Vec3(numerator) / denominator;
 		return true;
 	}
 

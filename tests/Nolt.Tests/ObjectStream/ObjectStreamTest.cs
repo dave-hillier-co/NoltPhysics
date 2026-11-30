@@ -29,27 +29,27 @@ internal class TestSerializableBase
 	{
 	}
 
-	public TestSerializableBase(TestSerializableBase inRHS)
+	public TestSerializableBase(TestSerializableBase rhs)
 	{
-		mUInt8 = inRHS.mUInt8;
-		mUInt16 = inRHS.mUInt16;
-		mInt = inRHS.mInt;
-		mUInt32 = inRHS.mUInt32;
-		mUInt64 = inRHS.mUInt64;
-		mFloat = inRHS.mFloat;
-		mDouble = inRHS.mDouble;
-		mBool = inRHS.mBool;
-		mFloat3 = inRHS.mFloat3;
-		mFloat4 = inRHS.mFloat4;
-		mDouble3 = inRHS.mDouble3;
-		mQuat = inRHS.mQuat;
-		mVec3 = inRHS.mVec3;
-		mDVec3 = inRHS.mDVec3;
-		mVec4 = inRHS.mVec4;
-		mUVec4 = inRHS.mUVec4;
-		mMat44 = inRHS.mMat44;
-		mDMat44 = inRHS.mDMat44;
-		mString = inRHS.mString;
+		mUInt8 = rhs.mUInt8;
+		mUInt16 = rhs.mUInt16;
+		mInt = rhs.mInt;
+		mUInt32 = rhs.mUInt32;
+		mUInt64 = rhs.mUInt64;
+		mFloat = rhs.mFloat;
+		mDouble = rhs.mDouble;
+		mBool = rhs.mBool;
+		mFloat3 = rhs.mFloat3;
+		mFloat4 = rhs.mFloat4;
+		mDouble3 = rhs.mDouble3;
+		mQuat = rhs.mQuat;
+		mVec3 = rhs.mVec3;
+		mDVec3 = rhs.mDVec3;
+		mVec4 = rhs.mVec4;
+		mUVec4 = rhs.mUVec4;
+		mMat44 = rhs.mMat44;
+		mDMat44 = rhs.mDMat44;
+		mString = rhs.mString;
 	}
 
 	[Serialize(0)]
@@ -98,9 +98,9 @@ internal class TestSerializableBase2
 	{
 	}
 
-	public TestSerializableBase2(TestSerializableBase2 inRHS)
+	public TestSerializableBase2(TestSerializableBase2 rhs)
 	{
-		mBase2 = inRHS.mBase2;
+		mBase2 = rhs.mBase2;
 	}
 
 	[Serialize(0)]
@@ -113,21 +113,21 @@ internal class TestSerializable : TestSerializableBase
 	{
 	}
 
-	public TestSerializable(TestSerializable inRHS) : base(inRHS)
+	public TestSerializable(TestSerializable rhs) : base(rhs)
 	{
-		mBase2 = inRHS.mBase2;
-		mEnum = inRHS.mEnum;
-		mIntVector = new List<int>(inRHS.mIntVector);
-		mBoolVector = inRHS.mBoolVector;
-		inRHS.mFloatVector.AsSpan().CopyTo(mFloatVector);
+		mBase2 = rhs.mBase2;
+		mEnum = rhs.mEnum;
+		mIntVector = new List<int>(rhs.mIntVector);
+		mBoolVector = rhs.mBoolVector;
+		rhs.mFloatVector.AsSpan().CopyTo(mFloatVector);
 		for (int i = 0; i < mArrayOfVector.Length; ++i)
-			mArrayOfVector[i] = new List<float>(inRHS.mArrayOfVector[i]);
+			mArrayOfVector[i] = new List<float>(rhs.mArrayOfVector[i]);
 		mVectorOfVector = new List<List<int>>();
-		foreach (List<int> inner in inRHS.mVectorOfVector)
+		foreach (List<int> inner in rhs.mVectorOfVector)
 			mVectorOfVector.Add(new List<int>(inner));
-		mPointer = inRHS.mPointer;
-		mReference = inRHS.mReference;
-		mReferenceConst = inRHS.mReferenceConst;
+		mPointer = rhs.mPointer;
+		mReference = rhs.mReference;
+		mReferenceConst = rhs.mReferenceConst;
 	}
 
 	// Members of TestSerializableBase2 (second base of the source, flattened here; numbered first so the stream order is Base, Base2, own as JPH_ADD_BASE_CLASS gives it)
@@ -211,57 +211,57 @@ public class ObjectStreamTest
 		return test;
 	}
 
-	private static void CompareObjects(TestSerializable inInput, TestSerializable inOutput)
+	private static void CompareObjects(TestSerializable input, TestSerializable output)
 	{
-		CHECK(inInput.mUInt8 == inOutput.mUInt8);
-		CHECK((int)inInput.mUInt16 == (int)inOutput.mUInt16);
-		CHECK(inInput.mInt == inOutput.mInt);
-		CHECK(inInput.mUInt32 == inOutput.mUInt32);
-		CHECK(inInput.mUInt64 == inOutput.mUInt64);
-		CHECK(inInput.mFloat == inOutput.mFloat);
-		CHECK(inInput.mDouble == inOutput.mDouble);
-		CHECK(inInput.mBool == inOutput.mBool);
-		CHECK(inInput.mFloat3 == inOutput.mFloat3);
-		CHECK(inInput.mFloat4 == inOutput.mFloat4);
-		CHECK(inInput.mDouble3 == inOutput.mDouble3);
-		CHECK(inInput.mQuat == inOutput.mQuat);
-		CHECK(inInput.mVec3 == inOutput.mVec3);
-		CHECK(inInput.mDVec3 == inOutput.mDVec3);
-		CHECK(inInput.mVec4 == inOutput.mVec4);
-		CHECK(inInput.mUVec4 == inOutput.mUVec4);
-		CHECK(inInput.mMat44 == inOutput.mMat44);
-		CHECK(inInput.mDMat44 == inOutput.mDMat44);
-		CHECK(inInput.mString == inOutput.mString);
-		CHECK(inInput.mEnum == inOutput.mEnum);
-		CHECK(inInput.mIntVector.SequenceEqual(inOutput.mIntVector));
-		CHECK(inInput.mBoolVector == inOutput.mBoolVector);
+		CHECK(input.mUInt8 == output.mUInt8);
+		CHECK((int)input.mUInt16 == (int)output.mUInt16);
+		CHECK(input.mInt == output.mInt);
+		CHECK(input.mUInt32 == output.mUInt32);
+		CHECK(input.mUInt64 == output.mUInt64);
+		CHECK(input.mFloat == output.mFloat);
+		CHECK(input.mDouble == output.mDouble);
+		CHECK(input.mBool == output.mBool);
+		CHECK(input.mFloat3 == output.mFloat3);
+		CHECK(input.mFloat4 == output.mFloat4);
+		CHECK(input.mDouble3 == output.mDouble3);
+		CHECK(input.mQuat == output.mQuat);
+		CHECK(input.mVec3 == output.mVec3);
+		CHECK(input.mDVec3 == output.mDVec3);
+		CHECK(input.mVec4 == output.mVec4);
+		CHECK(input.mUVec4 == output.mUVec4);
+		CHECK(input.mMat44 == output.mMat44);
+		CHECK(input.mDMat44 == output.mDMat44);
+		CHECK(input.mString == output.mString);
+		CHECK(input.mEnum == output.mEnum);
+		CHECK(input.mIntVector.SequenceEqual(output.mIntVector));
+		CHECK(input.mBoolVector == output.mBoolVector);
 
-		for (uint32 i = 0; i < inInput.mFloatVector.Length; ++i)
-			CHECK(inInput.mFloatVector[i] == inOutput.mFloatVector[i]);
+		for (uint32 i = 0; i < input.mFloatVector.Length; ++i)
+			CHECK(input.mFloatVector[i] == output.mFloatVector[i]);
 
-		for (uint32 i = 0; i < inInput.mArrayOfVector.Length; ++i)
-			CHECK(inInput.mArrayOfVector[i].SequenceEqual(inOutput.mArrayOfVector[i]));
+		for (uint32 i = 0; i < input.mArrayOfVector.Length; ++i)
+			CHECK(input.mArrayOfVector[i].SequenceEqual(output.mArrayOfVector[i]));
 
-		CHECK(inInput.mVectorOfVector.Count == inOutput.mVectorOfVector.Count && inInput.mVectorOfVector.Zip(inOutput.mVectorOfVector).All(p => p.First.SequenceEqual(p.Second)));
+		CHECK(input.mVectorOfVector.Count == output.mVectorOfVector.Count && input.mVectorOfVector.Zip(output.mVectorOfVector).All(p => p.First.SequenceEqual(p.Second)));
 
-		CHECK(inOutput.mPointer == inOutput.mReference);
-		CHECK(inOutput.mPointer == inOutput.mReferenceConst);
+		CHECK(output.mPointer == output.mReference);
+		CHECK(output.mPointer == output.mReferenceConst);
 
-		if (inInput.mPointer == null)
-			CHECK(inOutput.mPointer == null);
+		if (input.mPointer == null)
+			CHECK(output.mPointer == null);
 		else
 		{
-			CHECK(inInput.mPointer != inOutput.mPointer);
-			CompareObjects(inInput.mPointer, inOutput.mPointer);
+			CHECK(input.mPointer != output.mPointer);
+			CompareObjects(input.mPointer, output.mPointer);
 			// Original: CHECK(inOutput->mReference->GetRefCount() == uint32(2));
 			// References are plain and uncounted in C#; a count of 2 means mReference and mReferenceConst are the two holders of the one object that was read back
-			CHECK(object.ReferenceEquals(inOutput.mReference, inOutput.mReferenceConst));
+			CHECK(object.ReferenceEquals(output.mReference, output.mReferenceConst));
 			// Original: CHECK(inOutput->mReferenceConst->GetRefCount() == uint32(2));
 			// Same object again, seen from mReferenceConst; also the object mPointer refers to
-			CHECK(object.ReferenceEquals(inOutput.mReferenceConst, inOutput.mPointer));
+			CHECK(object.ReferenceEquals(output.mReferenceConst, output.mPointer));
 		}
 
-		CHECK(inInput.mBase2 == inOutput.mBase2);
+		CHECK(input.mBase2 == output.mBase2);
 	}
 
 	[Fact]

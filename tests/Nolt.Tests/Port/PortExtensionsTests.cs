@@ -185,9 +185,9 @@ public class PortExtensionsTests
 	{
 		// As LinearCurve::GetValue: elements are points, the searched value is a float
 		(float x, float y)[] points = { (0f, 1f), (1f, 2f), (2f, 3f), (4f, 4f) };
-		int lb = PortAlgorithms.LowerBound(points, 2.0f, ((float x, float y) p, float inValue) => p.x < inValue);
+		int lb = PortAlgorithms.LowerBound(points, 2.0f, ((float x, float y) p, float value) => p.x < value);
 		Xunit.Assert.Equal(2, lb);
-		int ub = PortAlgorithms.UpperBound(points, 2.0f, (float inValue, (float x, float y) p) => inValue < p.x);
+		int ub = PortAlgorithms.UpperBound(points, 2.0f, (float value, (float x, float y) p) => value < p.x);
 		Xunit.Assert.Equal(3, ub);
 	}
 

@@ -14,13 +14,13 @@ public class CharacterBaseSettings
 	{
 	}
 
-	public CharacterBaseSettings(CharacterBaseSettings inRHS)
+	public CharacterBaseSettings(CharacterBaseSettings rhs)
 	{
-		mUp = inRHS.mUp;
-		mSupportingVolume = inRHS.mSupportingVolume;
-		mMaxSlopeAngle = inRHS.mMaxSlopeAngle;
-		mEnhancedInternalEdgeRemoval = inRHS.mEnhancedInternalEdgeRemoval;
-		mShape = inRHS.mShape;
+		mUp = rhs.mUp;
+		mSupportingVolume = rhs.mSupportingVolume;
+		mMaxSlopeAngle = rhs.mMaxSlopeAngle;
+		mEnhancedInternalEdgeRemoval = rhs.mEnhancedInternalEdgeRemoval;
+		mShape = rhs.mShape;
 	}
 
 	// Virtual destructor
@@ -64,15 +64,15 @@ public class CharacterBase
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public CharacterBase(CharacterBaseSettings inSettings, PhysicsSystem inSystem)
+	public CharacterBase(CharacterBaseSettings settings, PhysicsSystem system)
 	{
-		mSystem = inSystem;
-		mShape = inSettings.mShape;
-		mUp = inSettings.mUp;
-		mSupportingVolume = inSettings.mSupportingVolume;
+		mSystem = system;
+		mShape = settings.mShape;
+		mUp = settings.mUp;
+		mSupportingVolume = settings.mSupportingVolume;
 
 		// Initialize max slope angle
-		SetMaxSlopeAngle(inSettings.mMaxSlopeAngle);
+		SetMaxSlopeAngle(settings.mMaxSlopeAngle);
 	}
 
 	// Virtual destructor
@@ -80,29 +80,29 @@ public class CharacterBase
 	/// <summary>
 	/// Set the maximum angle of slope that character can still walk on (radians)
 	/// </summary>
-	public void SetMaxSlopeAngle(float inMaxSlopeAngle) => mCosMaxSlopeAngle = Cos(inMaxSlopeAngle);
+	public void SetMaxSlopeAngle(float maxSlopeAngle) => mCosMaxSlopeAngle = Cos(maxSlopeAngle);
 
 	public float GetCosMaxSlopeAngle() => mCosMaxSlopeAngle;
 
 	/// <summary>
 	/// Set the up vector for the character
 	/// </summary>
-	public void SetUp(Vec3Arg inUp) => mUp = inUp;
+	public void SetUp(Vec3Arg up) => mUp = up;
 
 	public Vec3 GetUp() => mUp;
 
 	// Every contact behind this plane can support the character
 	public ref readonly Plane GetSupportingVolume() => ref mSupportingVolume;
 
-	public void SetSupportingVolume(in Plane inPlane) => mSupportingVolume = inPlane;
+	public void SetSupportingVolume(in Plane plane) => mSupportingVolume = plane;
 
 	/// <summary>
 	/// Check if the normal of the ground surface is too steep to walk on
 	/// </summary>
-	public bool IsSlopeTooSteep(Vec3Arg inNormal) =>
+	public bool IsSlopeTooSteep(Vec3Arg normal) =>
 		// If cos max slope angle is close to one the system is turned off,
 		// otherwise check the angle between the up and normal vector
-		mCosMaxSlopeAngle < cNoMaxSlopeAngle && inNormal.Dot(mUp) < mCosMaxSlopeAngle;
+		mCosMaxSlopeAngle < cNoMaxSlopeAngle && normal.Dot(mUp) < mCosMaxSlopeAngle;
 
 	/// <summary>
 	/// Get the current shape that the character is using.
@@ -135,9 +135,9 @@ public class CharacterBase
 	/// <summary>
 	/// Debug function to convert enum values to string
 	/// </summary>
-	public static string sToString(EGroundState inState)
+	public static string sToString(EGroundState state)
 	{
-		switch (inState)
+		switch (state)
 		{
 		case EGroundState.OnGround:
 			return "OnGround";
@@ -201,25 +201,25 @@ public class CharacterBase
 	public uint64 GetGroundUserData() => mGroundUserData;
 
 	// Saving / restoring state for replay
-	public virtual void SaveState(StateRecorder inStream)
+	public virtual void SaveState(StateRecorder stream)
 	{
-		inStream.Write(mGroundState);
-		inStream.Write(mGroundBodyID);
-		inStream.Write(mGroundBodySubShapeID);
-		inStream.Write(mGroundPosition);
-		inStream.Write(mGroundNormal);
-		inStream.Write(mGroundVelocity);
+		stream.Write(mGroundState);
+		stream.Write(mGroundBodyID);
+		stream.Write(mGroundBodySubShapeID);
+		stream.Write(mGroundPosition);
+		stream.Write(mGroundNormal);
+		stream.Write(mGroundVelocity);
 		// Can't save user data (may be a pointer) and material
 	}
 
-	public virtual void RestoreState(StateRecorder inStream)
+	public virtual void RestoreState(StateRecorder stream)
 	{
-		inStream.Read(ref mGroundState);
-		inStream.Read(ref mGroundBodyID);
-		inStream.Read(ref mGroundBodySubShapeID);
-		inStream.Read(ref mGroundPosition);
-		inStream.Read(ref mGroundNormal);
-		inStream.Read(ref mGroundVelocity);
+		stream.Read(ref mGroundState);
+		stream.Read(ref mGroundBodyID);
+		stream.Read(ref mGroundBodySubShapeID);
+		stream.Read(ref mGroundPosition);
+		stream.Read(ref mGroundNormal);
+		stream.Read(ref mGroundVelocity);
 		mGroundUserData = 0; // Cannot restore user data
 		mGroundMaterial = PhysicsMaterial.sDefault; // Cannot restore material
 	}

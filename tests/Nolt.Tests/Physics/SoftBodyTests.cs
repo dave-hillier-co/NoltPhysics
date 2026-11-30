@@ -14,32 +14,32 @@ public class SoftBodyTests
 	// using ELRAType = SoftBodySharedSettings::ELRAType;
 
 	// Create a cloth in the XZ plane with the face normals pointing up
-	private static SoftBodySharedSettings sCreateCloth(uint inNumX, uint inNumZ, float inSpacing, Func<uint, uint, float> inInvMass, in SoftBodySharedSettings.VertexAttributes inAttributes, SoftBodySharedSettings.EBendType inBendType = SoftBodySharedSettings.EBendType.Distance)
+	private static SoftBodySharedSettings sCreateCloth(uint numX, uint numZ, float spacing, Func<uint, uint, float> invMass, in SoftBodySharedSettings.VertexAttributes attributes, SoftBodySharedSettings.EBendType bendType = SoftBodySharedSettings.EBendType.Distance)
 	{
 		SoftBodySharedSettings settings = new();
 
 		// Create vertices
-		Vec3 offset = new(-0.5f * inSpacing * (inNumX - 1), 0, -0.5f * inSpacing * (inNumZ - 1));
-		for (uint z = 0; z < inNumZ; ++z)
-			for (uint x = 0; x < inNumX; ++x)
+		Vec3 offset = new(-0.5f * spacing * (numX - 1), 0, -0.5f * spacing * (numZ - 1));
+		for (uint z = 0; z < numZ; ++z)
+			for (uint x = 0; x < numX; ++x)
 			{
 				SoftBodySharedSettings.Vertex v = new();
-				(offset + inSpacing * new Vec3((float)x, 0, (float)z)).StoreFloat3(out v.mPosition);
-				v.mInvMass = inInvMass(x, z);
+				(offset + spacing * new Vec3((float)x, 0, (float)z)).StoreFloat3(out v.mPosition);
+				v.mInvMass = invMass(x, z);
 				settings.mVertices.Add(v);
 			}
 
 		// Create faces
-		var vertex_index = (uint inX, uint inZ) => inX + inZ * inNumX;
-		for (uint z = 0; z < inNumZ - 1; ++z)
-			for (uint x = 0; x < inNumX - 1; ++x)
+		var vertex_index = (uint inX, uint inZ) => inX + inZ * numX;
+		for (uint z = 0; z < numZ - 1; ++z)
+			for (uint x = 0; x < numX - 1; ++x)
 			{
 				settings.AddFace(new SoftBodySharedSettings.Face(vertex_index(x, z), vertex_index(x, z + 1), vertex_index(x + 1, z)));
 				settings.AddFace(new SoftBodySharedSettings.Face(vertex_index(x + 1, z), vertex_index(x, z + 1), vertex_index(x + 1, z + 1)));
 			}
 
 		// Create constraints
-		settings.CreateConstraints(new ReadOnlySpan<SoftBodySharedSettings.VertexAttributes>(in inAttributes), inBendType);
+		settings.CreateConstraints(new ReadOnlySpan<SoftBodySharedSettings.VertexAttributes>(in attributes), bendType);
 
 		return settings;
 	}
@@ -64,96 +64,96 @@ public class SoftBodyTests
 	}
 
 	// Get the world space position of a vertex
-	private static RVec3 sGetVertexPosition(Body inBody, uint inIndex)
+	private static RVec3 sGetVertexPosition(Body body, uint index)
 	{
-		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)inBody.GetMotionProperties();
-		return inBody.GetCenterOfMassTransform() * mp.GetVertex(inIndex).mPosition;
+		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
+		return body.GetCenterOfMassTransform() * mp.GetVertex(index).mPosition;
 	}
 
 	// Check that two sets of shared settings contain the same public data
-	private static void sCheckSettingsEqual(SoftBodySharedSettings inLHS, SoftBodySharedSettings inRHS)
+	private static void sCheckSettingsEqual(SoftBodySharedSettings lhs, SoftBodySharedSettings rhs)
 	{
-		CHECK(inLHS.mVertices.Count == inRHS.mVertices.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mVertices.Count < inLHS.mVertices.Count ? inRHS.mVertices.Count : inLHS.mVertices.Count); ++i)
+		CHECK(lhs.mVertices.Count == rhs.mVertices.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mVertices.Count < lhs.mVertices.Count ? rhs.mVertices.Count : lhs.mVertices.Count); ++i)
 		{
-			CHECK(inLHS.mVertices[(int)i].mPosition == inRHS.mVertices[(int)i].mPosition);
-			CHECK(inLHS.mVertices[(int)i].mVelocity == inRHS.mVertices[(int)i].mVelocity);
-			CHECK(inLHS.mVertices[(int)i].mInvMass == inRHS.mVertices[(int)i].mInvMass);
+			CHECK(lhs.mVertices[(int)i].mPosition == rhs.mVertices[(int)i].mPosition);
+			CHECK(lhs.mVertices[(int)i].mVelocity == rhs.mVertices[(int)i].mVelocity);
+			CHECK(lhs.mVertices[(int)i].mInvMass == rhs.mVertices[(int)i].mInvMass);
 		}
 
-		CHECK(inLHS.mFaces.Count == inRHS.mFaces.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mFaces.Count < inLHS.mFaces.Count ? inRHS.mFaces.Count : inLHS.mFaces.Count); ++i)
+		CHECK(lhs.mFaces.Count == rhs.mFaces.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mFaces.Count < lhs.mFaces.Count ? rhs.mFaces.Count : lhs.mFaces.Count); ++i)
 		{
 			for (int j = 0; j < 3; ++j)
-				CHECK(inLHS.mFaces[(int)i].mVertex[j] == inRHS.mFaces[(int)i].mVertex[j]);
-			CHECK(inLHS.mFaces[(int)i].mMaterialIndex == inRHS.mFaces[(int)i].mMaterialIndex);
+				CHECK(lhs.mFaces[(int)i].mVertex[j] == rhs.mFaces[(int)i].mVertex[j]);
+			CHECK(lhs.mFaces[(int)i].mMaterialIndex == rhs.mFaces[(int)i].mMaterialIndex);
 		}
 
-		CHECK(inLHS.mEdgeConstraints.Count == inRHS.mEdgeConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mEdgeConstraints.Count < inLHS.mEdgeConstraints.Count ? inRHS.mEdgeConstraints.Count : inLHS.mEdgeConstraints.Count); ++i)
+		CHECK(lhs.mEdgeConstraints.Count == rhs.mEdgeConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mEdgeConstraints.Count < lhs.mEdgeConstraints.Count ? rhs.mEdgeConstraints.Count : lhs.mEdgeConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.Edge l = ref CollectionsMarshal.AsSpan(inLHS.mEdgeConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.Edge r = ref CollectionsMarshal.AsSpan(inRHS.mEdgeConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Edge l = ref CollectionsMarshal.AsSpan(lhs.mEdgeConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Edge r = ref CollectionsMarshal.AsSpan(rhs.mEdgeConstraints)[(int)i];
 			CHECK((l.mVertex[0] == r.mVertex[0] && l.mVertex[1] == r.mVertex[1] && l.mRestLength == r.mRestLength && l.mCompliance == r.mCompliance));
 		}
 
-		CHECK(inLHS.mDihedralBendConstraints.Count == inRHS.mDihedralBendConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mDihedralBendConstraints.Count < inLHS.mDihedralBendConstraints.Count ? inRHS.mDihedralBendConstraints.Count : inLHS.mDihedralBendConstraints.Count); ++i)
+		CHECK(lhs.mDihedralBendConstraints.Count == rhs.mDihedralBendConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mDihedralBendConstraints.Count < lhs.mDihedralBendConstraints.Count ? rhs.mDihedralBendConstraints.Count : lhs.mDihedralBendConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.DihedralBend l = ref CollectionsMarshal.AsSpan(inLHS.mDihedralBendConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.DihedralBend r = ref CollectionsMarshal.AsSpan(inRHS.mDihedralBendConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.DihedralBend l = ref CollectionsMarshal.AsSpan(lhs.mDihedralBendConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.DihedralBend r = ref CollectionsMarshal.AsSpan(rhs.mDihedralBendConstraints)[(int)i];
 			CHECK(l.mVertex[0] == r.mVertex[0] && l.mVertex[1] == r.mVertex[1] && l.mVertex[2] == r.mVertex[2] && l.mVertex[3] == r.mVertex[3]);
 			CHECK((l.mCompliance == r.mCompliance && l.mInitialAngle == r.mInitialAngle));
 		}
 
-		CHECK(inLHS.mVolumeConstraints.Count == inRHS.mVolumeConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mVolumeConstraints.Count < inLHS.mVolumeConstraints.Count ? inRHS.mVolumeConstraints.Count : inLHS.mVolumeConstraints.Count); ++i)
+		CHECK(lhs.mVolumeConstraints.Count == rhs.mVolumeConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mVolumeConstraints.Count < lhs.mVolumeConstraints.Count ? rhs.mVolumeConstraints.Count : lhs.mVolumeConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.Volume l = ref CollectionsMarshal.AsSpan(inLHS.mVolumeConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.Volume r = ref CollectionsMarshal.AsSpan(inRHS.mVolumeConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Volume l = ref CollectionsMarshal.AsSpan(lhs.mVolumeConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Volume r = ref CollectionsMarshal.AsSpan(rhs.mVolumeConstraints)[(int)i];
 			CHECK(l.mVertex[0] == r.mVertex[0] && l.mVertex[1] == r.mVertex[1] && l.mVertex[2] == r.mVertex[2] && l.mVertex[3] == r.mVertex[3]);
 			CHECK((l.mCompliance == r.mCompliance && l.mSixRestVolume == r.mSixRestVolume));
 		}
 
-		CHECK(inLHS.mSkinnedConstraints.Count == inRHS.mSkinnedConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mSkinnedConstraints.Count < inLHS.mSkinnedConstraints.Count ? inRHS.mSkinnedConstraints.Count : inLHS.mSkinnedConstraints.Count); ++i)
+		CHECK(lhs.mSkinnedConstraints.Count == rhs.mSkinnedConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mSkinnedConstraints.Count < lhs.mSkinnedConstraints.Count ? rhs.mSkinnedConstraints.Count : lhs.mSkinnedConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.Skinned l = ref CollectionsMarshal.AsSpan(inLHS.mSkinnedConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.Skinned r = ref CollectionsMarshal.AsSpan(inRHS.mSkinnedConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Skinned l = ref CollectionsMarshal.AsSpan(lhs.mSkinnedConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.Skinned r = ref CollectionsMarshal.AsSpan(rhs.mSkinnedConstraints)[(int)i];
 			CHECK((l.mVertex == r.mVertex && l.mMaxDistance == r.mMaxDistance && l.mBackStopDistance == r.mBackStopDistance && l.mBackStopRadius == r.mBackStopRadius && l.mNormalInfo == r.mNormalInfo));
 			for (uint j = 0; j < SoftBodySharedSettings.Skinned.cMaxSkinWeights; ++j)
 				CHECK((l.mWeights[(int)j].mInvBindIndex == r.mWeights[(int)j].mInvBindIndex && l.mWeights[(int)j].mWeight == r.mWeights[(int)j].mWeight));
 		}
 
-		CHECK(inLHS.mInvBindMatrices.Count == inRHS.mInvBindMatrices.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mInvBindMatrices.Count < inLHS.mInvBindMatrices.Count ? inRHS.mInvBindMatrices.Count : inLHS.mInvBindMatrices.Count); ++i)
-			CHECK((inLHS.mInvBindMatrices[(int)i].mJointIndex == inRHS.mInvBindMatrices[(int)i].mJointIndex && inLHS.mInvBindMatrices[(int)i].mInvBind == inRHS.mInvBindMatrices[(int)i].mInvBind));
+		CHECK(lhs.mInvBindMatrices.Count == rhs.mInvBindMatrices.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mInvBindMatrices.Count < lhs.mInvBindMatrices.Count ? rhs.mInvBindMatrices.Count : lhs.mInvBindMatrices.Count); ++i)
+			CHECK((lhs.mInvBindMatrices[(int)i].mJointIndex == rhs.mInvBindMatrices[(int)i].mJointIndex && lhs.mInvBindMatrices[(int)i].mInvBind == rhs.mInvBindMatrices[(int)i].mInvBind));
 
-		CHECK(inLHS.mLRAConstraints.Count == inRHS.mLRAConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mLRAConstraints.Count < inLHS.mLRAConstraints.Count ? inRHS.mLRAConstraints.Count : inLHS.mLRAConstraints.Count); ++i)
+		CHECK(lhs.mLRAConstraints.Count == rhs.mLRAConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mLRAConstraints.Count < lhs.mLRAConstraints.Count ? rhs.mLRAConstraints.Count : lhs.mLRAConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(inLHS.mLRAConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.LRA r = ref CollectionsMarshal.AsSpan(inRHS.mLRAConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.LRA l = ref CollectionsMarshal.AsSpan(lhs.mLRAConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.LRA r = ref CollectionsMarshal.AsSpan(rhs.mLRAConstraints)[(int)i];
 			CHECK((l.mVertex[0] == r.mVertex[0] && l.mVertex[1] == r.mVertex[1] && l.mMaxDistance == r.mMaxDistance));
 		}
 
-		CHECK(inLHS.mRodStretchShearConstraints.Count == inRHS.mRodStretchShearConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mRodStretchShearConstraints.Count < inLHS.mRodStretchShearConstraints.Count ? inRHS.mRodStretchShearConstraints.Count : inLHS.mRodStretchShearConstraints.Count); ++i)
+		CHECK(lhs.mRodStretchShearConstraints.Count == rhs.mRodStretchShearConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mRodStretchShearConstraints.Count < lhs.mRodStretchShearConstraints.Count ? rhs.mRodStretchShearConstraints.Count : lhs.mRodStretchShearConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.RodStretchShear l = ref CollectionsMarshal.AsSpan(inLHS.mRodStretchShearConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(inRHS.mRodStretchShearConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.RodStretchShear l = ref CollectionsMarshal.AsSpan(lhs.mRodStretchShearConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.RodStretchShear r = ref CollectionsMarshal.AsSpan(rhs.mRodStretchShearConstraints)[(int)i];
 			CHECK((l.mVertex[0] == r.mVertex[0] && l.mVertex[1] == r.mVertex[1] && l.mLength == r.mLength && l.mInvMass == r.mInvMass && l.mCompliance == r.mCompliance && l.mBishop == r.mBishop));
 		}
 
-		CHECK(inLHS.mRodBendTwistConstraints.Count == inRHS.mRodBendTwistConstraints.Count);
-		for (size_t i = 0; i < (size_t)(inRHS.mRodBendTwistConstraints.Count < inLHS.mRodBendTwistConstraints.Count ? inRHS.mRodBendTwistConstraints.Count : inLHS.mRodBendTwistConstraints.Count); ++i)
+		CHECK(lhs.mRodBendTwistConstraints.Count == rhs.mRodBendTwistConstraints.Count);
+		for (size_t i = 0; i < (size_t)(rhs.mRodBendTwistConstraints.Count < lhs.mRodBendTwistConstraints.Count ? rhs.mRodBendTwistConstraints.Count : lhs.mRodBendTwistConstraints.Count); ++i)
 		{
-			ref readonly SoftBodySharedSettings.RodBendTwist l = ref CollectionsMarshal.AsSpan(inLHS.mRodBendTwistConstraints)[(int)i];
-			ref readonly SoftBodySharedSettings.RodBendTwist r = ref CollectionsMarshal.AsSpan(inRHS.mRodBendTwistConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.RodBendTwist l = ref CollectionsMarshal.AsSpan(lhs.mRodBendTwistConstraints)[(int)i];
+			ref readonly SoftBodySharedSettings.RodBendTwist r = ref CollectionsMarshal.AsSpan(rhs.mRodBendTwistConstraints)[(int)i];
 			CHECK((l.mRod[0] == r.mRod[0] && l.mRod[1] == r.mRod[1] && l.mCompliance == r.mCompliance && l.mOmega0 == r.mOmega0));
 		}
 
-		CHECK(inLHS.mMaterials.Count == inRHS.mMaterials.Count);
+		CHECK(lhs.mMaterials.Count == rhs.mMaterials.Count);
 	}
 
 	// Create settings that use all constraint types
@@ -161,7 +161,7 @@ public class SoftBodyTests
 	{
 		// Create a cloth with the first row kinematic and LRA and dihedral bend constraints
 		uint cNumX = 6, cNumZ = 6;
-		SoftBodySharedSettings settings = sCreateCloth(cNumX, cNumZ, 0.2f, (_, inZ) => inZ == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f, SoftBodySharedSettings.ELRAType.EuclideanDistance, 1.1f), SoftBodySharedSettings.EBendType.Dihedral);
+		SoftBodySharedSettings settings = sCreateCloth(cNumX, cNumZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-4f, 1.0e-4f, 1.0e-3f, SoftBodySharedSettings.ELRAType.EuclideanDistance, 1.1f), SoftBodySharedSettings.EBendType.Dihedral);
 
 		// Add a volume constraint
 		settings.mVolumeConstraints.Add(new SoftBodySharedSettings.Volume(1, 2, cNumX + 1, 2 * cNumX + 1, 1.0e-4f));
@@ -440,8 +440,8 @@ public class SoftBodyTests
 	public void TestLRAConstraints()
 	{
 		float cSpacing = 0.1f;
-		var inv_mass = (uint _, uint inZ) => inZ == 0 ? 0.0f : 1.0f;
-		var vertex_index = (uint inX, uint inZ) => inX + inZ * TestLRAConstraints_cNumX;
+		var inv_mass = (uint _, uint z) => z == 0 ? 0.0f : 1.0f;
+		var vertex_index = (uint inX, uint z) => inX + z * TestLRAConstraints_cNumX;
 
 		// Simulate a hanging cloth and return the biggest distance between the top and bottom row
 		Func<SoftBodySharedSettings, float> simulate = (inSettings) =>
@@ -586,7 +586,7 @@ public class SoftBodyTests
 			PhysicsTestContext c = new();
 
 			// Create a cloth with the first row kinematic
-			SoftBodySharedSettings settings = sCreateCloth(cNumX, cNumZ, 0.2f, (_, inZ) => inZ == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-3f, 1.0e-3f, FLT_MAX));
+			SoftBodySharedSettings settings = sCreateCloth(cNumX, cNumZ, 0.2f, (_, z) => z == 0 ? 0.0f : 1.0f, new SoftBodySharedSettings.VertexAttributes(1.0e-3f, 1.0e-3f, FLT_MAX));
 
 			// Skin all vertices to a single joint
 			settings.mInvBindMatrices.Add(new SoftBodySharedSettings.InvBind(0, Mat44.sIdentity()));
@@ -611,10 +611,10 @@ public class SoftBodyTests
 			c.GetBodyInterface().AddBody(body.GetID(), EActivation.Activate);
 			SoftBodyMotionProperties mp = (SoftBodyMotionProperties)body.GetMotionProperties();
 
-			Action<Vec3Arg, bool> skin = (inTranslation, inHardSkinAll) =>
+			Action<Vec3Arg, bool> skin = (translation, hardSkinAll) =>
 			{
-				Mat44 joint = Mat44.sTranslation(inTranslation);
-				mp.SkinVertices(body.GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), inHardSkinAll, c.GetTempAllocator());
+				Mat44 joint = Mat44.sTranslation(translation);
+				mp.SkinVertices(body.GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), hardSkinAll, c.GetTempAllocator());
 			};
 
 			// Displace the vertices and hard skin them back
@@ -838,10 +838,10 @@ public class SoftBodyTests
 		}
 
 		SoftBodyMotionProperties mp = (SoftBodyMotionProperties)bodies[0].GetMotionProperties();
-		Action<int> skin = (inStep) =>
+		Action<int> skin = (step) =>
 		{
-			Mat44 joint = Mat44.sTranslation(new Vec3(0, 0.01f * inStep, 0));
-			mp.SkinVertices(bodies[0].GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), inStep == 0, c.GetTempAllocator());
+			Mat44 joint = Mat44.sTranslation(new Vec3(0, 0.01f * step, 0));
+			mp.SkinVertices(bodies[0].GetCenterOfMassTransform(), new ReadOnlySpan<Mat44>(in joint), step == 0, c.GetTempAllocator());
 		};
 		skin(0);
 

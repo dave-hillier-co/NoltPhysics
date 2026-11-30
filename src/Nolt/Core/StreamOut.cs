@@ -14,7 +14,7 @@ public abstract class StreamOut
 	/// <summary>
 	/// Write a string of bytes to the binary stream
 	/// </summary>
-	public abstract void WriteBytes(ReadOnlySpan<byte> inData);
+	public abstract void WriteBytes(ReadOnlySpan<byte> data);
 
 	/// <summary>
 	/// Returns true if there was an IO failure
@@ -24,14 +24,14 @@ public abstract class StreamOut
 	/// <summary>
 	/// Write a primitive (e.g. float, int, etc.) to the binary stream
 	/// </summary>
-	public void Write<T>(in T inT) where T : unmanaged => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in inT)));
+	public void Write<T>(in T t) where T : unmanaged => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(in t)));
 
 	/// <summary>
 	/// Write a vector of primitives to the binary stream
 	/// </summary>
-	public void Write<T>(List<T> inT) where T : unmanaged
+	public void Write<T>(List<T> t) where T : unmanaged
 	{
-		uint32 len = (uint32)inT.Count;
+		uint32 len = (uint32)t.Count;
 		Write(len);
 		if (!IsFailed())
 		{
@@ -41,17 +41,17 @@ public abstract class StreamOut
 				for (size_t i = 0; i < len; ++i)
 					{
 						if (typeof(T) == typeof(Vec3))
-							Write((Vec3)(object)inT[(int)i]);
+							Write((Vec3)(object)t[(int)i]);
 						else if (typeof(T) == typeof(DVec3))
-							Write((DVec3)(object)inT[(int)i]);
+							Write((DVec3)(object)t[(int)i]);
 						else
-							Write((DMat44)(object)inT[(int)i]);
+							Write((DMat44)(object)t[(int)i]);
 					}
 			}
 			else
 			{
 				// Write all elements at once
-				WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(inT)));
+				WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(t)));
 			}
 		}
 	}
@@ -70,36 +70,36 @@ public abstract class StreamOut
 	/// <summary>
 	/// Write a vector of primitives to the binary stream using a custom write function
 	/// </summary>
-	public void Write<T>(List<T> inT, StreamWriteElement<T> inWriteElement)
+	public void Write<T>(List<T> t, StreamWriteElement<T> writeElement)
 	{
-		uint32 len = (uint32)inT.Count;
+		uint32 len = (uint32)t.Count;
 		Write(len);
 		if (!IsFailed())
 			for (size_t i = 0; i < len; ++i)
-				inWriteElement(inT[(int)i], this);
+				writeElement(t[(int)i], this);
 	}
 
 	/// <summary>
 	/// Write a Vec3 (don't write W)
 	/// </summary>
-	public void Write(in Vec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in inVec)).Slice(0, 3 * sizeof(float)));
+	public void Write(in Vec3 vec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<Vec3>(in vec)).Slice(0, 3 * sizeof(float)));
 
 	/// <summary>
 	/// Write a DVec3 (don't write W)
 	/// </summary>
-	public void Write(in DVec3 inVec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in inVec)).Slice(0, 3 * sizeof(double)));
+	public void Write(in DVec3 vec) => WriteBytes(MemoryMarshal.AsBytes(new ReadOnlySpan<DVec3>(in vec)).Slice(0, 3 * sizeof(double)));
 
 	/// <summary>
 	/// Write a DMat44 (don't write W component of translation)
 	/// </summary>
-	public void Write(in DMat44 inVec)
+	public void Write(in DMat44 vec)
 	{
-		Write(inVec.GetColumn4(0));
-		Write(inVec.GetColumn4(1));
-		Write(inVec.GetColumn4(2));
+		Write(vec.GetColumn4(0));
+		Write(vec.GetColumn4(1));
+		Write(vec.GetColumn4(2));
 
-		Write(inVec.GetTranslation());
+		Write(vec.GetTranslation());
 	}
 }
 
-public delegate void StreamWriteElement<T>(in T inElement, StreamOut inS);
+public delegate void StreamWriteElement<T>(in T element, StreamOut s);

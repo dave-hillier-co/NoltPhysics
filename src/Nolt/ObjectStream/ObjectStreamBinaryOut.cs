@@ -16,8 +16,8 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 	/// <summary>
 	/// Constructor and destructor
 	/// </summary>
-	public ObjectStreamBinaryOut(Stream inStream) :
-		base(inStream)
+	public ObjectStreamBinaryOut(Stream stream) :
+		base(stream)
 	{
 		string header;
 		header = string.Format(CultureInfo.InvariantCulture, "BOS{0,2}.{1:D2}", ObjectStream.sVersion, ObjectStream.sRevision);
@@ -27,189 +27,189 @@ public class ObjectStreamBinaryOut : ObjectStreamOut
 	// The source writes the bytes of each value in memory order; every platform it supports is little endian, so this writes little endian
 
 	///@name Output type specific operations
-	public override void WriteDataType(EOSDataType inType)
+	public override void WriteDataType(EOSDataType type)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
-		BinaryPrimitives.WriteUInt32LittleEndian(b, (uint32)inType);
+		BinaryPrimitives.WriteUInt32LittleEndian(b, (uint32)type);
 		StreamWrite(b);
 	}
 
-	public override void WriteName(string inName) => WritePrimitiveData(inName);
+	public override void WriteName(string name) => WritePrimitiveData(name);
 
-	public override void WriteIdentifier(uint32 inIdentifier)
+	public override void WriteIdentifier(uint32 identifier)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
-		BinaryPrimitives.WriteUInt32LittleEndian(b, inIdentifier);
+		BinaryPrimitives.WriteUInt32LittleEndian(b, identifier);
 		StreamWrite(b);
 	}
 
-	public override void WriteCount(uint32 inCount)
+	public override void WriteCount(uint32 count)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
-		BinaryPrimitives.WriteUInt32LittleEndian(b, inCount);
+		BinaryPrimitives.WriteUInt32LittleEndian(b, count);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint8 inPrimitive)
+	public override void WritePrimitiveData(uint8 primitive)
 	{
 		Span<byte> b = stackalloc byte[1];
-		b[0] = inPrimitive;
+		b[0] = primitive;
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint16 inPrimitive)
+	public override void WritePrimitiveData(uint16 primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint16)];
-		BinaryPrimitives.WriteUInt16LittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteUInt16LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(int inPrimitive)
+	public override void WritePrimitiveData(int primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(int)];
-		BinaryPrimitives.WriteInt32LittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteInt32LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint32 inPrimitive)
+	public override void WritePrimitiveData(uint32 primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint32)];
-		BinaryPrimitives.WriteUInt32LittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteUInt32LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(uint64 inPrimitive)
+	public override void WritePrimitiveData(uint64 primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(uint64)];
-		BinaryPrimitives.WriteUInt64LittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteUInt64LittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(float inPrimitive)
+	public override void WritePrimitiveData(float primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(float)];
-		BinaryPrimitives.WriteSingleLittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteSingleLittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(double inPrimitive)
+	public override void WritePrimitiveData(double primitive)
 	{
 		Span<byte> b = stackalloc byte[sizeof(double)];
-		BinaryPrimitives.WriteDoubleLittleEndian(b, inPrimitive);
+		BinaryPrimitives.WriteDoubleLittleEndian(b, primitive);
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(bool inPrimitive)
+	public override void WritePrimitiveData(bool primitive)
 	{
 		Span<byte> b = stackalloc byte[1];
-		b[0] = inPrimitive ? (byte)1 : (byte)0;
+		b[0] = primitive ? (byte)1 : (byte)0;
 		StreamWrite(b);
 	}
 
-	public override void WritePrimitiveData(string inPrimitive)
+	public override void WritePrimitiveData(string primitive)
 	{
 		// Empty strings are trivial
-		if (string.IsNullOrEmpty(inPrimitive))
+		if (string.IsNullOrEmpty(primitive))
 		{
 			WritePrimitiveData((uint32)0);
 			return;
 		}
 
 		// Check if we've already written this string
-		if (mStringTable.TryGetValue(inPrimitive, out uint32 i))
+		if (mStringTable.TryGetValue(primitive, out uint32 i))
 		{
 			WritePrimitiveData(i);
 			return;
 		}
 
 		// Insert string in table
-		mStringTable.TryAdd(inPrimitive, mNextStringID);
+		mStringTable.TryAdd(primitive, mNextStringID);
 		mNextStringID++;
 
 		// Write string (the bytes of a String are UTF-8)
-		byte[] bytes = Encoding.UTF8.GetBytes(inPrimitive);
+		byte[] bytes = Encoding.UTF8.GetBytes(primitive);
 		uint32 len = Math.Min((uint32)bytes.Length, (uint32)0x7fffffff);
 		WritePrimitiveData(len);
 		StreamWrite(bytes.AsSpan(0, (int)len));
 	}
 
-	public override void WritePrimitiveData(in Float3 inPrimitive)
+	public override void WritePrimitiveData(in Float3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
-		WritePrimitiveData(inPrimitive.y);
-		WritePrimitiveData(inPrimitive.z);
+		WritePrimitiveData(primitive.x);
+		WritePrimitiveData(primitive.y);
+		WritePrimitiveData(primitive.z);
 	}
 
-	public override void WritePrimitiveData(in Float4 inPrimitive)
+	public override void WritePrimitiveData(in Float4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
-		WritePrimitiveData(inPrimitive.y);
-		WritePrimitiveData(inPrimitive.z);
-		WritePrimitiveData(inPrimitive.w);
+		WritePrimitiveData(primitive.x);
+		WritePrimitiveData(primitive.y);
+		WritePrimitiveData(primitive.z);
+		WritePrimitiveData(primitive.w);
 	}
 
-	public override void WritePrimitiveData(in Double3 inPrimitive)
+	public override void WritePrimitiveData(in Double3 primitive)
 	{
-		WritePrimitiveData(inPrimitive.x);
-		WritePrimitiveData(inPrimitive.y);
-		WritePrimitiveData(inPrimitive.z);
+		WritePrimitiveData(primitive.x);
+		WritePrimitiveData(primitive.y);
+		WritePrimitiveData(primitive.z);
 	}
 
-	public override void WritePrimitiveData(in Vec3 inPrimitive)
+	public override void WritePrimitiveData(in Vec3 primitive)
 	{
 		// 3 * sizeof(float): the W component is not written
-		WritePrimitiveData(inPrimitive.GetX());
-		WritePrimitiveData(inPrimitive.GetY());
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetX());
+		WritePrimitiveData(primitive.GetY());
+		WritePrimitiveData(primitive.GetZ());
 	}
 
-	public override void WritePrimitiveData(in DVec3 inPrimitive)
+	public override void WritePrimitiveData(in DVec3 primitive)
 	{
 		// 3 * sizeof(double): the W component is not written
-		WritePrimitiveData(inPrimitive.GetX());
-		WritePrimitiveData(inPrimitive.GetY());
-		WritePrimitiveData(inPrimitive.GetZ());
+		WritePrimitiveData(primitive.GetX());
+		WritePrimitiveData(primitive.GetY());
+		WritePrimitiveData(primitive.GetZ());
 	}
 
-	public override void WritePrimitiveData(in Vec4 inPrimitive)
+	public override void WritePrimitiveData(in Vec4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
-		WritePrimitiveData(inPrimitive.GetY());
-		WritePrimitiveData(inPrimitive.GetZ());
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetX());
+		WritePrimitiveData(primitive.GetY());
+		WritePrimitiveData(primitive.GetZ());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in UVec4 inPrimitive)
+	public override void WritePrimitiveData(in UVec4 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
-		WritePrimitiveData(inPrimitive.GetY());
-		WritePrimitiveData(inPrimitive.GetZ());
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetX());
+		WritePrimitiveData(primitive.GetY());
+		WritePrimitiveData(primitive.GetZ());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in Quat inPrimitive)
+	public override void WritePrimitiveData(in Quat primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetX());
-		WritePrimitiveData(inPrimitive.GetY());
-		WritePrimitiveData(inPrimitive.GetZ());
-		WritePrimitiveData(inPrimitive.GetW());
+		WritePrimitiveData(primitive.GetX());
+		WritePrimitiveData(primitive.GetY());
+		WritePrimitiveData(primitive.GetZ());
+		WritePrimitiveData(primitive.GetW());
 	}
 
-	public override void WritePrimitiveData(in Mat44 inPrimitive)
+	public override void WritePrimitiveData(in Mat44 primitive)
 	{
 		// sizeof(Mat44): the four columns
-		WritePrimitiveData(inPrimitive.GetColumn4(0));
-		WritePrimitiveData(inPrimitive.GetColumn4(1));
-		WritePrimitiveData(inPrimitive.GetColumn4(2));
-		WritePrimitiveData(inPrimitive.GetColumn4(3));
+		WritePrimitiveData(primitive.GetColumn4(0));
+		WritePrimitiveData(primitive.GetColumn4(1));
+		WritePrimitiveData(primitive.GetColumn4(2));
+		WritePrimitiveData(primitive.GetColumn4(3));
 	}
 
-	public override void WritePrimitiveData(in DMat44 inPrimitive)
+	public override void WritePrimitiveData(in DMat44 primitive)
 	{
-		WritePrimitiveData(inPrimitive.GetColumn4(0));
-		WritePrimitiveData(inPrimitive.GetColumn4(1));
-		WritePrimitiveData(inPrimitive.GetColumn4(2));
-		WritePrimitiveData(inPrimitive.GetTranslation());
+		WritePrimitiveData(primitive.GetColumn4(0));
+		WritePrimitiveData(primitive.GetColumn4(1));
+		WritePrimitiveData(primitive.GetColumn4(2));
+		WritePrimitiveData(primitive.GetTranslation());
 	}
 
 	// using StringTable = UnorderedMap<String, uint32>;

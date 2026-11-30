@@ -9,14 +9,14 @@ public class EstimateCollisionResponseTests
 	// Local class TestEstimateCollisionResponse::MyListener, hoisted to a private nested type
 	private class TestEstimateCollisionResponse_MyListener : ContactListener
 	{
-		public override void OnContactAdded(Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings ioSettings)
+		public override void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings)
 		{
-			ioSettings.mRelativeLinearSurfaceVelocity = mLinearSurfaceVelocity;
-			ioSettings.mRelativeAngularSurfaceVelocity = mAngularSurfaceVelocity;
-			ioSettings.mInvMassScale1 = mInvMassScale1;
-			ioSettings.mInvInertiaScale1 = mInvMassScale1;
+			settings.mRelativeLinearSurfaceVelocity = mLinearSurfaceVelocity;
+			settings.mRelativeAngularSurfaceVelocity = mAngularSurfaceVelocity;
+			settings.mInvMassScale1 = mInvMassScale1;
+			settings.mInvInertiaScale1 = mInvMassScale1;
 
-			EstimateCollisionResponse(inBody1, inBody2, inManifold, ref mResult, ioSettings);
+			EstimateCollisionResponse(body1, body2, manifold, ref mResult, settings);
 		}
 
 		public float mInvMassScale1;

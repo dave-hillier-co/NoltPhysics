@@ -29,19 +29,19 @@ public struct LinearCurve
 	/// <summary>
 	/// Reserve memory for inNumPoints points
 	/// </summary>
-	public readonly void Reserve(uint inNumPoints) => mPoints.EnsureCapacity((int)inNumPoints);
+	public readonly void Reserve(uint numPoints) => mPoints.EnsureCapacity((int)numPoints);
 
 	/// <summary>
 	/// Add a point to the curve. Points must be inserted in ascending X or Sort() needs to be called when all points have been added.
 	/// @param inX X value
 	/// @param inY Y value
 	/// </summary>
-	public void AddPoint(float inX, float inY) => mPoints.Add(new Point { mX = inX, mY = inY });
+	public void AddPoint(float x, float y) => mPoints.Add(new Point { mX = x, mY = y });
 
 	/// <summary>
 	/// Sort the points on X ascending
 	/// </summary>
-	public readonly void Sort() => QuickSort(CollectionsMarshal.AsSpan(mPoints), 0, mPoints.Count, (inLHS, inRHS) => inLHS.mX < inRHS.mX);
+	public readonly void Sort() => QuickSort(CollectionsMarshal.AsSpan(mPoints), 0, mPoints.Count, (lhs, rhs) => lhs.mX < rhs.mX);
 
 	/// <summary>
 	/// Get the lowest X value
@@ -58,12 +58,12 @@ public struct LinearCurve
 	/// @param inX X value to sample at
 	/// @return Interpolated Y value
 	/// </summary>
-	public readonly float GetValue(float inX)
+	public readonly float GetValue(float x)
 	{
 		if (mPoints.Count == 0)
 			return 0.0f;
 
-		int i2 = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(mPoints), inX, (inPoint, inValue) => inPoint.mX < inValue);
+		int i2 = PortAlgorithms.LowerBound(CollectionsMarshal.AsSpan(mPoints), x, (point, value) => point.mX < value);
 
 		if (i2 == 0)
 			return mPoints[0].mY;
@@ -71,18 +71,18 @@ public struct LinearCurve
 			return mPoints[^1].mY;
 
 		int i1 = i2 - 1;
-		return mPoints[i1].mY + (inX - mPoints[i1].mX) * (mPoints[i2].mY - mPoints[i1].mY) / (mPoints[i2].mX - mPoints[i1].mX);
+		return mPoints[i1].mY + (x - mPoints[i1].mX) * (mPoints[i2].mY - mPoints[i1].mY) / (mPoints[i2].mX - mPoints[i1].mX);
 	}
 
 	/// <summary>
 	/// Saves the state of this object in binary form to inStream.
 	/// </summary>
-	public readonly void SaveBinaryState(StreamOut inStream) => inStream.Write(mPoints);
+	public readonly void SaveBinaryState(StreamOut stream) => stream.Write(mPoints);
 
 	/// <summary>
 	/// Restore the state of this object from inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream) => inStream.Read(ref mPoints);
+	public void RestoreBinaryState(StreamIn stream) => stream.Read(ref mPoints);
 
 	/// <summary>
 	/// The points on the curve, should be sorted ascending by x

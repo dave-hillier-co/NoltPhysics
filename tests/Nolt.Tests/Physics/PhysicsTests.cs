@@ -460,23 +460,23 @@ public class PhysicsTests
 	}
 
 	// Test a box free falling under gravity
-	private static void TestPhysicsFreeFallImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsFreeFallImpl(ref PhysicsTestContext context)
 	{
 		RVec3 cInitialPos = new(0.0f, 10.0f, 0.0f);
 		float cSimulationTime = 2.0f;
 
 		// Create box
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		CHECK_APPROX_EQUAL(cInitialPos, body.GetPosition());
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
 
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 
 		// Test resulting velocity (due to gravity)
 		CHECK_APPROX_EQUAL(cSimulationTime * cGravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expected_pos = ioContext.PredictPosition(cInitialPos, Vec3.sZero(), cGravity, cSimulationTime);
+		RVec3 expected_pos = context.PredictPosition(cInitialPos, Vec3.sZero(), cGravity, cSimulationTime);
 		CHECK_APPROX_EQUAL(expected_pos, body.GetPosition());
 	}
 
@@ -494,14 +494,14 @@ public class PhysicsTests
 	}
 
 	// Test acceleration of a box with force applied
-	private static void TestPhysicsApplyForceImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsApplyForceImpl(ref PhysicsTestContext context)
 	{
 		RVec3 cInitialPos = new(0.0f, 10.0f, 0.0f);
 		Vec3 cAcceleration = new(2.0f, 0.0f, 0.0f);
 		float cSimulationTime = 2.0f;
 
 		// Create box
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		CHECK_APPROX_EQUAL(cInitialPos, body.GetPosition());
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity());
 
@@ -510,13 +510,13 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(1.0f / mass, body.GetMotionProperties().GetInverseMass());
 
 		// Simulate while applying force
-		ioContext.Simulate(cSimulationTime, () => body.AddForce(mass * cAcceleration));
+		context.Simulate(cSimulationTime, () => body.AddForce(mass * cAcceleration));
 
 		// Test resulting velocity (due to gravity and applied force)
 		CHECK_APPROX_EQUAL(cSimulationTime * (cGravity + cAcceleration), body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expected_pos = ioContext.PredictPosition(cInitialPos, Vec3.sZero(), cGravity + cAcceleration, cSimulationTime);
+		RVec3 expected_pos = context.PredictPosition(cInitialPos, Vec3.sZero(), cGravity + cAcceleration, cSimulationTime);
 		CHECK_APPROX_EQUAL(expected_pos, body.GetPosition());
 	}
 
@@ -534,14 +534,14 @@ public class PhysicsTests
 	}
 
 	// Test angular acceleration for a box by applying torque every frame
-	private static void TestPhysicsApplyTorqueImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsApplyTorqueImpl(ref PhysicsTestContext context)
 	{
 		RVec3 cInitialPos = new(0.0f, 10.0f, 0.0f);
 		Vec3 cAngularAcceleration = new(0.0f, 2.0f, 0.0f);
 		float cSimulationTime = 2.0f;
 
 		// Create box
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 		CHECK_APPROX_EQUAL(Quat.sIdentity(), body.GetRotation());
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetAngularVelocity());
 
@@ -552,13 +552,13 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(Mat44.sScale(1.0f / inertia), body.GetMotionProperties().GetLocalSpaceInverseInertia());
 
 		// Simulate while applying torque
-		ioContext.Simulate(cSimulationTime, () => body.AddTorque(inertia * cAngularAcceleration));
+		context.Simulate(cSimulationTime, () => body.AddTorque(inertia * cAngularAcceleration));
 
 		// Get resulting angular velocity
 		CHECK_APPROX_EQUAL(cSimulationTime * cAngularAcceleration, body.GetAngularVelocity(), 1.0e-4f);
 
 		// Test resulting rotation
-		Quat expected_rot = ioContext.PredictOrientation(Quat.sIdentity(), Vec3.sZero(), cAngularAcceleration, cSimulationTime);
+		Quat expected_rot = context.PredictOrientation(Quat.sIdentity(), Vec3.sZero(), cAngularAcceleration, cSimulationTime);
 		CHECK_APPROX_EQUAL(expected_rot, body.GetRotation(), 1.0e-4f);
 	}
 
@@ -576,21 +576,21 @@ public class PhysicsTests
 	}
 
 	// Let a sphere bounce on the floor with restitution = 1
-	private static void TestPhysicsCollisionElasticImpl(ref PhysicsTestContext ioContext, bool GravityThroughAddForce)
+	private static void TestPhysicsCollisionElasticImpl(ref PhysicsTestContext context, bool GravityThroughAddForce)
 	{
 		float cSimulationTime = 1.0f;
-		RVec3 cDistanceTraveled = ioContext.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
+		RVec3 cDistanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
 		float cFloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 cFloorHitPos = new(0.0f, 1.0f - cFloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 cInitialPos = cFloorHitPos - cDistanceTraveled;
 
 		// Cancel normal gravity and apply it through AddForce if requested
 		if (GravityThroughAddForce)
-			ioContext.ZeroGravity();
+			context.ZeroGravity();
 
 		// Create sphere
-		ioContext.CreateFloor();
-		Body body = ioContext.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		context.CreateFloor();
+		Body body = context.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(1.0f);
 
 		// Callback to apply gravity
@@ -604,7 +604,7 @@ public class PhysicsTests
 			};
 
 		// Simulate until at floor
-		ioContext.Simulate(cSimulationTime, apply_custom_gravity);
+		context.Simulate(cSimulationTime, apply_custom_gravity);
 		CHECK_APPROX_EQUAL(cFloorHitPos, body.GetPosition());
 
 		// Assert collision not yet processed
@@ -612,23 +612,23 @@ public class PhysicsTests
 
 		// Simulate one more step to process the collision
 		apply_custom_gravity();
-		ioContext.SimulateSingleStep();
+		context.SimulateSingleStep();
 
 		// Assert that collision is processed and velocity is reversed (which is required for a fully elastic collision).
-		float sub_step_delta_time = ioContext.GetStepDeltaTime();
-		float remaining_step_time = ioContext.GetDeltaTime() - ioContext.GetStepDeltaTime();
+		float sub_step_delta_time = context.GetStepDeltaTime();
+		float remaining_step_time = context.GetDeltaTime() - context.GetStepDeltaTime();
 		Vec3 reflected_velocity_after_sub_step = -cSimulationTime * cGravity;
 		Vec3 reflected_velocity_after_full_step = reflected_velocity_after_sub_step + remaining_step_time * cGravity;
 		CHECK_APPROX_EQUAL(reflected_velocity_after_full_step, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Body should have bounced back
 		RVec3 pos_after_bounce_sub_step = cFloorHitPos + reflected_velocity_after_sub_step * sub_step_delta_time;
-		RVec3 pos_after_bounce_full_step = ioContext.PredictPosition(pos_after_bounce_sub_step, reflected_velocity_after_sub_step, cGravity, remaining_step_time);
+		RVec3 pos_after_bounce_full_step = context.PredictPosition(pos_after_bounce_sub_step, reflected_velocity_after_sub_step, cGravity, remaining_step_time);
 		CHECK_APPROX_EQUAL(pos_after_bounce_full_step, body.GetPosition());
 
 		// Simulate same time minus one step, with a fully elastic body we should reach the initial position again
-		RVec3 expected_pos = ioContext.PredictPosition(pos_after_bounce_full_step, reflected_velocity_after_full_step, cGravity, cSimulationTime - ioContext.GetDeltaTime());
-		ioContext.Simulate(cSimulationTime - ioContext.GetDeltaTime(), apply_custom_gravity);
+		RVec3 expected_pos = context.PredictPosition(pos_after_bounce_full_step, reflected_velocity_after_full_step, cGravity, cSimulationTime - context.GetDeltaTime());
+		context.Simulate(cSimulationTime - context.GetDeltaTime(), apply_custom_gravity);
 		CHECK_APPROX_EQUAL(expected_pos, body.GetPosition(), 1.0e-5f);
 		CHECK_APPROX_EQUAL(expected_pos, cInitialPos, 1.0e-5f);
 
@@ -636,7 +636,7 @@ public class PhysicsTests
 		RVec3 pre_step_pos = body.GetPosition();
 		CHECK(body.GetLinearVelocity().GetY() > 0.0f);
 		apply_custom_gravity();
-		ioContext.SimulateSingleStep();
+		context.SimulateSingleStep();
 		CHECK(body.GetLinearVelocity().GetY() < 1.0e-6f);
 		CHECK(body.GetPosition().GetY() < pre_step_pos.GetY() + 1.0e-6f);
 	}
@@ -702,20 +702,20 @@ public class PhysicsTests
 	}
 
 	// 2 spheres bounce with restitution = 1, tests we don't correct for gravity in a perpendicular direction to gravity
-	private static void TestPhysicsCollisionElasticDynamicImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsCollisionElasticDynamicImpl(ref PhysicsTestContext context)
 	{
 		// Create spheres
-		Body sphere1 = ioContext.CreateSphere(new RVec3(-2, 0, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body sphere1 = context.CreateSphere(new RVec3(-2, 0, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		sphere1.SetRestitution(1.0f);
 		sphere1.SetLinearVelocity(new Vec3(5, 0, 0));
 
-		Body sphere2 = ioContext.CreateSphere(new RVec3(2, 0, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body sphere2 = context.CreateSphere(new RVec3(2, 0, 0), 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		sphere2.SetRestitution(1.0f);
 		sphere2.SetLinearVelocity(new Vec3(-10, 0, 0));
 
 		// Simulate
 		float cSimulationTime = 1.0f;
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 
 		// Check that velocities match that of a fully elastic collision
 		CHECK_APPROX_EQUAL(new Vec3(-10, 0, 0) + cSimulationTime * cGravity, sphere1.GetLinearVelocity(), 1.0e-5f);
@@ -736,28 +736,28 @@ public class PhysicsTests
 	}
 
 	// Let a sphere bounce on the floor with restitution = 0
-	private static void TestPhysicsCollisionInelasticImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsCollisionInelasticImpl(ref PhysicsTestContext context)
 	{
 		float cSimulationTime = 1.0f;
-		RVec3 cDistanceTraveled = ioContext.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
+		RVec3 cDistanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
 		float cFloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 cFloorHitPos = new(0.0f, 1.0f - cFloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 cInitialPos = cFloorHitPos - cDistanceTraveled;
 
 		// Create sphere
-		ioContext.CreateFloor();
-		Body body = ioContext.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		context.CreateFloor();
+		Body body = context.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(0.0f);
 
 		// Simulate until at floor
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 		CHECK_APPROX_EQUAL(cFloorHitPos, body.GetPosition());
 
 		// Assert collision not yet processed
 		CHECK_APPROX_EQUAL(cSimulationTime * cGravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate one more step to process the collision
-		ioContext.SimulateSingleStep();
+		context.SimulateSingleStep();
 
 		// Assert that all velocity was lost in the collision
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity(), 1.0e-4f);
@@ -766,7 +766,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(cFloorHitPos, body.GetPosition(), 1.0e-4f);
 
 		// Simulate some more to validate that we remain on the floor
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body.GetLinearVelocity(), 1.0e-4f);
 		CHECK_APPROX_EQUAL(cFloorHitPos, body.GetPosition(), 1.0e-4f);
 	}
@@ -831,12 +831,12 @@ public class PhysicsTests
 
 
 	// Test a box moving kinematically
-	private static void TestPhysicsMoveKinematicImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsMoveKinematicImpl(ref PhysicsTestContext context)
 	{
 		int cNumSteps = 60;
 
 		// Create box
-		Body body = ioContext.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body = context.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Kinematic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		UnitTestRandom random = new();
 		for (int i = 0; i < 10; ++i)
@@ -848,12 +848,12 @@ public class PhysicsTests
 			// Move to new spot
 			RVec3 position = Vec3.sRandom(random) * 5.0f;
 			Quat rotation = Quat.sRandom(random);
-			ioContext.GetBodyInterface().MoveKinematic(body.GetID(), position, rotation, ioContext.GetDeltaTime() * cNumSteps);
+			context.GetBodyInterface().MoveKinematic(body.GetID(), position, rotation, context.GetDeltaTime() * cNumSteps);
 
 			// Simulate cNumSteps
 			for (int j = 0; j < cNumSteps; ++j)
 			{
-				ioContext.SimulateSingleStep();
+				context.SimulateSingleStep();
 
 				// Check intermediate position
 				float fraction = (float)(j + 1) / (float)cNumSteps;
@@ -885,18 +885,18 @@ public class PhysicsTests
 	}
 
 	// Let box intersect with floor by cPenetrationSlop. It should not move, this is the maximum penetration allowed.
-	private static void TestPhysicsPenetrationSlop1Impl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsPenetrationSlop1Impl(ref PhysicsTestContext context)
 	{
-		float cPenetrationSlop = ioContext.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float cPenetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 		float cSimulationTime = 1.0f;
 		RVec3 cInitialPos = new(0.0f, 1.0f - cPenetrationSlop, 0.0f);
 
 		// Create box, penetrating with floor
-		ioContext.CreateFloor();
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		context.CreateFloor();
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 
 		// Test slop not resolved
 		CHECK_APPROX_EQUAL(cInitialPos, body.GetPosition(), 1.0e-5f);
@@ -918,19 +918,19 @@ public class PhysicsTests
 	}
 
 	// Let box intersect with floor with more than cPenetrationSlop. It should be resolved by SolvePositionConstraint until interpenetration is cPenetrationSlop.
-	private static void TestPhysicsPenetrationSlop2Impl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsPenetrationSlop2Impl(ref PhysicsTestContext context)
 	{
-		float cPenetrationSlop = ioContext.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float cPenetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 		float cSimulationTime = 1.0f;
 		RVec3 cInitialPos = new(0.0f, 1.0f - 2.0f * cPenetrationSlop, 0.0f);
 		RVec3 cFinalPos = new(0.0f, 1.0f - cPenetrationSlop, 0.0f);
 
 		// Create box, penetrating with floor
-		ioContext.CreateFloor();
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		context.CreateFloor();
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 
 		// Test resolved until slop
 		CHECK_APPROX_EQUAL(cFinalPos, body.GetPosition(), 1.0e-5f);
@@ -952,18 +952,18 @@ public class PhysicsTests
 	}
 
 	// Let box intersect with floor with less than cPenetrationSlop. Body should not move because SolveVelocityConstraint should reset velocity.
-	private static void TestPhysicsPenetrationSlop3Impl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsPenetrationSlop3Impl(ref PhysicsTestContext context)
 	{
-		float cPenetrationSlop = ioContext.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float cPenetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 		float cSimulationTime = 1.0f;
 		RVec3 cInitialPos = new(0.0f, 1.0f - 0.1f * cPenetrationSlop, 0.0f);
 
 		// Create box, penetrating with floor
-		ioContext.CreateFloor();
-		Body body = ioContext.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		context.CreateFloor();
+		Body body = context.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Simulate
-		ioContext.Simulate(cSimulationTime);
+		context.Simulate(cSimulationTime);
 
 		// Test body remained static
 		CHECK_APPROX_EQUAL(cInitialPos, body.GetPosition(), 1.0e-5f);
@@ -1307,31 +1307,31 @@ public class PhysicsTests
 		CHECK(contact_listener.Contains(LoggingContactListener.EType.Remove, sphere.GetID(), floor.GetID()));
 	}
 
-	private static void TestPhysicsActivationDeactivationImpl(ref PhysicsTestContext ioContext)
+	private static void TestPhysicsActivationDeactivationImpl(ref PhysicsTestContext context)
 	{
-		float cPenetrationSlop = ioContext.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float cPenetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Install activation listener
 		LoggingBodyActivationListener activation_listener = new();
-		ioContext.GetSystem().SetBodyActivationListener(activation_listener);
+		context.GetSystem().SetBodyActivationListener(activation_listener);
 
 		// Create floor
-		Body floor = ioContext.CreateBox(new RVec3(0, -1, 0), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100, 1, 100));
+		Body floor = context.CreateBox(new RVec3(0, -1, 0), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(100, 1, 100));
 		CHECK(!floor.IsActive());
 
 		// Create inactive box
-		Body box = ioContext.CreateBox(new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate);
+		Body box = context.CreateBox(new RVec3(0, 5, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate);
 		CHECK(!box.IsActive());
 		CHECK(activation_listener.GetEntryCount() == 0);
 
 		// Box should not activate by itself
-		ioContext.Simulate(1.0f);
+		context.Simulate(1.0f);
 		CHECK(box.GetPosition() == new RVec3(0, 5, 0));
 		CHECK(!box.IsActive());
 		CHECK(activation_listener.GetEntryCount() == 0);
 
 		// Activate the body and validate it is active now
-		ioContext.GetBodyInterface().ActivateBody(box.GetID());
+		context.GetBodyInterface().ActivateBody(box.GetID());
 		CHECK(box.IsActive());
 		CHECK(box.GetLinearVelocity().IsNearZero());
 		CHECK(activation_listener.GetEntryCount() == 1);
@@ -1339,13 +1339,13 @@ public class PhysicsTests
 		activation_listener.Clear();
 
 		// Do a single step and check that the body is still active and has gained some velocity
-		ioContext.SimulateSingleStep();
+		context.SimulateSingleStep();
 		CHECK(box.IsActive());
 		CHECK(activation_listener.GetEntryCount() == 0);
 		CHECK(!box.GetLinearVelocity().IsNearZero());
 
 		// Simulate 5 seconds and check it has settled on the floor and is no longer active
-		ioContext.Simulate(5.0f);
+		context.Simulate(5.0f);
 		CHECK_APPROX_EQUAL(box.GetPosition(), new RVec3(0, 0.5f, 0), 1.1f * cPenetrationSlop);
 		CHECK_APPROX_EQUAL(box.GetLinearVelocity(), Vec3.sZero());
 		CHECK_APPROX_EQUAL(box.GetAngularVelocity(), Vec3.sZero());
@@ -1368,14 +1368,14 @@ public class PhysicsTests
 	}
 
 	// A test that checks that a row of penetrating boxes will all activate and handle collision in 1 frame so that active bodies cannot tunnel through inactive bodies
-	private static void TestPhysicsActivateDuringStepImpl(ref PhysicsTestContext ioContext, bool inReverseCreate)
+	private static void TestPhysicsActivateDuringStepImpl(ref PhysicsTestContext context, bool reverseCreate)
 	{
-		float cPenetrationSlop = ioContext.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float cPenetrationSlop = context.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 		int cNumBodies = 10;
 		float cBoxExtent = 0.5f;
 
-		PhysicsSystem system = ioContext.GetSystem();
-		BodyInterface bi = ioContext.GetBodyInterface();
+		PhysicsSystem system = context.GetSystem();
+		BodyInterface bi = context.GetBodyInterface();
 
 		LoggingBodyActivationListener activation_listener = new();
 		system.SetBodyActivationListener(activation_listener);
@@ -1385,12 +1385,12 @@ public class PhysicsTests
 
 		// Create a row of penetrating boxes. Since some of the algorithms rely on body index, we create them normally and reversed to test both cases
 		BodyIDVector body_ids = new();
-		if (inReverseCreate)
+		if (reverseCreate)
 			for (int i = cNumBodies - 1; i >= 0; --i)
-				body_ids.Insert(0, ioContext.CreateBox(new RVec3(i * (2.0f * cBoxExtent - cPenetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate).GetID());
+				body_ids.Insert(0, context.CreateBox(new RVec3(i * (2.0f * cBoxExtent - cPenetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate).GetID());
 		else
 			for (int i = 0; i < cNumBodies; ++i)
-				body_ids.Add(ioContext.CreateBox(new RVec3(i * (2.0f * cBoxExtent - cPenetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate).GetID());
+				body_ids.Add(context.CreateBox(new RVec3(i * (2.0f * cBoxExtent - cPenetrationSlop), 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.5f), EActivation.DontActivate).GetID());
 
 		// Test that nothing is active yet
 		CHECK(activation_listener.GetEntryCount() == 0);
@@ -1411,7 +1411,7 @@ public class PhysicsTests
 		activation_listener.Clear();
 
 		// Step the world
-		ioContext.SimulateSingleStep();
+		context.SimulateSingleStep();
 
 		// Other bodies should now be awake and each body should only collide with its neighbor
 		CHECK(activation_listener.GetEntryCount() == (size_t)(cNumBodies - 1));
@@ -1680,9 +1680,9 @@ public class PhysicsTests
 
 	private static int sStackFullMsgs = 0;
 	private static int sOtherMsgs = 0;
-	private static void sStackFullTrace(string inMessage)
+	private static void sStackFullTrace(string message)
 	{
-		if (inMessage.Contains("Stack full", StringComparison.Ordinal))
+		if (message.Contains("Stack full", StringComparison.Ordinal))
 			++sStackFullMsgs;
 		else
 			++sOtherMsgs;
@@ -2060,11 +2060,11 @@ public class PhysicsTests
 
 	private class TestSelectiveStateSaveAndRestore_MyFilter : StateRecorderFilter
 	{
-		public bool ShouldSaveBody(in BodyID inBodyID) => mIgnoreBodies.IndexOf(inBodyID) == -1;
+		public bool ShouldSaveBody(in BodyID bodyID) => mIgnoreBodies.IndexOf(bodyID) == -1;
 
-		public override bool ShouldSaveBody(Body inBody) => ShouldSaveBody(inBody.GetID());
+		public override bool ShouldSaveBody(Body body) => ShouldSaveBody(body.GetID());
 
-		public override bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2) => ShouldSaveBody(inBody1) && ShouldSaveBody(inBody2);
+		public override bool ShouldSaveContact(in BodyID body1, in BodyID body2) => ShouldSaveBody(body1) && ShouldSaveBody(body2);
 
 		public List<BodyID> mIgnoreBodies = new();
 	}
@@ -2255,14 +2255,14 @@ public class PhysicsTests
 
 	private class TestMultiPartRestoreState_MyFilter : StateRecorderFilter
 	{
-		public TestMultiPartRestoreState_MyFilter(List<BodyID> inStoredBodies) { mStoredBodies = inStoredBodies; }
+		public TestMultiPartRestoreState_MyFilter(List<BodyID> storedBodies) { mStoredBodies = storedBodies; }
 		public static implicit operator TestMultiPartRestoreState_MyFilter(List<BodyID> v) => new(v);
 
-		public bool ShouldSaveBody(in BodyID inBodyID) => mStoredBodies.IndexOf(inBodyID) != -1;
+		public bool ShouldSaveBody(in BodyID bodyID) => mStoredBodies.IndexOf(bodyID) != -1;
 
-		public override bool ShouldSaveBody(Body inBody)
+		public override bool ShouldSaveBody(Body body)
 		{
-			if (ShouldSaveBody(inBody.GetID()))
+			if (ShouldSaveBody(body.GetID()))
 			{
 				++mNumBodies;
 				return true;
@@ -2270,9 +2270,9 @@ public class PhysicsTests
 			return false;
 		}
 
-		public override bool ShouldSaveContact(in BodyID inBody1, in BodyID inBody2)
+		public override bool ShouldSaveContact(in BodyID body1, in BodyID body2)
 		{
-			if (ShouldSaveBody(inBody1) || ShouldSaveBody(inBody2))
+			if (ShouldSaveBody(body1) || ShouldSaveBody(body2))
 			{
 				++mNumContacts;
 				return true;
@@ -2478,7 +2478,7 @@ public class PhysicsTests
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
 
-					var get_island_index = (Body inBody) => inBody.IsStatic() ? MotionProperties.cInactiveIndex : inBody.GetMotionProperties().GetIslandIndexInternal();
+					var get_island_index = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
 					uint32 island_index1 = get_island_index(b1);
 					uint32 island_index2 = get_island_index(b2);

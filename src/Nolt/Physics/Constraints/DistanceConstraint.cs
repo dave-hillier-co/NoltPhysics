@@ -14,22 +14,22 @@ namespace Nolt;
 public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 {
 	// See: ConstraintSettings::SaveBinaryState
-	public override void SaveBinaryState(StreamOut inStream)
+	public override void SaveBinaryState(StreamOut stream)
 	{
-		base.SaveBinaryState(inStream);
+		base.SaveBinaryState(stream);
 
-		inStream.Write(mSpace);
-		inStream.Write(mPoint1);
-		inStream.Write(mPoint2);
-		inStream.Write(mMinDistance);
-		inStream.Write(mMaxDistance);
-		mLimitsSpringSettings.SaveBinaryState(inStream);
+		stream.Write(mSpace);
+		stream.Write(mPoint1);
+		stream.Write(mPoint2);
+		stream.Write(mMinDistance);
+		stream.Write(mMaxDistance);
+		mLimitsSpringSettings.SaveBinaryState(stream);
 	}
 
 	/// <summary>
 	/// Create an instance of this constraint
 	/// </summary>
-	public override TwoBodyConstraint Create(Body inBody1, Body inBody2) => new DistanceConstraint(inBody1, inBody2, this);
+	public override TwoBodyConstraint Create(Body body1, Body body2) => new DistanceConstraint(body1, body2, this);
 
 	/// <summary>
 	/// This determines in which space the constraint is setup, all properties below should be in the specified space
@@ -67,16 +67,16 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	public SpringSettings mLimitsSpringSettings;
 
 	// See: ConstraintSettings::RestoreBinaryState
-	protected override void RestoreBinaryState(StreamIn inStream)
+	protected override void RestoreBinaryState(StreamIn stream)
 	{
-		base.RestoreBinaryState(inStream);
+		base.RestoreBinaryState(stream);
 
-		inStream.Read(ref mSpace);
-		inStream.Read(ref mPoint1);
-		inStream.Read(ref mPoint2);
-		inStream.Read(ref mMinDistance);
-		inStream.Read(ref mMaxDistance);
-		mLimitsSpringSettings.RestoreBinaryState(inStream);
+		stream.Read(ref mSpace);
+		stream.Read(ref mPoint1);
+		stream.Read(ref mPoint2);
+		stream.Read(ref mMinDistance);
+		stream.Read(ref mMaxDistance);
+		mLimitsSpringSettings.RestoreBinaryState(stream);
 	}
 }
 
@@ -88,26 +88,26 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Construct distance constraint
 	/// </summary>
-	public DistanceConstraint(Body inBody1, Body inBody2, DistanceConstraintSettings inSettings) : base(inBody1, inBody2, inSettings)
+	public DistanceConstraint(Body body1, Body body2, DistanceConstraintSettings settings) : base(body1, body2, settings)
 	{
-		mMinDistance = inSettings.mMinDistance;
-		mMaxDistance = inSettings.mMaxDistance;
+		mMinDistance = settings.mMinDistance;
+		mMaxDistance = settings.mMaxDistance;
 
-		if (inSettings.mSpace == EConstraintSpace.WorldSpace)
+		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			mLocalSpacePosition1 = (Vec3)(inBody1.GetInverseCenterOfMassTransform() * inSettings.mPoint1);
-			mLocalSpacePosition2 = (Vec3)(inBody2.GetInverseCenterOfMassTransform() * inSettings.mPoint2);
-			mWorldSpacePosition1 = inSettings.mPoint1;
-			mWorldSpacePosition2 = inSettings.mPoint2;
+			mLocalSpacePosition1 = (Vec3)(body1.GetInverseCenterOfMassTransform() * settings.mPoint1);
+			mLocalSpacePosition2 = (Vec3)(body2.GetInverseCenterOfMassTransform() * settings.mPoint2);
+			mWorldSpacePosition1 = settings.mPoint1;
+			mWorldSpacePosition2 = settings.mPoint2;
 		}
 		else
 		{
 			// If properties were specified in local space, we need to calculate world space positions
-			mLocalSpacePosition1 = (Vec3)inSettings.mPoint1;
-			mLocalSpacePosition2 = (Vec3)inSettings.mPoint2;
-			mWorldSpacePosition1 = inBody1.GetCenterOfMassTransform() * inSettings.mPoint1;
-			mWorldSpacePosition2 = inBody2.GetCenterOfMassTransform() * inSettings.mPoint2;
+			mLocalSpacePosition1 = (Vec3)settings.mPoint1;
+			mLocalSpacePosition2 = (Vec3)settings.mPoint2;
+			mWorldSpacePosition1 = body1.GetCenterOfMassTransform() * settings.mPoint1;
+			mWorldSpacePosition2 = body2.GetCenterOfMassTransform() * settings.mPoint2;
 		}
 
 		// Store distance we want to keep between the world space points
@@ -128,27 +128,27 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		mWorldSpaceNormal = Vec3.sAxisY();
 
 		// Store spring settings
-		SetLimitsSpringSettings(inSettings.mLimitsSpringSettings);
+		SetLimitsSpringSettings(settings.mLimitsSpringSettings);
 	}
 
 	// Generic interface of a constraint
 	public override EConstraintSubType GetSubType() => EConstraintSubType.Distance;
 
-	public override void NotifyShapeChanged(in BodyID inBodyID, Vec3Arg inDeltaCOM)
+	public override void NotifyShapeChanged(in BodyID bodyID, Vec3Arg deltaCOM)
 	{
-		if (mBody1.GetID() == inBodyID)
-			mLocalSpacePosition1 -= inDeltaCOM;
-		else if (mBody2.GetID() == inBodyID)
-			mLocalSpacePosition2 -= inDeltaCOM;
+		if (mBody1.GetID() == bodyID)
+			mLocalSpacePosition1 -= deltaCOM;
+		else if (mBody2.GetID() == bodyID)
+			mLocalSpacePosition2 -= deltaCOM;
 	}
 
-	public override void SetupVelocityConstraint(float inDeltaTime) => CalculateConstraintProperties(inDeltaTime);
+	public override void SetupVelocityConstraint(float deltaTime) => CalculateConstraintProperties(deltaTime);
 
 	public override void ResetWarmStart() => mAxisConstraint.Deactivate();
 
-	public override void WarmStartVelocityConstraint(float inWarmStartImpulseRatio) => mAxisConstraint.WarmStart(mBody1, mBody2, mWorldSpaceNormal, inWarmStartImpulseRatio);
+	public override void WarmStartVelocityConstraint(float warmStartImpulseRatio) => mAxisConstraint.WarmStart(mBody1, mBody2, mWorldSpaceNormal, warmStartImpulseRatio);
 
-	public override bool SolveVelocityConstraint(float inDeltaTime)
+	public override bool SolveVelocityConstraint(float deltaTime)
 	{
 		if (mAxisConstraint.IsActive())
 			return mAxisConstraint.SolveVelocityConstraint(mBody1, mBody2, mWorldSpaceNormal, mMinLambda, mMaxLambda);
@@ -156,7 +156,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 			return false;
 	}
 
-	public override bool SolvePositionConstraint(float inDeltaTime, float inBaumgarte)
+	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		if (mLimitsSpringSettings.mFrequency <= 0.0f) // When the spring is active, we don't need to solve the position constraint
 		{
@@ -172,9 +172,9 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 			if (position_error != 0.0f)
 			{
 				// Update constraint properties (bodies may have moved)
-				CalculateConstraintProperties(inDeltaTime);
+				CalculateConstraintProperties(deltaTime);
 
-				return mAxisConstraint.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceNormal, position_error, inBaumgarte);
+				return mAxisConstraint.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceNormal, position_error, baumgarte);
 			}
 		}
 
@@ -182,7 +182,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	}
 
 #if JPH_DEBUG_RENDERER
-	public override void DrawConstraint(DebugRenderer inRenderer)
+	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Draw constraint
 		Vec3 delta = (Vec3)(mWorldSpacePosition2 - mWorldSpacePosition1);
@@ -190,41 +190,41 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		if (len < mMinDistance)
 		{
 			RVec3 real_end_pos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMinDistance / len : new Vec3(0, len, 0));
-			inRenderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
-			inRenderer.DrawLine(mWorldSpacePosition2, real_end_pos, Color.sYellow);
+			renderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
+			renderer.DrawLine(mWorldSpacePosition2, real_end_pos, Color.sYellow);
 		}
 		else if (len > mMaxDistance)
 		{
 			RVec3 real_end_pos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMaxDistance / len : new Vec3(0, len, 0));
-			inRenderer.DrawLine(mWorldSpacePosition1, real_end_pos, Color.sGreen);
-			inRenderer.DrawLine(real_end_pos, mWorldSpacePosition2, Color.sRed);
+			renderer.DrawLine(mWorldSpacePosition1, real_end_pos, Color.sGreen);
+			renderer.DrawLine(real_end_pos, mWorldSpacePosition2, Color.sRed);
 		}
 		else
-			inRenderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
+			renderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
 
 		// Draw constraint end points
-		inRenderer.DrawMarker(mWorldSpacePosition1, Color.sWhite, 0.1f);
-		inRenderer.DrawMarker(mWorldSpacePosition2, Color.sWhite, 0.1f);
+		renderer.DrawMarker(mWorldSpacePosition1, Color.sWhite, 0.1f);
+		renderer.DrawMarker(mWorldSpacePosition2, Color.sWhite, 0.1f);
 
 		// Draw current length
-		inRenderer.DrawText3D((Real)0.5 * (mWorldSpacePosition1 + mWorldSpacePosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)len:F2}"));
+		renderer.DrawText3D((Real)0.5 * (mWorldSpacePosition1 + mWorldSpacePosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)len:F2}"));
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	public override void SaveState(StateRecorder inStream)
+	public override void SaveState(StateRecorder stream)
 	{
-		base.SaveState(inStream);
+		base.SaveState(stream);
 
-		mAxisConstraint.SaveState(inStream);
-		inStream.Write(mWorldSpaceNormal); // When distance = 0, the normal is used from last frame so we need to store it
+		mAxisConstraint.SaveState(stream);
+		stream.Write(mWorldSpaceNormal); // When distance = 0, the normal is used from last frame so we need to store it
 	}
 
-	public override void RestoreState(StateRecorder inStream)
+	public override void RestoreState(StateRecorder stream)
 	{
-		base.RestoreState(inStream);
+		base.RestoreState(stream);
 
-		mAxisConstraint.RestoreState(inStream);
-		inStream.Read(ref mWorldSpaceNormal);
+		mAxisConstraint.RestoreState(stream);
+		stream.Read(ref mWorldSpaceNormal);
 	}
 
 	public override ConstraintSettings GetConstraintSettings()
@@ -248,11 +248,11 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Update the minimum and maximum distance for the constraint
 	/// </summary>
-	public void SetDistance(float inMinDistance, float inMaxDistance)
+	public void SetDistance(float minDistance, float maxDistance)
 	{
-		JPH.Assert(inMinDistance <= inMaxDistance);
-		mMinDistance = inMinDistance;
-		mMaxDistance = inMaxDistance;
+		JPH.Assert(minDistance <= maxDistance);
+		mMinDistance = minDistance;
+		mMaxDistance = maxDistance;
 	}
 
 	public float GetMinDistance() => mMinDistance;
@@ -265,7 +265,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	// const SpringSettings & GetLimitsSpringSettings() const { return mLimitsSpringSettings; }
 	public ref SpringSettings GetLimitsSpringSettings() => ref mLimitsSpringSettings;
 
-	public void SetLimitsSpringSettings(in SpringSettings inLimitsSpringSettings) => mLimitsSpringSettings = inLimitsSpringSettings;
+	public void SetLimitsSpringSettings(in SpringSettings limitsSpringSettings) => mLimitsSpringSettings = limitsSpringSettings;
 
 	/// <summary>
 	/// @name Get Lagrange multiplier from last physics update (the linear impulse applied to satisfy the constraint)
@@ -273,7 +273,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 	public float GetTotalLambdaPosition() => mAxisConstraint.GetTotalLambda();
 
 	// Internal helper function to calculate the values below
-	private void CalculateConstraintProperties(float inDeltaTime)
+	private void CalculateConstraintProperties(float deltaTime)
 	{
 		// Update world space positions (the bodies may have moved)
 		mWorldSpacePosition1 = mBody1.GetCenterOfMassTransform() * mLocalSpacePosition1;
@@ -292,7 +292,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 		if (mMinDistance == mMaxDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(inDeltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
 
 			// Single distance, allow constraint forces in both directions
 			mMinLambda = -FLT_MAX;
@@ -300,7 +300,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		}
 		else if (delta_len <= mMinDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(inDeltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
 
 			// Allow constraint forces to make distance bigger only
 			mMinLambda = 0;
@@ -308,7 +308,7 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		}
 		else if (delta_len >= mMaxDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(inDeltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMaxDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMaxDistance, mLimitsSpringSettings);
 
 			// Allow constraint forces to make distance smaller only
 			mMinLambda = -FLT_MAX;

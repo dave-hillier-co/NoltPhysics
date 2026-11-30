@@ -31,9 +31,9 @@ public class HalfFloatTests
 	}
 
 	// Helper function to compare the intrinsics version with the fallback version
-	private static void CheckFloatToHalfFloat(uint32 inValue, uint32 inSign)
+	private static void CheckFloatToHalfFloat(uint32 value, uint32 sign)
 	{
-		float fvalue = BitCast<float, uint32>(inValue + inSign * 0x80000000U);
+		float fvalue = BitCast<float, uint32>(value + sign * 0x80000000U);
 
 		HalfFloat hf1 = HalfFloatConversion.FromFloat(fvalue, HalfFloatConversion.ROUND_TO_NEAREST);
 		HalfFloat hf2 = HalfFloatConversion.FromFloatFallback(fvalue, HalfFloatConversion.ROUND_TO_NEAREST);

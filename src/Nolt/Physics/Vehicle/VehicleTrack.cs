@@ -23,14 +23,14 @@ public class VehicleTrackSettings
 	{
 	}
 
-	public VehicleTrackSettings(VehicleTrackSettings inRHS)
+	public VehicleTrackSettings(VehicleTrackSettings rhs)
 	{
-		mDrivenWheel = inRHS.mDrivenWheel;
-		mWheels = new List<uint>(inRHS.mWheels);
-		mInertia = inRHS.mInertia;
-		mAngularDamping = inRHS.mAngularDamping;
-		mMaxBrakeTorque = inRHS.mMaxBrakeTorque;
-		mDifferentialRatio = inRHS.mDifferentialRatio;
+		mDrivenWheel = rhs.mDrivenWheel;
+		mWheels = new List<uint>(rhs.mWheels);
+		mInertia = rhs.mInertia;
+		mAngularDamping = rhs.mAngularDamping;
+		mMaxBrakeTorque = rhs.mMaxBrakeTorque;
+		mDifferentialRatio = rhs.mDifferentialRatio;
 	}
 
 	/// <summary>
@@ -72,27 +72,27 @@ public class VehicleTrackSettings
 	/// <summary>
 	/// Saves the contents in binary form to inStream.
 	/// </summary>
-	public void SaveBinaryState(StreamOut inStream)
+	public void SaveBinaryState(StreamOut stream)
 	{
-		inStream.Write(mDrivenWheel);
-		inStream.Write(mWheels);
-		inStream.Write(mInertia);
-		inStream.Write(mAngularDamping);
-		inStream.Write(mMaxBrakeTorque);
-		inStream.Write(mDifferentialRatio);
+		stream.Write(mDrivenWheel);
+		stream.Write(mWheels);
+		stream.Write(mInertia);
+		stream.Write(mAngularDamping);
+		stream.Write(mMaxBrakeTorque);
+		stream.Write(mDifferentialRatio);
 	}
 
 	/// <summary>
 	/// Restores the contents in binary form to inStream.
 	/// </summary>
-	public void RestoreBinaryState(StreamIn inStream)
+	public void RestoreBinaryState(StreamIn stream)
 	{
-		inStream.Read(ref mDrivenWheel);
-		inStream.Read(ref mWheels);
-		inStream.Read(ref mInertia);
-		inStream.Read(ref mAngularDamping);
-		inStream.Read(ref mMaxBrakeTorque);
-		inStream.Read(ref mDifferentialRatio);
+		stream.Read(ref mDrivenWheel);
+		stream.Read(ref mWheels);
+		stream.Read(ref mInertia);
+		stream.Read(ref mAngularDamping);
+		stream.Read(ref mMaxBrakeTorque);
+		stream.Read(ref mDifferentialRatio);
 	}
 }
 
@@ -105,17 +105,17 @@ public class VehicleTrack : VehicleTrackSettings
 	{
 	}
 
-	public VehicleTrack(VehicleTrack inRHS) : base(inRHS)
+	public VehicleTrack(VehicleTrack rhs) : base(rhs)
 	{
-		mAngularVelocity = inRHS.mAngularVelocity;
+		mAngularVelocity = rhs.mAngularVelocity;
 	}
 
 	/// <summary>
 	/// Saving state for replay
 	/// </summary>
-	public void SaveState(StateRecorder inStream) => inStream.Write(mAngularVelocity);
+	public void SaveState(StateRecorder stream) => stream.Write(mAngularVelocity);
 
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mAngularVelocity);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mAngularVelocity);
 
 	/// <summary>
 	/// Angular velocity of the driven wheel, will determine the speed of the entire track

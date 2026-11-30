@@ -14,19 +14,19 @@ public struct SkeletonPose
 	public SkeletonPose() { }
 
 	// C#: the implicit C++ copy constructor copies the Array members; a C# struct copy would share the Lists, so copies are made through this constructor
-	public SkeletonPose(in SkeletonPose inRHS)
+	public SkeletonPose(in SkeletonPose rhs)
 	{
-		mSkeleton = inRHS.mSkeleton;
-		mRootOffset = inRHS.mRootOffset;
-		mJoints = new List<SkeletalAnimation.JointState>(inRHS.mJoints);
-		mJointMatrices = new List<Mat44>(inRHS.mJointMatrices);
+		mSkeleton = rhs.mSkeleton;
+		mRootOffset = rhs.mRootOffset;
+		mJoints = new List<SkeletalAnimation.JointState>(rhs.mJoints);
+		mJointMatrices = new List<Mat44>(rhs.mJointMatrices);
 	}
 
 	// @name Skeleton
 	// @{
-	public void SetSkeleton(Skeleton inSkeleton)
+	public void SetSkeleton(Skeleton skeleton)
 	{
-		mSkeleton = inSkeleton;
+		mSkeleton = skeleton;
 
 		mJoints.Resize((int)mSkeleton.GetJointCount(), new SkeletalAnimation.JointState());
 		mJointMatrices.Resize(mSkeleton.GetJointCount());
@@ -36,7 +36,7 @@ public struct SkeletonPose
 	// @}
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	public void SetRootOffset(RVec3Arg inOffset) => mRootOffset = inOffset;
+	public void SetRootOffset(RVec3Arg offset) => mRootOffset = offset;
 
 	public readonly RVec3 GetRootOffset() => mRootOffset;
 
@@ -49,7 +49,7 @@ public struct SkeletonPose
 
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
-	public readonly ref SkeletalAnimation.JointState GetJoint(int inJoint) => ref CollectionsMarshal.AsSpan(mJoints)[inJoint];
+	public readonly ref SkeletalAnimation.JointState GetJoint(int joint) => ref CollectionsMarshal.AsSpan(mJoints)[joint];
 	// @}
 
 	// @name Joint matrices
@@ -59,7 +59,7 @@ public struct SkeletonPose
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
-	public readonly ref Mat44 GetJointMatrix(int inJoint) => ref CollectionsMarshal.AsSpan(mJointMatrices)[inJoint];
+	public readonly ref Mat44 GetJointMatrix(int joint) => ref CollectionsMarshal.AsSpan(mJointMatrices)[joint];
 	// @}
 
 	/// <summary>Convert the joint states to joint matrices</summary>
@@ -97,10 +97,10 @@ public struct SkeletonPose
 	}
 
 	/// <summary>Outputs the joint matrices in local space (ensure that outMatrices has GetJointCount() elements, assumes that values in GetJoints() is up to date)</summary>
-	public readonly void CalculateLocalSpaceJointMatrices(Span<Mat44> outMatrices)
+	public readonly void CalculateLocalSpaceJointMatrices(Span<Mat44> matrices)
 	{
 		for (int i = 0; i < (int)mJoints.Count; ++i)
-			outMatrices[i] = mJoints[i].ToMatrix();
+			matrices[i] = mJoints[i].ToMatrix();
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -115,13 +115,13 @@ public struct SkeletonPose
 	}
 
 	/// <summary>Draw current pose, with the default offset of RMat44::sIdentity()</summary>
-	public readonly void Draw(in DrawSettings inDrawSettings, DebugRenderer inRenderer)
+	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer)
 	{
-		Draw(inDrawSettings, inRenderer, RMat44.sIdentity());
+		Draw(drawSettings, renderer, RMat44.sIdentity());
 	}
 
 	/// <summary>Draw current pose</summary>
-	public readonly void Draw(in DrawSettings inDrawSettings, DebugRenderer inRenderer, RMat44Arg inOffset)
+	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer, RMat44Arg inOffset)
 	{
 		RMat44 offset = inOffset * RMat44.sTranslation(mRootOffset);
 
@@ -131,18 +131,18 @@ public struct SkeletonPose
 		{
 			RMat44 joint_transform = offset * mJointMatrices[b];
 
-			if (inDrawSettings.mDrawJoints)
+			if (drawSettings.mDrawJoints)
 			{
 				int parent = joints[b].mParentJointIndex;
 				if (parent >= 0)
-					inRenderer.DrawLine(offset * mJointMatrices[parent].GetTranslation(), joint_transform.GetTranslation(), Color.sGreen);
+					renderer.DrawLine(offset * mJointMatrices[parent].GetTranslation(), joint_transform.GetTranslation(), Color.sGreen);
 			}
 
-			if (inDrawSettings.mDrawJointOrientations)
-				inRenderer.DrawCoordinateSystem(joint_transform, 0.05f);
+			if (drawSettings.mDrawJointOrientations)
+				renderer.DrawCoordinateSystem(joint_transform, 0.05f);
 
-			if (inDrawSettings.mDrawJointNames)
-				inRenderer.DrawText3D(joint_transform.GetTranslation(), joints[b].mName, Color.sWhite, 0.05f);
+			if (drawSettings.mDrawJointNames)
+				renderer.DrawText3D(joint_transform.GetTranslation(), joints[b].mName, Color.sWhite, 0.05f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

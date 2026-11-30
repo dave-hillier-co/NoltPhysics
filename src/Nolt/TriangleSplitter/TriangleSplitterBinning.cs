@@ -12,27 +12,27 @@ public class TriangleSplitterBinning : TriangleSplitter
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public TriangleSplitterBinning(VertexList inVertices, IndexedTriangleList inTriangles, uint inMinNumBins = 8, uint inMaxNumBins = 128, uint inNumTrianglesPerBin = 6) :
-		base(inVertices, inTriangles)
+	public TriangleSplitterBinning(VertexList vertices, IndexedTriangleList triangles, uint minNumBins = 8, uint maxNumBins = 128, uint numTrianglesPerBin = 6) :
+		base(vertices, triangles)
 	{
-		mMinNumBins = inMinNumBins;
-		mMaxNumBins = inMaxNumBins;
-		mNumTrianglesPerBin = inNumTrianglesPerBin;
+		mMinNumBins = minNumBins;
+		mMaxNumBins = maxNumBins;
+		mNumTrianglesPerBin = numTrianglesPerBin;
 
 		mBins.Resize((int)(mMaxNumBins * 3)); // mMaxNumBins per dimension
 	}
 
 	// See TriangleSplitter::GetStats
-	public override void GetStats(ref Stats outStats) => outStats.mSplitterName = "TriangleSplitterBinning";
+	public override void GetStats(ref Stats stats) => stats.mSplitterName = "TriangleSplitterBinning";
 
 	// See TriangleSplitter::Split
-	public override bool Split(in Range inTriangles, out Range outLeft, out Range outRight)
+	public override bool Split(in Range triangles, out Range left, out Range right)
 	{
-		outLeft = default;
-		outRight = default;
+		left = default;
+		right = default;
 
-		int begin = (int)inTriangles.mBegin;
-		int end = (int)inTriangles.mEnd;
+		int begin = (int)triangles.mBegin;
+		int end = (int)triangles.mEnd;
 
 		// Calculate bounds for this range
 		AABox centroid_bounds = new();
@@ -50,7 +50,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 		float best_split = 0;
 
 		// Bin in all dimensions
-		uint num_bins = Clamp(inTriangles.Count() / mNumTrianglesPerBin, mMinNumBins, mMaxNumBins);
+		uint num_bins = Clamp(triangles.Count() / mNumTrianglesPerBin, mMinNumBins, mMaxNumBins);
 
 		// Initialize bins
 		for (uint dim = 0; dim < 3; ++dim)
@@ -145,7 +145,7 @@ public class TriangleSplitterBinning : TriangleSplitter
 		if (best_dim == 0xffffffff)
 			return false;
 
-		return SplitInternal(inTriangles, best_dim, best_split, out outLeft, out outRight);
+		return SplitInternal(triangles, best_dim, best_split, out left, out right);
 	}
 
 	// Configuration

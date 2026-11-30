@@ -16,68 +16,68 @@ namespace Nolt;
 public static class PortExtensions
 {
 	/// std::vector::resize(n): new elements are default(T). Shrinking removes the tail.
-	public static void Resize<T>(this List<T> ioList, int inNewSize)
+	public static void Resize<T>(this List<T> list, int newSize)
 	{
-		int old_size = ioList.Count;
-		if (inNewSize < old_size)
+		int old_size = list.Count;
+		if (newSize < old_size)
 		{
-			ioList.RemoveRange(inNewSize, old_size - inNewSize);
+			list.RemoveRange(newSize, old_size - newSize);
 		}
-		else if (inNewSize > old_size)
+		else if (newSize > old_size)
 		{
-			CollectionsMarshal.SetCount(ioList, inNewSize);
+			CollectionsMarshal.SetCount(list, newSize);
 
 			// SetCount exposes stale elements when growing
-			CollectionsMarshal.AsSpan(ioList).Slice(old_size).Clear();
+			CollectionsMarshal.AsSpan(list).Slice(old_size).Clear();
 		}
 	}
 
 	/// std::vector::resize(n, value): new elements are copies of inValue. Shrinking removes the tail.
-	public static void Resize<T>(this List<T> ioList, int inNewSize, T inValue)
+	public static void Resize<T>(this List<T> list, int newSize, T value)
 	{
-		int old_size = ioList.Count;
-		if (inNewSize < old_size)
+		int old_size = list.Count;
+		if (newSize < old_size)
 		{
-			ioList.RemoveRange(inNewSize, old_size - inNewSize);
+			list.RemoveRange(newSize, old_size - newSize);
 		}
-		else if (inNewSize > old_size)
+		else if (newSize > old_size)
 		{
-			CollectionsMarshal.SetCount(ioList, inNewSize);
-			CollectionsMarshal.AsSpan(ioList).Slice(old_size).Fill(inValue);
+			CollectionsMarshal.SetCount(list, newSize);
+			CollectionsMarshal.AsSpan(list).Slice(old_size).Fill(value);
 		}
 	}
 
 	/// std::vector::assign(n, value): replaces the content by inCount copies of inValue
-	public static void Assign<T>(this List<T> ioList, int inCount, T inValue)
+	public static void Assign<T>(this List<T> list, int count, T value)
 	{
-		ioList.Clear();
-		CollectionsMarshal.SetCount(ioList, inCount);
-		CollectionsMarshal.AsSpan(ioList).Fill(inValue);
+		list.Clear();
+		CollectionsMarshal.SetCount(list, count);
+		CollectionsMarshal.AsSpan(list).Fill(value);
 	}
 
 	/// std::vector::assign(first, last): replaces the content by a copy of inRange.
 	/// inRange may alias the list itself.
-	public static void Assign<T>(this List<T> ioList, ReadOnlySpan<T> inRange)
+	public static void Assign<T>(this List<T> list, ReadOnlySpan<T> range)
 	{
-		if (inRange.Length == 0)
+		if (range.Length == 0)
 		{
-			ioList.Clear();
+			list.Clear();
 			return;
 		}
 
 		// Copy first, so a range that is a slice of the list itself survives the resize
-		T[] copy = inRange.ToArray();
-		ioList.Clear();
-		CollectionsMarshal.SetCount(ioList, copy.Length);
-		copy.CopyTo(CollectionsMarshal.AsSpan(ioList));
+		T[] copy = range.ToArray();
+		list.Clear();
+		CollectionsMarshal.SetCount(list, copy.Length);
+		copy.CopyTo(CollectionsMarshal.AsSpan(list));
 	}
 
 	/// std::vector::assign(first, last) over any sequence
-	public static void Assign<T>(this List<T> ioList, IEnumerable<T> inRange)
+	public static void Assign<T>(this List<T> list, IEnumerable<T> range)
 	{
-		List<T> copy = new(inRange);
-		ioList.Clear();
-		ioList.AddRange(copy);
+		List<T> copy = new(range);
+		list.Clear();
+		list.AddRange(copy);
 	}
 }
 
@@ -112,12 +112,12 @@ public static class PortAtomic
 {
 	/// fetch_or on an atomic of any integer width: ors inValue into the field and returns the value it held
 	/// before. Interlocked.Or has no 8 or 16 bit overload, so this is a compare-exchange loop.
-	public static T Or<T>(ref T ioField, T inValue) where T : struct, System.Numerics.IBinaryInteger<T>
+	public static T Or<T>(ref T field, T value) where T : struct, System.Numerics.IBinaryInteger<T>
 	{
-		T observed = ioField;	// a stale read only costs one more turn of the loop
+		T observed = field;	// a stale read only costs one more turn of the loop
 		for (;;)
 		{
-			T previous = Interlocked.CompareExchange(ref ioField, observed | inValue, observed);
+			T previous = Interlocked.CompareExchange(ref field, observed | value, observed);
 			if (previous == observed)
 				return previous;
 			observed = previous;
@@ -130,23 +130,23 @@ public static class PortAtomic
 	/// instead of the compare-exchange loop of the generic Or. Little endian, as every target of the port.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static unsafe ushort Or(ref ushort ioField, ushort inValue)
+	public static unsafe ushort Or(ref ushort field, ushort value)
 	{
 		// The object holding the field is at least 4 byte aligned, so the offset inside the word does not change if the GC moves it
-		nint offset = (nint)Unsafe.AsPointer(ref ioField) & 2;
-		ref uint word = ref Unsafe.As<byte, uint>(ref Unsafe.SubtractByteOffset(ref Unsafe.As<ushort, byte>(ref ioField), offset));
+		nint offset = (nint)Unsafe.AsPointer(ref field) & 2;
+		ref uint word = ref Unsafe.As<byte, uint>(ref Unsafe.SubtractByteOffset(ref Unsafe.As<ushort, byte>(ref field), offset));
 		int shift = (int)offset << 3;
-		uint previous = Interlocked.Or(ref word, (uint)inValue << shift);
+		uint previous = Interlocked.Or(ref word, (uint)value << shift);
 		return (ushort)(previous >> shift);
 	}
 
 	/// fetch_and: ands inValue into the field and returns the value it held before.
-	public static T And<T>(ref T ioField, T inValue) where T : struct, System.Numerics.IBinaryInteger<T>
+	public static T And<T>(ref T field, T value) where T : struct, System.Numerics.IBinaryInteger<T>
 	{
-		T observed = ioField;	// a stale read only costs one more turn of the loop
+		T observed = field;	// a stale read only costs one more turn of the loop
 		for (;;)
 		{
-			T previous = Interlocked.CompareExchange(ref ioField, observed & inValue, observed);
+			T previous = Interlocked.CompareExchange(ref field, observed & value, observed);
 			if (previous == observed)
 				return previous;
 			observed = previous;
@@ -156,52 +156,52 @@ public static class PortAtomic
 	/// compare_exchange_strong and compare_exchange_weak: if the field equals ioExpected it becomes inDesired and
 	/// true is returned; otherwise the observed value is written back into ioExpected and false is returned.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool CompareExchange<T>(ref T ioField, ref T ioExpected, T inDesired)
+	public static bool CompareExchange<T>(ref T field, ref T expected, T desired)
 	{
 		T observed;
 		if (typeof(T) == typeof(float))
 		{
-			float f = Interlocked.CompareExchange(ref Unsafe.As<T, float>(ref ioField), Unsafe.As<T, float>(ref inDesired), Unsafe.As<T, float>(ref ioExpected));
+			float f = Interlocked.CompareExchange(ref Unsafe.As<T, float>(ref field), Unsafe.As<T, float>(ref desired), Unsafe.As<T, float>(ref expected));
 			observed = Unsafe.As<float, T>(ref f);
-			if (BitConverter.SingleToInt32Bits(f) == BitConverter.SingleToInt32Bits(Unsafe.As<T, float>(ref ioExpected)))
+			if (BitConverter.SingleToInt32Bits(f) == BitConverter.SingleToInt32Bits(Unsafe.As<T, float>(ref expected)))
 				return true;
 		}
 		else if (typeof(T) == typeof(double))
 		{
-			double d = Interlocked.CompareExchange(ref Unsafe.As<T, double>(ref ioField), Unsafe.As<T, double>(ref inDesired), Unsafe.As<T, double>(ref ioExpected));
+			double d = Interlocked.CompareExchange(ref Unsafe.As<T, double>(ref field), Unsafe.As<T, double>(ref desired), Unsafe.As<T, double>(ref expected));
 			observed = Unsafe.As<double, T>(ref d);
-			if (BitConverter.DoubleToInt64Bits(d) == BitConverter.DoubleToInt64Bits(Unsafe.As<T, double>(ref ioExpected)))
+			if (BitConverter.DoubleToInt64Bits(d) == BitConverter.DoubleToInt64Bits(Unsafe.As<T, double>(ref expected)))
 				return true;
 		}
 		else
 		{
-			observed = Interlocked.CompareExchange(ref ioField, inDesired, ioExpected);
-			if (EqualityComparer<T>.Default.Equals(observed, ioExpected))
+			observed = Interlocked.CompareExchange(ref field, desired, expected);
+			if (EqualityComparer<T>.Default.Equals(observed, expected))
 				return true;
 		}
 
-		ioExpected = observed;
+		expected = observed;
 		return false;
 	}
 
 	/// AtomicMin: atomically stores min(field, inValue), returns true if the field was updated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool Min<T>(ref T ioField, T inValue) where T : IComparisonOperators<T, T, bool>
+	public static bool Min<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
-		T cur_value = ioField; // A stale read only costs one extra failed exchange, which writes back the observed value
-		while (cur_value > inValue)
-			if (CompareExchange(ref ioField, ref cur_value, inValue))
+		T cur_value = field; // A stale read only costs one extra failed exchange, which writes back the observed value
+		while (cur_value > value)
+			if (CompareExchange(ref field, ref cur_value, value))
 				return true;
 		return false;
 	}
 
 	/// AtomicMax: atomically stores max(field, inValue), returns true if the field was updated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static bool Max<T>(ref T ioField, T inValue) where T : IComparisonOperators<T, T, bool>
+	public static bool Max<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
-		T cur_value = ioField; // A stale read only costs one extra failed exchange, which writes back the observed value
-		while (cur_value < inValue)
-			if (CompareExchange(ref ioField, ref cur_value, inValue))
+		T cur_value = field; // A stale read only costs one extra failed exchange, which writes back the observed value
+		while (cur_value < value)
+			if (CompareExchange(ref field, ref cur_value, value))
 				return true;
 		return false;
 	}
@@ -212,18 +212,18 @@ public static class PortAlgorithms
 {
 	/// std::lower_bound(first, last, value, comp): index of the first element for which !inLess(element, inValue)
 	/// (the range must be partitioned by it), or the length if there is none.
-	public static int LowerBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<T, V, bool> inLess) => LowerBound(inRange, inValue, new FuncLess<T, V>(inLess));
+	public static int LowerBound<T, V>(ReadOnlySpan<T> range, V value, Func<T, V, bool> less) => LowerBound(range, value, new FuncLess<T, V>(less));
 
 	/// std::lower_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
-	public static int LowerBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<T, V>, allows ref struct
+	public static int LowerBound<T, V, TLess>(ReadOnlySpan<T> range, V value, TLess less) where TLess : ILess<T, V>, allows ref struct
 	{
 		int first = 0;
-		int count = inRange.Length;
+		int count = range.Length;
 		while (count > 0)
 		{
 			int step = count / 2;
 			int it = first + step;
-			if (inLess.Invoke(inRange[it], inValue))
+			if (less.Invoke(range[it], value))
 			{
 				first = it + 1;
 				count -= step + 1;
@@ -235,30 +235,30 @@ public static class PortAlgorithms
 	}
 
 	/// std::lower_bound(first, last, value) with operator <
-	public static int LowerBound<T>(ReadOnlySpan<T> inRange, T inValue)
+	public static int LowerBound<T>(ReadOnlySpan<T> range, T value)
 	{
 		Comparer<T> comparer = Comparer<T>.Default;
-		return LowerBound(inRange, inValue, (T inElement, T inV) => comparer.Compare(inElement, inV) < 0);
+		return LowerBound(range, value, (T element, T v) => comparer.Compare(element, v) < 0);
 	}
 
-	public static int LowerBound<T, V>(List<T> inRange, V inValue, Func<T, V, bool> inLess) => LowerBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
+	public static int LowerBound<T, V>(List<T> range, V value, Func<T, V, bool> less) => LowerBound(CollectionsMarshal.AsSpan(range), value, less);
 
-	public static int LowerBound<T>(List<T> inRange, T inValue) => LowerBound(CollectionsMarshal.AsSpan(inRange), inValue);
+	public static int LowerBound<T>(List<T> range, T value) => LowerBound(CollectionsMarshal.AsSpan(range), value);
 
 	/// std::upper_bound(first, last, value, comp): index of the first element for which inLess(inValue, element),
 	/// or the length if there is none.
-	public static int UpperBound<T, V>(ReadOnlySpan<T> inRange, V inValue, Func<V, T, bool> inLess) => UpperBound(inRange, inValue, new FuncLess<V, T>(inLess));
+	public static int UpperBound<T, V>(ReadOnlySpan<T> range, V value, Func<V, T, bool> less) => UpperBound(range, value, new FuncLess<V, T>(less));
 
 	/// std::upper_bound with a struct comparer, for call sites whose lambda the source passes as a template argument
-	public static int UpperBound<T, V, TLess>(ReadOnlySpan<T> inRange, V inValue, TLess inLess) where TLess : ILess<V, T>, allows ref struct
+	public static int UpperBound<T, V, TLess>(ReadOnlySpan<T> range, V value, TLess less) where TLess : ILess<V, T>, allows ref struct
 	{
 		int first = 0;
-		int count = inRange.Length;
+		int count = range.Length;
 		while (count > 0)
 		{
 			int step = count / 2;
 			int it = first + step;
-			if (!inLess.Invoke(inValue, inRange[it]))
+			if (!less.Invoke(value, range[it]))
 			{
 				first = it + 1;
 				count -= step + 1;
@@ -270,25 +270,25 @@ public static class PortAlgorithms
 	}
 
 	/// std::upper_bound(first, last, value) with operator <
-	public static int UpperBound<T>(ReadOnlySpan<T> inRange, T inValue)
+	public static int UpperBound<T>(ReadOnlySpan<T> range, T value)
 	{
 		Comparer<T> comparer = Comparer<T>.Default;
-		return UpperBound(inRange, inValue, (T inV, T inElement) => comparer.Compare(inV, inElement) < 0);
+		return UpperBound(range, value, (T v, T element) => comparer.Compare(v, element) < 0);
 	}
 
-	public static int UpperBound<T, V>(List<T> inRange, V inValue, Func<V, T, bool> inLess) => UpperBound(CollectionsMarshal.AsSpan(inRange), inValue, inLess);
+	public static int UpperBound<T, V>(List<T> range, V value, Func<V, T, bool> less) => UpperBound(CollectionsMarshal.AsSpan(range), value, less);
 
-	public static int UpperBound<T>(List<T> inRange, T inValue) => UpperBound(CollectionsMarshal.AsSpan(inRange), inValue);
+	public static int UpperBound<T>(List<T> range, T value) => UpperBound(CollectionsMarshal.AsSpan(range), value);
 
 	/// std::shuffle(first, last, engine): Fisher-Yates driven by inRandom. Test code only, the sequence is not the C++ one.
-	public static void Shuffle<T>(Span<T> ioRange, IRandomEngine inRandom)
+	public static void Shuffle<T>(Span<T> range, IRandomEngine random)
 	{
-		for (int i = ioRange.Length - 1; i > 0; --i)
+		for (int i = range.Length - 1; i > 0; --i)
 		{
-			int j = new UniformIntDistribution<int>(0, i).Invoke(inRandom);
-			(ioRange[i], ioRange[j]) = (ioRange[j], ioRange[i]);
+			int j = new UniformIntDistribution<int>(0, i).Invoke(random);
+			(range[i], range[j]) = (range[j], range[i]);
 		}
 	}
 
-	public static void Shuffle<T>(List<T> ioRange, IRandomEngine inRandom) => Shuffle(CollectionsMarshal.AsSpan(ioRange), inRandom);
+	public static void Shuffle<T>(List<T> range, IRandomEngine random) => Shuffle(CollectionsMarshal.AsSpan(range), random);
 }

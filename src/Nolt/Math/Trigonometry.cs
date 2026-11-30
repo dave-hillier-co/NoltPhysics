@@ -15,10 +15,10 @@ public static partial class JPH
 	/// Sine of x (input in radians)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Sin(float inX)
+	public static float Sin(float x)
 	{
 		Vec4 s, c;
-		Vec4.sReplicate(inX).SinCos(out s, out c);
+		Vec4.sReplicate(x).SinCos(out s, out c);
 		return s.GetX();
 	}
 
@@ -26,10 +26,10 @@ public static partial class JPH
 	/// Cosine of x (input in radians)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Cos(float inX)
+	public static float Cos(float x)
 	{
 		Vec4 s, c;
-		Vec4.sReplicate(inX).SinCos(out s, out c);
+		Vec4.sReplicate(x).SinCos(out s, out c);
 		return c.GetX();
 	}
 
@@ -37,27 +37,27 @@ public static partial class JPH
 	/// Tangent of x (input in radians)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float Tan(float inX) => Vec4.sReplicate(inX).Tan().GetX();
+	public static float Tan(float x) => Vec4.sReplicate(x).Tan().GetX();
 
 	/// <summary>
 	/// Arc sine of x (returns value in the range [-PI / 2, PI / 2])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::asin
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ASin(float inX) => Vec4.sReplicate(inX).ASin().GetX();
+	public static float ASin(float x) => Vec4.sReplicate(x).ASin().GetX();
 
 	/// <summary>
 	/// Arc cosine of x (returns value in the range [0, PI])
 	/// Note that all input values will be clamped to the range [-1, 1] and this function will not return NaNs like std::acos
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ACos(float inX) => Vec4.sReplicate(inX).ACos().GetX();
+	public static float ACos(float x) => Vec4.sReplicate(x).ACos().GetX();
 
 	/// <summary>
 	/// An approximation of ACos, max error is 4.2e-3 over the entire range [-1, 1], is approximately 2.5x faster than ACos
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ACosApproximate(float inX)
+	public static float ACosApproximate(float x)
 	{
 		// See: https://www.johndcook.com/blog/2022/09/06/inverse-cosine-near-1/
 		// See also: https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/
@@ -69,22 +69,22 @@ public static partial class JPH
 		// range [-1, 1] by mirroring the range [0, 1], the value at 0+ is not the same as 0-.
 		// So we observe that the form of the Taylor expansion is f(x) = sqrt(1 - x) * (a + b x) and we fit the function so that f(0) = pi / 2
 		// this gives us a = pi / 2. f(1) = 0 regardless of b. We search for a constant b that minimizes the error in the range [0, 1].
-		float abs_x = (1.0f < MathF.Abs(inX) ? 1.0f : MathF.Abs(inX)); // Ensure that we don't get a value larger than 1
+		float abs_x = (1.0f < MathF.Abs(x) ? 1.0f : MathF.Abs(x)); // Ensure that we don't get a value larger than 1
 		float val = Sqrt(1.0f - abs_x) * (JPH_PI / 2 - 0.175394f * abs_x);
 
 		// Our approximation is valid in the range [0, 1], extend it to the range [-1, 1]
-		return inX < 0? JPH_PI - val : val;
+		return x < 0? JPH_PI - val : val;
 	}
 
 	/// <summary>
 	/// Arc tangent of x (returns value in the range [-PI / 2, PI / 2])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan(float inX) => Vec4.sReplicate(inX).ATan().GetX();
+	public static float ATan(float x) => Vec4.sReplicate(x).ATan().GetX();
 
 	/// <summary>
 	/// Arc tangent of y / x using the signs of the arguments to determine the correct quadrant (returns value in the range [-PI, PI])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	public static float ATan2(float inY, float inX) => Vec4.sATan2(Vec4.sReplicate(inY), Vec4.sReplicate(inX)).GetX();
+	public static float ATan2(float y, float x) => Vec4.sATan2(Vec4.sReplicate(y), Vec4.sReplicate(x)).GetX();
 }

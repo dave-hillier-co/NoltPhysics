@@ -138,25 +138,25 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	public struct ValidationContext
 	{
 		/// <summary>Constructor</summary>
-		public ValidationContext(IndexedTriangleList inTriangles, VertexList inVertices)
+		public ValidationContext(IndexedTriangleList triangles, VertexList vertices)
 		{
-			mVertices = inVertices;
+			mVertices = vertices;
 			mBounds = new AABox();
 
 			// Only used the referenced triangles, just like EncodingContext::Finalize does
-			foreach (IndexedTriangle i in inTriangles)
+			foreach (IndexedTriangle i in triangles)
 				foreach (uint32 idx in i.mIdx)
-					mBounds.Encapsulate(new Vec3(inVertices[(int)idx]));
+					mBounds.Encapsulate(new Vec3(vertices[(int)idx]));
 		}
 
 		/// <summary>Test if a triangle will be degenerate after quantization</summary>
-		public readonly bool IsDegenerate(in IndexedTriangle inTriangle)
+		public readonly bool IsDegenerate(in IndexedTriangle triangle)
 		{
 			// Quantize the triangle in the same way as EncodingContext::Finalize does
 			Span<UVec4> quantized_vertex = stackalloc UVec4[3];
 			Vec3 compress_scale = Vec3.sReplicate(COMPONENT_MASK) / Vec3.sMax(mBounds.GetSize(), Vec3.sReplicate(1.0e-20f));
 			for (int i = 0; i < 3; ++i)
-				quantized_vertex[i] = ((new Vec3(mVertices[(int)inTriangle.mIdx[i]]) - mBounds.mMin) * compress_scale + Vec3.sReplicate(0.5f)).ToInt();
+				quantized_vertex[i] = ((new Vec3(mVertices[(int)triangle.mIdx[i]]) - mBounds.mMin) * compress_scale + Vec3.sReplicate(0.5f)).ToInt();
 			return quantized_vertex[0] == quantized_vertex[1] || quantized_vertex[1] == quantized_vertex[2] || quantized_vertex[0] == quantized_vertex[2];
 		}
 
@@ -171,34 +171,34 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		public const uint32 cNotFound = 0xffffffff;
 
 		/// <summary>Construct the encoding context</summary>
-		public EncodingContext(VertexList inVertices)
+		public EncodingContext(VertexList vertices)
 		{
 			mVertexMap = new List<uint32>();
-			mVertexMap.Resize(inVertices.Count, cNotFound);
+			mVertexMap.Resize(vertices.Count, cNotFound);
 		}
 
 		/// <summary>Mimics the size a call to Pack() would add to the buffer</summary>
-		public void PreparePack(ReadOnlySpan<IndexedTriangle> inTriangles, bool inStoreUserData, ref uint64 ioBufferSize)
+		public void PreparePack(ReadOnlySpan<IndexedTriangle> triangles, bool storeUserData, ref uint64 bufferSize)
 		{
 			// Add triangle block header
-			ioBufferSize += (uint64)Unsafe.SizeOf<TriangleBlockHeader>();
+			bufferSize += (uint64)Unsafe.SizeOf<TriangleBlockHeader>();
 
 			// Compute first vertex that this batch will use (ensuring there's enough room if none of the vertices are shared)
-			uint start_vertex = (uint)Clamp((int)mVertexCount - 256 + (int)inTriangles.Length * 3, 0, (int)mVertexCount);
+			uint start_vertex = (uint)Clamp((int)mVertexCount - 256 + (int)triangles.Length * 3, 0, (int)mVertexCount);
 
 			// Pack vertices
-			uint padded_triangle_count = AlignUp((uint)inTriangles.Length, 4);
+			uint padded_triangle_count = AlignUp((uint)triangles.Length, 4);
 			for (uint t = 0; t < padded_triangle_count; t += 4)
 			{
 				// Add triangle block header
-				ioBufferSize += (uint64)Unsafe.SizeOf<TriangleBlock>();
+				bufferSize += (uint64)Unsafe.SizeOf<TriangleBlock>();
 
 				for (uint vertex_nr = 0; vertex_nr < 3; ++vertex_nr)
 					for (uint block_tri_idx = 0; block_tri_idx < 4; ++block_tri_idx)
 					{
 						// Fetch vertex index. Create degenerate triangles for padding triangles.
-						bool triangle_available = t + block_tri_idx < (uint)inTriangles.Length;
-						uint32 src_vertex_index = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
+						bool triangle_available = t + block_tri_idx < (uint)triangles.Length;
+						uint32 src_vertex_index = triangle_available ? triangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : triangles[triangles.Length - 1].mIdx[0];
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertex_index = ref CollectionsMarshal.AsSpan(mVertexMap)[(int)src_vertex_index];
@@ -212,19 +212,19 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			}
 
 			// Add user data
-			if (inStoreUserData)
-				ioBufferSize += (uint64)inTriangles.Length * 4;
+			if (storeUserData)
+				bufferSize += (uint64)triangles.Length * 4;
 		}
 
 		/// <summary>Mimics the size the Finalize() call would add to ioBufferSize</summary>
-		public void FinalizePreparePack(ref uint64 ioBufferSize)
+		public void FinalizePreparePack(ref uint64 bufferSize)
 		{
 			// Remember where the vertices are going to start in the output buffer
-			JPH.Assert(IsAligned(ioBufferSize, 4));
-			mVerticesStartIdx = (size_t)ioBufferSize;
+			JPH.Assert(IsAligned(bufferSize, 4));
+			mVerticesStartIdx = (size_t)bufferSize;
 
 			// Add vertices to buffer
-			ioBufferSize += (uint64)mVertexCount * (uint64)Unsafe.SizeOf<VertexData>();
+			bufferSize += (uint64)mVertexCount * (uint64)Unsafe.SizeOf<VertexData>();
 
 			// Reserve the amount of memory we need for the vertices
 			mVertices.EnsureCapacity((int)mVertexCount);
@@ -236,38 +236,38 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Pack the triangles in inContainer to ioBuffer. This stores the mMaterialIndex of a triangle in the 8 bit flags.
 		/// Returns size_t(-1) on error.</summary>
-		public size_t Pack(ReadOnlySpan<IndexedTriangle> inTriangles, bool inStoreUserData, ref ByteBuffer ioBuffer, out string outError)
+		public size_t Pack(ReadOnlySpan<IndexedTriangle> triangles, bool storeUserData, ref ByteBuffer buffer, out string error)
 		{
-			outError = default;
-			JPH.Assert(inTriangles.Length > 0);
+			error = default;
+			JPH.Assert(triangles.Length > 0);
 
 			// Determine position of triangles start
-			size_t triangle_block_start = (size_t)ioBuffer.Count;
+			size_t triangle_block_start = (size_t)buffer.Count;
 
 			// Allocate triangle block header
-			ref TriangleBlockHeader header = ref ioBuffer.Allocate<TriangleBlockHeader>();
+			ref TriangleBlockHeader header = ref buffer.Allocate<TriangleBlockHeader>();
 
 			// Compute first vertex that this batch will use (ensuring there's enough room if none of the vertices are shared)
-			uint start_vertex = (uint)Clamp((int)mVertices.Count - 256 + (int)inTriangles.Length * 3, 0, (int)mVertices.Count);
+			uint start_vertex = (uint)Clamp((int)mVertices.Count - 256 + (int)triangles.Length * 3, 0, (int)mVertices.Count);
 
 			// Store the start vertex offset relative to TriangleBlockHeader
 			size_t offset_to_vertices = mVerticesStartIdx - triangle_block_start + (size_t)start_vertex * (size_t)Unsafe.SizeOf<VertexData>();
 			if ((offset_to_vertices & OFFSET_NON_SIGNIFICANT_MASK) != 0)
 			{
-				outError = "TriangleCodecIndexed8BitPackSOA4Flags: Internal Error: Offset has non-significant bits set";
+				error = "TriangleCodecIndexed8BitPackSOA4Flags: Internal Error: Offset has non-significant bits set";
 				return unchecked((size_t)(-1));
 			}
 			offset_to_vertices >>= OFFSET_NON_SIGNIFICANT_BITS;
 			if (offset_to_vertices > OFFSET_TO_VERTICES_MASK)
 			{
-				outError = "TriangleCodecIndexed8BitPackSOA4Flags: Offset to vertices doesn't fit. Too much data.";
+				error = "TriangleCodecIndexed8BitPackSOA4Flags: Offset to vertices doesn't fit. Too much data.";
 				return unchecked((size_t)(-1));
 			}
 			header.mFlags = (uint32)offset_to_vertices;
 
 			// When we store user data we need to store the offset to the user data in TriangleBlocks
-			uint padded_triangle_count = AlignUp((uint)inTriangles.Length, 4);
-			if (inStoreUserData)
+			uint padded_triangle_count = AlignUp((uint)triangles.Length, 4);
+			if (storeUserData)
 			{
 				uint32 num_blocks = padded_triangle_count >> 2;
 				JPH.Assert(num_blocks <= OFFSET_TO_USERDATA_MASK);
@@ -277,13 +277,13 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			// Pack vertices
 			for (uint t = 0; t < padded_triangle_count; t += 4)
 			{
-				ref TriangleBlock block = ref ioBuffer.Allocate<TriangleBlock>();
+				ref TriangleBlock block = ref buffer.Allocate<TriangleBlock>();
 				for (uint vertex_nr = 0; vertex_nr < 3; ++vertex_nr)
 					for (uint block_tri_idx = 0; block_tri_idx < 4; ++block_tri_idx)
 					{
 						// Fetch vertex index. Create degenerate triangles for padding triangles.
-						bool triangle_available = t + block_tri_idx < (uint)inTriangles.Length;
-						uint32 src_vertex_index = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
+						bool triangle_available = t + block_tri_idx < (uint)triangles.Length;
+						uint32 src_vertex_index = triangle_available ? triangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : triangles[triangles.Length - 1].mIdx[0];
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertex_index = ref CollectionsMarshal.AsSpan(mVertexMap)[(int)src_vertex_index];
@@ -298,16 +298,16 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 						uint32 vertex_offset = vertex_index - start_vertex;
 						if (vertex_offset > 0xff)
 						{
-							outError = "TriangleCodecIndexed8BitPackSOA4Flags: Offset doesn't fit in 8 bit";
+							error = "TriangleCodecIndexed8BitPackSOA4Flags: Offset doesn't fit in 8 bit";
 							return unchecked((size_t)(-1));
 						}
 						block.mIndices[(int)(vertex_nr * 4 + block_tri_idx)] = (uint8)vertex_offset;
 
 						// Store flags
-						uint32 flags = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mMaterialIndex : 0;
+						uint32 flags = triangle_available ? triangles[(int)(t + block_tri_idx)].mMaterialIndex : 0;
 						if (flags > 0xff)
 						{
-							outError = "TriangleCodecIndexed8BitPackSOA4Flags: Material index doesn't fit in 8 bit";
+							error = "TriangleCodecIndexed8BitPackSOA4Flags: Material index doesn't fit in 8 bit";
 							return unchecked((size_t)(-1));
 						}
 						block.mFlags[(int)block_tri_idx] = (uint8)flags;
@@ -315,22 +315,22 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			}
 
 			// Store user data
-			if (inStoreUserData)
+			if (storeUserData)
 			{
-				Span<uint32> user_data = ioBuffer.Allocate<uint32>((nuint)inTriangles.Length);
-				for (uint t = 0; t < (uint)inTriangles.Length; ++t)
-					user_data[(int)t] = inTriangles[(int)t].mUserData;
+				Span<uint32> user_data = buffer.Allocate<uint32>((nuint)triangles.Length);
+				for (uint t = 0; t < (uint)triangles.Length; ++t)
+					user_data[(int)t] = triangles[(int)t].mUserData;
 			}
 
 			return triangle_block_start;
 		}
 
 		/// <summary>After all triangles have been packed, this finalizes the header and triangle buffer</summary>
-		public void Finalize(VertexList inVertices, ref TriangleHeader ioHeader, ref ByteBuffer ioBuffer)
+		public void Finalize(VertexList inVertices, ref TriangleHeader header, ref ByteBuffer buffer)
 		{
 			// Assert that our reservations were correct
 			JPH.Assert((uint)mVertices.Count == mVertexCount);
-			JPH.Assert((size_t)ioBuffer.Count == mVerticesStartIdx);
+			JPH.Assert((size_t)buffer.Count == mVerticesStartIdx);
 
 			// Check if anything to do
 			if (mVertices.Count == 0)
@@ -342,7 +342,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				bounds.Encapsulate(new Vec3(inVertices[(int)v]));
 
 			// Compress vertices
-			Span<VertexData> vertices = ioBuffer.Allocate<VertexData>((nuint)mVertices.Count);
+			Span<VertexData> vertices = buffer.Allocate<VertexData>((nuint)mVertices.Count);
 			int vertex_idx = 0;
 			Vec3 compress_scale = Vec3.sReplicate(COMPONENT_MASK) / Vec3.sMax(bounds.GetSize(), Vec3.sReplicate(1.0e-20f));
 			foreach (uint32 v in mVertices)
@@ -357,8 +357,8 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			}
 
 			// Store decompression information
-			bounds.mMin.StoreFloat3(out ioHeader.mOffset);
-			(bounds.GetSize() / Vec3.sReplicate(COMPONENT_MASK)).StoreFloat3(out ioHeader.mScale);
+			bounds.mMin.StoreFloat3(out header.mOffset);
+			(bounds.GetSize() / Vec3.sReplicate(COMPONENT_MASK)).StoreFloat3(out header.mScale);
 		}
 
 		// using VertexMap = Array<uint32>;
@@ -381,11 +381,11 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	{
 		/// <summary>Private helper function to unpack the 1 vertex of 4 triangles (outX contains the x coordinate of triangle 0 .. 3 etc.)</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		private readonly void Unpack(VertexData* inVertices, UVec4Arg inIndex, out Vec4 outX, out Vec4 outY, out Vec4 outZ)
+		private readonly void Unpack(VertexData* vertices, UVec4Arg index, out Vec4 x, out Vec4 y, out Vec4 z)
 		{
 			// Get compressed data
-			UVec4 c1 = UVec4.sGatherInt4((uint32*)&inVertices->mVertexXY, inIndex, 8);
-			UVec4 c2 = UVec4.sGatherInt4((uint32*)&inVertices->mVertexZY, inIndex, 8);
+			UVec4 c1 = UVec4.sGatherInt4((uint32*)&vertices->mVertexXY, index, 8);
+			UVec4 c2 = UVec4.sGatherInt4((uint32*)&vertices->mVertexZY, index, 8);
 
 			// Unpack the x y and z component
 			UVec4 xc = UVec4.sAnd(c1, UVec4.sReplicate(COMPONENT_MASK));
@@ -393,58 +393,58 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			UVec4 zc = UVec4.sAnd(c2, UVec4.sReplicate(COMPONENT_MASK));
 
 			// Convert to float
-			outX = Vec4.sFusedMultiplyAdd(xc.ToFloat(), mScaleX, mOffsetX);
-			outY = Vec4.sFusedMultiplyAdd(yc.ToFloat(), mScaleY, mOffsetY);
-			outZ = Vec4.sFusedMultiplyAdd(zc.ToFloat(), mScaleZ, mOffsetZ);
+			x = Vec4.sFusedMultiplyAdd(xc.ToFloat(), mScaleX, mOffsetX);
+			y = Vec4.sFusedMultiplyAdd(yc.ToFloat(), mScaleY, mOffsetY);
+			z = Vec4.sFusedMultiplyAdd(zc.ToFloat(), mScaleZ, mOffsetZ);
 		}
 
 		/// <summary>Private helper function to unpack 4 triangles from a triangle block</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		private readonly void Unpack(TriangleBlock* inBlock, VertexData* inVertices, out Vec4 outX1, out Vec4 outY1, out Vec4 outZ1, out Vec4 outX2, out Vec4 outY2, out Vec4 outZ2, out Vec4 outX3, out Vec4 outY3, out Vec4 outZ3)
+		private readonly void Unpack(TriangleBlock* block, VertexData* vertices, out Vec4 x1, out Vec4 y1, out Vec4 z1, out Vec4 x2, out Vec4 y2, out Vec4 z2, out Vec4 x3, out Vec4 y3, out Vec4 z3)
 		{
 			// Get the indices for the three vertices (reads 4 bytes extra, but these are the flags so that's ok)
-			UVec4 indices = UVec4.sLoadInt4(new ReadOnlySpan<uint32>((uint32*)&inBlock->mIndices, 4));
+			UVec4 indices = UVec4.sLoadInt4(new ReadOnlySpan<uint32>((uint32*)&block->mIndices, 4));
 			UVec4 iv1 = indices.Expand4Byte0();
 			UVec4 iv2 = indices.Expand4Byte4();
 			UVec4 iv3 = indices.Expand4Byte8();
 
 
 			// Decompress the triangle data
-			Unpack(inVertices, iv1, out outX1, out outY1, out outZ1);
-			Unpack(inVertices, iv2, out outX2, out outY2, out outZ2);
-			Unpack(inVertices, iv3, out outX3, out outY3, out outZ3);
+			Unpack(vertices, iv1, out x1, out y1, out z1);
+			Unpack(vertices, iv2, out x2, out y2, out z2);
+			Unpack(vertices, iv3, out x3, out y3, out z3);
 		}
 
 		/// <summary>Constructor</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public DecodingContext(in TriangleHeader inHeader)
+		public DecodingContext(in TriangleHeader header)
 		{
-			mOffsetX = Vec4.sReplicate(inHeader.mOffset.x);
-			mOffsetY = Vec4.sReplicate(inHeader.mOffset.y);
-			mOffsetZ = Vec4.sReplicate(inHeader.mOffset.z);
-			mScaleX = Vec4.sReplicate(inHeader.mScale.x);
-			mScaleY = Vec4.sReplicate(inHeader.mScale.y);
-			mScaleZ = Vec4.sReplicate(inHeader.mScale.z);
+			mOffsetX = Vec4.sReplicate(header.mOffset.x);
+			mOffsetY = Vec4.sReplicate(header.mOffset.y);
+			mOffsetZ = Vec4.sReplicate(header.mOffset.z);
+			mScaleX = Vec4.sReplicate(header.mScale.x);
+			mScaleY = Vec4.sReplicate(header.mScale.y);
+			mScaleZ = Vec4.sReplicate(header.mScale.z);
 		}
 
 		/// <summary>Unpacks triangles in the format t1v1,t1v2,t1v3, t2v1,t2v2,t2v3, ...</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly void Unpack(ReadOnlySpan<byte> inTriangleStart, uint32 inNumTriangles, Span<Vec3> outTriangles)
+		public readonly void Unpack(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<Vec3> triangles)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
-				JPH.Assert(inNumTriangles > 0);
+				JPH.Assert(numTriangles > 0);
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				VertexData* vertices = header->GetVertexData();
 				TriangleBlock* t = header->GetTriangleBlock();
-				TriangleBlock* end = t + ((inNumTriangles + 3) >> 2);
+				TriangleBlock* end = t + ((numTriangles + 3) >> 2);
 
-				int triangles_left = (int)inNumTriangles;
+				int triangles_left = (int)numTriangles;
 				int out_idx = 0;
 
 				// Port: one bounds check up front instead of one per stored vertex (3 per triangle are written)
-				_ = outTriangles[(int)inNumTriangles * 3 - 1];
-				ref Vec3 out_first = ref MemoryMarshal.GetReference(outTriangles);
+				_ = triangles[(int)numTriangles * 3 - 1];
+				ref Vec3 out_first = ref MemoryMarshal.GetReference(triangles);
 
 				do
 				{
@@ -498,15 +498,15 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Tests a ray against the packed triangles</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly float TestRay(Vec3Arg inRayOrigin, Vec3Arg inRayDirection, ReadOnlySpan<byte> inTriangleStart, uint32 inNumTriangles, float inClosest, out uint32 outClosestTriangleIndex)
+		public readonly float TestRay(Vec3Arg rayOrigin, Vec3Arg rayDirection, ReadOnlySpan<byte> triangleStart, uint32 numTriangles, float inClosest, out uint32 closestTriangleIndex)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
-				JPH.Assert(inNumTriangles > 0);
+				JPH.Assert(numTriangles > 0);
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				VertexData* vertices = header->GetVertexData();
 				TriangleBlock* t = header->GetTriangleBlock();
-				TriangleBlock* end = t + ((inNumTriangles + 3) >> 2);
+				TriangleBlock* end = t + ((numTriangles + 3) >> 2);
 
 				Vec4 closest = Vec4.sReplicate(inClosest);
 				UVec4 closest_triangle_idx = UVec4.sZero();
@@ -519,7 +519,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					Unpack(t, vertices, out v1x, out v1y, out v1z, out v2x, out v2y, out v2z, out v3x, out v3y, out v3z);
 
 					// Perform ray vs triangle test
-					Vec4 distance = RayTriangle4(inRayOrigin, inRayDirection, v1x, v1y, v1z, v2x, v2y, v2z, v3x, v3y, v3z);
+					Vec4 distance = RayTriangle4(rayOrigin, rayDirection, v1x, v1y, v1z, v2x, v2y, v2z, v3x, v3y, v3z);
 
 					// Update closest with the smaller values
 					UVec4 smaller = Vec4.sLess(distance, closest);
@@ -537,20 +537,20 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 				// Get the smallest component
 				Vec4.sSort4(ref closest, ref closest_triangle_idx);
-				outClosestTriangleIndex = closest_triangle_idx.GetX();
+				closestTriangleIndex = closest_triangle_idx.GetX();
 				return closest.GetX();
 			}
 		}
 
 		/// <summary>Decode a single triangle</summary>
-		public readonly void GetTriangle(ReadOnlySpan<byte> inTriangleStart, uint32 inTriangleIdx, out Vec3 outV1, out Vec3 outV2, out Vec3 outV3)
+		public readonly void GetTriangle(ReadOnlySpan<byte> triangleStart, uint32 triangleIdx, out Vec3 outV1, out Vec3 outV2, out Vec3 outV3)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				VertexData* vertices = header->GetVertexData();
-				TriangleBlock* block = header->GetTriangleBlock() + (inTriangleIdx >> 2);
-				uint32 block_triangle_idx = inTriangleIdx & 0b11;
+				TriangleBlock* block = header->GetTriangleBlock() + (triangleIdx >> 2);
+				uint32 block_triangle_idx = triangleIdx & 0b11;
 
 				// Get the 3 vertices
 				VertexData v1 = vertices[block->mIndices[0 * 4 + (int)block_triangle_idx]];
@@ -581,33 +581,33 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Get user data for a triangle</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly uint32 GetUserData(ReadOnlySpan<byte> inTriangleStart, uint32 inTriangleIdx)
+		public readonly uint32 GetUserData(ReadOnlySpan<byte> triangleStart, uint32 triangleIdx)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				uint32* user_data = header->GetUserData();
-				return user_data != null? user_data[inTriangleIdx] : 0;
+				return user_data != null? user_data[triangleIdx] : 0;
 			}
 		}
 
 		/// <summary>Get flags for entire triangle block</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public static void sGetFlags(ReadOnlySpan<byte> inTriangleStart, uint32 inNumTriangles, Span<uint8> outTriangleFlags)
+		public static void sGetFlags(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<uint8> triangleFlags)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
-				JPH.Assert(inNumTriangles > 0);
+				JPH.Assert(numTriangles > 0);
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				TriangleBlock* t = header->GetTriangleBlock();
-				TriangleBlock* end = t + ((inNumTriangles + 3) >> 2);
+				TriangleBlock* end = t + ((numTriangles + 3) >> 2);
 
-				int triangles_left = (int)inNumTriangles;
+				int triangles_left = (int)numTriangles;
 				int out_idx = 0;
 				do
 				{
 					for (int i = 0; i < 4 && triangles_left > 0; ++i, --triangles_left)
-						outTriangleFlags[out_idx++] = t->mFlags[i];
+						triangleFlags[out_idx++] = t->mFlags[i];
 
 					++t;
 				}
@@ -617,22 +617,22 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 		/// <summary>Get flags for a particular triangle</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public static uint8 sGetFlags(ReadOnlySpan<byte> inTriangleStart, int inTriangleIndex)
+		public static uint8 sGetFlags(ReadOnlySpan<byte> triangleStart, int triangleIndex)
 		{
-			fixed (byte* inTriangleStartPtr = inTriangleStart)
+			fixed (byte* inTriangleStartPtr = triangleStart)
 			{
 				TriangleBlockHeader* header = (TriangleBlockHeader*)inTriangleStartPtr;
 				TriangleBlock* first_block = header->GetTriangleBlock();
-				return first_block[inTriangleIndex >> 2].mFlags[inTriangleIndex & 0b11];
+				return first_block[triangleIndex >> 2].mFlags[triangleIndex & 0b11];
 			}
 		}
 
 		/// <summary>Unpacks triangles and flags, convenience function</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-		public readonly void Unpack(ReadOnlySpan<byte> inTriangleStart, uint32 inNumTriangles, Span<Vec3> outTriangles, Span<uint8> outTriangleFlags)
+		public readonly void Unpack(ReadOnlySpan<byte> triangleStart, uint32 numTriangles, Span<Vec3> triangles, Span<uint8> triangleFlags)
 		{
-			Unpack(inTriangleStart, inNumTriangles, outTriangles);
-			sGetFlags(inTriangleStart, inNumTriangles, outTriangleFlags);
+			Unpack(triangleStart, numTriangles, triangles);
+			sGetFlags(triangleStart, numTriangles, triangleFlags);
 		}
 
 		private Vec4 mOffsetX;

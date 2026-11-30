@@ -283,87 +283,87 @@ public class ObjectStreamHandTests
 		return a;
 	}
 
-	private static void CompareBase(OSHandBase inExpected, OSHandBase inActual)
+	private static void CompareBase(OSHandBase expected, OSHandBase actual)
 	{
-		Xunit.Assert.Equal(inExpected.GetType(), inActual.GetType());
-		Xunit.Assert.Equal(inExpected.mUInt8, inActual.mUInt8);
-		Xunit.Assert.Equal(inExpected.mUInt16, inActual.mUInt16);
-		Xunit.Assert.Equal(inExpected.mInt, inActual.mInt);
-		Xunit.Assert.Equal(inExpected.mUInt32, inActual.mUInt32);
-		Xunit.Assert.Equal(inExpected.mUInt64, inActual.mUInt64);
-		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(inExpected.mFloat), BitConverter.SingleToUInt32Bits(inActual.mFloat));
-		Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(inExpected.mDouble), BitConverter.DoubleToUInt64Bits(inActual.mDouble));
-		Xunit.Assert.Equal(inExpected.mBool, inActual.mBool);
-		Xunit.Assert.Equal(inExpected.mString, inActual.mString);
-		Xunit.Assert.True(inExpected.mFloat3 == inActual.mFloat3);
-		Xunit.Assert.True(inExpected.mFloat4 == inActual.mFloat4);
-		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(inExpected.mFloat4.w), BitConverter.SingleToUInt32Bits(inActual.mFloat4.w)); // -0
-		Xunit.Assert.True(inExpected.mDouble3 == inActual.mDouble3);
-		Xunit.Assert.True(inExpected.mVec3 == inActual.mVec3);
-		Xunit.Assert.True(inExpected.mDVec3 == inActual.mDVec3);
-		Xunit.Assert.True(inExpected.mVec4 == inActual.mVec4);
-		Xunit.Assert.True(inExpected.mUVec4 == inActual.mUVec4);
-		Xunit.Assert.True(inExpected.mQuat == inActual.mQuat);
-		Xunit.Assert.True(inExpected.mMat44 == inActual.mMat44);
-		Xunit.Assert.True(inExpected.mDMat44 == inActual.mDMat44);
+		Xunit.Assert.Equal(expected.GetType(), actual.GetType());
+		Xunit.Assert.Equal(expected.mUInt8, actual.mUInt8);
+		Xunit.Assert.Equal(expected.mUInt16, actual.mUInt16);
+		Xunit.Assert.Equal(expected.mInt, actual.mInt);
+		Xunit.Assert.Equal(expected.mUInt32, actual.mUInt32);
+		Xunit.Assert.Equal(expected.mUInt64, actual.mUInt64);
+		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.mFloat), BitConverter.SingleToUInt32Bits(actual.mFloat));
+		Xunit.Assert.Equal(BitConverter.DoubleToUInt64Bits(expected.mDouble), BitConverter.DoubleToUInt64Bits(actual.mDouble));
+		Xunit.Assert.Equal(expected.mBool, actual.mBool);
+		Xunit.Assert.Equal(expected.mString, actual.mString);
+		Xunit.Assert.True(expected.mFloat3 == actual.mFloat3);
+		Xunit.Assert.True(expected.mFloat4 == actual.mFloat4);
+		Xunit.Assert.Equal(BitConverter.SingleToUInt32Bits(expected.mFloat4.w), BitConverter.SingleToUInt32Bits(actual.mFloat4.w)); // -0
+		Xunit.Assert.True(expected.mDouble3 == actual.mDouble3);
+		Xunit.Assert.True(expected.mVec3 == actual.mVec3);
+		Xunit.Assert.True(expected.mDVec3 == actual.mDVec3);
+		Xunit.Assert.True(expected.mVec4 == actual.mVec4);
+		Xunit.Assert.True(expected.mUVec4 == actual.mUVec4);
+		Xunit.Assert.True(expected.mQuat == actual.mQuat);
+		Xunit.Assert.True(expected.mMat44 == actual.mMat44);
+		Xunit.Assert.True(expected.mDMat44 == actual.mDMat44);
 	}
 
-	private static void CompareFull(OSHandDerived inExpected, OSHandDerived inActual)
+	private static void CompareFull(OSHandDerived expected, OSHandDerived actual)
 	{
-		CompareBase(inExpected, inActual);
-		Xunit.Assert.Equal(inExpected.mEnum, inActual.mEnum);
-		Xunit.Assert.Equal(inExpected.mInts, inActual.mInts);
-		Xunit.Assert.True(inExpected.mBools == inActual.mBools);
-		Xunit.Assert.Equal(inExpected.mFloats, inActual.mFloats);
-		Xunit.Assert.Equal(inExpected.mNested.Count, inActual.mNested.Count);
-		for (int i = 0; i < inExpected.mNested.Count; ++i)
-			Xunit.Assert.Equal(inExpected.mNested[i], inActual.mNested[i]);
-		CompareStruct(inExpected.mStruct, inActual.mStruct);
-		Xunit.Assert.Equal(inExpected.mStructs.Count, inActual.mStructs.Count);
-		for (int i = 0; i < inExpected.mStructs.Count; ++i)
-			CompareStruct(inExpected.mStructs[i], inActual.mStructs[i]);
-		Xunit.Assert.Equal(inExpected.mInner.mValue, inActual.mInner.mValue);
-		Xunit.Assert.Equal(inExpected.mValueClasses.Count, inActual.mValueClasses.Count);
-		for (int i = 0; i < inExpected.mValueClasses.Count; ++i)
-			Xunit.Assert.Equal(inExpected.mValueClasses[i].mName, inActual.mValueClasses[i].mName);
+		CompareBase(expected, actual);
+		Xunit.Assert.Equal(expected.mEnum, actual.mEnum);
+		Xunit.Assert.Equal(expected.mInts, actual.mInts);
+		Xunit.Assert.True(expected.mBools == actual.mBools);
+		Xunit.Assert.Equal(expected.mFloats, actual.mFloats);
+		Xunit.Assert.Equal(expected.mNested.Count, actual.mNested.Count);
+		for (int i = 0; i < expected.mNested.Count; ++i)
+			Xunit.Assert.Equal(expected.mNested[i], actual.mNested[i]);
+		CompareStruct(expected.mStruct, actual.mStruct);
+		Xunit.Assert.Equal(expected.mStructs.Count, actual.mStructs.Count);
+		for (int i = 0; i < expected.mStructs.Count; ++i)
+			CompareStruct(expected.mStructs[i], actual.mStructs[i]);
+		Xunit.Assert.Equal(expected.mInner.mValue, actual.mInner.mValue);
+		Xunit.Assert.Equal(expected.mValueClasses.Count, actual.mValueClasses.Count);
+		for (int i = 0; i < expected.mValueClasses.Count; ++i)
+			Xunit.Assert.Equal(expected.mValueClasses[i].mName, actual.mValueClasses[i].mName);
 	}
 
-	private static void CompareStruct(in OSHandStruct inExpected, in OSHandStruct inActual)
+	private static void CompareStruct(in OSHandStruct expected, in OSHandStruct actual)
 	{
-		Xunit.Assert.Equal(inExpected.mX, inActual.mX);
+		Xunit.Assert.Equal(expected.mX, actual.mX);
 		for (int i = 0; i < 3; ++i)
-			Xunit.Assert.Equal(inExpected.mIdx[i], inActual.mIdx[i]);
+			Xunit.Assert.Equal(expected.mIdx[i], actual.mIdx[i]);
 	}
 
 	// The object graph of CreateFull: a -> b (mRef, mPointer, mRefs[0]), b -> a (cycle), a -> c (mRefConst, mRefs[1]), a -> a (mRefs[3])
-	private static void CompareGraph(OSHandDerived inExpected, OSHandDerived inActual)
+	private static void CompareGraph(OSHandDerived expected, OSHandDerived actual)
 	{
-		CompareFull(inExpected, inActual);
-		OSHandDerived b = Xunit.Assert.IsType<OSHandDerived>(inActual.mRef);
-		Xunit.Assert.NotSame(inExpected.mRef, b);
-		CompareFull((OSHandDerived)inExpected.mRef!, b);
-		Xunit.Assert.Same(b, inActual.mPointer);
-		Xunit.Assert.Same(inActual, b.mRef);
+		CompareFull(expected, actual);
+		OSHandDerived b = Xunit.Assert.IsType<OSHandDerived>(actual.mRef);
+		Xunit.Assert.NotSame(expected.mRef, b);
+		CompareFull((OSHandDerived)expected.mRef!, b);
+		Xunit.Assert.Same(b, actual.mPointer);
+		Xunit.Assert.Same(actual, b.mRef);
 		Xunit.Assert.Null(b.mPointer);
-		OSHandBase c = Xunit.Assert.IsType<OSHandBase>(inActual.mRefConst);
-		CompareBase(inExpected.mRefConst!, c);
-		Xunit.Assert.Equal(4, inActual.mRefs.Count);
-		Xunit.Assert.Same(b, inActual.mRefs[0]);
-		Xunit.Assert.Same(c, inActual.mRefs[1]);
-		Xunit.Assert.Null(inActual.mRefs[2]);
-		Xunit.Assert.Same(inActual, inActual.mRefs[3]);
+		OSHandBase c = Xunit.Assert.IsType<OSHandBase>(actual.mRefConst);
+		CompareBase(expected.mRefConst!, c);
+		Xunit.Assert.Equal(4, actual.mRefs.Count);
+		Xunit.Assert.Same(b, actual.mRefs[0]);
+		Xunit.Assert.Same(c, actual.mRefs[1]);
+		Xunit.Assert.Null(actual.mRefs[2]);
+		Xunit.Assert.Same(actual, actual.mRefs[3]);
 	}
 
-	private static byte[] Write<T>(T inObject, ObjectStream.EStreamType inType)
+	private static byte[] Write<T>(T inObject, ObjectStream.EStreamType type)
 	{
 		using MemoryStream stream = new();
-		Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, inType, inObject));
+		Xunit.Assert.True(ObjectStreamOut.sWriteObject(stream, type, inObject));
 		return stream.ToArray();
 	}
 
-	private static T Read<T>(byte[] inData) where T : class
+	private static T Read<T>(byte[] data) where T : class
 	{
-		using MemoryStream stream = new(inData);
+		using MemoryStream stream = new(data);
 		Xunit.Assert.True(ObjectStreamIn.sReadObject(stream, out T? result));
 		return result!;
 	}
@@ -449,18 +449,18 @@ public class ObjectStreamHandTests
 		Xunit.Assert.Equal(SmallText, Encoding.ASCII.GetString(Write(CreateSmall(), ObjectStream.EStreamType.Text)));
 	}
 
-	private static void Add(List<byte> ioBytes, uint32 inValue)
+	private static void Add(List<byte> bytes, uint32 value)
 	{
-		ioBytes.Add((byte)inValue);
-		ioBytes.Add((byte)(inValue >> 8));
-		ioBytes.Add((byte)(inValue >> 16));
-		ioBytes.Add((byte)(inValue >> 24));
+		bytes.Add((byte)value);
+		bytes.Add((byte)(value >> 8));
+		bytes.Add((byte)(value >> 16));
+		bytes.Add((byte)(value >> 24));
 	}
 
-	private static void Add(List<byte> ioBytes, string inString)
+	private static void Add(List<byte> bytes, string inString)
 	{
-		Add(ioBytes, (uint32)inString.Length);
-		ioBytes.AddRange(Encoding.ASCII.GetBytes(inString));
+		Add(bytes, (uint32)inString.Length);
+		bytes.AddRange(Encoding.ASCII.GetBytes(inString));
 	}
 
 	[Fact]
@@ -615,19 +615,19 @@ public class ObjectStreamHandTests
 	[Fact]
 	public void NestedTypesUseJoltNames() => Xunit.Assert.Contains("declare OSHandDerived::Inner 1", Encoding.UTF8.GetString(Write(CreateFull(), ObjectStream.EStreamType.Text)));
 
-	private static string FormatFloat(float inValue)
+	private static string FormatFloat(float value)
 	{
 		using MemoryStream stream = new();
 		ObjectStreamTextOut writer = new(stream);
-		writer.WritePrimitiveData(inValue);
+		writer.WritePrimitiveData(value);
 		return Encoding.ASCII.GetString(stream.ToArray(), 8, (int)stream.Length - 8);
 	}
 
-	private static string FormatDouble(double inValue)
+	private static string FormatDouble(double value)
 	{
 		using MemoryStream stream = new();
 		ObjectStreamTextOut writer = new(stream);
-		writer.WritePrimitiveData(inValue);
+		writer.WritePrimitiveData(value);
 		return Encoding.ASCII.GetString(stream.ToArray(), 8, (int)stream.Length - 8);
 	}
 
@@ -903,13 +903,13 @@ public class ObjectStreamHandTests
 
 	private static OSHandMotor CreateMotor() => new OSHandMotor { mMinForce = -1.5f, mMaxForce = 2.5f, mSpring = new OSHandSpring { mMode = OSHandEnum.C, mFrequency = 3.25f, mDamping = 0.5f } };
 
-	private static void CompareMotor(OSHandMotor inExpected, OSHandMotor inActual)
+	private static void CompareMotor(OSHandMotor expected, OSHandMotor actual)
 	{
-		Xunit.Assert.Equal(inExpected.mMinForce, inActual.mMinForce);
-		Xunit.Assert.Equal(inExpected.mMaxForce, inActual.mMaxForce);
-		Xunit.Assert.Equal(inExpected.mSpring.mMode, inActual.mSpring.mMode);
-		Xunit.Assert.Equal(inExpected.mSpring.mFrequency, inActual.mSpring.mFrequency);
-		Xunit.Assert.Equal(inExpected.mSpring.mDamping, inActual.mSpring.mDamping);
+		Xunit.Assert.Equal(expected.mMinForce, actual.mMinForce);
+		Xunit.Assert.Equal(expected.mMaxForce, actual.mMaxForce);
+		Xunit.Assert.Equal(expected.mSpring.mMode, actual.mSpring.mMode);
+		Xunit.Assert.Equal(expected.mSpring.mFrequency, actual.mSpring.mFrequency);
+		Xunit.Assert.Equal(expected.mSpring.mDamping, actual.mSpring.mDamping);
 	}
 
 	[Fact]

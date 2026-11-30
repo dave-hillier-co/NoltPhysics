@@ -39,10 +39,10 @@ public struct GearConstraintPart
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	private readonly bool ApplyVelocityStep(Body ioBody1, Body ioBody2, float inLambda)
+	private readonly bool ApplyVelocityStep(Body body1, Body body2, float lambda)
 	{
 		// Apply impulse if delta is not zero
-		if (inLambda != 0.0f)
+		if (lambda != 0.0f)
 		{
 			// Calculate velocity change due to constraint
 			//
@@ -51,8 +51,8 @@ public struct GearConstraintPart
 			//
 			// Euler velocity integration:
 			// v' = v + M^-1 P
-			ioBody1.GetMotionProperties().AddAngularVelocityStep(inLambda * mInvI1_A);
-			ioBody2.GetMotionProperties().AddAngularVelocityStep(inLambda * mRatio_InvI2_B);
+			body1.GetMotionProperties().AddAngularVelocityStep(lambda * mInvI1_A);
+			body2.GetMotionProperties().AddAngularVelocityStep(lambda * mRatio_InvI2_B);
 			return true;
 		}
 
@@ -71,19 +71,19 @@ public struct GearConstraintPart
 	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
-	public void CalculateConstraintProperties(Body inBody1, Vec3Arg inWorldSpaceHingeAxis1, Body inBody2, Vec3Arg inWorldSpaceHingeAxis2, float inRatio)
+	public void CalculateConstraintProperties(Body body1, Vec3Arg worldSpaceHingeAxis1, Body body2, Vec3Arg worldSpaceHingeAxis2, float ratio)
 	{
-		JPH.Assert(inWorldSpaceHingeAxis1.IsNormalized(1.0e-4f));
-		JPH.Assert(inWorldSpaceHingeAxis2.IsNormalized(1.0e-4f));
+		JPH.Assert(worldSpaceHingeAxis1.IsNormalized(1.0e-4f));
+		JPH.Assert(worldSpaceHingeAxis2.IsNormalized(1.0e-4f));
 
 		// Calculate: I1^-1 a
-		mInvI1_A = inBody1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(inBody1.GetRotation(), inWorldSpaceHingeAxis1);
+		mInvI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis1);
 
 		// Calculate: r * I2^-1 b
-		mRatio_InvI2_B = inRatio * inBody2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(inBody2.GetRotation(), inWorldSpaceHingeAxis2);
+		mRatio_InvI2_B = ratio * body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceHingeAxis2);
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + r^2 * b^T I2^-1 b)
-		float inv_effective_mass = inWorldSpaceHingeAxis1.Dot(mInvI1_A) + inWorldSpaceHingeAxis2.Dot(mRatio_InvI2_B) * inRatio;
+		float inv_effective_mass = worldSpaceHingeAxis1.Dot(mInvI1_A) + worldSpaceHingeAxis2.Dot(mRatio_InvI2_B) * ratio;
 		if (inv_effective_mass < FLT_MIN)
 			Deactivate();
 		else
@@ -110,10 +110,10 @@ public struct GearConstraintPart
 	/// @param ioBody2 The second body that this constraint is attached to
 	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
-	public void WarmStart(Body ioBody1, Body ioBody2, float inWarmStartImpulseRatio)
+	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
-		mTotalLambda *= inWarmStartImpulseRatio;
-		ApplyVelocityStep(ioBody1, ioBody2, mTotalLambda);
+		mTotalLambda *= warmStartImpulseRatio;
+		ApplyVelocityStep(body1, body2, mTotalLambda);
 	}
 
 	/// <summary>
@@ -124,15 +124,15 @@ public struct GearConstraintPart
 	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
 	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
-	public bool SolveVelocityConstraint(Body ioBody1, Vec3Arg inWorldSpaceHingeAxis1, Body ioBody2, Vec3Arg inWorldSpaceHingeAxis2, float inRatio)
+	public bool SolveVelocityConstraint(Body body1, Vec3Arg worldSpaceHingeAxis1, Body body2, Vec3Arg worldSpaceHingeAxis2, float ratio)
 	{
 		// Lagrange multiplier is:
 		//
 		// lambda = -K^-1 (J v + b)
-		float lambda = -mEffectiveMass * (inWorldSpaceHingeAxis1.Dot(ioBody1.GetAngularVelocity()) + inRatio * inWorldSpaceHingeAxis2.Dot(ioBody2.GetAngularVelocity()));
+		float lambda = -mEffectiveMass * (worldSpaceHingeAxis1.Dot(body1.GetAngularVelocity()) + ratio * worldSpaceHingeAxis2.Dot(body2.GetAngularVelocity()));
 		mTotalLambda += lambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ioBody1, ioBody2, lambda);
+		return ApplyVelocityStep(body1, body2, lambda);
 	}
 
 	/// <summary>
@@ -147,17 +147,17 @@ public struct GearConstraintPart
 	/// @param inC Value of the constraint equation (C)
 	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
-	public readonly bool SolvePositionConstraint(Body ioBody1, Body ioBody2, float inC, float inBaumgarte)
+	public readonly bool SolvePositionConstraint(Body body1, Body body2, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
-		if (inC != 0.0f)
+		if (c != 0.0f)
 		{
 			// Calculate lagrange multiplier (lambda) for Baumgarte stabilization:
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
 			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
-			float lambda = -mEffectiveMass * inBaumgarte * inC;
+			float lambda = -mEffectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step
 			//
@@ -174,10 +174,10 @@ public struct GearConstraintPart
 			// Solving Constraints' by Erin Catto presented at GDC 2007. On slide 78 it is suggested to split up the Baumgarte
 			// stabilization for positional drift so that it does not actually add to the momentum. We combine an Euler velocity
 			// integrate + a position integrate and then discard the velocity change.
-			if (ioBody1.IsDynamic())
-				ioBody1.AddRotationStepInlined(lambda * mInvI1_A);
-			if (ioBody2.IsDynamic())
-				ioBody2.AddRotationStepInlined(lambda * mRatio_InvI2_B);
+			if (body1.IsDynamic())
+				body1.AddRotationStepInlined(lambda * mInvI1_A);
+			if (body2.IsDynamic())
+				body2.AddRotationStepInlined(lambda * mRatio_InvI2_B);
 			return true;
 		}
 
@@ -187,12 +187,12 @@ public struct GearConstraintPart
 	/// <summary>
 	/// Save state of this constraint part
 	/// </summary>
-	public readonly void SaveState(StateRecorder inStream) => inStream.Write(mTotalLambda);
+	public readonly void SaveState(StateRecorder stream) => stream.Write(mTotalLambda);
 
 	/// <summary>
 	/// Restore state of this constraint part
 	/// </summary>
-	public void RestoreState(StateRecorder inStream) => inStream.Read(ref mTotalLambda);
+	public void RestoreState(StateRecorder stream) => stream.Read(ref mTotalLambda);
 
 	private Vec3 mInvI1_A;
 	private Vec3 mRatio_InvI2_B;

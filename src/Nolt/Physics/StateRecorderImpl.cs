@@ -17,20 +17,20 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// </summary>
 	public StateRecorderImpl() { }
 
-	public StateRecorderImpl(StateRecorderImpl inRHS) : base(inRHS)
+	public StateRecorderImpl(StateRecorderImpl rhs) : base(rhs)
 	{
-		mStream = inRHS.mStream;
-		mReadPosition = inRHS.mReadPosition;
+		mStream = rhs.mStream;
+		mReadPosition = rhs.mReadPosition;
 	}
 
 	/// <summary>
 	/// Write a string of bytes to the binary stream
 	/// </summary>
-	public override void WriteBytes(ReadOnlySpan<byte> inData)
+	public override void WriteBytes(ReadOnlySpan<byte> data)
 	{
 		// std::stringstream has separate read and write positions, writes always append
 		mStream.Seek(0, SeekOrigin.End);
-		mStream.Write(inData);
+		mStream.Write(data);
 	}
 
 	/// <summary>
@@ -93,15 +93,15 @@ public sealed class StateRecorderImpl : StateRecorder
 	/// <summary>
 	/// Compare this state with a reference state and ensure they are the same
 	/// </summary>
-	public bool IsEqual(StateRecorderImpl inReference)
+	public bool IsEqual(StateRecorderImpl reference)
 	{
 		// Get length of new state
 		long this_len = mStream.Length;
 		mReadPosition = 0;
 
 		// Get length of old state
-		long reference_len = inReference.mStream.Length;
-		inReference.mReadPosition = 0;
+		long reference_len = reference.mStream.Length;
+		reference.mReadPosition = 0;
 
 		// Compare size
 		bool fail = reference_len != this_len;
@@ -114,8 +114,8 @@ public sealed class StateRecorderImpl : StateRecorder
 		// Compare byte by byte
 		for (long i = 0, l = this_len; !fail && i < l; ++i)
 		{
-			inReference.mStream.Seek(inReference.mReadPosition++, SeekOrigin.Begin);
-			int reference_byte = inReference.mStream.ReadByte();
+			reference.mStream.Seek(reference.mReadPosition++, SeekOrigin.Begin);
+			int reference_byte = reference.mStream.ReadByte();
 			mStream.Seek(mReadPosition++, SeekOrigin.Begin);
 			fail = reference_byte != mStream.ReadByte();
 			if (fail)

@@ -9,27 +9,27 @@ public class CastShapeTests
 	/// <summary>
 	/// Helper function that tests a sphere against a triangle
 	/// </summary>
-	private static void sTestCastSphereVertexOrEdge(Shape inSphere, Vec3Arg inPosition, Vec3Arg inDirection, Shape inTriangle)
+	private static void sTestCastSphereVertexOrEdge(Shape sphere, Vec3Arg position, Vec3Arg direction, Shape triangle)
 	{
-		ShapeCast shape_cast = new(inSphere, Vec3.sOne(), Mat44.sTranslation(inPosition - inDirection), inDirection);
+		ShapeCast shape_cast = new(sphere, Vec3.sOne(), Mat44.sTranslation(position - direction), direction);
 		ShapeCastSettings cast_settings = new();
 		cast_settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
 		cast_settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 		CHECK(collector.mHits.Count == 1);
 		ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
-		CHECK_APPROX_EQUAL(result.mFraction, 1.0f - 0.2f / inDirection.Length(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), inDirection.Normalized(), 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.mFraction, 1.0f - 0.2f / direction.Length(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(result.mPenetrationAxis.Normalized(), direction.Normalized(), 1.0e-3f);
 		CHECK_APPROX_EQUAL(result.mPenetrationDepth, 0.0f, 1.0e-3f);
-		CHECK_APPROX_EQUAL(result.mContactPointOn1, inPosition, 1.0e-3f);
-		CHECK_APPROX_EQUAL(result.mContactPointOn2, inPosition, 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.mContactPointOn1, position, 1.0e-3f);
+		CHECK_APPROX_EQUAL(result.mContactPointOn2, position, 1.0e-3f);
 	}
 
 	/// <summary>
 	/// Helper function that tests a sphere against a triangle centered on the origin with normal Z
 	/// </summary>
-	private static void sTestCastSphereTriangle(Shape inTriangle)
+	private static void sTestCastSphereTriangle(Shape triangle)
 	{
 		// Create sphere
 		Shape sphere = new SphereShapeSettings(0.2f).Create().Get();
@@ -42,7 +42,7 @@ public class CastShapeTests
 			cast_settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
 			cast_settings.mReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
 			CHECK_APPROX_EQUAL(result.mFraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
@@ -61,13 +61,13 @@ public class CastShapeTests
 			cast_settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
 			cast_settings.mReturnDeepestPoint = false;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 
 			// Hit back face -> collision
 			cast_settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
 			cast_settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
 			CHECK_APPROX_EQUAL(result.mFraction, (15.0f - 0.2f) / 30.0f, 1.0e-4f);
@@ -86,13 +86,13 @@ public class CastShapeTests
 			cast_settings.mBackFaceModeConvex = EBackFaceMode.IgnoreBackFaces;
 			cast_settings.mReturnDeepestPoint = true;
 			AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 0);
 
 			// Hit back face while starting in collision -> collision
 			cast_settings.mBackFaceModeTriangles = EBackFaceMode.CollideWithBackFaces;
 			cast_settings.mBackFaceModeConvex = EBackFaceMode.CollideWithBackFaces;
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, inTriangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, cast_settings, triangle, Vec3.sOne(), new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 			CHECK(collector.mHits.Count == 1);
 			ref ShapeCastResult result = ref CollectionsMarshal.AsSpan(collector.mHits)[^1];
 			CHECK_APPROX_EQUAL(result.mFraction, 0.0f);
@@ -104,14 +104,14 @@ public class CastShapeTests
 		}
 
 		// Hit vertex 1, 2 and 3
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(50, 25, 0), new Vec3(-10, -10, 0), inTriangle);
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(-50, 25, 0), new Vec3(10, -10, 0), inTriangle);
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(0, -25, 0), new Vec3(0, 10, 0), inTriangle);
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(50, 25, 0), new Vec3(-10, -10, 0), triangle);
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(-50, 25, 0), new Vec3(10, -10, 0), triangle);
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(0, -25, 0), new Vec3(0, 10, 0), triangle);
 
 		// Hit edge 1, 2 and 3
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(0, 25, 0), new Vec3(0, -10, 0), inTriangle); // Edge: Vec3(50, 25, 0), Vec3(-50, 25, 0)
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(-25, 0, 0), new Vec3(10, 10, 0), inTriangle); // Edge: Vec3(-50, 25, 0), Vec3(0,-25, 0)
-		sTestCastSphereVertexOrEdge(sphere, new Vec3(25, 0, 0), new Vec3(-10, 10, 0), inTriangle); // Edge: Float3(0,-25, 0), Float3(50, 25, 0)
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(0, 25, 0), new Vec3(0, -10, 0), triangle); // Edge: Vec3(50, 25, 0), Vec3(-50, 25, 0)
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(-25, 0, 0), new Vec3(10, 10, 0), triangle); // Edge: Vec3(-50, 25, 0), Vec3(0,-25, 0)
+		sTestCastSphereVertexOrEdge(sphere, new Vec3(25, 0, 0), new Vec3(-10, 10, 0), triangle); // Edge: Float3(0,-25, 0), Float3(50, 25, 0)
 	}
 
 	[Fact]
@@ -287,7 +287,7 @@ public class CastShapeTests
 	// Test casting a capsule against a mesh that is intersecting at fraction 0 and test that it returns the deepest penetration
 	private class TestDeepestPenetrationAtFraction0_MyCollector : CastShapeCollector
 	{
-		public override void AddHit(in ShapeCastResult inResult)
+		public override void AddHit(in ShapeCastResult result)
 		{
 			++mNumHits;
 			ForceEarlyOut();
@@ -494,9 +494,9 @@ public class CastShapeTests
 	// Override ClosestHitPerBodyCollisionCollector so that we can count the number of calls to AddHit
 	private class TestClosestHitPerBodyCollisionCollector_MyClosestHitPerBodyCollisionCollector : ClosestHitPerBodyCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape>
 	{
-		public override void AddHit(in ShapeCastResult inResult)
+		public override void AddHit(in ShapeCastResult result)
 		{
-			base.AddHit(inResult);
+			base.AddHit(result);
 
 			++mNumCalls;
 		}

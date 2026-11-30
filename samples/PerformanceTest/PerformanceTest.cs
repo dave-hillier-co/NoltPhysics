@@ -45,9 +45,9 @@ public static class Program
 	{
 	}
 
-	private static void TraceImpl(string inMessage) =>
+	private static void TraceImpl(string message) =>
 		// Print to the TTY
-		Console.WriteLine(inMessage);
+		Console.WriteLine(message);
 
 	// Program entry point
 	public static int Main(string[] args)

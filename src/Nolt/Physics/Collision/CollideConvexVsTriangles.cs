@@ -26,28 +26,28 @@ public struct CollideConvexVsTriangles
 	/// @param inCollideShapeSettings Settings for the collide shape query
 	/// @param ioCollector The collector that will receive the results
 	/// </summary>
-	public CollideConvexVsTriangles(ConvexShape inShape1, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, in SubShapeID inSubShapeID1, in CollideShapeSettings inCollideShapeSettings, CollideShapeCollector ioCollector)
+	public CollideConvexVsTriangles(ConvexShape shape1, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
-		mCollideShapeSettings = inCollideShapeSettings;
-		mCollector = ioCollector;
-		mShape1 = inShape1;
-		mScale1 = inScale1;
-		mScale2 = inScale2;
-		mTransform1 = inCenterOfMassTransform1;
-		mSubShapeID1 = inSubShapeID1;
+		mCollideShapeSettings = collideShapeSettings;
+		mCollector = collector;
+		mShape1 = shape1;
+		mScale1 = scale1;
+		mScale2 = scale2;
+		mTransform1 = centerOfMassTransform1;
+		mSubShapeID1 = subShapeID1;
 
 		// Get transforms
-		Mat44 inverse_transform2 = inCenterOfMassTransform2.InversedRotationTranslation();
-		Mat44 transform1_to_2 = inverse_transform2 * inCenterOfMassTransform1;
+		Mat44 inverse_transform2 = centerOfMassTransform2.InversedRotationTranslation();
+		Mat44 transform1_to_2 = inverse_transform2 * centerOfMassTransform1;
 		mTransform2To1 = transform1_to_2.InversedRotationTranslation();
 
 		// Calculate bounds
-		mBoundsOf1 = inShape1.GetLocalBounds().Scaled(inScale1);
-		mBoundsOf1.ExpandBy(Vec3.sReplicate(inCollideShapeSettings.mMaxSeparationDistance));
+		mBoundsOf1 = shape1.GetLocalBounds().Scaled(scale1);
+		mBoundsOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		mBoundsOf1InSpaceOf2 = mBoundsOf1.Transformed(transform1_to_2);	// Convert bounding box of 1 into space of 2
 
 		// Determine if shape 2 is inside out or not
-		mScaleSign2 = ScaleHelpers.IsInsideOut(inScale2) ? -1.0f : 1.0f;
+		mScaleSign2 = ScaleHelpers.IsInsideOut(scale2) ? -1.0f : 1.0f;
 	}
 
 	/// <summary>
@@ -59,7 +59,7 @@ public struct CollideConvexVsTriangles
 	/// </summary>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
-	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 inActiveEdges, in SubShapeID inSubShapeID2)
+	public void Collide(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8 activeEdges, in SubShapeID subShapeID2)
 	{
 		// Scale triangle and transform it to the space of 1
 		Vec3 v0 = mTransform2To1 * (mScale2 * inV0);
@@ -138,7 +138,7 @@ public struct CollideConvexVsTriangles
 
 		// Check if we have enabled active edge detection
 		if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
-			&& inActiveEdges != 0b111
+			&& activeEdges != 0b111
 			&& !triangle_degenerate) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
@@ -146,7 +146,7 @@ public struct CollideConvexVsTriangles
 
 			// Update the penetration axis to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
-			penetration_axis = ActiveEdges.FixNormal(v0, v1, v2, back_facing ? triangle_normal : -triangle_normal, inActiveEdges, point2, penetration_axis, active_edge_movement_direction);
+			penetration_axis = ActiveEdges.FixNormal(v0, v1, v2, back_facing ? triangle_normal : -triangle_normal, activeEdges, point2, penetration_axis, active_edge_movement_direction);
 		}
 
 		// Convert to world space
@@ -155,7 +155,7 @@ public struct CollideConvexVsTriangles
 		Vec3 penetration_axis_world = mTransform1.Multiply3x3(penetration_axis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, inSubShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Gather faces
 		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)

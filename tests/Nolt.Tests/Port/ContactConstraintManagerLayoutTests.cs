@@ -8,14 +8,14 @@ namespace Nolt.Tests;
 // sized from these records, so a larger record fills the cache, and reports ManifoldCacheFull, earlier than the source.
 public class ContactConstraintManagerLayoutTests
 {
-	private static Type NestedType(string inName)
+	private static Type NestedType(string name)
 	{
-		Type type = typeof(ContactConstraintManager).GetNestedType(inName, BindingFlags.NonPublic | BindingFlags.Public);
+		Type type = typeof(ContactConstraintManager).GetNestedType(name, BindingFlags.NonPublic | BindingFlags.Public);
 		Xunit.Assert.NotNull(type);
 		return type;
 	}
 
-	private static int SizeOf(Type inType) => (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(inType).Invoke(null, null)!;
+	private static int SizeOf(Type type) => (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(type).Invoke(null, null)!;
 
 	[Fact]
 	public void CachedContactPointIs28Bytes() => Xunit.Assert.Equal(28, SizeOf(NestedType("CachedContactPoint")));

@@ -132,14 +132,14 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Mimics the size a call to NodeAllocate() would add to the buffer
 		/// </summary>
-		public readonly void PrepareNodeAllocate(AABBTreeBuilder.Node inNode, ref uint64 ioBufferSize)
+		public readonly void PrepareNodeAllocate(AABBTreeBuilder.Node node, ref uint64 bufferSize)
 		{
 			// We don't emit nodes for leafs
-			if (!inNode.HasChildren())
+			if (!node.HasChildren())
 				return;
 
 			// Add size of node
-			ioBufferSize += (uint64)Unsafe.SizeOf<Node>();
+			bufferSize += (uint64)Unsafe.SizeOf<Node>();
 		}
 
 		/// <summary>
@@ -149,25 +149,25 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// inNodeBoundsMin, inNodeBoundsMax is the bounding box if inNode possibly widened by compressing the parent node
 		/// Returns size_t(-1) on error and reports the error in outError
 		/// </summary>
-		public readonly size_t NodeAllocate(List<AABBTreeBuilder.Node> inNodes, AABBTreeBuilder.Node inNode, Vec3Arg inNodeBoundsMin, Vec3Arg inNodeBoundsMax, ref List<uint> ioChildren, Span<Vec3> outChildBoundsMin, Span<Vec3> outChildBoundsMax, ref ByteBuffer ioBuffer, out string outError)
+		public readonly size_t NodeAllocate(List<AABBTreeBuilder.Node> nodes, AABBTreeBuilder.Node inNode, Vec3Arg nodeBoundsMin, Vec3Arg nodeBoundsMax, ref List<uint> children, Span<Vec3> childBoundsMin, Span<Vec3> childBoundsMax, ref ByteBuffer buffer, out string error)
 		{
-			outError = default;
+			error = default;
 
 			// We don't emit nodes for leafs
 			if (!inNode.HasChildren())
-				return (size_t)ioBuffer.Count;
+				return (size_t)buffer.Count;
 
 			// Remember the start of the node
-			size_t node_start = (size_t)ioBuffer.Count;
+			size_t node_start = (size_t)buffer.Count;
 
 			// Fill in bounds
-			ref Node node = ref ioBuffer.Allocate<Node>();
+			ref Node node = ref buffer.Allocate<Node>();
 
 			for (size_t i = 0; i < 4; ++i)
 			{
-				if (i < (size_t)ioChildren.Count)
+				if (i < (size_t)children.Count)
 				{
-					AABBTreeBuilder.Node this_node = inNodes[(int)ioChildren[(int)i]];
+					AABBTreeBuilder.Node this_node = nodes[(int)children[(int)i]];
 
 					// Copy bounding box
 					node.mBoundsMinX[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
@@ -181,7 +181,7 @@ public struct NodeCodecQuadTreeHalfFloat
 					node.mNodeProperties[(int)i] = this_node.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
 					if (this_node.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 					{
-						outError = "NodeCodecQuadTreeHalfFloat: Too many triangles";
+						error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
 						return unchecked((size_t)(-1));
 					}
 				}
@@ -203,8 +203,8 @@ public struct NodeCodecQuadTreeHalfFloat
 			// Since we don't keep track of the bounding box while descending the tree, we keep the root bounds at all levels for triangle compression
 			for (int i = 0; i < NumChildrenPerNode; ++i)
 			{
-				outChildBoundsMin[i] = inNodeBoundsMin;
-				outChildBoundsMax[i] = inNodeBoundsMax;
+				childBoundsMin[i] = nodeBoundsMin;
+				childBoundsMax[i] = nodeBoundsMax;
 			}
 
 			return node_start;
@@ -213,21 +213,21 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Once all nodes have been added, this call finalizes all nodes by patching in the offsets of the child nodes (that were added after the node itself was added)
 		/// </summary>
-		public bool NodeFinalize(AABBTreeBuilder.Node inNode, size_t inNodeStart, uint inNumChildren, ReadOnlySpan<size_t> inChildrenNodeStart, ReadOnlySpan<size_t> inChildrenTrianglesStart, ref ByteBuffer ioBuffer, out string outError)
+		public bool NodeFinalize(AABBTreeBuilder.Node inNode, size_t nodeStart, uint numChildren, ReadOnlySpan<size_t> childrenNodeStart, ReadOnlySpan<size_t> childrenTrianglesStart, ref ByteBuffer buffer, out string error)
 		{
-			outError = default;
+			error = default;
 
 			if (!inNode.HasChildren())
 				return true;
 
-			ref Node node = ref ioBuffer.Get<Node>(inNodeStart);
-			for (uint i = 0; i < inNumChildren; ++i)
+			ref Node node = ref buffer.Get<Node>(nodeStart);
+			for (uint i = 0; i < numChildren; ++i)
 			{
 				size_t offset;
 				if (node.mNodeProperties[(int)i] != 0)
 				{
 					// This is a triangle block
-					offset = inChildrenTrianglesStart[(int)i];
+					offset = childrenTrianglesStart[(int)i];
 
 					// Store highest block with triangles so we can count the number of bits we need
 					mHighestTriangleBlock = (mHighestTriangleBlock < offset ? offset : mHighestTriangleBlock);
@@ -235,19 +235,19 @@ public struct NodeCodecQuadTreeHalfFloat
 				else
 				{
 					// This is a node block
-					offset = inChildrenNodeStart[(int)i];
+					offset = childrenNodeStart[(int)i];
 				}
 
 				// Store offset of next node / triangles
 				if ((offset & OFFSET_NON_SIGNIFICANT_MASK) != 0)
 				{
-					outError = "NodeCodecQuadTreeHalfFloat: Internal Error: Offset has non-significant bits set";
+					error = "NodeCodecQuadTreeHalfFloat: Internal Error: Offset has non-significant bits set";
 					return false;
 				}
 				offset >>= OFFSET_NON_SIGNIFICANT_BITS;
 				if (offset > OFFSET_MASK)
 				{
-					outError = "NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.";
+					error = "NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.";
 					return false;
 				}
 				node.mNodeProperties[(int)i] |= (uint32)offset;
@@ -259,35 +259,35 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Once all nodes have been finalized, this will finalize the header of the nodes
 		/// </summary>
-		public readonly bool Finalize(ref Header outHeader, AABBTreeBuilder.Node inRoot, size_t inRootNodeStart, size_t inRootTrianglesStart, out string outError)
+		public readonly bool Finalize(ref Header header, AABBTreeBuilder.Node root, size_t rootNodeStart, size_t rootTrianglesStart, out string error)
 		{
-			outError = default;
+			error = default;
 
 			// Check if we can address the root node
-			size_t offset = inRoot.HasChildren() ? inRootNodeStart : inRootTrianglesStart;
+			size_t offset = root.HasChildren() ? rootNodeStart : rootTrianglesStart;
 			if ((offset & OFFSET_NON_SIGNIFICANT_MASK) != 0)
 			{
-				outError = "NodeCodecQuadTreeHalfFloat: Internal Error: Offset has non-significant bits set";
+				error = "NodeCodecQuadTreeHalfFloat: Internal Error: Offset has non-significant bits set";
 				return false;
 			}
 			offset >>= OFFSET_NON_SIGNIFICANT_BITS;
 			if (offset > OFFSET_MASK)
 			{
-				outError = "NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.";
+				error = "NodeCodecQuadTreeHalfFloat: Offset too large. Too much data.";
 				return false;
 			}
 
 			// If the root has triangles, we need to take that offset instead since the mHighestTriangleBlock will be zero
-			size_t highest_triangle_block = inRootTrianglesStart != unchecked((size_t)(-1)) ? inRootTrianglesStart : mHighestTriangleBlock;
+			size_t highest_triangle_block = rootTrianglesStart != unchecked((size_t)(-1)) ? rootTrianglesStart : mHighestTriangleBlock;
 			highest_triangle_block >>= OFFSET_NON_SIGNIFICANT_BITS;
 
-			inRoot.mBounds.mMin.StoreFloat3(out outHeader.mRootBoundsMin);
-			inRoot.mBounds.mMax.StoreFloat3(out outHeader.mRootBoundsMax);
-			outHeader.mRootProperties = (uint32)offset + (inRoot.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
-			outHeader.mBlockIDBits = (uint8)(32 - CountLeadingZeros((uint32)highest_triangle_block));
-			if (inRoot.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
+			root.mBounds.mMin.StoreFloat3(out header.mRootBoundsMin);
+			root.mBounds.mMax.StoreFloat3(out header.mRootBoundsMax);
+			header.mRootProperties = (uint32)offset + (root.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
+			header.mBlockIDBits = (uint8)(32 - CountLeadingZeros((uint32)highest_triangle_block));
+			if (root.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 			{
-				outError = "NodeCodecQuadTreeHalfFloat: Too many triangles";
+				error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
 				return false;
 			}
 
@@ -305,12 +305,12 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// <summary>
 		/// Get the amount of bits needed to store an ID to a triangle block
 		/// </summary>
-		public static uint sTriangleBlockIDBits(in Header inHeader) => inHeader.mBlockIDBits;
+		public static uint sTriangleBlockIDBits(in Header header) => header.mBlockIDBits;
 
 		/// <summary>
 		/// Convert a triangle block ID to the start of the triangle buffer
 		/// </summary>
-		public static ReadOnlySpan<byte> sGetTriangleBlockStart(ReadOnlySpan<byte> inBufferStart, uint inTriangleBlockID) => inBufferStart.Slice((int)(inTriangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
+		public static ReadOnlySpan<byte> sGetTriangleBlockStart(ReadOnlySpan<byte> bufferStart, uint triangleBlockID) => bufferStart.Slice((int)(triangleBlockID << OFFSET_NON_SIGNIFICANT_BITS));
 
 		public DecodingContext() { }
 
@@ -321,20 +321,20 @@ public struct NodeCodecQuadTreeHalfFloat
 		// temporary that is then copied (516 bytes); the node stack is left uninitialised as in the source (only entries up to
 		// mTop, which are written first, are read)
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public DecodingContext(Header inHeader)
+		public DecodingContext(Header header)
 		{
 			Unsafe.SkipInit(out this);
 			mTop = 0;
 
 			// Start with the root node on the stack
-			mNodeStack[0] = inHeader.mRootProperties;
+			mNodeStack[0] = header.mRootProperties;
 		}
 
 		/// <summary>
 		/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitTriangles for each triangle encountered
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void WalkTree<TriangleContext, Visitor>(ReadOnlySpan<byte> inBufferStart, in TriangleContext inTriangleContext, ref Visitor ioVisitor) where Visitor : INodeCodecVisitor<TriangleContext>, allows ref struct
+		public void WalkTree<TriangleContext, Visitor>(ReadOnlySpan<byte> bufferStart, in TriangleContext triangleContext, ref Visitor visitor) where Visitor : INodeCodecVisitor<TriangleContext>, allows ref struct
 		{
 			do
 			{
@@ -343,7 +343,7 @@ public struct NodeCodecQuadTreeHalfFloat
 				uint32 tri_count = node_properties >> TRIANGLE_COUNT_SHIFT;
 				if (tri_count == 0)
 				{
-					ReadOnlySpan<byte> node = inBufferStart.Slice((int)(node_properties << OFFSET_NON_SIGNIFICANT_BITS));
+					ReadOnlySpan<byte> node = bufferStart.Slice((int)(node_properties << OFFSET_NON_SIGNIFICANT_BITS));
 
 					// Unpack bounds
 					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node));
@@ -359,7 +359,7 @@ public struct NodeCodecQuadTreeHalfFloat
 					UVec4 properties = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));
 
 					// Check which sub nodes to visit
-					int num_results = ioVisitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, mTop);
+					int num_results = visitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, mTop);
 
 					// Push them onto the stack
 					JPH.Assert(mTop + 4 < StackSize);
@@ -371,19 +371,19 @@ public struct NodeCodecQuadTreeHalfFloat
 				{
 					// Node contains triangles, do individual tests
 					uint32 triangle_block_id = node_properties & OFFSET_MASK;
-					ReadOnlySpan<byte> triangles = sGetTriangleBlockStart(inBufferStart, triangle_block_id);
+					ReadOnlySpan<byte> triangles = sGetTriangleBlockStart(bufferStart, triangle_block_id);
 
-					ioVisitor.VisitTriangles(inTriangleContext, triangles, (int)tri_count, triangle_block_id);
+					visitor.VisitTriangles(triangleContext, triangles, (int)tri_count, triangle_block_id);
 				}
 
 				// Check if we're done
-				if (ioVisitor.ShouldAbort())
+				if (visitor.ShouldAbort())
 					break;
 
 				// Fetch next node until we find one that the visitor wants to see
 				do
 					--mTop;
-				while (mTop >= 0 && !ioVisitor.ShouldVisitNode(mTop));
+				while (mTop >= 0 && !visitor.ShouldVisitNode(mTop));
 			}
 			while (mTop >= 0);
 		}

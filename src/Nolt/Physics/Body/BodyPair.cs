@@ -12,25 +12,25 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// <summary>
 	/// Constructor
 	/// </summary>
-	public BodyPair(BodyID inA, BodyID inB)
+	public BodyPair(BodyID a, BodyID b)
 	{
-		mBodyA = inA;
-		mBodyB = inB;
+		mBodyA = a;
+		mBodyB = b;
 	}
 
 	/// <summary>
 	/// Equals operator
 	/// </summary>
-	public static bool operator ==(in BodyPair inLHS, in BodyPair inRHS) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in inLHS)) == Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in inRHS));
+	public static bool operator ==(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in lhs)) == Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in rhs));
 
 	// Required by C#: not in the source
-	public static bool operator !=(in BodyPair inLHS, in BodyPair inRHS) => !(inLHS == inRHS);
+	public static bool operator !=(in BodyPair lhs, in BodyPair rhs) => !(lhs == rhs);
 
 	// Required by C#: not in the source
 	public override readonly bool Equals(object? obj) => obj is BodyPair other && this == other;
 
 	// Required by C#: not in the source. LockFreeHashMap compares keys through EqualityComparer<Key>.Default, which boxes both keys per compare unless the key implements IEquatable<Key>
-	public readonly bool Equals(BodyPair inRHS) => this == inRHS;
+	public readonly bool Equals(BodyPair rhs) => this == rhs;
 
 	// Required by C#: not in the source
 	public override readonly int GetHashCode() => (int)GetHash();
@@ -38,10 +38,10 @@ public struct BodyPair : IEquatable<BodyPair>, IHashable
 	/// <summary>
 	/// Smaller than operator, used for consistently ordering body pairs
 	/// </summary>
-	public static bool operator <(in BodyPair inLHS, in BodyPair inRHS) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in inLHS)) < Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in inRHS));
+	public static bool operator <(in BodyPair lhs, in BodyPair rhs) => Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in lhs)) < Unsafe.As<BodyPair, uint64>(ref Unsafe.AsRef(in rhs));
 
 	// Required by C#: not in the source
-	public static bool operator >(in BodyPair inLHS, in BodyPair inRHS) => inRHS < inLHS;
+	public static bool operator >(in BodyPair lhs, in BodyPair rhs) => rhs < lhs;
 
 	/// <summary>
 	/// Get the hash value of this object
