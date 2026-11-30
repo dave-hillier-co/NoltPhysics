@@ -24,12 +24,12 @@ public readonly struct Ellipse
 	}
 
 	/// <summary>
-	/// Check if inPoint is inside the ellipse
+	/// Check if point is inside the ellipse
 	/// </summary>
 	public readonly bool IsInside(in Float2 point) => Square(point.x / _a) + Square(point.y / _b) <= 1.0f;
 
 	/// <summary>
-	/// Get the closest point on the ellipse to inPoint
+	/// Get the closest point on the ellipse to point
 	/// Assumes inPoint is outside the ellipse
 	/// @see Rotation Joint Limits in Quaternion Space by Gino van den Bergen, section 10.1 in Game Engine Gems 3.
 	/// </summary>
@@ -69,7 +69,7 @@ public readonly struct Ellipse
 	}
 
 	/// <summary>
-	/// Get normal at point inPoint (non-normalized vector)
+	/// Get normal at point point (non-normalized vector)
 	/// </summary>
 	public readonly Float2 GetNormal(in Float2 point) =>
 		// Calculated by [d/dx f(x, y), d/dy f(x, y)], where f(x, y) is the ellipse equation from above

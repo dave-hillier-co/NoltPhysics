@@ -23,7 +23,7 @@ public struct SoftBodyVertex
 	}
 
 	/// <summary>
-	/// Mark this vertex as being in contact with inBodyID
+	/// Mark this vertex as being in contact with bodyID
 	/// </summary>
 	public void MarkCCDContact(in BodyID bodyID, in Plane contactPlane)
 	{

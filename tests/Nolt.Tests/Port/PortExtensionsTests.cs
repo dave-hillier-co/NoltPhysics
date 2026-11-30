@@ -183,7 +183,7 @@ public class PortExtensionsTests
 	[Fact]
 	public void BoundsWithHeterogeneousComparator()
 	{
-		// As LinearCurve::GetValue: elements are points, the searched value is a float
+		// As LinearCurve.GetValue: elements are points, the searched value is a float
 		(float x, float y)[] points = { (0f, 1f), (1f, 2f), (2f, 3f), (4f, 4f) };
 		int lb = PortAlgorithms.LowerBound(points, 2.0f, ((float x, float y) p, float value) => p.x < value);
 		Xunit.Assert.Equal(2, lb);

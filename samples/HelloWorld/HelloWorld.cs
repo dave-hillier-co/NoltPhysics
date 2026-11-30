@@ -248,7 +248,7 @@ public static class Program
 
 		// Create the shape
 		Result<Shape> floorShapeResult = floorShapeSettings.Create();
-		ShapeRefC floorShape = floorShapeResult.Get(); // We don't expect an error here, but you can check floor_shape_result for HasError() / GetError()
+		ShapeRefC floorShape = floorShapeResult.Get(); // We don't expect an error here, but you can check floorShapeResult for HasError() / GetError()
 
 		// Create the settings for the body itself. Note that here you can also set other properties like the restitution / friction.
 		BodyCreationSettings floorSettings = new(floorShape, new RVec3((Real)0.0, -(Real)1.0, (Real)0.0), Quat.Identity(), MotionType.Static, Layers.NON_MOVING);

@@ -113,8 +113,8 @@ public class RagdollTests
 		{
 			int parent = settings.Skeleton.GetJoint(p).ParentJointIndex;
 			float ratio = settings.Parts[p].MassPropertiesOverride.Mass / settings.Parts[parent].MassPropertiesOverride.Mass;
-			CHECK(ratio >= 0.8f - 1.0e-5f); // cMinMassRatio
-			CHECK(ratio <= 1.2f + 1.0e-5f); // cMaxMassRatio
+			CHECK(ratio >= 0.8f - 1.0e-5f); // MinMassRatio
+			CHECK(ratio <= 1.2f + 1.0e-5f); // MaxMassRatio
 		}
 
 		// Inertia should be at least the inertia scaled by the new mass, for the leaves it should be equal to that

@@ -85,7 +85,7 @@ public struct Plane
 	public readonly float SignedDistance(Vec3 point) => point.Dot(GetNormal()) + GetConstant();
 
 	/// <summary>
-	/// Project inPoint onto the plane
+	/// Project point onto the plane
 	/// </summary>
 	public readonly Vec3 ProjectPointOnPlane(Vec3 point) => point - GetNormal() * SignedDistance(point);
 

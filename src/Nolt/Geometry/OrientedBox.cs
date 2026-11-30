@@ -43,7 +43,7 @@ public struct OrientedBox
 	/// Test if two oriented boxes overlap each other
 	/// </summary>
 	public readonly bool Overlaps(in OrientedBox box, float epsilon = 1.0e-6f) =>
-		// Note that A is this, B is inBox
+		// Note that A is this, B is box
 		sOverlaps(Orientation.InversedRotationTranslation() * box.Orientation, HalfExtents, box.HalfExtents, epsilon);
 
 	/// <summary>
@@ -57,7 +57,7 @@ public struct OrientedBox
 	public Vec3 HalfExtents;
 
 	/// <summary>
-	/// Separating axis test between box A (axis aligned, centered at the origin) and box B (positioned by inRot in A's space).
+	/// Separating axis test between box A (axis aligned, centered at the origin) and box B (positioned by rot in A's space).
 	/// Taken from: Real Time Collision Detection - Christer Ericson, Chapter 4.4.1, page 103-105.
 	/// The 15 axes are tested 3 at a time.
 	/// </summary>

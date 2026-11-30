@@ -29,7 +29,7 @@ public static partial class JPH
 	public const int SWIZZLE_W = 3;
 
 	/// <summary>
-	/// We always use the Z component when we don't specifically want to initialize a value, this is consistent with what is done in Vec3(x, y, z), Vec3(Float3 &amp;) and Vec3::sLoadFloat3Unsafe
+	/// We always use the Z component when we don't specifically want to initialize a value, this is consistent with what is done in Vec3(x, y, z), Vec3(Float3 &amp;) and Vec3.LoadFloat3Unsafe
 	/// </summary>
 	public const int SWIZZLE_UNUSED = 2;
 }

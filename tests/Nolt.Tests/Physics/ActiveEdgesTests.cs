@@ -293,7 +293,7 @@ public class ActiveEdgesTest
 		Body floor = c.CreateBody(shape, RVec3.Zero(), Quat.Identity(), MotionType.Static, MotionQuality.Discrete, Layers.NON_MOVING, Activation.DontActivate);
 		floor.SetFriction(0.0f);
 
-		// Create box starting a little bit above the floor and ending 0.5 * cPenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
+		// Create box starting a little bit above the floor and ending 0.5 * PenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
 		// Note that we need the vertical velocity or else back face culling will ignore the face
 		RVec3 initialPosition = new(-3, 0.1f + penetrationSlop, 0);
 		Vec3 initialVelocity = new(6 * 60, -1.5f * penetrationSlop * 60, 0);

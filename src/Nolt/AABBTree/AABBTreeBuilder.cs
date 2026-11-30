@@ -68,7 +68,7 @@ public class AABBTreeBuilder
 		public readonly bool HasChildren => Child[0] != InvalidNodeIndex || Child[1] != InvalidNodeIndex;
 
 		/// <summary>Get child node</summary>
-		// The const Node * result is the node index in inNodes, cInvalidNodeIndex stands for nullptr
+		// The const Node * result is the node index in nodes, InvalidNodeIndex stands for nullptr
 		public readonly uint GetChild(uint idx, List<Node> nodes) => Child[(int)idx] != InvalidNodeIndex ? Child[(int)idx] : InvalidNodeIndex;
 
 		/// <summary>Min depth of tree</summary>
@@ -143,8 +143,8 @@ public class AABBTreeBuilder
 			return surfaceArea > 0.0f ? CalculateSAHCostInternal(nodes, costTraversal / surfaceArea, costLeaf / surfaceArea) : 0.0f;
 		}
 
-		/// <summary>Recursively get children (breadth first) to get in total inN children (or less if there are no more)</summary>
-		// Array<const Node *> is a list of node indices into inNodes
+		/// <summary>Recursively get children (breadth first) to get in total n children (or less if there are no more)</summary>
+		// Array<const Node *> is a list of node indices into nodes
 		public readonly void GetNChildren(List<Node> nodes, uint n, ref List<uint> children)
 		{
 			JPH.Assert(children.Count == 0);
@@ -191,7 +191,7 @@ public class AABBTreeBuilder
 		public AABox Bounds = new();
 
 		/// <summary>Triangles (if no child nodes)</summary>
-		public uint TrianglesBegin; // Index into mTriangles
+		public uint TrianglesBegin; // Index into _triangles
 		public uint NumTriangles;
 
 		/// <summary>Child node indices (if no triangles)</summary>
@@ -252,7 +252,7 @@ public class AABBTreeBuilder
 	}
 
 	/// <summary>Recursively build tree, returns the root node of the tree</summary>
-	// The Node * result is the index of the root node in GetNodes()
+	// The Node * result is the index of the root node in Nodes
 	public uint Build(ref AABBTreeBuilderStats stats)
 	{
 		TriangleSplitter.Range initial = _triangleSplitter.GetInitialRange();

@@ -10,11 +10,11 @@ namespace Nolt;
 public enum CollectFacesMode : byte
 {
 	/// <summary>
-	/// mShape1/2Face is desired
+	/// Shape1/2Face is desired
 	/// </summary>
 	CollectFaces,
 	/// <summary>
-	/// mShape1/2Face is not desired
+	/// Shape1/2Face is not desired
 	/// </summary>
 	NoFaces
 }

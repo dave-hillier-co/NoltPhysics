@@ -130,7 +130,7 @@ public struct MotorSettings
 	public readonly bool IsValid => SpringSettings.Frequency >= 0.0f && SpringSettings.Damping >= 0.0f && MinForceLimit <= MaxForceLimit && MinTorqueLimit <= MaxTorqueLimit;
 
 	/// <summary>
-	/// Saves the contents of the motor settings in binary form to inStream.
+	/// Saves the contents of the motor settings in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -142,7 +142,7 @@ public struct MotorSettings
 	}
 
 	/// <summary>
-	/// Restores contents from the binary stream inStream.
+	/// Restores contents from the binary stream stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -162,7 +162,7 @@ public struct MotorSettings
 	public SpringSettings SpringSettings = new(SpringMode.FrequencyAndDamping, 2.0f, 1.0f);
 
 	/// <summary>
-	/// Minimum force to apply in case of a linear constraint (N). Usually this is -mMaxForceLimit unless you want a motor that can e.g. push but not pull. Not used when motor is an angular motor.
+	/// Minimum force to apply in case of a linear constraint (N). Usually this is -MaxForceLimit unless you want a motor that can e.g. push but not pull. Not used when motor is an angular motor.
 	/// </summary>
 	[Serialize(3, "mMinForceLimit")]
 	public float MinForceLimit = -FLT_MAX;
@@ -174,7 +174,7 @@ public struct MotorSettings
 	public float MaxForceLimit = FLT_MAX;
 
 	/// <summary>
-	/// Minimum torque to apply in case of a angular constraint (N m). Usually this is -mMaxTorqueLimit unless you want a motor that can e.g. push but not pull. Not used when motor is a linear motor.
+	/// Minimum torque to apply in case of a angular constraint (N m). Usually this is -MaxTorqueLimit unless you want a motor that can e.g. push but not pull. Not used when motor is a linear motor.
 	/// </summary>
 	[Serialize(5, "mMinTorqueLimit")]
 	public float MinTorqueLimit = -FLT_MAX;

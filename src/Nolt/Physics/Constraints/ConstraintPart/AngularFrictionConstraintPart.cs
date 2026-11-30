@@ -4,7 +4,7 @@
 
 namespace Nolt;
 
-// template <EMotionType Type1>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation
+// template <MotionType Type1>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation
 /// Decide which members this constraint part needs based on motion type
 public struct AngularFrictionConstraintPart1
 {
@@ -30,7 +30,7 @@ public struct AngularFrictionConstraintPart1
 
 	// Members of AngularFrictionConstraintPart1
 	// Note: Constructor will not be called
-	// Members of AngularFrictionConstraintPart1<EMotionType::Dynamic>
+	// Members of AngularFrictionConstraintPart1<MotionType.Dynamic>
 	internal Float3 _invI1_Axis;
 
 	/// Conversion to the base type ContactConstraintPart1 from the repeated fields
@@ -41,12 +41,12 @@ public struct AngularFrictionConstraintPart1
 public struct AngularFrictionConstraintPart2
 {
 	// Note: Constructor will not be called
-	// Members of AngularFrictionConstraintPart2<EMotionType::Dynamic>
+	// Members of AngularFrictionConstraintPart2<MotionType.Dynamic>
 	internal Float3 _invI2_Axis;
 }
 
 /// This is a copy of AngleConstraintPart, specialized to handle contact constraints. See the documentation of AngleConstraintPart for more documentation behind the math.
-// template <EMotionType Type1, EMotionType Type2>: the non-type parameters are ordinary trailing parameters Type1 and Type2 of each method that uses them (if constexpr becomes an ordinary if), and the struct carries the members of the Dynamic, Dynamic instantiation
+// template <MotionType Type1, MotionType Type2>: the non-type parameters are ordinary trailing parameters Type1 and Type2 of each method that uses them (if constexpr becomes an ordinary if), and the struct carries the members of the Dynamic, Dynamic instantiation
 public struct AngularFrictionConstraintPart
 {
 	// Members of AngularFrictionConstraintPart1 (including ContactConstraintPart1)
@@ -80,7 +80,7 @@ public struct AngularFrictionConstraintPart
 	/// Conversion to the base type AngularFrictionConstraintPart2 from the repeated fields
 	public static implicit operator AngularFrictionConstraintPart2(in AngularFrictionConstraintPart value) => new AngularFrictionConstraintPart2 { _invI2_Axis = value._invI2_Axis };
 
-	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
+	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3.LoadFloat3Unsafe
 	private float _bias;
 
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
@@ -100,7 +100,7 @@ public struct AngularFrictionConstraintPart
 		return false;
 	}
 
-	/// See: AngleConstraintPart::CalculateConstraintProperties
+	/// See: AngleConstraintPart.CalculateConstraintProperties
 	public void CalculateConstraintProperties(Mat44 invI1, Mat44 invI2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
 	{
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-4f));
@@ -136,14 +136,14 @@ public struct AngularFrictionConstraintPart
 			_effectiveMass = 1.0f / invEffectiveMass;
 	}
 
-	/// See: AngleConstraintPart::WarmStart
+	/// See: AngleConstraintPart.WarmStart
 	public bool WarmStart(ref Vec3 angularVelocity1, ref Vec3 angularVelocity2, float warmStartImpulseRatio, MotionType Type1, MotionType Type2)
 	{
 		_totalLambda *= warmStartImpulseRatio;
 		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, _totalLambda, Type1, Type2);
 	}
 
-	/// See: AngleConstraintPart::SolveVelocityConstraint
+	/// See: AngleConstraintPart.SolveVelocityConstraint
 	// Perf: inlined, as clang does: the caller passes its velocity locals by reference, and an out-of-line call makes them
 	// address-exposed, so the caller's whole solve loop reads and writes them through memory
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

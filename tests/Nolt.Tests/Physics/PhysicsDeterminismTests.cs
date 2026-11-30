@@ -42,13 +42,13 @@ public class PhysicsDeterminismTests
 	}
 
 	/// <summary>
-	/// Step two physics simulations for inTotalTime and check after each step that the simulations are identical
+	/// Step two physics simulations for totalTime and check after each step that the simulations are identical
 	/// </summary>
 	private static void CompareSimulations(ref PhysicsTestContext context1, ref PhysicsTestContext context2, float totalTime)
 	{
 		CHECK(context1.DeltaTime == context2.DeltaTime);
 
-		// Step until we've stepped for inTotalTime
+		// Step until we've stepped for totalTime
 		for (float t = 0; t <= totalTime; t += context1.DeltaTime)
 		{
 			// Step the simulation

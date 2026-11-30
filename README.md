@@ -14,9 +14,11 @@ repository.
 - **Managed code, compiled into your app.** No native library per platform: the physics is
   ordinary C# and compiles with your application, including under Native AOT, which is the
   primary target. The library is marked AOT compatible.
-- **The source's structure and names.** Classes, methods and members keep Jolt's names, so Jolt's
-  documentation and samples carry over. Where the port departs from the source it says so in a
-  `// Port:` comment.
+- **The source's structure, with .NET names.** Classes and methods keep Jolt's structure and
+  names, so Jolt's documentation and samples carry over; members follow .NET conventions
+  (`body.IsDynamic`, `settings.Position`, `MotionType.Dynamic`, camelCase parameters), applied by
+  the tooling in [port/idioms.md](port/idioms.md). Where the port departs from the source it says
+  so in a `// Port:` comment.
 - **Deterministic across every .NET platform.** By default a simulation gives bit-identical
   results on x64 and arm64, Windows, macOS and Linux, with or without SIMD, so lockstep or
   rollback networking and replays work between them. Native Jolt has this only when built with

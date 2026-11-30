@@ -464,7 +464,7 @@ public unsafe class IslandBuilder : IDisposable
 	private struct BodyLink
 	{
 		/// <summary>
-		/// An index in mBodyLinks pointing to another body in this island with a lower index than this body
+		/// An index in _bodyLinks pointing to another body in this island with a lower index than this body
 		/// </summary>
 		public uint LinkedTo;
 

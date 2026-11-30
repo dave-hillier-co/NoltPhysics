@@ -291,7 +291,7 @@ public class ConvexHullShapeTests
 		Vec3 halfExtent = new(1, 2, 3);
 		for (int numPoints = 3; numPoints < ConvexHullShape.MaxPointsInHull; ++numPoints)
 		{
-			// Create a simple disc with num_point vertices
+			// Create a simple disc with numPoints vertices
 			List<Vec3> points = new();
 			for (int i = 0; i < numPoints; ++i)
 			{

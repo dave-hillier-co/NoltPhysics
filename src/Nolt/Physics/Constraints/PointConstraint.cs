@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class PointConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -31,19 +31,19 @@ public sealed class PointConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint position (space determined by mSpace).
+	/// Body 1 constraint position (space determined by Space).
 	/// </summary>
 	[Serialize(1, "mPoint1")]
 	public RVec3 Point1 = RVec3.Zero();
 
 	/// <summary>
-	/// Body 2 constraint position (space determined by mSpace).
-	/// Note: Normally you would set mPoint1 = mPoint2 if the bodies are already placed how you want to constrain them (if mSpace = world space).
+	/// Body 2 constraint position (space determined by Space).
+	/// Note: Normally you would set Point1 = Point2 if the bodies are already placed how you want to constrain them (if Space = world space).
 	/// </summary>
 	[Serialize(2, "mPoint2")]
 	public RVec3 Point2 = RVec3.Zero();
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -163,12 +163,12 @@ public sealed class PointConstraint : TwoBodyConstraint
 	}
 
 	/// <summary>
-	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
+	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body.GetCenterOfMassTransform to take to world space)
 	/// </summary>
 	public Vec3 LocalSpacePoint1 => _localSpacePosition1;
 
 	/// <summary>
-	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
+	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body.GetCenterOfMassTransform to take to world space)
 	/// </summary>
 	public Vec3 LocalSpacePoint2 => _localSpacePosition2;
 

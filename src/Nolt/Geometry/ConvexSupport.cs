@@ -53,12 +53,12 @@ public ref struct TransformedConvexObject<ConvexObject> : ISupport
 	// implement ISupportingFace, which C# can only require on an extension, not on this member.
 
 	public Mat44 Transform;
-	// Port: mTransform.Transposed3x3(), see the constructor
+	// Port: Transform.Transposed3x3(), see the constructor
 	public Mat44 TransformTransposed3x3;
 	public ConvexObject Object;
 }
 
-// Not in the source: holds TransformedConvexObject::GetSupportingFace as an extension member, because it calls
+// Not in the source: holds TransformedConvexObject.GetSupportingFace as an extension member, because it calls
 // GetSupportingFace on ConvexObject and the wrapped objects passed to TransformedConvexObject (ConvexShape.Support,
 // AddConvexRadius) do not have one. C++ only checks this when the member is instantiated; the extension's
 // constraint is the C# equivalent. Callers write transformed.GetSupportingFace(direction, ref vertices) as in C++.
@@ -68,7 +68,7 @@ public static class TransformedConvexObject_GetSupportingFace
 		where ConvexObject : ISupport, ISupportingFace, allows ref struct
 	{
 		/// <summary>
-		/// Get the vertices of the face that faces inDirection the most
+		/// Get the vertices of the face that faces direction the most
 		/// </summary>
 		public void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 			where VERTEX_ARRAY : IList<Vec3>, allows ref struct
@@ -167,7 +167,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetSupport(Vec3 direction)
 	{
-		// Project vertices on inDirection
+		// Project vertices on direction
 		float d1 = V1.Dot(direction);
 		float d2 = V2.Dot(direction);
 		float d3 = V3.Dot(direction);
@@ -184,7 +184,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	}
 
 	/// <summary>
-	/// Get the vertices of the face that faces inDirection the most
+	/// Get the vertices of the face that faces direction the most
 	/// </summary>
 	public readonly void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices)
 		where VERTEX_ARRAY : IList<Vec3>, allows ref struct
@@ -238,7 +238,7 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	}
 
 	/// <summary>
-	/// Get the vertices of the face that faces inDirection the most
+	/// Get the vertices of the face that faces direction the most
 	/// </summary>
 	public readonly void GetSupportingFace<VERTEX_ARRAY_ARG>(Vec3 direction, ref VERTEX_ARRAY_ARG vertices)
 		where VERTEX_ARRAY_ARG : IList<Vec3>, allows ref struct

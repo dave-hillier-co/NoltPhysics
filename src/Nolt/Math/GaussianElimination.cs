@@ -65,7 +65,7 @@ public static partial class JPH
 			// Mark this column as used
 			++ipiv[(int)pivotCol];
 
-			// Exchange rows when needed so that the pivot element is at ioA(pivot_col, pivot_col) instead of at ioA(pivot_row, pivot_col)
+			// Exchange rows when needed so that the pivot element is at a(pivotCol, pivotCol) instead of at a(pivotRow, pivotCol)
 			if (pivotRow != pivotCol)
 			{
 				for (uint j = 0; j < n; ++j)
@@ -79,7 +79,7 @@ public static partial class JPH
 			if (MathF.Abs(diagonalElement) < tolerance)
 				return false;
 
-			// Divide the whole row by the pivot element, making ioA(pivot_col, pivot_col) = 1
+			// Divide the whole row by the pivot element, making a(pivotCol, pivotCol) = 1
 			for (uint j = 0; j < n; ++j)
 				a[pivotCol, j] /= diagonalElement;
 			for (uint j = 0; j < m; ++j)
@@ -87,7 +87,7 @@ public static partial class JPH
 			a[pivotCol, pivotCol] = 1.0f;
 
 			// Next reduce the rows, except for the pivot one,
-			// after this step the pivot_col column is zero except for the pivot element which is 1
+			// after this step the pivotCol column is zero except for the pivot element which is 1
 			for (uint j = 0; j < n; ++j)
 				if (j != pivotCol)
 				{

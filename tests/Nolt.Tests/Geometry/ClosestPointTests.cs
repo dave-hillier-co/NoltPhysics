@@ -6,10 +6,10 @@ namespace Nolt;
 
 public class ClosestPointTests
 {
-	// Test closest point from inPoint to triangle (inA, inB, inC)
+	// Test closest point from point to triangle (inA, inB, inC)
 	private static void TestClosestPointToTriangle(Vec3 inA, Vec3 inB, Vec3 inC, Vec3 point, Vec3 expectedClosestPoint, uint expectedSet)
 	{
-		// Make triangle relative to inPoint so we can get the closest point to the origin
+		// Make triangle relative to point so we can get the closest point to the origin
 		Vec3 a = inA - point;
 		Vec3 b = inB - point;
 		Vec3 c = inC - point;

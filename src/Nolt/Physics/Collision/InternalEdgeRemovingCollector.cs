@@ -10,8 +10,8 @@ namespace Nolt;
 /// Removes internal edges from collision results. Can be used to filter out 'ghost collisions'.
 /// Based on: Contact generation for meshes - Pierre Terdiman (https://www.codercorner.com/MeshContacts.pdf)
 ///
-/// Note that this class requires that CollideSettingsBase::mActiveEdgeMode == EActiveEdgeMode::CollideWithAll
-/// and CollideSettingsBase::mCollectFacesMode == ECollectFacesMode::CollectFaces.
+/// Note that this class requires that CollideSettingsBase.ActiveEdgeMode == ActiveEdgeMode.CollideWithAll
+/// and CollideSettingsBase.CollectFacesMode == CollectFacesMode.CollectFaces.
 /// </summary>
 public class InternalEdgeRemovingCollector : CollideShapeCollector
 {
@@ -61,7 +61,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	}
 
 	/// <summary>
-	/// Call the chained collector and void all features of inResult
+	/// Call the chained collector and void all features of result
 	/// </summary>
 	private void ChainAndVoid(in CollideShapeResult result)
 	{
@@ -75,7 +75,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	/// </summary>
 	public InternalEdgeRemovingCollector(CollideShapeCollector chainedCollector, float vertexToleranceSq)
 	{
-		// CollideShapeCollector(inChainedCollector): copy the early out fraction and the context of the chained collector
+		// CollideShapeCollector(chainedCollector): copy the early out fraction and the context of the chained collector
 		ResetEarlyOutFraction(chainedCollector.GetEarlyOutFraction());
 		SetContext(chainedCollector.GetContext());
 		_chainedCollector = chainedCollector;
@@ -86,7 +86,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		_delayedResults.EnsureCapacity((int)MaxLocalDelayedResults);
 	}
 
-	// See: CollideShapeCollector::Reset
+	// See: CollideShapeCollector.Reset
 	public override void Reset()
 	{
 		base.Reset();
@@ -97,12 +97,12 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		_delayedResults.Clear();
 	}
 
-	// See: CollideShapeCollector::OnBody
+	// See: CollideShapeCollector.OnBody
 	public override void OnBody(Body body) =>
 		// Just forward the call to our chained collector
 		_chainedCollector.OnBody(body);
 
-	// See: CollideShapeCollector::AddHit
+	// See: CollideShapeCollector.AddHit
 	public override void AddHit(in CollideShapeResult result)
 	{
 		// We only support welding when the shape is a triangle or has more vertices so that we can calculate a normal
@@ -227,7 +227,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		_delayedResults.Clear();
 	}
 
-	// See: CollideShapeCollector::OnBodyEnd
+	// See: CollideShapeCollector.OnBodyEnd
 	public override void OnBodyEnd()
 	{
 		Flush();
@@ -235,7 +235,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	}
 
 	/// <summary>
-	/// Version of CollisionDispatch::sCollideShapeVsShape that removes internal edges
+	/// Version of CollisionDispatch.CollideShapeVsShape that removes internal edges
 	/// </summary>
 	public static void CollideShapeVsShape(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, ref CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
@@ -256,7 +256,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	// store the sub shape ID and ignore voided features that belong to another sub shape ID.
 	private struct Voided
 	{
-		public Float3 Feature;	// Feature that is voided (of shape 2). Read with Vec3::sLoadFloat3Unsafe so must not be the last member.
+		public Float3 Feature;	// Feature that is voided (of shape 2). Read with Vec3.LoadFloat3Unsafe so must not be the last member.
 		public SubShapeID SubShapeID;	// Sub shape ID of the shape that is colliding against the feature (of shape 1).
 	}
 

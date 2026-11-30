@@ -12,6 +12,8 @@ measured and rejected. Do not translate `JobSystemThreadPool.cpp` or reintroduce
 reference counting, and do not modernize other translated units on the strength of it.
 
 - Translate what is there. Do not optimise, simplify, modernise, reorder or rename.
+  The library is then brought to .NET conventions by tools, as a separate step after a unit
+  is green: see [idioms.md](idioms.md). A translator never anticipates that step.
 - Keep every name exactly: types, methods, fields, parameters, locals, constants. `sZero`,
   `mValue`, `inPoint`, `GetX` stay as written.
 - Keep member order as in the header. A member whose body is in the `.inl` or `.cpp` gets that body

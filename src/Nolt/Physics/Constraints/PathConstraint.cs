@@ -55,7 +55,7 @@ public enum PathRotationConstraintType
 /// </summary>
 public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -93,7 +93,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	public Quat PathRotation = Quat.Identity();
 
 	/// <summary>
-	/// The fraction along the path that corresponds to the initial position of body 2. Usually this is 0, the beginning of the path. But if you want to start an object halfway the path you can calculate this with mPath-&gt;GetClosestPoint(point on path to attach body to).
+	/// The fraction along the path that corresponds to the initial position of body 2. Usually this is 0, the beginning of the path. But if you want to start an object halfway the path you can calculate this with Path.GetClosestPoint(point on path to attach body to).
 	/// </summary>
 	[Serialize(3, "mPathFraction")]
 	public float PathFraction = 0.0f;
@@ -116,7 +116,7 @@ public sealed class PathConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(6, "mRotationConstraintType")]
 	public PathRotationConstraintType RotationConstraintType = PathRotationConstraintType.Free;
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -428,7 +428,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	public PathConstraintPath Path => _path;
 
 	/// <summary>
-	/// Access to the current fraction along the path e [0, GetPath()-&gt;GetMaxPathFraction()]
+	/// Access to the current fraction along the path e [0, Path.GetPathMaxFraction()]
 	/// </summary>
 	public float PathFraction => _pathFraction;
 
@@ -543,7 +543,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			break;
 
 		case PathRotationConstraintType.ConstrainToPath:
-			// We need to calculate the inverse of the rotation from body 1 to body 2 for the current path position (see: RotationEulerConstraintPart::sGetInvInitialOrientation)
+			// We need to calculate the inverse of the rotation from body 1 to body 2 for the current path position (see: RotationEulerConstraintPart.GetInvInitialOrientation)
 			// RotationBody2 = RotationBody1 * InitialOrientation <=> InitialOrientation^-1 = RotationBody2^-1 * RotationBody1
 			// We can express RotationBody2 in terms of RotationBody1: RotationBody2 = RotationBody1 * PathToBody1 * RotationClosestPointOnPath * PathToBody2^-1
 			// Combining these two: InitialOrientation^-1 = PathToBody2 * (PathToBody1 * RotationClosestPointOnPath)^-1

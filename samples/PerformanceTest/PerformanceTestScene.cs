@@ -27,7 +27,7 @@ public abstract class PerformanceTestScene
 	// Load assets for the scene
 	public virtual bool Load(string assetPath) => true;
 
-	// Start a new test by adding objects to inPhysicsSystem
+	// Start a new test by adding objects to physicsSystem
 	public abstract void StartTest(PhysicsSystem physicsSystem, MotionQuality motionQuality);
 
 	// Step the test
@@ -36,6 +36,6 @@ public abstract class PerformanceTestScene
 	// Update the hash with the state of the scene
 	public virtual void UpdateHash(ref ulong hash) { }
 
-	// Stop a test and remove objects from inPhysicsSystem
+	// Stop a test and remove objects from physicsSystem
 	public virtual void StopTest(PhysicsSystem physicsSystem) { }
 }

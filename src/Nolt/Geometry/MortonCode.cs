@@ -23,7 +23,7 @@ public struct MortonCode
 	}
 
 	/// <summary>
-	/// Calculate the morton code for inVector, given that all vectors lie in inVectorBounds
+	/// Calculate the morton code for vector, given that all vectors lie in vectorBounds
 	/// </summary>
 	public static uint GetMortonCode(Vec3 vector, in AABox vectorBounds)
 	{

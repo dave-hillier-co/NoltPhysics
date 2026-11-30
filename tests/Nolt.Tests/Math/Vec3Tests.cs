@@ -49,7 +49,7 @@ public class Vec3Tests
 	[Fact]
 	public void TestVec3LoadStoreFloat3()
 	{
-		float[] f4 = { 1, 2, 3, 4 }; // Extra element since we read one too many in sLoadFloat3Unsafe
+		float[] f4 = { 1, 2, 3, 4 }; // Extra element since we read one too many in LoadFloat3Unsafe
 		ref Float3 f3 = ref Unsafe.As<float, Float3>(ref f4[0]);
 		CHECK(new Vec3(f3) == new Vec3(1, 2, 3));
 		CHECK(Vec3.LoadFloat3Unsafe(f3) == new Vec3(1, 2, 3));

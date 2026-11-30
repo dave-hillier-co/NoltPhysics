@@ -1216,7 +1216,7 @@ public class ShapeTests
 			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up) + support.GetConvexRadius(), scaledRadius);
 		}
 
-		// Collide against a horizontal plane at height inPlaneY (solid below)
+		// Collide against a horizontal plane at height planeY (solid below)
 		var collideVsPlane = (float planeY, out CollideShapeResult outHit) => {
 			outHit = default;
 			Shape plane = new PlaneShape(new Plane(Vec3.AxisY(), -planeY));

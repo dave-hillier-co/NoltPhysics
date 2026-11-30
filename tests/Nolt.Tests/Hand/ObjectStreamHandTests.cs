@@ -335,7 +335,7 @@ public class ObjectStreamHandTests
 			Xunit.Assert.Equal(expected.Idx[i], actual.Idx[i]);
 	}
 
-	// The object graph of CreateFull: a -> b (mRef, mPointer, mRefs[0]), b -> a (cycle), a -> c (mRefConst, mRefs[1]), a -> a (mRefs[3])
+	// The object graph of CreateFull: a -> b (Ref, Pointer, Refs[0]), b -> a (cycle), a -> c (RefConst, Refs[1]), a -> a (Refs[3])
 	private static void CompareGraph(OSHandDerived expected, OSHandDerived actual)
 	{
 		CompareFull(expected, actual);

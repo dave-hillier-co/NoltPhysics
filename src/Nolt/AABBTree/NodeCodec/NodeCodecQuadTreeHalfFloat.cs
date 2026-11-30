@@ -44,7 +44,7 @@ public struct NodeCodecQuadTreeHalfFloat
 	public static readonly int HeaderSize = Unsafe.SizeOf<Header>();
 
 	/// <summary>
-	/// Stack size to use during DecodingContext::sWalkTree
+	/// Stack size to use during DecodingContext.WalkTree
 	/// </summary>
 	public const int StackSize = 128;
 
@@ -144,10 +144,10 @@ public struct NodeCodecQuadTreeHalfFloat
 
 		/// <summary>
 		/// Allocate a new node for inNode.
-		/// Algorithm can modify the order of ioChildren to indicate in which order children should be compressed
-		/// Algorithm can enlarge the bounding boxes of the children during compression and returns these in outChildBoundsMin, outChildBoundsMax
-		/// inNodeBoundsMin, inNodeBoundsMax is the bounding box if inNode possibly widened by compressing the parent node
-		/// Returns size_t(-1) on error and reports the error in outError
+		/// Algorithm can modify the order of children to indicate in which order children should be compressed
+		/// Algorithm can enlarge the bounding boxes of the children during compression and returns these in childBoundsMin, childBoundsMax
+		/// nodeBoundsMin, nodeBoundsMax is the bounding box if inNode possibly widened by compressing the parent node
+		/// Returns size_t(-1) on error and reports the error in error
 		/// </summary>
 		public readonly nuint NodeAllocate(List<AABBTreeBuilder.Node> nodes, AABBTreeBuilder.Node inNode, Vec3 nodeBoundsMin, Vec3 nodeBoundsMax, ref List<uint> children, Span<Vec3> childBoundsMin, Span<Vec3> childBoundsMax, ref ByteBuffer buffer, out string error)
 		{
@@ -277,7 +277,7 @@ public struct NodeCodecQuadTreeHalfFloat
 				return false;
 			}
 
-			// If the root has triangles, we need to take that offset instead since the mHighestTriangleBlock will be zero
+			// If the root has triangles, we need to take that offset instead since the _highestTriangleBlock will be zero
 			nuint highestTriangleBlock = rootTrianglesStart != unchecked((nuint)(-1)) ? rootTrianglesStart : _highestTriangleBlock;
 			highestTriangleBlock >>= OFFSET_NON_SIGNIFICANT_BITS;
 
@@ -319,7 +319,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		/// </summary>
 		// Perf: the header is taken by value, not `in`, so the context is built in the caller's local instead of in a zeroed
 		// temporary that is then copied (516 bytes); the node stack is left uninitialised as in the source (only entries up to
-		// mTop, which are written first, are read)
+		// _top, which are written first, are read)
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public DecodingContext(Header header)
 		{
@@ -331,7 +331,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		}
 
 		/// <summary>
-		/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitTriangles for each triangle encountered
+		/// Walk the node tree calling the Visitor.VisitNodes for each node encountered and Visitor.VisitTriangles for each triangle encountered
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void WalkTree<TriangleContext, Visitor>(ReadOnlySpan<byte> bufferStart, in TriangleContext triangleContext, ref Visitor visitor) where Visitor : INodeCodecVisitor<TriangleContext>, allows ref struct
@@ -389,7 +389,7 @@ public struct NodeCodecQuadTreeHalfFloat
 		}
 
 		/// <summary>
-		/// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkTree() again)
+		/// This can be used to have the visitor early out (visitor.ShouldAbort() returns true) and later continue again (call WalkTree() again)
 		/// </summary>
 		public readonly bool IsDoneWalking => _top < 0;
 

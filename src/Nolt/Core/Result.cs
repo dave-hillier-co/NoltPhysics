@@ -61,7 +61,7 @@ public struct Result<Type> : IDisposable
 			break;
 		}
 
-		// Don't reset the state of inRHS, the destructors still need to be called after a move operation
+		// Don't reset the state of rhs, the destructors still need to be called after a move operation
 	}
 
 	/// <summary>
@@ -120,7 +120,7 @@ public struct Result<Type> : IDisposable
 	// 		break;
 	// 	}
 	//
-	// 	// Don't reset the state of inRHS, the destructors still need to be called after a move operation
+	// 	// Don't reset the state of rhs, the destructors still need to be called after a move operation
 	//
 	// 	return *this;
 	// }
@@ -133,11 +133,11 @@ public struct Result<Type> : IDisposable
 		switch (_state)
 		{
 		case State.Valid:
-			// mResult.~Type(): the stored value is managed and has no destructor to call
+			// _result.~Type(): the stored value is managed and has no destructor to call
 			break;
 
 		case State.Error:
-			// mError.~String(): System.String is managed and has no destructor to call
+			// _error.~String(): System.String is managed and has no destructor to call
 			break;
 
 		case State.Invalid:

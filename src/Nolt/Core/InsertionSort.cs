@@ -30,7 +30,7 @@ public static partial class JPH
 				// Move this element to a temporary value
 				var x = Unsafe.Add(ref elements, i);
 
-				// Check if the element goes before inBegin (we can't decrement the iterator before inBegin so this needs to be a separate branch)
+				// Check if the element goes before begin (we can't decrement the iterator before inBegin so this needs to be a separate branch)
 				if (compare.Invoke(x, Unsafe.Add(ref elements, begin)))
 				{
 					// Move all elements to the right to make space for x

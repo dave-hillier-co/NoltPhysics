@@ -36,13 +36,13 @@ public sealed class FixedConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// When mSpace is WorldSpace mPoint1 and mPoint2 can be automatically calculated based on the positions of the bodies when the constraint is created (they will be fixated in their current relative position/orientation). Set this to false if you want to supply the attachment points yourself.
+	/// When Space is WorldSpace Point1 and Point2 can be automatically calculated based on the positions of the bodies when the constraint is created (they will be fixated in their current relative position/orientation). Set this to false if you want to supply the attachment points yourself.
 	/// </summary>
 	[Serialize(1, "mAutoDetectPoint")]
 	public bool AutoDetectPoint = false;
 
 	/// <summary>
-	/// Body 1 constraint reference frame (space determined by mSpace)
+	/// Body 1 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(2, "mPoint1")]
 	public RVec3 Point1 = RVec3.Zero();

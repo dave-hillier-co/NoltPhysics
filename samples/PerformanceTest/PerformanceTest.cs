@@ -408,7 +408,7 @@ public static class Program
 					// Calculate hash of all positions and rotations of the bodies
 					ulong hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
 					BodyInterface bi = physicsSystem.BodyInterfaceNoLock;
-					// C#: renamed, body_ids is already declared in a nested scope above
+					// C#: renamed, bodyIds is already declared in a nested scope above
 					BodyIDVector bodyIds2 = new();
 					physicsSystem.GetBodies(ref bodyIds2);
 					foreach (BodyID id in bodyIds2)

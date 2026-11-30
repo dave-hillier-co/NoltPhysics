@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -34,7 +34,7 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint reference frame (space determined by mSpace)
+	/// Body 1 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(1, "mPoint1")]
 	public RVec3 Point1 = RVec3.Zero();
@@ -42,7 +42,7 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	public Vec3 TwistAxis1 = Vec3.AxisX();
 
 	/// <summary>
-	/// Body 2 constraint reference frame (space determined by mSpace)
+	/// Body 2 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(3, "mPoint2")]
 	public RVec3 Point2 = RVec3.Zero();
@@ -55,7 +55,7 @@ public sealed class ConeConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(5, "mHalfConeAngle")]
 	public float HalfConeAngle = 0.0f;
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

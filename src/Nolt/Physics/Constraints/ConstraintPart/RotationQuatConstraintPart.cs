@@ -8,7 +8,7 @@ namespace Nolt;
 /// Quaternion based constraint that constrains rotation around all axis so that only translation is allowed.
 ///
 /// NOTE: This constraint part is more expensive than the RotationEulerConstraintPart and slightly more correct since
-/// RotationEulerConstraintPart::SolvePositionConstraint contains an approximation. In practice the difference
+/// RotationEulerConstraintPart.SolvePositionConstraint contains an approximation. In practice the difference
 /// is small, so the RotationEulerConstraintPart is probably the better choice.
 ///
 /// Rotation is fixed between bodies like this:

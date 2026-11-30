@@ -31,7 +31,7 @@ public struct GetTrianglesContextVertexList
 	}
 
 	/// <summary>
-	/// @see Shape::GetTrianglesNext
+	/// @see Shape.GetTrianglesNext
 	/// </summary>
 	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{
@@ -190,7 +190,7 @@ public struct GetTrianglesContextMultiVertexList
 	}
 
 	/// <summary>
-	/// @see Shape::GetTrianglesNext
+	/// @see Shape.GetTrianglesNext
 	/// </summary>
 	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{

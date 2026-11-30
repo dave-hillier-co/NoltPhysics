@@ -145,7 +145,7 @@ public static partial class JPH
 	/// <summary>
 	/// Register all physics types with the factory and install their collision handlers with the CollisionDispatch class.
 	/// If you have your own custom shape types you probably need to register their handlers with the CollisionDispatch before calling this function.
-	/// If you implement your own default material (PhysicsMaterial::sDefault) make sure to initialize it before this function or else this function will create one for you.
+	/// If you implement your own default material (PhysicsMaterial.Default) make sure to initialize it before this function or else this function will create one for you.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void RegisterTypes() => RegisterTypesInternal(JPH_VERSION_ID);

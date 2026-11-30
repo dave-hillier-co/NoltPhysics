@@ -399,7 +399,7 @@ public class ConvexVsTrianglesTest
 		CHECK(collector.Hits.Count == 1);
 
 		// Without the fix, point2 snaps to a far triangle vertex ~100 m from point1,
-		// giving mPenetrationDepth ~ -100 m. With the fix the contact must lie within
+		// giving PenetrationDepth ~ -100 m. With the fix the contact must lie within
 		// the radius of the capsule.
 		CollideShapeResult hit = collector.Hits[0];
 		CHECK(hit.PenetrationDepth > 0.0f);

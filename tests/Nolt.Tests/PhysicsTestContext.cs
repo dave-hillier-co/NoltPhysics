@@ -121,11 +121,11 @@ public struct PhysicsTestContext : IDisposable
 		return errors;
 	}
 
-	// Simulate the world for inTotalTime time
+	// Simulate the world for totalTime time
 	// C++ default argument is a lambda ([]() { }); C# default values must be constants, so the default is this overload
 	public PhysicsUpdateError Simulate(float totalTime) => Simulate(totalTime, () => { });
 
-	// Simulate the world for inTotalTime time
+	// Simulate the world for totalTime time
 	public PhysicsUpdateError Simulate(float totalTime, Action preStepCallback)
 	{
 		PhysicsUpdateError errors = PhysicsUpdateError.None;

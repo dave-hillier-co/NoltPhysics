@@ -244,7 +244,7 @@ public class HeightFieldShapeTests
 			foreach (ref float h in CollectionsMarshal.AsSpan(settings.HeightSamples))
 				h = heightDistribution.Invoke(random);
 
-			// Calculate maximum error you can get if you quantize using bits_per_sample.
+			// Calculate maximum error you can get if you quantize using bitsPerSample.
 			// We ignore the fact that we have range blocks that give much better compression, although
 			// with random input data there shouldn't be much benefit of that.
 			float maxError = 0.5f * (MaxHeight - MinHeight) / ((1 << (int)bitsPerSample) - 1);
@@ -308,7 +308,7 @@ public class HeightFieldShapeTests
 		// Test a small error and an error that allows any height (so that we visit all samples before returning)
 		foreach (float maxError in new float[] { 0.05f, MaxHeight - MinHeight })
 		{
-			// This should not read outside of mHeightSamples
+			// This should not read outside of HeightSamples
 			uint bitsPerSample = settings.CalculateBitsPerSampleForError(maxError);
 			CHECK(bitsPerSample >= 1);
 			CHECK(bitsPerSample < HeightFieldShapeConstants.MaxBitsPerSample);
@@ -807,7 +807,7 @@ public class HeightFieldShapeTests
 			return !IsHole(x, y) && !IsHole(x2, y2) && !IsHole(x + 1, y + 1);
 		}
 
-		// Iterate all triangles and call inFunction(x, y, triangle, has_collision, centroid, normal)
+		// Iterate all triangles and call function(x, y, triangle, hasCollision, centroid, normal)
 		public readonly void ForEachTriangle(Action<uint, uint, uint, bool, Vec3, Vec3> function)
 		{
 			for (uint y = 0; y < Settings.SampleCount - 1; ++y)

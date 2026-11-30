@@ -20,7 +20,7 @@ public sealed class Semaphore
 		}
 	}
 
-	/// Acquire the semaphore inNumber times
+	/// Acquire the semaphore number times
 	public void Acquire(uint number = 1)
 	{
 		Assert(number > 0);
@@ -38,7 +38,7 @@ public sealed class Semaphore
 	/// Get the current value of the semaphore
 	public int GetValue() => Volatile.Read(ref _count);
 
-	// We increment mCount for every release, to acquire we decrement the count. If the count is negative we know
+	// We increment _count for every release, to acquire we decrement the count. If the count is negative we know
 	// that we are waiting on the actual semaphore.
 	private int _count = 0;
 

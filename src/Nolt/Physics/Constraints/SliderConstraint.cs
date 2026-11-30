@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -53,7 +53,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// When mSpace is WorldSpace mPoint1 and mPoint2 can be automatically calculated based on the positions of the bodies when the constraint is created (the current relative position/orientation is chosen as the '0' position). Set this to false if you want to supply the attachment points yourself.
+	/// When Space is WorldSpace Point1 and Point2 can be automatically calculated based on the positions of the bodies when the constraint is created (the current relative position/orientation is chosen as the '0' position). Set this to false if you want to supply the attachment points yourself.
 	/// </summary>
 	[Serialize(1, "mAutoDetectPoint")]
 	public bool AutoDetectPoint = false;
@@ -80,7 +80,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	public Vec3 NormalAxis2 = Vec3.AxisY();
 
 	/// <summary>
-	/// When the bodies move so that mPoint1 coincides with mPoint2 the slider position is defined to be 0, movement will be limited between [mLimitsMin, mLimitsMax] where mLimitsMin e [-inf, 0] and mLimitsMax e [0, inf]
+	/// When the bodies move so that Point1 coincides with Point2 the slider position is defined to be 0, movement will be limited between [LimitsMin, LimitsMax] where LimitsMin e [-inf, 0] and LimitsMax e [0, inf]
 	/// </summary>
 	[Serialize(8, "mLimitsMin")]
 	public float LimitsMin = -FLT_MAX;
@@ -107,7 +107,7 @@ public sealed class SliderConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(14, "mMotorSettings")]
 	public MotorSettings MotorSettings = new();
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

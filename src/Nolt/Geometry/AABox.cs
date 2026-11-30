@@ -54,7 +54,7 @@ public struct AABox : ISupport
 	/// <summary>
 	/// Get bounding box of size FLT_MAX
 	/// </summary>
-	// Max half extent of AABox is 0.5 * FLT_MAX so that GetSize() remains finite
+	// Max half extent of AABox is 0.5 * FLT_MAX so that Size remains finite
 	public static AABox Biggest() => new AABox(Vec3.Replicate(-0.5f * FLT_MAX), Vec3.Replicate(0.5f * FLT_MAX));
 
 	/// <summary>
@@ -123,7 +123,7 @@ public struct AABox : ISupport
 	}
 
 	/// <summary>
-	/// Intersect this bounding box with inOther, returns the intersection
+	/// Intersect this bounding box with other, returns the intersection
 	/// </summary>
 	public readonly AABox Intersect(in AABox other) => new AABox(Vec3.Max(Min, other.Min), Vec3.Min(Max, other.Max));
 
@@ -137,7 +137,7 @@ public struct AABox : ISupport
 	}
 
 	/// <summary>
-	/// Widen the box on both sides by inVector
+	/// Widen the box on both sides by vector
 	/// </summary>
 	public void ExpandBy(Vec3 vector)
 	{
@@ -238,8 +238,8 @@ public struct AABox : ISupport
 		Vec3 newMin, newMax;
 		newMin = newMax = matrix.GetTranslation();
 
-		// Now find the extreme points by considering the product of the min and max with each column of inMatrix
-		// Port: the loop is unrolled by hand (the compiler spilled mMin and mMax to the stack to index them), same operations in the same order
+		// Now find the extreme points by considering the product of the min and max with each column of matrix
+		// Port: the loop is unrolled by hand (the compiler spilled Min and Max to the stack to index them), same operations in the same order
 		{
 			Vec3 col = matrix.GetColumn3(0);
 			Vec3 a = col * Min.GetX();
@@ -287,7 +287,7 @@ public struct AABox : ISupport
 	public readonly Vec3 GetSupport(Vec3 direction) => Vec3.Select(Max, Min, Vec3.Less(direction, Vec3.Zero()));
 
 	/// <summary>
-	/// Get the vertices of the face that faces inDirection the most
+	/// Get the vertices of the face that faces direction the most
 	/// </summary>
 	public readonly void GetSupportingFace<VERTEX_ARRAY>(Vec3 direction, ref VERTEX_ARRAY vertices) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
@@ -352,12 +352,12 @@ public struct AABox : ISupport
 	}
 
 	/// <summary>
-	/// Get the closest point on or in this box to inPoint
+	/// Get the closest point on or in this box to point
 	/// </summary>
 	public readonly Vec3 GetClosestPoint(Vec3 point) => Vec3.Min(Vec3.Max(point, Min), Max);
 
 	/// <summary>
-	/// Get the squared distance between inPoint and this box (will be 0 if in Point is inside the box)
+	/// Get the squared distance between point and this box (will be 0 if in Point is inside the box)
 	/// </summary>
 	public readonly float GetSqDistanceTo(Vec3 point) => (GetClosestPoint(point) - point).LengthSq();
 

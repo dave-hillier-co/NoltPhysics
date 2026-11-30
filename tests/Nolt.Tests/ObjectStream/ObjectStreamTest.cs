@@ -254,10 +254,10 @@ public class ObjectStreamTest
 			CHECK(input.Pointer != output.Pointer);
 			CompareObjects(input.Pointer, output.Pointer);
 			// Original: CHECK(inOutput->mReference->GetRefCount() == uint32(2));
-			// References are plain and uncounted in C#; a count of 2 means mReference and mReferenceConst are the two holders of the one object that was read back
+			// References are plain and uncounted in C#; a count of 2 means Reference and ReferenceConst are the two holders of the one object that was read back
 			CHECK(object.ReferenceEquals(output.Reference, output.ReferenceConst));
 			// Original: CHECK(inOutput->mReferenceConst->GetRefCount() == uint32(2));
-			// Same object again, seen from mReferenceConst; also the object mPointer refers to
+			// Same object again, seen from ReferenceConst; also the object Pointer refers to
 			CHECK(object.ReferenceEquals(output.ReferenceConst, output.Pointer));
 		}
 

@@ -60,7 +60,7 @@ public struct CollideSoftBodyVerticesVsTriangles
 
 			if (Set == 0b111)
 			{
-				// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
+				// Closest is interior to the triangle, use plane as collision plane but don't allow more than TriangleThickness penetration
 				// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 				float penetration = triangleNormal.Dot(v0 - vertex.Position);
 				if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))

@@ -25,7 +25,7 @@ public ref struct LocalList<T>
 		_count = 0;
 	}
 
-	/// List that starts on inBuffer (STLLocalAllocator<T, N>: stackalloc T[N] or an InlineArray as span)
+	/// List that starts on buffer (STLLocalAllocator<T, N>: stackalloc T[N] or an InlineArray as span)
 	public LocalList(Span<T> buffer)
 	{
 		_buffer = buffer;

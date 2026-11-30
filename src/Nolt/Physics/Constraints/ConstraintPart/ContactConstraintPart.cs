@@ -7,7 +7,7 @@ namespace Nolt;
 /// <summary>
 /// Decide which members this constraint part needs based on motion type
 /// </summary>
-// template <EMotionType Type1>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation chain (Static, Kinematic, Dynamic)
+// template <MotionType Type1>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation chain (Static, Kinematic, Dynamic)
 public struct ContactConstraintPart1
 {
 	/// <summary>
@@ -39,11 +39,11 @@ public struct ContactConstraintPart1
 	internal float _effectiveMass;
 	internal float _totalLambda;
 
-	// Members of ContactConstraintPart1<EMotionType::Kinematic>
+	// Members of ContactConstraintPart1<MotionType.Kinematic>
 	// Note: Constructor will not be called
 	internal Float3 _r1PlusUxAxis;
 
-	// Members of ContactConstraintPart1<EMotionType::Dynamic>
+	// Members of ContactConstraintPart1<MotionType.Dynamic>
 	// Note: Constructor will not be called
 	internal Float3 _invI1_R1PlusUxAxis;
 }
@@ -51,14 +51,14 @@ public struct ContactConstraintPart1
 /// <summary>
 /// Decide which members this constraint part needs based on motion type
 /// </summary>
-// template <EMotionType Type2>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation chain (Static, Kinematic, Dynamic)
+// template <MotionType Type2>: C# generics cannot take an enum value, so the struct is not generic and carries the members of the Dynamic specialisation chain (Static, Kinematic, Dynamic)
 public struct ContactConstraintPart2
 {
-	// Members of ContactConstraintPart2<EMotionType::Kinematic>
+	// Members of ContactConstraintPart2<MotionType.Kinematic>
 	// Note: Constructor will not be called
 	internal Float3 _r2xAxis;
 
-	// Members of ContactConstraintPart2<EMotionType::Dynamic>
+	// Members of ContactConstraintPart2<MotionType.Dynamic>
 	// Note: Constructor will not be called
 	internal Float3 _invI2_R2xAxis;
 }
@@ -66,7 +66,7 @@ public struct ContactConstraintPart2
 /// <summary>
 /// This is a copy of AxisConstraintPart, specialized to handle contact constraints. See the documentation of AxisConstraintPart for more documentation behind the math.
 /// </summary>
-// template <EMotionType Type1, EMotionType Type2>: the non-type parameters are ordinary trailing parameters Type1 and Type2 of each method that uses them (if constexpr becomes an ordinary if), and the struct carries the members of the Dynamic, Dynamic instantiation
+// template <MotionType Type1, MotionType Type2>: the non-type parameters are ordinary trailing parameters Type1 and Type2 of each method that uses them (if constexpr becomes an ordinary if), and the struct carries the members of the Dynamic, Dynamic instantiation
 public struct ContactConstraintPart
 {
 	// Members of ContactConstraintPart1
@@ -116,7 +116,7 @@ public struct ContactConstraintPart
 
 	// Members of ContactConstraintPart
 	/// <summary>
-	/// See AxisConstraintPart::ApplyVelocityStep
+	/// See AxisConstraintPart.ApplyVelocityStep
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private readonly bool ApplyVelocityStep(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float lambda, MotionType Type1, MotionType Type2)
@@ -140,7 +140,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// See AxisConstraintPart::CalculateConstraintProperties
+	/// See AxisConstraintPart.CalculateConstraintProperties
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateConstraintProperties(float invMass1, Mat44 invI1, Vec3 r1PlusU, float invMass2, Mat44 invI2, Vec3 r2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2, float bias = 0.0f)
@@ -192,7 +192,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// See AxisConstraintPart::WarmStart
+	/// See AxisConstraintPart.WarmStart
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool WarmStart(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float warmStartImpulseRatio, MotionType Type1, MotionType Type2)
@@ -203,7 +203,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// Part 1 of AxisConstraint::SolveVelocityConstraint: get the total lambda
+	/// Part 1 of AxisConstraint.SolveVelocityConstraint: get the total lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float SolveVelocityConstraintGetTotalLambda(Vec3 linearVelocity1, Vec3 angularVelocity1, Vec3 linearVelocity2, Vec3 angularVelocity2, Vec3 worldSpaceAxis, MotionType Type1, MotionType Type2)
@@ -236,7 +236,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// Part 2 of AxisConstraint::SolveVelocityConstraint: apply new lambda
+	/// Part 2 of AxisConstraint.SolveVelocityConstraint: apply new lambda
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float totalLambda, MotionType Type1, MotionType Type2)
@@ -248,7 +248,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// See: AxisConstraintPart::SolveVelocityConstraint
+	/// See: AxisConstraintPart.SolveVelocityConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3 worldSpaceAxis, float minLambda, float maxLambda, MotionType Type1, MotionType Type2)
@@ -262,7 +262,7 @@ public struct ContactConstraintPart
 	}
 
 	/// <summary>
-	/// See: AxisConstraintPart::SolvePositionConstraint
+	/// See: AxisConstraintPart.SolvePositionConstraint
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool SolvePositionConstraint(Body body1, float invMass1, Body body2, float invMass2, Vec3 worldSpaceAxis, float c, float baumgarte, MotionType Type1, MotionType Type2)
@@ -286,7 +286,7 @@ public struct ContactConstraintPart
 		return false;
 	}
 
-	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3::sLoadFloat3Unsafe
+	// Note: Constructor will not be called. This serves as 1 extra float so we can read the previous member using Vec3.LoadFloat3Unsafe
 	private float _bias;
 }
 

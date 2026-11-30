@@ -19,13 +19,13 @@ public class TriangleSplitterBinning : TriangleSplitter
 		_maxNumBins = maxNumBins;
 		_numTrianglesPerBin = numTrianglesPerBin;
 
-		_bins.Resize((int)(_maxNumBins * 3)); // mMaxNumBins per dimension
+		_bins.Resize((int)(_maxNumBins * 3)); // _maxNumBins per dimension
 	}
 
-	// See TriangleSplitter::GetStats
+	// See TriangleSplitter.GetStats
 	public override void GetStats(ref Stats stats) => stats.SplitterName = "TriangleSplitterBinning";
 
-	// See TriangleSplitter::Split
+	// See TriangleSplitter.Split
 	public override bool Split(in Range triangles, out Range left, out Range right)
 	{
 		left = default;

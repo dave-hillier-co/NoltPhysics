@@ -32,7 +32,7 @@ public static class PortExtensions
 		}
 	}
 
-	/// std::vector::resize(n, value): new elements are copies of inValue. Shrinking removes the tail.
+	/// std::vector::resize(n, value): new elements are copies of value. Shrinking removes the tail.
 	public static void Resize<T>(this List<T> list, int newSize, T value)
 	{
 		int oldSize = list.Count;
@@ -47,7 +47,7 @@ public static class PortExtensions
 		}
 	}
 
-	/// std::vector::assign(n, value): replaces the content by inCount copies of inValue
+	/// std::vector::assign(n, value): replaces the content by count copies of value
 	public static void Assign<T>(this List<T> list, int count, T value)
 	{
 		list.Clear();
@@ -55,8 +55,8 @@ public static class PortExtensions
 		CollectionsMarshal.AsSpan(list).Fill(value);
 	}
 
-	/// std::vector::assign(first, last): replaces the content by a copy of inRange.
-	/// inRange may alias the list itself.
+	/// std::vector::assign(first, last): replaces the content by a copy of range.
+	/// range may alias the list itself.
 	public static void Assign<T>(this List<T> list, ReadOnlySpan<T> range)
 	{
 		if (range.Length == 0)
@@ -110,7 +110,7 @@ public readonly struct WriteScopeLock : IDisposable
 /// Helpers for atomic<T> that Interlocked does not provide. The field is a plain field accessed through ref.
 public static class PortAtomic
 {
-	/// fetch_or on an atomic of any integer width: ors inValue into the field and returns the value it held
+	/// fetch_or on an atomic of any integer width: ors value into the field and returns the value it held
 	/// before. Interlocked.Or has no 8 or 16 bit overload, so this is a compare-exchange loop.
 	public static T Or<T>(ref T field, T value) where T : struct, System.Numerics.IBinaryInteger<T>
 	{
@@ -140,7 +140,7 @@ public static class PortAtomic
 		return (ushort)(previous >> shift);
 	}
 
-	/// fetch_and: ands inValue into the field and returns the value it held before.
+	/// fetch_and: ands value into the field and returns the value it held before.
 	public static T And<T>(ref T field, T value) where T : struct, System.Numerics.IBinaryInteger<T>
 	{
 		T observed = field;	// a stale read only costs one more turn of the loop
@@ -153,8 +153,8 @@ public static class PortAtomic
 		}
 	}
 
-	/// compare_exchange_strong and compare_exchange_weak: if the field equals ioExpected it becomes inDesired and
-	/// true is returned; otherwise the observed value is written back into ioExpected and false is returned.
+	/// compare_exchange_strong and compare_exchange_weak: if the field equals expected it becomes desired and
+	/// true is returned; otherwise the observed value is written back into expected and false is returned.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool CompareExchange<T>(ref T field, ref T expected, T desired)
 	{
@@ -184,7 +184,7 @@ public static class PortAtomic
 		return false;
 	}
 
-	/// AtomicMin: atomically stores min(field, inValue), returns true if the field was updated
+	/// Min: atomically stores min(field, value), returns true if the field was updated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Min<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
@@ -195,7 +195,7 @@ public static class PortAtomic
 		return false;
 	}
 
-	/// AtomicMax: atomically stores max(field, inValue), returns true if the field was updated
+	/// Max: atomically stores max(field, value), returns true if the field was updated
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Max<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
@@ -210,7 +210,7 @@ public static class PortAtomic
 /// std::lower_bound, std::upper_bound and std::shuffle with the source's semantics. Positions are indices.
 public static class PortAlgorithms
 {
-	/// std::lower_bound(first, last, value, comp): index of the first element for which !inLess(element, inValue)
+	/// std::lower_bound(first, last, value, comp): index of the first element for which !less(element, value)
 	/// (the range must be partitioned by it), or the length if there is none.
 	public static int LowerBound<T, V>(ReadOnlySpan<T> range, V value, Func<T, V, bool> less) => LowerBound(range, value, new FuncLess<T, V>(less));
 
@@ -245,7 +245,7 @@ public static class PortAlgorithms
 
 	public static int LowerBound<T>(List<T> range, T value) => LowerBound(CollectionsMarshal.AsSpan(range), value);
 
-	/// std::upper_bound(first, last, value, comp): index of the first element for which inLess(inValue, element),
+	/// std::upper_bound(first, last, value, comp): index of the first element for which less(value, element),
 	/// or the length if there is none.
 	public static int UpperBound<T, V>(ReadOnlySpan<T> range, V value, Func<V, T, bool> less) => UpperBound(range, value, new FuncLess<V, T>(less));
 
@@ -280,7 +280,7 @@ public static class PortAlgorithms
 
 	public static int UpperBound<T>(List<T> range, T value) => UpperBound(CollectionsMarshal.AsSpan(range), value);
 
-	/// std::shuffle(first, last, engine): Fisher-Yates driven by inRandom. Test code only, the sequence is not the C++ one.
+	/// std::shuffle(first, last, engine): Fisher-Yates driven by random. Test code only, the sequence is not the C++ one.
 	public static void Shuffle<T>(Span<T> range, IRandomEngine random)
 	{
 		for (int i = range.Length - 1; i > 0; --i)

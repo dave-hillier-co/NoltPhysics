@@ -75,7 +75,7 @@ public sealed class PortSerializableField
 		Name = name;
 	}
 
-	/// An attribute that is a member of the value of inOuterField
+	/// An attribute that is a member of the value of outerField
 	public PortSerializableField(FieldInfo outerField, FieldInfo member, int order, string name) : this(outerField, order, name)
 	{
 		Member = member;
@@ -174,11 +174,11 @@ public static partial class PortRTTI
 	internal static PortDeclaredType? FindDeclared(Type type) => s_declared.TryGetValue(type, out PortDeclaredType? declared) ? declared : null;
 
 	/// <summary>
-	/// RTTI::CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
+	/// PortRTTI.CreateObject: a new default constructed instance (boxed for a struct), null for an abstract or undeclared type
 	/// </summary>
 	public static object? CreateObject(Type rtti) => FindDeclared(rtti)?.CreateObject();
 
-	/// RTTI::GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
+	/// PortRTTI.GetHash: the FNV-1a 64 bit hash of the class name, folded to 32 bits. Written to binary state, so bit-identical to the source.
 	public static uint GetHash(string name)
 	{
 		// Perform diffusion step to get from 64 to 32 bits (see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
@@ -186,13 +186,13 @@ public static partial class PortRTTI
 		return (uint)(hash ^ (hash >> 32));
 	}
 
-	/// RTTI::GetHash: the C# type name equals the Jolt class name
+	/// PortRTTI.GetHash: the C# type name equals the Jolt class name
 	/// The class name as the source's RTTI gives it: a nested type is Outer::Inner
 	public static string GetName(Type type) => type.IsNested && !type.IsGenericParameter ? GetName(type.DeclaringType!) + "::" + type.Name : type.Name;
 
 	public static uint GetHash(Type type) => GetHash(GetName(type));
 
-	/// RTTI::GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
+	/// PortRTTI.GetBaseClassCount: 1 when the type derives from another model class, otherwise 0 (C# has single inheritance).
 	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.
 	public static int GetBaseClassCount(Type type)
 	{

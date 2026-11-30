@@ -46,7 +46,7 @@ public struct Sphere : ISupport
 	public readonly bool Overlaps(in AABox other) => other.GetSqDistanceTo(GetCenter()) <= Square(_radius);
 
 	/// <summary>
-	/// Create the minimal sphere that encapsulates this sphere and inPoint
+	/// Create the minimal sphere that encapsulates this sphere and point
 	/// </summary>
 	public void EncapsulatePoint(Vec3 point)
 	{

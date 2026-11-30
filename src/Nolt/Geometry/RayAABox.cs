@@ -19,7 +19,7 @@ public struct RayInvDirection
 	/// </summary>
 	public void Set(Vec3 direction)
 	{
-		// if (abs(inDirection) <= Epsilon) the ray is nearly parallel to the slab.
+		// if (abs(direction) <= Epsilon) the ray is nearly parallel to the slab.
 		IsParallel = Vec3.LessOrEqual(direction.Abs(), Vec3.Replicate(1.0e-20f));
 
 		// Calculate 1 / direction while avoiding division by zero
@@ -150,7 +150,7 @@ public static partial class JPH
 
 	/// <summary>
 	/// Intersect AABB with ray, returns minimal and maximal distance along ray or FLT_MAX, -FLT_MAX if no hit
-	/// Note: Can return negative value for outMin if ray starts in box
+	/// Note: Can return negative value for min if ray starts in box
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void RayAABox(Vec3 origin, in RayInvDirection invDirection, Vec3 boundsMin, Vec3 boundsMax, out float min, out float max)
@@ -192,7 +192,7 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Intersect AABB with ray, returns true if there is a hit closer than inClosest
+	/// Intersect AABB with ray, returns true if there is a hit closer than closest
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool RayAABoxHits(Vec3 origin, in RayInvDirection invDirection, Vec3 boundsMin, Vec3 boundsMax, float closest)

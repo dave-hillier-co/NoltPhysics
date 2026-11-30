@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -40,12 +40,12 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint reference frame (space determined by mSpace).
+	/// Body 1 constraint reference frame (space determined by Space).
 	/// Hinge axis is the axis where rotation is allowed.
 	/// When the normal axis of both bodies align in world space, the hinge angle is defined to be 0.
-	/// mHingeAxis1 and mNormalAxis1 should be perpendicular. mHingeAxis2 and mNormalAxis2 should also be perpendicular.
+	/// HingeAxis1 and NormalAxis1 should be perpendicular. HingeAxis2 and NormalAxis2 should also be perpendicular.
 	/// If you configure the joint in world space and create both bodies with a relative rotation you want to be defined as zero,
-	/// you can simply set mHingeAxis1 = mHingeAxis2 and mNormalAxis1 = mNormalAxis2.
+	/// you can simply set HingeAxis1 = HingeAxis2 and NormalAxis1 = NormalAxis2.
 	/// </summary>
 	[Serialize(1, "mPoint1")]
 	public RVec3 Point1 = RVec3.Zero();
@@ -55,7 +55,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	public Vec3 NormalAxis1 = Vec3.AxisX();
 
 	/// <summary>
-	/// Body 2 constraint reference frame (space determined by mSpace)
+	/// Body 2 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(4, "mPoint2")]
 	public RVec3 Point2 = RVec3.Zero();
@@ -65,7 +65,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	public Vec3 NormalAxis2 = Vec3.AxisX();
 
 	/// <summary>
-	/// Rotation around the hinge axis will be limited between [mLimitsMin, mLimitsMax] where mLimitsMin e [-pi, 0] and mLimitsMax e [0, pi].
+	/// Rotation around the hinge axis will be limited between [LimitsMin, LimitsMax] where LimitsMin e [-pi, 0] and LimitsMax e [0, pi].
 	/// Both angles are in radians.
 	/// </summary>
 	[Serialize(7, "mLimitsMin")]
@@ -91,7 +91,7 @@ public sealed class HingeConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(11, "mMotorSettings")]
 	public MotorSettings MotorSettings = new();
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -370,21 +370,21 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	public override Mat44 GetConstraintToBody2Matrix() => new Mat44(new Vec4(_localSpaceHingeAxis2, 0), new Vec4(_localSpaceNormalAxis2, 0), new Vec4(_localSpaceHingeAxis2.Cross(_localSpaceNormalAxis2), 0), new Vec4(_localSpacePosition2, 1));
 
 	/// <summary>
-	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body::GetCenterOfMassTransform to take to world space)
+	/// Get the attachment point for body 1 relative to body 1 COM (transform by Body.GetCenterOfMassTransform to take to world space)
 	/// </summary>
 	public Vec3 LocalSpacePoint1 => _localSpacePosition1;
 
 	/// <summary>
-	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body::GetCenterOfMassTransform to take to world space)
+	/// Get the attachment point for body 2 relative to body 2 COM (transform by Body.GetCenterOfMassTransform to take to world space)
 	/// </summary>
 	public Vec3 LocalSpacePoint2 => _localSpacePosition2;
 
-	// Local space hinge directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
+	// Local space hinge directions (transform direction by Body.GetCenterOfMassTransform to take to world space)
 	public Vec3 LocalSpaceHingeAxis1 => _localSpaceHingeAxis1;
 
 	public Vec3 LocalSpaceHingeAxis2 => _localSpaceHingeAxis2;
 
-	// Local space normal directions (transform direction by Body::GetCenterOfMassTransform to take to world space)
+	// Local space normal directions (transform direction by Body.GetCenterOfMassTransform to take to world space)
 	public Vec3 LocalSpaceNormalAxis1 => _localSpaceNormalAxis1;
 
 	public Vec3 LocalSpaceNormalAxis2 => _localSpaceNormalAxis2;
@@ -428,9 +428,9 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	public float TargetAngle => _targetAngle;
 
 	/// <summary>
-	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
-	/// Calculates the local space target angle and calls SetTargetAngle. Motor state must be EMotorState::Position or EMotorState::PositionAndVelocity for this to have any effect.
-	/// May set the wrong angle if inOrientation contains large rotations around other axis than the hinge axis.
+	/// Set the target orientation in body space (R2 = R1 * orientation, where R1 and R2 are the world space rotations for body 1 and 2).
+	/// Calculates the local space target angle and calls SetTargetAngle. Motor state must be MotorState.Position or MotorState.PositionAndVelocity for this to have any effect.
+	/// May set the wrong angle if orientation contains large rotations around other axis than the hinge axis.
 	/// </summary>
 	public void SetTargetOrientationBS(Quat orientation)
 	{
@@ -442,11 +442,11 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		//
 		// where rh1 is a rotation around local hinge axis 1, also:
 		//
-		// q2 = q1 inOrientation
+		// q2 = q1 orientation
 		//
 		// This means:
 		//
-		// rh1 r0 = inOrientation <=> rh1 = inOrientation * r0^-1
+		// rh1 r0 = orientation <=> rh1 = orientation * r0^-1
 		Quat rh1 = orientation * _invInitialOrientation;
 		SetTargetAngle(rh1.GetRotationAngle(_localSpaceHingeAxis1));
 	}

@@ -54,7 +54,7 @@ public sealed class PlaneShapeSettings : ShapeSettings
 	public const float DefaultHalfExtent = 1000.0f;
 
 	/// <summary>
-	/// The bounding box of this plane will run from [-half_extent, half_extent]. Keep this as low as possible for better broad phase performance.
+	/// The bounding box of this plane will run from [-halfExtent, halfExtent]. Keep this as low as possible for better broad phase performance.
 	/// </summary>
 	[Serialize(2, "mHalfExtent")]
 	public float HalfExtent = DefaultHalfExtent;
@@ -109,38 +109,38 @@ public sealed class PlaneShape : Shape
 	/// </summary>
 	public float HalfExtent => _halfExtent;
 
-	// See Shape::MustBeStatic
+	// See Shape.MustBeStatic
 	public override bool MustBeStatic() => true;
 
-	// See Shape::GetLocalBounds
+	// See Shape.GetLocalBounds
 	public override AABox GetLocalBounds() => _localBounds;
 
-	// See Shape::GetSubShapeIDBitsRecursive
+	// See Shape.GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive() => 0;
 
-	// See Shape::GetInnerRadius
+	// See Shape.GetInnerRadius
 	public override float GetInnerRadius() => 0.0f;
 
-	// See Shape::GetMassProperties
+	// See Shape.GetMassProperties
 	public override MassProperties GetMassProperties() =>
 		// Object should always be static, return default mass properties
 		new MassProperties();
 
-	// See Shape::GetMaterial
+	// See Shape.GetMaterial
 	public override PhysicsMaterial? GetMaterial(in SubShapeID subShapeID)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		return Material;
 	}
 
-	// See Shape::GetSurfaceNormal
+	// See Shape.GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		return _plane.GetNormal();
 	}
 
-	// See Shape::GetSupportingFace
+	// See Shape.GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> outVertices)
 	{
 		// Get the vertices of the plane
@@ -162,7 +162,7 @@ public sealed class PlaneShape : Shape
 	}
 
 #if JPH_DEBUG_RENDERER
-	// See Shape::Draw
+	// See Shape.Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		// Get the vertices of the plane
@@ -199,7 +199,7 @@ public sealed class PlaneShape : Shape
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	// See Shape::CastRay
+	// See Shape.CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test starting inside of negative half space
@@ -266,7 +266,7 @@ public sealed class PlaneShape : Shape
 		}
 	}
 
-	// See: Shape::CollidePoint
+	// See: Shape.CollidePoint
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
@@ -279,7 +279,7 @@ public sealed class PlaneShape : Shape
 			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
-	// See: Shape::CollideSoftBodyVertices
+	// See: Shape.CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		// Convert plane to world space
@@ -295,7 +295,7 @@ public sealed class PlaneShape : Shape
 			}
 	}
 
-	// See Shape::GetTrianglesStart
+	// See Shape.GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale)
 	{
 		// static_assert(sizeof(PSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
@@ -321,7 +321,7 @@ public sealed class PlaneShape : Shape
 			(com * vertices[(int)i]).StoreFloat3(out context.Vertices[(int)i]);
 	}
 
-	// See Shape::GetTrianglesNext
+	// See Shape.GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 2, "cGetTrianglesMinTrianglesRequested is too small");
@@ -354,7 +354,7 @@ public sealed class PlaneShape : Shape
 		return 2;
 	}
 
-	// See Shape::GetSubmergedVolume
+	// See Shape.GetSubmergedVolume
 	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
@@ -388,10 +388,10 @@ public sealed class PlaneShape : Shape
 		_material = materials[0];
 	}
 
-	// See Shape::GetStats
+	// See Shape.GetStats
 	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<PlaneShape>(), 0);
 
-	// See Shape::GetVolume
+	// See Shape.GetVolume
 	public override float GetVolume() => 0;
 
 	/// <summary>
@@ -418,7 +418,7 @@ public sealed class PlaneShape : Shape
 		}
 	}
 
-	// See: Shape::RestoreBinaryState
+	// See: Shape.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -473,7 +473,7 @@ public sealed class PlaneShape : Shape
 		Span<Vec3> vertices = stackalloc Vec3[4];
 		GetVertices(vertices);
 
-		// Encapsulate the vertices and a point mHalfExtent behind the plane
+		// Encapsulate the vertices and a point _halfExtent behind the plane
 		_localBounds = new AABox();
 		Vec3 normal = _plane.GetNormal();
 		foreach (Vec3 v in vertices)
@@ -541,7 +541,7 @@ public sealed class PlaneShape : Shape
 		ConvexShape convexShape = JPH.StaticCast<ConvexShape>(shapeCast.Shape);
 		PlaneShape planeShape = JPH.StaticCast<PlaneShape>(shape);
 
-		// Shape cast is provided relative to COM of inShape, so all we need to do is transform our plane with inScale
+		// Shape cast is provided relative to COM of shape, so all we need to do is transform our plane with scale
 		Plane plane = planeShape._plane.Scaled(scale);
 		Vec3 normal = plane.GetNormal();
 

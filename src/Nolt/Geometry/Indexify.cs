@@ -131,7 +131,7 @@ public static partial class JPH
 
 	/// <summary>
 	/// Take a list of triangles and get the unique set of vertices and use them to create indexed triangles.
-	/// Vertices that are less than inVertexWeldDistance apart will be combined to a single vertex.
+	/// Vertices that are less than vertexWeldDistance apart will be combined to a single vertex.
 	/// </summary>
 	public static void Indexify(TriangleList inTriangles, ref VertexList vertices, ref IndexedTriangleList outTriangles, float vertexWeldDistance = 1.0e-4f)
 	{

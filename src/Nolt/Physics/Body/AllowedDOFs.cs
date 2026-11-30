@@ -56,7 +56,7 @@ public enum AllowedDOFs : byte
 }
 
 /// <summary>
-/// Bitwise OR operator for EAllowedDOFs
+/// Bitwise OR operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs operator | (EAllowedDOFs inLHS, EAllowedDOFs inRHS)
 // {
@@ -64,7 +64,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise AND operator for EAllowedDOFs
+/// Bitwise AND operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs operator & (EAllowedDOFs inLHS, EAllowedDOFs inRHS)
 // {
@@ -72,7 +72,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise XOR operator for EAllowedDOFs
+/// Bitwise XOR operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs operator ^ (EAllowedDOFs inLHS, EAllowedDOFs inRHS)
 // {
@@ -80,7 +80,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise NOT operator for EAllowedDOFs
+/// Bitwise NOT operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs operator ~ (EAllowedDOFs inAllowedDOFs)
 // {
@@ -88,7 +88,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise OR assignment operator for EAllowedDOFs
+/// Bitwise OR assignment operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs & operator |= (EAllowedDOFs &ioLHS, EAllowedDOFs inRHS)
 // {
@@ -97,7 +97,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise AND assignment operator for EAllowedDOFs
+/// Bitwise AND assignment operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs & operator &= (EAllowedDOFs &ioLHS, EAllowedDOFs inRHS)
 // {
@@ -106,7 +106,7 @@ public enum AllowedDOFs : byte
 // }
 
 /// <summary>
-/// Bitwise XOR assignment operator for EAllowedDOFs
+/// Bitwise XOR assignment operator for AllowedDOFs
 /// </summary>
 // constexpr EAllowedDOFs & operator ^= (EAllowedDOFs &ioLHS, EAllowedDOFs inRHS)
 // {

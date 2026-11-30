@@ -8,7 +8,7 @@ namespace Nolt;
 /// BroadPhaseLayerInterface implementation.
 /// This defines a mapping between object and broadphase layers.
 /// This implementation works together with ObjectLayerPairFilterMask and ObjectVsBroadPhaseLayerFilterMask.
-/// A broadphase layer is suitable for an object if its group &amp; inGroupsToInclude is not zero and its group &amp; inGroupsToExclude is zero.
+/// A broadphase layer is suitable for an object if its group &amp; groupsToInclude is not zero and its group &amp; groupsToExclude is zero.
 /// The broadphase layers are iterated from lowest to highest value and the first one that matches is taken. If none match then it takes the last layer.
 /// </summary>
 public class BroadPhaseLayerInterfaceMask : BroadPhaseLayerInterface

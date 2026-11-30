@@ -10,12 +10,12 @@ namespace Nolt;
 public abstract class VehicleControllerSettings : SerializableObject
 {
 	/// <summary>
-	/// Saves the contents of the controller settings in binary form to inStream.
+	/// Saves the contents of the controller settings in binary form to stream.
 	/// </summary>
 	public abstract void SaveBinaryState(StreamOut stream);
 
 	/// <summary>
-	/// Restore the contents of the controller settings in binary form from inStream.
+	/// Restore the contents of the controller settings in binary form from stream.
 	/// </summary>
 	public abstract void RestoreBinaryState(StreamIn stream);
 

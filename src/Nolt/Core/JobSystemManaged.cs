@@ -8,7 +8,7 @@ namespace Nolt;
 
 /// <summary>
 /// Managed job ownership and a FIFO ready queue, retaining Jolt's dynamic barrier.
-/// Jobs and handles are never reused. Queue capacity is unbounded; inMaxJobs is a compatibility
+/// Jobs and handles are never reused. Queue capacity is unbounded; maxJobs is a compatibility
 /// hint, not a hard capacity or backpressure mechanism. The barrier retains its 2048-entry limit.
 /// Job functions must not throw, as in the ported scheduler: no dependent-job cancellation or
 /// task-style exception aggregation is provided. ExecutionContext is not captured for workers.
@@ -122,7 +122,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		}
 	}
 
-	// Called with mLifecycleLock held. Implementations reserve workers before dispatching them.
+	// Called with LifecycleLock held. Implementations reserve workers before dispatching them.
 	protected abstract void OnJobsQueued(int count);
 
 

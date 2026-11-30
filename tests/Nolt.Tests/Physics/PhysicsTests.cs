@@ -850,7 +850,7 @@ public class PhysicsTests
 			Quat rotation = Quat.Random(random);
 			context.GetBodyInterface().MoveKinematic(body.ID, position, rotation, context.DeltaTime * numSteps);
 
-			// Simulate cNumSteps
+			// Simulate numSteps
 			for (int j = 0; j < numSteps; ++j)
 			{
 				context.SimulateSingleStep();
@@ -884,7 +884,7 @@ public class PhysicsTests
 		TestPhysicsMoveKinematicImpl(ref c4);
 	}
 
-	// Let box intersect with floor by cPenetrationSlop. It should not move, this is the maximum penetration allowed.
+	// Let box intersect with floor by PenetrationSlop. It should not move, this is the maximum penetration allowed.
 	private static void TestPhysicsPenetrationSlop1Impl(ref PhysicsTestContext context)
 	{
 		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
@@ -917,7 +917,7 @@ public class PhysicsTests
 		TestPhysicsPenetrationSlop1Impl(ref c4);
 	}
 
-	// Let box intersect with floor with more than cPenetrationSlop. It should be resolved by SolvePositionConstraint until interpenetration is cPenetrationSlop.
+	// Let box intersect with floor with more than PenetrationSlop. It should be resolved by SolvePositionConstraint until interpenetration is PenetrationSlop.
 	private static void TestPhysicsPenetrationSlop2Impl(ref PhysicsTestContext context)
 	{
 		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
@@ -951,7 +951,7 @@ public class PhysicsTests
 		TestPhysicsPenetrationSlop2Impl(ref c4);
 	}
 
-	// Let box intersect with floor with less than cPenetrationSlop. Body should not move because SolveVelocityConstraint should reset velocity.
+	// Let box intersect with floor with less than PenetrationSlop. Body should not move because SolveVelocityConstraint should reset velocity.
 	private static void TestPhysicsPenetrationSlop3Impl(ref PhysicsTestContext context)
 	{
 		float penetrationSlop = context.System.GetPhysicsSettings().PenetrationSlop;
@@ -1703,7 +1703,7 @@ public class PhysicsTests
 		bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate); // Leave this body
 		for (int repeat = 0; repeat < 10; ++repeat)
 		{
-			// Create cMaxBodies - 1 bodies
+			// Create maxBodies - 1 bodies
 			BodyIDVector bodyIds = new();
 			for (int i = 0; i < maxBodies - 1; ++i)
 				bodyIds.Add(bi.CreateAndAddBody(new BodyCreationSettings(sphere, RVec3.Zero(), Quat.Identity(), MotionType.Dynamic, Layers.MOVING), Activation.Activate));
@@ -2042,7 +2042,7 @@ public class PhysicsTests
 		float penetrationSlop = c.System.GetPhysicsSettings().PenetrationSlop;
 		RVec3 initialPos = new(0, (Real)0.5 - penetrationSlop, 0);
 
-		// Introduce a slight rotation around the X axis (which has been frozen by EAllowedDOFs).
+		// Introduce a slight rotation around the X axis (which has been frozen by AllowedDOFs).
 		// This creates a very tiny (denormalized float) effective mass for the angular friction component.
 		// Inverting this effective mass will make it INF and cause a FP exception if not handled properly.
 		BodyCreationSettings bcs = new(new BoxShape(Vec3.Replicate(0.5f)), initialPos, new Quat(1.0e-20f, 0, 0, 1.0f), MotionType.Dynamic, Layers.MOVING);
@@ -2390,7 +2390,7 @@ public class PhysicsTests
 		c.SimulateSingleStep();
 
 		// Since manifold reduction is on and the contacts will be coplanar we should only get 1 contact with the floor
-		// Note that which sub shape ID we get is deterministic but not guaranteed to be a particular value, sub_shape_ids[3] is the one it currently returns!!
+		// Note that which sub shape ID we get is deterministic but not guaranteed to be a particular value, subShapeIds[3] is the one it currently returns!!
 		CHECK(contactListener.EntryCount == 5); // 4x validate + 1x add
 		CHECK(contactListener.Contains(LoggingContactListener.EType.Add, floor.ID, new SubShapeID(), bodyId, subShapeIds[3]));
 		contactListener.Clear();

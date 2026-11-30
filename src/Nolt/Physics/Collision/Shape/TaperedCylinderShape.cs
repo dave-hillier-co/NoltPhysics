@@ -13,7 +13,7 @@ public sealed class TaperedCylinderShapeSettings : ConvexShapeSettings
 	public TaperedCylinderShapeSettings() { }
 
 	/// <summary>
-	/// Create a tapered cylinder centered around the origin with bottom at (0, -inHalfHeightOfTaperedCylinder, 0) with radius inBottomRadius and top at (0, inHalfHeightOfTaperedCylinder, 0) with radius inTopRadius
+	/// Create a tapered cylinder centered around the origin with bottom at (0, -halfHeightOfTaperedCylinder, 0) with radius bottomRadius and top at (0, halfHeightOfTaperedCylinder, 0) with radius topRadius
 	/// </summary>
 	public TaperedCylinderShapeSettings(float halfHeightOfTaperedCylinder, float topRadius, float bottomRadius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
@@ -144,20 +144,20 @@ public sealed class TaperedCylinderShape : ConvexShape
 	/// </summary>
 	public float HalfHeight => 0.5f * (_top - _bottom);
 
-	// See Shape::GetCenterOfMass
+	// See Shape.GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => new Vec3(0, -0.5f * (_top + _bottom), 0);
 
-	// See Shape::GetLocalBounds
+	// See Shape.GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
 		float maxRadius = (_topRadius < _bottomRadius ? _bottomRadius : _topRadius);
 		return new AABox(new Vec3(-maxRadius, _bottom, -maxRadius), new Vec3(maxRadius, _top, maxRadius));
 	}
 
-	// See Shape::GetInnerRadius
+	// See Shape.GetInnerRadius
 	public override float GetInnerRadius() => (_bottomRadius < _topRadius ? _bottomRadius : _topRadius);
 
-	// See Shape::GetMassProperties
+	// See Shape.GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
 		MassProperties p = new();
@@ -178,7 +178,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		// diy(x):=area(x)*r(x)^2/2;
 		// Volume:
 		// volume(b,t):=integrate(area(x),x,b,t);
-		// The constant density (note that we have this through GetDensity() so we'll use that instead):
+		// The constant density (note that we have this through Density so we'll use that instead):
 		// density(b,t):=m/volume(b,t);
 		// Inertia tensor element xx, note that we use the parallel axis theorem to move the inertia: Ixx' = Ixx + m translation^2, also note we multiply by density here:
 		// Ixx(br,tr,b,t):=integrate(dix(x)+area(x)*x^2,x,b,t)*density(b,t);
@@ -222,7 +222,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		return p;
 	}
 
-	// See Shape::GetSurfaceNormal
+	// See Shape.GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
@@ -237,7 +237,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			return CalculateSideNormal(CalculateSideNormalXZ(localSurfacePosition), _top, _bottom, _topRadius, _bottomRadius);
 	}
 
-	// See Shape::GetSupportingFace
+	// See Shape.GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
@@ -262,7 +262,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		}
 		else
 		{
-			// When the inDirection is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
+			// When the direction is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
 			// points towards inDirection in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
 			Mat44 transform = centerOfMassTransform;
 			Vec4 baseX = new(direction.GetX(), 0, direction.GetZ(), 0);
@@ -298,7 +298,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		}
 	}
 
-	// See ConvexShape::GetSupportFunction
+	// See ConvexShape.GetSupportFunction
 	public override Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
@@ -321,7 +321,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		return null;
 	}
 
-	// See: Shape::CollidePoint
+	// See: Shape.CollidePoint
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Test shape filter (a null filter stands for the default ShapeFilter, whose ShouldCollide always returns true)
@@ -334,7 +334,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			collector.AddHit(new CollidePointResult { BodyID = TransformedShape.GetBodyID(collector.GetContext()), SubShapeID2 = subShapeIDCreator.ID });
 	}
 
-	// See: Shape::CollideSoftBodyVertices
+	// See: Shape.CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(scale));
@@ -392,7 +392,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 						 D  |        E        |
 							|                 |
 
-						t = side_support_top, b = side_support_bottom
+						t = sideSupportTop, b = sideSupportBottom
 						Lines between B and C and C and D are at a 90 degree angle to the line between t and b
 					*/
 					if (fraction >= bottomToTop.LengthSq() // Region B: Above the line segment
@@ -457,7 +457,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			}
 	}
 
-	// See Shape::GetTrianglesStart
+	// See Shape.GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext ioContext, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 inScale)
 	{
 		// static_assert(sizeof(TCSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
@@ -476,7 +476,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 			context.Processed |= 0b010;
 	}
 
-	// See Shape::GetTrianglesNext
+	// See Shape.GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		int numVertices = (int)TaperedCylinderFace.Length;
@@ -573,7 +573,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	}
 
 #if JPH_DEBUG_RENDERER
-	// See Shape::Draw
+	// See Shape.Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 inScale, Color color, bool useMaterialColors, bool drawWireframe)
 	{
 		// Preserve flip along y axis but make sure we're not inside out
@@ -597,18 +597,18 @@ public sealed class TaperedCylinderShape : ConvexShape
 		stream.Write(_convexRadius);
 	}
 
-	// See Shape::GetStats
+	// See Shape.GetStats
 	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<TaperedCylinderShape>(), 0);
 
-	// See Shape::GetVolume
+	// See Shape.GetVolume
 	public override float GetVolume() =>
 		// Volume of a tapered cylinder is: integrate(%pi*(b+x*(t-b)/h)^2,x,0,h) where t is the top radius, b is the bottom radius and h is the height
 		(JPH_PI / 3.0f) * (_top - _bottom) * (Square(_topRadius) + _topRadius * _bottomRadius + Square(_bottomRadius));
 
-	// See Shape::IsValidScale
+	// See Shape.IsValidScale
 	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScaleXZ(scale.Abs());
 
-	// See Shape::MakeScaleValid
+	// See Shape.MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
@@ -624,7 +624,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 		f.Color = Color.Green;
 	}
 
-	// See: Shape::RestoreBinaryState
+	// See: Shape.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

@@ -43,7 +43,7 @@ public class SimShapeFilterWrapper : ShapeFilter
 	/// <summary>Perf: drops the references when the source's stack object goes out of scope, so a wrapper that is kept for reuse keeps nothing alive</summary>
 	public void ClearReferences()
 	{
-		// Perf: mFilter is not cleared, it belongs to the physics system that owns the state and is unchanged for the next body pair
+		// Perf: _filter is not cleared, it belongs to the physics system that owns the state and is unchanged for the next body pair
 		_body1 = null!;
 		_body2 = null;
 	}

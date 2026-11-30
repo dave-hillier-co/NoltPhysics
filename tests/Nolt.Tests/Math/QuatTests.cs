@@ -469,12 +469,12 @@ public class QuatTests
 			Quat qz = Quat.Rotation(Vec3.AxisZ(), input.GetZ());
 			Quat qExpected = qz * qy * qx;
 
-			// Test sEulerAngles (Euler -> Quat)
+			// Test EulerAngles (Euler -> Quat)
 			Quat qActual = Quat.EulerAngles(input);
 			CHECK_APPROX_EQUAL(qExpected, qActual, 1.0e-4f);
 
-			// Test GetEulerAngles (Quat -> Euler), tested against both q_actual and q_expected
-			// to catch cases where sEulerAngles and GetEulerAngles share a bug
+			// Test GetEulerAngles (Quat -> Euler), tested against both qActual and qExpected
+			// to catch cases where EulerAngles and GetEulerAngles share a bug
 			CHECK_APPROX_EQUAL(qActual.GetEulerAngles(), input, 1.0e-4f);
 			CHECK_APPROX_EQUAL(qExpected.GetEulerAngles(), input, 1.0e-4f);
 		}

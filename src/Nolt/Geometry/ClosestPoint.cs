@@ -10,9 +10,9 @@ namespace Nolt;
 public static partial class ClosestPoint
 {
 	/// <summary>
-	/// Compute barycentric coordinates of closest point to origin for infinite line defined by (inA, inB)
-	/// Point can then be computed as inA * outU + inB * outV
-	/// Returns false if the points inA, inB do not form a line (are at the same point)
+	/// Compute barycentric coordinates of closest point to origin for infinite line defined by (a, b)
+	/// Point can then be computed as a * u + b * v
+	/// Returns false if the points a, b do not form a line (are at the same point)
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -49,9 +49,9 @@ public static partial class ClosestPoint
 	}
 
 	/// <summary>
-	/// Compute barycentric coordinates of closest point to origin for plane defined by (inA, inB, inC)
-	/// Point can then be computed as inA * outU + inB * outV + inC * outW
-	/// Returns false if the points inA, inB, inC do not form a plane (are on the same line or at the same point)
+	/// Compute barycentric coordinates of closest point to origin for plane defined by (a, b, c)
+	/// Point can then be computed as a * u + b * v + c * w
+	/// Returns false if the points a, b, c do not form a plane (are on the same line or at the same point)
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -140,8 +140,8 @@ public static partial class ClosestPoint
 	}
 
 	/// <summary>
-	/// Get the closest point to the origin of line (inA, inB)
-	/// outSet describes which features are closest: 1 = a, 2 = b, 3 = line segment ab
+	/// Get the closest point to the origin of line (a, b)
+	/// set describes which features are closest: 1 = a, 2 = b, 3 = line segment ab
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -185,7 +185,7 @@ public static partial class ClosestPoint
 		float bestDistSq = c.LengthSq();
 
 		// If the closest point must include C then A or B cannot be closest
-		// Note that we test vertices first because we want to prefer a closest vertex over a closest edge (this results in an outSet with fewer bits set)
+		// Note that we test vertices first because we want to prefer a closest vertex over a closest edge (this results in a set with fewer bits set)
 		if (!MustIncludeC)
 		{
 			// Try vertex A
@@ -263,8 +263,8 @@ public static partial class ClosestPoint
 	}
 
 	/// <summary>
-	/// Get the closest point to the origin of triangle (inA, inB, inC)
-	/// outSet describes which features are closest: 1 = a, 2 = b, 4 = c, 5 = line segment ac, 7 = triangle interior etc.
+	/// Get the closest point to the origin of triangle (inA, b, inC)
+	/// set describes which features are closest: 1 = a, 2 = b, 4 = c, 5 = line segment ac, 7 = triangle interior etc.
 	/// If MustIncludeC is true, the function assumes that C is part of the closest feature (vertex, edge, face) and does less work, if the assumption is not true then a closest point to the other features is returned.
 	/// </summary>
 	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
@@ -368,7 +368,7 @@ public static partial class ClosestPoint
 	}
 
 	/// <summary>
-	/// Check if the origin is outside the plane of triangle (inA, inB, inC). inD specifies the front side of the plane.
+	/// Check if the origin is outside the plane of triangle (a, b, c). d specifies the front side of the plane.
 	/// </summary>
 	public static bool OriginOutsideOfPlane(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
 	{
@@ -389,10 +389,10 @@ public static partial class ClosestPoint
 	/// <summary>
 	/// Returns for each of the planes of the tetrahedron if the origin is inside it
 	/// Roughly equivalent to:
-	///	[OriginOutsideOfPlane(inA, inB, inC, inD),
-	///	 OriginOutsideOfPlane(inA, inC, inD, inB),
-	///	 OriginOutsideOfPlane(inA, inD, inB, inC),
-	///	 OriginOutsideOfPlane(inB, inD, inC, inA)]
+	///	[OriginOutsideOfPlane(a, b, c, d),
+	///	 OriginOutsideOfPlane(a, c, d, b),
+	///	 OriginOutsideOfPlane(a, d, b, c),
+	///	 OriginOutsideOfPlane(b, d, c, a)]
 	/// </summary>
 	// Port: the source declares this inline; it has a single caller
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -436,7 +436,7 @@ public static partial class ClosestPoint
 	}
 
 	/// <summary>
-	/// Get the closest point between tetrahedron (inA, inB, inC, inD) to the origin
+	/// Get the closest point between tetrahedron (a, b, c, d) to the origin
 	/// outSet specifies which feature was closest, 1 = a, 2 = b, 4 = c, 8 = d. Edges have 2 bits set, triangles 3 and if the point is in the interior 4 bits are set.
 	/// If MustIncludeD is true, the function assumes that D is part of the closest feature (vertex, edge, face, tetrahedron) and does less work, if the assumption is not true then a closest point to the other features is returned.
 	/// </summary>

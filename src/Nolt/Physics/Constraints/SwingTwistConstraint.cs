@@ -13,7 +13,7 @@ namespace Nolt;
 /// </summary>
 public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -47,7 +47,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// @name Body 1 constraint reference frame (space determined by mSpace)
+	/// @name Body 1 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(1, "mPosition1")]
 	public RVec3 Position1 = RVec3.Zero();
@@ -57,7 +57,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	public Vec3 PlaneAxis1 = Vec3.AxisY();
 
 	/// <summary>
-	/// @name Body 2 constraint reference frame (space determined by mSpace)
+	/// @name Body 2 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(4, "mPosition2")]
 	public RVec3 Position2 = RVec3.Zero();
@@ -117,7 +117,7 @@ public sealed class SwingTwistConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(14, "mTwistMotorSettings")]
 	public MotorSettings TwistMotorSettings = new();
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -223,7 +223,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 		{
 			// Calculate rotation motor axis
 			Mat44 wsAxis = Mat44.Rotation(constraintBody2ToWorld);
-			// Port: unrolled; in the loop the JIT rebuilt ws_axis (zeroed and stored it on the stack) for every iteration.
+			// Port: unrolled; in the loop the JIT rebuilt wsAxis (zeroed and stored it on the stack) for every iteration.
 			MotorAxis(0) = wsAxis.GetColumn3(0);
 			MotorAxis(1) = wsAxis.GetColumn3(1);
 			MotorAxis(2) = wsAxis.GetColumn3(2);
@@ -237,8 +237,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				// The definition of the constraint rotation q:
 				// R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (1)
 				//
-				// R2' is the rotation of body 2 when reaching the target_orientation:
-				// R2' * ConstraintToBody2 = R1 * ConstraintToBody1 * target_orientation (2)
+				// R2' is the rotation of body 2 when reaching the targetOrientation:
+				// R2' * ConstraintToBody2 = R1 * ConstraintToBody1 * targetOrientation (2)
 				//
 				// The difference in body 2 space:
 				// R2' = R2 * diff_body2 (3)
@@ -246,12 +246,12 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 				// We want to specify the difference in the constraint space of body 2:
 				// diff_body2 = ConstraintToBody2 * diff * ConstraintToBody2^* (4)
 				//
-				// Extracting R2' from 2: R2' = R1 * ConstraintToBody1 * target_orientation * ConstraintToBody2^* (5)
+				// Extracting R2' from 2: R2' = R1 * ConstraintToBody1 * targetOrientation * ConstraintToBody2^* (5)
 				// Combining 3 & 4: R2' = R2 * ConstraintToBody2 * diff * ConstraintToBody2^* (6)
 				// Combining 1 & 6: R2' = R1 * ConstraintToBody1 * q * diff * ConstraintToBody2^* (7)
-				// Combining 5 & 7: R1 * ConstraintToBody1 * target_orientation * ConstraintToBody2^* = R1 * ConstraintToBody1 * q * diff * ConstraintToBody2^*
-				// <=> target_orientation = q * diff
-				// <=> diff = q^* * target_orientation
+				// Combining 5 & 7: R1 * ConstraintToBody1 * targetOrientation * ConstraintToBody2^* = R1 * ConstraintToBody1 * q * diff * ConstraintToBody2^*
+				// <=> targetOrientation = q * diff
+				// <=> diff = q^* * targetOrientation
 				Quat diff = q.Conjugated() * targetOrientation;
 
 				// Approximate error angles
@@ -664,7 +664,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public void SetTargetAngularVelocityBS(Vec3 angularVelocity) => _targetAngularVelocity = _constraintToBody2.InverseRotate(angularVelocity);
 
 	/// <summary>
-	/// Set the target orientation in constraint space (drives constraint to: GetRotationInConstraintSpace() == inOrientation)
+	/// Set the target orientation in constraint space (drives constraint to: GetRotationInConstraintSpace() == orientation)
 	/// </summary>
 	public void SetTargetOrientationCS(Quat orientation)
 	{
@@ -683,8 +683,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	public Quat TargetOrientationCS => _targetOrientation;
 
 	/// <summary>
-	/// Set the target orientation in body space (R2 = R1 * inOrientation, where R1 and R2 are the world space rotations for body 1 and 2).
-	/// Solve: R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (see SwingTwistConstraint::GetSwingTwist) and R2 = R1 * inOrientation for q.
+	/// Set the target orientation in body space (R2 = R1 * orientation, where R1 and R2 are the world space rotations for body 1 and 2).
+	/// Solve: R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (see SwingTwistConstraint.GetSwingTwist) and R2 = R1 * orientation for q.
 	/// </summary>
 	public void SetTargetOrientationBS(Quat orientation) => SetTargetOrientationCS(_constraintToBody1.Conjugated() * orientation * _constraintToBody2);
 
@@ -694,8 +694,8 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// </summary>
 	public Quat GetRotationInConstraintSpace()
 	{
-		// Let b1, b2 be the center of mass transform of body1 and body2 (For body1 this is mBody1->GetCenterOfMassTransform())
-		// Let c1, c2 be the transform that takes a vector from constraint space to local space of body1 and body2 (For body1 this is Mat44::sRotationTranslation(mConstraintToBody1, mLocalSpacePosition1))
+		// Let b1, b2 be the center of mass transform of body1 and body2 (For body1 this is Body1.GetCenterOfMassTransform())
+		// Let c1, c2 be the transform that takes a vector from constraint space to local space of body1 and body2 (For body1 this is Mat44.RotationTranslation(_constraintToBody1, _localSpacePosition1))
 		// Let q be the rotation of the constraint in constraint space
 		// b2 takes a vector from the local space of body2 to world space
 		// To express this in terms of b1: b2 = b1 * c1 * q * c2^-1

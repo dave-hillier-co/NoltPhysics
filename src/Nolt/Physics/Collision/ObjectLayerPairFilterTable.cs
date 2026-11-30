@@ -32,7 +32,7 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 	}
 
 	/// <summary>
-	/// Constructs the table with inNumObjectLayers Layers, initially all layer pairs are disabled
+	/// Constructs the table with numObjectLayers Layers, initially all layer pairs are disabled
 	/// </summary>
 	public ObjectLayerPairFilterTable(uint numObjectLayers)
 	{

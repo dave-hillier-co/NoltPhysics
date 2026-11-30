@@ -13,7 +13,7 @@ public abstract class TwoBodyConstraintSettings : ConstraintSettings
 {
 	/// <summary>
 	/// Create an instance of this constraint
-	/// You can use Body::sFixedToWorld for inBody1 if you want to attach inBody2 to the world
+	/// You can use Body.FixedToWorld for body1 if you want to attach body2 to the world
 	/// </summary>
 	public abstract TwoBodyConstraint Create(Body body1, Body body2);
 }

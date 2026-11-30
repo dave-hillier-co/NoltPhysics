@@ -30,7 +30,7 @@ public abstract class DecoratedShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// Sub shape (either this or mShapePtr needs to be filled up)
+	/// Sub shape (either this or InnerShapePtr needs to be filled up)
 	/// </summary>
 	[Serialize(0, "mInnerShape")]
 	public ShapeSettings InnerShape;
@@ -97,25 +97,25 @@ public abstract class DecoratedShape : Shape
 	/// </summary>
 	public Shape GetInnerShape() => InnerShape;
 
-	// See Shape::MustBeStatic
+	// See Shape.MustBeStatic
 	public override bool MustBeStatic() => InnerShape.MustBeStatic();
 
-	// See Shape::GetCenterOfMass
+	// See Shape.GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => InnerShape.GetCenterOfMass();
 
-	// See Shape::GetSubShapeIDBitsRecursive
+	// See Shape.GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive() => InnerShape.GetSubShapeIDBitsRecursive();
 
-	// See Shape::GetLeafShape
+	// See Shape.GetLeafShape
 	public override Shape GetLeafShape(in SubShapeID subShapeID, out SubShapeID remainder) => InnerShape.GetLeafShape(subShapeID, out remainder);
 
-	// See Shape::GetMaterial
+	// See Shape.GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => InnerShape.GetMaterial(subShapeID);
 
-	// See Shape::GetSupportingFace
+	// See Shape.GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices) => InnerShape.GetSupportingFace(subShapeID, direction, scale, centerOfMassTransform, ref vertices);
 
-	// See Shape::GetSubShapeUserData
+	// See Shape.GetSubShapeUserData
 	public override ulong GetSubShapeUserData(in SubShapeID subShapeID) => InnerShape.GetSubShapeUserData(subShapeID);
 
 	// See Shape
@@ -131,7 +131,7 @@ public abstract class DecoratedShape : Shape
 		InnerShape = subShapes[0];
 	}
 
-	// See Shape::GetStatsRecursive
+	// See Shape.GetStatsRecursive
 	public override Stats GetStatsRecursive(ref HashSet<Shape> visitedShapes)
 	{
 		// Get own stats
@@ -145,10 +145,10 @@ public abstract class DecoratedShape : Shape
 		return stats;
 	}
 
-	// See Shape::IsValidScale
+	// See Shape.IsValidScale
 	public override bool IsValidScale(Vec3 scale) => InnerShape.IsValidScale(scale);
 
-	// See Shape::MakeScaleValid
+	// See Shape.MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3 scale) => InnerShape.MakeScaleValid(scale);
 
 	protected Shape InnerShape;

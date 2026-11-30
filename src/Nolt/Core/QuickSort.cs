@@ -13,7 +13,7 @@ public static partial class JPH
 	// range asserted at entry, so there is no bounds check per element and no span in the loops.
 
 	/// <summary>
-	/// Helper function for QuickSort, will move the pivot element to inMiddle.
+	/// Helper function for QuickSort, will move the pivot element to middle.
 	/// </summary>
 	public static void QuickSortMedianOfThree<T, TLess>(Span<T> elements, int first, int middle, int last, TLess compare) where TLess : ILess<T>, allows ref struct
 	{
@@ -42,7 +42,7 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Helper function for QuickSort using the Ninther method, will move the pivot element to inMiddle.
+	/// Helper function for QuickSort using the Ninther method, will move the pivot element to middle.
 	/// </summary>
 	public static void QuickSortNinther<T, TLess>(Span<T> elements, int first, int middle, int last, TLess compare) where TLess : ILess<T>, allows ref struct
 	{
@@ -131,7 +131,7 @@ public static partial class JPH
 
 				// Note that the first while loop in this function should
 				// have been do i++ while (...) but since we cannot decrement
-				// the iterator from inBegin we left that out, so we need to do
+				// the iterator from begin we left that out, so we need to do
 				// it here.
 				++i;
 			}

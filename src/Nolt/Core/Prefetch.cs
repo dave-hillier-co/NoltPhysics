@@ -17,7 +17,7 @@ public static partial class JPH
 	// Port: the source uses _mm_prefetch (SSE) or __builtin_prefetch, which is prfm on ARM64. .NET has Sse.Prefetch0 for the
 	// first and no ARM64 prefetch without SVE, so the other branches load the first byte, which starts the cache line fill. The
 	// compiler removes a load whose value is unused, so the byte is returned: callers add it into a local and hand that to
-	// sKeepPrefetches once, after their loop.
+	// KeepPrefetches once, after their loop.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static unsafe uint PrefetchL1<T>(in T address)
 	{

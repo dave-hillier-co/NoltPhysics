@@ -14,12 +14,12 @@ public class BodyFilter
 	// Destructor
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBodyID
+	/// Filter function. Returns true if we should collide with bodyID
 	/// </summary>
 	public virtual bool ShouldCollide(in BodyID bodyID) => true;
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBody (this is called after the body is locked and makes it possible to filter based on body members)
+	/// Filter function. Returns true if we should collide with body (this is called after the body is locked and makes it possible to filter based on body members)
 	/// </summary>
 	public virtual bool ShouldCollideLocked(Body body) => true;
 }
@@ -38,7 +38,7 @@ public class IgnoreSingleBodyFilter : BodyFilter
 	}
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBodyID
+	/// Filter function. Returns true if we should collide with bodyID
 	/// </summary>
 	public override bool ShouldCollide(in BodyID bodyID) => _bodyID != bodyID;
 
@@ -56,7 +56,7 @@ public class IgnoreMultipleBodiesFilter : BodyFilter
 	public void Clear() => _bodyIDs.Clear();
 
 	/// <summary>
-	/// Reserve space for inSize body ID's
+	/// Reserve space for size body ID's
 	/// </summary>
 	public void Reserve(uint size) => _bodyIDs.EnsureCapacity((int)size);
 
@@ -66,7 +66,7 @@ public class IgnoreMultipleBodiesFilter : BodyFilter
 	public void IgnoreBody(in BodyID bodyID) => _bodyIDs.Add(bodyID);
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBodyID
+	/// Filter function. Returns true if we should collide with bodyID
 	/// </summary>
 	public override bool ShouldCollide(in BodyID bodyID) => _bodyIDs.IndexOf(bodyID) == -1;
 
@@ -95,12 +95,12 @@ public class IgnoreSingleBodyFilterChained : BodyFilter
 	}
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBodyID
+	/// Filter function. Returns true if we should collide with bodyID
 	/// </summary>
 	public override bool ShouldCollide(in BodyID bodyID) => bodyID != _bodyID && _filter.ShouldCollide(bodyID);
 
 	/// <summary>
-	/// Filter function. Returns true if we should collide with inBody (this is called after the body is locked and makes it possible to filter based on body members)
+	/// Filter function. Returns true if we should collide with body (this is called after the body is locked and makes it possible to filter based on body members)
 	/// </summary>
 	public override bool ShouldCollideLocked(Body body) => _filter.ShouldCollideLocked(body);
 
@@ -117,7 +117,7 @@ public class BodyDrawFilter
 	// Destructor
 
 	/// <summary>
-	/// Filter function. Returns true if inBody should be rendered
+	/// Filter function. Returns true if body should be rendered
 	/// </summary>
 	public virtual bool ShouldDraw(Body body)
 	{

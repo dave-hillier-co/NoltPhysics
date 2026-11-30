@@ -81,7 +81,7 @@ public class UnitTestRandom : Mt19937
 #if JPH_ENABLE_ASSERTS
 
 /// <summary>
-/// Stack based object that tests for an assert: `using var expect_assert = new ExpectAssert(1);`
+/// Stack based object that tests for an assert: `using var expectAssert = new ExpectAssert(1);`
 /// </summary>
 public struct ExpectAssert : IDisposable
 {
@@ -91,7 +91,7 @@ public struct ExpectAssert : IDisposable
 	// Previous assert function
 	private readonly AssertFailedFunction _prevAssertFailed;
 
-	/// <summary>Expect inCount asserts</summary>
+	/// <summary>Expect count asserts</summary>
 	public ExpectAssert(int count)
 	{
 		CHECK(Volatile.Read(ref s_count) == 0);

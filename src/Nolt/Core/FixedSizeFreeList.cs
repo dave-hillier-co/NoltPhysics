@@ -6,9 +6,9 @@
 //
 // Design: one generic class for all instantiations (QuadTree::Node, a plain-data struct, and the job classes).
 // Storage is pages of Object[] with a parallel page of uint32 next-free indices (the source's
-// ObjectStorage::mObject and ObjectStorage::mNextFreeObject). The free list is the source's tagged 64-bit
+// ObjectStorage.mObject and ObjectStorage.NextFreeObject). The free list is the source's tagged 64-bit
 // compare-exchange list with the same allocation tag, so it stays lock-free and ABA-safe; only allocating a
-// new page takes mPageMutex, as in the source.
+// new page takes _pageMutex, as in the source.
 //
 // Placement new becomes ConstructObject(in Object inObject): the caller constructs the value and the free list
 // stores it in a free slot. Translate `ConstructObject(args...)` as `ConstructObject(new Object(args...))`.
@@ -49,7 +49,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Storage type for an Object
 	/// </summary>
-	/// <remarks>Port: only used to compute ObjectStorageSize. The two members are kept in parallel pages, see mPages and mNextFreeObjects.</remarks>
+	/// <remarks>Port: only used to compute ObjectStorageSize. The two members are kept in parallel pages, see _pages and _nextFreeObjects.</remarks>
 #pragma warning disable CS0649 // never assigned: the struct only gives the size
 	private struct ObjectStorage
 	{
@@ -71,7 +71,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Access the object storage given the object index
 	/// </summary>
-	/// <remarks>Port: GetStorage(i).mObject and GetStorage(i).mNextFreeObject are these two accessors.</remarks>
+	/// <remarks>Port: GetStorage(i).mObject and GetStorage(i).NextFreeObject are these two accessors.</remarks>
 	private ref Object GetStorageObject(uint objectIndex) => ref _pages[objectIndex >> (int)_pageShift][objectIndex & _objectMask];
 	private ref uint GetStorageNextFreeObject(uint objectIndex) => ref _nextFreeObjects[objectIndex >> (int)_pageShift][objectIndex & _objectMask];
 
@@ -97,7 +97,7 @@ public class FixedSizeFreeList<Object>
 
 	/// <summary>
 	/// Total number of objects that have been allocated.
-	/// Only modified under mPageMutex, but read without lock in ConstructObject. Stored with release semantics after the page pointer has been written so that a reader that sees the new value also sees the page.
+	/// Only modified under _pageMutex, but read without lock in ConstructObject. Stored with release semantics after the page pointer has been written so that a reader that sees the new value also sees the page.
 	/// </summary>
 	private uint _numObjectsAllocated;
 
@@ -107,7 +107,7 @@ public class FixedSizeFreeList<Object>
 	private Object[][] _pages = null;
 
 	/// <summary>
-	/// Port: the mNextFreeObject member of every ObjectStorage, one page per page of mPages
+	/// Port: the NextFreeObject member of every ObjectStorage, one page per page of _pages
 	/// </summary>
 	private uint[][] _nextFreeObjects = null;
 
@@ -156,10 +156,10 @@ public class FixedSizeFreeList<Object>
 	public static readonly int ObjectStorageSize = Unsafe.SizeOf<ObjectStorage>();
 
 	// Destructor: the pages are managed arrays, so there is nothing to free.
-	// The source asserts here that all objects have been returned (mNumFreeObjects == mNumPages * mPageSize).
+	// The source asserts here that all objects have been returned (_numFreeObjects == _numPages * _pageSize).
 
 	/// <summary>
-	/// Initialize the free list, up to inMaxObjects can be allocated
+	/// Initialize the free list, up to maxObjects can be allocated
 	/// </summary>
 	public void Init(uint maxObjects, uint pageSize)
 	{
@@ -253,7 +253,7 @@ public class FixedSizeFreeList<Object>
 	}
 
 	/// <summary>
-	/// Port: the placement new and the store of mNextFreeObject that follow a successful allocation in ConstructObject
+	/// Port: the placement new and the store of NextFreeObject that follow a successful allocation in ConstructObject
 	/// </summary>
 	private void ConstructAt(uint objectIndex, in Object inObject)
 	{
@@ -434,7 +434,7 @@ public class FixedSizeFreeList<Object>
 			return InvalidObjectIndex;
 		}
 
-		// Struct: find the page that holds the element, then read its mNextFreeObject as the source does
+		// Struct: find the page that holds the element, then read its NextFreeObject as the source does
 		ref Object obj = ref Unsafe.AsRef(in inObject);
 		uint numPages = Volatile.Read(ref _numObjectsAllocated) / _pageSize;
 		for (uint page = 0; page < numPages; ++page)

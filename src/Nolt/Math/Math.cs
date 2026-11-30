@@ -57,8 +57,8 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Calculates inA * inB - inC * inD with higher accuracy when fused multiply add instructions are available.
-	/// If inA * inB and inC * inD are large, the subtraction can cause a large loss of precision when the result is small.
+	/// Calculates a * b - c * d with higher accuracy when fused multiply add instructions are available.
+	/// If a * b and c * d are large, the subtraction can cause a large loss of precision when the result is small.
 	/// See: https://pharr.org/matt/blog/2019/11/03/difference-of-floats (or search for Kahan's algorithm)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -134,16 +134,16 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Returns \f$inV^3\f$.
+	/// Returns \f$v^3\f$.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static T Cubed<T>(T v) where T : INumber<T> => v * v * v;
 
 	/// <summary>
-	/// Calculates approximate inA / Sqrt(inB).
+	/// Calculates approximate a / Sqrt(b).
 	/// Approximate reciprocal square roots are not bit identical between architectures,
 	/// so the fast paths are only used when cross platform determinism is not required.
-	/// Note that inB must be bigger or equal than FLT_MIN, otherwise the result can be Inf.
+	/// Note that b must be bigger or equal than FLT_MIN, otherwise the result can be Inf.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float MulRSqrtApproximate(float a, float inB)
@@ -185,12 +185,12 @@ public static partial class JPH
 	public static T Sign<T>(T v) where T : INumber<T> => v < T.Zero ? T.CreateChecked(-1) : T.One;
 
 	/// <summary>
-	/// Check if inV is a power of 2
+	/// Check if v is a power of 2
 	/// </summary>
 	public static bool IsPowerOf2<T>(T v) where T : IBinaryInteger<T> => v > T.Zero && (v & (v - T.One)) == T.Zero;
 
 	/// <summary>
-	/// Align inV up to the next inAlignment bytes
+	/// Align v up to the next alignment bytes
 	/// </summary>
 	public static T AlignUp<T>(T v, ulong alignment) where T : INumber<T>
 	{
@@ -199,7 +199,7 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Check if inV is inAlignment aligned
+	/// Check if v is alignment aligned
 	/// </summary>
 	public static bool IsAligned<T>(T v, ulong alignment) where T : INumber<T>
 	{

@@ -27,7 +27,7 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 
 	public override Color GetDebugColor() => _debugColor;
 
-	// See: PhysicsMaterial::SaveBinaryState
+	// See: PhysicsMaterial.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -36,7 +36,7 @@ public class PhysicsMaterialSimple : PhysicsMaterial
 		stream.Write(_debugColor);
 	}
 
-	// See: PhysicsMaterial::RestoreBinaryState
+	// See: PhysicsMaterial.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

@@ -69,7 +69,7 @@ public unsafe class ByteBuffer : IDisposable
 	/// data() with size(): the bytes as a span, invalidated like a pointer by growth
 	public Span<byte> AsSpan() => new(_data, (int)_size);
 
-	/// A tail of the buffer from inPosition (an offset in bytes), the source's Get<void>(inPosition)
+	/// A tail of the buffer from position (an offset in bytes), the source's Get<void>(inPosition)
 	public Span<byte> Get(nuint position)
 	{
 		Assert(position <= _size);
@@ -137,7 +137,7 @@ public unsafe class ByteBuffer : IDisposable
 		_capacity = newCapacity;
 	}
 
-	/// Align the size to a multiple of inSize, returns the length after alignment
+	/// Align the size to a multiple of size, returns the length after alignment
 	public nuint Align(nuint size)
 	{
 		// Assert power of 2
@@ -158,7 +158,7 @@ public unsafe class ByteBuffer : IDisposable
 		return ref *(Type*)(_data + s);
 	}
 
-	/// Allocate block of data of inSize elements and return it as a span (zeroed)
+	/// Allocate block of data of size elements and return it as a span (zeroed)
 	public Span<Type> Allocate<Type>(nuint size) where Type : unmanaged
 	{
 		nuint s = _size;
@@ -175,7 +175,7 @@ public unsafe class ByteBuffer : IDisposable
 		MemoryMarshal.AsBytes(inData).CopyTo(data);
 	}
 
-	/// Get object at inPosition (an offset in bytes)
+	/// Get object at position (an offset in bytes)
 	public ref Type Get<Type>(nuint position) where Type : unmanaged
 	{
 		Assert(position + (nuint)sizeof(Type) <= _size);

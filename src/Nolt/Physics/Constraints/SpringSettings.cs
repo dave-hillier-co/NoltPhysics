@@ -49,7 +49,7 @@ public struct SpringSettings
 	}
 
 	/// <summary>
-	/// Saves the contents of the spring settings in binary form to inStream.
+	/// Saves the contents of the spring settings in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -59,7 +59,7 @@ public struct SpringSettings
 	}
 
 	/// <summary>
-	/// Restores contents from the binary stream inStream.
+	/// Restores contents from the binary stream stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -79,23 +79,23 @@ public struct SpringSettings
 	public readonly bool HasStiffnessOrDamping => Frequency > 0.0f || (Mode != SpringMode.FrequencyAndDamping && Damping > 0.0f);
 
 	/// <summary>
-	/// Selects the way in which the spring is defined. See the descriptions of the mFrequency, mStiffness and mDamping properties.
+	/// Selects the way in which the spring is defined. See the descriptions of the Frequency, Stiffness and Damping properties.
 	/// </summary>
 	[Serialize(0, "mMode")]
 	[FieldOffset(0)]
 	public SpringMode Mode = SpringMode.FrequencyAndDamping;
 
 	/// <summary>
-	/// Valid when mMode = ESpringMode::FrequencyAndDamping.
+	/// Valid when Mode = SpringMode.FrequencyAndDamping.
 	/// If &gt; 0 the constraint will be soft and this specifies the oscillation frequency in Hz.
-	/// If &lt;= 0, mDamping is ignored and the constraint will have hard limits (as hard as the time step / the number of velocity / position solver steps allows).
+	/// If &lt;= 0, Damping is ignored and the constraint will have hard limits (as hard as the time step / the number of velocity / position solver steps allows).
 	/// </summary>
 	[Serialize(1, "mFrequency")]
 	[FieldOffset(4)]
 	public float Frequency = 0.0f;
 
 	/// <summary>
-	/// When mMode = ESpringMode::StiffnessAndDamping:
+	/// When Mode = SpringMode.StiffnessAndDamping:
 	/// Specifies the stiffness (k) in the spring equation F = -k * x - c * v for a linear or T = -k * theta - c * w for an angular spring.
 	/// Units are N / m for a linear spring and N m / rad for an angular spring.
 	///
@@ -103,7 +103,7 @@ public struct SpringSettings
 	/// force = stiffness * delta_spring_length = mass * gravity &lt;=&gt; stiffness = mass * gravity / delta_spring_length.
 	/// So if your object weighs 1500 kg and the spring compresses by 2 meters, you need a stiffness in the order of 1500 * 9.81 / 2 ~ 7500 N/m.
 	///
-	/// When mMode = ESpringMode::MassNormalizedStiffnessAndDamping:
+	/// When Mode = SpringMode.MassNormalizedStiffnessAndDamping:
 	/// Specifies the stiffness (k) in the spring equation F = m_eff * (-k * x - c * v) for a linear or T = i_eff * (-k * theta - c * w) for an angular spring.
 	/// m_eff / i_eff is the effective mass / inertia of the constraint.
 	/// Units are 1 / s^2 for a linear spring and 1 / rad s^2 for an angular spring.
@@ -114,12 +114,12 @@ public struct SpringSettings
 	public float Stiffness;
 
 	/// <summary>
-	/// When mMode = ESpringMode::FrequencyAndDamping this is the damping ratio (0 = no damping, 1 = critical damping).
+	/// When Mode = SpringMode.FrequencyAndDamping this is the damping ratio (0 = no damping, 1 = critical damping).
 	///
-	/// When mMode = ESpringMode::StiffnessAndDamping this is the damping (c) in the spring equation F = -k * x - c * v for a linear or T = -k * theta - c * w for an angular spring.
+	/// When Mode = SpringMode.StiffnessAndDamping this is the damping (c) in the spring equation F = -k * x - c * v for a linear or T = -k * theta - c * w for an angular spring.
 	/// Units are N s / m for a linear spring and N s m / rad for an angular spring.
 	///
-	/// When mMode = ESpringMode::MassNormalizedStiffnessAndDamping this is the damping (c) in the spring equation F = m_eff * (-k * x - c * v) for a linear or T = i_eff * (-k * theta - c * w) for an angular spring.
+	/// When Mode = SpringMode.MassNormalizedStiffnessAndDamping this is the damping (c) in the spring equation F = m_eff * (-k * x - c * v) for a linear or T = i_eff * (-k * theta - c * w) for an angular spring.
 	/// m_eff / i_eff is the effective mass / inertia of the constraint.
 	/// Units are 1 / s for a linear spring and 1 / rad s for an angular spring.
 	///

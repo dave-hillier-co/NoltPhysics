@@ -40,7 +40,7 @@ public interface PhysicsStepListener
 	// Ensure virtual destructor
 
 	/// <summary>
-	/// Called before every simulation step (received inCollisionSteps times for every PhysicsSystem::Update(...) call)
+	/// Called before every simulation step (received collisionSteps times for every PhysicsSystem.Update(...) call)
 	/// This is called while all body and constraint mutexes are locked. You can read/write bodies and constraints but not add/remove them.
 	/// Multiple listeners can be executed in parallel and it is the responsibility of the listener to avoid race conditions.
 	/// The best way to do this is to have each step listener operate on a subset of the bodies and constraints

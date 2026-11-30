@@ -62,7 +62,7 @@ public class MultithreadedTests
 		return settings;
 	}
 
-	// Execute inFunction either as a job on the job system or directly on the calling thread
+	// Execute function either as a job on the job system or directly on the calling thread
 	private static void Execute(JobSystem jobSystem, ref UnitTestRandom random, string name, Action function)
 	{
 		var chance = new UniformRealDistribution<float>(0, 1);
