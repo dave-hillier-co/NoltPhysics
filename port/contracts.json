@@ -30,6 +30,12 @@
    "where": null,
    "note": "A lambda the source passes as a template argument is a private readonly struct implementing ILess<T>, named <Function>_Less, nested in the calling type, holding what the lambda captured as fields (a ref struct when it captures a span) and with Invoke marked AggressiveInlining. On a path that runs every simulation step this is required: a delegate is an indirect call per comparison and a capturing lambda allocates. Elsewhere the call site may keep the lambda; the Func<T, T, bool> overloads wrap it in FuncLess<T>. The source's own sort and heap algorithms are kept, so ordering of equal elements is unchanged."
   },
+  "HashTableFunctors": {
+   "kind": "interface",
+   "declaration": "IHashFunction<Key> (src/Nolt/Core/HashTable.cs): uint64 Invoke(in Key inKey); IKeyEqual<Key>: bool Invoke(in Key inLHS, in Key inRHS); IHashTableDetail<Key, KeyValue>: static abstract ref readonly Key sGetKey(in KeyValue inKeyValue)",
+   "where": "where Hash : struct, IHashFunction<Key> where KeyEqual : struct, IKeyEqual<Key> where HashTableDetail : IHashTableDetail<Key, KeyValue>",
+   "note": "The Hash, KeyEqual and detail template arguments of HashTable, UnorderedMap and UnorderedSet are structs implementing these interfaces, so the calls are resolved when the code is compiled. DefaultHash<Key> (Hash<Key>) and DefaultKeyEqual<Key> (std::equal_to, through EqualityComparer<Key>.Default) are the source's defaults, used by the two argument UnorderedMap<K, V> and one argument UnorderedSet<T>. A JPH_MAKE_HASH_STRUCT hasher is a struct implementing IHashFunction<Key>."
+  },
   "VertexArray": {
    "kind": "interface",
    "declaration": "System.Collections.Generic.IList<Vec3>",
