@@ -14,7 +14,15 @@ public static partial class ClosestPoint
 	/// Point can then be computed as inA * outU + inB * outV
 	/// Returns false if the points inA, inB do not form a line (are at the same point)
 	/// </summary>
+	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, out float outU, out float outV)
+	{
+		return GetBaryCentricCoordinatesInline(inA, inB, out outU, out outV);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool GetBaryCentricCoordinatesInline(Vec3Arg inA, Vec3Arg inB, out float outU, out float outV)
 	{
 		Vec3 ab = inB - inA;
 		float denominator = ab.LengthSq();
@@ -48,7 +56,15 @@ public static partial class ClosestPoint
 	/// Point can then be computed as inA * outU + inB * outV + inC * outW
 	/// Returns false if the points inA, inB, inC do not form a plane (are on the same line or at the same point)
 	/// </summary>
+	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static bool GetBaryCentricCoordinates(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out float outU, out float outV, out float outW)
+	{
+		return GetBaryCentricCoordinatesInline(inA, inB, inC, out outU, out outV, out outW);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool GetBaryCentricCoordinatesInline(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out float outU, out float outV, out float outW)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Barycentric Coordinates)
 		// With p = 0
@@ -133,10 +149,18 @@ public static partial class ClosestPoint
 	/// Get the closest point to the origin of line (inA, inB)
 	/// outSet describes which features are closest: 1 = a, 2 = b, 3 = line segment ab
 	/// </summary>
+	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static Vec3 GetClosestPointOnLine(Vec3Arg inA, Vec3Arg inB, out uint32 outSet)
 	{
+		return GetClosestPointOnLineInline(inA, inB, out outSet);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Vec3 GetClosestPointOnLineInline(Vec3Arg inA, Vec3Arg inB, out uint32 outSet)
+	{
 		float u, v;
-		GetBaryCentricCoordinates(inA, inB, out u, out v);
+		GetBaryCentricCoordinatesInline(inA, inB, out u, out v);
 		if (v <= 0.0f)
 		{
 			// inA is closest point
@@ -157,12 +181,110 @@ public static partial class ClosestPoint
 		}
 	}
 
+	// Port: the degenerate case of GetClosestPointOnTriangle, outlined (it is rare) so that the rest has few enough locals (the JIT does not
+	// inline a method with more than 32 IL locals, whatever its attributes) to be inlined into CastShape for a triangle
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static Vec3 GetClosestPointOnTriangleDegenerate(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, Vec3Arg a, Vec3Arg ac, out uint32 outSet, bool MustIncludeC)
+	{
+		// Degenerate, fallback to vertices and edges
+
+		// Start with vertex C being the closest
+		uint32 closest_set = 0b0100;
+		Vec3 closest_point = inC;
+		float best_dist_sq = inC.LengthSq();
+
+		// If the closest point must include C then A or B cannot be closest
+		// Note that we test vertices first because we want to prefer a closest vertex over a closest edge (this results in an outSet with fewer bits set)
+		if (!MustIncludeC)
+		{
+			// Try vertex A
+			float a_len_sq = inA.LengthSq();
+			if (a_len_sq < best_dist_sq)
+			{
+				closest_set = 0b0001;
+				closest_point = inA;
+				best_dist_sq = a_len_sq;
+			}
+
+			// Try vertex B
+			float b_len_sq = inB.LengthSq();
+			if (b_len_sq < best_dist_sq)
+			{
+				closest_set = 0b0010;
+				closest_point = inB;
+				best_dist_sq = b_len_sq;
+			}
+		}
+
+		// Edge AC
+		float ac_len_sq = ac.LengthSq();
+		if (ac_len_sq > Square(FLT_EPSILON))
+		{
+			float v = Clamp(-a.Dot(ac) / ac_len_sq, 0.0f, 1.0f);
+			Vec3 q = a + v * ac;
+			float dist_sq = q.LengthSq();
+			if (dist_sq < best_dist_sq)
+			{
+				closest_set = 0b0101;
+				closest_point = q;
+				best_dist_sq = dist_sq;
+			}
+		}
+
+		// Edge BC
+		Vec3 bc = inC - inB;
+		float bc_len_sq = bc.LengthSq();
+		if (bc_len_sq > Square(FLT_EPSILON))
+		{
+			float v = Clamp(-inB.Dot(bc) / bc_len_sq, 0.0f, 1.0f);
+			Vec3 q = inB + v * bc;
+			float dist_sq = q.LengthSq();
+			if (dist_sq < best_dist_sq)
+			{
+				closest_set = 0b0110;
+				closest_point = q;
+				best_dist_sq = dist_sq;
+			}
+		}
+
+		// If the closest point must include C then AB cannot be closest
+		if (!MustIncludeC)
+		{
+			// Edge AB
+			Vec3 ab = inB - inA;
+			float ab_len_sq = ab.LengthSq();
+			if (ab_len_sq > Square(FLT_EPSILON))
+			{
+				float v = Clamp(-inA.Dot(ab) / ab_len_sq, 0.0f, 1.0f);
+				Vec3 q = inA + v * ab;
+				float dist_sq = q.LengthSq();
+				if (dist_sq < best_dist_sq)
+				{
+					closest_set = 0b0011;
+					closest_point = q;
+					best_dist_sq = dist_sq;
+				}
+			}
+		}
+
+		outSet = closest_set;
+		return closest_point;
+	}
+
 	/// <summary>
 	/// Get the closest point to the origin of triangle (inA, inB, inC)
 	/// outSet describes which features are closest: 1 = a, 2 = b, 4 = c, 5 = line segment ac, 7 = triangle interior etc.
 	/// If MustIncludeC is true, the function assumes that C is part of the closest feature (vertex, edge, face) and does less work, if the assumption is not true then a closest point to the other features is returned.
 	/// </summary>
+	// Port: the body is the Inline method, which CastShape for a triangle inlines; this NoInlining copy keeps the other callers as they were
+	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static Vec3 GetClosestPointOnTriangle(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out uint32 outSet, bool MustIncludeC = false)
+	{
+		return GetClosestPointOnTriangleInline(inA, inB, inC, out outSet, MustIncludeC);
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Vec3 GetClosestPointOnTriangleInline(Vec3Arg inA, Vec3Arg inB, Vec3Arg inC, out uint32 outSet, bool MustIncludeC = false)
 	{
 		// Taken from: Real-Time Collision Detection - Christer Ericson (Section: Closest Point on Triangle to Point)
 		// With p = 0
@@ -189,91 +311,7 @@ public static partial class ClosestPoint
 
 		// Check degenerate
 		if (n_len_sq < 1.0e-10f) // Square(FLT_EPSILON) was too small and caused numerical problems, see test case TestCollideParallelTriangleVsCapsule
-		{
-			// Degenerate, fallback to vertices and edges
-
-			// Start with vertex C being the closest
-			uint32 closest_set = 0b0100;
-			Vec3 closest_point = inC;
-			float best_dist_sq = inC.LengthSq();
-
-			// If the closest point must include C then A or B cannot be closest
-			// Note that we test vertices first because we want to prefer a closest vertex over a closest edge (this results in an outSet with fewer bits set)
-			if (!MustIncludeC)
-			{
-				// Try vertex A
-				float a_len_sq = inA.LengthSq();
-				if (a_len_sq < best_dist_sq)
-				{
-					closest_set = 0b0001;
-					closest_point = inA;
-					best_dist_sq = a_len_sq;
-				}
-
-				// Try vertex B
-				float b_len_sq = inB.LengthSq();
-				if (b_len_sq < best_dist_sq)
-				{
-					closest_set = 0b0010;
-					closest_point = inB;
-					best_dist_sq = b_len_sq;
-				}
-			}
-
-			// Edge AC
-			float ac_len_sq = ac.LengthSq();
-			if (ac_len_sq > Square(FLT_EPSILON))
-			{
-				float v = Clamp(-a.Dot(ac) / ac_len_sq, 0.0f, 1.0f);
-				Vec3 q = a + v * ac;
-				float dist_sq = q.LengthSq();
-				if (dist_sq < best_dist_sq)
-				{
-					closest_set = 0b0101;
-					closest_point = q;
-					best_dist_sq = dist_sq;
-				}
-			}
-
-			// Edge BC
-			Vec3 bc = inC - inB;
-			float bc_len_sq = bc.LengthSq();
-			if (bc_len_sq > Square(FLT_EPSILON))
-			{
-				float v = Clamp(-inB.Dot(bc) / bc_len_sq, 0.0f, 1.0f);
-				Vec3 q = inB + v * bc;
-				float dist_sq = q.LengthSq();
-				if (dist_sq < best_dist_sq)
-				{
-					closest_set = 0b0110;
-					closest_point = q;
-					best_dist_sq = dist_sq;
-				}
-			}
-
-			// If the closest point must include C then AB cannot be closest
-			if (!MustIncludeC)
-			{
-				// Edge AB
-				ab = inB - inA;
-				float ab_len_sq = ab.LengthSq();
-				if (ab_len_sq > Square(FLT_EPSILON))
-				{
-					float v = Clamp(-inA.Dot(ab) / ab_len_sq, 0.0f, 1.0f);
-					Vec3 q = inA + v * ab;
-					float dist_sq = q.LengthSq();
-					if (dist_sq < best_dist_sq)
-					{
-						closest_set = 0b0011;
-						closest_point = q;
-						best_dist_sq = dist_sq;
-					}
-				}
-			}
-
-			outSet = closest_set;
-			return closest_point;
-		}
+			return GetClosestPointOnTriangleDegenerate(inA, inB, inC, a, ac, out outSet, MustIncludeC);
 
 		// Check if P in vertex region outside A
 		Vec3 ap = -a;

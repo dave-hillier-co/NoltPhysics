@@ -443,6 +443,36 @@ public struct Mat44
 #endif
 	}
 
+	/// <summary>Port: Multiply vector by matrix, as operator * (Mat44, Vec3) but on the matrix in place: the operator takes the matrix by value, which copies it (four columns) at every use</summary>
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public readonly Vec3 Multiply(Vec3Arg inV)
+	{
+#if JPH_USE_SSE
+		{
+			Vector128<float> t = Sse.Multiply(mCol[0].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0)));
+			t = Sse.Add(t, Sse.Multiply(mCol[1].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1))));
+			t = Sse.Add(t, Sse.Multiply(mCol[2].mValue, Sse.Shuffle(inV.mValue, inV.mValue, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2))));
+			t = Sse.Add(t, mCol[3].mValue);
+			return Vec3.sFixW(t);
+		}
+#elif JPH_USE_NEON
+		{
+			Vector128<float> t = AdvSimd.MultiplyBySelectedScalar(mCol[0].mValue, inV.mValue, 0);
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[1].mValue, inV.mValue, 1));
+			t = AdvSimd.Add(t, AdvSimd.MultiplyBySelectedScalar(mCol[2].mValue, inV.mValue, 2));
+			t = AdvSimd.Add(t, mCol[3].mValue); // Don't combine this with the first mul into a fused multiply add, causes precision issues
+			return Vec3.sFixW(t);
+		}
+#else
+		{
+			return new Vec3(
+				mCol[0].mValue.GetElement(0) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(0) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(0) * inV.mValue.GetElement(2) + mCol[3].mValue.GetElement(0),
+				mCol[0].mValue.GetElement(1) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(1) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(1) * inV.mValue.GetElement(2) + mCol[3].mValue.GetElement(1),
+				mCol[0].mValue.GetElement(2) * inV.mValue.GetElement(0) + mCol[1].mValue.GetElement(2) * inV.mValue.GetElement(1) + mCol[2].mValue.GetElement(2) * inV.mValue.GetElement(2) + mCol[3].mValue.GetElement(2));
+		}
+#endif
+	}
+
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 operator *(Mat44 inLHS, Vec4Arg inV)
 	{

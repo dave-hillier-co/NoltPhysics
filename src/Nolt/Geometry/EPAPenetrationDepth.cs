@@ -574,4 +574,49 @@ public struct EPAPenetrationDepth
 
 		return true;
 	}
+
+	// Port: CastShape for a ConvexShape.Support vs a triangle, calling the GJK CastShape specialised for them (see GJKClosestPoint.CastShape for a triangle)
+	public bool CastShape(Mat44Arg inStart, Vec3Arg inDirection, float inCollisionTolerance, float inPenetrationTolerance, ConvexShape.Support inA, ref TriangleConvexSupport inB, float inConvexRadiusA, float inConvexRadiusB, bool inReturnDeepestPoint, ref float ioLambda, ref Vec3 outPointA, ref Vec3 outPointB, ref Vec3 outContactNormal)
+	{
+#if JPH_ENABLE_ASSERTS
+		mGJKTolerance = inCollisionTolerance;
+#endif
+
+		// First determine if there's a collision at all
+		// GJK takes its outputs as out parameters (reset on entry), C++ leaves the caller's values untouched on a miss, so receive in locals and copy on a hit
+		if (!mGJK.CastShape(inStart, inDirection, inCollisionTolerance, inA, ref inB, inConvexRadiusA, inConvexRadiusB, ref ioLambda, out Vec3 gjk_point_a, out Vec3 gjk_point_b, out Vec3 gjk_normal))
+			return false;
+		outPointA = gjk_point_a;
+		outPointB = gjk_point_b;
+		outContactNormal = gjk_normal;
+
+		// When our contact normal is too small, we don't have an accurate result
+		bool contact_normal_invalid = outContactNormal.IsNearZero(Square(inCollisionTolerance));
+
+		if (inReturnDeepestPoint
+			&& ioLambda == 0.0f // Only when lambda = 0 we can have the bodies overlap
+			&& (inConvexRadiusA + inConvexRadiusB == 0.0f // When no convex radius was provided we can never trust contact points at lambda = 0
+				|| contact_normal_invalid))
+		{
+			// If we're initially intersecting, we need to run the EPA algorithm in order to find the deepest contact point
+			scoped AddConvexRadius<ConvexShape.Support> add_convex_a = new AddConvexRadius<ConvexShape.Support>(inA, inConvexRadiusA);
+			scoped AddConvexRadius<TriangleConvexSupport> add_convex_b = new AddConvexRadius<TriangleConvexSupport>(inB, inConvexRadiusB);
+			scoped TransformedConvexObject<AddConvexRadius<ConvexShape.Support>> transformed_a = new TransformedConvexObject<AddConvexRadius<ConvexShape.Support>>(inStart, add_convex_a);
+			if (GetPenetrationDepthStepEPA(ref transformed_a, ref add_convex_b, inPenetrationTolerance, out Vec3 epa_v, out Vec3 epa_point_a, out Vec3 epa_point_b))
+			{
+				outContactNormal = epa_v;
+				outPointA = epa_point_a;
+				outPointB = epa_point_b;
+			}
+			else
+				outContactNormal = inDirection; // Failed to get the deepest point, use points returned by GJK and use cast direction as normal
+		}
+		else if (contact_normal_invalid)
+		{
+			// If we weren't able to calculate a contact normal, use the cast direction instead
+			outContactNormal = inDirection;
+		}
+
+		return true;
+	}
 }

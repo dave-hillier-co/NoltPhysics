@@ -170,6 +170,7 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 	/// <summary>
 	/// Calculate the support vector for this convex shape.
 	/// </summary>
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetSupport(Vec3Arg inDirection)
 	{
 		// Project vertices on inDirection
