@@ -119,6 +119,28 @@ change the simulation):
 With the deterministic library the listener counts and checksums and the raycast hit counts and checksums are also identical to the
 port's (50 000 rays: 740050 hits, same checksum); with the packaged library they differ slightly.
 
+## Results
+
+Measured on an M1 Max (osx-arm64), Native AOT, one thread, 500 steps, median of 5 interleaved runs,
+with the NoltPhysics main branch of 30 November 2026 and JoltPhysicsSharp 2.30.0. Steps per second:
+
+| Scene | Nolt | Wrapper, deterministic joltc | Wrapper, packaged joltc | Nolt / deterministic | Nolt / packaged |
+|---|---|---|---|---|---|
+| pyramid | 113.4 | 119.9 | 123.2 | 0.946 | 0.921 |
+| pyramid-listener | 108.6 | 111.9 | 114.6 | 0.971 | 0.948 |
+| raycasts | 103.8 | 109.4 | 112.3 | 0.949 | 0.925 |
+
+Every side's spread was under 1%. The port and the wrapper on the deterministic joltc give the same
+hash in every scene (0x74c279c4288ddcb5, also the C++ reference's) and identical callback counts and
+checksums (4,082,865 persisted contacts, 2,525,885 ray hits); the packaged joltc gives
+0x7d745983159fda20.
+
+- Determinism costs the native library about 3% (no fused multiply-add).
+- The contact listener (about 8,200 callbacks per step) costs the wrapper 6.7% of its step rate and the
+  port 4.2%, so the gap halves with callbacks: 94.6% of the deterministic wrapper without them, 97.1%
+  with them. Callbacks with more marshalling per call, or more of them, would narrow it further.
+- These are one machine's numbers at one point in time; rerun `run.py` to reproduce them.
+
 ## Caveats and unfairness
 
 - With the packaged library the Jolt version differs (5.7.0 against 5.7.0+20) and the native library is not cross platform
