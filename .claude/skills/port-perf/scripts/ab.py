@@ -11,6 +11,9 @@ Subcommands:
   hashes <name>...             Run every configured scene once per variant and check its hash.
   summary <csv>                Print medians and quartiles of a results file against its base.
 
+On macOS each timed run is wrapped in /usr/bin/time -l, and the summary also reports the process's cycles and
+instructions retired, with their own A/A gap: cycles resolve changes of a fraction of a percent that the rate cannot.
+
 --scenes A,B and --passes 1:10,4:20 (before the subcommand) override timed_scenes and passes for one
 run, to time the scenes a candidate targets.
 
@@ -104,16 +107,28 @@ def build(perf, name, tree):
     return out
 
 
-def run_once(perf, name, scene, threads, steps):
+COUNTERS = os.path.exists("/usr/bin/time") and sys.platform == "darwin"
+
+
+def run_once(perf, name, scene, threads, steps, counters=False):
+    """Rate and hash; with counters, also the process's cycles and instructions retired (macOS /usr/bin/time -l), as
+    (rate, hash, cycles, instructions). Cycles are the process's own: far less affected by other load and clock changes
+    than the rate, and instructions are close to deterministic."""
     out = os.path.join(perf["_out"], name.split("~")[0])
     cmd = fill(perf["run"], out=out, scene=scene, threads=threads, steps=steps)
+    if counters:
+        cmd = ["/usr/bin/time", "-l", *cmd]
     r = subprocess.run(cmd, capture_output=True, text=True, env=env_of(perf))
     m = None
     for m in re.finditer(perf["result"], r.stdout, re.M):
         pass
     if not m:
         sys.exit(f"{name} {scene}: no result line\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
-    return float(m.group("rate")), m.group("hash")
+    if not counters:
+        return float(m.group("rate")), m.group("hash")
+    cyc = re.search(r"(\d+)\s+cycles elapsed", r.stderr)
+    ins = re.search(r"(\d+)\s+instructions retired", r.stderr)
+    return float(m.group("rate")), m.group("hash"), int(cyc.group(1)) if cyc else 0, int(ins.group(1)) if ins else 0
 
 
 def run(perf, names, csv_path):
@@ -121,15 +136,15 @@ def run(perf, names, csv_path):
     expected = perf.get("scenes", {})
     with open(csv_path, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["variant", "scene", "threads", "round", "rate", "hash"])
+        w.writerow(["variant", "scene", "threads", "round", "rate", "hash", "cycles", "instructions"])
         for threads, rounds in perf["passes"]:
             for r in range(1, rounds + 1):
                 for scene in perf["timed_scenes"]:
                     for v in variants:
-                        rate, h = run_once(perf, v, scene, threads, perf["steps"])
+                        rate, h, cyc, ins = run_once(perf, v, scene, threads, perf["steps"], counters=COUNTERS)
                         if scene in expected and h != expected[scene]:
                             print(f"HASH MISMATCH {v} {scene} t{threads}: {h}, expected {expected[scene]}")
-                        w.writerow([v, scene, threads, r, rate, h])
+                        w.writerow([v, scene, threads, r, rate, h, cyc, ins])
                         f.flush()
             print(f"pass at {threads} threads done")
     return csv_path
@@ -149,20 +164,27 @@ def hashes(perf, names):
 def summary(csv_path):
     rows = list(csv.DictReader(open(csv_path)))
     base = rows[0]["variant"]
-    data = {}
-    for r in rows:
-        data.setdefault((r["scene"], int(r["threads"])), {}).setdefault(r["variant"], []).append(float(r["rate"]))
-    print(f"{'scene':16}{'thr':>4}  {'variant':16}{'median':>9}  {'quartiles':>17}  vs {base}")
-    for (scene, threads), by in data.items():
-        b = statistics.median(by[base])
-        for v, xs in by.items():
-            m = statistics.median(xs)
-            q = statistics.quantiles(xs, n=4) if len(xs) > 1 else [m, m, m]
-            print(f"{scene:16}{threads:>4}  {v:16}{m:9.1f}  {q[0]:8.1f}-{q[2]:8.1f}  {100 * (m / b - 1):+6.1f}%")
-    aa = [abs(statistics.median(by[base + "~aa"]) / statistics.median(by[base]) - 1) for by in data.values()
-          if base + "~aa" in by]
-    if aa:
-        print(f"A/A control: largest gap {100 * max(aa):.1f}%; a difference smaller than that is not a result")
+    metrics = [("rate", "steps/s, higher is faster", 1)]
+    if rows and rows[0].get("cycles") not in (None, "", "0"):
+        metrics += [("cycles", "process cycles (1e9), lower is faster", -1), ("instructions", "instructions retired (1e9)", -1)]
+    for key, label, sign in metrics:
+        data = {}
+        for r in rows:
+            x = float(r[key]) if key == "rate" else float(r[key]) / 1e9
+            data.setdefault((r["scene"], int(r["threads"])), {}).setdefault(r["variant"], []).append(x)
+        print(f"\n{label}")
+        print(f"{'scene':16}{'thr':>4}  {'variant':16}{'median':>9}  {'quartiles':>17}  vs {base} (+ is faster)")
+        for (scene, threads), by in data.items():
+            b = statistics.median(by[base])
+            for v, xs in by.items():
+                m = statistics.median(xs)
+                q = statistics.quantiles(xs, n=4) if len(xs) > 1 else [m, m, m]
+                gain = (m / b - 1) if sign > 0 else (b / m - 1)
+                print(f"{scene:16}{threads:>4}  {v:16}{m:9.3f}  {q[0]:8.3f}-{q[2]:8.3f}  {100 * gain:+6.1f}%")
+        aa = [abs(statistics.median(by[base + "~aa"]) / statistics.median(by[base]) - 1) for by in data.values()
+              if base + "~aa" in by]
+        if aa:
+            print(f"A/A control ({key}): largest gap {100 * max(aa):.2f}%; a difference smaller than that is not a result")
 
 
 def harness_diff(perf, a, b):

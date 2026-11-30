@@ -174,6 +174,21 @@ rejected five changes for HighSpeed losses of 0.2 to 2% in code they did not cha
 together, on every scene, against both controls. Profile-guided layout (static PGO, hot/cold
 method ordering) or a fixed symbol order (ILC `--order`) removes this noise at the source.
 
+## Changes below the noise floor
+
+A candidate judged alone against an A/A gap of 0.5 to 1.5% cannot show a gain of half a percent, so
+"neutral" rejections accumulate gains that were never seen. Keep their branches, and periodically
+combine every candidate rejected only for being inside the gap (not for a measured loss) on one
+branch and measure it against the baseline on a quiet machine; if it gains, find the contributors
+by taking candidates out. On the first port seven such candidates together gave 0.2 to 1.0% fewer
+cycles in five of seven scenes and 0.3 to 0.9% fewer instructions in all of them.
+
+`ab.py` also records each run's process cycles and instructions retired (`/usr/bin/time -l`).
+Instructions retired are close to deterministic (A/A gap 0.0% for a single-threaded, deterministic
+scene), so they show exactly whether a change removes work; cycles had an A/A gap of 0.24% on a
+quiet machine against 0.5% for the rate, but are no steadier than the rate under load. Neither
+replaces the rate: fewer instructions can still be slower (stalls, layout).
+
 ## Investigating a loss
 
 - Sample both builds on the scene with the largest loss and rank functions by the change in
