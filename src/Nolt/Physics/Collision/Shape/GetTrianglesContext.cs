@@ -37,40 +37,40 @@ public struct GetTrianglesContextVertexList
 	{
 		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
 
-		int out_index = 0;
-		int total_num_vertices = ((int)(mNumTriangleVertices - mCurrentVertex) < maxTrianglesRequested * 3) ? (int)(mNumTriangleVertices - mCurrentVertex) : maxTrianglesRequested * 3;
+		int outIndex = 0;
+		int totalNumVertices = ((int)(mNumTriangleVertices - mCurrentVertex) < maxTrianglesRequested * 3) ? (int)(mNumTriangleVertices - mCurrentVertex) : maxTrianglesRequested * 3;
 
 		if (mIsInsideOut)
 		{
 			// Store triangles flipped
-			for (int v = (int)mCurrentVertex, v_end = v + total_num_vertices; v < v_end; v += 3)
+			for (int v = (int)mCurrentVertex, vEnd = v + totalNumVertices; v < vEnd; v += 3)
 			{
-				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
+				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
 			}
 		}
 		else
 		{
 			// Store triangles
-			for (int v = (int)mCurrentVertex, v_end = v + total_num_vertices; v < v_end; v += 3)
+			for (int v = (int)mCurrentVertex, vEnd = v + totalNumVertices; v < vEnd; v += 3)
 			{
-				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
-				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
+				(mLocalToWorld * mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+				(mLocalToWorld * mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
+				(mLocalToWorld * mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
 			}
 		}
 
 		// Update the current vertex to point to the next vertex to get
-		mCurrentVertex += (size_t)total_num_vertices;
-		int total_num_triangles = total_num_vertices / 3;
+		mCurrentVertex += (size_t)totalNumVertices;
+		int totalNumTriangles = totalNumVertices / 3;
 
 		// Store materials
 		if (!materials.IsEmpty)
-			for (int m = 0, m_end = total_num_triangles; m < m_end; ++m)
+			for (int m = 0, mEnd = totalNumTriangles; m < mEnd; ++m)
 				materials[m] = mMaterial;
 
-		return total_num_triangles;
+		return totalNumTriangles;
 	}
 
 	/// <summary>
@@ -103,17 +103,17 @@ public struct GetTrianglesContextVertexList
 	public static void sCreateUnitOpenCylinder<A>(ref A vertices, int detailLevel)
 		where A : IList<Vec3>, allows ref struct
 	{
-		Vec3 bottom_offset = new(0.0f, -2.0f, 0.0f);
-		int num_verts = 4 * (1 << detailLevel);
-		for (int i = 0; i < num_verts; ++i)
+		Vec3 bottomOffset = new(0.0f, -2.0f, 0.0f);
+		int numVerts = 4 * (1 << detailLevel);
+		for (int i = 0; i < numVerts; ++i)
 		{
-			float angle1 = 2.0f * JPH_PI * ((float)i / num_verts);
-			float angle2 = 2.0f * JPH_PI * ((float)(i + 1) / num_verts);
+			float angle1 = 2.0f * JPH_PI * ((float)i / numVerts);
+			float angle2 = 2.0f * JPH_PI * ((float)(i + 1) / numVerts);
 
 			Vec3 t1 = new(Sin(angle1), 1.0f, Cos(angle1));
 			Vec3 t2 = new(Sin(angle2), 1.0f, Cos(angle2));
-			Vec3 b1 = t1 + bottom_offset;
-			Vec3 b2 = t2 + bottom_offset;
+			Vec3 b1 = t1 + bottomOffset;
+			Vec3 b2 = t2 + bottomOffset;
 
 			vertices.Add(t1);
 			vertices.Add(b1);
@@ -137,11 +137,11 @@ public struct GetTrianglesContextVertexList
 
 		if (level > 0)
 		{
-			int new_level = level - 1;
-			sCreateUnitSphereHelper(ref vertices, v1, center1, center3, new_level);
-			sCreateUnitSphereHelper(ref vertices, center1, center2, center3, new_level);
-			sCreateUnitSphereHelper(ref vertices, center1, v2, center2, new_level);
-			sCreateUnitSphereHelper(ref vertices, center3, center2, v3, new_level);
+			int newLevel = level - 1;
+			sCreateUnitSphereHelper(ref vertices, v1, center1, center3, newLevel);
+			sCreateUnitSphereHelper(ref vertices, center1, center2, center3, newLevel);
+			sCreateUnitSphereHelper(ref vertices, center1, v2, center2, newLevel);
+			sCreateUnitSphereHelper(ref vertices, center3, center2, v3, newLevel);
 		}
 		else
 		{
@@ -196,9 +196,9 @@ public struct GetTrianglesContextMultiVertexList
 	{
 		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
 
-		int out_index = 0;
-		int total_num_vertices = 0;
-		int max_vertices_requested = maxTrianglesRequested * 3;
+		int outIndex = 0;
+		int totalNumVertices = 0;
+		int maxVerticesRequested = maxTrianglesRequested * 3;
 
 		// Loop over parts
 		for (; mCurrentPart < mParts.size(); ++mCurrentPart)
@@ -206,36 +206,36 @@ public struct GetTrianglesContextMultiVertexList
 			ref readonly Part part = ref mParts[(int)mCurrentPart];
 
 			// Calculate how many vertices to take from this part
-			int part_num_vertices = ((int)(part.mNumTriangleVertices - mCurrentVertex) < max_vertices_requested) ? (int)(part.mNumTriangleVertices - mCurrentVertex) : max_vertices_requested;
-			if (part_num_vertices == 0)
+			int partNumVertices = ((int)(part.mNumTriangleVertices - mCurrentVertex) < maxVerticesRequested) ? (int)(part.mNumTriangleVertices - mCurrentVertex) : maxVerticesRequested;
+			if (partNumVertices == 0)
 				break;
 
-			max_vertices_requested -= part_num_vertices;
-			total_num_vertices += part_num_vertices;
+			maxVerticesRequested -= partNumVertices;
+			totalNumVertices += partNumVertices;
 
 			if (mIsInsideOut)
 			{
 				// Store triangles flipped
-				for (int v = (int)mCurrentVertex, v_end = v + part_num_vertices; v < v_end; v += 3)
+				for (int v = (int)mCurrentVertex, vEnd = v + partNumVertices; v < vEnd; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
 				}
 			}
 			else
 			{
 				// Store triangles
-				for (int v = (int)mCurrentVertex, v_end = v + part_num_vertices; v < v_end; v += 3)
+				for (int v = (int)mCurrentVertex, vEnd = v + partNumVertices; v < vEnd; v += 3)
 				{
-					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[out_index++]);
-					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[out_index++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 1]).StoreFloat3(out triangleVertices[outIndex++]);
+					(part.mLocalToWorld * part.mTriangleVertices[v + 2]).StoreFloat3(out triangleVertices[outIndex++]);
 				}
 			}
 
 			// Update the current vertex to point to the next vertex to get
-			mCurrentVertex += (size_t)part_num_vertices;
+			mCurrentVertex += (size_t)partNumVertices;
 
 			// Check if we completed this part
 			if (mCurrentVertex < part.mNumTriangleVertices)
@@ -245,14 +245,14 @@ public struct GetTrianglesContextMultiVertexList
 			mCurrentVertex = 0;
 		}
 
-		int total_num_triangles = total_num_vertices / 3;
+		int totalNumTriangles = totalNumVertices / 3;
 
 		// Store materials
 		if (!materials.IsEmpty)
-			for (int m = 0, m_end = total_num_triangles; m < m_end; ++m)
+			for (int m = 0, mEnd = totalNumTriangles; m < mEnd; ++m)
 				materials[m] = mMaterial;
 
-		return total_num_triangles;
+		return totalNumTriangles;
 	}
 
 	private struct Part

@@ -127,15 +127,15 @@ public struct Mat44
 #if JPH_USE_SSE4_1
 		{
 			Vector128<float> xyzw = quat.mValue.mValue;
-			Vector128<float> two_xyzw = Sse.Add(xyzw, xyzw);
+			Vector128<float> twoXyzw = Sse.Add(xyzw, xyzw);
 			Vector128<float> yzxw = Sse.Shuffle(xyzw, xyzw, (byte)((3 << 6) | (0 << 4) | (2 << 2) | 1));
-			Vector128<float> two_yzxw = Sse.Add(yzxw, yzxw);
+			Vector128<float> twoYzxw = Sse.Add(yzxw, yzxw);
 			Vector128<float> zxyw = Sse.Shuffle(xyzw, xyzw, (byte)((3 << 6) | (1 << 4) | (0 << 2) | 2));
-			Vector128<float> two_zxyw = Sse.Add(zxyw, zxyw);
+			Vector128<float> twoZxyw = Sse.Add(zxyw, zxyw);
 			Vector128<float> wwww = Sse.Shuffle(xyzw, xyzw, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 3));
-			Vector128<float> diagonal = Sse.Subtract(Sse.Subtract(Vector128.Create(1.0f), Sse.Multiply(two_yzxw, yzxw)), Sse.Multiply(two_zxyw, zxyw));	// (1 - 2 y^2 - 2 z^2, 1 - 2 x^2 - 2 z^2, 1 - 2 x^2 - 2 y^2, 1 - 4 w^2)
-			Vector128<float> plus = Sse.Add(Sse.Multiply(two_xyzw, zxyw), Sse.Multiply(two_yzxw, wwww));										// 2 * (xz + yw, xy + zw, yz + xw, ww)
-			Vector128<float> minus = Sse.Subtract(Sse.Multiply(two_yzxw, xyzw), Sse.Multiply(two_zxyw, wwww));										// 2 * (xy - zw, yz - xw, xz - yw, 0)
+			Vector128<float> diagonal = Sse.Subtract(Sse.Subtract(Vector128.Create(1.0f), Sse.Multiply(twoYzxw, yzxw)), Sse.Multiply(twoZxyw, zxyw));	// (1 - 2 y^2 - 2 z^2, 1 - 2 x^2 - 2 z^2, 1 - 2 x^2 - 2 y^2, 1 - 4 w^2)
+			Vector128<float> plus = Sse.Add(Sse.Multiply(twoXyzw, zxyw), Sse.Multiply(twoYzxw, wwww));										// 2 * (xz + yw, xy + zw, yz + xw, ww)
+			Vector128<float> minus = Sse.Subtract(Sse.Multiply(twoYzxw, xyzw), Sse.Multiply(twoZxyw, wwww));										// 2 * (xy - zw, yz - xw, xz - yw, 0)
 
 			// Workaround for compiler changing _mm_sub_ps(_mm_mul_ps(...), ...) into a fused multiply sub instruction, resulting in w not being 0
 			// There doesn't appear to be a reliable way to turn this off in Clang
@@ -226,12 +226,12 @@ public struct Mat44
 			Vector128<float> v = Sse41.Blend(inV.mValue, zero, 0b1000);
 
 			// Negate
-			Vector128<float> min_v = Sse.Subtract(zero, v);
+			Vector128<float> minV = Sse.Subtract(zero, v);
 
 			return new Mat44(
-				Sse.Shuffle(v, min_v, (byte)((3 << 6) | (1 << 4) | (2 << 2) | 3)), // [0, z, -y, 0]
-				Sse.Shuffle(min_v, v, (byte)((3 << 6) | (0 << 4) | (3 << 2) | 2)), // [-z, 0, x, 0]
-				Sse41.Blend(Sse.Shuffle(v, v, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 1)), Sse.Shuffle(min_v, min_v, (byte)((3 << 6) | (3 << 4) | (0 << 2) | 3)), 0b0010), // [y, -x, 0, 0]
+				Sse.Shuffle(v, minV, (byte)((3 << 6) | (1 << 4) | (2 << 2) | 3)), // [0, z, -y, 0]
+				Sse.Shuffle(minV, v, (byte)((3 << 6) | (0 << 4) | (3 << 2) | 2)), // [-z, 0, x, 0]
+				Sse41.Blend(Sse.Shuffle(v, v, (byte)((3 << 6) | (3 << 4) | (3 << 2) | 1)), Sse.Shuffle(minV, minV, (byte)((3 << 6) | (3 << 4) | (0 << 2) | 3)), 0b0010), // [y, -x, 0, 0]
 				new Vec4(0, 0, 0, 1));
 		}
 #else
@@ -725,20 +725,20 @@ public struct Mat44
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp2_0 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, mCol[3].mValue);
-			Vector128<float> tmp2_1 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, mCol[3].mValue);
-			Vector128<float> tmp3_0 = AdvSimd.Arm64.ZipLow(tmp1_0, tmp2_0);
-			Vector128<float> tmp3_1 = AdvSimd.Arm64.ZipHigh(tmp1_0, tmp2_0);
-			Vector128<float> tmp4_0 = AdvSimd.Arm64.ZipLow(tmp1_1, tmp2_1);
-			Vector128<float> tmp4_1 = AdvSimd.Arm64.ZipHigh(tmp1_1, tmp2_1);
+			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
+			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
+			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, mCol[3].mValue);
+			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, mCol[3].mValue);
+			Vector128<float> tmp30 = AdvSimd.Arm64.ZipLow(tmp10, tmp20);
+			Vector128<float> tmp31 = AdvSimd.Arm64.ZipHigh(tmp10, tmp20);
+			Vector128<float> tmp40 = AdvSimd.Arm64.ZipLow(tmp11, tmp21);
+			Vector128<float> tmp41 = AdvSimd.Arm64.ZipHigh(tmp11, tmp21);
 
 			Mat44 result = new();
-			result.mCol[0].mValue = tmp3_0;
-			result.mCol[1].mValue = tmp3_1;
-			result.mCol[2].mValue = tmp4_0;
-			result.mCol[3].mValue = tmp4_1;
+			result.mCol[0].mValue = tmp30;
+			result.mCol[1].mValue = tmp31;
+			result.mCol[2].mValue = tmp40;
+			result.mCol[3].mValue = tmp41;
 			return result;
 		}
 #else
@@ -773,14 +773,14 @@ public struct Mat44
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(c0.mValue, c2.mValue);
-			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(c0.mValue, c2.mValue);
-			Vector128<float> tmp2_0 = AdvSimd.Arm64.ZipLow(c1.mValue, c3.mValue);
-			Vector128<float> tmp2_1 = AdvSimd.Arm64.ZipHigh(c1.mValue, c3.mValue);
-			r0 = new Vec4(AdvSimd.Arm64.ZipLow(tmp1_0, tmp2_0));
-			r1 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp1_0, tmp2_0));
-			r2 = new Vec4(AdvSimd.Arm64.ZipLow(tmp1_1, tmp2_1));
-			r3 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp1_1, tmp2_1));
+			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(c0.mValue, c2.mValue);
+			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(c0.mValue, c2.mValue);
+			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(c1.mValue, c3.mValue);
+			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(c1.mValue, c3.mValue);
+			r0 = new Vec4(AdvSimd.Arm64.ZipLow(tmp10, tmp20));
+			r1 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp10, tmp20));
+			r2 = new Vec4(AdvSimd.Arm64.ZipLow(tmp11, tmp21));
+			r3 = new Vec4(AdvSimd.Arm64.ZipHigh(tmp11, tmp21));
 		}
 #else
 		{
@@ -812,18 +812,18 @@ public struct Mat44
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> tmp1_0 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp1_1 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
-			Vector128<float> tmp2_0 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
-			Vector128<float> tmp2_1 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
-			Vector128<float> tmp3_0 = AdvSimd.Arm64.ZipLow(tmp1_0, tmp2_0);
-			Vector128<float> tmp3_1 = AdvSimd.Arm64.ZipHigh(tmp1_0, tmp2_0);
-			Vector128<float> tmp4_0 = AdvSimd.Arm64.ZipLow(tmp1_1, tmp2_1);
-			Vector128<float> tmp4_1 = AdvSimd.Arm64.ZipHigh(tmp1_1, tmp2_1);
+			Vector128<float> tmp10 = AdvSimd.Arm64.ZipLow(mCol[0].mValue, mCol[2].mValue);
+			Vector128<float> tmp11 = AdvSimd.Arm64.ZipHigh(mCol[0].mValue, mCol[2].mValue);
+			Vector128<float> tmp20 = AdvSimd.Arm64.ZipLow(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
+			Vector128<float> tmp21 = AdvSimd.Arm64.ZipHigh(mCol[1].mValue, AdvSimd.DuplicateToVector128(0.0f));
+			Vector128<float> tmp30 = AdvSimd.Arm64.ZipLow(tmp10, tmp20);
+			Vector128<float> tmp31 = AdvSimd.Arm64.ZipHigh(tmp10, tmp20);
+			Vector128<float> tmp40 = AdvSimd.Arm64.ZipLow(tmp11, tmp21);
+			Vector128<float> tmp41 = AdvSimd.Arm64.ZipHigh(tmp11, tmp21);
 
-			result.mCol[0].mValue = tmp3_0;
-			result.mCol[1].mValue = tmp3_1;
-			result.mCol[2].mValue = tmp4_0;
+			result.mCol[0].mValue = tmp30;
+			result.mCol[1].mValue = tmp31;
+			result.mCol[2].mValue = tmp40;
 		}
 #else
 		{
@@ -990,8 +990,8 @@ public struct Mat44
 			minor3 = AdvSimd.Add(AdvSimd.Multiply(row1, tmp1), minor3);
 
 			Vector128<float> det = AdvSimd.Multiply(row0, minor0);
-			Vector128<float> det_pairs = AdvSimd.Arm64.AddPairwise(det, det); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
-			det = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(det_pairs, det_pairs).ToScalar());
+			Vector128<float> detPairs = AdvSimd.Arm64.AddPairwise(det, det); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
+			det = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(detPairs, detPairs).ToScalar());
 			det = AdvSimd.Arm64.Divide(AdvSimd.DuplicateToVector128(1.0f), det);
 
 			Mat44 result = new();
@@ -1274,20 +1274,20 @@ public struct Mat44
 
 		// Make Y axis perpendicular to X
 		Vec3 y = GetAxisY();
-		float x_dot_x = x.LengthSq();
-		y -= (x.Dot(y) / x_dot_x) * x;
+		float xDotX = x.LengthSq();
+		y -= (x.Dot(y) / xDotX) * x;
 
 		// Make Z axis perpendicular to X
 		Vec3 z = GetAxisZ();
-		z -= (x.Dot(z) / x_dot_x) * x;
+		z -= (x.Dot(z) / xDotX) * x;
 
 		// Make Z axis perpendicular to Y
-		float y_dot_y = y.LengthSq();
-		z -= (y.Dot(z) / y_dot_y) * y;
+		float yDotY = y.LengthSq();
+		z -= (y.Dot(z) / yDotY) * y;
 
 		// Determine the scale
-		float z_dot_z = z.LengthSq();
-		scale = new Vec3(x_dot_x, y_dot_y, z_dot_z).Sqrt();
+		float zDotZ = z.LengthSq();
+		scale = new Vec3(xDotX, yDotY, zDotZ).Sqrt();
 
 		// If the resulting x, y and z vectors don't form a right handed matrix, flip the z axis.
 		if (x.Cross(y).Dot(z) < 0.0f)

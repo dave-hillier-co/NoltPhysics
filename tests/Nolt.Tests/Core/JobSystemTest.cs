@@ -10,21 +10,21 @@ public class JobSystemTest
 	public void TestJobSystemRunJobs()
 	{
 		// Create job system
-		const int cMaxJobs = 127;
-		const int cMaxBarriers = 10;
-		const int cMaxThreads = 10;
-		JobSystemThreadPool system = new(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers, cMaxThreads);
+		const int MaxJobs = 127;
+		const int MaxBarriers = 10;
+		const int MaxThreads = 10;
+		JobSystemThreadPool system = new(MaxJobs + 1 /* Job system reserves 1 job, see documentation */, MaxBarriers, MaxThreads);
 
 		// Create array of zeros
-		uint32[] values = new uint32[cMaxJobs];
-		for (int i = 0; i < cMaxJobs; ++i)
+		uint32[] values = new uint32[MaxJobs];
+		for (int i = 0; i < MaxJobs; ++i)
 			Volatile.Write(ref values[i], 0);
 
 		// Create a barrier
 		JobSystem.Barrier barrier = system.CreateBarrier();
 
 		// Create jobs that will increment all values
-		for (int i = 0; i < cMaxJobs; ++i)
+		for (int i = 0; i < MaxJobs; ++i)
 		{
 			int jobIndex = i;
 			void RunJob() => Interlocked.Add(ref values[jobIndex], 1);
@@ -39,7 +39,7 @@ public class JobSystemTest
 		system.DestroyBarrier(barrier);
 
 		// Test all values are 1
-		for (int i = 0; i < cMaxJobs; ++i)
+		for (int i = 0; i < MaxJobs; ++i)
 			CHECK(Volatile.Read(ref values[i]) == 1);
 	}
 
@@ -47,9 +47,9 @@ public class JobSystemTest
 	public void TestJobSystemRunChain()
 	{
 		// Create job system
-		const int cMaxJobs = 127;
-		const int cMaxBarriers = 10;
-		JobSystemThreadPool system = new(cMaxJobs + 1 /* Job system reserves 1 job, see documentation */, cMaxBarriers);
+		const int MaxJobs = 127;
+		const int MaxBarriers = 10;
+		JobSystemThreadPool system = new(MaxJobs + 1 /* Job system reserves 1 job, see documentation */, MaxBarriers);
 
 		// Create a barrier
 		JobSystem.Barrier barrier = system.CreateBarrier();
@@ -58,13 +58,13 @@ public class JobSystemTest
 		uint32 counter = 1;
 
 		// Create array of zeros
-		uint32[] values = new uint32[cMaxJobs];
-		for (int i = 0; i < cMaxJobs; ++i)
+		uint32[] values = new uint32[MaxJobs];
+		for (int i = 0; i < MaxJobs; ++i)
 			Volatile.Write(ref values[i], 0);
 
 		// Create jobs that will set sequence number
-		JobHandle[] handles = new JobHandle[cMaxJobs];
-		for (int i = 0; i < cMaxJobs; ++i)
+		JobHandle[] handles = new JobHandle[MaxJobs];
+		for (int i = 0; i < MaxJobs; ++i)
 		{
 			int jobIndex = i;
 			void RunChainJob()
@@ -82,7 +82,7 @@ public class JobSystemTest
 		}
 
 		// Start the last job
-		handles[cMaxJobs - 1].RemoveDependency();
+		handles[MaxJobs - 1].RemoveDependency();
 
 		// Wait for the barrier to complete
 		system.WaitForJobs(barrier);
@@ -91,8 +91,8 @@ public class JobSystemTest
 		system.DestroyBarrier(barrier);
 
 		// Test jobs were executed in reverse order
-		for (int i = cMaxJobs - 1; i >= 0; --i)
-			CHECK(Volatile.Read(ref values[i]) == cMaxJobs - i);
+		for (int i = MaxJobs - 1; i >= 0; --i)
+			CHECK(Volatile.Read(ref values[i]) == MaxJobs - i);
 	}
 
 	// Tests that jobs added to a barrier from within a job don't cause the barrier to release too early. See issue #2198.
@@ -112,8 +112,8 @@ public class JobSystemTest
 		for (int iteration = 0; iteration < TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumIterations; ++iteration)
 		{
 			// Keep track of whether the adder job is done and if its added jobs are done
-			bool adder_done = false;
-			uint32 added_jobs_done = 0;
+			bool adderDone = false;
+			uint32 addedJobsDone = 0;
 
 			// Job that adds jobs to the barrier. It has a dependency so that it is not executable while the main thread starts waiting,
 			// this ensures that it runs on a worker thread rather than on the waiting thread
@@ -123,12 +123,12 @@ public class JobSystemTest
 				for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 				{
 					ref JobHandle h = ref handles[handleIndex];
-					h = system.CreateJob("Added", Color.sGreen, () => Interlocked.Add(ref added_jobs_done, 1));
+					h = system.CreateJob("Added", Color.sGreen, () => Interlocked.Add(ref addedJobsDone, 1));
 				}
 				barrier.AddJobs(handles);
 
 				// Signal that we're done, this is the last thing that this job does
-				Volatile.Write(ref adder_done, true);
+				Volatile.Write(ref adderDone, true);
 			}, 1);
 			barrier.AddJob(adder);
 
@@ -141,13 +141,13 @@ public class JobSystemTest
 
 			// Wait for the barrier to complete, this should not return until the adding job and all jobs it added have finished
 			system.WaitForJobs(barrier);
-			bool adder_finished = Volatile.Read(ref adder_done);
-			uint32 added_finished = Volatile.Read(ref added_jobs_done);
+			bool adderFinished = Volatile.Read(ref adderDone);
+			uint32 addedFinished = Volatile.Read(ref addedJobsDone);
 			starter.Join();
 
 			// Check that all jobs have finished, if not the barrier has released too early
-			CHECK(adder_finished);
-			CHECK(added_finished == TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumAddedJobs);
+			CHECK(adderFinished);
+			CHECK(addedFinished == TestJobSystemCheckBarrierDoesNotReleaseWaitEarly_cNumAddedJobs);
 		}
 
 		system.DestroyBarrier(barrier);
@@ -162,10 +162,10 @@ public class JobSystemTest
 	public void TestJobSystemBarrierFreesJobsWhenWorkersAreStalled()
 	{
 		// Create a job system with a single worker thread that doesn't pick up any jobs until we tell it to
-		bool release_worker = false;
+		bool releaseWorker = false;
 		JobSystemThreadPool system = new();
 		system.SetThreadInitFunction((int _) => {
-			while (!Volatile.Read(ref release_worker))
+			while (!Volatile.Read(ref releaseWorker))
 				Thread.Sleep(TimeSpan.FromMilliseconds(1));
 		});
 		system.Init(TestJobSystemBarrierFreesJobsWhenWorkersAreStalled_cMaxJobs, TestJobSystemBarrierFreesJobsWhenWorkersAreStalled_cMaxBarriers, 1);
@@ -193,6 +193,6 @@ public class JobSystemTest
 		system.DestroyBarrier(barrier);
 
 		// Let the worker thread go so that the job system can shut down
-		Volatile.Write(ref release_worker, true);
+		Volatile.Write(ref releaseWorker, true);
 	}
 }

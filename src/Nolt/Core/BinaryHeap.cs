@@ -25,16 +25,16 @@ public static partial class JPH
 		while (current > 0)
 		{
 			// Get current element
-			ref T current_elem = ref elements[begin + current];
+			ref T currentElem = ref elements[begin + current];
 
 			// Get parent element
 			int parent = (current - 1) >> 1;
-			ref T parent_elem = ref elements[begin + parent];
+			ref T parentElem = ref elements[begin + parent];
 
 			// Sort them so that the parent is larger than the child
-			if (pred.Invoke(parent_elem, current_elem))
+			if (pred.Invoke(parentElem, currentElem))
 			{
-				(parent_elem, current_elem) = (current_elem, parent_elem);
+				(parentElem, currentElem) = (currentElem, parentElem);
 				current = parent;
 			}
 			else
@@ -73,7 +73,7 @@ public static partial class JPH
 				break;
 
 			// Remember the largest element from the previous iteration
-			int prev_largest = largest;
+			int prevLargest = largest;
 
 			// Check if first child is bigger, if so select it
 			if (pred.Invoke(elements[begin + largest], elements[begin + child]))
@@ -87,11 +87,11 @@ public static partial class JPH
 				largest = child;
 
 			// If there was no change, we're done
-			if (prev_largest == largest)
+			if (prevLargest == largest)
 				break;
 
 			// Swap element
-			(elements[begin + prev_largest], elements[begin + largest]) = (elements[begin + largest], elements[begin + prev_largest]);
+			(elements[begin + prevLargest], elements[begin + largest]) = (elements[begin + largest], elements[begin + prevLargest]);
 		}
 	}
 

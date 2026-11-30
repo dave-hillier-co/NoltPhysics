@@ -96,15 +96,15 @@ public sealed class StateRecorderImpl : StateRecorder
 	public bool IsEqual(StateRecorderImpl reference)
 	{
 		// Get length of new state
-		long this_len = mStream.Length;
+		long thisLen = mStream.Length;
 		mReadPosition = 0;
 
 		// Get length of old state
-		long reference_len = reference.mStream.Length;
+		long referenceLen = reference.mStream.Length;
 		reference.mReadPosition = 0;
 
 		// Compare size
-		bool fail = reference_len != this_len;
+		bool fail = referenceLen != thisLen;
 		if (fail)
 		{
 			Trace("Failed to properly recover state, different stream length!");
@@ -112,12 +112,12 @@ public sealed class StateRecorderImpl : StateRecorder
 		}
 
 		// Compare byte by byte
-		for (long i = 0, l = this_len; !fail && i < l; ++i)
+		for (long i = 0, l = thisLen; !fail && i < l; ++i)
 		{
 			reference.mStream.Seek(reference.mReadPosition++, SeekOrigin.Begin);
-			int reference_byte = reference.mStream.ReadByte();
+			int referenceByte = reference.mStream.ReadByte();
 			mStream.Seek(mReadPosition++, SeekOrigin.Begin);
-			fail = reference_byte != mStream.ReadByte();
+			fail = referenceByte != mStream.ReadByte();
 			if (fail)
 			{
 				Trace($"Failed to properly recover state, different at offset {(int)i}!");

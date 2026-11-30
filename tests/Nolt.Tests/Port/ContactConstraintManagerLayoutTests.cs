@@ -30,15 +30,15 @@ public class ContactConstraintManagerLayoutTests
 	public void ManifoldMapEntryIs80Bytes()
 	{
 		// sizeof(MKeyValue) in the source: SubShapeIDPair (16), next offset (4), CachedManifold (60)
-		Type key_value = typeof(LockFreeHashMap<,>).GetNestedType("KeyValue")!.MakeGenericType(typeof(SubShapeIDPair), NestedType("CachedManifold"));
-		Xunit.Assert.Equal(80, SizeOf(key_value));
+		Type keyValue = typeof(LockFreeHashMap<,>).GetNestedType("KeyValue")!.MakeGenericType(typeof(SubShapeIDPair), NestedType("CachedManifold"));
+		Xunit.Assert.Equal(80, SizeOf(keyValue));
 	}
 
 	[Fact]
 	public void RequiredTotalSizeMatchesSource()
 	{
-		MethodInfo total_size = NestedType("CachedManifold").GetMethod("sGetRequiredTotalSize")!;
-		for (int num_contact_points = 1; num_contact_points <= 4; ++num_contact_points)
-			Xunit.Assert.Equal(60 + (num_contact_points - 1) * 28, (int)total_size.Invoke(null, new object[] { num_contact_points })!);
+		MethodInfo totalSize = NestedType("CachedManifold").GetMethod("sGetRequiredTotalSize")!;
+		for (int numContactPoints = 1; numContactPoints <= 4; ++numContactPoints)
+			Xunit.Assert.Equal(60 + (numContactPoints - 1) * 28, (int)totalSize.Invoke(null, new object[] { numContactPoints })!);
 	}
 }

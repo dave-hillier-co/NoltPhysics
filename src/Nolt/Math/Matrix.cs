@@ -77,7 +77,7 @@ public struct Matrix_2_2 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -97,7 +97,7 @@ public struct Matrix_2_2 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
@@ -373,7 +373,7 @@ public struct Matrix_3_3 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -393,7 +393,7 @@ public struct Matrix_3_3 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
@@ -695,7 +695,7 @@ public struct Matrix_3_4 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -715,7 +715,7 @@ public struct Matrix_3_4 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
@@ -972,7 +972,7 @@ public struct Matrix_3_5 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -992,7 +992,7 @@ public struct Matrix_3_5 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
@@ -1249,7 +1249,7 @@ public struct Matrix_4_4 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -1269,7 +1269,7 @@ public struct Matrix_4_4 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 
@@ -1535,7 +1535,7 @@ public struct Matrix_5_4 : IMatrix
 		SetZero();
 
 		// Set diagonal to 1
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = 1.0f;
 	}
 
@@ -1555,7 +1555,7 @@ public struct Matrix_5_4 : IMatrix
 		SetZero();
 
 		// Set diagonal
-		for (uint rc = 0, min_rc = Math.Min(Rows, Cols); rc < min_rc; ++rc)
+		for (uint rc = 0, minRc = Math.Min(Rows, Cols); rc < minRc; ++rc)
 			mCol[(int)rc].mF32[(int)rc] = v[rc];
 	}
 

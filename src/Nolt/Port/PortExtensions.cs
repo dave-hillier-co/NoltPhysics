@@ -18,32 +18,32 @@ public static class PortExtensions
 	/// std::vector::resize(n): new elements are default(T). Shrinking removes the tail.
 	public static void Resize<T>(this List<T> list, int newSize)
 	{
-		int old_size = list.Count;
-		if (newSize < old_size)
+		int oldSize = list.Count;
+		if (newSize < oldSize)
 		{
-			list.RemoveRange(newSize, old_size - newSize);
+			list.RemoveRange(newSize, oldSize - newSize);
 		}
-		else if (newSize > old_size)
+		else if (newSize > oldSize)
 		{
 			CollectionsMarshal.SetCount(list, newSize);
 
 			// SetCount exposes stale elements when growing
-			CollectionsMarshal.AsSpan(list).Slice(old_size).Clear();
+			CollectionsMarshal.AsSpan(list).Slice(oldSize).Clear();
 		}
 	}
 
 	/// std::vector::resize(n, value): new elements are copies of inValue. Shrinking removes the tail.
 	public static void Resize<T>(this List<T> list, int newSize, T value)
 	{
-		int old_size = list.Count;
-		if (newSize < old_size)
+		int oldSize = list.Count;
+		if (newSize < oldSize)
 		{
-			list.RemoveRange(newSize, old_size - newSize);
+			list.RemoveRange(newSize, oldSize - newSize);
 		}
-		else if (newSize > old_size)
+		else if (newSize > oldSize)
 		{
 			CollectionsMarshal.SetCount(list, newSize);
-			CollectionsMarshal.AsSpan(list).Slice(old_size).Fill(value);
+			CollectionsMarshal.AsSpan(list).Slice(oldSize).Fill(value);
 		}
 	}
 
@@ -188,9 +188,9 @@ public static class PortAtomic
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Min<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
-		T cur_value = field; // A stale read only costs one extra failed exchange, which writes back the observed value
-		while (cur_value > value)
-			if (CompareExchange(ref field, ref cur_value, value))
+		T curValue = field; // A stale read only costs one extra failed exchange, which writes back the observed value
+		while (curValue > value)
+			if (CompareExchange(ref field, ref curValue, value))
 				return true;
 		return false;
 	}
@@ -199,9 +199,9 @@ public static class PortAtomic
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool Max<T>(ref T field, T value) where T : IComparisonOperators<T, T, bool>
 	{
-		T cur_value = field; // A stale read only costs one extra failed exchange, which writes back the observed value
-		while (cur_value < value)
-			if (CompareExchange(ref field, ref cur_value, value))
+		T curValue = field; // A stale read only costs one extra failed exchange, which writes back the observed value
+		while (curValue < value)
+			if (CompareExchange(ref field, ref curValue, value))
 				return true;
 		return false;
 	}

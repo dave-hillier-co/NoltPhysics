@@ -30,13 +30,13 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Invoke(MotionProperties inObject)
 	{
-		uint num_velocity_steps = inObject.GetNumVelocityStepsOverride();
-		mNumVelocitySteps = (mNumVelocitySteps < num_velocity_steps ? num_velocity_steps : mNumVelocitySteps);
-		mApplyDefaultVelocity |= num_velocity_steps == 0;
+		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
+		mNumVelocitySteps = (mNumVelocitySteps < numVelocitySteps ? numVelocitySteps : mNumVelocitySteps);
+		mApplyDefaultVelocity |= numVelocitySteps == 0;
 
-		uint num_position_steps = inObject.GetNumPositionStepsOverride();
-		mNumPositionSteps = (mNumPositionSteps < num_position_steps ? num_position_steps : mNumPositionSteps);
-		mApplyDefaultPosition |= num_position_steps == 0;
+		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
+		mNumPositionSteps = (mNumPositionSteps < numPositionSteps ? numPositionSteps : mNumPositionSteps);
+		mApplyDefaultPosition |= numPositionSteps == 0;
 	}
 
 	/// <summary>
@@ -45,13 +45,13 @@ public struct CalculateSolverSteps : IConstraintCallback, IMotionPropertiesCallb
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Invoke(Constraint inObject)
 	{
-		uint num_velocity_steps = inObject.GetNumVelocityStepsOverride();
-		mNumVelocitySteps = (mNumVelocitySteps < num_velocity_steps ? num_velocity_steps : mNumVelocitySteps);
-		mApplyDefaultVelocity |= num_velocity_steps == 0;
+		uint numVelocitySteps = inObject.GetNumVelocityStepsOverride();
+		mNumVelocitySteps = (mNumVelocitySteps < numVelocitySteps ? numVelocitySteps : mNumVelocitySteps);
+		mApplyDefaultVelocity |= numVelocitySteps == 0;
 
-		uint num_position_steps = inObject.GetNumPositionStepsOverride();
-		mNumPositionSteps = (mNumPositionSteps < num_position_steps ? num_position_steps : mNumPositionSteps);
-		mApplyDefaultPosition |= num_position_steps == 0;
+		uint numPositionSteps = inObject.GetNumPositionStepsOverride();
+		mNumPositionSteps = (mNumPositionSteps < numPositionSteps ? numPositionSteps : mNumPositionSteps);
+		mApplyDefaultPosition |= numPositionSteps == 0;
 	}
 
 	/// <summary>

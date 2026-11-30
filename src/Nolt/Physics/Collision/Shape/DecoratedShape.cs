@@ -82,13 +82,13 @@ public abstract class DecoratedShape : Shape
 		else
 		{
 			// Create child shape
-			Result<Shape> child_result = settings.mInnerShape.Create();
-			if (!child_result.IsValid())
+			Result<Shape> childResult = settings.mInnerShape.Create();
+			if (!childResult.IsValid())
 			{
-				result = child_result;
+				result = childResult;
 				return;
 			}
-			mInnerShape = child_result.Get();
+			mInnerShape = childResult.Get();
 		}
 	}
 
@@ -138,9 +138,9 @@ public abstract class DecoratedShape : Shape
 		Stats stats = base.GetStatsRecursive(ref visitedShapes);
 
 		// Add child stats
-		Stats child_stats = mInnerShape.GetStatsRecursive(ref visitedShapes);
-		stats.mSizeBytes += child_stats.mSizeBytes;
-		stats.mNumTriangles += child_stats.mNumTriangles;
+		Stats childStats = mInnerShape.GetStatsRecursive(ref visitedShapes);
+		stats.mSizeBytes += childStats.mSizeBytes;
+		stats.mNumTriangles += childStats.mNumTriangles;
 
 		return stats;
 	}

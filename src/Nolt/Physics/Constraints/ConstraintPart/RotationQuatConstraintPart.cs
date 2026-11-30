@@ -137,15 +137,15 @@ public struct RotationQuatConstraintPart
 		Mat44 jp = (Mat44.sQuatLeftMultiply(0.5f * body1.GetRotation().Conjugated()) * Mat44.sQuatRightMultiply(body2.GetRotation() * invInitialOrientation)).GetRotationSafe();
 
 		// Calculate properties used during constraint solving
-		Mat44 inv_i1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
-		Mat44 inv_i2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
-		mInvI1_JPT = inv_i1.Multiply3x3RightTransposed(jp);
-		mInvI2_JPT = inv_i2.Multiply3x3RightTransposed(jp);
+		Mat44 invI1 = body1.IsDynamic() ? body1.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation1) : Mat44.sZero();
+		Mat44 invI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
+		mInvI1_JPT = invI1.Multiply3x3RightTransposed(jp);
+		mInvI2_JPT = invI2.Multiply3x3RightTransposed(jp);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		// = (JP * I1^-1 * JP^T + JP * I2^-1 * JP^T)^-1
 		// = (JP * (I1^-1 + I2^-1) * JP^T)^-1
-		if (!mEffectiveMass.SetInversed3x3(jp.Multiply3x3(inv_i1 + inv_i2).Multiply3x3RightTransposed(jp)))
+		if (!mEffectiveMass.SetInversed3x3(jp.Multiply3x3(invI1 + invI2).Multiply3x3RightTransposed(jp)))
 			Deactivate();
 		else
 			mEffectiveMass_JP = mEffectiveMass.Multiply3x3(jp);

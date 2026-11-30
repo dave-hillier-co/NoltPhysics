@@ -53,10 +53,10 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 		{
 			uint32 index;
 			bool inserted = InsertKey(key, out index);
-			ref (Key, Value) key_value = ref GetElement(index);
+			ref (Key, Value) keyValue = ref GetElement(index);
 			if (inserted)
-				key_value = (key, default!);
-			return ref key_value.Item2;
+				keyValue = (key, default!);
+			return ref keyValue.Item2;
 		}
 	}
 

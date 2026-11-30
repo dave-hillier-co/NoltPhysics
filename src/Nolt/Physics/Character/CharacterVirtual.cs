@@ -509,17 +509,17 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 
 				// Collector needs to know which character we're colliding with
 				// The pointer is carried as a GCHandle value, valid for the duration of the collision call
-				GCHandle other_character_handle = GCHandle.Alloc(c);
+				GCHandle otherCharacterHandle = GCHandle.Alloc(c);
 				try
 				{
-					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(other_character_handle));
+					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
 
 					// Note that this collides against the character's shape without padding, this will be corrected for in CharacterVirtual::GetContactsAtPosition
 					CollisionDispatch.sCollideShapeVsShape(shape1, shape2, Vec3.sOne(), Vec3.sOne(), transform1, transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), settings, collector);
 				}
 				finally
 				{
-					other_character_handle.Free();
+					otherCharacterHandle.Free();
 				}
 			}
 
@@ -531,14 +531,14 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 	{
 		// Convert shape cast relative to inBaseOffset
 		Mat44 transform1 = centerOfMassTransform.PostTranslated(-baseOffset).ToMat44();
-		ShapeCast shape_cast = new(character.GetShape(), Vec3.sOne(), transform1, direction);
+		ShapeCast shapeCast = new(character.GetShape(), Vec3.sOne(), transform1, direction);
 
 		// Get world space bounds of the character in the form of center and extent
-		Vec3 origin = shape_cast.mShapeWorldBounds.GetCenter();
-		Vec3 extents = shape_cast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
+		Vec3 origin = shapeCast.mShapeWorldBounds.GetCenter();
+		Vec3 extents = shapeCast.mShapeWorldBounds.GetExtent() + Vec3.sReplicate(shapeCastSettings.mExtraConvexRadius);
 
 		// Create a copy of the settings so we can modify it for each character we test against
-		ShapeCastSettings cast_settings = shapeCastSettings;
+		ShapeCastSettings castSettings = shapeCastSettings;
 
 		// Iterate over all characters
 		foreach (CharacterVirtual c in CollectionsMarshal.AsSpan(mCharacters)) // Port: a span, the list's enumerator is a call per element
@@ -549,7 +549,7 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 				Mat44 transform2 = c.GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 
 				// We need to add the padding of character 2 so that we will detect collision with its outer shell
-				cast_settings.mExtraConvexRadius = shapeCastSettings.mExtraConvexRadius + c.GetCharacterPadding();
+				castSettings.mExtraConvexRadius = shapeCastSettings.mExtraConvexRadius + c.GetCharacterPadding();
 
 				// Sweep bounding box of the character against the bounding box of the other character to see if they can collide
 				Shape shape2 = c.GetShape();
@@ -560,17 +560,17 @@ public class CharacterVsCharacterCollisionSimple : CharacterVsCharacterCollision
 
 				// Collector needs to know which character we're colliding with
 				// The pointer is carried as a GCHandle value, valid for the duration of the collision call
-				GCHandle other_character_handle = GCHandle.Alloc(c);
+				GCHandle otherCharacterHandle = GCHandle.Alloc(c);
 				try
 				{
-					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(other_character_handle));
+					collector.SetUserData((uint64)(nint)GCHandle.ToIntPtr(otherCharacterHandle));
 
 					// Note that this collides against the character's shape without padding, this will be corrected for in CharacterVirtual::ValidateMovement
-					CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, cast_settings, shape2, Vec3.sOne(), new ShapeFilter(), transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+					CollisionDispatch.sCastShapeVsShapeWorldSpace(shapeCast, castSettings, shape2, Vec3.sOne(), new ShapeFilter(), transform2, new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 				}
 				finally
 				{
-					other_character_handle.Free();
+					otherCharacterHandle.Free();
 				}
 			}
 
@@ -632,15 +632,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			settings.mAllowSleeping = false; // Disable sleeping so that we will receive sensor callbacks
 			settings.mUserData = userData;
 
-			Body inner_body;
+			Body innerBody;
 			BodyInterface bi = system.GetBodyInterface();
 			if (inSettings.mInnerBodyIDOverride.IsInvalid())
-				inner_body = bi.CreateBody(settings);
+				innerBody = bi.CreateBody(settings);
 			else
-				inner_body = bi.CreateBodyWithID(inSettings.mInnerBodyIDOverride, settings);
-			if (inner_body != null)
+				innerBody = bi.CreateBodyWithID(inSettings.mInnerBodyIDOverride, settings);
+			if (innerBody != null)
 			{
-				mInnerBodyID = inner_body.GetID();
+				mInnerBodyID = innerBody.GetID();
 				bi.AddBody(mInnerBodyID, EActivation.Activate);
 			}
 		}
@@ -825,13 +825,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				normal -= normal.Dot(mUp) * mUp;
 
 				// Check if there is a horizontal component in the normal
-				float normal_len_sq = normal.LengthSq();
-				if (normal_len_sq > 1.0e-12f)
+				float normalLenSq = normal.LengthSq();
+				if (normalLenSq > 1.0e-12f)
 				{
 					// Cancel horizontal movement in opposite direction
 					float dot = normal.Dot(desired_velocity);
 					if (dot < 0.0f)
-						desired_velocity -= (dot * normal) / normal_len_sq;
+						desired_velocity -= (dot * normal) / normalLenSq;
 				}
 			}
 		return desired_velocity;
@@ -950,11 +950,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (!mGroundBodyID.IsInvalid() && mMass > 0.0f)
 			{
 				// Add the impulse to the ground due to gravity: P = F dt = M g dt
-				float normal_dot_gravity = mGroundNormal.Dot(gravity);
-				if (normal_dot_gravity < 0.0f)
+				float normalDotGravity = mGroundNormal.Dot(gravity);
+				if (normalDotGravity < 0.0f)
 				{
-					Vec3 world_impulse = -(mMass * normal_dot_gravity / gravity.Length() * deltaTime) * gravity;
-					mSystem.GetBodyInterface().AddImpulse(mGroundBodyID, world_impulse, mGroundPosition);
+					Vec3 worldImpulse = -(mMass * normalDotGravity / gravity.Length() * deltaTime) * gravity;
+					mSystem.GetBodyInterface().AddImpulse(mGroundBodyID, worldImpulse, mGroundPosition);
 				}
 			}
 		}
@@ -976,15 +976,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			return false;
 
 		// Check if there's enough horizontal velocity to trigger a stair walk
-		Vec3 horizontal_velocity = linearVelocity - linearVelocity.Dot(mUp) * mUp;
-		if (horizontal_velocity.IsNearZero(1.0e-6f))
+		Vec3 horizontalVelocity = linearVelocity - linearVelocity.Dot(mUp) * mUp;
+		if (horizontalVelocity.IsNearZero(1.0e-6f))
 			return false;
 
 		// Check contacts for steep slopes
 		foreach (CharacterContact c in mActiveContacts)
 			if (c.mHadCollision
 				&& !c.mWasDiscarded
-				&& c.mSurfaceNormal.Dot(horizontal_velocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
+				&& c.mSurfaceNormal.Dot(horizontalVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
 				&& IsSlopeTooSteep(c.mSurfaceNormal)) // Slope too steep
 				return true;
 
@@ -1013,8 +1013,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			// Move up. Note that we used ValidateMovement here so that we ignore initial collisions and character padding on the sides while moving up. This makes moving up a bit easier.
 			Vec3 up = stepUp;
 			CharacterContact contact = new();
-			List<CharacterContactKey> dummy_ignored_contacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
-			if (ValidateMovement(mPosition, up, out contact, dummy_ignored_contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			List<CharacterContactKey> dummyIgnoredContacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
+			if (ValidateMovement(mPosition, up, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 			{
 				if (contact.mFraction < 1.0e-6f)
 					return false; // No movement, cancel
@@ -1022,90 +1022,90 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// Limit up movement to the first contact point
 				up *= contact.mFraction;
 			}
-			RVec3 up_position = mPosition + up;
+			RVec3 upPosition = mPosition + up;
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep up
 			if (sDrawWalkStairs)
-				DebugRenderer.sInstance.DrawArrow(mPosition, up_position, Color.sWhite, 0.01f);
+				DebugRenderer.sInstance.DrawArrow(mPosition, upPosition, Color.sWhite, 0.01f);
 #endif // JPH_DEBUG_RENDERER
 
 			// Collect normals of steep slopes that we would like to walk stairs on.
 			// We need to do this before calling MoveShape because it will update mActiveContacts.
-			Vec3 character_velocity = stepForward / deltaTime;
-			using var steep_slope_normals = new LocalList<Vec3>();
-			steep_slope_normals.EnsureCapacity(mActiveContacts.Count);
+			Vec3 characterVelocity = stepForward / deltaTime;
+			using var steepSlopeNormals = new LocalList<Vec3>();
+			steepSlopeNormals.EnsureCapacity(mActiveContacts.Count);
 			foreach (CharacterContact c in mActiveContacts)
 				if (c.mHadCollision
 					&& !c.mWasDiscarded
-					&& c.mSurfaceNormal.Dot(character_velocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
+					&& c.mSurfaceNormal.Dot(characterVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
 					&& IsSlopeTooSteep(c.mSurfaceNormal)) // Slope too steep
-					steep_slope_normals.Add(c.mSurfaceNormal);
-			if (steep_slope_normals.Count == 0)
+					steepSlopeNormals.Add(c.mSurfaceNormal);
+			if (steepSlopeNormals.Count == 0)
 				return false; // No steep slopes, cancel
 
 			// Horizontal movement
-			RVec3 new_position = up_position;
-			MoveShape(ref new_position, character_velocity, deltaTime, null, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
-			Vec3 horizontal_movement = (Vec3)(new_position - up_position);
-			float horizontal_movement_sq = horizontal_movement.LengthSq();
-			if (horizontal_movement_sq < 1.0e-8f)
+			RVec3 newPosition = upPosition;
+			MoveShape(ref newPosition, characterVelocity, deltaTime, null, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
+			Vec3 horizontalMovement = (Vec3)(newPosition - upPosition);
+			float horizontalMovementSq = horizontalMovement.LengthSq();
+			if (horizontalMovementSq < 1.0e-8f)
 				return false; // No movement, cancel
 
 			// Check if we made any progress towards any of the steep slopes, if not we just slid along the slope
 			// so we need to cancel the stair walk or else we will move faster than we should as we've done
 			// normal movement first and then stair walk.
-			bool made_progress = false;
-			float step_forward_length = stepForward.Length();
-			Vec3 step_forward_normalized = stepForward / step_forward_length;
-			for (int steep_index = 0; steep_index < steep_slope_normals.Count; steep_index++)
+			bool madeProgress = false;
+			float stepForwardLength = stepForward.Length();
+			Vec3 stepForwardNormalized = stepForward / stepForwardLength;
+			for (int steepIndex = 0; steepIndex < steepSlopeNormals.Count; steepIndex++)
 			{
-				Vec3 normal = steep_slope_normals[steep_index];
+				Vec3 normal = steepSlopeNormals[steepIndex];
 				Vec3 direction = normal.Dot(mUp) * mUp - normal;
-				float direction_len = direction.Length();
-				if (direction_len > 1.0e-6f)
+				float directionLen = direction.Length();
+				if (directionLen > 1.0e-6f)
 				{
-					direction /= direction_len;
-					if (direction.Dot(step_forward_normalized) > 0.707107f // If angle between forward and movement is more than 45 degrees we were mostly sliding
-						&& direction.Dot(horizontal_movement) > 0.05f * step_forward_length) // If we did not achieve 5% of movement cancel too
+					direction /= directionLen;
+					if (direction.Dot(stepForwardNormalized) > 0.707107f // If angle between forward and movement is more than 45 degrees we were mostly sliding
+						&& direction.Dot(horizontalMovement) > 0.05f * stepForwardLength) // If we did not achieve 5% of movement cancel too
 					{
-						made_progress = true;
+						madeProgress = true;
 						break;
 					}
 				}
 			}
-			if (!made_progress)
+			if (!madeProgress)
 				return false;
 
 #if JPH_DEBUG_RENDERER
 			// Draw horizontal sweep
 			if (sDrawWalkStairs)
-				DebugRenderer.sInstance.DrawArrow(up_position, new_position, Color.sWhite, 0.01f);
+				DebugRenderer.sInstance.DrawArrow(upPosition, newPosition, Color.sWhite, 0.01f);
 #endif // JPH_DEBUG_RENDERER
 
 			// Move down towards the floor.
 			// Note that we travel the same amount down as we traveled up with the specified extra
 			Vec3 down = -up + stepDownExtra;
-			if (!GetFirstContactForSweep(new_position, down, out contact, dummy_ignored_contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			if (!GetFirstContactForSweep(newPosition, down, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 				return false; // No floor found, we're in mid air, cancel stair walk
-			RVec3 final_position = new_position + contact.mFraction * down;
+			RVec3 finalPosition = newPosition + contact.mFraction * down;
 
-			Vec3 surface_normal = contact.mSurfaceNormal;
-			bool too_steep = IsSlopeTooSteep(surface_normal);
+			Vec3 surfaceNormal = contact.mSurfaceNormal;
+			bool tooSteep = IsSlopeTooSteep(surfaceNormal);
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep down
 			if (sDrawWalkStairs)
 			{
-				Color color = too_steep? Color.sRed : Color.sWhite;
-				DebugRenderer.sInstance.DrawArrow(new_position, final_position, color, 0.01f);
+				Color color = tooSteep? Color.sRed : Color.sWhite;
+				DebugRenderer.sInstance.DrawArrow(newPosition, finalPosition, color, 0.01f);
 				DebugRenderer.sInstance.DrawArrow(contact.mPosition, contact.mPosition + contact.mSurfaceNormal, color, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(final_position, mRotation, mShape), Vec3.sOne(), color, false, true);
+				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(finalPosition, mRotation, mShape), Vec3.sOne(), color, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
 			// Test for floor that will support the character
-			if (too_steep)
+			if (tooSteep)
 			{
 				// If no test position was provided, we cancel the stair walk
 				if (stepForwardTest.IsNearZero())
@@ -1114,48 +1114,48 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				// Delta time may be very small, so it may be that we hit the edge of a step and the normal is too horizontal.
 				// In order to judge if the floor is flat further along the sweep, we test again for a floor at inStepForwardTest
 				// and check if the normal is valid there.
-				RVec3 test_position = up_position;
-				MoveShape(ref test_position, stepForwardTest / deltaTime, deltaTime, null, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
-				float test_horizontal_movement_sq = ((Vec3)(test_position - up_position)).LengthSq();
-				if (test_horizontal_movement_sq <= horizontal_movement_sq + 1.0e-8f)
+				RVec3 testPosition = upPosition;
+				MoveShape(ref testPosition, stepForwardTest / deltaTime, deltaTime, null, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
+				float testHorizontalMovementSq = ((Vec3)(testPosition - upPosition)).LengthSq();
+				if (testHorizontalMovementSq <= horizontalMovementSq + 1.0e-8f)
 					return false; // We didn't move any further than in the previous test
 
 			#if JPH_DEBUG_RENDERER
 				// Draw 2nd sweep horizontal
 				if (sDrawWalkStairs)
-					DebugRenderer.sInstance.DrawArrow(up_position, test_position, Color.sCyan, 0.01f);
+					DebugRenderer.sInstance.DrawArrow(upPosition, testPosition, Color.sCyan, 0.01f);
 			#endif // JPH_DEBUG_RENDERER
 
 				// Then sweep down
-				CharacterContact test_contact = new();
-				if (!GetFirstContactForSweep(test_position, down, out test_contact, dummy_ignored_contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+				CharacterContact testContact = new();
+				if (!GetFirstContactForSweep(testPosition, down, out testContact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 					return false;
 
-				surface_normal = test_contact.mSurfaceNormal;
-				too_steep = IsSlopeTooSteep(surface_normal);
+				surfaceNormal = testContact.mSurfaceNormal;
+				tooSteep = IsSlopeTooSteep(surfaceNormal);
 
 			#if JPH_DEBUG_RENDERER
 				// Draw 2nd sweep down
 				if (sDrawWalkStairs)
 				{
-					RVec3 debug_pos = test_position + test_contact.mFraction * down;
-					Color color = too_steep? Color.sRed : Color.sCyan;
-					DebugRenderer.sInstance.DrawArrow(test_position, debug_pos, color, 0.01f);
-					DebugRenderer.sInstance.DrawArrow(test_contact.mPosition, test_contact.mPosition + test_contact.mSurfaceNormal, color, 0.01f);
-					mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(debug_pos, mRotation, mShape), Vec3.sOne(), color, false, true);
+					RVec3 debugPos = testPosition + testContact.mFraction * down;
+					Color color = tooSteep? Color.sRed : Color.sCyan;
+					DebugRenderer.sInstance.DrawArrow(testPosition, debugPos, color, 0.01f);
+					DebugRenderer.sInstance.DrawArrow(testContact.mPosition, testContact.mPosition + testContact.mSurfaceNormal, color, 0.01f);
+					mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(debugPos, mRotation, mShape), Vec3.sOne(), color, false, true);
 				}
 			#endif // JPH_DEBUG_RENDERER
 
-				if (too_steep)
+				if (tooSteep)
 					return false;
 			}
 
 			// If we don't gain any height compared to our contact then the stair walk is pointless
-			if (((Vec3)(final_position - mPosition)).Dot(surface_normal) < 1.0e-4f)
+			if (((Vec3)(finalPosition - mPosition)).Dot(surfaceNormal) < 1.0e-4f)
 				return false;
 
 			// Move the character to the new location
-			MoveToContact(final_position, contact, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
+			MoveToContact(finalPosition, contact, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 
 			// Override ground state to 'on ground', it is possible that the contact normal is too steep, but in this case the inStepForwardTest has found a contact normal that is not too steep
 			mGroundState = EGroundState.OnGround;
@@ -1187,24 +1187,24 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		{
 			// Try to find the floor
 			CharacterContact contact = new();
-			List<CharacterContactKey> dummy_ignored_contacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
-			if (!GetFirstContactForSweep(mPosition, stepDown, out contact, dummy_ignored_contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			List<CharacterContactKey> dummyIgnoredContacts = mDummyIgnoredContacts; // Port: a list that stays empty (only read by the cast), shared instead of allocated per call
+			if (!GetFirstContactForSweep(mPosition, stepDown, out contact, dummyIgnoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 				return false; // If no floor found, don't update our position
 
 			// Calculate new position
-			RVec3 new_position = mPosition + contact.mFraction * stepDown;
+			RVec3 newPosition = mPosition + contact.mFraction * stepDown;
 
 #if JPH_DEBUG_RENDERER
 			// Draw sweep down
 			if (sDrawStickToFloor)
 			{
-				DebugRenderer.sInstance.DrawArrow(mPosition, new_position, Color.sOrange, 0.01f);
-				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(new_position, mRotation, mShape), Vec3.sOne(), Color.sOrange, false, true);
+				DebugRenderer.sInstance.DrawArrow(mPosition, newPosition, Color.sOrange, 0.01f);
+				mShape.Draw(DebugRenderer.sInstance, GetCenterOfMassTransform(newPosition, mRotation, mShape), Vec3.sOne(), Color.sOrange, false, true);
 			}
 #endif // JPH_DEBUG_RENDERER
 
 			// Move the character to the new location
-			MoveToContact(new_position, contact, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
+			MoveToContact(newPosition, contact, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 			return true;
 		}
 		finally
@@ -1254,27 +1254,27 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		try
 		{
 			// Update the velocity
-			Vec3 desired_velocity = mLinearVelocity;
-			mLinearVelocity = CancelVelocityTowardsSteepSlopes(desired_velocity);
+			Vec3 desiredVelocity = mLinearVelocity;
+			mLinearVelocity = CancelVelocityTowardsSteepSlopes(desiredVelocity);
 
 			// Remember old position
-			RVec3 old_position = mPosition;
+			RVec3 oldPosition = mPosition;
 
 			// Track if on ground before the update
-			bool ground_to_air = IsSupported();
+			bool groundToAir = IsSupported();
 
 			// Update the character position (instant, do not have to wait for physics update)
 			Update(deltaTime, gravity, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 
 			// ... and that we got into air after
 			if (IsSupported())
-				ground_to_air = false;
+				groundToAir = false;
 
 			// If stick to floor enabled and we're going from supported to not supported
-			if (ground_to_air && !settings.mStickToFloorStepDown.IsNearZero())
+			if (groundToAir && !settings.mStickToFloorStepDown.IsNearZero())
 			{
 				// If we're not moving up, stick to the floor
-				float velocity = ((Vec3)(mPosition - old_position)).Dot(mUp) / deltaTime;
+				float velocity = ((Vec3)(mPosition - oldPosition)).Dot(mUp) / deltaTime;
 				if (velocity <= 1.0e-6f)
 					StickToFloor(settings.mStickToFloorStepDown, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 			}
@@ -1283,46 +1283,46 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			if (!settings.mWalkStairsStepUp.IsNearZero())
 			{
 				// Calculate how much we wanted to move horizontally
-				Vec3 desired_horizontal_step = desired_velocity * deltaTime;
-				desired_horizontal_step -= desired_horizontal_step.Dot(mUp) * mUp;
-				float desired_horizontal_step_len = desired_horizontal_step.Length();
-				if (desired_horizontal_step_len > 0.0f)
+				Vec3 desiredHorizontalStep = desiredVelocity * deltaTime;
+				desiredHorizontalStep -= desiredHorizontalStep.Dot(mUp) * mUp;
+				float desiredHorizontalStepLen = desiredHorizontalStep.Length();
+				if (desiredHorizontalStepLen > 0.0f)
 				{
 					// Calculate how much we moved horizontally
-					Vec3 achieved_horizontal_step = (Vec3)(mPosition - old_position);
-					achieved_horizontal_step -= achieved_horizontal_step.Dot(mUp) * mUp;
+					Vec3 achievedHorizontalStep = (Vec3)(mPosition - oldPosition);
+					achievedHorizontalStep -= achievedHorizontalStep.Dot(mUp) * mUp;
 
 					// Only count movement in the direction of the desired movement
 					// (otherwise we find it ok if we're sliding downhill while we're trying to climb uphill)
-					Vec3 step_forward_normalized = desired_horizontal_step / desired_horizontal_step_len;
-					achieved_horizontal_step = (0.0f < achieved_horizontal_step.Dot(step_forward_normalized) ? achieved_horizontal_step.Dot(step_forward_normalized) : 0.0f) * step_forward_normalized;
-					float achieved_horizontal_step_len = achieved_horizontal_step.Length();
+					Vec3 stepForwardNormalized = desiredHorizontalStep / desiredHorizontalStepLen;
+					achievedHorizontalStep = (0.0f < achievedHorizontalStep.Dot(stepForwardNormalized) ? achievedHorizontalStep.Dot(stepForwardNormalized) : 0.0f) * stepForwardNormalized;
+					float achievedHorizontalStepLen = achievedHorizontalStep.Length();
 
 					// If we didn't move as far as we wanted and we're against a slope that's too steep
-					if (achieved_horizontal_step_len + 1.0e-4f < desired_horizontal_step_len
-						&& CanWalkStairs(desired_velocity))
+					if (achievedHorizontalStepLen + 1.0e-4f < desiredHorizontalStepLen
+						&& CanWalkStairs(desiredVelocity))
 					{
 						// Find the contact that is most opposing our movement. Our extra walk stairs test is going to go in that direction instead
 						// of the movement direction. This allows us to step up stairs if we're moving at a big angle along the stairs.
-						Vec3 walk_stairs_direction = step_forward_normalized;
-						float max_dot = settings.mWalkStairsCosAngleForwardContact; // Discard contacts that have an angle that is too big
+						Vec3 walkStairsDirection = stepForwardNormalized;
+						float maxDot = settings.mWalkStairsCosAngleForwardContact; // Discard contacts that have an angle that is too big
 						foreach (CharacterContact c in mActiveContacts)
 							if (c.mHadCollision
 								&& !c.mWasDiscarded
-								&& c.mSurfaceNormal.Dot(desired_velocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
+								&& c.mSurfaceNormal.Dot(desiredVelocity - c.mLinearVelocity) < 0.0f // Pushing into the contact
 								&& IsSlopeTooSteep(c.mSurfaceNormal)) // Slope too steep
 							{
 								// Remove vertical component of the surface normal and negate it so that it points in the direction of movement
 								Vec3 test = c.mSurfaceNormal.Dot(mUp) * mUp - c.mSurfaceNormal;
-								float test_len = test.Length();
-								if (test_len > 1.0e-6f)
+								float testLen = test.Length();
+								if (testLen > 1.0e-6f)
 								{
-									test /= test_len;
-									float dot = test.Dot(step_forward_normalized);
-									if (dot > max_dot)
+									test /= testLen;
+									float dot = test.Dot(stepForwardNormalized);
+									if (dot > maxDot)
 									{
-										walk_stairs_direction = test;
-										max_dot = dot;
+										walkStairsDirection = test;
+										maxDot = dot;
 									}
 								}
 							}
@@ -1331,10 +1331,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 						// Note that we clamp the step forward to a minimum distance. This is done because at very high frame rates the delta time
 						// may be very small, causing a very small step forward. If the step becomes small enough, we may not move far enough
 						// horizontally to actually end up at the top of the step.
-						Vec3 step_forward = walk_stairs_direction * (settings.mWalkStairsMinStepForward < desired_horizontal_step_len - achieved_horizontal_step_len ? desired_horizontal_step_len - achieved_horizontal_step_len : settings.mWalkStairsMinStepForward);
-						Vec3 step_forward_test = walk_stairs_direction * settings.mWalkStairsStepForwardTest;
+						Vec3 stepForward = walkStairsDirection * (settings.mWalkStairsMinStepForward < desiredHorizontalStepLen - achievedHorizontalStepLen ? desiredHorizontalStepLen - achievedHorizontalStepLen : settings.mWalkStairsMinStepForward);
+						Vec3 stepForwardTest = walkStairsDirection * settings.mWalkStairsStepForwardTest;
 
-						WalkStairs(deltaTime, settings.mWalkStairsStepUp, step_forward, step_forward_test, settings.mWalkStairsStepDownExtra, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
+						WalkStairs(deltaTime, settings.mWalkStairsStepUp, stepForward, stepForwardTest, settings.mWalkStairsStepDownExtra, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter, allocator);
 					}
 				}
 			}
@@ -1370,11 +1370,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			Body body = @lock.GetBody();
 
 			// Get adjusted body velocity
-			Vec3 linear_velocity, angular_velocity;
-			GetAdjustedBodyVelocity(body, out linear_velocity, out angular_velocity);
+			Vec3 linearVelocity, angularVelocity;
+			GetAdjustedBodyVelocity(body, out linearVelocity, out angularVelocity);
 
 			// Calculate the ground velocity
-			mGroundVelocity = CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linear_velocity, angular_velocity, mLastDeltaTime);
+			mGroundVelocity = CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, mLastDeltaTime);
 		}
 	}
 
@@ -1526,11 +1526,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		stream.Write(mMaxHitsExceeded);
 
 		// Store contacts that had collision, we're using it at the beginning of the step in CancelVelocityTowardsSteepSlopes
-		uint32 num_contacts = 0;
+		uint32 numContacts = 0;
 		foreach (CharacterContact c in mActiveContacts)
 			if (c.mHadCollision)
-				++num_contacts;
-		stream.Write(num_contacts);
+				++numContacts;
+		stream.Write(numContacts);
 		foreach (CharacterContact c in mActiveContacts)
 			if (c.mHadCollision)
 				c.SaveState(stream);
@@ -1552,9 +1552,9 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				if (!mActiveContacts[i].mHadCollision)
 					mActiveContacts.RemoveAt(i);
 
-		uint32 num_contacts = (uint32)mActiveContacts.Count;
-		stream.Read(ref num_contacts);
-		mActiveContacts.Resize((int)num_contacts);
+		uint32 numContacts = (uint32)mActiveContacts.Count;
+		stream.Read(ref numContacts);
+		mActiveContacts.Resize((int)numContacts);
 		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(mActiveContacts))
 			c.RestoreState(stream);
 	}
@@ -1734,20 +1734,20 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					// Loop all contacts and find similar contacts
 					for (int i = (int)mContacts.Count - 1; i >= 0; --i)
 					{
-						ref CharacterContact contact_i = ref CollectionsMarshal.AsSpan(mContacts)[i];
+						ref CharacterContact contactI = ref CollectionsMarshal.AsSpan(mContacts)[i];
 						for (int j = i - 1; j >= 0; --j)
 						{
-							ref CharacterContact contact_j = ref CollectionsMarshal.AsSpan(mContacts)[j];
-							if (contact_i.IsSameBody(contact_j)
-								&& contact_i.mContactNormal.Dot(contact_j.mContactNormal) > mHitReductionCosMaxAngle) // Very similar contact normals
+							ref CharacterContact contactJ = ref CollectionsMarshal.AsSpan(mContacts)[j];
+							if (contactI.IsSameBody(contactJ)
+								&& contactI.mContactNormal.Dot(contactJ.mContactNormal) > mHitReductionCosMaxAngle) // Very similar contact normals
 							{
 								// Remove the contact with the biggest distance
-								bool i_is_last = i == (int)mContacts.Count - 1;
-								if (contact_i.mDistance > contact_j.mDistance)
+								bool iIsLast = i == (int)mContacts.Count - 1;
+								if (contactI.mDistance > contactJ.mDistance)
 								{
 									// Remove i
-									if (!i_is_last)
-										contact_i = mContacts[^1];
+									if (!iIsLast)
+										contactI = mContacts[^1];
 									mContacts.RemoveAt(mContacts.Count - 1);
 
 									// Break out of the loop, i is now an element that we already processed
@@ -1756,11 +1756,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 								else
 								{
 									// Remove j
-									contact_j = mContacts[^1];
+									contactJ = mContacts[^1];
 									mContacts.RemoveAt(mContacts.Count - 1);
 
 									// If i was the last element, we just moved it into position j. Break out of the loop, we'll see it again later.
-									if (i_is_last)
+									if (iIsLast)
 										break;
 								}
 							}
@@ -1911,11 +1911,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private static void sFillContactProperties(CharacterVirtual character, ref CharacterContact contact, Body body, Vec3Arg up, RVec3Arg baseOffset, in TransformedShape context, Vec3Arg contactPointOn2, Vec3Arg penetrationAxis, float penetrationDepth, in SubShapeID subShapeID2, BodyID bodyID2)
 	{
 		// Get adjusted body velocity
-		Vec3 linear_velocity, angular_velocity;
-		character.GetAdjustedBodyVelocity(body, out linear_velocity, out angular_velocity);
+		Vec3 linearVelocity, angularVelocity;
+		character.GetAdjustedBodyVelocity(body, out linearVelocity, out angularVelocity);
 
 		contact.mPosition = baseOffset + contactPointOn2;
-		contact.mLinearVelocity = linear_velocity + angular_velocity.Cross((Vec3)(contact.mPosition - body.GetCenterOfMassPosition())); // Calculate point velocity
+		contact.mLinearVelocity = linearVelocity + angularVelocity.Cross((Vec3)(contact.mPosition - body.GetCenterOfMassPosition())); // Calculate point velocity
 		contact.mContactNormal = -penetrationAxis.NormalizedOr(Vec3.sZero());
 		contact.mSurfaceNormal = context.GetWorldSpaceSurfaceNormal(subShapeID2, contact.mPosition);
 		contact.mIsBackFacingContact = contact.mContactNormal.Dot(contact.mSurfaceNormal) < -0.0174524f; // Allow a 1 degree slop, perpendicular is not backfacing
@@ -1954,28 +1954,28 @@ public class CharacterVirtual : CharacterBase, IDisposable
 #endif // JPH_DEBUG_RENDERER
 		)
 	{
-		Vec3 movement_direction = velocity.NormalizedOr(Vec3.sZero());
+		Vec3 movementDirection = velocity.NormalizedOr(Vec3.sZero());
 
 		// Port: the source's temp allocator hands out the lists' storage without clearing it, while a new List per iteration
 		// allocates and zeroes mMaxNumHits contacts (tens of KB), so the lists are kept on the character and cleared per iteration
 		List<CharacterContact> contacts = RentContacts((int)mMaxNumHits);
-		List<CharacterContactKey> ignored_contacts = mScratchIgnoredContacts ?? new List<CharacterContactKey>();
+		List<CharacterContactKey> ignoredContacts = mScratchIgnoredContacts ?? new List<CharacterContactKey>();
 		mScratchIgnoredContacts = null;
 		List<Constraint> constraints = mScratchConstraints ?? new List<Constraint>();
 		mScratchConstraints = null;
 
-		float time_remaining = deltaTime;
-		for (uint iteration = 0; iteration < mMaxCollisionIterations && time_remaining >= mMinTimeRemaining; iteration++)
+		float timeRemaining = deltaTime;
+		for (uint iteration = 0; iteration < mMaxCollisionIterations && timeRemaining >= mMinTimeRemaining; iteration++)
 		{
 			// Determine contacts in the neighborhood
 			contacts.Clear();
-			GetContactsAtPosition(position, movement_direction, mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
+			GetContactsAtPosition(position, movementDirection, mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 
 
 			// Remove contacts with the same body that have conflicting normals
-			ignored_contacts.Clear();
-			ignored_contacts.EnsureCapacity(contacts.Count);
-			RemoveConflictingContacts(contacts, ignored_contacts);
+			ignoredContacts.Clear();
+			ignoredContacts.EnsureCapacity(contacts.Count);
+			RemoveConflictingContacts(contacts, ignoredContacts);
 
 			// Convert contacts into constraints
 			ReleaseConstraints(constraints);
@@ -1990,22 +1990,22 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				{
 					// Draw contact point
 					DebugRenderer.sInstance.DrawMarker(c.mContact.mPosition, Color.sYellow, 0.05f);
-					Vec3 dist_to_plane = -c.mPlane.GetConstant() * c.mPlane.GetNormal();
+					Vec3 distToPlane = -c.mPlane.GetConstant() * c.mPlane.GetNormal();
 
 					// Draw arrow towards surface that we're hitting
-					DebugRenderer.sInstance.DrawArrow(c.mContact.mPosition, c.mContact.mPosition - dist_to_plane, Color.sYellow, 0.05f);
+					DebugRenderer.sInstance.DrawArrow(c.mContact.mPosition, c.mContact.mPosition - distToPlane, Color.sYellow, 0.05f);
 
 					// Draw plane around the player position indicating the space that we can move
-					DebugRenderer.sInstance.DrawPlane(mPosition + dist_to_plane, c.mPlane.GetNormal(), Color.sCyan, 1.0f);
-					DebugRenderer.sInstance.DrawArrow(mPosition + dist_to_plane, mPosition + dist_to_plane + c.mContact.mSurfaceNormal, Color.sRed, 0.05f);
+					DebugRenderer.sInstance.DrawPlane(mPosition + distToPlane, c.mPlane.GetNormal(), Color.sCyan, 1.0f);
+					DebugRenderer.sInstance.DrawArrow(mPosition + distToPlane, mPosition + distToPlane + c.mContact.mSurfaceNormal, Color.sRed, 0.05f);
 				}
 			}
 #endif // JPH_DEBUG_RENDERER
 
 			// Solve the displacement using these constraints
 			Vec3 displacement;
-			float time_simulated;
-			SolveConstraints(velocity, deltaTime, time_remaining, constraints, ignored_contacts, out time_simulated, out displacement, allocator
+			float timeSimulated;
+			SolveConstraints(velocity, deltaTime, timeRemaining, constraints, ignoredContacts, out timeSimulated, out displacement, allocator
 			#if JPH_DEBUG_RENDERER
 				, draw_constraints
 			#endif // JPH_DEBUG_RENDERER
@@ -2015,16 +2015,16 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			activeContacts?.Assign(contacts);
 
 			// Do a sweep to test if the path is really unobstructed
-			CharacterContact cast_contact = new();
-			if (ValidateMovement(position, displacement, out cast_contact, ignored_contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
+			CharacterContact castContact = new();
+			if (ValidateMovement(position, displacement, out castContact, ignoredContacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter))
 			{
-				displacement *= cast_contact.mFraction;
-				time_simulated *= cast_contact.mFraction;
+				displacement *= castContact.mFraction;
+				timeSimulated *= castContact.mFraction;
 			}
 
 			// Update the position
 			position += displacement;
-			time_remaining -= time_simulated;
+			timeRemaining -= timeSimulated;
 
 			// If the displacement during this iteration was too small we assume we cannot further progress this update
 			if (displacement.LengthSq() < 1.0e-8f)
@@ -2033,10 +2033,10 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		// Port: hand the lists back for the next call
 		contacts.Clear();
-		ignored_contacts.Clear();
+		ignoredContacts.Clear();
 		ReleaseConstraints(constraints);
 		mScratchContacts = contacts;
-		mScratchIgnoredContacts = ignored_contacts;
+		mScratchIgnoredContacts = ignoredContacts;
 		mScratchConstraints = constraints;
 	}
 
@@ -2206,18 +2206,18 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	{
 		// Only use this algorithm if we're penetrating further than this (due to numerical precision issues we can always penetrate a little bit and we don't want to discard contacts if they just have a tiny penetration)
 		// We do need to account for padding (see GetContactsAtPosition) that is removed from the contact distances, to compensate we add it to the cMinRequiredPenetration
-		float cMinRequiredPenetration = 1.25f * mCharacterPadding;
+		float minRequiredPenetration = 1.25f * mCharacterPadding;
 
 		// Discard conflicting penetrating contacts
 		for (size_t c1 = 0; c1 < (size_t)contacts.Count; c1++)
 		{
 			ref CharacterContact contact1 = ref CollectionsMarshal.AsSpan(contacts)[(int)c1];
-			if (contact1.mDistance <= -cMinRequiredPenetration) // Only for penetrations
+			if (contact1.mDistance <= -minRequiredPenetration) // Only for penetrations
 				for (size_t c2 = c1 + 1; c2 < (size_t)contacts.Count; c2++)
 				{
 					ref CharacterContact contact2 = ref CollectionsMarshal.AsSpan(contacts)[(int)c2];
 					if (contact1.IsSameBody(contact2)
-						&& contact2.mDistance <= -cMinRequiredPenetration // Only for penetrations
+						&& contact2.mDistance <= -minRequiredPenetration // Only for penetrations
 						&& contact1.mContactNormal.Dot(contact2.mContactNormal) < 0.0f) // Only opposing normals
 					{
 						// Discard contacts with the least amount of penetration
@@ -2244,21 +2244,21 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	// Convert contacts into constraints. The character is assumed to start at the origin and the constraints are planes around the origin that confine the movement of the character.
 	private void DetermineConstraints(List<CharacterContact> contacts, float deltaTime, List<Constraint> constraints)
 	{
-		for (int c_index = 0; c_index < contacts.Count; c_index++)
+		for (int cIndex = 0; cIndex < contacts.Count; cIndex++)
 		{
-			ref CharacterContact c = ref CollectionsMarshal.AsSpan(contacts)[c_index];
-			Vec3 contact_velocity = c.mLinearVelocity;
+			ref CharacterContact c = ref CollectionsMarshal.AsSpan(contacts)[cIndex];
+			Vec3 contactVelocity = c.mLinearVelocity;
 
 			// Penetrating contact: Add a contact velocity that pushes the character out at the desired speed
 			if (c.mDistance < 0.0f)
-				contact_velocity -= c.mContactNormal * c.mDistance * mPenetrationRecoverySpeed / deltaTime;
+				contactVelocity -= c.mContactNormal * c.mDistance * mPenetrationRecoverySpeed / deltaTime;
 
 			// Convert to a constraint
 			Constraint constraint = RentConstraint();
 			constraints.Add(constraint);
 			constraint.mContacts = contacts;
-			constraint.mContactIndex = c_index;
-			constraint.mLinearVelocity = contact_velocity;
+			constraint.mContactIndex = cIndex;
+			constraint.mLinearVelocity = contactVelocity;
 			constraint.mPlane = new Plane(c.mContactNormal, c.mDistance);
 
 			// Next check if the angle is too steep and if it is add an additional constraint that holds the character back
@@ -2276,12 +2276,12 @@ public class CharacterVirtual : CharacterBase, IDisposable
 					Vec3 normal = (c.mContactNormal - dot * mUp).Normalized();
 
 					// Create a secondary constraint that blocks horizontal movement
-					Constraint vertical_constraint = RentConstraint();
-					constraints.Add(vertical_constraint);
-					vertical_constraint.mContacts = contacts;
-					vertical_constraint.mContactIndex = c_index;
-					vertical_constraint.mLinearVelocity = c.mLinearVelocity.Dot(normal) * normal; // Project the contact velocity on the new normal so that both planes push at an equal rate. We ignore velocity added to push characters out of collision as that can get characters stuck if they are surrounded on all sides by steep slopes.
-					vertical_constraint.mPlane = new Plane(normal, c.mDistance / normal.Dot(c.mContactNormal)); // Calculate the distance we have to travel horizontally to hit the contact plane
+					Constraint verticalConstraint = RentConstraint();
+					constraints.Add(verticalConstraint);
+					verticalConstraint.mContacts = contacts;
+					verticalConstraint.mContactIndex = cIndex;
+					verticalConstraint.mLinearVelocity = c.mLinearVelocity.Dot(normal) * normal; // Project the contact velocity on the new normal so that both planes push at an equal rate. We ignore velocity added to push characters out of collision as that can get characters stuck if they are surrounded on all sides by steep slopes.
+					verticalConstraint.mPlane = new Plane(normal, c.mDistance / normal.Dot(c.mContactNormal)); // Calculate the distance we have to travel horizontally to hit the contact plane
 				}
 			}
 		}
@@ -2305,25 +2305,25 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 		// Create array that holds the constraints in order of time of impact (sort will happen later)
 		// Port: starts on the stack (the source's temp allocator is a bump allocator); a pool-backed list costs a thread-local pool rent and return per call
-		using var sorted_constraints = new LocalList<int>(stackalloc int[128]);
-		sorted_constraints.ResizeUninitialized(constraints.Count); // Every element is written below
-		for (size_t index = 0; index < (size_t)sorted_constraints.Count; index++)
-			sorted_constraints[(int)index] = (int)index;
+		using var sortedConstraints = new LocalList<int>(stackalloc int[128]);
+		sortedConstraints.ResizeUninitialized(constraints.Count); // Every element is written below
+		for (size_t index = 0; index < (size_t)sortedConstraints.Count; index++)
+			sortedConstraints[(int)index] = (int)index;
 
 		// This is the velocity we use for the displacement, if we hit something it will be shortened
 		Vec3 velocity = inVelocity;
 
 		// Keep track of the last velocity that was applied to the character so that we can detect when the velocity reverses
-		Vec3 last_velocity = inVelocity;
+		Vec3 lastVelocity = inVelocity;
 
 		// Start with no displacement
 		displacement = Vec3.sZero();
 		timeSimulated = 0.0f;
 
 		// These are the contacts that we hit previously without moving a significant distance
-		using var previous_contacts = new LocalList<int>(stackalloc int[32]);
-		previous_contacts.Resize((int)mMaxConstraintIterations);
-		int num_previous_contacts = 0;
+		using var previousContacts = new LocalList<int>(stackalloc int[32]);
+		previousContacts.Resize((int)mMaxConstraintIterations);
+		int numPreviousContacts = 0;
 
 		// Loop for a max amount of iterations
 		for (uint iteration = 0; iteration < mMaxConstraintIterations; iteration++)
@@ -2356,13 +2356,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 			// Sort constraints on proximity
-			QuickSort(sorted_constraints.AsSpan(), 0, sorted_constraints.Count, new ConstraintTimeOfImpactLess(constraints));
+			QuickSort(sortedConstraints.AsSpan(), 0, sortedConstraints.Count, new ConstraintTimeOfImpactLess(constraints));
 
 			// Find the first valid constraint
 			int constraint = -1;
-			for (int sorted_index = 0; sorted_index < sorted_constraints.Count; sorted_index++)
+			for (int sortedIndex = 0; sortedIndex < sortedConstraints.Count; sortedIndex++)
 			{
-				int c = sorted_constraints[sorted_index];
+				int c = sortedConstraints[sortedIndex];
 
 				// Take the first contact and see if we can reach it
 				if (constraints[c].mTOI >= timeRemaining)
@@ -2417,83 +2417,83 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 			// If we've moved significantly, clear all previous contacts
 			if (constraints[constraint].mTOI > 1.0e-4f)
-				num_previous_contacts = 0;
+				numPreviousContacts = 0;
 
 			// Get the normal of the plane we're hitting
-			Vec3 plane_normal = constraints[constraint].mPlane.GetNormal();
+			Vec3 planeNormal = constraints[constraint].mPlane.GetNormal();
 
 			// If we're hitting a steep slope we cancel the velocity towards the slope first so that we don't end up sliding up the slope
 			// (we may hit the slope before the vertical wall constraint we added which will result in a small movement up causing jitter in the character movement)
 			if (constraints[constraint].mIsSteepSlope)
 			{
 				// We're hitting a steep slope, create a vertical plane that blocks any further movement up the slope (note: not normalized)
-				Vec3 vertical_plane_normal = plane_normal - plane_normal.Dot(mUp) * mUp;
+				Vec3 verticalPlaneNormal = planeNormal - planeNormal.Dot(mUp) * mUp;
 
 				// Get the relative velocity between the character and the constraint
-				Vec3 slope_relative_velocity = velocity - constraints[constraint].mLinearVelocity;
+				Vec3 slopeRelativeVelocity = velocity - constraints[constraint].mLinearVelocity;
 
 				// Remove velocity towards the slope
-				velocity -= (slope_relative_velocity.Dot(vertical_plane_normal) < 0.0f ? slope_relative_velocity.Dot(vertical_plane_normal) : 0.0f) * vertical_plane_normal / vertical_plane_normal.LengthSq();
+				velocity -= (slopeRelativeVelocity.Dot(verticalPlaneNormal) < 0.0f ? slopeRelativeVelocity.Dot(verticalPlaneNormal) : 0.0f) * verticalPlaneNormal / verticalPlaneNormal.LengthSq();
 			}
 
 			// Get the relative velocity between the character and the constraint
-			Vec3 relative_velocity = velocity - constraints[constraint].mLinearVelocity;
+			Vec3 relativeVelocity = velocity - constraints[constraint].mLinearVelocity;
 
 			// Calculate new velocity if we cancel the relative velocity in the normal direction
-			Vec3 new_velocity = velocity - relative_velocity.Dot(plane_normal) * plane_normal;
+			Vec3 newVelocity = velocity - relativeVelocity.Dot(planeNormal) * planeNormal;
 
 			// Find the normal of the previous contact that we will violate the most if we move in this new direction
-			float highest_penetration = 0.0f;
-			int other_constraint = -1;
-			for (int c = 0; c < num_previous_contacts; ++c)
-				if (previous_contacts[c] != constraint)
+			float highestPenetration = 0.0f;
+			int otherConstraint = -1;
+			for (int c = 0; c < numPreviousContacts; ++c)
+				if (previousContacts[c] != constraint)
 				{
 					// Calculate how much we will penetrate if we move in this direction
-					Vec3 other_normal = constraints[previous_contacts[c]].mPlane.GetNormal();
-					float penetration = (constraints[previous_contacts[c]].mLinearVelocity - new_velocity).Dot(other_normal);
-					if (penetration > highest_penetration)
+					Vec3 otherNormal = constraints[previousContacts[c]].mPlane.GetNormal();
+					float penetration = (constraints[previousContacts[c]].mLinearVelocity - newVelocity).Dot(otherNormal);
+					if (penetration > highestPenetration)
 					{
 						// We don't want parallel or anti-parallel normals as that will cause our cross product below to become zero. Slack is approx 10 degrees.
-						float dot = other_normal.Dot(plane_normal);
+						float dot = otherNormal.Dot(planeNormal);
 						if (dot < 0.984f && dot > -0.984f)
 						{
-							highest_penetration = penetration;
-							other_constraint = previous_contacts[c];
+							highestPenetration = penetration;
+							otherConstraint = previousContacts[c];
 						}
 					}
 
 					// Cancel the constraint velocity in the other constraint plane's direction so that we won't try to apply it again and keep ping ponging between planes
-					constraints[constraint].mLinearVelocity -= (constraints[constraint].mLinearVelocity.Dot(other_normal) < 0.0f ? constraints[constraint].mLinearVelocity.Dot(other_normal) : 0.0f) * other_normal;
+					constraints[constraint].mLinearVelocity -= (constraints[constraint].mLinearVelocity.Dot(otherNormal) < 0.0f ? constraints[constraint].mLinearVelocity.Dot(otherNormal) : 0.0f) * otherNormal;
 
 					// Cancel the other constraints velocity in this constraint plane's direction so that we won't try to apply it again and keep ping ponging between planes
-					constraints[previous_contacts[c]].mLinearVelocity -= (constraints[previous_contacts[c]].mLinearVelocity.Dot(plane_normal) < 0.0f ? constraints[previous_contacts[c]].mLinearVelocity.Dot(plane_normal) : 0.0f) * plane_normal;
+					constraints[previousContacts[c]].mLinearVelocity -= (constraints[previousContacts[c]].mLinearVelocity.Dot(planeNormal) < 0.0f ? constraints[previousContacts[c]].mLinearVelocity.Dot(planeNormal) : 0.0f) * planeNormal;
 				}
 
 			// Check if we found a 2nd constraint
-			if (other_constraint != -1)
+			if (otherConstraint != -1)
 			{
 				// Calculate the sliding direction and project the new velocity onto that sliding direction
-				Vec3 other_normal = constraints[other_constraint].mPlane.GetNormal();
-				Vec3 slide_dir = plane_normal.Cross(other_normal).Normalized();
-				Vec3 velocity_in_slide_dir = new_velocity.Dot(slide_dir) * slide_dir;
+				Vec3 otherNormal = constraints[otherConstraint].mPlane.GetNormal();
+				Vec3 slideDir = planeNormal.Cross(otherNormal).Normalized();
+				Vec3 velocityInSlideDir = newVelocity.Dot(slideDir) * slideDir;
 
 				// Calculate the velocity of this constraint perpendicular to the slide direction
-				Vec3 perpendicular_velocity = constraints[constraint].mLinearVelocity - constraints[constraint].mLinearVelocity.Dot(slide_dir) * slide_dir;
+				Vec3 perpendicularVelocity = constraints[constraint].mLinearVelocity - constraints[constraint].mLinearVelocity.Dot(slideDir) * slideDir;
 
 				// Calculate the velocity of the other constraint perpendicular to the slide direction
-				Vec3 other_perpendicular_velocity = constraints[other_constraint].mLinearVelocity - constraints[other_constraint].mLinearVelocity.Dot(slide_dir) * slide_dir;
+				Vec3 otherPerpendicularVelocity = constraints[otherConstraint].mLinearVelocity - constraints[otherConstraint].mLinearVelocity.Dot(slideDir) * slideDir;
 
 				// Add all components together
-				new_velocity = velocity_in_slide_dir + perpendicular_velocity + other_perpendicular_velocity;
+				newVelocity = velocityInSlideDir + perpendicularVelocity + otherPerpendicularVelocity;
 			}
 
 			// Allow application to modify calculated velocity
 			if (mListener != null)
 			{
 				if (constraints[constraint].mContact.mCharacterB != null)
-					mListener.OnCharacterContactSolve(this, constraints[constraint].mContact.mCharacterB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref new_velocity);
+					mListener.OnCharacterContactSolve(this, constraints[constraint].mContact.mCharacterB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
 				else
-					mListener.OnContactSolve(this, constraints[constraint].mContact.mBodyB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref new_velocity);
+					mListener.OnContactSolve(this, constraints[constraint].mContact.mBodyB, constraints[constraint].mContact.mSubShapeIDB, constraints[constraint].mContact.mPosition, constraints[constraint].mContact.mContactNormal, constraints[constraint].mContact.mLinearVelocity, constraints[constraint].mContact.mMaterial, velocity, ref newVelocity);
 			}
 
 #if JPH_DEBUG_RENDERER
@@ -2506,23 +2506,23 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				DebugRenderer.sInstance.DrawPlane(offset, constraints[constraint].mPlane.GetNormal(), Color.sCyan, 1.0f);
 
 				// Draw 2nd constraint plane
-				if (other_constraint != -1)
-					DebugRenderer.sInstance.DrawPlane(offset, constraints[other_constraint].mPlane.GetNormal(), Color.sBlue, 1.0f);
+				if (otherConstraint != -1)
+					DebugRenderer.sInstance.DrawPlane(offset, constraints[otherConstraint].mPlane.GetNormal(), Color.sBlue, 1.0f);
 
 				// Draw starting velocity
 				DebugRenderer.sInstance.DrawArrow(offset, offset + velocity, Color.sGreen, 0.05f);
 
 				// Draw resulting velocity
-				DebugRenderer.sInstance.DrawArrow(offset, offset + new_velocity, Color.sRed, 0.05f);
+				DebugRenderer.sInstance.DrawArrow(offset, offset + newVelocity, Color.sRed, 0.05f);
 			}
 #endif // JPH_DEBUG_RENDERER
 
 			// Update the velocity
-			velocity = new_velocity;
+			velocity = newVelocity;
 
 			// Add the contact to the list so that next iteration we can avoid violating it again
-			previous_contacts[num_previous_contacts] = constraint;
-			num_previous_contacts++;
+			previousContacts[numPreviousContacts] = constraint;
+			numPreviousContacts++;
 
 			// Check early out
 			if (constraints[constraint].mProjectedVelocity < 1.0e-8f // Constraint should not be pushing, otherwise there may be other constraints that are pushing us
@@ -2531,8 +2531,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 			// If the constraint has velocity we accept the new velocity, otherwise check that we didn't reverse velocity
 			if (!constraints[constraint].mLinearVelocity.IsNearZero(1.0e-8f))
-				last_velocity = constraints[constraint].mLinearVelocity;
-			else if (velocity.Dot(last_velocity) < 0.0f)
+				lastVelocity = constraints[constraint].mLinearVelocity;
+			else if (velocity.Dot(lastVelocity) < 0.0f)
 				return;
 		}
 	}
@@ -2562,19 +2562,19 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	private Vec3 CalculateCharacterGroundVelocity(RVec3Arg centerOfMass, Vec3Arg linearVelocity, Vec3Arg angularVelocity, float deltaTime)
 	{
 		// Get angular velocity
-		float angular_velocity_len_sq = angularVelocity.LengthSq();
-		if (angular_velocity_len_sq < 1.0e-12f)
+		float angularVelocityLenSq = angularVelocity.LengthSq();
+		if (angularVelocityLenSq < 1.0e-12f)
 			return linearVelocity;
-		float angular_velocity_len = Sqrt(angular_velocity_len_sq);
+		float angularVelocityLen = Sqrt(angularVelocityLenSq);
 
 		// Calculate the rotation that the object will make in the time step
-		Quat rotation = Quat.sRotation(angularVelocity / angular_velocity_len, angular_velocity_len * deltaTime);
+		Quat rotation = Quat.sRotation(angularVelocity / angularVelocityLen, angularVelocityLen * deltaTime);
 
 		// Calculate where the new character position will be
-		RVec3 new_position = centerOfMass + rotation * (Vec3)(mPosition - centerOfMass);
+		RVec3 newPosition = centerOfMass + rotation * (Vec3)(mPosition - centerOfMass);
 
 		// Calculate the velocity
-		return linearVelocity + (Vec3)(new_position - mPosition) / deltaTime;
+		return linearVelocity + (Vec3)(newPosition - mPosition) / deltaTime;
 	}
 
 	// Handle contact with physics object that we're colliding against
@@ -2609,43 +2609,43 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		Body body = @lock.GetBody();
 
 		// Calculate the velocity that we want to apply at B so that it will start moving at the character's speed at the contact point
-		const float cDamping = 0.9f;
-		const float cPenetrationResolution = 0.4f;
-		Vec3 relative_velocity = velocity - contact.mLinearVelocity;
-		float projected_velocity = relative_velocity.Dot(contact.mContactNormal);
-		float delta_velocity = -projected_velocity * cDamping - (0.0f < contact.mDistance ? 0.0f : contact.mDistance) * cPenetrationResolution / deltaTime;
+		const float Damping = 0.9f;
+		const float PenetrationResolution = 0.4f;
+		Vec3 relativeVelocity = velocity - contact.mLinearVelocity;
+		float projectedVelocity = relativeVelocity.Dot(contact.mContactNormal);
+		float deltaVelocity = -projectedVelocity * Damping - (0.0f < contact.mDistance ? 0.0f : contact.mDistance) * PenetrationResolution / deltaTime;
 
 		// Don't apply impulses if we're separating
-		if (delta_velocity < 0.0f)
+		if (deltaVelocity < 0.0f)
 			return true;
 
 		// Determine mass properties of the body we're colliding with
-		MotionProperties motion_properties = body.GetMotionProperties();
-		RVec3 center_of_mass = body.GetCenterOfMassPosition();
-		Mat44 inverse_inertia = body.GetInverseInertia();
-		float inverse_mass = motion_properties.GetInverseMass();
+		MotionProperties motionProperties = body.GetMotionProperties();
+		RVec3 centerOfMass = body.GetCenterOfMassPosition();
+		Mat44 inverseInertia = body.GetInverseInertia();
+		float inverseMass = motionProperties.GetInverseMass();
 
 		// Calculate the inverse of the mass of body B as seen at the contact point in the direction of the contact normal
-		Vec3 jacobian = ((Vec3)(contact.mPosition - center_of_mass)).Cross(contact.mContactNormal);
-		float inv_effective_mass = inverse_inertia.Multiply3x3(jacobian).Dot(jacobian) + inverse_mass;
+		Vec3 jacobian = ((Vec3)(contact.mPosition - centerOfMass)).Cross(contact.mContactNormal);
+		float invEffectiveMass = inverseInertia.Multiply3x3(jacobian).Dot(jacobian) + inverseMass;
 
 		// Impulse P = M dv
-		float impulse = delta_velocity / inv_effective_mass;
+		float impulse = deltaVelocity / invEffectiveMass;
 
 		// Clamp the impulse according to the character strength, character strength is a force in newtons, P = F dt
-		float max_impulse = mMaxStrength * deltaTime;
-		impulse = (max_impulse < impulse ? max_impulse : impulse);
+		float maxImpulse = mMaxStrength * deltaTime;
+		impulse = (maxImpulse < impulse ? maxImpulse : impulse);
 
 		// Calculate the world space impulse to apply
-		Vec3 world_impulse = -impulse * contact.mContactNormal;
+		Vec3 worldImpulse = -impulse * contact.mContactNormal;
 
 		// Cancel impulse in down direction (we apply gravity later)
-		float impulse_dot_up = world_impulse.Dot(mUp);
-		if (impulse_dot_up < 0.0f)
-			world_impulse -= impulse_dot_up * mUp;
+		float impulseDotUp = worldImpulse.Dot(mUp);
+		if (impulseDotUp < 0.0f)
+			worldImpulse -= impulseDotUp * mUp;
 
 		// Now apply the impulse (body is already locked so we use the no-lock interface)
-		mSystem.GetBodyInterfaceNoLock().AddImpulse(contact.mBodyB, world_impulse, contact.mPosition);
+		mSystem.GetBodyInterfaceNoLock().AddImpulse(contact.mBodyB, worldImpulse, contact.mPosition);
 		return true;
 	}
 
@@ -2654,11 +2654,11 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		if (shape.GetType() == EShapeType.Convex)
 		{
 			// Get the support function for the shape we're casting
-			ConvexShape convex_shape = JPH.sStaticCast<ConvexShape>(shape);
+			ConvexShape convexShape = JPH.sStaticCast<ConvexShape>(shape);
 			ConvexShape.SupportBuffer buffer = ConvexShape.SupportBuffer.sFromThreadPool();
 			try
 			{
-				ConvexShape.Support support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale);
+				ConvexShape.Support support = convexShape.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale);
 
 				// Cast the shape against the polygon
 				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
@@ -2671,21 +2671,21 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 		else if (shape.GetSubType() == EShapeSubType.RotatedTranslated)
 		{
-			RotatedTranslatedShape rt_shape = JPH.sStaticCast<RotatedTranslatedShape>(shape);
-			return sCorrectFractionForCharacterPadding(rt_shape.GetInnerShape(), start * Mat44.sRotation(rt_shape.GetRotation()), displacement, rt_shape.TransformScale(scale), ref polygon, ref fraction);
+			RotatedTranslatedShape rtShape = JPH.sStaticCast<RotatedTranslatedShape>(shape);
+			return sCorrectFractionForCharacterPadding(rtShape.GetInnerShape(), start * Mat44.sRotation(rtShape.GetRotation()), displacement, rtShape.TransformScale(scale), ref polygon, ref fraction);
 		}
 		else if (shape.GetSubType() == EShapeSubType.Scaled)
 		{
-			ScaledShape scaled_shape = JPH.sStaticCast<ScaledShape>(shape);
-			return sCorrectFractionForCharacterPadding(scaled_shape.GetInnerShape(), start, displacement, scale * scaled_shape.GetScale(), ref polygon, ref fraction);
+			ScaledShape scaledShape = JPH.sStaticCast<ScaledShape>(shape);
+			return sCorrectFractionForCharacterPadding(scaledShape.GetInnerShape(), start, displacement, scale * scaledShape.GetScale(), ref polygon, ref fraction);
 		}
 		else if (shape.GetType() == EShapeType.Compound)
 		{
 			CompoundShape compound = JPH.sStaticCast<CompoundShape>(shape);
-			bool return_value = false;
-			foreach (CompoundShape.SubShape sub_shape in compound.GetSubShapes())
-				return_value |= sCorrectFractionForCharacterPadding(sub_shape.mShape, start * sub_shape.GetLocalTransformNoScale(scale), displacement, sub_shape.TransformScale(scale), ref polygon, ref fraction);
-			return return_value;
+			bool returnValue = false;
+			foreach (CompoundShape.SubShape subShape in compound.GetSubShapes())
+				returnValue |= sCorrectFractionForCharacterPadding(subShape.mShape, start * subShape.GetLocalTransformNoScale(scale), displacement, subShape.TransformScale(scale), ref polygon, ref fraction);
+			return returnValue;
 		}
 		else
 		{
@@ -2702,8 +2702,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outContact = default;
 
 		// Too small distance -> skip checking
-		float displacement_len_sq = displacement.LengthSq();
-		if (displacement_len_sq < 1.0e-8f)
+		float displacementLenSq = displacement.LengthSq();
+		if (displacementLenSq < 1.0e-8f)
 			return false;
 
 		// Calculate start transform
@@ -2718,25 +2718,25 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		settings.mReturnDeepestPoint = false;
 
 		// Calculate how much extra fraction we need to add to the cast to account for the character padding
-		float character_padding_fraction = mCharacterPadding / Sqrt(displacement_len_sq);
+		float characterPaddingFraction = mCharacterPadding / Sqrt(displacementLenSq);
 
 		// Body filter
 		IgnoreSingleBodyFilterChained body_filter = RentBodyFilter(bodyFilter);
 
 		// Cast shape
 		CharacterContact contact = new();
-		contact.mFraction = 1.0f + character_padding_fraction;
-		RVec3 base_offset = start.GetTranslation();
-		ContactCastCollector collector = RentCastCollector(displacement, ignoredContacts, base_offset, ref contact, true);
+		contact.mFraction = 1.0f + characterPaddingFraction;
+		RVec3 baseOffset = start.GetTranslation();
+		ContactCastCollector collector = RentCastCollector(displacement, ignoredContacts, baseOffset, ref contact, true);
 		collector.ResetEarlyOutFraction(contact.mFraction);
-		RShapeCast shape_cast = new(mShape, Vec3.sOne(), start, displacement);
-		mSystem.GetNarrowPhaseQuery().CastShape(shape_cast, settings, base_offset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
+		RShapeCast shapeCast = new(mShape, Vec3.sOne(), start, displacement);
+		mSystem.GetNarrowPhaseQuery().CastShape(shapeCast, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 
 		// Also collide with other characters
 		if (mCharacterVsCharacterCollision != null)
 		{
 			collector.SetContext(new TransformedShape()); // We're no longer colliding with a transformed shape, reset
-			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, base_offset, collector);
+			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
 		}
 
 		contact = collector.mContact;
@@ -2749,7 +2749,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		outContact = contact;
 
 		TransformedShape ts = new();
-		float character_padding = mCharacterPadding;
+		float characterPadding = mCharacterPadding;
 		if (outContact.mCharacterB != null)
 		{
 			// Create a transformed shape for the character
@@ -2757,7 +2757,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			ts = new TransformedShape(com.GetTranslation(), com.GetQuaternion(), outContact.mCharacterB.GetShape(), new BodyID(), new SubShapeIDCreator());
 
 			// We need to take the other character's padding into account as well
-			character_padding += outContact.mCharacterB.mCharacterPadding;
+			characterPadding += outContact.mCharacterB.mCharacterPadding;
 		}
 		else
 		{
@@ -2770,23 +2770,23 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		{
 			// Fetch the face we're colliding with
 			StaticArray<Vec3, Storage_32<Vec3>> face = new();
-			ts.GetSupportingFace(outContact.mSubShapeIDB, -outContact.mContactNormal, base_offset, ref face);
+			ts.GetSupportingFace(outContact.mSubShapeIDB, -outContact.mContactNormal, baseOffset, ref face);
 
 			if (face.Count >= 2)
 			{
 				// Inflate the colliding face by the character padding
 				PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>> polygon = new(face);
-				AddConvexRadius<PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>> add_cvx = new(polygon, character_padding);
+				AddConvexRadius<PolygonConvexSupport<StaticArray<Vec3, Storage_32<Vec3>>>> addCvx = new(polygon, characterPadding);
 
 				// Correct fraction to hit this inflated face instead of the inner shape
-				corrected = sCorrectFractionForCharacterPadding(mShape, start.GetRotation(), displacement, Vec3.sOne(), ref add_cvx, ref outContact.mFraction);
+				corrected = sCorrectFractionForCharacterPadding(mShape, start.GetRotation(), displacement, Vec3.sOne(), ref addCvx, ref outContact.mFraction);
 			}
 		}
 		if (!corrected)
 		{
 			// When there's only a single contact point or when we were unable to correct the fraction,
 			// we can just move the fraction back so that the character and its padding don't hit the contact point anymore
-			outContact.mFraction = (0.0f < outContact.mFraction - character_padding_fraction ? outContact.mFraction - character_padding_fraction : 0.0f);
+			outContact.mFraction = (0.0f < outContact.mFraction - characterPaddingFraction ? outContact.mFraction - characterPaddingFraction : 0.0f);
 		}
 
 		// Ensure that we never return a fraction that's bigger than 1 (which could happen due to float precision issues).
@@ -2820,16 +2820,16 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		// Cast shape
 		CharacterContact contact = new();
 		contact.mFraction = 1.0f + FLT_MIN;
-		RVec3 base_offset = start.GetTranslation();
-		ContactCastCollector collector = RentCastCollector(displacement, ignoredContacts, base_offset, ref contact, false);
-		RShapeCast shape_cast = new(mShape, Vec3.sOne(), start, displacement);
-		mSystem.GetNarrowPhaseQuery().CastShape(shape_cast, settings, base_offset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
+		RVec3 baseOffset = start.GetTranslation();
+		ContactCastCollector collector = RentCastCollector(displacement, ignoredContacts, baseOffset, ref contact, false);
+		RShapeCast shapeCast = new(mShape, Vec3.sOne(), start, displacement);
+		mSystem.GetNarrowPhaseQuery().CastShape(shapeCast, settings, baseOffset, collector, broadPhaseLayerFilter, objectLayerFilter, body_filter, shapeFilter);
 
 		// Also collide with other characters
 		if (mCharacterVsCharacterCollision != null)
 		{
 			collector.SetContext(new TransformedShape()); // We're no longer colliding with a transformed shape, reset
-			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, base_offset, collector);
+			mCharacterVsCharacterCollision.CastCharacter(this, start, displacement, settings, baseOffset, collector);
 		}
 
 		contact = collector.mContact;
@@ -2877,60 +2877,60 @@ public class CharacterVirtual : CharacterBase, IDisposable
 			}
 
 		// Calculate transform that takes us to character local space
-		RMat44 inv_transform = RMat44.sInverseRotationTranslation(mRotation, mPosition);
+		RMat44 invTransform = RMat44.sInverseRotationTranslation(mRotation, mPosition);
 
 		// Determine if we're supported or not
-		int num_supported = 0;
-		int num_sliding = 0;
-		int num_avg_normal = 0;
-		Vec3 avg_normal = Vec3.sZero();
-		Vec3 avg_velocity = Vec3.sZero();
-		int supporting_contact = -1;
-		float max_cos_angle = -FLT_MAX;
-		int deepest_contact = -1;
-		float smallest_distance = FLT_MAX;
-		for (int c_index = 0; c_index < mActiveContacts.Count; c_index++)
+		int numSupported = 0;
+		int numSliding = 0;
+		int numAvgNormal = 0;
+		Vec3 avgNormal = Vec3.sZero();
+		Vec3 avgVelocity = Vec3.sZero();
+		int supportingContact = -1;
+		float maxCosAngle = -FLT_MAX;
+		int deepestContact = -1;
+		float smallestDistance = FLT_MAX;
+		for (int cIndex = 0; cIndex < mActiveContacts.Count; cIndex++)
 		{
-			CharacterContact c = mActiveContacts[c_index];
+			CharacterContact c = mActiveContacts[cIndex];
 			if (c.mHadCollision && !c.mWasDiscarded)
 			{
 				// Calculate the angle between the plane normal and the up direction
-				float cos_angle = c.mSurfaceNormal.Dot(mUp);
+				float cosAngle = c.mSurfaceNormal.Dot(mUp);
 
 				// Find the deepest contact
-				if (c.mDistance < smallest_distance)
+				if (c.mDistance < smallestDistance)
 				{
-					deepest_contact = c_index;
-					smallest_distance = c.mDistance;
+					deepestContact = cIndex;
+					smallestDistance = c.mDistance;
 				}
 
 				// If this contact is in front of our plane, we cannot be supported by it
-				if (mSupportingVolume.SignedDistance((Vec3)(inv_transform * c.mPosition)) > 0.0f)
+				if (mSupportingVolume.SignedDistance((Vec3)(invTransform * c.mPosition)) > 0.0f)
 					continue;
 
 				// Find the contact with the normal that is pointing most upwards and store it
-				if (max_cos_angle < cos_angle)
+				if (maxCosAngle < cosAngle)
 				{
-					supporting_contact = c_index;
-					max_cos_angle = cos_angle;
+					supportingContact = cIndex;
+					maxCosAngle = cosAngle;
 				}
 
 				// Check if this is a sliding or supported contact
-				bool is_supported = mCosMaxSlopeAngle > cNoMaxSlopeAngle || cos_angle >= mCosMaxSlopeAngle;
-				if (is_supported)
-					num_supported++;
+				bool isSupported = mCosMaxSlopeAngle > cNoMaxSlopeAngle || cosAngle >= mCosMaxSlopeAngle;
+				if (isSupported)
+					numSupported++;
 				else
-					num_sliding++;
+					numSliding++;
 
 				// If the angle between the two is less than 85 degrees we also use it to calculate the average normal
-				if (cos_angle >= 0.08f)
+				if (cosAngle >= 0.08f)
 				{
-					avg_normal += c.mSurfaceNormal;
-					num_avg_normal++;
+					avgNormal += c.mSurfaceNormal;
+					numAvgNormal++;
 
 					// For static or dynamic objects or for contacts that don't support us just take the contact velocity
-					if (c.mMotionTypeB != EMotionType.Kinematic || !is_supported)
-						avg_velocity += c.mLinearVelocity;
+					if (c.mMotionTypeB != EMotionType.Kinematic || !isSupported)
+						avgVelocity += c.mLinearVelocity;
 					else
 					{
 						// For keyframed objects that support us calculate the velocity at our position rather than at the contact position so that we properly follow the object
@@ -2940,16 +2940,16 @@ public class CharacterVirtual : CharacterBase, IDisposable
 							Body body = @lock.GetBody();
 
 							// Get adjusted body velocity
-							Vec3 linear_velocity, angular_velocity;
-							GetAdjustedBodyVelocity(body, out linear_velocity, out angular_velocity);
+							Vec3 linearVelocity, angularVelocity;
+							GetAdjustedBodyVelocity(body, out linearVelocity, out angularVelocity);
 
 							// Calculate the ground velocity
-							avg_velocity += CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linear_velocity, angular_velocity, mLastDeltaTime);
+							avgVelocity += CalculateCharacterGroundVelocity(body.GetCenterOfMassPosition(), linearVelocity, angularVelocity, mLastDeltaTime);
 						}
 						else
 						{
 							// Fall back to contact velocity
-							avg_velocity += c.mLinearVelocity;
+							avgVelocity += c.mLinearVelocity;
 						}
 					}
 				}
@@ -2957,18 +2957,18 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Take either the most supporting contact or the deepest contact
-		int best_contact = supporting_contact != -1? supporting_contact : deepest_contact;
+		int bestContact = supportingContact != -1? supportingContact : deepestContact;
 
 		// Calculate average normal and velocity
-		if (num_avg_normal >= 1)
+		if (numAvgNormal >= 1)
 		{
-			mGroundNormal = avg_normal.Normalized();
-			mGroundVelocity = avg_velocity / (float)num_avg_normal;
+			mGroundNormal = avgNormal.Normalized();
+			mGroundVelocity = avgVelocity / (float)numAvgNormal;
 		}
-		else if (best_contact != -1)
+		else if (bestContact != -1)
 		{
-			mGroundNormal = mActiveContacts[best_contact].mSurfaceNormal;
-			mGroundVelocity = mActiveContacts[best_contact].mLinearVelocity;
+			mGroundNormal = mActiveContacts[bestContact].mSurfaceNormal;
+			mGroundVelocity = mActiveContacts[bestContact].mLinearVelocity;
 		}
 		else
 		{
@@ -2977,13 +2977,13 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Copy contact properties
-		if (best_contact != -1)
+		if (bestContact != -1)
 		{
-			mGroundBodyID = mActiveContacts[best_contact].mBodyB;
-			mGroundBodySubShapeID = mActiveContacts[best_contact].mSubShapeIDB;
-			mGroundPosition = mActiveContacts[best_contact].mPosition;
-			mGroundMaterial = mActiveContacts[best_contact].mMaterial;
-			mGroundUserData = mActiveContacts[best_contact].mUserData;
+			mGroundBodyID = mActiveContacts[bestContact].mBodyB;
+			mGroundBodySubShapeID = mActiveContacts[bestContact].mSubShapeIDB;
+			mGroundPosition = mActiveContacts[bestContact].mPosition;
+			mGroundMaterial = mActiveContacts[bestContact].mMaterial;
+			mGroundUserData = mActiveContacts[bestContact].mUserData;
 		}
 		else
 		{
@@ -2995,14 +2995,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Determine ground state
-		if (num_supported > 0)
+		if (numSupported > 0)
 		{
 			// We made contact with something that supports us
 			mGroundState = EGroundState.OnGround;
 		}
-		else if (num_sliding > 0)
+		else if (numSliding > 0)
 		{
-			if ((mLinearVelocity - mActiveContacts[deepest_contact].mLinearVelocity).Dot(mUp) > 1.0e-4f)
+			if ((mLinearVelocity - mActiveContacts[deepestContact].mLinearVelocity).Dot(mUp) > 1.0e-4f)
 			{
 				// We cannot be on ground if we're moving upwards relative to the ground
 				mGroundState = EGroundState.OnSteepGround;
@@ -3019,14 +3019,14 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 				// Solve the displacement using these constraints, this is used to check if we didn't move at all because we are supported
 				Vec3 displacement;
-				float time_simulated;
-				List<CharacterContactKey> ignored_contacts = new();
-				ignored_contacts.EnsureCapacity(contacts.Count);
-				SolveConstraints(-mUp, 1.0f, 1.0f, constraints, ignored_contacts, out time_simulated, out displacement, allocator);
+				float timeSimulated;
+				List<CharacterContactKey> ignoredContacts = new();
+				ignoredContacts.EnsureCapacity(contacts.Count);
+				SolveConstraints(-mUp, 1.0f, 1.0f, constraints, ignoredContacts, out timeSimulated, out displacement, allocator);
 
 				// If we're blocked then we're supported, otherwise we're sliding
-				float min_required_displacement_sq = Square(0.6f * mLastDeltaTime);
-				if (time_simulated < 0.001f || displacement.LengthSq() < min_required_displacement_sq)
+				float minRequiredDisplacementSq = Square(0.6f * mLastDeltaTime);
+				if (timeSimulated < 0.001f || displacement.LengthSq() < minRequiredDisplacementSq)
 					mGroundState = EGroundState.OnGround;
 				else
 					mGroundState = EGroundState.OnSteepGround;
@@ -3035,7 +3035,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		else
 		{
 			// Not supported by anything
-			mGroundState = best_contact != -1? EGroundState.NotSupported : EGroundState.InAir;
+			mGroundState = bestContact != -1? EGroundState.NotSupported : EGroundState.InAir;
 		}
 	}
 
@@ -3056,15 +3056,15 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		GetContactsAtPosition(mPosition, mLinearVelocity.NormalizedOr(Vec3.sZero()), mShape, contacts, broadPhaseLayerFilter, objectLayerFilter, bodyFilter, shapeFilter);
 
 		// Ensure that we mark inContact as colliding
-		bool found_contact = false;
+		bool foundContact = false;
 		foreach (ref CharacterContact c in CollectionsMarshal.AsSpan(contacts))
 			if (c.IsSameBody(contact)
 				&& c.mSubShapeIDB == contact.mSubShapeIDB)
 			{
 				c.mHadCollision = true;
-				found_contact = true;
+				foundContact = true;
 			}
-		if (!found_contact)
+		if (!foundContact)
 		{
 			contacts.Add(contact);
 

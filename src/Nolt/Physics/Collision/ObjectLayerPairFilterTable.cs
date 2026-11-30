@@ -41,8 +41,8 @@ public class ObjectLayerPairFilterTable : ObjectLayerPairFilter
 		// By default nothing collides
 		// For the first layer we only need to store 1 bit, for the second 2 bits, for the third 3 bits, etc.
 		// We use the formula Sum_i=1^N i = N * (N + 1) / 2 to calculate the size of the table
-		int table_size = (int)((numObjectLayers * (numObjectLayers + 1) / 2 + 7) / 8);
-		mTable.Resize(table_size, (uint8)0);
+		int tableSize = (int)((numObjectLayers * (numObjectLayers + 1) / 2 + 7) / 8);
+		mTable.Resize(tableSize, (uint8)0);
 	}
 
 	/// <summary>

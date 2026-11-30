@@ -135,7 +135,7 @@ public class VehicleTransmission : VehicleTransmissionSettings
 		if (mMode == ETransmissionMode.Auto)
 		{
 			// Switch gears based on rpm
-			int old_gear = mCurrentGear;
+			int oldGear = mCurrentGear;
 			if (mCurrentGear == 0 // In neutral
 				|| forwardInput * (float)mCurrentGear < 0.0f) // Changing between forward / reverse
 			{
@@ -164,24 +164,24 @@ public class VehicleTransmission : VehicleTransmissionSettings
 					if (mCurrentGear < 0)
 					{
 						// Shift down, reverse
-						int max_gear = forwardInput != 0.0f ? -1 : 0;
-						if (mCurrentGear < max_gear)
+						int maxGear = forwardInput != 0.0f ? -1 : 0;
+						if (mCurrentGear < maxGear)
 							mCurrentGear++;
 					}
 					else
 					{
 						// Shift down, forward
-						int min_gear = forwardInput != 0.0f ? 1 : 0;
-						if (mCurrentGear > min_gear)
+						int minGear = forwardInput != 0.0f ? 1 : 0;
+						if (mCurrentGear > minGear)
 							mCurrentGear--;
 					}
 				}
 			}
 
-			if (old_gear != mCurrentGear)
+			if (oldGear != mCurrentGear)
 			{
 				// We've shifted gear, start switch countdown
-				mGearSwitchTimeLeft = old_gear != 0 ? mSwitchTime : 0.0f;
+				mGearSwitchTimeLeft = oldGear != 0 ? mSwitchTime : 0.0f;
 				mClutchReleaseTimeLeft = mClutchReleaseTime;
 				mGearSwitchLatencyTimeLeft = mSwitchLatency;
 				mClutchFriction = 0.0f;

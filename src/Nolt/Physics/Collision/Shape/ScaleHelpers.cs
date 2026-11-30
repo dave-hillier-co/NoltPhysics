@@ -79,13 +79,13 @@ public static partial class ScaleHelpers
 		// Solving for ChildScale: ChildScale = mRotation^-1 * Mat44::sScale(inScale) * mRotation = mRotation^T * Mat44::sScale(inScale) * mRotation
 		// If any of the off diagonal elements are non-zero, it means the scale / rotation is not compatible.
 		Mat44 r = Mat44.sRotation(rotation);
-		Mat44 child_scale = r.Multiply3x3LeftTransposed(r.PostScaled(scale));
+		Mat44 childScale = r.Multiply3x3LeftTransposed(r.PostScaled(scale));
 
 		// Get the columns, but zero the diagonal
 		Vec4 zero = Vec4.sZero();
-		Vec4 c0 = Vec4.sSelect(child_scale.GetColumn4(0), zero, new UVec4(0xffffffff, 0, 0, 0)).Abs();
-		Vec4 c1 = Vec4.sSelect(child_scale.GetColumn4(1), zero, new UVec4(0, 0xffffffff, 0, 0)).Abs();
-		Vec4 c2 = Vec4.sSelect(child_scale.GetColumn4(2), zero, new UVec4(0, 0, 0xffffffff, 0)).Abs();
+		Vec4 c0 = Vec4.sSelect(childScale.GetColumn4(0), zero, new UVec4(0xffffffff, 0, 0, 0)).Abs();
+		Vec4 c1 = Vec4.sSelect(childScale.GetColumn4(1), zero, new UVec4(0, 0xffffffff, 0, 0)).Abs();
+		Vec4 c2 = Vec4.sSelect(childScale.GetColumn4(2), zero, new UVec4(0, 0, 0xffffffff, 0)).Abs();
 
 		// Check if all elements are less than epsilon
 		Vec4 epsilon = Vec4.sReplicate(1.0e-6f);

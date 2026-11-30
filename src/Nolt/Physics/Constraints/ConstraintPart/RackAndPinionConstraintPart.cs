@@ -81,15 +81,15 @@ public struct RackAndPinionConstraintPart
 		mInvI1_A = body1.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), worldSpaceHingeAxis);
 
 		// Calculate: r/m2 b
-		float ratio_inv_m2 = ratio * body2.GetMotionProperties().GetInverseMass();
-		mRatio_InvM2_B = ratio_inv_m2 * worldSpaceSliderAxis;
+		float ratioInvM2 = ratio * body2.GetMotionProperties().GetInverseMass();
+		mRatio_InvM2_B = ratioInvM2 * worldSpaceSliderAxis;
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + 1/m2 * r^2 * b . b)
-		float inv_effective_mass = worldSpaceHingeAxis.Dot(mInvI1_A) + ratio_inv_m2 * ratio;
-		if (inv_effective_mass < FLT_MIN)
+		float invEffectiveMass = worldSpaceHingeAxis.Dot(mInvI1_A) + ratioInvM2 * ratio;
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>

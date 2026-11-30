@@ -83,16 +83,16 @@ public struct SkeletonPose
 	{
 		for (int i = 0; i < (int)mJoints.Count; ++i)
 		{
-			Mat44 local_transform;
+			Mat44 localTransform;
 			int parent = mSkeleton.GetJoint(i).mParentJointIndex;
 			if (parent >= 0)
-				local_transform = mJointMatrices[parent].Inversed() * mJointMatrices[i];
+				localTransform = mJointMatrices[parent].Inversed() * mJointMatrices[i];
 			else
-				local_transform = mJointMatrices[i];
+				localTransform = mJointMatrices[i];
 
 			ref SkeletalAnimation.JointState joint = ref CollectionsMarshal.AsSpan(mJoints)[i];
-			joint.mTranslation = local_transform.GetTranslation();
-			joint.mRotation = local_transform.GetQuaternion();
+			joint.mTranslation = localTransform.GetTranslation();
+			joint.mRotation = localTransform.GetQuaternion();
 		}
 	}
 
@@ -129,20 +129,20 @@ public struct SkeletonPose
 
 		for (int b = 0; b < mSkeleton.GetJointCount(); ++b)
 		{
-			RMat44 joint_transform = offset * mJointMatrices[b];
+			RMat44 jointTransform = offset * mJointMatrices[b];
 
 			if (drawSettings.mDrawJoints)
 			{
 				int parent = joints[b].mParentJointIndex;
 				if (parent >= 0)
-					renderer.DrawLine(offset * mJointMatrices[parent].GetTranslation(), joint_transform.GetTranslation(), Color.sGreen);
+					renderer.DrawLine(offset * mJointMatrices[parent].GetTranslation(), jointTransform.GetTranslation(), Color.sGreen);
 			}
 
 			if (drawSettings.mDrawJointOrientations)
-				renderer.DrawCoordinateSystem(joint_transform, 0.05f);
+				renderer.DrawCoordinateSystem(jointTransform, 0.05f);
 
 			if (drawSettings.mDrawJointNames)
-				renderer.DrawText3D(joint_transform.GetTranslation(), joints[b].mName, Color.sWhite, 0.05f);
+				renderer.DrawText3D(jointTransform.GetTranslation(), joints[b].mName, Color.sWhite, 0.05f);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

@@ -46,13 +46,13 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		mStream.Write(ECommand.CreateBatch);
 
-		uint32 batch_id = mNextBatchID++;
-		JPH.Assert(batch_id != 0);
-		mStream.Write(batch_id);
+		uint32 batchId = mNextBatchID++;
+		JPH.Assert(batchId != 0);
+		mStream.Write(batchId);
 		mStream.Write((uint32)triangles.Length);
 		mStream.WriteBytes(MemoryMarshal.AsBytes(triangles));
 
-		return new BatchImpl(batch_id);
+		return new BatchImpl(batchId);
 	}
 
 	public override RefTargetVirtual CreateTriangleBatch(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint32> indices)
@@ -64,15 +64,15 @@ public sealed class DebugRendererRecorder : DebugRenderer
 
 		mStream.Write(ECommand.CreateBatchIndexed);
 
-		uint32 batch_id = mNextBatchID++;
-		JPH.Assert(batch_id != 0);
-		mStream.Write(batch_id);
+		uint32 batchId = mNextBatchID++;
+		JPH.Assert(batchId != 0);
+		mStream.Write(batchId);
 		mStream.Write((uint32)vertices.Length);
 		mStream.WriteBytes(MemoryMarshal.AsBytes(vertices));
 		mStream.Write((uint32)indices.Length);
 		mStream.WriteBytes(MemoryMarshal.AsBytes(indices));
 
-		return new BatchImpl(batch_id);
+		return new BatchImpl(batchId);
 	}
 
 	public override void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, ColorArg modelColor, Geometry geometry, ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode)
@@ -80,15 +80,15 @@ public sealed class DebugRendererRecorder : DebugRenderer
 		using var @lock = mMutex.EnterScope();
 
 		// See if this geometry was used before
-		ref uint32 geometry_id = ref CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, geometry, out _);
-		if (geometry_id == 0)
+		ref uint32 geometryId = ref CollectionsMarshal.GetValueRefOrAddDefault(mGeometries, geometry, out _);
+		if (geometryId == 0)
 		{
 			mStream.Write(ECommand.CreateGeometry);
 
 			// Create a new ID
-			geometry_id = mNextGeometryID++;
-			JPH.Assert(geometry_id != 0);
-			mStream.Write(geometry_id);
+			geometryId = mNextGeometryID++;
+			JPH.Assert(geometryId != 0);
+			mStream.Write(geometryId);
 
 			// Save bounds
 			mStream.Write(geometry.mBounds.mMin);
@@ -103,7 +103,7 @@ public sealed class DebugRendererRecorder : DebugRenderer
 			}
 		}
 
-		mCurrentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometry_id, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
+		mCurrentFrame.mGeometries.Add(new GeometryBlob { mModelMatrix = modelMatrix, mModelColor = modelColor, mGeometryID = geometryId, mCullMode = cullMode, mCastShadow = castShadow, mDrawMode = drawMode });
 	}
 
 	public override void DrawText3D(RVec3Arg position, string inString, ColorArg color, float height)

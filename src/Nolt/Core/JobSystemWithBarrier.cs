@@ -34,8 +34,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 	public virtual void Dispose()
 	{
 #if JPH_ENABLE_ASSERTS
-		for (int b_index = 0; b_index < mMaxBarriers; ++b_index)
-			JPH.Assert(!Volatile.Read(ref mBarriers[b_index].mInUse));
+		for (int bIndex = 0; bIndex < mMaxBarriers; ++bIndex)
+			JPH.Assert(!Volatile.Read(ref mBarriers[bIndex].mInUse));
 #endif // JPH_ENABLE_ASSERTS
 
 		// delete [] mBarriers: the barrier array is reclaimed by the garbage collector
@@ -52,8 +52,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		// Init freelist of barriers
 		mMaxBarriers = maxBarriers;
 		mBarriers = new BarrierImpl[maxBarriers];
-		for (uint b_index = 0; b_index < maxBarriers; ++b_index)
-			mBarriers[b_index] = new BarrierImpl();
+		for (uint bIndex = 0; bIndex < maxBarriers; ++bIndex)
+			mBarriers[bIndex] = new BarrierImpl();
 	}
 
 	// See JobSystem
@@ -92,8 +92,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// </summary>
 		public BarrierImpl()
 		{
-			for (int j_index = 0; j_index < mJobs.Length; ++j_index)
-				Volatile.Write(ref mJobs[j_index], null);
+			for (int jIndex = 0; jIndex < mJobs.Length; ++jIndex)
+				Volatile.Write(ref mJobs[jIndex], null);
 		}
 
 		public void Dispose() => JPH.Assert(IsEmpty());
@@ -109,26 +109,26 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			Job job = inJob.GetPtr();
 			if (job.SetBarrier(this))
 			{
-				bool release_semaphore = false;
+				bool releaseSemaphore = false;
 
 				// If the job can be executed we want to release the semaphore an extra time to allow the waiting thread to start executing it
 				if (job.CanBeExecuted())
 				{
-					release_semaphore = true;
+					releaseSemaphore = true;
 					Interlocked.Add(ref mNumToAcquire, 1);
 				}
 
 				// Add the job to our job list
-				uint write_index = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
-				while (write_index - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
+				uint writeIndex = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
+				while (writeIndex - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
 				{
 					JPH.Assert(false, "Barrier full, stalling!");
 					Thread.Sleep(TimeSpan.FromTicks(1000)); // 100 microseconds
 				}
-				Volatile.Write(ref mJobs[write_index & (cMaxJobs - 1)], job);
+				Volatile.Write(ref mJobs[writeIndex & (cMaxJobs - 1)], job);
 
 				// Notify waiting thread that a new executable job is available
-				if (release_semaphore)
+				if (releaseSemaphore)
 					mSemaphore.Release();
 			}
 			else
@@ -144,11 +144,11 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 		public override void AddJobs(ReadOnlySpan<JobHandle> handles)
 		{
-			bool release_semaphore = false;
+			bool releaseSemaphore = false;
 
-			for (int handle_index = 0; handle_index < handles.Length; ++handle_index)
+			for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex)
 			{
-				JobHandle handle = handles[handle_index];
+				JobHandle handle = handles[handleIndex];
 
 				// First increment mNumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
 				// the job to finish and call OnJobFinished before we increment mNumToAcquire, which would cause WaitForJobs to return too early.
@@ -159,20 +159,20 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				if (job.SetBarrier(this))
 				{
 					// If the job can be executed we want to release the semaphore an extra time to allow the waiting thread to start executing it
-					if (!release_semaphore && job.CanBeExecuted())
+					if (!releaseSemaphore && job.CanBeExecuted())
 					{
-						release_semaphore = true;
+						releaseSemaphore = true;
 						Interlocked.Add(ref mNumToAcquire, 1);
 					}
 
 					// Add the job to our job list
-					uint write_index = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
-					while (write_index - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
+					uint writeIndex = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
+					while (writeIndex - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
 					{
 						JPH.Assert(false, "Barrier full, stalling!");
 						Thread.Sleep(TimeSpan.FromTicks(1000)); // 100 microseconds
 					}
-					Volatile.Write(ref mJobs[write_index & (cMaxJobs - 1)], job);
+					Volatile.Write(ref mJobs[writeIndex & (cMaxJobs - 1)], job);
 				}
 				else
 				{
@@ -186,7 +186,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			}
 
 			// Notify waiting thread that a new executable job is available
-			if (release_semaphore)
+			if (releaseSemaphore)
 				mSemaphore.Release();
 		}
 
@@ -204,18 +204,18 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			{
 				{
 					// Go through all jobs
-					bool has_executed;
+					bool hasExecuted;
 					do
 					{
-						has_executed = false;
+						hasExecuted = false;
 
 						// Loop through the jobs and erase jobs from the beginning of the list that are done
 						// Note that we use != instead of < for all index comparisons since the indices can wrap around
 						while (Volatile.Read(ref mJobReadIndex) != Volatile.Read(ref mJobWriteIndex))
 						{
 							ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (cMaxJobs - 1)];
-							Job job_ptr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
-							if (job_ptr == null || !job_ptr.IsDone())
+							Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
+							if (jobPtr == null || !jobPtr.IsDone())
 								break;
 
 							// Job is finished, release it
@@ -225,29 +225,29 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 						}
 
 						// Loop through the jobs and execute the first executable job
-						for (uint index = Volatile.Read(ref mJobReadIndex), end_index = Volatile.Read(ref mJobWriteIndex); index != end_index; ++index)
+						for (uint index = Volatile.Read(ref mJobReadIndex), endIndex = Volatile.Read(ref mJobWriteIndex); index != endIndex; ++index)
 						{
 							ref Job job = ref mJobs[index & (cMaxJobs - 1)];
-							Job job_ptr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
-							if (job_ptr != null && job_ptr.CanBeExecuted())
+							Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
+							if (jobPtr != null && jobPtr.CanBeExecuted())
 							{
 								// This will only execute the job if it has not already executed
-								job_ptr.Execute();
-								has_executed = true;
+								jobPtr.Execute();
+								hasExecuted = true;
 								break;
 							}
 						}
 
-					} while (has_executed);
+					} while (hasExecuted);
 				}
 
 				// Wait for another thread to wake us when either there is more work to do or when all jobs have completed.
 				// When there have been multiple releases, we acquire them all at the same time to avoid needlessly spinning on executing jobs.
 				// Note that using GetValue is inherently unsafe since we can read a stale value, but this is not an issue here as this is the only
 				// place where we acquire the semaphore. Other threads only release it, so we can only read a value that is lower or equal to the actual value.
-				int num_to_acquire = (1 < mSemaphore.GetValue() ? mSemaphore.GetValue() : 1);
-				mSemaphore.Acquire((uint)num_to_acquire);
-				Interlocked.Add(ref mNumToAcquire, -num_to_acquire);
+				int numToAcquire = (1 < mSemaphore.GetValue() ? mSemaphore.GetValue() : 1);
+				mSemaphore.Acquire((uint)numToAcquire);
+				Interlocked.Add(ref mNumToAcquire, -numToAcquire);
 			}
 
 			JPH.Assert(mSemaphore.GetValue() == 0);
@@ -257,8 +257,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			while (Volatile.Read(ref mJobReadIndex) != Volatile.Read(ref mJobWriteIndex))
 			{
 				ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (cMaxJobs - 1)];
-				Job job_ptr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
-				JPH.Assert(job_ptr != null && job_ptr.IsDone());
+				Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
+				JPH.Assert(jobPtr != null && jobPtr.IsDone());
 				Volatile.Write(ref job, null);
 				// DN005: the one barrier waiter exclusively owns the read index.
 				Volatile.Write(ref mJobReadIndex, mJobReadIndex + 1);

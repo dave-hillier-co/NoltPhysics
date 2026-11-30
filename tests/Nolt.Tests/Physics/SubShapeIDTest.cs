@@ -19,13 +19,13 @@ public class SubShapeIDTest
 	{
 		// Push all id's on the creator
 		SubShapeIDCreator creator = new();
-		int total_bits = 0;
+		int totalBits = 0;
 		foreach (SSPair p in pairs)
 		{
 			creator = creator.PushID(p.mValue, p.mNumBits);
-			total_bits += (int)p.mNumBits;
+			totalBits += (int)p.mNumBits;
 		}
-		CHECK(creator.GetNumBitsWritten() == total_bits);
+		CHECK(creator.GetNumBitsWritten() == totalBits);
 
 		// Now pop all parts
 		SubShapeID id = creator.GetID();

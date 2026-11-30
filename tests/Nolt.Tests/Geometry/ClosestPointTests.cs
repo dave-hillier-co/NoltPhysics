@@ -15,35 +15,35 @@ public class ClosestPointTests
 		Vec3 c = inC - point;
 
 		// Extract bits for A, B and C
-		uint32 expected_a = expectedSet & 1;
-		uint32 expected_b = (expectedSet & 2) >> 1;
-		uint32 expected_c = (expectedSet & 4) >> 2;
+		uint32 expectedA = expectedSet & 1;
+		uint32 expectedB = (expectedSet & 2) >> 1;
+		uint32 expectedC = (expectedSet & 4) >> 2;
 
 		// Test all permutations of ABC
 		uint32 set = 0;
-		Vec3 closest_point = point + ClosestPoint.GetClosestPointOnTriangle(a, b, c, out set);
+		Vec3 closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(a, b, c, out set);
 		CHECK(set == expectedSet);
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 
-		closest_point = point + ClosestPoint.GetClosestPointOnTriangle(a, c, b, out set);
-		CHECK(set == ((expected_b << 2) | (expected_c << 1) | expected_a));
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(a, c, b, out set);
+		CHECK(set == ((expectedB << 2) | (expectedC << 1) | expectedA));
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 
-		closest_point = point + ClosestPoint.GetClosestPointOnTriangle(b, a, c, out set);
-		CHECK(set == ((expected_c << 2) | (expected_a << 1) | expected_b));
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(b, a, c, out set);
+		CHECK(set == ((expectedC << 2) | (expectedA << 1) | expectedB));
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 
-		closest_point = point + ClosestPoint.GetClosestPointOnTriangle(b, c, a, out set);
-		CHECK(set == ((expected_a << 2) | (expected_c << 1) | expected_b));
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(b, c, a, out set);
+		CHECK(set == ((expectedA << 2) | (expectedC << 1) | expectedB));
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 
-		closest_point = point + ClosestPoint.GetClosestPointOnTriangle(c, a, b, out set);
-		CHECK(set == ((expected_b << 2) | (expected_a << 1) | expected_c));
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(c, a, b, out set);
+		CHECK(set == ((expectedB << 2) | (expectedA << 1) | expectedC));
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 
-		closest_point = point + ClosestPoint.GetClosestPointOnTriangle(c, b, a, out set);
-		CHECK(set == ((expected_a << 2) | (expected_b << 1) | expected_c));
-		CHECK_APPROX_EQUAL(closest_point, expectedClosestPoint, 2.0e-5f);
+		closestPoint = point + ClosestPoint.GetClosestPointOnTriangle(c, b, a, out set);
+		CHECK(set == ((expectedA << 2) | (expectedB << 1) | expectedC));
+		CHECK_APPROX_EQUAL(closestPoint, expectedClosestPoint, 2.0e-5f);
 	}
 
 	[Fact]
@@ -63,10 +63,10 @@ public class ClosestPointTests
 		TestClosestPointToTriangle(a, b, c, new Vec3(0, 0, -0.1f), new Vec3(0, 1, 0), 0b0101);
 
 		// Edge BC
-		Vec3 point_bc = new(0, 0, 1);
+		Vec3 pointBc = new(0, 0, 1);
 		Vec3 bc = c - b;
-		Vec3 closest_bc = b + ((point_bc - b).Dot(bc) / bc.LengthSq()) * bc;
-		TestClosestPointToTriangle(a, b, c, point_bc, closest_bc, 0b0110);
+		Vec3 closestBc = b + ((pointBc - b).Dot(bc) / bc.LengthSq()) * bc;
+		TestClosestPointToTriangle(a, b, c, pointBc, closestBc, 0b0110);
 
 		// Vertex A
 		TestClosestPointToTriangle(a, b, c, new Vec3(101, 0, -1), a, 0b0001);
@@ -88,9 +88,9 @@ public class ClosestPointTests
 
 		// Closest point is on edge AC
 		Vec3 ac = c - a;
-		Vec3 expected_closest = a + (-a.Dot(ac) / ac.LengthSq()) * ac;
+		Vec3 expectedClosest = a + (-a.Dot(ac) / ac.LengthSq()) * ac;
 
-		TestClosestPointToTriangle(a, b, c, Vec3.sZero(), expected_closest, 0b0101);
+		TestClosestPointToTriangle(a, b, c, Vec3.sZero(), expectedClosest, 0b0101);
 	}
 
 	[Fact]

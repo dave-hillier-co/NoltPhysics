@@ -55,18 +55,18 @@ public static partial class JPH
 	{
 		// Divide the range in 8 equal parts (this means there are 9 points)
 		var diff = (last - first) >> 3;
-		var two_diff = diff << 1;
+		var twoDiff = diff << 1;
 
 		// Median of first 3 points
 		int mid1 = first + diff;
-		QuickSortMedianOfThree(ref elements, first, mid1, first + two_diff, compare);
+		QuickSortMedianOfThree(ref elements, first, mid1, first + twoDiff, compare);
 
 		// Median of second 3 points
 		QuickSortMedianOfThree(ref elements, middle - diff, middle, middle + diff, compare);
 
 		// Median of third 3 points
 		int mid3 = last - diff;
-		QuickSortMedianOfThree(ref elements, last - two_diff, mid3, last, compare);
+		QuickSortMedianOfThree(ref elements, last - twoDiff, mid3, last, compare);
 
 		// Determine the median of the 3 medians
 		QuickSortMedianOfThree(ref elements, mid1, middle, mid3, compare);
@@ -89,21 +89,21 @@ public static partial class JPH
 		for (;;)
 		{
 			// If there's less than 2 elements we're done
-			var num_elements = end - begin;
-			if (num_elements < 2)
+			var numElements = end - begin;
+			if (numElements < 2)
 				return;
 
 			// Fall back to insertion sort if there are too few elements
-			if (num_elements <= 32)
+			if (numElements <= 32)
 			{
 				InsertionSort(ref elements, begin, end, compare);
 				return;
 			}
 
 			// Determine pivot
-			int pivot_iterator = begin + ((num_elements - 1) >> 1);
-			QuickSortNinther(ref elements, begin, pivot_iterator, end - 1, compare);
-			var pivot = Unsafe.Add(ref elements, pivot_iterator);
+			int pivotIterator = begin + ((numElements - 1) >> 1);
+			QuickSortNinther(ref elements, begin, pivotIterator, end - 1, compare);
+			var pivot = Unsafe.Add(ref elements, pivotIterator);
 
 			// Left and right iterators
 			int i = begin;
@@ -125,9 +125,9 @@ public static partial class JPH
 					break;
 
 				// Swap the elements
-				ref T element_i = ref Unsafe.Add(ref elements, i);
-				ref T element_j = ref Unsafe.Add(ref elements, j);
-				(element_i, element_j) = (element_j, element_i);
+				ref T elementI = ref Unsafe.Add(ref elements, i);
+				ref T elementJ = ref Unsafe.Add(ref elements, j);
+				(elementI, elementJ) = (elementJ, elementI);
 
 				// Note that the first while loop in this function should
 				// have been do i++ while (...) but since we cannot decrement

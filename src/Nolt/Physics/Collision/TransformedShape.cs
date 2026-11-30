@@ -44,13 +44,13 @@ public struct TransformedShape
 			RayCast ray = (RayCast)inRay.Transformed(GetInverseCenterOfMassTransform());
 
 			// Scale the ray
-			Vec3 inv_scale = GetShapeScale().Reciprocal();
-			ray.mOrigin *= inv_scale;
-			ray.mDirection *= inv_scale;
+			Vec3 invScale = GetShapeScale().Reciprocal();
+			ray.mOrigin *= invScale;
+			ray.mDirection *= invScale;
 
 			// Cast the ray on the shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			if (mShape.CastRay(ray, sub_shape_id, ref hit))
+			SubShapeIDCreator subShapeId = mSubShapeIDCreator;
+			if (mShape.CastRay(ray, subShapeId, ref hit))
 			{
 				// Set body ID on the hit result
 				hit.mBodyID = mBodyID;
@@ -80,13 +80,13 @@ public struct TransformedShape
 			RayCast ray = (RayCast)inRay.Transformed(GetInverseCenterOfMassTransform());
 
 			// Scale the ray
-			Vec3 inv_scale = GetShapeScale().Reciprocal();
-			ray.mOrigin *= inv_scale;
-			ray.mDirection *= inv_scale;
+			Vec3 invScale = GetShapeScale().Reciprocal();
+			ray.mOrigin *= invScale;
+			ray.mDirection *= invScale;
 
 			// Cast the ray on the shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			mShape.CastRay(ray, rayCastSettings, sub_shape_id, collector, shapeFilter);
+			SubShapeIDCreator subShapeId = mSubShapeIDCreator;
+			mShape.CastRay(ray, rayCastSettings, subShapeId, collector, shapeFilter);
 		}
 	}
 
@@ -109,8 +109,8 @@ public struct TransformedShape
 			Vec3 point = (Vec3)(GetInverseCenterOfMassTransform() * inPoint) / GetShapeScale();
 
 			// Do point collide on the shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator;
-			mShape.CollidePoint(point, sub_shape_id, collector, shapeFilter);
+			SubShapeIDCreator subShapeId = mSubShapeIDCreator;
+			mShape.CollidePoint(point, subShapeId, collector, shapeFilter);
 		}
 	}
 
@@ -134,11 +134,11 @@ public struct TransformedShape
 				collector.SetContext(this);
 			shapeFilter.mBodyID2 = mBodyID;
 
-			SubShapeIDCreator sub_shape_id1 = new();
-			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
+			SubShapeIDCreator subShapeId1 = new();
+			SubShapeIDCreator subShapeId2 = mSubShapeIDCreator;
 			Mat44 transform1 = centerOfMassTransform.PostTranslated(-baseOffset).ToMat44();
 			Mat44 transform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
-			CollisionDispatch.sCollideShapeVsShape(shape, mShape, shapeScale, GetShapeScale(), transform1, transform2, sub_shape_id1, sub_shape_id2, collideShapeSettings, collector, shapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(shape, mShape, shapeScale, GetShapeScale(), transform1, transform2, subShapeId1, subShapeId2, collideShapeSettings, collector, shapeFilter);
 		}
 	}
 
@@ -164,11 +164,11 @@ public struct TransformedShape
 			ShapeCast shape_cast = (ShapeCast)shapeCast.PostTranslated(-baseOffset);
 
 			// Get center of mass of object we're casting against relative to the base offset and convert it to floats
-			Mat44 center_of_mass_transform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
+			Mat44 centerOfMassTransform2 = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
 
-			SubShapeIDCreator sub_shape_id1 = new();
-			SubShapeIDCreator sub_shape_id2 = mSubShapeIDCreator;
-			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, shapeCastSettings, mShape, GetShapeScale(), shapeFilter, center_of_mass_transform2, sub_shape_id1, sub_shape_id2, collector);
+			SubShapeIDCreator subShapeId1 = new();
+			SubShapeIDCreator subShapeId2 = mSubShapeIDCreator;
+			CollisionDispatch.sCastShapeVsShapeWorldSpace(shape_cast, shapeCastSettings, mShape, GetShapeScale(), shapeFilter, centerOfMassTransform2, subShapeId1, subShapeId2, collector);
 		}
 	}
 
@@ -294,8 +294,8 @@ public struct TransformedShape
 	public void SetWorldTransform(RMat44Arg transform)
 	{
 		Vec3 scale;
-		RMat44 rot_trans = transform.Decompose(out scale);
-		SetWorldTransform(rot_trans.GetTranslation(), rot_trans.GetQuaternion(), scale);
+		RMat44 rotTrans = transform.Decompose(out scale);
+		SetWorldTransform(rotTrans.GetTranslation(), rotTrans.GetQuaternion(), scale);
 	}
 
 	/// <summary>
@@ -319,15 +319,15 @@ public struct TransformedShape
 	public readonly SubShapeID MakeSubShapeIDRelativeToShape(in SubShapeID subShapeID)
 	{
 		// Take off the sub shape ID part that comes from mSubShapeIDCreator and validate that it is the same
-		SubShapeID sub_shape_id = new();
-		uint num_bits_written = mSubShapeIDCreator.GetNumBitsWritten();
+		SubShapeID subShapeId = new();
+		uint numBitsWritten = mSubShapeIDCreator.GetNumBitsWritten();
 #if JPH_ENABLE_ASSERTS
-		uint32 root_id = subShapeID.PopID(num_bits_written, out sub_shape_id);
-		JPH.Assert(root_id == (mSubShapeIDCreator.GetID().GetValue() & (uint)((1 << (int)num_bits_written) - 1)));
+		uint32 rootId = subShapeID.PopID(numBitsWritten, out subShapeId);
+		JPH.Assert(rootId == (mSubShapeIDCreator.GetID().GetValue() & (uint)((1 << (int)numBitsWritten) - 1)));
 #else
-		subShapeID.PopID(num_bits_written, out sub_shape_id);
+		subShapeID.PopID(numBitsWritten, out subShapeId);
 #endif
-		return sub_shape_id;
+		return subShapeId;
 	}
 
 	/// <summary>
@@ -336,9 +336,9 @@ public struct TransformedShape
 	/// </summary>
 	public readonly Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID subShapeID, RVec3Arg position)
 	{
-		RMat44 inv_com = GetInverseCenterOfMassTransform();
+		RMat44 invCom = GetInverseCenterOfMassTransform();
 		Vec3 scale = GetShapeScale(); // See comment at ScaledShape::GetSurfaceNormal for the math behind the scaling of the normal
-		return inv_com.Multiply3x3Transposed(mShape.GetSurfaceNormal(MakeSubShapeIDRelativeToShape(subShapeID), (Vec3)(inv_com * position) / scale) / scale).Normalized();
+		return invCom.Multiply3x3Transposed(mShape.GetSurfaceNormal(MakeSubShapeIDRelativeToShape(subShapeID), (Vec3)(invCom * position) / scale) / scale).Normalized();
 	}
 
 	/// <summary>

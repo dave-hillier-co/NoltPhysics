@@ -66,12 +66,12 @@ public static class BodyLockMultiBaseExtensions
 		JPH.Assert(bodyIndex >= 0 && bodyIndex < inThis.mNumBodyIDs);
 
 		// Get body ID
-		ref readonly BodyID body_id = ref inThis.mBodyIDs[bodyIndex];
-		if (body_id.IsInvalid())
+		ref readonly BodyID bodyId = ref inThis.mBodyIDs[bodyIndex];
+		if (bodyId.IsInvalid())
 			return null;
 
 		// Get a reference to the body or nullptr when it is no longer valid
-		return inThis.mBodyLockInterface.TryGetBody(body_id);
+		return inThis.mBodyLockInterface.TryGetBody(bodyId);
 	}
 }
 

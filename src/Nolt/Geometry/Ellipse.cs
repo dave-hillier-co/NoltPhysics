@@ -35,8 +35,8 @@ public readonly struct Ellipse
 	/// </summary>
 	public readonly Float2 GetClosestPoint(in Float2 point)
 	{
-		float a_sq = Square(mA);
-		float b_sq = Square(mB);
+		float aSq = Square(mA);
+		float bSq = Square(mB);
 
 		// Equation of ellipse: f(x, y) = (x/a)^2 + (y/b)^2 - 1 = 0											[1]
 		// Normal on surface: (df/dx, df/dy) = (2 x / a^2, 2 y / b^2)
@@ -49,21 +49,21 @@ public readonly struct Ellipse
 		for (;;)
 		{
 			// Calculate g(t)
-			float t_plus_a_sq = t + a_sq;
-			float t_plus_b_sq = t + b_sq;
-			float gt = Square(mA * point.x / t_plus_a_sq) + Square(mB * point.y / t_plus_b_sq) - 1.0f;
+			float tPlusASq = t + aSq;
+			float tPlusBSq = t + bSq;
+			float gt = Square(mA * point.x / tPlusASq) + Square(mB * point.y / tPlusBSq) - 1.0f;
 
 			// Check if g(t) it is close enough to zero
 			if (Math.Abs(gt) < 1.0e-6f)
-				return new Float2(a_sq * point.x / t_plus_a_sq, b_sq * point.y / t_plus_b_sq);
+				return new Float2(aSq * point.x / tPlusASq, bSq * point.y / tPlusBSq);
 
 			// Get derivative dg/dt = g'(t) = -2 (b^2 y^2 / (t + b^2)^3 + a^2 x^2 / (t + a^2)^3)
-			float gt_accent = -2.0f *
-				(a_sq * Square(point.x) / Cubed(t_plus_a_sq)
-				+ b_sq * Square(point.y) / Cubed(t_plus_b_sq));
+			float gtAccent = -2.0f *
+				(aSq * Square(point.x) / Cubed(tPlusASq)
+				+ bSq * Square(point.y) / Cubed(tPlusBSq));
 
 			// Calculate t for next iteration: tn+1 = tn - g(t) / g'(t)
-			float tn = t - gt / gt_accent;
+			float tn = t - gt / gtAccent;
 			t = tn;
 		}
 	}

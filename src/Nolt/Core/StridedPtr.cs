@@ -56,16 +56,16 @@ public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanag
 
 	public static StridedPtr<T> operator +(StridedPtr<T> lhs, int offset)
 	{
-		StridedPtr<T> new_ptr = lhs;
-		new_ptr.mPtr += offset * lhs.mStride;
-		return new_ptr;
+		StridedPtr<T> newPtr = lhs;
+		newPtr.mPtr += offset * lhs.mStride;
+		return newPtr;
 	}
 
 	public static StridedPtr<T> operator -(StridedPtr<T> lhs, int offset)
 	{
-		StridedPtr<T> new_ptr = lhs;
-		new_ptr.mPtr -= offset * lhs.mStride;
-		return new_ptr;
+		StridedPtr<T> newPtr = lhs;
+		newPtr.mPtr -= offset * lhs.mStride;
+		return newPtr;
 	}
 
 	/// Distance between two pointers in elements

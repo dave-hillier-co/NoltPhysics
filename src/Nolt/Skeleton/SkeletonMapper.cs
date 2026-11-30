@@ -154,24 +154,24 @@ public class SkeletonMapper
 				if (canMapJoint(skeleton1, j1, skeleton2, j2))
 				{
 					// Calculate the transform that takes this joint from skeleton 1 to 2
-					Mat44 joint_1_to_2 = neutralPose1[j1].Inversed() * neutralPose2[j2];
+					Mat44 joint1To2 = neutralPose1[j1].Inversed() * neutralPose2[j2];
 
 					// Ensure bottom right element is 1 (numerical imprecision in the inverse can make this not so)
-					joint_1_to_2[3, 3] = 1.0f;
+					joint1To2[3, 3] = 1.0f;
 
-					mMappings.Add(new Mapping(j1, j2, joint_1_to_2));
+					mMappings.Add(new Mapping(j1, j2, joint1To2));
 					mapped1[j1] = true;
 					mapped2[j2] = true;
 					break;
 				}
 
-		List<int> cur_chain = new(); // Taken out of the loop to minimize amount of allocations
+		List<int> curChain = new(); // Taken out of the loop to minimize amount of allocations
 
 		// Find joint chains
 		for (int m1 = 0; m1 < (int)mMappings.Count; ++m1)
 		{
 			List<int> chain2 = new();
-			int chain2_m = -1;
+			int chain2M = -1;
 
 			for (int m2 = m1 + 1; m2 < (int)mMappings.Count; ++m2)
 			{
@@ -179,21 +179,21 @@ public class SkeletonMapper
 				int start = mMappings[m1].mJointIdx2;
 				int end = mMappings[m2].mJointIdx2;
 				int cur = end;
-				cur_chain.Clear(); // Should preserve memory
+				curChain.Clear(); // Should preserve memory
 				do
 				{
-					cur_chain.Add(cur);
+					curChain.Add(cur);
 					cur = skeleton2.GetJoint(cur).mParentJointIndex;
 				}
 				while (cur >= 0 && cur != start && !mapped2[cur]);
-				cur_chain.Add(start);
+				curChain.Add(start);
 
 				if (cur == start // This should be the correct chain
-					&& cur_chain.Count > 2 // It should have joints between the mapped joints
-					&& cur_chain.Count > chain2.Count) // And it should be the longest so far
+					&& curChain.Count > 2 // It should have joints between the mapped joints
+					&& curChain.Count > chain2.Count) // And it should be the longest so far
 				{
-					(chain2, cur_chain) = (cur_chain, chain2);
-					chain2_m = m2;
+					(chain2, curChain) = (curChain, chain2);
+					chain2M = m2;
 				}
 			}
 
@@ -202,7 +202,7 @@ public class SkeletonMapper
 				// Get the chain for 1
 				List<int> chain1 = new();
 				int start = mMappings[m1].mJointIdx1;
-				int cur = mMappings[chain2_m].mJointIdx1;
+				int cur = mMappings[chain2M].mJointIdx1;
 				do
 				{
 					chain1.Add(cur);
@@ -283,29 +283,29 @@ public class SkeletonMapper
 
 		// The first mapping is the top most one (remember that joints should be ordered so that parents go before children).
 		// Because we created the mappings from the lowest joint first, this should contain the first mappable joint.
-		int root_idx = mMappings[0].mJointIdx2;
+		int rootIdx = mMappings[0].mJointIdx2;
 
 		// Create temp array to hold locked joints
 		int n = skeleton2.GetJointCount();
-		Span<bool> locked_translations = stackalloc bool[n];
-		locked_translations.Clear();
+		Span<bool> lockedTranslations = stackalloc bool[n];
+		lockedTranslations.Clear();
 
 		// Mark root as locked
-		locked_translations[root_idx] = true;
+		lockedTranslations[rootIdx] = true;
 
 		// Loop over all joints and propagate the locked flag to all children
-		for (int i = root_idx + 1; i < n; ++i)
+		for (int i = rootIdx + 1; i < n; ++i)
 		{
-			int parent_idx = skeleton2.GetJoint(i).mParentJointIndex;
-			if (parent_idx >= 0)
-				locked_translations[i] = locked_translations[parent_idx];
+			int parentIdx = skeleton2.GetJoint(i).mParentJointIndex;
+			if (parentIdx >= 0)
+				lockedTranslations[i] = lockedTranslations[parentIdx];
 		}
 
 		// Unmark root because we don't actually want to include this (this determines the position of the entire ragdoll)
-		locked_translations[root_idx] = false;
+		lockedTranslations[rootIdx] = false;
 
 		// Call the generic function
-		LockTranslations(skeleton2, locked_translations, neutralPose2);
+		LockTranslations(skeleton2, lockedTranslations, neutralPose2);
 	}
 
 	/// <summary>
@@ -327,18 +327,18 @@ public class SkeletonMapper
 		foreach (Chain c in mChains)
 		{
 			// Calculate end of chain given local space transforms of the joints of the chain
-			ref Mat44 chain_start = ref pose2ModelSpace[c.mJointIndices2[0]];
-			Mat44 chain_end = chain_start;
+			ref Mat44 chainStart = ref pose2ModelSpace[c.mJointIndices2[0]];
+			Mat44 chainEnd = chainStart;
 			for (int j = 1; j < (int)c.mJointIndices2.Count; ++j)
-				chain_end *= pose2LocalSpace[c.mJointIndices2[j]];
+				chainEnd *= pose2LocalSpace[c.mJointIndices2[j]];
 
 			// Calculate the direction in world space for skeleton 1 and skeleton 2 and the rotation between them
-			Vec3 actual = chain_end.GetTranslation() - chain_start.GetTranslation();
+			Vec3 actual = chainEnd.GetTranslation() - chainStart.GetTranslation();
 			Vec3 desired = pose1ModelSpace[c.mJointIndices1[^1]].GetTranslation() - pose1ModelSpace[c.mJointIndices1[0]].GetTranslation();
 			Quat rotation = Quat.sFromTo(actual, desired);
 
 			// Rotate the start of the chain
-			chain_start.SetRotation(Mat44.sRotation(rotation) * chain_start.GetRotation());
+			chainStart.SetRotation(Mat44.sRotation(rotation) * chainStart.GetRotation());
 
 			// Update all joints but the first and the last joint using their local space transforms
 			for (int j = 1; j < (int)c.mJointIndices2.Count - 1; ++j)

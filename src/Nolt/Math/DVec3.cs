@@ -318,28 +318,28 @@ public struct DVec3 : IHashable
 	public readonly DVec3 PrepareRoundToZero()
 	{
 		// Float has 23 bit mantissa, double 52 bit mantissa => we lose 29 bits when converting from double to float
-		const uint64 cDoubleToFloatMantissaLoss = (1U << 29) - 1;
+		const uint64 DoubleToFloatMantissaLoss = (1U << 29) - 1;
 
 #if JPH_USE_AVX
 		{
-			return Avx.And(mValue, Vector256.Create(unchecked((int64)~cDoubleToFloatMantissaLoss)).AsDouble());
+			return Avx.And(mValue, Vector256.Create(unchecked((int64)~DoubleToFloatMantissaLoss)).AsDouble());
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> mask = Vector128.Create(unchecked((int64)~cDoubleToFloatMantissaLoss)).AsDouble();
+			Vector128<double> mask = Vector128.Create(unchecked((int64)~DoubleToFloatMantissaLoss)).AsDouble();
 			return new DVec3(Vector256.Create(Sse2.And(mValue.GetLower(), mask), Sse2.And(mValue.GetUpper(), mask)));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> mask = AdvSimd.Arm64.DuplicateToVector128(~cDoubleToFloatMantissaLoss);
+			Vector128<uint64> mask = AdvSimd.Arm64.DuplicateToVector128(~DoubleToFloatMantissaLoss);
 			return new DVec3(Vector256.Create(AdvSimd.And(mValue.GetLower().AsUInt64(), mask).AsDouble(),
 											  AdvSimd.And(mValue.GetUpper().AsUInt64(), mask).AsDouble()));
 		}
 #else
 		{
-			double x = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(0)) & ~cDoubleToFloatMantissaLoss);
-			double y = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(1)) & ~cDoubleToFloatMantissaLoss);
-			double z = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(2)) & ~cDoubleToFloatMantissaLoss);
+			double x = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(0)) & ~DoubleToFloatMantissaLoss);
+			double y = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(1)) & ~DoubleToFloatMantissaLoss);
+			double z = BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(mValue.GetElement(2)) & ~DoubleToFloatMantissaLoss);
 
 			return new DVec3(x, y, z);
 		}
@@ -353,7 +353,7 @@ public struct DVec3 : IHashable
 	public readonly DVec3 PrepareRoundToInf()
 	{
 		// Float has 23 bit mantissa, double 52 bit mantissa => we lose 29 bits when converting from double to float
-		const uint64 cDoubleToFloatMantissaLoss = (1U << 29) - 1;
+		const uint64 DoubleToFloatMantissaLoss = (1U << 29) - 1;
 
 		// Test in the integer domain, the masked value is a denormal which would compare equal to zero when flushing denormals to zero
 #if JPH_USE_AVX512
@@ -362,44 +362,44 @@ public struct DVec3 : IHashable
 			uint64 uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
 			uint64 uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
 
-			double x = BitConverter.UInt64BitsToDouble((ux & cDoubleToFloatMantissaLoss) == 0 ? ux : (ux | cDoubleToFloatMantissaLoss));
-			double y = BitConverter.UInt64BitsToDouble((uy & cDoubleToFloatMantissaLoss) == 0 ? uy : (uy | cDoubleToFloatMantissaLoss));
-			double z = BitConverter.UInt64BitsToDouble((uz & cDoubleToFloatMantissaLoss) == 0 ? uz : (uz | cDoubleToFloatMantissaLoss));
+			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
+			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
+			double z = BitConverter.UInt64BitsToDouble((uz & DoubleToFloatMantissaLoss) == 0 ? uz : (uz | DoubleToFloatMantissaLoss));
 
 			return new DVec3(x, y, z);
 		}
 #elif JPH_USE_AVX
 		{
-			Vector256<int64> mantissa_loss = Vector256.Create((int64)cDoubleToFloatMantissaLoss);
-			Vector256<double> value_and_mantissa_loss = Avx.And(mValue, mantissa_loss.AsDouble());
+			Vector256<int64> mantissaLoss = Vector256.Create((int64)DoubleToFloatMantissaLoss);
+			Vector256<double> valueAndMantissaLoss = Avx.And(mValue, mantissaLoss.AsDouble());
 			Vector256<double> one = Vector256.Create(1.0);
-			Vector256<double> loss_or_one = Avx.Or(value_and_mantissa_loss, one); // Add one to avoid comparing denormals, integer compare unavailable on AVX
-			Vector256<double> is_zero = Avx.Compare(loss_or_one, one, FloatComparisonMode.OrderedEqualNonSignaling);
-			Vector256<double> value_or_mantissa_loss = Avx.Or(mValue, mantissa_loss.AsDouble());
-			return Avx.BlendVariable(value_or_mantissa_loss, mValue, is_zero);
+			Vector256<double> lossOrOne = Avx.Or(valueAndMantissaLoss, one); // Add one to avoid comparing denormals, integer compare unavailable on AVX
+			Vector256<double> isZero = Avx.Compare(lossOrOne, one, FloatComparisonMode.OrderedEqualNonSignaling);
+			Vector256<double> valueOrMantissaLoss = Avx.Or(mValue, mantissaLoss.AsDouble());
+			return Avx.BlendVariable(valueOrMantissaLoss, mValue, isZero);
 		}
 #elif JPH_USE_SSE4_1
 		{
-			Vector128<int64> mantissa_loss = Vector128.Create((int64)cDoubleToFloatMantissaLoss);
+			Vector128<int64> mantissaLoss = Vector128.Create((int64)DoubleToFloatMantissaLoss);
 			Vector128<int64> zero = Vector128<int64>.Zero;
-			Vector128<int64> value_low = mValue.GetLower().AsInt64();
-			Vector128<int64> value_high = mValue.GetUpper().AsInt64();
-			Vector128<int64> is_zero_low = Sse41.CompareEqual(Sse2.And(value_low, mantissa_loss), zero);
-			Vector128<int64> is_zero_high = Sse41.CompareEqual(Sse2.And(value_high, mantissa_loss), zero);
-			value_low = Sse2.Or(value_low, Sse2.AndNot(is_zero_low, mantissa_loss));
-			value_high = Sse2.Or(value_high, Sse2.AndNot(is_zero_high, mantissa_loss));
-			return new DVec3(Vector256.Create(value_low.AsDouble(), value_high.AsDouble()));
+			Vector128<int64> valueLow = mValue.GetLower().AsInt64();
+			Vector128<int64> valueHigh = mValue.GetUpper().AsInt64();
+			Vector128<int64> isZeroLow = Sse41.CompareEqual(Sse2.And(valueLow, mantissaLoss), zero);
+			Vector128<int64> isZeroHigh = Sse41.CompareEqual(Sse2.And(valueHigh, mantissaLoss), zero);
+			valueLow = Sse2.Or(valueLow, Sse2.AndNot(isZeroLow, mantissaLoss));
+			valueHigh = Sse2.Or(valueHigh, Sse2.AndNot(isZeroHigh, mantissaLoss));
+			return new DVec3(Vector256.Create(valueLow.AsDouble(), valueHigh.AsDouble()));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> mantissa_loss = AdvSimd.Arm64.DuplicateToVector128(cDoubleToFloatMantissaLoss);
-			Vector128<uint64> value_low = mValue.GetLower().AsUInt64();
-			Vector128<uint64> value_high = mValue.GetUpper().AsUInt64();
-			Vector128<uint64> has_loss_low = AdvSimd.Arm64.CompareTest(value_low, mantissa_loss);
-			Vector128<uint64> has_loss_high = AdvSimd.Arm64.CompareTest(value_high, mantissa_loss);
-			value_low = AdvSimd.Or(value_low, AdvSimd.And(has_loss_low, mantissa_loss));
-			value_high = AdvSimd.Or(value_high, AdvSimd.And(has_loss_high, mantissa_loss));
-			return new DVec3(Vector256.Create(value_low.AsDouble(), value_high.AsDouble()));
+			Vector128<uint64> mantissaLoss = AdvSimd.Arm64.DuplicateToVector128(DoubleToFloatMantissaLoss);
+			Vector128<uint64> valueLow = mValue.GetLower().AsUInt64();
+			Vector128<uint64> valueHigh = mValue.GetUpper().AsUInt64();
+			Vector128<uint64> hasLossLow = AdvSimd.Arm64.CompareTest(valueLow, mantissaLoss);
+			Vector128<uint64> hasLossHigh = AdvSimd.Arm64.CompareTest(valueHigh, mantissaLoss);
+			valueLow = AdvSimd.Or(valueLow, AdvSimd.And(hasLossLow, mantissaLoss));
+			valueHigh = AdvSimd.Or(valueHigh, AdvSimd.And(hasLossHigh, mantissaLoss));
+			return new DVec3(Vector256.Create(valueLow.AsDouble(), valueHigh.AsDouble()));
 		}
 #else
 		{
@@ -407,9 +407,9 @@ public struct DVec3 : IHashable
 			uint64 uy = BitConverter.DoubleToUInt64Bits(mValue.GetElement(1));
 			uint64 uz = BitConverter.DoubleToUInt64Bits(mValue.GetElement(2));
 
-			double x = BitConverter.UInt64BitsToDouble((ux & cDoubleToFloatMantissaLoss) == 0 ? ux : (ux | cDoubleToFloatMantissaLoss));
-			double y = BitConverter.UInt64BitsToDouble((uy & cDoubleToFloatMantissaLoss) == 0 ? uy : (uy | cDoubleToFloatMantissaLoss));
-			double z = BitConverter.UInt64BitsToDouble((uz & cDoubleToFloatMantissaLoss) == 0 ? uz : (uz | cDoubleToFloatMantissaLoss));
+			double x = BitConverter.UInt64BitsToDouble((ux & DoubleToFloatMantissaLoss) == 0 ? ux : (ux | DoubleToFloatMantissaLoss));
+			double y = BitConverter.UInt64BitsToDouble((uy & DoubleToFloatMantissaLoss) == 0 ? uy : (uy | DoubleToFloatMantissaLoss));
+			double z = BitConverter.UInt64BitsToDouble((uz & DoubleToFloatMantissaLoss) == 0 ? uz : (uz | DoubleToFloatMantissaLoss));
 
 			return new DVec3(x, y, z);
 		}
@@ -422,9 +422,9 @@ public struct DVec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 ToVec3RoundDown()
 	{
-		DVec3 to_zero = PrepareRoundToZero();
-		DVec3 to_inf = PrepareRoundToInf();
-		return (Vec3)DVec3.sSelect(to_zero, to_inf, DVec3.sLess(this, DVec3.sZero()));
+		DVec3 toZero = PrepareRoundToZero();
+		DVec3 toInf = PrepareRoundToInf();
+		return (Vec3)DVec3.sSelect(toZero, toInf, DVec3.sLess(this, DVec3.sZero()));
 	}
 
 	/// <summary>
@@ -433,9 +433,9 @@ public struct DVec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 ToVec3RoundUp()
 	{
-		DVec3 to_zero = PrepareRoundToZero();
-		DVec3 to_inf = PrepareRoundToInf();
-		return (Vec3)DVec3.sSelect(to_inf, to_zero, DVec3.sLess(this, DVec3.sZero()));
+		DVec3 toZero = PrepareRoundToZero();
+		DVec3 toInf = PrepareRoundToInf();
+		return (Vec3)DVec3.sSelect(toInf, toZero, DVec3.sLess(this, DVec3.sZero()));
 	}
 
 	/// <summary>
@@ -1347,9 +1347,9 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<double> mul_low = AdvSimd.Arm64.Multiply(mValue.GetLower(), v2.mValue.GetLower());
-			Vector128<double> mul_high = AdvSimd.Arm64.Multiply(mValue.GetUpper(), v2.mValue.GetUpper());
-			return AdvSimd.Arm64.AddPairwiseScalar(mul_low).ToScalar() + mul_high.GetElement(0);
+			Vector128<double> mulLow = AdvSimd.Arm64.Multiply(mValue.GetLower(), v2.mValue.GetLower());
+			Vector128<double> mulHigh = AdvSimd.Arm64.Multiply(mValue.GetUpper(), v2.mValue.GetUpper());
+			return AdvSimd.Arm64.AddPairwiseScalar(mulLow).ToScalar() + mulHigh.GetElement(0);
 		}
 #else
 		{
@@ -1417,22 +1417,22 @@ public struct DVec3 : IHashable
 		}
 #elif JPH_USE_AVX
 		{
-			Vector256<double> minus_one = Vector256.Create(-1.0);
+			Vector256<double> minusOne = Vector256.Create(-1.0);
 			Vector256<double> one = Vector256.Create(1.0);
-			return Avx.Or(Avx.And(mValue, minus_one), one);
+			return Avx.Or(Avx.And(mValue, minusOne), one);
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<double> minus_one = Vector128.Create(-1.0);
+			Vector128<double> minusOne = Vector128.Create(-1.0);
 			Vector128<double> one = Vector128.Create(1.0);
-			return new DVec3(Vector256.Create(Sse2.Or(Sse2.And(mValue.GetLower(), minus_one), one), Sse2.Or(Sse2.And(mValue.GetUpper(), minus_one), one)));
+			return new DVec3(Vector256.Create(Sse2.Or(Sse2.And(mValue.GetLower(), minusOne), one), Sse2.Or(Sse2.And(mValue.GetUpper(), minusOne), one)));
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<uint64> minus_one = AdvSimd.Arm64.DuplicateToVector128(-1.0f).AsUInt64();
+			Vector128<uint64> minusOne = AdvSimd.Arm64.DuplicateToVector128(-1.0f).AsUInt64();
 			Vector128<uint64> one = AdvSimd.Arm64.DuplicateToVector128(1.0f).AsUInt64();
-			return new DVec3(Vector256.Create(AdvSimd.Or(AdvSimd.And(mValue.GetLower().AsUInt64(), minus_one), one).AsDouble(),
-											  AdvSimd.Or(AdvSimd.And(mValue.GetUpper().AsUInt64(), minus_one), one).AsDouble()));
+			return new DVec3(Vector256.Create(AdvSimd.Or(AdvSimd.And(mValue.GetLower().AsUInt64(), minusOne), one).AsDouble(),
+											  AdvSimd.Or(AdvSimd.And(mValue.GetUpper().AsUInt64(), minusOne), one).AsDouble()));
 		}
 #else
 		{

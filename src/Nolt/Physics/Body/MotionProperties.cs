@@ -221,10 +221,10 @@ public class MotionProperties
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
-		float len_sq = mLinearVelocity.LengthSq();
-		JPH.Assert(float.IsFinite(len_sq));
-		if (len_sq > Square(mMaxLinearVelocity))
-			mLinearVelocity *= mMaxLinearVelocity / Sqrt(len_sq);
+		float lenSq = mLinearVelocity.LengthSq();
+		JPH.Assert(float.IsFinite(lenSq));
+		if (lenSq > Square(mMaxLinearVelocity))
+			mLinearVelocity *= mMaxLinearVelocity / Sqrt(lenSq);
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its caller in the physics step jobs
@@ -234,10 +234,10 @@ public class MotionProperties
 		JPH.Assert(BodyAccess.sCheckRights(BodyAccess.sVelocityAccess(), BodyAccess.EAccess.ReadWrite));
 #endif
 
-		float len_sq = mAngularVelocity.LengthSq();
-		JPH.Assert(float.IsFinite(len_sq));
-		if (len_sq > Square(mMaxAngularVelocity))
-			mAngularVelocity *= mMaxAngularVelocity / Sqrt(len_sq);
+		float lenSq = mAngularVelocity.LengthSq();
+		JPH.Assert(float.IsFinite(lenSq));
+		if (lenSq > Square(mMaxAngularVelocity))
+			mAngularVelocity *= mMaxAngularVelocity / Sqrt(lenSq);
 	}
 
 	/// <summary>
@@ -278,11 +278,11 @@ public class MotionProperties
 		mAllowedDOFs = allowedDOFs;
 
 		// Decompose DOFs
-		uint allowed_translation_axis = (uint)allowedDOFs & 0b111;
-		uint allowed_rotation_axis = ((uint)allowedDOFs >> 3) & 0b111;
+		uint allowedTranslationAxis = (uint)allowedDOFs & 0b111;
+		uint allowedRotationAxis = ((uint)allowedDOFs >> 3) & 0b111;
 
 		// Set inverse mass
-		if (allowed_translation_axis == 0)
+		if (allowedTranslationAxis == 0)
 		{
 			// No translation possible
 			mInvMass = 0.0f;
@@ -295,7 +295,7 @@ public class MotionProperties
 			mInvMass = 1.0f / massProperties.mMass;
 		}
 
-		if (allowed_rotation_axis == 0)
+		if (allowedRotationAxis == 0)
 		{
 			// No rotation possible
 			mInvInertiaDiagonal = Vec3.sZero();
@@ -381,9 +381,9 @@ public class MotionProperties
 		JPH.Assert(mInvMass > 0.0f, "Body must have finite mass");
 		JPH.Assert(mass > 0.0f, "New mass cannot be zero");
 
-		float new_inv_mass = 1.0f / mass;
-		mInvInertiaDiagonal *= new_inv_mass / mInvMass;
-		mInvMass = new_inv_mass;
+		float newInvMass = 1.0f / mass;
+		mInvInertiaDiagonal *= newInvMass / mInvMass;
+		mInvMass = newInvMass;
 	}
 
 	/// <summary>
@@ -405,11 +405,11 @@ public class MotionProperties
 		Mat44 rotation = Mat44.sRotation(mInertiaRotation);
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotation_mul_scale_transposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
 #else
-		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif
-		return rotation.Multiply3x3RightTransposed(rotation_mul_scale_transposed);
+		return rotation.Multiply3x3RightTransposed(rotationMulScaleTransposed);
 	}
 
 	/// <summary>
@@ -427,9 +427,9 @@ public class MotionProperties
 	public Mat44 GetScaledInverseInertiaForRotation(Mat44Arg rotation, float scale)
 	{
 		// Port: only the 3x3 part is returned scaled; the callers only use Multiply3x3 on the result, so the fourth column (which the source scales to (0, 0, 0, inScale)) is returned as zero and its multiply and constant load are not emitted.
-		Mat44 inverse_inertia = GetInverseInertiaForRotationInlined(rotation);
+		Mat44 inverseInertia = GetInverseInertiaForRotationInlined(rotation);
 		Vec4 multiplier = Vec4.sReplicate(scale);
-		return new Mat44(inverse_inertia.GetColumn4(0) * multiplier, inverse_inertia.GetColumn4(1) * multiplier, inverse_inertia.GetColumn4(2) * multiplier, Vec4.sZero());
+		return new Mat44(inverseInertia.GetColumn4(0) * multiplier, inverseInertia.GetColumn4(1) * multiplier, inverseInertia.GetColumn4(2) * multiplier, Vec4.sZero());
 	}
 
 	/// <summary>Same as GetScaledInverseInertiaForRotation, forced inline</summary>
@@ -448,19 +448,19 @@ public class MotionProperties
 		Mat44 rotation = inRotation.Multiply3x3(Mat44.sRotation(mInertiaRotation));
 #if JPH_USE_NEON
 		// Port: multiply by lane instead of splat then multiply, as clang does.
-		Mat44 rotation_mul_scale_transposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new(AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(0).mValue, mInvInertiaDiagonal.mValue, 0), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(1).mValue, mInvInertiaDiagonal.mValue, 1), AdvSimd.MultiplyBySelectedScalar(rotation.GetColumn4(2).mValue, mInvInertiaDiagonal.mValue, 2), new Vec4(0, 0, 0, 1));
 #else
-		Mat44 rotation_mul_scale_transposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
+		Mat44 rotationMulScaleTransposed = new Mat44(mInvInertiaDiagonal.SplatX() * rotation.GetColumn4(0), mInvInertiaDiagonal.SplatY() * rotation.GetColumn4(1), mInvInertiaDiagonal.SplatZ() * rotation.GetColumn4(2), new Vec4(0, 0, 0, 1));
 #endif
-		Mat44 inverse_inertia = rotation.Multiply3x3RightTransposed(rotation_mul_scale_transposed);
+		Mat44 inverseInertia = rotation.Multiply3x3RightTransposed(rotationMulScaleTransposed);
 
 		// We need to mask out both the rows and columns of DOFs that are not allowed
-		Vec4 angular_dofs_mask = GetAngularDOFsMask().ReinterpretAsFloat();
-		inverse_inertia.SetColumn4(0, Vec4.sAnd(inverse_inertia.GetColumn4(0), Vec4.sAnd(angular_dofs_mask, angular_dofs_mask.SplatX())));
-		inverse_inertia.SetColumn4(1, Vec4.sAnd(inverse_inertia.GetColumn4(1), Vec4.sAnd(angular_dofs_mask, angular_dofs_mask.SplatY())));
-		inverse_inertia.SetColumn4(2, Vec4.sAnd(inverse_inertia.GetColumn4(2), Vec4.sAnd(angular_dofs_mask, angular_dofs_mask.SplatZ())));
+		Vec4 angularDofsMask = GetAngularDOFsMask().ReinterpretAsFloat();
+		inverseInertia.SetColumn4(0, Vec4.sAnd(inverseInertia.GetColumn4(0), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatX())));
+		inverseInertia.SetColumn4(1, Vec4.sAnd(inverseInertia.GetColumn4(1), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatY())));
+		inverseInertia.SetColumn4(2, Vec4.sAnd(inverseInertia.GetColumn4(2), Vec4.sAnd(angularDofsMask, angularDofsMask.SplatZ())));
 
-		return inverse_inertia;
+		return inverseInertia;
 	}
 
 	/// <summary>
@@ -474,15 +474,15 @@ public class MotionProperties
 #endif
 
 		// Mask out columns of DOFs that are not allowed
-		Vec3 angular_dofs_mask = new(GetAngularDOFsMask().ReinterpretAsFloat());
-		Vec3 v = Vec3.sAnd(inV, angular_dofs_mask);
+		Vec3 angularDofsMask = new(GetAngularDOFsMask().ReinterpretAsFloat());
+		Vec3 v = Vec3.sAnd(inV, angularDofsMask);
 
 		// Multiply vector by inverse inertia
 		Mat44 rotation = Mat44.sRotation(bodyRotation * mInertiaRotation);
 		Vec3 result = rotation.Multiply3x3(mInvInertiaDiagonal * rotation.Multiply3x3Transposed(v));
 
 		// Mask out rows of DOFs that are not allowed
-		return Vec3.sAnd(result, angular_dofs_mask);
+		return Vec3.sAnd(result, angularDofsMask);
 	}
 
 	/// <summary>
@@ -630,25 +630,25 @@ public class MotionProperties
 #endif
 
 		// Calculate local space inertia tensor (a diagonal in local space)
-		UVec4 is_zero = Vec3.sEquals(mInvInertiaDiagonal, Vec3.sZero());
-		Vec3 denominator = Vec3.sSelect(mInvInertiaDiagonal, Vec3.sOne(), is_zero);
-		Vec3 nominator = Vec3.sSelect(Vec3.sOne(), Vec3.sZero(), is_zero);
-		Vec3 local_inertia = nominator / denominator; // Avoid dividing by zero, inertia in this axis will be zero
+		UVec4 isZero = Vec3.sEquals(mInvInertiaDiagonal, Vec3.sZero());
+		Vec3 denominator = Vec3.sSelect(mInvInertiaDiagonal, Vec3.sOne(), isZero);
+		Vec3 nominator = Vec3.sSelect(Vec3.sOne(), Vec3.sZero(), isZero);
+		Vec3 localInertia = nominator / denominator; // Avoid dividing by zero, inertia in this axis will be zero
 
 		// Calculate local space angular momentum
-		Quat inertia_space_to_world_space = bodyRotation * mInertiaRotation;
-		Vec3 local_angular_velocity = inertia_space_to_world_space.InverseRotate(mAngularVelocity);
-		Vec3 local_momentum = local_inertia * local_angular_velocity;
+		Quat inertiaSpaceToWorldSpace = bodyRotation * mInertiaRotation;
+		Vec3 localAngularVelocity = inertiaSpaceToWorldSpace.InverseRotate(mAngularVelocity);
+		Vec3 localMomentum = localInertia * localAngularVelocity;
 
 		// The gyroscopic force applies a torque: T = -w x I w where w is angular velocity and I the inertia tensor
 		// Calculate the new angular momentum by applying the gyroscopic force and make sure the new magnitude is the same as the old one
 		// to avoid introducing energy into the system due to the Euler step
-		Vec3 new_local_momentum = local_momentum - deltaTime * local_angular_velocity.Cross(local_momentum);
-		float new_local_momentum_len_sq = new_local_momentum.LengthSq();
-		new_local_momentum = new_local_momentum_len_sq > 0.0f? new_local_momentum * Sqrt(local_momentum.LengthSq() / new_local_momentum_len_sq) : Vec3.sZero();
+		Vec3 newLocalMomentum = localMomentum - deltaTime * localAngularVelocity.Cross(localMomentum);
+		float newLocalMomentumLenSq = newLocalMomentum.LengthSq();
+		newLocalMomentum = newLocalMomentumLenSq > 0.0f? newLocalMomentum * Sqrt(localMomentum.LengthSq() / newLocalMomentumLenSq) : Vec3.sZero();
 
 		// Convert back to world space angular velocity
-		mAngularVelocity = inertia_space_to_world_space * (mInvInertiaDiagonal * new_local_momentum);
+		mAngularVelocity = inertiaSpaceToWorldSpace * (mInvInertiaDiagonal * newLocalMomentum);
 	}
 
 	/// <summary>

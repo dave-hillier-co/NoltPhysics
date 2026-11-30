@@ -107,14 +107,14 @@ public class DVec3Tests
 
 		{
 			// Repeat with flush denormals to zero
-			FPFlushDenormals flush_denormals = new();
-			_ = flush_denormals;
+			FPFlushDenormals flushDenormals = new();
+			_ = flushDenormals;
 
 			// Check rounding up and down (the value is loaded after the FP control word has been changed)
 			double v = Volatile.Read(ref TestDVec3JustAbove2);
 			CHECK(new DVec3((float)2.0, v, -v).ToVec3RoundUp() == new Vec3((float)2.0, BitConverter.UInt32BitsToSingle(0x40000001) /* 0x1.000002p1f */, (float)(-2.0)));
 			CHECK(new DVec3((float)2.0, v, -v).ToVec3RoundDown() == new Vec3((float)2.0, (float)2.0, -BitConverter.UInt32BitsToSingle(0x40000001) /* 0x1.000002p1f */));
-			flush_denormals.Dispose();
+			flushDenormals.Dispose();
 		}
 	}
 
@@ -185,13 +185,13 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Select()
 	{
-		double cTrue2 = BitCast<double, uint64>((uint64)1 << 63);
-		double cFalse2 = BitCast<double, uint64>(~(uint64)0 >> 1);
+		double true2 = BitCast<double, uint64>((uint64)1 << 63);
+		double false2 = BitCast<double, uint64>(~(uint64)0 >> 1);
 
 		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cTrue)) == new DVec3(4, 2, 6));
 		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cFalse)) == new DVec3(1, 5, 3));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(cTrue2, cFalse2, cTrue2)) == new DVec3(4, 2, 6));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(cFalse2, cTrue2, cFalse2)) == new DVec3(1, 5, 3));
+		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(true2, false2, true2)) == new DVec3(4, 2, 6));
+		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(false2, true2, false2)) == new DVec3(1, 5, 3));
 	}
 
 	[Fact]
@@ -224,14 +224,14 @@ public class DVec3Tests
 	{
 		CHECK(-new DVec3(1, 2, 3) == new DVec3(-1, -2, -3));
 
-		DVec3 neg_zero = -DVec3.sZero();
-		CHECK(neg_zero == DVec3.sZero());
+		DVec3 negZero = -DVec3.sZero();
+		CHECK(negZero == DVec3.sZero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
-		CHECK(BitCast<uint64, double>(neg_zero.GetX()) == 0);
-		CHECK(BitCast<uint64, double>(neg_zero.GetY()) == 0);
-		CHECK(BitCast<uint64, double>(neg_zero.GetZ()) == 0);
+		CHECK(BitCast<uint64, double>(negZero.GetX()) == 0);
+		CHECK(BitCast<uint64, double>(negZero.GetY()) == 0);
+		CHECK(BitCast<uint64, double>(negZero.GetZ()) == 0);
 #endif
 
 		CHECK(new DVec3(1, 2, 3) + new Vec3(4, 5, 6) == new DVec3(5, 7, 9));
@@ -303,9 +303,9 @@ public class DVec3Tests
 		DVec3 v2 = new(1, 2, 3);
 		CHECK(v == v2);
 
-		Double3 d3_out = new();
-		new DVec3(1, 2, 3).StoreDouble3(ref d3_out);
-		CHECK(d3 == d3_out);
+		Double3 d3Out = new();
+		new DVec3(1, 2, 3).StoreDouble3(ref d3Out);
+		CHECK(d3 == d3Out);
 	}
 
 	[Fact]
@@ -353,12 +353,12 @@ public class DVec3Tests
 	{
 		CHECK(new DVec3(1.2345, -6.7891, 0).GetSign() == new DVec3(1, -1, 1));
 		CHECK(new DVec3(0, 2.3456, -7.8912).GetSign() == new DVec3(1, 1, -1));
-		uint64 neg_zero_u64 = 0x8000000000000000ul; // -0.0
-		double neg_zero = BitCast<double, uint64>(neg_zero_u64);
-		CHECK(new DVec3(neg_zero, 0.0, neg_zero).GetSign() == new DVec3(-1, 1, -1));
+		uint64 negZeroU64 = 0x8000000000000000ul; // -0.0
+		double negZero = BitCast<double, uint64>(negZeroU64);
+		CHECK(new DVec3(negZero, 0.0, negZero).GetSign() == new DVec3(-1, 1, -1));
 		CHECK(new DVec3(1.0, -1.0, 1.0).GetSign() == new DVec3(1, -1, 1));
-		uint64 denormal_u64 = 0x0000000000000001ul; // DBL_TRUE_MIN
-		double denormal = BitCast<double, uint64>(denormal_u64);
+		uint64 denormalU64 = 0x0000000000000001ul; // DBL_TRUE_MIN
+		double denormal = BitCast<double, uint64>(denormalU64);
 		CHECK(new DVec3(denormal, -denormal, denormal).GetSign() == new DVec3(1, -1, 1));
 		CHECK(new DVec3(double.PositiveInfinity, -double.PositiveInfinity, double.PositiveInfinity).GetSign() == new DVec3(1, -1, 1));
 	}

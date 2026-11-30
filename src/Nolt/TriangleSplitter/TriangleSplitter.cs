@@ -126,20 +126,20 @@ public abstract class TriangleSplitter
 		}
 		JPH.Assert(start == end);
 
-		uint start_idx = (uint)start;
+		uint startIdx = (uint)start;
 
 #if JPH_ENABLE_ASSERTS
 		// Validate division algorithm
-		JPH.Assert(triangles.mBegin <= start_idx);
-		JPH.Assert(start_idx <= triangles.mEnd);
-		for (uint i = triangles.mBegin; i < start_idx; ++i)
+		JPH.Assert(triangles.mBegin <= startIdx);
+		JPH.Assert(startIdx <= triangles.mEnd);
+		for (uint i = triangles.mBegin; i < startIdx; ++i)
 			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] < split);
-		for (uint i = start_idx; i < triangles.mEnd; ++i)
+		for (uint i = startIdx; i < triangles.mEnd; ++i)
 			JPH.Assert(mCentroids[(int)mSortedTriangleIdx[(int)i]][(int)dimension] >= split);
 #endif
 
-		left = new Range(triangles.mBegin, start_idx);
-		right = new Range(start_idx, triangles.mEnd);
+		left = new Range(triangles.mBegin, startIdx);
+		right = new Range(startIdx, triangles.mEnd);
 		return left.Count() > 0 && right.Count() > 0;
 	}
 

@@ -78,41 +78,41 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		// using ObjectSet = UnorderedSet<void *>;
 
 		// Read all information on the stream
-		object? main_object = null;
-		bool continue_reading = true;
+		object? mainObject = null;
+		bool continueReading = true;
 		for (;;)
 		{
 			// Get type of next operation
-			EOSDataType data_type;
-			if (!ReadDataType(out data_type))
+			EOSDataType dataType;
+			if (!ReadDataType(out dataType))
 				break;
 
-			if (data_type == EOSDataType.Declare)
+			if (dataType == EOSDataType.Declare)
 			{
 				// Read type declaration
 				if (!ReadRTTI())
 				{
 					Trace($"ObjectStreamIn: Fatal error while reading class description for class {OSType.sGetClassName(inRTTI)}.");
-					continue_reading = false;
+					continueReading = false;
 					break;
 				}
 			}
-			else if (data_type == EOSDataType.Object)
+			else if (dataType == EOSDataType.Object)
 			{
 				System.Type? rtti;
 				object? @object = ReadObject(out rtti);
-				if (main_object == null && @object != null)
+				if (mainObject == null && @object != null)
 				{
 					// This is the first and thus main object of the file.
 					if (rtti!.IsAssignableTo(inRTTI))
 					{
 						// Object is of correct type
-						main_object = @object;
+						mainObject = @object;
 					}
 					else
 					{
 						Trace($"ObjectStreamIn: Main object of different type. Expected {OSType.sGetClassName(inRTTI)}, but found {OSType.sGetClassName(rtti)}.");
-						continue_reading = false;
+						continueReading = false;
 						break;
 					}
 				}
@@ -121,27 +121,27 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			{
 				// Invalid or out of place token found
 				Trace("ObjectStreamIn: Invalid or out of place token found.");
-				continue_reading = false;
+				continueReading = false;
 				break;
 			}
 		}
 
 		// Resolve links (pointer, references)
-		if (continue_reading)
+		if (continueReading)
 		{
 			// Resolve links
-			HashSet<object> referenced_objects = new(ReferenceEqualityComparer.Instance);
+			HashSet<object> referencedObjects = new(ReferenceEqualityComparer.Instance);
 			foreach (Link link in mUnresolvedLinks)
 			{
-				if (mIdentifierMap.TryGetValue(link.mIdentifier, out ObjectInfo obj_info) && obj_info.mRTTI.IsAssignableTo(link.mRTTI))
+				if (mIdentifierMap.TryGetValue(link.mIdentifier, out ObjectInfo objInfo) && objInfo.mRTTI.IsAssignableTo(link.mRTTI))
 				{
 					// Set pointer
-					link.mPointer(obj_info.mInstance);
+					link.mPointer(objInfo.mInstance);
 
 					// Increment refcount if it was a referencing pointer: there is no reference count in C#
 
 					// Add referenced object to the list
-					referenced_objects.Add(obj_info.mInstance);
+					referencedObjects.Add(objInfo.mInstance);
 				}
 				else
 				{
@@ -154,19 +154,19 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			// Release unreferenced objects except the main object
 			foreach (KeyValuePair<uint32, ObjectInfo> j in mIdentifierMap)
 			{
-				ObjectInfo obj_info = j.Value;
+				ObjectInfo objInfo = j.Value;
 
-				if (obj_info.mInstance != main_object)
+				if (objInfo.mInstance != mainObject)
 				{
-					if (!referenced_objects.Contains(obj_info.mInstance))
+					if (!referencedObjects.Contains(objInfo.mInstance))
 					{
-						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.sGetClassName(obj_info.mRTTI)}.");
+						Trace($"ObjectStreamIn: Releasing unreferenced object of type {OSType.sGetClassName(objInfo.mRTTI)}.");
 						// obj_info.mRTTI->DestructObject(obj_info.mInstance): the garbage collector releases it
 					}
 				}
 			}
 
-			return main_object;
+			return mainObject;
 		}
 		else
 		{
@@ -181,11 +181,11 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 		// Read the object class
 		object? @object = null;
-		string class_name;
-		if (ReadName(out class_name))
+		string className;
+		if (ReadName(out className))
 		{
 			// Get class description
-			if (mClassDescriptionMap.TryGetValue(class_name, out ClassDescription? class_desc))
+			if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
 			{
 				// Read object identifier
 				uint32 identifier;
@@ -193,16 +193,16 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				{
 					// Check if this object can be read or must be skipped
 					if (identifier != sNullIdentifier
-						&& class_desc.mRTTI != null
-						&& !class_desc.mRTTI.IsAbstract
-						&& !class_desc.mRTTI.IsInterface)
+						&& classDesc.mRTTI != null
+						&& !classDesc.mRTTI.IsAbstract
+						&& !classDesc.mRTTI.IsInterface)
 					{
 						// Create object instance
-						rtti = class_desc.mRTTI;
+						rtti = classDesc.mRTTI;
 						@object = PortRTTI.CreateObject(rtti)!;
 
 						// Read object attributes
-						if (ReadClassData(class_desc, @object, null))
+						if (ReadClassData(classDesc, @object, null))
 						{
 							// Add object to identifier map
 							mIdentifierMap.TryAdd(identifier, new ObjectInfo(@object, rtti));
@@ -217,15 +217,15 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					{
 						// Skip this object
 						// TODO: This operation can fail, but there is no check yet
-						Trace($"ObjectStreamIn: Found uncreatable object {class_name}.");
-						ReadClassData(class_desc, null, null);
+						Trace($"ObjectStreamIn: Found uncreatable object {className}.");
+						ReadClassData(classDesc, null, null);
 					}
 				}
 			}
 			else
 			{
 				// TODO: This is a fatal error, but this function has no way of indicating this
-				Trace($"ObjectStreamIn: Found object of unknown class {class_name}.");
+				Trace($"ObjectStreamIn: Found object of unknown class {className}.");
 			}
 		}
 
@@ -235,20 +235,20 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	public bool ReadRTTI()
 	{
 		// Read class name and find it's attribute info
-		string class_name;
-		if (!ReadName(out class_name))
+		string className;
+		if (!ReadName(out className))
 			return false;
 
 		// Find class
-		System.Type? rtti = FindRTTI(class_name);
+		System.Type? rtti = FindRTTI(className);
 		if (rtti == null)
-			Trace($"ObjectStreamIn: Unknown class: \"{class_name}\".");
+			Trace($"ObjectStreamIn: Unknown class: \"{className}\".");
 
 		// Insert class description
-		if (!mClassDescriptionMap.TryGetValue(class_name, out ClassDescription? class_desc))
+		if (!mClassDescriptionMap.TryGetValue(className, out ClassDescription? classDesc))
 		{
-			class_desc = new ClassDescription(rtti);
-			mClassDescriptionMap.Add(class_name, class_desc);
+			classDesc = new ClassDescription(rtti);
+			mClassDescriptionMap.Add(className, classDesc);
 		}
 
 		// Read the number of entries in the description
@@ -257,14 +257,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			return false;
 
 		// Read the entries
-		SerializableAttribute[]? attributes = class_desc.mRTTI != null ? SerializableAttribute.sGetAttributes(class_desc.mRTTI) : null;
+		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(classDesc.mRTTI) : null;
 		for (uint32 i = 0; i < count; ++i)
 		{
 			AttributeDescription attribute = new();
 
 			// Read name
-			string attribute_name;
-			if (!ReadName(out attribute_name))
+			string attributeName;
+			if (!ReadName(out attributeName))
 				return false;
 
 			// Read type
@@ -291,7 +291,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 				for (int idx = 0; idx < attributes.Length; ++idx)
 				{
 					SerializableAttribute attr = attributes[idx];
-					if (string.CompareOrdinal(attribute_name, attr.GetName()) == 0)
+					if (string.CompareOrdinal(attributeName, attr.GetName()) == 0)
 					{
 						attribute.mIndex = idx;
 						break;
@@ -326,7 +326,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			}
 
 			// Add attribute to the class description
-			class_desc.mAttributes.Add(attribute);
+			classDesc.mAttributes.Add(attribute);
 		}
 
 		return true;
@@ -346,49 +346,49 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 	private bool ReadClassData(ClassDescription classDesc, object? instance, OSLocation? instanceLocation)
 	{
 		// Read data for this class
-		bool continue_reading = true;
+		bool continueReading = true;
 
 		SerializableAttribute[]? attributes = classDesc.mRTTI != null ? SerializableAttribute.sGetAttributes(classDesc.mRTTI) : null;
-		foreach (AttributeDescription attr_desc in classDesc.mAttributes)
+		foreach (AttributeDescription attrDesc in classDesc.mAttributes)
 		{
 			// Read or skip the attribute data
-			if (attr_desc.mIndex >= 0 && instance != null)
+			if (attrDesc.mIndex >= 0 && instance != null)
 			{
-				SerializableAttribute attr = attributes![attr_desc.mIndex];
-				if (attr_desc.mSourceType == attr_desc.mDestinationType)
+				SerializableAttribute attr = attributes![attrDesc.mIndex];
+				if (attrDesc.mSourceType == attrDesc.mDestinationType)
 				{
-					continue_reading = attr.ReadData(this, instance, instanceLocation);
+					continueReading = attr.ReadData(this, instance, instanceLocation);
 				}
-				else if (attr_desc.mSourceType == EOSDataType.T_Vec3 && attr_desc.mDestinationType == EOSDataType.T_DVec3)
+				else if (attrDesc.mSourceType == EOSDataType.T_Vec3 && attrDesc.mDestinationType == EOSDataType.T_DVec3)
 				{
 					// Vec3 to DVec3
 					Vec3 tmp;
-					continue_reading = ReadPrimitiveData(out tmp);
-					if (continue_reading)
+					continueReading = ReadPrimitiveData(out tmp);
+					if (continueReading)
 						attr.SetMemberValue(instance, instanceLocation, new DVec3(tmp));
 				}
-				else if (attr_desc.mSourceType == EOSDataType.T_DVec3 && attr_desc.mDestinationType == EOSDataType.T_Vec3)
+				else if (attrDesc.mSourceType == EOSDataType.T_DVec3 && attrDesc.mDestinationType == EOSDataType.T_Vec3)
 				{
 					// DVec3 to Vec3
 					DVec3 tmp;
-					continue_reading = ReadPrimitiveData(out tmp);
-					if (continue_reading)
+					continueReading = ReadPrimitiveData(out tmp);
+					if (continueReading)
 						attr.SetMemberValue(instance, instanceLocation, (Vec3)tmp);
 				}
 				else
 				{
 					Assert(false); // Unknown conversion
-					continue_reading = SkipAttributeData(attr_desc.mArrayDepth, attr_desc.mSourceType, attr_desc.mClassName);
+					continueReading = SkipAttributeData(attrDesc.mArrayDepth, attrDesc.mSourceType, attrDesc.mClassName);
 				}
 			}
 			else
-				continue_reading = SkipAttributeData(attr_desc.mArrayDepth, attr_desc.mSourceType, attr_desc.mClassName);
+				continueReading = SkipAttributeData(attrDesc.mArrayDepth, attrDesc.mSourceType, attrDesc.mClassName);
 
-			if (!continue_reading)
+			if (!continueReading)
 				break;
 		}
 
-		return continue_reading;
+		return continueReading;
 	}
 
 	public override bool ReadPointerData(System.Type rtti, Action<object?> pointer)
@@ -418,7 +418,7 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 
 	public bool SkipAttributeData(int arrayDepth, EOSDataType dataType, string className)
 	{
-		bool continue_reading = true;
+		bool continueReading = true;
 
 		// Get number of items to read
 		uint32 count = 1;
@@ -433,171 +433,171 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 			else
 			{
 				// Fatal error while reading array size
-				continue_reading = false;
+				continueReading = false;
 				break;
 			}
 		}
 
 		// Read data for all items
-		if (continue_reading)
+		if (continueReading)
 		{
 			if (dataType == EOSDataType.Instance)
 			{
 				// Get the class description
 				if (mClassDescriptionMap.TryGetValue(className, out ClassDescription? i))
 				{
-					for (; count > 0 && continue_reading; --count)
-						continue_reading = ReadClassData(i, null, null);
+					for (; count > 0 && continueReading; --count)
+						continueReading = ReadClassData(i, null, null);
 				}
 				else
 				{
-					continue_reading = false;
+					continueReading = false;
 					Trace($"ObjectStreamIn: Found instance of unknown class {className}.");
 				}
 			}
 			else
 			{
-				for (; count > 0 && continue_reading; --count)
+				for (; count > 0 && continueReading; --count)
 				{
 					switch (dataType)
 					{
 					case EOSDataType.Pointer:
 						{
 							uint32 temporary;
-							continue_reading = ReadIdentifier(out temporary);
+							continueReading = ReadIdentifier(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_uint8:
 						{
 							uint8 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_uint16:
 						{
 							uint16 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_int:
 						{
 							int temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_uint32:
 						{
 							uint32 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_uint64:
 						{
 							uint64 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_float:
 						{
 							float temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_double:
 						{
 							double temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_bool:
 						{
 							bool temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_String:
 						{
 							string temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Float3:
 						{
 							Float3 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Float4:
 						{
 							Float4 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Double3:
 						{
 							Double3 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Vec3:
 						{
 							Vec3 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_DVec3:
 						{
 							DVec3 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Vec4:
 						{
 							Vec4 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_UVec4:
 						{
 							UVec4 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Quat:
 						{
 							Quat temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_Mat44:
 						{
 							Mat44 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
 					case EOSDataType.T_DMat44:
 						{
 							DMat44 temporary;
-							continue_reading = ReadPrimitiveData(out temporary);
+							continueReading = ReadPrimitiveData(out temporary);
 							break;
 						}
 
@@ -607,14 +607,14 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 					case EOSDataType.Instance:
 					case EOSDataType.Invalid:
 					default:
-						continue_reading = false;
+						continueReading = false;
 						break;
 					}
 				}
 			}
 		}
 
-		return continue_reading;
+		return continueReading;
 	}
 
 	/// <summary>

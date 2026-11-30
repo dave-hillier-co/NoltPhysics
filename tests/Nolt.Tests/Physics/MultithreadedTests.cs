@@ -83,10 +83,10 @@ public class MultithreadedTests
 	private static void sBoxSpawner(ref PhysicsTestContext context, ref bool isQuitting)
 	{
 		BodyInterface bi = context.GetBodyInterface();
-		JobSystem job_system = context.GetJobSystem();
+		JobSystem jobSystem = context.GetJobSystem();
 		var random = new UnitTestRandom(1);
-		var from_y = new UniformRealDistribution<float>(0, 10);
-		var from_xz = new UniformRealDistribution<float>(-5, 5);
+		var fromY = new UniformRealDistribution<float>(0, 10);
+		var fromXz = new UniformRealDistribution<float>(-5, 5);
 		var chance = new UniformRealDistribution<float>(0, 1);
 
 		List<BodyID> bodies = new();
@@ -96,31 +96,31 @@ public class MultithreadedTests
 			// Ensure there are enough objects at all times
 			if (bodies.Count < cMaxBoxes)
 			{
-				BodyID body_id = new();
-				sExecute(job_system, ref random, "AddBody", () =>
+				BodyID bodyId = new();
+				sExecute(jobSystem, ref random, "AddBody", () =>
 				{
-					RVec3 position = new(from_xz.Invoke(random), 1.0f + from_y.Invoke(random), from_xz.Invoke(random));
+					RVec3 position = new(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random));
 					Quat orientation = Quat.sRandom(random);
 					Vec3 velocity = Vec3.sRandom(random);
 					Body body = bi.CreateBody(new BodyCreationSettings(new BoxShape(new Vec3(0.5f, 0.2f, 0.3f)), position, orientation, EMotionType.Dynamic, Layers.MOVING));
 					if (body != null)
 					{
 						body.SetLinearVelocity(velocity);
-						body_id = body.GetID();
-						bi.AddBody(body_id, EActivation.Activate);
+						bodyId = body.GetID();
+						bi.AddBody(bodyId, EActivation.Activate);
 					}
 				});
-				if (body_id.IsInvalid())
+				if (bodyId.IsInvalid())
 					break; // Out of bodies
 
-				sExecute(job_system, ref random, "Remove/AddBody", () =>
+				sExecute(jobSystem, ref random, "Remove/AddBody", () =>
 				{
 					// Undo/redo add to trigger more race conditions
-					bi.RemoveBody(body_id);
-					bi.AddBody(body_id, EActivation.Activate);
+					bi.RemoveBody(bodyId);
+					bi.AddBody(bodyId, EActivation.Activate);
 				});
 
-				bodies.Add(body_id);
+				bodies.Add(bodyId);
 			}
 
 			if (bodies.Count != 0 && chance.Invoke(random) < 0.5f)
@@ -128,13 +128,13 @@ public class MultithreadedTests
 				// Pick random body
 				var element = new UniformIntDistribution<size_t>(0, (size_t)(bodies.Count - 1));
 				size_t index = element.Invoke(random);
-				BodyID body_id = bodies[(int)index];
+				BodyID bodyId = bodies[(int)index];
 				bodies.RemoveAt((int)index);
 
-				sExecute(job_system, ref random, "Remove/DestroyBody", () =>
+				sExecute(jobSystem, ref random, "Remove/DestroyBody", () =>
 				{
-					bi.RemoveBody(body_id);
-					bi.DestroyBody(body_id);
+					bi.RemoveBody(bodyId);
+					bi.DestroyBody(bodyId);
 				});
 			}
 
@@ -142,34 +142,34 @@ public class MultithreadedTests
 		}
 
 		// Clean up
-		foreach (BodyID body_id in bodies)
+		foreach (BodyID bodyId in bodies)
 		{
-			bi.RemoveBody(body_id);
-			bi.DestroyBody(body_id);
+			bi.RemoveBody(bodyId);
+			bi.DestroyBody(bodyId);
 		}
 	}
 
 	private static void sRagdollSpawner(ref PhysicsTestContext context, ref bool isQuitting)
 	{
 		PhysicsSystem system = context.GetSystem();
-		JobSystem job_system = context.GetJobSystem();
+		JobSystem jobSystem = context.GetJobSystem();
 		var random = new UnitTestRandom(2);
-		var from_y = new UniformRealDistribution<float>(0, 10);
-		var from_xz = new UniformRealDistribution<float>(-5, 5);
+		var fromY = new UniformRealDistribution<float>(0, 10);
+		var fromXz = new UniformRealDistribution<float>(-5, 5);
 		var chance = new UniformRealDistribution<float>(0, 1);
 
-		RagdollSettings ragdoll_settings = sCreateCapsuleChain();
+		RagdollSettings ragdollSettings = sCreateCapsuleChain();
 
 		// Get the rest pose of the ragdoll
-		SkeletonPose ragdoll_pose = new();
-		ragdoll_pose.SetSkeleton(ragdoll_settings.GetSkeleton());
+		SkeletonPose ragdollPose = new();
+		ragdollPose.SetSkeleton(ragdollSettings.GetSkeleton());
 		{
-			using Ragdoll temp_ragdoll = ragdoll_settings.CreateRagdoll(0, 0, system);
-			temp_ragdoll.GetPose(ref ragdoll_pose);
-			ragdoll_pose.CalculateJointStates();
+			using Ragdoll tempRagdoll = ragdollSettings.CreateRagdoll(0, 0, system);
+			tempRagdoll.GetPose(ref ragdollPose);
+			ragdollPose.CalculateJointStates();
 		}
 
-		uint32 group_id = 1;
+		uint32 groupId = 1;
 
 		List<Ragdoll> ragdolls = new();
 
@@ -178,23 +178,23 @@ public class MultithreadedTests
 			// Ensure there are enough ragdolls at all times
 			if (ragdolls.Count < cMaxRagdolls)
 			{
-				Ragdoll ragdoll = ragdoll_settings.CreateRagdoll(group_id++, 0, system);
+				Ragdoll ragdoll = ragdollSettings.CreateRagdoll(groupId++, 0, system);
 				if (ragdoll == null)
 					break; // Out of bodies
 
 				// Randomize root
-				ref SkeletalAnimation.JointState root = ref ragdoll_pose.GetJoint(0);
+				ref SkeletalAnimation.JointState root = ref ragdollPose.GetJoint(0);
 				root.mRotation = Quat.sRandom(random);
-				ragdoll_pose.SetRootOffset(new RVec3(from_xz.Invoke(random), 1.0f + from_y.Invoke(random), from_xz.Invoke(random)));
-				ragdoll_pose.CalculateJointMatrices();
+				ragdollPose.SetRootOffset(new RVec3(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random)));
+				ragdollPose.CalculateJointMatrices();
 
 				// Drive to pose
-				ragdoll.SetPose(ragdoll_pose);
-				ragdoll.DriveToPoseUsingMotors(ragdoll_pose);
+				ragdoll.SetPose(ragdollPose);
+				ragdoll.DriveToPoseUsingMotors(ragdollPose);
 
-				sExecute(job_system, ref random, "Activate", () => ragdoll.AddToPhysicsSystem(EActivation.Activate));
+				sExecute(jobSystem, ref random, "Activate", () => ragdoll.AddToPhysicsSystem(EActivation.Activate));
 
-				sExecute(job_system, ref random, "Deactivate/Activate", () =>
+				sExecute(jobSystem, ref random, "Deactivate/Activate", () =>
 				{
 					// Undo/redo add to trigger more race conditions
 					ragdoll.RemoveFromPhysicsSystem();
@@ -212,7 +212,7 @@ public class MultithreadedTests
 				using Ragdoll ragdoll = ragdolls[(int)index];
 				ragdolls.RemoveAt((int)index);
 
-				sExecute(job_system, ref random, "Deactivate", () => ragdoll.RemoveFromPhysicsSystem());
+				sExecute(jobSystem, ref random, "Deactivate", () => ragdoll.RemoveFromPhysicsSystem());
 			}
 
 			Thread.Sleep(TimeSpan.FromMilliseconds(1));
@@ -230,30 +230,30 @@ public class MultithreadedTests
 	private static void sCaster(ref PhysicsTestContext context, ref bool isQuitting)
 	{
 		PhysicsSystem system = context.GetSystem();
-		JobSystem job_system = context.GetJobSystem();
+		JobSystem jobSystem = context.GetJobSystem();
 		var random = new UnitTestRandom(3);
-		var from_y = new UniformRealDistribution<float>(0, 10);
-		var from_xz = new UniformRealDistribution<float>(-5, 5);
+		var fromY = new UniformRealDistribution<float>(0, 10);
+		var fromXz = new UniformRealDistribution<float>(-5, 5);
 
 		while (!Volatile.Read(ref isQuitting))
 		{
-			sExecute(job_system, ref random, "CastRay", () =>
+			sExecute(jobSystem, ref random, "CastRay", () =>
 			{
 				// Cast a random ray
-				RVec3 from = new(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
-				RVec3 to = new(from_xz.Invoke(random), from_y.Invoke(random), from_xz.Invoke(random));
+				RVec3 from = new(fromXz.Invoke(random), fromY.Invoke(random), fromXz.Invoke(random));
+				RVec3 to = new(fromXz.Invoke(random), fromY.Invoke(random), fromXz.Invoke(random));
 				RRayCast ray = new(from, (Vec3)(to - from));
 				RayCastResult hit = new();
 				if (system.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.MOVING), new SpecifiedObjectLayerFilter(Layers.MOVING)))
 				{
 					// Get the surface normal at the hit
-					RVec3 hit_position_world = ray.GetPointOnRay(hit.mFraction);
+					RVec3 hitPositionWorld = ray.GetPointOnRay(hit.mFraction);
 					using var @lock = new BodyLockRead(system.GetBodyLockInterface(), hit.mBodyID);
 					if (@lock.SucceededAndIsInBroadPhase())
 					{
-						Body hit_body = @lock.GetBody();
-						RMat44 inv_com = hit_body.GetInverseCenterOfMassTransform();
-						Vec3 normal = inv_com.Multiply3x3Transposed(hit_body.GetShape().GetSurfaceNormal(hit.mSubShapeID2, (Vec3)(inv_com * hit_position_world)));
+						Body hitBody = @lock.GetBody();
+						RMat44 invCom = hitBody.GetInverseCenterOfMassTransform();
+						Vec3 normal = invCom.Multiply3x3Transposed(hitBody.GetShape().GetSurfaceNormal(hit.mSubShapeID2, (Vec3)(invCom * hitPositionWorld)));
 						CHECK(normal.IsNormalized(1.0e-3f));
 					}
 				}
@@ -268,31 +268,31 @@ public class MultithreadedTests
 		c.CreateFloor();
 
 		// Start threads that add / remove bodies and do queries
-		bool is_quitting = false;
-		Thread box_spawner = new(() => sBoxSpawner(ref c, ref is_quitting));
-		box_spawner.Start();
-		Thread ragdoll_spawner = new(() => sRagdollSpawner(ref c, ref is_quitting));
-		ragdoll_spawner.Start();
-		Thread caster = new(() => sCaster(ref c, ref is_quitting));
+		bool isQuitting = false;
+		Thread boxSpawner = new(() => sBoxSpawner(ref c, ref isQuitting));
+		boxSpawner.Start();
+		Thread ragdollSpawner = new(() => sRagdollSpawner(ref c, ref isQuitting));
+		ragdollSpawner.Start();
+		Thread caster = new(() => sCaster(ref c, ref isQuitting));
 		caster.Start();
 
 		// Simulate for 2 seconds while the threads are running.
 		// We step in real time (like the sample does), otherwise the simulation runs much faster than the threads can add objects.
-		int cNumSteps = 120;
+		int numSteps = 120;
 		var start = Stopwatch.StartNew();
-		TimeSpan delta_time = TimeSpan.FromSeconds(c.GetDeltaTime());
-		for (int step = 1; step <= cNumSteps; ++step)
+		TimeSpan deltaTime = TimeSpan.FromSeconds(c.GetDeltaTime());
+		for (int step = 1; step <= numSteps; ++step)
 		{
 			c.SimulateSingleStep();
-			TimeSpan remaining = delta_time * step - start.Elapsed;
+			TimeSpan remaining = deltaTime * step - start.Elapsed;
 			if (remaining > TimeSpan.Zero)
 				Thread.Sleep(remaining);
 		}
 
 		// Stop the threads
-		Volatile.Write(ref is_quitting, true);
-		box_spawner.Join();
-		ragdoll_spawner.Join();
+		Volatile.Write(ref isQuitting, true);
+		boxSpawner.Join();
+		ragdollSpawner.Join();
 		caster.Join();
 
 		// Everything should have been cleaned up, only the floor should remain

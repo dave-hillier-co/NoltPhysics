@@ -73,10 +73,10 @@ public sealed class EmptyShape : Shape
 
 	public override MassProperties GetMassProperties()
 	{
-		MassProperties mass_properties = new();
-		mass_properties.mMass = 1.0f;
-		mass_properties.mInertia = Mat44.sIdentity();
-		return mass_properties;
+		MassProperties massProperties = new();
+		massProperties.mMass = 1.0f;
+		massProperties.mInertia = Mat44.sIdentity();
+		return massProperties;
 	}
 
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID) => PhysicsMaterial.sDefault;
@@ -138,16 +138,16 @@ public sealed class EmptyShape : Shape
 		f.mConstruct = () => new EmptyShape();
 		f.mColor = Color.sBlack;
 
-		static void collide_empty(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
-		static void cast_empty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
+		static void CollideEmpty(Shape shape1, Shape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg centerOfMassTransform1, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter) { /* Do Nothing */ }
+		static void CastEmpty(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector) { /* Do nothing */ }
 
 		foreach (EShapeSubType s in sAllSubShapeTypes)
 		{
-			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Empty, s, &collide_empty);
-			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Empty, &collide_empty);
+			CollisionDispatch.sRegisterCollideShape(EShapeSubType.Empty, s, &CollideEmpty);
+			CollisionDispatch.sRegisterCollideShape(s, EShapeSubType.Empty, &CollideEmpty);
 
-			CollisionDispatch.sRegisterCastShape(EShapeSubType.Empty, s, &cast_empty);
-			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Empty, &cast_empty);
+			CollisionDispatch.sRegisterCastShape(EShapeSubType.Empty, s, &CastEmpty);
+			CollisionDispatch.sRegisterCastShape(s, EShapeSubType.Empty, &CastEmpty);
 		}
 	}
 

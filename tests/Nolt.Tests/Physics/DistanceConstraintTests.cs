@@ -11,27 +11,27 @@ public class DistanceConstraintTests
 	public void TestDistanceSpring()
 	{
 		// Configuration of the spring
-		RVec3 cInitialPosition = new(10, 0, 0);
-		const float cFrequency = 2.0f;
-		const float cDamping = 0.1f;
+		RVec3 initialPosition = new(10, 0, 0);
+		const float Frequency = 2.0f;
+		const float Damping = 0.1f;
 
 		for (int mode = 0; mode < 2; ++mode)
 		{
 			// Create a sphere
 			PhysicsTestContext context = new();
 			context.ZeroGravity();
-			Body body = context.CreateSphere(cInitialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+			Body body = context.CreateSphere(initialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 			body.GetMotionProperties().SetLinearDamping(0.0f);
 
 			// Calculate stiffness and damping of spring
 			float m = 1.0f / body.GetMotionProperties().GetInverseMass();
-			float omega = 2.0f * JPH_PI * cFrequency;
+			float omega = 2.0f * JPH_PI * Frequency;
 			float k = m * Square(omega);
-			float c = 2.0f * m * cDamping * omega;
+			float c = 2.0f * m * Damping * omega;
 
 			// Create spring
 			DistanceConstraintSettings constraint = new();
-			constraint.mPoint2 = cInitialPosition;
+			constraint.mPoint2 = initialPosition;
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
@@ -43,14 +43,14 @@ public class DistanceConstraintTests
 			{
 				// Second iteration use frequency and damping
 				constraint.mLimitsSpringSettings.mMode = ESpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = cFrequency;
-				constraint.mLimitsSpringSettings.mDamping = cDamping;
+				constraint.mLimitsSpringSettings.mFrequency = Frequency;
+				constraint.mLimitsSpringSettings.mDamping = Damping;
 			}
 			constraint.mMinDistance = constraint.mMaxDistance = 0.0f;
 			context.CreateConstraint<DistanceConstraint>(Body.sFixedToWorld, body, constraint);
 
 			// Simulate spring
-			Real x = cInitialPosition.GetX();
+			Real x = initialPosition.GetX();
 			float v = 0.0f;
 			float dt = context.GetDeltaTime();
 			for (int i = 0; i < 120; ++i)

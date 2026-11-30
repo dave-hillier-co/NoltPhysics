@@ -116,13 +116,13 @@ public abstract partial class CompoundShape : Shape
 	public override uint GetSubShapeIDBitsRecursive()
 	{
 		// Add max of child bits to our bits
-		uint child_bits = 0;
+		uint childBits = 0;
 		foreach (SubShape shape in mSubShapes)
 		{
-			uint child_bits_b = shape.mShape.GetSubShapeIDBitsRecursive();
-			child_bits = (child_bits < child_bits_b ? child_bits_b : child_bits);
+			uint childBitsB = shape.mShape.GetSubShapeIDBitsRecursive();
+			childBits = (childBits < childBitsB ? childBitsB : childBits);
 		}
-		return child_bits + GetSubShapeIDBits();
+		return childBits + GetSubShapeIDBits();
 	}
 
 	// See Shape::GetWorldSpaceBounds
@@ -227,15 +227,15 @@ public abstract partial class CompoundShape : Shape
 	public override TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, Vec3Arg positionCOM, QuatArg inRotation, Vec3Arg inScale, out SubShapeID remainder)
 	{
 		// Get the sub shape
-		SubShape sub_shape = mSubShapes[(int)GetSubShapeIndexFromID(subShapeID, out remainder)];
+		SubShape subShape = mSubShapes[(int)GetSubShapeIndexFromID(subShapeID, out remainder)];
 
 		// Calculate transform for sub shape
-		Vec3 position = positionCOM + inRotation * (inScale * sub_shape.GetPositionCOM());
-		Quat rotation = inRotation * sub_shape.GetRotation();
-		Vec3 scale = sub_shape.TransformScale(inScale);
+		Vec3 position = positionCOM + inRotation * (inScale * subShape.GetPositionCOM());
+		Quat rotation = inRotation * subShape.GetRotation();
+		Vec3 scale = subShape.TransformScale(inScale);
 
 		// Return transformed shape
-		TransformedShape ts = new((RVec3)position, rotation, sub_shape.mShape, new BodyID());
+		TransformedShape ts = new((RVec3)position, rotation, subShape.mShape, new BodyID());
 		ts.SetShapeScale(scale);
 		return ts;
 	}
@@ -408,13 +408,13 @@ public abstract partial class CompoundShape : Shape
 			else
 			{
 				// Create child shape
-				Result<Shape> child_result = settings.mShape.Create();
-				if (!child_result.IsValid())
+				Result<Shape> childResult = settings.mShape.Create();
+				if (!childResult.IsValid())
 				{
-					result = child_result;
+					result = childResult;
 					return false;
 				}
-				mShape = child_result.Get();
+				mShape = childResult.Get();
 			}
 
 			// Copy user data
@@ -638,9 +638,9 @@ public abstract partial class CompoundShape : Shape
 		// Add child stats
 		foreach (SubShape shape in mSubShapes)
 		{
-			Stats child_stats = shape.mShape.GetStatsRecursive(ref visitedShapes);
-			stats.mSizeBytes += child_stats.mSizeBytes;
-			stats.mNumTriangles += child_stats.mNumTriangles;
+			Stats childStats = shape.mShape.GetStatsRecursive(ref visitedShapes);
+			stats.mSizeBytes += childStats.mSizeBytes;
+			stats.mNumTriangles += childStats.mNumTriangles;
 		}
 
 		return stats;
@@ -682,12 +682,12 @@ public abstract partial class CompoundShape : Shape
 		if (IsValidScale(scale))
 			return scale;
 
-		Vec3 abs_uniform_scale = ScaleHelpers.MakeUniformScale(scale.Abs());
-		Vec3 uniform_scale = scale.GetSign() * abs_uniform_scale;
-		if (IsValidScale(uniform_scale))
-			return uniform_scale;
+		Vec3 absUniformScale = ScaleHelpers.MakeUniformScale(scale.Abs());
+		Vec3 uniformScale = scale.GetSign() * absUniformScale;
+		if (IsValidScale(uniformScale))
+			return uniformScale;
 
-		return Sign(scale.GetX()) * abs_uniform_scale;
+		return Sign(scale.GetX()) * absUniformScale;
 	}
 
 	// Register shape functions with the registry
@@ -747,8 +747,8 @@ public abstract partial class CompoundShape : Shape
 		mInnerRadius = FLT_MAX;
 		foreach (SubShape s in mSubShapes)
 			{
-				float inner_radius_b = s.mShape.GetInnerRadius();
-				mInnerRadius = (inner_radius_b < mInnerRadius ? inner_radius_b : mInnerRadius);
+				float innerRadiusB = s.mShape.GetInnerRadius();
+				mInnerRadius = (innerRadiusB < mInnerRadius ? innerRadiusB : mInnerRadius);
 			}
 	}
 
@@ -777,7 +777,7 @@ public abstract partial class CompoundShape : Shape
 		int n = (int)compound.mSubShapes.Count;
 
 		// Determine amount of bits for sub shape
-		uint sub_shape_bits = compound.GetSubShapeIDBits();
+		uint subShapeBits = compound.GetSubShapeIDBits();
 
 		// Recurse to sub shapes
 		for (int i = 0; i < n; ++i)
@@ -785,14 +785,14 @@ public abstract partial class CompoundShape : Shape
 			SubShape shape = compound.mSubShapes[i];
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape1_sub_shape_id = subShapeIDCreator1.PushID((uint)i, sub_shape_bits);
+			SubShapeIDCreator shape1SubShapeId = subShapeIDCreator1.PushID((uint)i, subShapeBits);
 
 			// Transform the shape cast and update the shape
 			Mat44 transform = shapeCast.mCenterOfMassStart * shape.GetLocalTransformNoScale(shapeCast.mScale);
 			Vec3 scale = shape.TransformScale(shapeCast.mScale);
 			ShapeCast shape_cast = new(shape.mShape, scale, transform, shapeCast.mDirection);
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, inShape, inScale, shapeFilter, centerOfMassTransform2, shape1_sub_shape_id, subShapeIDCreator2, collector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, inShape, inScale, shapeFilter, centerOfMassTransform2, shape1SubShapeId, subShapeIDCreator2, collector);
 
 			if (collector.ShouldEarlyOut())
 				break;

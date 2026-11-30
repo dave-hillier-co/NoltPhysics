@@ -32,19 +32,19 @@ public static partial class JPH
 			uint64 mismatch = JPH_VERSION_ID ^ versionID;
 			if ((mismatch & 0xffffff) != 0)
 				Trace($"Client reported version {(versionID >> 16) & 0xff}.{(versionID >> 8) & 0xff}.{versionID & 0xff}, library version is {JPH_VERSION_MAJOR}.{JPH_VERSION_MINOR}.{JPH_VERSION_PATCH}.");
-			var check_bit = (int bit, string label) => { if ((mismatch & ((uint64)1 << (bit + 23))) != 0) Trace($"Mismatching define {label}."); };
-			check_bit(1, "JPH_DOUBLE_PRECISION");
-			check_bit(2, "JPH_CROSS_PLATFORM_DETERMINISTIC");
-			check_bit(3, "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
-			check_bit(4, "JPH_PROFILE_ENABLED");
-			check_bit(5, "JPH_EXTERNAL_PROFILE");
-			check_bit(6, "JPH_DEBUG_RENDERER");
-			check_bit(7, "JPH_DISABLE_TEMP_ALLOCATOR");
-			check_bit(8, "JPH_DISABLE_CUSTOM_ALLOCATOR");
-			check_bit(9, "JPH_OBJECT_LAYER_BITS");
-			check_bit(10, "JPH_OBJECT_LAYER_BITS");
-			check_bit(11, "JPH_ENABLE_ASSERTS");
-			check_bit(12, "JPH_OBJECT_STREAM");
+			var checkBit = (int bit, string label) => { if ((mismatch & ((uint64)1 << (bit + 23))) != 0) Trace($"Mismatching define {label}."); };
+			checkBit(1, "JPH_DOUBLE_PRECISION");
+			checkBit(2, "JPH_CROSS_PLATFORM_DETERMINISTIC");
+			checkBit(3, "JPH_FLOATING_POINT_EXCEPTIONS_ENABLED");
+			checkBit(4, "JPH_PROFILE_ENABLED");
+			checkBit(5, "JPH_EXTERNAL_PROFILE");
+			checkBit(6, "JPH_DEBUG_RENDERER");
+			checkBit(7, "JPH_DISABLE_TEMP_ALLOCATOR");
+			checkBit(8, "JPH_DISABLE_CUSTOM_ALLOCATOR");
+			checkBit(9, "JPH_OBJECT_LAYER_BITS");
+			checkBit(10, "JPH_OBJECT_LAYER_BITS");
+			checkBit(11, "JPH_ENABLE_ASSERTS");
+			checkBit(12, "JPH_OBJECT_STREAM");
 			Environment.FailFast(null);
 		}
 

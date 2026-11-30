@@ -108,32 +108,32 @@ public struct AngularFrictionConstraintPart
 		// Store bias
 		mBias = bias;
 
-		Vec3 invi1_axis = default, invi2_axis = default;
+		Vec3 invi1Axis = default, invi2Axis = default;
 		if (Type1 == EMotionType.Dynamic)
 		{
-			invi1_axis = invI1.Multiply3x3(worldSpaceAxis);
-			invi1_axis.StoreFloat3(out mInvI1_Axis);
+			invi1Axis = invI1.Multiply3x3(worldSpaceAxis);
+			invi1Axis.StoreFloat3(out mInvI1_Axis);
 		}
 		if (Type2 == EMotionType.Dynamic)
 		{
-			invi2_axis = invI2.Multiply3x3(worldSpaceAxis);
-			invi2_axis.StoreFloat3(out mInvI2_Axis);
+			invi2Axis = invI2.Multiply3x3(worldSpaceAxis);
+			invi2Axis.StoreFloat3(out mInvI2_Axis);
 		}
 
-		float inv_effective_mass = 0.0f;
+		float invEffectiveMass = 0.0f;
 		if (Type1 == EMotionType.Dynamic && Type2 == EMotionType.Dynamic)
-			inv_effective_mass = worldSpaceAxis.Dot(invi1_axis + invi2_axis);
+			invEffectiveMass = worldSpaceAxis.Dot(invi1Axis + invi2Axis);
 		else if (Type1 == EMotionType.Dynamic)
-			inv_effective_mass = worldSpaceAxis.Dot(invi1_axis);
+			invEffectiveMass = worldSpaceAxis.Dot(invi1Axis);
 		else if (Type2 == EMotionType.Dynamic)
-			inv_effective_mass = worldSpaceAxis.Dot(invi2_axis);
+			invEffectiveMass = worldSpaceAxis.Dot(invi2Axis);
 		else
 			JPH.Assert(false); // Static vs static is nonsensical!
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// See: AngleConstraintPart::WarmStart
@@ -160,9 +160,9 @@ public struct AngularFrictionConstraintPart
 			JPH.Assert(false); // Static vs static is nonsensical!
 
 		float lambda = mEffectiveMass * (jv - mBias);
-		float new_lambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = new_lambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = new_lambda; // Store accumulated impulse
+		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		mTotalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(ref angularVelocity1, ref angularVelocity2, lambda, Type1, Type2);
 	}

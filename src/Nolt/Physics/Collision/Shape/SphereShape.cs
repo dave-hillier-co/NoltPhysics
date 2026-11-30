@@ -79,16 +79,16 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		Vec3 half_extent = Vec3.sReplicate(mRadius);
-		return new AABox(-half_extent, half_extent);
+		Vec3 halfExtent = Vec3.sReplicate(mRadius);
+		return new AABox(-halfExtent, halfExtent);
 	}
 
 	// See Shape::GetWorldSpaceBounds
 	public override AABox GetWorldSpaceBounds(Mat44Arg centerOfMassTransform, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(scale);
-		Vec3 half_extent = Vec3.sReplicate(scaled_radius);
-		AABox bounds = new(-half_extent, half_extent);
+		float scaledRadius = GetScaledRadius(scale);
+		Vec3 halfExtent = Vec3.sReplicate(scaledRadius);
+		AABox bounds = new(-halfExtent, halfExtent);
 		bounds.Translate(centerOfMassTransform.GetTranslation());
 		return bounds;
 	}
@@ -131,16 +131,16 @@ public sealed class SphereShape : ConvexShape
 	// See ConvexShape::GetSupportFunction
 	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(scale);
+		float scaledRadius = GetScaledRadius(scale);
 
 		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			return buffer.Construct<SphereWithConvex>().Init(scaled_radius);
+			return buffer.Construct<SphereWithConvex>().Init(scaledRadius);
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return buffer.Construct<SphereNoConvex>().Init(scaled_radius);
+			return buffer.Construct<SphereNoConvex>().Init(scaledRadius);
 		}
 
 		JPH.Assert(false);
@@ -154,17 +154,17 @@ public sealed class SphereShape : ConvexShape
 #endif
 	)
 	{
-		float scaled_radius = GetScaledRadius(scale);
-		totalVolume = (4.0f / 3.0f * JPH_PI) * Cubed(scaled_radius);
+		float scaledRadius = GetScaledRadius(scale);
+		totalVolume = (4.0f / 3.0f * JPH_PI) * Cubed(scaledRadius);
 
-		float distance_to_surface = surface.SignedDistance(centerOfMassTransform.GetTranslation());
-		if (distance_to_surface >= scaled_radius)
+		float distanceToSurface = surface.SignedDistance(centerOfMassTransform.GetTranslation());
+		if (distanceToSurface >= scaledRadius)
 		{
 			// Above surface
 			submergedVolume = 0.0f;
 			centerOfBuoyancy = Vec3.sZero();
 		}
-		else if (distance_to_surface <= -scaled_radius)
+		else if (distanceToSurface <= -scaledRadius)
 		{
 			// Under surface
 			submergedVolume = totalVolume;
@@ -175,20 +175,20 @@ public sealed class SphereShape : ConvexShape
 			// Intersecting surface
 
 			// Calculate submerged volume, see: https://en.wikipedia.org/wiki/Spherical_cap
-			float h = scaled_radius - distance_to_surface;
-			submergedVolume = (JPH_PI / 3.0f) * Square(h) * (3.0f * scaled_radius - h);
+			float h = scaledRadius - distanceToSurface;
+			submergedVolume = (JPH_PI / 3.0f) * Square(h) * (3.0f * scaledRadius - h);
 
 			// Calculate center of buoyancy, see: http://mathworld.wolfram.com/SphericalCap.html (eq 10)
-			float z = (3.0f / 4.0f) * Square(2.0f * scaled_radius - h) / (3.0f * scaled_radius - h);
+			float z = (3.0f / 4.0f) * Square(2.0f * scaledRadius - h) / (3.0f * scaledRadius - h);
 			centerOfBuoyancy = centerOfMassTransform.GetTranslation() - z * surface.GetNormal(); // Negative normal since we want the portion under the water
 
 #if JPH_DEBUG_RENDERER
 			// Draw intersection between sphere and water plane
 			if (sDrawSubmergedVolumes)
 			{
-				Vec3 circle_center = centerOfMassTransform.GetTranslation() - distance_to_surface * surface.GetNormal();
-				float circle_radius = Sqrt(Square(scaled_radius) - Square(distance_to_surface));
-				DebugRenderer.sInstance.DrawPie(baseOffset + circle_center, circle_radius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.sGreen, DebugRenderer.ECastShadow.Off);
+				Vec3 circleCenter = centerOfMassTransform.GetTranslation() - distanceToSurface * surface.GetNormal();
+				float circleRadius = Sqrt(Square(scaledRadius) - Square(distanceToSurface));
+				DebugRenderer.sInstance.DrawPie(baseOffset + circleCenter, circleRadius, surface.GetNormal(), surface.GetNormal().GetNormalizedPerpendicular(), -JPH_PI, JPH_PI, Color.sGreen, DebugRenderer.ECastShadow.Off);
 			}
 #endif // JPH_DEBUG_RENDERER
 		}
@@ -204,8 +204,8 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(mRadius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawUnitSphere(centerOfMassTransform * Mat44.sScale(mRadius * scale.Abs().GetX()), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -230,11 +230,11 @@ public sealed class SphereShape : ConvexShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		float min_fraction, max_fraction;
-		int num_results = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius, out min_fraction, out max_fraction);
-		if (num_results > 0 // Ray should intersect
-			&& max_fraction >= 0.0f // End of ray should be inside sphere
-			&& min_fraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
+		float minFraction, maxFraction;
+		int numResults = RaySphere(ray.mOrigin, ray.mDirection, Vec3.sZero(), mRadius, out minFraction, out maxFraction);
+		if (numResults > 0 // Ray should intersect
+			&& maxFraction >= 0.0f // End of ray should be inside sphere
+			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
@@ -242,18 +242,18 @@ public sealed class SphereShape : ConvexShape
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
-			if (rayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
+			if (rayCastSettings.mTreatConvexAsSolid || minFraction > 0.0f)
 			{
-				hit.mFraction = (0.0f < min_fraction ? min_fraction : 0.0f);
+				hit.mFraction = (0.0f < minFraction ? minFraction : 0.0f);
 				collector.AddHit(hit);
 			}
 
 			// Check back side hit
 			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-				&& num_results > 1 // Ray should have 2 intersections
-				&& max_fraction < collector.GetEarlyOutFraction()) // End of ray should be before early out fraction
+				&& numResults > 1 // Ray should have 2 intersections
+				&& maxFraction < collector.GetEarlyOutFraction()) // End of ray should be before early out fraction
 			{
-				hit.mFraction = max_fraction;
+				hit.mFraction = maxFraction;
 				collector.AddHit(hit);
 			}
 		}
@@ -278,7 +278,7 @@ public sealed class SphereShape : ConvexShape
 		Vec3 center = centerOfMassTransform.GetTranslation();
 		float radius = GetScaledRadius(scale);
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				// Calculate penetration
@@ -300,8 +300,8 @@ public sealed class SphereShape : ConvexShape
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
-		float scaled_radius = GetScaledRadius(scale);
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaled_radius), sUnitSphereTriangles.AsSpan(), GetMaterial());
+		float scaledRadius = GetScaledRadius(scale);
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, Vec3.sOne(), Mat44.sScale(scaledRadius), sUnitSphereTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext
@@ -353,8 +353,8 @@ public sealed class SphereShape : ConvexShape
 	{
 		JPH.Assert(IsValidScale(scale));
 
-		Vec3 abs_scale = scale.Abs();
-		return abs_scale.GetX() * mRadius;
+		Vec3 absScale = scale.Abs();
+		return absScale.GetX() * mRadius;
 	}
 
 	// Classes for GetSupportFunction

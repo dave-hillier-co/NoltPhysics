@@ -212,8 +212,8 @@ public sealed class PathConstraint : TwoBodyConstraint
 			{
 			case EMotorState.Off:
 				{
-					float max_lambda = mMaxFrictionForce * deltaTime;
-					motor = mPositionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mPathTangent, -max_lambda, max_lambda);
+					float maxLambda = mMaxFrictionForce * deltaTime;
+					motor = mPositionMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mPathTangent, -maxLambda, maxLambda);
 					break;
 				}
 
@@ -317,8 +317,8 @@ public sealed class PathConstraint : TwoBodyConstraint
 		if (mPath != null)
 		{
 			// Draw the path in world space
-			RMat44 path_to_world = mBody1.GetCenterOfMassTransform() * mPathToBody1;
-			mPath.DrawPath(renderer, path_to_world);
+			RMat44 pathToWorld = mBody1.GetCenterOfMassTransform() * mPathToBody1;
+			mPath.DrawPath(renderer, pathToWorld);
 
 			// Draw anchor point of both bodies in world space
 			RVec3 x1 = mBody1.GetCenterOfMassPosition() + mR1;
@@ -336,7 +336,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 				// Draw target marker
 				Vec3 position, tangent, normal, binormal;
 				mPath.GetPointOnPath(mTargetPathFraction, out position, out tangent, out normal, out binormal);
-				renderer.DrawMarker(path_to_world * position, Color.sYellow, 1.0f);
+				renderer.DrawMarker(pathToWorld * position, Color.sYellow, 1.0f);
 			}
 
 			if (IsVelocityMotor(mPositionMotorState))
@@ -408,13 +408,13 @@ public sealed class PathConstraint : TwoBodyConstraint
 		if (mPath != null)
 		{
 			// Get the point on the path for this fraction
-			Vec3 path_point, path_tangent, path_normal, path_binormal;
-			mPath.GetPointOnPath(mPathFraction, out path_point, out path_tangent, out path_normal, out path_binormal);
+			Vec3 pathPoint, pathTangent, pathNormal, pathBinormal;
+			mPath.GetPointOnPath(mPathFraction, out pathPoint, out pathTangent, out pathNormal, out pathBinormal);
 
 			// Construct the matrix that takes us from the closest point on the path to body 2 center of mass space
-			Mat44 closest_point_to_path = new(new Vec4(path_tangent, 0), new Vec4(path_binormal, 0), new Vec4(path_normal, 0), new Vec4(path_point, 1));
-			Mat44 cp_to_body1 = mPathToBody1 * closest_point_to_path;
-			mPathToBody2 = (mBody2.GetInverseCenterOfMassTransform() * mBody1.GetCenterOfMassTransform()).ToMat44() * cp_to_body1;
+			Mat44 closestPointToPath = new(new Vec4(pathTangent, 0), new Vec4(pathBinormal, 0), new Vec4(pathNormal, 0), new Vec4(pathPoint, 1));
+			Mat44 cpToBody1 = mPathToBody1 * closestPointToPath;
+			mPathToBody2 = (mBody2.GetInverseCenterOfMassTransform() * mBody1.GetCenterOfMassTransform()).ToMat44() * cpToBody1;
 
 			// Calculate initial orientation
 			if (mRotationConstraintType == EPathRotationConstraintType.FullyConstrained)
@@ -489,34 +489,34 @@ public sealed class PathConstraint : TwoBodyConstraint
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Get the transform of the path transform as seen from body 1 in world space
-		RMat44 path_to_world_1 = transform1 * mPathToBody1;
+		RMat44 pathToWorld1 = transform1 * mPathToBody1;
 
 		// Get the transform of from the point on path that body 2 is attached to in world space
-		RMat44 path_to_world_2 = transform2 * mPathToBody2;
+		RMat44 pathToWorld2 = transform2 * mPathToBody2;
 
 		// Calculate new closest point on path
-		RVec3 position2 = path_to_world_2.GetTranslation();
-		Vec3 position2_local_to_path = (Vec3)(path_to_world_1.InversedRotationTranslation() * position2);
-		mPathFraction = mPath.GetClosestPoint(position2_local_to_path, mPathFraction);
+		RVec3 position2 = pathToWorld2.GetTranslation();
+		Vec3 position2LocalToPath = (Vec3)(pathToWorld1.InversedRotationTranslation() * position2);
+		mPathFraction = mPath.GetClosestPoint(position2LocalToPath, mPathFraction);
 
 		// Get the point on the path for this fraction
-		Vec3 path_point, path_tangent, path_normal, path_binormal;
-		mPath.GetPointOnPath(mPathFraction, out path_point, out path_tangent, out path_normal, out path_binormal);
+		Vec3 pathPoint, pathTangent, pathNormal, pathBinormal;
+		mPath.GetPointOnPath(mPathFraction, out pathPoint, out pathTangent, out pathNormal, out pathBinormal);
 
 		// Calculate R1 and R2
-		RVec3 path_point_ws = path_to_world_1 * path_point;
-		mR1 = (Vec3)(path_point_ws - mBody1.GetCenterOfMassPosition());
+		RVec3 pathPointWs = pathToWorld1 * pathPoint;
+		mR1 = (Vec3)(pathPointWs - mBody1.GetCenterOfMassPosition());
 		mR2 = (Vec3)(position2 - mBody2.GetCenterOfMassPosition());
 
 		// Calculate U = X2 + R2 - X1 - R1
-		mU = (Vec3)(position2 - path_point_ws);
+		mU = (Vec3)(position2 - pathPointWs);
 
 		// Calculate world space normals
-		mPathNormal = path_to_world_1.Multiply3x3(path_normal);
-		mPathBinormal = path_to_world_1.Multiply3x3(path_binormal);
+		mPathNormal = pathToWorld1.Multiply3x3(pathNormal);
+		mPathBinormal = pathToWorld1.Multiply3x3(pathBinormal);
 
 		// Calculate slide axis
-		mPathTangent = path_to_world_1.Multiply3x3(path_tangent);
+		mPathTangent = pathToWorld1.Multiply3x3(pathTangent);
 
 		// Prepare constraint part for position constraint to slide along the path
 		mPositionConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mR1 + mU, mBody2, transform2.GetRotation(), mR2, mPathNormal, mPathBinormal);
@@ -535,15 +535,15 @@ public sealed class PathConstraint : TwoBodyConstraint
 			break;
 
 		case EPathRotationConstraintType.ConstrainAroundTangent:
-			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathTangent, mBody2, transform2.GetRotation(), path_to_world_2.GetAxisX());
+			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathTangent, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisX());
 			break;
 
 		case EPathRotationConstraintType.ConstrainAroundNormal:
-			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathNormal, mBody2, transform2.GetRotation(), path_to_world_2.GetAxisZ());
+			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathNormal, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisZ());
 			break;
 
 		case EPathRotationConstraintType.ConstrainAroundBinormal:
-			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathBinormal, mBody2, transform2.GetRotation(), path_to_world_2.GetAxisY());
+			mHingeConstraintPart.CalculateConstraintProperties(mBody1, transform1.GetRotation(), mPathBinormal, mBody2, transform2.GetRotation(), pathToWorld2.GetAxisY());
 			break;
 
 		case EPathRotationConstraintType.ConstrainToPath:
@@ -551,7 +551,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 			// RotationBody2 = RotationBody1 * InitialOrientation <=> InitialOrientation^-1 = RotationBody2^-1 * RotationBody1
 			// We can express RotationBody2 in terms of RotationBody1: RotationBody2 = RotationBody1 * PathToBody1 * RotationClosestPointOnPath * PathToBody2^-1
 			// Combining these two: InitialOrientation^-1 = PathToBody2 * (PathToBody1 * RotationClosestPointOnPath)^-1
-			mInvInitialOrientation = mPathToBody2.Multiply3x3RightTransposed(mPathToBody1.Multiply3x3(new Mat44(new Vec4(path_tangent, 0), new Vec4(path_binormal, 0), new Vec4(path_normal, 0), Vec4.sZero()))).GetQuaternion();
+			mInvInitialOrientation = mPathToBody2.Multiply3x3RightTransposed(mPathToBody1.Multiply3x3(new Mat44(new Vec4(pathTangent, 0), new Vec4(pathBinormal, 0), new Vec4(pathNormal, 0), Vec4.sZero()))).GetQuaternion();
 			goto case EPathRotationConstraintType.FullyConstrained;
 
 		case EPathRotationConstraintType.FullyConstrained:
@@ -595,13 +595,13 @@ public sealed class PathConstraint : TwoBodyConstraint
 		float c;
 		if (mPath.IsLooping())
 		{
-			float max_fraction = mPath.GetPathMaxFraction();
-			c = (mPathFraction - mTargetPathFraction) % max_fraction;
-			float half_max_fraction = 0.5f * max_fraction;
-			if (c > half_max_fraction)
-				c -= max_fraction;
-			else if (c < -half_max_fraction)
-				c += max_fraction;
+			float maxFraction = mPath.GetPathMaxFraction();
+			c = (mPathFraction - mTargetPathFraction) % maxFraction;
+			float halfMaxFraction = 0.5f * maxFraction;
+			if (c > halfMaxFraction)
+				c -= maxFraction;
+			else if (c < -halfMaxFraction)
+				c += maxFraction;
 		}
 		else
 			c = mPathFraction - mTargetPathFraction;

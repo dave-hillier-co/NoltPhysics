@@ -88,17 +88,17 @@ public struct PointConstraintPart
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
 		// Using: I^-1 = R * Ibody^-1 * R^T
-		float summed_inv_mass;
-		Mat44 inv_effective_mass;
+		float summedInvMass;
+		Mat44 invEffectiveMass;
 		if (body1.IsDynamic())
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
-			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
-			summed_inv_mass = mp1.GetInverseMass();
+			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
+			summedInvMass = mp1.GetInverseMass();
 
 			Mat44 r1x = Mat44.sCrossProduct(mR1);
-			mInvI1_R1X = inv_i1.Multiply3x3(r1x);
-			inv_effective_mass = r1x.Multiply3x3(inv_i1).Multiply3x3RightTransposed(r1x);
+			mInvI1_R1X = invI1.Multiply3x3(r1x);
+			invEffectiveMass = r1x.Multiply3x3(invI1).Multiply3x3RightTransposed(r1x);
 		}
 		else
 		{
@@ -106,19 +106,19 @@ public struct PointConstraintPart
 			mInvI1_R1X = Mat44.sNaN();
 #endif
 
-			summed_inv_mass = 0.0f;
-			inv_effective_mass = Mat44.sZero();
+			summedInvMass = 0.0f;
+			invEffectiveMass = Mat44.sZero();
 		}
 
 		if (body2.IsDynamic())
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
-			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
-			summed_inv_mass += mp2.GetInverseMass();
+			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
+			summedInvMass += mp2.GetInverseMass();
 
 			Mat44 r2x = Mat44.sCrossProduct(mR2);
-			mInvI2_R2X = inv_i2.Multiply3x3(r2x);
-			inv_effective_mass += r2x.Multiply3x3(inv_i2).Multiply3x3RightTransposed(r2x);
+			mInvI2_R2X = invI2.Multiply3x3(r2x);
+			invEffectiveMass += r2x.Multiply3x3(invI2).Multiply3x3RightTransposed(r2x);
 		}
 		else
 		{
@@ -127,8 +127,8 @@ public struct PointConstraintPart
 #endif
 		}
 
-		inv_effective_mass += Mat44.sScale(summed_inv_mass);
-		if (!mEffectiveMass.SetInversed3x3(inv_effective_mass))
+		invEffectiveMass += Mat44.sScale(summedInvMass);
+		if (!mEffectiveMass.SetInversed3x3(invEffectiveMass))
 			Deactivate();
 	}
 

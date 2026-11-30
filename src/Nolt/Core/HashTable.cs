@@ -99,11 +99,11 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	private void GetIndexAndControlValue(in Key key, out uint32 index, out uint8 control)
 	{
 		// Calculate hash
-		uint64 hash_value = default(Hash).Invoke(key);
+		uint64 hashValue = default(Hash).Invoke(key);
 
 		// Split hash into index and control value
-		index = (uint32)(hash_value >> 7) & (mMaxSize - 1);
-		control = (uint8)(cBucketUsed | (uint8)hash_value);
+		index = (uint32)(hashValue >> 7) & (mMaxSize - 1);
+		control = (uint8)(cBucketUsed | (uint8)hashValue);
 	}
 
 	// Allocate space for the hash table
@@ -132,7 +132,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Copy elements
 		uint index = 0;
-		for (int control = 0, control_end = (int)mMaxSize; control != control_end; ++control, ++index)
+		for (int control = 0, controlEnd = (int)mMaxSize; control != controlEnd; ++control, ++index)
 			if ((mControl![control] & cBucketUsed) != 0)
 				mData![index] = rhs.mData![index];
 		mSize = rhs.mSize;
@@ -142,9 +142,9 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	private void GrowTable(uint32 newMaxSize)
 	{
 		// Move the old table to a temporary structure
-		uint32 old_max_size = mMaxSize;
-		KeyValue[]? old_data = mData;
-		uint8[]? old_control = mControl;
+		uint32 oldMaxSize = mMaxSize;
+		KeyValue[]? oldData = mData;
+		uint8[]? oldControl = mControl;
 		mData = null;
 		mControl = null;
 		mSize = 0;
@@ -158,14 +158,14 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Port: a new array is already zero, which is cBucketEmpty
 		Assert(cBucketEmpty == 0);
 
-		if (old_data != null)
+		if (oldData != null)
 		{
 			// Copy all elements from the old table
-			for (uint32 i = 0; i < old_max_size; ++i)
-				if ((old_control![i] & cBucketUsed) != 0)
+			for (uint32 i = 0; i < oldMaxSize; ++i)
+				if ((oldControl![i] & cBucketUsed) != 0)
 				{
 					uint32 index;
-					ref KeyValue element = ref old_data[i];
+					ref KeyValue element = ref oldData[i];
 					bool inserted = InsertKey(HashTableDetail.sGetKey(element), out index, true);
 					Assert(inserted);
 					mData![index] = element;
@@ -198,19 +198,19 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				Assert(false);
 
 			// Decide if we need to clean up all tombstones or if we need to grow the map
-			uint32 num_deleted = sGetMaxLoad(mMaxSize) - mSize;
-			if (num_deleted * cMaxDeletedElementsDenominator > mMaxSize * cMaxDeletedElementsNumerator)
+			uint32 numDeleted = sGetMaxLoad(mMaxSize) - mSize;
+			if (numDeleted * cMaxDeletedElementsDenominator > mMaxSize * cMaxDeletedElementsNumerator)
 				rehash(0);
 			else
 			{
 				// Grow by a power of 2
-				uint32 new_max_size = uint32.Max(mMaxSize << 1, 16);
-				if (new_max_size < mMaxSize)
+				uint32 newMaxSize = uint32.Max(mMaxSize << 1, 16);
+				if (newMaxSize < mMaxSize)
 				{
 					Assert(false, "Overflow in hash table size, can't grow!");
 					return false;
 				}
-				GrowTable(new_max_size);
+				GrowTable(newMaxSize);
 			}
 		}
 
@@ -220,20 +220,20 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		GetIndexAndControlValue(key, out index, out control);
 
 		// Keeps track of the index of the first deleted bucket we found
-		const uint32 cNoDeleted = ~(uint32)0;
-		uint32 first_deleted_index = cNoDeleted;
+		const uint32 NoDeleted = ~(uint32)0;
+		uint32 firstDeletedIndex = NoDeleted;
 
 		// Linear probing
 		KeyEqual equal = default;
-		uint32 bucket_mask = mMaxSize - 1;
+		uint32 bucketMask = mMaxSize - 1;
 		BVec16 control16 = BVec16.sReplicate(control);
-		BVec16 bucket_empty = BVec16.sZero();
-		BVec16 bucket_deleted = BVec16.sReplicate(cBucketDeleted);
+		BVec16 bucketEmpty = BVec16.sZero();
+		BVec16 bucketDeleted = BVec16.sReplicate(cBucketDeleted);
 		for (; ; )
 		{
 			// Read 16 control values (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
 			// Port: the 16 bytes are a span of the control array
-			BVec16 control_bytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)index, 16));
+			BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)index, 16));
 
 			// Check if we must find the element before we can insert
 			if (!InsertAfterGrow)
@@ -242,65 +242,65 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 				// Note that when deleting we can create empty buckets instead of deleted buckets.
 				// This means we must unconditionally check all buckets in this batch for equality
 				// (also beyond the first empty bucket).
-				uint32 control_equal = (uint32)BVec16.sEquals(control_bytes, control16).GetTrues();
+				uint32 controlEqual = (uint32)BVec16.sEquals(controlBytes, control16).GetTrues();
 
 				// Index within the 16 buckets
-				uint32 local_index = index;
+				uint32 localIndex = index;
 
 				// Loop while there's still buckets to process
-				while (control_equal != 0)
+				while (controlEqual != 0)
 				{
 					// Get the first equal bucket
-					uint first_equal = CountTrailingZeros(control_equal);
+					uint firstEqual = CountTrailingZeros(controlEqual);
 
 					// Skip to the bucket
-					local_index += first_equal;
+					localIndex += firstEqual;
 
 					// Make sure that our index is not beyond the end of the table
-					local_index &= bucket_mask;
+					localIndex &= bucketMask;
 
 					// We found a bucket with same control value
-					if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), key))
+					if (equal.Invoke(HashTableDetail.sGetKey(mData![localIndex]), key))
 					{
 						// Element already exists
-						outIndex = local_index;
+						outIndex = localIndex;
 						return false;
 					}
 
 					// Skip past this bucket
-					control_equal >>= (int)(first_equal + 1);
-					local_index++;
+					controlEqual >>= (int)(firstEqual + 1);
+					localIndex++;
 				}
 
 				// Check if we're still scanning for deleted buckets
-				if (first_deleted_index == cNoDeleted)
+				if (firstDeletedIndex == NoDeleted)
 				{
 					// Check if any buckets have been deleted, if so store the first one
-					uint32 control_deleted = (uint32)BVec16.sEquals(control_bytes, bucket_deleted).GetTrues();
-					if (control_deleted != 0)
-						first_deleted_index = index + CountTrailingZeros(control_deleted);
+					uint32 controlDeleted = (uint32)BVec16.sEquals(controlBytes, bucketDeleted).GetTrues();
+					if (controlDeleted != 0)
+						firstDeletedIndex = index + CountTrailingZeros(controlDeleted);
 				}
 			}
 
 			// Check for empty buckets
-			uint32 control_empty = (uint32)BVec16.sEquals(control_bytes, bucket_empty).GetTrues();
-			if (control_empty != 0)
+			uint32 controlEmpty = (uint32)BVec16.sEquals(controlBytes, bucketEmpty).GetTrues();
+			if (controlEmpty != 0)
 			{
 				// If we found a deleted bucket, use it.
 				// It doesn't matter if it is before or after the first empty bucket we found
 				// since we will always be scanning in batches of 16 buckets.
-				if (first_deleted_index == cNoDeleted || InsertAfterGrow)
+				if (firstDeletedIndex == NoDeleted || InsertAfterGrow)
 				{
-					index += CountTrailingZeros(control_empty);
+					index += CountTrailingZeros(controlEmpty);
 					--mLoadLeft; // Using an empty bucket decreases the load left
 				}
 				else
 				{
-					index = first_deleted_index;
+					index = firstDeletedIndex;
 				}
 
 				// Make sure that our index is not beyond the end of the table
-				index &= bucket_mask;
+				index &= bucketMask;
 
 				// Update control byte
 				SetControlValue(index, control);
@@ -312,7 +312,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			}
 
 			// Move to next batch of 16 buckets
-			index = (index + 16) & bucket_mask;
+			index = (index + 16) & bucketMask;
 		}
 	}
 
@@ -569,12 +569,12 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		mSize = 0;
 
 		// If there are elements that are not marked cBucketEmpty, we reset them
-		uint32 max_load = sGetMaxLoad(mMaxSize);
-		if (mLoadLeft != max_load)
+		uint32 maxLoad = sGetMaxLoad(mMaxSize);
+		if (mLoadLeft != maxLoad)
 		{
 			// Reset all control bytes
 			Array.Clear(mControl!, 0, (int)mMaxSize + 15);
-			mLoadLeft = max_load;
+			mLoadLeft = maxLoad;
 		}
 	}
 
@@ -690,58 +690,58 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Linear probing
 		KeyEqual equal = default;
-		uint32 bucket_mask = mMaxSize - 1;
+		uint32 bucketMask = mMaxSize - 1;
 		BVec16 control16 = BVec16.sReplicate(control);
-		BVec16 bucket_empty = BVec16.sZero();
+		BVec16 bucketEmpty = BVec16.sZero();
 		for (; ; )
 		{
 			// Read 16 control values
 			// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-			BVec16 control_bytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)index, 16));
+			BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)index, 16));
 
 			// Check for the control value we're looking for
 			// Note that when deleting we can create empty buckets instead of deleted buckets.
 			// This means we must unconditionally check all buckets in this batch for equality
 			// (also beyond the first empty bucket).
-			uint32 control_equal = (uint32)BVec16.sEquals(control_bytes, control16).GetTrues();
+			uint32 controlEqual = (uint32)BVec16.sEquals(controlBytes, control16).GetTrues();
 
 			// Index within the 16 buckets
-			uint32 local_index = index;
+			uint32 localIndex = index;
 
 			// Loop while there's still buckets to process
-			while (control_equal != 0)
+			while (controlEqual != 0)
 			{
 				// Get the first equal bucket
-				uint first_equal = CountTrailingZeros(control_equal);
+				uint firstEqual = CountTrailingZeros(controlEqual);
 
 				// Skip to the bucket
-				local_index += first_equal;
+				localIndex += firstEqual;
 
 				// Make sure that our index is not beyond the end of the table
-				local_index &= bucket_mask;
+				localIndex &= bucketMask;
 
 				// We found a bucket with same control value
-				if (equal.Invoke(HashTableDetail.sGetKey(mData![local_index]), key))
+				if (equal.Invoke(HashTableDetail.sGetKey(mData![localIndex]), key))
 				{
 					// Element found
-					return new const_iterator(this, local_index);
+					return new const_iterator(this, localIndex);
 				}
 
 				// Skip past this bucket
-				control_equal >>= (int)(first_equal + 1);
-				local_index++;
+				controlEqual >>= (int)(firstEqual + 1);
+				localIndex++;
 			}
 
 			// Check for empty buckets
-			uint32 control_empty = (uint32)BVec16.sEquals(control_bytes, bucket_empty).GetTrues();
-			if (control_empty != 0)
+			uint32 controlEmpty = (uint32)BVec16.sEquals(controlBytes, bucketEmpty).GetTrues();
+			if (controlEmpty != 0)
 			{
 				// An empty bucket was found, we didn't find the element
 				return cend();
 			}
 
 			// Move to next batch of 16 buckets
-			index = (index + 16) & bucket_mask;
+			index = (index + 16) & bucketMask;
 		}
 	}
 
@@ -754,26 +754,26 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Read 16 control values before and after the current index
 		// (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
-		BVec16 control_bytes_before = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)((iterator.mIndex - 16) & (mMaxSize - 1)), 16));
-		BVec16 control_bytes_after = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)iterator.mIndex, 16));
-		BVec16 bucket_empty = BVec16.sZero();
-		uint32 control_empty_before = (uint32)BVec16.sEquals(control_bytes_before, bucket_empty).GetTrues();
-		uint32 control_empty_after = (uint32)BVec16.sEquals(control_bytes_after, bucket_empty).GetTrues();
+		BVec16 controlBytesBefore = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)((iterator.mIndex - 16) & (mMaxSize - 1)), 16));
+		BVec16 controlBytesAfter = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)iterator.mIndex, 16));
+		BVec16 bucketEmpty = BVec16.sZero();
+		uint32 controlEmptyBefore = (uint32)BVec16.sEquals(controlBytesBefore, bucketEmpty).GetTrues();
+		uint32 controlEmptyAfter = (uint32)BVec16.sEquals(controlBytesAfter, bucketEmpty).GetTrues();
 
 		// If (this index including) there exist 16 consecutive non-empty slots (represented by a bit being 0) then
 		// a probe looking for some element needs to continue probing so we cannot mark the bucket as empty
 		// but must mark it as deleted instead.
 		// Note that we use: CountLeadingZeros(uint16) = CountLeadingZeros(uint32) - 16.
-		uint8 control_value = CountLeadingZeros(control_empty_before) - 16 + CountTrailingZeros(control_empty_after) < 16 ? cBucketEmpty : cBucketDeleted;
+		uint8 controlValue = CountLeadingZeros(controlEmptyBefore) - 16 + CountTrailingZeros(controlEmptyAfter) < 16 ? cBucketEmpty : cBucketDeleted;
 
 		// Mark the bucket as empty/deleted
-		SetControlValue(iterator.mIndex, control_value);
+		SetControlValue(iterator.mIndex, controlValue);
 
 		// Destruct the element
 		mData![iterator.mIndex] = default!;
 
 		// If we marked the bucket as empty we can increase the load left
-		if (control_value == cBucketEmpty)
+		if (controlValue == cBucketEmpty)
 			++mLoadLeft;
 
 		// Decrease size
@@ -836,48 +836,48 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			mControl![mMaxSize + i] = mControl[i];
 
 		// Loop over all elements that have been 'deleted' and move them to their new spot
-		BVec16 bucket_used = BVec16.sReplicate(cBucketUsed);
-		uint32 bucket_mask = mMaxSize - 1;
-		uint32 probe_mask = bucket_mask & ~(uint32)0b1111; // Mask out lower 4 bits because we test 16 buckets at a time
+		BVec16 bucketUsed = BVec16.sReplicate(cBucketUsed);
+		uint32 bucketMask = mMaxSize - 1;
+		uint32 probeMask = bucketMask & ~(uint32)0b1111; // Mask out lower 4 bits because we test 16 buckets at a time
 		for (uint32 src = 0; src < mMaxSize; ++src)
 			if (mControl![src] == cBucketDeleted)
 				for (; ; )
 				{
 					// Split hash into index and control value
-					uint32 src_index;
-					uint8 src_control;
-					GetIndexAndControlValue(HashTableDetail.sGetKey(mData![src]), out src_index, out src_control);
+					uint32 srcIndex;
+					uint8 srcControl;
+					GetIndexAndControlValue(HashTableDetail.sGetKey(mData![src]), out srcIndex, out srcControl);
 
 					// Linear probing
-					uint32 dst = src_index;
+					uint32 dst = srcIndex;
 					for (; ; )
 					{
 						// Check if any buckets are free
-						BVec16 control_bytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)dst, 16));
-						uint32 control_free = (uint32)BVec16.sAnd(control_bytes, bucket_used).GetTrues() ^ 0xffff;
-						if (control_free != 0)
+						BVec16 controlBytes = BVec16.sLoadByte16(new ReadOnlySpan<uint8>(mControl, (int)dst, 16));
+						uint32 controlFree = (uint32)BVec16.sAnd(controlBytes, bucketUsed).GetTrues() ^ 0xffff;
+						if (controlFree != 0)
 						{
 							// Select this bucket as destination
-							dst += CountTrailingZeros(control_free);
-							dst &= bucket_mask;
+							dst += CountTrailingZeros(controlFree);
+							dst &= bucketMask;
 							break;
 						}
 
 						// Move to next batch of 16 buckets
-						dst = (dst + 16) & bucket_mask;
+						dst = (dst + 16) & bucketMask;
 					}
 
 					// Check if we stay in the same probe group
-					if (((dst - src_index) & probe_mask) == ((src - src_index) & probe_mask))
+					if (((dst - srcIndex) & probeMask) == ((src - srcIndex) & probeMask))
 					{
 						// We stay in the same group, we can stay where we are
-						SetControlValue(src, src_control);
+						SetControlValue(src, srcControl);
 						break;
 					}
 					else if (mControl[dst] == cBucketEmpty)
 					{
 						// There's an empty bucket, move us there
-						SetControlValue(dst, src_control);
+						SetControlValue(dst, srcControl);
 						SetControlValue(src, cBucketEmpty);
 						mData[dst] = mData[src];
 						mData[src] = default!;
@@ -887,7 +887,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 					{
 						// There's an element in the bucket we want to move to, swap them
 						Assert(mControl[dst] == cBucketDeleted);
-						SetControlValue(dst, src_control);
+						SetControlValue(dst, srcControl);
 						(mData[src], mData[dst]) = (mData[dst], mData[src]);
 						// Iterate again with the same source bucket
 					}

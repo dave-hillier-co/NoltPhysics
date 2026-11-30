@@ -15,25 +15,25 @@ public class ConvexVsMeshScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		const int n = 100;
-		const float cell_size = 3.0f;
-		const float max_height = 5.0f;
-		float center = n * cell_size / 2;
+		const float CellSize = 3.0f;
+		const float MaxHeight = 5.0f;
+		float center = n * CellSize / 2;
 
 		// Create vertices
-		const int num_vertices = (n + 1) * (n + 1);
+		const int NumVertices = (n + 1) * (n + 1);
 		VertexList vertices = new();
-		vertices.Resize(num_vertices);
+		vertices.Resize(NumVertices);
 		for (int x = 0; x <= n; ++x)
 			for (int z = 0; z <= n; ++z)
 			{
 				float height = Sin((float)x * 50.0f / n) * Cos((float)z * 50.0f / n);
-				vertices[z * (n + 1) + x] = new Float3(cell_size * x, max_height * height, cell_size * z);
+				vertices[z * (n + 1) + x] = new Float3(CellSize * x, MaxHeight * height, CellSize * z);
 			}
 
 		// Create regular grid of triangles
-		const int num_triangles = n * n * 2;
+		const int NumTriangles = n * n * 2;
 		IndexedTriangleList indices = new();
-		indices.Resize(num_triangles);
+		indices.Resize(NumTriangles);
 		Span<IndexedTriangle> next = CollectionsMarshal.AsSpan(indices);
 		for (int x = 0; x < n; ++x)
 			for (int z = 0; z < n; ++z)
@@ -52,16 +52,16 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			}
 
 		// Create mesh shape settings
-		MeshShapeSettings mesh_shape_settings = new(vertices, indices);
-		mesh_shape_settings.mMaxTrianglesPerLeaf = 4;
+		MeshShapeSettings meshShapeSettings = new(vertices, indices);
+		meshShapeSettings.mMaxTrianglesPerLeaf = 4;
 
 		// Create mesh shape creation settings
 		mMeshSettings.mMotionType = EMotionType.Static;
 		mMeshSettings.mObjectLayer = Layers.NON_MOVING;
-		mMeshSettings.mPosition = new RVec3((Real)(-center), (Real)max_height, (Real)(-center));
+		mMeshSettings.mPosition = new RVec3((Real)(-center), (Real)MaxHeight, (Real)(-center));
 		mMeshSettings.mFriction = 0.5f;
 		mMeshSettings.mRestitution = 0.6f;
-		mMeshSettings.SetShapeSettings(mesh_shape_settings);
+		mMeshSettings.SetShapeSettings(meshShapeSettings);
 
 		// Create other shapes
 		mShapes =
@@ -92,15 +92,15 @@ public class ConvexVsMeshScene : PerformanceTestScene
 			for (int y = 0; y < (int)mShapes.Count; ++y)
 				for (int z = -10; z <= 10; ++z)
 				{
-					BodyCreationSettings creation_settings = new();
-					creation_settings.mMotionType = EMotionType.Dynamic;
-					creation_settings.mMotionQuality = motionQuality;
-					creation_settings.mObjectLayer = Layers.MOVING;
-					creation_settings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
-					creation_settings.mFriction = 0.5f;
-					creation_settings.mRestitution = 0.6f;
-					creation_settings.SetShape(mShapes[y]);
-					bi.CreateAndAddBody(creation_settings, EActivation.Activate);
+					BodyCreationSettings creationSettings = new();
+					creationSettings.mMotionType = EMotionType.Dynamic;
+					creationSettings.mMotionQuality = motionQuality;
+					creationSettings.mObjectLayer = Layers.MOVING;
+					creationSettings.mPosition = new RVec3((Real)7.5 * x, (Real)15.0 + (Real)2.0 * y, (Real)7.5 * z);
+					creationSettings.mFriction = 0.5f;
+					creationSettings.mRestitution = 0.6f;
+					creationSettings.SetShape(mShapes[y]);
+					bi.CreateAndAddBody(creationSettings, EActivation.Activate);
 				}
 	}
 

@@ -197,17 +197,17 @@ public class BodyCreationSettings
 		{
 			mShape = null;
 
-			Result<Shape> existing_result = new();
-			existing_result.Set(mShapePtr);
-			return existing_result;
+			Result<Shape> existingResult = new();
+			existingResult.Set(mShapePtr);
+			return existingResult;
 		}
 
 		// Check if we have shape settings
 		if (mShape == null)
 		{
-			Result<Shape> error_result = new();
-			error_result.SetError("No shape present!");
-			return error_result;
+			Result<Shape> errorResult = new();
+			errorResult.SetError("No shape present!");
+			return errorResult;
 		}
 
 		// Create the shape
@@ -258,25 +258,25 @@ public class BodyCreationSettings
 	public MassProperties GetMassProperties()
 	{
 		// Calculate mass properties
-		MassProperties mass_properties = new();
+		MassProperties massProperties = new();
 		switch (mOverrideMassProperties)
 		{
 		case EOverrideMassProperties.CalculateMassAndInertia:
-			mass_properties = GetShape().GetMassProperties();
-			mass_properties.mInertia *= mInertiaMultiplier;
-			mass_properties.mInertia[3, 3] = 1.0f;
+			massProperties = GetShape().GetMassProperties();
+			massProperties.mInertia *= mInertiaMultiplier;
+			massProperties.mInertia[3, 3] = 1.0f;
 			break;
 		case EOverrideMassProperties.CalculateInertia:
-			mass_properties = GetShape().GetMassProperties();
-			mass_properties.ScaleToMass(mMassPropertiesOverride.mMass);
-			mass_properties.mInertia *= mInertiaMultiplier;
-			mass_properties.mInertia[3, 3] = 1.0f;
+			massProperties = GetShape().GetMassProperties();
+			massProperties.ScaleToMass(mMassPropertiesOverride.mMass);
+			massProperties.mInertia *= mInertiaMultiplier;
+			massProperties.mInertia[3, 3] = 1.0f;
 			break;
 		case EOverrideMassProperties.MassAndInertiaProvided:
-			mass_properties = mMassPropertiesOverride;
+			massProperties = mMassPropertiesOverride;
 			break;
 		}
-		return mass_properties;
+		return massProperties;
 	}
 
 	/// <summary>
@@ -395,13 +395,13 @@ public class BodyCreationSettings
 		}
 
 		// Read shape
-		Result<Shape> shape_result = Shape.sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
-		if (shape_result.HasError())
+		Result<Shape> shapeResult = Shape.sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
+		if (shapeResult.HasError())
 		{
-			result.SetError(shape_result.GetError());
+			result.SetError(shapeResult.GetError());
 			return result;
 		}
-		settings.SetShape(shape_result.Get());
+		settings.SetShape(shapeResult.Get());
 
 		// Read group filter
 		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);

@@ -43,17 +43,17 @@ public class LoggingSoftBodyContactListener : SoftBodyContactListener
 	public override void OnSoftBodyContactAdded(Body softBody, in SoftBodyManifold manifold)
 	{
 		// Count the number of vertices in contact per body
-		HashSet<BodyID> bodies_in_contact = new();
+		HashSet<BodyID> bodiesInContact = new();
 		foreach (SoftBodyVertex v in manifold.GetVertices())
 			if (manifold.HasContact(v))
-				bodies_in_contact.Add(manifold.GetContactBodyID(v));
+				bodiesInContact.Add(manifold.GetContactBodyID(v));
 
 		// Add the sensors that are in contact
 		for (uint i = 0; i < manifold.GetNumSensorContacts(); ++i)
-			bodies_in_contact.Add(manifold.GetSensorContactBodyID(i));
+			bodiesInContact.Add(manifold.GetSensorContactBodyID(i));
 
 		using var @lock = mLogMutex.EnterScope();
-		foreach (BodyID entry in bodies_in_contact)
+		foreach (BodyID entry in bodiesInContact)
 			mLog.Add(new LogEntry { mType = EType.Add, mSoftBodyID = softBody.GetID(), mOtherBodyID = entry });
 	}
 

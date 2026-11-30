@@ -531,11 +531,11 @@ public struct Vec3 : IHashable
 
 		if (level > 0)
 		{
-			int new_level = level - 1;
-			sCreateVertices(ref vertices, dir1, center1, center3, new_level);
-			sCreateVertices(ref vertices, center1, center2, center3, new_level);
-			sCreateVertices(ref vertices, center1, dir2, center2, new_level);
-			sCreateVertices(ref vertices, center3, center2, dir3, new_level);
+			int newLevel = level - 1;
+			sCreateVertices(ref vertices, dir1, center1, center3, newLevel);
+			sCreateVertices(ref vertices, center1, center2, center3, newLevel);
+			sCreateVertices(ref vertices, center1, dir2, center2, newLevel);
+			sCreateVertices(ref vertices, center3, center2, dir3, newLevel);
 		}
 	}
 
@@ -721,8 +721,8 @@ public struct Vec3 : IHashable
 #elif JPH_USE_NEON
 		{
 			Vector128<uint> mask = Vector128.Create(1u, 1u, 1u, 0u);
-			Vector128<uint> is_equal = AdvSimd.CompareEqual(mValue, mValue).AsUInt32(); // If a number is not equal to itself it's a NaN
-			return AdvSimd.Arm64.AddAcross(AdvSimd.And(is_equal, mask)).ToScalar() != 3;
+			Vector128<uint> isEqual = AdvSimd.CompareEqual(mValue, mValue).AsUInt32(); // If a number is not equal to itself it's a NaN
+			return AdvSimd.Arm64.AddAcross(AdvSimd.And(isEqual, mask)).ToScalar() != 3;
 		}
 #else
 		{
@@ -1170,29 +1170,29 @@ public struct Vec3 : IHashable
 			Vector128<float> sums = Sse.Add(mul, shuf);
 			shuf = Sse.MoveHighToLow(mul, mul);
 			sums = Sse.Add(sums, shuf);
-			Vector128<float> len_sq = Sse.Shuffle(sums, sums, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
+			Vector128<float> lenSq = Sse.Shuffle(sums, sums, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 			// clang with '-ffast-math' (which you should not use!) can generate _mm_rsqrt_ps
 			// instructions which produce INFs/NaNs when they get a denormal float as input.
 			// We therefore treat denormals as zero here.
-			Vector128<float> is_zero = Sse.CompareLessThanOrEqual(len_sq, Vector128.Create(FLT_MIN));
-			return Sse41.BlendVariable(Sse.Divide(mValue, Sse.Sqrt(len_sq)), zeroValue.mValue, is_zero);
+			Vector128<float> isZero = Sse.CompareLessThanOrEqual(lenSq, Vector128.Create(FLT_MIN));
+			return Sse41.BlendVariable(Sse.Divide(mValue, Sse.Sqrt(lenSq)), zeroValue.mValue, isZero);
 		}
 #elif JPH_USE_NEON
 		{
 			Vector128<float> mul = AdvSimd.Multiply(mValue, mValue);
 			mul = AdvSimd.Insert(mul, 3, 0.0f);
 			Vector128<float> pairs = AdvSimd.Arm64.AddPairwise(mul, mul); // vaddvq_f32: [x + y, z + w, x + y, z + w], then (x + y) + (z + w)
-			Vector128<float> len_sq = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar());
-			Vector128<uint> is_zero = AdvSimd.CompareLessThanOrEqual(len_sq, AdvSimd.DuplicateToVector128(FLT_MIN)).AsUInt32();
-			return AdvSimd.BitwiseSelect(is_zero.AsSingle(), zeroValue.mValue, AdvSimd.Arm64.Divide(mValue, AdvSimd.Arm64.Sqrt(len_sq)));
+			Vector128<float> lenSq = AdvSimd.DuplicateToVector128(AdvSimd.Arm64.AddPairwise(pairs, pairs).ToScalar());
+			Vector128<uint> isZero = AdvSimd.CompareLessThanOrEqual(lenSq, AdvSimd.DuplicateToVector128(FLT_MIN)).AsUInt32();
+			return AdvSimd.BitwiseSelect(isZero.AsSingle(), zeroValue.mValue, AdvSimd.Arm64.Divide(mValue, AdvSimd.Arm64.Sqrt(lenSq)));
 		}
 #else
 		{
-			float len_sq = LengthSq();
-			if (len_sq <= FLT_MIN)
+			float lenSq = LengthSq();
+			if (lenSq <= FLT_MIN)
 				return zeroValue;
 			else
-				return this / JPH.Sqrt(len_sq);
+				return this / JPH.Sqrt(lenSq);
 		}
 #endif
 	}
@@ -1369,21 +1369,21 @@ public struct Vec3 : IHashable
 			// perp_y = [0, z, -y, 0] (used when |x| <= |y|)
 			Vector128<float> zero = Vector128<float>.Zero;
 			Vector128<float> neg = Sse.Subtract(zero, mValue);
-			Vector128<float> perp_x = Sse.Shuffle(Sse.UnpackHigh(mValue, zero), neg, (byte)((0 << 6) | (0 << 4) | (1 << 2) | 0));
-			Vector128<float> perp_y = Sse.Shuffle(Sse.UnpackHigh(zero, mValue), neg, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 0));
+			Vector128<float> perpX = Sse.Shuffle(Sse.UnpackHigh(mValue, zero), neg, (byte)((0 << 6) | (0 << 4) | (1 << 2) | 0));
+			Vector128<float> perpY = Sse.Shuffle(Sse.UnpackHigh(zero, mValue), neg, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 0));
 
 			// Compare squared components instead of absolute values (saves the abs computation).
 			Vector128<float> sq = Sse.Multiply(mValue, mValue);
 			Vector128<float> xx = Sse.Shuffle(sq, sq, (byte)((0 << 6) | (0 << 4) | (0 << 2) | 0));
 			Vector128<float> yy = Sse.Shuffle(sq, sq, (byte)((1 << 6) | (1 << 4) | (1 << 2) | 1));
 			Vector128<float> zz = Sse.Shuffle(sq, sq, (byte)((2 << 6) | (2 << 4) | (2 << 2) | 2));
-			Vector128<float> x_gt_y = Sse.CompareGreaterThan(xx, yy);
+			Vector128<float> xGtY = Sse.CompareGreaterThan(xx, yy);
 
 			// Select perpendicular based on |x| > |y|.
 			Vector128<float> result;
 #if JPH_USE_SSE4_1
 			{
-				result = Sse41.BlendVariable(perp_y, perp_x, x_gt_y);
+				result = Sse41.BlendVariable(perpY, perpX, xGtY);
 			}
 #else
 			{
@@ -1403,14 +1403,14 @@ public struct Vec3 : IHashable
 			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
 			float xx = x * x, yy = y * y, zz = z * z;
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
-			Vector128<float> perp_x = Vector128.Create(z, 0.0f, 0.0f - x, 0.0f - x);
-			Vector128<float> perp_y = Vector128.Create(0.0f, z, 0.0f - y, 0.0f - y);
+			Vector128<float> perpX = Vector128.Create(z, 0.0f, 0.0f - x, 0.0f - x);
+			Vector128<float> perpY = Vector128.Create(0.0f, z, 0.0f - y, 0.0f - y);
 #else
-			Vector128<float> perp_x = Vector128.Create(z, 0.0f, -x, -x);
-			Vector128<float> perp_y = Vector128.Create(0.0f, z, -y, -y);
+			Vector128<float> perpX = Vector128.Create(z, 0.0f, -x, -x);
+			Vector128<float> perpY = Vector128.Create(0.0f, z, -y, -y);
 #endif
-			Vector128<float> x_gt_y = AdvSimd.CompareGreaterThan(Vector128.Create(xx), Vector128.Create(yy));
-			Vector128<float> result = AdvSimd.BitwiseSelect(x_gt_y, perp_x, perp_y);
+			Vector128<float> xGtY = AdvSimd.CompareGreaterThan(Vector128.Create(xx), Vector128.Create(yy));
+			Vector128<float> result = AdvSimd.BitwiseSelect(xGtY, perpX, perpY);
 			return new Vec3(result) / JPH.Sqrt(Math.Max(xx, yy) + zz);
 		}
 #else
@@ -1418,13 +1418,13 @@ public struct Vec3 : IHashable
 			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
 			float xx = x * x, yy = y * y, zz = z * z;
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
-			Vec3 perp_x = new Vec3(z, 0.0f, 0.0f - x);
-			Vec3 perp_y = new Vec3(0.0f, z, 0.0f - y);
+			Vec3 perpX = new Vec3(z, 0.0f, 0.0f - x);
+			Vec3 perpY = new Vec3(0.0f, z, 0.0f - y);
 #else
-			Vec3 perp_x = new Vec3(z, 0.0f, -x);
-			Vec3 perp_y = new Vec3(0.0f, z, -y);
+			Vec3 perpX = new Vec3(z, 0.0f, -x);
+			Vec3 perpY = new Vec3(0.0f, z, -y);
 #endif
-			return (xx > yy ? perp_x : perp_y) / JPH.Sqrt((xx < yy ? yy : xx) + zz);
+			return (xx > yy ? perpX : perpY) / JPH.Sqrt((xx < yy ? yy : xx) + zz);
 		}
 #endif
 	}
@@ -1442,15 +1442,15 @@ public struct Vec3 : IHashable
 		}
 #elif JPH_USE_SSE
 		{
-			Vector128<float> minus_one = Vector128.Create(-1.0f);
+			Vector128<float> minusOne = Vector128.Create(-1.0f);
 			Vector128<float> one = Vector128.Create(1.0f);
-			return Sse.Or(Sse.And(mValue, minus_one), one);
+			return Sse.Or(Sse.And(mValue, minusOne), one);
 		}
 #elif JPH_USE_NEON
 		{
-			Vector128<float> minus_one = AdvSimd.DuplicateToVector128(-1.0f);
+			Vector128<float> minusOne = AdvSimd.DuplicateToVector128(-1.0f);
 			Vector128<float> one = AdvSimd.DuplicateToVector128(1.0f);
-			return AdvSimd.Or(AdvSimd.And(mValue.AsUInt32(), minus_one.AsUInt32()), one.AsUInt32()).AsSingle();
+			return AdvSimd.Or(AdvSimd.And(mValue.AsUInt32(), minusOne.AsUInt32()), one.AsUInt32()).AsSingle();
 		}
 #else
 		{
@@ -1477,28 +1477,28 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly uint32 CompressUnitVector()
 	{
-		const float cOneOverSqrt2 = 0.70710678f;
-		const uint cNumBits = 14;
-		const uint cMask = (1 << (int)cNumBits) - 1;
-		const uint cMaxValue = cMask - 1; // Need odd number of buckets to quantize to or else we can't encode 0
-		const float cScale = (float)cMaxValue / (2.0f * cOneOverSqrt2);
+		const float OneOverSqrt2 = 0.70710678f;
+		const uint NumBits = 14;
+		const uint Mask = (1 << (int)NumBits) - 1;
+		const uint MaxValue = Mask - 1; // Need odd number of buckets to quantize to or else we can't encode 0
+		const float Scale = (float)MaxValue / (2.0f * OneOverSqrt2);
 
 		// Store sign bit
 		Vec3 v = this;
-		uint32 max_element = (uint32)v.Abs().GetHighestComponentIndex();
+		uint32 maxElement = (uint32)v.Abs().GetHighestComponentIndex();
 		uint32 value = 0;
-		if (v[max_element] < 0.0f)
+		if (v[maxElement] < 0.0f)
 		{
 			value = 0x80000000u;
 			v = -v;
 		}
 
 		// Store highest component
-		value |= max_element << 29;
+		value |= maxElement << 29;
 
 		// Store the other two components in a compressed format
-		UVec4 compressed = Vec3.sClamp((v + Vec3.sReplicate(cOneOverSqrt2)) * cScale + Vec3.sReplicate(0.5f), Vec3.sZero(), Vec3.sReplicate(cMaxValue)).ToInt();
-		switch (max_element)
+		UVec4 compressed = Vec3.sClamp((v + Vec3.sReplicate(OneOverSqrt2)) * Scale + Vec3.sReplicate(0.5f), Vec3.sZero(), Vec3.sReplicate(MaxValue)).ToInt();
+		switch (maxElement)
 		{
 		case 0:
 			compressed = compressed.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_UNUSED, SWIZZLE_UNUSED);
@@ -1510,7 +1510,7 @@ public struct Vec3 : IHashable
 		}
 
 		value |= compressed.GetX();
-		value |= compressed.GetY() << (int)cNumBits;
+		value |= compressed.GetY() << (int)NumBits;
 		return value;
 	}
 
@@ -1520,20 +1520,20 @@ public struct Vec3 : IHashable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 sDecompressUnitVector(uint32 value)
 	{
-		const float cOneOverSqrt2 = 0.70710678f;
-		const uint cNumBits = 14;
-		const uint cMask = (1u << (int)cNumBits) - 1;
-		const uint cMaxValue = cMask - 1; // Need odd number of buckets to quantize to or else we can't encode 0
-		const int cHalfMaxValue = (int)(cMaxValue >> 1);
-		const float cScale = 2.0f * cOneOverSqrt2 / (float)cMaxValue;
+		const float OneOverSqrt2 = 0.70710678f;
+		const uint NumBits = 14;
+		const uint Mask = (1u << (int)NumBits) - 1;
+		const uint MaxValue = Mask - 1; // Need odd number of buckets to quantize to or else we can't encode 0
+		const int HalfMaxValue = (int)(MaxValue >> 1);
+		const float Scale = 2.0f * OneOverSqrt2 / (float)MaxValue;
 
 		// Restore two components
-		Vec3 v = new Vec3((float)((int)(value & cMask) - cHalfMaxValue), (float)((int)((value >> (int)cNumBits) & cMask) - cHalfMaxValue), 0) * cScale;
+		Vec3 v = new Vec3((float)((int)(value & Mask) - HalfMaxValue), (float)((int)((value >> (int)NumBits) & Mask) - HalfMaxValue), 0) * Scale;
 		JPH.Assert(v.GetZ() == 0.0f);
 
 		// Restore the highest component
-		float z_sq = 1.0f - v.LengthSq();
-		v.SetZ(JPH.Sqrt(z_sq < 0.0f ? 0.0f : z_sq));
+		float zSq = 1.0f - v.LengthSq();
+		v.SetZ(JPH.Sqrt(zSq < 0.0f ? 0.0f : zSq));
 
 		// Extract sign
 		if ((value & 0x80000000u) != 0)

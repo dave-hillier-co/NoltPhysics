@@ -148,28 +148,28 @@ public class WheelWV : Wheel
 			Body body = constraint.GetVehicleBody();
 
 			// Calculate relative velocity between wheel contact point and floor
-			Vec3 relative_velocity = body.GetPointVelocity(mContactPosition) - mContactPointVelocity;
+			Vec3 relativeVelocity = body.GetPointVelocity(mContactPosition) - mContactPointVelocity;
 
 			// Cancel relative velocity in the normal plane
-			relative_velocity -= mContactNormal.Dot(relative_velocity) * mContactNormal;
-			float relative_longitudinal_velocity = relative_velocity.Dot(mContactLongitudinal);
+			relativeVelocity -= mContactNormal.Dot(relativeVelocity) * mContactNormal;
+			float relativeLongitudinalVelocity = relativeVelocity.Dot(mContactLongitudinal);
 
 			// Calculate longitudinal friction based on difference between velocity of rolling wheel and drive surface
-			float relative_longitudinal_velocity_denom = Sign(relative_longitudinal_velocity) * (1.0e-3f < MathF.Abs(relative_longitudinal_velocity) ? MathF.Abs(relative_longitudinal_velocity) : 1.0e-3f); // Ensure we don't divide by zero
-			mLongitudinalSlip = MathF.Abs((mAngularVelocity * settings.mRadius - relative_longitudinal_velocity) / relative_longitudinal_velocity_denom);
-			float longitudinal_slip_friction = settings.mLongitudinalFriction.GetValue(mLongitudinalSlip);
+			float relativeLongitudinalVelocityDenom = Sign(relativeLongitudinalVelocity) * (1.0e-3f < MathF.Abs(relativeLongitudinalVelocity) ? MathF.Abs(relativeLongitudinalVelocity) : 1.0e-3f); // Ensure we don't divide by zero
+			mLongitudinalSlip = MathF.Abs((mAngularVelocity * settings.mRadius - relativeLongitudinalVelocity) / relativeLongitudinalVelocityDenom);
+			float longitudinalSlipFriction = settings.mLongitudinalFriction.GetValue(mLongitudinalSlip);
 
 			// Calculate lateral friction based on slip angle
-			float relative_velocity_len = relative_velocity.Length();
-			mLateralSlip = relative_velocity_len < 1.0e-3f ? 0.0f : ACos(MathF.Abs(relative_longitudinal_velocity) / relative_velocity_len);
-			float lateral_slip_angle = RadiansToDegrees(mLateralSlip);
-			float lateral_slip_friction = settings.mLateralFriction.GetValue(lateral_slip_angle);
+			float relativeVelocityLen = relativeVelocity.Length();
+			mLateralSlip = relativeVelocityLen < 1.0e-3f ? 0.0f : ACos(MathF.Abs(relativeLongitudinalVelocity) / relativeVelocityLen);
+			float lateralSlipAngle = RadiansToDegrees(mLateralSlip);
+			float lateralSlipFriction = settings.mLateralFriction.GetValue(lateralSlipAngle);
 
 			// Tire friction
-			VehicleConstraint.CombineFunction combine_friction = constraint.GetCombineFriction();
-			mCombinedLongitudinalFriction = longitudinal_slip_friction;
-			mCombinedLateralFriction = lateral_slip_friction;
-			combine_friction(wheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, mContactBody, in mContactSubShapeID);
+			VehicleConstraint.CombineFunction combineFriction = constraint.GetCombineFriction();
+			mCombinedLongitudinalFriction = longitudinalSlipFriction;
+			mCombinedLateralFriction = lateralSlipFriction;
+			combineFriction(wheelIndex, ref mCombinedLongitudinalFriction, ref mCombinedLateralFriction, mContactBody, in mContactSubShapeID);
 		}
 		else
 		{
@@ -224,8 +224,8 @@ public class WheeledVehicleControllerSettings : VehicleControllerSettings
 
 		mTransmission.SaveBinaryState(stream);
 
-		uint32 num_differentials = (uint32)mDifferentials.Count;
-		stream.Write(num_differentials);
+		uint32 numDifferentials = (uint32)mDifferentials.Count;
+		stream.Write(numDifferentials);
 		foreach (VehicleDifferentialSettings d in mDifferentials)
 			d.SaveBinaryState(stream);
 
@@ -239,9 +239,9 @@ public class WheeledVehicleControllerSettings : VehicleControllerSettings
 
 		mTransmission.RestoreBinaryState(stream);
 
-		uint32 num_differentials = 0;
-		stream.Read(ref num_differentials);
-		mDifferentials.Resize((int)num_differentials);
+		uint32 numDifferentials = 0;
+		stream.Read(ref numDifferentials);
+		mDifferentials.Resize((int)numDifferentials);
 		foreach (ref VehicleDifferentialSettings d in CollectionsMarshal.AsSpan(mDifferentials))
 			d.RestoreBinaryState(stream);
 
@@ -418,19 +418,19 @@ public class WheeledVehicleController : VehicleController
 	/// </summary>
 	public float GetWheelSpeedAtClutch()
 	{
-		float wheel_speed_at_clutch = 0.0f;
-		int num_driven_wheels = 0;
+		float wheelSpeedAtClutch = 0.0f;
+		int numDrivenWheels = 0;
 		foreach (VehicleDifferentialSettings d in mDifferentials)
 		{
 			int[] wheels = [d.mLeftWheel, d.mRightWheel];
 			foreach (int w in wheels)
 				if (w >= 0)
 				{
-					wheel_speed_at_clutch += mConstraint.GetWheel((uint)w).GetAngularVelocity() * d.mDifferentialRatio;
-					num_driven_wheels++;
+					wheelSpeedAtClutch += mConstraint.GetWheel((uint)w).GetAngularVelocity() * d.mDifferentialRatio;
+					numDrivenWheels++;
 				}
 		}
-		return wheel_speed_at_clutch / (float)num_driven_wheels * VehicleEngine.cAngularVelocityToRPM * mTransmission.GetCurrentRatio();
+		return wheelSpeedAtClutch / (float)numDrivenWheels * VehicleEngine.cAngularVelocityToRPM * mTransmission.GetCurrentRatio();
 	}
 
 	/// <summary>
@@ -488,9 +488,9 @@ public class WheeledVehicleController : VehicleController
 	// See: VehicleController
 	internal override void PreCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
-		foreach (Wheel w_base in mConstraint.GetWheels())
+		foreach (Wheel wBase in mConstraint.GetWheels())
 		{
-			WheelWV w = (WheelWV)w_base;
+			WheelWV w = (WheelWV)wBase;
 
 			// Set steering angle
 			w.SetSteerAngle(-mRightInput * w.GetSettings().mMaxSteerAngle);
@@ -524,131 +524,131 @@ public class WheeledVehicleController : VehicleController
 	internal override void PostCollide(float deltaTime, PhysicsSystem physicsSystem)
 	{
 		// Remember old RPM so we can detect if we're increasing or decreasing
-		float old_engine_rpm = mEngine.GetCurrentRPM();
+		float oldEngineRpm = mEngine.GetCurrentRPM();
 
 		Wheels wheels = mConstraint.GetWheels();
 
 		// Update wheel angle, do this before applying torque to the wheels (as friction will slow them down again)
-		for (uint wheel_index = 0, num_wheels = (uint)wheels.Count; wheel_index < num_wheels; ++wheel_index)
+		for (uint wheelIndex = 0, numWheels = (uint)wheels.Count; wheelIndex < numWheels; ++wheelIndex)
 		{
-			WheelWV w = (WheelWV)wheels[(int)wheel_index];
-			w.Update(wheel_index, deltaTime, mConstraint);
+			WheelWV w = (WheelWV)wheels[(int)wheelIndex];
+			w.Update(wheelIndex, deltaTime, mConstraint);
 		}
 
 		// In auto transmission mode, don't accelerate the engine when switching gears
-		float forward_input = MathF.Abs(mForwardInput);
+		float forwardInput = MathF.Abs(mForwardInput);
 		if (mTransmission.mMode == ETransmissionMode.Auto)
-			forward_input *= mTransmission.GetClutchFriction();
+			forwardInput *= mTransmission.GetClutchFriction();
 
 		// Apply engine damping
 		mEngine.ApplyDamping(deltaTime);
 
 		// Calculate engine torque
-		float engine_torque = mEngine.GetTorque(forward_input);
+		float engineTorque = mEngine.GetTorque(forwardInput);
 
 		// Collect driven differentials and their speeds
-		List<PostCollide_DrivenDifferential> driven_differentials = new();
-		driven_differentials.EnsureCapacity(mDifferentials.Count);
-		float differential_omega_min = FLT_MAX, differential_omega_max = 0.0f;
+		List<PostCollide_DrivenDifferential> drivenDifferentials = new();
+		drivenDifferentials.EnsureCapacity(mDifferentials.Count);
+		float differentialOmegaMin = FLT_MAX, differentialOmegaMax = 0.0f;
 		foreach (VehicleDifferentialSettings d in mDifferentials)
 		{
-			float avg_omega = 0.0f;
-			int avg_omega_denom = 0;
+			float avgOmega = 0.0f;
+			int avgOmegaDenom = 0;
 			int[] indices = [d.mLeftWheel, d.mRightWheel];
 			foreach (int idx in indices)
 				if (idx != -1)
 				{
-					avg_omega += wheels[idx].GetAngularVelocity();
-					avg_omega_denom++;
+					avgOmega += wheels[idx].GetAngularVelocity();
+					avgOmegaDenom++;
 				}
 
-			if (avg_omega_denom > 0)
+			if (avgOmegaDenom > 0)
 			{
-				avg_omega = MathF.Abs(avg_omega * d.mDifferentialRatio / (float)avg_omega_denom); // ignoring that the differentials may be rotating in different directions
-				driven_differentials.Add(new PostCollide_DrivenDifferential { mDifferential = d, mAngularVelocity = avg_omega, mClutchToDifferentialTorqueRatio = d.mEngineTorqueRatio, mTempTorqueFactor = 0 });
+				avgOmega = MathF.Abs(avgOmega * d.mDifferentialRatio / (float)avgOmegaDenom); // ignoring that the differentials may be rotating in different directions
+				drivenDifferentials.Add(new PostCollide_DrivenDifferential { mDifferential = d, mAngularVelocity = avgOmega, mClutchToDifferentialTorqueRatio = d.mEngineTorqueRatio, mTempTorqueFactor = 0 });
 
 				// Remember min and max velocity
-				differential_omega_min = (avg_omega < differential_omega_min ? avg_omega : differential_omega_min);
-				differential_omega_max = (differential_omega_max < avg_omega ? avg_omega : differential_omega_max);
+				differentialOmegaMin = (avgOmega < differentialOmegaMin ? avgOmega : differentialOmegaMin);
+				differentialOmegaMax = (differentialOmegaMax < avgOmega ? avgOmega : differentialOmegaMax);
 			}
 		}
 
 		if (mDifferentialLimitedSlipRatio < FLT_MAX                 // Limited slip differential needs to be turned on
-			&& differential_omega_max > differential_omega_min)     // There needs to be a velocity difference
+			&& differentialOmegaMax > differentialOmegaMin)     // There needs to be a velocity difference
 		{
 			// Calculate factor based on relative speed of a differential
-			float sum_factor = 0.0f;
-			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(driven_differentials))
+			float sumFactor = 0.0f;
+			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(drivenDifferentials))
 			{
 				// Differential with max velocity gets factor 0, differential with min velocity 1
-				d.mTempTorqueFactor = (differential_omega_max - d.mAngularVelocity) / (differential_omega_max - differential_omega_min);
-				sum_factor += d.mTempTorqueFactor;
+				d.mTempTorqueFactor = (differentialOmegaMax - d.mAngularVelocity) / (differentialOmegaMax - differentialOmegaMin);
+				sumFactor += d.mTempTorqueFactor;
 			}
 
 			// Normalize the result
-			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(driven_differentials))
-				d.mTempTorqueFactor /= sum_factor;
+			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(drivenDifferentials))
+				d.mTempTorqueFactor /= sumFactor;
 
 			// Prevent div by zero
-			differential_omega_min = (1.0e-3f < differential_omega_min ? differential_omega_min : 1.0e-3f);
-			differential_omega_max = (1.0e-3f < differential_omega_max ? differential_omega_max : 1.0e-3f);
+			differentialOmegaMin = (1.0e-3f < differentialOmegaMin ? differentialOmegaMin : 1.0e-3f);
+			differentialOmegaMax = (1.0e-3f < differentialOmegaMax ? differentialOmegaMax : 1.0e-3f);
 
 			// Map into a value that is 0 when the wheels are turning at an equal rate and 1 when the wheels are turning at mDifferentialLimitedSlipRatio
-			float alpha = (1.0f < (differential_omega_max / differential_omega_min - 1.0f) / (mDifferentialLimitedSlipRatio - 1.0f) ? 1.0f : (differential_omega_max / differential_omega_min - 1.0f) / (mDifferentialLimitedSlipRatio - 1.0f));
+			float alpha = (1.0f < (differentialOmegaMax / differentialOmegaMin - 1.0f) / (mDifferentialLimitedSlipRatio - 1.0f) ? 1.0f : (differentialOmegaMax / differentialOmegaMin - 1.0f) / (mDifferentialLimitedSlipRatio - 1.0f));
 			JPH.Assert(alpha >= 0.0f);
-			float one_min_alpha = 1.0f - alpha;
+			float oneMinAlpha = 1.0f - alpha;
 
 			// Update torque ratio for all differentials
-			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(driven_differentials))
-				d.mClutchToDifferentialTorqueRatio = one_min_alpha * d.mClutchToDifferentialTorqueRatio + alpha * d.mTempTorqueFactor;
+			foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(drivenDifferentials))
+				d.mClutchToDifferentialTorqueRatio = oneMinAlpha * d.mClutchToDifferentialTorqueRatio + alpha * d.mTempTorqueFactor;
 		}
 
 #if JPH_ENABLE_ASSERTS
 		// Assert the values add up to 1
-		float sum_torque_factors = 0.0f;
-		foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(driven_differentials))
-			sum_torque_factors += d.mClutchToDifferentialTorqueRatio;
-		JPH.Assert(MathF.Abs(sum_torque_factors - 1.0f) < 1.0e-6f);
+		float sumTorqueFactors = 0.0f;
+		foreach (ref PostCollide_DrivenDifferential d in CollectionsMarshal.AsSpan(drivenDifferentials))
+			sumTorqueFactors += d.mClutchToDifferentialTorqueRatio;
+		JPH.Assert(MathF.Abs(sumTorqueFactors - 1.0f) < 1.0e-6f);
 #endif // JPH_ENABLE_ASSERTS
 
-		List<PostCollide_DrivenWheel> driven_wheels = new();
-		driven_wheels.EnsureCapacity(wheels.Count);
+		List<PostCollide_DrivenWheel> drivenWheels = new();
+		drivenWheels.EnsureCapacity(wheels.Count);
 
 		// Collect driven wheels
-		float transmission_ratio = mTransmission.GetCurrentRatio();
-		foreach (PostCollide_DrivenDifferential dd in driven_differentials)
+		float transmissionRatio = mTransmission.GetCurrentRatio();
+		foreach (PostCollide_DrivenDifferential dd in drivenDifferentials)
 		{
 			VehicleDifferentialSettings d = dd.mDifferential;
 
 			WheelWV wl = d.mLeftWheel != -1 ? (WheelWV)wheels[d.mLeftWheel] : null;
 			WheelWV wr = d.mRightWheel != -1 ? (WheelWV)wheels[d.mRightWheel] : null;
 
-			float clutch_to_wheel_ratio = transmission_ratio * d.mDifferentialRatio;
+			float clutchToWheelRatio = transmissionRatio * d.mDifferentialRatio;
 
 			if (wl != null && wr != null)
 			{
 				// Calculate torque ratio
-				float ratio_l, ratio_r;
-				d.CalculateTorqueRatio(wl.GetAngularVelocity(), wr.GetAngularVelocity(), out ratio_l, out ratio_r);
+				float ratioL, ratioR;
+				d.CalculateTorqueRatio(wl.GetAngularVelocity(), wr.GetAngularVelocity(), out ratioL, out ratioR);
 
 				// Add both wheels
-				driven_wheels.Add(new PostCollide_DrivenWheel { mWheel = wl, mClutchToWheelRatio = clutch_to_wheel_ratio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio * ratio_l, mEstimatedAngularImpulse = 0.0f });
-				driven_wheels.Add(new PostCollide_DrivenWheel { mWheel = wr, mClutchToWheelRatio = clutch_to_wheel_ratio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio * ratio_r, mEstimatedAngularImpulse = 0.0f });
+				drivenWheels.Add(new PostCollide_DrivenWheel { mWheel = wl, mClutchToWheelRatio = clutchToWheelRatio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio * ratioL, mEstimatedAngularImpulse = 0.0f });
+				drivenWheels.Add(new PostCollide_DrivenWheel { mWheel = wr, mClutchToWheelRatio = clutchToWheelRatio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio * ratioR, mEstimatedAngularImpulse = 0.0f });
 			}
 			else if (wl != null)
 			{
 				// Only left wheel, all power to left
-				driven_wheels.Add(new PostCollide_DrivenWheel { mWheel = wl, mClutchToWheelRatio = clutch_to_wheel_ratio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio, mEstimatedAngularImpulse = 0.0f });
+				drivenWheels.Add(new PostCollide_DrivenWheel { mWheel = wl, mClutchToWheelRatio = clutchToWheelRatio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio, mEstimatedAngularImpulse = 0.0f });
 			}
 			else if (wr != null)
 			{
 				// Only right wheel, all power to right
-				driven_wheels.Add(new PostCollide_DrivenWheel { mWheel = wr, mClutchToWheelRatio = clutch_to_wheel_ratio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio, mEstimatedAngularImpulse = 0.0f });
+				drivenWheels.Add(new PostCollide_DrivenWheel { mWheel = wr, mClutchToWheelRatio = clutchToWheelRatio, mClutchToWheelTorqueRatio = dd.mClutchToDifferentialTorqueRatio, mEstimatedAngularImpulse = 0.0f });
 			}
 		}
 
 		bool solved = false;
-		if (driven_wheels.Count != 0)
+		if (drivenWheels.Count != 0)
 		{
 			// Define the torque at the clutch at time t as:
 			//
@@ -717,7 +717,7 @@ public class WheeledVehicleController : VehicleController
 			// We then invert the matrix to get the new angular velocities.
 
 			// Dimension of matrix is N + 1
-			int n = (int)driven_wheels.Count + 1;
+			int n = (int)drivenWheels.Count + 1;
 
 			// Last column of w is for the engine angular velocity
 			int engine = n - 1;
@@ -727,104 +727,104 @@ public class WheeledVehicleController : VehicleController
 			DynMatrix b = new((uint)n, 1);
 
 			// Get number of driven wheels as a float
-			float num_driven_wheels_float = (float)driven_wheels.Count;
+			float numDrivenWheelsFloat = (float)drivenWheels.Count;
 
 			// Angular velocity of engine
-			float w_engine = mEngine.GetAngularVelocity();
+			float wEngine = mEngine.GetAngularVelocity();
 
 			// Calculate the total strength of the clutch
-			float clutch_strength = transmission_ratio != 0.0f ? mTransmission.GetClutchFriction() * mTransmission.mClutchStrength : 0.0f;
+			float clutchStrength = transmissionRatio != 0.0f ? mTransmission.GetClutchFriction() * mTransmission.mClutchStrength : 0.0f;
 
 			// dt / Ie
-			float dt_div_ie = deltaTime / mEngine.mInertia;
+			float dtDivIe = deltaTime / mEngine.mInertia;
 
 			// Calculate scale factor for impulses based on previous delta time
-			float impulse_scale = mPreviousDeltaTime > 0.0f ? deltaTime / mPreviousDeltaTime : 0.0f;
+			float impulseScale = mPreviousDeltaTime > 0.0f ? deltaTime / mPreviousDeltaTime : 0.0f;
 
 			// Iterate the rows for the wheels
-			for (int i = 0; i < (int)driven_wheels.Count; ++i)
+			for (int i = 0; i < (int)drivenWheels.Count; ++i)
 			{
-				ref PostCollide_DrivenWheel w_i = ref CollectionsMarshal.AsSpan(driven_wheels)[i];
-				WheelSettingsWV settings = w_i.mWheel.GetSettings();
+				ref PostCollide_DrivenWheel wI = ref CollectionsMarshal.AsSpan(drivenWheels)[i];
+				WheelSettingsWV settings = wI.mWheel.GetSettings();
 
 				// Get wheel inertia
 				float inertia = settings.mInertia;
 
 				// S * R(i)
-				float s_r = clutch_strength * w_i.mClutchToWheelRatio;
+				float sR = clutchStrength * wI.mClutchToWheelRatio;
 
 				// dt * S * R(i) * F(i) / Iw
-				float dt_s_r_f_div_iw = deltaTime * s_r * w_i.mClutchToWheelTorqueRatio / inertia;
+				float dtSRFDivIw = deltaTime * sR * wI.mClutchToWheelTorqueRatio / inertia;
 
 				// Fill in the columns of a for wheel j
-				for (int j = 0; j < (int)driven_wheels.Count; ++j)
+				for (int j = 0; j < (int)drivenWheels.Count; ++j)
 				{
-					ref readonly PostCollide_DrivenWheel w_j = ref CollectionsMarshal.AsSpan(driven_wheels)[j];
-					a[(uint)i, (uint)j] = dt_s_r_f_div_iw * w_j.mClutchToWheelRatio / num_driven_wheels_float;
+					ref readonly PostCollide_DrivenWheel wJ = ref CollectionsMarshal.AsSpan(drivenWheels)[j];
+					a[(uint)i, (uint)j] = dtSRFDivIw * wJ.mClutchToWheelRatio / numDrivenWheelsFloat;
 				}
 
 				// Add ww(i, t+dt)
 				a[(uint)i, (uint)i] += 1.0f;
 
 				// Add the column for the engine
-				a[(uint)i, (uint)engine] = -dt_s_r_f_div_iw;
+				a[(uint)i, (uint)engine] = -dtSRFDivIw;
 
 				// Calculate external angular impulse operating on the wheel: TW(i) * dt
-				float dt_tw = 0.0f;
+				float dtTw = 0.0f;
 
 				// Combine brake with hand brake torque
-				float brake_torque = mBrakeInput * settings.mMaxBrakeTorque + mHandBrakeInput * settings.mMaxHandBrakeTorque;
-				if (brake_torque > 0.0f)
+				float brakeTorque = mBrakeInput * settings.mMaxBrakeTorque + mHandBrakeInput * settings.mMaxHandBrakeTorque;
+				if (brakeTorque > 0.0f)
 				{
 					// We're braking
 					// Calculate brake angular impulse
 					float sign;
-					if (w_i.mWheel.GetAngularVelocity() != 0.0f)
-						sign = Sign(w_i.mWheel.GetAngularVelocity());
+					if (wI.mWheel.GetAngularVelocity() != 0.0f)
+						sign = Sign(wI.mWheel.GetAngularVelocity());
 					else
 						sign = Sign(mTransmission.GetCurrentRatio()); // When wheels have locked up use the transmission ratio to determine the sign
-					dt_tw = sign * deltaTime * brake_torque;
+					dtTw = sign * deltaTime * brakeTorque;
 				}
 
-				if (w_i.mWheel.HasContact())
+				if (wI.mWheel.HasContact())
 				{
 					// We have wheel contact with the floor
 					// Note that we don't know the torque due to the ground contact yet, so we use the impulse applied from the last frame to estimate it
 					// Wheel torque TW = force * radius = lambda / dt * radius
-					dt_tw += impulse_scale * w_i.mWheel.GetLongitudinalLambda() * settings.mRadius;
+					dtTw += impulseScale * wI.mWheel.GetLongitudinalLambda() * settings.mRadius;
 				}
 
-				w_i.mEstimatedAngularImpulse = dt_tw;
+				wI.mEstimatedAngularImpulse = dtTw;
 
 				// Fill in the constant b = ww(i,t)+(dt*TW(i))/Iw(i)
-				b[(uint)i, 0] = w_i.mWheel.GetAngularVelocity() - dt_tw / inertia;
+				b[(uint)i, 0] = wI.mWheel.GetAngularVelocity() - dtTw / inertia;
 
 				// To avoid looping over the wheels again, we also fill in the wheel columns of the engine row here
-				a[(uint)engine, (uint)i] = -dt_div_ie * s_r / num_driven_wheels_float;
+				a[(uint)engine, (uint)i] = -dtDivIe * sR / numDrivenWheelsFloat;
 			}
 
 			// Finalize the engine row
-			a[(uint)engine, (uint)engine] = (1.0f + dt_div_ie * clutch_strength);
-			b[(uint)engine, 0] = w_engine + dt_div_ie * engine_torque;
+			a[(uint)engine, (uint)engine] = (1.0f + dtDivIe * clutchStrength);
+			b[(uint)engine, 0] = wEngine + dtDivIe * engineTorque;
 
 			// Solve the linear equation
 			if (GaussianElimination(ref a, ref b))
 			{
 				// Update the angular velocities for the wheels
-				for (int i = 0; i < (int)driven_wheels.Count; ++i)
+				for (int i = 0; i < (int)drivenWheels.Count; ++i)
 				{
-					ref PostCollide_DrivenWheel w_i = ref CollectionsMarshal.AsSpan(driven_wheels)[i];
-					WheelSettingsWV settings = w_i.mWheel.GetSettings();
+					ref PostCollide_DrivenWheel wI = ref CollectionsMarshal.AsSpan(drivenWheels)[i];
+					WheelSettingsWV settings = wI.mWheel.GetSettings();
 
 					// Get solved wheel angular velocity
-					float angular_velocity = b[(uint)i, 0];
+					float angularVelocity = b[(uint)i, 0];
 
 					// We estimated TW and applied it in the equation above, but we haven't actually applied this torque yet so we undo it here.
 					// It will be applied when we solve the actual braking / the constraints with the floor.
-					angular_velocity += w_i.mEstimatedAngularImpulse / settings.mInertia;
+					angularVelocity += wI.mEstimatedAngularImpulse / settings.mInertia;
 
 					// Update angular velocity
-					w_i.mWheel.SetAngularVelocity(angular_velocity);
+					wI.mWheel.SetAngularVelocity(angularVelocity);
 				}
 
 				// Update the engine RPM
@@ -842,44 +842,44 @@ public class WheeledVehicleController : VehicleController
 		if (!solved)
 		{
 			// Engine not connected to wheels, apply all torque to engine rotation
-			mEngine.ApplyTorque(engine_torque, deltaTime);
+			mEngine.ApplyTorque(engineTorque, deltaTime);
 		}
 
 		// Calculate if any of the wheels are slipping, this is used to prevent gear switching
-		bool wheels_slipping = false;
-		foreach (PostCollide_DrivenWheel w in driven_wheels)
-			wheels_slipping |= w.mClutchToWheelTorqueRatio > 0.0f && (!w.mWheel.HasContact() || w.mWheel.mLongitudinalSlip > 0.1f);
+		bool wheelsSlipping = false;
+		foreach (PostCollide_DrivenWheel w in drivenWheels)
+			wheelsSlipping |= w.mClutchToWheelTorqueRatio > 0.0f && (!w.mWheel.HasContact() || w.mWheel.mLongitudinalSlip > 0.1f);
 
 		// Only allow shifting up when we're not slipping and we're increasing our RPM.
 		// After a jump, we have a very high engine RPM but once we hit the ground the RPM should be decreasing and we don't want to shift up
 		// during that time.
-		bool can_shift_up = !wheels_slipping && mEngine.GetCurrentRPM() >= old_engine_rpm;
+		bool canShiftUp = !wheelsSlipping && mEngine.GetCurrentRPM() >= oldEngineRpm;
 
 		// Update transmission
-		mTransmission.Update(deltaTime, mEngine.GetCurrentRPM(), mForwardInput, can_shift_up);
+		mTransmission.Update(deltaTime, mEngine.GetCurrentRPM(), mForwardInput, canShiftUp);
 
 		// Braking
-		foreach (Wheel w_base in wheels)
+		foreach (Wheel wBase in wheels)
 		{
-			WheelWV w = (WheelWV)w_base;
+			WheelWV w = (WheelWV)wBase;
 			WheelSettingsWV settings = w.GetSettings();
 
 			// Combine brake with hand brake torque
-			float brake_torque = mBrakeInput * settings.mMaxBrakeTorque + mHandBrakeInput * settings.mMaxHandBrakeTorque;
-			if (brake_torque > 0.0f)
+			float brakeTorque = mBrakeInput * settings.mMaxBrakeTorque + mHandBrakeInput * settings.mMaxHandBrakeTorque;
+			if (brakeTorque > 0.0f)
 			{
 				// Calculate how much torque is needed to stop the wheels from rotating in this time step
-				float brake_torque_to_lock_wheels = MathF.Abs(w.GetAngularVelocity()) * settings.mInertia / deltaTime;
-				if (brake_torque > brake_torque_to_lock_wheels)
+				float brakeTorqueToLockWheels = MathF.Abs(w.GetAngularVelocity()) * settings.mInertia / deltaTime;
+				if (brakeTorque > brakeTorqueToLockWheels)
 				{
 					// Wheels are locked
 					w.SetAngularVelocity(0.0f);
-					w.mBrakeImpulse = (brake_torque - brake_torque_to_lock_wheels) * deltaTime / settings.mRadius;
+					w.mBrakeImpulse = (brakeTorque - brakeTorqueToLockWheels) * deltaTime / settings.mRadius;
 				}
 				else
 				{
 					// Slow down the wheels
-					w.ApplyTorque(-Sign(w.GetAngularVelocity()) * brake_torque, deltaTime);
+					w.ApplyTorque(-Sign(w.GetAngularVelocity()) * brakeTorque, deltaTime);
 					w.mBrakeImpulse = 0.0f;
 				}
 			}
@@ -899,80 +899,80 @@ public class WheeledVehicleController : VehicleController
 	{
 		bool impulse = false;
 
-		Span<float> max_lateral_friction_impulse = stackalloc float[mConstraint.GetWheels().Count];
+		Span<float> maxLateralFrictionImpulse = stackalloc float[mConstraint.GetWheels().Count];
 
-		uint wheel_index = 0;
-		foreach (Wheel w_base in mConstraint.GetWheels())
+		uint wheelIndex = 0;
+		foreach (Wheel wBase in mConstraint.GetWheels())
 		{
-			if (w_base.HasContact())
+			if (wBase.HasContact())
 			{
-				WheelWV w = (WheelWV)w_base;
+				WheelWV w = (WheelWV)wBase;
 				WheelSettingsWV settings = w.GetSettings();
 
 				// Calculate max impulse that we can apply on the ground
-				float max_longitudinal_friction_impulse;
-				mTireMaxImpulseCallback(wheel_index,
-					out max_longitudinal_friction_impulse, out max_lateral_friction_impulse[(int)wheel_index], w.GetSuspensionLambda(),
+				float maxLongitudinalFrictionImpulse;
+				mTireMaxImpulseCallback(wheelIndex,
+					out maxLongitudinalFrictionImpulse, out maxLateralFrictionImpulse[(int)wheelIndex], w.GetSuspensionLambda(),
 					w.mCombinedLongitudinalFriction, w.mCombinedLateralFriction, w.mLongitudinalSlip, w.mLateralSlip, deltaTime);
 
 				// Calculate relative velocity between wheel contact point and floor in longitudinal direction
-				Vec3 relative_velocity = mConstraint.GetVehicleBody().GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
-				float relative_longitudinal_velocity = relative_velocity.Dot(w.GetContactLongitudinal());
+				Vec3 relativeVelocity = mConstraint.GetVehicleBody().GetPointVelocity(w.GetContactPosition()) - w.GetContactPointVelocity();
+				float relativeLongitudinalVelocity = relativeVelocity.Dot(w.GetContactLongitudinal());
 
 				// Calculate brake force to apply
-				float min_longitudinal_impulse, max_longitudinal_impulse;
+				float minLongitudinalImpulse, maxLongitudinalImpulse;
 				if (w.mBrakeImpulse != 0.0f)
 				{
 					// Limit brake force by max tire friction
-					float brake_impulse = (max_longitudinal_friction_impulse < w.mBrakeImpulse ? max_longitudinal_friction_impulse : w.mBrakeImpulse);
+					float brakeImpulse = (maxLongitudinalFrictionImpulse < w.mBrakeImpulse ? maxLongitudinalFrictionImpulse : w.mBrakeImpulse);
 
 					// Check which direction the brakes should be applied (we don't want to apply an impulse that would accelerate the vehicle)
-					if (relative_longitudinal_velocity >= 0.0f)
+					if (relativeLongitudinalVelocity >= 0.0f)
 					{
-						min_longitudinal_impulse = -brake_impulse;
-						max_longitudinal_impulse = 0.0f;
+						minLongitudinalImpulse = -brakeImpulse;
+						maxLongitudinalImpulse = 0.0f;
 					}
 					else
 					{
-						min_longitudinal_impulse = 0.0f;
-						max_longitudinal_impulse = brake_impulse;
+						minLongitudinalImpulse = 0.0f;
+						maxLongitudinalImpulse = brakeImpulse;
 					}
 
 					// Longitudinal impulse, note that we assume that once the wheels are locked that the brakes have more than enough torque to keep the wheels locked so we exclude any rotation deltas
-					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, min_longitudinal_impulse, max_longitudinal_impulse);
+					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, minLongitudinalImpulse, maxLongitudinalImpulse);
 				}
 				else
 				{
 					// Assume we want to apply an angular impulse that makes the delta velocity between wheel and ground zero in one time step, calculate the amount of linear impulse needed to do that
-					float desired_angular_velocity = relative_longitudinal_velocity / settings.mRadius;
-					float linear_impulse = (w.GetAngularVelocity() - desired_angular_velocity) * settings.mInertia / settings.mRadius;
+					float desiredAngularVelocity = relativeLongitudinalVelocity / settings.mRadius;
+					float linearImpulse = (w.GetAngularVelocity() - desiredAngularVelocity) * settings.mInertia / settings.mRadius;
 
 					// Limit the impulse by max tire friction
-					float prev_lambda = w.GetLongitudinalLambda();
-					min_longitudinal_impulse = max_longitudinal_impulse = Clamp(prev_lambda + linear_impulse, -max_longitudinal_friction_impulse, max_longitudinal_friction_impulse);
+					float prevLambda = w.GetLongitudinalLambda();
+					minLongitudinalImpulse = maxLongitudinalImpulse = Clamp(prevLambda + linearImpulse, -maxLongitudinalFrictionImpulse, maxLongitudinalFrictionImpulse);
 
 					// Longitudinal impulse
-					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, min_longitudinal_impulse, max_longitudinal_impulse);
+					impulse |= w.SolveLongitudinalConstraintPart(mConstraint, minLongitudinalImpulse, maxLongitudinalImpulse);
 
 					// Update the angular velocity of the wheels according to the lambda that was applied
-					w.SetAngularVelocity(w.GetAngularVelocity() - (w.GetLongitudinalLambda() - prev_lambda) * settings.mRadius / settings.mInertia);
+					w.SetAngularVelocity(w.GetAngularVelocity() - (w.GetLongitudinalLambda() - prevLambda) * settings.mRadius / settings.mInertia);
 				}
 			}
-			++wheel_index;
+			++wheelIndex;
 		}
 
-		wheel_index = 0;
-		foreach (Wheel w_base in mConstraint.GetWheels())
+		wheelIndex = 0;
+		foreach (Wheel wBase in mConstraint.GetWheels())
 		{
-			if (w_base.HasContact())
+			if (wBase.HasContact())
 			{
-				WheelWV w = (WheelWV)w_base;
+				WheelWV w = (WheelWV)wBase;
 
 				// Lateral friction
-				float max_lateral_impulse = max_lateral_friction_impulse[(int)wheel_index];
-				impulse |= w.SolveLateralConstraintPart(mConstraint, -max_lateral_impulse, max_lateral_impulse);
+				float maxLateralImpulse = maxLateralFrictionImpulse[(int)wheelIndex];
+				impulse |= w.SolveLateralConstraintPart(mConstraint, -maxLateralImpulse, maxLateralImpulse);
 			}
-			++wheel_index;
+			++wheelIndex;
 		}
 
 		return impulse;
@@ -982,65 +982,65 @@ public class WheeledVehicleController : VehicleController
 	// See: VehicleController
 	internal override void Draw(DebugRenderer renderer)
 	{
-		float constraint_size = mConstraint.GetDrawConstraintSize();
+		float constraintSize = mConstraint.GetDrawConstraintSize();
 
 		// Draw RPM
 		Body body = mConstraint.GetVehicleBody();
-		Vec3 rpm_meter_up = body.GetRotation() * mConstraint.GetLocalUp();
-		RVec3 rpm_meter_pos = body.GetPosition() + body.GetRotation() * mRPMMeterPosition;
-		Vec3 rpm_meter_fwd = body.GetRotation() * mConstraint.GetLocalForward();
-		mEngine.DrawRPM(renderer, rpm_meter_pos, rpm_meter_fwd, rpm_meter_up, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
+		Vec3 rpmMeterUp = body.GetRotation() * mConstraint.GetLocalUp();
+		RVec3 rpmMeterPos = body.GetPosition() + body.GetRotation() * mRPMMeterPosition;
+		Vec3 rpmMeterFwd = body.GetRotation() * mConstraint.GetLocalForward();
+		mEngine.DrawRPM(renderer, rpmMeterPos, rpmMeterFwd, rpmMeterUp, mRPMMeterSize, mTransmission.mShiftDownRPM, mTransmission.mShiftUpRPM);
 
 		if (mTransmission.GetCurrentRatio() != 0.0f)
 		{
 			// Calculate average wheel speed at clutch
-			float wheel_speed_at_clutch = GetWheelSpeedAtClutch();
+			float wheelSpeedAtClutch = GetWheelSpeedAtClutch();
 
 			// Draw the average wheel speed measured at clutch to compare engine RPM with wheel RPM
-			renderer.DrawLine(rpm_meter_pos, rpm_meter_pos + Quat.sRotation(rpm_meter_fwd, mEngine.ConvertRPMToAngle(wheel_speed_at_clutch)) * (rpm_meter_up * 1.1f * mRPMMeterSize), Color.sYellow);
+			renderer.DrawLine(rpmMeterPos, rpmMeterPos + Quat.sRotation(rpmMeterFwd, mEngine.ConvertRPMToAngle(wheelSpeedAtClutch)) * (rpmMeterUp * 1.1f * mRPMMeterSize), Color.sYellow);
 		}
 
 		// Draw current vehicle state
 		string status = string.Create(CultureInfo.InvariantCulture, $"Forward: {(double)mForwardInput:F1}, Right: {(double)mRightInput:F1}\nBrake: {(double)mBrakeInput:F1}, HandBrake: {(double)mHandBrakeInput:F1}\nGear: {mTransmission.GetCurrentGear()}, Clutch: {(double)mTransmission.GetClutchFriction():F1}\nEngineRPM: {(double)mEngine.GetCurrentRPM():F0}, V: {(double)body.GetLinearVelocity().Length() * 3.6:F1} km/h");
-		renderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraint_size);
+		renderer.DrawText3D(body.GetPosition(), status, Color.sWhite, constraintSize);
 
-		RMat44 body_transform = body.GetWorldTransform();
+		RMat44 bodyTransform = body.GetWorldTransform();
 
-		foreach (Wheel w_base in mConstraint.GetWheels())
+		foreach (Wheel wBase in mConstraint.GetWheels())
 		{
-			WheelWV w = (WheelWV)w_base;
+			WheelWV w = (WheelWV)wBase;
 			WheelSettings settings = w.GetSettings();
 
 			// Calculate where the suspension attaches to the body in world space
-			RVec3 ws_position = body_transform * settings.mPosition;
-			Vec3 ws_direction = body_transform.Multiply3x3(settings.mSuspensionDirection);
+			RVec3 wsPosition = bodyTransform * settings.mPosition;
+			Vec3 wsDirection = bodyTransform.Multiply3x3(settings.mSuspensionDirection);
 
 			// Draw suspension
-			RVec3 min_suspension_pos = ws_position + ws_direction * settings.mSuspensionMinLength;
-			RVec3 max_suspension_pos = ws_position + ws_direction * settings.mSuspensionMaxLength;
-			renderer.DrawLine(ws_position, min_suspension_pos, Color.sRed);
-			renderer.DrawLine(min_suspension_pos, max_suspension_pos, Color.sGreen);
+			RVec3 minSuspensionPos = wsPosition + wsDirection * settings.mSuspensionMinLength;
+			RVec3 maxSuspensionPos = wsPosition + wsDirection * settings.mSuspensionMaxLength;
+			renderer.DrawLine(wsPosition, minSuspensionPos, Color.sRed);
+			renderer.DrawLine(minSuspensionPos, maxSuspensionPos, Color.sGreen);
 
 			// Draw current length
-			RVec3 wheel_pos = ws_position + ws_direction * w.GetSuspensionLength();
-			renderer.DrawMarker(wheel_pos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, constraint_size);
+			RVec3 wheelPos = wsPosition + wsDirection * w.GetSuspensionLength();
+			renderer.DrawMarker(wheelPos, w.GetSuspensionLength() < settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, constraintSize);
 
 			// Draw wheel basis
-			Vec3 wheel_forward, wheel_up, wheel_right;
-			mConstraint.GetWheelLocalBasis(w, out wheel_forward, out wheel_up, out wheel_right);
-			wheel_forward = body_transform.Multiply3x3(wheel_forward);
-			wheel_up = body_transform.Multiply3x3(wheel_up);
-			wheel_right = body_transform.Multiply3x3(wheel_right);
-			Vec3 steering_axis = body_transform.Multiply3x3(settings.mSteeringAxis);
-			renderer.DrawLine(wheel_pos, wheel_pos + wheel_forward, Color.sRed);
-			renderer.DrawLine(wheel_pos, wheel_pos + wheel_up, Color.sGreen);
-			renderer.DrawLine(wheel_pos, wheel_pos + wheel_right, Color.sBlue);
-			renderer.DrawLine(wheel_pos, wheel_pos + steering_axis, Color.sYellow);
+			Vec3 wheelForward, wheelUp, wheelRight;
+			mConstraint.GetWheelLocalBasis(w, out wheelForward, out wheelUp, out wheelRight);
+			wheelForward = bodyTransform.Multiply3x3(wheelForward);
+			wheelUp = bodyTransform.Multiply3x3(wheelUp);
+			wheelRight = bodyTransform.Multiply3x3(wheelRight);
+			Vec3 steeringAxis = bodyTransform.Multiply3x3(settings.mSteeringAxis);
+			renderer.DrawLine(wheelPos, wheelPos + wheelForward, Color.sRed);
+			renderer.DrawLine(wheelPos, wheelPos + wheelUp, Color.sGreen);
+			renderer.DrawLine(wheelPos, wheelPos + wheelRight, Color.sBlue);
+			renderer.DrawLine(wheelPos, wheelPos + steeringAxis, Color.sYellow);
 
 			// Draw wheel
-			RMat44 wheel_transform = new RMat44(new Vec4(wheel_up, 0.0f), new Vec4(wheel_right, 0.0f), new Vec4(wheel_forward, 0.0f), wheel_pos);
-			wheel_transform.SetRotation(wheel_transform.GetRotation() * Mat44.sRotationY(-w.GetRotationAngle()));
-			renderer.DrawCylinder(wheel_transform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
+			RMat44 wheelTransform = new RMat44(new Vec4(wheelUp, 0.0f), new Vec4(wheelRight, 0.0f), new Vec4(wheelForward, 0.0f), wheelPos);
+			wheelTransform.SetRotation(wheelTransform.GetRotation() * Mat44.sRotationY(-w.GetRotationAngle()));
+			renderer.DrawCylinder(wheelTransform, settings.mWidth * 0.5f, settings.mRadius, w.GetSuspensionLength() <= settings.mSuspensionMinLength ? Color.sRed : Color.sGreen, DebugRenderer.ECastShadow.Off, DebugRenderer.EDrawMode.Wireframe);
 
 			if (w.HasContact())
 			{
@@ -1049,12 +1049,12 @@ public class WheeledVehicleController : VehicleController
 				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLongitudinal(), Color.sRed);
 				renderer.DrawLine(w.GetContactPosition(), w.GetContactPosition() + w.GetContactLateral(), Color.sBlue);
 
-				DebugRenderer.sInstance.DrawText3D(wheel_pos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}, S: {(double)w.GetSuspensionLength():F2}\nSlipLateral: {(double)RadiansToDegrees(w.mLateralSlip):F1}, SlipLong: {(double)w.mLongitudinalSlip:F2}\nFrLateral: {(double)w.mCombinedLateralFriction:F1}, FrLong: {(double)w.mCombinedLongitudinalFriction:F1}"), Color.sWhite, constraint_size);
+				DebugRenderer.sInstance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}, S: {(double)w.GetSuspensionLength():F2}\nSlipLateral: {(double)RadiansToDegrees(w.mLateralSlip):F1}, SlipLong: {(double)w.mLongitudinalSlip:F2}\nFrLateral: {(double)w.mCombinedLateralFriction:F1}, FrLong: {(double)w.mCombinedLongitudinalFriction:F1}"), Color.sWhite, constraintSize);
 			}
 			else
 			{
 				// Draw 'no hit'
-				DebugRenderer.sInstance.DrawText3D(wheel_pos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}"), Color.sRed, constraint_size);
+				DebugRenderer.sInstance.DrawText3D(wheelPos, string.Create(CultureInfo.InvariantCulture, $"W: {(double)w.GetAngularVelocity():F1}"), Color.sRed, constraintSize);
 			}
 		}
 	}

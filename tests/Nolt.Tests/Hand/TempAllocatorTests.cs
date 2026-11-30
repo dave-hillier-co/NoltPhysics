@@ -59,24 +59,24 @@ public unsafe class TempAllocatorTests
 	public void FallbackUsesMallocWhenFixedBlockIsFull()
 	{
 		using TempAllocatorImplWithMallocFallback allocator = new(64);
-		TempAllocator base_allocator = allocator;
+		TempAllocator baseAllocator = allocator;
 
-		uint8 *a = (uint8 *)base_allocator.Allocate(48);		// Fits in the fixed block
-		uint8 *b = (uint8 *)base_allocator.Allocate(128);		// Does not fit, falls back
-		uint8 *c = (uint8 *)base_allocator.Allocate(16);		// Fits in what is left of the fixed block
+		uint8 *a = (uint8 *)baseAllocator.Allocate(48);		// Fits in the fixed block
+		uint8 *b = (uint8 *)baseAllocator.Allocate(128);		// Does not fit, falls back
+		uint8 *c = (uint8 *)baseAllocator.Allocate(16);		// Fits in what is left of the fixed block
 		Xunit.Assert.True(c == a + 48);
 		Xunit.Assert.True(b < a || b >= a + 64);
 		for (int i = 0; i < 128; ++i)
 			b[i] = (uint8)i;
 
-		base_allocator.Free(c, 16);
-		base_allocator.Free(b, 128);
-		base_allocator.Free(a, 48);
-		base_allocator.Free(null, 0);
+		baseAllocator.Free(c, 16);
+		baseAllocator.Free(b, 128);
+		baseAllocator.Free(a, 48);
+		baseAllocator.Free(null, 0);
 
 		// Fixed block is empty again
-		uint8 *d = (uint8 *)base_allocator.Allocate(64);
+		uint8 *d = (uint8 *)baseAllocator.Allocate(64);
 		Xunit.Assert.True(d == a);
-		base_allocator.Free(d, 64);
+		baseAllocator.Free(d, 64);
 	}
 }

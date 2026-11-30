@@ -38,10 +38,10 @@ public static partial class JPH
 		for (uint i = 0; i < n; ++i)
 		{
 			// Initialize pivot element as the diagonal
-			uint pivot_row = i, pivot_col = i;
+			uint pivotRow = i, pivotCol = i;
 
 			// Determine pivot element
-			float largest_element = 0.0f;
+			float largestElement = 0.0f;
 			for (uint j = 0; j < n; ++j)
 				if (ipiv[(int)j] != 1)
 					for (uint k = 0; k < n; ++k)
@@ -49,11 +49,11 @@ public static partial class JPH
 						if (ipiv[(int)k] == 0)
 						{
 							float element = MathF.Abs(a[j, k]);
-							if (element >= largest_element)
+							if (element >= largestElement)
 							{
-								largest_element = element;
-								pivot_row = j;
-								pivot_col = k;
+								largestElement = element;
+								pivotRow = j;
+								pivotCol = k;
 							}
 						}
 						else if (ipiv[(int)k] > 1)
@@ -63,40 +63,40 @@ public static partial class JPH
 					}
 
 			// Mark this column as used
-			++ipiv[(int)pivot_col];
+			++ipiv[(int)pivotCol];
 
 			// Exchange rows when needed so that the pivot element is at ioA(pivot_col, pivot_col) instead of at ioA(pivot_row, pivot_col)
-			if (pivot_row != pivot_col)
+			if (pivotRow != pivotCol)
 			{
 				for (uint j = 0; j < n; ++j)
-					(a[pivot_row, j], a[pivot_col, j]) = (a[pivot_col, j], a[pivot_row, j]);
+					(a[pivotRow, j], a[pivotCol, j]) = (a[pivotCol, j], a[pivotRow, j]);
 				for (uint j = 0; j < m; ++j)
-					(b[pivot_row, j], b[pivot_col, j]) = (b[pivot_col, j], b[pivot_row, j]);
+					(b[pivotRow, j], b[pivotCol, j]) = (b[pivotCol, j], b[pivotRow, j]);
 			}
 
 			// Get diagonal element that we are about to set to 1
-			float diagonal_element = a[pivot_col, pivot_col];
-			if (MathF.Abs(diagonal_element) < tolerance)
+			float diagonalElement = a[pivotCol, pivotCol];
+			if (MathF.Abs(diagonalElement) < tolerance)
 				return false;
 
 			// Divide the whole row by the pivot element, making ioA(pivot_col, pivot_col) = 1
 			for (uint j = 0; j < n; ++j)
-				a[pivot_col, j] /= diagonal_element;
+				a[pivotCol, j] /= diagonalElement;
 			for (uint j = 0; j < m; ++j)
-				b[pivot_col, j] /= diagonal_element;
-			a[pivot_col, pivot_col] = 1.0f;
+				b[pivotCol, j] /= diagonalElement;
+			a[pivotCol, pivotCol] = 1.0f;
 
 			// Next reduce the rows, except for the pivot one,
 			// after this step the pivot_col column is zero except for the pivot element which is 1
 			for (uint j = 0; j < n; ++j)
-				if (j != pivot_col)
+				if (j != pivotCol)
 				{
-					float element = a[j, pivot_col];
+					float element = a[j, pivotCol];
 					for (uint k = 0; k < n; ++k)
-						a[j, k] -= a[pivot_col, k] * element;
+						a[j, k] -= a[pivotCol, k] * element;
 					for (uint k = 0; k < m; ++k)
-						b[j, k] -= b[pivot_col, k] * element;
-					a[j, pivot_col] = 0.0f;
+						b[j, k] -= b[pivotCol, k] * element;
+					a[j, pivotCol] = 0.0f;
 				}
 		}
 

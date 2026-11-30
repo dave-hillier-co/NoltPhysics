@@ -65,8 +65,8 @@ public struct Plane
 	/// </summary>
 	public readonly Plane GetTransformed(Mat44Arg transform)
 	{
-		Vec3 transformed_normal = transform.Multiply3x3(GetNormal());
-		return new Plane(transformed_normal, GetConstant() - transform.GetTranslation().Dot(transformed_normal));
+		Vec3 transformedNormal = transform.Multiply3x3(GetNormal());
+		return new Plane(transformedNormal, GetConstant() - transform.GetTranslation().Dot(transformedNormal));
 	}
 
 	/// <summary>
@@ -74,9 +74,9 @@ public struct Plane
 	/// </summary>
 	public readonly Plane Scaled(Vec3Arg scale)
 	{
-		Vec3 scaled_normal = GetNormal() / scale;
-		float scaled_normal_length = scaled_normal.Length();
-		return new Plane(scaled_normal / scaled_normal_length, GetConstant() / scaled_normal_length);
+		Vec3 scaledNormal = GetNormal() / scale;
+		float scaledNormalLength = scaledNormal.Length();
+		return new Plane(scaledNormal / scaledNormalLength, GetConstant() / scaledNormalLength);
 	}
 
 	/// <summary>

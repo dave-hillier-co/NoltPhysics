@@ -38,9 +38,9 @@ public struct RayCast
 	/// </summary>
 	public readonly RayCast Transformed(Mat44Arg transform)
 	{
-		Vec3 ray_origin = transform * mOrigin;
-		Vec3 ray_direction = transform * (mOrigin + mDirection) - ray_origin;
-		return new RayCast(ray_origin, ray_direction);
+		Vec3 rayOrigin = transform * mOrigin;
+		Vec3 rayDirection = transform * (mOrigin + mDirection) - rayOrigin;
+		return new RayCast(rayOrigin, rayDirection);
 	}
 
 	/// <summary>
@@ -82,9 +82,9 @@ public struct RRayCast
 	/// </summary>
 	public readonly RRayCast Transformed(RMat44Arg transform)
 	{
-		RVec3 ray_origin = transform * mOrigin;
-		Vec3 ray_direction = (Vec3)(transform * (mOrigin + mDirection) - ray_origin);
-		return new RRayCast(ray_origin, ray_direction);
+		RVec3 rayOrigin = transform * mOrigin;
+		Vec3 rayDirection = (Vec3)(transform * (mOrigin + mDirection) - rayOrigin);
+		return new RRayCast(rayOrigin, rayDirection);
 	}
 
 	/// <summary>

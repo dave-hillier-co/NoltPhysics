@@ -103,10 +103,10 @@ public class ConvexVsTrianglesTest
 		Vec3 translation = new(1, 2, 3);
 		Quat rotation = Quat.sRotation(Vec3.sAxisX(), 0.25f * JPH_PI);
 		Mat44 transform = Mat44.sRotationTranslation(rotation, translation);
-		Mat44 inv_transform = transform.InversedRotationTranslation();
+		Mat44 invTransform = transform.InversedRotationTranslation();
 
 		// The transform for the sphere
-		Mat44 sphere_transform = transform * Mat44.sTranslation(center);
+		Mat44 sphereTransform = transform * Mat44.sTranslation(center);
 
 		// Transform incoming settings
 		CollideShapeSettings settings = inSettings;
@@ -114,28 +114,28 @@ public class ConvexVsTrianglesTest
 
 		// Test the specified collider
 		{
-			SubShapeID sub_shape_id1 = new(), sub_shape_id2 = new();
-			sub_shape_id1.SetValue(123);
-			sub_shape_id2.SetValue(456);
+			SubShapeID subShapeId1 = new(), subShapeId2 = new();
+			subShapeId1.SetValue(123);
+			subShapeId2.SetValue(456);
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			Collider collider = Collider.Create(sphere, Vec3.sOne(), Vec3.sOne(), sphere_transform, transform, sub_shape_id1, settings, collector);
-			collider.Collide(v1, v2, v3, activeEdges, sub_shape_id2);
+			Collider collider = Collider.Create(sphere, Vec3.sOne(), Vec3.sOne(), sphereTransform, transform, subShapeId1, settings, collector);
+			collider.Collide(v1, v2, v3, activeEdges, subShapeId2);
 
 			// Test result
 			CHECK(collector.mHits.Count == 1);
 			CollideShapeResult hit = collector.mHits[0];
 			CHECK(hit.mBodyID2 == new BodyID());
-			CHECK(hit.mSubShapeID1.GetValue() == sub_shape_id1.GetValue());
-			CHECK(hit.mSubShapeID2.GetValue() == sub_shape_id2.GetValue());
-			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
-			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
-			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			CHECK(hit.mSubShapeID1.GetValue() == subShapeId1.GetValue());
+			CHECK(hit.mSubShapeID2.GetValue() == subShapeId2.GetValue());
+			Vec3 contact1 = invTransform * hit.mContactPointOn1;
+			Vec3 contact2 = invTransform * hit.mContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
-			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
+			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
 			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
@@ -148,7 +148,7 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), sphere_transform, settings, RVec3.sZero(), collector);
+			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), sphereTransform, settings, RVec3.sZero(), collector);
 
 			// Test result
 			CHECK(collector.mHits.Count == 1);
@@ -156,13 +156,13 @@ public class ConvexVsTrianglesTest
 			CHECK(hit.mBodyID2 == body.GetID());
 			CHECK(hit.mSubShapeID1.GetValue() == new SubShapeID().GetValue());
 			CHECK(hit.mSubShapeID2.GetValue() == new SubShapeID().GetValue());
-			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
-			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
-			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			Vec3 contact1 = invTransform * hit.mContactPointOn1;
+			Vec3 contact2 = invTransform * hit.mContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
-			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
+			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
 			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 
@@ -177,7 +177,7 @@ public class ConvexVsTrianglesTest
 
 			// Collide sphere
 			AllHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> collector = new();
-			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), sphere_transform, settings, RVec3.sZero(), collector);
+			context.GetSystem().GetNarrowPhaseQuery().CollideShape(sphere, Vec3.sOne(), sphereTransform, settings, RVec3.sZero(), collector);
 
 			// Test result
 			CHECK(collector.mHits.Count == 1);
@@ -185,13 +185,13 @@ public class ConvexVsTrianglesTest
 			CHECK(hit.mBodyID2 == body.GetID());
 			CHECK(hit.mSubShapeID1.GetValue() == new SubShapeID().GetValue());
 			CHECK(hit.mSubShapeID2.GetValue() != new SubShapeID().GetValue()); // We don't really know what SubShapeID a triangle in the mesh will get, but it should not be invalid
-			Vec3 contact1 = inv_transform * hit.mContactPointOn1;
-			Vec3 contact2 = inv_transform * hit.mContactPointOn2;
-			Vec3 pen_axis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
-			Vec3 expected_pen_axis = expectedPenetrationAxis.Normalized();
+			Vec3 contact1 = invTransform * hit.mContactPointOn1;
+			Vec3 contact2 = invTransform * hit.mContactPointOn2;
+			Vec3 penAxis = transform.Multiply3x3Transposed(hit.mPenetrationAxis).Normalized();
+			Vec3 expectedPenAxis = expectedPenetrationAxis.Normalized();
 			CHECK_APPROX_EQUAL(contact1, expectedContactOn1, 1.0e-4f);
 			CHECK_APPROX_EQUAL(contact2, expectedContactOn2, 1.0e-4f);
-			CHECK_APPROX_EQUAL(pen_axis, expected_pen_axis, 1.0e-4f);
+			CHECK_APPROX_EQUAL(penAxis, expectedPenAxis, 1.0e-4f);
 			CHECK_APPROX_EQUAL(hit.mPenetrationDepth, expectedPenetrationDepth, 1.0e-4f);
 		}
 	}
@@ -199,98 +199,98 @@ public class ConvexVsTrianglesTest
 	// Compares CollideShapeResult for two spheres with given positions and radii
 	private static void sTestConvexVsTriangles<Collider>() where Collider : struct, ICollider<Collider>
 	{
-		const float cRadius = 0.5f;
-		float cRadiusRS2 = cRadius / Sqrt(2.0f);
-		const float cDistanceToTriangle = 0.1f;
-		float cDistanceToTriangleRS2 = cDistanceToTriangle / Sqrt(2.0f);
-		const float cEpsilon = 1.0e-6f; // A small epsilon to ensure we hit the front side
-		const float cMaxSeparationDistance = 0.5f;
-		const float cSeparationDistance = 0.1f;
+		const float Radius = 0.5f;
+		float radiusRS2 = Radius / Sqrt(2.0f);
+		const float DistanceToTriangle = 0.1f;
+		float distanceToTriangleRS2 = DistanceToTriangle / Sqrt(2.0f);
+		const float Epsilon = 1.0e-6f; // A small epsilon to ensure we hit the front side
+		const float MaxSeparationDistance = 0.5f;
+		const float SeparationDistance = 0.1f;
 
 		// Loop over all possible active edge combinations
-		for (uint8 active_edges = 0; active_edges <= 0b111; ++active_edges)
+		for (uint8 activeEdges = 0; activeEdges <= 0b111; ++activeEdges)
 		{
 			// Create settings
 			CollideShapeSettings settings = new();
 			settings.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
 
 			// Settings with ignore back faces
-			CollideShapeSettings settings_no_bf = new();
-			settings_no_bf.mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
+			CollideShapeSettings settingsNoBf = new();
+			settingsNoBf.mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
 
 			// Settings with max separation distance
-			CollideShapeSettings settings_max_distance = new();
-			settings_max_distance.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
-			settings_max_distance.mMaxSeparationDistance = cMaxSeparationDistance;
+			CollideShapeSettings settingsMaxDistance = new();
+			settingsMaxDistance.mBackFaceMode = EBackFaceMode.CollideWithBackFaces;
+			settingsMaxDistance.mMaxSeparationDistance = MaxSeparationDistance;
 
 			{
 				// There should be no hit in front of the triangle
-				Vec3 sphere_center = new(0.25f * cEdgeLength, cRadius + cSeparationDistance, 0.25f * cEdgeLength);
-				sCheckCollisionNoHit<Collider>(settings, sphere_center, cRadius, active_edges);
+				Vec3 sphereCenter = new(0.25f * cEdgeLength, Radius + SeparationDistance, 0.25f * cEdgeLength);
+				sCheckCollisionNoHit<Collider>(settings, sphereCenter, Radius, activeEdges);
 
 				// But if there's a max separation distance there should be
-				Vec3 expected1 = sphere_center + new Vec3(0, -cRadius, 0);
+				Vec3 expected1 = sphereCenter + new Vec3(0, -Radius, 0);
 				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
-				Vec3 pen_axis = new(0, -1, 0);
-				float pen_depth = -cSeparationDistance;
-				sCheckCollision<Collider>(settings_max_distance, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+				Vec3 penAxis = new(0, -1, 0);
+				float penDepth = -SeparationDistance;
+				sCheckCollision<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 			}
 
 			{
 				// But if we go beyond the separation distance we should again have no hit
-				Vec3 sphere_center = new(0.25f * cEdgeLength, cRadius + cMaxSeparationDistance + cSeparationDistance, 0.25f * cEdgeLength);
-				sCheckCollisionNoHit<Collider>(settings_max_distance, sphere_center, cRadius, active_edges);
+				Vec3 sphereCenter = new(0.25f * cEdgeLength, Radius + MaxSeparationDistance + SeparationDistance, 0.25f * cEdgeLength);
+				sCheckCollisionNoHit<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges);
 			}
 
 			{
 				// There should be no hit in behind the triangle
-				Vec3 sphere_center = new(0.25f * cEdgeLength, -cRadius - cSeparationDistance, 0.25f * cEdgeLength);
-				sCheckCollisionNoHit<Collider>(settings, sphere_center, cRadius, active_edges);
+				Vec3 sphereCenter = new(0.25f * cEdgeLength, -Radius - SeparationDistance, 0.25f * cEdgeLength);
+				sCheckCollisionNoHit<Collider>(settings, sphereCenter, Radius, activeEdges);
 
 				// But if there's a max separation distance there should be
-				Vec3 expected1 = sphere_center + new Vec3(0, cRadius, 0);
+				Vec3 expected1 = sphereCenter + new Vec3(0, Radius, 0);
 				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
-				Vec3 pen_axis = new(0, 1, 0);
-				float pen_depth = -cSeparationDistance;
-				sCheckCollision<Collider>(settings_max_distance, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+				Vec3 penAxis = new(0, 1, 0);
+				float penDepth = -SeparationDistance;
+				sCheckCollision<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 			}
 
 			{
 				// But if we go beyond the separation distance we should again have no hit
-				Vec3 sphere_center = new(0.25f * cEdgeLength, -cRadius - cMaxSeparationDistance - cSeparationDistance, 0.25f * cEdgeLength);
-				sCheckCollisionNoHit<Collider>(settings_max_distance, sphere_center, cRadius, active_edges);
+				Vec3 sphereCenter = new(0.25f * cEdgeLength, -Radius - MaxSeparationDistance - SeparationDistance, 0.25f * cEdgeLength);
+				sCheckCollisionNoHit<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges);
 			}
 
 			{
 				// Hit interior from front side
 				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
-				Vec3 sphere_center = expected2 + new Vec3(0, cDistanceToTriangle, 0);
-				Vec3 expected1 = sphere_center + new Vec3(0, -cRadius, 0);
-				Vec3 pen_axis = new(0, -1, 0);
-				float pen_depth = cRadius - cDistanceToTriangle;
-				sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+				Vec3 sphereCenter = expected2 + new Vec3(0, DistanceToTriangle, 0);
+				Vec3 expected1 = sphereCenter + new Vec3(0, -Radius, 0);
+				Vec3 penAxis = new(0, -1, 0);
+				float penDepth = Radius - DistanceToTriangle;
+				sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 
 				// Ignore back faces should not matter
-				sCheckCollision<Collider>(settings_no_bf, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+				sCheckCollision<Collider>(settingsNoBf, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 			}
 
 			{
 				// Hit interior from back side
 				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
-				Vec3 sphere_center = expected2 + new Vec3(0, -cDistanceToTriangle, 0);
-				Vec3 expected1 = sphere_center + new Vec3(0, cRadius, 0);
-				Vec3 pen_axis = new(0, 1, 0);
-				float pen_depth = cRadius - cDistanceToTriangle;
-				sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+				Vec3 sphereCenter = expected2 + new Vec3(0, -DistanceToTriangle, 0);
+				Vec3 expected1 = sphereCenter + new Vec3(0, Radius, 0);
+				Vec3 penAxis = new(0, 1, 0);
+				float penDepth = Radius - DistanceToTriangle;
+				sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 
 				// Back face hit should be filtered
-				sCheckCollisionNoHit<Collider>(settings_no_bf, sphere_center, cRadius, active_edges);
+				sCheckCollisionNoHit<Collider>(settingsNoBf, sphereCenter, Radius, activeEdges);
 			}
 
 			// Loop over possible active edge movement direction permutations
-			for (int movement_direction = 0; movement_direction < 3; ++movement_direction)
+			for (int movementDirection = 0; movementDirection < 3; ++movementDirection)
 			{
-				switch (movement_direction)
+				switch (movementDirection)
 				{
 				case 0:
 					// Disable the system
@@ -311,61 +311,61 @@ public class ConvexVsTrianglesTest
 				{
 					// Hit edge 1
 					Vec3 expected2 = new(0, 0, 0.5f * cEdgeLength);
-					Vec3 sphere_center = expected2 + new Vec3(-cDistanceToTriangle, cEpsilon, 0);
-					Vec3 expected1 = sphere_center + new Vec3(cRadius, 0, 0);
-					Vec3 pen_axis = (active_edges & 0b001) != 0 || movement_direction == 1 ? new Vec3(1, 0, 0) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(-DistanceToTriangle, Epsilon, 0);
+					Vec3 expected1 = sphereCenter + new Vec3(Radius, 0, 0);
+					Vec3 penAxis = (activeEdges & 0b001) != 0 || movementDirection == 1 ? new Vec3(1, 0, 0) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 
 				{
 					// Hit edge 2
 					Vec3 expected2 = new(0.5f * cEdgeLength, 0, 0.5f * cEdgeLength);
-					Vec3 sphere_center = expected2 + new Vec3(cDistanceToTriangleRS2, cEpsilon, cDistanceToTriangleRS2);
-					Vec3 expected1 = sphere_center - new Vec3(cRadiusRS2, 0, cRadiusRS2);
-					Vec3 pen_axis = (active_edges & 0b010) != 0 || movement_direction == 1 ? new Vec3(-1, 0, -1) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(distanceToTriangleRS2, Epsilon, distanceToTriangleRS2);
+					Vec3 expected1 = sphereCenter - new Vec3(radiusRS2, 0, radiusRS2);
+					Vec3 penAxis = (activeEdges & 0b010) != 0 || movementDirection == 1 ? new Vec3(-1, 0, -1) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 
 				{
 					// Hit edge 3
 					Vec3 expected2 = new(0.5f * cEdgeLength, 0, 0);
-					Vec3 sphere_center = expected2 + new Vec3(0, cEpsilon, -cDistanceToTriangle);
-					Vec3 expected1 = sphere_center + new Vec3(0, 0, cRadius);
-					Vec3 pen_axis = (active_edges & 0b100) != 0 || movement_direction == 1 ? new Vec3(0, 0, 1) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(0, Epsilon, -DistanceToTriangle);
+					Vec3 expected1 = sphereCenter + new Vec3(0, 0, Radius);
+					Vec3 penAxis = (activeEdges & 0b100) != 0 || movementDirection == 1 ? new Vec3(0, 0, 1) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 
 				{
 					// Hit vertex 1
 					Vec3 expected2 = new(0, 0, 0);
-					Vec3 sphere_center = expected2 + new Vec3(-cDistanceToTriangleRS2, cEpsilon, -cDistanceToTriangleRS2);
-					Vec3 expected1 = sphere_center + new Vec3(cRadiusRS2, 0, cRadiusRS2);
-					Vec3 pen_axis = (active_edges & 0b101) != 0 || movement_direction == 1 ? new Vec3(1, 0, 1) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(-distanceToTriangleRS2, Epsilon, -distanceToTriangleRS2);
+					Vec3 expected1 = sphereCenter + new Vec3(radiusRS2, 0, radiusRS2);
+					Vec3 penAxis = (activeEdges & 0b101) != 0 || movementDirection == 1 ? new Vec3(1, 0, 1) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 
 				{
 					// Hit vertex 2
 					Vec3 expected2 = new(0, 0, cEdgeLength);
-					Vec3 sphere_center = expected2 + new Vec3(-cDistanceToTriangleRS2, cEpsilon, cDistanceToTriangleRS2);
-					Vec3 expected1 = sphere_center + new Vec3(cRadiusRS2, 0, -cRadiusRS2);
-					Vec3 pen_axis = (active_edges & 0b011) != 0 || movement_direction == 1 ? new Vec3(1, 0, -1) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(-distanceToTriangleRS2, Epsilon, distanceToTriangleRS2);
+					Vec3 expected1 = sphereCenter + new Vec3(radiusRS2, 0, -radiusRS2);
+					Vec3 penAxis = (activeEdges & 0b011) != 0 || movementDirection == 1 ? new Vec3(1, 0, -1) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 
 				{
 					// Hit vertex 3
 					Vec3 expected2 = new(cEdgeLength, 0, 0);
-					Vec3 sphere_center = expected2 + new Vec3(cDistanceToTriangleRS2, cEpsilon, -cDistanceToTriangleRS2);
-					Vec3 expected1 = sphere_center + new Vec3(-cRadiusRS2, 0, cRadiusRS2);
-					Vec3 pen_axis = (active_edges & 0b110) != 0 || movement_direction == 1 ? new Vec3(-1, 0, 1) : new Vec3(0, -1, 0);
-					float pen_depth = cRadius - cDistanceToTriangle;
-					sCheckCollision<Collider>(settings, sphere_center, cRadius, active_edges, expected1, expected2, pen_axis, pen_depth);
+					Vec3 sphereCenter = expected2 + new Vec3(distanceToTriangleRS2, Epsilon, -distanceToTriangleRS2);
+					Vec3 expected1 = sphereCenter + new Vec3(-radiusRS2, 0, radiusRS2);
+					Vec3 penAxis = (activeEdges & 0b110) != 0 || movementDirection == 1 ? new Vec3(-1, 0, 1) : new Vec3(0, -1, 0);
+					float penDepth = Radius - DistanceToTriangle;
+					sCheckCollision<Collider>(settings, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
 				}
 			}
 		}
@@ -413,7 +413,7 @@ public class ConvexVsTrianglesTest
 		// against the triangle's (v1-v0) x (v2-v0) normal (the capsule center sits on the
 		// positive-normal side of the triangle plane). Guards the contact normal that
 		// feeds collision response from coming out backwards.
-		Vec3 triangle_normal = (v1 - v0).Cross(v2 - v0);
-		CHECK(hit.mPenetrationAxis.Dot(triangle_normal) < 0.0f);
+		Vec3 triangleNormal = (v1 - v0).Cross(v2 - v0);
+		CHECK(hit.mPenetrationAxis.Dot(triangleNormal) < 0.0f);
 	}
 }

@@ -17,8 +17,8 @@ public static partial class JPH
 
 		// Determine state of last point
 		Vec3 e1 = polygonToClip[polygonToClip.Count - 1];
-		float prev_num = (planeOrigin - e1).Dot(planeNormal);
-		bool prev_inside = prev_num < 0.0f;
+		float prevNum = (planeOrigin - e1).Dot(planeNormal);
+		bool prevInside = prevNum < 0.0f;
 
 		// Loop through all vertices
 		for (int j = 0; j < polygonToClip.Count; ++j)
@@ -26,27 +26,27 @@ public static partial class JPH
 			// Check if second point is inside
 			Vec3Arg e2 = polygonToClip[j];
 			float num = (planeOrigin - e2).Dot(planeNormal);
-			bool cur_inside = num < 0.0f;
+			bool curInside = num < 0.0f;
 
 			// In -> Out or Out -> In: Add point on clipping plane
-			if (cur_inside != prev_inside)
+			if (curInside != prevInside)
 			{
 				// Solve: (X - inPlaneOrigin) . inPlaneNormal = 0 and X = e1 + t * (e2 - e1) for X
 				Vec3 e12 = e2 - e1;
 				float denom = e12.Dot(planeNormal);
 				if (denom != 0.0f)
-					clippedPolygon.Add(e1 + (prev_num / denom) * e12);
+					clippedPolygon.Add(e1 + (prevNum / denom) * e12);
 				else
-					cur_inside = prev_inside; // Edge is parallel to plane, treat point as if it were on the same side as the last point
+					curInside = prevInside; // Edge is parallel to plane, treat point as if it were on the same side as the last point
 			}
 
 			// Point inside, add it
-			if (cur_inside)
+			if (curInside)
 				clippedPolygon.Add(e2);
 
 			// Update previous state
-			prev_num = num;
-			prev_inside = cur_inside;
+			prevNum = num;
+			prevInside = curInside;
 			e1 = e2;
 		}
 	}
@@ -65,40 +65,40 @@ public static partial class JPH
 		JPH.Assert(polygonToClip.Count >= 2);
 		JPH.Assert(clippingPolygon.Count >= 3);
 
-		VERTEX_ARRAY tmp_vertices0, tmp_vertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		VERTEX_ARRAY tmpVertices0, tmpVertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
 		// Perf: new VERTEX_ARRAY() in generic code is Activator.CreateInstance and a copy. The source's arrays start empty with
 		// their storage uninitialised, and each one is cleared as a target before it is read, so an array type that holds no
 		// references is left uninitialised (cost rule for a local the source declares and then fills)
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<VERTEX_ARRAY>())
 		{
-			tmp_vertices0 = new VERTEX_ARRAY();
-			tmp_vertices1 = new VERTEX_ARRAY();
+			tmpVertices0 = new VERTEX_ARRAY();
+			tmpVertices1 = new VERTEX_ARRAY();
 		}
 		else
 		{
-			Unsafe.SkipInit(out tmp_vertices0);
-			Unsafe.SkipInit(out tmp_vertices1);
+			Unsafe.SkipInit(out tmpVertices0);
+			Unsafe.SkipInit(out tmpVertices1);
 		}
-		int tmp_vertices_idx = 0;
+		int tmpVerticesIdx = 0;
 
 		for (int i = 0; i < clippingPolygon.Count; ++i)
 		{
 			// Get edge to clip against
-			Vec3 clip_e1 = clippingPolygon[i];
-			Vec3 clip_e2 = clippingPolygon[(i + 1) % clippingPolygon.Count];
-			Vec3 clip_normal = clippingPolygonNormal.Cross(clip_e2 - clip_e1); // Pointing inward to the clipping polygon
+			Vec3 clipE1 = clippingPolygon[i];
+			Vec3 clipE2 = clippingPolygon[(i + 1) % clippingPolygon.Count];
+			Vec3 clipNormal = clippingPolygonNormal.Cross(clipE2 - clipE1); // Pointing inward to the clipping polygon
 
 			// Get source and target polygon
-			ref VERTEX_ARRAY src_polygon = ref (i != 0 ? ref (tmp_vertices_idx == 0 ? ref tmp_vertices0 : ref tmp_vertices1) : ref polygonToClip);
-			tmp_vertices_idx ^= 1;
-			ref VERTEX_ARRAY tgt_polygon = ref (i != clippingPolygon.Count - 1 ? ref (tmp_vertices_idx == 0 ? ref tmp_vertices0 : ref tmp_vertices1) : ref clippedPolygon);
-			tgt_polygon.Clear();
+			ref VERTEX_ARRAY srcPolygon = ref (i != 0 ? ref (tmpVerticesIdx == 0 ? ref tmpVertices0 : ref tmpVertices1) : ref polygonToClip);
+			tmpVerticesIdx ^= 1;
+			ref VERTEX_ARRAY tgtPolygon = ref (i != clippingPolygon.Count - 1 ? ref (tmpVerticesIdx == 0 ? ref tmpVertices0 : ref tmpVertices1) : ref clippedPolygon);
+			tgtPolygon.Clear();
 
 			// Clip against the edge
-			ClipPolyVsPlane(ref src_polygon, clip_e1, clip_normal, ref tgt_polygon);
+			ClipPolyVsPlane(ref srcPolygon, clipE1, clipNormal, ref tgtPolygon);
 
 			// Break out if no polygon left
-			if (tgt_polygon.Count < 3)
+			if (tgtPolygon.Count < 3)
 			{
 				clippedPolygon.Clear();
 				break;
@@ -117,50 +117,50 @@ public static partial class JPH
 
 		// Get normal that is perpendicular to the edge and the clipping edge normal
 		Vec3 edge = edgeVertex2 - edgeVertex1;
-		Vec3 edge_normal = clippingEdgeNormal.Cross(edge);
+		Vec3 edgeNormal = clippingEdgeNormal.Cross(edge);
 
 		// Project vertices of edge on inPolygonToClip
-		Vec3 polygon_normal = (polygonToClip[2] - polygonToClip[0]).Cross(polygonToClip[1] - polygonToClip[0]);
-		float polygon_normal_len_sq = polygon_normal.LengthSq();
-		Vec3 v1 = edgeVertex1 + polygon_normal.Dot(polygonToClip[0] - edgeVertex1) * polygon_normal / polygon_normal_len_sq;
-		Vec3 v2 = edgeVertex2 + polygon_normal.Dot(polygonToClip[0] - edgeVertex2) * polygon_normal / polygon_normal_len_sq;
+		Vec3 polygonNormal = (polygonToClip[2] - polygonToClip[0]).Cross(polygonToClip[1] - polygonToClip[0]);
+		float polygonNormalLenSq = polygonNormal.LengthSq();
+		Vec3 v1 = edgeVertex1 + polygonNormal.Dot(polygonToClip[0] - edgeVertex1) * polygonNormal / polygonNormalLenSq;
+		Vec3 v2 = edgeVertex2 + polygonNormal.Dot(polygonToClip[0] - edgeVertex2) * polygonNormal / polygonNormalLenSq;
 		Vec3 v12 = v2 - v1;
-		float v12_len_sq = v12.LengthSq();
+		float v12LenSq = v12.LengthSq();
 
 		// Determine state of last point
 		Vec3 e1 = polygonToClip[polygonToClip.Count - 1];
-		float prev_num = (edgeVertex1 - e1).Dot(edge_normal);
-		bool prev_inside = prev_num < 0.0f;
+		float prevNum = (edgeVertex1 - e1).Dot(edgeNormal);
+		bool prevInside = prevNum < 0.0f;
 
 		// Loop through all vertices
 		for (int j = 0; j < polygonToClip.Count; ++j)
 		{
 			// Check if second point is inside
 			Vec3 e2 = polygonToClip[j];
-			float num = (edgeVertex1 - e2).Dot(edge_normal);
-			bool cur_inside = num < 0.0f;
+			float num = (edgeVertex1 - e2).Dot(edgeNormal);
+			bool curInside = num < 0.0f;
 
 			// In -> Out or Out -> In: Add point on clipping plane
-			if (cur_inside != prev_inside)
+			if (curInside != prevInside)
 			{
 				// Solve: (inEdgeVertex1 - X) . edge_normal = 0 and X = e1 + t * (e2 - e1) for X
 				Vec3 e12 = e2 - e1;
-				float denom = e12.Dot(edge_normal);
-				Vec3 clipped_point = denom != 0.0f ? e1 + (prev_num / denom) * e12 : e1;
+				float denom = e12.Dot(edgeNormal);
+				Vec3 clippedPoint = denom != 0.0f ? e1 + (prevNum / denom) * e12 : e1;
 
 				// Project point on line segment v1, v2 so see if it falls outside if the edge
-				float projection = (clipped_point - v1).Dot(v12);
+				float projection = (clippedPoint - v1).Dot(v12);
 				if (projection < 0.0f)
 					clippedPolygon.Add(v1);
-				else if (projection > v12_len_sq)
+				else if (projection > v12LenSq)
 					clippedPolygon.Add(v2);
 				else
-					clippedPolygon.Add(clipped_point);
+					clippedPolygon.Add(clippedPoint);
 			}
 
 			// Update previous state
-			prev_num = num;
-			prev_inside = cur_inside;
+			prevNum = num;
+			prevInside = curInside;
 			e1 = e2;
 		}
 	}
@@ -174,21 +174,21 @@ public static partial class JPH
 	{
 		JPH.Assert(polygonToClip.Count >= 2);
 
-		VERTEX_ARRAY tmp_vertices0, tmp_vertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
+		VERTEX_ARRAY tmpVertices0, tmpVertices1; // C# cannot declare an array of a possible ref struct: two locals stand in for tmp_vertices[2]
 		// Perf: new VERTEX_ARRAY() in generic code is Activator.CreateInstance and a copy. The source's arrays start empty with
 		// their storage uninitialised, and each one is cleared as a target before it is read, so an array type that holds no
 		// references is left uninitialised (cost rule for a local the source declares and then fills)
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<VERTEX_ARRAY>())
 		{
-			tmp_vertices0 = new VERTEX_ARRAY();
-			tmp_vertices1 = new VERTEX_ARRAY();
+			tmpVertices0 = new VERTEX_ARRAY();
+			tmpVertices1 = new VERTEX_ARRAY();
 		}
 		else
 		{
-			Unsafe.SkipInit(out tmp_vertices0);
-			Unsafe.SkipInit(out tmp_vertices1);
+			Unsafe.SkipInit(out tmpVertices0);
+			Unsafe.SkipInit(out tmpVertices1);
 		}
-		int tmp_vertices_idx = 0;
+		int tmpVerticesIdx = 0;
 
 		for (int coord = 0; coord < 3; ++coord)
 			for (int side = 0; side < 2; ++side)
@@ -207,16 +207,16 @@ public static partial class JPH
 				}
 
 				// Get source and target polygon
-				ref VERTEX_ARRAY src_polygon = ref (tmp_vertices_idx != 0 ? ref ((tmp_vertices_idx & 1) == 0 ? ref tmp_vertices0 : ref tmp_vertices1) : ref polygonToClip);
-				tmp_vertices_idx++;
-				ref VERTEX_ARRAY tgt_polygon = ref (tmp_vertices_idx != 6 ? ref ((tmp_vertices_idx & 1) == 0 ? ref tmp_vertices0 : ref tmp_vertices1) : ref clippedPolygon);
-				tgt_polygon.Clear();
+				ref VERTEX_ARRAY srcPolygon = ref (tmpVerticesIdx != 0 ? ref ((tmpVerticesIdx & 1) == 0 ? ref tmpVertices0 : ref tmpVertices1) : ref polygonToClip);
+				tmpVerticesIdx++;
+				ref VERTEX_ARRAY tgtPolygon = ref (tmpVerticesIdx != 6 ? ref ((tmpVerticesIdx & 1) == 0 ? ref tmpVertices0 : ref tmpVertices1) : ref clippedPolygon);
+				tgtPolygon.Clear();
 
 				// Clip against the edge
-				ClipPolyVsPlane(ref src_polygon, origin, normal, ref tgt_polygon);
+				ClipPolyVsPlane(ref srcPolygon, origin, normal, ref tgtPolygon);
 
 				// Break out if no polygon left
-				if (tgt_polygon.Count < 3)
+				if (tgtPolygon.Count < 3)
 				{
 					clippedPolygon.Clear();
 					return;

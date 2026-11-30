@@ -54,27 +54,27 @@ public struct VehicleDifferentialSettings
 			JPH.Assert(mLimitedSlipRatio > 1.0f);
 
 			// This is a limited slip differential, adjust torque ratios according to wheel speeds
-			float omega_l = (1.0e-3f < MathF.Abs(leftAngularVelocity) ? MathF.Abs(leftAngularVelocity) : 1.0e-3f); // prevent div by zero by setting a minimum velocity and ignoring that the wheels may be rotating in different directions
-			float omega_r = (1.0e-3f < MathF.Abs(rightAngularVelocity) ? MathF.Abs(rightAngularVelocity) : 1.0e-3f);
-			float omega_min = (omega_r < omega_l ? omega_r : omega_l);
-			float omega_max = (omega_l < omega_r ? omega_r : omega_l);
+			float omegaL = (1.0e-3f < MathF.Abs(leftAngularVelocity) ? MathF.Abs(leftAngularVelocity) : 1.0e-3f); // prevent div by zero by setting a minimum velocity and ignoring that the wheels may be rotating in different directions
+			float omegaR = (1.0e-3f < MathF.Abs(rightAngularVelocity) ? MathF.Abs(rightAngularVelocity) : 1.0e-3f);
+			float omegaMin = (omegaR < omegaL ? omegaR : omegaL);
+			float omegaMax = (omegaL < omegaR ? omegaR : omegaL);
 
 			// Map into a value that is 0 when the wheels are turning at an equal rate and 1 when the wheels are turning at mLimitedSlipRotationRatio
-			float alpha = (1.0f < (omega_max / omega_min - 1.0f) / (mLimitedSlipRatio - 1.0f) ? 1.0f : (omega_max / omega_min - 1.0f) / (mLimitedSlipRatio - 1.0f));
+			float alpha = (1.0f < (omegaMax / omegaMin - 1.0f) / (mLimitedSlipRatio - 1.0f) ? 1.0f : (omegaMax / omegaMin - 1.0f) / (mLimitedSlipRatio - 1.0f));
 			JPH.Assert(alpha >= 0.0f);
-			float one_min_alpha = 1.0f - alpha;
+			float oneMinAlpha = 1.0f - alpha;
 
-			if (omega_l < omega_r)
+			if (omegaL < omegaR)
 			{
 				// Redirect more power to the left wheel
-				leftTorqueFraction = leftTorqueFraction * one_min_alpha + alpha;
-				rightTorqueFraction *= one_min_alpha;
+				leftTorqueFraction = leftTorqueFraction * oneMinAlpha + alpha;
+				rightTorqueFraction *= oneMinAlpha;
 			}
 			else
 			{
 				// Redirect more power to the right wheel
-				leftTorqueFraction *= one_min_alpha;
-				rightTorqueFraction = rightTorqueFraction * one_min_alpha + alpha;
+				leftTorqueFraction *= oneMinAlpha;
+				rightTorqueFraction = rightTorqueFraction * oneMinAlpha + alpha;
 			}
 		}
 

@@ -83,11 +83,11 @@ public struct GearConstraintPart
 		mRatio_InvI2_B = ratio * body2.GetMotionProperties().MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), worldSpaceHingeAxis2);
 
 		// K^-1 = 1 / (J M^-1 J^T) = 1 / (a^T I1^-1 a + r^2 * b^T I2^-1 b)
-		float inv_effective_mass = worldSpaceHingeAxis1.Dot(mInvI1_A) + worldSpaceHingeAxis2.Dot(mRatio_InvI2_B) * ratio;
-		if (inv_effective_mass < FLT_MIN)
+		float invEffectiveMass = worldSpaceHingeAxis1.Dot(mInvI1_A) + worldSpaceHingeAxis2.Dot(mRatio_InvI2_B) * ratio;
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>

@@ -135,10 +135,10 @@ public ref struct LocalList<T>
 	/// a.resize(n, value)
 	public void Resize(int newSize, T value)
 	{
-		int old_count = mCount;
+		int oldCount = mCount;
 		Resize(newSize);
-		if (newSize > old_count)
-			mBuffer.Slice(old_count, newSize - old_count).Fill(value);
+		if (newSize > oldCount)
+			mBuffer.Slice(oldCount, newSize - oldCount).Fill(value);
 	}
 
 	/// The elements as a span (a.data() with a.size()). Invalidated by any later Add or Resize that spills.
@@ -163,16 +163,16 @@ public ref struct LocalList<T>
 
 	private void Grow(int minCapacity)
 	{
-		int new_capacity = Math.Max(Math.Max(minCapacity, mBuffer.Length * 2), 4);
-		T[] new_array = ArrayPool<T>.Shared.Rent(new_capacity);
-		mBuffer.Slice(0, mCount).CopyTo(new_array);
+		int newCapacity = Math.Max(Math.Max(minCapacity, mBuffer.Length * 2), 4);
+		T[] newArray = ArrayPool<T>.Shared.Rent(newCapacity);
+		mBuffer.Slice(0, mCount).CopyTo(newArray);
 
-		T[]? old_array = mRented;
-		mRented = new_array;
-		mBuffer = new_array;
+		T[]? oldArray = mRented;
+		mRented = newArray;
+		mBuffer = newArray;
 
-		if (old_array != null)
-			ArrayPool<T>.Shared.Return(old_array, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
+		if (oldArray != null)
+			ArrayPool<T>.Shared.Return(oldArray, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
 	}
 
 	private static void ThrowIndexOutOfRange() => throw new ArgumentOutOfRangeException("inIndex");

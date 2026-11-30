@@ -11,12 +11,12 @@ public sealed class Semaphore
 	{
 		Assert(number > 0);
 
-		int old_value = Interlocked.Add(ref mCount, (int)number) - (int)number;
-		if (old_value < 0)
+		int oldValue = Interlocked.Add(ref mCount, (int)number) - (int)number;
+		if (oldValue < 0)
 		{
-			int new_value = old_value + (int)number;
-			int num_to_release = (0 < new_value ? 0 : new_value) - old_value;
-			mSemaphore.Release(num_to_release);
+			int newValue = oldValue + (int)number;
+			int numToRelease = (0 < newValue ? 0 : newValue) - oldValue;
+			mSemaphore.Release(numToRelease);
 		}
 	}
 
@@ -25,12 +25,12 @@ public sealed class Semaphore
 	{
 		Assert(number > 0);
 
-		int old_value = Interlocked.Add(ref mCount, -(int)number) + (int)number;
-		int new_value = old_value - (int)number;
-		if (new_value < 0)
+		int oldValue = Interlocked.Add(ref mCount, -(int)number) + (int)number;
+		int newValue = oldValue - (int)number;
+		if (newValue < 0)
 		{
-			int num_to_acquire = (0 < old_value ? 0 : old_value) - new_value;
-			for (int i = 0; i < num_to_acquire; ++i)
+			int numToAcquire = (0 < oldValue ? 0 : oldValue) - newValue;
+			for (int i = 0; i < numToAcquire; ++i)
 				mSemaphore.Wait();
 		}
 	}

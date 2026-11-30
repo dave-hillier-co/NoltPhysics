@@ -130,8 +130,8 @@ public struct PhysicsTestContext : IDisposable
 	{
 		EPhysicsUpdateError errors = EPhysicsUpdateError.None;
 
-		int cNumSteps = (int)Math.Round(totalTime / mDeltaTime, MidpointRounding.AwayFromZero);
-		for (int s = 0; s < cNumSteps; ++s)
+		int numSteps = (int)Math.Round(totalTime / mDeltaTime, MidpointRounding.AwayFromZero);
+		for (int s = 0; s < numSteps; ++s)
 		{
 			preStepCallback();
 			errors |= SimulateSingleStep();
@@ -147,12 +147,12 @@ public struct PhysicsTestContext : IDisposable
 		RVec3 pos = position;
 		Vec3 vel = velocity;
 
-		float delta_time = GetStepDeltaTime();
-		int cNumSteps = (int)Math.Round(totalTime / delta_time, MidpointRounding.AwayFromZero);
-		for (int s = 0; s < cNumSteps; ++s)
+		float deltaTime = GetStepDeltaTime();
+		int numSteps = (int)Math.Round(totalTime / deltaTime, MidpointRounding.AwayFromZero);
+		for (int s = 0; s < numSteps; ++s)
 		{
-			vel += acceleration * delta_time;
-			pos += vel * delta_time;
+			vel += acceleration * deltaTime;
+			pos += vel * deltaTime;
 		}
 		return pos;
 	}
@@ -164,14 +164,14 @@ public struct PhysicsTestContext : IDisposable
 		Quat rot = rotation;
 		Vec3 vel = angularVelocity;
 
-		float delta_time = GetStepDeltaTime();
-		int cNumSteps = (int)Math.Round(totalTime / delta_time, MidpointRounding.AwayFromZero);
-		for (int s = 0; s < cNumSteps; ++s)
+		float deltaTime = GetStepDeltaTime();
+		int numSteps = (int)Math.Round(totalTime / deltaTime, MidpointRounding.AwayFromZero);
+		for (int s = 0; s < numSteps; ++s)
 		{
-			vel += angularAcceleration * delta_time;
-			float vel_len = vel.Length();
-			if (vel_len != 0.0f)
-				rot = Quat.sRotation(vel / vel_len, vel_len * delta_time) * rot;
+			vel += angularAcceleration * deltaTime;
+			float velLen = vel.Length();
+			if (velLen != 0.0f)
+				rot = Quat.sRotation(vel / velLen, velLen * deltaTime) * rot;
 		}
 		return rot;
 	}

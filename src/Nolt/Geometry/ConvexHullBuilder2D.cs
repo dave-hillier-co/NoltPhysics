@@ -67,10 +67,10 @@ public class ConvexHullBuilder2D : IDisposable
 		Vec3 vmax = Vec3.sZero();
 		foreach (Vec3 v in mPositions)
 			vmax = Vec3.sMax(vmax, v.Abs());
-		float colinear_tolerance_sq = Square(2.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY()));
+		float colinearToleranceSq = Square(2.0f * FLT_EPSILON * (vmax.GetX() + vmax.GetY()));
 
 		// Increase desired tolerance if accuracy doesn't allow it
-		float tolerance_sq = (colinear_tolerance_sq < Square(tolerance) ? Square(tolerance) : colinear_tolerance_sq);
+		float toleranceSq = (colinearToleranceSq < Square(tolerance) ? Square(tolerance) : colinearToleranceSq);
 
 		// Start with the initial indices in counter clockwise order
 		float z = (mPositions[idx2] - mPositions[idx1]).Cross(mPositions[idx3] - mPositions[idx1]).GetZ();
@@ -113,79 +113,79 @@ public class ConvexHullBuilder2D : IDisposable
 			}
 
 			// Find the edge with the furthest point on it
-			Edge? edge_with_furthest_point = null;
-			float furthest_dist_sq = 0.0f;
+			Edge? edgeWithFurthestPoint = null;
+			float furthestDistSq = 0.0f;
 			Edge? edge = mFirstEdge;
 			do
 			{
-				if (edge.mFurthestPointDistanceSq > furthest_dist_sq)
+				if (edge.mFurthestPointDistanceSq > furthestDistSq)
 				{
-					furthest_dist_sq = edge.mFurthestPointDistanceSq;
-					edge_with_furthest_point = edge;
+					furthestDistSq = edge.mFurthestPointDistanceSq;
+					edgeWithFurthestPoint = edge;
 				}
 				edge = edge.mNextEdge;
 			} while (edge != mFirstEdge);
 
 			// If there is none closer than our tolerance value, we're done
-			if (edge_with_furthest_point == null || furthest_dist_sq < tolerance_sq)
+			if (edgeWithFurthestPoint == null || furthestDistSq < toleranceSq)
 				break;
 
 			// Take the furthest point
-			int furthest_point_idx = edge_with_furthest_point.mConflictList[^1];
-			edge_with_furthest_point.mConflictList.RemoveAt(edge_with_furthest_point.mConflictList.Count - 1);
-			Vec3 furthest_point = mPositions[furthest_point_idx];
+			int furthestPointIdx = edgeWithFurthestPoint.mConflictList[^1];
+			edgeWithFurthestPoint.mConflictList.RemoveAt(edgeWithFurthestPoint.mConflictList.Count - 1);
+			Vec3 furthestPoint = mPositions[furthestPointIdx];
 
 			// Find the horizon of edges that need to be removed
-			Edge first_edge = edge_with_furthest_point;
+			Edge firstEdge = edgeWithFurthestPoint;
 			do
 			{
-				Edge prev = first_edge.mPrevEdge;
-				if (!prev.IsFacing(furthest_point))
+				Edge prev = firstEdge.mPrevEdge;
+				if (!prev.IsFacing(furthestPoint))
 					break;
-				first_edge = prev;
-			} while (first_edge != edge_with_furthest_point);
+				firstEdge = prev;
+			} while (firstEdge != edgeWithFurthestPoint);
 
-			Edge last_edge = edge_with_furthest_point;
+			Edge lastEdge = edgeWithFurthestPoint;
 			do
 			{
-				Edge next = last_edge.mNextEdge;
-				if (!next.IsFacing(furthest_point))
+				Edge next = lastEdge.mNextEdge;
+				if (!next.IsFacing(furthestPoint))
 					break;
-				last_edge = next;
-			} while (last_edge != edge_with_furthest_point);
+				lastEdge = next;
+			} while (lastEdge != edgeWithFurthestPoint);
 
 			// Create new edges
-			e1 = new Edge(first_edge.mStartIdx);
-			e2 = new Edge(furthest_point_idx);
+			e1 = new Edge(firstEdge.mStartIdx);
+			e2 = new Edge(furthestPointIdx);
 			e1.mNextEdge = e2;
-			e1.mPrevEdge = first_edge.mPrevEdge;
+			e1.mPrevEdge = firstEdge.mPrevEdge;
 			e2.mPrevEdge = e1;
-			e2.mNextEdge = last_edge.mNextEdge;
+			e2.mNextEdge = lastEdge.mNextEdge;
 			e1.mPrevEdge.mNextEdge = e1;
 			e2.mNextEdge.mPrevEdge = e2;
 			mFirstEdge = e1; // We could delete mFirstEdge so just update it to the newly created edge
 			mNumEdges += 2;
 
 			// Calculate normals
-			List<Edge> new_edges = [e1, e2];
-			foreach (Edge new_edge in new_edges)
-				new_edge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(mPositions));
+			List<Edge> newEdges = [e1, e2];
+			foreach (Edge newEdge in newEdges)
+				newEdge.CalculateNormalAndCenter(CollectionsMarshal.AsSpan(mPositions));
 
 			// Delete the old edges
 			for (;;)
 			{
-				Edge next = first_edge.mNextEdge;
+				Edge next = firstEdge.mNextEdge;
 
 				// Redistribute points in conflict list
-				foreach (int idx in first_edge.mConflictList)
-					AssignPointToEdge(idx, new_edges);
+				foreach (int idx in firstEdge.mConflictList)
+					AssignPointToEdge(idx, newEdges);
 
 				// Delete the old edge
 				--mNumEdges;
 
-				if (first_edge == last_edge)
+				if (firstEdge == lastEdge)
 					break;
-				first_edge = next;
+				firstEdge = next;
 			}
 
 #if JPH_ENABLE_ASSERTS
@@ -232,8 +232,8 @@ public class ConvexHullBuilder2D : IDisposable
 	{
 		Vec3 point = mPositions[positionIdx];
 
-		Edge? best_edge = null;
-		float best_dist_sq = 0.0f;
+		Edge? bestEdge = null;
+		float bestDistSq = 0.0f;
 
 		// Test against all edges
 		foreach (Edge edge in edges)
@@ -242,28 +242,28 @@ public class ConvexHullBuilder2D : IDisposable
 			float dot = edge.mNormal.Dot(point - edge.mCenter);
 			if (dot > 0.0f)
 			{
-				float dist_sq = dot * dot / edge.mNormal.LengthSq();
-				if (dist_sq > best_dist_sq)
+				float distSq = dot * dot / edge.mNormal.LengthSq();
+				if (distSq > bestDistSq)
 				{
-					best_edge = edge;
-					best_dist_sq = dist_sq;
+					bestEdge = edge;
+					bestDistSq = distSq;
 				}
 			}
 		}
 
 		// If this point is in front of the edge, add it to the conflict list
-		if (best_edge != null)
+		if (bestEdge != null)
 		{
-			if (best_dist_sq > best_edge.mFurthestPointDistanceSq)
+			if (bestDistSq > bestEdge.mFurthestPointDistanceSq)
 			{
 				// This point is further away than any others, update the distance and add point as last point
-				best_edge.mFurthestPointDistanceSq = best_dist_sq;
-				best_edge.mConflictList.Add(positionIdx);
+				bestEdge.mFurthestPointDistanceSq = bestDistSq;
+				bestEdge.mConflictList.Add(positionIdx);
 			}
 			else
 			{
 				// Not the furthest point, add it as the before last point
-				best_edge.mConflictList.Insert(best_edge.mConflictList.Count - 1, positionIdx);
+				bestEdge.mConflictList.Insert(bestEdge.mConflictList.Count - 1, positionIdx);
 			}
 		}
 	}

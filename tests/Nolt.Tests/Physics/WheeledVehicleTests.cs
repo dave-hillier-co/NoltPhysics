@@ -51,12 +51,12 @@ public class WheeledVehicleTests
 	private static VehicleConstraint AddVehicle(ref PhysicsTestContext context, ref VehicleSettings settings)
 	{
 		// Create vehicle body
-		Shape car_shape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -settings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(settings.mHalfVehicleWidth, settings.mHalfVehicleHeight, settings.mHalfVehicleLength))).Create().Get();
-		BodyCreationSettings car_body_settings = new(car_shape, settings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
-		car_body_settings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
-		car_body_settings.mMassPropertiesOverride.mMass = 1500.0f;
-		Body car_body = context.GetBodyInterface().CreateBody(car_body_settings);
-		context.GetBodyInterface().AddBody(car_body.GetID(), EActivation.Activate);
+		Shape carShape = new OffsetCenterOfMassShapeSettings(new Vec3(0, -settings.mHalfVehicleHeight, 0), new BoxShape(new Vec3(settings.mHalfVehicleWidth, settings.mHalfVehicleHeight, settings.mHalfVehicleLength))).Create().Get();
+		BodyCreationSettings carBodySettings = new(carShape, settings.mPosition, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		carBodySettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+		carBodySettings.mMassPropertiesOverride.mMass = 1500.0f;
+		Body carBody = context.GetBodyInterface().CreateBody(carBodySettings);
+		context.GetBodyInterface().AddBody(carBody.GetID(), EActivation.Activate);
 
 		// Create vehicle constraint
 		VehicleConstraintSettings vehicle = new();
@@ -135,7 +135,7 @@ public class WheeledVehicleTests
 		}
 
 		// Create the constraint
-		VehicleConstraint constraint = new(car_body, vehicle);
+		VehicleConstraint constraint = new(carBody, vehicle);
 
 		// Create collision tester
 		VehicleCollisionTester tester;
@@ -167,7 +167,7 @@ public class WheeledVehicleTests
 	public void TestBasicWheeledVehicle()
 	{
 		PhysicsTestContext c = new();
-		BodyID floor_id = c.CreateFloor().GetID();
+		BodyID floorId = c.CreateFloor().GetID();
 
 		VehicleSettings settings = new();
 		VehicleConstraint constraint = AddVehicle(ref c, ref settings);
@@ -185,7 +185,7 @@ public class WheeledVehicleTests
 
 		// After 1 second we should be on ground but not moving horizontally
 		c.Simulate(1.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		RVec3 pos1 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos1.GetX(), 0); // Not moving horizontally
 		CHECK_APPROX_EQUAL(pos1.GetZ(), 0);
@@ -195,7 +195,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(1.0f, 0.0f, 0.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(2.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		RVec3 pos2 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos2.GetX(), 0, (Real)1.0e-2); // Not moving left/right
 		CHECK(pos2.GetZ() > pos1.GetZ() + 1.0f); // Moving in Z direction
@@ -208,7 +208,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(0.0f, 0.0f, 1.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(5.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
 		RVec3 pos3 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos3.GetX(), 0, (Real)2.0e-2); // Not moving left/right
@@ -220,7 +220,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(-1.0f, 0.0f, 0.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(2.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		RVec3 pos4 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos4.GetX(), 0, (Real)3.0e-2); // Not moving left/right
 		CHECK(pos4.GetZ() < pos3.GetZ() - 1.0f); // Moving in -Z direction
@@ -233,7 +233,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(0.0f, 0.0f, 1.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(5.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
 		RVec3 pos5 = body.GetPosition();
 		CHECK_APPROX_EQUAL(pos5.GetX(), 0, (Real)7.0e-2); // Not moving left/right
@@ -245,7 +245,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(1.0f, 1.0f, 0.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(2.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		Vec3 omega = body.GetAngularVelocity();
 		CHECK(omega.GetY() < -0.4f); // Rotating right
 		CHECK(controller.GetTransmission().GetCurrentGear() > 0);
@@ -254,7 +254,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(0.0f, 0.0f, 0.0f, 1.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(7.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		CHECK(!body.IsActive()); // Car should have gone to sleep
 		vel = body.GetLinearVelocity();
 		CHECK_APPROX_EQUAL(vel, Vec3.sZero(), 1.0e-3f); // Not moving
@@ -263,7 +263,7 @@ public class WheeledVehicleTests
 		controller.SetDriverInput(1.0f, -1.0f, 0.0f, 0.0f);
 		c.GetBodyInterface().ActivateBody(body.GetID());
 		c.Simulate(2.0f);
-		CheckOnGround(constraint, settings, floor_id);
+		CheckOnGround(constraint, settings, floorId);
 		omega = body.GetAngularVelocity();
 		CHECK(omega.GetY() > 0.4f); // Rotating left
 		CHECK(controller.GetTransmission().GetCurrentGear() > 0);
@@ -294,7 +294,7 @@ public class WheeledVehicleTests
 		foreach (TestLSDifferential_Test t in tests)
 		{
 			PhysicsTestContext c = new();
-			BodyID floor_id = c.CreateFloor().GetID();
+			BodyID floorId = c.CreateFloor().GetID();
 
 			// Box under left side of the vehicle, left wheels won't be touching the ground
 			Body box = c.CreateBox(t.mBlockPosition, Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, Vec3.sReplicate(0.5f));
@@ -319,22 +319,22 @@ public class WheeledVehicleTests
 				});
 
 			// Simulate till vehicle rests on block
-			bool vehicle_on_floor = false;
+			bool vehicleOnFloor = false;
 			for (float time = 0; time < 2.0f; time += c.GetDeltaTime())
 			{
 				c.SimulateSingleStep();
 
 				// Check pre condition
-				if ((constraint.GetWheel(FL_WHEEL).GetContactBodyID() == (t.mFLHasContactPre ? floor_id : new BodyID()))
-					&& (constraint.GetWheel(FR_WHEEL).GetContactBodyID() == (t.mFRHasContactPre ? floor_id : new BodyID()))
-					&& (constraint.GetWheel(BL_WHEEL).GetContactBodyID() == (t.mBLHasContactPre ? floor_id : new BodyID()))
-					&& (constraint.GetWheel(BR_WHEEL).GetContactBodyID() == (t.mBRHasContactPre ? floor_id : new BodyID())))
+				if ((constraint.GetWheel(FL_WHEEL).GetContactBodyID() == (t.mFLHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(FR_WHEEL).GetContactBodyID() == (t.mFRHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(BL_WHEEL).GetContactBodyID() == (t.mBLHasContactPre ? floorId : new BodyID()))
+					&& (constraint.GetWheel(BR_WHEEL).GetContactBodyID() == (t.mBRHasContactPre ? floorId : new BodyID())))
 				{
-					vehicle_on_floor = true;
+					vehicleOnFloor = true;
 					break;
 				}
 			}
-			CHECK(vehicle_on_floor);
+			CHECK(vehicleOnFloor);
 			CHECK_APPROX_EQUAL(body.GetPosition().GetZ(), 0, (Real)0.03);
 
 			// Start driving

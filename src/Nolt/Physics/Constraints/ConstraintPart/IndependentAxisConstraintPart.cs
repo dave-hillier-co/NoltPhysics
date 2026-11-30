@@ -95,7 +95,7 @@ public struct IndependentAxisConstraintPart
 	{
 		JPH.Assert(n1.IsNormalized(1.0e-4f) && n2.IsNormalized(1.0e-4f));
 
-		float inv_effective_mass = 0.0f;
+		float invEffectiveMass = 0.0f;
 
 		if (!body1.IsStatic())
 		{
@@ -104,7 +104,7 @@ public struct IndependentAxisConstraintPart
 			mR1xN1 = r1.Cross(n1);
 			mInvI1_R1xN1 = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), mR1xN1);
 
-			inv_effective_mass += mp1.GetInverseMass() + mInvI1_R1xN1.Dot(mR1xN1);
+			invEffectiveMass += mp1.GetInverseMass() + mInvI1_R1xN1.Dot(mR1xN1);
 		}
 
 		if (!body2.IsStatic())
@@ -114,14 +114,14 @@ public struct IndependentAxisConstraintPart
 			mRatioR2xN2 = ratio * r2.Cross(n2);
 			mInvI2_RatioR2xN2 = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), mRatioR2xN2);
 
-			inv_effective_mass += Square(ratio) * mp2.GetInverseMass() + mInvI2_RatioR2xN2.Dot(mRatioR2xN2);
+			invEffectiveMass += Square(ratio) * mp2.GetInverseMass() + mInvI2_RatioR2xN2.Dot(mRatioR2xN2);
 		}
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -169,9 +169,9 @@ public struct IndependentAxisConstraintPart
 		//
 		// lambda = -K^-1 (J v + b)
 		float lambda = -mEffectiveMass * (n1.Dot(body1.GetLinearVelocity()) + mR1xN1.Dot(body1.GetAngularVelocity()) + ratio * n2.Dot(body2.GetLinearVelocity()) + mRatioR2xN2.Dot(body2.GetAngularVelocity()));
-		float new_lambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = new_lambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = new_lambda; // Store accumulated impulse
+		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		mTotalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(ref body1, ref body2, n1, n2, ratio, lambda);
 	}

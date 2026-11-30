@@ -11,9 +11,9 @@ public class HingeConstraintTests
 	public void TestHingeSpring()
 	{
 		// Configuration of the spring
-		float cInitialAngle = DegreesToRadians(100.0f);
-		float cFrequency = 2.0f;
-		float cDamping = 0.1f;
+		float initialAngle = DegreesToRadians(100.0f);
+		float frequency = 2.0f;
+		float damping = 0.1f;
 
 		for (int mode = 0; mode < 2; ++mode)
 		{
@@ -25,9 +25,9 @@ public class HingeConstraintTests
 
 			// Calculate stiffness and damping of spring
 			float inertia = body.GetMotionProperties().GetInverseInertiaForRotation(Mat44.sIdentity()).Inversed3x3().GetAxisY().Length();
-			float omega = 2.0f * JPH_PI * cFrequency;
+			float omega = 2.0f * JPH_PI * frequency;
 			float k = inertia * Square(omega);
-			float c = 2.0f * inertia * cDamping * omega;
+			float c = 2.0f * inertia * damping * omega;
 
 			// Create spring
 			HingeConstraintSettings constraint = new();
@@ -42,39 +42,39 @@ public class HingeConstraintTests
 			{
 				// Second iteration use frequency and damping
 				constraint.mLimitsSpringSettings.mMode = ESpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = cFrequency;
-				constraint.mLimitsSpringSettings.mDamping = cDamping;
+				constraint.mLimitsSpringSettings.mFrequency = frequency;
+				constraint.mLimitsSpringSettings.mDamping = damping;
 			}
 			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
 			context.CreateConstraint<HingeConstraint>(Body.sFixedToWorld, body, constraint);
 
 			// Rotate the body to the initial angle
-			context.GetBodyInterface().SetRotation(body.GetID(), Quat.sRotation(Vec3.sAxisY(), cInitialAngle), EActivation.Activate);
+			context.GetBodyInterface().SetRotation(body.GetID(), Quat.sRotation(Vec3.sAxisY(), initialAngle), EActivation.Activate);
 
 			// Simulate angular spring
-			float angle = cInitialAngle;
-			float angular_v = 0.0f;
+			float angle = initialAngle;
+			float angularV = 0.0f;
 			float dt = context.GetDeltaTime();
 			for (int i = 0; i < 120; ++i)
 			{
 				// Using the equations from page 32 of Soft Constraints: Reinventing The Spring - Erin Catto - GDC 2011 for an implicit euler spring damper
-				angular_v = (angular_v - dt * k / inertia * angle) / (1.0f + dt * c / inertia + Square(dt) * k / inertia);
-				angle += angular_v * dt;
+				angularV = (angularV - dt * k / inertia * angle) / (1.0f + dt * c / inertia + Square(dt) * k / inertia);
+				angle += angularV * dt;
 
 				// Run physics simulation
 				context.SimulateSingleStep();
 
 				// Decompose body rotation
-				Vec3 actual_axis;
-				float actual_angle;
-				body.GetRotation().GetAxisAngle(out actual_axis, out actual_angle);
-				if (actual_axis.GetY() < 0.0f)
-					actual_angle = -actual_angle;
+				Vec3 actualAxis;
+				float actualAngle;
+				body.GetRotation().GetAxisAngle(out actualAxis, out actualAngle);
+				if (actualAxis.GetY() < 0.0f)
+					actualAngle = -actualAngle;
 
 				// Test if simulation matches prediction
-				CHECK_APPROX_EQUAL(angle, actual_angle, DegreesToRadians(0.1f));
-				CHECK_APPROX_EQUAL(actual_axis.GetX(), 0);
-				CHECK_APPROX_EQUAL(actual_axis.GetZ(), 0);
+				CHECK_APPROX_EQUAL(angle, actualAngle, DegreesToRadians(0.1f));
+				CHECK_APPROX_EQUAL(actualAxis.GetX(), 0);
+				CHECK_APPROX_EQUAL(actualAxis.GetZ(), 0);
 			}
 		}
 	}

@@ -342,24 +342,24 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		Mat44 scale_matrix = Mat44.sScale(radius);
+		Mat44 scaleMatrix = Mat44.sScale(radius);
 
 		// Calculate world space bounding box
-		AABox local_bounds = new AABox(new Vec3(-radius, -halfHeightOfCylinder - radius, -radius), new Vec3(radius, halfHeightOfCylinder + radius, radius));
-		AABox world_bounds = local_bounds.Transformed(matrix);
+		AABox localBounds = new AABox(new Vec3(-radius, -halfHeightOfCylinder - radius, -radius), new Vec3(radius, halfHeightOfCylinder + radius, radius));
+		AABox worldBounds = localBounds.Transformed(matrix);
 
-		float radius_sq = Square(radius);
+		float radiusSq = Square(radius);
 
 		// Draw bottom half sphere
-		RMat44 bottom_matrix = matrix * Mat44.sTranslation(new Vec3(0, -halfHeightOfCylinder, 0)) * scale_matrix;
-		DrawGeometry(bottom_matrix, world_bounds, radius_sq, color, mCapsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
+		RMat44 bottomMatrix = matrix * Mat44.sTranslation(new Vec3(0, -halfHeightOfCylinder, 0)) * scaleMatrix;
+		DrawGeometry(bottomMatrix, worldBounds, radiusSq, color, mCapsuleBottom, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw top half sphere
-		RMat44 top_matrix = matrix * Mat44.sTranslation(new Vec3(0, halfHeightOfCylinder, 0)) * scale_matrix;
-		DrawGeometry(top_matrix, world_bounds, radius_sq, color, mCapsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
+		RMat44 topMatrix = matrix * Mat44.sTranslation(new Vec3(0, halfHeightOfCylinder, 0)) * scaleMatrix;
+		DrawGeometry(topMatrix, worldBounds, radiusSq, color, mCapsuleTop, ECullMode.CullBackFace, castShadow, drawMode);
 
 		// Draw middle part
-		DrawGeometry(matrix * Mat44.sScale(new Vec3(radius, halfHeightOfCylinder, radius)), world_bounds, radius_sq, color, mCapsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
+		DrawGeometry(matrix * Mat44.sScale(new Vec3(radius, halfHeightOfCylinder, radius)), worldBounds, radiusSq, color, mCapsuleMid, ECullMode.CullBackFace, castShadow, drawMode);
 	}
 
 	/// <summary>
@@ -368,8 +368,8 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		Mat44 local_transform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
-		RMat44 transform = matrix * local_transform;
+		Mat44 localTransform = new Mat44(new Vec4(radius, 0, 0, 0), new Vec4(0, halfHeight, 0, 0), new Vec4(0, 0, radius, 0), new Vec4(0, 0, 0, 1));
+		RMat44 transform = matrix * localTransform;
 
 		DrawGeometry(transform, mCylinder.mBounds.Transformed(transform), Square(radius), color, mCylinder, ECullMode.CullBackFace, castShadow, drawMode);
 	}
@@ -431,8 +431,8 @@ public abstract class DebugRenderer : IDisposable
 		if (geometry == null)
 		{
 			// Number of segments to draw the cone with
-			const int num_segments = 64;
-			int half_num_segments = num_segments / 2;
+			const int NumSegments = 64;
+			int halfNumSegments = NumSegments / 2;
 
 			// The y and z values of the quaternion are limited to an ellipse, e1 and e2 are the radii of this ellipse
 			float e1 = Sin(0.5f * swingZHalfAngle);
@@ -443,52 +443,52 @@ public abstract class DebugRenderer : IDisposable
 				return;
 
 			// Calculate squared values
-			float e1_sq = Square(e1);
-			float e2_sq = Square(e2);
+			float e1Sq = Square(e1);
+			float e2Sq = Square(e2);
 
 			// Calculate local space vertices for shape
-			Span<Vec3> ls_vertices = stackalloc Vec3[num_segments];
-			int tgt_vertex = 0;
-			for (int side_iter = 0; side_iter < 2; ++side_iter)
-				for (int segment_iter = 0; segment_iter < half_num_segments; ++segment_iter)
+			Span<Vec3> lsVertices = stackalloc Vec3[NumSegments];
+			int tgtVertex = 0;
+			for (int sideIter = 0; sideIter < 2; ++sideIter)
+				for (int segmentIter = 0; segmentIter < halfNumSegments; ++segmentIter)
 				{
 					float y, z;
-					if (e2_sq > e1_sq)
+					if (e2Sq > e1Sq)
 					{
 						// Trace the y value of the quaternion
-						y = e2 - 2.0f * segment_iter * e2 / half_num_segments;
+						y = e2 - 2.0f * segmentIter * e2 / halfNumSegments;
 
 						// Calculate the corresponding z value of the quaternion
-						float z_sq = e1_sq - e1_sq / e2_sq * Square(y);
-						z = z_sq <= 0.0f ? 0.0f : Sqrt(z_sq);
+						float zSq = e1Sq - e1Sq / e2Sq * Square(y);
+						z = zSq <= 0.0f ? 0.0f : Sqrt(zSq);
 					}
 					else
 					{
 						// Trace the z value of the quaternion
-						z = -e1 + 2.0f * segment_iter * e1 / half_num_segments;
+						z = -e1 + 2.0f * segmentIter * e1 / halfNumSegments;
 
 						// Calculate the corresponding y value of the quaternion
-						float y_sq = e2_sq - e2_sq / e1_sq * Square(z);
-						y = y_sq <= 0.0f ? 0.0f : Sqrt(y_sq);
+						float ySq = e2Sq - e2Sq / e1Sq * Square(z);
+						y = ySq <= 0.0f ? 0.0f : Sqrt(ySq);
 					}
 
 					// If we're tracing the opposite side, flip the values
-					if (side_iter == 1)
+					if (sideIter == 1)
 					{
 						z = -z;
 						y = -y;
 					}
 
 					// Create quaternion
-					Vec3 q_xyz = new Vec3(0, y, z);
-					float w = Sqrt(1.0f - q_xyz.LengthSq());
-					Quat q = new Quat(new Vec4(q_xyz, w));
+					Vec3 qXyz = new Vec3(0, y, z);
+					float w = Sqrt(1.0f - qXyz.LengthSq());
+					Quat q = new Quat(new Vec4(qXyz, w));
 
 					// Store vertex
-					ls_vertices[tgt_vertex++] = q.RotateAxisX();
+					lsVertices[tgtVertex++] = q.RotateAxisX();
 				}
 
-			geometry = CreateSwingLimitGeometry(num_segments, ls_vertices);
+			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
 		DrawGeometry(matrix * Mat44.sScale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
@@ -524,32 +524,32 @@ public abstract class DebugRenderer : IDisposable
 		if (geometry == null)
 		{
 			// Number of segments to draw the cone with
-			const int num_segments = 64;
-			int quarter_num_segments = num_segments / 4;
+			const int NumSegments = 64;
+			int quarterNumSegments = NumSegments / 4;
 
 			// Note that this is q = Quat::sRotation(Vec3::sAxisZ(), z) * Quat::sRotation(Vec3::sAxisY(), y) with q.x set to zero so we don't introduce twist
 			// This matches the calculation in SwingTwistConstraintPart::ClampSwingTwist
-			var get_axis = (float y, float z) => {
+			var getAxis = (float y, float z) => {
 				float hy = 0.5f * y;
 				float hz = 0.5f * z;
-				float cos_hy = Cos(hy);
-				float cos_hz = Cos(hz);
-				return new Quat(0, Sin(hy) * cos_hz, cos_hy * Sin(hz), cos_hy * cos_hz).Normalized().RotateAxisX();
+				float cosHy = Cos(hy);
+				float cosHz = Cos(hz);
+				return new Quat(0, Sin(hy) * cosHz, cosHy * Sin(hz), cosHy * cosHz).Normalized().RotateAxisX();
 			};
 
 			// Calculate local space vertices for shape
-			Span<Vec3> ls_vertices = stackalloc Vec3[num_segments];
-			int tgt_vertex = 0;
-			for (int segment_iter = 0; segment_iter < quarter_num_segments; ++segment_iter)
-				ls_vertices[tgt_vertex++] = get_axis(minSwingYAngle, maxSwingZAngle - (maxSwingZAngle - minSwingZAngle) * segment_iter / quarter_num_segments);
-			for (int segment_iter = 0; segment_iter < quarter_num_segments; ++segment_iter)
-				ls_vertices[tgt_vertex++] = get_axis(minSwingYAngle + (maxSwingYAngle - minSwingYAngle) * segment_iter / quarter_num_segments, minSwingZAngle);
-			for (int segment_iter = 0; segment_iter < quarter_num_segments; ++segment_iter)
-				ls_vertices[tgt_vertex++] = get_axis(maxSwingYAngle, minSwingZAngle + (maxSwingZAngle - minSwingZAngle) * segment_iter / quarter_num_segments);
-			for (int segment_iter = 0; segment_iter < quarter_num_segments; ++segment_iter)
-				ls_vertices[tgt_vertex++] = get_axis(maxSwingYAngle - (maxSwingYAngle - minSwingYAngle) * segment_iter / quarter_num_segments, maxSwingZAngle);
+			Span<Vec3> lsVertices = stackalloc Vec3[NumSegments];
+			int tgtVertex = 0;
+			for (int segmentIter = 0; segmentIter < quarterNumSegments; ++segmentIter)
+				lsVertices[tgtVertex++] = getAxis(minSwingYAngle, maxSwingZAngle - (maxSwingZAngle - minSwingZAngle) * segmentIter / quarterNumSegments);
+			for (int segmentIter = 0; segmentIter < quarterNumSegments; ++segmentIter)
+				lsVertices[tgtVertex++] = getAxis(minSwingYAngle + (maxSwingYAngle - minSwingYAngle) * segmentIter / quarterNumSegments, minSwingZAngle);
+			for (int segmentIter = 0; segmentIter < quarterNumSegments; ++segmentIter)
+				lsVertices[tgtVertex++] = getAxis(maxSwingYAngle, minSwingZAngle + (maxSwingZAngle - minSwingZAngle) * segmentIter / quarterNumSegments);
+			for (int segmentIter = 0; segmentIter < quarterNumSegments; ++segmentIter)
+				lsVertices[tgtVertex++] = getAxis(maxSwingYAngle - (maxSwingYAngle - minSwingYAngle) * segmentIter / quarterNumSegments, maxSwingZAngle);
 
-			geometry = CreateSwingLimitGeometry(num_segments, ls_vertices);
+			geometry = CreateSwingLimitGeometry(NumSegments, lsVertices);
 		}
 
 		DrawGeometry(matrix * Mat44.sScale(edgeLength), color, geometry, ECullMode.Off, castShadow, drawMode);
@@ -577,34 +577,34 @@ public abstract class DebugRenderer : IDisposable
 		JPH.Assert(MathF.Abs(inNormal.Dot(axis)) < 1.0e-4f);
 
 		// Pies have a unique batch based on the difference between min and max angle
-		float delta_angle = maxAngle - minAngle;
-		ref Geometry geometry = ref mPieLimits[delta_angle];
+		float deltaAngle = maxAngle - minAngle;
+		ref Geometry geometry = ref mPieLimits[deltaAngle];
 		if (geometry == null)
 		{
-			var it = mPrevPieLimits.find(delta_angle);
+			var it = mPrevPieLimits.find(deltaAngle);
 			if (it != mPrevPieLimits.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
-			int num_parts = (int)MathF.Ceiling(64.0f * delta_angle / (2.0f * JPH_PI));
+			int numParts = (int)MathF.Ceiling(64.0f * deltaAngle / (2.0f * JPH_PI));
 
 			Float3 normal = new Float3(0, 1, 0);
 			Float3 center = new Float3(0, 0, 0);
 
 			// Allocate space for vertices
-			int num_vertices = num_parts + 2;
-			Span<Vertex> vertices_start = stackalloc Vertex[num_vertices];
-			Span<Vertex> vertices = vertices_start;
+			int numVertices = numParts + 2;
+			Span<Vertex> verticesStart = stackalloc Vertex[numVertices];
+			Span<Vertex> vertices = verticesStart;
 
 			// Center of circle
 			vertices[0] = new Vertex { mPosition = center, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.sWhite };
 			vertices = vertices.Slice(1);
 
 			// Outer edge of pie
-			for (int i = 0; i <= num_parts; ++i)
+			for (int i = 0; i <= numParts; ++i)
 			{
-				float angle = (float)i / (float)num_parts * delta_angle;
+				float angle = (float)i / (float)numParts * deltaAngle;
 
 				Float3 pos = new Float3(Cos(angle), 0, Sin(angle));
 				vertices[0] = new Vertex { mPosition = pos, mNormal = normal, mUV = new Float2(0, 0), mColor = Color.sWhite };
@@ -612,11 +612,11 @@ public abstract class DebugRenderer : IDisposable
 			}
 
 			// Allocate space for indices
-			int num_indices = num_parts * 3;
-			Span<uint32> indices_start = stackalloc uint32[num_indices];
-			Span<uint32> indices = indices_start;
+			int numIndices = numParts * 3;
+			Span<uint32> indicesStart = stackalloc uint32[numIndices];
+			Span<uint32> indices = indicesStart;
 
-			for (int i = 0; i < num_parts; ++i)
+			for (int i = 0; i < numParts; ++i)
 			{
 				indices[0] = 0;
 				indices = indices.Slice(1);
@@ -627,7 +627,7 @@ public abstract class DebugRenderer : IDisposable
 			}
 
 			// Convert to triangle batch
-			geometry = new Geometry(CreateTriangleBatch(vertices_start, indices_start), sCalculateBounds(vertices_start));
+			geometry = new Geometry(CreateTriangleBatch(verticesStart, indicesStart), sCalculateBounds(verticesStart));
 		}
 
 		// Construct matrix that transforms pie into world space
@@ -649,19 +649,19 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, ColorArg color, ECastShadow castShadow = ECastShadow.On, EDrawMode drawMode = EDrawMode.Solid)
 	{
-		TaperedCylinder tapered_cylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
+		TaperedCylinder taperedCylinder = new TaperedCylinder { mTop = top, mBottom = bottom, mTopRadius = topRadius, mBottomRadius = bottomRadius };
 
-		ref Geometry geometry = ref mTaperedCylinders[tapered_cylinder];
+		ref Geometry geometry = ref mTaperedCylinders[taperedCylinder];
 		if (geometry == null)
 		{
-			var it = mPrevTaperedCylinders.find(tapered_cylinder);
+			var it = mPrevTaperedCylinders.find(taperedCylinder);
 			if (it != mPrevTaperedCylinders.end())
 				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
-			float max_radius = (topRadius < bottomRadius ? bottomRadius : topRadius);
-			geometry = new Geometry(new AABox(new Vec3(-max_radius, bottom, -max_radius), new Vec3(max_radius, top, max_radius)));
+			float maxRadius = (topRadius < bottomRadius ? bottomRadius : topRadius);
+			geometry = new Geometry(new AABox(new Vec3(-maxRadius, bottom, -maxRadius), new Vec3(maxRadius, top, maxRadius)));
 
 			for (int level = sMaxLevel; level >= 1; --level)
 				geometry.mLODs.Add(new LOD { mTriangleBatch = CreateCylinder(top, bottom, topRadius, bottomRadius, level), mDistance = sLODDistanceForLevel[sMaxLevel - level] });
@@ -709,9 +709,9 @@ public abstract class DebugRenderer : IDisposable
 
 			// Calculate normal
 			Vec3 normal = (v2 - v1).Cross(v3 - v1);
-			float normal_len = normal.Length();
-			if (normal_len > 0.0f)
-				normal /= normal_len;
+			float normalLen = normal.Length();
+			if (normalLen > 0.0f)
+				normal /= normalLen;
 			Float3 normal3;
 			normal.StoreFloat3(out normal3);
 			mV[0].mNormal = mV[1].mNormal = mV[2].mNormal = normal3;
@@ -794,9 +794,9 @@ public abstract class DebugRenderer : IDisposable
 		/// </summary>
 		public ref readonly LOD GetLOD(Vec3Arg cameraPosition, in AABox worldSpaceBounds, float lodScaleSq)
 		{
-			float dist_sq = worldSpaceBounds.GetSqDistanceTo(cameraPosition);
+			float distSq = worldSpaceBounds.GetSqDistanceTo(cameraPosition);
 			foreach (ref readonly LOD lod in CollectionsMarshal.AsSpan(mLODs))
-				if (dist_sq <= lodScaleSq * Square(lod.mDistance))
+				if (distSq <= lodScaleSq * Square(lod.mDistance))
 					return ref lod;
 
 			return ref CollectionsMarshal.AsSpan(mLODs)[^1];
@@ -829,7 +829,7 @@ public abstract class DebugRenderer : IDisposable
 	public static AABox sCalculateBounds(ReadOnlySpan<Vertex> vertices)
 	{
 		AABox bounds = new AABox();
-		for (int v = 0, v_end = vertices.Length; v < v_end; ++v)
+		for (int v = 0, vEnd = vertices.Length; v < vEnd; ++v)
 			bounds.Encapsulate(new Vec3(vertices[v].mPosition));
 		return bounds;
 	}
@@ -977,8 +977,8 @@ public abstract class DebugRenderer : IDisposable
 	{
 		// Box
 		{
-			List<Vertex> box_vertices = new List<Vertex>();
-			List<uint32> box_indices = new List<uint32>();
+			List<Vertex> boxVertices = new List<Vertex>();
+			List<uint32> boxIndices = new List<uint32>();
 
 			// Get corner points
 			Vec3 v0 = new Vec3(-1, 1, -1);
@@ -991,28 +991,28 @@ public abstract class DebugRenderer : IDisposable
 			Vec3 v7 = new Vec3(-1, -1, 1);
 
 			// Top
-			CreateQuad(ref box_indices, ref box_vertices, v0, v3, v2, v1);
+			CreateQuad(ref boxIndices, ref boxVertices, v0, v3, v2, v1);
 
 			// Bottom
-			CreateQuad(ref box_indices, ref box_vertices, v4, v5, v6, v7);
+			CreateQuad(ref boxIndices, ref boxVertices, v4, v5, v6, v7);
 
 			// Left
-			CreateQuad(ref box_indices, ref box_vertices, v0, v4, v7, v3);
+			CreateQuad(ref boxIndices, ref boxVertices, v0, v4, v7, v3);
 
 			// Right
-			CreateQuad(ref box_indices, ref box_vertices, v2, v6, v5, v1);
+			CreateQuad(ref boxIndices, ref boxVertices, v2, v6, v5, v1);
 
 			// Front
-			CreateQuad(ref box_indices, ref box_vertices, v3, v7, v6, v2);
+			CreateQuad(ref boxIndices, ref boxVertices, v3, v7, v6, v2);
 
 			// Back
-			CreateQuad(ref box_indices, ref box_vertices, v0, v1, v5, v4);
+			CreateQuad(ref boxIndices, ref boxVertices, v0, v1, v5, v4);
 
-			mBox = new Geometry(CreateTriangleBatch(box_vertices, box_indices), new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
+			mBox = new Geometry(CreateTriangleBatch(boxVertices, boxIndices), new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
 		}
 
 		// Support function that returns a unit sphere
-		var sphere_support = (Vec3Arg direction) => { return direction; };
+		var sphereSupport = (Vec3Arg direction) => { return direction; };
 
 		// Construct geometries
 		mSphere = new Geometry(new AABox(new Vec3(-1, -1, -1), new Vec3(1, 1, 1)));
@@ -1029,86 +1029,86 @@ public abstract class DebugRenderer : IDisposable
 			float distance = sLODDistanceForLevel[sMaxLevel - level];
 
 			// Sphere
-			mSphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphere_support, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
+			mSphere.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatchForConvex(sphereSupport, level, ref Unsafe.NullRef<AABox>()), mDistance = distance });
 
 			// Capsule bottom half sphere
 			{
-				List<Vertex> capsule_bottom_vertices = new List<Vertex>();
-				List<uint32> capsule_bottom_indices = new List<uint32>();
-				Create8thSphere(ref capsule_bottom_indices, ref capsule_bottom_vertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphere_support, level);
-				Create8thSphere(ref capsule_bottom_indices, ref capsule_bottom_vertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphere_support, level);
-				Create8thSphere(ref capsule_bottom_indices, ref capsule_bottom_vertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphere_support, level);
-				Create8thSphere(ref capsule_bottom_indices, ref capsule_bottom_vertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphere_support, level);
-				mCapsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsule_bottom_vertices, capsule_bottom_indices), mDistance = distance });
+				List<Vertex> capsuleBottomVertices = new List<Vertex>();
+				List<uint32> capsuleBottomIndices = new List<uint32>();
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisX(), -Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, Vec3.sAxisX(), -Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleBottomIndices, ref capsuleBottomVertices, -Vec3.sAxisY(), -Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				mCapsuleBottom.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleBottomVertices, capsuleBottomIndices), mDistance = distance });
 			}
 
 			// Capsule top half sphere
 			{
-				List<Vertex> capsule_top_vertices = new List<Vertex>();
-				List<uint32> capsule_top_indices = new List<uint32>();
-				Create8thSphere(ref capsule_top_indices, ref capsule_top_vertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphere_support, level);
-				Create8thSphere(ref capsule_top_indices, ref capsule_top_vertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphere_support, level);
-				Create8thSphere(ref capsule_top_indices, ref capsule_top_vertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphere_support, level);
-				Create8thSphere(ref capsule_top_indices, ref capsule_top_vertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphere_support, level);
-				mCapsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsule_top_vertices, capsule_top_indices), mDistance = distance });
+				List<Vertex> capsuleTopVertices = new List<Vertex>();
+				List<uint32> capsuleTopIndices = new List<uint32>();
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), -Vec3.sAxisX(), Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, Vec3.sAxisY(), Vec3.sAxisX(), -Vec3.sAxisZ(), new Float2(0.25f, 0.25f), sphereSupport, level);
+				Create8thSphere(ref capsuleTopIndices, ref capsuleTopVertices, -Vec3.sAxisX(), Vec3.sAxisY(), -Vec3.sAxisZ(), new Float2(0.25f, 0.75f), sphereSupport, level);
+				mCapsuleTop.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleTopVertices, capsuleTopIndices), mDistance = distance });
 			}
 
 			// Capsule middle part
 			{
-				List<Vertex> capsule_mid_vertices = new List<Vertex>();
-				List<uint32> capsule_mid_indices = new List<uint32>();
+				List<Vertex> capsuleMidVertices = new List<Vertex>();
+				List<uint32> capsuleMidIndices = new List<uint32>();
 				for (int q = 0; q < 4; ++q)
 				{
 					Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.25f) : new Float2(0.25f, 0.75f);
 
-					uint32 start_idx = (uint32)capsule_mid_vertices.Count;
+					uint32 startIdx = (uint32)capsuleMidVertices.Count;
 
-					int num_parts = 1 << level;
-					for (int i = 0; i <= num_parts; ++i)
+					int numParts = 1 << level;
+					for (int i = 0; i <= numParts; ++i)
 					{
-						float angle = 0.5f * JPH_PI * ((float)q + (float)i / num_parts);
+						float angle = 0.5f * JPH_PI * ((float)q + (float)i / numParts);
 						float s = Sin(angle);
 						float c = Cos(angle);
 						Float3 vt = new Float3(s, 1.0f, c);
 						Float3 vb = new Float3(s, -1.0f, c);
 						Float3 n = new Float3(s, 0, c);
 
-						capsule_mid_vertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-						capsule_mid_vertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						capsuleMidVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						capsuleMidVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
 					}
 
-					for (int i = 0; i < num_parts; ++i)
+					for (int i = 0; i < numParts; ++i)
 					{
-						uint32 start = start_idx + (uint32)(2 * i);
+						uint32 start = startIdx + (uint32)(2 * i);
 
-						capsule_mid_indices.Add(start);
-						capsule_mid_indices.Add(start + 1);
-						capsule_mid_indices.Add(start + 3);
+						capsuleMidIndices.Add(start);
+						capsuleMidIndices.Add(start + 1);
+						capsuleMidIndices.Add(start + 3);
 
-						capsule_mid_indices.Add(start);
-						capsule_mid_indices.Add(start + 3);
-						capsule_mid_indices.Add(start + 2);
+						capsuleMidIndices.Add(start);
+						capsuleMidIndices.Add(start + 3);
+						capsuleMidIndices.Add(start + 2);
 					}
 				}
-				mCapsuleMid.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsule_mid_vertices, capsule_mid_indices), mDistance = distance });
+				mCapsuleMid.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(capsuleMidVertices, capsuleMidIndices), mDistance = distance });
 			}
 
 			// Open cone
 			{
-				List<Vertex> open_cone_vertices = new List<Vertex>();
-				List<uint32> open_cone_indices = new List<uint32>();
+				List<Vertex> openConeVertices = new List<Vertex>();
+				List<uint32> openConeIndices = new List<uint32>();
 				for (int q = 0; q < 4; ++q)
 				{
 					Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.25f) : new Float2(0.25f, 0.75f);
 
-					uint32 start_idx = (uint32)open_cone_vertices.Count;
+					uint32 startIdx = (uint32)openConeVertices.Count;
 
-					int num_parts = 2 << level;
+					int numParts = 2 << level;
 					Float3 vt = new Float3(0, 0, 0);
-					for (int i = 0; i <= num_parts; ++i)
+					for (int i = 0; i <= numParts; ++i)
 					{
 						// Calculate bottom vertex
-						float angle = 0.5f * JPH_PI * ((float)q + (float)i / num_parts);
+						float angle = 0.5f * JPH_PI * ((float)q + (float)i / numParts);
 						float s = Sin(angle);
 						float c = Cos(angle);
 						Float3 vb = new Float3(s, 1.0f, c);
@@ -1119,20 +1119,20 @@ public abstract class DebugRenderer : IDisposable
 						Vec3 normal = new Vec3(s, -Square(s) - Square(c), c).Normalized();
 						Float3 n; normal.StoreFloat3(out n);
 
-						open_cone_vertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-						open_cone_vertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						openConeVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
+						openConeVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
 					}
 
-					for (int i = 0; i < num_parts; ++i)
+					for (int i = 0; i < numParts; ++i)
 					{
-						uint32 start = start_idx + (uint32)(2 * i);
+						uint32 start = startIdx + (uint32)(2 * i);
 
-						open_cone_indices.Add(start);
-						open_cone_indices.Add(start + 1);
-						open_cone_indices.Add(start + 3);
+						openConeIndices.Add(start);
+						openConeIndices.Add(start + 1);
+						openConeIndices.Add(start + 3);
 					}
 				}
-				mOpenCone.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(open_cone_vertices, open_cone_indices), mDistance = distance });
+				mOpenCone.mLODs.Add(new LOD { mTriangleBatch = CreateTriangleBatch(openConeVertices, openConeIndices), mDistance = distance });
 			}
 
 			// Cylinder
@@ -1174,9 +1174,9 @@ public abstract class DebugRenderer : IDisposable
 	private void CreateQuad(ref List<uint32> indices, ref List<Vertex> ioVertices, Vec3Arg v1, Vec3Arg v2, Vec3Arg v3, Vec3Arg v4)
 	{
 		// Make room
-		uint32 start_idx = (uint32)ioVertices.Count;
-		ioVertices.Resize((int)(start_idx + 4));
-		Span<Vertex> vertices = CollectionsMarshal.AsSpan(ioVertices).Slice((int)start_idx);
+		uint32 startIdx = (uint32)ioVertices.Count;
+		ioVertices.Resize((int)(startIdx + 4));
+		Span<Vertex> vertices = CollectionsMarshal.AsSpan(ioVertices).Slice((int)startIdx);
 
 		// Set position
 		v1.StoreFloat3(out vertices[0].mPosition);
@@ -1200,13 +1200,13 @@ public abstract class DebugRenderer : IDisposable
 		vertices[3].mUV = new Float2(0, 2);
 
 		// Set indices
-		indices.Add(start_idx);
-		indices.Add(start_idx + 1);
-		indices.Add(start_idx + 2);
+		indices.Add(startIdx);
+		indices.Add(startIdx + 1);
+		indices.Add(startIdx + 2);
 
-		indices.Add(start_idx);
-		indices.Add(start_idx + 2);
-		indices.Add(start_idx + 3);
+		indices.Add(startIdx);
+		indices.Add(startIdx + 2);
+		indices.Add(startIdx + 3);
 	}
 
 	/// <summary>
@@ -1278,27 +1278,27 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	private RefTargetVirtual CreateCylinder(float top, float bottom, float topRadius, float bottomRadius, int level)
 	{
-		List<Vertex> cylinder_vertices = new List<Vertex>();
-		List<uint32> cylinder_indices = new List<uint32>();
+		List<Vertex> cylinderVertices = new List<Vertex>();
+		List<uint32> cylinderIndices = new List<uint32>();
 
 		for (int q = 0; q < 4; ++q)
 		{
 			Float2 uv = (q & 1) == 0 ? new Float2(0.25f, 0.75f) : new Float2(0.25f, 0.25f);
 
-			uint32 center_start_idx = (uint32)cylinder_vertices.Count;
+			uint32 centerStartIdx = (uint32)cylinderVertices.Count;
 
 			Float3 nt = new Float3(0.0f, 1.0f, 0.0f);
 			Float3 nb = new Float3(0.0f, -1.0f, 0.0f);
-			cylinder_vertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.sWhite });
-			cylinder_vertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.sWhite });
+			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, top, 0.0f), mNormal = nt, mUV = uv, mColor = Color.sWhite });
+			cylinderVertices.Add(new Vertex { mPosition = new Float3(0.0f, bottom, 0.0f), mNormal = nb, mUV = uv, mColor = Color.sWhite });
 
-			uint32 vtx_start_idx = (uint32)cylinder_vertices.Count;
+			uint32 vtxStartIdx = (uint32)cylinderVertices.Count;
 
-			int num_parts = 1 << level;
-			for (int i = 0; i <= num_parts; ++i)
+			int numParts = 1 << level;
+			for (int i = 0; i <= numParts; ++i)
 			{
 				// Calculate top and bottom vertex
-				float angle = 0.5f * JPH_PI * ((float)q + (float)i / num_parts);
+				float angle = 0.5f * JPH_PI * ((float)q + (float)i / numParts);
 				float s = Sin(angle);
 				float c = Cos(angle);
 				Float3 vt = new Float3(topRadius * s, top, topRadius * c);
@@ -1309,38 +1309,38 @@ public abstract class DebugRenderer : IDisposable
 				Float3 n;
 				edge.Cross(new Vec3(s, 0, c).Cross(edge)).Normalized().StoreFloat3(out n);
 
-				cylinder_vertices.Add(new Vertex { mPosition = vt, mNormal = nt, mUV = uv, mColor = Color.sWhite });
-				cylinder_vertices.Add(new Vertex { mPosition = vb, mNormal = nb, mUV = uv, mColor = Color.sWhite });
-				cylinder_vertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
-				cylinder_vertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
+				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = nt, mUV = uv, mColor = Color.sWhite });
+				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = nb, mUV = uv, mColor = Color.sWhite });
+				cylinderVertices.Add(new Vertex { mPosition = vt, mNormal = n, mUV = uv, mColor = Color.sWhite });
+				cylinderVertices.Add(new Vertex { mPosition = vb, mNormal = n, mUV = uv, mColor = Color.sWhite });
 			}
 
-			for (int i = 0; i < num_parts; ++i)
+			for (int i = 0; i < numParts; ++i)
 			{
-				uint32 start = vtx_start_idx + (uint32)(4 * i);
+				uint32 start = vtxStartIdx + (uint32)(4 * i);
 
 				// Top
-				cylinder_indices.Add(center_start_idx);
-				cylinder_indices.Add(start);
-				cylinder_indices.Add(start + 4);
+				cylinderIndices.Add(centerStartIdx);
+				cylinderIndices.Add(start);
+				cylinderIndices.Add(start + 4);
 
 				// Bottom
-				cylinder_indices.Add(center_start_idx + 1);
-				cylinder_indices.Add(start + 5);
-				cylinder_indices.Add(start + 1);
+				cylinderIndices.Add(centerStartIdx + 1);
+				cylinderIndices.Add(start + 5);
+				cylinderIndices.Add(start + 1);
 
 				// Side
-				cylinder_indices.Add(start + 2);
-				cylinder_indices.Add(start + 3);
-				cylinder_indices.Add(start + 7);
+				cylinderIndices.Add(start + 2);
+				cylinderIndices.Add(start + 3);
+				cylinderIndices.Add(start + 7);
 
-				cylinder_indices.Add(start + 2);
-				cylinder_indices.Add(start + 7);
-				cylinder_indices.Add(start + 6);
+				cylinderIndices.Add(start + 2);
+				cylinderIndices.Add(start + 7);
+				cylinderIndices.Add(start + 6);
 			}
 		}
 
-		return CreateTriangleBatch(cylinder_vertices, cylinder_indices);
+		return CreateTriangleBatch(cylinderVertices, cylinderIndices);
 	}
 
 	/// <summary>
@@ -1349,9 +1349,9 @@ public abstract class DebugRenderer : IDisposable
 	private Geometry CreateSwingLimitGeometry(int numSegments, ReadOnlySpan<Vec3> inVertices)
 	{
 		// Allocate space for vertices
-		int num_vertices = 2 * numSegments;
-		Span<Vertex> vertices_start = stackalloc Vertex[num_vertices];
-		Span<Vertex> vertices = vertices_start;
+		int numVertices = 2 * numSegments;
+		Span<Vertex> verticesStart = stackalloc Vertex[numVertices];
+		Span<Vertex> vertices = verticesStart;
 
 		for (int i = 0; i < numSegments; ++i)
 		{
@@ -1365,9 +1365,9 @@ public abstract class DebugRenderer : IDisposable
 			ref readonly Vec3 pos = ref inVertices[i];
 
 			// Get local normal
-			ref readonly Vec3 prev_pos = ref inVertices[(i + numSegments - 1) % numSegments];
-			ref readonly Vec3 next_pos = ref inVertices[(i + 1) % numSegments];
-			Vec3 normal = 0.5f * (next_pos.Cross(pos).NormalizedOr(Vec3.sZero()) + pos.Cross(prev_pos).NormalizedOr(Vec3.sZero()));
+			ref readonly Vec3 prevPos = ref inVertices[(i + numSegments - 1) % numSegments];
+			ref readonly Vec3 nextPos = ref inVertices[(i + 1) % numSegments];
+			Vec3 normal = 0.5f * (nextPos.Cross(pos).NormalizedOr(Vec3.sZero()) + pos.Cross(prevPos).NormalizedOr(Vec3.sZero()));
 
 			// Store top vertex
 			top.mPosition = new Float3(0, 0, 0);
@@ -1383,15 +1383,15 @@ public abstract class DebugRenderer : IDisposable
 		}
 
 		// Allocate space for indices
-		int num_indices = 3 * numSegments;
-		Span<uint32> indices_start = stackalloc uint32[num_indices];
-		Span<uint32> indices = indices_start;
+		int numIndices = 3 * numSegments;
+		Span<uint32> indicesStart = stackalloc uint32[numIndices];
+		Span<uint32> indices = indicesStart;
 
 		// Calculate indices
 		for (int i = 0; i < numSegments; ++i)
 		{
 			int first = 2 * i;
-			int second = (first + 3) % num_vertices;
+			int second = (first + 3) % numVertices;
 			int third = first + 1;
 
 			// Triangle
@@ -1404,7 +1404,7 @@ public abstract class DebugRenderer : IDisposable
 		}
 
 		// Convert to triangle batch
-		return new Geometry(CreateTriangleBatch(vertices_start, indices_start), sCalculateBounds(vertices_start));
+		return new Geometry(CreateTriangleBatch(verticesStart, indicesStart), sCalculateBounds(verticesStart));
 	}
 
 	// Predefined shapes

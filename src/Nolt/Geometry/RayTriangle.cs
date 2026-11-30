@@ -31,10 +31,10 @@ public static partial class JPH
 		Vec3 det = Vec3.sReplicate(e1.Dot(p));
 
 		// Check if determinant is near zero
-		UVec4 det_near_zero = Vec3.sLess(det.Abs(), epsilon);
+		UVec4 detNearZero = Vec3.sLess(det.Abs(), epsilon);
 
 		// When the determinant is near zero, set it to one to avoid dividing by zero
-		det = Vec3.sSelect(det, Vec3.sOne(), det_near_zero);
+		det = Vec3.sSelect(det, Vec3.sOne(), detNearZero);
 
 		// Calculate distance from inV0 to ray origin
 		Vec3 s = origin - v0;
@@ -52,14 +52,14 @@ public static partial class JPH
 		Vec3 t = Vec3.sReplicate(e2.Dot(q)) / det;
 
 		// Check if there is an intersection
-		UVec4 no_intersection =
+		UVec4 noIntersection =
 			UVec4.sOr
 			(
 				UVec4.sOr
 				(
 					UVec4.sOr
 					(
-						det_near_zero,
+						detNearZero,
 						Vec3.sLess(u, zero)
 					),
 					UVec4.sOr
@@ -72,7 +72,7 @@ public static partial class JPH
 			);
 
 		// Select intersection point or FLT_MAX based on if there is an intersection or not
-		return Vec3.sSelect(t, Vec3.sReplicate(FLT_MAX), no_intersection).GetX();
+		return Vec3.sSelect(t, Vec3.sReplicate(FLT_MAX), noIntersection).GetX();
 	}
 
 	/// <summary>
@@ -109,14 +109,14 @@ public static partial class JPH
 		Vec4 det = e1x * px + e1y * py + e1z * pz;
 
 		// Get sign bit for determinant and make positive
-		Vec4 det_sign = Vec4.sAnd(det, UVec4.sReplicate(0x80000000).ReinterpretAsFloat());
-		det = Vec4.sXor(det, det_sign);
+		Vec4 detSign = Vec4.sAnd(det, UVec4.sReplicate(0x80000000).ReinterpretAsFloat());
+		det = Vec4.sXor(det, detSign);
 
 		// Check which determinants are near zero
-		UVec4 det_near_zero = Vec4.sLess(det, epsilon);
+		UVec4 detNearZero = Vec4.sLess(det, epsilon);
 
 		// Set components of the determinant to 1 that are near zero to avoid dividing by zero
-		det = Vec4.sSelect(det, Vec4.sOne(), det_near_zero);
+		det = Vec4.sSelect(det, Vec4.sOne(), detNearZero);
 
 		// Calculate distance from inV0 to ray origin
 		Vec4 sx = origin.SplatX() - v0X;
@@ -124,7 +124,7 @@ public static partial class JPH
 		Vec4 sz = origin.SplatZ() - v0Z;
 
 		// Calculate u parameter and flip sign if determinant was negative
-		Vec4 u = Vec4.sXor(sx * px + sy * py + sz * pz, det_sign);
+		Vec4 u = Vec4.sXor(sx * px + sy * py + sz * pz, detSign);
 
 		// Prepare to test v parameter
 		Vec4 qx = Vec4.sDifferenceOfProducts(sy, e1z, sz, e1y);
@@ -132,20 +132,20 @@ public static partial class JPH
 		Vec4 qz = Vec4.sDifferenceOfProducts(sx, e1y, sy, e1x);
 
 		// Calculate v parameter and flip sign if determinant was negative
-		Vec4 v = Vec4.sXor(dx * qx + dy * qy + dz * qz, det_sign);
+		Vec4 v = Vec4.sXor(dx * qx + dy * qy + dz * qz, detSign);
 
 		// Get intersection point and flip sign if determinant was negative
-		Vec4 t = Vec4.sXor(e2x * qx + e2y * qy + e2z * qz, det_sign);
+		Vec4 t = Vec4.sXor(e2x * qx + e2y * qy + e2z * qz, detSign);
 
 		// Check if there is an intersection
-		UVec4 no_intersection =
+		UVec4 noIntersection =
 			UVec4.sOr
 			(
 				UVec4.sOr
 				(
 					UVec4.sOr
 					(
-						det_near_zero,
+						detNearZero,
 						Vec4.sLess(u, zero)
 					),
 					UVec4.sOr
@@ -158,6 +158,6 @@ public static partial class JPH
 			);
 
 		// Select intersection point or FLT_MAX based on if there is an intersection or not
-		return Vec4.sSelect(t / det, Vec4.sReplicate(FLT_MAX), no_intersection);
+		return Vec4.sSelect(t / det, Vec4.sReplicate(FLT_MAX), noIntersection);
 	}
 }

@@ -43,11 +43,11 @@ public sealed class MutableCompoundShape : CompoundShape
 		foreach (CompoundShapeSettings.SubShapeSettings shape in settings.mSubShapes)
 		{
 			// Start constructing the runtime sub shape
-			SubShape out_shape = new();
-			if (!out_shape.FromSettings(shape, out result))
+			SubShape outShape = new();
+			if (!outShape.FromSettings(shape, out result))
 				return;
 
-			mSubShapes.Add(out_shape);
+			mSubShapes.Add(outShape);
 		}
 
 		AdjustCenterOfMass();
@@ -116,12 +116,12 @@ public sealed class MutableCompoundShape : CompoundShape
 		public void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			if (subShape.mShape.CastRay(ray, shape2_sub_shape_id, ref mHit))
+			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
 				mReturnValue = true;
 		}
 
@@ -193,12 +193,12 @@ public sealed class MutableCompoundShape : CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			subShape.mShape.CastRay(ray, mRayCastSettings, shape2_sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CastRayVisitorCollector(in CastRay_Visitor_2 value)
@@ -287,11 +287,11 @@ public sealed class MutableCompoundShape : CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
-			subShape.mShape.CollidePoint(transform * mPoint, shape2_sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollidePointVisitor(in CollidePoint_Visitor value)
@@ -384,14 +384,14 @@ public sealed class MutableCompoundShape : CompoundShape
 			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator subShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate world transform for sub shape
 			Vec3 position = mPositionCOM + mRotation * (mScale * subShape.GetPositionCOM());
 			Quat rotation = mRotation * subShape.GetRotation();
 
 			// Recurse to sub shape
-			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), subShapeId, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollectTransformedShapesVisitor(in CollectTransformedShapes_Visitor value)
@@ -456,8 +456,8 @@ public sealed class MutableCompoundShape : CompoundShape
 		base.SaveBinaryState(stream);
 
 		// Write bounds
-		uint bounds_size = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
-		stream.WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)bounds_size));
+		uint boundsSize = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
+		stream.WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)boundsSize));
 	}
 
 	/// <summary>See Shape::GetStats</summary>
@@ -478,21 +478,21 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <returns>The index of the newly added shape</returns>
 	public uint AddShape(Vec3Arg position, QuatArg rotation, Shape shape, uint32 userData = 0, uint index = UINT_MAX)
 	{
-		SubShape sub_shape = new();
-		sub_shape.mShape = shape;
-		sub_shape.mUserData = userData;
-		sub_shape.SetTransform(position, rotation, mCenterOfMass);
+		SubShape subShape = new();
+		subShape.mShape = shape;
+		subShape.mUserData = userData;
+		subShape.SetTransform(position, rotation, mCenterOfMass);
 
 		if (index >= mSubShapes.Count)
 		{
-			uint shape_idx = (uint)mSubShapes.Count;
-			mSubShapes.Add(sub_shape);
-			CalculateSubShapeBounds(shape_idx, 1);
-			return shape_idx;
+			uint shapeIdx = (uint)mSubShapes.Count;
+			mSubShapes.Add(subShape);
+			CalculateSubShapeBounds(shapeIdx, 1);
+			return shapeIdx;
 		}
 		else
 		{
-			mSubShapes.Insert((int)index, sub_shape);
+			mSubShapes.Insert((int)index, subShape);
 			CalculateSubShapeBounds(index, (uint)mSubShapes.Count - index);
 			return index;
 		}
@@ -506,15 +506,15 @@ public sealed class MutableCompoundShape : CompoundShape
 		// We always need to recalculate the bounds of the sub shapes as we test blocks
 		// of 4 sub shapes at a time and removed shapes get their bounds updated
 		// to repeat the bounds of the previous sub shape
-		uint num_bounds = (uint)mSubShapes.Count - index;
-		CalculateSubShapeBounds(index, num_bounds);
+		uint numBounds = (uint)mSubShapes.Count - index;
+		CalculateSubShapeBounds(index, numBounds);
 	}
 
 	/// <summary>Modify the position / orientation of a shape.</summary>
 	public void ModifyShape(uint index, Vec3Arg position, QuatArg rotation)
 	{
-		ref SubShape sub_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)index];
-		sub_shape.SetTransform(position, rotation, mCenterOfMass);
+		ref SubShape subShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)index];
+		subShape.SetTransform(position, rotation, mCenterOfMass);
 
 		CalculateSubShapeBounds(index, 1);
 	}
@@ -522,9 +522,9 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Modify the position / orientation and shape at the same time.</summary>
 	public void ModifyShape(uint index, Vec3Arg position, QuatArg rotation, Shape shape)
 	{
-		ref SubShape sub_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)index];
-		sub_shape.mShape = shape;
-		sub_shape.SetTransform(position, rotation, mCenterOfMass);
+		ref SubShape subShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)index];
+		subShape.mShape = shape;
+		subShape.SetTransform(position, rotation, mCenterOfMass);
 
 		CalculateSubShapeBounds(index, 1);
 	}
@@ -545,7 +545,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		Span<SubShape> dests = CollectionsMarshal.AsSpan(mSubShapes);
 		int pos = 0;
 		int rot = 0;
-		for (int dest = (int)startIndex, dest_end = (int)(startIndex + number); dest < dest_end; ++dest)
+		for (int dest = (int)startIndex, destEnd = (int)(startIndex + number); dest < destEnd; ++dest)
 		{
 			// Update transform
 			dests[dest].SetTransform(MemoryMarshal.Read<Vec3>(positions.Slice(pos)), MemoryMarshal.Read<Quat>(rotations.Slice(rot)), mCenterOfMass);
@@ -577,7 +577,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		int pos = 0;
 		int rot = 0;
 		int shapes = 0;
-		for (int dest = (int)startIndex, dest_end = (int)(startIndex + number); dest < dest_end; ++dest)
+		for (int dest = (int)startIndex, destEnd = (int)(startIndex + number); dest < destEnd; ++dest)
 		{
 			// Update shape and transform
 			dests[dest].mShape = inShapes[shapes];
@@ -604,26 +604,26 @@ public sealed class MutableCompoundShape : CompoundShape
 	{
 		// First calculate the delta of the center of mass
 		float mass = 0.0f;
-		Vec3 center_of_mass = Vec3.sZero();
-		foreach (CompoundShape.SubShape sub_shape in mSubShapes)
+		Vec3 centerOfMass = Vec3.sZero();
+		foreach (CompoundShape.SubShape subShape in mSubShapes)
 		{
-			MassProperties child = sub_shape.mShape.GetMassProperties();
+			MassProperties child = subShape.mShape.GetMassProperties();
 			mass += child.mMass;
-			center_of_mass += sub_shape.GetPositionCOM() * child.mMass;
+			centerOfMass += subShape.GetPositionCOM() * child.mMass;
 		}
 		if (mass > 0.0f)
-			center_of_mass /= mass;
+			centerOfMass /= mass;
 
 		// Now adjust all shapes to recenter around center of mass
-		foreach (ref CompoundShape.SubShape sub_shape in CollectionsMarshal.AsSpan(mSubShapes))
-			sub_shape.SetPositionCOM(sub_shape.GetPositionCOM() - center_of_mass);
+		foreach (ref CompoundShape.SubShape subShape in CollectionsMarshal.AsSpan(mSubShapes))
+			subShape.SetPositionCOM(subShape.GetPositionCOM() - centerOfMass);
 
 		// Update bounding boxes
 		foreach (ref Bounds bounds in CollectionsMarshal.AsSpan(mSubShapeBounds))
 		{
-			Vec4 xxxx = center_of_mass.SplatX();
-			Vec4 yyyy = center_of_mass.SplatY();
-			Vec4 zzzz = center_of_mass.SplatZ();
+			Vec4 xxxx = centerOfMass.SplatX();
+			Vec4 yyyy = centerOfMass.SplatY();
+			Vec4 zzzz = centerOfMass.SplatZ();
 			bounds.mMinX -= xxxx;
 			bounds.mMinY -= yyyy;
 			bounds.mMinZ -= zzzz;
@@ -631,10 +631,10 @@ public sealed class MutableCompoundShape : CompoundShape
 			bounds.mMaxY -= yyyy;
 			bounds.mMaxZ -= zzzz;
 		}
-		mLocalBounds.Translate(-center_of_mass);
+		mLocalBounds.Translate(-centerOfMass);
 
 		// And adjust the center of mass for this shape in the opposite direction
-		mCenterOfMass += center_of_mass;
+		mCenterOfMass += centerOfMass;
 	}
 
 	// Register shape functions with the registry
@@ -662,8 +662,8 @@ public sealed class MutableCompoundShape : CompoundShape
 		EnsureSubShapeBoundsCapacity();
 
 		// Read bounds
-		uint bounds_size = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
-		stream.ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)bounds_size));
+		uint boundsSize = (((uint)mSubShapes.Count + 3) >> 2) * (uint)Unsafe.SizeOf<Bounds>();
+		stream.ReadBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mSubShapeBounds)).Slice(0, (int)boundsSize));
 	}
 
 	// Visitor for GetIntersectingSubShapes
@@ -733,9 +733,9 @@ public sealed class MutableCompoundShape : CompoundShape
 	private void EnsureSubShapeBoundsCapacity()
 	{
 		// Check if we have enough space
-		uint new_capacity = ((uint)mSubShapes.Count + 3) >> 2;
-		if (mSubShapeBounds.Count < new_capacity)
-			mSubShapeBounds.Resize((int)new_capacity);
+		uint newCapacity = ((uint)mSubShapes.Count + 3) >> 2;
+		if (mSubShapeBounds.Count < newCapacity)
+			mSubShapeBounds.Resize((int)newCapacity);
 	}
 
 	/// <summary>Update mSubShapeBounds</summary>
@@ -747,43 +747,43 @@ public sealed class MutableCompoundShape : CompoundShape
 		EnsureSubShapeBoundsCapacity();
 
 		// Loop over blocks of 4 sub shapes
-		for (uint sub_shape_idx_start = startIdx & ~(uint)3, sub_shape_idx_end = startIdx + number; sub_shape_idx_start < sub_shape_idx_end; sub_shape_idx_start += 4)
+		for (uint subShapeIdxStart = startIdx & ~(uint)3, subShapeIdxEnd = startIdx + number; subShapeIdxStart < subShapeIdxEnd; subShapeIdxStart += 4)
 		{
-			Mat44 bounds_min = new();
-			Mat44 bounds_max = new();
+			Mat44 boundsMin = new();
+			Mat44 boundsMax = new();
 
-			AABox sub_shape_bounds = new();
+			AABox subShapeBounds = new();
 			for (uint col = 0; col < 4; ++col)
 			{
-				uint sub_shape_idx = sub_shape_idx_start + col;
-				if (sub_shape_idx < mSubShapes.Count) // else reuse sub_shape_bounds from previous iteration
+				uint subShapeIdx = subShapeIdxStart + col;
+				if (subShapeIdx < mSubShapes.Count) // else reuse sub_shape_bounds from previous iteration
 				{
-					ref readonly SubShape sub_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)sub_shape_idx];
+					ref readonly SubShape subShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)subShapeIdx];
 
 					// Transform the shape's bounds into our local space
-					Mat44 transform = Mat44.sRotationTranslation(sub_shape.GetRotation(), sub_shape.GetPositionCOM());
+					Mat44 transform = Mat44.sRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 
 					// Get the bounding box
-					sub_shape_bounds = sub_shape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
+					subShapeBounds = subShape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
 				}
 
 				// Put the bounds as columns in a matrix
-				bounds_min.SetColumn3(col, sub_shape_bounds.mMin);
-				bounds_max.SetColumn3(col, sub_shape_bounds.mMax);
+				boundsMin.SetColumn3(col, subShapeBounds.mMin);
+				boundsMax.SetColumn3(col, subShapeBounds.mMax);
 			}
 
 			// Transpose to go to structure of arrays format
-			Mat44 bounds_min_t = bounds_min.Transposed();
-			Mat44 bounds_max_t = bounds_max.Transposed();
+			Mat44 boundsMinT = boundsMin.Transposed();
+			Mat44 boundsMaxT = boundsMax.Transposed();
 
 			// Store in our bounds array
-			ref Bounds bounds = ref CollectionsMarshal.AsSpan(mSubShapeBounds)[(int)(sub_shape_idx_start >> 2)];
-			bounds.mMinX = bounds_min_t.GetColumn4(0);
-			bounds.mMinY = bounds_min_t.GetColumn4(1);
-			bounds.mMinZ = bounds_min_t.GetColumn4(2);
-			bounds.mMaxX = bounds_max_t.GetColumn4(0);
-			bounds.mMaxY = bounds_max_t.GetColumn4(1);
-			bounds.mMaxZ = bounds_max_t.GetColumn4(2);
+			ref Bounds bounds = ref CollectionsMarshal.AsSpan(mSubShapeBounds)[(int)(subShapeIdxStart >> 2)];
+			bounds.mMinX = boundsMinT.GetColumn4(0);
+			bounds.mMinY = boundsMinT.GetColumn4(1);
+			bounds.mMinZ = boundsMinT.GetColumn4(2);
+			bounds.mMaxX = boundsMaxT.GetColumn4(0);
+			bounds.mMaxY = boundsMaxT.GetColumn4(1);
+			bounds.mMaxZ = boundsMaxT.GetColumn4(2);
 		}
 
 		CalculateLocalBounds();
@@ -792,39 +792,39 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Calculate mLocalBounds from mSubShapeBounds</summary>
 	private void CalculateLocalBounds()
 	{
-		uint num_blocks = GetNumBlocks();
-		if (num_blocks > 0)
+		uint numBlocks = GetNumBlocks();
+		if (numBlocks > 0)
 		{
-			Span<Bounds> bounds_span = CollectionsMarshal.AsSpan(mSubShapeBounds);
+			Span<Bounds> boundsSpan = CollectionsMarshal.AsSpan(mSubShapeBounds);
 
 			// Initialize min/max for first block
-			ref readonly Bounds bounds = ref bounds_span[0];
-			Vec4 min_x = bounds.mMinX;
-			Vec4 min_y = bounds.mMinY;
-			Vec4 min_z = bounds.mMinZ;
-			Vec4 max_x = bounds.mMaxX;
-			Vec4 max_y = bounds.mMaxY;
-			Vec4 max_z = bounds.mMaxZ;
+			ref readonly Bounds bounds = ref boundsSpan[0];
+			Vec4 minX = bounds.mMinX;
+			Vec4 minY = bounds.mMinY;
+			Vec4 minZ = bounds.mMinZ;
+			Vec4 maxX = bounds.mMaxX;
+			Vec4 maxY = bounds.mMaxY;
+			Vec4 maxZ = bounds.mMaxZ;
 
 			// Accumulate other blocks
-			for (uint block = 1; block < num_blocks; ++block)
+			for (uint block = 1; block < numBlocks; ++block)
 			{
-				bounds = ref bounds_span[(int)block];
-				min_x = Vec4.sMin(min_x, bounds.mMinX);
-				min_y = Vec4.sMin(min_y, bounds.mMinY);
-				min_z = Vec4.sMin(min_z, bounds.mMinZ);
-				max_x = Vec4.sMax(max_x, bounds.mMaxX);
-				max_y = Vec4.sMax(max_y, bounds.mMaxY);
-				max_z = Vec4.sMax(max_z, bounds.mMaxZ);
+				bounds = ref boundsSpan[(int)block];
+				minX = Vec4.sMin(minX, bounds.mMinX);
+				minY = Vec4.sMin(minY, bounds.mMinY);
+				minZ = Vec4.sMin(minZ, bounds.mMinZ);
+				maxX = Vec4.sMax(maxX, bounds.mMaxX);
+				maxY = Vec4.sMax(maxY, bounds.mMaxY);
+				maxZ = Vec4.sMax(maxZ, bounds.mMaxZ);
 			}
 
 			// Calculate resulting bounding box
-			mLocalBounds.mMin.SetX(min_x.ReduceMin());
-			mLocalBounds.mMin.SetY(min_y.ReduceMin());
-			mLocalBounds.mMin.SetZ(min_z.ReduceMin());
-			mLocalBounds.mMax.SetX(max_x.ReduceMax());
-			mLocalBounds.mMax.SetY(max_y.ReduceMax());
-			mLocalBounds.mMax.SetZ(max_z.ReduceMax());
+			mLocalBounds.mMin.SetX(minX.ReduceMin());
+			mLocalBounds.mMin.SetY(minY.ReduceMin());
+			mLocalBounds.mMin.SetZ(minZ.ReduceMin());
+			mLocalBounds.mMax.SetX(maxX.ReduceMax());
+			mLocalBounds.mMax.SetY(maxY.ReduceMax());
+			mLocalBounds.mMax.SetZ(maxZ.ReduceMax());
 		}
 		else
 		{
@@ -841,7 +841,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	private void WalkSubShapes<Visitor, TResult>(ref Visitor visitor) where Visitor : IMutableCompoundVisitor<TResult>, allows ref struct
 	{
 		// Loop over all blocks of 4 bounding boxes
-		for (uint block = 0, num_blocks = GetNumBlocks(); block < num_blocks; ++block)
+		for (uint block = 0, numBlocks = GetNumBlocks(); block < numBlocks; ++block)
 		{
 			// Test the bounding boxes
 			ref readonly Bounds bounds = ref CollectionsMarshal.AsSpan(mSubShapeBounds)[(int)block];
@@ -851,14 +851,14 @@ public sealed class MutableCompoundShape : CompoundShape
 			if (visitor.ShouldVisitBlock(result))
 			{
 				// Go through the individual boxes
-				uint sub_shape_start_idx = block << 2;
-				for (uint col = 0, max_col = ((uint)mSubShapes.Count - sub_shape_start_idx < 4 ? (uint)mSubShapes.Count - sub_shape_start_idx : 4); col < max_col; ++col) // Don't read beyond the end of the subshapes array
+				uint subShapeStartIdx = block << 2;
+				for (uint col = 0, maxCol = ((uint)mSubShapes.Count - subShapeStartIdx < 4 ? (uint)mSubShapes.Count - subShapeStartIdx : 4); col < maxCol; ++col) // Don't read beyond the end of the subshapes array
 					if (visitor.ShouldVisitSubShape(result, col)) // Because the early out fraction can change, we need to retest every shape
 					{
 						// Test sub shape
-						uint sub_shape_idx = sub_shape_start_idx + col;
-						ref readonly SubShape sub_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)sub_shape_idx];
-						visitor.VisitShape(sub_shape, sub_shape_idx);
+						uint subShapeIdx = subShapeStartIdx + col;
+						ref readonly SubShape subShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)subShapeIdx];
+						visitor.VisitShape(subShape, subShapeIdx);
 
 						// If no better collision is available abort
 						if (visitor.ShouldAbort())
@@ -902,10 +902,10 @@ public sealed class MutableCompoundShape : CompoundShape
 			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 2 to shape 1
-			Mat44 transform2_to_1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
+			Mat44 transform2To1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
 
 			// Convert bounding box of 2 into space of 1
-			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2_to_1);
+			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
 			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
@@ -933,9 +933,9 @@ public sealed class MutableCompoundShape : CompoundShape
 			Mat44 transform1 = mTransform1 * subShape.GetLocalTransformNoScale(mScale1);
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape1_sub_shape_id = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1_sub_shape_id, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollideCompoundVsShapeVisitor(in sCollideCompoundVsShape_Visitor value)
@@ -1001,10 +1001,10 @@ public sealed class MutableCompoundShape : CompoundShape
 			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 1 to shape 2
-			Mat44 transform1_to_2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
+			Mat44 transform1To2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
 
 			// Convert bounding box of 1 into space of 2
-			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1_to_2);
+			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
 			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
@@ -1029,12 +1029,12 @@ public sealed class MutableCompoundShape : CompoundShape
 		public readonly void VisitShape(in SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Get world transform of 2
 			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public static implicit operator CompoundShape.CollideShapeVsCompoundVisitor(in sCollideShapeVsCompound_Visitor value)
@@ -1131,18 +1131,18 @@ public sealed class MutableCompoundShape : CompoundShape
 			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 local_transform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
-			Mat44 center_of_mass_transform2 = mCenterOfMassTransform2 * local_transform;
+			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
 
 			// Transform the shape cast
-			ShapeCast shape_cast = mShapeCast.PostTransformed(local_transform.InversedRotationTranslation());
+			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, center_of_mass_transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
 		}
 
 		public static implicit operator CompoundShape.CastShapeVisitor(in sCastShapeVsCompound_Visitor value)

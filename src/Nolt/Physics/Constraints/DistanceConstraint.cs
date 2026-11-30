@@ -112,17 +112,17 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 		// Store distance we want to keep between the world space points
 		float distance = ((Vec3)(mWorldSpacePosition2 - mWorldSpacePosition1)).Length();
-		float min_distance, max_distance;
+		float minDistance, maxDistance;
 		if (mMinDistance < 0.0f && mMaxDistance < 0.0f)
 		{
-			min_distance = max_distance = distance;
+			minDistance = maxDistance = distance;
 		}
 		else
 		{
-			min_distance = mMinDistance < 0.0f ? (mMaxDistance < distance ? mMaxDistance : distance) : mMinDistance;
-			max_distance = mMaxDistance < 0.0f ? (distance < mMinDistance ? mMinDistance : distance) : mMaxDistance;
+			minDistance = mMinDistance < 0.0f ? (mMaxDistance < distance ? mMaxDistance : distance) : mMinDistance;
+			maxDistance = mMaxDistance < 0.0f ? (distance < mMinDistance ? mMinDistance : distance) : mMaxDistance;
 		}
-		SetDistance(min_distance, max_distance);
+		SetDistance(minDistance, maxDistance);
 
 		// Most likely gravity is going to tear us apart (this is only used when the distance between the points = 0)
 		mWorldSpaceNormal = Vec3.sAxisY();
@@ -163,18 +163,18 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 			float distance = ((Vec3)(mWorldSpacePosition2 - mWorldSpacePosition1)).Dot(mWorldSpaceNormal);
 
 			// Calculate position error
-			float position_error = 0.0f;
+			float positionError = 0.0f;
 			if (distance < mMinDistance)
-				position_error = distance - mMinDistance;
+				positionError = distance - mMinDistance;
 			else if (distance > mMaxDistance)
-				position_error = distance - mMaxDistance;
+				positionError = distance - mMaxDistance;
 
-			if (position_error != 0.0f)
+			if (positionError != 0.0f)
 			{
 				// Update constraint properties (bodies may have moved)
 				CalculateConstraintProperties(deltaTime);
 
-				return mAxisConstraint.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceNormal, position_error, baumgarte);
+				return mAxisConstraint.SolvePositionConstraint(mBody1, mBody2, mWorldSpaceNormal, positionError, baumgarte);
 			}
 		}
 
@@ -189,15 +189,15 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 		float len = delta.Length();
 		if (len < mMinDistance)
 		{
-			RVec3 real_end_pos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMinDistance / len : new Vec3(0, len, 0));
+			RVec3 realEndPos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMinDistance / len : new Vec3(0, len, 0));
 			renderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
-			renderer.DrawLine(mWorldSpacePosition2, real_end_pos, Color.sYellow);
+			renderer.DrawLine(mWorldSpacePosition2, realEndPos, Color.sYellow);
 		}
 		else if (len > mMaxDistance)
 		{
-			RVec3 real_end_pos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMaxDistance / len : new Vec3(0, len, 0));
-			renderer.DrawLine(mWorldSpacePosition1, real_end_pos, Color.sGreen);
-			renderer.DrawLine(real_end_pos, mWorldSpacePosition2, Color.sRed);
+			RVec3 realEndPos = mWorldSpacePosition1 + (len > 0.0f ? delta * mMaxDistance / len : new Vec3(0, len, 0));
+			renderer.DrawLine(mWorldSpacePosition1, realEndPos, Color.sGreen);
+			renderer.DrawLine(realEndPos, mWorldSpacePosition2, Color.sRed);
 		}
 		else
 			renderer.DrawLine(mWorldSpacePosition1, mWorldSpacePosition2, Color.sGreen);
@@ -281,34 +281,34 @@ public sealed class DistanceConstraint : TwoBodyConstraint
 
 		// Calculate world space normal
 		Vec3 delta = (Vec3)(mWorldSpacePosition2 - mWorldSpacePosition1);
-		float delta_len = delta.Length();
-		if (delta_len > 0.0f)
-			mWorldSpaceNormal = delta / delta_len;
+		float deltaLen = delta.Length();
+		if (deltaLen > 0.0f)
+			mWorldSpaceNormal = delta / deltaLen;
 
 		// Calculate points relative to body
 		// r1 + u = (p1 - x1) + (p2 - p1) = p2 - x1
-		Vec3 r1_plus_u = (Vec3)(mWorldSpacePosition2 - mBody1.GetCenterOfMassPosition());
+		Vec3 r1PlusU = (Vec3)(mWorldSpacePosition2 - mBody1.GetCenterOfMassPosition());
 		Vec3 r2 = (Vec3)(mWorldSpacePosition2 - mBody2.GetCenterOfMassPosition());
 
 		if (mMinDistance == mMaxDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1PlusU, mBody2, r2, mWorldSpaceNormal, 0.0f, deltaLen - mMinDistance, mLimitsSpringSettings);
 
 			// Single distance, allow constraint forces in both directions
 			mMinLambda = -FLT_MAX;
 			mMaxLambda = FLT_MAX;
 		}
-		else if (delta_len <= mMinDistance)
+		else if (deltaLen <= mMinDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMinDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1PlusU, mBody2, r2, mWorldSpaceNormal, 0.0f, deltaLen - mMinDistance, mLimitsSpringSettings);
 
 			// Allow constraint forces to make distance bigger only
 			mMinLambda = 0;
 			mMaxLambda = FLT_MAX;
 		}
-		else if (delta_len >= mMaxDistance)
+		else if (deltaLen >= mMaxDistance)
 		{
-			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, mWorldSpaceNormal, 0.0f, delta_len - mMaxDistance, mLimitsSpringSettings);
+			mAxisConstraint.CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1PlusU, mBody2, r2, mWorldSpaceNormal, 0.0f, deltaLen - mMaxDistance, mLimitsSpringSettings);
 
 			// Allow constraint forces to make distance smaller only
 			mMinLambda = -FLT_MAX;

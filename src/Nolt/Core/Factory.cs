@@ -110,11 +110,11 @@ public class Factory
 	/// </summary>
 	public List<Type> GetAllClasses()
 	{
-		List<Type> all_classes = new();
-		all_classes.EnsureCapacity((int)mClassNameMap.size());
+		List<Type> allClasses = new();
+		allClasses.EnsureCapacity((int)mClassNameMap.size());
 		foreach ((string, Type) c in mClassNameMap)
-			all_classes.Add(c.Item2);
-		return all_classes;
+			allClasses.Add(c.Item2);
+		return allClasses;
 	}
 
 	/// <summary>

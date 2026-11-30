@@ -164,33 +164,33 @@ public class UnorderedSetTest
 	public void TestUnorderedSetAddRemoveCyles()
 	{
 		UnorderedSet<int> set = new();
-		const int cBucketCount = 64;
-		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
-		CHECK(set.bucket_count() == cBucketCount);
+		const int BucketCount = 64;
+		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		CHECK(set.bucket_count() == BucketCount);
 
 		// Repeatedly add and remove elements to see if the set cleans up tombstones
-		const int cNumElements = 64 * 6 / 8; // We make sure that the map is max 6/8 full to ensure that we never grow the map but rehash it instead
-		int add_counter = 0;
-		int remove_counter = 0;
+		const int NumElements = 64 * 6 / 8; // We make sure that the map is max 6/8 full to ensure that we never grow the map but rehash it instead
+		int addCounter = 0;
+		int removeCounter = 0;
 		for (int i = 0; i < 100; ++i)
 		{
-			for (int j = 0; j < cNumElements; ++j)
+			for (int j = 0; j < NumElements; ++j)
 			{
-				CHECK(set.find(add_counter) == set.cend());
-				CHECK(set.insert(add_counter).Item2);
-				CHECK(set.find(add_counter) != set.cend());
-				++add_counter;
+				CHECK(set.find(addCounter) == set.cend());
+				CHECK(set.insert(addCounter).Item2);
+				CHECK(set.find(addCounter) != set.cend());
+				++addCounter;
 			}
 
-			CHECK(set.size() == cNumElements);
+			CHECK(set.size() == NumElements);
 
-			for (int j = 0; j < cNumElements; ++j)
+			for (int j = 0; j < NumElements; ++j)
 			{
-				CHECK(set.find(remove_counter) != set.cend());
-				CHECK(set.erase(remove_counter) == 1);
-				CHECK(set.erase(remove_counter) == 0);
-				CHECK(set.find(remove_counter) == set.cend());
-				++remove_counter;
+				CHECK(set.find(removeCounter) != set.cend());
+				CHECK(set.erase(removeCounter) == 1);
+				CHECK(set.erase(removeCounter) == 0);
+				CHECK(set.find(removeCounter) == set.cend());
+				++removeCounter;
 			}
 
 			CHECK(set.size() == 0);
@@ -198,7 +198,7 @@ public class UnorderedSetTest
 		}
 
 		// Test that adding and removing didn't resize the set
-		CHECK(set.bucket_count() == cBucketCount);
+		CHECK(set.bucket_count() == BucketCount);
 	}
 
 	// A hash function that makes sure that consecutive ints end up in consecutive buckets starting at bucket 63
@@ -211,14 +211,14 @@ public class UnorderedSetTest
 	public void TestUnorderedSetManyTombStones()
 	{
 		UnorderedSet<int, ConsecutiveFrom63Hash, DefaultKeyEqual<int>> set = new();
-		const int cBucketCount = 64;
-		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
-		CHECK(set.bucket_count() == cBucketCount);
+		const int BucketCount = 64;
+		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		CHECK(set.bucket_count() == BucketCount);
 
 		// Fill 32 buckets
-		int add_counter = 0;
+		int addCounter = 0;
 		for (int i = 0; i < 32; ++i)
-			CHECK(set.insert(add_counter++).Item2);
+			CHECK(set.insert(addCounter++).Item2);
 
 		// Since we control the hash, we know in which order we'll visit the elements
 		// The first element was inserted in bucket 63, so we start at 1
@@ -238,19 +238,19 @@ public class UnorderedSetTest
 		// Remove a bucket in the middle with so that the number of occupied slots
 		// surrounding the bucket exceed 16 to force creating a tombstone,
 		// then add one at the end
-		int remove_counter = 16;
+		int removeCounter = 16;
 		for (int i = 0; i < 100; ++i)
 		{
-			CHECK(set.find(remove_counter) != set.cend());
-			CHECK(set.erase(remove_counter) == 1);
-			CHECK(set.find(remove_counter) == set.cend());
+			CHECK(set.find(removeCounter) != set.cend());
+			CHECK(set.erase(removeCounter) == 1);
+			CHECK(set.find(removeCounter) == set.cend());
 
-			CHECK(set.find(add_counter) == set.cend());
-			CHECK(set.insert(add_counter).Item2);
-			CHECK(set.find(add_counter) != set.cend());
+			CHECK(set.find(addCounter) == set.cend());
+			CHECK(set.insert(addCounter).Item2);
+			CHECK(set.find(addCounter) != set.cend());
 
-			++add_counter;
-			++remove_counter;
+			++addCounter;
+			++removeCounter;
 		}
 
 		// Check that the elements we inserted are still there
@@ -258,10 +258,10 @@ public class UnorderedSetTest
 		for (int i = 0; i < 16; ++i)
 			CHECK(set.find(i).GetValue() == i);
 		for (int i = 0; i < 16; ++i)
-			CHECK(set.find(add_counter - 1 - i).GetValue() == add_counter - 1 - i);
+			CHECK(set.find(addCounter - 1 - i).GetValue() == addCounter - 1 - i);
 
 		// Test that adding and removing didn't resize the set
-		CHECK(set.bucket_count() == cBucketCount);
+		CHECK(set.bucket_count() == BucketCount);
 	}
 
 	private static bool sReversedHash = false;
@@ -276,14 +276,14 @@ public class UnorderedSetTest
 	public void TestUnorderedSetRehash()
 	{
 		UnorderedSet<int, SwitchableHash, DefaultKeyEqual<int>> set = new();
-		const int cBucketCount = 128;
-		set.reserve((uint32)(set.max_load_factor() * cBucketCount));
-		CHECK(set.bucket_count() == cBucketCount);
+		const int BucketCount = 128;
+		set.reserve((uint32)(set.max_load_factor() * BucketCount));
+		CHECK(set.bucket_count() == BucketCount);
 
 		// Fill buckets
 		sReversedHash = false;
-		const int cNumElements = 96;
-		for (int i = 0; i < cNumElements; ++i)
+		const int NumElements = 96;
+		for (int i = 0; i < NumElements; ++i)
 			CHECK(set.insert(i).Item2);
 
 		// Check that we get the elements in the expected order
@@ -298,7 +298,7 @@ public class UnorderedSetTest
 		set.rehash(0);
 
 		// Check that all elements are still there
-		for (int i = 0; i < cNumElements; ++i)
+		for (int i = 0; i < NumElements; ++i)
 			CHECK(set.find(i).GetValue() == i);
 
 		// The hash went from filling buckets 0 .. 95 with values 0 .. 95 to bucket 127 .. 31 with values 0 .. 95
@@ -313,7 +313,7 @@ public class UnorderedSetTest
 			CHECK(it.GetValue() == i);
 
 		// Test that adding and removing didn't resize the set
-		CHECK(set.bucket_count() == cBucketCount);
+		CHECK(set.bucket_count() == BucketCount);
 		sReversedHash = false;
 	}
 

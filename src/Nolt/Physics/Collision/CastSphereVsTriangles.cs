@@ -55,62 +55,62 @@ public struct CastSphereVsTriangles
 		Vec3 v2 = mScale * inV2 - mStart;
 
 		// Calculate triangle normal
-		Vec3 triangle_normal = mScaleSign * (v1 - v0).Cross(v2 - v0);
-		float triangle_normal_len = triangle_normal.Length();
-		bool triangle_degenerate = triangle_normal_len < 1.0e-6f;
-		if (!triangle_degenerate)
-			triangle_normal /= triangle_normal_len;
+		Vec3 triangleNormal = mScaleSign * (v1 - v0).Cross(v2 - v0);
+		float triangleNormalLen = triangleNormal.Length();
+		bool triangleDegenerate = triangleNormalLen < 1.0e-6f;
+		if (!triangleDegenerate)
+			triangleNormal /= triangleNormalLen;
 
 		// Backface check
-		float normal_dot_direction = triangle_normal.Dot(mDirection);
-		bool back_facing = normal_dot_direction > 0.0f;
-		if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && back_facing)
+		float normalDotDirection = triangleNormal.Dot(mDirection);
+		bool backFacing = normalDotDirection > 0.0f;
+		if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Test if distance between the sphere and plane of triangle is smaller or equal than the radius.
 		// For a degenerate triangle, we cannot test a hit against the triangle plane, so we check only if there is an initial collision
-		if (MathF.Abs(v0.Dot(triangle_normal)) <= mRadius || triangle_degenerate)
+		if (MathF.Abs(v0.Dot(triangleNormal)) <= mRadius || triangleDegenerate)
 		{
 			// Check if the sphere intersects at the start of the cast
-			uint32 closest_feature;
-			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closest_feature);
-			float q_len_sq = q.LengthSq();
-			if (q_len_sq <= Square(mRadius))
+			uint32 closestFeature;
+			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
+			float qLenSq = q.LengthSq();
+			if (qLenSq <= Square(mRadius))
 			{
 				// Early out if this hit is deeper than the collector's early out value
-				float q_len = Sqrt(q_len_sq);
-				float penetration_depth = mRadius - q_len;
-				if (-penetration_depth >= mCollector.GetEarlyOutFraction())
+				float qLen = Sqrt(qLenSq);
+				float penetrationDepth = mRadius - qLen;
+				if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
 					return;
 
 				// Generate contact point
-				Vec3 contact_normal = q_len > 0.0f ? q / q_len : Vec3.sAxisY();
-				Vec3 contact_point_a = q + contact_normal * penetration_depth;
-				Vec3 contact_point_b = q;
-				AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, activeEdges, subShapeID2, 0.0f, contact_point_a, contact_point_b, contact_normal);
+				Vec3 contactNormal = qLen > 0.0f ? q / qLen : Vec3.sAxisY();
+				Vec3 contactPointA = q + contactNormal * penetrationDepth;
+				Vec3 contactPointB = q;
+				AddHitWithActiveEdgeDetection(v0, v1, v2, backFacing, triangleNormal, activeEdges, subShapeID2, 0.0f, contactPointA, contactPointB, contactNormal);
 				return;
 			}
 		}
 		else
 		{
 			// Check if cast is not parallel to the plane of the triangle
-			float abs_normal_dot_direction = MathF.Abs(normal_dot_direction);
-			if (abs_normal_dot_direction > 1.0e-6f)
+			float absNormalDotDirection = MathF.Abs(normalDotDirection);
+			if (absNormalDotDirection > 1.0e-6f)
 			{
 				// Calculate the point on the sphere that will hit the triangle's plane first and calculate a fraction where it will do so
-				Vec3 d = Sign(normal_dot_direction) * mRadius * triangle_normal;
-				float plane_intersection = (v0 - d).Dot(triangle_normal) / normal_dot_direction;
+				Vec3 d = Sign(normalDotDirection) * mRadius * triangleNormal;
+				float planeIntersection = (v0 - d).Dot(triangleNormal) / normalDotDirection;
 
 				// Check if sphere will hit in the interval that we're interested in
-				if (plane_intersection * abs_normal_dot_direction < -mRadius	// Sphere hits the plane before the sweep, cannot intersect
-					|| plane_intersection >= mCollector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
+				if (planeIntersection * absNormalDotDirection < -mRadius	// Sphere hits the plane before the sweep, cannot intersect
+					|| planeIntersection >= mCollector.GetEarlyOutFraction())	// Sphere hits the plane after the sweep / early out fraction, cannot intersect
 					return;
 
 				// We can only report an interior hit if we're hitting the plane during our sweep and not before
-				if (plane_intersection >= 0.0f)
+				if (planeIntersection >= 0.0f)
 				{
 					// Calculate the point of contact on the plane
-					Vec3 p = d + plane_intersection * mDirection;
+					Vec3 p = d + planeIntersection * mDirection;
 
 					// Check if this is an interior point
 					float u, v, w;
@@ -118,7 +118,7 @@ public struct CastSphereVsTriangles
 						&& u >= 0.0f && v >= 0.0f && w >= 0.0f)
 					{
 						// Interior point, we found the collision point. We don't need to check active edges.
-						AddHit(back_facing, subShapeID2, plane_intersection, p, p, back_facing ? triangle_normal : -triangle_normal);
+						AddHit(backFacing, subShapeID2, planeIntersection, p, p, backFacing ? triangleNormal : -triangleNormal);
 						return;
 					}
 				}
@@ -143,14 +143,14 @@ public struct CastSphereVsTriangles
 			Vec3 p = fraction * mDirection;
 
 			// Get contact point and normal
-			uint32 closest_feature;
-			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0 - p, v1 - p, v2 - p, out closest_feature);
+			uint32 closestFeature;
+			Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0 - p, v1 - p, v2 - p, out closestFeature);
 			// The distance between p and the triangle should be mRadius, but for very long casts,
 			// floating point accuracy can become low enough so that p is on the plane and q is zero.
 			// For a degenerate triangle we don't have a triangle normal, so we fall back to the cast direction
-			Vec3 contact_normal = q.NormalizedOr(triangle_degenerate ? mDirection : (back_facing ? triangle_normal : -triangle_normal));
-			Vec3 contact_point_ab = p + q;
-			AddHitWithActiveEdgeDetection(v0, v1, v2, back_facing, triangle_normal, activeEdges, subShapeID2, fraction, contact_point_ab, contact_point_ab, contact_normal);
+			Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? mDirection : (backFacing ? triangleNormal : -triangleNormal));
+			Vec3 contactPointAb = p + q;
+			AddHitWithActiveEdgeDetection(v0, v1, v2, backFacing, triangleNormal, activeEdges, subShapeID2, fraction, contactPointAb, contactPointAb, contactNormal);
 		}
 	}
 
@@ -184,10 +184,10 @@ public struct CastSphereVsTriangles
 		// Convert to world space
 		Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + contactPointA);
 		Vec3 contact_point_b = mCenterOfMassTransform2 * (mStart + contactPointB);
-		Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contactNormal);
+		Vec3 contactNormalWorld = mCenterOfMassTransform2.Multiply3x3(contactNormal);
 
 		// Its a hit, store the sub shape id's
-		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contactNormalWorld, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
 
@@ -204,11 +204,11 @@ public struct CastSphereVsTriangles
 			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 active_edge_movement_direction = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
 
 			// Update the contact normal to account for active edges
 			// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
-			contact_normal = ActiveEdges.FixNormal(v0, v1, v2, backFacing ? triangleNormal : -triangleNormal, activeEdges, contactPointB, contactNormal, active_edge_movement_direction);
+			contact_normal = ActiveEdges.FixNormal(v0, v1, v2, backFacing ? triangleNormal : -triangleNormal, activeEdges, contactPointB, contactNormal, activeEdgeMovementDirection);
 		}
 
 		AddHit(backFacing, subShapeID2, fraction, contactPointA, contactPointB, contact_normal);
@@ -226,15 +226,15 @@ public struct CastSphereVsTriangles
 		Vec3 start = -cylinderA;
 
 		// Test if segment is fully on the A side of the cylinder
-		float start_dot_axis = start.Dot(axis);
-		float direction_dot_axis = rayDirection.Dot(axis);
-		float end_dot_axis = start_dot_axis + direction_dot_axis;
-		if (start_dot_axis < 0.0f && end_dot_axis < 0.0f)
+		float startDotAxis = start.Dot(axis);
+		float directionDotAxis = rayDirection.Dot(axis);
+		float endDotAxis = startDotAxis + directionDotAxis;
+		if (startDotAxis < 0.0f && endDotAxis < 0.0f)
 			return FLT_MAX;
 
 		// Test if segment is fully on the B side of the cylinder
-		float axis_len_sq = axis.LengthSq();
-		if (start_dot_axis > axis_len_sq && end_dot_axis > axis_len_sq)
+		float axisLenSq = axis.LengthSq();
+		if (startDotAxis > axisLenSq && endDotAxis > axisLenSq)
 			return FLT_MAX;
 
 		// Calculate a, b and c, the factors for quadratic equation
@@ -242,11 +242,11 @@ public struct CastSphereVsTriangles
 		// The closest point to x on the segment A B is: w = (x . axis) * axis / (axis . axis)
 		// The distance between x and w should be radius: (x - w) . (x - w) = radius^2
 		// Solving this gives the following:
-		float a = axis_len_sq * rayDirection.LengthSq() - Square(direction_dot_axis);
+		float a = axisLenSq * rayDirection.LengthSq() - Square(directionDotAxis);
 		if (MathF.Abs(a) < 1.0e-6f)
 			return FLT_MAX; // Segment runs parallel to cylinder axis, stop processing, we will either hit at fraction = 0 or we'll hit a vertex
-		float b = axis_len_sq * start.Dot(rayDirection) - direction_dot_axis * start_dot_axis; // should be multiplied by 2, instead we'll divide a and c by 2 when we solve the quadratic equation
-		float c = axis_len_sq * (start.LengthSq() - Square(radius)) - Square(start_dot_axis);
+		float b = axisLenSq * start.Dot(rayDirection) - directionDotAxis * startDotAxis; // should be multiplied by 2, instead we'll divide a and c by 2 when we solve the quadratic equation
+		float c = axisLenSq * (start.LengthSq() - Square(radius)) - Square(startDotAxis);
 		float det = DifferenceOfProducts(b, b, a, c); // normally 4 * a * c but since both a and c need to be divided by 2 we lose the 4
 		if (det < 0.0f)
 			return FLT_MAX; // No solution to quadratic equation
@@ -255,7 +255,7 @@ public struct CastSphereVsTriangles
 		float t = -(b + Sqrt(det)) / a; // normally divided by 2 * a but since a should be divided by 2 we lose the 2
 		if (t < 0.0f || t > 1.0f)
 			return FLT_MAX; // Intersection lies outside segment
-		if (start_dot_axis + t * direction_dot_axis < 0.0f || start_dot_axis + t * direction_dot_axis > axis_len_sq)
+		if (startDotAxis + t * directionDotAxis < 0.0f || startDotAxis + t * directionDotAxis > axisLenSq)
 			return FLT_MAX; // Intersection outside the end point of the cylinder, stop processing, we will possibly hit a vertex
 		return t;
 	}

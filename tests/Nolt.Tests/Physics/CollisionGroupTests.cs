@@ -10,14 +10,14 @@ public class CollisionGroupTests
 	public void TestCollisionGroup1()
 	{
 		// Test group filter with no sub groups
-		GroupFilterTable group_filter = new();
+		GroupFilterTable groupFilter = new();
 
 		// Check that doesn't collide with self
-		CollisionGroup g1 = new(group_filter, 0, 0);
+		CollisionGroup g1 = new(groupFilter, 0, 0);
 		CHECK(!g1.CanCollide(g1));
 
 		// Check that collides with other group
-		CollisionGroup g2 = new(group_filter, 1, 0);
+		CollisionGroup g2 = new(groupFilter, 1, 0);
 		CHECK(g1.CanCollide(g2));
 		CHECK(g2.CanCollide(g1));
 	}
@@ -26,8 +26,8 @@ public class CollisionGroupTests
 	public void TestCollisionGroup2()
 	{
 		// Test group filter with no sub groups
-		GroupFilterTable group_filter1 = new(10);
-		GroupFilterTable group_filter2 = new(10);
+		GroupFilterTable groupFilter1 = new(10);
+		GroupFilterTable groupFilter2 = new(10);
 
 		// Disable some pairs
 		// using SubGroupPair = pair<CollisionGroup::SubGroupID, CollisionGroup::SubGroupID>;
@@ -40,19 +40,19 @@ public class CollisionGroupTests
 		];
 		foreach (ValueTuple<uint32, uint32> p in pairs)
 		{
-			group_filter1.DisableCollision(p.Item1, p.Item2);
-			group_filter2.DisableCollision(p.Item1, p.Item2);
+			groupFilter1.DisableCollision(p.Item1, p.Item2);
+			groupFilter2.DisableCollision(p.Item1, p.Item2);
 		}
 
 		for (uint32 i = 0; i < 10; ++i)
 			for (uint32 j = 0; j < 10; ++j)
 			{
 				// Check that doesn't collide with self
-				CollisionGroup g1 = new(group_filter1, 0, i);
+				CollisionGroup g1 = new(groupFilter1, 0, i);
 				CHECK(!g1.CanCollide(g1));
 
 				// Same filter, same group, check if pairs collide
-				CollisionGroup g2 = new(group_filter1, 0, j);
+				CollisionGroup g2 = new(groupFilter1, 0, j);
 				if (i == j
 					|| pairs.Contains(new ValueTuple<uint32, uint32>(i, j))
 					|| pairs.Contains(new ValueTuple<uint32, uint32>(j, i)))
@@ -67,17 +67,17 @@ public class CollisionGroupTests
 				}
 
 				// Using different group always collides
-				CollisionGroup g3 = new(group_filter1, 1, j);
+				CollisionGroup g3 = new(groupFilter1, 1, j);
 				CHECK(g1.CanCollide(g3));
 				CHECK(g3.CanCollide(g1));
 
 				// Using different filter with equal group should not collide
-				CollisionGroup g4 = new(group_filter2, 0, j);
+				CollisionGroup g4 = new(groupFilter2, 0, j);
 				CHECK(!g1.CanCollide(g4));
 				CHECK(!g4.CanCollide(g1));
 
 				// Using different filter with non-equal group should collide
-				CollisionGroup g5 = new(group_filter2, 1, j);
+				CollisionGroup g5 = new(groupFilter2, 1, j);
 				CHECK(g1.CanCollide(g5));
 				CHECK(g5.CanCollide(g1));
 			}

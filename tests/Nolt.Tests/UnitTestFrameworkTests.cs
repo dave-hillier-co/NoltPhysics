@@ -65,7 +65,7 @@ public class UnitTestFrameworkTests
 	[Fact]
 	public void ExpectAssertCountsAsserts()
 	{
-		using (var expect_assert = new ExpectAssert(2))
+		using (var expectAssert = new ExpectAssert(2))
 		{
 			Assert(false);
 			Assert(false, "second");
@@ -80,7 +80,7 @@ public class UnitTestFrameworkTests
 	{
 		XAssert.ThrowsAny<Exception>(() =>
 		{
-			using var expect_assert = new ExpectAssert(1);
+			using var expectAssert = new ExpectAssert(1);
 		});
 		// Handler and counter must be restored for the following tests
 		Assert(true);

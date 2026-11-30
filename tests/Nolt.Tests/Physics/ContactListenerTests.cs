@@ -18,12 +18,12 @@ public class ContactListenerTests
 	{
 		PhysicsTestContext c = new();
 
-		const float cSimulationTime = 1.0f;
-		RVec3 cDistanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
-		const float cFloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
-		RVec3 cFloorHitPos = new(0.0f, 1.0f - cFloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
-		RVec3 cInitialPos = cFloorHitPos - cDistanceTraveled;
-		float cPenetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		const float SimulationTime = 1.0f;
+		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, SimulationTime);
+		const float FloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
+		RVec3 floorHitPos = new(0.0f, 1.0f - FloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
+		RVec3 initialPos = floorHitPos - distanceTraveled;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -31,12 +31,12 @@ public class ContactListenerTests
 
 		// Create sphere
 		Body floor = c.CreateFloor();
-		Body body = c.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body = c.CreateSphere(initialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(1.0f);
 		CHECK(floor.GetID() < body.GetID());
 
 		// Simulate until at floor
-		c.Simulate(cSimulationTime);
+		c.Simulate(SimulationTime);
 
 		// Assert collision not yet processed
 		CHECK(listener.GetEntryCount() == 0);
@@ -55,22 +55,22 @@ public class ContactListenerTests
 			CHECK(validate.mBody2 == floor.GetID());
 
 			// Check add contact callback
-			ref readonly LoggingContactListener.LogEntry add_contact = ref listener.GetEntry(1);
-			CHECK(add_contact.mType == LoggingContactListener.EType.Add);
-			CHECK(add_contact.mBody1 == floor.GetID()); // Lowest ID should be first
-			CHECK(add_contact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
-			CHECK(add_contact.mBody2 == body.GetID()); // Highest ID should be second
-			CHECK(add_contact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
-			CHECK_APPROX_EQUAL(add_contact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
-			CHECK(add_contact.mManifold.mRelativeContactPointsOn1.size() == 1);
-			CHECK(add_contact.mManifold.mRelativeContactPointsOn2.size() == 1);
-			CHECK(add_contact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
-			CHECK(add_contact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
+			ref readonly LoggingContactListener.LogEntry addContact = ref listener.GetEntry(1);
+			CHECK(addContact.mType == LoggingContactListener.EType.Add);
+			CHECK(addContact.mBody1 == floor.GetID()); // Lowest ID should be first
+			CHECK(addContact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
+			CHECK(addContact.mBody2 == body.GetID()); // Highest ID should be second
+			CHECK(addContact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
+			CHECK_APPROX_EQUAL(addContact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
+			CHECK(addContact.mManifold.mRelativeContactPointsOn1.size() == 1);
+			CHECK(addContact.mManifold.mRelativeContactPointsOn2.size() == 1);
+			CHECK(addContact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
+			CHECK(addContact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
 		}
 		listener.Clear();
 
 		// Simulate same time, with a fully elastic body we should reach the initial position again
-		c.Simulate(cSimulationTime);
+		c.Simulate(SimulationTime);
 
 		// We should only have a remove contact point
 		CHECK(listener.GetEntryCount() == 1);
@@ -90,12 +90,12 @@ public class ContactListenerTests
 	{
 		PhysicsTestContext c = new();
 
-		const float cSimulationTime = 1.0f;
-		RVec3 cDistanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, cSimulationTime);
-		const float cFloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
-		RVec3 cFloorHitPos = new(0.0f, 1.0f - cFloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
-		RVec3 cInitialPos = cFloorHitPos - cDistanceTraveled;
-		float cPenetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		const float SimulationTime = 1.0f;
+		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, SimulationTime);
+		const float FloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
+		RVec3 floorHitPos = new(0.0f, 1.0f - FloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
+		RVec3 initialPos = floorHitPos - distanceTraveled;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Register listener
 		LoggingContactListener listener = new();
@@ -103,20 +103,20 @@ public class ContactListenerTests
 
 		// Create sphere
 		Body floor = c.CreateFloor();
-		Body body = c.CreateSphere(cInitialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+		Body body = c.CreateSphere(initialPos, 1.0f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 		body.SetRestitution(0.0f);
 		body.SetAllowSleeping(false);
 		CHECK(floor.GetID() < body.GetID());
 
 		// Simulate until at floor
-		c.Simulate(cSimulationTime);
+		c.Simulate(SimulationTime);
 
 		// Assert collision not yet processed
 		CHECK(listener.GetEntryCount() == 0);
 
 		// Simulate one more step to process the collision
 		c.Simulate(c.GetDeltaTime());
-		CHECK_APPROX_EQUAL(body.GetPosition(), cFloorHitPos, cPenetrationSlop);
+		CHECK_APPROX_EQUAL(body.GetPosition(), floorHitPos, penetrationSlop);
 
 		// We expect a validate and a contact point added message
 		CHECK(listener.GetEntryCount() == 2);
@@ -129,40 +129,40 @@ public class ContactListenerTests
 			CHECK(validate.mBody2 == floor.GetID());
 
 			// Check add contact callback
-			ref readonly LoggingContactListener.LogEntry add_contact = ref listener.GetEntry(1);
-			CHECK(add_contact.mType == LoggingContactListener.EType.Add);
-			CHECK(add_contact.mBody1 == floor.GetID()); // Lowest ID first
-			CHECK(add_contact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
-			CHECK(add_contact.mBody2 == body.GetID()); // Highest ID second
-			CHECK(add_contact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
-			CHECK_APPROX_EQUAL(add_contact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
-			CHECK(add_contact.mManifold.mRelativeContactPointsOn1.size() == 1);
-			CHECK(add_contact.mManifold.mRelativeContactPointsOn2.size() == 1);
-			CHECK(add_contact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
-			CHECK(add_contact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
+			ref readonly LoggingContactListener.LogEntry addContact = ref listener.GetEntry(1);
+			CHECK(addContact.mType == LoggingContactListener.EType.Add);
+			CHECK(addContact.mBody1 == floor.GetID()); // Lowest ID first
+			CHECK(addContact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
+			CHECK(addContact.mBody2 == body.GetID()); // Highest ID second
+			CHECK(addContact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
+			CHECK_APPROX_EQUAL(addContact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
+			CHECK(addContact.mManifold.mRelativeContactPointsOn1.size() == 1);
+			CHECK(addContact.mManifold.mRelativeContactPointsOn2.size() == 1);
+			CHECK(addContact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
+			CHECK(addContact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
 		}
 		listener.Clear();
 
 		// Simulate 10 steps
 		c.Simulate(10 * c.GetDeltaTime());
-		CHECK_APPROX_EQUAL(body.GetPosition(), cFloorHitPos, cPenetrationSlop);
+		CHECK_APPROX_EQUAL(body.GetPosition(), floorHitPos, penetrationSlop);
 
 		// We're not moving, we should have persisted contacts only
 		CHECK(listener.GetEntryCount() == 10);
 		for (size_t i = 0; i < listener.GetEntryCount(); ++i)
 		{
 			// Check persist callback
-			ref readonly LoggingContactListener.LogEntry persist_contact = ref listener.GetEntry(i);
-			CHECK(persist_contact.mType == LoggingContactListener.EType.Persist);
-			CHECK(persist_contact.mBody1 == floor.GetID()); // Lowest ID first
-			CHECK(persist_contact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
-			CHECK(persist_contact.mBody2 == body.GetID()); // Highest ID second
-			CHECK(persist_contact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
-			CHECK_APPROX_EQUAL(persist_contact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
-			CHECK(persist_contact.mManifold.mRelativeContactPointsOn1.size() == 1);
-			CHECK(persist_contact.mManifold.mRelativeContactPointsOn2.size() == 1);
-			CHECK(persist_contact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
-			CHECK(persist_contact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(cPenetrationSlop)));
+			ref readonly LoggingContactListener.LogEntry persistContact = ref listener.GetEntry(i);
+			CHECK(persistContact.mType == LoggingContactListener.EType.Persist);
+			CHECK(persistContact.mBody1 == floor.GetID()); // Lowest ID first
+			CHECK(persistContact.mManifold.mSubShapeID1.GetValue() == new SubShapeID().GetValue()); // Floor doesn't have any sub shapes
+			CHECK(persistContact.mBody2 == body.GetID()); // Highest ID second
+			CHECK(persistContact.mManifold.mSubShapeID2.GetValue() == new SubShapeID().GetValue()); // Sphere doesn't have any sub shapes
+			CHECK_APPROX_EQUAL(persistContact.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
+			CHECK(persistContact.mManifold.mRelativeContactPointsOn1.size() == 1);
+			CHECK(persistContact.mManifold.mRelativeContactPointsOn2.size() == 1);
+			CHECK(persistContact.mManifold.GetWorldSpaceContactPointOn1(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
+			CHECK(persistContact.mManifold.GetWorldSpaceContactPointOn2(0).IsClose(RVec3.sZero(), Square(penetrationSlop)));
 		}
 		listener.Clear();
 
@@ -171,7 +171,7 @@ public class ContactListenerTests
 
 		// Let the body go to sleep
 		c.Simulate(1.0f);
-		CHECK_APPROX_EQUAL(body.GetPosition(), cFloorHitPos, cPenetrationSlop);
+		CHECK_APPROX_EQUAL(body.GetPosition(), floorHitPos, penetrationSlop);
 
 		// Check it went to sleep and that we received a contact removal callback
 		CHECK(!body.IsActive());
@@ -209,7 +209,7 @@ public class ContactListenerTests
 		c.Simulate(10 * c.GetDeltaTime());
 
 		// We should have 10 persisted contacts events
-		int validate_count = 0;
+		int validateCount = 0;
 		int persisted = 0;
 		for (size_t i = 0; i < listener.GetEntryCount(); ++i)
 		{
@@ -217,7 +217,7 @@ public class ContactListenerTests
 			switch (entry.mType)
 			{
 			case LoggingContactListener.EType.Validate:
-				++validate_count;
+				++validateCount;
 				break;
 
 			case LoggingContactListener.EType.Persist:
@@ -229,8 +229,8 @@ public class ContactListenerTests
 				CHECK_APPROX_EQUAL(entry.mManifold.mWorldSpaceNormal, Vec3.sAxisY()); // Normal should move body 2 out of collision
 				CHECK(entry.mManifold.mRelativeContactPointsOn1.size() == 1);
 				CHECK(entry.mManifold.mRelativeContactPointsOn2.size() == 1);
-				CHECK(MathF.Abs(entry.mManifold.GetWorldSpaceContactPointOn1(0).GetY()) < cPenetrationSlop);
-				CHECK(MathF.Abs(entry.mManifold.GetWorldSpaceContactPointOn2(0).GetY()) < cPenetrationSlop);
+				CHECK(MathF.Abs(entry.mManifold.GetWorldSpaceContactPointOn1(0).GetY()) < penetrationSlop);
+				CHECK(MathF.Abs(entry.mManifold.GetWorldSpaceContactPointOn2(0).GetY()) < penetrationSlop);
 				++persisted;
 				break;
 
@@ -241,12 +241,12 @@ public class ContactListenerTests
 				break;
 			}
 		}
-		CHECK(validate_count <= 10); // We may receive extra validate callbacks when the object is moving
+		CHECK(validateCount <= 10); // We may receive extra validate callbacks when the object is moving
 		CHECK(persisted == 10);
 		listener.Clear();
 
 		// Move the sphere away from the floor
-		c.GetBodyInterface().SetPosition(body.GetID(), cInitialPos, EActivation.Activate);
+		c.GetBodyInterface().SetPosition(body.GetID(), initialPos, EActivation.Activate);
 
 		// Simulate 10 steps
 		c.Simulate(10 * c.GetDeltaTime());
@@ -309,10 +309,10 @@ public class ContactListenerTests
 			Body floor = c.CreateFloor();
 
 			// Two spheres at a distance so that when one sphere leaves the floor the body can still be touching the floor with the other sphere
-			StaticCompoundShapeSettings compound_shape = new();
-			compound_shape.AddShape(new Vec3(-2, 0, 0), Quat.sIdentity(), new SphereShape(1));
-			compound_shape.AddShape(new Vec3(2, 0, 0), Quat.sIdentity(), new SphereShape(1));
-			Body body = bi.CreateBody(new BodyCreationSettings(compound_shape, new RVec3(0, 0.999f, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING));
+			StaticCompoundShapeSettings compoundShape = new();
+			compoundShape.AddShape(new Vec3(-2, 0, 0), Quat.sIdentity(), new SphereShape(1));
+			compoundShape.AddShape(new Vec3(2, 0, 0), Quat.sIdentity(), new SphereShape(1));
+			Body body = bi.CreateBody(new BodyCreationSettings(compoundShape, new RVec3(0, 0.999f, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING));
 			bi.AddBody(body.GetID(), EActivation.Activate);
 
 			// Set listener
@@ -420,8 +420,8 @@ public class ContactListenerTests
 	{
 		uint64 ud = body.GetUserData();
 		int index = (int)(((ud & 1) != 0 ? (ud >> 1) : (ud >> 3)) & 0b11);
-		float[] mass_overrides = new float[] { 1.0f, 0.0f, 0.5f, 2.0f };
-		return mass_overrides[index];
+		float[] massOverrides = new float[] { 1.0f, 0.0f, 0.5f, 2.0f };
+		return massOverrides[index];
 	}
 
 	private class TestMassOverride_ContactListenerImpl : ContactListener
@@ -453,8 +453,8 @@ public class ContactListenerTests
 						PhysicsTestContext c = new();
 						c.ZeroGravity();
 
-						float cInitialVelocity1 = m1 != EMotionType.Static ? 3.0f : 0.0f;
-						float cInitialVelocity2 = m2 != EMotionType.Static ? -4.0f : 0.0f;
+						float initialVelocity1 = m1 != EMotionType.Static ? 3.0f : 0.0f;
+						float initialVelocity2 = m2 != EMotionType.Static ? -4.0f : 0.0f;
 
 						// Create two spheres on a collision course
 						BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), m1, m1 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
@@ -463,7 +463,7 @@ public class ContactListenerTests
 						bcs.mRestitution = 1.0f;
 						bcs.mLinearDamping = 0.0f;
 						bcs.mPosition = new RVec3(-2, 0, 0);
-						bcs.mLinearVelocity = new Vec3(cInitialVelocity1, 0, 0);
+						bcs.mLinearVelocity = new Vec3(initialVelocity1, 0, 0);
 						bcs.mUserData = (uint64)(i << 1);
 						Body body1 = c.GetBodyInterface().CreateBody(bcs);
 						c.GetBodyInterface().AddBody(body1.GetID(), EActivation.Activate);
@@ -472,7 +472,7 @@ public class ContactListenerTests
 						bcs.mObjectLayer = m2 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
 						bcs.mMassPropertiesOverride.mMass = 2.0f;
 						bcs.mPosition = new RVec3(2, 0, 0);
-						bcs.mLinearVelocity = new Vec3(cInitialVelocity2, 0, 0);
+						bcs.mLinearVelocity = new Vec3(initialVelocity2, 0, 0);
 						bcs.mUserData++;
 						Body body2 = c.GetBodyInterface().CreateBody(bcs);
 						c.GetBodyInterface().AddBody(body2.GetID(), EActivation.Activate);
@@ -485,22 +485,22 @@ public class ContactListenerTests
 						c.Simulate(1.0f);
 
 						// Calculate resulting inverse mass
-						float inv_m1 = body1.GetMotionType() == EMotionType.Dynamic ? sGetInvMassScale(body1) * body1.GetMotionProperties().GetInverseMass() : 0.0f;
-						float inv_m2 = body2.GetMotionType() == EMotionType.Dynamic ? sGetInvMassScale(body2) * body2.GetMotionProperties().GetInverseMass() : 0.0f;
+						float invM1 = body1.GetMotionType() == EMotionType.Dynamic ? sGetInvMassScale(body1) * body1.GetMotionProperties().GetInverseMass() : 0.0f;
+						float invM2 = body2.GetMotionType() == EMotionType.Dynamic ? sGetInvMassScale(body2) * body2.GetMotionProperties().GetInverseMass() : 0.0f;
 
 						float v1, v2;
-						if (inv_m1 == 0.0f && inv_m2 == 0.0f)
+						if (invM1 == 0.0f && invM2 == 0.0f)
 						{
 							// If both bodies became kinematic they will pass through each other
-							v1 = cInitialVelocity1;
-							v2 = cInitialVelocity2;
+							v1 = initialVelocity1;
+							v2 = initialVelocity2;
 						}
 						else
 						{
 							// Calculate resulting velocity using conservation of momentum and energy
 							// See: https://en.wikipedia.org/wiki/Elastic_collision where m1 = 1 / inv_m1 and m2 = 1 / inv_m2
-							v1 = (2.0f * inv_m1 * cInitialVelocity2 + (inv_m2 - inv_m1) * cInitialVelocity1) / (inv_m1 + inv_m2);
-							v2 = (2.0f * inv_m2 * cInitialVelocity1 + (inv_m1 - inv_m2) * cInitialVelocity2) / (inv_m1 + inv_m2);
+							v1 = (2.0f * invM1 * initialVelocity2 + (invM2 - invM1) * initialVelocity1) / (invM1 + invM2);
+							v2 = (2.0f * invM2 * initialVelocity1 + (invM1 - invM2) * initialVelocity2) / (invM1 + invM2);
 						}
 
 						// Check that the spheres move according to their overridden masses
@@ -538,56 +538,56 @@ public class ContactListenerTests
 	[Fact]
 	public void TestInfiniteMassOverride()
 	{
-		foreach (bool do_swap in new bool[] { false, true })
+		foreach (bool doSwap in new bool[] { false, true })
 			foreach (EMotionQuality quality in new EMotionQuality[] { EMotionQuality.Discrete, EMotionQuality.LinearCast })
 			{
 				PhysicsTestContext c = new();
 				c.ZeroGravity();
 
 				// Create a box
-				RVec3 cInitialBoxPos = new(0, 2, 0);
-				BodyCreationSettings box_settings = new(new BoxShape(Vec3.sReplicate(2)), cInitialBoxPos, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
-				box_settings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
-				box_settings.mMassPropertiesOverride.mMass = 1.0f;
+				RVec3 initialBoxPos = new(0, 2, 0);
+				BodyCreationSettings boxSettings = new(new BoxShape(Vec3.sReplicate(2)), initialBoxPos, Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+				boxSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				boxSettings.mMassPropertiesOverride.mMass = 1.0f;
 
 				// Create a sphere
-				BodyCreationSettings sphere_settings = new(new SphereShape(2), new RVec3(30, 2, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
-				sphere_settings.mLinearVelocity = new Vec3(-100, 0, 0);
-				sphere_settings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
-				sphere_settings.mMassPropertiesOverride.mMass = 10.0f;
-				sphere_settings.mRestitution = 0.1f;
-				sphere_settings.mLinearDamping = 0.0f;
-				sphere_settings.mMotionQuality = quality;
+				BodyCreationSettings sphereSettings = new(new SphereShape(2), new RVec3(30, 2, 0), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+				sphereSettings.mLinearVelocity = new Vec3(-100, 0, 0);
+				sphereSettings.mOverrideMassProperties = EOverrideMassProperties.CalculateInertia;
+				sphereSettings.mMassPropertiesOverride.mMass = 10.0f;
+				sphereSettings.mRestitution = 0.1f;
+				sphereSettings.mLinearDamping = 0.0f;
+				sphereSettings.mMotionQuality = quality;
 
-				BodyID box_id, sphere_id;
-				if (do_swap)
+				BodyID boxId, sphereId;
+				if (doSwap)
 				{
 					// Swap the bodies so that the contact listener will receive the bodies in the opposite order
-					sphere_id = c.GetBodyInterface().CreateAndAddBody(sphere_settings, EActivation.Activate);
-					box_id = c.GetBodyInterface().CreateAndAddBody(box_settings, EActivation.Activate);
+					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, EActivation.Activate);
+					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, EActivation.Activate);
 				}
 				else
 				{
-					box_id = c.GetBodyInterface().CreateAndAddBody(box_settings, EActivation.Activate);
-					sphere_id = c.GetBodyInterface().CreateAndAddBody(sphere_settings, EActivation.Activate);
+					boxId = c.GetBodyInterface().CreateAndAddBody(boxSettings, EActivation.Activate);
+					sphereId = c.GetBodyInterface().CreateAndAddBody(sphereSettings, EActivation.Activate);
 				}
 
 				// Add listener that will make the box have infinite mass
-				TestInfiniteMassOverride_ContactListenerImpl listener = new(box_id);
+				TestInfiniteMassOverride_ContactListenerImpl listener = new(boxId);
 				c.GetSystem().SetContactListener(listener);
 
 				// Simulate
-				const float cSimulationTime = 0.3f;
-				c.Simulate(cSimulationTime);
+				const float SimulationTime = 0.3f;
+				c.Simulate(SimulationTime);
 
 				// Check that the box didn't move
 				BodyInterface bi = c.GetBodyInterface();
-				CHECK(bi.GetPosition(box_id) == cInitialBoxPos);
-				CHECK(bi.GetLinearVelocity(box_id) == Vec3.sZero());
-				CHECK(bi.GetAngularVelocity(box_id) == Vec3.sZero());
+				CHECK(bi.GetPosition(boxId) == initialBoxPos);
+				CHECK(bi.GetLinearVelocity(boxId) == Vec3.sZero());
+				CHECK(bi.GetAngularVelocity(boxId) == Vec3.sZero());
 
 				// Check that the sphere bounced off the box
-				CHECK_APPROX_EQUAL(bi.GetLinearVelocity(sphere_id), -sphere_settings.mLinearVelocity * sphere_settings.mRestitution);
+				CHECK_APPROX_EQUAL(bi.GetLinearVelocity(sphereId), -sphereSettings.mLinearVelocity * sphereSettings.mRestitution);
 			}
 	}
 
@@ -605,13 +605,13 @@ public class ContactListenerTests
 									PhysicsTestContext c = new();
 									c.ZeroGravity();
 
-									Vec3 cInitialVelocity1 = new(m1 != EMotionType.Static && active1 != 0 ? 1.0f : 0.0f, 0, 0);
-									Vec3 cInitialVelocity2 = new(m2 != EMotionType.Static && active2 != 0 ? -1.0f : 0.0f, 0, 0);
+									Vec3 initialVelocity1 = new(m1 != EMotionType.Static && active1 != 0 ? 1.0f : 0.0f, 0, 0);
+									Vec3 initialVelocity2 = new(m2 != EMotionType.Static && active2 != 0 ? -1.0f : 0.0f, 0, 0);
 
 									// Create two spheres that are colliding initially
 									BodyCreationSettings bcs = new(new SphereShape(1.0f), RVec3.sZero(), Quat.sIdentity(), m1, m1 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING);
 									bcs.mPosition = new RVec3((Real)(-0.5), 0, 0);
-									bcs.mLinearVelocity = cInitialVelocity1;
+									bcs.mLinearVelocity = initialVelocity1;
 									bcs.mCollideKinematicVsNonDynamic = allow1 != 0;
 									Body body1 = c.GetBodyInterface().CreateBody(bcs);
 									c.GetBodyInterface().AddBody(body1.GetID(), active1 != 0 ? EActivation.Activate : EActivation.DontActivate);
@@ -619,7 +619,7 @@ public class ContactListenerTests
 									bcs.mMotionType = m2;
 									bcs.mObjectLayer = m2 != EMotionType.Static ? Layers.MOVING : Layers.NON_MOVING;
 									bcs.mPosition = new RVec3((Real)(0.5), 0, 0);
-									bcs.mLinearVelocity = cInitialVelocity2;
+									bcs.mLinearVelocity = initialVelocity2;
 									bcs.mCollideKinematicVsNonDynamic = allow2 != 0;
 									Body body2 = c.GetBodyInterface().CreateBody(bcs);
 									c.GetBodyInterface().AddBody(body2.GetID(), active2 != 0 ? EActivation.Activate : EActivation.DontActivate);
@@ -648,19 +648,19 @@ public class ContactListenerTests
 									// Velocities should only change if the body is dynamic
 									if (m1 == EMotionType.Dynamic)
 									{
-										CHECK(body1.GetLinearVelocity() != cInitialVelocity1);
+										CHECK(body1.GetLinearVelocity() != initialVelocity1);
 										CHECK(body1.IsActive());
 									}
 									else
-										CHECK(body1.GetLinearVelocity() == cInitialVelocity1);
+										CHECK(body1.GetLinearVelocity() == initialVelocity1);
 
 									if (m2 == EMotionType.Dynamic)
 									{
-										CHECK(body2.GetLinearVelocity() != cInitialVelocity2);
+										CHECK(body2.GetLinearVelocity() != initialVelocity2);
 										CHECK(body2.IsActive());
 									}
 									else
-										CHECK(body2.GetLinearVelocity() == cInitialVelocity2);
+										CHECK(body2.GetLinearVelocity() == initialVelocity2);
 								}
 	}
 

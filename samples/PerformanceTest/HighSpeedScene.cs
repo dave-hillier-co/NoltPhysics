@@ -14,15 +14,15 @@ public class HighSpeedScene : PerformanceTestScene
 
 	public override bool Load(string assetPath)
 	{
-		const float shape_size = 0.5f;
+		const float ShapeSize = 0.5f;
 
 		StaticCompoundShapeSettings compound = new();
-		compound.AddShape(new Vec3(0, shape_size, 0), Quat.sIdentity(), new CapsuleShapeSettings(shape_size, 0.25f * shape_size));
-		compound.AddShape(new Vec3(shape_size, 0, 0), Quat.sIdentity(), new BoxShapeSettings(new Vec3(shape_size, 0.25f * shape_size, 0.25f * shape_size)));
+		compound.AddShape(new Vec3(0, ShapeSize, 0), Quat.sIdentity(), new CapsuleShapeSettings(ShapeSize, 0.25f * ShapeSize));
+		compound.AddShape(new Vec3(ShapeSize, 0, 0), Quat.sIdentity(), new BoxShapeSettings(new Vec3(ShapeSize, 0.25f * ShapeSize, 0.25f * ShapeSize)));
 
 		mShapes = [
-			new SphereShape(shape_size),
-			new BoxShape(new Vec3(0.5f * shape_size, shape_size, 1.0f * shape_size)),
+			new SphereShape(ShapeSize),
+			new BoxShape(new Vec3(0.5f * ShapeSize, ShapeSize, 1.0f * ShapeSize)),
 			compound.Create().Get()
 		];
 
@@ -34,49 +34,49 @@ public class HighSpeedScene : PerformanceTestScene
 		BodyInterface bi = physicsSystem.GetBodyInterface();
 
 		const float speed = 250.0f;
-		const float wall_thickness = 0.2f;
-		const float half_box_size = 50.0f;
-		const float pos_range = 0.9f * half_box_size;
+		const float WallThickness = 0.2f;
+		const float HalfBoxSize = 50.0f;
+		const float PosRange = 0.9f * HalfBoxSize;
 
 		// Create hollow box to enclose the objects
-		BodyCreationSettings body_settings = new(new BoxShape(new Vec3(half_box_size, wall_thickness, half_box_size)), new RVec3(0, -(Real)half_box_size, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
-		body_settings.mRestitution = 1.0f;
-		body_settings.mFriction = 1.0f;
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
-		body_settings.mPosition = new RVec3(0, (Real)half_box_size, 0);
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
-		body_settings.mPosition = new RVec3(0, 0, -(Real)half_box_size);
-		body_settings.mRotation = Quat.sRotation(Vec3.sAxisX(), 0.5f * JPH_PI);
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
-		body_settings.mPosition = new RVec3(0, 0, (Real)half_box_size);
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
-		body_settings.mPosition = new RVec3(-(Real)half_box_size, 0, 0);
-		body_settings.mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI);
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
-		body_settings.mPosition = new RVec3((Real)half_box_size, 0, 0);
-		bi.CreateAndAddBody(body_settings, EActivation.DontActivate);
+		BodyCreationSettings bodySettings = new(new BoxShape(new Vec3(HalfBoxSize, WallThickness, HalfBoxSize)), new RVec3(0, -(Real)HalfBoxSize, 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+		bodySettings.mRestitution = 1.0f;
+		bodySettings.mFriction = 1.0f;
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
+		bodySettings.mPosition = new RVec3(0, (Real)HalfBoxSize, 0);
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
+		bodySettings.mPosition = new RVec3(0, 0, -(Real)HalfBoxSize);
+		bodySettings.mRotation = Quat.sRotation(Vec3.sAxisX(), 0.5f * JPH_PI);
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
+		bodySettings.mPosition = new RVec3(0, 0, (Real)HalfBoxSize);
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
+		bodySettings.mPosition = new RVec3(-(Real)HalfBoxSize, 0, 0);
+		bodySettings.mRotation = Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI);
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
+		bodySettings.mPosition = new RVec3((Real)HalfBoxSize, 0, 0);
+		bi.CreateAndAddBody(bodySettings, EActivation.DontActivate);
 
 		// Create dynamic box
-		BodyCreationSettings dynamic_body_settings = new(mShapes[0], RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
-		dynamic_body_settings.mMotionQuality = EMotionQuality.LinearCast;
+		BodyCreationSettings dynamicBodySettings = new(mShapes[0], RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		dynamicBodySettings.mMotionQuality = EMotionQuality.LinearCast;
 
 		// Create many instances with high velocity (don't use std::uniform_real_distribution as that is not cross platform deterministic)
 		Mt19937 rnd = new();
-		var random_float = (Mt19937 inRnd, float min, float max) => min + (float)(inRnd.Invoke() - inRnd.min()) * (max - min) / (float)(inRnd.max() - inRnd.min());
+		var randomFloat = (Mt19937 inRnd, float min, float max) => min + (float)(inRnd.Invoke() - inRnd.min()) * (max - min) / (float)(inRnd.max() - inRnd.min());
 		for (int i = 0; i < 5000; ++i)
 		{
 			// Note that we explicitly order x, y and z. Calling this in the constructor means they get called in a different order on different platforms. This breaks cross platform determinism.
-			Real x = (Real)random_float(rnd, -pos_range, pos_range);
-			Real y = (Real)random_float(rnd, -pos_range, pos_range);
-			Real z = (Real)random_float(rnd, -pos_range, pos_range);
+			Real x = (Real)randomFloat(rnd, -PosRange, PosRange);
+			Real y = (Real)randomFloat(rnd, -PosRange, PosRange);
+			Real z = (Real)randomFloat(rnd, -PosRange, PosRange);
 
-			dynamic_body_settings.SetShape(mShapes[i % mShapes.Count]);
-			dynamic_body_settings.mPosition = new RVec3(x, y, z);
-			dynamic_body_settings.mRotation = Quat.sRandom(rnd);
-			dynamic_body_settings.mFriction = random_float(rnd, 0.5f, 1.0f);
-			dynamic_body_settings.mRestitution = random_float(rnd, 0.9f, 1.0f);
-			dynamic_body_settings.mLinearVelocity = speed * Vec3.sRandom(rnd);
-			bi.CreateAndAddBody(dynamic_body_settings, EActivation.Activate);
+			dynamicBodySettings.SetShape(mShapes[i % mShapes.Count]);
+			dynamicBodySettings.mPosition = new RVec3(x, y, z);
+			dynamicBodySettings.mRotation = Quat.sRandom(rnd);
+			dynamicBodySettings.mFriction = randomFloat(rnd, 0.5f, 1.0f);
+			dynamicBodySettings.mRestitution = randomFloat(rnd, 0.9f, 1.0f);
+			dynamicBodySettings.mLinearVelocity = speed * Vec3.sRandom(rnd);
+			bi.CreateAndAddBody(dynamicBodySettings, EActivation.Activate);
 		}
 	}
 

@@ -134,15 +134,15 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			RMat44 inv_transform1 = body1.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition1 = (Vec3)(inv_transform1 * settings.mPoint1);
-			mLocalSpaceHingeAxis1 = inv_transform1.Multiply3x3(settings.mHingeAxis1).Normalized();
-			mLocalSpaceNormalAxis1 = inv_transform1.Multiply3x3(settings.mNormalAxis1).Normalized();
+			RMat44 invTransform1 = body1.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition1 = (Vec3)(invTransform1 * settings.mPoint1);
+			mLocalSpaceHingeAxis1 = invTransform1.Multiply3x3(settings.mHingeAxis1).Normalized();
+			mLocalSpaceNormalAxis1 = invTransform1.Multiply3x3(settings.mNormalAxis1).Normalized();
 
-			RMat44 inv_transform2 = body2.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition2 = (Vec3)(inv_transform2 * settings.mPoint2);
-			mLocalSpaceHingeAxis2 = inv_transform2.Multiply3x3(settings.mHingeAxis2).Normalized();
-			mLocalSpaceNormalAxis2 = inv_transform2.Multiply3x3(settings.mNormalAxis2).Normalized();
+			RMat44 invTransform2 = body2.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition2 = (Vec3)(invTransform2 * settings.mPoint2);
+			mLocalSpaceHingeAxis2 = invTransform2.Multiply3x3(settings.mHingeAxis2).Normalized();
+			mLocalSpaceNormalAxis2 = invTransform2.Multiply3x3(settings.mNormalAxis2).Normalized();
 
 			// Constraints were specified in world space, so we should have replaced c1 with q10^-1 c1 and c2 with q20^-1 c2
 			// => r0^-1 = (q20^-1 c2) (q10^-1 c1)^1 = q20^-1 (c2 c1^-1) q10
@@ -213,8 +213,8 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			{
 			case EMotorState.Off:
 				{
-					float max_lambda = mMaxFrictionTorque * deltaTime;
-					motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, -max_lambda, max_lambda);
+					float maxLambda = mMaxFrictionTorque * deltaTime;
+					motor = mMotorConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, -maxLambda, maxLambda);
 					break;
 				}
 
@@ -236,23 +236,23 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		bool limit = false;
 		if (mRotationLimitsConstraintPart.IsActive())
 		{
-			float min_lambda, max_lambda;
+			float minLambda, maxLambda;
 			if (mLimitsMin == mLimitsMax)
 			{
-				min_lambda = -FLT_MAX;
-				max_lambda = FLT_MAX;
+				minLambda = -FLT_MAX;
+				maxLambda = FLT_MAX;
 			}
 			else if (IsMinLimitClosest())
 			{
-				min_lambda = 0.0f;
-				max_lambda = FLT_MAX;
+				minLambda = 0.0f;
+				maxLambda = FLT_MAX;
 			}
 			else
 			{
-				min_lambda = -FLT_MAX;
-				max_lambda = 0.0f;
+				minLambda = -FLT_MAX;
+				maxLambda = 0.0f;
 			}
-			limit = mRotationLimitsConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, min_lambda, max_lambda);
+			limit = mRotationLimitsConstraintPart.SolveVelocityConstraint(mBody1, mBody2, mA1, minLambda, maxLambda);
 		}
 
 		return motor || pos || rot || limit;
@@ -292,14 +292,14 @@ public sealed class HingeConstraint : TwoBodyConstraint
 		RMat44 transform2 = mBody2.GetCenterOfMassTransform();
 
 		// Draw constraint
-		RVec3 constraint_pos1 = transform1 * mLocalSpacePosition1;
-		renderer.DrawMarker(constraint_pos1, Color.sRed, 0.1f);
-		renderer.DrawLine(constraint_pos1, transform1 * (mLocalSpacePosition1 + mDrawConstraintSize * mLocalSpaceHingeAxis1), Color.sRed);
+		RVec3 constraintPos1 = transform1 * mLocalSpacePosition1;
+		renderer.DrawMarker(constraintPos1, Color.sRed, 0.1f);
+		renderer.DrawLine(constraintPos1, transform1 * (mLocalSpacePosition1 + mDrawConstraintSize * mLocalSpaceHingeAxis1), Color.sRed);
 
-		RVec3 constraint_pos2 = transform2 * mLocalSpacePosition2;
-		renderer.DrawMarker(constraint_pos2, Color.sGreen, 0.1f);
-		renderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceHingeAxis2), Color.sGreen);
-		renderer.DrawLine(constraint_pos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceNormalAxis2), Color.sWhite);
+		RVec3 constraintPos2 = transform2 * mLocalSpacePosition2;
+		renderer.DrawMarker(constraintPos2, Color.sGreen, 0.1f);
+		renderer.DrawLine(constraintPos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceHingeAxis2), Color.sGreen);
+		renderer.DrawLine(constraintPos2, transform2 * (mLocalSpacePosition2 + mDrawConstraintSize * mLocalSpaceNormalAxis2), Color.sWhite);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
@@ -309,10 +309,10 @@ public sealed class HingeConstraint : TwoBodyConstraint
 			// Get constraint properties in world space
 			RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 			RVec3 position1 = transform1 * mLocalSpacePosition1;
-			Vec3 hinge_axis1 = transform1.Multiply3x3(mLocalSpaceHingeAxis1);
-			Vec3 normal_axis1 = transform1.Multiply3x3(mLocalSpaceNormalAxis1);
+			Vec3 hingeAxis1 = transform1.Multiply3x3(mLocalSpaceHingeAxis1);
+			Vec3 normalAxis1 = transform1.Multiply3x3(mLocalSpaceNormalAxis1);
 
-			renderer.DrawPie(position1, mDrawConstraintSize, hinge_axis1, normal_axis1, mLimitsMin, mLimitsMax, Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawPie(position1, mDrawConstraintSize, hingeAxis1, normalAxis1, mLimitsMin, mLimitsMax, Color.sPurple, DebugRenderer.ECastShadow.Off);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER
@@ -571,16 +571,16 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 	private float GetSmallestAngleToLimit()
 	{
-		float dist_to_min = CenterAngleAroundZero(mTheta - mLimitsMin);
-		float dist_to_max = CenterAngleAroundZero(mTheta - mLimitsMax);
-		return MathF.Abs(dist_to_min) < MathF.Abs(dist_to_max) ? dist_to_min : dist_to_max;
+		float distToMin = CenterAngleAroundZero(mTheta - mLimitsMin);
+		float distToMax = CenterAngleAroundZero(mTheta - mLimitsMax);
+		return MathF.Abs(distToMin) < MathF.Abs(distToMax) ? distToMin : distToMax;
 	}
 
 	private bool IsMinLimitClosest()
 	{
-		float dist_to_min = CenterAngleAroundZero(mTheta - mLimitsMin);
-		float dist_to_max = CenterAngleAroundZero(mTheta - mLimitsMax);
-		return MathF.Abs(dist_to_min) < MathF.Abs(dist_to_max);
+		float distToMin = CenterAngleAroundZero(mTheta - mLimitsMin);
+		float distToMax = CenterAngleAroundZero(mTheta - mLimitsMax);
+		return MathF.Abs(distToMin) < MathF.Abs(distToMax);
 	}
 
 	// CONFIGURATION PROPERTIES FOLLOW

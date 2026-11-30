@@ -82,30 +82,30 @@ public abstract class TwoBodyConstraint : Constraint
 		mBody2.ValidateMotion();
 #endif
 
-		bool body1_dynamic = mBody1.IsDynamic();
-		bool body2_dynamic = mBody2.IsDynamic();
+		bool body1Dynamic = mBody1.IsDynamic();
+		bool body2Dynamic = mBody2.IsDynamic();
 
 		// Activate bodies
-		Span<BodyID> body_ids = stackalloc BodyID[2];
-		int num_bodies = 0;
-		if (body1_dynamic && !mBody1.IsActive())
-			body_ids[num_bodies++] = mBody1.GetID();
-		if (body2_dynamic && !mBody2.IsActive())
-			body_ids[num_bodies++] = mBody2.GetID();
-		if (num_bodies > 0)
-			bodyManager.ActivateBodies(body_ids[..num_bodies]);
+		Span<BodyID> bodyIds = stackalloc BodyID[2];
+		int numBodies = 0;
+		if (body1Dynamic && !mBody1.IsActive())
+			bodyIds[numBodies++] = mBody1.GetID();
+		if (body2Dynamic && !mBody2.IsActive())
+			bodyIds[numBodies++] = mBody2.GetID();
+		if (numBodies > 0)
+			bodyManager.ActivateBodies(bodyIds[..numBodies]);
 
 		// Link the two bodies only if both are dynamic. If one of them is static or kinematic they don't need to go into
 		// the same simulation island as a constraint cannot affect the velocity of a kinematic body.
-		if (body1_dynamic && body2_dynamic)
+		if (body1Dynamic && body2Dynamic)
 			builder.LinkBodies(mBody1.GetIndexInActiveBodiesInternal(), mBody2.GetIndexInActiveBodiesInternal());
 
 		// Link the constraint to the first dynamic body
-		if (body1_dynamic)
+		if (body1Dynamic)
 			builder.LinkConstraint(constraintIndex, mBody1.GetIndexInActiveBodiesInternal());
 		else
 		{
-			JPH.Assert(body2_dynamic);
+			JPH.Assert(body2Dynamic);
 			builder.LinkConstraint(constraintIndex, mBody2.GetIndexInActiveBodiesInternal());
 		}
 	}

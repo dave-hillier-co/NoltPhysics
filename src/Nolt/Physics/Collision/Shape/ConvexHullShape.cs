@@ -93,18 +93,18 @@ public sealed class ConvexHullShape : ConvexShape
 			outResult.SetError(error);
 			return;
 		}
-		List<ConvexHullBuilder.Face> builder_faces = builder.GetFaces();
+		List<ConvexHullBuilder.Face> builderFaces = builder.GetFaces();
 
 		// Check the consistency of the resulting hull if we fully built it
 		if (result == ConvexHullBuilder.EResult.Success)
 		{
-			ConvexHullBuilder.Face max_error_face;
-			float max_error_distance, coplanar_distance;
-			int max_error_idx;
-			builder.DetermineMaxError(out max_error_face, out max_error_distance, out max_error_idx, out coplanar_distance);
-			if (max_error_distance > 4.0f * max(coplanar_distance, settings.mHullTolerance)) // Coplanar distance could be bigger than the allowed tolerance if the points are far apart
+			ConvexHullBuilder.Face maxErrorFace;
+			float maxErrorDistance, coplanarDistance;
+			int maxErrorIdx;
+			builder.DetermineMaxError(out maxErrorFace, out maxErrorDistance, out maxErrorIdx, out coplanarDistance);
+			if (maxErrorDistance > 4.0f * max(coplanarDistance, settings.mHullTolerance)) // Coplanar distance could be bigger than the allowed tolerance if the points are far apart
 			{
-				outResult.SetError($"Hull building failed, point {max_error_idx} had an error of {FormatG((double)max_error_distance, 6)} (relative to tolerance: {FormatG((double)(max_error_distance / settings.mHullTolerance), 6)})");
+				outResult.SetError($"Hull building failed, point {maxErrorIdx} had an error of {FormatG((double)maxErrorDistance, 6)} (relative to tolerance: {FormatG((double)(maxErrorDistance / settings.mHullTolerance), 6)})");
 				return;
 			}
 		}
@@ -116,9 +116,9 @@ public sealed class ConvexHullShape : ConvexShape
 		// See:
 		// - Why the inertia tensor is the inertia tensor - Jonathan Blow (http://number-none.com/blow/inertia/deriving_i.html)
 		// - How to find the inertia tensor (or other mass properties) of a 3D solid body represented by a triangle mesh (Draft) - Jonathan Blow, Atman J Binstock (http://number-none.com/blow/inertia/bb_inertia.doc)
-		Mat44 covariance_canonical = new(new Vec4(1.0f / 60.0f, 1.0f / 120.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 60.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 120.0f, 1.0f / 60.0f, 0), new Vec4(0, 0, 0, 1));
-		Mat44 covariance_matrix = Mat44.sZero();
-		foreach (ConvexHullBuilder.Face f in builder_faces)
+		Mat44 covarianceCanonical = new(new Vec4(1.0f / 60.0f, 1.0f / 120.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 60.0f, 1.0f / 120.0f, 0), new Vec4(1.0f / 120.0f, 1.0f / 120.0f, 1.0f / 60.0f, 0), new Vec4(0, 0, 0, 1));
+		Mat44 covarianceMatrix = Mat44.sZero();
+		foreach (ConvexHullBuilder.Face f in builderFaces)
 		{
 			// Fourth point of the tetrahedron is at the center of mass, we subtract it from the other points so we get a tetrahedron with one vertex at zero
 			// The first point on the face will be used to form a triangle fan
@@ -138,11 +138,11 @@ public sealed class ConvexHullShape : ConvexShape
 				Mat44 a = new(new Vec4(v1, 0), new Vec4(v2, 0), new Vec4(v3, 0), new Vec4(0, 0, 0, 1));
 
 				// Calculate covariance matrix for this tetrahedron
-				float det_a = a.GetDeterminant3x3();
-				Mat44 c = det_a * (a * covariance_canonical * a.Transposed());
+				float detA = a.GetDeterminant3x3();
+				Mat44 c = detA * (a * covarianceCanonical * a.Transposed());
 
 				// Add it
-				covariance_matrix += c;
+				covarianceMatrix += c;
 
 				// Prepare for next triangle
 				v2 = v3;
@@ -150,55 +150,55 @@ public sealed class ConvexHullShape : ConvexShape
 		}
 
 		// Calculate inertia matrix assuming density is 1, note that element (3, 3) is garbage
-		mInertia = Mat44.sIdentity() * (covariance_matrix[0, 0] + covariance_matrix[1, 1] + covariance_matrix[2, 2]) - covariance_matrix;
+		mInertia = Mat44.sIdentity() * (covarianceMatrix[0, 0] + covarianceMatrix[1, 1] + covarianceMatrix[2, 2]) - covarianceMatrix;
 
 		// Convert polygons from the builder to our internal representation
 		// using VtxMap = UnorderedMap<int, uint8>;
-		UnorderedMap<int, uint8> vertex_map = new();
-		vertex_map.reserve((uint32)settings.mPoints.Count);
-		foreach (ConvexHullBuilder.Face builder_face in builder_faces)
+		UnorderedMap<int, uint8> vertexMap = new();
+		vertexMap.reserve((uint32)settings.mPoints.Count);
+		foreach (ConvexHullBuilder.Face builderFace in builderFaces)
 		{
 			// Determine where the vertices go
 			JPH.Assert(mVertexIdx.Count <= 0xFFFF);
-			uint16 first_vertex = (uint16)mVertexIdx.Count;
-			uint16 num_vertices = 0;
+			uint16 firstVertex = (uint16)mVertexIdx.Count;
+			uint16 numVertices = 0;
 
 			// Loop over vertices in face
-			ConvexHullBuilder.Edge edge = builder_face.mFirstEdge;
+			ConvexHullBuilder.Edge edge = builderFace.mFirstEdge;
 			do
 			{
 				// Remap to new index, not all points in the original input set are required to form the hull
-				uint8 new_idx;
-				int original_idx = edge.mStartIdx;
-				UnorderedMap<int, uint8>.iterator m = vertex_map.find(original_idx);
-				if (m != vertex_map.end())
+				uint8 newIdx;
+				int originalIdx = edge.mStartIdx;
+				UnorderedMap<int, uint8>.iterator m = vertexMap.find(originalIdx);
+				if (m != vertexMap.end())
 				{
 					// Found, reuse
-					new_idx = m.GetValue().Item2;
+					newIdx = m.GetValue().Item2;
 				}
 				else
 				{
 					// This is a new point
 					// Make relative to center of mass
-					Vec3 p = settings.mPoints[original_idx] - mCenterOfMass;
+					Vec3 p = settings.mPoints[originalIdx] - mCenterOfMass;
 
 					// Update local bounds
 					mLocalBounds.Encapsulate(p);
 
 					// Add to point list
 					JPH.Assert(mPoints.Count <= 0xff);
-					new_idx = (uint8)mPoints.Count;
+					newIdx = (uint8)mPoints.Count;
 					mPoints.Add(new Point { mPosition = p });
-					vertex_map[original_idx] = new_idx;
+					vertexMap[originalIdx] = newIdx;
 				}
 
 				// Append to vertex list
 				JPH.Assert(mVertexIdx.Count < 0xffff);
-				mVertexIdx.Add(new_idx);
-				num_vertices++;
+				mVertexIdx.Add(newIdx);
+				numVertices++;
 
 				edge = edge.mNextEdge;
-			} while (edge != builder_face.mFirstEdge);
+			} while (edge != builderFace.mFirstEdge);
 
 			// We're storing face indices as uint16 and are using 0xffff as marker for an invalid face index.
 			// Note that due to Euler's characteristic (V - E + F = 2), we can never reach this as V (cMaxHullPoints) is 256,
@@ -206,10 +206,10 @@ public sealed class ConvexHullShape : ConvexShape
 			JPH.Assert(mFaces.Count < 0xffff);
 
 			// Add face
-			mFaces.Add(new Face { mFirstVertex = first_vertex, mNumVertices = num_vertices });
+			mFaces.Add(new Face { mFirstVertex = firstVertex, mNumVertices = numVertices });
 
 			// Add plane
-			Plane plane = Plane.sFromPointAndNormal(builder_face.mCentroid - mCenterOfMass, builder_face.mNormal.Normalized());
+			Plane plane = Plane.sFromPointAndNormal(builderFace.mCentroid - mCenterOfMass, builderFace.mNormal.Normalized());
 			mPlanes.Add(plane);
 		}
 
@@ -244,12 +244,12 @@ public sealed class ConvexHullShape : ConvexShape
 			// Find the 3 normals that form the largest tetrahedron
 			// The largest tetrahedron we can get is ((1, 0, 0) x (0, 1, 0)) . (0, 0, 1) = 1, if the volume is only 5% of that,
 			// the three vectors are too coplanar and we fall back to using only 2 plane normals
-			float biggest_volume = 0.05f;
+			float biggestVolume = 0.05f;
 			Span<uint16> best3 = [0xffff, 0xffff, 0xffff];
 
 			// When using 2 normals, we get the two with the biggest angle between them with a minimal difference of 1 degree
 			// otherwise we fall back to just using 1 plane normal
-			float smallest_dot = Cos(DegreesToRadians(1.0f));
+			float smallestDot = Cos(DegreesToRadians(1.0f));
 			Span<uint16> best2 = [0xffff, 0xffff];
 
 			for (int face1 = 0; face1 < (int)faces.Count; ++face1)
@@ -262,9 +262,9 @@ public sealed class ConvexHullShape : ConvexShape
 
 					// Determine the 2 face normals that are most apart
 					float dot = normal1.Dot(normal2);
-					if (dot < smallest_dot)
+					if (dot < smallestDot)
 					{
-						smallest_dot = dot;
+						smallestDot = dot;
 						best2[0] = faces[face1];
 						best2[1] = faces[face2];
 					}
@@ -274,9 +274,9 @@ public sealed class ConvexHullShape : ConvexShape
 					{
 						Vec3 normal3 = mPlanes[faces[face3]].GetNormal();
 						float volume = MathF.Abs(cross.Dot(normal3));
-						if (volume > biggest_volume)
+						if (volume > biggestVolume)
 						{
-							biggest_volume = volume;
+							biggestVolume = volume;
 							best3[0] = faces[face1];
 							best3[1] = faces[face2];
 							best3[2] = faces[face3];
@@ -286,7 +286,7 @@ public sealed class ConvexHullShape : ConvexShape
 			}
 
 			// Move the best faces to the front of the list so we can use them for shrinking the hull by convex radius
-			void move_to_front(ReadOnlySpan<uint16> begin)
+			void MoveToFront(ReadOnlySpan<uint16> begin)
 			{
 				// Remove this face from the list of faces and reinsert it at the front
 				for (int ptr = 0; ptr != begin.Length; ++ptr)
@@ -295,27 +295,27 @@ public sealed class ConvexHullShape : ConvexShape
 			}
 
 			// If we didn't find 3 planes, use 2, if we didn't find 2 use 1
-			int num_faces_for_shrinking;
+			int numFacesForShrinking;
 			if (best3[0] != 0xffff)
 			{
-				move_to_front(best3);
-				num_faces_for_shrinking = 3;
+				MoveToFront(best3);
+				numFacesForShrinking = 3;
 			}
 			else if (best2[0] != 0xffff)
 			{
-				move_to_front(best2);
-				num_faces_for_shrinking = 2;
+				MoveToFront(best2);
+				numFacesForShrinking = 2;
 			}
 			else
 			{
-				num_faces_for_shrinking = 1;
+				numFacesForShrinking = 1;
 			}
 
 			// Copy the faces to the points buffer
 			ref Point point = ref CollectionsMarshal.AsSpan(mPoints)[p];
 			point.mFirstFace = (int)mFaceIdx.Count;
 			point.mNumFaces = (int)faces.Count;
-			point.mNumFacesForShrinking = num_faces_for_shrinking;
+			point.mNumFacesForShrinking = numFacesForShrinking;
 			mFaceIdx.InsertRange(mFaceIdx.Count, faces);
 		}
 
@@ -323,22 +323,22 @@ public sealed class ConvexHullShape : ConvexShape
 		if (mConvexRadius > 0.0f)
 		{
 			// Find out how thin the hull is by walking over all planes and checking the thickness of the hull in that direction
-			float min_size = FLT_MAX;
+			float minSize = FLT_MAX;
 			foreach (Plane plane in mPlanes)
 			{
 				// Take the point that is furthest away from the plane as thickness of this hull
-				float max_dist = 0.0f;
+				float maxDist = 0.0f;
 				foreach (Point point in mPoints)
 				{
 					float dist = -plane.SignedDistance(point.mPosition); // Point is always behind plane, so we need to negate
-					if (dist > max_dist)
-						max_dist = dist;
+					if (dist > maxDist)
+						maxDist = dist;
 				}
-				min_size = min(min_size, max_dist);
+				minSize = min(minSize, maxDist);
 			}
 
 			// We need to fit in 2x the convex radius in min_size, so reduce the convex radius if it's bigger than that
-			mConvexRadius = min(mConvexRadius, 0.5f * min_size);
+			mConvexRadius = min(mConvexRadius, 0.5f * minSize);
 		}
 
 		// Now walk over all points and see if we have to further reduce the convex radius because of sharp edges
@@ -348,19 +348,19 @@ public sealed class ConvexHullShape : ConvexShape
 				if (point.mNumFacesForShrinking != 1) // If we have a single face, shifting back is easy and we don't need to reduce the convex radius
 				{
 					// Get first two planes
-					ReadOnlySpan<uint16> first_face = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
-					Plane p1 = mPlanes[first_face[0]];
-					Plane p2 = mPlanes[first_face[1]];
+					ReadOnlySpan<uint16> firstFace = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
+					Plane p1 = mPlanes[firstFace[0]];
+					Plane p2 = mPlanes[firstFace[1]];
 					Plane p3;
-					Vec3 offset_mask;
+					Vec3 offsetMask;
 
 					if (point.mNumFacesForShrinking == 3)
 					{
 						// Get third plane
-						p3 = mPlanes[first_face[2]];
+						p3 = mPlanes[firstFace[2]];
 
 						// All 3 planes will be offset by the convex radius
-						offset_mask = Vec3.sReplicate(1);
+						offsetMask = Vec3.sReplicate(1);
 					}
 					else
 					{
@@ -369,7 +369,7 @@ public sealed class ConvexHullShape : ConvexShape
 						p3 = Plane.sFromPointAndNormal(point.mPosition, p1.GetNormal().Cross(p2.GetNormal()));
 
 						// Only the first and 2nd plane will be offset, the 3rd plane is only there to guide the intersection point
-						offset_mask = new Vec3(1, 1, 0);
+						offsetMask = new Vec3(1, 1, 0);
 					}
 
 					// Plane equation: point . normal + constant = 0
@@ -384,18 +384,18 @@ public sealed class ConvexHullShape : ConvexShape
 					// The error that is introduced by a convex radius r is: error = r * |offset| - r
 					// So the max convex radius given error is: r = error / (|offset| - 1)
 					Mat44 n = new Mat44(new Vec4(p1.GetNormal(), 0), new Vec4(p2.GetNormal(), 0), new Vec4(p3.GetNormal(), 0), new Vec4(0, 0, 0, 1)).Transposed();
-					float det_n = n.GetDeterminant3x3();
-					if (det_n == 0.0f)
+					float detN = n.GetDeterminant3x3();
+					if (detN == 0.0f)
 					{
 						// If the determinant is zero, the matrix is not invertible so no solution exists to move the point backwards and we have to choose a convex radius of zero
 						mConvexRadius = 0.0f;
 						break;
 					}
-					Mat44 adj_n = n.Adjointed3x3();
-					float offset = ((adj_n * offset_mask) / det_n).Length();
+					Mat44 adjN = n.Adjointed3x3();
+					float offset = ((adjN * offsetMask) / detN).Length();
 					JPH.Assert(offset > 1.0f);
-					float max_convex_radius = settings.mMaxErrorConvexRadius / (offset - 1.0f);
-					mConvexRadius = min(mConvexRadius, max_convex_radius);
+					float maxConvexRadius = settings.mMaxErrorConvexRadius / (offset - 1.0f);
+					mConvexRadius = min(mConvexRadius, maxConvexRadius);
 				}
 			}
 
@@ -439,24 +439,24 @@ public sealed class ConvexHullShape : ConvexShape
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		ref readonly Plane first_plane = ref CollectionsMarshal.AsSpan(mPlanes)[0];
-		Vec3 best_normal = first_plane.GetNormal();
-		float best_dist = MathF.Abs(first_plane.SignedDistance(localSurfacePosition));
+		ref readonly Plane firstPlane = ref CollectionsMarshal.AsSpan(mPlanes)[0];
+		Vec3 bestNormal = firstPlane.GetNormal();
+		float bestDist = MathF.Abs(firstPlane.SignedDistance(localSurfacePosition));
 
 		// Find the face that has the shortest distance to the surface point
 		for (size_t i = 1; i < (size_t)mFaces.Count; ++i)
 		{
 			ref readonly Plane plane = ref CollectionsMarshal.AsSpan(mPlanes)[(int)i];
-			Vec3 plane_normal = plane.GetNormal();
+			Vec3 planeNormal = plane.GetNormal();
 			float dist = MathF.Abs(plane.SignedDistance(localSurfacePosition));
-			if (dist < best_dist)
+			if (dist < bestDist)
 			{
-				best_dist = dist;
-				best_normal = plane_normal;
+				bestDist = dist;
+				bestNormal = planeNormal;
 			}
 		}
 
-		return best_normal;
+		return bestNormal;
 	}
 
 	// See Shape::GetSupportingFace
@@ -468,74 +468,74 @@ public sealed class ConvexHullShape : ConvexShape
 		// Port: the source indexes raw pointers; these are refs to the first element of each list's backing array (ListData<T>.DataRef: unchecked, no List<T> concurrency checks, no span bounds checks)
 		ref Point points = ref ListData<Point>.DataRef(mPoints);
 		ref Plane planes = ref ListData<Plane>.DataRef(mPlanes);
-		ref uint16 face_idx = ref ListData<uint16>.DataRef(mFaceIdx);
-		ref uint8 vertex_idx = ref ListData<uint8>.DataRef(mVertexIdx);
+		ref uint16 faceIdx = ref ListData<uint16>.DataRef(mFaceIdx);
+		ref uint8 vertexIdx = ref ListData<uint8>.DataRef(mVertexIdx);
 		ref Face faces = ref ListData<Face>.DataRef(mFaces);
-		int num_points = mPoints.Count;
+		int numPoints = mPoints.Count;
 
-		Vec3 neg_support_direction = scale * direction;
+		Vec3 negSupportDirection = scale * direction;
 		// Port: the "if (dist < support_dist) { support_dist = dist; support_point = point; }" is a compare mask and two bitwise selects (the index is selected, the
 		// point is read once afterwards). RyuJIT does not if-convert inside loops, so the plain if compiles to a data-dependent branch that mispredicts; the C++
 		// compiler emits fcsel/csel. Same result, ties keep the first point.
-		Vector128<float> support_dist = Vector128.Create(points.mPosition.Dot(neg_support_direction));
-		Vector128<int> support_idx = Vector128<int>.Zero;
-		Vector128<int> cur_idx = Vector128<int>.Zero;
-		for (int p = 1; p < num_points; ++p)
+		Vector128<float> supportDist = Vector128.Create(points.mPosition.Dot(negSupportDirection));
+		Vector128<int> supportIdx = Vector128<int>.Zero;
+		Vector128<int> curIdx = Vector128<int>.Zero;
+		for (int p = 1; p < numPoints; ++p)
 		{
-			cur_idx += Vector128<int>.One;
-			Vector128<float> dist = Vector128.Create(Unsafe.Add(ref points, p).mPosition.Dot(neg_support_direction));
-			Vector128<float> better = Vector128.LessThan(dist, support_dist);
-			support_dist = Vector128.ConditionalSelect(better, dist, support_dist);
-			support_idx = Vector128.ConditionalSelect(better.AsInt32(), cur_idx, support_idx);
+			curIdx += Vector128<int>.One;
+			Vector128<float> dist = Vector128.Create(Unsafe.Add(ref points, p).mPosition.Dot(negSupportDirection));
+			Vector128<float> better = Vector128.LessThan(dist, supportDist);
+			supportDist = Vector128.ConditionalSelect(better, dist, supportDist);
+			supportIdx = Vector128.ConditionalSelect(better.AsInt32(), curIdx, supportIdx);
 		}
-		ref Point support_point = ref Unsafe.Add(ref points, support_idx.ToScalar());
+		ref Point supportPoint = ref Unsafe.Add(ref points, supportIdx.ToScalar());
 
 		// Select the most aligned face that contains the deepest vertex
-		Vec3 inv_scale = scale.Reciprocal();
+		Vec3 invScale = scale.Reciprocal();
 		// Port: branch-free compare mask and selects, see above
-		Vector128<float> best_dot = Vector128.Create(FLT_MAX);
-		Vector128<int> best_face_idx_v = Vector128<int>.Zero;
-		for (int f = support_point.mFirstFace, f_end = f + support_point.mNumFaces; f < f_end; ++f)
+		Vector128<float> bestDot = Vector128.Create(FLT_MAX);
+		Vector128<int> bestFaceIdxV = Vector128<int>.Zero;
+		for (int f = supportPoint.mFirstFace, fEnd = f + supportPoint.mNumFaces; f < fEnd; ++f)
 		{
-			uint16 face = Unsafe.Add(ref face_idx, f);
-			Vec3 plane_normal = inv_scale * Unsafe.Add(ref planes, face).GetNormal();
-			Vector128<float> dot = Vector128.Create(plane_normal.Dot(direction) / plane_normal.Length());
-			Vector128<float> better = Vector128.LessThan(dot, best_dot);
-			best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
-			best_face_idx_v = Vector128.ConditionalSelect(better.AsInt32(), Vector128.Create((int)face), best_face_idx_v);
+			uint16 face = Unsafe.Add(ref faceIdx, f);
+			Vec3 planeNormal = invScale * Unsafe.Add(ref planes, face).GetNormal();
+			Vector128<float> dot = Vector128.Create(planeNormal.Dot(direction) / planeNormal.Length());
+			Vector128<float> better = Vector128.LessThan(dot, bestDot);
+			bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
+			bestFaceIdxV = Vector128.ConditionalSelect(better.AsInt32(), Vector128.Create((int)face), bestFaceIdxV);
 		}
-		uint16 best_face_idx = (uint16)best_face_idx_v.ToScalar();
+		uint16 bestFaceIdx = (uint16)bestFaceIdxV.ToScalar();
 
 		// Get vertices
-		ref Face best_face = ref Unsafe.Add(ref faces, best_face_idx);
-		int first_vtx = best_face.mFirstVertex;
-		int end_vtx = first_vtx + best_face.mNumVertices;
+		ref Face bestFace = ref Unsafe.Add(ref faces, bestFaceIdx);
+		int firstVtx = bestFace.mFirstVertex;
+		int endVtx = firstVtx + bestFace.mNumVertices;
 
 		// If we have more than 1/2 the capacity of outVertices worth of vertices, we start skipping vertices (note we can't fill the buffer completely since extra edges will be generated by clipping).
 		// TODO: This really needs a better algorithm to determine which vertices are important!
-		int max_vertices_to_return = (int)(vertices.capacity() / 2);
-		int delta_vtx = ((int)best_face.mNumVertices + max_vertices_to_return) / max_vertices_to_return;
+		int maxVerticesToReturn = (int)(vertices.capacity() / 2);
+		int deltaVtx = ((int)bestFace.mNumVertices + maxVerticesToReturn) / maxVerticesToReturn;
 
 		// Calculate transform with scale
 		Mat44 transform = centerOfMassTransform.PreScaled(scale);
 
 		// Port: the vertices go straight into outVertices' storage; the count is written back once (push_back checks the capacity only in assert builds, and the span it indexes checks bounds)
-		ref Vec3 out_first = ref vertices.GetStorageReference();
-		int out_count = (int)vertices.size();
+		ref Vec3 outFirst = ref vertices.GetStorageReference();
+		int outCount = (int)vertices.size();
 		if (ScaleHelpers.IsInsideOut(scale))
 		{
 			// Flip winding of supporting face
-			for (int v = end_vtx - 1; v >= first_vtx; v -= delta_vtx)
-				Unsafe.Add(ref out_first, out_count++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertex_idx, v)).mPosition;
+			for (int v = endVtx - 1; v >= firstVtx; v -= deltaVtx)
+				Unsafe.Add(ref outFirst, outCount++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertexIdx, v)).mPosition;
 		}
 		else
 		{
 			// Normal winding of supporting face
-			for (int v = first_vtx; v < end_vtx; v += delta_vtx)
-				Unsafe.Add(ref out_first, out_count++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertex_idx, v)).mPosition;
+			for (int v = firstVtx; v < endVtx; v += deltaVtx)
+				Unsafe.Add(ref outFirst, outCount++) = transform * Unsafe.Add(ref points, Unsafe.Add(ref vertexIdx, v)).mPosition;
 		}
-		JPH.Assert((uint)out_count <= StaticArray<Vec3, Storage_32<Vec3>>.Capacity);
-		vertices.mSize = (uint)out_count;
+		JPH.Assert((uint)outCount <= StaticArray<Vec3, Storage_32<Vec3>>.Capacity);
+		vertices.mSize = (uint)outCount;
 	}
 
 	// See ConvexShape::GetSupportFunction
@@ -564,34 +564,34 @@ public sealed class ConvexHullShape : ConvexShape
 			{
 				// Create support function
 				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(mConvexRadius);
-				ref StaticArray<Vec3, Storage_256<Vec3>> transformed_points = ref hull.GetPoints();
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Port: spans over the lists, no List<T> indexer checks in the loop
 				ReadOnlySpan<Plane> planes = CollectionsMarshal.AsSpan(mPlanes);
-				ReadOnlySpan<uint16> face_idx = CollectionsMarshal.AsSpan(mFaceIdx);
+				ReadOnlySpan<uint16> faceIdx = CollectionsMarshal.AsSpan(mFaceIdx);
 
 				foreach (Point point in CollectionsMarshal.AsSpan(mPoints))
 				{
-					Vec3 new_point;
+					Vec3 newPoint;
 
-					ReadOnlySpan<uint16> first_face = face_idx.Slice(point.mFirstFace);
+					ReadOnlySpan<uint16> firstFace = faceIdx.Slice(point.mFirstFace);
 					if (point.mNumFacesForShrinking == 1)
 					{
 						// Simply shift back by the convex radius using our 1 plane
-						new_point = point.mPosition - planes[first_face[0]].GetNormal() * mConvexRadius;
+						newPoint = point.mPosition - planes[firstFace[0]].GetNormal() * mConvexRadius;
 					}
 					else
 					{
 						// Get first two planes and offset inwards by convex radius
-						Plane p1 = planes[first_face[0]].Offset(-mConvexRadius);
-						Plane p2 = planes[first_face[1]].Offset(-mConvexRadius);
+						Plane p1 = planes[firstFace[0]].Offset(-mConvexRadius);
+						Plane p2 = planes[firstFace[1]].Offset(-mConvexRadius);
 						Plane p3;
 
 						if (point.mNumFacesForShrinking == 3)
 						{
 							// Get third plane and offset inwards by convex radius
-							p3 = planes[first_face[2]].Offset(-mConvexRadius);
+							p3 = planes[firstFace[2]].Offset(-mConvexRadius);
 						}
 						else
 						{
@@ -601,15 +601,15 @@ public sealed class ConvexHullShape : ConvexShape
 						}
 
 						// Find intersection point between the three planes
-						if (!Plane.sIntersectPlanes(p1, p2, p3, out new_point))
+						if (!Plane.sIntersectPlanes(p1, p2, p3, out newPoint))
 						{
 							// Fallback: Just push point back using the first plane
-							new_point = point.mPosition - p1.GetNormal() * mConvexRadius;
+							newPoint = point.mPosition - p1.GetNormal() * mConvexRadius;
 						}
 					}
 
 					// Add point
-					transformed_points.push_back(new_point);
+					transformedPoints.push_back(newPoint);
 				}
 
 				return hull;
@@ -617,15 +617,15 @@ public sealed class ConvexHullShape : ConvexShape
 			else
 			{
 				// Calculate scaled convex radius
-				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
+				float convexRadius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
 
 				// Create new support function
-				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(convex_radius);
-				ref StaticArray<Vec3, Storage_256<Vec3>> transformed_points = ref hull.GetPoints();
+				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(convexRadius);
+				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
 				JPH.Assert(mPoints.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Precalculate inverse scale
-				Vec3 inv_scale = scale.Reciprocal();
+				Vec3 invScale = scale.Reciprocal();
 
 				foreach (Point point in CollectionsMarshal.AsSpan(mPoints))
 				{
@@ -633,33 +633,33 @@ public sealed class ConvexHullShape : ConvexShape
 					Vec3 pos = scale * point.mPosition;
 
 					// Transform normals for plane 1 with scale
-					ReadOnlySpan<uint16> first_face = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
-					Vec3 n1 = (inv_scale * mPlanes[first_face[0]].GetNormal()).Normalized();
+					ReadOnlySpan<uint16> firstFace = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
+					Vec3 n1 = (invScale * mPlanes[firstFace[0]].GetNormal()).Normalized();
 
-					Vec3 new_point;
+					Vec3 newPoint;
 
 					if (point.mNumFacesForShrinking == 1)
 					{
 						// Simply shift back by the convex radius using our 1 plane
-						new_point = pos - n1 * convex_radius;
+						newPoint = pos - n1 * convexRadius;
 					}
 					else
 					{
 						// Transform normals for plane 2 with scale
-						Vec3 n2 = (inv_scale * mPlanes[first_face[1]].GetNormal()).Normalized();
+						Vec3 n2 = (invScale * mPlanes[firstFace[1]].GetNormal()).Normalized();
 
 						// Get first two planes and offset inwards by convex radius
-						Plane p1 = Plane.sFromPointAndNormal(pos, n1).Offset(-convex_radius);
-						Plane p2 = Plane.sFromPointAndNormal(pos, n2).Offset(-convex_radius);
+						Plane p1 = Plane.sFromPointAndNormal(pos, n1).Offset(-convexRadius);
+						Plane p2 = Plane.sFromPointAndNormal(pos, n2).Offset(-convexRadius);
 						Plane p3;
 
 						if (point.mNumFacesForShrinking == 3)
 						{
 							// Transform last normal with scale
-							Vec3 n3 = (inv_scale * mPlanes[first_face[2]].GetNormal()).Normalized();
+							Vec3 n3 = (invScale * mPlanes[firstFace[2]].GetNormal()).Normalized();
 
 							// Get third plane and offset inwards by convex radius
-							p3 = Plane.sFromPointAndNormal(pos, n3).Offset(-convex_radius);
+							p3 = Plane.sFromPointAndNormal(pos, n3).Offset(-convexRadius);
 						}
 						else
 						{
@@ -669,15 +669,15 @@ public sealed class ConvexHullShape : ConvexShape
 						}
 
 						// Find intersection point between the three planes
-						if (!Plane.sIntersectPlanes(p1, p2, p3, out new_point))
+						if (!Plane.sIntersectPlanes(p1, p2, p3, out newPoint))
 						{
 							// Fallback: Just push point back using the first plane
-							new_point = pos - n1 * convex_radius;
+							newPoint = pos - n1 * convexRadius;
 						}
 					}
 
 					// Add point
-					transformed_points.push_back(new_point);
+					transformedPoints.push_back(newPoint);
 				}
 
 				return hull;
@@ -696,32 +696,32 @@ public sealed class ConvexHullShape : ConvexShape
 		)
 	{
 		// Trivially calculate total volume
-		Vec3 abs_scale = scale.Abs();
-		totalVolume = mVolume * abs_scale.GetX() * abs_scale.GetY() * abs_scale.GetZ();
+		Vec3 absScale = scale.Abs();
+		totalVolume = mVolume * absScale.GetX() * absScale.GetY() * absScale.GetZ();
 
 		// Check if shape has been scaled inside out
-		bool is_inside_out = ScaleHelpers.IsInsideOut(scale);
+		bool isInsideOut = ScaleHelpers.IsInsideOut(scale);
 
 		// Convert the points to world space and determine the distance to the surface
-		int num_points = (int)mPoints.Count;
-		PolyhedronSubmergedVolumeCalculator.Point[] buffer = new PolyhedronSubmergedVolumeCalculator.Point[num_points];
+		int numPoints = (int)mPoints.Count;
+		PolyhedronSubmergedVolumeCalculator.Point[] buffer = new PolyhedronSubmergedVolumeCalculator.Point[numPoints];
 		// The calculator reads its points with a byte stride, so the positions are copied out of mPoints as a Vec3 array
-		Vec3[] positions = new Vec3[num_points];
-		for (int p = 0; p < num_points; ++p)
+		Vec3[] positions = new Vec3[numPoints];
+		for (int p = 0; p < numPoints; ++p)
 			positions[p] = mPoints[p].mPosition;
-		PolyhedronSubmergedVolumeCalculator submerged_vol_calc = new(centerOfMassTransform * Mat44.sScale(scale), positions, Unsafe.SizeOf<Vec3>(), surface, buffer
+		PolyhedronSubmergedVolumeCalculator submergedVolCalc = new(centerOfMassTransform * Mat44.sScale(scale), positions, Unsafe.SizeOf<Vec3>(), surface, buffer
 #if JPH_DEBUG_RENDERER
 			, baseOffset
 #endif
 			);
 
-		if (submerged_vol_calc.AreAllAbove())
+		if (submergedVolCalc.AreAllAbove())
 		{
 			// We're above the water
 			submergedVolume = 0.0f;
 			centerOfBuoyancy = Vec3.sZero();
 		}
-		else if (submerged_vol_calc.AreAllBelow())
+		else if (submergedVolCalc.AreAllBelow())
 		{
 			// We're fully submerged
 			submergedVolume = totalVolume;
@@ -730,16 +730,16 @@ public sealed class ConvexHullShape : ConvexShape
 		else
 		{
 			// Calculate submerged volume
-			int reference_point_idx = submerged_vol_calc.GetReferencePointIdx();
+			int referencePointIdx = submergedVolCalc.GetReferencePointIdx();
 			foreach (Face f in mFaces)
 			{
-				int first_vtx = f.mFirstVertex;
-				int end_vtx = first_vtx + f.mNumVertices;
+				int firstVtx = f.mFirstVertex;
+				int endVtx = firstVtx + f.mNumVertices;
 
 				// If any of the vertices of this face are the reference point, the volume will be zero so we can skip this face
 				bool degenerate = false;
-				for (int v = first_vtx; v < end_vtx; ++v)
-					if (mVertexIdx[v] == reference_point_idx)
+				for (int v = firstVtx; v < endVtx; ++v)
+					if (mVertexIdx[v] == referencePointIdx)
 					{
 						degenerate = true;
 						break;
@@ -748,31 +748,31 @@ public sealed class ConvexHullShape : ConvexShape
 					continue;
 
 				// Triangulate the face
-				int i1 = mVertexIdx[first_vtx];
-				if (is_inside_out)
+				int i1 = mVertexIdx[firstVtx];
+				if (isInsideOut)
 				{
 					// Reverse winding
-					for (int v = first_vtx + 2; v < end_vtx; ++v)
+					for (int v = firstVtx + 2; v < endVtx; ++v)
 					{
 						int i2 = mVertexIdx[v - 1];
 						int i3 = mVertexIdx[v];
-						submerged_vol_calc.AddFace(i1, i3, i2);
+						submergedVolCalc.AddFace(i1, i3, i2);
 					}
 				}
 				else
 				{
 					// Normal winding
-					for (int v = first_vtx + 2; v < end_vtx; ++v)
+					for (int v = firstVtx + 2; v < endVtx; ++v)
 					{
 						int i2 = mVertexIdx[v - 1];
 						int i3 = mVertexIdx[v];
-						submerged_vol_calc.AddFace(i1, i2, i3);
+						submergedVolCalc.AddFace(i1, i2, i3);
 					}
 				}
 			}
 
 			// Get the results
-			submerged_vol_calc.GetResult(out submergedVolume, out centerOfBuoyancy);
+			submergedVolCalc.GetResult(out submergedVolume, out centerOfBuoyancy);
 		}
 
 #if JPH_DEBUG_RENDERER
@@ -791,44 +791,44 @@ public sealed class ConvexHullShape : ConvexShape
 			List<DebugRenderer.Triangle> triangles = new List<DebugRenderer.Triangle>();
 			foreach (Face f in mFaces)
 			{
-				int first_vtx = f.mFirstVertex;
-				int end_vtx = first_vtx + f.mNumVertices;
+				int firstVtx = f.mFirstVertex;
+				int endVtx = firstVtx + f.mNumVertices;
 
 				// Draw first triangle of polygon
-				Vec3 v0 = mPoints[mVertexIdx[first_vtx]].mPosition;
-				Vec3 v1 = mPoints[mVertexIdx[first_vtx + 1]].mPosition;
-				Vec3 v2 = mPoints[mVertexIdx[first_vtx + 2]].mPosition;
-				Vec3 uv_direction = (v1 - v0).Normalized();
-				triangles.Add(new DebugRenderer.Triangle(v0, v1, v2, Color.sWhite, v0, uv_direction));
+				Vec3 v0 = mPoints[mVertexIdx[firstVtx]].mPosition;
+				Vec3 v1 = mPoints[mVertexIdx[firstVtx + 1]].mPosition;
+				Vec3 v2 = mPoints[mVertexIdx[firstVtx + 2]].mPosition;
+				Vec3 uvDirection = (v1 - v0).Normalized();
+				triangles.Add(new DebugRenderer.Triangle(v0, v1, v2, Color.sWhite, v0, uvDirection));
 
 				// Draw any other triangles in this polygon
-				for (int v = first_vtx + 3; v < end_vtx; ++v)
-					triangles.Add(new DebugRenderer.Triangle(v0, mPoints[mVertexIdx[v - 1]].mPosition, mPoints[mVertexIdx[v]].mPosition, Color.sWhite, v0, uv_direction));
+				for (int v = firstVtx + 3; v < endVtx; ++v)
+					triangles.Add(new DebugRenderer.Triangle(v0, mPoints[mVertexIdx[v - 1]].mPosition, mPoints[mVertexIdx[v]].mPosition, Color.sWhite, v0, uvDirection));
 			}
 			mGeometry = new DebugRenderer.Geometry(renderer.CreateTriangleBatch(triangles), GetLocalBounds());
 		}
 
 		// Test if the shape is scaled inside out
-		DebugRenderer.ECullMode cull_mode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.ECullMode.CullFrontFace : DebugRenderer.ECullMode.CullBackFace;
+		DebugRenderer.ECullMode cullMode = ScaleHelpers.IsInsideOut(scale) ? DebugRenderer.ECullMode.CullFrontFace : DebugRenderer.ECullMode.CullBackFace;
 
 		// Determine the draw mode
-		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
 
 		// Draw the geometry
 		Color color = useMaterialColors ? GetMaterial().GetDebugColor() : inColor;
 		RMat44 transform = centerOfMassTransform.PreScaled(scale);
-		renderer.DrawGeometry(transform, color, mGeometry, cull_mode, DebugRenderer.ECastShadow.On, draw_mode);
+		renderer.DrawGeometry(transform, color, mGeometry, cullMode, DebugRenderer.ECastShadow.On, drawMode);
 
 		// Draw the outline if requested
 		if (sDrawFaceOutlines)
 			foreach (Face f in mFaces)
 			{
-				int first_vtx = f.mFirstVertex;
-				int end_vtx = first_vtx + f.mNumVertices;
+				int firstVtx = f.mFirstVertex;
+				int endVtx = firstVtx + f.mNumVertices;
 
 				// Draw edges of face
-				renderer.DrawLine(transform * mPoints[mVertexIdx[end_vtx - 1]].mPosition, transform * mPoints[mVertexIdx[first_vtx]].mPosition, Color.sGrey);
-				for (int v = first_vtx + 1; v < end_vtx; ++v)
+				renderer.DrawLine(transform * mPoints[mVertexIdx[endVtx - 1]].mPosition, transform * mPoints[mVertexIdx[firstVtx]].mPosition, Color.sGrey);
+				for (int v = firstVtx + 1; v < endVtx; ++v)
 					renderer.DrawLine(transform * mPoints[mVertexIdx[v - 1]].mPosition, transform * mPoints[mVertexIdx[v]].mPosition, Color.sGrey);
 			}
 	}
@@ -846,15 +846,15 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			ref readonly Point point = ref CollectionsMarshal.AsSpan(mPoints)[p];
 			RVec3 position = transform * point.mPosition;
-			RVec3 shrunk_point = support != null ? transform * support.GetPoints()[p] : position;
+			RVec3 shrunkPoint = support != null ? transform * support.GetPoints()[p] : position;
 
 			// Draw difference between shrunk position and position
-			renderer.DrawLine(position, shrunk_point, Color.sGreen);
+			renderer.DrawLine(position, shrunkPoint, Color.sGreen);
 
 			// Draw face normals that are contributing
-			ReadOnlySpan<uint16> first_face = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
+			ReadOnlySpan<uint16> firstFace = CollectionsMarshal.AsSpan(mFaceIdx).Slice(point.mFirstFace);
 			for (int i = 0; i < point.mNumFacesForShrinking; ++i)
-				renderer.DrawLine(position, position + 0.1f * mPlanes[first_face[i]].GetNormal(), Color.sYellow);
+				renderer.DrawLine(position, position + 0.1f * mPlanes[firstFace[i]].GetNormal(), Color.sYellow);
 
 			// Draw point index
 			renderer.DrawText3D(position, ConvertToString(p), Color.sWhite, 0.1f);
@@ -866,12 +866,12 @@ public sealed class ConvexHullShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Determine if ray hits the shape
-		float min_fraction, max_fraction;
-		if (CastRayHelper(ray, out min_fraction, out max_fraction)
-			&& min_fraction < hit.mFraction) // Check if this is a closer hit
+		float minFraction, maxFraction;
+		if (CastRayHelper(ray, out minFraction, out maxFraction)
+			&& minFraction < hit.mFraction) // Check if this is a closer hit
 		{
 			// Better hit than the current hit
-			hit.mFraction = min_fraction;
+			hit.mFraction = minFraction;
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 			return true;
 		}
@@ -887,9 +887,9 @@ public sealed class ConvexHullShape : ConvexShape
 			return;
 
 		// Determine if ray hits the shape
-		float min_fraction, max_fraction;
-		if (CastRayHelper(ray, out min_fraction, out max_fraction)
-			&& min_fraction < collector.GetEarlyOutFraction()) // Check if this is closer than the early out fraction
+		float minFraction, maxFraction;
+		if (CastRayHelper(ray, out minFraction, out maxFraction)
+			&& minFraction < collector.GetEarlyOutFraction()) // Check if this is closer than the early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
@@ -897,17 +897,17 @@ public sealed class ConvexHullShape : ConvexShape
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side hit
-			if (rayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
+			if (rayCastSettings.mTreatConvexAsSolid || minFraction > 0.0f)
 			{
-				hit.mFraction = min_fraction;
+				hit.mFraction = minFraction;
 				collector.AddHit(hit);
 			}
 
 			// Check back side hit
 			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-				&& max_fraction < collector.GetEarlyOutFraction())
+				&& maxFraction < collector.GetEarlyOutFraction())
 			{
-				hit.mFraction = max_fraction;
+				hit.mFraction = maxFraction;
 				collector.AddHit(hit);
 			}
 		}
@@ -934,33 +934,33 @@ public sealed class ConvexHullShape : ConvexShape
 	// See: Shape::CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
-		Mat44 inverse_transform = centerOfMassTransform.InversedRotationTranslation();
+		Mat44 inverseTransform = centerOfMassTransform.InversedRotationTranslation();
 
-		Vec3 inv_scale = scale.Reciprocal();
-		bool is_not_scaled = ScaleHelpers.IsNotScaled(scale);
-		float scale_flip = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
+		Vec3 invScale = scale.Reciprocal();
+		bool isNotScaled = ScaleHelpers.IsNotScaled(scale);
+		float scaleFlip = ScaleHelpers.IsInsideOut(scale) ? -1.0f : 1.0f;
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
-				Vec3 local_pos = inverse_transform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Find most facing plane
-				float max_distance = -FLT_MAX;
-				Vec3 max_plane_normal = Vec3.sZero();
-				uint max_plane_idx = 0;
-				if (is_not_scaled)
+				float maxDistance = -FLT_MAX;
+				Vec3 maxPlaneNormal = Vec3.sZero();
+				uint maxPlaneIdx = 0;
+				if (isNotScaled)
 				{
 					// Without scale, it is trivial to calculate the distance to the hull
 					Span<Plane> planes = CollectionsMarshal.AsSpan(mPlanes);
 					foreach (ref Plane p in planes)
 					{
-						float distance = p.SignedDistance(local_pos);
-						if (distance > max_distance)
+						float distance = p.SignedDistance(localPos);
+						if (distance > maxDistance)
 						{
-							max_distance = distance;
-							max_plane_normal = p.GetNormal();
-							max_plane_idx = (uint)(Unsafe.ByteOffset(ref planes[0], ref p) / Unsafe.SizeOf<Plane>());
+							maxDistance = distance;
+							maxPlaneNormal = p.GetNormal();
+							maxPlaneIdx = (uint)(Unsafe.ByteOffset(ref planes[0], ref p) / Unsafe.SizeOf<Plane>());
 						}
 					}
 				}
@@ -970,70 +970,70 @@ public sealed class ConvexHullShape : ConvexShape
 					for (uint i = 0; i < (uint)mPlanes.Count; ++i)
 					{
 						// Calculate plane normal and point by scaling the original plane
-						Vec3 plane_normal = (inv_scale * mPlanes[(int)i].GetNormal()).Normalized();
-						Vec3 plane_point = scale * mPoints[mVertexIdx[mFaces[(int)i].mFirstVertex]].mPosition;
+						Vec3 planeNormal = (invScale * mPlanes[(int)i].GetNormal()).Normalized();
+						Vec3 planePoint = scale * mPoints[mVertexIdx[mFaces[(int)i].mFirstVertex]].mPosition;
 
-						float distance = plane_normal.Dot(local_pos - plane_point);
-						if (distance > max_distance)
+						float distance = planeNormal.Dot(localPos - planePoint);
+						if (distance > maxDistance)
 						{
-							max_distance = distance;
-							max_plane_normal = plane_normal;
-							max_plane_idx = i;
+							maxDistance = distance;
+							maxPlaneNormal = planeNormal;
+							maxPlaneIdx = i;
 						}
 					}
 				}
 
 				// Project point onto that plane, in local space to the vertex
-				Vec3 closest_point = -max_distance * max_plane_normal;
+				Vec3 closestPoint = -maxDistance * maxPlaneNormal;
 
 				// Check edges if we're outside the hull (when inside we know the closest face is also the closest point to the surface)
-				bool is_outside = max_distance > 0.0f;
-				if (is_outside)
+				bool isOutside = maxDistance > 0.0f;
+				if (isOutside)
 				{
 					// Loop over edges
-					float closest_point_dist_sq = FLT_MAX;
-					ref readonly Face face = ref CollectionsMarshal.AsSpan(mFaces)[(int)max_plane_idx];
-					for (int v_start = face.mFirstVertex, v1 = v_start, v_end = v_start + face.mNumVertices; v1 < v_end; ++v1)
+					float closestPointDistSq = FLT_MAX;
+					ref readonly Face face = ref CollectionsMarshal.AsSpan(mFaces)[(int)maxPlaneIdx];
+					for (int vStart = face.mFirstVertex, v1 = vStart, vEnd = vStart + face.mNumVertices; v1 < vEnd; ++v1)
 					{
 						// Find second point
 						int v2 = v1 + 1;
-						if (v2 == v_end)
-							v2 = v_start;
+						if (v2 == vEnd)
+							v2 = vStart;
 
 						// Get edge points
 						Vec3 p1 = scale * mPoints[mVertexIdx[v1]].mPosition;
 						Vec3 p2 = scale * mPoints[mVertexIdx[v2]].mPosition;
 
 						// Check if the position is outside the edge (if not, the face will be closer)
-						Vec3 edge_normal = (p2 - p1).Cross(max_plane_normal);
-						if (scale_flip * edge_normal.Dot(local_pos - p1) > 0.0f)
+						Vec3 edgeNormal = (p2 - p1).Cross(maxPlaneNormal);
+						if (scaleFlip * edgeNormal.Dot(localPos - p1) > 0.0f)
 						{
 							// Get closest point on edge
 							uint32 set;
-							Vec3 closest = ClosestPoint.GetClosestPointOnLine(p1 - local_pos, p2 - local_pos, out set);
-							float distance_sq = closest.LengthSq();
-							if (distance_sq < closest_point_dist_sq)
+							Vec3 closest = ClosestPoint.GetClosestPointOnLine(p1 - localPos, p2 - localPos, out set);
+							float distanceSq = closest.LengthSq();
+							if (distanceSq < closestPointDistSq)
 							{
-								closest_point_dist_sq = distance_sq;
-								closest_point = closest;
+								closestPointDistSq = distanceSq;
+								closestPoint = closest;
 							}
 						}
 					}
 				}
 
 				// Check if this is the largest penetration
-				Vec3 normal = -closest_point;
-				float normal_length = normal.Length();
-				float penetration = normal_length;
-				if (is_outside)
+				Vec3 normal = -closestPoint;
+				float normalLength = normal.Length();
+				float penetration = normalLength;
+				if (isOutside)
 					penetration = -penetration;
 				else
 					normal = -normal;
 				if (v.UpdatePenetration(penetration))
 				{
 					// Calculate contact plane
-					normal = normal_length > 1.0e-12f ? normal / normal_length : max_plane_normal;
-					Plane plane = Plane.sFromPointAndNormal(local_pos + closest_point, normal);
+					normal = normalLength > 1.0e-12f ? normal / normalLength : maxPlaneNormal;
+					Plane plane = Plane.sFromPointAndNormal(localPos + closestPoint, normal);
 
 					// Store collision
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
@@ -1057,31 +1057,31 @@ public sealed class ConvexHullShape : ConvexShape
 		ref CHSGetTrianglesContext context = ref Unsafe.Unbox<CHSGetTrianglesContext>(ioContext.mData);
 
 		int outTriangleVerticesIdx = 0;
-		int total_num_triangles = 0;
+		int totalNumTriangles = 0;
 		for (; context.mCurrentFace < (size_t)mFaces.Count && maxTrianglesRequested > 0; ++context.mCurrentFace)
 		{
 			ref readonly Face f = ref CollectionsMarshal.AsSpan(mFaces)[(int)context.mCurrentFace];
 
 			// Determine how many triangles there are left in this face
-			int num_triangles_in_face = (int)((size_t)(f.mNumVertices - 2) - context.mCurrentTriangle);
+			int numTrianglesInFace = (int)((size_t)(f.mNumVertices - 2) - context.mCurrentTriangle);
 
 			// Determine how many we're going to write
-			int num_triangles = min(num_triangles_in_face, maxTrianglesRequested);
-			JPH.Assert(num_triangles > 0);
-			total_num_triangles += num_triangles;
+			int numTriangles = min(numTrianglesInFace, maxTrianglesRequested);
+			JPH.Assert(numTriangles > 0);
+			totalNumTriangles += numTriangles;
 
 			// Get first vertex of polygon, this vertex will be shared by all triangles
-			int first_vtx = f.mFirstVertex;
-			Vec3 v0 = context.mTransform * mPoints[mVertexIdx[first_vtx]].mPosition;
+			int firstVtx = f.mFirstVertex;
+			Vec3 v0 = context.mTransform * mPoints[mVertexIdx[firstVtx]].mPosition;
 
 			// Go to the first vertex of the triangle that we need to write next
-			first_vtx += 1 + (int)context.mCurrentTriangle;
-			int end_vtx = first_vtx + num_triangles;
+			firstVtx += 1 + (int)context.mCurrentTriangle;
+			int endVtx = firstVtx + numTriangles;
 
 			if (context.mIsInsideOut)
 			{
 				// Store triangles in this polygon flipped
-				for (int v = first_vtx; v < end_vtx; ++v)
+				for (int v = firstVtx; v < endVtx; ++v)
 				{
 					v0.StoreFloat3(out triangleVertices[outTriangleVerticesIdx++]);
 					(context.mTransform * mPoints[mVertexIdx[v + 1]].mPosition).StoreFloat3(out triangleVertices[outTriangleVerticesIdx++]);
@@ -1091,7 +1091,7 @@ public sealed class ConvexHullShape : ConvexShape
 			else
 			{
 				// Store triangles in this polygon
-				for (int v = first_vtx; v < end_vtx; ++v)
+				for (int v = firstVtx; v < endVtx; ++v)
 				{
 					v0.StoreFloat3(out triangleVertices[outTriangleVerticesIdx++]);
 					(context.mTransform * mPoints[mVertexIdx[v]].mPosition).StoreFloat3(out triangleVertices[outTriangleVerticesIdx++]);
@@ -1100,9 +1100,9 @@ public sealed class ConvexHullShape : ConvexShape
 			}
 
 			// Check if we could write less than we needed, if so we need to remember where to start next time and return the buffer
-			if (num_triangles < num_triangles_in_face)
+			if (numTriangles < numTrianglesInFace)
 			{
-				context.mCurrentTriangle += (size_t)num_triangles;
+				context.mCurrentTriangle += (size_t)numTriangles;
 				break;
 			}
 
@@ -1110,7 +1110,7 @@ public sealed class ConvexHullShape : ConvexShape
 			context.mCurrentTriangle = 0;
 
 			// Update the remaining budget, and if we ran out then abort
-			maxTrianglesRequested -= num_triangles;
+			maxTrianglesRequested -= numTriangles;
 			JPH.Assert(maxTrianglesRequested >= 0);
 		}
 
@@ -1118,11 +1118,11 @@ public sealed class ConvexHullShape : ConvexShape
 		if (!materials.IsEmpty)
 		{
 			PhysicsMaterial material = GetMaterial();
-			for (int m = 0, m_end = total_num_triangles; m < m_end; ++m)
+			for (int m = 0, mEnd = totalNumTriangles; m < mEnd; ++m)
 				materials[m] = material;
 		}
 
-		return total_num_triangles;
+		return totalNumTriangles;
 	}
 
 	// See Shape
@@ -1148,9 +1148,9 @@ public sealed class ConvexHullShape : ConvexShape
 	public override Stats GetStats()
 	{
 		// Count number of triangles
-		uint triangle_count = 0;
+		uint triangleCount = 0;
 		foreach (Face f in mFaces)
-			triangle_count += (uint)(f.mNumVertices - 2);
+			triangleCount += (uint)(f.mNumVertices - 2);
 
 		return new Stats(
 			(size_t)Unsafe.SizeOf<ConvexHullShape>()
@@ -1159,7 +1159,7 @@ public sealed class ConvexHullShape : ConvexShape
 				+ (size_t)mPlanes.Count * (size_t)Unsafe.SizeOf<Plane>()
 				+ (size_t)mVertexIdx.Count * 1
 				+ (size_t)mFaceIdx.Count * 2,
-			triangle_count);
+			triangleCount);
 	}
 
 	// See Shape::GetVolume
@@ -1191,10 +1191,10 @@ public sealed class ConvexHullShape : ConvexShape
 	public uint GetFaceVertices(uint faceIndex, uint maxVertices, Span<uint> vertices)
 	{
 		ref readonly Face face = ref CollectionsMarshal.AsSpan(mFaces)[(int)faceIndex];
-		ReadOnlySpan<uint8> first_vertex = CollectionsMarshal.AsSpan(mVertexIdx).Slice(face.mFirstVertex);
-		uint num_vertices = min<uint>(face.mNumVertices, maxVertices);
-		for (uint i = 0; i < num_vertices; ++i)
-			vertices[(int)i] = first_vertex[(int)i];
+		ReadOnlySpan<uint8> firstVertex = CollectionsMarshal.AsSpan(mVertexIdx).Slice(face.mFirstVertex);
+		uint numVertices = min<uint>(face.mNumVertices, maxVertices);
+		for (uint i = 0; i < numVertices; ++i)
+			vertices[(int)i] = firstVertex[(int)i];
 		return face.mNumVertices;
 	}
 
@@ -1242,13 +1242,13 @@ public sealed class ConvexHullShape : ConvexShape
 
 			// Check if plane is parallel to ray
 			ref readonly Plane p = ref CollectionsMarshal.AsSpan(mPlanes)[0];
-			Vec3 plane_normal = p.GetNormal();
-			float direction_projection = ray.mDirection.Dot(plane_normal);
-			if (MathF.Abs(direction_projection) >= 1.0e-12f)
+			Vec3 planeNormal = p.GetNormal();
+			float directionProjection = ray.mDirection.Dot(planeNormal);
+			if (MathF.Abs(directionProjection) >= 1.0e-12f)
 			{
 				// Calculate intersection point
-				float distance_to_plane = ray.mOrigin.Dot(plane_normal) + p.GetConstant();
-				float fraction = -distance_to_plane / direction_projection;
+				float distanceToPlane = ray.mOrigin.Dot(planeNormal) + p.GetConstant();
+				float fraction = -distanceToPlane / directionProjection;
 				if (fraction < 0.0f || fraction > 1.0f)
 				{
 					// Does not hit plane, no hit
@@ -1256,17 +1256,17 @@ public sealed class ConvexHullShape : ConvexShape
 					maxFraction = 1.0f + FLT_EPSILON;
 					return false;
 				}
-				Vec3 intersection_point = ray.mOrigin + fraction * ray.mDirection;
+				Vec3 intersectionPoint = ray.mOrigin + fraction * ray.mDirection;
 
 				// Test all edges to see if point is inside polygon
 				ref readonly Face f = ref CollectionsMarshal.AsSpan(mFaces)[0];
-				int first_vtx = f.mFirstVertex;
-				int end_vtx = first_vtx + f.mNumVertices;
-				Vec3 p1 = mPoints[mVertexIdx[end_vtx]].mPosition;
-				for (int v = first_vtx; v < end_vtx; ++v)
+				int firstVtx = f.mFirstVertex;
+				int endVtx = firstVtx + f.mNumVertices;
+				Vec3 p1 = mPoints[mVertexIdx[endVtx]].mPosition;
+				for (int v = firstVtx; v < endVtx; ++v)
 				{
 					Vec3 p2 = mPoints[mVertexIdx[v]].mPosition;
-					if ((p2 - p1).Cross(intersection_point - p1).Dot(plane_normal) < 0.0f)
+					if ((p2 - p1).Cross(intersectionPoint - p1).Dot(planeNormal) < 0.0f)
 					{
 						// Outside polygon, no hit
 						minFraction = 0.0f;
@@ -1292,42 +1292,42 @@ public sealed class ConvexHullShape : ConvexShape
 		else
 		{
 			// Clip ray against all planes
-			int fractions_set = 0;
-			bool all_inside = true;
+			int fractionsSet = 0;
+			bool allInside = true;
 			float min_fraction = 0.0f, max_fraction = 1.0f + FLT_EPSILON;
 			foreach (Plane p in mPlanes)
 			{
 				// Check if the ray origin is behind this plane
-				Vec3 plane_normal = p.GetNormal();
-				float distance_to_plane = ray.mOrigin.Dot(plane_normal) + p.GetConstant();
-				bool is_outside = distance_to_plane > 0.0f;
-				all_inside &= !is_outside;
+				Vec3 planeNormal = p.GetNormal();
+				float distanceToPlane = ray.mOrigin.Dot(planeNormal) + p.GetConstant();
+				bool isOutside = distanceToPlane > 0.0f;
+				allInside &= !isOutside;
 
 				// Check if plane is parallel to ray
-				float direction_projection = ray.mDirection.Dot(plane_normal);
-				if (MathF.Abs(direction_projection) >= 1.0e-12f)
+				float directionProjection = ray.mDirection.Dot(planeNormal);
+				if (MathF.Abs(directionProjection) >= 1.0e-12f)
 				{
 					// Get intersection fraction between ray and plane
-					float fraction = -distance_to_plane / direction_projection;
+					float fraction = -distanceToPlane / directionProjection;
 
 					// Update interval of ray that is inside the hull
-					if (direction_projection < 0.0f)
+					if (directionProjection < 0.0f)
 					{
 						min_fraction = max(fraction, min_fraction);
-						fractions_set |= 1;
+						fractionsSet |= 1;
 					}
 					else
 					{
 						max_fraction = min(fraction, max_fraction);
-						fractions_set |= 2;
+						fractionsSet |= 2;
 					}
 				}
-				else if (is_outside)
+				else if (isOutside)
 					return false; // Outside the plane and parallel, no hit!
 			}
 
 			// Test if both min and max have been set
-			if (fractions_set == 3)
+			if (fractionsSet == 3)
 			{
 				// Output fractions
 				minFraction = min_fraction;
@@ -1343,7 +1343,7 @@ public sealed class ConvexHullShape : ConvexShape
 				maxFraction = 1.0f + FLT_EPSILON;
 
 				// Return if the origin is inside the hull
-				return all_inside;
+				return allInside;
 			}
 		}
 	}
@@ -1386,19 +1386,19 @@ public sealed class ConvexHullShape : ConvexShape
 			// Find the point with the highest projection on inDirection
 			// Port: the "if (dot > best_dot) { best_dot = dot; best_point = point; }" is a compare mask and two bitwise selects. RyuJIT does not
 			// if-convert inside loops, so the plain if compiles to a data-dependent branch (the C++ compiler emits fcsel). Same result, ties keep the first point.
-			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
-			Vector128<float> best_point = Vector128<float>.Zero;
+			Vector128<float> bestDot = Vector128.Create(-FLT_MAX);
+			Vector128<float> bestPoint = Vector128<float>.Zero;
 
 			foreach (Vec3 point in mPoints.AsSpan())
 			{
 				// Check if its support is bigger than the current max
 				Vector128<float> dot = Vector128.Create(point.Dot(direction));
-				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
-				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
-				best_point = Vector128.ConditionalSelect(better, point.mValue, best_point);
+				Vector128<float> better = Vector128.GreaterThan(dot, bestDot);
+				bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
+				bestPoint = Vector128.ConditionalSelect(better, point.mValue, bestPoint);
 			}
 
-			return best_point;
+			return bestPoint;
 		}
 
 		public override float GetConvexRadius() => mConvexRadius;
@@ -1433,19 +1433,19 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// Find the point with the highest projection on inDirection
 			// Port: branch-free compare mask and selects, see HullNoConvex
-			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
-			Vector128<float> best_point = Vector128<float>.Zero;
+			Vector128<float> bestDot = Vector128.Create(-FLT_MAX);
+			Vector128<float> bestPoint = Vector128<float>.Zero;
 
 			foreach (Point point in CollectionsMarshal.AsSpan(mShape.mPoints))
 			{
 				// Check if its support is bigger than the current max
 				Vector128<float> dot = Vector128.Create(point.mPosition.Dot(direction));
-				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
-				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
-				best_point = Vector128.ConditionalSelect(better, point.mPosition.mValue, best_point);
+				Vector128<float> better = Vector128.GreaterThan(dot, bestDot);
+				bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
+				bestPoint = Vector128.ConditionalSelect(better, point.mPosition.mValue, bestPoint);
 			}
 
-			return best_point;
+			return bestPoint;
 		}
 
 		public override float GetConvexRadius() => 0.0f;
@@ -1469,8 +1469,8 @@ public sealed class ConvexHullShape : ConvexShape
 		{
 			// Find the point with the highest projection on inDirection
 			// Port: branch-free compare mask and selects, see HullNoConvex
-			Vector128<float> best_dot = Vector128.Create(-FLT_MAX);
-			Vector128<float> best_point = Vector128<float>.Zero;
+			Vector128<float> bestDot = Vector128.Create(-FLT_MAX);
+			Vector128<float> bestPoint = Vector128<float>.Zero;
 
 			foreach (Point point in CollectionsMarshal.AsSpan(mShape.mPoints))
 			{
@@ -1479,12 +1479,12 @@ public sealed class ConvexHullShape : ConvexShape
 
 				// Check if its support is bigger than the current max
 				Vector128<float> dot = Vector128.Create(pos.Dot(direction));
-				Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
-				best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
-				best_point = Vector128.ConditionalSelect(better, pos.mValue, best_point);
+				Vector128<float> better = Vector128.GreaterThan(dot, bestDot);
+				bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
+				bestPoint = Vector128.ConditionalSelect(better, pos.mValue, bestPoint);
 			}
 
-			return best_point;
+			return bestPoint;
 		}
 
 		public override float GetConvexRadius() => 0.0f;

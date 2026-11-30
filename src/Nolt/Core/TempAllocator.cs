@@ -100,14 +100,14 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 		}
 		else
 		{
-			size_t new_top = mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
-			if (new_top > mSize)
+			size_t newTop = mTop + AlignUp(size, JPH_RVECTOR_ALIGNMENT);
+			if (newTop > mSize)
 			{
 				Trace($"TempAllocator: Out of memory trying to allocate {size} bytes");
 				Environment.FailFast("TempAllocator: Out of memory");
 			}
 			void *address = mBase + mTop;
-			mTop = new_top;
+			mTop = newTop;
 			return address;
 		}
 	}

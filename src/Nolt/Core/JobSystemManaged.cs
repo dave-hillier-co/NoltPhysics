@@ -129,8 +129,8 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 	protected override void ExecuteJobFunction(Action function)
 	{
 		JobSystemManaged previous = sExecutingSystem;
-		bool owns_slot = previous != this;
-		if (owns_slot)
+		bool ownsSlot = previous != this;
+		if (ownsSlot)
 			mExecutionSlots.Wait();
 		sExecutingSystem = this;
 		try
@@ -140,7 +140,7 @@ public abstract class JobSystemManaged : JobSystemWithBarrier
 		finally
 		{
 			sExecutingSystem = previous;
-			if (owns_slot)
+			if (ownsSlot)
 				mExecutionSlots.Release();
 		}
 	}

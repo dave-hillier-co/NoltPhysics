@@ -49,27 +49,27 @@ public unsafe class LockFreeHashMapTests
 		map.Init(64);
 		LFHMAllocatorContext context = new(allocator, 1024);
 
-		const int cNum = 200;
+		const int Num = 200;
 		List<uint32> handles = new();
-		for (uint i = 0; i < cNum; ++i)
+		for (uint i = 0; i < Num; ++i)
 		{
 			TestKey key = new(i, i * 7);
-			int num_points = (int)(i % 5) + 1;
-			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(num_points));
+			int numPoints = (int)(i % 5) + 1;
+			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(numPoints));
 			Xunit.Assert.True(kv != null);
 			Xunit.Assert.Equal(0, kv->GetValue().mNumPoints); // Default constructed
-			kv->GetValue().mNumPoints = num_points;
+			kv->GetValue().mNumPoints = numPoints;
 			float *points = GetPoints(kv);
-			for (int p = 0; p < num_points; ++p)
+			for (int p = 0; p < numPoints; ++p)
 				points[p] = i * 10 + p;
 			handles.Add(map.ToHandle(kv));
 		}
 #if JPH_ENABLE_ASSERTS
-		Xunit.Assert.Equal((uint)cNum, map.GetNumKeyValues());
+		Xunit.Assert.Equal((uint)Num, map.GetNumKeyValues());
 #endif
 
 		// Find and tail contents
-		for (uint i = 0; i < cNum; ++i)
+		for (uint i = 0; i < Num; ++i)
 		{
 			TestKey key = new(i, i * 7);
 			LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.GetHash());
@@ -87,7 +87,7 @@ public unsafe class LockFreeHashMapTests
 		HashSet<uint> seen = new();
 		foreach (ref LockFreeHashMap<TestKey, TestValue>.KeyValue kv in map)
 			Xunit.Assert.True(seen.Add(kv.GetKey().mA));
-		Xunit.Assert.Equal(cNum, seen.Count);
+		Xunit.Assert.Equal(Num, seen.Count);
 
 		// Iterator in the source's shape
 		int count = 0;
@@ -96,12 +96,12 @@ public unsafe class LockFreeHashMapTests
 			Xunit.Assert.Equal((int)(it.Dereference().GetKey().mA % 5) + 1, it.Dereference().GetValue().mNumPoints);
 			++count;
 		}
-		Xunit.Assert.Equal(cNum, count);
+		Xunit.Assert.Equal(Num, count);
 
 		// All key values
 		List<LockFreeHashMap<TestKey, TestValue>.KeyValuePtr> all = new();
 		map.GetAllKeyValues(all);
-		Xunit.Assert.Equal(cNum, all.Count);
+		Xunit.Assert.Equal(Num, all.Count);
 		seen.Clear();
 		foreach (LockFreeHashMap<TestKey, TestValue>.KeyValue *kv in all)
 			Xunit.Assert.True(seen.Add(kv->GetKey().mA));
@@ -138,37 +138,37 @@ public unsafe class LockFreeHashMapTests
 	[Fact]
 	public void ConcurrentCreate()
 	{
-		const int cNumThreads = 8;
-		const int cPerThread = 5000;
-		const int cMaxPoints = 4;
+		const int NumThreads = 8;
+		const int PerThread = 5000;
+		const int MaxPoints = 4;
 
 		LFHMAllocator allocator = new();
-		allocator.Init(cNumThreads * cPerThread * (uint)(sizeof(LockFreeHashMap<TestKey, TestValue>.KeyValue) + TestValue.sGetRequiredExtraSize(cMaxPoints)) + cNumThreads * 4096);
+		allocator.Init(NumThreads * PerThread * (uint)(sizeof(LockFreeHashMap<TestKey, TestValue>.KeyValue) + TestValue.sGetRequiredExtraSize(MaxPoints)) + NumThreads * 4096);
 		LockFreeHashMap<TestKey, TestValue> map = new(allocator);
 		map.Init(1024);
 
 		int failures = 0;
-		Thread[] threads = new Thread[cNumThreads];
-		for (int t = 0; t < cNumThreads; ++t)
+		Thread[] threads = new Thread[NumThreads];
+		for (int t = 0; t < NumThreads; ++t)
 		{
-			uint thread_id = (uint)t;
+			uint threadId = (uint)t;
 			threads[t] = new Thread(() =>
 			{
 				LFHMAllocatorContext context = new(allocator, 4096);
-				for (uint i = 0; i < cPerThread; ++i)
+				for (uint i = 0; i < PerThread; ++i)
 				{
-					TestKey key = new(thread_id, i);
-					int num_points = (int)(i % cMaxPoints) + 1;
-					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(num_points));
+					TestKey key = new(threadId, i);
+					int numPoints = (int)(i % MaxPoints) + 1;
+					LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Create(context, key, key.GetHash(), TestValue.sGetRequiredExtraSize(numPoints));
 					if (kv == null)
 					{
 						Interlocked.Increment(ref failures);
 						continue;
 					}
-					kv->GetValue().mNumPoints = num_points;
+					kv->GetValue().mNumPoints = numPoints;
 					float *points = GetPoints(kv);
-					for (int p = 0; p < num_points; ++p)
-						points[p] = thread_id * 100000 + i + p;
+					for (int p = 0; p < numPoints; ++p)
+						points[p] = threadId * 100000 + i + p;
 				}
 			});
 		}
@@ -181,15 +181,15 @@ public unsafe class LockFreeHashMapTests
 		int count = 0;
 		foreach (ref LockFreeHashMap<TestKey, TestValue>.KeyValue kv in map)
 			++count;
-		Xunit.Assert.Equal(cNumThreads * cPerThread, count);
+		Xunit.Assert.Equal(NumThreads * PerThread, count);
 
-		for (uint t = 0; t < cNumThreads; ++t)
-			for (uint i = 0; i < cPerThread; ++i)
+		for (uint t = 0; t < NumThreads; ++t)
+			for (uint i = 0; i < PerThread; ++i)
 			{
 				TestKey key = new(t, i);
 				LockFreeHashMap<TestKey, TestValue>.KeyValue *kv = map.Find(key, key.GetHash());
 				Xunit.Assert.True(kv != null);
-				Xunit.Assert.Equal((int)(i % cMaxPoints) + 1, kv->GetValue().mNumPoints);
+				Xunit.Assert.Equal((int)(i % MaxPoints) + 1, kv->GetValue().mNumPoints);
 				float *points = GetPoints(kv);
 				for (int p = 0; p < kv->GetValue().mNumPoints; ++p)
 					Xunit.Assert.Equal(t * 100000 + i + p, points[p]);

@@ -274,18 +274,18 @@ public class ObjectStreamTest
 		var stream = new StringBuilder();
 		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.EStreamType.Text, test));
 
-		TestSerializable? test_out = null;
-		CHECK(ObjectStreamIn.sReadObject(stream, out test_out));
-		if (test_out == null)
+		TestSerializable? testOut = null;
+		CHECK(ObjectStreamIn.sReadObject(stream, out testOut));
+		if (testOut == null)
 			return;
 
 		// Check that DynamicCast returns the right offsets
-		CHECK((test_out as TestSerializable) == test_out);
-		CHECK((test_out as TestSerializableBase) == (TestSerializableBase)test_out);
+		CHECK((testOut as TestSerializable) == testOut);
+		CHECK((testOut as TestSerializableBase) == (TestSerializableBase)testOut);
 		// Original: CHECK(DynamicCast<TestSerializableBase2>(test_out) == static_cast<TestSerializableBase2 *>(test_out));
 		// TestSerializableBase2 is not a base of TestSerializable in C# (single inheritance; its field is repeated in TestSerializable), so there is no second base sub-object whose pointer offset could be checked
 
-		CompareObjects(test, test_out);
+		CompareObjects(test, testOut);
 	}
 
 	[Fact]
@@ -298,11 +298,11 @@ public class ObjectStreamTest
 		var stream = new StringBuilder();
 		CHECK(ObjectStreamOut.sWriteObject(stream, ObjectStreamOut.EStreamType.Binary, test));
 
-		TestSerializable? test_out = null;
-		CHECK(ObjectStreamIn.sReadObject(stream, out test_out));
-		if (test_out == null)
+		TestSerializable? testOut = null;
+		CHECK(ObjectStreamIn.sReadObject(stream, out testOut));
+		if (testOut == null)
 			return;
 
-		CompareObjects(test, test_out);
+		CompareObjects(test, testOut);
 	}
 }

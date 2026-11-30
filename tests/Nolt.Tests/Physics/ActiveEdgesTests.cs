@@ -149,8 +149,8 @@ public class ActiveEdgesTest
 	private static void sTestCastShape(Shape probeShape, Shape testShape, Vec3Arg testShapeScale, in ShapeCastSettings settings, Vec3Arg probeShapePos, Vec3Arg probeShapeDirection, List<ExpectedHit> expectedHits)
 	{
 		AllHitCollisionCollector<ShapeCastResult, CollisionCollectorTraitsCastShape> collector = new();
-		ShapeCast shape_cast = new(probeShape, Vec3.sOne(), Mat44.sTranslation(probeShapePos), probeShapeDirection);
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, settings, testShape, testShapeScale, new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
+		ShapeCast shapeCast = new(probeShape, Vec3.sOne(), Mat44.sTranslation(probeShapePos), probeShapeDirection);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, settings, testShape, testShapeScale, new ShapeFilter(), Mat44.sIdentity(), new SubShapeIDCreator(), new SubShapeIDCreator(), collector);
 
 		sCheckMatch(collector.mHits, expectedHits, 1.0e-6f);
 	}
@@ -209,7 +209,7 @@ public class ActiveEdgesTest
 	{
 		PhysicsTestContext c = new();
 
-		float cPenetrationSlop =c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop =c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
@@ -221,27 +221,27 @@ public class ActiveEdgesTest
 		floor.SetFriction(0.0f);
 
 		// Create box sliding over the floor
-		RVec3 initial_position = new(-3, 0.1f - cPenetrationSlop, 0);
-		Vec3 initial_velocity = new(3, 0, 0);
-		Body box = c.CreateBox(initial_position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
-		box.SetLinearVelocity(initial_velocity);
+		RVec3 initialPosition = new(-3, 0.1f - penetrationSlop, 0);
+		Vec3 initialVelocity = new(3, 0, 0);
+		Body box = c.CreateBox(initialPosition, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+		box.SetLinearVelocity(initialVelocity);
 		box.SetFriction(0.0f);
 		box.GetMotionProperties().SetLinearDamping(0.0f);
 
-		const float cSimulationTime = 2.0f;
-		c.Simulate(cSimulationTime);
+		const float SimulationTime = 2.0f;
+		c.Simulate(SimulationTime);
 
-		RVec3 expected_position = initial_position + cSimulationTime * initial_velocity;
+		RVec3 expectedPosition = initialPosition + SimulationTime * initialVelocity;
 		if (checkActiveEdges)
 		{
 			// Box should have slided frictionless over the plane without encountering any collisions
-			CHECK_APPROX_EQUAL(box.GetPosition(), expected_position, 1.0e-3f);
-			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), initial_velocity, 2.0e-3f);
+			CHECK_APPROX_EQUAL(box.GetPosition(), expectedPosition, 1.0e-3f);
+			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), initialVelocity, 2.0e-3f);
 		}
 		else
 		{
 			// Box should have bumped into an internal edge and not reached its target
-			CHECK(box.GetPosition().GetX() < expected_position.GetX() - 1.0f);
+			CHECK(box.GetPosition().GetX() < expectedPosition.GetX() - 1.0f);
 		}
 	}
 
@@ -254,11 +254,11 @@ public class ActiveEdgesTest
 
 		sDiscreteCubeSlide(shape, true);
 
-		ShapeSettings scaled_shape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
+		ShapeSettings scaledShape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
 
-		sDiscreteCubeSlide(scaled_shape, false);
+		sDiscreteCubeSlide(scaledShape, false);
 
-		sDiscreteCubeSlide(scaled_shape, true);
+		sDiscreteCubeSlide(scaledShape, true);
 	}
 
 	[Fact]
@@ -270,11 +270,11 @@ public class ActiveEdgesTest
 
 		sDiscreteCubeSlide(shape, true);
 
-		ShapeSettings scaled_shape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
+		ShapeSettings scaledShape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
 
-		sDiscreteCubeSlide(scaled_shape, false);
+		sDiscreteCubeSlide(scaledShape, false);
 
-		sDiscreteCubeSlide(scaled_shape, true);
+		sDiscreteCubeSlide(scaledShape, true);
 	}
 
 	// Tests a linear cast cube sliding over a mesh / heightfield shape
@@ -282,7 +282,7 @@ public class ActiveEdgesTest
 	{
 		PhysicsTestContext c = new();
 
-		float cPenetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
+		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
 
 		// Set simulation settings
 		PhysicsSettings settings = new();
@@ -295,10 +295,10 @@ public class ActiveEdgesTest
 
 		// Create box starting a little bit above the floor and ending 0.5 * cPenetrationSlop below the floor so that if no internal edges are hit the motion should not be stopped
 		// Note that we need the vertical velocity or else back face culling will ignore the face
-		RVec3 initial_position = new(-3, 0.1f + cPenetrationSlop, 0);
-		Vec3 initial_velocity = new(6 * 60, -1.5f * cPenetrationSlop * 60, 0);
-		Body box = c.CreateBox(initial_position, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
-		box.SetLinearVelocity(initial_velocity);
+		RVec3 initialPosition = new(-3, 0.1f + penetrationSlop, 0);
+		Vec3 initialVelocity = new(6 * 60, -1.5f * penetrationSlop * 60, 0);
+		Body box = c.CreateBox(initialPosition, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(0.1f));
+		box.SetLinearVelocity(initialVelocity);
 		box.SetFriction(0.0f);
 		box.GetMotionProperties().SetLinearDamping(0.0f);
 
@@ -307,17 +307,17 @@ public class ActiveEdgesTest
 
 		c.SimulateSingleStep();
 
-		RVec3 expected_position = initial_position + initial_velocity / 60.0f;
+		RVec3 expectedPosition = initialPosition + initialVelocity / 60.0f;
 		if (checkActiveEdges)
 		{
 			// Box should stepped in one frame over the plane without encountering any linear cast collisions
-			CHECK_APPROX_EQUAL(box.GetPosition(), expected_position, 1.0e-4f);
-			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), initial_velocity, 1.0e-4f);
+			CHECK_APPROX_EQUAL(box.GetPosition(), expectedPosition, 1.0e-4f);
+			CHECK_APPROX_EQUAL(box.GetLinearVelocity(), initialVelocity, 1.0e-4f);
 		}
 		else
 		{
 			// Box should have bumped into an internal edge and not reached its target
-			CHECK(box.GetPosition().GetX() < expected_position.GetX() - 1.0f);
+			CHECK(box.GetPosition().GetX() < expectedPosition.GetX() - 1.0f);
 		}
 	}
 
@@ -330,11 +330,11 @@ public class ActiveEdgesTest
 
 		sLinearCastCubeSlide(shape, true);
 
-		ShapeSettings scaled_shape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
+		ShapeSettings scaledShape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
 
-		sLinearCastCubeSlide(scaled_shape, false);
+		sLinearCastCubeSlide(scaledShape, false);
 
-		sLinearCastCubeSlide(scaled_shape, true);
+		sLinearCastCubeSlide(scaledShape, true);
 	}
 
 	[Fact]
@@ -346,11 +346,11 @@ public class ActiveEdgesTest
 
 		sLinearCastCubeSlide(shape, true);
 
-		ShapeSettings scaled_shape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
+		ShapeSettings scaledShape = new ScaledShapeSettings(shape, new Vec3(-1, 1, 1));
 
-		sLinearCastCubeSlide(scaled_shape, false);
+		sLinearCastCubeSlide(scaledShape, false);
 
-		sLinearCastCubeSlide(scaled_shape, true);
+		sLinearCastCubeSlide(scaledShape, true);
 	}
 
 	[Fact]
@@ -378,20 +378,20 @@ public class ActiveEdgesTest
 			CHECK(collector.mHits.Count == 3);
 
 			// We expect one interior hit because the sphere is above the triangle and 2 active edge hits that provide a normal pointing towards the sphere
-			int num_interior = 0, num_on_shared_edge = 0;
+			int numInterior = 0, numOnSharedEdge = 0;
 			foreach (CollideShapeResult r in collector.mHits)
 				if (r.mContactPointOn2.IsClose(new Vec3(0.05f, 0.0f, 0.0f)))
 				{
 					CHECK_APPROX_EQUAL(r.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0));
-					++num_interior;
+					++numInterior;
 				}
 				else if (r.mContactPointOn2.IsNearZero())
 				{
 					CHECK_APPROX_EQUAL(r.mPenetrationAxis.Normalized(), new Vec3(-1, -1, 0).Normalized(), 1.0e-5f);
-					++num_on_shared_edge;
+					++numOnSharedEdge;
 				}
-			CHECK(num_interior == 1);
-			CHECK(num_on_shared_edge == 2);
+			CHECK(numInterior == 1);
+			CHECK(numOnSharedEdge == 2);
 		}
 
 		{
@@ -400,20 +400,20 @@ public class ActiveEdgesTest
 			CHECK(collector.mHits.Count == 3);
 
 			// We expect 2 interior hits because the sphere is above the triangle and 1 active edge hit that provide a normal pointing towards the sphere
-			int num_interior = 0, num_on_shared_edge = 0;
+			int numInterior = 0, numOnSharedEdge = 0;
 			foreach (CollideShapeResult r in collector.mHits)
 				if (r.mContactPointOn2.IsClose(new Vec3(-0.05f, 0.0f, 0.0f)))
 				{
 					CHECK_APPROX_EQUAL(r.mPenetrationAxis.Normalized(), new Vec3(0, -1, 0));
-					++num_interior;
+					++numInterior;
 				}
 				else if (r.mContactPointOn2.IsNearZero())
 				{
 					CHECK_APPROX_EQUAL(r.mPenetrationAxis.Normalized(), new Vec3(1, -1, 0).Normalized(), 1.0e-5f);
-					++num_on_shared_edge;
+					++numOnSharedEdge;
 				}
-			CHECK(num_interior == 2);
-			CHECK(num_on_shared_edge == 1);
+			CHECK(numInterior == 2);
+			CHECK(numOnSharedEdge == 1);
 		}
 	}
 }

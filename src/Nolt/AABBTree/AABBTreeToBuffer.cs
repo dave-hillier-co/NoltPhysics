@@ -66,225 +66,225 @@ public struct AABBTreeToBuffer
 	{
 		error = default;
 
-		NodeCodecQuadTreeHalfFloat.EncodingContext node_ctx = new();
-		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext tri_ctx = new(vertices);
+		NodeCodecQuadTreeHalfFloat.EncodingContext nodeCtx = new();
+		TriangleCodecIndexed8BitPackSOA4Flags.EncodingContext triCtx = new(vertices);
 
 		// Child nodes out of loop so we don't constantly realloc it
-		List<uint> child_nodes = new();
-		child_nodes.EnsureCapacity(NumChildrenPerNode);
+		List<uint> childNodes = new();
+		childNodes.EnsureCapacity(NumChildrenPerNode);
 
 		// First calculate how big the tree is going to be.
 		// Since the tree can be huge for very large meshes, we don't want
 		// to reallocate the buffer as it may cause out of memory situations.
 		// This loop mimics the construction loop below.
-		uint64 total_size = (uint64)(HeaderSize + TriangleHeaderSize);
-		size_t node_count = 1; // Start with root node
-		size_t to_process_max_size = 1; // Track size of queues so we can do a single reserve below
-		size_t to_process_triangles_max_size = 0;
+		uint64 totalSize = (uint64)(HeaderSize + TriangleHeaderSize);
+		size_t nodeCount = 1; // Start with root node
+		size_t toProcessMaxSize = 1; // Track size of queues so we can do a single reserve below
+		size_t toProcessTrianglesMaxSize = 0;
 		{	// A scope to free the memory associated with to_estimate and to_estimate_triangles
-			List<uint> to_estimate = new();
-			List<uint> to_estimate_triangles = new();
-			to_estimate.Add(inRoot);
+			List<uint> toEstimate = new();
+			List<uint> toEstimateTriangles = new();
+			toEstimate.Add(inRoot);
 			for (;;)
 			{
-				while (to_estimate.Count != 0)
+				while (toEstimate.Count != 0)
 				{
 					// Get the next node to process
-					uint node_index = to_estimate[^1];
-					to_estimate.RemoveAt(to_estimate.Count - 1);
-					ref readonly AABBTreeBuilder.Node node = ref CollectionsMarshal.AsSpan(nodes)[(int)node_index];
+					uint nodeIndex = toEstimate[^1];
+					toEstimate.RemoveAt(toEstimate.Count - 1);
+					ref readonly AABBTreeBuilder.Node node = ref CollectionsMarshal.AsSpan(nodes)[(int)nodeIndex];
 
 					// Update total size
-					node_ctx.PrepareNodeAllocate(node, ref total_size);
+					nodeCtx.PrepareNodeAllocate(node, ref totalSize);
 
 					if (node.HasChildren())
 					{
 						// Collect the first NumChildrenPerNode sub-nodes in the tree
-						child_nodes.Clear(); // Won't free the memory
-						node.GetNChildren(nodes, (uint)NumChildrenPerNode, ref child_nodes);
+						childNodes.Clear(); // Won't free the memory
+						node.GetNChildren(nodes, (uint)NumChildrenPerNode, ref childNodes);
 
 						// Increment the number of nodes we're going to store
-						node_count += (size_t)child_nodes.Count;
+						nodeCount += (size_t)childNodes.Count;
 
 						// Insert in reverse order so we estimate left child first when taking nodes from the back
-						for (int idx = (int)child_nodes.Count - 1; idx >= 0; --idx)
+						for (int idx = (int)childNodes.Count - 1; idx >= 0; --idx)
 						{
 							// Store triangles in separate list so we process them last
-							uint child = child_nodes[idx];
+							uint child = childNodes[idx];
 							if (nodes[(int)child].HasChildren())
 							{
-								to_estimate.Add(child);
-								to_process_max_size = ((size_t)to_estimate.Count < to_process_max_size ? to_process_max_size : (size_t)to_estimate.Count);
+								toEstimate.Add(child);
+								toProcessMaxSize = ((size_t)toEstimate.Count < toProcessMaxSize ? toProcessMaxSize : (size_t)toEstimate.Count);
 							}
 							else
 							{
-								to_estimate_triangles.Add(child);
-								to_process_triangles_max_size = ((size_t)to_estimate_triangles.Count < to_process_triangles_max_size ? to_process_triangles_max_size : (size_t)to_estimate_triangles.Count);
+								toEstimateTriangles.Add(child);
+								toProcessTrianglesMaxSize = ((size_t)toEstimateTriangles.Count < toProcessTrianglesMaxSize ? toProcessTrianglesMaxSize : (size_t)toEstimateTriangles.Count);
 							}
 						}
 					}
 					else
 					{
 						// Update total size
-						tri_ctx.PreparePack(CollectionsMarshal.AsSpan(triangles).Slice((int)node.mTrianglesBegin, (int)node.mNumTriangles), storeUserData, ref total_size);
+						triCtx.PreparePack(CollectionsMarshal.AsSpan(triangles).Slice((int)node.mTrianglesBegin, (int)node.mNumTriangles), storeUserData, ref totalSize);
 					}
 				}
 
 				// If we've got triangles to estimate, loop again with just the triangles
-				if (to_estimate_triangles.Count == 0)
+				if (toEstimateTriangles.Count == 0)
 					break;
 				else
-					(to_estimate, to_estimate_triangles) = (to_estimate_triangles, to_estimate);
+					(toEstimate, toEstimateTriangles) = (toEstimateTriangles, toEstimate);
 			}
 		}
 
 		// Finalize the prepare stage for the triangle context
-		tri_ctx.FinalizePreparePack(ref total_size);
+		triCtx.FinalizePreparePack(ref totalSize);
 
 		// Reserve the buffer
-		if ((size_t)total_size != total_size)
+		if ((size_t)totalSize != totalSize)
 		{
 			error = "AABBTreeToBuffer: Out of memory!";
 			return false;
 		}
-		mTree.EnsureCapacity((int)total_size);
+		mTree.EnsureCapacity((int)totalSize);
 
 		// Add headers
 		ref NodeCodecQuadTreeHalfFloat.Header header = ref (HeaderSize > 0 ? ref mTree.Allocate<NodeCodecQuadTreeHalfFloat.Header>() : ref Unsafe.NullRef<NodeCodecQuadTreeHalfFloat.Header>());
-		ref TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader triangle_header = ref (TriangleHeaderSize > 0 ? ref mTree.Allocate<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>() : ref Unsafe.NullRef<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>());
+		ref TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader triangleHeader = ref (TriangleHeaderSize > 0 ? ref mTree.Allocate<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>() : ref Unsafe.NullRef<TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeader>());
 
-		List<int> to_process = new();
-		to_process.EnsureCapacity((int)to_process_max_size);
-		List<int> to_process_triangles = new();
-		to_process_triangles.EnsureCapacity((int)to_process_triangles_max_size);
+		List<int> toProcess = new();
+		toProcess.EnsureCapacity((int)toProcessMaxSize);
+		List<int> toProcessTriangles = new();
+		toProcessTriangles.EnsureCapacity((int)toProcessTrianglesMaxSize);
 		// List<T>.EnsureCapacity may round up, so record the capacities actually obtained by the reserve
-		size_t to_process_reserved = (size_t)to_process.Capacity;
-		size_t to_process_triangles_reserved = (size_t)to_process_triangles.Capacity;
-		List<Convert_NodeData> node_list = new();
-		node_list.EnsureCapacity((int)node_count); // Needed to ensure that array is not reallocated, so we can keep pointers in the array
+		size_t toProcessReserved = (size_t)toProcess.Capacity;
+		size_t toProcessTrianglesReserved = (size_t)toProcessTriangles.Capacity;
+		List<Convert_NodeData> nodeList = new();
+		nodeList.EnsureCapacity((int)nodeCount); // Needed to ensure that array is not reallocated, so we can keep pointers in the array
 
 		Convert_NodeData root = new();
 		root.mNode = inRoot;
 		root.mNodeBoundsMin = nodes[(int)inRoot].mBounds.mMin;
 		root.mNodeBoundsMax = nodes[(int)inRoot].mBounds.mMax;
-		node_list.Add(root);
-		to_process.Add(node_list.Count - 1);
+		nodeList.Add(root);
+		toProcess.Add(nodeList.Count - 1);
 
 		// Child bounds are declared out of the loop below so the stack does not grow on every iteration
-		Span<Vec3> child_bounds_min = stackalloc Vec3[NumChildrenPerNode];
-		Span<Vec3> child_bounds_max = stackalloc Vec3[NumChildrenPerNode];
+		Span<Vec3> childBoundsMin = stackalloc Vec3[NumChildrenPerNode];
+		Span<Vec3> childBoundsMax = stackalloc Vec3[NumChildrenPerNode];
 
 		for (;;)
 		{
-			while (to_process.Count != 0)
+			while (toProcess.Count != 0)
 			{
 				// Get the next node to process
-				int node_data_index = to_process[^1];
-				to_process.RemoveAt(to_process.Count - 1);
-				ref Convert_NodeData node_data = ref CollectionsMarshal.AsSpan(node_list)[node_data_index];
+				int nodeDataIndex = toProcess[^1];
+				toProcess.RemoveAt(toProcess.Count - 1);
+				ref Convert_NodeData nodeData = ref CollectionsMarshal.AsSpan(nodeList)[nodeDataIndex];
 
 				// Due to quantization box could have become bigger, not smaller
-				JPH.Assert(new AABox(node_data.mNodeBoundsMin, node_data.mNodeBoundsMax).Contains(nodes[(int)node_data.mNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+				JPH.Assert(new AABox(nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax).Contains(nodes[(int)nodeData.mNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 				// Collect the first NumChildrenPerNode sub-nodes in the tree
-				child_nodes.Clear(); // Won't free the memory
-				nodes[(int)node_data.mNode].GetNChildren(nodes, (uint)NumChildrenPerNode, ref child_nodes);
-				node_data.mNumChildren = (uint)child_nodes.Count;
+				childNodes.Clear(); // Won't free the memory
+				nodes[(int)nodeData.mNode].GetNChildren(nodes, (uint)NumChildrenPerNode, ref childNodes);
+				nodeData.mNumChildren = (uint)childNodes.Count;
 
 				// Fill in default child bounds
 				for (size_t i = 0; i < (size_t)NumChildrenPerNode; ++i)
-					if (i < (size_t)child_nodes.Count)
+					if (i < (size_t)childNodes.Count)
 					{
-						child_bounds_min[(int)i] = nodes[(int)child_nodes[(int)i]].mBounds.mMin;
-						child_bounds_max[(int)i] = nodes[(int)child_nodes[(int)i]].mBounds.mMax;
+						childBoundsMin[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMin;
+						childBoundsMax[(int)i] = nodes[(int)childNodes[(int)i]].mBounds.mMax;
 					}
 					else
 					{
-						child_bounds_min[(int)i] = Vec3.sZero();
-						child_bounds_max[(int)i] = Vec3.sZero();
+						childBoundsMin[(int)i] = Vec3.sZero();
+						childBoundsMax[(int)i] = Vec3.sZero();
 					}
 
 				// Start a new node
-				node_data.mNodeStart = node_ctx.NodeAllocate(nodes, nodes[(int)node_data.mNode], node_data.mNodeBoundsMin, node_data.mNodeBoundsMax, ref child_nodes, child_bounds_min, child_bounds_max, ref mTree, out error);
-				if (node_data.mNodeStart == unchecked((size_t)(-1)))
+				nodeData.mNodeStart = nodeCtx.NodeAllocate(nodes, nodes[(int)nodeData.mNode], nodeData.mNodeBoundsMin, nodeData.mNodeBoundsMax, ref childNodes, childBoundsMin, childBoundsMax, ref mTree, out error);
+				if (nodeData.mNodeStart == unchecked((size_t)(-1)))
 					return false;
 
-				if (nodes[(int)node_data.mNode].HasChildren())
+				if (nodes[(int)nodeData.mNode].HasChildren())
 				{
 					// Insert in reverse order so we process left child first when taking nodes from the back
-					for (int idx = (int)child_nodes.Count - 1; idx >= 0; --idx)
+					for (int idx = (int)childNodes.Count - 1; idx >= 0; --idx)
 					{
-						uint child_node = child_nodes[idx];
+						uint childNode = childNodes[idx];
 
 						// Due to quantization box could have become bigger, not smaller
-						JPH.Assert(new AABox(child_bounds_min[idx], child_bounds_max[idx]).Contains(nodes[(int)child_node].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
+						JPH.Assert(new AABox(childBoundsMin[idx], childBoundsMax[idx]).Contains(nodes[(int)childNode].mBounds), "AABBTreeToBuffer: Bounding box became smaller!");
 
 						// Add child to list of nodes to be processed
 						Convert_NodeData child = new();
-						child.mNode = child_node;
-						child.mNodeBoundsMin = child_bounds_min[idx];
-						child.mNodeBoundsMax = child_bounds_max[idx];
-						child.mParentIndex = node_data_index;
+						child.mNode = childNode;
+						child.mNodeBoundsMin = childBoundsMin[idx];
+						child.mNodeBoundsMax = childBoundsMax[idx];
+						child.mParentIndex = nodeDataIndex;
 						child.mParentSlot = idx;
-						node_list.Add(child);
+						nodeList.Add(child);
 
 						// Store triangles in separate list so we process them last
-						if (nodes[(int)child_node].HasChildren())
-							to_process.Add(node_list.Count - 1);
+						if (nodes[(int)childNode].HasChildren())
+							toProcess.Add(nodeList.Count - 1);
 						else
-							to_process_triangles.Add(node_list.Count - 1);
+							toProcessTriangles.Add(nodeList.Count - 1);
 					}
 				}
 				else
 				{
 					// Add triangles
-					node_data.mTriangleStart = tri_ctx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)node_data.mNode].mTrianglesBegin, (int)nodes[(int)node_data.mNode].mNumTriangles), storeUserData, ref mTree, out error);
-					if (node_data.mTriangleStart == unchecked((size_t)(-1)))
+					nodeData.mTriangleStart = triCtx.Pack(CollectionsMarshal.AsSpan(triangles).Slice((int)nodes[(int)nodeData.mNode].mTrianglesBegin, (int)nodes[(int)nodeData.mNode].mNumTriangles), storeUserData, ref mTree, out error);
+					if (nodeData.mTriangleStart == unchecked((size_t)(-1)))
 						return false;
 				}
 
 				// Patch offset into parent
-				if (node_data.mParentIndex >= 0)
+				if (nodeData.mParentIndex >= 0)
 				{
-					ref Convert_NodeData parent = ref CollectionsMarshal.AsSpan(node_list)[node_data.mParentIndex];
-					parent.mChildNodeStart[node_data.mParentSlot] = node_data.mNodeStart;
-					parent.mChildTrianglesStart[node_data.mParentSlot] = node_data.mTriangleStart;
+					ref Convert_NodeData parent = ref CollectionsMarshal.AsSpan(nodeList)[nodeData.mParentIndex];
+					parent.mChildNodeStart[nodeData.mParentSlot] = nodeData.mNodeStart;
+					parent.mChildTrianglesStart[nodeData.mParentSlot] = nodeData.mTriangleStart;
 				}
 			}
 
 			// If we've got triangles to process, loop again with just the triangles
-			if (to_process_triangles.Count == 0)
+			if (toProcessTriangles.Count == 0)
 				break;
 			else
-				(to_process, to_process_triangles) = (to_process_triangles, to_process);
+				(toProcess, toProcessTriangles) = (toProcessTriangles, toProcess);
 		}
 
 		// Assert that our reservation was correct (we don't know if we swapped the arrays or not)
-		JPH.Assert(to_process_reserved == (size_t)to_process.Capacity || to_process_triangles_reserved == (size_t)to_process.Capacity);
-		JPH.Assert(to_process_reserved == (size_t)to_process_triangles.Capacity || to_process_triangles_reserved == (size_t)to_process_triangles.Capacity);
+		JPH.Assert(toProcessReserved == (size_t)toProcess.Capacity || toProcessTrianglesReserved == (size_t)toProcess.Capacity);
+		JPH.Assert(toProcessReserved == (size_t)toProcessTriangles.Capacity || toProcessTrianglesReserved == (size_t)toProcessTriangles.Capacity);
 
 		// Finalize all nodes
-		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(node_list))
-			if (!node_ctx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref mTree, out error))
+		foreach (ref Convert_NodeData n in CollectionsMarshal.AsSpan(nodeList))
+			if (!nodeCtx.NodeFinalize(nodes[(int)n.mNode], n.mNodeStart, n.mNumChildren, n.mChildNodeStart, n.mChildTrianglesStart, ref mTree, out error))
 				return false;
 
 		// Finalize the triangles
-		tri_ctx.Finalize(vertices, ref triangle_header, ref mTree);
+		triCtx.Finalize(vertices, ref triangleHeader, ref mTree);
 
 		// Validate that our reservations were correct
-		if (node_count != (size_t)node_list.Count)
+		if (nodeCount != (size_t)nodeList.Count)
 		{
 			error = "Internal Error: Node memory estimate was incorrect, memory corruption!";
 			return false;
 		}
-		if (total_size != (uint64)mTree.Count)
+		if (totalSize != (uint64)mTree.Count)
 		{
 			error = "Internal Error: Tree memory estimate was incorrect, memory corruption!";
 			return false;
 		}
 
 		// Finalize the nodes
-		return node_ctx.Finalize(ref header, nodes[(int)inRoot], node_list[0].mNodeStart, node_list[0].mTriangleStart, out error);
+		return nodeCtx.Finalize(ref header, nodes[(int)inRoot], nodeList[0].mNodeStart, nodeList[0].mTriangleStart, out error);
 	}
 
 	/// <summary>

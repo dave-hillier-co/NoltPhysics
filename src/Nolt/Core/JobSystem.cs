@@ -128,32 +128,32 @@ public abstract class JobSystem
 			JPH.Assert(handles.Length > 0);
 
 			// Get the job system, all jobs should be part of the same job system
-			JobSystem job_system = handles[0].mBase.GetJobSystem();
+			JobSystem jobSystem = handles[0].mBase.GetJobSystem();
 
 			// Allocate a buffer to store the jobs that need to be queued
-			Job[] jobs_to_queue = ArrayPool<Job>.Shared.Rent(handles.Length);
+			Job[] jobsToQueue = ArrayPool<Job>.Shared.Rent(handles.Length);
 			try
 			{
-				int next_job = 0;
+				int nextJob = 0;
 
 				// Remove the dependencies on all jobs
-				for (int handle_index = 0, handle_end = handles.Length; handle_index < handle_end; ++handle_index)
+				for (int handleIndex = 0, handleEnd = handles.Length; handleIndex < handleEnd; ++handleIndex)
 				{
-					JobHandle handle = handles[handle_index];
+					JobHandle handle = handles[handleIndex];
 					Job job = handle.mBase;
-					JPH.Assert(job.GetJobSystem() == job_system); // All jobs should belong to the same job system
+					JPH.Assert(job.GetJobSystem() == jobSystem); // All jobs should belong to the same job system
 					if (job.RemoveDependency(count))
-						jobs_to_queue[next_job++] = job;
+						jobsToQueue[nextJob++] = job;
 				}
 
 				// If any jobs need to be scheduled, schedule them as a batch
-				uint num_jobs_to_queue = (uint)next_job;
-				if (num_jobs_to_queue != 0)
-					job_system.QueueJobs(jobs_to_queue.AsSpan(0, (int)num_jobs_to_queue));
+				uint numJobsToQueue = (uint)nextJob;
+				if (numJobsToQueue != 0)
+					jobSystem.QueueJobs(jobsToQueue.AsSpan(0, (int)numJobsToQueue));
 			}
 			finally
 			{
-				ArrayPool<Job>.Shared.Return(jobs_to_queue);
+				ArrayPool<Job>.Shared.Return(jobsToQueue);
 			}
 		}
 
@@ -261,8 +261,8 @@ public abstract class JobSystem
 		public void AddDependency(int count)
 		{
 #if JPH_ENABLE_ASSERTS
-			uint old_value = Interlocked.Add(ref mNumDependencies, (uint)count) - (uint)count;
-			JPH.Assert(old_value > 0 && old_value != cExecutingState && old_value != cDoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
+			uint oldValue = Interlocked.Add(ref mNumDependencies, (uint)count) - (uint)count;
+			JPH.Assert(oldValue > 0 && oldValue != cExecutingState && oldValue != cDoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
 #else
 			Interlocked.Add(ref mNumDependencies, (uint)count);
 #endif
@@ -274,11 +274,11 @@ public abstract class JobSystem
 		/// </summary>
 		public bool RemoveDependency(int count)
 		{
-			uint old_value = Interlocked.Add(ref mNumDependencies, unchecked((uint)(-count))) + (uint)count;
-			JPH.Assert(old_value != cExecutingState && old_value != cDoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
-			uint new_value = old_value - (uint)count;
-			JPH.Assert(old_value > new_value, "Test wrap around, this is a logic error");
-			return new_value == 0;
+			uint oldValue = Interlocked.Add(ref mNumDependencies, unchecked((uint)(-count))) + (uint)count;
+			JPH.Assert(oldValue != cExecutingState && oldValue != cDoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
+			uint newValue = oldValue - (uint)count;
+			JPH.Assert(oldValue > newValue, "Test wrap around, this is a logic error");
+			return newValue == 0;
 		}
 
 		/// <summary>

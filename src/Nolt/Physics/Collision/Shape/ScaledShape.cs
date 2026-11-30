@@ -168,9 +168,9 @@ public sealed class ScaledShape : DecoratedShape
 	// See Shape::CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
-		Vec3 inv_scale = mScale.Reciprocal();
-		RayCast scaled_ray = new(inv_scale * ray.mOrigin, inv_scale * ray.mDirection);
-		return mInnerShape.CastRay(scaled_ray, subShapeIDCreator, ref hit);
+		Vec3 invScale = mScale.Reciprocal();
+		RayCast scaledRay = new(invScale * ray.mOrigin, invScale * ray.mDirection);
+		return mInnerShape.CastRay(scaledRay, subShapeIDCreator, ref hit);
 	}
 
 	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
@@ -181,9 +181,9 @@ public sealed class ScaledShape : DecoratedShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		Vec3 inv_scale = mScale.Reciprocal();
-		RayCast scaled_ray = new(inv_scale * ray.mOrigin, inv_scale * ray.mDirection);
-		mInnerShape.CastRay(scaled_ray, rayCastSettings, subShapeIDCreator, collector, shapeFilter);
+		Vec3 invScale = mScale.Reciprocal();
+		RayCast scaledRay = new(invScale * ray.mOrigin, invScale * ray.mDirection);
+		mInnerShape.CastRay(scaledRay, rayCastSettings, subShapeIDCreator, collector, shapeFilter);
 		return;
 	}
 
@@ -196,8 +196,8 @@ public sealed class ScaledShape : DecoratedShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		Vec3 inv_scale = mScale.Reciprocal();
-		mInnerShape.CollidePoint(inv_scale * point, subShapeIDCreator, collector, shapeFilter);
+		Vec3 invScale = mScale.Reciprocal();
+		mInnerShape.CollidePoint(invScale * point, subShapeIDCreator, collector, shapeFilter);
 	}
 
 	// See: Shape::CollideSoftBodyVertices
@@ -292,8 +292,8 @@ public sealed class ScaledShape : DecoratedShape
 		JPH.Assert(shapeCast.mShape.GetSubType() == EShapeSubType.Scaled);
 		ScaledShape shape = JPH.sStaticCast<ScaledShape>(shapeCast.mShape);
 
-		ShapeCast scaled_cast = new(shape.GetInnerShape(), shapeCast.mScale * shape.GetScale(), shapeCast.mCenterOfMassStart, shapeCast.mDirection);
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(scaled_cast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		ShapeCast scaledCast = new(shape.GetInnerShape(), shapeCast.mScale * shape.GetScale(), shapeCast.mCenterOfMassStart, shapeCast.mDirection);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(scaledCast, shapeCastSettings, inShape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	private static void sCastShapeVsScaled(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape inShape, Vec3Arg scale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)

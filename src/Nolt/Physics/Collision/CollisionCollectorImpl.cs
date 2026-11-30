@@ -79,11 +79,11 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType result)
 	{
-		float early_out = result.GetEarlyOutFraction();
-		if (!mHadHit || early_out < mHit.GetEarlyOutFraction())
+		float earlyOut = result.GetEarlyOutFraction();
+		if (!mHadHit || earlyOut < mHit.GetEarlyOutFraction())
 		{
 			// Update early out fraction
-			base.UpdateEarlyOutFraction(early_out);
+			base.UpdateEarlyOutFraction(earlyOut);
 
 			// Store hit
 			mHit = result;
@@ -129,11 +129,11 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	// See: CollectorType::AddHit
 	public override void AddHit(in ResultType result)
 	{
-		float early_out = result.GetEarlyOutFraction();
-		if (!mHadHit || early_out < base.GetEarlyOutFraction())
+		float earlyOut = result.GetEarlyOutFraction();
+		if (!mHadHit || earlyOut < base.GetEarlyOutFraction())
 		{
 			// Update early out fraction to avoid spending work on collecting further hits for this body
-			base.UpdateEarlyOutFraction(early_out);
+			base.UpdateEarlyOutFraction(earlyOut);
 
 			if (!mHadHit)
 			{

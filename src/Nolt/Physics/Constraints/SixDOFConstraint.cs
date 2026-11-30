@@ -193,14 +193,14 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		mSwingTwistConstraintPart.SetSwingType(settings.mSwingType);
 
 		// Calculate rotation needed to go from constraint space to body1 local space
-		Vec3 axis_z1 = settings.mAxisX1.Cross(settings.mAxisY1);
-		Mat44 c_to_b1 = new(new Vec4(settings.mAxisX1, 0), new Vec4(settings.mAxisY1, 0), new Vec4(axis_z1, 0), new Vec4(0, 0, 0, 1));
-		mConstraintToBody1 = c_to_b1.GetQuaternion();
+		Vec3 axisZ1 = settings.mAxisX1.Cross(settings.mAxisY1);
+		Mat44 cToB1 = new(new Vec4(settings.mAxisX1, 0), new Vec4(settings.mAxisY1, 0), new Vec4(axisZ1, 0), new Vec4(0, 0, 0, 1));
+		mConstraintToBody1 = cToB1.GetQuaternion();
 
 		// Calculate rotation needed to go from constraint space to body2 local space
-		Vec3 axis_z2 = settings.mAxisX2.Cross(settings.mAxisY2);
-		Mat44 c_to_b2 = new(new Vec4(settings.mAxisX2, 0), new Vec4(settings.mAxisY2, 0), new Vec4(axis_z2, 0), new Vec4(0, 0, 0, 1));
-		mConstraintToBody2 = c_to_b2.GetQuaternion();
+		Vec3 axisZ2 = settings.mAxisX2.Cross(settings.mAxisY2);
+		Mat44 cToB2 = new(new Vec4(settings.mAxisX2, 0), new Vec4(settings.mAxisY2, 0), new Vec4(axisZ2, 0), new Vec4(0, 0, 0, 1));
+		mConstraintToBody2 = cToB2.GetQuaternion();
 
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
@@ -258,12 +258,12 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		Quat rotation2 = mBody2.GetRotation();
 
 		// Quaternion that rotates from body1's constraint space to world space
-		Quat constraint_body1_to_world = rotation1 * mConstraintToBody1;
+		Quat constraintBody1ToWorld = rotation1 * mConstraintToBody1;
 
 		// Store world space axis of constraint space
-		Mat44 translation_axis_mat = Mat44.sRotation(constraint_body1_to_world);
+		Mat44 translationAxisMat = Mat44.sRotation(constraintBody1ToWorld);
 		for (int i = 0; i < 3; ++i)
-			mTranslationAxis[i] = translation_axis_mat.GetColumn3((uint)i);
+			mTranslationAxis[i] = translationAxisMat.GetColumn3((uint)i);
 
 		if (IsTranslationFullyConstrained())
 		{
@@ -273,46 +273,46 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		else if (IsTranslationConstrained() || mTranslationMotorActive)
 		{
 			// Update world space positions (the bodies may have moved)
-			Vec3 r1_plus_u, r2, u;
-			GetPositionConstraintProperties(out r1_plus_u, out r2, out u);
+			Vec3 r1PlusU, r2, u;
+			GetPositionConstraintProperties(out r1PlusU, out r2, out u);
 
 			// Setup axis constraint parts
 			for (int i = 0; i < 3; ++i)
 			{
 				SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i);
 
-				Vec3 translation_axis = mTranslationAxis[i];
+				Vec3 translationAxis = mTranslationAxis[i];
 
 				// Calculate displacement along this axis
-				float d = translation_axis.Dot(u);
+				float d = translationAxis.Dot(u);
 				mDisplacement[i] = d; // Store for SolveVelocityConstraint
 
 				// Setup limit constraint
-				bool constraint_active = false;
-				float constraint_value = 0.0f;
+				bool constraintActive = false;
+				float constraintValue = 0.0f;
 				if (IsFixedAxis(axis))
 				{
 					// When constraint is fixed it is always active
-					constraint_value = d - mLimitMin[i];
-					constraint_active = true;
+					constraintValue = d - mLimitMin[i];
+					constraintActive = true;
 				}
 				else if (!IsFreeAxis(axis))
 				{
 					// When constraint is limited, it is only active when outside of the allowed range
 					if (d <= mLimitMin[i])
 					{
-						constraint_value = d - mLimitMin[i];
-						constraint_active = true;
+						constraintValue = d - mLimitMin[i];
+						constraintActive = true;
 					}
 					else if (d >= mLimitMax[i])
 					{
-						constraint_value = d - mLimitMax[i];
-						constraint_active = true;
+						constraintValue = d - mLimitMax[i];
+						constraintActive = true;
 					}
 				}
 
-				if (constraint_active)
-					mTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1_plus_u, mBody2, r2, translation_axis, 0.0f, constraint_value, mLimitsSpringSettings[i]);
+				if (constraintActive)
+					mTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForLimit(deltaTime, mBody1, r1PlusU, mBody2, r2, translationAxis, 0.0f, constraintValue, mLimitsSpringSettings[i]);
 				else
 					mTranslationConstraintPart[i].Deactivate();
 
@@ -321,20 +321,20 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				{
 				case EMotorState.Off:
 					if (HasFriction(axis))
-						mMotorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1_plus_u, mBody2, r2, translation_axis);
+						mMotorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1PlusU, mBody2, r2, translationAxis);
 					else
 						mMotorTranslationConstraintPart[i].Deactivate();
 					break;
 
 				case EMotorState.Velocity:
-					mMotorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1_plus_u, mBody2, r2, translation_axis, -mTargetVelocity[(uint)i]);
+					mMotorTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1PlusU, mBody2, r2, translationAxis, -mTargetVelocity[(uint)i]);
 					break;
 
 				case EMotorState.Position:
 					{
-						SpringSettings spring_settings = mMotorSettings[i].mSpringSettings;
-						if (spring_settings.HasStiffness())
-							mMotorTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, r1_plus_u, mBody2, r2, translation_axis, 0.0f, translation_axis.Dot(u) - mTargetPosition[(uint)i], spring_settings);
+						SpringSettings springSettings = mMotorSettings[i].mSpringSettings;
+						if (springSettings.HasStiffness())
+							mMotorTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, r1PlusU, mBody2, r2, translationAxis, 0.0f, translationAxis.Dot(u) - mTargetPosition[(uint)i], springSettings);
 						else
 							mMotorTranslationConstraintPart[i].Deactivate();
 						break;
@@ -342,9 +342,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 				case EMotorState.PositionAndVelocity:
 					{
-						SpringSettings spring_settings = mMotorSettings[i].mSpringSettings;
-						if (spring_settings.HasStiffnessOrDamping())
-							mMotorTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, r1_plus_u, mBody2, r2, translation_axis, -mTargetVelocity[(uint)i], translation_axis.Dot(u) - mTargetPosition[(uint)i], spring_settings);
+						SpringSettings springSettings = mMotorSettings[i].mSpringSettings;
+						if (springSettings.HasStiffnessOrDamping())
+							mMotorTranslationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, r1PlusU, mBody2, r2, translationAxis, -mTargetVelocity[(uint)i], translationAxis.Dot(u) - mTargetPosition[(uint)i], springSettings);
 						else
 							mMotorTranslationConstraintPart[i].Deactivate();
 						break;
@@ -362,24 +362,24 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		else if (IsRotationConstrained() || mRotationMotorActive)
 		{
 			// GetRotationInConstraintSpace without redoing the calculation of constraint_body1_to_world
-			Quat constraint_body2_to_world = rotation2 * mConstraintToBody2;
-			Quat q = constraint_body1_to_world.Conjugated() * constraint_body2_to_world;
+			Quat constraintBody2ToWorld = rotation2 * mConstraintToBody2;
+			Quat q = constraintBody1ToWorld.Conjugated() * constraintBody2ToWorld;
 
 			// Use swing twist constraint part
 			if (IsRotationConstrained())
-				mSwingTwistConstraintPart.CalculateConstraintProperties(mBody1, mBody2, q, constraint_body1_to_world);
+				mSwingTwistConstraintPart.CalculateConstraintProperties(mBody1, mBody2, q, constraintBody1ToWorld);
 			else
 				mSwingTwistConstraintPart.Deactivate();
 
 			if (mRotationMotorActive)
 			{
 				// Calculate rotation motor axis
-				Mat44 ws_axis = Mat44.sRotation(constraint_body2_to_world);
+				Mat44 wsAxis = Mat44.sRotation(constraintBody2ToWorld);
 				for (int i = 0; i < 3; ++i)
-					mRotationAxis[i] = ws_axis.GetColumn3((uint)i);
+					mRotationAxis[i] = wsAxis.GetColumn3((uint)i);
 
 				// Get target orientation along the shortest path from q
-				Quat target_orientation = q.Dot(mTargetOrientation) > 0.0f? mTargetOrientation : -mTargetOrientation;
+				Quat targetOrientation = q.Dot(mTargetOrientation) > 0.0f? mTargetOrientation : -mTargetOrientation;
 
 				// The definition of the constraint rotation q:
 				// R2 * ConstraintToBody2 = R1 * ConstraintToBody1 * q (1)
@@ -399,10 +399,10 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				// Combining 5 & 7: R1 * ConstraintToBody1 * target_orientation * ConstraintToBody2^* = R1 * ConstraintToBody1 * q * diff * ConstraintToBody2^*
 				// <=> target_orientation = q * diff
 				// <=> diff = q^* * target_orientation
-				Quat diff = q.Conjugated() * target_orientation;
+				Quat diff = q.Conjugated() * targetOrientation;
 
 				// Project diff so that only rotation around axis that have a position motor are remaining
-				Quat projected_diff = mRotationPositionMotorActive switch
+				Quat projectedDiff = mRotationPositionMotorActive switch
 				{
 					// Keep only rotation around X
 					0b001 => diff.GetTwist(Vec3.sAxisX()),
@@ -433,33 +433,33 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				// The imaginary part of a quaternion is rotation_axis * sin(angle / 2)
 				// If angle is small, sin(x) = x so angle[i] ~ 2.0f * rotation_axis[i]
 				// We'll be making small time steps, so if the angle is not small at least the sign will be correct and we'll move in the right direction
-				Vec3 rotation_error = -2.0f * projected_diff.GetXYZ();
+				Vec3 rotationError = -2.0f * projectedDiff.GetXYZ();
 
 				// Setup motors
 				for (int i = 0; i < 3; ++i)
 				{
 					SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.RotationX + i);
 
-					Vec3 rotation_axis = mRotationAxis[i];
+					Vec3 rotationAxis = mRotationAxis[i];
 
 					switch (mMotorState[(int)axis])
 					{
 					case EMotorState.Off:
 						if (HasFriction(axis))
-							mMotorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotation_axis);
+							mMotorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotationAxis);
 						else
 							mMotorRotationConstraintPart[i].Deactivate();
 						break;
 
 					case EMotorState.Velocity:
-						mMotorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotation_axis, -mTargetAngularVelocity[(uint)i]);
+						mMotorRotationConstraintPart[i].CalculateConstraintProperties(mBody1, mBody2, rotationAxis, -mTargetAngularVelocity[(uint)i]);
 						break;
 
 					case EMotorState.Position:
 						{
-							SpringSettings spring_settings = mMotorSettings[(int)axis].mSpringSettings;
-							if (spring_settings.HasStiffness())
-								mMotorRotationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, rotation_axis, 0.0f, rotation_error[(uint)i], spring_settings);
+							SpringSettings springSettings = mMotorSettings[(int)axis].mSpringSettings;
+							if (springSettings.HasStiffness())
+								mMotorRotationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, rotationAxis, 0.0f, rotationError[(uint)i], springSettings);
 							else
 								mMotorRotationConstraintPart[i].Deactivate();
 							break;
@@ -467,9 +467,9 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 
 					case EMotorState.PositionAndVelocity:
 						{
-							SpringSettings spring_settings = mMotorSettings[(int)axis].mSpringSettings;
-							if (spring_settings.HasStiffnessOrDamping())
-								mMotorRotationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, rotation_axis, -mTargetAngularVelocity[(uint)i], rotation_error[(uint)i], spring_settings);
+							SpringSettings springSettings = mMotorSettings[(int)axis].mSpringSettings;
+							if (springSettings.HasStiffnessOrDamping())
+								mMotorRotationConstraintPart[i].CalculateConstraintPropertiesWithSettingsForMotor(deltaTime, mBody1, mBody2, rotationAxis, -mTargetAngularVelocity[(uint)i], rotationError[(uint)i], springSettings);
 							else
 								mMotorRotationConstraintPart[i].Deactivate();
 							break;
@@ -535,8 +535,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 					case EMotorState.Off:
 					{
 						// Apply friction only
-						float max_lambda = mMaxFriction[i] * deltaTime;
-						impulse |= mMotorTranslationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mTranslationAxis[i], -max_lambda, max_lambda);
+						float maxLambda = mMaxFriction[i] * deltaTime;
+						impulse |= mMotorTranslationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mTranslationAxis[i], -maxLambda, maxLambda);
 						break;
 					}
 
@@ -559,8 +559,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 					case EMotorState.Off:
 					{
 						// Apply friction only
-						float max_lambda = mMaxFriction[(int)axis] * deltaTime;
-						impulse |= mMotorRotationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mRotationAxis[i], -max_lambda, max_lambda);
+						float maxLambda = mMaxFriction[(int)axis] * deltaTime;
+						impulse |= mMotorRotationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mRotationAxis[i], -maxLambda, maxLambda);
 						break;
 					}
 
@@ -588,17 +588,17 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				{
 					// If the axis is not fixed it must be limited (or else the constraint would not be active)
 					// Calculate the min and max constraint force based on on which side we're limited
-					float limit_min = -FLT_MAX, limit_max = FLT_MAX;
+					float limitMin = -FLT_MAX, limitMax = FLT_MAX;
 					if (!IsFixedAxis((SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i)))
 					{
 						JPH.Assert(!IsFreeAxis((SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i)));
 						if (mDisplacement[i] <= mLimitMin[i])
-							limit_min = 0;
+							limitMin = 0;
 						else if (mDisplacement[i] >= mLimitMax[i])
-							limit_max = 0;
+							limitMax = 0;
 					}
 
-					impulse |= mTranslationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mTranslationAxis[i], limit_min, limit_max);
+					impulse |= mTranslationConstraintPart[i].SolveVelocityConstraint(mBody1, mBody2, mTranslationAxis[i], limitMin, limitMax);
 				}
 
 		return impulse;
@@ -616,12 +616,12 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 			// Definition of initial orientation r0: q2 = q1 r0
 			// Initial rotation (see: GetRotationInConstraintSpace): q2 = q1 c1 c2^-1
 			// So: r0^-1 = (c1 c2^-1)^-1 = c2 * c1^-1
-			Quat constraint_to_body1 = mConstraintToBody1 * Quat.sEulerAngles(GetRotationLimitsMin());
-			Quat inv_initial_orientation = mConstraintToBody2 * constraint_to_body1.Conjugated();
+			Quat constraintToBody1 = mConstraintToBody1 * Quat.sEulerAngles(GetRotationLimitsMin());
+			Quat invInitialOrientation = mConstraintToBody2 * constraintToBody1.Conjugated();
 
 			// Solve rotation violations
 			mRotationConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), mBody2, Mat44.sRotation(mBody2.GetRotation()));
-			impulse |= mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, inv_initial_orientation, baumgarte);
+			impulse |= mRotationConstraintPart.SolvePositionConstraint(mBody1, mBody2, invInitialOrientation, baumgarte);
 		}
 		else if (IsRotationConstrained())
 		{
@@ -636,8 +636,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		if (IsTranslationFullyConstrained())
 		{
 			// Translation locked: Solve point constraint
-			Vec3 local_space_position1 = mLocalSpacePosition1 + mConstraintToBody1 * GetTranslationLimitsMin();
-			mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), local_space_position1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
+			Vec3 localSpacePosition1 = mLocalSpacePosition1 + mConstraintToBody1 * GetTranslationLimitsMin();
+			mPointConstraintPart.CalculateConstraintProperties(mBody1, Mat44.sRotation(mBody1.GetRotation()), localSpacePosition1, mBody2, Mat44.sRotation(mBody2.GetRotation()), mLocalSpacePosition2);
 			impulse |= mPointConstraintPart.SolvePositionConstraint(mBody1, mBody2, baumgarte);
 		}
 		else if (IsTranslationConstrained())
@@ -647,29 +647,29 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				if (mLimitsSpringSettings[i].mFrequency <= 0.0f) // If not soft limit
 				{
 					// Update world space positions (the bodies may have moved)
-					Vec3 r1_plus_u, r2, u;
-					GetPositionConstraintProperties(out r1_plus_u, out r2, out u);
+					Vec3 r1PlusU, r2, u;
+					GetPositionConstraintProperties(out r1PlusU, out r2, out u);
 
 					// Quaternion that rotates from body1's constraint space to world space
-					Quat constraint_body1_to_world = mBody1.GetRotation() * mConstraintToBody1;
+					Quat constraintBody1ToWorld = mBody1.GetRotation() * mConstraintToBody1;
 
 					// Calculate axis
-					Vec3 translation_axis;
+					Vec3 translationAxis;
 					switch (i)
 					{
-					case 0:							translation_axis = constraint_body1_to_world.RotateAxisX(); break;
-					case 1:							translation_axis = constraint_body1_to_world.RotateAxisY(); break;
-					default:	JPH.Assert(i == 2); translation_axis = constraint_body1_to_world.RotateAxisZ(); break;
+					case 0:							translationAxis = constraintBody1ToWorld.RotateAxisX(); break;
+					case 1:							translationAxis = constraintBody1ToWorld.RotateAxisY(); break;
+					default:	JPH.Assert(i == 2); translationAxis = constraintBody1ToWorld.RotateAxisZ(); break;
 					}
 
 					// Determine position error
 					float error = 0.0f;
 					SixDOFConstraintSettings.EAxis axis = (SixDOFConstraintSettings.EAxis)(SixDOFConstraintSettings.EAxis.TranslationX + i);
 					if (IsFixedAxis(axis))
-						error = u.Dot(translation_axis) - mLimitMin[(int)axis];
+						error = u.Dot(translationAxis) - mLimitMin[(int)axis];
 					else if (!IsFreeAxis(axis))
 					{
-						float displacement = u.Dot(translation_axis);
+						float displacement = u.Dot(translationAxis);
 						if (displacement <= mLimitMin[(int)axis])
 							error = displacement - mLimitMin[(int)axis];
 						else if (displacement >= mLimitMax[(int)axis])
@@ -679,8 +679,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 					if (error != 0.0f)
 					{
 						// Setup axis constraint part and solve it
-						mTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1_plus_u, mBody2, r2, translation_axis);
-						impulse |= mTranslationConstraintPart[i].SolvePositionConstraint(mBody1, mBody2, translation_axis, error, baumgarte);
+						mTranslationConstraintPart[i].CalculateConstraintProperties(mBody1, r1PlusU, mBody2, r2, translationAxis);
+						impulse |= mTranslationConstraintPart[i].SolvePositionConstraint(mBody1, mBody2, translationAxis, error, baumgarte);
 					}
 				}
 		}
@@ -703,40 +703,40 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		{
 			// Draw current swing and twist
 			Quat q = GetRotationInConstraintSpace();
-			Quat q_swing, q_twist;
-			q.GetSwingTwist(out q_swing, out q_twist);
-			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * q_twist).RotateAxisY(), Color.sWhite);
-			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * q_swing).RotateAxisX(), Color.sWhite);
+			Quat qSwing, qTwist;
+			q.GetSwingTwist(out qSwing, out qTwist);
+			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * qTwist).RotateAxisY(), Color.sWhite);
+			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * qSwing).RotateAxisX(), Color.sWhite);
 		}
 
 		// Draw target rotation
-		Quat m_swing, m_twist;
-		mTargetOrientation.GetSwingTwist(out m_swing, out m_twist);
+		Quat mSwing, mTwist;
+		mTargetOrientation.GetSwingTwist(out mSwing, out mTwist);
 		if (IsPositionMotor(mMotorState[(int)SixDOFConstraintSettings.EAxis.RotationX]))
-			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * m_twist).RotateAxisY(), Color.sYellow);
+			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * mTwist).RotateAxisY(), Color.sYellow);
 		if (IsPositionMotor(mMotorState[(int)SixDOFConstraintSettings.EAxis.RotationY]) || IsPositionMotor(mMotorState[(int)SixDOFConstraintSettings.EAxis.RotationZ]))
-			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * m_swing).RotateAxisX(), Color.sYellow);
+			renderer.DrawLine(position1, position1 + mDrawConstraintSize * (rotation1 * mSwing).RotateAxisX(), Color.sYellow);
 
 		// Draw target angular velocity
-		Vec3 target_angular_velocity = Vec3.sZero();
+		Vec3 targetAngularVelocity = Vec3.sZero();
 		for (int i = 0; i < 3; ++i)
 			if (IsVelocityMotor(mMotorState[(int)SixDOFConstraintSettings.EAxis.RotationX + i]))
-				target_angular_velocity.SetComponent((uint)i, mTargetAngularVelocity[(uint)i]);
-		if (target_angular_velocity != Vec3.sZero())
-			renderer.DrawArrow(position1, position1 + rotation2 * target_angular_velocity, Color.sRed, 0.1f);
+				targetAngularVelocity.SetComponent((uint)i, mTargetAngularVelocity[(uint)i]);
+		if (targetAngularVelocity != Vec3.sZero())
+			renderer.DrawArrow(position1, position1 + rotation2 * targetAngularVelocity, Color.sRed, 0.1f);
 	}
 
 	public override void DrawConstraintLimits(DebugRenderer renderer)
 	{
 		// Get matrix that transforms from constraint space to world space
-		RMat44 constraint_body1_to_world = RMat44.sRotationTranslation(mBody1.GetRotation() * mConstraintToBody1, mBody1.GetCenterOfMassTransform() * mLocalSpacePosition1);
+		RMat44 constraintBody1ToWorld = RMat44.sRotationTranslation(mBody1.GetRotation() * mConstraintToBody1, mBody1.GetCenterOfMassTransform() * mLocalSpacePosition1);
 
 		// Draw limits
 		if (mSwingTwistConstraintPart.GetSwingType() == ESwingType.Pyramid)
-			renderer.DrawSwingPyramidLimits(constraint_body1_to_world, mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], mDrawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingPyramidLimits(constraintBody1ToWorld, mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationZ], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], mDrawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
 		else
-			renderer.DrawSwingConeLimits(constraint_body1_to_world, mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], mDrawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
-		renderer.DrawPie(constraint_body1_to_world.GetTranslation(), mDrawConstraintSize, constraint_body1_to_world.GetAxisX(), constraint_body1_to_world.GetAxisY(), mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], Color.sPurple, DebugRenderer.ECastShadow.Off);
+			renderer.DrawSwingConeLimits(constraintBody1ToWorld, mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationY], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationZ], mDrawConstraintSize, Color.sGreen, DebugRenderer.ECastShadow.Off);
+		renderer.DrawPie(constraintBody1ToWorld.GetTranslation(), mDrawConstraintSize, constraintBody1ToWorld.GetAxisX(), constraintBody1ToWorld.GetAxisY(), mLimitMin[(int)SixDOFConstraintSettings.EAxis.RotationX], mLimitMax[(int)SixDOFConstraintSettings.EAxis.RotationX], Color.sPurple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -957,14 +957,14 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// </summary>
 	public void SetTargetOrientationCS(QuatArg orientation)
 	{
-		Quat q_swing, q_twist;
-		orientation.GetSwingTwist(out q_swing, out q_twist);
+		Quat qSwing, qTwist;
+		orientation.GetSwingTwist(out qSwing, out qTwist);
 
-		uint clamped_axis;
-		mSwingTwistConstraintPart.ClampSwingTwist(ref q_swing, ref q_twist, out clamped_axis);
+		uint clampedAxis;
+		mSwingTwistConstraintPart.ClampSwingTwist(ref qSwing, ref qTwist, out clampedAxis);
 
-		if (clamped_axis != 0)
-			mTargetOrientation = q_swing * q_twist;
+		if (clampedAxis != 0)
+			mTargetOrientation = qSwing * qTwist;
 		else
 			mTargetOrientation = orientation;
 	}
@@ -1035,8 +1035,8 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	// Update the cached state of which axis are free and which ones are fixed
 	private void UpdateFixedFreeAxis()
 	{
-		uint8 old_free_axis = mFreeAxis;
-		uint8 old_fixed_axis = mFixedAxis;
+		uint8 oldFreeAxis = mFreeAxis;
+		uint8 oldFixedAxis = mFixedAxis;
 
 		// Cache which axis are fixed and which ones are free
 		mFreeAxis = 0;
@@ -1052,7 +1052,7 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 		}
 
 		// On change we deactivate all constraints to reset warm starting
-		if (old_free_axis != mFreeAxis || old_fixed_axis != mFixedAxis)
+		if (oldFreeAxis != mFreeAxis || oldFixedAxis != mFixedAxis)
 		{
 			foreach (ref AxisConstraintPart c in mTranslationConstraintPart.AsSpan())
 				c.Deactivate();

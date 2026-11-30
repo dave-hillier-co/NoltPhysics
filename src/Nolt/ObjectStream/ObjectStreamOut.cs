@@ -130,10 +130,10 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 
 		// Write class attribute info
 		HintIndentUp();
-		for (int attr_index = 0; attr_index < attributes.Length; ++attr_index)
+		for (int attrIndex = 0; attrIndex < attributes.Length; ++attrIndex)
 		{
 			// Get attribute
-			SerializableAttribute attr = attributes[attr_index];
+			SerializableAttribute attr = attributes[attrIndex];
 
 			// Write definition of attribute class if undefined
 			System.Type? rtti = attr.GetMemberPrimitiveType();
@@ -156,10 +156,10 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		// Write attributes
 		HintIndentUp();
 		SerializableAttribute[] attributes = SerializableAttribute.sGetAttributes(rtti);
-		for (int attr_index = 0; attr_index < attributes.Length; ++attr_index)
+		for (int attrIndex = 0; attrIndex < attributes.Length; ++attrIndex)
 		{
 			// Get attribute
-			SerializableAttribute attr = attributes[attr_index];
+			SerializableAttribute attr = attributes[attrIndex];
 			attr.WriteData(this, instance!);
 		}
 		HintIndentDown();

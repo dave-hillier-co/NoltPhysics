@@ -67,15 +67,15 @@ public sealed class CylinderShape : ConvexShape
 	{
 		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
 
-		Vec3 bottom_offset = new(0.0f, -2.0f, 0.0f);
+		Vec3 bottomOffset = new(0.0f, -2.0f, 0.0f);
 
-		int num_verts = cCylinderTopFace.Length;
-		for (int i = 0; i < num_verts; ++i)
+		int numVerts = cCylinderTopFace.Length;
+		for (int i = 0; i < numVerts; ++i)
 		{
 			Vec3 t1 = cCylinderTopFace[i];
-			Vec3 t2 = cCylinderTopFace[(i + 1) % num_verts];
-			Vec3 b1 = cCylinderTopFace[i] + bottom_offset;
-			Vec3 b2 = cCylinderTopFace[(i + 1) % num_verts] + bottom_offset;
+			Vec3 t2 = cCylinderTopFace[(i + 1) % numVerts];
+			Vec3 b1 = cCylinderTopFace[i] + bottomOffset;
+			Vec3 b2 = cCylinderTopFace[(i + 1) % numVerts] + bottomOffset;
 
 			// Top
 			verts.emplace_back(new Vec3(0.0f, 1.0f, 0.0f));
@@ -179,17 +179,17 @@ public sealed class CylinderShape : ConvexShape
 		MassProperties p = new();
 
 		// Mass is surface of circle * height
-		float radius_sq = Square(mRadius);
+		float radiusSq = Square(mRadius);
 		float height = 2.0f * mHalfHeight;
-		p.mMass = JPH_PI * radius_sq * height * GetDensity();
+		p.mMass = JPH_PI * radiusSq * height * GetDensity();
 
 		// Inertia according to https://en.wikipedia.org/wiki/List_of_moments_of_inertia:
-		float inertia_y = radius_sq * p.mMass * 0.5f;
-		float inertia_x = inertia_y * 0.5f + p.mMass * height * height / 12.0f;
-		float inertia_z = inertia_x;
+		float inertiaY = radiusSq * p.mMass * 0.5f;
+		float inertiaX = inertiaY * 0.5f + p.mMass * height * height / 12.0f;
+		float inertiaZ = inertiaX;
 
 		// Set inertia
-		p.mInertia = Mat44.sScale(new Vec3(inertia_x, inertia_y, inertia_z));
+		p.mInertia = Mat44.sScale(new Vec3(inertiaX, inertiaY, inertiaZ));
 
 		return p;
 	}
@@ -200,16 +200,16 @@ public sealed class CylinderShape : ConvexShape
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
 		// Calculate distance to infinite cylinder surface
-		Vec3 local_surface_position_xz = new(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ());
-		float local_surface_position_xz_len = local_surface_position_xz.Length();
-		float distance_to_curved_surface = MathF.Abs(local_surface_position_xz_len - mRadius);
+		Vec3 localSurfacePositionXz = new(localSurfacePosition.GetX(), 0, localSurfacePosition.GetZ());
+		float localSurfacePositionXzLen = localSurfacePositionXz.Length();
+		float distanceToCurvedSurface = MathF.Abs(localSurfacePositionXzLen - mRadius);
 
 		// Calculate distance to top or bottom plane
-		float distance_to_top_or_bottom = MathF.Abs(MathF.Abs(localSurfacePosition.GetY()) - mHalfHeight);
+		float distanceToTopOrBottom = MathF.Abs(MathF.Abs(localSurfacePosition.GetY()) - mHalfHeight);
 
 		// Return normal according to closest surface
-		if (distance_to_curved_surface < distance_to_top_or_bottom)
-			return local_surface_position_xz / local_surface_position_xz_len;
+		if (distanceToCurvedSurface < distanceToTopOrBottom)
+			return localSurfacePositionXz / localSurfacePositionXzLen;
 		else
 			return localSurfacePosition.GetY() > 0.0f ? Vec3.sAxisY() : -Vec3.sAxisY();
 	}
@@ -221,25 +221,25 @@ public sealed class CylinderShape : ConvexShape
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled cylinder
-		Vec3 abs_scale = scale.Abs();
-		float scale_xz = abs_scale.GetX();
-		float scale_y = abs_scale.GetY();
-		float scaled_half_height = scale_y * mHalfHeight;
-		float scaled_radius = scale_xz * mRadius;
+		Vec3 absScale = scale.Abs();
+		float scaleXz = absScale.GetX();
+		float scaleY = absScale.GetY();
+		float scaledHalfHeight = scaleY * mHalfHeight;
+		float scaledRadius = scaleXz * mRadius;
 
 		float x = direction.GetX(), y = direction.GetY(), z = direction.GetZ();
-		float xz_sq = Square(x) + Square(z);
-		float y_sq = Square(y);
+		float xzSq = Square(x) + Square(z);
+		float ySq = Square(y);
 
 		// Check which component is bigger
-		if (xz_sq > y_sq)
+		if (xzSq > ySq)
 		{
 			// Hitting side
-			float f = -scaled_radius / Sqrt(xz_sq);
+			float f = -scaledRadius / Sqrt(xzSq);
 			float vx = x * f;
 			float vz = z * f;
-			vertices.push_back(centerOfMassTransform * new Vec3(vx, scaled_half_height, vz));
-			vertices.push_back(centerOfMassTransform * new Vec3(vx, -scaled_half_height, vz));
+			vertices.push_back(centerOfMassTransform * new Vec3(vx, scaledHalfHeight, vz));
+			vertices.push_back(centerOfMassTransform * new Vec3(vx, -scaledHalfHeight, vz));
 		}
 		else
 		{
@@ -248,15 +248,15 @@ public sealed class CylinderShape : ConvexShape
 			// When the inDirection is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
 			// points towards inDirection in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
 			Mat44 transform = centerOfMassTransform;
-			if (xz_sq > 0.00765427f * y_sq)
+			if (xzSq > 0.00765427f * ySq)
 			{
-				Vec4 base_x = new Vec4(x, 0, z, 0) / Sqrt(xz_sq);
-				Vec4 base_z = base_x.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
-				transform *= new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
+				Vec4 baseX = new Vec4(x, 0, z, 0) / Sqrt(xzSq);
+				Vec4 baseZ = baseX.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
+				transform *= new Mat44(baseX, new Vec4(0, 1, 0, 0), baseZ, new Vec4(0, 0, 0, 1));
 			}
 
 			// Adjust for scale and height
-			Vec3 multiplier = y < 0.0f ? new Vec3(scaled_radius, scaled_half_height, scaled_radius) : new Vec3(-scaled_radius, -scaled_half_height, scaled_radius);
+			Vec3 multiplier = y < 0.0f ? new Vec3(scaledRadius, scaledHalfHeight, scaledRadius) : new Vec3(-scaledRadius, -scaledHalfHeight, scaledRadius);
 			transform = transform.PreScaled(multiplier);
 
 			foreach (Vec3 v in cCylinderTopFace)
@@ -270,21 +270,21 @@ public sealed class CylinderShape : ConvexShape
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled cylinder
-		Vec3 abs_scale = scale.Abs();
-		float scale_xz = abs_scale.GetX();
-		float scale_y = abs_scale.GetY();
-		float scaled_half_height = scale_y * mHalfHeight;
-		float scaled_radius = scale_xz * mRadius;
-		float scaled_convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
+		Vec3 absScale = scale.Abs();
+		float scaleXz = absScale.GetX();
+		float scaleY = absScale.GetY();
+		float scaledHalfHeight = scaleY * mHalfHeight;
+		float scaledRadius = scaleXz * mRadius;
+		float scaledConvexRadius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
 
 		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
-			return buffer.Construct<Cylinder>().Init(scaled_half_height, scaled_radius, 0.0f);
+			return buffer.Construct<Cylinder>().Init(scaledHalfHeight, scaledRadius, 0.0f);
 
 		case ESupportMode.ExcludeConvexRadius:
-			return buffer.Construct<Cylinder>().Init(scaled_half_height - scaled_convex_radius, scaled_radius - scaled_convex_radius, scaled_convex_radius);
+			return buffer.Construct<Cylinder>().Init(scaledHalfHeight - scaledConvexRadius, scaledRadius - scaledConvexRadius, scaledConvexRadius);
 		}
 
 		JPH.Assert(false);
@@ -295,8 +295,8 @@ public sealed class CylinderShape : ConvexShape
 #if JPH_DEBUG_RENDERER
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawCylinder(centerOfMassTransform * Mat44.sScale(scale.Abs()), mHalfHeight, mRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawCylinder(centerOfMassTransform * Mat44.sScale(scale.Abs()), mHalfHeight, mRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -336,50 +336,50 @@ public sealed class CylinderShape : ConvexShape
 	{
 		JPH.Assert(IsValidScale(scale));
 
-		Mat44 inverse_transform = centerOfMassTransform.InversedRotationTranslation();
+		Mat44 inverseTransform = centerOfMassTransform.InversedRotationTranslation();
 
 		// Get scaled cylinder
-		Vec3 abs_scale = scale.Abs();
-		float half_height = abs_scale.GetY() * mHalfHeight;
-		float radius = abs_scale.GetX() * mRadius;
+		Vec3 absScale = scale.Abs();
+		float halfHeight = absScale.GetY() * mHalfHeight;
+		float radius = absScale.GetX() * mRadius;
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
-				Vec3 local_pos = inverse_transform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Calculate penetration into side surface
-				Vec3 side_normal = local_pos;
-				side_normal.SetY(0.0f);
-				float side_normal_length = side_normal.Length();
-				float side_penetration = radius - side_normal_length;
+				Vec3 sideNormal = localPos;
+				sideNormal.SetY(0.0f);
+				float sideNormalLength = sideNormal.Length();
+				float sidePenetration = radius - sideNormalLength;
 
 				// Calculate penetration into top or bottom plane
-				float top_penetration = half_height - MathF.Abs(local_pos.GetY());
+				float topPenetration = halfHeight - MathF.Abs(localPos.GetY());
 
 				Vec3 point, normal;
-				if (side_penetration < 0.0f && top_penetration < 0.0f)
+				if (sidePenetration < 0.0f && topPenetration < 0.0f)
 				{
 					// We're outside the cylinder height and radius
-					point = side_normal * (radius / side_normal_length) + new Vec3(0, half_height * Sign(local_pos.GetY()), 0);
-					normal = (local_pos - point).NormalizedOr(Vec3.sAxisY());
+					point = sideNormal * (radius / sideNormalLength) + new Vec3(0, halfHeight * Sign(localPos.GetY()), 0);
+					normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
 				}
-				else if (side_penetration < top_penetration)
+				else if (sidePenetration < topPenetration)
 				{
 					// Side surface is closest
-					normal = side_normal_length > 0.0f ? side_normal / side_normal_length : Vec3.sAxisX();
+					normal = sideNormalLength > 0.0f ? sideNormal / sideNormalLength : Vec3.sAxisX();
 					point = radius * normal;
 				}
 				else
 				{
 					// Top or bottom plane is closest
-					normal = new Vec3(0, Sign(local_pos.GetY()), 0);
-					point = half_height * normal;
+					normal = new Vec3(0, Sign(localPos.GetY()), 0);
+					point = halfHeight * normal;
 				}
 
 				// Calculate penetration
 				Plane plane = Plane.sFromPointAndNormal(point, normal);
-				float penetration = -plane.SignedDistance(local_pos);
+				float penetration = -plane.SignedDistance(localPos);
 				if (v.UpdatePenetration(penetration))
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
 			}
@@ -388,8 +388,8 @@ public sealed class CylinderShape : ConvexShape
 	// See Shape::GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3Arg positionCOM, QuatArg rotation, Vec3Arg scale)
 	{
-		Mat44 unit_cylinder_transform = new(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mHalfHeight, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, 0, 0, 1));
-		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unit_cylinder_transform, sUnitCylinderTriangles.AsSpan(), GetMaterial());
+		Mat44 unitCylinderTransform = new(new Vec4(mRadius, 0, 0, 0), new Vec4(0, mHalfHeight, 0, 0), new Vec4(0, 0, mRadius, 0), new Vec4(0, 0, 0, 1));
+		context.mData = new GetTrianglesContextVertexList(positionCOM, rotation, scale, unitCylinderTransform, sUnitCylinderTriangles.AsSpan(), GetMaterial());
 	}
 
 	// See Shape::GetTrianglesNext

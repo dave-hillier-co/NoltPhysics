@@ -61,9 +61,9 @@ public static partial class StreamUtils
 			else
 			{
 				// New object, write the ID
-				uint32 new_id = (uint32)objectToIDMap.Count;
-				CollectionsMarshal.GetValueRefOrAddDefault(objectToIDMap, inObject, out _) = new_id;
-				stream.Write(new_id);
+				uint32 newId = (uint32)objectToIDMap.Count;
+				CollectionsMarshal.GetValueRefOrAddDefault(objectToIDMap, inObject, out _) = newId;
+				stream.Write(newId);
 
 				// Write the object
 				inObject.SaveBinaryState(stream);

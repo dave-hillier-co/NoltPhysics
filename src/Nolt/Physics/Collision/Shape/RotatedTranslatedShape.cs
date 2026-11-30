@@ -300,12 +300,12 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		if (ScaleHelpers.CanScaleBeRotated(mRotation, scale))
 			return ScaleHelpers.RotateScale(mRotation.Conjugated(), mInnerShape.MakeScaleValid(ScaleHelpers.RotateScale(mRotation, scale)));
 
-		Vec3 abs_uniform_scale = ScaleHelpers.MakeUniformScale(scale.Abs());
-		Vec3 uniform_scale = scale.GetSign() * abs_uniform_scale;
-		if (ScaleHelpers.CanScaleBeRotated(mRotation, uniform_scale))
-			return uniform_scale;
+		Vec3 absUniformScale = ScaleHelpers.MakeUniformScale(scale.Abs());
+		Vec3 uniformScale = scale.GetSign() * absUniformScale;
+		if (ScaleHelpers.CanScaleBeRotated(mRotation, uniformScale))
+			return uniformScale;
 
-		return Sign(scale.GetX()) * abs_uniform_scale;
+		return Sign(scale.GetX()) * absUniformScale;
 	}
 
 	/// <summary>
@@ -406,12 +406,12 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		RotatedTranslatedShape shape = JPH.sStaticCast<RotatedTranslatedShape>(inShape);
 
 		// Determine the local transform
-		Mat44 local_transform = Mat44.sRotation(shape.mRotation);
+		Mat44 localTransform = Mat44.sRotation(shape.mRotation);
 
 		// Transform the shape cast
-		ShapeCast shape_cast = shapeCast.PostTransformed(local_transform.Transposed3x3());
+		ShapeCast shape_cast = shapeCast.PostTransformed(localTransform.Transposed3x3());
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, shape.TransformScale(scale), shapeFilter, centerOfMassTransform2 * local_transform, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape.mInnerShape, shape.TransformScale(scale), shapeFilter, centerOfMassTransform2 * localTransform, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	private static void sCastRotatedTranslatedVsRotatedTranslated(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3Arg inScale, ShapeFilter shapeFilter, Mat44Arg centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
@@ -422,15 +422,15 @@ public sealed class RotatedTranslatedShape : DecoratedShape
 		RotatedTranslatedShape shape2 = JPH.sStaticCast<RotatedTranslatedShape>(shape);
 
 		// Determine the local transform of shape 2
-		Mat44 local_transform2 = Mat44.sRotation(shape2.mRotation);
-		Mat44 local_transform2_transposed = local_transform2.Transposed3x3();
+		Mat44 localTransform2 = Mat44.sRotation(shape2.mRotation);
+		Mat44 localTransform2Transposed = localTransform2.Transposed3x3();
 
 		// Transform the shape cast and update the shape
-		Mat44 transform = (local_transform2_transposed * shapeCast.mCenterOfMassStart) * Mat44.sRotation(shape1.mRotation);
+		Mat44 transform = (localTransform2Transposed * shapeCast.mCenterOfMassStart) * Mat44.sRotation(shape1.mRotation);
 		Vec3 scale = shape1.TransformScale(shapeCast.mScale);
-		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, local_transform2_transposed.Multiply3x3(shapeCast.mDirection));
+		ShapeCast shape_cast = new(shape1.mInnerShape, scale, transform, localTransform2Transposed.Multiply3x3(shapeCast.mDirection));
 
-		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape2.mInnerShape, shape2.TransformScale(inScale), shapeFilter, centerOfMassTransform2 * local_transform2, subShapeIDCreator1, subShapeIDCreator2, collector);
+		CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, shapeCastSettings, shape2.mInnerShape, shape2.TransformScale(inScale), shapeFilter, centerOfMassTransform2 * localTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
 	}
 
 	/// <summary>

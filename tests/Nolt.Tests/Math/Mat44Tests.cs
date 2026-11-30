@@ -519,11 +519,11 @@ public class Mat44Tests
 		Mat44 mat = rotation * Mat44.sScale(scale);
 		CHECK(mat.GetDeterminant3x3() < 0); // Left handed
 
-		Vec3 new_scale;
-		Mat44 new_rotation = mat.Decompose(out new_scale);
-		CHECK(new_rotation.GetDeterminant3x3() > 0); // Right handed
+		Vec3 newScale;
+		Mat44 newRotation = mat.Decompose(out newScale);
+		CHECK(newRotation.GetDeterminant3x3() > 0); // Right handed
 
-		Mat44 mat2 = new_rotation * Mat44.sScale(new_scale);
+		Mat44 mat2 = newRotation * Mat44.sScale(newScale);
 		CHECK(mat.IsClose(mat2));
 	}
 
@@ -553,19 +553,19 @@ public class Mat44Tests
 		// Create a rotation/translation matrix
 		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
-		Mat44 rotation_translation = Mat44.sRotationTranslation(rot, pos);
+		Mat44 rotationTranslation = Mat44.sRotationTranslation(rot, pos);
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		Mat44 m1 = rotation_translation * Mat44.sScale(scale);
+		Mat44 m1 = rotationTranslation * Mat44.sScale(scale);
 
 		// Decompose scale
-		Vec3 scale_out;
-		Mat44 m2 = m1.Decompose(out scale_out);
+		Vec3 scaleOut;
+		Mat44 m2 = m1.Decompose(out scaleOut);
 
 		// Check individual components
-		CHECK_APPROX_EQUAL(rotation_translation, m2);
-		CHECK_APPROX_EQUAL(scale, scale_out);
+		CHECK_APPROX_EQUAL(rotationTranslation, m2);
+		CHECK_APPROX_EQUAL(scale, scaleOut);
 	}
 
 	[Fact]
@@ -574,27 +574,27 @@ public class Mat44Tests
 		// Create a rotation/translation matrix
 		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		Vec3 pos = new(2, 3, 4);
-		Mat44 rotation_translation = Mat44.sRotationTranslation(rot, pos);
+		Mat44 rotationTranslation = Mat44.sRotationTranslation(rot, pos);
 
 		// Skew the matrix by applying a non-uniform scale
-		Mat44 skewed_rotation_translation = Mat44.sScale(new Vec3(1.0f, 0.99f, 0.98f)) * rotation_translation;
-		float val = skewed_rotation_translation.GetAxisX().Cross(skewed_rotation_translation.GetAxisY()).Dot(skewed_rotation_translation.GetAxisZ());
+		Mat44 skewedRotationTranslation = Mat44.sScale(new Vec3(1.0f, 0.99f, 0.98f)) * rotationTranslation;
+		float val = skewedRotationTranslation.GetAxisX().Cross(skewedRotationTranslation.GetAxisY()).Dot(skewedRotationTranslation.GetAxisZ());
 		CHECK(Math.Abs(val - 1.0f) > 0.01f); // Check not matrix is no longer perpendicular
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		Mat44 m1 = skewed_rotation_translation * Mat44.sScale(scale);
+		Mat44 m1 = skewedRotationTranslation * Mat44.sScale(scale);
 
 		// Decompose scale
-		Vec3 scale_out;
-		Mat44 m2 = m1.Decompose(out scale_out);
+		Vec3 scaleOut;
+		Mat44 m2 = m1.Decompose(out scaleOut);
 
 		// Check individual components
-		CHECK_APPROX_EQUAL(m2.GetAxisX(), skewed_rotation_translation.GetAxisX().Normalized()); // Check X axis didn't change
-		CHECK_APPROX_EQUAL(m2.GetAxisY(), skewed_rotation_translation.GetAxisY().Normalized(), 0.003f); // Y axis may move a bit
-		CHECK_APPROX_EQUAL(m2.GetAxisZ(), skewed_rotation_translation.GetAxisZ().Normalized(), 0.02f); // Z axis may move a bit
+		CHECK_APPROX_EQUAL(m2.GetAxisX(), skewedRotationTranslation.GetAxisX().Normalized()); // Check X axis didn't change
+		CHECK_APPROX_EQUAL(m2.GetAxisY(), skewedRotationTranslation.GetAxisY().Normalized(), 0.003f); // Y axis may move a bit
+		CHECK_APPROX_EQUAL(m2.GetAxisZ(), skewedRotationTranslation.GetAxisZ().Normalized(), 0.02f); // Z axis may move a bit
 		CHECK_APPROX_EQUAL(m2.GetAxisX().Cross(m2.GetAxisY()).Dot(m2.GetAxisZ()), 1.0f); // Check perpendicular
-		CHECK_APPROX_EQUAL(scale, scale_out, 0.05f); // Scale may change a bit
+		CHECK_APPROX_EQUAL(scale, scaleOut, 0.05f); // Scale may change a bit
 	}
 
 	[Fact]

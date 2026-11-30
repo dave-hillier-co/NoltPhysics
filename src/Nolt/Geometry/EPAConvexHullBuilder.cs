@@ -116,22 +116,22 @@ public class EPAConvexHullBuilder
 			// The difference in normals is most pronounced when one edge is much smaller than the others (in which case the other 2 must have roughly the same length).
 			// Therefore we can suffice by just picking the shortest from 2 edges and use that with the 3rd edge to calculate the normal.
 			// We first check which of the edges is shorter.
-			float y20_dot_y20 = y20.Dot(y20);
-			float y21_dot_y21 = y21.Dot(y21);
-			if (y20_dot_y20 < y21_dot_y21)
+			float y20DotY20 = y20.Dot(y20);
+			float y21DotY21 = y21.Dot(y21);
+			if (y20DotY20 < y21DotY21)
 			{
 				// We select the edges y10 and y20
 				mNormal = y10.CrossPrecise(y20);
 
 				// Check if triangle is degenerate
-				float normal_len_sq = mNormal.LengthSq();
-				if (normal_len_sq > cMinTriangleArea)
+				float normalLenSq = mNormal.LengthSq();
+				if (normalLenSq > cMinTriangleArea)
 				{
 					// Determine distance between triangle and origin: distance = (centroid - origin) . normal / |normal|
 					// Note that this way of calculating the closest point is much more accurate than first calculating barycentric coordinates and then calculating the closest
 					// point based on those coordinates. Note that we preserve the sign of the distance to check on which side the origin is.
-					float c_dot_n = mCentroid.Dot(mNormal);
-					mClosestLenSq = MathF.Abs(c_dot_n) * c_dot_n / normal_len_sq;
+					float cDotN = mCentroid.Dot(mNormal);
+					mClosestLenSq = MathF.Abs(cDotN) * cDotN / normalLenSq;
 
 					// Calculate closest point to origin using barycentric coordinates:
 					//
@@ -147,15 +147,15 @@ public class EPAConvexHullBuilder
 					// (y10 = y1 - y0 etc.)
 					//
 					// Cramers rule to invert matrix:
-					float y10_dot_y10 = y10.LengthSq();
-					float y10_dot_y20 = y10.Dot(y20);
-					float determinant = DifferenceOfProducts(y10_dot_y10, y20_dot_y20, y10_dot_y20, y10_dot_y20);
+					float y10DotY10 = y10.LengthSq();
+					float y10DotY20 = y10.Dot(y20);
+					float determinant = DifferenceOfProducts(y10DotY10, y20DotY20, y10DotY20, y10DotY20);
 					if (determinant > 0.0f) // If determinant == 0 then the system is linearly dependent and the triangle is degenerate, since y10.10 * y20.y20 > y10.y20^2 it should also be > 0
 					{
-						float y0_dot_y10 = y0.Dot(y10);
-						float y0_dot_y20 = y0.Dot(y20);
-						float l0 = DifferenceOfProducts(y10_dot_y20, y0_dot_y20, y20_dot_y20, y0_dot_y10) / determinant;
-						float l1 = DifferenceOfProducts(y10_dot_y20, y0_dot_y10, y10_dot_y10, y0_dot_y20) / determinant;
+						float y0DotY10 = y0.Dot(y10);
+						float y0DotY20 = y0.Dot(y20);
+						float l0 = DifferenceOfProducts(y10DotY20, y0DotY20, y20DotY20, y0DotY10) / determinant;
+						float l1 = DifferenceOfProducts(y10DotY20, y0DotY10, y10DotY10, y0DotY20) / determinant;
 						mLambda[0] = l0;
 						mLambda[1] = l1;
 						mLambdaRelativeTo0 = true;
@@ -174,12 +174,12 @@ public class EPAConvexHullBuilder
 				mNormal = y10.CrossPrecise(y21);
 
 				// Check if triangle is degenerate
-				float normal_len_sq = mNormal.LengthSq();
-				if (normal_len_sq > cMinTriangleArea)
+				float normalLenSq = mNormal.LengthSq();
+				if (normalLenSq > cMinTriangleArea)
 				{
 					// Again calculate distance between triangle and origin
-					float c_dot_n = mCentroid.Dot(mNormal);
-					mClosestLenSq = MathF.Abs(c_dot_n) * c_dot_n / normal_len_sq;
+					float cDotN = mCentroid.Dot(mNormal);
+					mClosestLenSq = MathF.Abs(cDotN) * cDotN / normalLenSq;
 
 					// Calculate closest point to origin using barycentric coordinates but this time using y1 as the reference vertex
 					//
@@ -193,15 +193,15 @@ public class EPAConvexHullBuilder
 					// | -y10.y21  y21.y21 | | l1 |   | -y1.y21 |
 					//
 					// Cramers rule to invert matrix:
-					float y10_dot_y10 = y10.LengthSq();
-					float y10_dot_y21 = y10.Dot(y21);
-					float determinant = DifferenceOfProducts(y10_dot_y10, y21_dot_y21, y10_dot_y21, y10_dot_y21);
+					float y10DotY10 = y10.LengthSq();
+					float y10DotY21 = y10.Dot(y21);
+					float determinant = DifferenceOfProducts(y10DotY10, y21DotY21, y10DotY21, y10DotY21);
 					if (determinant > 0.0f)
 					{
-						float y1_dot_y10 = y1.Dot(y10);
-						float y1_dot_y21 = y1.Dot(y21);
-						float l0 = DifferenceOfProducts(y21_dot_y21, y1_dot_y10, y10_dot_y21, y1_dot_y21) / determinant;
-						float l1 = DifferenceOfProducts(y10_dot_y21, y1_dot_y10, y10_dot_y10, y1_dot_y21) / determinant;
+						float y1DotY10 = y1.Dot(y10);
+						float y1DotY21 = y1.Dot(y21);
+						float l0 = DifferenceOfProducts(y21DotY21, y1DotY10, y10DotY21, y1DotY21) / determinant;
+						float l1 = DifferenceOfProducts(y10DotY21, y1DotY10, y10DotY10, y1DotY21) / determinant;
 						mLambda[0] = l0;
 						mLambda[1] = l1;
 						mLambdaRelativeTo0 = false;
@@ -575,11 +575,11 @@ public class EPAConvexHullBuilder
 				float dot = t.mNormal.Dot(position - t.mCentroid);
 				if (dot > 0.0f)
 				{
-					float dist_sq = dot * dot / t.mNormal.LengthSq();
-					if (dist_sq > best_dist_sq)
+					float distSq = dot * dot / t.mNormal.LengthSq();
+					if (distSq > best_dist_sq)
 					{
 						best = mTriangleQueue.mBase[q].mBlockIndex;
-						best_dist_sq = dist_sq;
+						best_dist_sq = distSq;
 					}
 				}
 			}
@@ -605,27 +605,27 @@ public class EPAConvexHullBuilder
 			return false;
 
 		// Create new triangles
-		int num_edges = (int)edges.size();
-		for (int i = 0; i < num_edges; ++i)
+		int numEdges = (int)edges.size();
+		for (int i = 0; i < numEdges; ++i)
 		{
 			// Create new triangle
-			int nt = CreateTriangle(edges[i].mStartIdx, edges[(i + 1) % num_edges].mStartIdx, idx);
+			int nt = CreateTriangle(edges[i].mStartIdx, edges[(i + 1) % numEdges].mStartIdx, idx);
 			if (nt == -1)
 				return false;
 			triangles.push_back(nt);
 
 			// Check if we need to put this triangle in the priority queue
-			ref Triangle nt_ref = ref mFactory[nt];
-			if ((nt_ref.mClosestPointInterior && nt_ref.mClosestLenSq < closestDistSq)	// For the main algorithm
-				|| nt_ref.mClosestLenSq < 0.0f)											// For when the origin is not inside the hull yet
+			ref Triangle ntRef = ref mFactory[nt];
+			if ((ntRef.mClosestPointInterior && ntRef.mClosestLenSq < closestDistSq)	// For the main algorithm
+				|| ntRef.mClosestLenSq < 0.0f)											// For when the origin is not inside the hull yet
 				mTriangleQueue.push_back(nt);
 		}
 
 		// Link edges
-		for (int i = 0; i < num_edges; ++i)
+		for (int i = 0; i < numEdges; ++i)
 		{
 			sLinkTriangle(mFactory, triangles[i], 0, edges[i].mNeighbourTriangle, edges[i].mNeighbourEdge);
-			sLinkTriangle(mFactory, triangles[i], 1, triangles[(i + 1) % num_edges], 2);
+			sLinkTriangle(mFactory, triangles[i], 1, triangles[(i + 1) % numEdges], 2);
 		}
 
 
@@ -701,14 +701,14 @@ public class EPAConvexHullBuilder
 			ref Edge edge = ref t.mEdge[i];
 			if (edge.mNeighbourTriangle != -1)
 			{
-				ref Edge neighbour_edge = ref mFactory[edge.mNeighbourTriangle].mEdge[edge.mNeighbourEdge];
+				ref Edge neighbourEdge = ref mFactory[edge.mNeighbourTriangle].mEdge[edge.mNeighbourEdge];
 
 				// Validate that neighbour points to us
-				JPH.Assert(neighbour_edge.mNeighbourTriangle == inT);
-				JPH.Assert(neighbour_edge.mNeighbourEdge == i);
+				JPH.Assert(neighbourEdge.mNeighbourTriangle == inT);
+				JPH.Assert(neighbourEdge.mNeighbourEdge == i);
 
 				// Unlink
-				neighbour_edge.mNeighbourTriangle = -1;
+				neighbourEdge.mNeighbourTriangle = -1;
 				edge.mNeighbourTriangle = -1;
 			}
 		}
@@ -759,7 +759,7 @@ public class EPAConvexHullBuilder
 		// Perf: the source's stack array is an uninitialised local; as a local it would be zeroed in full (cMaxEdgeLength entries)
 		// on every call. The builder is reused per thread, so the stack is a field: every entry is written before it is read, as in the source.
 		ref FindEdge_Stack stack = ref mFindEdgeStack;
-		int cur_stack_pos = 0;
+		int curStackPos = 0;
 
 		// Start with the triangle / edge provided
 		stack[0].mTriangle = facingTriangle;
@@ -767,26 +767,26 @@ public class EPAConvexHullBuilder
 		stack[0].mIter = -1; // Start with edge 0 (is incremented below before use)
 
 		// Next index that we expect to find, if we don't then there are 'islands'
-		int next_expected_start_idx = -1;
+		int nextExpectedStartIdx = -1;
 
 		for (;;)
 		{
-			ref FindEdge_StackEntry cur_entry = ref stack[cur_stack_pos];
+			ref FindEdge_StackEntry curEntry = ref stack[curStackPos];
 
 			// Next iteration
-			if (++cur_entry.mIter >= 3)
+			if (++curEntry.mIter >= 3)
 			{
 				// This triangle needs to be removed, unlink it now
-				UnlinkTriangle(cur_entry.mTriangle);
+				UnlinkTriangle(curEntry.mTriangle);
 
 				// Pop from stack
-				if (--cur_stack_pos < 0)
+				if (--curStackPos < 0)
 					break;
 			}
 			else
 			{
 				// Visit neighbour
-				ref Edge e = ref mFactory[cur_entry.mTriangle].mEdge[(cur_entry.mEdge + cur_entry.mIter) % 3];
+				ref Edge e = ref mFactory[curEntry.mTriangle].mEdge[(curEntry.mEdge + curEntry.mIter) % 3];
 				int n = e.mNeighbourTriangle;
 				if (n != -1 && !mFactory[n].mRemoved)
 				{
@@ -799,12 +799,12 @@ public class EPAConvexHullBuilder
 						nt.mRemoved = true;
 
 						// Add element to the stack of elements to visit
-						cur_stack_pos++;
-						JPH.Assert(cur_stack_pos < cMaxEdgeLength);
-						ref FindEdge_StackEntry new_entry = ref stack[cur_stack_pos];
-						new_entry.mTriangle = n;
-						new_entry.mEdge = e.mNeighbourEdge;
-						new_entry.mIter = 0; // Is incremented before use, we don't need to test this edge again since we came from it
+						curStackPos++;
+						JPH.Assert(curStackPos < cMaxEdgeLength);
+						ref FindEdge_StackEntry newEntry = ref stack[curStackPos];
+						newEntry.mTriangle = n;
+						newEntry.mEdge = e.mNeighbourEdge;
+						newEntry.mIter = 0; // Is incremented before use, we don't need to test this edge again since we came from it
 					}
 					else
 					{
@@ -814,11 +814,11 @@ public class EPAConvexHullBuilder
 						// we've reached numerical precision.
 						// Note that we do not need to test if the first and last edge connect, since when there are islands
 						// there should be at least 2 disconnects.
-						if (e.mStartIdx != next_expected_start_idx && next_expected_start_idx != -1)
+						if (e.mStartIdx != nextExpectedStartIdx && nextExpectedStartIdx != -1)
 							return false;
 
 						// Next expected index is the start index of our neighbour's edge
-						next_expected_start_idx = nt.mEdge[e.mNeighbourEdge].mStartIdx;
+						nextExpectedStartIdx = nt.mEdge[e.mNeighbourEdge].mStartIdx;
 
 						// Vertex behind, keep edge
 						edges.push_back(e);
@@ -828,7 +828,7 @@ public class EPAConvexHullBuilder
 		}
 
 		// Assert that we have a fully connected loop
-		JPH.Assert(edges.empty() || edges[0].mStartIdx == next_expected_start_idx);
+		JPH.Assert(edges.empty() || edges[0].mStartIdx == nextExpectedStartIdx);
 
 
 		// When we start with two triangles facing away from each other and adding a point that is on the plane,

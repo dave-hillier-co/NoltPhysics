@@ -65,14 +65,14 @@ public class PhysicsDeterminismTests
 			for (size_t b = 0; b < (size_t)(bodies2.Count < bodies1.Count ? bodies2.Count : bodies1.Count); ++b)
 			{
 				// Check that the body ID's match
-				BodyID b1_id = bodies1[(int)b];
-				BodyID b2_id = bodies2[(int)b];
-				CHECK(b1_id == b2_id);
+				BodyID b1Id = bodies1[(int)b];
+				BodyID b2Id = bodies2[(int)b];
+				CHECK(b1Id == b2Id);
 
 				// Get the properties of the body
 				BodyProperties properties1 = new(), properties2 = new();
-				GetBodyProperties(ref context1, b1_id, out properties1);
-				GetBodyProperties(ref context2, b2_id, out properties2);
+				GetBodyProperties(ref context1, b1Id, out properties1);
+				GetBodyProperties(ref context2, b2Id, out properties2);
 				CHECK(properties1.mIsActive == properties2.mIsActive);
 				CHECK(properties1.mPositionCOM == properties2.mPositionCOM);
 				CHECK(properties1.mRotation == properties2.mRotation);
@@ -147,42 +147,42 @@ public class PhysicsDeterminismTests
 
 		context.CreateFloor();
 
-		const int cNumPerAxis = 5;
+		const int NumPerAxis = 5;
 
 		// Build a collision group filter that disables collision between adjacent bodies
-		GroupFilterTable group_filter = new(cNumPerAxis);
-		for (uint32 i = 0; i < cNumPerAxis - 1; ++i)
-			group_filter.DisableCollision(i, i + 1);
+		GroupFilterTable groupFilter = new(NumPerAxis);
+		for (uint32 i = 0; i < NumPerAxis - 1; ++i)
+			groupFilter.DisableCollision(i, i + 1);
 
 		// Create a number of chains
-		for (int x = 0; x < cNumPerAxis; ++x)
+		for (int x = 0; x < NumPerAxis; ++x)
 		{
 			// Create a chain of bodies connected with swing twist constraints
-			Body? prev_body = null;
-			for (int z = 0; z < cNumPerAxis; ++z)
+			Body? prevBody = null;
+			for (int z = 0; z < NumPerAxis; ++z)
 			{
-				RVec3 body_pos = new((float)x, 5.0f, 0.2f * (float)z);
-				Body body = context.CreateBox(body_pos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
+				RVec3 bodyPos = new((float)x, 5.0f, 0.2f * (float)z);
+				Body body = context.CreateBox(bodyPos, Quat.sRandom(random), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(0.1f));
 				body.SetRestitution(restitution.Invoke(random));
 				body.SetLinearVelocity(Vec3.sRandom(random));
-				body.SetCollisionGroup(new CollisionGroup(group_filter, (uint32)x, (uint32)z));
+				body.SetCollisionGroup(new CollisionGroup(groupFilter, (uint32)x, (uint32)z));
 
 				// Constrain the body to the previous body
-				if (prev_body != null)
+				if (prevBody != null)
 				{
 					SwingTwistConstraintSettings st = new();
-					st.mPosition1 = st.mPosition2 = body_pos - new Vec3(0, 0, 0.1f);
+					st.mPosition1 = st.mPosition2 = bodyPos - new Vec3(0, 0, 0.1f);
 					st.mTwistAxis1 = st.mTwistAxis2 = Vec3.sAxisZ();
 					st.mPlaneAxis1 = st.mPlaneAxis2 = Vec3.sAxisX();
 					st.mNormalHalfConeAngle = DegreesToRadians(45.0f);
 					st.mPlaneHalfConeAngle = DegreesToRadians(30.0f);
 					st.mTwistMinAngle = DegreesToRadians(-15.0f);
 					st.mTwistMaxAngle = DegreesToRadians(15.0f);
-					Constraint constraint = st.Create(prev_body, body);
+					Constraint constraint = st.Create(prevBody, body);
 					context.GetSystem().AddConstraint(constraint);
 				}
 
-				prev_body = body;
+				prevBody = body;
 			}
 		}
 	}

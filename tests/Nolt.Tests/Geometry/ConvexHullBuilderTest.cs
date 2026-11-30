@@ -78,9 +78,9 @@ public class ConvexHullBuilderTest
 			for (int r = 0; r < 10; ++r)
 				for (int phi = 0; phi < 10; ++phi)
 				{
-					float f_r = 2.0f * r;
-					float f_phi = 2.0f * JPH_PI * phi / 10;
-					positions.Add(new Vec3(f_r * Cos(f_phi), f_r * Sin(f_phi), 0));
+					float fR = 2.0f * r;
+					float fPhi = 2.0f * JPH_PI * phi / 10;
+					positions.Add(new Vec3(fR * Cos(fPhi), fR * Sin(fPhi), 0));
 				}
 
 			ConvexHullBuilder builder = new(positions);
@@ -124,10 +124,10 @@ public class ConvexHullBuilderTest
 				for (int phi = 0; phi < 10; ++phi)
 					for (int theta = 0; theta < 10; ++theta)
 					{
-						float f_r = 2.0f * r;
-						float f_phi = 2.0f * JPH_PI * phi / 10; // [0, 2 PI)
-						float f_theta = JPH_PI * theta / 9; // [0, PI] (inclusive!)
-						positions.Add(f_r * Vec3.sUnitSpherical(f_theta, f_phi));
+						float fR = 2.0f * r;
+						float fPhi = 2.0f * JPH_PI * phi / 10; // [0, 2 PI)
+						float fTheta = JPH_PI * theta / 9; // [0, PI] (inclusive!)
+						positions.Add(fR * Vec3.sUnitSpherical(fTheta, fPhi));
 					}
 
 			ConvexHullBuilder builder = new(positions);
@@ -135,11 +135,11 @@ public class ConvexHullBuilderTest
 			CHECK(builder.GetNumVerticesUsed() == 82); // The two ends of the sphere have 10 points that have the same position
 
 			// Too many faces, calculate the error instead
-			ConvexHullBuilder.Face error_face;
-			float max_error, coplanar_distance;
-			int error_position_idx;
-			builder.DetermineMaxError(out error_face, out max_error, out error_position_idx, out coplanar_distance);
-			CHECK(max_error < (coplanar_distance < cTolerance ? cTolerance : coplanar_distance));
+			ConvexHullBuilder.Face errorFace;
+			float maxError, coplanarDistance;
+			int errorPositionIdx;
+			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
+			CHECK(maxError < (coplanarDistance < cTolerance ? cTolerance : coplanarDistance));
 		}
 	}
 
@@ -150,40 +150,40 @@ public class ConvexHullBuilderTest
 
 		var random = new UnitTestRandom(0x1ee7c0de);
 
-		var zero_one = new UniformRealDistribution<float>(0.0f, 1.0f);
-		var zero_two = new UniformRealDistribution<float>(0.0f, 2.0f);
-		var scale_start = new UniformRealDistribution<float>(0.1f, 0.5f);
-		var scale_range = new UniformRealDistribution<float>(0.1f, 2.0f);
+		var zeroOne = new UniformRealDistribution<float>(0.0f, 1.0f);
+		var zeroTwo = new UniformRealDistribution<float>(0.0f, 2.0f);
+		var scaleStart = new UniformRealDistribution<float>(0.1f, 0.5f);
+		var scaleRange = new UniformRealDistribution<float>(0.1f, 2.0f);
 
 		for (int iteration = 0; iteration < 100; ++iteration)
 		{
 			// Define vertex scale
-			float start = scale_start.Invoke(random);
-			var vertex_scale = new UniformRealDistribution<float>(start, start + scale_range.Invoke(random));
+			float start = scaleStart.Invoke(random);
+			var vertexScale = new UniformRealDistribution<float>(start, start + scaleRange.Invoke(random));
 
 			// Define shape scale to make shape less sphere like
-			var shape_scale = new UniformRealDistribution<float>(0.1f, 1.0f);
-			Vec3 scale = new(shape_scale.Invoke(random), shape_scale.Invoke(random), shape_scale.Invoke(random));
+			var shapeScale = new UniformRealDistribution<float>(0.1f, 1.0f);
+			Vec3 scale = new(shapeScale.Invoke(random), shapeScale.Invoke(random), shapeScale.Invoke(random));
 
 			// Add some random points
 			List<Vec3> positions = new();
 			for (int i = 0; i < 100; ++i)
 			{
 				// Add random point
-				Vec3 p1 = vertex_scale.Invoke(random) * Vec3.sRandom(random) * scale;
+				Vec3 p1 = vertexScale.Invoke(random) * Vec3.sRandom(random) * scale;
 				positions.Add(p1);
 
 				// Point close to p1
-				Vec3 p2 = p1 + cTolerance * zero_two.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p2 = p1 + cTolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
 				positions.Add(p2);
 
 				// Point on a line to another point
-				float fraction = zero_one.Invoke(random);
+				float fraction = zeroOne.Invoke(random);
 				Vec3 p3 = fraction * p1 + (1.0f - fraction) * positions[(int)(random.Invoke() % (uint)positions.Count)];
 				positions.Add(p3);
 
 				// Point close to p3
-				Vec3 p4 = p3 + cTolerance * zero_two.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p4 = p3 + cTolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
 				positions.Add(p4);
 			}
 
@@ -192,11 +192,11 @@ public class ConvexHullBuilderTest
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error
-			ConvexHullBuilder.Face error_face;
-			float max_error, coplanar_distance;
-			int error_position_idx;
-			builder.DetermineMaxError(out error_face, out max_error, out error_position_idx, out coplanar_distance);
-			CHECK(max_error < (coplanar_distance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanar_distance));
+			ConvexHullBuilder.Face errorFace;
+			float maxError, coplanarDistance;
+			int errorPositionIdx;
+			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
+			CHECK(maxError < (coplanarDistance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanarDistance));
 		}
 	}
 
@@ -249,11 +249,11 @@ public class ConvexHullBuilderTest
 			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error
-			ConvexHullBuilder.Face error_face;
-			float max_error, coplanar_distance;
-			int error_position_idx;
-			builder.DetermineMaxError(out error_face, out max_error, out error_position_idx, out coplanar_distance);
-			CHECK(max_error < (coplanar_distance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanar_distance));
+			ConvexHullBuilder.Face errorFace;
+			float maxError, coplanarDistance;
+			int errorPositionIdx;
+			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
+			CHECK(maxError < (coplanarDistance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanarDistance));
 		}
 	}
 }

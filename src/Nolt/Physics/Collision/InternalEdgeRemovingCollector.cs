@@ -113,9 +113,9 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		}
 
 		// Get the triangle normal of shape 2 face
-		Vec3 triangle_normal = (result.mShape2Face[1] - result.mShape2Face[0]).Cross(result.mShape2Face[2] - result.mShape2Face[0]);
-		float triangle_normal_len = triangle_normal.Length();
-		if (triangle_normal_len < 1e-6f)
+		Vec3 triangleNormal = (result.mShape2Face[1] - result.mShape2Face[0]).Cross(result.mShape2Face[2] - result.mShape2Face[0]);
+		float triangleNormalLen = triangleNormal.Length();
+		if (triangleNormalLen < 1e-6f)
 		{
 			ChainAndVoid(result);
 			return;
@@ -123,9 +123,9 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 
 		// If the triangle normal matches the contact normal within 1 degree, we can process the contact immediately
 		// We make the assumption here that if the contact normal and the triangle normal align that the we're dealing with a 'face contact'
-		Vec3 contact_normal = -result.mPenetrationAxis;
-		float contact_normal_len = result.mPenetrationAxis.Length();
-		if (triangle_normal.Dot(contact_normal) > 0.999848f * contact_normal_len * triangle_normal_len) // cos(1 degree)
+		Vec3 contactNormal = -result.mPenetrationAxis;
+		float contactNormalLen = result.mPenetrationAxis.Length();
+		if (triangleNormal.Dot(contactNormal) > 0.999848f * contactNormalLen * triangleNormalLen) // cos(1 degree)
 		{
 			ChainAndVoid(result);
 			return;
@@ -141,77 +141,77 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	public void Flush()
 	{
 		// Sort on biggest penetration depth first
-		using var sorted_indices = new LocalList<uint>(stackalloc uint[(int)cMaxLocalDelayedResults]);
-		sorted_indices.Resize(mDelayedResults.Count);
+		using var sortedIndices = new LocalList<uint>(stackalloc uint[(int)cMaxLocalDelayedResults]);
+		sortedIndices.Resize(mDelayedResults.Count);
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
-			sorted_indices[(int)i] = i;
-		QuickSort(sorted_indices.AsSpan(), 0, sorted_indices.Count, (uint lhs, uint rhs) => mDelayedResults[(int)lhs].mPenetrationDepth > mDelayedResults[(int)rhs].mPenetrationDepth);
+			sortedIndices[(int)i] = i;
+		QuickSort(sortedIndices.AsSpan(), 0, sortedIndices.Count, (uint lhs, uint rhs) => mDelayedResults[(int)lhs].mPenetrationDepth > mDelayedResults[(int)rhs].mPenetrationDepth);
 
 		// Loop over all results
 		for (uint i = 0; i < (uint)mDelayedResults.Count; ++i)
 		{
-			ref readonly CollideShapeResult r = ref CollectionsMarshal.AsSpan(mDelayedResults)[(int)sorted_indices[(int)i]];
+			ref readonly CollideShapeResult r = ref CollectionsMarshal.AsSpan(mDelayedResults)[(int)sortedIndices[(int)i]];
 
 			// Determine which vertex or which edge is the closest to the contact point
-			float best_dist_sq = FLT_MAX;
-			uint best_v1_idx = 0;
-			uint best_v2_idx = 0;
-			uint num_v = (uint)r.mShape2Face.Count;
-			uint v1_idx = num_v - 1;
-			Vec3 v1 = r.mShape2Face[(int)v1_idx] - r.mContactPointOn2;
-			for (uint v2_idx = 0; v2_idx < num_v; ++v2_idx)
+			float bestDistSq = FLT_MAX;
+			uint bestV1Idx = 0;
+			uint bestV2Idx = 0;
+			uint numV = (uint)r.mShape2Face.Count;
+			uint v1Idx = numV - 1;
+			Vec3 v1 = r.mShape2Face[(int)v1Idx] - r.mContactPointOn2;
+			for (uint v2Idx = 0; v2Idx < numV; ++v2Idx)
 			{
-				Vec3 v2 = r.mShape2Face[(int)v2_idx] - r.mContactPointOn2;
-				Vec3 v1_v2 = v2 - v1;
-				float denominator = v1_v2.LengthSq();
+				Vec3 v2 = r.mShape2Face[(int)v2Idx] - r.mContactPointOn2;
+				Vec3 v1V2 = v2 - v1;
+				float denominator = v1V2.LengthSq();
 				if (denominator < Square(FLT_EPSILON))
 				{
 					// Degenerate, assume v1 is closest, v2 will be tested in a later iteration
-					float v1_len_sq = v1.LengthSq();
-					if (v1_len_sq < best_dist_sq)
+					float v1LenSq = v1.LengthSq();
+					if (v1LenSq < bestDistSq)
 					{
-						best_dist_sq = v1_len_sq;
-						best_v1_idx = v1_idx;
-						best_v2_idx = v1_idx;
+						bestDistSq = v1LenSq;
+						bestV1Idx = v1Idx;
+						bestV2Idx = v1Idx;
 					}
 				}
 				else
 				{
 					// Taken from ClosestPoint::GetBaryCentricCoordinates
-					float fraction = -v1.Dot(v1_v2) / denominator;
+					float fraction = -v1.Dot(v1V2) / denominator;
 					if (fraction < 1.0e-6f)
 					{
 						// Closest lies on v1
-						float v1_len_sq = v1.LengthSq();
-						if (v1_len_sq < best_dist_sq)
+						float v1LenSq = v1.LengthSq();
+						if (v1LenSq < bestDistSq)
 						{
-							best_dist_sq = v1_len_sq;
-							best_v1_idx = v1_idx;
-							best_v2_idx = v1_idx;
+							bestDistSq = v1LenSq;
+							bestV1Idx = v1Idx;
+							bestV2Idx = v1Idx;
 						}
 					}
 					else if (fraction < 1.0f - 1.0e-6f)
 					{
 						// Closest lies on the line segment v1, v2
-						Vec3 closest = v1 + fraction * v1_v2;
-						float closest_len_sq = closest.LengthSq();
-						if (closest_len_sq < best_dist_sq)
+						Vec3 closest = v1 + fraction * v1V2;
+						float closestLenSq = closest.LengthSq();
+						if (closestLenSq < bestDistSq)
 						{
-							best_dist_sq = closest_len_sq;
-							best_v1_idx = v1_idx;
-							best_v2_idx = v2_idx;
+							bestDistSq = closestLenSq;
+							bestV1Idx = v1Idx;
+							bestV2Idx = v2Idx;
 						}
 					}
 					// else closest is v2, but v2 will be tested in a later iteration
 				}
 
-				v1_idx = v2_idx;
+				v1Idx = v2Idx;
 				v1 = v2;
 			}
 
 			// Check if this vertex/edge is voided
-			bool voided = IsVoided(r.mSubShapeID1, r.mShape2Face[(int)best_v1_idx])
-				&& (best_v1_idx == best_v2_idx || IsVoided(r.mSubShapeID1, r.mShape2Face[(int)best_v2_idx]));
+			bool voided = IsVoided(r.mSubShapeID1, r.mShape2Face[(int)bestV1Idx])
+				&& (bestV1Idx == bestV2Idx || IsVoided(r.mSubShapeID1, r.mShape2Face[(int)bestV2Idx]));
 
 
 			// No voided features, accept the contact
@@ -246,8 +246,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		JPH.Assert(collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces); // Won't work without collecting faces
 
 		InternalEdgeRemovingCollector wrapper = new(collector, collideShapeSettings.mInternalEdgeRemovalVertexToleranceSq);
-		CollideShapeCollector wrapper_collector = wrapper;
-		CollisionDispatch.sCollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapper_collector, shapeFilter);
+		CollideShapeCollector wrapperCollector = wrapper;
+		CollisionDispatch.sCollideShapeVsShape(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, wrapperCollector, shapeFilter);
 		wrapper.Flush();
 	}
 

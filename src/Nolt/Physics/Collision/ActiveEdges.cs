@@ -19,8 +19,8 @@ public static partial class ActiveEdges
 	public static bool IsEdgeActive(Vec3Arg normal1, Vec3Arg normal2, Vec3Arg edgeDirection, float cosThresholdAngle)
 	{
 		// If normals are opposite the edges are active (the triangles are back to back)
-		float cos_angle_normals = normal1.Dot(normal2);
-		if (cos_angle_normals < -0.999848f) // cos(179 degrees)
+		float cosAngleNormals = normal1.Dot(normal2);
+		if (cosAngleNormals < -0.999848f) // cos(179 degrees)
 			return true;
 
 		// Check if concave edge, if so we are not active
@@ -28,7 +28,7 @@ public static partial class ActiveEdges
 			return false;
 
 		// Convex edge, active when angle bigger than threshold
-		return cos_angle_normals < cosThresholdAngle;
+		return cosAngleNormals < cosThresholdAngle;
 	}
 
 	/// <summary>
@@ -50,9 +50,9 @@ public static partial class ActiveEdges
 		// This is done since it is really hard to make a distinction between sliding over a horizontal triangulated grid and hitting an edge (in this case you want to use the triangle normal)
 		// and sliding over a triangulated grid and grazing a vertical triangle with an inactive edge (in this case using the triangle normal will cause the object to bounce back so we want to use the calculated normal).
 		// To solve this we take a movement hint to give an indication of what direction our object is moving. If the edge normal results in less motion difference than the triangle normal we use the edge normal.
-		float normal_length = normal.Length();
-		float triangle_normal_length = triangleNormal.Length();
-		if (movementDirection.Dot(normal) * triangle_normal_length < movementDirection.Dot(triangleNormal) * normal_length)
+		float normalLength = normal.Length();
+		float triangleNormalLength = triangleNormal.Length();
+		if (movementDirection.Dot(normal) * triangleNormalLength < movementDirection.Dot(triangleNormal) * normalLength)
 			return normal;
 
 		// Check: None of the edges are active, we need to use the triangle normal
@@ -61,46 +61,46 @@ public static partial class ActiveEdges
 
 		// Some edges are active.
 		// If normal is parallel to the triangle normal we don't need to check the active edges.
-		if (triangleNormal.Dot(normal) > 0.999848f * normal_length * triangle_normal_length) // cos(1 degree)
+		if (triangleNormal.Dot(normal) > 0.999848f * normalLength * triangleNormalLength) // cos(1 degree)
 			return normal;
 
-		const float cEpsilon = 1.0e-4f;
-		const float cOneMinusEpsilon = 1.0f - cEpsilon;
+		const float Epsilon = 1.0e-4f;
+		const float OneMinusEpsilon = 1.0f - Epsilon;
 
-		uint colliding_edge;
+		uint collidingEdge;
 
 		// Test where the contact point is in the triangle
 		float u, v, w;
 		ClosestPoint.GetBaryCentricCoordinates(v0 - point, v1 - point, v2 - point, out u, out v, out w);
-		if (u > cOneMinusEpsilon)
+		if (u > OneMinusEpsilon)
 		{
 			// Colliding with v0, edge 0 or 2 needs to be active
-			colliding_edge = 0b101;
+			collidingEdge = 0b101;
 		}
-		else if (v > cOneMinusEpsilon)
+		else if (v > OneMinusEpsilon)
 		{
 			// Colliding with v1, edge 0 or 1 needs to be active
-			colliding_edge = 0b011;
+			collidingEdge = 0b011;
 		}
-		else if (w > cOneMinusEpsilon)
+		else if (w > OneMinusEpsilon)
 		{
 			// Colliding with v2, edge 1 or 2 needs to be active
-			colliding_edge = 0b110;
+			collidingEdge = 0b110;
 		}
-		else if (u < cEpsilon)
+		else if (u < Epsilon)
 		{
 			// Colliding with edge v1, v2, edge 1 needs to be active
-			colliding_edge = 0b010;
+			collidingEdge = 0b010;
 		}
-		else if (v < cEpsilon)
+		else if (v < Epsilon)
 		{
 			// Colliding with edge v0, v2, edge 2 needs to be active
-			colliding_edge = 0b100;
+			collidingEdge = 0b100;
 		}
-		else if (w < cEpsilon)
+		else if (w < Epsilon)
 		{
 			// Colliding with edge v0, v1, edge 0 needs to be active
-			colliding_edge = 0b001;
+			collidingEdge = 0b001;
 		}
 		else
 		{
@@ -109,6 +109,6 @@ public static partial class ActiveEdges
 		}
 
 		// If this edge is active, use the provided normal instead of the triangle normal
-		return (activeEdges & colliding_edge) != 0 ? normal : triangleNormal;
+		return (activeEdges & collidingEdge) != 0 ? normal : triangleNormal;
 	}
 }

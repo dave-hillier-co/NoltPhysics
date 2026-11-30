@@ -180,61 +180,61 @@ public static partial class ClosestPoint
 		// Degenerate, fallback to vertices and edges
 
 		// Start with vertex C being the closest
-		uint32 closest_set = 0b0100;
-		Vec3 closest_point = c;
-		float best_dist_sq = c.LengthSq();
+		uint32 closestSet = 0b0100;
+		Vec3 closestPoint = c;
+		float bestDistSq = c.LengthSq();
 
 		// If the closest point must include C then A or B cannot be closest
 		// Note that we test vertices first because we want to prefer a closest vertex over a closest edge (this results in an outSet with fewer bits set)
 		if (!MustIncludeC)
 		{
 			// Try vertex A
-			float a_len_sq = inA.LengthSq();
-			if (a_len_sq < best_dist_sq)
+			float aLenSq = inA.LengthSq();
+			if (aLenSq < bestDistSq)
 			{
-				closest_set = 0b0001;
-				closest_point = inA;
-				best_dist_sq = a_len_sq;
+				closestSet = 0b0001;
+				closestPoint = inA;
+				bestDistSq = aLenSq;
 			}
 
 			// Try vertex B
-			float b_len_sq = b.LengthSq();
-			if (b_len_sq < best_dist_sq)
+			float bLenSq = b.LengthSq();
+			if (bLenSq < bestDistSq)
 			{
-				closest_set = 0b0010;
-				closest_point = b;
-				best_dist_sq = b_len_sq;
+				closestSet = 0b0010;
+				closestPoint = b;
+				bestDistSq = bLenSq;
 			}
 		}
 
 		// Edge AC
-		float ac_len_sq = ac.LengthSq();
-		if (ac_len_sq > Square(FLT_EPSILON))
+		float acLenSq = ac.LengthSq();
+		if (acLenSq > Square(FLT_EPSILON))
 		{
-			float v = Clamp(-a.Dot(ac) / ac_len_sq, 0.0f, 1.0f);
+			float v = Clamp(-a.Dot(ac) / acLenSq, 0.0f, 1.0f);
 			Vec3 q = a + v * ac;
-			float dist_sq = q.LengthSq();
-			if (dist_sq < best_dist_sq)
+			float distSq = q.LengthSq();
+			if (distSq < bestDistSq)
 			{
-				closest_set = 0b0101;
-				closest_point = q;
-				best_dist_sq = dist_sq;
+				closestSet = 0b0101;
+				closestPoint = q;
+				bestDistSq = distSq;
 			}
 		}
 
 		// Edge BC
 		Vec3 bc = c - b;
-		float bc_len_sq = bc.LengthSq();
-		if (bc_len_sq > Square(FLT_EPSILON))
+		float bcLenSq = bc.LengthSq();
+		if (bcLenSq > Square(FLT_EPSILON))
 		{
-			float v = Clamp(-b.Dot(bc) / bc_len_sq, 0.0f, 1.0f);
+			float v = Clamp(-b.Dot(bc) / bcLenSq, 0.0f, 1.0f);
 			Vec3 q = b + v * bc;
-			float dist_sq = q.LengthSq();
-			if (dist_sq < best_dist_sq)
+			float distSq = q.LengthSq();
+			if (distSq < bestDistSq)
 			{
-				closest_set = 0b0110;
-				closest_point = q;
-				best_dist_sq = dist_sq;
+				closestSet = 0b0110;
+				closestPoint = q;
+				bestDistSq = distSq;
 			}
 		}
 
@@ -243,23 +243,23 @@ public static partial class ClosestPoint
 		{
 			// Edge AB
 			Vec3 ab = b - inA;
-			float ab_len_sq = ab.LengthSq();
-			if (ab_len_sq > Square(FLT_EPSILON))
+			float abLenSq = ab.LengthSq();
+			if (abLenSq > Square(FLT_EPSILON))
 			{
-				float v = Clamp(-inA.Dot(ab) / ab_len_sq, 0.0f, 1.0f);
+				float v = Clamp(-inA.Dot(ab) / abLenSq, 0.0f, 1.0f);
 				Vec3 q = inA + v * ab;
-				float dist_sq = q.LengthSq();
-				if (dist_sq < best_dist_sq)
+				float distSq = q.LengthSq();
+				if (distSq < bestDistSq)
 				{
-					closest_set = 0b0011;
-					closest_point = q;
-					best_dist_sq = dist_sq;
+					closestSet = 0b0011;
+					closestPoint = q;
+					bestDistSq = distSq;
 				}
 			}
 		}
 
-		set = closest_set;
-		return closest_point;
+		set = closestSet;
+		return closestPoint;
 	}
 
 	/// <summary>
@@ -282,23 +282,23 @@ public static partial class ClosestPoint
 		// The difference in normals is most pronounced when one edge is much smaller than the others (in which case the other 2 must have roughly the same length).
 		// Therefore we can suffice by just picking the shortest from 2 edges and use that with the 3rd edge to calculate the normal.
 		// In this case we ensure that ab is shorter than bc by swapping a and c if it is not.
-		UVec4 swap_ac;
+		UVec4 swapAc;
 		{
 			Vec3 ba = inA - b;
 			Vec3 bc = inC - b;
-			swap_ac = Vec4.sLess(bc.DotV4(bc), ba.DotV4(ba));
+			swapAc = Vec4.sLess(bc.DotV4(bc), ba.DotV4(ba));
 		}
-		Vec3 a = Vec3.sSelect(inA, inC, swap_ac);
-		Vec3 c = Vec3.sSelect(inC, inA, swap_ac);
+		Vec3 a = Vec3.sSelect(inA, inC, swapAc);
+		Vec3 c = Vec3.sSelect(inC, inA, swapAc);
 
 		// Calculate normal
 		Vec3 ab = b - a;
 		Vec3 ac = c - a;
 		Vec3 n = ab.CrossPrecise(ac);
-		float n_len_sq = n.LengthSq();
+		float nLenSq = n.LengthSq();
 
 		// Check degenerate
-		if (n_len_sq < 1.0e-10f) // Square(FLT_EPSILON) was too small and caused numerical problems, see test case TestCollideParallelTriangleVsCapsule
+		if (nLenSq < 1.0e-10f) // Square(FLT_EPSILON) was too small and caused numerical problems, see test case TestCollideParallelTriangleVsCapsule
 			return GetClosestPointOnTriangleDegenerate(inA, b, inC, a, ac, out set, MustIncludeC);
 
 		// Check if P in vertex region outside A
@@ -307,7 +307,7 @@ public static partial class ClosestPoint
 		float d2 = ac.Dot(ap);
 		if (d1 <= 0.0f && d2 <= 0.0f)
 		{
-			set = (uint32)(swap_ac.GetX() != 0 ? 0b0100 : 0b0001);
+			set = (uint32)(swapAc.GetX() != 0 ? 0b0100 : 0b0001);
 			return a; // barycentric coordinates (1,0,0)
 		}
 
@@ -325,7 +325,7 @@ public static partial class ClosestPoint
 		if (d1 * d4 <= d3 * d2 && d1 >= 0.0f && d3 <= 0.0f)
 		{
 			float v = d1 / (d1 - d3);
-			set = (uint32)(swap_ac.GetX() != 0 ? 0b0110 : 0b0011);
+			set = (uint32)(swapAc.GetX() != 0 ? 0b0110 : 0b0011);
 			return a + v * ab; // barycentric coordinates (1-v,v,0)
 		}
 
@@ -335,7 +335,7 @@ public static partial class ClosestPoint
 		float d6 = ac.Dot(cp);
 		if (d6 >= 0.0f && d5 <= d6)
 		{
-			set = (uint32)(swap_ac.GetX() != 0 ? 0b0001 : 0b0100);
+			set = (uint32)(swapAc.GetX() != 0 ? 0b0001 : 0b0100);
 			return c; // barycentric coordinates (0,0,1)
 		}
 
@@ -348,12 +348,12 @@ public static partial class ClosestPoint
 		}
 
 		// Check if P in edge region of BC, if so return projection of P onto BC
-		float d4_d3 = d4 - d3;
-		float d5_d6 = d5 - d6;
-		if (d3 * d6 <= d5 * d4 && d4_d3 >= 0.0f && d5_d6 >= 0.0f)
+		float d4D3 = d4 - d3;
+		float d5D6 = d5 - d6;
+		if (d3 * d6 <= d5 * d4 && d4D3 >= 0.0f && d5D6 >= 0.0f)
 		{
-			float w = d4_d3 / (d4_d3 + d5_d6);
-			set = (uint32)(swap_ac.GetX() != 0 ? 0b0011 : 0b0110);
+			float w = d4D3 / (d4D3 + d5D6);
+			set = (uint32)(swapAc.GetX() != 0 ? 0b0011 : 0b0110);
 			return b + w * (c - b); // barycentric coordinates (0,1-w,w)
 		}
 
@@ -364,7 +364,7 @@ public static partial class ClosestPoint
 		// Note that this way of calculating the closest point is much more accurate than first calculating barycentric coordinates
 		// and then calculating the closest point based on those coordinates.
 		set = 0b0111;
-		return n * (a + b + c).Dot(n) / (3.0f * n_len_sq);
+		return n * (a + b + c).Dot(n) / (3.0f * nLenSq);
 	}
 
 	/// <summary>
@@ -404,30 +404,30 @@ public static partial class ClosestPoint
 		Vec3 bd = d - b;
 		Vec3 bc = c - b;
 
-		Vec3 ab_cross_ac = ab.CrossPrecise(ac);
-		Vec3 ac_cross_ad = ac.CrossPrecise(ad);
-		Vec3 ad_cross_ab = ad.CrossPrecise(ab);
-		Vec3 bd_cross_bc = bd.CrossPrecise(bc);
+		Vec3 abCrossAc = ab.CrossPrecise(ac);
+		Vec3 acCrossAd = ac.CrossPrecise(ad);
+		Vec3 adCrossAb = ad.CrossPrecise(ab);
+		Vec3 bdCrossBc = bd.CrossPrecise(bc);
 
 		// For each plane get the side on which the origin is
-		float signp0 = a.Dot(ab_cross_ac); // ABC
-		float signp1 = a.Dot(ac_cross_ad); // ACD
-		float signp2 = a.Dot(ad_cross_ab); // ADB
-		float signp3 = b.Dot(bd_cross_bc); // BDC
+		float signp0 = a.Dot(abCrossAc); // ABC
+		float signp1 = a.Dot(acCrossAd); // ACD
+		float signp2 = a.Dot(adCrossAb); // ADB
+		float signp3 = b.Dot(bdCrossBc); // BDC
 		Vec4 signp = new(signp0, signp1, signp2, signp3);
 
 		// For each plane get the side that is outside (determined by the 4th point)
-		float signd0 = ad.Dot(ab_cross_ac);  // D
-		float signd1 = ab.Dot(ac_cross_ad);  // B
-		float signd2 = ac.Dot(ad_cross_ab);  // C
-		float signd3 = -ab.Dot(bd_cross_bc); // A
+		float signd0 = ad.Dot(abCrossAc);  // D
+		float signd1 = ab.Dot(acCrossAd);  // B
+		float signd2 = ac.Dot(adCrossAb);  // C
+		float signd3 = -ab.Dot(bdCrossBc); // A
 		Vec4 signd = new(signd0, signd1, signd2, signd3);
 
 		// The winding of all triangles has been chosen so that signd should have the
 		// same sign for all components. If this is not the case the tetrahedron
 		// is degenerate and we return that the origin is in front of all sides
-		int sign_bits = signd.GetSignBits();
-		return sign_bits switch
+		int signBits = signd.GetSignBits();
+		return signBits switch
 		{
 			0 => Vec4.sGreaterOrEqual(signp, Vec4.sReplicate(-FLT_EPSILON)), // All positive
 			0xf => Vec4.sLessOrEqual(signp, Vec4.sReplicate(FLT_EPSILON)), // All negative
@@ -446,79 +446,79 @@ public static partial class ClosestPoint
 		// With p = 0
 
 		// Start out assuming point inside all halfspaces, so closest to itself
-		uint32 closest_set = 0b1111;
-		Vec3 closest_point = Vec3.sZero();
-		float best_dist_sq = FLT_MAX;
+		uint32 closestSet = 0b1111;
+		Vec3 closestPoint = Vec3.sZero();
+		float bestDistSq = FLT_MAX;
 
 		// Determine for each of the faces of the tetrahedron if the origin is in front of the plane
-		UVec4 origin_out_of_planes = OriginOutsideOfTetrahedronPlanes(a, b, c, d);
+		UVec4 originOutOfPlanes = OriginOutsideOfTetrahedronPlanes(a, b, c, d);
 
 		// If point outside face abc then compute closest point on abc
-		if (origin_out_of_planes.GetX() != 0) // OriginOutsideOfPlane(inA, inB, inC, inD)
+		if (originOutOfPlanes.GetX() != 0) // OriginOutsideOfPlane(inA, inB, inC, inD)
 		{
 			if (MustIncludeD)
 			{
 				// If the closest point must include D then ABC cannot be closest but the closest point
 				// cannot be an interior point either so we return A as closest point
-				closest_set = 0b0001;
-				closest_point = a;
+				closestSet = 0b0001;
+				closestPoint = a;
 			}
 			else
 			{
 				// Test the face normally
-				closest_point = GetClosestPointOnTriangle(a, b, c, out closest_set, false);
+				closestPoint = GetClosestPointOnTriangle(a, b, c, out closestSet, false);
 			}
-			best_dist_sq = closest_point.LengthSq();
+			bestDistSq = closestPoint.LengthSq();
 		}
 
 		// Repeat test for face acd
-		if (origin_out_of_planes.GetY() != 0) // OriginOutsideOfPlane(inA, inC, inD, inB)
+		if (originOutOfPlanes.GetY() != 0) // OriginOutsideOfPlane(inA, inC, inD, inB)
 		{
 			uint32 set;
 			Vec3 q = GetClosestPointOnTriangle(a, c, d, out set, MustIncludeD);
-			float dist_sq = q.LengthSq();
-			if (dist_sq < best_dist_sq)
+			float distSq = q.LengthSq();
+			if (distSq < bestDistSq)
 			{
-				best_dist_sq = dist_sq;
-				closest_point = q;
-				closest_set = (set & 0b0001) + ((set & 0b0110) << 1);
+				bestDistSq = distSq;
+				closestPoint = q;
+				closestSet = (set & 0b0001) + ((set & 0b0110) << 1);
 			}
 		}
 
 		// Repeat test for face adb
-		if (origin_out_of_planes.GetZ() != 0) // OriginOutsideOfPlane(inA, inD, inB, inC)
+		if (originOutOfPlanes.GetZ() != 0) // OriginOutsideOfPlane(inA, inD, inB, inC)
 		{
 			// Keep original vertex order, it doesn't matter if the triangle is facing inward or outward
 			// and it improves consistency for GJK which will always add a new vertex D and keep the closest
 			// feature from the previous iteration in ABC
 			uint32 set;
 			Vec3 q = GetClosestPointOnTriangle(a, b, d, out set, MustIncludeD);
-			float dist_sq = q.LengthSq();
-			if (dist_sq < best_dist_sq)
+			float distSq = q.LengthSq();
+			if (distSq < bestDistSq)
 			{
-				best_dist_sq = dist_sq;
-				closest_point = q;
-				closest_set = (set & 0b0011) + ((set & 0b0100) << 1);
+				bestDistSq = distSq;
+				closestPoint = q;
+				closestSet = (set & 0b0011) + ((set & 0b0100) << 1);
 			}
 		}
 
 		// Repeat test for face bdc
-		if (origin_out_of_planes.GetW() != 0) // OriginOutsideOfPlane(inB, inD, inC, inA)
+		if (originOutOfPlanes.GetW() != 0) // OriginOutsideOfPlane(inB, inD, inC, inA)
 		{
 			// Keep original vertex order, it doesn't matter if the triangle is facing inward or outward
 			// and it improves consistency for GJK which will always add a new vertex D and keep the closest
 			// feature from the previous iteration in ABC
 			uint32 set;
 			Vec3 q = GetClosestPointOnTriangle(b, c, d, out set, MustIncludeD);
-			float dist_sq = q.LengthSq();
-			if (dist_sq < best_dist_sq)
+			float distSq = q.LengthSq();
+			if (distSq < bestDistSq)
 			{
-				closest_point = q;
-				closest_set = set << 1;
+				closestPoint = q;
+				closestSet = set << 1;
 			}
 		}
 
-		outSet = closest_set;
-		return closest_point;
+		outSet = closestSet;
+		return closestPoint;
 	}
 }

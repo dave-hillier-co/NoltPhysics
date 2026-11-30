@@ -82,11 +82,11 @@ public class PortExtensionsTests
 		// The source locks in one job and unlocks in another, and asserts on the lock from any thread
 		var rw = new SharedMutex();
 		rw.EnterWriteLock();
-		bool seen_held = false;
-		var other = new Thread(() => { seen_held = rw.IsWriteLockHeld; rw.ExitWriteLock(); });
+		bool seenHeld = false;
+		var other = new Thread(() => { seenHeld = rw.IsWriteLockHeld; rw.ExitWriteLock(); });
 		other.Start();
 		other.Join();
-		Xunit.Assert.True(seen_held);
+		Xunit.Assert.True(seenHeld);
 		Xunit.Assert.False(rw.IsWriteLockHeld);
 		Xunit.Assert.True(rw.TryEnterReadLock());
 		Xunit.Assert.True(rw.TryEnterReadLock());

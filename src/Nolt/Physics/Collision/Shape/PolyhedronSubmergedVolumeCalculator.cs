@@ -138,18 +138,18 @@ public struct PolyhedronSubmergedVolumeCalculator
 		}
 #endif // JPH_DEBUG_RENDERER
 
-		Vec3 dry_center, total_center;
-		float dry_volume, total_volume;
+		Vec3 dryCenter, totalCenter;
+		float dryVolume, totalVolume;
 
 		// We first calculate the part that is above the surface
-		sTetrahedronVolume4(v1, v2, v3, v4, out dry_volume, out dry_center);
+		sTetrahedronVolume4(v1, v2, v3, v4, out dryVolume, out dryCenter);
 
 		// Calculate the total volume
-		sTetrahedronVolume4(inV1, inV2, inV3, v4, out total_volume, out total_center);
+		sTetrahedronVolume4(inV1, inV2, inV3, v4, out totalVolume, out totalCenter);
 
 		// From this we can calculate the center and volume of the submerged part
-		volumeTimes6 = ((total_volume - dry_volume) < 0.0f ? 0.0f : (total_volume - dry_volume));
-		centerTimes4 = volumeTimes6 > 0.0f? (total_center * total_volume - dry_center * dry_volume) / volumeTimes6 : Vec3.sZero();
+		volumeTimes6 = ((totalVolume - dryVolume) < 0.0f ? 0.0f : (totalVolume - dryVolume));
+		centerTimes4 = volumeTimes6 > 0.0f? (totalCenter * totalVolume - dryCenter * dryVolume) / volumeTimes6 : Vec3.sZero();
 	}
 
 	/// <summary>
@@ -198,13 +198,13 @@ public struct PolyhedronSubmergedVolumeCalculator
 #endif
 
 		// Convert the points to world space and determine the distance to the surface
-		float reference_dist = FLT_MAX;
+		float referenceDist = FLT_MAX;
 		int ioBufferIdx = 0;
 		for (int p = 0; p < points.Length; ++p)
 		{
 			// Calculate values
-			Vec3 transformed_point = transform * MemoryMarshal.Read<Vec3>(MemoryMarshal.AsBytes(points).Slice(p * pointStride));
-			float dist = surface.SignedDistance(transformed_point);
+			Vec3 transformedPoint = transform * MemoryMarshal.Read<Vec3>(MemoryMarshal.AsBytes(points).Slice(p * pointStride));
+			float dist = surface.SignedDistance(transformedPoint);
 			bool above = dist >= 0.0f;
 
 			// Keep track if all are above or below
@@ -212,14 +212,14 @@ public struct PolyhedronSubmergedVolumeCalculator
 			mAllBelow &= !above;
 
 			// Calculate lowest point, we use this to create tetrahedrons out of all faces
-			if (reference_dist > dist)
+			if (referenceDist > dist)
 			{
 				mReferencePointIdx = p;
-				reference_dist = dist;
+				referenceDist = dist;
 			}
 
 			// Store values
-			buffer[ioBufferIdx].mPosition = transformed_point;
+			buffer[ioBufferIdx].mPosition = transformedPoint;
 			buffer[ioBufferIdx].mDistanceToSurface = dist;
 			buffer[ioBufferIdx].mAboveSurface = above;
 			++ioBufferIdx;

@@ -149,22 +149,22 @@ public class Character : CharacterBase, IDisposable
 	public void PostSimulation(float maxSeparationDistance, bool lockBodies = true)
 	{
 		// Get character position, rotation and velocity
-		RVec3 char_pos = new();
-		Quat char_rot = new();
-		Vec3 char_vel = new();
+		RVec3 charPos = new();
+		Quat charRot = new();
+		Vec3 charVel = new();
 		{
 			using var @lock = new BodyLockRead(sCharacterGetBodyLockInterface(mSystem, lockBodies), mBodyID);
 			if (!@lock.Succeeded())
 				return;
 			Body body = @lock.GetBody();
-			char_pos = body.GetPosition();
-			char_rot = body.GetRotation();
-			char_vel = body.GetLinearVelocity();
+			charPos = body.GetPosition();
+			charRot = body.GetRotation();
+			charVel = body.GetLinearVelocity();
 		}
 
 		// Collide shape
-		PostSimulation_MyCollector collector = new(mUp, char_pos);
-		CheckCollision(char_pos, char_rot, char_vel, maxSeparationDistance, mShape, char_pos, collector, lockBodies);
+		PostSimulation_MyCollector collector = new(mUp, charPos);
+		CheckCollision(charPos, charRot, charVel, maxSeparationDistance, mShape, charPos, collector, lockBodies);
 
 		// Copy results
 		mGroundBodyID = collector.mGroundBodyID;
@@ -180,8 +180,8 @@ public class Character : CharacterBase, IDisposable
 				Body body = @lock.GetBody();
 
 				// Update ground state
-				RMat44 inv_transform = RMat44.sInverseRotationTranslation(char_rot, char_pos);
-				if (mSupportingVolume.SignedDistance((Vec3)(inv_transform * mGroundPosition)) > 0.0f)
+				RMat44 invTransform = RMat44.sInverseRotationTranslation(charRot, charPos);
+				if (mSupportingVolume.SignedDistance((Vec3)(invTransform * mGroundPosition)) > 0.0f)
 					mGroundState = EGroundState.NotSupported;
 				else if (IsSlopeTooSteep(mGroundNormal))
 					mGroundState = EGroundState.OnSteepGround;
@@ -317,9 +317,9 @@ public class Character : CharacterBase, IDisposable
 		if (maxPenetrationDepth < FLT_MAX)
 		{
 			// Test if anything is in the way of switching
-			RVec3 char_pos = GetPosition(lockBodies);
+			RVec3 charPos = GetPosition(lockBodies);
 			SetShape_MyCollector collector = new(maxPenetrationDepth);
-			CheckCollision(shape, 0.0f, char_pos, collector, lockBodies);
+			CheckCollision(shape, 0.0f, charPos, collector, lockBodies);
 			if (collector.mHadCollision)
 				return false;
 		}
@@ -349,9 +349,9 @@ public class Character : CharacterBase, IDisposable
 	public void CheckCollision(RVec3Arg position, QuatArg rotation, Vec3Arg movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies = true)
 	{
 		// Calculate center of mass transform
-		RMat44 center_of_mass = RMat44.sRotationTranslation(rotation, position).PreTranslated(shape.GetCenterOfMass());
+		RMat44 centerOfMass = RMat44.sRotationTranslation(rotation, position).PreTranslated(shape.GetCenterOfMass());
 
-		CheckCollision(center_of_mass, movementDirection, maxSeparationDistance, shape, baseOffset, collector, lockBodies);
+		CheckCollision(centerOfMass, movementDirection, maxSeparationDistance, shape, baseOffset, collector, lockBodies);
 	}
 
 	/// <summary>
@@ -392,12 +392,12 @@ public class Character : CharacterBase, IDisposable
 	private void CheckCollision(RMat44Arg centerOfMassTransform, Vec3Arg movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
 	{
 		// Create query broadphase layer filter
-		DefaultBroadPhaseLayerFilter broadphase_layer_filter = mSystem.GetDefaultBroadPhaseLayerFilter(mLayer);
+		DefaultBroadPhaseLayerFilter broadphaseLayerFilter = mSystem.GetDefaultBroadPhaseLayerFilter(mLayer);
 
 		// Create query object layer filter
-		DefaultObjectLayerFilter object_layer_filter = mSystem.GetDefaultLayerFilter(mLayer);
+		DefaultObjectLayerFilter objectLayerFilter = mSystem.GetDefaultLayerFilter(mLayer);
 
-		CheckCollision_CharacterBodyFilter body_filter = new(mBodyID);
+		CheckCollision_CharacterBodyFilter bodyFilter = new(mBodyID);
 
 		// Settings for collide shape
 		CollideShapeSettings settings = new();
@@ -406,7 +406,7 @@ public class Character : CharacterBase, IDisposable
 		settings.mActiveEdgeMovementDirection = movementDirection;
 		settings.mBackFaceMode = EBackFaceMode.IgnoreBackFaces;
 
-		sCharacterGetNarrowPhaseQuery(mSystem, lockBodies).CollideShape(shape, Vec3.sOne(), centerOfMassTransform, settings, baseOffset, collector, broadphase_layer_filter, object_layer_filter, body_filter);
+		sCharacterGetNarrowPhaseQuery(mSystem, lockBodies).CollideShape(shape, Vec3.sOne(), centerOfMassTransform, settings, baseOffset, collector, broadphaseLayerFilter, objectLayerFilter, bodyFilter);
 	}
 
 	/// <summary>
@@ -415,7 +415,7 @@ public class Character : CharacterBase, IDisposable
 	private void CheckCollision(Shape shape, float maxSeparationDistance, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
 	{
 		// Determine position and velocity of body
-		RMat44 query_transform = new();
+		RMat44 queryTransform = new();
 		Vec3 velocity = new();
 		{
 			using var @lock = new BodyLockRead(sCharacterGetBodyLockInterface(mSystem, lockBodies), mBodyID);
@@ -425,11 +425,11 @@ public class Character : CharacterBase, IDisposable
 			Body body = @lock.GetBody();
 
 			// Correct the center of mass transform for the difference between the old and new center of mass shape
-			query_transform = body.GetCenterOfMassTransform().PreTranslated(shape.GetCenterOfMass() - mShape.GetCenterOfMass());
+			queryTransform = body.GetCenterOfMassTransform().PreTranslated(shape.GetCenterOfMass() - mShape.GetCenterOfMass());
 			velocity = body.GetLinearVelocity();
 		}
 
-		CheckCollision(query_transform, velocity, maxSeparationDistance, shape, baseOffset, collector, lockBodies);
+		CheckCollision(queryTransform, velocity, maxSeparationDistance, shape, baseOffset, collector, lockBodies);
 	}
 
 	/// <summary>

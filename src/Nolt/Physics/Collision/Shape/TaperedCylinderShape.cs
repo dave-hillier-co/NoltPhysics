@@ -150,8 +150,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		float max_radius = (mTopRadius < mBottomRadius ? mBottomRadius : mTopRadius);
-		return new AABox(new Vec3(-max_radius, mBottom, -max_radius), new Vec3(max_radius, mTop, max_radius));
+		float maxRadius = (mTopRadius < mBottomRadius ? mBottomRadius : mTopRadius);
+		return new AABox(new Vec3(-maxRadius, mBottom, -maxRadius), new Vec3(maxRadius, mTop, maxRadius));
 	}
 
 	// See Shape::GetInnerRadius
@@ -214,11 +214,11 @@ public sealed class TaperedCylinderShape : ConvexShape
 		float tr3 = tr * tr2;
 		float tr4 = Square(tr2);
 
-		float inertia_y = (JPH_PI / 10.0f) * density * (t - b) * (br4 + tr * br3 + tr2 * br2 + tr3 * br + tr4);
-		float inertia_x_delta = (JPH_PI / 30.0f) * density * ((t3 + 2 * b * t2 + 3 * b2 * t - 6 * b3) * br2 + (3 * t3 + b * t2 - b2 * t - 3 * b3) * tr * br + (6 * t3 - 3 * b * t2 - 2 * b2 * t - b3) * tr2);
-		float inertia_x = inertia_x_delta + inertia_y / 2;
-		float inertia_z = inertia_x;
-		p.mInertia = Mat44.sScale(new Vec3(inertia_x, inertia_y, inertia_z));
+		float inertiaY = (JPH_PI / 10.0f) * density * (t - b) * (br4 + tr * br3 + tr2 * br2 + tr3 * br + tr4);
+		float inertiaXDelta = (JPH_PI / 30.0f) * density * ((t3 + 2 * b * t2 + 3 * b2 * t - 6 * b3) * br2 + (3 * t3 + b * t2 - b2 * t - 3 * b3) * tr * br + (6 * t3 - 3 * b * t2 - 2 * b2 * t - b3) * tr2);
+		float inertiaX = inertiaXDelta + inertiaY / 2;
+		float inertiaZ = inertiaX;
+		p.mInertia = Mat44.sScale(new Vec3(inertiaX, inertiaY, inertiaZ));
 		return p;
 	}
 
@@ -227,11 +227,11 @@ public sealed class TaperedCylinderShape : ConvexShape
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		float cEpsilon = 1.0e-5f;
+		float epsilon = 1.0e-5f;
 
-		if (localSurfacePosition.GetY() > mTop - cEpsilon)
+		if (localSurfacePosition.GetY() > mTop - epsilon)
 			return new Vec3(0, 1, 0);
-		else if (localSurfacePosition.GetY() < mBottom + cEpsilon)
+		else if (localSurfacePosition.GetY() < mBottom + epsilon)
 			return new Vec3(0, -1, 0);
 		else
 			return sCalculateSideNormal(sCalculateSideNormalXZ(localSurfacePosition), mTop, mBottom, mTopRadius, mBottomRadius);
@@ -244,55 +244,55 @@ public sealed class TaperedCylinderShape : ConvexShape
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled tapered cylinder
-		float top, bottom, top_radius, bottom_radius, convex_radius;
-		GetScaled(scale, out top, out bottom, out top_radius, out bottom_radius, out convex_radius);
+		float top, bottom, topRadius, bottomRadius, convexRadius;
+		GetScaled(scale, out top, out bottom, out topRadius, out bottomRadius, out convexRadius);
 
 		// Get the normal of the side of the cylinder
-		Vec3 normal_xz = sCalculateSideNormalXZ(-direction);
-		Vec3 normal = sCalculateSideNormal(normal_xz, top, bottom, top_radius, bottom_radius);
+		Vec3 normalXz = sCalculateSideNormalXZ(-direction);
+		Vec3 normal = sCalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
 
-		float cMinRadius = 1.0e-3f;
+		float minRadius = 1.0e-3f;
 
 		// Check if the normal is closer to the side than to the top or bottom
 		if (MathF.Abs(normal.Dot(direction)) > MathF.Abs(direction.GetY()))
 		{
 			// Return the side of the cylinder
-			vertices.Add(centerOfMassTransform * (normal_xz * top_radius + new Vec3(0, top, 0)));
-			vertices.Add(centerOfMassTransform * (normal_xz * bottom_radius + new Vec3(0, bottom, 0)));
+			vertices.Add(centerOfMassTransform * (normalXz * topRadius + new Vec3(0, top, 0)));
+			vertices.Add(centerOfMassTransform * (normalXz * bottomRadius + new Vec3(0, bottom, 0)));
 		}
 		else
 		{
 			// When the inDirection is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
 			// points towards inDirection in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
 			Mat44 transform = centerOfMassTransform;
-			Vec4 base_x = new(direction.GetX(), 0, direction.GetZ(), 0);
-			float xz_sq = base_x.LengthSq();
-			float y_sq = Square(direction.GetY());
-			if (xz_sq > 0.00765427f * y_sq)
+			Vec4 baseX = new(direction.GetX(), 0, direction.GetZ(), 0);
+			float xzSq = baseX.LengthSq();
+			float ySq = Square(direction.GetY());
+			if (xzSq > 0.00765427f * ySq)
 			{
-				base_x /= Sqrt(xz_sq);
-				Vec4 base_z = base_x.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
-				transform *= new Mat44(base_x, new Vec4(0, 1, 0, 0), base_z, new Vec4(0, 0, 0, 1));
+				baseX /= Sqrt(xzSq);
+				Vec4 baseZ = baseX.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W) * new Vec4(-1, 0, 1, 0);
+				transform *= new Mat44(baseX, new Vec4(0, 1, 0, 0), baseZ, new Vec4(0, 0, 0, 1));
 			}
 
 			if (direction.GetY() < 0.0f)
 			{
 				// Top of the cylinder
-				if (top_radius > cMinRadius)
+				if (topRadius > minRadius)
 				{
-					Vec3 top_3d = new(0, top, 0);
+					Vec3 top3d = new(0, top, 0);
 					foreach (Vec3 v in cTaperedCylinderFace)
-						vertices.Add(transform * (top_radius * v + top_3d));
+						vertices.Add(transform * (topRadius * v + top3d));
 				}
 			}
 			else
 			{
 				// Bottom of the cylinder
-				if (bottom_radius > cMinRadius)
+				if (bottomRadius > minRadius)
 				{
-					Vec3 bottom_3d = new(0, bottom, 0);
+					Vec3 bottom3d = new(0, bottom, 0);
 					for (int v = cTaperedCylinderFace.Length - 1; v >= 0; --v)
-						vertices.Add(transform * (bottom_radius * cTaperedCylinderFace[v] + bottom_3d));
+						vertices.Add(transform * (bottomRadius * cTaperedCylinderFace[v] + bottom3d));
 				}
 			}
 		}
@@ -304,17 +304,17 @@ public sealed class TaperedCylinderShape : ConvexShape
 		JPH.Assert(IsValidScale(scale));
 
 		// Get scaled tapered cylinder
-		float top, bottom, top_radius, bottom_radius, convex_radius;
-		GetScaled(scale, out top, out bottom, out top_radius, out bottom_radius, out convex_radius);
+		float top, bottom, topRadius, bottomRadius, convexRadius;
+		GetScaled(scale, out top, out bottom, out topRadius, out bottomRadius, out convexRadius);
 
 		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
 		case ESupportMode.Default:
-			return buffer.Construct<TaperedCylinder>().Init(top, bottom, top_radius, bottom_radius, 0.0f);
+			return buffer.Construct<TaperedCylinder>().Init(top, bottom, topRadius, bottomRadius, 0.0f);
 
 		case ESupportMode.ExcludeConvexRadius:
-			return buffer.Construct<TaperedCylinder>().Init(top - convex_radius, bottom + convex_radius, top_radius - convex_radius, bottom_radius - convex_radius, convex_radius);
+			return buffer.Construct<TaperedCylinder>().Init(top - convexRadius, bottom + convexRadius, topRadius - convexRadius, bottomRadius - convexRadius, convexRadius);
 		}
 
 		JPH.Assert(false);
@@ -339,44 +339,44 @@ public sealed class TaperedCylinderShape : ConvexShape
 	{
 		JPH.Assert(IsValidScale(scale));
 
-		Mat44 inverse_transform = centerOfMassTransform.InversedRotationTranslation();
+		Mat44 inverseTransform = centerOfMassTransform.InversedRotationTranslation();
 
 		// Get scaled tapered cylinder
-		float top, bottom, top_radius, bottom_radius, convex_radius;
-		GetScaled(scale, out top, out bottom, out top_radius, out bottom_radius, out convex_radius);
-		Vec3 top_3d = new(0, top, 0);
-		Vec3 bottom_3d = new(0, bottom, 0);
+		float top, bottom, topRadius, bottomRadius, convexRadius;
+		GetScaled(scale, out top, out bottom, out topRadius, out bottomRadius, out convexRadius);
+		Vec3 top3d = new(0, top, 0);
+		Vec3 bottom3d = new(0, bottom, 0);
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
-				Vec3 local_pos = inverse_transform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Calculate penetration into side surface
-				Vec3 normal_xz = sCalculateSideNormalXZ(local_pos);
-				Vec3 side_normal = sCalculateSideNormal(normal_xz, top, bottom, top_radius, bottom_radius);
-				Vec3 side_support_top = normal_xz * top_radius + top_3d;
-				float side_penetration = (side_support_top - local_pos).Dot(side_normal);
+				Vec3 normalXz = sCalculateSideNormalXZ(localPos);
+				Vec3 sideNormal = sCalculateSideNormal(normalXz, top, bottom, topRadius, bottomRadius);
+				Vec3 sideSupportTop = normalXz * topRadius + top3d;
+				float sidePenetration = (sideSupportTop - localPos).Dot(sideNormal);
 
 				// Calculate penetration into top and bottom plane
-				float top_penetration = top - local_pos.GetY();
-				float bottom_penetration = local_pos.GetY() - bottom;
-				float min_top_bottom_penetration = (bottom_penetration < top_penetration ? bottom_penetration : top_penetration);
+				float topPenetration = top - localPos.GetY();
+				float bottomPenetration = localPos.GetY() - bottom;
+				float minTopBottomPenetration = (bottomPenetration < topPenetration ? bottomPenetration : topPenetration);
 
 				Vec3 point, normal;
-				if (side_penetration < 0.0f || min_top_bottom_penetration < 0.0f)
+				if (sidePenetration < 0.0f || minTopBottomPenetration < 0.0f)
 				{
 					// We're outside the cylinder
 					// Calculate the closest point on the line segment from bottom to top support point:
 					// closest_point = bottom + fraction * (top - bottom) / |top - bottom|^2
-					Vec3 side_support_bottom = normal_xz * bottom_radius + bottom_3d;
-					Vec3 bottom_to_top = side_support_top - side_support_bottom;
-					float fraction = (local_pos - side_support_bottom).Dot(bottom_to_top);
+					Vec3 sideSupportBottom = normalXz * bottomRadius + bottom3d;
+					Vec3 bottomToTop = sideSupportTop - sideSupportBottom;
+					float fraction = (localPos - sideSupportBottom).Dot(bottomToTop);
 
 					// Calculate the distance to the axis of the cylinder
-					float distance_to_axis = normal_xz.Dot(local_pos);
-					bool inside_top_radius = distance_to_axis <= top_radius;
-					bool inside_bottom_radius = distance_to_axis <= bottom_radius;
+					float distanceToAxis = normalXz.Dot(localPos);
+					bool insideTopRadius = distanceToAxis <= topRadius;
+					bool insideBottomRadius = distanceToAxis <= bottomRadius;
 
 					/*
 						Regions of tapered cylinder (side view):
@@ -395,63 +395,63 @@ public sealed class TaperedCylinderShape : ConvexShape
 						t = side_support_top, b = side_support_bottom
 						Lines between B and C and C and D are at a 90 degree angle to the line between t and b
 					*/
-					if (fraction >= bottom_to_top.LengthSq() // Region B: Above the line segment
-						&& !inside_top_radius) // Outside the top radius
+					if (fraction >= bottomToTop.LengthSq() // Region B: Above the line segment
+						&& !insideTopRadius) // Outside the top radius
 					{
 						// Top support point is closest
-						point = side_support_top;
-						normal = (local_pos - point).NormalizedOr(Vec3.sAxisY());
+						point = sideSupportTop;
+						normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
 					}
 					else if (fraction < 0.0f // Region D: Below the line segment
-						&& !inside_bottom_radius) // Outside the bottom radius
+						&& !insideBottomRadius) // Outside the bottom radius
 					{
 						// Bottom support point is closest
-						point = side_support_bottom;
-						normal = (local_pos - point).NormalizedOr(Vec3.sAxisY());
+						point = sideSupportBottom;
+						normal = (localPos - point).NormalizedOr(Vec3.sAxisY());
 					}
-					else if (top_penetration < 0.0f // Region A: Above the top plane
-						&& inside_top_radius) // Inside the top radius
+					else if (topPenetration < 0.0f // Region A: Above the top plane
+						&& insideTopRadius) // Inside the top radius
 					{
 						// Top plane is closest
-						point = top_3d;
+						point = top3d;
 						normal = new Vec3(0, 1, 0);
 					}
-					else if (bottom_penetration < 0.0f // Region E: Below the bottom plane
-						&& inside_bottom_radius) // Inside the bottom radius
+					else if (bottomPenetration < 0.0f // Region E: Below the bottom plane
+						&& insideBottomRadius) // Inside the bottom radius
 					{
 						// Bottom plane is closest
-						point = bottom_3d;
+						point = bottom3d;
 						normal = new Vec3(0, -1, 0);
 					}
 					else // Region C
 					{
 						// Side surface is closest
-						point = side_support_top;
-						normal = side_normal;
+						point = sideSupportTop;
+						normal = sideNormal;
 					}
 				}
-				else if (side_penetration < min_top_bottom_penetration)
+				else if (sidePenetration < minTopBottomPenetration)
 				{
 					// Side surface is closest
-					point = side_support_top;
-					normal = side_normal;
+					point = sideSupportTop;
+					normal = sideNormal;
 				}
-				else if (top_penetration < bottom_penetration)
+				else if (topPenetration < bottomPenetration)
 				{
 					// Top plane is closest
-					point = top_3d;
+					point = top3d;
 					normal = new Vec3(0, 1, 0);
 				}
 				else
 				{
 					// Bottom plane is closest
-					point = bottom_3d;
+					point = bottom3d;
 					normal = new Vec3(0, -1, 0);
 				}
 
 				// Calculate penetration
 				Plane plane = Plane.sFromPointAndNormal(point, normal);
-				float penetration = -plane.SignedDistance(local_pos);
+				float penetration = -plane.SignedDistance(localPos);
 				if (v.UpdatePenetration(penetration))
 					v.SetCollision(plane.GetTransformed(centerOfMassTransform), collidingShapeIndex);
 			}
@@ -469,36 +469,36 @@ public sealed class TaperedCylinderShape : ConvexShape
 		// Mark top and bottom processed if their radius is too small
 		ioContext.mData = new TCSGetTrianglesContext(Mat44.sRotationTranslation(rotation, positionCOM) * Mat44.sScale(scale));
 		ref TCSGetTrianglesContext context = ref Unsafe.Unbox<TCSGetTrianglesContext>(ioContext.mData);
-		float cMinRadius = 1.0e-3f;
-		if (mTopRadius < cMinRadius)
+		float minRadius = 1.0e-3f;
+		if (mTopRadius < minRadius)
 			context.mProcessed |= 0b001;
-		if (mBottomRadius < cMinRadius)
+		if (mBottomRadius < minRadius)
 			context.mProcessed |= 0b010;
 	}
 
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
-		int cNumVertices = (int)cTaperedCylinderFace.Length;
+		int numVertices = (int)cTaperedCylinderFace.Length;
 
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 2 * cNumVertices);
 		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
 
 		ref TCSGetTrianglesContext context = ref Unsafe.Unbox<TCSGetTrianglesContext>(ioContext.mData);
 
-		int total_num_triangles = 0;
+		int totalNumTriangles = 0;
 		int outIndex = 0;
 
 		// Top cap
-		Vec3 top_3d = new(0, mTop, 0);
+		Vec3 top3d = new(0, mTop, 0);
 		if ((context.mProcessed & 0b001) == 0)
 		{
-			Vec3 v0 = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[0]);
-			Vec3 v1 = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[1]);
+			Vec3 v0 = context.mTransform * (top3d + mTopRadius * cTaperedCylinderFace[0]);
+			Vec3 v1 = context.mTransform * (top3d + mTopRadius * cTaperedCylinderFace[1]);
 
-			for (int v = 2; v < cNumVertices; ++v)
+			for (int v = 2; v < numVertices; ++v)
 			{
-				Vec3 v2 = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[v]);
+				Vec3 v2 = context.mTransform * (top3d + mTopRadius * cTaperedCylinderFace[v]);
 
 				v0.StoreFloat3(out triangleVertices[outIndex++]);
 				v1.StoreFloat3(out triangleVertices[outIndex++]);
@@ -507,21 +507,21 @@ public sealed class TaperedCylinderShape : ConvexShape
 				v1 = v2;
 			}
 
-			total_num_triangles = cNumVertices - 2;
+			totalNumTriangles = numVertices - 2;
 			context.mProcessed |= 0b001;
 		}
 
 		// Bottom cap
-		Vec3 bottom_3d = new(0, mBottom, 0);
+		Vec3 bottom3d = new(0, mBottom, 0);
 		if ((context.mProcessed & 0b010) == 0
-			&& total_num_triangles + cNumVertices - 2 < maxTrianglesRequested)
+			&& totalNumTriangles + numVertices - 2 < maxTrianglesRequested)
 		{
-			Vec3 v0 = context.mTransform * (bottom_3d + mBottomRadius * cTaperedCylinderFace[0]);
-			Vec3 v1 = context.mTransform * (bottom_3d + mBottomRadius * cTaperedCylinderFace[1]);
+			Vec3 v0 = context.mTransform * (bottom3d + mBottomRadius * cTaperedCylinderFace[0]);
+			Vec3 v1 = context.mTransform * (bottom3d + mBottomRadius * cTaperedCylinderFace[1]);
 
-			for (int v = 2; v < cNumVertices; ++v)
+			for (int v = 2; v < numVertices; ++v)
 			{
-				Vec3 v2 = context.mTransform * (bottom_3d + mBottomRadius * cTaperedCylinderFace[v]);
+				Vec3 v2 = context.mTransform * (bottom3d + mBottomRadius * cTaperedCylinderFace[v]);
 
 				v0.StoreFloat3(out triangleVertices[outIndex++]);
 				v2.StoreFloat3(out triangleVertices[outIndex++]);
@@ -530,25 +530,25 @@ public sealed class TaperedCylinderShape : ConvexShape
 				v1 = v2;
 			}
 
-			total_num_triangles += cNumVertices - 2;
+			totalNumTriangles += numVertices - 2;
 			context.mProcessed |= 0b010;
 		}
 
 		// Side
 		if ((context.mProcessed & 0b100) == 0
-			&& total_num_triangles + 2 * cNumVertices < maxTrianglesRequested)
+			&& totalNumTriangles + 2 * numVertices < maxTrianglesRequested)
 		{
-			Vec3 v0t = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[cNumVertices - 1]);
-			Vec3 v0b = context.mTransform * (bottom_3d + mBottomRadius * cTaperedCylinderFace[cNumVertices - 1]);
+			Vec3 v0t = context.mTransform * (top3d + mTopRadius * cTaperedCylinderFace[numVertices - 1]);
+			Vec3 v0b = context.mTransform * (bottom3d + mBottomRadius * cTaperedCylinderFace[numVertices - 1]);
 
-			for (int v = 0; v < cNumVertices; ++v)
+			for (int v = 0; v < numVertices; ++v)
 			{
-				Vec3 v1t = context.mTransform * (top_3d + mTopRadius * cTaperedCylinderFace[v]);
+				Vec3 v1t = context.mTransform * (top3d + mTopRadius * cTaperedCylinderFace[v]);
 				v0t.StoreFloat3(out triangleVertices[outIndex++]);
 				v0b.StoreFloat3(out triangleVertices[outIndex++]);
 				v1t.StoreFloat3(out triangleVertices[outIndex++]);
 
-				Vec3 v1b = context.mTransform * (bottom_3d + mBottomRadius * cTaperedCylinderFace[v]);
+				Vec3 v1b = context.mTransform * (bottom3d + mBottomRadius * cTaperedCylinderFace[v]);
 				v1t.StoreFloat3(out triangleVertices[outIndex++]);
 				v0b.StoreFloat3(out triangleVertices[outIndex++]);
 				v1b.StoreFloat3(out triangleVertices[outIndex++]);
@@ -557,7 +557,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 				v0b = v1b;
 			}
 
-			total_num_triangles += 2 * cNumVertices;
+			totalNumTriangles += 2 * numVertices;
 			context.mProcessed |= 0b100;
 		}
 
@@ -565,11 +565,11 @@ public sealed class TaperedCylinderShape : ConvexShape
 		if (!materials.IsEmpty)
 		{
 			PhysicsMaterial material = GetMaterial();
-			for (int m = 0; m < total_num_triangles; ++m)
+			for (int m = 0; m < totalNumTriangles; ++m)
 				materials[m] = material;
 		}
 
-		return total_num_triangles;
+		return totalNumTriangles;
 	}
 
 #if JPH_DEBUG_RENDERER
@@ -578,10 +578,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 	{
 		// Preserve flip along y axis but make sure we're not inside out
 		Vec3 scale = ScaleHelpers.IsInsideOut(inScale) ? inScale.FlipSign(-1, 1, 1) : inScale;
-		RMat44 world_transform = centerOfMassTransform * Mat44.sScale(scale);
+		RMat44 worldTransform = centerOfMassTransform * Mat44.sScale(scale);
 
-		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawTaperedCylinder(world_transform, mTop, mBottom, mTopRadius, mBottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawTaperedCylinder(worldTransform, mTop, mBottom, mTopRadius, mBottomRadius, useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -658,9 +658,9 @@ public sealed class TaperedCylinderShape : ConvexShape
 			float o = Sqrt(Square(x) + Square(z));
 			if (o > 0.0f)
 			{
-				Vec3 top_support = new((mTopRadius * x) / o, mTop, (mTopRadius * z) / o);
-				Vec3 bottom_support = new((mBottomRadius * x) / o, mBottom, (mBottomRadius * z) / o);
-				return direction.Dot(top_support) > direction.Dot(bottom_support) ? top_support : bottom_support;
+				Vec3 topSupport = new((mTopRadius * x) / o, mTop, (mTopRadius * z) / o);
+				Vec3 bottomSupport = new((mBottomRadius * x) / o, mBottom, (mBottomRadius * z) / o);
+				return direction.Dot(topSupport) > direction.Dot(bottomSupport) ? topSupport : bottomSupport;
 			}
 			else
 			{
@@ -693,15 +693,15 @@ public sealed class TaperedCylinderShape : ConvexShape
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void GetScaled(Vec3Arg scale, out float top, out float bottom, out float topRadius, out float bottomRadius, out float convexRadius)
 	{
-		Vec3 abs_scale = scale.Abs();
-		float scale_xz = abs_scale.GetX();
-		float scale_y = scale.GetY();
+		Vec3 absScale = scale.Abs();
+		float scaleXz = absScale.GetX();
+		float scaleY = scale.GetY();
 
-		top = scale_y * mTop;
-		bottom = scale_y * mBottom;
-		topRadius = scale_xz * mTopRadius;
-		bottomRadius = scale_xz * mBottomRadius;
-		convexRadius = (scale_xz < abs_scale.GetY() ? scale_xz : abs_scale.GetY()) * mConvexRadius;
+		top = scaleY * mTop;
+		bottom = scaleY * mBottom;
+		topRadius = scaleXz * mTopRadius;
+		bottomRadius = scaleXz * mBottomRadius;
+		convexRadius = (scaleXz < absScale.GetY() ? scaleXz : absScale.GetY()) * mConvexRadius;
 
 		// Negative Y-scale flips the top and bottom
 		if (bottom > top)
@@ -736,7 +736,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static Vec3 sCalculateSideNormal(Vec3Arg normalXZ, float top, float bottom, float topRadius, float bottomRadius)
 	{
-		float tan_alpha = (bottomRadius - topRadius) / (top - bottom);
-		return new Vec3(normalXZ.GetX(), tan_alpha, normalXZ.GetZ()).Normalized();
+		float tanAlpha = (bottomRadius - topRadius) / (top - bottom);
+		return new Vec3(normalXZ.GetX(), tanAlpha, normalXZ.GetZ()).Normalized();
 	}
 }

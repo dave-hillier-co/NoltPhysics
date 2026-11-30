@@ -91,26 +91,26 @@ public unsafe class IslandBuilder : IDisposable
 
 
 		// Start the algorithm with the two bodies
-		uint32 first_link_to = first;
-		uint32 second_link_to = second;
+		uint32 firstLinkTo = first;
+		uint32 secondLinkTo = second;
 
 		for (;;)
 		{
 			// Follow the chain until we get to the body with lowest index
 			// If the swap compare below fails, we'll keep searching from the lowest index for the new lowest index
-			first_link_to = GetLowestBodyIndex(first_link_to);
-			second_link_to = GetLowestBodyIndex(second_link_to);
+			firstLinkTo = GetLowestBodyIndex(firstLinkTo);
+			secondLinkTo = GetLowestBodyIndex(secondLinkTo);
 
 			// If the targets are the same, the bodies are already connected
-			if (first_link_to != second_link_to)
+			if (firstLinkTo != secondLinkTo)
 			{
 				// We always link the highest to the lowest
-				if (first_link_to < second_link_to)
+				if (firstLinkTo < secondLinkTo)
 				{
 					// Attempt to link the second to the first
 					// Since we found this body to be at the end of the chain it must point to itself, and if it
 					// doesn't it has been reparented and we need to retry the algorithm
-					if (!PortAtomic.CompareExchange(ref mBodyLinks[second_link_to].mLinkedTo, ref second_link_to, first_link_to))
+					if (!PortAtomic.CompareExchange(ref mBodyLinks[secondLinkTo].mLinkedTo, ref secondLinkTo, firstLinkTo))
 						continue;
 				}
 				else
@@ -118,7 +118,7 @@ public unsafe class IslandBuilder : IDisposable
 					// Attempt to link the first to the second
 					// Since we found this body to be at the end of the chain it must point to itself, and if it
 					// doesn't it has been reparented and we need to retry the algorithm
-					if (!PortAtomic.CompareExchange(ref mBodyLinks[first_link_to].mLinkedTo, ref first_link_to, second_link_to))
+					if (!PortAtomic.CompareExchange(ref mBodyLinks[firstLinkTo].mLinkedTo, ref firstLinkTo, secondLinkTo))
 						continue;
 				}
 			}
@@ -128,9 +128,9 @@ public unsafe class IslandBuilder : IDisposable
 			// to prevent this we attempt to update the link of the bodies that were passed in to directly point
 			// to the lowest index that we found. If the value became lower than our lowest link, some other
 			// thread must have relinked these bodies in the mean time so we won't update the value.
-			uint32 lowest_link_to = second_link_to < first_link_to ? second_link_to : first_link_to;
-			PortAtomic.Min(ref mBodyLinks[first].mLinkedTo, lowest_link_to);
-			PortAtomic.Min(ref mBodyLinks[second].mLinkedTo, lowest_link_to);
+			uint32 lowestLinkTo = secondLinkTo < firstLinkTo ? secondLinkTo : firstLinkTo;
+			PortAtomic.Min(ref mBodyLinks[first].mLinkedTo, lowestLinkTo);
+			PortAtomic.Min(ref mBodyLinks[second].mLinkedTo, lowestLinkTo);
 			break;
 		}
 	}
@@ -184,9 +184,9 @@ public unsafe class IslandBuilder : IDisposable
 	public unsafe void GetBodiesInIsland(uint32 islandIndex, out BodyID* bodiesBegin, out BodyID* bodiesEnd)
 	{
 		JPH.Assert(islandIndex < mNumIslands);
-		uint32 sorted_index = mIslandsSorted != null ? mIslandsSorted[islandIndex] : islandIndex;
-		bodiesBegin = sorted_index > 0 ? mBodyIslands + mBodyIslandEnds[sorted_index - 1] : mBodyIslands;
-		bodiesEnd = mBodyIslands + mBodyIslandEnds[sorted_index];
+		uint32 sortedIndex = mIslandsSorted != null ? mIslandsSorted[islandIndex] : islandIndex;
+		bodiesBegin = sortedIndex > 0 ? mBodyIslands + mBodyIslandEnds[sortedIndex - 1] : mBodyIslands;
+		bodiesEnd = mBodyIslands + mBodyIslandEnds[sortedIndex];
 	}
 
 	public unsafe bool GetConstraintsInIsland(uint32 islandIndex, out uint32* constraintsBegin, out uint32* constraintsEnd)
@@ -200,9 +200,9 @@ public unsafe class IslandBuilder : IDisposable
 		}
 		else
 		{
-			uint32 sorted_index = mIslandsSorted[islandIndex];
-			constraintsBegin = sorted_index > 0 ? mConstraintIslands + mConstraintIslandEnds[sorted_index - 1] : mConstraintIslands;
-			constraintsEnd = mConstraintIslands + mConstraintIslandEnds[sorted_index];
+			uint32 sortedIndex = mIslandsSorted[islandIndex];
+			constraintsBegin = sortedIndex > 0 ? mConstraintIslands + mConstraintIslandEnds[sortedIndex - 1] : mConstraintIslands;
+			constraintsEnd = mConstraintIslands + mConstraintIslandEnds[sortedIndex];
 			return constraintsBegin != constraintsEnd;
 		}
 	}
@@ -218,9 +218,9 @@ public unsafe class IslandBuilder : IDisposable
 		}
 		else
 		{
-			uint32 sorted_index = mIslandsSorted[islandIndex];
-			contactsBegin = sorted_index > 0 ? mContactIslands + mContactIslandEnds[sorted_index - 1] : mContactIslands;
-			contactsEnd = mContactIslands + mContactIslandEnds[sorted_index];
+			uint32 sortedIndex = mIslandsSorted[islandIndex];
+			contactsBegin = sortedIndex > 0 ? mContactIslands + mContactIslandEnds[sortedIndex - 1] : mContactIslands;
+			contactsEnd = mContactIslands + mContactIslandEnds[sortedIndex];
 			return contactsBegin != contactsEnd;
 		}
 	}
@@ -291,10 +291,10 @@ public unsafe class IslandBuilder : IDisposable
 		uint32 index = activeBodyIndex;
 		for (;;)
 		{
-			uint32 link_to = Volatile.Read(ref mBodyLinks[index].mLinkedTo);
-			if (link_to == index)
+			uint32 linkTo = Volatile.Read(ref mBodyLinks[index].mLinkedTo);
+			if (linkTo == index)
 				break;
-			index = link_to;
+			index = linkTo;
 		}
 		return index;
 	}
@@ -312,10 +312,10 @@ public unsafe class IslandBuilder : IDisposable
 
 		// Create output array for start index of each island. At this point we don't know how many islands there will be, but we know it cannot be more than inNumActiveBodies.
 		// Note: We allocate 1 extra entry because we always increment the count of the next island.
-		uint32* body_island_starts = (uint32*)tempAllocator.Allocate(((uint32)activeBodies.Length + 1) * 4);
+		uint32* bodyIslandStarts = (uint32*)tempAllocator.Allocate(((uint32)activeBodies.Length + 1) * 4);
 
 		// First island always starts at 0
-		body_island_starts[0] = 0;
+		bodyIslandStarts[0] = 0;
 
 		// Calculate island index for all bodies
 		JPH.Assert(mNumIslands == 0);
@@ -327,11 +327,11 @@ public unsafe class IslandBuilder : IDisposable
 			{
 				// Links to another body, take island index from other body (this must have been filled in already since we're looping from low to high)
 				JPH.Assert(s < (uint32)i);
-				uint32 island_index = mBodyLinks[s].mIslandIndex;
-				link.mIslandIndex = island_index;
+				uint32 islandIndex = mBodyLinks[s].mIslandIndex;
+				link.mIslandIndex = islandIndex;
 
 				// Increment the start of the next island
-				body_island_starts[island_index + 1]++;
+				bodyIslandStarts[islandIndex + 1]++;
 			}
 			else
 			{
@@ -340,14 +340,14 @@ public unsafe class IslandBuilder : IDisposable
 				++mNumIslands;
 
 				// Set the start of the next island to 1
-				body_island_starts[mNumIslands] = 1;
+				bodyIslandStarts[mNumIslands] = 1;
 			}
 		}
 
 
 		// Make the start array absolute (so far we only counted)
 		for (uint32 island = 1; island < mNumIslands; ++island)
-			body_island_starts[island] += body_island_starts[island - 1];
+			bodyIslandStarts[island] += bodyIslandStarts[island - 1];
 
 		// Convert the to a linear list grouped by island
 		for (uint32 i = 0; i < (uint32)activeBodies.Length; ++i)
@@ -355,7 +355,7 @@ public unsafe class IslandBuilder : IDisposable
 			ref BodyLink link = ref mBodyLinks[i];
 
 			// Copy the body to the correct location in the array and increment it
-			ref uint32 start = ref body_island_starts[link.mIslandIndex];
+			ref uint32 start = ref bodyIslandStarts[link.mIslandIndex];
 			mBodyIslands[start] = activeBodies[(int)i];
 			start++;
 
@@ -364,11 +364,11 @@ public unsafe class IslandBuilder : IDisposable
 		}
 
 		// We should now have a full array
-		JPH.Assert(mNumIslands == 0 || body_island_starts[mNumIslands - 1] == (uint32)activeBodies.Length);
+		JPH.Assert(mNumIslands == 0 || bodyIslandStarts[mNumIslands - 1] == (uint32)activeBodies.Length);
 
 		// We've incremented all body indices so that they now point at the end instead of the starts
 		JPH.Assert(mBodyIslandEnds == null);
-		mBodyIslandEnds = body_island_starts;
+		mBodyIslandEnds = bodyIslandStarts;
 	}
 
 	private unsafe void BuildConstraintIslands(ReadOnlySpan<uint32> constraintToBody, ref uint32* outConstraints, ref uint32* constraintsEnd, TempAllocator tempAllocator)
@@ -380,37 +380,37 @@ public unsafe class IslandBuilder : IDisposable
 		// Create output arrays for constraints
 		// Note: For the end indices we allocate 1 extra entry so we don't have to do an if in the inner loop
 		uint32* constraints = (uint32*)tempAllocator.Allocate((uint32)constraintToBody.Length * 4);
-		uint32* constraint_ends = (uint32*)tempAllocator.Allocate((mNumIslands + 1) * 4);
+		uint32* constraintEnds = (uint32*)tempAllocator.Allocate((mNumIslands + 1) * 4);
 
 		// Reset sizes
 		for (uint32 island = 0; island <= mNumIslands; ++island)
-			constraint_ends[island] = 0;
+			constraintEnds[island] = 0;
 
 		// Loop over array and increment start relative position for the next island
 		for (uint32 constraint = 0; constraint < (uint32)constraintToBody.Length; ++constraint)
 		{
-			uint32 body_idx = constraintToBody[(int)constraint];
-			uint32 next_island_idx = mBodyLinks[body_idx].mIslandIndex + 1;
-			JPH.Assert(next_island_idx <= mNumIslands);
-			constraint_ends[next_island_idx]++;
+			uint32 bodyIdx = constraintToBody[(int)constraint];
+			uint32 nextIslandIdx = mBodyLinks[bodyIdx].mIslandIndex + 1;
+			JPH.Assert(nextIslandIdx <= mNumIslands);
+			constraintEnds[nextIslandIdx]++;
 		}
 
 		// Make start positions absolute
 		for (uint32 island = 1; island < mNumIslands; ++island)
-			constraint_ends[island] += constraint_ends[island - 1];
+			constraintEnds[island] += constraintEnds[island - 1];
 
 		// Loop over array and collect constraints
 		for (uint32 constraint = 0; constraint < (uint32)constraintToBody.Length; ++constraint)
 		{
-			uint32 body_idx = constraintToBody[(int)constraint];
-			uint32 island_idx = mBodyLinks[body_idx].mIslandIndex;
-			constraints[constraint_ends[island_idx]++] = constraint;
+			uint32 bodyIdx = constraintToBody[(int)constraint];
+			uint32 islandIdx = mBodyLinks[bodyIdx].mIslandIndex;
+			constraints[constraintEnds[islandIdx]++] = constraint;
 		}
 
 		JPH.Assert(outConstraints == null);
 		outConstraints = constraints;
 		JPH.Assert(constraintsEnd == null);
-		constraintsEnd = constraint_ends;
+		constraintsEnd = constraintEnds;
 	}
 
 	/// <summary>
@@ -429,32 +429,32 @@ public unsafe class IslandBuilder : IDisposable
 				mIslandsSorted[island] = island;
 
 			// Determine the sum of contact constraints / constraints per island
-			uint32* num_constraints = (uint32*)tempAllocator.Allocate(mNumIslands * 4);
+			uint32* numConstraints = (uint32*)tempAllocator.Allocate(mNumIslands * 4);
 			if (mNumContacts > 0 && mNumConstraints > 0)
 			{
-				num_constraints[0] = mConstraintIslandEnds[0] + mContactIslandEnds[0];
+				numConstraints[0] = mConstraintIslandEnds[0] + mContactIslandEnds[0];
 				for (uint32 island = 1; island < mNumIslands; ++island)
-					num_constraints[island] = mConstraintIslandEnds[island] - mConstraintIslandEnds[island - 1]
+					numConstraints[island] = mConstraintIslandEnds[island] - mConstraintIslandEnds[island - 1]
 											+ mContactIslandEnds[island] - mContactIslandEnds[island - 1];
 			}
 			else if (mNumContacts > 0)
 			{
-				num_constraints[0] = mContactIslandEnds[0];
+				numConstraints[0] = mContactIslandEnds[0];
 				for (uint32 island = 1; island < mNumIslands; ++island)
-					num_constraints[island] = mContactIslandEnds[island] - mContactIslandEnds[island - 1];
+					numConstraints[island] = mContactIslandEnds[island] - mContactIslandEnds[island - 1];
 			}
 			else
 			{
-				num_constraints[0] = mConstraintIslandEnds[0];
+				numConstraints[0] = mConstraintIslandEnds[0];
 				for (uint32 island = 1; island < mNumIslands; ++island)
-					num_constraints[island] = mConstraintIslandEnds[island] - mConstraintIslandEnds[island - 1];
+					numConstraints[island] = mConstraintIslandEnds[island] - mConstraintIslandEnds[island - 1];
 			}
 
 			// Sort so the biggest islands go first, this means that the jobs that take longest will be running
 			// first which improves the chance that all jobs finish at the same time.
-			QuickSort(new Span<uint32>(mIslandsSorted, (int)mNumIslands), 0, (int)mNumIslands, new IslandsSorted_Less(num_constraints));
+			QuickSort(new Span<uint32>(mIslandsSorted, (int)mNumIslands), 0, (int)mNumIslands, new IslandsSorted_Less(numConstraints));
 
-			tempAllocator.Free(num_constraints, mNumIslands * 4);
+			tempAllocator.Free(numConstraints, mNumIslands * 4);
 		}
 	}
 

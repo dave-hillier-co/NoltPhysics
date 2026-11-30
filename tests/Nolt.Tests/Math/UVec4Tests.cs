@@ -47,19 +47,19 @@ public class UVec4Tests
 		CHECK(UVec4.sLoadInt4(i4) == new UVec4(1, 2, 3, 4));
 		CHECK(UVec4.sLoadInt4Aligned(i4) == new UVec4(1, 2, 3, 4));
 
-		Span<uint32> i4_out1 = stackalloc uint32[4];
-		new UVec4(1, 2, 3, 4).StoreInt4(i4_out1);
-		CHECK(i4_out1[0] == 1);
-		CHECK(i4_out1[1] == 2);
-		CHECK(i4_out1[2] == 3);
-		CHECK(i4_out1[3] == 4);
+		Span<uint32> i4Out1 = stackalloc uint32[4];
+		new UVec4(1, 2, 3, 4).StoreInt4(i4Out1);
+		CHECK(i4Out1[0] == 1);
+		CHECK(i4Out1[1] == 2);
+		CHECK(i4Out1[2] == 3);
+		CHECK(i4Out1[3] == 4);
 
-		Span<uint32> i4_out2 = stackalloc uint32[4];
-		new UVec4(1, 2, 3, 4).StoreInt4Aligned(i4_out2);
-		CHECK(i4_out2[0] == 1);
-		CHECK(i4_out2[1] == 2);
-		CHECK(i4_out2[2] == 3);
-		CHECK(i4_out2[3] == 4);
+		Span<uint32> i4Out2 = stackalloc uint32[4];
+		new UVec4(1, 2, 3, 4).StoreInt4Aligned(i4Out2);
+		CHECK(i4Out2[0] == 1);
+		CHECK(i4Out2[1] == 2);
+		CHECK(i4Out2[2] == 3);
+		CHECK(i4Out2[3] == 4);
 
 		Span<uint32> si = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
 		CHECK(UVec4.sGatherInt4(si, new UVec4(1, 3, 8, 9), 2 * 4) == new UVec4(1, 2, 3, 4));

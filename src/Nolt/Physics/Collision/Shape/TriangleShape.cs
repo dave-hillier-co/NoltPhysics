@@ -162,18 +162,18 @@ public sealed class TriangleShape : ConvexShape
 	public override Support? GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Calculate scaled convex radius
-		float convex_radius = MathF.Abs(scale.GetX()) * mConvexRadius;
+		float convexRadius = MathF.Abs(scale.GetX()) * mConvexRadius;
 
 		switch (mode)
 		{
 		case ESupportMode.IncludeConvexRadius:
-			if (convex_radius > 0.0f)
-				return buffer.Construct<TriangleWithConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convex_radius);
+			if (convexRadius > 0.0f)
+				return buffer.Construct<TriangleWithConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convexRadius);
 			goto case ESupportMode.ExcludeConvexRadius;
 
 		case ESupportMode.ExcludeConvexRadius:
 		case ESupportMode.Default:
-			return buffer.Construct<TriangleNoConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convex_radius);
+			return buffer.Construct<TriangleNoConvex>().Init(scale * mV1, scale * mV2, scale * mV3, convexRadius);
 		}
 
 		JPH.Assert(false);
@@ -258,7 +258,7 @@ public sealed class TriangleShape : ConvexShape
 	{
 		CollideSoftBodyVerticesVsTriangles collider = new(centerOfMassTransform, scale);
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				collider.StartVertex(v);

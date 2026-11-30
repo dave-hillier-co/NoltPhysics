@@ -127,22 +127,22 @@ public abstract class ConvexShape : Shape
 			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces && !collector.ShouldEarlyOut())
 			{
 				// Invert the ray, going from the early out fraction back to the fraction where we found our forward hit
-				float start_fraction = (collector.GetEarlyOutFraction() < 1.0f ? collector.GetEarlyOutFraction() : 1.0f);
-				float delta_fraction = hit.mFraction - start_fraction;
-				if (delta_fraction < 0.0f)
+				float startFraction = (collector.GetEarlyOutFraction() < 1.0f ? collector.GetEarlyOutFraction() : 1.0f);
+				float deltaFraction = hit.mFraction - startFraction;
+				if (deltaFraction < 0.0f)
 				{
-					RayCast inverted_ray = new(ray.mOrigin + start_fraction * ray.mDirection, delta_fraction * ray.mDirection);
+					RayCast invertedRay = new(ray.mOrigin + startFraction * ray.mDirection, deltaFraction * ray.mDirection);
 
 					// Cast another ray
-					RayCastResult inverted_hit = new();
-					inverted_hit.mFraction = 1.0f;
-					if (CastRay(inverted_ray, subShapeIDCreator, ref inverted_hit)
-						&& inverted_hit.mFraction > 0.0f) // Ignore hits with fraction 0, this means the ray ends inside the object and we don't want to report it as a back facing hit
+					RayCastResult invertedHit = new();
+					invertedHit.mFraction = 1.0f;
+					if (CastRay(invertedRay, subShapeIDCreator, ref invertedHit)
+						&& invertedHit.mFraction > 0.0f) // Ignore hits with fraction 0, this means the ray ends inside the object and we don't want to report it as a back facing hit
 					{
 						// Invert fraction and rescale it to the fraction of the original ray
-						inverted_hit.mFraction = hit.mFraction + (inverted_hit.mFraction - 1.0f) * delta_fraction;
-						inverted_hit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
-						collector.AddHit(inverted_hit);
+						invertedHit.mFraction = hit.mFraction + (invertedHit.mFraction - 1.0f) * deltaFraction;
+						invertedHit.mBodyID = TransformedShape.sGetBodyID(collector.GetContext());
+						collector.AddHit(invertedHit);
 					}
 				}
 			}
@@ -194,42 +194,42 @@ public abstract class ConvexShape : Shape
 
 		ref CSGetTrianglesContext context = ref Unsafe.Unbox<CSGetTrianglesContext>(ioContext.mData);
 
-		int total_num_vertices = ((int)(sUnitSphereTriangles.size() - context.mCurrentVertex) < maxTrianglesRequested * 3 ? (int)(sUnitSphereTriangles.size() - context.mCurrentVertex) : maxTrianglesRequested * 3);
+		int totalNumVertices = ((int)(sUnitSphereTriangles.size() - context.mCurrentVertex) < maxTrianglesRequested * 3 ? (int)(sUnitSphereTriangles.size() - context.mCurrentVertex) : maxTrianglesRequested * 3);
 
-		int out_vertex = 0;
+		int outVertex = 0;
 		if (context.mIsInsideOut)
 		{
 			// Store triangles flipped
-			for (int v = (int)context.mCurrentVertex, v_end = (int)context.mCurrentVertex + total_num_vertices; v < v_end; v += 3)
+			for (int v = (int)context.mCurrentVertex, vEnd = (int)context.mCurrentVertex + totalNumVertices; v < vEnd; v += 3)
 			{
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[out_vertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[out_vertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[out_vertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
 			}
 		}
 		else
 		{
 			// Store triangles
-			for (int v = (int)context.mCurrentVertex, v_end = (int)context.mCurrentVertex + total_num_vertices; v < v_end; v += 3)
+			for (int v = (int)context.mCurrentVertex, vEnd = (int)context.mCurrentVertex + totalNumVertices; v < vEnd; v += 3)
 			{
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[out_vertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[out_vertex++]);
-				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[out_vertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 1])).StoreFloat3(out triangleVertices[outVertex++]);
+				(context.mLocalToWorld * context.mSupport.GetSupport(sUnitSphereTriangles[v + 2])).StoreFloat3(out triangleVertices[outVertex++]);
 			}
 		}
 
-		context.mCurrentVertex += (size_t)total_num_vertices;
-		int total_num_triangles = total_num_vertices / 3;
+		context.mCurrentVertex += (size_t)totalNumVertices;
+		int totalNumTriangles = totalNumVertices / 3;
 
 		// Store materials
 		if (!materials.IsEmpty)
 		{
 			PhysicsMaterial material = GetMaterial();
-			for (int m = 0; m < total_num_triangles; ++m)
+			for (int m = 0; m < totalNumTriangles; ++m)
 				materials[m] = material;
 		}
 
-		return total_num_triangles;
+		return totalNumTriangles;
 	}
 
 	// See Shape::GetSubmergedVolume
@@ -240,8 +240,8 @@ public abstract class ConvexShape : Shape
 	)
 	{
 		// Calculate total volume
-		Vec3 abs_scale = scale.Abs();
-		Vec3 extent = GetLocalBounds().GetExtent() * abs_scale;
+		Vec3 absScale = scale.Abs();
+		Vec3 extent = GetLocalBounds().GetExtent() * absScale;
 		totalVolume = 8.0f * extent.GetX() * extent.GetY() * extent.GetZ();
 
 		// Points of the bounding box
@@ -270,19 +270,19 @@ public abstract class ConvexShape : Shape
 		];
 
 		PolyhedronSubmergedVolumeCalculator.Point[] buffer = new PolyhedronSubmergedVolumeCalculator.Point[8];
-		PolyhedronSubmergedVolumeCalculator submerged_vol_calc = new(centerOfMassTransform * Mat44.sScale(extent), points, Unsafe.SizeOf<Vec3>(), surface, buffer
+		PolyhedronSubmergedVolumeCalculator submergedVolCalc = new(centerOfMassTransform * Mat44.sScale(extent), points, Unsafe.SizeOf<Vec3>(), surface, buffer
 #if JPH_DEBUG_RENDERER
 			, baseOffset
 #endif
 		);
 
-		if (submerged_vol_calc.AreAllAbove())
+		if (submergedVolCalc.AreAllAbove())
 		{
 			// We're above the water
 			submergedVolume = 0.0f;
 			centerOfBuoyancy = Vec3.sZero();
 		}
-		else if (submerged_vol_calc.AreAllBelow())
+		else if (submergedVolCalc.AreAllBelow())
 		{
 			// We're fully submerged
 			submergedVolume = totalVolume;
@@ -291,19 +291,19 @@ public abstract class ConvexShape : Shape
 		else
 		{
 			// Calculate submerged volume
-			int reference_point_bit = 1 << submerged_vol_calc.GetReferencePointIdx();
+			int referencePointBit = 1 << submergedVolCalc.GetReferencePointIdx();
 			foreach (int[] f in faces)
 			{
 				// Test if this face includes the reference point
-				if ((f[4] & reference_point_bit) == 0)
+				if ((f[4] & referencePointBit) == 0)
 				{
 					// Triangulate the face (a quad)
-					submerged_vol_calc.AddFace(f[0], f[1], f[2]);
-					submerged_vol_calc.AddFace(f[0], f[2], f[3]);
+					submergedVolCalc.AddFace(f[0], f[1], f[2]);
+					submergedVolCalc.AddFace(f[0], f[2], f[3]);
 				}
 			}
 
-			submerged_vol_calc.GetResult(out submergedVolume, out centerOfBuoyancy);
+			submergedVolCalc.GetResult(out submergedVolume, out centerOfBuoyancy);
 		}
 	}
 
@@ -560,13 +560,13 @@ public abstract class ConvexShape : Shape
 		// Get the support function with convex radius
 		SupportBuffer buffer = new SupportBuffer();
 		Support support = GetSupportFunction(ESupportMode.ExcludeConvexRadius, ref buffer, scale);
-		AddConvexRadius<Support> add_convex = new AddConvexRadius<Support>(support, support.GetConvexRadius());
+		AddConvexRadius<Support> addConvex = new AddConvexRadius<Support>(support, support.GetConvexRadius());
 
 		// Draw the shape
 		DebugRenderer.Geometry geometry = renderer.CreateTriangleGeometryForConvex((Vec3Arg inDirection) => new AddConvexRadius<Support>(support, support.GetConvexRadius()).GetSupport(inDirection));
 		AABox bounds = geometry.mBounds.Transformed(centerOfMassTransform);
-		float lod_scale_sq = geometry.mBounds.GetExtent().LengthSq();
-		renderer.DrawGeometry(centerOfMassTransform, bounds, lod_scale_sq, color, geometry);
+		float lodScaleSq = geometry.mBounds.GetExtent().LengthSq();
+		renderer.DrawGeometry(centerOfMassTransform, bounds, lodScaleSq, color, geometry);
 
 		if (drawSupportDirection)
 		{
@@ -574,7 +574,7 @@ public abstract class ConvexShape : Shape
 			foreach (Vec3 v in Vec3.sUnitSphere)
 			{
 				Vec3 direction = 0.05f * v;
-				Vec3 pos = add_convex.GetSupport(direction);
+				Vec3 pos = addConvex.GetSupport(direction);
 				RVec3 from = centerOfMassTransform * pos;
 				RVec3 to = centerOfMassTransform * (pos + direction);
 				renderer.DrawMarker(from, Color.sWhite, 0.001f);
@@ -600,17 +600,17 @@ public abstract class ConvexShape : Shape
 			{
 				JPH.Assert(face.Count >= 2, "The GetSupportingFace function should either return nothing or at least an edge");
 				// Port: the source's operator [] default constructs the array; the C# indexer inserts null
-				ref List<Vec3> face_directions = ref faces[face];
-				face_directions ??= [];
-				face_directions.Add(direction);
+				ref List<Vec3> faceDirections = ref faces[face];
+				faceDirections ??= [];
+				faceDirections.Add(direction);
 			}
 		}
 
 		// Draw each face in a unique color and draw corresponding directions
-		int color_it = 0;
+		int colorIt = 0;
 		foreach ((StaticArray<Vec3, Storage_32<Vec3>> Key, List<Vec3> Value) ftd in faces)
 		{
-			Color color = Color.sGetDistinctColor(color_it++);
+			Color color = Color.sGetDistinctColor(colorIt++);
 
 			// Create copy of face (key in map is read only)
 			StaticArray<Vec3, Storage_32<Vec3>> face = ftd.Key;
@@ -620,13 +620,13 @@ public abstract class ConvexShape : Shape
 			Vec3 displacement = 0.001f * normal;
 
 			// Transform face to world space and calculate center of mass
-			Vec3 com_ls = Vec3.sZero();
+			Vec3 comLs = Vec3.sZero();
 			foreach (ref Vec3 v in face.AsSpan())
 			{
 				v = centerOfMassTransform.Multiply3x3(v + displacement);
-				com_ls += v;
+				comLs += v;
 			}
-			RVec3 com = centerOfMassTransform.GetTranslation() + com_ls / (float)face.Count;
+			RVec3 com = centerOfMassTransform.GetTranslation() + comLs / (float)face.Count;
 
 			// Draw the polygon and directions
 			renderer.DrawWirePolygon(RMat44.sTranslation(centerOfMassTransform.GetTranslation()), ref face, color, face.Count >= 3 ? 0.001f : 0.0f);
@@ -722,35 +722,35 @@ public abstract class ConvexShape : Shape
 		ConvexShape shape2 = JPH.sStaticCast<ConvexShape>(inShape2);
 
 		// Get transforms
-		Mat44 inverse_transform1 = centerOfMassTransform1.InversedRotationTranslation();
-		Mat44 transform_2_to_1 = inverse_transform1 * centerOfMassTransform2;
+		Mat44 inverseTransform1 = centerOfMassTransform1.InversedRotationTranslation();
+		Mat44 transform2To1 = inverseTransform1 * centerOfMassTransform2;
 
 		// Get bounding boxes
-		float max_separation_distance = collideShapeSettings.mMaxSeparationDistance;
-		AABox shape1_bbox = shape1.GetLocalBounds().Scaled(scale1);
-		shape1_bbox.ExpandBy(Vec3.sReplicate(max_separation_distance));
-		AABox shape2_bbox = shape2.GetLocalBounds().Scaled(scale2);
+		float maxSeparationDistance = collideShapeSettings.mMaxSeparationDistance;
+		AABox shape1Bbox = shape1.GetLocalBounds().Scaled(scale1);
+		shape1Bbox.ExpandBy(Vec3.sReplicate(maxSeparationDistance));
+		AABox shape2Bbox = shape2.GetLocalBounds().Scaled(scale2);
 
 		// Check if they overlap
-		if (!new OrientedBox(transform_2_to_1, shape2_bbox).Overlaps(shape1_bbox))
+		if (!new OrientedBox(transform2To1, shape2Bbox).Overlaps(shape1Bbox))
 			return;
 
 		// Note: As we don't remember the penetration axis from the last iteration, and it is likely that shape2 is pushed out of
 		// collision relative to shape1 by comparing their COM's, we use that as an initial penetration axis: shape2.com - shape1.com
 		// This has been seen to improve performance by approx. 1% over using a fixed axis like (1, 0, 0).
-		Vec3 penetration_axis = transform_2_to_1.GetTranslation();
+		Vec3 penetrationAxis = transform2To1.GetTranslation();
 
 		// Ensure that we do not pass in a near zero penetration axis
-		if (penetration_axis.IsNearZero())
-			penetration_axis = Vec3.sAxisX();
+		if (penetrationAxis.IsNearZero())
+			penetrationAxis = Vec3.sAxisX();
 
 		Vec3 point1, point2;
-		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth pen_depth); pen_depth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
+		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth penDepth); penDepth.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 
 		// Perform GJK step
 		// Port: the GJK step and the EPA step are separate methods so that this one has no exception region and none of the support wrapper structs
 		// (which hold references, so RyuJIT zeroes them in the prolog), and the common case no longer pays for the EPA step's locals
-		EPAPenetrationDepth.EStatus status = sCollideConvexVsConvexGJK(shape1, shape2, scale1, scale2, transform_2_to_1, max_separation_distance, collideShapeSettings.mCollisionTolerance, ref pen_depth, ref penetration_axis, out point1, out point2);
+		EPAPenetrationDepth.EStatus status = sCollideConvexVsConvexGJK(shape1, shape2, scale1, scale2, transform2To1, maxSeparationDistance, collideShapeSettings.mCollisionTolerance, ref penDepth, ref penetrationAxis, out point1, out point2);
 
 		// Check result of collision detection
 		switch (status)
@@ -769,40 +769,40 @@ public abstract class ConvexShape : Shape
 					// Numerically it is possible that GJK finds that the shapes are overlapping but EPA finds that they're separated.
 					// In order to avoid this, we clamp the max separation distance to 1 so that we don't excessively inflate the shape,
 					// but we still inflate it enough to avoid the case where EPA misses the collision.
-					max_separation_distance = (1.0f < max_separation_distance ? 1.0f : max_separation_distance);
+					maxSeparationDistance = (1.0f < maxSeparationDistance ? 1.0f : maxSeparationDistance);
 
-					if (!sCollideConvexVsConvexEPA(shape1, shape2, scale1, scale2, transform_2_to_1, max_separation_distance, collideShapeSettings.mPenetrationTolerance, ref pen_depth, out penetration_axis, out point1, out point2))
+					if (!sCollideConvexVsConvexEPA(shape1, shape2, scale1, scale2, transform2To1, maxSeparationDistance, collideShapeSettings.mPenetrationTolerance, ref penDepth, out penetrationAxis, out point1, out point2))
 						return;
 					break;
 				}
 		}
 
 		// Check if the penetration is bigger than the early out fraction
-		float penetration_depth = (point2 - point1).Length() - max_separation_distance;
-		if (-penetration_depth >= collector.GetEarlyOutFraction())
+		float penetrationDepth = (point2 - point1).Length() - maxSeparationDistance;
+		if (-penetrationDepth >= collector.GetEarlyOutFraction())
 			return;
 
 		// Correct point1 for the added separation distance
-		float penetration_axis_len = penetration_axis.Length();
-		if (penetration_axis_len > 0.0f)
-			point1 -= penetration_axis * (max_separation_distance / penetration_axis_len);
+		float penetrationAxisLen = penetrationAxis.Length();
+		if (penetrationAxisLen > 0.0f)
+			point1 -= penetrationAxis * (maxSeparationDistance / penetrationAxisLen);
 
 		// Convert to world space
 		point1 = centerOfMassTransform1 * point1;
 		point2 = centerOfMassTransform1 * point2;
-		Vec3 penetration_axis_world = centerOfMassTransform1.Multiply3x3(penetration_axis);
+		Vec3 penetrationAxisWorld = centerOfMassTransform1.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
 
 		// Gather faces
 		if (collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of shape 1
-			shape1.GetSupportingFace(new SubShapeID(), -penetration_axis, scale1, centerOfMassTransform1, ref result.mShape1Face);
+			shape1.GetSupportingFace(new SubShapeID(), -penetrationAxis, scale1, centerOfMassTransform1, ref result.mShape1Face);
 
 			// Get supporting face of shape 2
-			shape2.GetSupportingFace(new SubShapeID(), transform_2_to_1.Multiply3x3Transposed(penetration_axis), scale2, centerOfMassTransform2, ref result.mShape2Face);
+			shape2.GetSupportingFace(new SubShapeID(), transform2To1.Multiply3x3Transposed(penetrationAxis), scale2, centerOfMassTransform2, ref result.mShape2Face);
 		}
 
 		// Notify the collector
@@ -814,21 +814,21 @@ public abstract class ConvexShape : Shape
 	private static EPAPenetrationDepth.EStatus sCollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
 		// Create support function
-		SupportBuffer.sFromThreadPool(out SupportBuffer buffer1_excl_cvx_radius, out SupportBuffer buffer2_excl_cvx_radius); // Port: both from one thread-static lookup
-		Support shape1_excl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1_excl_cvx_radius, scale1);
-		Support shape2_excl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2_excl_cvx_radius, scale2);
+		SupportBuffer.sFromThreadPool(out SupportBuffer buffer1ExclCvxRadius, out SupportBuffer buffer2ExclCvxRadius); // Port: both from one thread-static lookup
+		Support shape1ExclCvxRadius = shape1.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer1ExclCvxRadius, scale1);
+		Support shape2ExclCvxRadius = shape2.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer2ExclCvxRadius, scale2);
 
 		// Transform shape 2 in the space of shape 1
 		// Port: SupportRef gives the GJK step an unshared instantiation, see SupportRef
-		SupportRef shape1_excl_cvx_radius_ref = new(shape1_excl_cvx_radius);
-		TransformedConvexObject<SupportRef> transformed2_excl_cvx_radius = new(transform2To1, new SupportRef(shape2_excl_cvx_radius));
+		SupportRef shape1ExclCvxRadiusRef = new(shape1ExclCvxRadius);
+		TransformedConvexObject<SupportRef> transformed2ExclCvxRadius = new(transform2To1, new SupportRef(shape2ExclCvxRadius));
 
 		// Perform GJK step
-		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref shape1_excl_cvx_radius_ref, shape1_excl_cvx_radius.GetConvexRadius() + maxSeparationDistance, ref transformed2_excl_cvx_radius, shape2_excl_cvx_radius.GetConvexRadius(), collisionTolerance, ref penetrationAxis, out point1, out point2);
+		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref shape1ExclCvxRadiusRef, shape1ExclCvxRadius.GetConvexRadius() + maxSeparationDistance, ref transformed2ExclCvxRadius, shape2ExclCvxRadius.GetConvexRadius(), collisionTolerance, ref penetrationAxis, out point1, out point2);
 
 		// Port: end of scope of the C++ buffers. No try/finally: only an assert failure can throw here, and then the storage merely stays in use
-		buffer2_excl_cvx_radius.Release();
-		buffer1_excl_cvx_radius.Release();
+		buffer2ExclCvxRadius.Release();
+		buffer1ExclCvxRadius.Release();
 		return status;
 	}
 
@@ -838,26 +838,26 @@ public abstract class ConvexShape : Shape
 	private static bool sCollideConvexVsConvexEPA(ConvexShape shape1, ConvexShape shape2, Vec3Arg scale1, Vec3Arg scale2, Mat44Arg transform2To1, float maxSeparationDistance, float penetrationTolerance, ref EPAPenetrationDepth penDepth, out Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
 		// Create support function
-		SupportBuffer buffer1_incl_cvx_radius = SupportBuffer.sFromThreadPool(), buffer2_incl_cvx_radius = SupportBuffer.sFromThreadPool();
+		SupportBuffer buffer1InclCvxRadius = SupportBuffer.sFromThreadPool(), buffer2InclCvxRadius = SupportBuffer.sFromThreadPool();
 		try
 		{
-			Support shape1_incl_cvx_radius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1_incl_cvx_radius, scale1);
-			Support shape2_incl_cvx_radius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2_incl_cvx_radius, scale2);
+			Support shape1InclCvxRadius = shape1.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer1InclCvxRadius, scale1);
+			Support shape2InclCvxRadius = shape2.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer2InclCvxRadius, scale2);
 
 			// Add separation distance
-			AddConvexRadius<Support> shape1_add_max_separation_distance = new(shape1_incl_cvx_radius, maxSeparationDistance);
+			AddConvexRadius<Support> shape1AddMaxSeparationDistance = new(shape1InclCvxRadius, maxSeparationDistance);
 
 			// Transform shape 2 in the space of shape 1
-			TransformedConvexObject<Support> transformed2_incl_cvx_radius = new(transform2To1, shape2_incl_cvx_radius);
+			TransformedConvexObject<Support> transformed2InclCvxRadius = new(transform2To1, shape2InclCvxRadius);
 
 			// Perform EPA step
-			return penDepth.GetPenetrationDepthStepEPA(ref shape1_add_max_separation_distance, ref transformed2_incl_cvx_radius, penetrationTolerance, out penetrationAxis, out point1, out point2);
+			return penDepth.GetPenetrationDepthStepEPA(ref shape1AddMaxSeparationDistance, ref transformed2InclCvxRadius, penetrationTolerance, out penetrationAxis, out point1, out point2);
 		}
 		finally
 		{
 			// Port: end of scope of the C++ buffers (the case block)
-			buffer2_incl_cvx_radius.Release();
-			buffer1_incl_cvx_radius.Release();
+			buffer2InclCvxRadius.Release();
+			buffer1InclCvxRadius.Release();
 		}
 	}
 
@@ -865,38 +865,38 @@ public abstract class ConvexShape : Shape
 	{
 		// Only supported for convex shapes
 		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
-		ConvexShape cast_shape = JPH.sStaticCast<ConvexShape>(shapeCast.mShape);
+		ConvexShape castShape = JPH.sStaticCast<ConvexShape>(shapeCast.mShape);
 
 		JPH.Assert(inShape.GetType() == EShapeType.Convex);
 		ConvexShape shape = JPH.sStaticCast<ConvexShape>(inShape);
 
 		// Determine if we want to use the actual shape or a shrunken shape with convex radius
-		ConvexShape.ESupportMode support_mode = shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+		ConvexShape.ESupportMode supportMode = shapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 		// Create support function for shape to cast
-		SupportBuffer cast_buffer = SupportBuffer.sFromThreadPool();
-		SupportBuffer target_buffer = SupportBuffer.sFromThreadPool(); // Port: declared before the try so the finally can release it; the C++ declares it after cast_support
+		SupportBuffer castBuffer = SupportBuffer.sFromThreadPool();
+		SupportBuffer targetBuffer = SupportBuffer.sFromThreadPool(); // Port: declared before the try so the finally can release it; the C++ declares it after cast_support
 		try
 		{
-			Support cast_support = cast_shape.GetSupportFunction(support_mode, ref cast_buffer, shapeCast.mScale);
+			Support castSupport = castShape.GetSupportFunction(supportMode, ref castBuffer, shapeCast.mScale);
 
 			// Create support function for target shape
-			Support target_support = shape.GetSupportFunction(support_mode, ref target_buffer, scale);
+			Support targetSupport = shape.GetSupportFunction(supportMode, ref targetBuffer, scale);
 
 			// Do a raycast against the result
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 			float fraction = collector.GetEarlyOutFraction();
-			Vec3 contact_point_a = new(), contact_point_b = new(), contact_normal = new();
-			if (epa.CastShape(shapeCast.mCenterOfMassStart, shapeCast.mDirection, shapeCastSettings.mCollisionTolerance, shapeCastSettings.mPenetrationTolerance, ref cast_support, ref target_support, cast_support.GetConvexRadius() + shapeCastSettings.mExtraConvexRadius, target_support.GetConvexRadius(), shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal)
+			Vec3 contactPointA = new(), contactPointB = new(), contactNormal = new();
+			if (epa.CastShape(shapeCast.mCenterOfMassStart, shapeCast.mDirection, shapeCastSettings.mCollisionTolerance, shapeCastSettings.mPenetrationTolerance, ref castSupport, ref targetSupport, castSupport.GetConvexRadius() + shapeCastSettings.mExtraConvexRadius, targetSupport.GetConvexRadius(), shapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal)
 				&& (shapeCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-					|| contact_normal.Dot(shapeCast.mDirection) >= 0.0f)) // Test if backfacing
+					|| contactNormal.Dot(shapeCast.mDirection) >= 0.0f)) // Test if backfacing
 			{
 				// Convert to world space
-				contact_point_a = centerOfMassTransform2 * contact_point_a;
-				contact_point_b = centerOfMassTransform2 * contact_point_b;
-				Vec3 contact_normal_world = centerOfMassTransform2.Multiply3x3(contact_normal);
+				contactPointA = centerOfMassTransform2 * contactPointA;
+				contactPointB = centerOfMassTransform2 * contactPointB;
+				Vec3 contactNormalWorld = centerOfMassTransform2.Multiply3x3(contactNormal);
 
-				ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, false, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+				ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, false, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
 
 				// Early out if this hit is deeper than the collector's early out value
 				if (fraction == 0.0f && -result.mPenetrationDepth >= collector.GetEarlyOutFraction())
@@ -906,12 +906,12 @@ public abstract class ConvexShape : Shape
 				if (shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 				{
 					// Get supporting face of shape 1
-					Mat44 transform_1_to_2 = shapeCast.mCenterOfMassStart;
-					transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * shapeCast.mDirection);
-					cast_shape.GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), shapeCast.mScale, centerOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+					Mat44 transform1To2 = shapeCast.mCenterOfMassStart;
+					transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * shapeCast.mDirection);
+					castShape.GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), shapeCast.mScale, centerOfMassTransform2 * transform1To2, ref result.mShape1Face);
 
 					// Get supporting face of shape 2
-					shape.GetSupportingFace(new SubShapeID(), contact_normal, scale, centerOfMassTransform2, ref result.mShape2Face);
+					shape.GetSupportingFace(new SubShapeID(), contactNormal, scale, centerOfMassTransform2, ref result.mShape2Face);
 				}
 
 				collector.AddHit(result);
@@ -920,8 +920,8 @@ public abstract class ConvexShape : Shape
 		finally
 		{
 			// Port: end of scope of the C++ buffers
-			target_buffer.Release();
-			cast_buffer.Release();
+			targetBuffer.Release();
+			castBuffer.Release();
 		}
 	}
 

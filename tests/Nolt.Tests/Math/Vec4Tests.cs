@@ -37,12 +37,12 @@ public class Vec4Tests
 		CHECK(Vec4.sLoadFloat4(f4) == new Vec4(1, 2, 3, 4));
 		CHECK(Vec4.sLoadFloat4Aligned(f4) == new Vec4(1, 2, 3, 4));
 
-		Float4 f4_out;
-		new Vec4(1, 2, 3, 4).StoreFloat4(out f4_out);
-		CHECK(f4_out[0] == 1);
-		CHECK(f4_out[1] == 2);
-		CHECK(f4_out[2] == 3);
-		CHECK(f4_out[3] == 4);
+		Float4 f4Out;
+		new Vec4(1, 2, 3, 4).StoreFloat4(out f4Out);
+		CHECK(f4Out[0] == 1);
+		CHECK(f4Out[1] == 2);
+		CHECK(f4Out[2] == 3);
+		CHECK(f4Out[3] == 4);
 
 		Span<float> sf = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 0];
 		CHECK(Vec4.sGatherFloat4(sf, new UVec4(1, 3, 8, 9), 2 * 4) == new Vec4(1, 2, 3, 4));
@@ -207,16 +207,16 @@ public class Vec4Tests
 	{
 		CHECK(-new Vec4(1, 2, 3, 4) == new Vec4(-1, -2, -3, -4));
 
-		Vec4 neg_zero = -Vec4.sZero();
-		CHECK(neg_zero == Vec4.sZero());
+		Vec4 negZero = -Vec4.sZero();
+		CHECK(negZero == Vec4.sZero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
-		UVec4 neg_zero_bin = neg_zero.ReinterpretAsInt();
-		CHECK(neg_zero_bin.GetX() == 0);
-		CHECK(neg_zero_bin.GetY() == 0);
-		CHECK(neg_zero_bin.GetZ() == 0);
-		CHECK(neg_zero_bin.GetW() == 0);
+		UVec4 negZeroBin = negZero.ReinterpretAsInt();
+		CHECK(negZeroBin.GetX() == 0);
+		CHECK(negZeroBin.GetY() == 0);
+		CHECK(negZeroBin.GetZ() == 0);
+		CHECK(negZeroBin.GetW() == 0);
 #endif
 
 		CHECK(new Vec4(1, 2, 3, 4) + new Vec4(5, 6, 7, 8) == new Vec4(6, 8, 10, 12));
@@ -578,12 +578,12 @@ public class Vec4Tests
 	{
 		CHECK(new Vec4(1.2345f, -6.7891f, 0, 1).GetSign() == new Vec4(1, -1, 1, 1));
 		CHECK(new Vec4(0, 2.3456f, -7.8912f, -1).GetSign() == new Vec4(1, 1, -1, -1));
-		uint32 neg_zero_u32 = 0x80000000u; // -0.0f
-		float neg_zero = BitCast<float, uint32>(neg_zero_u32);
-		CHECK(new Vec4(neg_zero, 0.0f, neg_zero, 0.0f).GetSign() == new Vec4(-1, 1, -1, 1));
+		uint32 negZeroU32 = 0x80000000u; // -0.0f
+		float negZero = BitCast<float, uint32>(negZeroU32);
+		CHECK(new Vec4(negZero, 0.0f, negZero, 0.0f).GetSign() == new Vec4(-1, 1, -1, 1));
 		CHECK(new Vec4(1.0f, -1.0f, 1.0f, -1.0f).GetSign() == new Vec4(1, -1, 1, -1));
-		uint32 pos_zero_u32 = 0x00000001u; // FLT_TRUE_MIN
-		float denormal = BitCast<float, uint32>(pos_zero_u32);
+		uint32 posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
+		float denormal = BitCast<float, uint32>(posZeroU32);
 		CHECK(new Vec4(denormal, -denormal, denormal, -denormal).GetSign() == new Vec4(1, -1, 1, -1));
 		CHECK(new Vec4(float.PositiveInfinity, -float.PositiveInfinity, float.PositiveInfinity, -float.PositiveInfinity).GetSign() == new Vec4(1, -1, 1, -1));
 	}

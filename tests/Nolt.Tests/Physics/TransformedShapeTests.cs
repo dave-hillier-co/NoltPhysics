@@ -9,26 +9,26 @@ public class TransformedShapeTests
 	[Fact]
 	public void TestTransformedShape()
 	{
-		Vec3 half_extents = new(0.5f, 1.0f, 1.5f);
+		Vec3 halfExtents = new(0.5f, 1.0f, 1.5f);
 		Vec3 scale = new(-2, 3, 4);
-		Vec3 rtshape_translation = new(1, 3, 5);
-		Quat rtshape_rotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.25f * JPH_PI);
+		Vec3 rtshapeTranslation = new(1, 3, 5);
+		Quat rtshapeRotation = Quat.sRotation(new Vec3(1, 2, 3).Normalized(), 0.25f * JPH_PI);
 		RVec3 translation = new(13, 9, 7);
 		Quat rotation = Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI); // A rotation of 90 degrees in order to not shear the shape
 
 		PhysicsMaterialSimple material = new("Test Material", Color.sRed);
 
 		// Create a scaled, rotated and translated box
-		BoxShapeSettings box_settings = new(half_extents, 0.0f, material);
+		BoxShapeSettings boxSettings = new(halfExtents, 0.0f, material);
 		// box_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		ScaledShapeSettings scale_settings = new(box_settings, scale);
+		ScaledShapeSettings scaleSettings = new(boxSettings, scale);
 		// scale_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
-		RotatedTranslatedShapeSettings rtshape_settings = new(rtshape_translation, rtshape_rotation, scale_settings);
+		RotatedTranslatedShapeSettings rtshapeSettings = new(rtshapeTranslation, rtshapeRotation, scaleSettings);
 		// rtshape_settings.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 
 		// Create a body with this shape
 		PhysicsTestContext c = new();
-		Body body = c.CreateBody(rtshape_settings, translation, rotation, EMotionType.Static, EMotionQuality.Discrete, 0, EActivation.DontActivate);
+		Body body = c.CreateBody(rtshapeSettings, translation, rotation, EMotionType.Static, EMotionQuality.Discrete, 0, EActivation.DontActivate);
 
 		// Collect the leaf shape transform
 		AllHitCollisionCollector<TransformedShape, CollisionCollectorTraitsCollideShape> collector = new();
@@ -39,59 +39,59 @@ public class TransformedShapeTests
 		ref TransformedShape ts = ref CollectionsMarshal.AsSpan(collector.mHits)[0];
 
 		// Check that we got the leaf shape: box
-		CHECK(ts.mShape == box_settings.Create().Get());
+		CHECK(ts.mShape == boxSettings.Create().Get());
 
 		// Check that its transform matches the transform that we provided
-		RMat44 calc_transform = RMat44.sRotationTranslation(rotation, translation) * Mat44.sRotationTranslation(rtshape_rotation, rtshape_translation) * RMat44.sScale(scale);
-		CHECK_APPROX_EQUAL(calc_transform, ts.GetWorldTransform());
+		RMat44 calcTransform = RMat44.sRotationTranslation(rotation, translation) * Mat44.sRotationTranslation(rtshapeRotation, rtshapeTranslation) * RMat44.sScale(scale);
+		CHECK_APPROX_EQUAL(calcTransform, ts.GetWorldTransform());
 
 		// Check that all corner points are in the bounding box
 		AABox aabox = ts.GetWorldSpaceBounds();
 		Vec3[] corners = {
-			new Vec3(-0.99f, -0.99f, -0.99f) * half_extents,
-			new Vec3( 0.99f, -0.99f, -0.99f) * half_extents,
-			new Vec3(-0.99f,  0.99f, -0.99f) * half_extents,
-			new Vec3( 0.99f,  0.99f, -0.99f) * half_extents,
-			new Vec3(-0.99f, -0.99f,  0.99f) * half_extents,
-			new Vec3( 0.99f, -0.99f,  0.99f) * half_extents,
-			new Vec3(-0.99f,  0.99f,  0.99f) * half_extents,
-			new Vec3( 0.99f,  0.99f,  0.99f) * half_extents
+			new Vec3(-0.99f, -0.99f, -0.99f) * halfExtents,
+			new Vec3( 0.99f, -0.99f, -0.99f) * halfExtents,
+			new Vec3(-0.99f,  0.99f, -0.99f) * halfExtents,
+			new Vec3( 0.99f,  0.99f, -0.99f) * halfExtents,
+			new Vec3(-0.99f, -0.99f,  0.99f) * halfExtents,
+			new Vec3( 0.99f, -0.99f,  0.99f) * halfExtents,
+			new Vec3(-0.99f,  0.99f,  0.99f) * halfExtents,
+			new Vec3( 0.99f,  0.99f,  0.99f) * halfExtents
 		};
 		foreach (Vec3 corner in corners)
 		{
-			CHECK(aabox.Contains(calc_transform * corner));
-			CHECK(!aabox.Contains(calc_transform * (2 * corner))); // Check that points twice as far away are not in the box
+			CHECK(aabox.Contains(calcTransform * corner));
+			CHECK(!aabox.Contains(calcTransform * (2 * corner))); // Check that points twice as far away are not in the box
 		}
 
 		// Now pick a point on the box near the edge in local space, determine a raycast that hits it
-		Vec3 point_on_box = new(half_extents.GetX() - 0.01f, half_extents.GetY() - 0.01f, half_extents.GetZ());
-		Vec3 normal_on_box = new(0, 0, 1);
-		Vec3 ray_direction_local = new(1, 1, -1);
+		Vec3 pointOnBox = new(halfExtents.GetX() - 0.01f, halfExtents.GetY() - 0.01f, halfExtents.GetZ());
+		Vec3 normalOnBox = new(0, 0, 1);
+		Vec3 rayDirectionLocal = new(1, 1, -1);
 
 		// Transform to world space and do the raycast
-		Vec3 ray_start_local = point_on_box - ray_direction_local;
-		Vec3 ray_end_local = point_on_box + ray_direction_local;
-		RVec3 ray_start_world = calc_transform * ray_start_local;
-		RVec3 ray_end_world = calc_transform * ray_end_local;
-		Vec3 ray_direction_world = ray_end_world - ray_start_world;
-		RRayCast ray_in_world = new(ray_start_world, ray_direction_world);
+		Vec3 rayStartLocal = pointOnBox - rayDirectionLocal;
+		Vec3 rayEndLocal = pointOnBox + rayDirectionLocal;
+		RVec3 rayStartWorld = calcTransform * rayStartLocal;
+		RVec3 rayEndWorld = calcTransform * rayEndLocal;
+		Vec3 rayDirectionWorld = rayEndWorld - rayStartWorld;
+		RRayCast rayInWorld = new(rayStartWorld, rayDirectionWorld);
 		RayCastResult hit = new();
-		ts.CastRay(ray_in_world, ref hit);
+		ts.CastRay(rayInWorld, ref hit);
 
 		// Check the hit result
 		CHECK_APPROX_EQUAL(hit.mFraction, 0.5f);
 		CHECK(hit.mBodyID == body.GetID());
 		CHECK(ts.GetMaterial(hit.mSubShapeID2) == material);
-		Vec3 world_space_normal = ts.GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, ray_in_world.GetPointOnRay(hit.mFraction));
-		Vec3 expected_normal = (calc_transform.GetDirectionPreservingMatrix() * normal_on_box).Normalized();
-		CHECK_APPROX_EQUAL(world_space_normal, expected_normal);
+		Vec3 worldSpaceNormal = ts.GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, rayInWorld.GetPointOnRay(hit.mFraction));
+		Vec3 expectedNormal = (calcTransform.GetDirectionPreservingMatrix() * normalOnBox).Normalized();
+		CHECK_APPROX_EQUAL(worldSpaceNormal, expectedNormal);
 
 		// Reset the transform to identity and check that it worked
 		ts.SetWorldTransform(RMat44.sIdentity());
 		CHECK_APPROX_EQUAL(ts.GetWorldTransform(), RMat44.sIdentity());
 
 		// Set the calculated world transform again to see if getting/setting a transform is symmetric
-		ts.SetWorldTransform(calc_transform);
-		CHECK_APPROX_EQUAL(calc_transform, ts.GetWorldTransform());
+		ts.SetWorldTransform(calcTransform);
+		CHECK_APPROX_EQUAL(calcTransform, ts.GetWorldTransform());
 	}
 }

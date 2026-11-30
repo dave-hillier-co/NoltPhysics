@@ -108,27 +108,27 @@ public class FixedSizeFreeListTests
 
 	private static void Stress<T>(FixedSizeFreeList<T> list, int maxObjects, System.Func<int, int, T> create, System.Func<T, int> getOwner, System.Func<T, int> getValue)
 	{
-		const int cNumThreads = 8;
-		const int cIterations = 20000;
+		const int NumThreads = 8;
+		const int Iterations = 20000;
 
 		// Ownership per slot: -1 is free. Two threads holding the same slot at once is a failure.
 		int[] owner = new int[maxObjects];
 		System.Array.Fill(owner, -1);
 		int failures = 0;
 
-		Thread[] threads = new Thread[cNumThreads];
-		for (int t = 0; t < cNumThreads; ++t)
+		Thread[] threads = new Thread[NumThreads];
+		for (int t = 0; t < NumThreads; ++t)
 		{
-			int thread_id = t;
+			int threadId = t;
 			threads[t] = new Thread(() =>
 			{
 				List<uint> held = new();
-				for (int i = 0; i < cIterations; ++i)
+				for (int i = 0; i < Iterations; ++i)
 				{
-					uint index = list.ConstructObject(create(thread_id, i));
+					uint index = list.ConstructObject(create(threadId, i));
 					if (index != FixedSizeFreeList<T>.cInvalidObjectIndex)
 					{
-						if (Interlocked.CompareExchange(ref owner[index], thread_id, -1) != -1)
+						if (Interlocked.CompareExchange(ref owner[index], threadId, -1) != -1)
 							Interlocked.Increment(ref failures);
 						held.Add(index);
 					}
@@ -137,7 +137,7 @@ public class FixedSizeFreeListTests
 					if (held.Count >= 4 || (index == FixedSizeFreeList<T>.cInvalidObjectIndex && held.Count > 0))
 					{
 						foreach (uint h in held)
-							if (getOwner(list.Get(h)) != thread_id || Volatile.Read(ref owner[h]) != thread_id)
+							if (getOwner(list.Get(h)) != threadId || Volatile.Read(ref owner[h]) != threadId)
 								Interlocked.Increment(ref failures);
 						foreach (uint h in held)
 							Volatile.Write(ref owner[h], -1);
@@ -185,18 +185,18 @@ public class FixedSizeFreeListTests
 	[Fact]
 	public void MultiThreadedStressStruct()
 	{
-		const int cMaxObjects = 256;
+		const int MaxObjects = 256;
 		FixedSizeFreeList<TestNode> list = new();
-		list.Init(cMaxObjects, 16);
-		Stress(list, cMaxObjects, (t, i) => new TestNode(t, i), n => n.mA, n => (int)n.mB);
+		list.Init(MaxObjects, 16);
+		Stress(list, MaxObjects, (t, i) => new TestNode(t, i), n => n.mA, n => (int)n.mB);
 	}
 
 	[Fact]
 	public void MultiThreadedStressClass()
 	{
-		const int cMaxObjects = 256;
+		const int MaxObjects = 256;
 		FixedSizeFreeList<TestJob> list = new();
-		list.Init(cMaxObjects, 16);
-		Stress(list, cMaxObjects, (t, i) => new TestJob(t, i), j => j.mOwner, j => j.mValue);
+		list.Init(MaxObjects, 16);
+		Stress(list, MaxObjects, (t, i) => new TestJob(t, i), j => j.mOwner, j => j.mValue);
 	}
 }

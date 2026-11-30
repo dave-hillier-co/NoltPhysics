@@ -52,10 +52,10 @@ public struct SubShapeID
 	/// </summary>
 	public readonly uint32 PopID(uint bits, out SubShapeID remainder)
 	{
-		uint32 mask_bits = (uint32)(((uint64)1 << (int)bits) - 1);
-		uint32 fill_bits = (uint32)((uint64)cEmpty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
-		uint32 v = mValue & mask_bits;
-		remainder = new SubShapeID((uint32)((uint64)mValue >> (int)bits) | fill_bits);
+		uint32 maskBits = (uint32)(((uint64)1 << (int)bits) - 1);
+		uint32 fillBits = (uint32)((uint64)cEmpty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
+		uint32 v = mValue & maskBits;
+		remainder = new SubShapeID((uint32)((uint64)mValue >> (int)bits) | fillBits);
 		return v;
 	}
 

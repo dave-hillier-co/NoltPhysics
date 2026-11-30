@@ -16,15 +16,15 @@ public class HalfFloatTests
 			for (uint32 v = 0; v < 0x7c00; v += 2)
 			{
 				// Test value, next value and negative variants of both
-				UVec4 half_float = new(v | ((v + 1) << 16), (v | 0x8000) | (((v + 1) | 0x8000) << 16), 0, 0);
+				UVec4 halfFloat = new(v | ((v + 1) << 16), (v | 0x8000) | (((v + 1) | 0x8000) << 16), 0, 0);
 
 				// Compare hardware intrinsic version with fallback version
-				Vec4 flt1 = HalfFloatConversion.ToFloat(half_float);
-				Vec4 flt2 = HalfFloatConversion.ToFloatFallback(half_float);
+				Vec4 flt1 = HalfFloatConversion.ToFloat(halfFloat);
+				Vec4 flt2 = HalfFloatConversion.ToFloatFallback(halfFloat);
 
-				UVec4 flt1_as_int = flt1.ReinterpretAsInt();
-				UVec4 flt2_as_int = flt2.ReinterpretAsInt();
-				if (flt1_as_int != flt2_as_int)
+				UVec4 flt1AsInt = flt1.ReinterpretAsInt();
+				UVec4 flt2AsInt = flt2.ReinterpretAsInt();
+				if (flt1AsInt != flt2AsInt)
 					CHECK(false); // Not using CHECK(flt1_as_int == flt2_as_int) macros as that makes the test very slow
 			}
 		}
@@ -89,8 +89,8 @@ public class HalfFloatTests
 			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0xff800000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_INF_NEGATIVE);
 
 			// Half float -> float
-			UVec4 half_float = new((uint32)HALF_FLT_INF | ((uint32)HALF_FLT_INF_NEGATIVE << 16), 0, 0, 0);
-			UVec4 flt = HalfFloatConversion.ToFloatFallback(half_float).ReinterpretAsInt();
+			UVec4 halfFloat = new((uint32)HALF_FLT_INF | ((uint32)HALF_FLT_INF_NEGATIVE << 16), 0, 0, 0);
+			UVec4 flt = HalfFloatConversion.ToFloatFallback(halfFloat).ReinterpretAsInt();
 			CHECK(flt == new UVec4(0x7f800000U, 0xff800000U, 0, 0));
 		}
 	}
@@ -105,8 +105,8 @@ public class HalfFloatTests
 			CHECK(HalfFloatConversion.FromFloatFallback(BitCast<float, uint32>(0xffc00000U), HalfFloatConversion.ROUND_TO_NEAREST) == HALF_FLT_NANQ_NEGATIVE);
 
 			// Half float -> float
-			UVec4 half_float = new((uint32)HALF_FLT_NANQ | ((uint32)HALF_FLT_NANQ_NEGATIVE << 16), 0, 0, 0);
-			UVec4 flt = HalfFloatConversion.ToFloatFallback(half_float).ReinterpretAsInt();
+			UVec4 halfFloat = new((uint32)HALF_FLT_NANQ | ((uint32)HALF_FLT_NANQ_NEGATIVE << 16), 0, 0, 0);
+			UVec4 flt = HalfFloatConversion.ToFloatFallback(halfFloat).ReinterpretAsInt();
 			CHECK(flt == new UVec4(0x7fc00000U, 0xffc00000U, 0, 0));
 		}
 	}

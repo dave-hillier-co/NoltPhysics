@@ -147,19 +147,19 @@ public struct RotationEulerConstraintPart
 		mInvI2 = body2.IsDynamic() ? body2.GetMotionProperties().GetInverseInertiaForRotationInlined(rotation2) : Mat44.sZero();
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
-		Mat44 inertia_sum = mInvI1 + mInvI2;
-		if (!mEffectiveMass.SetInversed3x3(inertia_sum))
+		Mat44 inertiaSum = mInvI1 + mInvI2;
+		if (!mEffectiveMass.SetInversed3x3(inertiaSum))
 		{
 			// If a column is zero, the axis is locked and we set the column to identity.
 			// This does not matter because any impulse will always be multiplied with mInvI1 or mInvI2 which will result in zero for the locked coordinate.
 			Vec4 zero = Vec4.sZero();
-			if (inertia_sum.GetColumn4(0) == zero)
-				inertia_sum.SetColumn4(0, new Vec4(1, 0, 0, 0));
-			if (inertia_sum.GetColumn4(1) == zero)
-				inertia_sum.SetColumn4(1, new Vec4(0, 1, 0, 0));
-			if (inertia_sum.GetColumn4(2) == zero)
-				inertia_sum.SetColumn4(2, new Vec4(0, 0, 1, 0));
-			if (!mEffectiveMass.SetInversed3x3(inertia_sum))
+			if (inertiaSum.GetColumn4(0) == zero)
+				inertiaSum.SetColumn4(0, new Vec4(1, 0, 0, 0));
+			if (inertiaSum.GetColumn4(1) == zero)
+				inertiaSum.SetColumn4(1, new Vec4(0, 1, 0, 0));
+			if (inertiaSum.GetColumn4(2) == zero)
+				inertiaSum.SetColumn4(2, new Vec4(0, 0, 1, 0));
+			if (!mEffectiveMass.SetInversed3x3(inertiaSum))
 				Deactivate();
 		}
 	}

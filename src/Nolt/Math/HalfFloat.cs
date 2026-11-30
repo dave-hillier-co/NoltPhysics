@@ -71,48 +71,48 @@ public static partial class HalfFloatConversion
 		uint32 mantissa = value & FLOAT_MANTISSA_MASK;
 
 		// Extract the sign and move it into the right spot for the half float (so we can just or it in at the end)
-		HalfFloat hf_sign = (HalfFloat)((HalfFloat)(value >> (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS)) & (1 << HALF_FLT_SIGN_POS));
+		HalfFloat hfSign = (HalfFloat)((HalfFloat)(value >> (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS)) & (1 << HALF_FLT_SIGN_POS));
 
 		// Check NaN or INF
 		if (exponent == FLOAT_EXPONENT_MASK) // NaN or INF
-			return (HalfFloat)(hf_sign | (mantissa == 0? HALF_FLT_INF : HALF_FLT_NANQ));
+			return (HalfFloat)(hfSign | (mantissa == 0? HALF_FLT_INF : HALF_FLT_NANQ));
 
 		// Rebias the exponent for half floats
-		int rebiased_exponent = (int)exponent - FLOAT_EXPONENT_BIAS + HALF_FLT_EXPONENT_BIAS;
+		int rebiasedExponent = (int)exponent - FLOAT_EXPONENT_BIAS + HALF_FLT_EXPONENT_BIAS;
 
 		// Check overflow to infinity
-		if (rebiased_exponent >= HALF_FLT_EXPONENT_MASK)
+		if (rebiasedExponent >= HALF_FLT_EXPONENT_MASK)
 		{
-			bool round_up = RoundingMode == ROUND_TO_NEAREST || (hf_sign == 0) == (RoundingMode == ROUND_TO_POS_INF);
-			return (HalfFloat)(hf_sign | (round_up? HALF_FLT_INF : HALF_FLT_MAX));
+			bool roundUp = RoundingMode == ROUND_TO_NEAREST || (hfSign == 0) == (RoundingMode == ROUND_TO_POS_INF);
+			return (HalfFloat)(hfSign | (roundUp? HALF_FLT_INF : HALF_FLT_MAX));
 		}
 
 		// Check underflow to zero
-		if (rebiased_exponent < -HALF_FLT_MANTISSA_BITS)
+		if (rebiasedExponent < -HALF_FLT_MANTISSA_BITS)
 		{
-			bool round_up = RoundingMode != ROUND_TO_NEAREST && (hf_sign == 0) == (RoundingMode == ROUND_TO_POS_INF) && (value & FLOAT_EXPONENT_AND_MANTISSA_MASK) != 0;
-			return (HalfFloat)(hf_sign | (round_up? 1 : 0));
+			bool roundUp = RoundingMode != ROUND_TO_NEAREST && (hfSign == 0) == (RoundingMode == ROUND_TO_POS_INF) && (value & FLOAT_EXPONENT_AND_MANTISSA_MASK) != 0;
+			return (HalfFloat)(hfSign | (roundUp? 1 : 0));
 		}
 
-		HalfFloat hf_exponent;
+		HalfFloat hfExponent;
 		int shift;
-		if (rebiased_exponent <= 0)
+		if (rebiasedExponent <= 0)
 		{
 			// Underflow to denormalized number
-			hf_exponent = 0;
+			hfExponent = 0;
 			mantissa |= 1 << FLOAT_MANTISSA_BITS; // Add the implicit 1 bit to the mantissa
-			shift = FLOAT_MANTISSA_BITS - HALF_FLT_MANTISSA_BITS + 1 - rebiased_exponent;
+			shift = FLOAT_MANTISSA_BITS - HALF_FLT_MANTISSA_BITS + 1 - rebiasedExponent;
 		}
 		else
 		{
 			// Normal half float
-			hf_exponent = (HalfFloat)(rebiased_exponent << HALF_FLT_EXPONENT_POS);
+			hfExponent = (HalfFloat)(rebiasedExponent << HALF_FLT_EXPONENT_POS);
 			shift = FLOAT_MANTISSA_BITS - HALF_FLT_MANTISSA_BITS;
 		}
 
 		// Compose the half float
-		HalfFloat hf_mantissa = (HalfFloat)(mantissa >> shift);
-		HalfFloat hf = (HalfFloat)(hf_sign | hf_exponent | hf_mantissa);
+		HalfFloat hfMantissa = (HalfFloat)(mantissa >> shift);
+		HalfFloat hf = (HalfFloat)(hfSign | hfExponent | hfMantissa);
 
 		// Calculate the remaining bits that we're discarding
 		uint remainder = mantissa & (uint)((1 << shift) - 1);
@@ -120,16 +120,16 @@ public static partial class HalfFloatConversion
 		if (RoundingMode == ROUND_TO_NEAREST)
 		{
 			// Round to nearest
-			uint round_threshold = (uint)(1 << (shift - 1));
-			if (remainder > round_threshold // Above threshold, we must always round
-				|| (remainder == round_threshold && (hf_mantissa & 1) != 0)) // When equal, round to nearest even
+			uint roundThreshold = (uint)(1 << (shift - 1));
+			if (remainder > roundThreshold // Above threshold, we must always round
+				|| (remainder == roundThreshold && (hfMantissa & 1) != 0)) // When equal, round to nearest even
 				hf++; // May overflow to infinity
 		}
 		else
 		{
 			// Round up or down (truncate) depending on the rounding mode
-			bool round_up = (hf_sign == 0) == (RoundingMode == ROUND_TO_POS_INF) && remainder != 0;
-			if (round_up)
+			bool roundUp = (hfSign == 0) == (RoundingMode == ROUND_TO_POS_INF) && remainder != 0;
+			if (roundUp)
 				hf++; // May overflow to infinity
 		}
 
@@ -165,28 +165,28 @@ public static partial class HalfFloatConversion
 		UVec4 value = inValue.Expand4Uint16Lo();
 
 		// Normal half float path, extract the exponent and mantissa, shift them into place and update the exponent bias
-		UVec4 exponent_mantissa = UVec4.sAnd(value, UVec4.sReplicate(HALF_FLT_EXPONENT_AND_MANTISSA_MASK)).LogicalShiftLeft(FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS) + UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS);
+		UVec4 exponentMantissa = UVec4.sAnd(value, UVec4.sReplicate(HALF_FLT_EXPONENT_AND_MANTISSA_MASK)).LogicalShiftLeft(FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS) + UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS);
 
 		// Denormalized half float path, renormalize the float
-		UVec4 exponent_mantissa_denormalized = ((exponent_mantissa + UVec4.sReplicate(1 << FLOAT_EXPONENT_POS)).ReinterpretAsFloat() - UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + 1) << FLOAT_EXPONENT_POS).ReinterpretAsFloat()).ReinterpretAsInt();
+		UVec4 exponentMantissaDenormalized = ((exponentMantissa + UVec4.sReplicate(1 << FLOAT_EXPONENT_POS)).ReinterpretAsFloat() - UVec4.sReplicate((FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + 1) << FLOAT_EXPONENT_POS).ReinterpretAsFloat()).ReinterpretAsInt();
 
 		// NaN / INF path, set all exponent bits
-		UVec4 exponent_mantissa_nan_inf = UVec4.sOr(exponent_mantissa, UVec4.sReplicate(FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS));
+		UVec4 exponentMantissaNanInf = UVec4.sOr(exponentMantissa, UVec4.sReplicate(FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS));
 
 		// Get the exponent to determine which of the paths we should take
-		UVec4 exponent_mask = UVec4.sReplicate(HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS);
-		UVec4 exponent = UVec4.sAnd(value, exponent_mask);
-		UVec4 is_denormalized = UVec4.sEquals(exponent, UVec4.sZero());
-		UVec4 is_nan_inf = UVec4.sEquals(exponent, exponent_mask);
+		UVec4 exponentMask = UVec4.sReplicate(HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS);
+		UVec4 exponent = UVec4.sAnd(value, exponentMask);
+		UVec4 isDenormalized = UVec4.sEquals(exponent, UVec4.sZero());
+		UVec4 isNanInf = UVec4.sEquals(exponent, exponentMask);
 
 		// Select the correct result
-		UVec4 result_exponent_mantissa = UVec4.sSelect(UVec4.sSelect(exponent_mantissa, exponent_mantissa_nan_inf, is_nan_inf), exponent_mantissa_denormalized, is_denormalized);
+		UVec4 resultExponentMantissa = UVec4.sSelect(UVec4.sSelect(exponentMantissa, exponentMantissaNanInf, isNanInf), exponentMantissaDenormalized, isDenormalized);
 
 		// Extract the sign bit and shift it to the left
 		UVec4 sign = UVec4.sAnd(value, UVec4.sReplicate(1 << HALF_FLT_SIGN_POS)).LogicalShiftLeft(FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
 
 		// Construct the float
-		return UVec4.sOr(sign, result_exponent_mantissa).ReinterpretAsFloat();
+		return UVec4.sOr(sign, resultExponentMantissa).ReinterpretAsFloat();
 	}
 
 	/// <summary>
@@ -205,13 +205,13 @@ public static partial class HalfFloatConversion
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static Vec4 ToFloatNeonExpanded(Vector128<uint> value)
 	{
-		Vector128<uint> exponent_mantissa = value & Vector128.Create((uint)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
-		Vector128<uint> sign = (value ^ exponent_mantissa) << (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
-		Vector128<float> scaled = (exponent_mantissa << (FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS)).AsSingle()
+		Vector128<uint> exponentMantissa = value & Vector128.Create((uint)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
+		Vector128<uint> sign = (value ^ exponentMantissa) << (FLOAT_SIGN_POS - HALF_FLT_SIGN_POS);
+		Vector128<float> scaled = (exponentMantissa << (FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS)).AsSingle()
 			* Vector128.Create((uint)(FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + FLOAT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS).AsSingle();
-		Vector128<uint> nan_inf = Vector128.GreaterThan(exponent_mantissa, Vector128.Create((uint)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
+		Vector128<uint> nanInf = Vector128.GreaterThan(exponentMantissa, Vector128.Create((uint)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
 			& Vector128.Create((uint)FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS);
-		return new Vec4((scaled.AsUInt32() | nan_inf | sign).AsSingle());
+		return new Vec4((scaled.AsUInt32() | nanInf | sign).AsSingle());
 	}
 
 	/// <summary>
@@ -245,16 +245,16 @@ public static partial class HalfFloatConversion
 #if JPH_USE_NEON && !JPH_USE_F16C
 		{
 			Vector128<ushort> value = inValue.mValue.AsUInt16();
-			Vector128<ushort> exponent_mantissa = value & Vector128.Create((ushort)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
-			Vector128<ushort> nan_inf = Vector128.GreaterThan(exponent_mantissa, Vector128.Create((ushort)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
+			Vector128<ushort> exponentMantissa = value & Vector128.Create((ushort)HALF_FLT_EXPONENT_AND_MANTISSA_MASK);
+			Vector128<ushort> nanInf = Vector128.GreaterThan(exponentMantissa, Vector128.Create((ushort)((HALF_FLT_EXPONENT_MASK << HALF_FLT_EXPONENT_POS) - 1)))
 				& Vector128.Create((ushort)((FLOAT_EXPONENT_MASK << FLOAT_EXPONENT_POS) >> 16));
-			Vector128<ushort> sign_nan_inf = (value ^ exponent_mantissa) | nan_inf;
+			Vector128<ushort> signNanInf = (value ^ exponentMantissa) | nanInf;
 			Vector128<float> scale = Vector128.Create((uint)(FLOAT_EXPONENT_BIAS - HALF_FLT_EXPONENT_BIAS + FLOAT_EXPONENT_BIAS) << FLOAT_EXPONENT_POS).AsSingle();
 			Vector128<ushort> zero = Vector128<ushort>.Zero;
-			lower = new Vec4(((AdvSimd.ShiftLeftLogicalWideningLower(exponent_mantissa.GetLower(), FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
-				| AdvSimd.Arm64.ZipLow(zero, sign_nan_inf).AsUInt32()).AsSingle());
-			upper = new Vec4(((AdvSimd.ShiftLeftLogicalWideningUpper(exponent_mantissa, FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
-				| AdvSimd.Arm64.ZipHigh(zero, sign_nan_inf).AsUInt32()).AsSingle());
+			lower = new Vec4(((AdvSimd.ShiftLeftLogicalWideningLower(exponentMantissa.GetLower(), FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
+				| AdvSimd.Arm64.ZipLow(zero, signNanInf).AsUInt32()).AsSingle());
+			upper = new Vec4(((AdvSimd.ShiftLeftLogicalWideningUpper(exponentMantissa, FLOAT_EXPONENT_POS - HALF_FLT_EXPONENT_POS).AsSingle() * scale).AsUInt32()
+				| AdvSimd.Arm64.ZipHigh(zero, signNanInf).AsUInt32()).AsSingle());
 		}
 #else
 		{

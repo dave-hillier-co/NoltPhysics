@@ -105,13 +105,13 @@ public struct HingeRotationConstraintPart
 		mC2xA1 = mC2.Cross(mA1);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1
-		Mat44 summed_inv_inertia = mInvI1 + mInvI2;
-		Matrix_2_2 inv_effective_mass = new();
-		inv_effective_mass[0, 0] = mB2xA1.Dot(summed_inv_inertia.Multiply3x3(mB2xA1));
-		inv_effective_mass[0, 1] = mB2xA1.Dot(summed_inv_inertia.Multiply3x3(mC2xA1));
-		inv_effective_mass[1, 0] = mC2xA1.Dot(summed_inv_inertia.Multiply3x3(mB2xA1));
-		inv_effective_mass[1, 1] = mC2xA1.Dot(summed_inv_inertia.Multiply3x3(mC2xA1));
-		if (!mEffectiveMass.SetInversed(inv_effective_mass))
+		Mat44 summedInvInertia = mInvI1 + mInvI2;
+		Matrix_2_2 invEffectiveMass = new();
+		invEffectiveMass[0, 0] = mB2xA1.Dot(summedInvInertia.Multiply3x3(mB2xA1));
+		invEffectiveMass[0, 1] = mB2xA1.Dot(summedInvInertia.Multiply3x3(mC2xA1));
+		invEffectiveMass[1, 0] = mC2xA1.Dot(summedInvInertia.Multiply3x3(mB2xA1));
+		invEffectiveMass[1, 1] = mC2xA1.Dot(summedInvInertia.Multiply3x3(mC2xA1));
+		if (!mEffectiveMass.SetInversed(invEffectiveMass))
 			Deactivate();
 	}
 
@@ -141,10 +141,10 @@ public struct HingeRotationConstraintPart
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 delta_ang = body1.GetAngularVelocity() - body2.GetAngularVelocity();
+		Vec3 deltaAng = body1.GetAngularVelocity() - body2.GetAngularVelocity();
 		Vector_2 jv = new();
-		jv[0] = mB2xA1.Dot(delta_ang);
-		jv[1] = mC2xA1.Dot(delta_ang);
+		jv[0] = mB2xA1.Dot(deltaAng);
+		jv[1] = mC2xA1.Dot(deltaAng);
 		Vector_2 lambda = mEffectiveMass * jv;
 
 		// Store accumulated lambda

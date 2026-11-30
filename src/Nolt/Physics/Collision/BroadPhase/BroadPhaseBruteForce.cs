@@ -19,7 +19,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		mBodyIDs.Resize((int)(idx + (uint32)ioBodies.Length));
 
 		// Add bodies
-		for (int b = 0, b_end = ioBodies.Length; b < b_end; ++b)
+		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
 		{
 			Body body = bodies[(int)ioBodies[b].GetIndex()];
 
@@ -48,7 +48,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		JPH.Assert((int)mBodyIDs.Count >= ioBodies.Length);
 
 		// Remove bodies
-		for (int b = 0, b_end = ioBodies.Length; b < b_end; ++b)
+		for (int b = 0, bEnd = ioBodies.Length; b < bEnd; ++b)
 		{
 			Body body = bodies[(int)ioBodies[b].GetIndex()];
 
@@ -84,10 +84,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 
 		// Load ray
 		Vec3 origin = ray.mOrigin;
-		RayInvDirection inv_direction = new(ray.mDirection);
+		RayInvDirection invDirection = new(ray.mDirection);
 
 		// For all bodies
-		float early_out_fraction = collector.GetEarlyOutFraction();
+		float earlyOutFraction = collector.GetEarlyOutFraction();
 		foreach (BodyID b in mBodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
@@ -97,15 +97,15 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				float fraction = RayAABox(origin, inv_direction, bounds.mMin, bounds.mMax);
-				if (fraction < early_out_fraction)
+				float fraction = RayAABox(origin, invDirection, bounds.mMin, bounds.mMax);
+				if (fraction < earlyOutFraction)
 				{
 					// Store hit
 					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
 					collector.AddHit(result);
 					if (collector.ShouldEarlyOut())
 						break;
-					early_out_fraction = collector.GetEarlyOutFraction();
+					earlyOutFraction = collector.GetEarlyOutFraction();
 				}
 			}
 		}
@@ -140,7 +140,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 	{
 		using var @lock = mMutex.ReadScope();
 
-		float radius_sq = Square(radius);
+		float radiusSq = Square(radius);
 
 		// For all bodies
 		foreach (BodyID b in mBodyIDs)
@@ -152,7 +152,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			{
 				// Test intersection with box
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				if (bounds.GetSqDistanceTo(center) <= radius_sq)
+				if (bounds.GetSqDistanceTo(center) <= radiusSq)
 				{
 					// Store hit
 					collector.AddHit(b);
@@ -220,10 +220,10 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		// Load box
 		Vec3 origin = box.mBox.GetCenter();
 		Vec3 extent = box.mBox.GetExtent();
-		RayInvDirection inv_direction = new(box.mDirection);
+		RayInvDirection invDirection = new(box.mDirection);
 
 		// For all bodies
-		float early_out_fraction = collector.GetPositiveEarlyOutFraction();
+		float earlyOutFraction = collector.GetPositiveEarlyOutFraction();
 		foreach (BodyID b in mBodyIDs)
 		{
 			Body body = mBodyManager.GetBody(b);
@@ -233,15 +233,15 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			{
 				// Test intersection with ray
 				ref readonly AABox bounds = ref body.GetWorldSpaceBounds();
-				float fraction = RayAABox(origin, inv_direction, bounds.mMin - extent, bounds.mMax + extent);
-				if (fraction < early_out_fraction)
+				float fraction = RayAABox(origin, invDirection, bounds.mMin - extent, bounds.mMax + extent);
+				if (fraction < earlyOutFraction)
 				{
 					// Store hit
 					BroadPhaseCastResult result = new() { mBodyID = b, mFraction = fraction };
 					collector.AddHit(result);
 					if (collector.ShouldEarlyOut())
 						break;
-					early_out_fraction = collector.GetPositiveEarlyOutFraction();
+					earlyOutFraction = collector.GetPositiveEarlyOutFraction();
 				}
 			}
 		}
@@ -254,11 +254,11 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 		using var @lock = mMutex.ReadScope();
 
 		// Loop through all active bodies
-		size_t num_bodies = (size_t)mBodyIDs.Count;
+		size_t numBodies = (size_t)mBodyIDs.Count;
 		for (int b1 = 0; b1 < activeBodies.Length; ++b1)
 		{
-			BodyID b1_id = activeBodies[b1];
-			Body body1 = mBodyManager.GetBody(b1_id);
+			BodyID b1Id = activeBodies[b1];
+			Body body1 = mBodyManager.GetBody(b1Id);
 			ObjectLayer layer1 = body1.GetObjectLayer();
 
 			// Expand the bounding box by the speculative contact distance
@@ -266,11 +266,11 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 			bounds1.ExpandBy(Vec3.sReplicate(speculativeContactDistance));
 
 			// For all other bodies
-			for (size_t b2 = 0; b2 < num_bodies; ++b2)
+			for (size_t b2 = 0; b2 < numBodies; ++b2)
 			{
 				// Check if bodies can collide
-				BodyID b2_id = mBodyIDs[(int)b2];
-				Body body2 = mBodyManager.GetBody(b2_id);
+				BodyID b2Id = mBodyIDs[(int)b2];
+				Body body2 = mBodyManager.GetBody(b2Id);
 				if (!Body.sFindCollidingPairsCanCollide(body1, body2))
 					continue;
 
@@ -285,7 +285,7 @@ public sealed class BroadPhaseBruteForce : BroadPhase
 					continue;
 
 				// Store overlapping pair
-				pairCollector.AddHit(new BodyPair(b1_id, b2_id));
+				pairCollector.AddHit(new BodyPair(b1Id, b2Id));
 			}
 		}
 	}

@@ -88,10 +88,10 @@ public struct DualAxisConstraintPart
 		// Calculate lagrange multiplier:
 		//
 		// lambda = -K^-1 (J v + b)
-		Vec3 delta_lin = body1.GetLinearVelocity() - body2.GetLinearVelocity();
+		Vec3 deltaLin = body1.GetLinearVelocity() - body2.GetLinearVelocity();
 		Vector_2 jv = new();
-		jv[0] = n1.Dot(delta_lin) + mR1PlusUxN1.Dot(body1.GetAngularVelocity()) - mR2xN1.Dot(body2.GetAngularVelocity());
-		jv[1] = n2.Dot(delta_lin) + mR1PlusUxN2.Dot(body1.GetAngularVelocity()) - mR2xN2.Dot(body2.GetAngularVelocity());
+		jv[0] = n1.Dot(deltaLin) + mR1PlusUxN1.Dot(body1.GetAngularVelocity()) - mR2xN1.Dot(body2.GetAngularVelocity());
+		jv[1] = n2.Dot(deltaLin) + mR1PlusUxN2.Dot(body1.GetAngularVelocity()) - mR2xN2.Dot(body2.GetAngularVelocity());
 		lambda = mEffectiveMass * jv;
 	}
 
@@ -110,18 +110,18 @@ public struct DualAxisConstraintPart
 		mR2xN2 = r2.Cross(n2);
 
 		// Calculate effective mass: K^-1 = (J M^-1 J^T)^-1, eq 59
-		Matrix_2_2 inv_effective_mass = new();
+		Matrix_2_2 invEffectiveMass = new();
 		if (body1.IsDynamic())
 		{
 			MotionProperties mp1 = body1.GetMotionProperties();
-			Mat44 inv_i1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
-			mInvI1_R1PlusUxN1 = inv_i1.Multiply3x3(mR1PlusUxN1);
-			mInvI1_R1PlusUxN2 = inv_i1.Multiply3x3(mR1PlusUxN2);
+			Mat44 invI1 = mp1.GetInverseInertiaForRotationInlined(rotation1);
+			mInvI1_R1PlusUxN1 = invI1.Multiply3x3(mR1PlusUxN1);
+			mInvI1_R1PlusUxN2 = invI1.Multiply3x3(mR1PlusUxN2);
 
-			inv_effective_mass[0, 0] = mp1.GetInverseMass() + mR1PlusUxN1.Dot(mInvI1_R1PlusUxN1);
-			inv_effective_mass[0, 1] = mR1PlusUxN1.Dot(mInvI1_R1PlusUxN2);
-			inv_effective_mass[1, 0] = mR1PlusUxN2.Dot(mInvI1_R1PlusUxN1);
-			inv_effective_mass[1, 1] = mp1.GetInverseMass() + mR1PlusUxN2.Dot(mInvI1_R1PlusUxN2);
+			invEffectiveMass[0, 0] = mp1.GetInverseMass() + mR1PlusUxN1.Dot(mInvI1_R1PlusUxN1);
+			invEffectiveMass[0, 1] = mR1PlusUxN1.Dot(mInvI1_R1PlusUxN2);
+			invEffectiveMass[1, 0] = mR1PlusUxN2.Dot(mInvI1_R1PlusUxN1);
+			invEffectiveMass[1, 1] = mp1.GetInverseMass() + mR1PlusUxN2.Dot(mInvI1_R1PlusUxN2);
 		}
 		else
 		{
@@ -132,20 +132,20 @@ public struct DualAxisConstraintPart
 			mInvI1_R1PlusUxN2 = Vec3.sNaN();
 #endif
 
-			inv_effective_mass = Matrix_2_2.sZero();
+			invEffectiveMass = Matrix_2_2.sZero();
 		}
 
 		if (body2.IsDynamic())
 		{
 			MotionProperties mp2 = body2.GetMotionProperties();
-			Mat44 inv_i2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
-			mInvI2_R2xN1 = inv_i2.Multiply3x3(mR2xN1);
-			mInvI2_R2xN2 = inv_i2.Multiply3x3(mR2xN2);
+			Mat44 invI2 = mp2.GetInverseInertiaForRotationInlined(rotation2);
+			mInvI2_R2xN1 = invI2.Multiply3x3(mR2xN1);
+			mInvI2_R2xN2 = invI2.Multiply3x3(mR2xN2);
 
-			inv_effective_mass[0, 0] += mp2.GetInverseMass() + mR2xN1.Dot(mInvI2_R2xN1);
-			inv_effective_mass[0, 1] += mR2xN1.Dot(mInvI2_R2xN2);
-			inv_effective_mass[1, 0] += mR2xN2.Dot(mInvI2_R2xN1);
-			inv_effective_mass[1, 1] += mp2.GetInverseMass() + mR2xN2.Dot(mInvI2_R2xN2);
+			invEffectiveMass[0, 0] += mp2.GetInverseMass() + mR2xN1.Dot(mInvI2_R2xN1);
+			invEffectiveMass[0, 1] += mR2xN1.Dot(mInvI2_R2xN2);
+			invEffectiveMass[1, 0] += mR2xN2.Dot(mInvI2_R2xN1);
+			invEffectiveMass[1, 1] += mp2.GetInverseMass() + mR2xN2.Dot(mInvI2_R2xN2);
 		}
 		else
 		{
@@ -157,7 +157,7 @@ public struct DualAxisConstraintPart
 #endif
 		}
 
-		if (!mEffectiveMass.SetInversed(inv_effective_mass))
+		if (!mEffectiveMass.SetInversed(invEffectiveMass))
 			Deactivate();
 	}
 

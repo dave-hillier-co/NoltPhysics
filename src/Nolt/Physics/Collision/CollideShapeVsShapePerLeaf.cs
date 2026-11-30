@@ -67,29 +67,29 @@ public static partial class JPH
 		AABox bounds2 = shape2.GetWorldSpaceBounds(centerOfMassTransform2, scale2);
 
 		// Get leaf shapes that overlap with the bounds of the other shape
-		CollideShapeVsShapePerLeaf_MyCollector leaf_shapes1 = new();
-		CollideShapeVsShapePerLeaf_MyCollector leaf_shapes2 = new();
-		shape1.CollectTransformedShapes(bounds2, centerOfMassTransform1.GetTranslation(), centerOfMassTransform1.GetQuaternion(), scale1, subShapeIDCreator1, leaf_shapes1, shapeFilter);
-		shape2.CollectTransformedShapes(bounds1, centerOfMassTransform2.GetTranslation(), centerOfMassTransform2.GetQuaternion(), scale2, subShapeIDCreator2, leaf_shapes2, shapeFilter);
+		CollideShapeVsShapePerLeaf_MyCollector leafShapes1 = new();
+		CollideShapeVsShapePerLeaf_MyCollector leafShapes2 = new();
+		shape1.CollectTransformedShapes(bounds2, centerOfMassTransform1.GetTranslation(), centerOfMassTransform1.GetQuaternion(), scale1, subShapeIDCreator1, leafShapes1, shapeFilter);
+		shape2.CollectTransformedShapes(bounds1, centerOfMassTransform2.GetTranslation(), centerOfMassTransform2.GetQuaternion(), scale2, subShapeIDCreator2, leafShapes2, shapeFilter);
 
 		// Now test each leaf shape against each other leaf
-		foreach (CollideShapeVsShapePerLeaf_LeafShape leaf1 in leaf_shapes1.mHits)
-			foreach (CollideShapeVsShapePerLeaf_LeafShape leaf2 in leaf_shapes2.mHits)
+		foreach (CollideShapeVsShapePerLeaf_LeafShape leaf1 in leafShapes1.mHits)
+			foreach (CollideShapeVsShapePerLeaf_LeafShape leaf2 in leafShapes2.mHits)
 				if (leaf1.mBounds.Overlaps(leaf2.mBounds))
 				{
 					// Use the leaf collector to collect max 1 hit for this pair and pass it on to ioCollector
 					LeafCollector collector = new();
 					CollisionDispatch.sCollideShapeVsShape(leaf1.mShape, leaf2.mShape, leaf1.mScale, leaf2.mScale, leaf1.mCenterOfMassTransform, leaf2.mCenterOfMassTransform, leaf1.mSubShapeIDCreator, leaf2.mSubShapeIDCreator, collideShapeSettings, collector, shapeFilter);
 					// HadHit and mHit are declared separately on AnyHitCollisionCollector and ClosestHitCollisionCollector, which share no base declaring them
-					if (collector is AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> any_hit)
+					if (collector is AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> anyHit)
 					{
-						if (any_hit.HadHit())
-							ioCollector.AddHit(any_hit.mHit);
+						if (anyHit.HadHit())
+							ioCollector.AddHit(anyHit.mHit);
 					}
-					else if (collector is ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> closest_hit)
+					else if (collector is ClosestHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> closestHit)
 					{
-						if (closest_hit.HadHit())
-							ioCollector.AddHit(closest_hit.mHit);
+						if (closestHit.HadHit())
+							ioCollector.AddHit(closestHit.mHit);
 					}
 				}
 	}

@@ -158,7 +158,7 @@ public struct NodeCodecQuadTreeHalfFloat
 				return (size_t)buffer.Count;
 
 			// Remember the start of the node
-			size_t node_start = (size_t)buffer.Count;
+			size_t nodeStart = (size_t)buffer.Count;
 
 			// Fill in bounds
 			ref Node node = ref buffer.Allocate<Node>();
@@ -167,19 +167,19 @@ public struct NodeCodecQuadTreeHalfFloat
 			{
 				if (i < (size_t)children.Count)
 				{
-					AABBTreeBuilder.Node this_node = nodes[(int)children[(int)i]];
+					AABBTreeBuilder.Node thisNode = nodes[(int)children[(int)i]];
 
 					// Copy bounding box
-					node.mBoundsMinX[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMinY[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMin.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMinZ[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMin.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
-					node.mBoundsMaxX[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMax.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
-					node.mBoundsMaxY[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMax.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
-					node.mBoundsMaxZ[(int)i] = HalfFloatConversion.FromFloat(this_node.mBounds.mMax.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.mBoundsMinX[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetX(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.mBoundsMinY[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetY(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.mBoundsMinZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMin.GetZ(), HalfFloatConversion.ROUND_TO_NEG_INF);
+					node.mBoundsMaxX[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetX(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.mBoundsMaxY[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetY(), HalfFloatConversion.ROUND_TO_POS_INF);
+					node.mBoundsMaxZ[(int)i] = HalfFloatConversion.FromFloat(thisNode.mBounds.mMax.GetZ(), HalfFloatConversion.ROUND_TO_POS_INF);
 
 					// Store triangle count
-					node.mNodeProperties[(int)i] = this_node.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
-					if (this_node.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
+					node.mNodeProperties[(int)i] = thisNode.GetTriangleCount() << TRIANGLE_COUNT_SHIFT;
+					if (thisNode.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 					{
 						error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
 						return unchecked((size_t)(-1));
@@ -207,7 +207,7 @@ public struct NodeCodecQuadTreeHalfFloat
 				childBoundsMax[i] = nodeBoundsMax;
 			}
 
-			return node_start;
+			return nodeStart;
 		}
 
 		/// <summary>
@@ -278,13 +278,13 @@ public struct NodeCodecQuadTreeHalfFloat
 			}
 
 			// If the root has triangles, we need to take that offset instead since the mHighestTriangleBlock will be zero
-			size_t highest_triangle_block = rootTrianglesStart != unchecked((size_t)(-1)) ? rootTrianglesStart : mHighestTriangleBlock;
-			highest_triangle_block >>= OFFSET_NON_SIGNIFICANT_BITS;
+			size_t highestTriangleBlock = rootTrianglesStart != unchecked((size_t)(-1)) ? rootTrianglesStart : mHighestTriangleBlock;
+			highestTriangleBlock >>= OFFSET_NON_SIGNIFICANT_BITS;
 
 			root.mBounds.mMin.StoreFloat3(out header.mRootBoundsMin);
 			root.mBounds.mMax.StoreFloat3(out header.mRootBoundsMax);
 			header.mRootProperties = (uint32)offset + (root.GetTriangleCount() << TRIANGLE_COUNT_SHIFT);
-			header.mBlockIDBits = (uint8)(32 - CountLeadingZeros((uint32)highest_triangle_block));
+			header.mBlockIDBits = (uint8)(32 - CountLeadingZeros((uint32)highestTriangleBlock));
 			if (root.GetTriangleCount() >= TRIANGLE_COUNT_MASK)
 			{
 				error = "NodeCodecQuadTreeHalfFloat: Too many triangles";
@@ -339,41 +339,41 @@ public struct NodeCodecQuadTreeHalfFloat
 			do
 			{
 				// Test if node contains triangles
-				uint32 node_properties = mNodeStack[mTop];
-				uint32 tri_count = node_properties >> TRIANGLE_COUNT_SHIFT;
-				if (tri_count == 0)
+				uint32 nodeProperties = mNodeStack[mTop];
+				uint32 triCount = nodeProperties >> TRIANGLE_COUNT_SHIFT;
+				if (triCount == 0)
 				{
-					ReadOnlySpan<byte> node = bufferStart.Slice((int)(node_properties << OFFSET_NON_SIGNIFICANT_BITS));
+					ReadOnlySpan<byte> node = bufferStart.Slice((int)(nodeProperties << OFFSET_NON_SIGNIFICANT_BITS));
 
 					// Unpack bounds
-					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_minxy, out Vec4 bounds_minx, out Vec4 bounds_miny);
+					UVec4 boundsMinxy = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMinxy, out Vec4 boundsMinx, out Vec4 boundsMiny);
 
-					UVec4 bounds_minzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(16)));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_minzmaxx, out Vec4 bounds_minz, out Vec4 bounds_maxx);
+					UVec4 boundsMinzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(16)));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMinzmaxx, out Vec4 boundsMinz, out Vec4 boundsMaxx);
 
-					UVec4 bounds_maxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(32)));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_maxyz, out Vec4 bounds_maxy, out Vec4 bounds_maxz);
+					UVec4 boundsMaxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(32)));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMaxyz, out Vec4 boundsMaxy, out Vec4 boundsMaxz);
 
 					// Load properties for 4 children
 					UVec4 properties = UVec4.sLoadInt4(MemoryMarshal.Cast<byte, uint>(node.Slice(48)));
 
 					// Check which sub nodes to visit
-					int num_results = visitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, mTop);
+					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, mTop);
 
 					// Push them onto the stack
 					JPH.Assert(mTop + 4 < StackSize);
 					Span<uint> nodeStack = mNodeStack;
 					properties.StoreInt4(nodeStack.Slice(mTop));
-					mTop += num_results;
+					mTop += numResults;
 				}
-				else if (tri_count != TRIANGLE_COUNT_MASK) // TRIANGLE_COUNT_MASK indicates a padding node, normally we shouldn't visit these nodes but when querying with a big enough box you could touch HALF_FLT_MAX (about 65K)
+				else if (triCount != TRIANGLE_COUNT_MASK) // TRIANGLE_COUNT_MASK indicates a padding node, normally we shouldn't visit these nodes but when querying with a big enough box you could touch HALF_FLT_MAX (about 65K)
 				{
 					// Node contains triangles, do individual tests
-					uint32 triangle_block_id = node_properties & OFFSET_MASK;
-					ReadOnlySpan<byte> triangles = sGetTriangleBlockStart(bufferStart, triangle_block_id);
+					uint32 triangleBlockId = nodeProperties & OFFSET_MASK;
+					ReadOnlySpan<byte> triangles = sGetTriangleBlockStart(bufferStart, triangleBlockId);
 
-					visitor.VisitTriangles(triangleContext, triangles, (int)tri_count, triangle_block_id);
+					visitor.VisitTriangles(triangleContext, triangles, (int)triCount, triangleBlockId);
 				}
 
 				// Check if we're done

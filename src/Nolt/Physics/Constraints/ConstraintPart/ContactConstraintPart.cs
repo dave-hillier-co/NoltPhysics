@@ -151,44 +151,44 @@ public struct ContactConstraintPart
 		mBias = bias;
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
-		float inv_effective_mass;
+		float invEffectiveMass;
 
 		if (Type1 != EMotionType.Static)
 		{
-			Vec3 r1_plus_u_x_axis = r1PlusU.Cross(worldSpaceAxis);
-			r1_plus_u_x_axis.StoreFloat3(out mR1PlusUxAxis);
+			Vec3 r1PlusUXAxis = r1PlusU.Cross(worldSpaceAxis);
+			r1PlusUXAxis.StoreFloat3(out mR1PlusUxAxis);
 
 			if (Type1 == EMotionType.Dynamic)
 			{
-				Vec3 invi1_r1_plus_u_x_axis = invI1.Multiply3x3(r1_plus_u_x_axis);
-				invi1_r1_plus_u_x_axis.StoreFloat3(out mInvI1_R1PlusUxAxis);
+				Vec3 invi1R1PlusUXAxis = invI1.Multiply3x3(r1PlusUXAxis);
+				invi1R1PlusUXAxis.StoreFloat3(out mInvI1_R1PlusUxAxis);
 
-				inv_effective_mass = invMass1 + invi1_r1_plus_u_x_axis.Dot(r1_plus_u_x_axis);
+				invEffectiveMass = invMass1 + invi1R1PlusUXAxis.Dot(r1PlusUXAxis);
 			}
 			else
-				inv_effective_mass = 0.0f;
+				invEffectiveMass = 0.0f;
 		}
 		else
-			inv_effective_mass = 0.0f;
+			invEffectiveMass = 0.0f;
 
 		if (Type2 != EMotionType.Static)
 		{
-			Vec3 r2_x_axis = r2.Cross(worldSpaceAxis);
-			r2_x_axis.StoreFloat3(out mR2xAxis);
+			Vec3 r2XAxis = r2.Cross(worldSpaceAxis);
+			r2XAxis.StoreFloat3(out mR2xAxis);
 
 			if (Type2 == EMotionType.Dynamic)
 			{
-				Vec3 invi2_r2_x_axis = invI2.Multiply3x3(r2_x_axis);
-				invi2_r2_x_axis.StoreFloat3(out mInvI2_R2xAxis);
+				Vec3 invi2R2XAxis = invI2.Multiply3x3(r2XAxis);
+				invi2R2XAxis.StoreFloat3(out mInvI2_R2xAxis);
 
-				inv_effective_mass += invMass2 + invi2_r2_x_axis.Dot(r2_x_axis);
+				invEffectiveMass += invMass2 + invi2R2XAxis.Dot(r2XAxis);
 			}
 		}
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 	}
 
 	/// <summary>
@@ -241,10 +241,10 @@ public struct ContactConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraintApplyLambda(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float totalLambda, EMotionType Type1, EMotionType Type2)
 	{
-		float delta_lambda = totalLambda - mTotalLambda; // Calculate change in lambda
+		float deltaLambda = totalLambda - mTotalLambda; // Calculate change in lambda
 		mTotalLambda = totalLambda; // Store accumulated impulse
 
-		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, delta_lambda, Type1, Type2);
+		return ApplyVelocityStep(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, deltaLambda, Type1, Type2);
 	}
 
 	/// <summary>
@@ -253,12 +253,12 @@ public struct ContactConstraintPart
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(ref Vec3 linearVelocity1, ref Vec3 angularVelocity1, ref Vec3 linearVelocity2, ref Vec3 angularVelocity2, float invMass1, float invMass2, Vec3Arg worldSpaceAxis, float minLambda, float maxLambda, EMotionType Type1, EMotionType Type2)
 	{
-		float total_lambda = SolveVelocityConstraintGetTotalLambda(linearVelocity1, angularVelocity1, linearVelocity2, angularVelocity2, worldSpaceAxis, Type1, Type2);
+		float totalLambda = SolveVelocityConstraintGetTotalLambda(linearVelocity1, angularVelocity1, linearVelocity2, angularVelocity2, worldSpaceAxis, Type1, Type2);
 
 		// Clamp impulse to specified range
-		total_lambda = Clamp(total_lambda, minLambda, maxLambda);
+		totalLambda = Clamp(totalLambda, minLambda, maxLambda);
 
-		return SolveVelocityConstraintApplyLambda(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, total_lambda, Type1, Type2);
+		return SolveVelocityConstraintApplyLambda(ref linearVelocity1, ref angularVelocity1, ref linearVelocity2, ref angularVelocity2, invMass1, invMass2, worldSpaceAxis, totalLambda, Type1, Type2);
 	}
 
 	/// <summary>

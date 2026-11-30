@@ -21,16 +21,16 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cMaxJobs = 127;
-			const int cNumThreads = 8;
-			using JobSystemThreadPool system = new(cMaxJobs + 1, 10, cNumThreads);
-			Xunit.Assert.Equal(cNumThreads + 1, system.GetMaxConcurrency());
+			const int MaxJobs = 127;
+			const int NumThreads = 8;
+			using JobSystemThreadPool system = new(MaxJobs + 1, 10, NumThreads);
+			Xunit.Assert.Equal(NumThreads + 1, system.GetMaxConcurrency());
 
-			int[] values = new int[cMaxJobs];
+			int[] values = new int[MaxJobs];
 			ConcurrentDictionary<int, bool> threads = new();
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
-			for (int i = 0; i < cMaxJobs; ++i)
+			for (int i = 0; i < MaxJobs; ++i)
 			{
 				int index = i;
 				JobSystem.JobHandle handle = system.CreateJob("JobTest", Color.sRed, () =>
@@ -44,7 +44,7 @@ public class JobSystemThreadPoolTests
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 
-			for (int i = 0; i < cMaxJobs; ++i)
+			for (int i = 0; i < MaxJobs; ++i)
 				Xunit.Assert.Equal(1, values[i]);
 			Xunit.Assert.True(threads.Count >= 1);
 		});
@@ -55,11 +55,11 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cNumJobs = 100;
+			const int NumJobs = 100;
 			using JobSystemThreadPool system = new(128, 4, 4);
 
 			int counter = 0;
-			JobSystem.JobHandle[] handles = new JobSystem.JobHandle[cNumJobs];
+			JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumJobs];
 			system.CreateJobs("Jobs", Color.sGreen, () => Interlocked.Increment(ref counter), handles);
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
@@ -67,7 +67,7 @@ public class JobSystemThreadPoolTests
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 
-			Xunit.Assert.Equal(cNumJobs, Volatile.Read(ref counter));
+			Xunit.Assert.Equal(NumJobs, Volatile.Read(ref counter));
 			foreach (JobSystem.JobHandle h in handles)
 				Xunit.Assert.True(h.IsDone());
 		});
@@ -78,14 +78,14 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cMaxJobs = 127;
-			using JobSystemThreadPool system = new(cMaxJobs + 1, 10);
+			const int MaxJobs = 127;
+			using JobSystemThreadPool system = new(MaxJobs + 1, 10);
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			int counter = 1;
-			int[] values = new int[cMaxJobs];
-			JobSystem.JobHandle[] handles = new JobSystem.JobHandle[cMaxJobs];
-			for (int i = 0; i < cMaxJobs; ++i)
+			int[] values = new int[MaxJobs];
+			JobSystem.JobHandle[] handles = new JobSystem.JobHandle[MaxJobs];
+			for (int i = 0; i < MaxJobs; ++i)
 			{
 				int index = i;
 				handles[i] = system.CreateJob("JobTestChain", Color.sRed, () =>
@@ -101,13 +101,13 @@ public class JobSystemThreadPoolTests
 			}
 
 			// Start the last job
-			handles[cMaxJobs - 1].RemoveDependency();
+			handles[MaxJobs - 1].RemoveDependency();
 
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
 
-			for (int i = cMaxJobs - 1; i >= 0; --i)
-				Xunit.Assert.Equal(cMaxJobs - i, values[i]);
+			for (int i = MaxJobs - 1; i >= 0; --i)
+				Xunit.Assert.Equal(MaxJobs - i, values[i]);
 		});
 	}
 
@@ -116,12 +116,12 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cNumDependencies = 5;
+			const int NumDependencies = 5;
 			using JobSystemThreadPool system = new(16, 4, 3);
 
 			int ran = 0;
-			JobSystem.JobHandle job = system.CreateJob("Dependent", Color.sRed, () => Interlocked.Increment(ref ran), cNumDependencies);
-			for (int i = 0; i < cNumDependencies - 1; ++i)
+			JobSystem.JobHandle job = system.CreateJob("Dependent", Color.sRed, () => Interlocked.Increment(ref ran), NumDependencies);
+			for (int i = 0; i < NumDependencies - 1; ++i)
 			{
 				job.RemoveDependency();
 				Thread.Sleep(5);
@@ -137,22 +137,22 @@ public class JobSystemThreadPoolTests
 
 			// AddDependency before the count reaches zero, then remove them as a batch
 			JobSystem.JobHandle[] batch = new JobSystem.JobHandle[4];
-			int batch_ran = 0;
+			int batchRan = 0;
 			for (int i = 0; i < batch.Length; ++i)
 			{
-				batch[i] = system.CreateJob("Batch", Color.sGreen, () => Interlocked.Increment(ref batch_ran), 1);
+				batch[i] = system.CreateJob("Batch", Color.sGreen, () => Interlocked.Increment(ref batchRan), 1);
 				batch[i].AddDependency(2);
 			}
 			JobSystem.JobHandle.sRemoveDependencies(batch, 2);
 			Thread.Sleep(5);
-			Xunit.Assert.Equal(0, Volatile.Read(ref batch_ran));
+			Xunit.Assert.Equal(0, Volatile.Read(ref batchRan));
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			barrier.AddJobs(batch);
 			JobSystem.JobHandle.sRemoveDependencies(batch);
 			system.WaitForJobs(barrier);
 			system.DestroyBarrier(barrier);
-			Xunit.Assert.Equal(batch.Length, Volatile.Read(ref batch_ran));
+			Xunit.Assert.Equal(batch.Length, Volatile.Read(ref batchRan));
 		});
 	}
 
@@ -161,24 +161,24 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cMaxJobs = 127;
-			const int cNumIterations = 50;
-			const int cNumAddedJobs = 4;
-			using JobSystemThreadPool system = new(cMaxJobs + 1, 10, 4);
+			const int MaxJobs = 127;
+			const int NumIterations = 50;
+			const int NumAddedJobs = 4;
+			using JobSystemThreadPool system = new(MaxJobs + 1, 10, 4);
 			JobSystem.Barrier barrier = system.CreateBarrier();
 
-			for (int iteration = 0; iteration < cNumIterations; ++iteration)
+			for (int iteration = 0; iteration < NumIterations; ++iteration)
 			{
-				int adder_done = 0;
-				int added_jobs_done = 0;
+				int adderDone = 0;
+				int addedJobsDone = 0;
 
 				JobSystem.JobHandle adder = system.CreateJob("Adder", Color.sRed, () =>
 				{
-					JobSystem.JobHandle[] handles = new JobSystem.JobHandle[cNumAddedJobs];
-					for (int i = 0; i < cNumAddedJobs; ++i)
-						handles[i] = system.CreateJob("Added", Color.sGreen, () => Interlocked.Increment(ref added_jobs_done));
+					JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumAddedJobs];
+					for (int i = 0; i < NumAddedJobs; ++i)
+						handles[i] = system.CreateJob("Added", Color.sGreen, () => Interlocked.Increment(ref addedJobsDone));
 					barrier.AddJobs(handles);
-					Volatile.Write(ref adder_done, 1);
+					Volatile.Write(ref adderDone, 1);
 				}, 1);
 				barrier.AddJob(adder);
 
@@ -190,12 +190,12 @@ public class JobSystemThreadPoolTests
 				starter.Start();
 
 				system.WaitForJobs(barrier);
-				int adder_finished = Volatile.Read(ref adder_done);
-				int added_finished = Volatile.Read(ref added_jobs_done);
+				int adderFinished = Volatile.Read(ref adderDone);
+				int addedFinished = Volatile.Read(ref addedJobsDone);
 				starter.Join();
 
-				Xunit.Assert.Equal(1, adder_finished);
-				Xunit.Assert.Equal(cNumAddedJobs, added_finished);
+				Xunit.Assert.Equal(1, adderFinished);
+				Xunit.Assert.Equal(NumAddedJobs, addedFinished);
 			}
 
 			system.DestroyBarrier(barrier);
@@ -207,26 +207,26 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cMaxJobs = 128;
-			const int cNumIterations = 10;
-			const int cNumJobs = cMaxJobs - 1; // The job system reserves 1 job
+			const int MaxJobs = 128;
+			const int NumIterations = 10;
+			const int NumJobs = MaxJobs - 1; // The job system reserves 1 job
 
-			int release_worker = 0;
+			int releaseWorker = 0;
 			using JobSystemThreadPool system = new();
 			system.SetThreadInitFunction((int _) =>
 			{
-				while (Volatile.Read(ref release_worker) == 0)
+				while (Volatile.Read(ref releaseWorker) == 0)
 					Thread.Sleep(1);
 			});
-			system.Init(cMaxJobs, 10, 1);
+			system.Init(MaxJobs, 10, 1);
 
 			JobSystem.Barrier barrier = system.CreateBarrier();
 			int counter = 0;
-			for (int iteration = 0; iteration < cNumIterations; ++iteration)
+			for (int iteration = 0; iteration < NumIterations; ++iteration)
 			{
 				// Fill the job system with jobs, this will run out of jobs if the jobs of the previous iteration have not been freed
-				JobSystem.JobHandle[] handles = new JobSystem.JobHandle[cNumJobs];
-				for (int i = 0; i < cNumJobs; ++i)
+				JobSystem.JobHandle[] handles = new JobSystem.JobHandle[NumJobs];
+				for (int i = 0; i < NumJobs; ++i)
 					handles[i] = system.CreateJob("Job", Color.sRed, () => Interlocked.Increment(ref counter));
 				barrier.AddJobs(handles);
 
@@ -234,11 +234,11 @@ public class JobSystemThreadPoolTests
 				system.WaitForJobs(barrier);
 			}
 
-			Xunit.Assert.Equal(cNumIterations * cNumJobs, Volatile.Read(ref counter));
+			Xunit.Assert.Equal(NumIterations * NumJobs, Volatile.Read(ref counter));
 			system.DestroyBarrier(barrier);
 
 			// Let the worker thread go so that the job system can shut down
-			Volatile.Write(ref release_worker, 1);
+			Volatile.Write(ref releaseWorker, 1);
 		});
 	}
 
@@ -250,53 +250,53 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const uint cMaxJobs = 32;
-			const int cNumIterations = 2000;
-			const int cNumChildren = 12;
-			using JobSystemThreadPool system = new(cMaxJobs, 4, 6);
+			const uint MaxJobs = 32;
+			const int NumIterations = 2000;
+			const int NumChildren = 12;
+			using JobSystemThreadPool system = new(MaxJobs, 4, 6);
 			JobSystem.Barrier barrier = system.CreateBarrier();
 
-			long total_jobs = 0;
-			for (int iteration = 0; iteration < cNumIterations; ++iteration)
+			long totalJobs = 0;
+			for (int iteration = 0; iteration < NumIterations; ++iteration)
 			{
-				int[] child_runs = new int[cNumChildren];
-				int final_runs = 0;
-				int final_saw_children = 0;
+				int[] childRuns = new int[NumChildren];
+				int finalRuns = 0;
+				int finalSawChildren = 0;
 
 				// The final job depends on all children, each child removes one dependency from a worker thread
-				JobSystem.JobHandle final_job = system.CreateJob("Final", Color.sBlue, () =>
+				JobSystem.JobHandle finalJob = system.CreateJob("Final", Color.sBlue, () =>
 				{
 					int sum = 0;
-					for (int i = 0; i < cNumChildren; ++i)
-						sum += Volatile.Read(ref child_runs[i]);
-					Volatile.Write(ref final_saw_children, sum);
-					Interlocked.Increment(ref final_runs);
-				}, cNumChildren);
-				barrier.AddJob(final_job);
+					for (int i = 0; i < NumChildren; ++i)
+						sum += Volatile.Read(ref childRuns[i]);
+					Volatile.Write(ref finalSawChildren, sum);
+					Interlocked.Increment(ref finalRuns);
+				}, NumChildren);
+				barrier.AddJob(finalJob);
 
-				JobSystem.JobHandle[] children = new JobSystem.JobHandle[cNumChildren];
-				for (int i = 0; i < cNumChildren; ++i)
+				JobSystem.JobHandle[] children = new JobSystem.JobHandle[NumChildren];
+				for (int i = 0; i < NumChildren; ++i)
 				{
 					int index = i;
 					children[i] = system.CreateJob("Child", Color.sGreen, () =>
 					{
-						Interlocked.Increment(ref child_runs[index]);
-						final_job.RemoveDependency();
+						Interlocked.Increment(ref childRuns[index]);
+						finalJob.RemoveDependency();
 					});
 				}
 				barrier.AddJobs(children);
 
 				system.WaitForJobs(barrier);
-				total_jobs += cNumChildren + 1;
+				totalJobs += NumChildren + 1;
 
-				Xunit.Assert.Equal(1, Volatile.Read(ref final_runs));
-				Xunit.Assert.Equal(cNumChildren, Volatile.Read(ref final_saw_children));
-				for (int i = 0; i < cNumChildren; ++i)
-					Xunit.Assert.Equal(1, Volatile.Read(ref child_runs[i]));
+				Xunit.Assert.Equal(1, Volatile.Read(ref finalRuns));
+				Xunit.Assert.Equal(NumChildren, Volatile.Read(ref finalSawChildren));
+				for (int i = 0; i < NumChildren; ++i)
+					Xunit.Assert.Equal(1, Volatile.Read(ref childRuns[i]));
 			}
 
 			system.DestroyBarrier(barrier);
-			Xunit.Assert.True(total_jobs > 100 * cMaxJobs);
+			Xunit.Assert.True(totalJobs > 100 * MaxJobs);
 		}, 120);
 	}
 
@@ -306,15 +306,15 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const uint cMaxJobs = 16;
-			const int cNumJobs = 20000;
-			using JobSystemThreadPool system = new(cMaxJobs, 1, 4);
+			const uint MaxJobs = 16;
+			const int NumJobs = 20000;
+			using JobSystemThreadPool system = new(MaxJobs, 1, 4);
 
 			int counter = 0;
-			for (int i = 0; i < cNumJobs; ++i)
+			for (int i = 0; i < NumJobs; ++i)
 				system.CreateJob("Fire", Color.sRed, () => Interlocked.Increment(ref counter));
 
-			while (Volatile.Read(ref counter) != cNumJobs)
+			while (Volatile.Read(ref counter) != NumJobs)
 				Thread.Sleep(1);
 		}, 120);
 	}
@@ -325,18 +325,18 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const uint cMaxJobs = 8;
-			const int cNumIterations = 500;
-			using JobSystemThreadPool system = new(cMaxJobs, 2, 0);
+			const uint MaxJobs = 8;
+			const int NumIterations = 500;
+			using JobSystemThreadPool system = new(MaxJobs, 2, 0);
 			Xunit.Assert.Equal(1, system.GetMaxConcurrency());
 			JobSystem.Barrier barrier = system.CreateBarrier();
 
 			int counter = 0;
-			for (int iteration = 0; iteration < cNumIterations; ++iteration)
+			for (int iteration = 0; iteration < NumIterations; ++iteration)
 			{
 				JobSystem.JobHandle second = system.CreateJob("Second", Color.sRed, () => Interlocked.Increment(ref counter), 1);
 				JobSystem.JobHandle first = system.CreateJob("First", Color.sRed, () => { Interlocked.Increment(ref counter); second.RemoveDependency(); });
-				JobSystem.JobHandle[] more = new JobSystem.JobHandle[(int)cMaxJobs - 2];
+				JobSystem.JobHandle[] more = new JobSystem.JobHandle[(int)MaxJobs - 2];
 				system.CreateJobs("More", Color.sGreen, () => Interlocked.Increment(ref counter), more);
 				barrier.AddJob(first);
 				barrier.AddJob(second);
@@ -345,7 +345,7 @@ public class JobSystemThreadPoolTests
 				Xunit.Assert.True(first.IsDone() && second.IsDone());
 			}
 
-			Xunit.Assert.Equal(cNumIterations * (int)cMaxJobs, Volatile.Read(ref counter));
+			Xunit.Assert.Equal(NumIterations * (int)MaxJobs, Volatile.Read(ref counter));
 			system.DestroyBarrier(barrier);
 		});
 	}
@@ -355,30 +355,30 @@ public class JobSystemThreadPoolTests
 	{
 		RunWithTimeout(() =>
 		{
-			const int cNumThreads = 5;
-			ConcurrentDictionary<int, int> init_calls = new();
-			ConcurrentDictionary<int, int> exit_calls = new();
+			const int NumThreads = 5;
+			ConcurrentDictionary<int, int> initCalls = new();
+			ConcurrentDictionary<int, int> exitCalls = new();
 			ConcurrentDictionary<int, string> names = new();
 
 			JobSystemThreadPool system = new();
 			system.SetThreadInitFunction((int index) =>
 			{
-				init_calls.AddOrUpdate(index, 1, (int _, int v) => v + 1);
+				initCalls.AddOrUpdate(index, 1, (int _, int v) => v + 1);
 				names[index] = Thread.CurrentThread.Name;
 			});
-			system.SetThreadExitFunction((int index) => exit_calls.AddOrUpdate(index, 1, (int _, int v) => v + 1));
-			system.Init(64, 2, cNumThreads);
+			system.SetThreadExitFunction((int index) => exitCalls.AddOrUpdate(index, 1, (int _, int v) => v + 1));
+			system.Init(64, 2, NumThreads);
 
-			while (init_calls.Count < cNumThreads)
+			while (initCalls.Count < NumThreads)
 				Thread.Sleep(1);
-			Xunit.Assert.Empty(exit_calls);
+			Xunit.Assert.Empty(exitCalls);
 
 			system.Dispose();
 
-			for (int i = 0; i < cNumThreads; ++i)
+			for (int i = 0; i < NumThreads; ++i)
 			{
-				Xunit.Assert.Equal(1, init_calls[i]);
-				Xunit.Assert.Equal(1, exit_calls[i]);
+				Xunit.Assert.Equal(1, initCalls[i]);
+				Xunit.Assert.Equal(1, exitCalls[i]);
 				Xunit.Assert.Equal("Worker " + (i + 1), names[i]);
 			}
 		});

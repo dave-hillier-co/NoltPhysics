@@ -176,11 +176,11 @@ public struct TriangleConvexSupport : ISupport, ISupportingFace
 		// Port: the C++ if/else tree as compare masks and bitwise selects (no data-dependent branch); same choice, including ties and NaN
 		Vector128<float> dv1 = Vector128.Create(d1);
 		Vector128<float> dv2 = Vector128.Create(d2);
-		Vector128<float> d1_bigger = Vector128.GreaterThan(dv1, dv2);
-		Vector128<float> v12 = Vector128.ConditionalSelect(d1_bigger, mV1.mValue, mV2.mValue);
-		Vector128<float> d12 = Vector128.ConditionalSelect(d1_bigger, dv1, dv2);
-		Vector128<float> d12_bigger = Vector128.GreaterThan(d12, Vector128.Create(d3));
-		return Vector128.ConditionalSelect(d12_bigger, v12, mV3.mValue);
+		Vector128<float> d1Bigger = Vector128.GreaterThan(dv1, dv2);
+		Vector128<float> v12 = Vector128.ConditionalSelect(d1Bigger, mV1.mValue, mV2.mValue);
+		Vector128<float> d12 = Vector128.ConditionalSelect(d1Bigger, dv1, dv2);
+		Vector128<float> d12Bigger = Vector128.GreaterThan(d12, Vector128.Create(d3));
+		return Vector128.ConditionalSelect(d12Bigger, v12, mV3.mValue);
 	}
 
 	/// <summary>
@@ -222,19 +222,19 @@ public struct PolygonConvexSupport<VERTEX_ARRAY> : ISupport, ISupportingFace
 	public readonly Vec3 GetSupport(Vec3Arg direction)
 	{
 		// Port: branch-free compare mask and selects instead of "if (dot > best_dot)", see ConvexHullShape.HullNoConvex
-		Vector128<float> support_point = mVertices[0].mValue;
-		Vector128<float> best_dot = Vector128.Create(mVertices[0].Dot(direction));
+		Vector128<float> supportPoint = mVertices[0].mValue;
+		Vector128<float> bestDot = Vector128.Create(mVertices[0].Dot(direction));
 
 		for (int vIndex = 1; vIndex < mVertices.Count; ++vIndex)
 		{
 			Vec3 v = mVertices[vIndex];
 			Vector128<float> dot = Vector128.Create(v.Dot(direction));
-			Vector128<float> better = Vector128.GreaterThan(dot, best_dot);
-			best_dot = Vector128.ConditionalSelect(better, dot, best_dot);
-			support_point = Vector128.ConditionalSelect(better, v.mValue, support_point);
+			Vector128<float> better = Vector128.GreaterThan(dot, bestDot);
+			bestDot = Vector128.ConditionalSelect(better, dot, bestDot);
+			supportPoint = Vector128.ConditionalSelect(better, v.mValue, supportPoint);
 		}
 
-		return support_point;
+		return supportPoint;
 	}
 
 	/// <summary>

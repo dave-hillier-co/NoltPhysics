@@ -30,11 +30,11 @@ public static partial class JPH
 	public static bool EigenValueSymmetric(in Matrix_3_3 matrix, ref Matrix_3_3 eigVec, ref Vector_3 eigVal)
 	{
 		// This algorithm can generate infinite values, see comment below
-		FPExceptionDisableInvalid disable_invalid = new();
-		_ = disable_invalid;
+		FPExceptionDisableInvalid disableInvalid = new();
+		_ = disableInvalid;
 
 		// Maximum number of sweeps to make
-		const int cMaxSweeps = 50;
+		const int MaxSweeps = 50;
 
 		// Get problem dimension
 		uint n = matrix.GetRows();
@@ -65,17 +65,17 @@ public static partial class JPH
 			z[ip] = 0.0f;
 		}
 
-		for (int sweep = 0; sweep < cMaxSweeps; ++sweep)
+		for (int sweep = 0; sweep < MaxSweeps; ++sweep)
 		{
 			// Get the sum of the off-diagonal elements of a
 			float sm = 0.0f;
 			for (uint ip = 0; ip < n - 1; ++ip)
 				for (uint iq = ip + 1; iq < n; ++iq)
 					sm += Math.Abs(a[ip, iq]);
-			float avg_sm = sm / Square(n);
+			float avgSm = sm / Square(n);
 
 			// Normal return, convergence to machine underflow
-			if (avg_sm < FLT_MIN) // Original code: sm == 0.0f, when the average is denormal, we also consider it machine underflow
+			if (avgSm < FLT_MIN) // Original code: sm == 0.0f, when the average is denormal, we also consider it machine underflow
 			{
 				// Sanity checks
 				#if JPH_ENABLE_ASSERTS
@@ -85,9 +85,9 @@ public static partial class JPH
 						JPH.Assert(eigVec.GetColumn((int)c).IsNormalized());
 
 						// Check if inMatrix * eigen_vector = eigen_value * eigen_vector
-						Vector_3 mat_eigvec = matrix * eigVec.GetColumn((int)c);
-						Vector_3 eigval_eigvec = eigVal[c] * eigVec.GetColumn((int)c);
-						JPH.Assert(mat_eigvec.IsClose(eigval_eigvec, (mat_eigvec.LengthSq() < eigval_eigvec.LengthSq() ? eigval_eigvec.LengthSq() : mat_eigvec.LengthSq()) * 1.0e-6f));
+						Vector_3 matEigvec = matrix * eigVec.GetColumn((int)c);
+						Vector_3 eigvalEigvec = eigVal[c] * eigVec.GetColumn((int)c);
+						JPH.Assert(matEigvec.IsClose(eigvalEigvec, (matEigvec.LengthSq() < eigvalEigvec.LengthSq() ? eigvalEigvec.LengthSq() : matEigvec.LengthSq()) * 1.0e-6f));
 					}
 				#endif
 
@@ -97,38 +97,38 @@ public static partial class JPH
 
 			// On the first three sweeps use a fraction of the sum of the off diagonal elements as threshold
 			// Note that we pick a minimum threshold of FLT_MIN because dividing by a denormalized number is likely to result in infinity.
-			float thresh = sweep < 4? 0.2f * avg_sm : FLT_MIN; // Original code: 0.0f instead of FLT_MIN
+			float thresh = sweep < 4? 0.2f * avgSm : FLT_MIN; // Original code: 0.0f instead of FLT_MIN
 
 			for (uint ip = 0; ip < n - 1; ++ip)
 				for (uint iq = ip + 1; iq < n; ++iq)
 				{
-					ref float a_pq = ref a[ip, iq];
-					ref float eigval_p = ref eigVal[ip];
-					ref float eigval_q = ref eigVal[iq];
+					ref float aPq = ref a[ip, iq];
+					ref float eigvalP = ref eigVal[ip];
+					ref float eigvalQ = ref eigVal[iq];
 
-					float abs_a_pq = Math.Abs(a_pq);
-					float g = 100.0f * abs_a_pq;
+					float absAPq = Math.Abs(aPq);
+					float g = 100.0f * absAPq;
 
 					// After four sweeps, skip the rotation if the off-diagonal element is small
 					if (sweep > 4
-						&& Math.Abs(eigval_p) + g == Math.Abs(eigval_p)
-						&& Math.Abs(eigval_q) + g == Math.Abs(eigval_q))
+						&& Math.Abs(eigvalP) + g == Math.Abs(eigvalP)
+						&& Math.Abs(eigvalQ) + g == Math.Abs(eigvalQ))
 					{
-						a_pq = 0.0f;
+						aPq = 0.0f;
 					}
-					else if (abs_a_pq > thresh)
+					else if (absAPq > thresh)
 					{
-						float h = eigval_q - eigval_p;
-						float abs_h = Math.Abs(h);
+						float h = eigvalQ - eigvalP;
+						float absH = Math.Abs(h);
 
 						float t;
-						if (abs_h + g == abs_h)
+						if (absH + g == absH)
 						{
-							t = a_pq / h;
+							t = aPq / h;
 						}
 						else
 						{
-							float theta = 0.5f * h / a_pq; // Warning: Can become infinite if a(ip, iq) is very small which may trigger an invalid float exception
+							float theta = 0.5f * h / aPq; // Warning: Can become infinite if a(ip, iq) is very small which may trigger an invalid float exception
 							t = 1.0f / (Math.Abs(theta) + Sqrt(1.0f + theta * theta)); // If theta becomes inf, t will be 0 so the infinite is not a problem for the algorithm
 							if (theta < 0.0f) t = -t;
 						}
@@ -136,15 +136,15 @@ public static partial class JPH
 						float c = 1.0f / Sqrt(1.0f + t * t);
 						float s = t * c;
 						float tau = s / (1.0f + c);
-						h = t * a_pq;
+						h = t * aPq;
 
-						a_pq = 0.0f;
+						aPq = 0.0f;
 
 						z[ip] -= h;
 						z[iq] += h;
 
-						eigval_p -= h;
-						eigval_q += h;
+						eigvalP -= h;
+						eigvalQ += h;
 
 						// JPH_EVS_ROTATE macro: file-local static local function, the macro's assignments to g and h are passed by ref
 						static void JPH_EVS_ROTATE(ref Matrix_3_3 a, uint i, uint j, uint k, uint l, ref float g, ref float h, float s, float tau)

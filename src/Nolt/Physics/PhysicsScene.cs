@@ -102,8 +102,8 @@ public class PhysicsScene
 	{
 		BodyInterface bi = system.GetBodyInterface();
 
-		BodyIDVector body_ids = new();
-		body_ids.EnsureCapacity(mBodies.Count + mSoftBodies.Count);
+		BodyIDVector bodyIds = new();
+		bodyIds.EnsureCapacity(mBodies.Count + mSoftBodies.Count);
 
 		// Create bodies
 		foreach (BodyCreationSettings b in mBodies)
@@ -111,7 +111,7 @@ public class PhysicsScene
 			Body body = bi.CreateBody(b);
 			if (body == null)
 				break;
-			body_ids.Add(body.GetID());
+			bodyIds.Add(body.GetID());
 		}
 
 		// Create soft bodies
@@ -120,24 +120,24 @@ public class PhysicsScene
 			Body body = bi.CreateSoftBody(b);
 			if (body == null)
 				break;
-			body_ids.Add(body.GetID());
+			bodyIds.Add(body.GetID());
 		}
 
 		// Batch add bodies
-		BodyIDVector temp_body_ids = new(body_ids); // Body ID's get shuffled by AddBodiesPrepare
-		object add_state = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(temp_body_ids));
-		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(temp_body_ids), add_state, EActivation.Activate);
+		BodyIDVector tempBodyIds = new(bodyIds); // Body ID's get shuffled by AddBodiesPrepare
+		object addState = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(tempBodyIds));
+		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(tempBodyIds), addState, EActivation.Activate);
 
 		// If not all bodies are created, creating constraints will be unreliable
-		if (body_ids.Count != mBodies.Count + mSoftBodies.Count)
+		if (bodyIds.Count != mBodies.Count + mSoftBodies.Count)
 			return false;
 
 		// Create constraints
 		foreach (ConnectedConstraint cc in mConstraints)
 		{
-			BodyID body1_id = cc.mBody1 == cFixedToWorld ? new BodyID() : body_ids[(int)cc.mBody1];
-			BodyID body2_id = cc.mBody2 == cFixedToWorld ? new BodyID() : body_ids[(int)cc.mBody2];
-			Constraint c = bi.CreateConstraint(cc.mSettings, body1_id, body2_id);
+			BodyID body1Id = cc.mBody1 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody1];
+			BodyID body2Id = cc.mBody2 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody2];
+			Constraint c = bi.CreateConstraint(cc.mSettings, body1Id, body2Id);
 			system.AddConstraint(c);
 		}
 
@@ -151,17 +151,17 @@ public class PhysicsScene
 	/// </summary>
 	public bool FixInvalidScales()
 	{
-		Vec3 unit_scale = Vec3.sOne();
+		Vec3 unitScale = Vec3.sOne();
 
 		bool success = true;
 		foreach (BodyCreationSettings b in mBodies)
 		{
 			// Test if there is an invalid scale in the shape hierarchy
 			Shape shape = b.GetShape();
-			if (!shape.IsValidScale(unit_scale))
+			if (!shape.IsValidScale(unitScale))
 			{
 				// Fix it up
-				Result<Shape> result = shape.ScaleShape(unit_scale);
+				Result<Shape> result = shape.ScaleShape(unitScale);
 				if (result.IsValid())
 					b.SetShape(result.Get());
 				else
@@ -179,15 +179,15 @@ public class PhysicsScene
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
-		Dictionary<Shape, uint32> shape_to_id = new();
-		Dictionary<PhysicsMaterial, uint32> material_to_id = new();
-		Dictionary<GroupFilter, uint32> group_filter_to_id = new();
-		Dictionary<SoftBodySharedSettings, uint32> settings_to_id = new();
+		Dictionary<Shape, uint32> shapeToId = new();
+		Dictionary<PhysicsMaterial, uint32> materialToId = new();
+		Dictionary<GroupFilter, uint32> groupFilterToId = new();
+		Dictionary<SoftBodySharedSettings, uint32> settingsToId = new();
 
 		// Save bodies
 		stream.Write((uint32)mBodies.Count);
 		foreach (BodyCreationSettings b in mBodies)
-			b.SaveWithChildren(stream, saveShapes ? shape_to_id : null, saveShapes ? material_to_id : null, saveGroupFilter ? group_filter_to_id : null);
+			b.SaveWithChildren(stream, saveShapes ? shapeToId : null, saveShapes ? materialToId : null, saveGroupFilter ? groupFilterToId : null);
 
 		// Save constraints
 		stream.Write((uint32)mConstraints.Count);
@@ -201,7 +201,7 @@ public class PhysicsScene
 		// Save soft bodies
 		stream.Write((uint32)mSoftBodies.Count);
 		foreach (SoftBodyCreationSettings b in mSoftBodies)
-			b.SaveWithChildren(stream, settings_to_id, material_to_id, saveGroupFilter ? group_filter_to_id : null);
+			b.SaveWithChildren(stream, settingsToId, materialToId, saveGroupFilter ? groupFilterToId : null);
 	}
 
 	/// <summary>
@@ -214,15 +214,15 @@ public class PhysicsScene
 		// Create scene
 		PhysicsScene scene = new();
 
-		List<Shape> id_to_shape = new();
-		List<PhysicsMaterial> id_to_material = new();
-		List<GroupFilter> id_to_group_filter = new();
-		List<SoftBodySharedSettings> id_to_settings = new();
+		List<Shape> idToShape = new();
+		List<PhysicsMaterial> idToMaterial = new();
+		List<GroupFilter> idToGroupFilter = new();
+		List<SoftBodySharedSettings> idToSettings = new();
 
 		// Reserve some memory to avoid frequent reallocations
-		id_to_shape.EnsureCapacity(1024);
-		id_to_material.EnsureCapacity(128);
-		id_to_group_filter.EnsureCapacity(128);
+		idToShape.EnsureCapacity(1024);
+		idToMaterial.EnsureCapacity(128);
+		idToGroupFilter.EnsureCapacity(128);
 
 		// Read bodies
 		uint32 len = 0;
@@ -231,13 +231,13 @@ public class PhysicsScene
 		foreach (ref BodyCreationSettings b in CollectionsMarshal.AsSpan(scene.mBodies))
 		{
 			// Read creation settings
-			Result<BodyCreationSettings> bcs_result = BodyCreationSettings.sRestoreWithChildren(stream, ref id_to_shape, ref id_to_material, ref id_to_group_filter);
-			if (bcs_result.HasError())
+			Result<BodyCreationSettings> bcsResult = BodyCreationSettings.sRestoreWithChildren(stream, ref idToShape, ref idToMaterial, ref idToGroupFilter);
+			if (bcsResult.HasError())
 			{
-				result.SetError(bcs_result.GetError());
+				result.SetError(bcsResult.GetError());
 				return result;
 			}
-			b = bcs_result.Get();
+			b = bcsResult.Get();
 		}
 
 		// Read constraints
@@ -246,13 +246,13 @@ public class PhysicsScene
 		scene.mConstraints.Resize((int)len);
 		foreach (ref ConnectedConstraint cc in CollectionsMarshal.AsSpan(scene.mConstraints))
 		{
-			Result<ConstraintSettings> c_result = ConstraintSettings.sRestoreFromBinaryState(stream);
-			if (c_result.HasError())
+			Result<ConstraintSettings> cResult = ConstraintSettings.sRestoreFromBinaryState(stream);
+			if (cResult.HasError())
 			{
-				result.SetError(c_result.GetError());
+				result.SetError(cResult.GetError());
 				return result;
 			}
-			cc.mSettings = (TwoBodyConstraintSettings)c_result.Get();
+			cc.mSettings = (TwoBodyConstraintSettings)cResult.Get();
 			stream.Read(ref cc.mBody1);
 			stream.Read(ref cc.mBody2);
 		}
@@ -264,13 +264,13 @@ public class PhysicsScene
 		foreach (ref SoftBodyCreationSettings b in CollectionsMarshal.AsSpan(scene.mSoftBodies))
 		{
 			// Read creation settings
-			Result<SoftBodyCreationSettings> sbcs_result = SoftBodyCreationSettings.sRestoreWithChildren(stream, ref id_to_settings, ref id_to_material, ref id_to_group_filter);
-			if (sbcs_result.HasError())
+			Result<SoftBodyCreationSettings> sbcsResult = SoftBodyCreationSettings.sRestoreWithChildren(stream, ref idToSettings, ref idToMaterial, ref idToGroupFilter);
+			if (sbcsResult.HasError())
 			{
-				result.SetError(sbcs_result.GetError());
+				result.SetError(sbcsResult.GetError());
 				return result;
 			}
-			b = sbcs_result.Get();
+			b = sbcsResult.Get();
 		}
 
 		result.Set(scene);
@@ -284,24 +284,24 @@ public class PhysicsScene
 	{
 		// This map will track where each body went in mBodies
 		// using BodyIDToIdxMap = UnorderedMap<BodyID, uint32>;
-		UnorderedMap<BodyID, uint32> body_id_to_idx = new();
+		UnorderedMap<BodyID, uint32> bodyIdToIdx = new();
 
 		// Map invalid ID
-		body_id_to_idx[new BodyID()] = cFixedToWorld;
+		bodyIdToIdx[new BodyID()] = cFixedToWorld;
 
 		// Get all bodies
-		BodyIDVector body_ids = new();
-		system.GetBodies(ref body_ids);
+		BodyIDVector bodyIds = new();
+		system.GetBodies(ref bodyIds);
 
 		// Loop over all bodies
 		BodyLockInterface bli = system.GetBodyLockInterface();
-		foreach (BodyID id in body_ids)
+		foreach (BodyID id in bodyIds)
 		{
 			using var @lock = new BodyLockRead(bli, id);
 			if (@lock.Succeeded())
 			{
 				// Store location of body
-				body_id_to_idx[id] = (uint32)mBodies.Count;
+				bodyIdToIdx[id] = (uint32)mBodies.Count;
 
 				Body body = @lock.GetBody();
 
@@ -322,9 +322,9 @@ public class PhysicsScene
 				TwoBodyConstraint tbc = (TwoBodyConstraint)c;
 
 				// Find the body indices
-				UnorderedMap<BodyID, uint32>.iterator b1 = body_id_to_idx.find(tbc.GetBody1().GetID());
-				UnorderedMap<BodyID, uint32>.iterator b2 = body_id_to_idx.find(tbc.GetBody2().GetID());
-				JPH.Assert(b1 != body_id_to_idx.end() && b2 != body_id_to_idx.end());
+				UnorderedMap<BodyID, uint32>.iterator b1 = bodyIdToIdx.find(tbc.GetBody1().GetID());
+				UnorderedMap<BodyID, uint32>.iterator b2 = bodyIdToIdx.find(tbc.GetBody2().GetID());
+				JPH.Assert(b1 != bodyIdToIdx.end() && b2 != bodyIdToIdx.end());
 
 				// Create constraint settings and add the constraint
 				ConstraintSettings settings = c.GetConstraintSettings();

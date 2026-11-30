@@ -426,13 +426,13 @@ public class Body : IDisposable
 #endif
 
 		// Calculate center of mass at end situation
-		RVec3 new_com = targetPosition + targetRotation * mShape.GetCenterOfMass();
+		RVec3 newCom = targetPosition + targetRotation * mShape.GetCenterOfMass();
 
 		// Calculate delta position and rotation
-		Vec3 delta_pos = (Vec3)(new_com - mPosition);
-		Quat delta_rotation = targetRotation * mRotation.Conjugated();
+		Vec3 deltaPos = (Vec3)(newCom - mPosition);
+		Quat deltaRotation = targetRotation * mRotation.Conjugated();
 
-		mMotionProperties.MoveKinematic(delta_pos, delta_rotation, deltaTime);
+		mMotionProperties.MoveKinematic(deltaPos, deltaRotation, deltaTime);
 	}
 
 	/// <summary>
@@ -447,10 +447,10 @@ public class Body : IDisposable
 	{
 		// For GetSubmergedVolume we transform the surface relative to the body position for increased precision
 		Mat44 rotation = Mat44.sRotation(mRotation);
-		Plane surface_relative_to_body = Plane.sFromPointAndNormal(surfacePosition - mPosition, surfaceNormal);
+		Plane surfaceRelativeToBody = Plane.sFromPointAndNormal(surfacePosition - mPosition, surfaceNormal);
 
 		// Calculate amount of volume that is submerged and what the center of buoyancy is
-		mShape.GetSubmergedVolume(rotation, Vec3.sOne(), surface_relative_to_body, out totalVolume, out submergedVolume, out relativeCenterOfBuoyancy
+		mShape.GetSubmergedVolume(rotation, Vec3.sOne(), surfaceRelativeToBody, out totalVolume, out submergedVolume, out relativeCenterOfBuoyancy
 #if JPH_DEBUG_RENDERER
 			, mPosition
 #endif
@@ -472,11 +472,11 @@ public class Body : IDisposable
 	/// </summary>
 	public bool ApplyBuoyancyImpulse(RVec3Arg surfacePosition, Vec3Arg surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3Arg fluidVelocity, Vec3Arg gravity, float deltaTime)
 	{
-		float total_volume, submerged_volume;
-		Vec3 relative_center_of_buoyancy;
-		GetSubmergedVolume(surfacePosition, surfaceNormal, out total_volume, out submerged_volume, out relative_center_of_buoyancy);
+		float totalVolume, submergedVolume;
+		Vec3 relativeCenterOfBuoyancy;
+		GetSubmergedVolume(surfacePosition, surfaceNormal, out totalVolume, out submergedVolume, out relativeCenterOfBuoyancy);
 
-		return ApplyBuoyancyImpulse(total_volume, submerged_volume, relative_center_of_buoyancy, buoyancy, linearDrag, angularDrag, fluidVelocity, gravity, deltaTime);
+		return ApplyBuoyancyImpulse(totalVolume, submergedVolume, relativeCenterOfBuoyancy, buoyancy, linearDrag, angularDrag, fluidVelocity, gravity, deltaTime);
 	}
 
 	/// <summary>
@@ -507,27 +507,27 @@ public class Body : IDisposable
 			// Draw submerged volume properties
 			if (Shape.sDrawSubmergedVolumes)
 			{
-				RVec3 center_of_buoyancy = mPosition + relativeCenterOfBuoyancy;
-				DebugRenderer.sInstance.DrawMarker(center_of_buoyancy, Color.sWhite, 2.0f);
-				DebugRenderer.sInstance.DrawText3D(center_of_buoyancy, string.Create(CultureInfo.InvariantCulture, $"{(double)submergedVolume:F3} / {(double)totalVolume:F3}"));
+				RVec3 centerOfBuoyancy = mPosition + relativeCenterOfBuoyancy;
+				DebugRenderer.sInstance.DrawMarker(centerOfBuoyancy, Color.sWhite, 2.0f);
+				DebugRenderer.sInstance.DrawText3D(centerOfBuoyancy, string.Create(CultureInfo.InvariantCulture, $"{(double)submergedVolume:F3} / {(double)totalVolume:F3}"));
 			}
 #endif // JPH_DEBUG_RENDERER
 
 			// When buoyancy is 1 we want neutral buoyancy, this means that the density of the liquid is the same as the density of the body at that point.
 			// Buoyancy > 1 should make the object float, < 1 should make it sink.
-			float inverse_mass = mMotionProperties.GetInverseMass();
-			float fluid_density = buoyancy / (totalVolume * inverse_mass);
+			float inverseMass = mMotionProperties.GetInverseMass();
+			float fluidDensity = buoyancy / (totalVolume * inverseMass);
 
 			// Buoyancy force = Density of Fluid * Submerged volume * Magnitude of gravity * Up direction (eq 2.5.1)
 			// Impulse = Force * Delta time
 			// We should apply this at the center of buoyancy (= center of mass of submerged volume)
-			Vec3 buoyancy_impulse = -fluid_density * submergedVolume * mMotionProperties.GetGravityFactor() * gravity * deltaTime;
+			Vec3 buoyancyImpulse = -fluidDensity * submergedVolume * mMotionProperties.GetGravityFactor() * gravity * deltaTime;
 
 			// Calculate the velocity of the center of buoyancy relative to the fluid
-			Vec3 linear_velocity = mMotionProperties.GetLinearVelocity();
-			Vec3 angular_velocity = mMotionProperties.GetAngularVelocity();
-			Vec3 center_of_buoyancy_velocity = linear_velocity + angular_velocity.Cross(relativeCenterOfBuoyancy);
-			Vec3 relative_center_of_buoyancy_velocity = fluidVelocity - center_of_buoyancy_velocity;
+			Vec3 linearVelocity = mMotionProperties.GetLinearVelocity();
+			Vec3 angularVelocity = mMotionProperties.GetAngularVelocity();
+			Vec3 centerOfBuoyancyVelocity = linearVelocity + angularVelocity.Cross(relativeCenterOfBuoyancy);
+			Vec3 relativeCenterOfBuoyancyVelocity = fluidVelocity - centerOfBuoyancyVelocity;
 
 			// Here we deviate from the article, instead of eq 2.5.14 we use a quadratic drag formula: https://en.wikipedia.org/wiki/Drag_%28physics%29
 			// Drag force = 0.5 * Fluid Density * (Velocity of fluid - Velocity of center of buoyancy)^2 * Linear Drag * Area Facing the Relative Fluid Velocity
@@ -539,43 +539,43 @@ public class Body : IDisposable
 
 			// Determine area of the local space bounding box in the direction of the relative velocity between the fluid and the center of buoyancy
 			float area = 0.0f;
-			float relative_center_of_buoyancy_velocity_len_sq = relative_center_of_buoyancy_velocity.LengthSq();
-			if (relative_center_of_buoyancy_velocity_len_sq > 1.0e-12f)
+			float relativeCenterOfBuoyancyVelocityLenSq = relativeCenterOfBuoyancyVelocity.LengthSq();
+			if (relativeCenterOfBuoyancyVelocityLenSq > 1.0e-12f)
 			{
-				Vec3 local_relative_center_of_buoyancy_velocity = GetRotation().InverseRotate(relative_center_of_buoyancy_velocity);
-				area = local_relative_center_of_buoyancy_velocity.Abs().Dot(size.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * size.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y)) / Sqrt(relative_center_of_buoyancy_velocity_len_sq);
+				Vec3 localRelativeCenterOfBuoyancyVelocity = GetRotation().InverseRotate(relativeCenterOfBuoyancyVelocity);
+				area = localRelativeCenterOfBuoyancyVelocity.Abs().Dot(size.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * size.Swizzle(SWIZZLE_Z, SWIZZLE_X, SWIZZLE_Y)) / Sqrt(relativeCenterOfBuoyancyVelocityLenSq);
 			}
 
 			// Calculate the impulse
-			Vec3 drag_impulse = (0.5f * fluid_density * linearDrag * area * deltaTime) * relative_center_of_buoyancy_velocity * relative_center_of_buoyancy_velocity.Length();
+			Vec3 dragImpulse = (0.5f * fluidDensity * linearDrag * area * deltaTime) * relativeCenterOfBuoyancyVelocity * relativeCenterOfBuoyancyVelocity.Length();
 
 			// Clamp magnitude against current linear velocity to prevent overshoot
-			float linear_velocity_len_sq = linear_velocity.LengthSq();
-			float drag_delta_linear_velocity_len_sq = (drag_impulse * inverse_mass).LengthSq();
-			if (drag_delta_linear_velocity_len_sq > linear_velocity_len_sq)
-				drag_impulse *= Sqrt(linear_velocity_len_sq / drag_delta_linear_velocity_len_sq);
+			float linearVelocityLenSq = linearVelocity.LengthSq();
+			float dragDeltaLinearVelocityLenSq = (dragImpulse * inverseMass).LengthSq();
+			if (dragDeltaLinearVelocityLenSq > linearVelocityLenSq)
+				dragImpulse *= Sqrt(linearVelocityLenSq / dragDeltaLinearVelocityLenSq);
 
 			// Calculate the resulting delta linear velocity due to buoyancy and drag
-			Vec3 delta_linear_velocity = (drag_impulse + buoyancy_impulse) * inverse_mass;
-			mMotionProperties.AddLinearVelocityStep(delta_linear_velocity);
+			Vec3 deltaLinearVelocity = (dragImpulse + buoyancyImpulse) * inverseMass;
+			mMotionProperties.AddLinearVelocityStep(deltaLinearVelocity);
 
 			// Determine average width of the body (across the three axis)
 			float l = (size.GetX() + size.GetY() + size.GetZ()) / 3.0f;
 
 			// Drag torque = -Angular Drag * Mass * Submerged volume / Total volume * (Average width of body)^2 * Angular velocity (eq 2.5.15)
-			Vec3 drag_angular_impulse = (-angularDrag * submergedVolume / totalVolume * deltaTime * Square(l) / inverse_mass) * angular_velocity;
-			Mat44 inv_inertia = GetInverseInertia();
-			Vec3 drag_delta_angular_velocity = inv_inertia * drag_angular_impulse;
+			Vec3 dragAngularImpulse = (-angularDrag * submergedVolume / totalVolume * deltaTime * Square(l) / inverseMass) * angularVelocity;
+			Mat44 invInertia = GetInverseInertia();
+			Vec3 dragDeltaAngularVelocity = invInertia * dragAngularImpulse;
 
 			// Clamp magnitude against the current angular velocity to prevent overshoot
-			float angular_velocity_len_sq = angular_velocity.LengthSq();
-			float drag_delta_angular_velocity_len_sq = drag_delta_angular_velocity.LengthSq();
-			if (drag_delta_angular_velocity_len_sq > angular_velocity_len_sq)
-				drag_delta_angular_velocity *= Sqrt(angular_velocity_len_sq / drag_delta_angular_velocity_len_sq);
+			float angularVelocityLenSq = angularVelocity.LengthSq();
+			float dragDeltaAngularVelocityLenSq = dragDeltaAngularVelocity.LengthSq();
+			if (dragDeltaAngularVelocityLenSq > angularVelocityLenSq)
+				dragDeltaAngularVelocity *= Sqrt(angularVelocityLenSq / dragDeltaAngularVelocityLenSq);
 
 			// Calculate total delta angular velocity due to drag and buoyancy
-			Vec3 delta_angular_velocity = drag_delta_angular_velocity + inv_inertia * relativeCenterOfBuoyancy.Cross(buoyancy_impulse + drag_impulse);
-			mMotionProperties.AddAngularVelocityStep(delta_angular_velocity);
+			Vec3 deltaAngularVelocity = dragDeltaAngularVelocity + invInertia * relativeCenterOfBuoyancy.Cross(buoyancyImpulse + dragImpulse);
+			mMotionProperties.AddAngularVelocityStep(deltaAngularVelocity);
 			return true;
 		}
 
@@ -667,8 +667,8 @@ public class Body : IDisposable
 	/// </summary>
 	public void ValidateCachedBounds()
 	{
-		AABox actual_body_bounds = mShape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.sOne());
-		JPH.Assert(actual_body_bounds == mBounds, "Mismatch between cached bounding box and actual bounding box");
+		AABox actualBodyBounds = mShape.GetWorldSpaceBounds(GetCenterOfMassTransform(), Vec3.sOne());
+		JPH.Assert(actualBodyBounds == mBounds, "Mismatch between cached bounding box and actual bounding box");
 	}
 
 	/// <summary>Validates that a body that is sleeping has zero velocity.</summary>
@@ -709,8 +709,8 @@ public class Body : IDisposable
 	/// <summary>Get surface normal of a particular sub shape and its world space surface position on this body</summary>
 	public Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID subShapeID, RVec3Arg position)
 	{
-		RMat44 inv_com = GetInverseCenterOfMassTransform();
-		return inv_com.Multiply3x3Transposed(mShape.GetSurfaceNormal(subShapeID, (Vec3)(inv_com * position))).Normalized();
+		RMat44 invCom = GetInverseCenterOfMassTransform();
+		return invCom.Multiply3x3Transposed(mShape.GetSurfaceNormal(subShapeID, (Vec3)(invCom * position))).Normalized();
 	}
 
 	/// <summary>Get the transformed shape of this body, which can be used to do collision detection outside of a body lock</summary>
@@ -760,15 +760,15 @@ public class Body : IDisposable
 		// Invert inertia and mass
 		if (mMotionProperties != null)
 		{
-			float inv_mass = mMotionProperties.GetInverseMassUnchecked();
-			Mat44 inv_inertia = mMotionProperties.GetLocalSpaceInverseInertiaUnchecked();
+			float invMass = mMotionProperties.GetInverseMassUnchecked();
+			Mat44 invInertia = mMotionProperties.GetLocalSpaceInverseInertiaUnchecked();
 
 			// Get mass
-			result.mMassPropertiesOverride.mMass = inv_mass != 0.0f ? 1.0f / inv_mass : FLT_MAX;
+			result.mMassPropertiesOverride.mMass = invMass != 0.0f ? 1.0f / invMass : FLT_MAX;
 
 			// Get inertia
 			Mat44 inertia = new();
-			if (inertia.SetInversed3x3(inv_inertia))
+			if (inertia.SetInversed3x3(invInertia))
 			{
 				// Inertia was invertible, we can use it
 				result.mMassPropertiesOverride.mInertia = inertia;
@@ -776,7 +776,7 @@ public class Body : IDisposable
 			else
 			{
 				// Prevent division by zero
-				Vec3 diagonal = Vec3.sMax(inv_inertia.GetDiagonal3(), Vec3.sReplicate(FLT_MIN));
+				Vec3 diagonal = Vec3.sMax(invInertia.GetDiagonal3(), Vec3.sReplicate(FLT_MIN));
 				result.mMassPropertiesOverride.mInertia = Mat44.sScale(diagonal.Reciprocal());
 			}
 		}
@@ -926,8 +926,8 @@ public class Body : IDisposable
 			return false;
 
 		// Check that body 1 is active
-		uint32 body1_index_in_active_bodies = body1.GetIndexInActiveBodiesInternal();
-		JPH.Assert(!body1.IsStatic() && body1_index_in_active_bodies != Body.cInactiveIndex, "This function assumes that Body 1 is active");
+		uint32 body1IndexInActiveBodies = body1.GetIndexInActiveBodiesInternal();
+		JPH.Assert(!body1.IsStatic() && body1IndexInActiveBodies != Body.cInactiveIndex, "This function assumes that Body 1 is active");
 
 		// If the pair A, B collides we need to ensure that the pair B, A does not collide or else we will handle the collision twice.
 		// If A is the same body as B we don't want to collide (1)
@@ -949,7 +949,7 @@ public class Body : IDisposable
 		//     bodies during the Broad/NarrowPhase step), so to collide A.Index < B.Index.
 		// (5) As tie breaker we can use the same condition A.Index < B.Index to collide, this means that if A, B collides then B, A won't
 		// static_assert(Body::cInactiveIndex == 0xffffffff, "The algorithm below uses this value");
-		if (!body2.IsSoftBody() && body1_index_in_active_bodies >= body2.GetIndexInActiveBodiesInternal())
+		if (!body2.IsSoftBody() && body1IndexInActiveBodies >= body2.GetIndexInActiveBodiesInternal())
 			return false;
 		JPH.Assert(body1.GetID() != body2.GetID(), "Read the comment above, A and B are the same body which should not be possible!");
 
@@ -1098,8 +1098,8 @@ public class Body : IDisposable
 	public void ValidateContactCacheInternal()
 	{
 #if JPH_ENABLE_ASSERTS
-		uint8 old_val = PortAtomic.And(ref mFlags, unchecked((uint8)~(uint8)EFlags.InvalidateContactCache));
-		JPH.Assert((old_val & (uint8)EFlags.InvalidateContactCache) != 0);
+		uint8 oldVal = PortAtomic.And(ref mFlags, unchecked((uint8)~(uint8)EFlags.InvalidateContactCache));
+		JPH.Assert((oldVal & (uint8)EFlags.InvalidateContactCache) != 0);
 #else
 		PortAtomic.And(ref mFlags, unchecked((uint8)~(uint8)EFlags.InvalidateContactCache));
 #endif
@@ -1154,13 +1154,13 @@ public class Body : IDisposable
 #endif
 
 		// Get the old center of mass
-		Vec3 old_com = mShape.GetCenterOfMass();
+		Vec3 oldCom = mShape.GetCenterOfMass();
 
 		// Update the shape
 		mShape = shape;
 
 		// Update center of mass
-		UpdateCenterOfMassInternal(old_com, updateMassProperties);
+		UpdateCenterOfMassInternal(oldCom, updateMassProperties);
 
 		// Recalculate bounding box
 		CalculateWorldSpaceBoundsInternal();
@@ -1305,9 +1305,9 @@ public class Body : IDisposable
 
 		// The second and third position are on the largest axis of the bounding box
 		Vec3 extent = mShape.GetLocalBounds().GetExtent();
-		int lowest_component = extent.GetLowestComponentIndex();
+		int lowestComponent = extent.GetLowestComponentIndex();
 		Mat44 rotation = Mat44.sRotation(mRotation);
-		switch (lowest_component)
+		switch (lowestComponent)
 		{
 		case 0:
 			points[1] = mPosition + extent.GetY() * rotation.GetColumn3(1);

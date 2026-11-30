@@ -108,11 +108,11 @@ public class QuatTests
 	public void TestQuatConvertMatrix()
 	{
 		var random = new UnitTestRandom();
-		var zero_to_two_pi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
+		var zeroToTwoPi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis = Vec3.sRandom(random);
-			float angle = zero_to_two_pi.Invoke(random);
+			float angle = zeroToTwoPi.Invoke(random);
 
 			Mat44 m1 = Mat44.sRotation(axis, angle);
 			Quat q1 = m1.GetQuaternion();
@@ -127,11 +127,11 @@ public class QuatTests
 	public void TestQuatMultiplyVec3()
 	{
 		var random = new UnitTestRandom();
-		var zero_to_two_pi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
+		var zeroToTwoPi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis = Vec3.sRandom(random);
-			float angle = zero_to_two_pi.Invoke(random);
+			float angle = zeroToTwoPi.Invoke(random);
 			Mat44 m1 = Mat44.sRotation(axis, angle);
 			Quat q1 = Quat.sRotation(axis, angle);
 
@@ -149,11 +149,11 @@ public class QuatTests
 	public void TestQuatRotateAxisXYZ()
 	{
 		var random = new UnitTestRandom();
-		var zero_to_two_pi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
+		var zeroToTwoPi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis = Vec3.sRandom(random);
-			float angle = zero_to_two_pi.Invoke(random);
+			float angle = zeroToTwoPi.Invoke(random);
 			Quat q1 = Quat.sRotation(axis, angle);
 
 			Vec3 r1 = q1 * Vec3.sAxisX();
@@ -196,16 +196,16 @@ public class QuatTests
 
 		// Compare random matrix multiplications with quaternion multiplications
 		var random = new UnitTestRandom();
-		var zero_to_two_pi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
+		var zeroToTwoPi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis1 = Vec3.sRandom(random);
-			float angle1 = zero_to_two_pi.Invoke(random);
+			float angle1 = zeroToTwoPi.Invoke(random);
 			Quat q1 = Quat.sRotation(axis1, angle1);
 			Mat44 m1 = Mat44.sRotation(axis1, angle1);
 
 			Vec3 axis2 = Vec3.sRandom(random);
-			float angle2 = zero_to_two_pi.Invoke(random);
+			float angle2 = zeroToTwoPi.Invoke(random);
 			Quat q2 = Quat.sRotation(axis2, angle2);
 			Mat44 m2 = Mat44.sRotation(axis2, angle2);
 
@@ -313,46 +313,46 @@ public class QuatTests
 	[Fact]
 	public void TestQuatGetAngularVelocity()
 	{
-		const float cDeltaTime = 1.0f / 60.0f;
+		const float DeltaTime = 1.0f / 60.0f;
 
 		var random = new UnitTestRandom();
-		var angle_range = new UniformRealDistribution<float>(-JPH_PI, JPH_PI);
+		var angleRange = new UniformRealDistribution<float>(-JPH_PI, JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis = Vec3.sRandom(random);
-			float angle = angle_range.Invoke(random);
-			Vec3 expected_angular_velocity = axis * angle / cDeltaTime;
+			float angle = angleRange.Invoke(random);
+			Vec3 expectedAngularVelocity = axis * angle / DeltaTime;
 
 			Quat q = Quat.sRotation(axis, angle);
 
-			float max_error = 2.0e-4f * expected_angular_velocity.Length();
+			float maxError = 2.0e-4f * expectedAngularVelocity.Length();
 
-			Vec3 angular_velocity = q.GetAngularVelocity(cDeltaTime);
-			CHECK_APPROX_EQUAL(angular_velocity, expected_angular_velocity, max_error);
+			Vec3 angularVelocity = q.GetAngularVelocity(DeltaTime);
+			CHECK_APPROX_EQUAL(angularVelocity, expectedAngularVelocity, maxError);
 
-			angular_velocity = (-q).GetAngularVelocity(cDeltaTime);
-			CHECK_APPROX_EQUAL(angular_velocity, expected_angular_velocity, max_error);
+			angularVelocity = (-q).GetAngularVelocity(DeltaTime);
+			CHECK_APPROX_EQUAL(angularVelocity, expectedAngularVelocity, maxError);
 		}
 
-		const float cSmallAngle = 1.0e-6f;
+		const float SmallAngle = 1.0e-6f;
 
 		// Test very small angles
 		{
-			Quat q = Quat.sRotation(Vec3.sAxisX(), cSmallAngle);
-			Vec3 angular_velocity = q.GetAngularVelocity(cDeltaTime);
-			CHECK_APPROX_EQUAL(angular_velocity, new Vec3(cSmallAngle / cDeltaTime, 0, 0), 1.0e-5f * cSmallAngle);
+			Quat q = Quat.sRotation(Vec3.sAxisX(), SmallAngle);
+			Vec3 angularVelocity = q.GetAngularVelocity(DeltaTime);
+			CHECK_APPROX_EQUAL(angularVelocity, new Vec3(SmallAngle / DeltaTime, 0, 0), 1.0e-5f * SmallAngle);
 		}
 
 		{
-			Quat q = Quat.sRotation(-Vec3.sAxisY(), cSmallAngle);
-			Vec3 angular_velocity = q.GetAngularVelocity(cDeltaTime);
-			CHECK_APPROX_EQUAL(angular_velocity, new Vec3(0, -cSmallAngle / cDeltaTime, 0), 1.0e-5f * cSmallAngle);
+			Quat q = Quat.sRotation(-Vec3.sAxisY(), SmallAngle);
+			Vec3 angularVelocity = q.GetAngularVelocity(DeltaTime);
+			CHECK_APPROX_EQUAL(angularVelocity, new Vec3(0, -SmallAngle / DeltaTime, 0), 1.0e-5f * SmallAngle);
 		}
 
 		{
-			Quat q = -Quat.sRotation(Vec3.sAxisZ(), -cSmallAngle);
-			Vec3 angular_velocity = q.GetAngularVelocity(cDeltaTime);
-			CHECK_APPROX_EQUAL(angular_velocity, new Vec3(0, 0, -cSmallAngle / cDeltaTime), 1.0e-5f * cSmallAngle);
+			Quat q = -Quat.sRotation(Vec3.sAxisZ(), -SmallAngle);
+			Vec3 angularVelocity = q.GetAngularVelocity(DeltaTime);
+			CHECK_APPROX_EQUAL(angularVelocity, new Vec3(0, 0, -SmallAngle / DeltaTime), 1.0e-5f * SmallAngle);
 		}
 	}
 
@@ -360,11 +360,11 @@ public class QuatTests
 	public void TestQuatInverse()
 	{
 		var random = new UnitTestRandom();
-		var zero_to_two_pi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
+		var zeroToTwoPi = new UniformRealDistribution<float>(0.0f, 2.0f * JPH_PI);
 		for (int i = 0; i < 1000; ++i)
 		{
 			Vec3 axis = Vec3.sRandom(random);
-			float angle = zero_to_two_pi.Invoke(random);
+			float angle = zeroToTwoPi.Invoke(random);
 
 			Quat q1 = Quat.sRotation(axis, angle);
 			Quat q2 = q1.Inversed();
@@ -452,31 +452,31 @@ public class QuatTests
 		var random = new UnitTestRandom();
 
 		// Pitch clamped to +/- 85 degrees to avoid gimbal lock singularity near +/- 90 degrees
-		var full_range = new UniformRealDistribution<float>(DegreesToRadians(-180.0f), DegreesToRadians(180.0f));
-		var pitch_range = new UniformRealDistribution<float>(DegreesToRadians(-85.0f), DegreesToRadians(85.0f));
+		var fullRange = new UniformRealDistribution<float>(DegreesToRadians(-180.0f), DegreesToRadians(180.0f));
+		var pitchRange = new UniformRealDistribution<float>(DegreesToRadians(-85.0f), DegreesToRadians(85.0f));
 
 		// i == -1 runs a fixed regression case before random cases
-		Vec3 fixed_input = new(DegreesToRadians(-10.0f), DegreesToRadians(20.0f), DegreesToRadians(-95.0f));
+		Vec3 fixedInput = new(DegreesToRadians(-10.0f), DegreesToRadians(20.0f), DegreesToRadians(-95.0f));
 		for (int i = -1; i < 1000; ++i)
 		{
 			Vec3 input = (i == -1)
-				? fixed_input
-				: new Vec3(full_range.Invoke(random), pitch_range.Invoke(random), full_range.Invoke(random));
+				? fixedInput
+				: new Vec3(fullRange.Invoke(random), pitchRange.Invoke(random), fullRange.Invoke(random));
 
 			// Create ground truth by multiplying 3 separate axis rotations (ZYX order)
 			Quat qx = Quat.sRotation(Vec3.sAxisX(), input.GetX());
 			Quat qy = Quat.sRotation(Vec3.sAxisY(), input.GetY());
 			Quat qz = Quat.sRotation(Vec3.sAxisZ(), input.GetZ());
-			Quat q_expected = qz * qy * qx;
+			Quat qExpected = qz * qy * qx;
 
 			// Test sEulerAngles (Euler -> Quat)
-			Quat q_actual = Quat.sEulerAngles(input);
-			CHECK_APPROX_EQUAL(q_expected, q_actual, 1.0e-4f);
+			Quat qActual = Quat.sEulerAngles(input);
+			CHECK_APPROX_EQUAL(qExpected, qActual, 1.0e-4f);
 
 			// Test GetEulerAngles (Quat -> Euler), tested against both q_actual and q_expected
 			// to catch cases where sEulerAngles and GetEulerAngles share a bug
-			CHECK_APPROX_EQUAL(q_actual.GetEulerAngles(), input, 1.0e-4f);
-			CHECK_APPROX_EQUAL(q_expected.GetEulerAngles(), input, 1.0e-4f);
+			CHECK_APPROX_EQUAL(qActual.GetEulerAngles(), input, 1.0e-4f);
+			CHECK_APPROX_EQUAL(qExpected.GetEulerAngles(), input, 1.0e-4f);
 		}
 	}
 
@@ -536,11 +536,11 @@ public class QuatTests
 	public void TestQuatRotationFromToRandom()
 	{
 		var random = new UnitTestRandom();
-		var one_to_ten = new UniformRealDistribution<float>(1.0f, 10.0f);
+		var oneToTen = new UniformRealDistribution<float>(1.0f, 10.0f);
 		for (int i = 0; i < 1000; ++i)
 		{
-			Vec3 v1 = one_to_ten.Invoke(random) * Vec3.sRandom(random);
-			Vec3 v2 = one_to_ten.Invoke(random) * Vec3.sRandom(random);
+			Vec3 v1 = oneToTen.Invoke(random) * Vec3.sRandom(random);
+			Vec3 v2 = oneToTen.Invoke(random) * Vec3.sRandom(random);
 
 			Quat q = Quat.sFromTo(v1, v2);
 

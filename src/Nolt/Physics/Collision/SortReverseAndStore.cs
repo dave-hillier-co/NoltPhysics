@@ -23,16 +23,16 @@ public static partial class JPH
 
 		// Count how many results are less than the max value
 		UVec4 closer = Vec4.sLess(values, Vec4.sReplicate(maxValue));
-		int num_results = closer.CountTrues();
+		int numResults = closer.CountTrues();
 
 		// Shift the values so that only the ones that are less than max are kept
-		values = values.ReinterpretAsInt().ShiftComponents4Minus(num_results).ReinterpretAsFloat();
-		identifiers = identifiers.ShiftComponents4Minus(num_results);
+		values = values.ReinterpretAsInt().ShiftComponents4Minus(numResults).ReinterpretAsFloat();
+		identifiers = identifiers.ShiftComponents4Minus(numResults);
 
 		// Store the values
 		values.StoreFloat4(out Unsafe.As<float, Float4>(ref outValues[0]));
 
-		return num_results;
+		return numResults;
 	}
 
 	/// <summary>

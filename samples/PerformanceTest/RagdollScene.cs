@@ -63,7 +63,7 @@ public class RagdollScene : PerformanceTestScene
 	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
 		// Test configuration
-		const Real cHorizontalSeparation = (Real)4.0;
+		const Real HorizontalSeparation = (Real)4.0;
 
 		// Set motion quality on ragdoll
 		foreach (BodyCreationSettings body in mRagdollSettings.mParts)
@@ -73,37 +73,37 @@ public class RagdollScene : PerformanceTestScene
 		mBackground.CreateBodies(physicsSystem);
 
 		// Create ragdoll piles
-		uint32 group_id = 1;
+		uint32 groupId = 1;
 		for (int row = 0; row < mNumPilesPerAxis; ++row)
 			for (int col = 0; col < mNumPilesPerAxis; ++col)
 			{
 				// Determine start location of ray
-				RVec3 start = new(cHorizontalSeparation * (col - (mNumPilesPerAxis - 1) / (Real)2.0), 100, cHorizontalSeparation * (row - (mNumPilesPerAxis - 1) / (Real)2.0));
+				RVec3 start = new(HorizontalSeparation * (col - (mNumPilesPerAxis - 1) / (Real)2.0), 100, HorizontalSeparation * (row - (mNumPilesPerAxis - 1) / (Real)2.0));
 
 				// Cast ray down to terrain
 				RayCastResult hit = new();
-				Vec3 ray_direction = new(0, -200, 0);
-				RRayCast ray = new(start, ray_direction);
+				Vec3 rayDirection = new(0, -200, 0);
+				RRayCast ray = new(start, rayDirection);
 				if (physicsSystem.GetNarrowPhaseQuery().CastRay(ray, ref hit, new SpecifiedBroadPhaseLayerFilter(BroadPhaseLayers.NON_MOVING), new SpecifiedObjectLayerFilter(Layers.NON_MOVING)))
 					start = ray.GetPointOnRay(hit.mFraction);
 
 				for (int i = 0; i < mPileSize; ++i)
 				{
 					// Create ragdoll
-					Ragdoll ragdoll = mRagdollSettings.CreateRagdoll(group_id++, 0, physicsSystem);
+					Ragdoll ragdoll = mRagdollSettings.CreateRagdoll(groupId++, 0, physicsSystem);
 
 					// Override root
-					SkeletonPose pose_copy = new(mPose);
-					pose_copy.SetRootOffset(start);
-					ref SkeletalAnimation.JointState root = ref pose_copy.GetJoint(0);
+					SkeletonPose poseCopy = new(mPose);
+					poseCopy.SetRootOffset(start);
+					ref SkeletalAnimation.JointState root = ref poseCopy.GetJoint(0);
 					root.mTranslation = new Vec3(0, mVerticalSeparation * (i + 1), 0);
 					float angle = 2.0f * JPH_PI * (float)i / (float)mPileSize;
 					root.mRotation = Quat.sRotation(Vec3.sAxisY(), angle) * root.mRotation;
-					pose_copy.CalculateJointMatrices();
+					poseCopy.CalculateJointMatrices();
 
 					// Drive to pose
-					ragdoll.SetPose(pose_copy);
-					ragdoll.DriveToPoseUsingMotors(pose_copy);
+					ragdoll.SetPose(poseCopy);
+					ragdoll.DriveToPoseUsingMotors(poseCopy);
 					ragdoll.AddToPhysicsSystem(EActivation.Activate);
 
 					// Keep reference

@@ -182,45 +182,45 @@ public class VehicleEngine : VehicleEngineSettings
 	public void DrawRPM(DebugRenderer renderer, RVec3Arg position, Vec3Arg forward, Vec3Arg up, float size, float shiftDownRPM, float shiftUpRPM)
 	{
 		// Function to draw part of a pie
-		void draw_pie(float minRPM, float maxRPM, Color color)
+		void DrawPie(float minRPM, float maxRPM, Color color)
 		{
 			renderer.DrawPie(position, size, forward, up, ConvertRPMToAngle(minRPM), ConvertRPMToAngle(maxRPM), color, DebugRenderer.ECastShadow.Off);
 		}
 
 		// Draw segment under min RPM
-		draw_pie(0, mMinRPM, Color.sGrey);
+		DrawPie(0, mMinRPM, Color.sGrey);
 
 		// Draw segment until inShiftDownRPM
 		if (mCurrentRPM < shiftDownRPM)
 		{
-			draw_pie(mMinRPM, mCurrentRPM, Color.sRed);
-			draw_pie(mCurrentRPM, shiftDownRPM, Color.sDarkRed);
+			DrawPie(mMinRPM, mCurrentRPM, Color.sRed);
+			DrawPie(mCurrentRPM, shiftDownRPM, Color.sDarkRed);
 		}
 		else
 		{
-			draw_pie(mMinRPM, shiftDownRPM, Color.sRed);
+			DrawPie(mMinRPM, shiftDownRPM, Color.sRed);
 		}
 
 		// Draw segment between inShiftDownRPM and inShiftUpRPM
 		if (mCurrentRPM > shiftDownRPM && mCurrentRPM < shiftUpRPM)
 		{
-			draw_pie(shiftDownRPM, mCurrentRPM, Color.sOrange);
-			draw_pie(mCurrentRPM, shiftUpRPM, Color.sDarkOrange);
+			DrawPie(shiftDownRPM, mCurrentRPM, Color.sOrange);
+			DrawPie(mCurrentRPM, shiftUpRPM, Color.sDarkOrange);
 		}
 		else
 		{
-			draw_pie(shiftDownRPM, shiftUpRPM, mCurrentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
+			DrawPie(shiftDownRPM, shiftUpRPM, mCurrentRPM <= shiftDownRPM ? Color.sDarkOrange : Color.sOrange);
 		}
 
 		// Draw segment above inShiftUpRPM
 		if (mCurrentRPM > shiftUpRPM)
 		{
-			draw_pie(shiftUpRPM, mCurrentRPM, Color.sGreen);
-			draw_pie(mCurrentRPM, mMaxRPM, Color.sDarkGreen);
+			DrawPie(shiftUpRPM, mCurrentRPM, Color.sGreen);
+			DrawPie(mCurrentRPM, mMaxRPM, Color.sDarkGreen);
 		}
 		else
 		{
-			draw_pie(shiftUpRPM, mMaxRPM, Color.sDarkGreen);
+			DrawPie(shiftUpRPM, mMaxRPM, Color.sDarkGreen);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

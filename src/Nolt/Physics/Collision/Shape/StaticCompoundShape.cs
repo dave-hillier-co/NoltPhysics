@@ -103,8 +103,8 @@ public class StaticCompoundShape : CompoundShape
 		base(EShapeSubType.StaticCompound, settings, out result)
 	{
 		// Check that there's at least 1 shape
-		uint num_subshapes = (uint)settings.mSubShapes.Count;
-		if (num_subshapes < 2)
+		uint numSubshapes = (uint)settings.mSubShapes.Count;
+		if (numSubshapes < 2)
 		{
 			result.SetError("Compound needs at least 2 sub shapes, otherwise you should use a RotatedTranslatedShape!");
 			return;
@@ -113,22 +113,22 @@ public class StaticCompoundShape : CompoundShape
 		// Keep track of total mass to calculate center of mass
 		float mass = 0.0f;
 
-		mSubShapes.Resize((int)num_subshapes);
-		for (uint i = 0; i < num_subshapes; ++i)
+		mSubShapes.Resize((int)numSubshapes);
+		for (uint i = 0; i < numSubshapes; ++i)
 		{
 			ref readonly CompoundShapeSettings.SubShapeSettings shape = ref CollectionsMarshal.AsSpan(settings.mSubShapes)[(int)i];
 
 			// Start constructing the runtime sub shape
-			ref SubShape out_shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)i];
-			if (!out_shape.FromSettings(shape, out result))
+			ref SubShape outShape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)i];
+			if (!outShape.FromSettings(shape, out result))
 				return;
 
 			// Calculate mass properties of child
-			MassProperties child = out_shape.mShape.GetMassProperties();
+			MassProperties child = outShape.mShape.GetMassProperties();
 
 			// Accumulate center of mass
 			mass += child.mMass;
-			mCenterOfMass += out_shape.GetPositionCOM() * child.mMass;
+			mCenterOfMass += outShape.GetPositionCOM() * child.mMass;
 		}
 
 		if (mass > 0.0f)
@@ -138,17 +138,17 @@ public class StaticCompoundShape : CompoundShape
 		CalculateInnerRadius();
 
 		// Temporary storage for the bounding boxes of all shapes
-		uint bounds_size = num_subshapes * (uint)Unsafe.SizeOf<AABox>();
-		AABox* bounds = (AABox*)tempAllocator.Allocate(bounds_size);
+		uint boundsSize = numSubshapes * (uint)Unsafe.SizeOf<AABox>();
+		AABox* bounds = (AABox*)tempAllocator.Allocate(boundsSize);
 		try
 		{
 			// Temporary storage for body indexes (we're shuffling them)
-			uint body_idx_size = num_subshapes * 4;
-			uint* body_idx = (uint*)tempAllocator.Allocate(body_idx_size);
+			uint bodyIdxSize = numSubshapes * 4;
+			uint* bodyIdx = (uint*)tempAllocator.Allocate(bodyIdxSize);
 			try
 			{
 				// Shift all shapes so that the center of mass is now at the origin and calculate bounds
-				for (uint i = 0; i < num_subshapes; ++i)
+				for (uint i = 0; i < numSubshapes; ++i)
 				{
 					ref SubShape shape = ref CollectionsMarshal.AsSpan(mSubShapes)[(int)i];
 
@@ -157,55 +157,55 @@ public class StaticCompoundShape : CompoundShape
 
 					// Transform the shape's bounds into our local space
 					Mat44 transform = Mat44.sRotationTranslation(shape.GetRotation(), shape.GetPositionCOM());
-					AABox shape_bounds = shape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
+					AABox shapeBounds = shape.mShape.GetWorldSpaceBounds(transform, Vec3.sOne());
 
 					// Store bounds and body index for tree construction
-					bounds[i] = shape_bounds;
-					body_idx[i] = i;
+					bounds[i] = shapeBounds;
+					bodyIdx[i] = i;
 
 					// Update our local bounds
-					mLocalBounds.Encapsulate(shape_bounds);
+					mLocalBounds.Encapsulate(shapeBounds);
 				}
 
 				// The algorithm is a recursive tree build, but to avoid the call overhead we keep track of a stack here
-				uint stack_size = num_subshapes * (uint)Unsafe.SizeOf<StaticCompoundShape_StackEntry>();
-				StaticCompoundShape_StackEntry* stack = (StaticCompoundShape_StackEntry*)tempAllocator.Allocate(stack_size);
+				uint stackSize = numSubshapes * (uint)Unsafe.SizeOf<StaticCompoundShape_StackEntry>();
+				StaticCompoundShape_StackEntry* stack = (StaticCompoundShape_StackEntry*)tempAllocator.Allocate(stackSize);
 				try
 				{
 					int top = 0;
 
 					// Reserve enough space so that every sub shape gets its own leaf node
-					uint next_node_idx = 0;
-					mNodes.Resize((int)(num_subshapes + (num_subshapes + 2) / 3)); // = Sum(num_subshapes * 4^-i) with i = [0, Inf].
+					uint nextNodeIdx = 0;
+					mNodes.Resize((int)(numSubshapes + (numSubshapes + 2) / 3)); // = Sum(num_subshapes * 4^-i) with i = [0, Inf].
 
 					// Create root node
-					stack[0].mNodeIdx = next_node_idx++;
+					stack[0].mNodeIdx = nextNodeIdx++;
 					stack[0].mChildIdx = -1;
 					stack[0].mBounds = new AABox();
-					sPartition4(new Span<uint>(body_idx, (int)num_subshapes), new Span<AABox>(bounds, (int)num_subshapes), 0, (int)num_subshapes, stack[0].mSplit);
+					sPartition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), 0, (int)numSubshapes, stack[0].mSplit);
 
 					for (;;)
 					{
-						ref StaticCompoundShape_StackEntry cur_stack = ref stack[top];
+						ref StaticCompoundShape_StackEntry curStack = ref stack[top];
 
 						// Next child
-						cur_stack.mChildIdx++;
+						curStack.mChildIdx++;
 
 						// Check if all children processed
-						if (cur_stack.mChildIdx >= 4)
+						if (curStack.mChildIdx >= 4)
 						{
 							// Terminate if there's nothing left to pop
 							if (top <= 0)
 								break;
 
 							// Add our bounds to our parents bounds
-							ref StaticCompoundShape_StackEntry prev_stack = ref stack[top - 1];
-							prev_stack.mBounds.Encapsulate(cur_stack.mBounds);
+							ref StaticCompoundShape_StackEntry prevStack = ref stack[top - 1];
+							prevStack.mBounds.Encapsulate(curStack.mBounds);
 
 							// Store this node's properties in the parent node
-							ref Node parent_node = ref CollectionsMarshal.AsSpan(mNodes)[(int)prev_stack.mNodeIdx];
-							parent_node.mNodeProperties[prev_stack.mChildIdx] = cur_stack.mNodeIdx;
-							parent_node.SetChildBounds((uint)prev_stack.mChildIdx, cur_stack.mBounds);
+							ref Node parentNode = ref CollectionsMarshal.AsSpan(mNodes)[(int)prevStack.mNodeIdx];
+							parentNode.mNodeProperties[prevStack.mChildIdx] = curStack.mNodeIdx;
+							parentNode.SetChildBounds((uint)prevStack.mChildIdx, curStack.mBounds);
 
 							// Pop entry from stack
 							--top;
@@ -213,50 +213,50 @@ public class StaticCompoundShape : CompoundShape
 						else
 						{
 							// Get low and high index to bodies to process
-							int low = cur_stack.mSplit[cur_stack.mChildIdx];
-							int high = cur_stack.mSplit[cur_stack.mChildIdx + 1];
-							int num_bodies = high - low;
+							int low = curStack.mSplit[curStack.mChildIdx];
+							int high = curStack.mSplit[curStack.mChildIdx + 1];
+							int numBodies = high - low;
 
-							if (num_bodies == 0)
+							if (numBodies == 0)
 							{
 								// Mark invalid
-								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)cur_stack.mNodeIdx];
-								node.SetChildInvalid((uint)cur_stack.mChildIdx);
+								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)curStack.mNodeIdx];
+								node.SetChildInvalid((uint)curStack.mChildIdx);
 							}
-							else if (num_bodies == 1)
+							else if (numBodies == 1)
 							{
 								// Get body info
-								uint child_node_idx = body_idx[low];
-								ref readonly AABox child_bounds = ref bounds[low];
+								uint childNodeIdx = bodyIdx[low];
+								ref readonly AABox childBounds = ref bounds[low];
 
 								// Update node
-								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)cur_stack.mNodeIdx];
-								node.mNodeProperties[cur_stack.mChildIdx] = child_node_idx | IS_SUBSHAPE;
-								node.SetChildBounds((uint)cur_stack.mChildIdx, child_bounds);
+								ref Node node = ref CollectionsMarshal.AsSpan(mNodes)[(int)curStack.mNodeIdx];
+								node.mNodeProperties[curStack.mChildIdx] = childNodeIdx | IS_SUBSHAPE;
+								node.SetChildBounds((uint)curStack.mChildIdx, childBounds);
 
 								// Encapsulate bounding box in parent
-								cur_stack.mBounds.Encapsulate(child_bounds);
+								curStack.mBounds.Encapsulate(childBounds);
 							}
 							else
 							{
 								// Allocate new node
-								ref StaticCompoundShape_StackEntry new_stack = ref stack[++top];
-								JPH.Assert(top < (int)num_subshapes);
-								new_stack.mNodeIdx = next_node_idx++;
-								new_stack.mChildIdx = -1;
-								new_stack.mBounds = new AABox();
-								sPartition4(new Span<uint>(body_idx, (int)num_subshapes), new Span<AABox>(bounds, (int)num_subshapes), low, high, new_stack.mSplit);
+								ref StaticCompoundShape_StackEntry newStack = ref stack[++top];
+								JPH.Assert(top < (int)numSubshapes);
+								newStack.mNodeIdx = nextNodeIdx++;
+								newStack.mChildIdx = -1;
+								newStack.mBounds = new AABox();
+								sPartition4(new Span<uint>(bodyIdx, (int)numSubshapes), new Span<AABox>(bounds, (int)numSubshapes), low, high, newStack.mSplit);
 							}
 						}
 					}
 
 					// Resize nodes to actual size
-					JPH.Assert(next_node_idx <= mNodes.Count);
-					mNodes.Resize((int)next_node_idx);
+					JPH.Assert(nextNodeIdx <= mNodes.Count);
+					mNodes.Resize((int)nextNodeIdx);
 					mNodes.TrimExcess();
 
 					// Check if we ran out of bits for addressing a node
-					if (next_node_idx > IS_SUBSHAPE)
+					if (nextNodeIdx > IS_SUBSHAPE)
 					{
 						result.SetError("Compound hierarchy has too many nodes");
 						return;
@@ -273,17 +273,17 @@ public class StaticCompoundShape : CompoundShape
 				}
 				finally
 				{
-					tempAllocator.Free(stack, stack_size);
+					tempAllocator.Free(stack, stackSize);
 				}
 			}
 			finally
 			{
-				tempAllocator.Free(body_idx, body_idx_size);
+				tempAllocator.Free(bodyIdx, bodyIdxSize);
 			}
 		}
 		finally
 		{
-			tempAllocator.Free(bounds, bounds_size);
+			tempAllocator.Free(bounds, boundsSize);
 		}
 	}
 
@@ -328,12 +328,12 @@ public class StaticCompoundShape : CompoundShape
 		public void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			if (subShape.mShape.CastRay(ray, shape2_sub_shape_id, ref mHit))
+			if (subShape.mShape.CastRay(ray, shape2SubShapeId, ref mHit))
 				mReturnValue = true;
 		}
 
@@ -377,8 +377,8 @@ public class StaticCompoundShape : CompoundShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		CastRay_Visitor visitor = new(ray, this, subShapeIDCreator, ref hit);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 		return visitor.mReturnValue;
 	}
 
@@ -425,12 +425,12 @@ public class StaticCompoundShape : CompoundShape
 		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the ray
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
 			RayCast ray = mRay.Transformed(transform);
-			subShape.mShape.CastRay(ray, mRayCastSettings, shape2_sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CastRay(ray, mRayCastSettings, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
 		public RayInvDirection mInvDirection;
@@ -482,8 +482,8 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CastRay_Visitor_2 visitor = new(ray, rayCastSettings, this, subShapeIDCreator, collector, shapeFilter);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -525,11 +525,11 @@ public class StaticCompoundShape : CompoundShape
 		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Transform the point
 			Mat44 transform = Mat44.sInverseRotationTranslation(subShape.GetRotation(), subShape.GetPositionCOM());
-			subShape.mShape.CollidePoint(transform * mPoint, shape2_sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CollidePoint(transform * mPoint, shape2SubShapeId, mCollector, mShapeFilter);
 		}
 
 		public Vec3 mPoint;
@@ -567,8 +567,8 @@ public class StaticCompoundShape : CompoundShape
 		shapeFilter ??= new ShapeFilter();
 
 		CollidePoint_Visitor visitor = new(point, this, subShapeIDCreator, collector, shapeFilter);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -624,14 +624,14 @@ public class StaticCompoundShape : CompoundShape
 			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator sub_shape_id = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator subShapeId = mSubShapeIDCreator.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate world transform for sub shape
 			Vec3 position = mPositionCOM + mRotation * (mScale * subShape.GetPositionCOM());
 			Quat rotation = mRotation * subShape.GetRotation();
 
 			// Recurse to sub shape
-			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), sub_shape_id, mCollector, mShapeFilter);
+			subShape.mShape.CollectTransformedShapes(mBox, position, rotation, subShape.TransformScale(mScale), subShapeId, mCollector, mShapeFilter);
 		}
 
 		public AABox mBox = new();
@@ -675,8 +675,8 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CollectTransformedShapes_Visitor visitor = new(box, this, positionCOM, rotation, scale, subShapeIDCreator, ref collector, shapeFilter);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -686,8 +686,8 @@ public class StaticCompoundShape : CompoundShape
 	public override int GetIntersectingSubShapes(in AABox box, Span<uint> subShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<AABox> visitor = new(box, subShapeIndices);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 		return visitor.GetNumResults();
 	}
 
@@ -698,8 +698,8 @@ public class StaticCompoundShape : CompoundShape
 	public override int GetIntersectingSubShapes(in OrientedBox box, Span<uint> subShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new(box, subShapeIndices);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		WalkTree(ref visitor, nodeStack);
 		return visitor.GetNumResults();
 	}
 
@@ -838,18 +838,18 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		// Calculate bounding box of box centers
-		Vec3 center_min = Vec3.sReplicate(FLT_MAX);
-		Vec3 center_max = Vec3.sReplicate(-FLT_MAX);
+		Vec3 centerMin = Vec3.sReplicate(FLT_MAX);
+		Vec3 centerMax = Vec3.sReplicate(-FLT_MAX);
 		for (int b = 0; b < bodyIdx.Length; ++b)
 		{
 			Vec3 center = bounds[b].GetCenter();
-			center_min = Vec3.sMin(center_min, center);
-			center_max = Vec3.sMax(center_max, center);
+			centerMin = Vec3.sMin(centerMin, center);
+			centerMax = Vec3.sMax(centerMax, center);
 		}
 
 		// Calculate split plane
-		int dimension = (center_max - center_min).GetHighestComponentIndex();
-		float split = 0.5f * (center_min + center_max)[(uint)dimension];
+		int dimension = (centerMax - centerMin).GetHighestComponentIndex();
+		float split = 0.5f * (centerMin + centerMax)[(uint)dimension];
 
 		// Divide bodies
 		int start = 0, end = bodyIdx.Length;
@@ -894,17 +894,17 @@ public class StaticCompoundShape : CompoundShape
 	private static void sPartition4(Span<uint> bodyIdx, Span<AABox> bounds, int begin, int end, Span<int> split)
 	{
 		Span<uint> body_idx = bodyIdx[begin..end];
-		Span<AABox> node_bounds = bounds[begin..end];
+		Span<AABox> nodeBounds = bounds[begin..end];
 		int number = end - begin;
 
 		// Partition entire range
-		sPartition(body_idx, node_bounds, out split[2]);
+		sPartition(body_idx, nodeBounds, out split[2]);
 
 		// Partition lower half
-		sPartition(body_idx.Slice(0, split[2]), node_bounds.Slice(0, split[2]), out split[1]);
+		sPartition(body_idx.Slice(0, split[2]), nodeBounds.Slice(0, split[2]), out split[1]);
 
 		// Partition upper half
-		sPartition(body_idx.Slice(split[2]), node_bounds.Slice(split[2]), out split[3]);
+		sPartition(body_idx.Slice(split[2]), nodeBounds.Slice(split[2]), out split[3]);
 
 		// Convert to proper range
 		split[0] = begin;
@@ -939,10 +939,10 @@ public class StaticCompoundShape : CompoundShape
 			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 2 to shape 1
-			Mat44 transform2_to_1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
+			Mat44 transform2To1 = centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2;
 
 			// Convert bounding box of 2 into space of 1
-			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2_to_1);
+			mBoundsOf2InSpaceOf1 = shape2.GetLocalBounds().Scaled(scale2).Transformed(transform2To1);
 			mBoundsOf2InSpaceOf1.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
@@ -976,9 +976,9 @@ public class StaticCompoundShape : CompoundShape
 			Mat44 transform1 = mTransform1 * subShape.GetLocalTransformNoScale(mScale1);
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape1_sub_shape_id = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape1SubShapeId = mSubShapeIDCreator1.PushID(subShapeIndex, mSubShapeBits);
 
-			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1_sub_shape_id, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(subShape.mShape, mShape2, subShape.TransformScale(mScale1), mScale2, transform1, mTransform2, shape1SubShapeId, mSubShapeIDCreator2, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1027,8 +1027,8 @@ public class StaticCompoundShape : CompoundShape
 		scoped sCollideCompoundVsShape_Visitor visitor = default;
 		visitor.mCollideShapeSettings = ref collideShapeSettings;
 		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		shape1.WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		shape1.WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -1054,10 +1054,10 @@ public class StaticCompoundShape : CompoundShape
 			mShapeFilter = shapeFilter;
 
 			// Get transform from shape 1 to shape 2
-			Mat44 transform1_to_2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
+			Mat44 transform1To2 = centerOfMassTransform2.InversedRotationTranslation() * centerOfMassTransform1;
 
 			// Convert bounding box of 1 into space of 2
-			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1_to_2);
+			mBoundsOf1InSpaceOf2 = shape1.GetLocalBounds().Scaled(scale1).Transformed(transform1To2);
 			mBoundsOf1InSpaceOf2.ExpandBy(Vec3.sReplicate(collideShapeSettings.mMaxSeparationDistance));
 		}
 
@@ -1088,12 +1088,12 @@ public class StaticCompoundShape : CompoundShape
 		public readonly void VisitShape(in CompoundShape.SubShape subShape, uint32 subShapeIndex)
 		{
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Get world transform of 2
 			Mat44 transform2 = mTransform2 * subShape.GetLocalTransformNoScale(mScale2);
 
-			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollideShapeSettings, mCollector, mShapeFilter);
+			CollisionDispatch.sCollideShapeVsShape(mShape1, subShape.mShape, mScale1, subShape.TransformScale(mScale2), mTransform1, transform2, mSubShapeIDCreator1, shape2SubShapeId, mCollideShapeSettings, mCollector, mShapeFilter);
 		}
 
 		public ref readonly CollideShapeSettings mCollideShapeSettings;
@@ -1145,8 +1145,8 @@ public class StaticCompoundShape : CompoundShape
 		visitor.mTransform1 = ref centerOfMassTransform1;
 		visitor.mTransform2 = ref centerOfMassTransform2;
 		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		shape2.WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		shape2.WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -1208,18 +1208,18 @@ public class StaticCompoundShape : CompoundShape
 			JPH.Assert(subShape.IsValidScale(mScale));
 
 			// Create ID for sub shape
-			SubShapeIDCreator shape2_sub_shape_id = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
+			SubShapeIDCreator shape2SubShapeId = mSubShapeIDCreator2.PushID(subShapeIndex, mSubShapeBits);
 
 			// Calculate the local transform for this sub shape
-			Mat44 local_transform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
+			Mat44 localTransform = Mat44.sRotationTranslation(subShape.GetRotation(), mScale * subShape.GetPositionCOM());
 
 			// Transform the center of mass of 2
-			Mat44 center_of_mass_transform2 = mCenterOfMassTransform2 * local_transform;
+			Mat44 centerOfMassTransform2 = mCenterOfMassTransform2 * localTransform;
 
 			// Transform the shape cast
-			ShapeCast shape_cast = mShapeCast.PostTransformed(local_transform.InversedRotationTranslation());
+			ShapeCast shapeCast = mShapeCast.PostTransformed(localTransform.InversedRotationTranslation());
 
-			CollisionDispatch.sCastShapeVsShapeLocalSpace(shape_cast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, center_of_mass_transform2, mSubShapeIDCreator1, shape2_sub_shape_id, mCollector);
+			CollisionDispatch.sCastShapeVsShapeLocalSpace(shapeCast, mShapeCastSettings, subShape.mShape, subShape.TransformScale(mScale), mShapeFilter, centerOfMassTransform2, mSubShapeIDCreator1, shape2SubShapeId, mCollector);
 		}
 
 		public RayInvDirection mInvDirection;
@@ -1275,8 +1275,8 @@ public class StaticCompoundShape : CompoundShape
 		visitor.mShapeCast = ref shapeCast;
 		visitor.mShapeCastSettings = ref shapeCastSettings;
 		visitor.Init(shapeCast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
-		Span<uint> node_stack = stackalloc uint[cStackSize];
-		shape.WalkTree(ref visitor, node_stack);
+		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		shape.WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
@@ -1299,50 +1299,50 @@ public class StaticCompoundShape : CompoundShape
 		// Port: the base of the node and sub shape arrays is read once. Inside the loop the compiler reloads the list, its array and the array length
 		// (and checks them) after every store it cannot prove does not alias, which the source's pointer to the first element does not need
 		ref Node nodes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mNodes));
-		ref SubShape sub_shapes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes));
+		ref SubShape subShapes0 = ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(mSubShapes));
 		do
 		{
 			// Test if the node is valid, the node should rarely be invalid but it is possible when testing
 			// a really large box against the tree that the invalid nodes will intersect with the box
-			uint32 node_properties = Unsafe.Add(ref stack0, top);
-			if (node_properties != INVALID_NODE)
+			uint32 nodeProperties = Unsafe.Add(ref stack0, top);
+			if (nodeProperties != INVALID_NODE)
 			{
 				// Test if node contains triangles
-				bool is_node = (node_properties & IS_SUBSHAPE) == 0;
-				if (is_node)
+				bool isNode = (nodeProperties & IS_SUBSHAPE) == 0;
+				if (isNode)
 				{
-					JPH.Assert(node_properties < (uint)mNodes.Count);
-					ref readonly Node node = ref Unsafe.Add(ref nodes0, (int)node_properties);
+					JPH.Assert(nodeProperties < (uint)mNodes.Count);
+					ref readonly Node node = ref Unsafe.Add(ref nodes0, (int)nodeProperties);
 
 					// Unpack bounds
-					UVec4 bounds_minxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_minxy, out Vec4 bounds_minx, out Vec4 bounds_miny);
+					UVec4 boundsMinxy = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(0, 4));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMinxy, out Vec4 boundsMinx, out Vec4 boundsMiny);
 
-					UVec4 bounds_minzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(4, 4));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_minzmaxx, out Vec4 bounds_minz, out Vec4 bounds_maxx);
+					UVec4 boundsMinzmaxx = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(4, 4));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMinzmaxx, out Vec4 boundsMinz, out Vec4 boundsMaxx);
 
-					UVec4 bounds_maxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(8, 4));
-					HalfFloatConversion.ToFloatLowerUpper(bounds_maxyz, out Vec4 bounds_maxy, out Vec4 bounds_maxz);
+					UVec4 boundsMaxyz = UVec4.sLoadInt4(MemoryMarshal.Cast<Node, uint32>(MemoryMarshal.CreateReadOnlySpan(in node, 1)).Slice(8, 4));
+					HalfFloatConversion.ToFloatLowerUpper(boundsMaxyz, out Vec4 boundsMaxy, out Vec4 boundsMaxz);
 
 					// Load properties for 4 children
 					UVec4 properties = new(Vector128.Create<uint>(node.mNodeProperties));
 
 					// Check which sub nodes to visit
-					int num_results = visitor.VisitNodes(bounds_minx, bounds_miny, bounds_minz, bounds_maxx, bounds_maxy, bounds_maxz, ref properties, top);
+					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, top);
 
 					// Push them onto the stack
 					JPH.Assert(top + 4 < cStackSize);
 					properties.StoreInt4(MemoryMarshal.CreateSpan(ref Unsafe.Add(ref stack0, top), 4));
-					top += num_results;
+					top += numResults;
 				}
 				else
 				{
 					// Points to a sub shape
-					uint32 sub_shape_idx = node_properties ^ IS_SUBSHAPE;
-					JPH.Assert(sub_shape_idx < (uint)mSubShapes.Count);
-					ref readonly SubShape sub_shape = ref Unsafe.Add(ref sub_shapes0, (int)sub_shape_idx);
+					uint32 subShapeIdx = nodeProperties ^ IS_SUBSHAPE;
+					JPH.Assert(subShapeIdx < (uint)mSubShapes.Count);
+					ref readonly SubShape subShape = ref Unsafe.Add(ref subShapes0, (int)subShapeIdx);
 
-					visitor.VisitShape(sub_shape, sub_shape_idx);
+					visitor.VisitShape(subShape, subShapeIdx);
 				}
 
 				// Check if we're done

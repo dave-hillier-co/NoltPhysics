@@ -255,8 +255,8 @@ public class PhysicsUpdateContext : IDisposable
 	/// <summary>Maximum amount of concurrent jobs on this machine. Need to put max concurrency in temp var as min requires a reference.</summary>
 	public int GetMaxConcurrency()
 	{
-		const int max_concurrency = PhysicsUpdateContext.cMaxConcurrency;
-		return (mJobSystem.GetMaxConcurrency() < max_concurrency ? mJobSystem.GetMaxConcurrency() : max_concurrency);
+		const int MaxConcurrency = PhysicsUpdateContext.cMaxConcurrency;
+		return (mJobSystem.GetMaxConcurrency() < MaxConcurrency ? mJobSystem.GetMaxConcurrency() : MaxConcurrency);
 	}
 
 	/// <summary>The physics system we belong to</summary>

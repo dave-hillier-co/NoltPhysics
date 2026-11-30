@@ -83,20 +83,20 @@ public struct AxisConstraintPart
 		JPH.Assert(worldSpaceAxis.IsNormalized(1.0e-5f));
 
 		// Calculate inverse effective mass: K = J M^-1 J^T
-		float inv_effective_mass;
+		float invEffectiveMass;
 
 		if (!body1.IsStatic())
 		{
-			Vec3 r1_plus_u_x_axis = r1PlusU.Cross(worldSpaceAxis);
-			r1_plus_u_x_axis.StoreFloat3(out mR1PlusUxAxis);
+			Vec3 r1PlusUXAxis = r1PlusU.Cross(worldSpaceAxis);
+			r1PlusUXAxis.StoreFloat3(out mR1PlusUxAxis);
 
 			if (body1.IsDynamic())
 			{
 				MotionProperties mp1 = body1.GetMotionPropertiesUnchecked();
-				Vec3 invi1_r1_plus_u_x_axis = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), r1_plus_u_x_axis);
-				invi1_r1_plus_u_x_axis.StoreFloat3(out mInvI1_R1PlusUxAxis);
+				Vec3 invi1R1PlusUXAxis = mp1.MultiplyWorldSpaceInverseInertiaByVector(body1.GetRotation(), r1PlusUXAxis);
+				invi1R1PlusUXAxis.StoreFloat3(out mInvI1_R1PlusUxAxis);
 
-				inv_effective_mass = mp1.GetInverseMass() + invi1_r1_plus_u_x_axis.Dot(r1_plus_u_x_axis);
+				invEffectiveMass = mp1.GetInverseMass() + invi1R1PlusUXAxis.Dot(r1PlusUXAxis);
 			}
 			else
 			{
@@ -104,7 +104,7 @@ public struct AxisConstraintPart
 				Vec3.sNaN().StoreFloat3(out mInvI1_R1PlusUxAxis);
 				#endif
 
-				inv_effective_mass = 0.0f;
+				invEffectiveMass = 0.0f;
 			}
 		}
 		else
@@ -116,21 +116,21 @@ public struct AxisConstraintPart
 			Vec3.sNaN().StoreFloat3(out mInvI1_R1PlusUxAxis);
 			#endif
 
-			inv_effective_mass = 0.0f;
+			invEffectiveMass = 0.0f;
 		}
 
 		if (!body2.IsStatic())
 		{
-			Vec3 r2_x_axis = r2.Cross(worldSpaceAxis);
-			r2_x_axis.StoreFloat3(out mR2xAxis);
+			Vec3 r2XAxis = r2.Cross(worldSpaceAxis);
+			r2XAxis.StoreFloat3(out mR2xAxis);
 
 			if (body2.IsDynamic())
 			{
 				MotionProperties mp2 = body2.GetMotionPropertiesUnchecked();
-				Vec3 invi2_r2_x_axis = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), r2_x_axis);
-				invi2_r2_x_axis.StoreFloat3(out mInvI2_R2xAxis);
+				Vec3 invi2R2XAxis = mp2.MultiplyWorldSpaceInverseInertiaByVector(body2.GetRotation(), r2XAxis);
+				invi2R2XAxis.StoreFloat3(out mInvI2_R2xAxis);
 
-				inv_effective_mass += mp2.GetInverseMass() + invi2_r2_x_axis.Dot(r2_x_axis);
+				invEffectiveMass += mp2.GetInverseMass() + invi2R2XAxis.Dot(r2XAxis);
 			}
 			else
 			{
@@ -149,7 +149,7 @@ public struct AxisConstraintPart
 			#endif
 		}
 
-		return inv_effective_mass;
+		return invEffectiveMass;
 	}
 
 	/// <summary>
@@ -163,13 +163,13 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void CalculateConstraintProperties(Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias = 0.0f)
 	{
-		float inv_effective_mass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
+		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
 		{
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 			mSpringPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
@@ -189,15 +189,15 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, float frequency, float damping)
 	{
-		float inv_effective_mass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
+		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (frequency > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, inv_effective_mass, bias, c, frequency, damping, out mEffectiveMass);
+			mSpringPart.CalculateSpringPropertiesWithFrequencyAndDamping(deltaTime, invEffectiveMass, bias, c, frequency, damping, out mEffectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 			mSpringPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
@@ -217,15 +217,15 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, float stiffness, float damping)
 	{
-		float inv_effective_mass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
+		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (stiffness > 0.0f || damping > 0.0f)
-			mSpringPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, inv_effective_mass, bias, c, stiffness, damping, out mEffectiveMass);
+			mSpringPart.CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness, damping, out mEffectiveMass);
 		else
 		{
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 			mSpringPart.CalculateSpringPropertiesWithBias(bias);
 		}
 	}
@@ -236,17 +236,17 @@ public struct AxisConstraintPart
 	/// </summary>
 	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Vec3Arg r1PlusU, Body body2, Vec3Arg r2, Vec3Arg worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
-		float inv_effective_mass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
+		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else if (!springSettings.HasStiffness())
 		{
-			mEffectiveMass = 1.0f / inv_effective_mass;
+			mEffectiveMass = 1.0f / invEffectiveMass;
 			mSpringPart.CalculateSpringPropertiesWithBias(bias);
 		}
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, inv_effective_mass, bias, c, springSettings, out mEffectiveMass);
+			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
 	}
 
 	/// <summary>
@@ -257,12 +257,12 @@ public struct AxisConstraintPart
 	{
 		JPH.Assert(springSettings.HasStiffnessOrDamping());
 
-		float inv_effective_mass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
+		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
 
-		if (inv_effective_mass < FLT_MIN)
+		if (invEffectiveMass < FLT_MIN)
 			Deactivate();
 		else
-			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, inv_effective_mass, bias, c, springSettings, out mEffectiveMass);
+			mSpringPart.CalculateSpringPropertiesWithSettings(deltaTime, invEffectiveMass, bias, c, springSettings, out mEffectiveMass);
 	}
 
 	/// <summary>
@@ -334,9 +334,9 @@ public struct AxisConstraintPart
 		//
 		// lambda = -K^-1 (J v + b)
 		float lambda = mEffectiveMass * (jv - mSpringPart.GetBias(mTotalLambda));
-		float new_lambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
-		lambda = new_lambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
-		mTotalLambda = new_lambda; // Store accumulated impulse
+		float newLambda = Clamp(mTotalLambda + lambda, minLambda, maxLambda); // Clamp impulse
+		lambda = newLambda - mTotalLambda; // Lambda potentially got clamped, calculate the new impulse to apply
+		mTotalLambda = newLambda; // Store accumulated impulse
 
 		return ApplyVelocityStep(body1, body2, worldSpaceAxis, lambda);
 	}

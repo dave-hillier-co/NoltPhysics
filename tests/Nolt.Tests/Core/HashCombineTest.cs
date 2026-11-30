@@ -15,34 +15,34 @@ public class HashCombineTest
 	[Fact]
 	public void TestHashStruct()
 	{
-		string char_test = "This is a test";
-		CHECK(Hash(char_test) == 2733878766136413408UL);
+		string charTest = "This is a test";
+		CHECK(Hash(charTest) == 2733878766136413408UL);
 
-		string str_view_test = "This is a test";
-		CHECK(Hash(str_view_test) == 2733878766136413408UL);
+		string strViewTest = "This is a test";
+		CHECK(Hash(strViewTest) == 2733878766136413408UL);
 
-		string str_test = "This is a test";
-		CHECK(Hash(str_test) == 2733878766136413408UL);
+		string strTest = "This is a test";
+		CHECK(Hash(strTest) == 2733878766136413408UL);
 	}
 
 	[Fact]
 	public void TestHashCombine()
 	{
 		int val1 = 0;
-		uint64 val1_hash = Hash(val1);
+		uint64 val1Hash = Hash(val1);
 		int val2 = 1;
-		uint64 val2_hash = Hash(val2);
+		uint64 val2Hash = Hash(val2);
 
 		// Check non-commutative
-		uint64 seed1 = val1_hash;
+		uint64 seed1 = val1Hash;
 		HashCombine(ref seed1, val2);
-		uint64 seed2 = val2_hash;
+		uint64 seed2 = val2Hash;
 		HashCombine(ref seed2, val1);
 		CHECK(seed1 != seed2);
 
 		// Check that adding a 0 changes the hash
-		uint64 seed3 = val1_hash;
+		uint64 seed3 = val1Hash;
 		HashCombine(ref seed3, val1);
-		CHECK(seed3 != val1_hash);
+		CHECK(seed3 != val1Hash);
 	}
 }

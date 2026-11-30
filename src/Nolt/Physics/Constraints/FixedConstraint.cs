@@ -105,11 +105,11 @@ public sealed class FixedConstraint : TwoBodyConstraint
 				else
 				{
 					// Otherwise use weighted anchor point towards the lightest body
-					Real inv_m1 = (Real)body1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
-					Real inv_m2 = (Real)body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
-					Real total_inv_mass = inv_m1 + inv_m2;
-					if (total_inv_mass != (Real)0.0)
-						anchor = (inv_m1 * body1.GetCenterOfMassPosition() + inv_m2 * body2.GetCenterOfMassPosition()) / (inv_m1 + inv_m2);
+					Real invM1 = (Real)body1.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real invM2 = (Real)body2.GetMotionPropertiesUnchecked().GetInverseMassUnchecked();
+					Real totalInvMass = invM1 + invM2;
+					if (totalInvMass != (Real)0.0)
+						anchor = (invM1 * body1.GetCenterOfMassPosition() + invM2 * body2.GetCenterOfMassPosition()) / (invM1 + invM2);
 					else
 						anchor = body1.GetCenterOfMassPosition();
 				}

@@ -31,10 +31,10 @@ public class PortRTTIDeclarationTests
 				types.Add(type);
 				type = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)[0].FieldType;
 			}
-			else if (type.BaseType is Type base_type && base_type.IsGenericType && base_type.GetGenericTypeDefinition() == typeof(List<>))
+			else if (type.BaseType is Type baseType && baseType.IsGenericType && baseType.GetGenericTypeDefinition() == typeof(List<>))
 			{
 				types.Add(type);
-				type = base_type.GetGenericArguments()[0];
+				type = baseType.GetGenericArguments()[0];
 			}
 			else
 				break;

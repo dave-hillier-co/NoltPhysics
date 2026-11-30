@@ -17,25 +17,25 @@ public class CharacterVirtualScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		const int n = 100;
-		const float cell_size = 0.5f;
-		const float max_height = 2.0f;
-		float center = n * cell_size / 2;
+		const float CellSize = 0.5f;
+		const float MaxHeight = 2.0f;
+		float center = n * CellSize / 2;
 
 		// Create vertices
-		const int num_vertices = (n + 1) * (n + 1);
+		const int NumVertices = (n + 1) * (n + 1);
 		VertexList vertices = new();
-		vertices.Resize(num_vertices);
+		vertices.Resize(NumVertices);
 		for (int x = 0; x <= n; ++x)
 			for (int z = 0; z <= n; ++z)
 			{
 				float height = Sin((float)x * 20.0f / n) * Cos((float)z * 20.0f / n);
-				vertices[z * (n + 1) + x] = new Float3(cell_size * x, max_height * height, cell_size * z);
+				vertices[z * (n + 1) + x] = new Float3(CellSize * x, MaxHeight * height, CellSize * z);
 			}
 
 		// Create regular grid of triangles
-		const int num_triangles = n * n * 2;
+		const int NumTriangles = n * n * 2;
 		IndexedTriangleList indices = new();
-		indices.Resize(num_triangles);
+		indices.Resize(NumTriangles);
 		Span<IndexedTriangle> nextSpan = CollectionsMarshal.AsSpan(indices);
 		int next = 0;
 		for (int x = 0; x < n; ++x)
@@ -103,15 +103,15 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 		// Construct characters
 		CharacterID.sSetNextCharacterID();
-		Shape standing_shape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cCharacterHeightStanding, cCharacterRadiusStanding)).Create().Get();
-		Shape inner_standing_shape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cInnerShapeFraction * cCharacterHeightStanding, cInnerShapeFraction * cCharacterRadiusStanding)).Create().Get();
+		Shape standingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cCharacterHeightStanding, cCharacterRadiusStanding)).Create().Get();
+		Shape innerStandingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cInnerShapeFraction * cCharacterHeightStanding, cInnerShapeFraction * cCharacterRadiusStanding)).Create().Get();
 		for (int y = 0; y < cNumCharactersY; ++y)
 			for (int x = 0; x < cNumCharactersX; ++x)
 			{
 				CharacterVirtualSettings settings = new();
-				settings.mShape = standing_shape;
+				settings.mShape = standingShape;
 				settings.mSupportingVolume = new Plane(Vec3.sAxisY(), -cCharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
-				settings.mInnerBodyShape = inner_standing_shape;
+				settings.mInnerBodyShape = innerStandingShape;
 				settings.mInnerBodyLayer = Layers.MOVING;
 				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.sIdentity(), 0, physicsSystem);
 				character.SetCharacterVsCharacterCollision(mCharacterVsCharacterCollision);
@@ -134,13 +134,13 @@ public class CharacterVirtualScene : PerformanceTestScene
 		foreach (CharacterVirtual ch in mCharacters)
 		{
 			// Calculate new vertical velocity
-			Vec3 new_velocity;
+			Vec3 newVelocity;
 			if (ch.GetGroundState() == CharacterVirtual.EGroundState.OnGround	// If on ground
 				&& ch.GetLinearVelocity().GetY() < 0.1f)						// And not moving away from ground
-				new_velocity = Vec3.sZero();
+				newVelocity = Vec3.sZero();
 			else
-				new_velocity = ch.GetLinearVelocity() * new Vec3(0, 1, 0);
-			new_velocity += physicsSystem.GetGravity() * deltaTime;
+				newVelocity = ch.GetLinearVelocity() * new Vec3(0, 1, 0);
+			newVelocity += physicsSystem.GetGravity() * deltaTime;
 
 			// Deterministic random input
 			uint64 hash = Hash(count);
@@ -154,14 +154,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 			// Determine new character velocity
 			Vec3 direction = ((Vec3)(target - ch.GetPosition())).NormalizedOr(Vec3.sZero());
 			direction.SetY(0);
-			new_velocity += (5.0f + 0.5f * speed) * direction;
-			ch.SetLinearVelocity(new_velocity);
+			newVelocity += (5.0f + 0.5f * speed) * direction;
+			ch.SetLinearVelocity(newVelocity);
 
 			// Update the character position
-			CharacterVirtual.ExtendedUpdateSettings update_settings = new();
+			CharacterVirtual.ExtendedUpdateSettings updateSettings = new();
 			ch.ExtendedUpdate(deltaTime,
 				physicsSystem.GetGravity(),
-				update_settings,
+				updateSettings,
 				physicsSystem.GetDefaultBroadPhaseLayerFilter(Layers.MOVING),
 				physicsSystem.GetDefaultLayerFilter(Layers.MOVING),
 				new BodyFilter(),

@@ -16,16 +16,16 @@ public class ConvexHullPileScene : PerformanceTestScene
 	public override bool Load(string assetPath)
 	{
 		var random = new Mt19937();
-		var random_float = () => (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f;
+		var randomFloat = () => (float)random.Invoke() / (float)(random.max() - random.min()) * 2.0f - 1.0f;
 
 		List<Vec3> points = new();
-		int cNumPoints = 40;
-		points.EnsureCapacity(cNumPoints);
+		int numPoints = 40;
+		points.EnsureCapacity(numPoints);
 		for (int i = 0; i < 100; ++i)
 		{
 			points.Clear();
-			for (int j = 0; j < cNumPoints; ++j)
-				points.Add(new Vec3(1.5f * random_float(), 0.5f * random_float(), 0.75f * random_float()));
+			for (int j = 0; j < numPoints; ++j)
+				points.Add(new Vec3(1.5f * randomFloat(), 0.5f * randomFloat(), 0.75f * randomFloat()));
 			mShapes.Add(new ConvexHullShapeSettings(points).Create().Get());
 		}
 
@@ -43,15 +43,15 @@ public class ConvexHullPileScene : PerformanceTestScene
 
 		// Construct bodies
 		var random = new Mt19937();
-		int next_shape = 0;
+		int nextShape = 0;
 		for (int x = 0; x < 10; ++x)
 			for (int y = 0; y < 40; ++y)
 				for (int z = 0; z < 10; ++z)
 				{
-					BodyCreationSettings bcs = new(mShapes[next_shape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
+					BodyCreationSettings bcs = new(mShapes[nextShape], new RVec3(x * (Real)2.0 - (Real)10.0, y * (Real)2.0 + (Real)1.0, z * (Real)2.0 - (Real)10.0), Quat.sRandom(random), EMotionType.Dynamic, Layers.MOVING);
 					bcs.mFriction = 1.0f;
 					bi.CreateAndAddBody(bcs, EActivation.Activate);
-					next_shape = (next_shape + 1) % (int)mShapes.Count;
+					nextShape = (nextShape + 1) % (int)mShapes.Count;
 				}
 	}
 

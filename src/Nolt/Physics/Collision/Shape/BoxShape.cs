@@ -140,8 +140,8 @@ public sealed class BoxShape : ConvexShape
 	{
 		JPH.Assert(subShapeID.IsEmpty(), "Invalid subshape ID");
 
-		Vec3 scaled_half_extent = scale.Abs() * mHalfExtent;
-		AABox box = new(-scaled_half_extent, scaled_half_extent);
+		Vec3 scaledHalfExtent = scale.Abs() * mHalfExtent;
+		AABox box = new(-scaledHalfExtent, scaledHalfExtent);
 		box.GetSupportingFace(direction, ref vertices);
 
 		// Transform to world space (range-for by reference: assign whole elements, the indexer returns a copy)
@@ -154,7 +154,7 @@ public sealed class BoxShape : ConvexShape
 	public override Support GetSupportFunction(ESupportMode mode, ref SupportBuffer buffer, Vec3Arg scale)
 	{
 		// Scale our half extents
-		Vec3 scaled_half_extent = scale.Abs() * mHalfExtent;
+		Vec3 scaledHalfExtent = scale.Abs() * mHalfExtent;
 
 		switch (mode)
 		{
@@ -162,7 +162,7 @@ public sealed class BoxShape : ConvexShape
 		case ESupportMode.Default:
 			{
 				// Make box out of our half extents
-				AABox box = new(-scaled_half_extent, scaled_half_extent);
+				AABox box = new(-scaledHalfExtent, scaledHalfExtent);
 				JPH.Assert(box.IsValid());
 				return buffer.Construct<Box>().Init(box, 0.0f);
 			}
@@ -170,12 +170,12 @@ public sealed class BoxShape : ConvexShape
 		case ESupportMode.ExcludeConvexRadius:
 			{
 				// Reduce the box by our convex radius
-				float convex_radius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
-				Vec3 convex_radius3 = Vec3.sReplicate(convex_radius);
-				Vec3 reduced_half_extent = scaled_half_extent - convex_radius3;
-				AABox box = new(-reduced_half_extent, reduced_half_extent);
+				float convexRadius = ScaleHelpers.ScaleConvexRadius(mConvexRadius, scale);
+				Vec3 convexRadius3 = Vec3.sReplicate(convexRadius);
+				Vec3 reducedHalfExtent = scaledHalfExtent - convexRadius3;
+				AABox box = new(-reducedHalfExtent, reducedHalfExtent);
 				JPH.Assert(box.IsValid());
-				return buffer.Construct<Box>().Init(box, convex_radius);
+				return buffer.Construct<Box>().Init(box, convexRadius);
 			}
 		}
 
@@ -187,8 +187,8 @@ public sealed class BoxShape : ConvexShape
 	// See Shape::Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg color, bool useMaterialColors, bool drawWireframe)
 	{
-		DebugRenderer.EDrawMode draw_mode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
-		renderer.DrawBox(centerOfMassTransform * Mat44.sScale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, draw_mode);
+		DebugRenderer.EDrawMode drawMode = drawWireframe ? DebugRenderer.EDrawMode.Wireframe : DebugRenderer.EDrawMode.Solid;
+		renderer.DrawBox(centerOfMassTransform * Mat44.sScale(scale.Abs()), GetLocalBounds(), useMaterialColors ? GetMaterial().GetDebugColor() : color, DebugRenderer.ECastShadow.On, drawMode);
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -196,8 +196,8 @@ public sealed class BoxShape : ConvexShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Test hit against box
-		float ray_aabox_result = RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent);
-		float fraction = (ray_aabox_result < 0.0f ? 0.0f : ray_aabox_result);
+		float rayAaboxResult = RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent);
+		float fraction = (rayAaboxResult < 0.0f ? 0.0f : rayAaboxResult);
 		if (fraction < hit.mFraction)
 		{
 			hit.mFraction = fraction;
@@ -215,11 +215,11 @@ public sealed class BoxShape : ConvexShape
 		if (!shapeFilter.ShouldCollide(this, subShapeIDCreator.GetID()))
 			return;
 
-		float min_fraction, max_fraction;
-		RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent, out min_fraction, out max_fraction);
-		if (min_fraction <= max_fraction // Ray should intersect
-			&& max_fraction >= 0.0f // End of ray should be inside box
-			&& min_fraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
+		float minFraction, maxFraction;
+		RayAABox(ray.mOrigin, new RayInvDirection(ray.mDirection), -mHalfExtent, mHalfExtent, out minFraction, out maxFraction);
+		if (minFraction <= maxFraction // Ray should intersect
+			&& maxFraction >= 0.0f // End of ray should be inside box
+			&& minFraction < collector.GetEarlyOutFraction()) // Start of ray should be before early out fraction
 		{
 			// Better hit than the current hit
 			RayCastResult hit = new();
@@ -227,17 +227,17 @@ public sealed class BoxShape : ConvexShape
 			hit.mSubShapeID2 = subShapeIDCreator.GetID();
 
 			// Check front side
-			if (rayCastSettings.mTreatConvexAsSolid || min_fraction > 0.0f)
+			if (rayCastSettings.mTreatConvexAsSolid || minFraction > 0.0f)
 			{
-				hit.mFraction = (0.0f < min_fraction ? min_fraction : 0.0f);
+				hit.mFraction = (0.0f < minFraction ? minFraction : 0.0f);
 				collector.AddHit(hit);
 			}
 
 			// Check back side hit
 			if (rayCastSettings.mBackFaceModeConvex == EBackFaceMode.CollideWithBackFaces
-				&& max_fraction < collector.GetEarlyOutFraction())
+				&& maxFraction < collector.GetEarlyOutFraction())
 			{
-				hit.mFraction = max_fraction;
+				hit.mFraction = maxFraction;
 				collector.AddHit(hit);
 			}
 		}
@@ -259,31 +259,31 @@ public sealed class BoxShape : ConvexShape
 	// See: Shape::CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44Arg centerOfMassTransform, Vec3Arg scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
-		Mat44 inverse_transform = centerOfMassTransform.InversedRotationTranslation();
-		Vec3 half_extent = scale.Abs() * mHalfExtent;
+		Mat44 inverseTransform = centerOfMassTransform.InversedRotationTranslation();
+		Vec3 halfExtent = scale.Abs() * mHalfExtent;
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				// Convert to local space
-				Vec3 local_pos = inverse_transform * v.GetPosition();
+				Vec3 localPos = inverseTransform * v.GetPosition();
 
 				// Clamp point to inside box
-				Vec3 clamped_point = Vec3.sMax(Vec3.sMin(local_pos, half_extent), -half_extent);
+				Vec3 clampedPoint = Vec3.sMax(Vec3.sMin(localPos, halfExtent), -halfExtent);
 
 				// Test if point was inside
-				if (clamped_point == local_pos)
+				if (clampedPoint == localPos)
 				{
 					// Calculate closest distance to surface
-					Vec3 delta = half_extent - local_pos.Abs();
+					Vec3 delta = halfExtent - localPos.Abs();
 					int index = delta.GetLowestComponentIndex();
 					float penetration = delta[(uint)index];
 					if (v.UpdatePenetration(penetration))
 					{
 						// Calculate contact point and normal
-						Vec3[] possible_normals = { Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ() };
-						Vec3 normal = local_pos.GetSign() * possible_normals[index];
-						Vec3 point = normal * half_extent;
+						Vec3[] possibleNormals = { Vec3.sAxisX(), Vec3.sAxisY(), Vec3.sAxisZ() };
+						Vec3 normal = localPos.GetSign() * possibleNormals[index];
+						Vec3 point = normal * halfExtent;
 
 						// Store collision
 						v.SetCollision(Plane.sFromPointAndNormal(point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
@@ -292,17 +292,17 @@ public sealed class BoxShape : ConvexShape
 				else
 				{
 					// Calculate normal
-					Vec3 normal = local_pos - clamped_point;
-					float normal_length = normal.Length();
+					Vec3 normal = localPos - clampedPoint;
+					float normalLength = normal.Length();
 
 					// Penetration will be negative since we're not penetrating
-					float penetration = -normal_length;
+					float penetration = -normalLength;
 					if (v.UpdatePenetration(penetration))
 					{
-						normal /= normal_length;
+						normal /= normalLength;
 
 						// Store collision
-						v.SetCollision(Plane.sFromPointAndNormal(clamped_point, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
+						v.SetCollision(Plane.sFromPointAndNormal(clampedPoint, normal).GetTransformed(centerOfMassTransform), collidingShapeIndex);
 					}
 				}
 			}

@@ -65,8 +65,8 @@ public sealed class GroupFilterTable : GroupFilter
 		mNumSubGroups = numSubGroups;
 
 		// By default everything collides
-		int table_size = (int)(((numSubGroups * (numSubGroups - 1)) / 2 + 7) / 8);
-		mTable.Resize(table_size, (uint8)0xff);
+		int tableSize = (int)(((numSubGroups * (numSubGroups - 1)) / 2 + 7) / 8);
+		mTable.Resize(tableSize, (uint8)0xff);
 	}
 
 	/// <summary>

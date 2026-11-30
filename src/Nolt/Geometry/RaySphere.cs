@@ -18,10 +18,10 @@ public static partial class JPH
 	public static float RaySphere(Vec3Arg rayOrigin, Vec3Arg rayDirection, Vec3Arg sphereCenter, float sphereRadius)
 	{
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction
-		Vec3 center_origin = rayOrigin - sphereCenter;
+		Vec3 centerOrigin = rayOrigin - sphereCenter;
 		float a = rayDirection.LengthSq();
-		float b = 2.0f * rayDirection.Dot(center_origin);
-		float c = center_origin.LengthSq() - sphereRadius * sphereRadius;
+		float b = 2.0f * rayDirection.Dot(centerOrigin);
+		float c = centerOrigin.LengthSq() - sphereRadius * sphereRadius;
 		float fraction1, fraction2;
 		if (FindRoot(a, b, c, out fraction1, out fraction2) == 0)
 			return c <= 0.0f? 0.0f : FLT_MAX; // Return if origin is inside the sphere
@@ -59,10 +59,10 @@ public static partial class JPH
 	{
 		minFraction = maxFraction = default;
 		// Solve: |RayOrigin + fraction * RayDirection - SphereCenter|^2 = SphereRadius^2 for fraction
-		Vec3 center_origin = rayOrigin - sphereCenter;
+		Vec3 centerOrigin = rayOrigin - sphereCenter;
 		float a = rayDirection.LengthSq();
-		float b = 2.0f * rayDirection.Dot(center_origin);
-		float c = center_origin.LengthSq() - sphereRadius * sphereRadius;
+		float b = 2.0f * rayDirection.Dot(centerOrigin);
+		float c = centerOrigin.LengthSq() - sphereRadius * sphereRadius;
 		float fraction1, fraction2;
 		switch (FindRoot(a, b, c, out fraction1, out fraction2))
 		{

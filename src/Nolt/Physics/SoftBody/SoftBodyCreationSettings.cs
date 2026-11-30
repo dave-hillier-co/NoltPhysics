@@ -119,13 +119,13 @@ public struct SoftBodyCreationSettings
 		}
 
 		// Read shared settings
-		Result<SoftBodySharedSettings> settings_result = SoftBodySharedSettings.sRestoreWithMaterials(stream, sharedSettingsMap, materialMap);
-		if (settings_result.HasError())
+		Result<SoftBodySharedSettings> settingsResult = SoftBodySharedSettings.sRestoreWithMaterials(stream, sharedSettingsMap, materialMap);
+		if (settingsResult.HasError())
 		{
-			result.SetError(settings_result.GetError());
+			result.SetError(settingsResult.GetError());
 			return result;
 		}
-		settings.mSettings = settings_result.Get();
+		settings.mSettings = settingsResult.Get();
 
 		// Read group filter
 		Result<GroupFilter> gfresult = StreamUtils.RestoreObjectReference(stream, ref groupFilterMap);

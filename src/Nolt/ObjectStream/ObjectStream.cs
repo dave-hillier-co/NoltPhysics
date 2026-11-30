@@ -278,26 +278,26 @@ internal sealed class OSType
 			TypeCode underlying = System.Type.GetTypeCode(Enum.GetUnderlyingType(type));
 			mDataType = underlying == TypeCode.Int64 || underlying == TypeCode.UInt64 ? EOSDataType.T_uint64 : EOSDataType.T_uint32;
 		}
-		else if (sGetListBase(type) is System.Type list_type)
+		else if (sGetListBase(type) is System.Type listType)
 		{
 			// Array<T> is List<T>, or a class derived from List<T> where the element needs construction on resize (RagdollSettings::PartVector)
 			mKind = EOSKind.DynamicArray;
-			mElement = sGet(list_type.GetGenericArguments()[0], mode);
+			mElement = sGet(listType.GetGenericArguments()[0], mode);
 		}
 		else if (type.IsArray && type.GetArrayRank() == 1)
 		{
 			mKind = EOSKind.CArray;
 			mElement = sGet(type.GetElementType()!, mode);
 		}
-		else if (mDeclared?.mInlineArray is OSInlineArrayAccess inline_array)
+		else if (mDeclared?.mInlineArray is OSInlineArrayAccess inlineArray)
 		{
 			// An inline array is known through its declaration (PortRTTI.DeclareInlineArray), which gives its element type and length
-			mFixedCount = inline_array.mLength;
-			mElement = sGet(inline_array.mElementType, mode);
+			mFixedCount = inlineArray.mLength;
+			mElement = sGet(inlineArray.mElementType, mode);
 			if (mElement.mAccess != null)
 			{
 				mKind = EOSKind.InlineArray;
-				mSpanAccessor = new OSInlineArrayAccessor(inline_array, mElement.mAccess);
+				mSpanAccessor = new OSInlineArrayAccessor(inlineArray, mElement.mAccess);
 			}
 			else
 				mKind = EOSKind.Unsupported;
@@ -524,99 +524,99 @@ internal sealed class OSType
 
 		case EOSKind.DynamicArray:
 			{
-				bool continue_reading = true;
+				bool continueReading = true;
 
 				// Read array length
-				uint32 array_length;
-				continue_reading = stream.ReadCount(out array_length);
+				uint32 arrayLength;
+				continueReading = stream.ReadCount(out arrayLength);
 
 				// Read array items
-				if (continue_reading)
+				if (continueReading)
 				{
 					IList array = location.Get() as IList ?? (IList)CreateDefault()!;
 					array.Clear();
-					for (uint32 el = 0; el < array_length; ++el)
+					for (uint32 el = 0; el < arrayLength; ++el)
 						array.Add(mElement!.CreateDefault());
 					location.Set(array);
-					for (uint32 el = 0; el < array_length && continue_reading; ++el)
-						continue_reading = mElement!.ReadData(stream, new OSListElementLocation(array, (int)el));
+					for (uint32 el = 0; el < arrayLength && continueReading; ++el)
+						continueReading = mElement!.ReadData(stream, new OSListElementLocation(array, (int)el));
 				}
 
-				return continue_reading;
+				return continueReading;
 			}
 
 		case EOSKind.CArray:
 			{
-				bool continue_reading = true;
+				bool continueReading = true;
 
 				// Read array length
-				uint32 array_length;
-				continue_reading = stream.ReadCount(out array_length);
+				uint32 arrayLength;
+				continueReading = stream.ReadCount(out arrayLength);
 
 					// The length of a C array is part of its type in the source; here it is the length of the array the field holds
 					if (location.Get() is not Array array)
 					{
-						array = Array.CreateInstanceFromArrayType(mType, (int)array_length);
+						array = Array.CreateInstanceFromArrayType(mType, (int)arrayLength);
 						for (int el = 0; el < array.Length; ++el)
 							array.SetValue(mElement.CreateDefault(), el);
 						location.Set(array);
 					}
-					if (array_length != (uint32)array.Length)
+					if (arrayLength != (uint32)array.Length)
 					return false;
 
 				// Read array items
-				for (uint32 el = 0; el < array_length && continue_reading; ++el)
-					continue_reading = mElement!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
+				for (uint32 el = 0; el < arrayLength && continueReading; ++el)
+					continueReading = mElement!.ReadData(stream, new OSArrayElementLocation(array, (int)el));
 
-				return continue_reading;
+				return continueReading;
 			}
 
 		case EOSKind.InlineArray:
 			{
-				bool continue_reading = true;
+				bool continueReading = true;
 
 				// Read array length
-				uint32 array_length;
-				continue_reading = stream.ReadCount(out array_length);
-				if (array_length != (uint32)mFixedCount)
+				uint32 arrayLength;
+				continueReading = stream.ReadCount(out arrayLength);
+				if (arrayLength != (uint32)mFixedCount)
 					return false;
 
 				// Read array items
 				object box = location.Get() ?? CreateDefault()!;
-				for (int el = 0; el < mFixedCount && continue_reading; ++el)
-					continue_reading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+				for (int el = 0; el < mFixedCount && continueReading; ++el)
+					continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
 				location.Set(box);
 
-				return continue_reading;
+				return continueReading;
 			}
 
 		case EOSKind.StaticArray:
 			{
-				bool continue_reading = true;
+				bool continueReading = true;
 
 				// Read array length
-				uint32 array_length;
-				continue_reading = stream.ReadCount(out array_length);
+				uint32 arrayLength;
+				continueReading = stream.ReadCount(out arrayLength);
 
 				// Check if we can fit this many elements
 				object box = location.Get() ?? CreateDefault()!;
-				IStaticArray static_array = (IStaticArray)box;
-				if (array_length > static_array.capacity())
+				IStaticArray staticArray = (IStaticArray)box;
+				if (arrayLength > staticArray.capacity())
 					return false;
 
 				// Read array items
-				if (continue_reading)
+				if (continueReading)
 				{
-					static_array.clear();
-					static_array.resize(array_length);
-					for (int el = 0; el < (int)array_length; ++el)
+					staticArray.clear();
+					staticArray.resize(arrayLength);
+					for (int el = 0; el < (int)arrayLength; ++el)
 						mSpanAccessor!.Set(box, el, mElement!.CreateDefault());
-					for (int el = 0; el < (int)array_length && continue_reading; ++el)
-						continue_reading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
+					for (int el = 0; el < (int)arrayLength && continueReading; ++el)
+						continueReading = mElement!.ReadData(stream, new OSSpanElementLocation(mSpanAccessor!, box, el, location));
 					location.Set(box);
 				}
 
-				return continue_reading;
+				return continueReading;
 			}
 
 		case EOSKind.Reference:

@@ -185,17 +185,17 @@ public struct Quat
 	public readonly void GetAxisAngle(out Vec3 axis, out float angle)
 	{
 		Assert(IsNormalized());
-		Quat w_pos = EnsureWPositive();
-		float abs_w = w_pos.GetW();
-		if (abs_w >= 1.0f)
+		Quat wPos = EnsureWPositive();
+		float absW = wPos.GetW();
+		if (absW >= 1.0f)
 		{
 			axis = Vec3.sZero();
 			angle = 0.0f;
 		}
 		else
 		{
-			angle = 2.0f * ACos(abs_w);
-			axis = w_pos.GetXYZ().NormalizedOr(Vec3.sZero());
+			angle = 2.0f * ACos(absW);
+			axis = wPos.GetXYZ().NormalizedOr(Vec3.sZero());
 		}
 	}
 
@@ -208,19 +208,19 @@ public struct Quat
 		Assert(IsNormalized());
 
 		// w = cos(angle / 2), ensure it is positive so that we get an angle in the range [0, PI]
-		Quat w_pos = EnsureWPositive();
+		Quat wPos = EnsureWPositive();
 
 		// The imaginary part of the quaternion is axis * sin(angle / 2),
 		// if the length is small use the approximation sin(x) = x to calculate angular velocity
-		Vec3 xyz = w_pos.GetXYZ();
-		float xyz_len_sq = xyz.LengthSq();
-		if (xyz_len_sq < 4.0e-4f) // Max error introduced is sin(0.02) - 0.02 = 7e-5 (when w is near 1 the angle becomes more inaccurate in the code below, so don't make this number too small)
+		Vec3 xyz = wPos.GetXYZ();
+		float xyzLenSq = xyz.LengthSq();
+		if (xyzLenSq < 4.0e-4f) // Max error introduced is sin(0.02) - 0.02 = 7e-5 (when w is near 1 the angle becomes more inaccurate in the code below, so don't make this number too small)
 			return (2.0f / deltaTime) * xyz;
 
 		// Otherwise calculate the angle from w = cos(angle / 2) and determine the axis by normalizing the imaginary part
 		// Note that it is also possible to calculate the angle through angle = 2 * atan2(|xyz|, w). This is more accurate but also 2x as expensive.
-		float angle = 2.0f * ACos(w_pos.GetW());
-		return (xyz / (Sqrt(xyz_len_sq) * deltaTime)) * angle;
+		float angle = 2.0f * ACos(wPos.GetW());
+		return (xyz / (Sqrt(xyzLenSq) * deltaTime)) * angle;
 	}
 
 	/// <summary>
@@ -260,12 +260,12 @@ public struct Quat
 			which then needs to be normalized because the whole equation was multiplied by 2 cos(angle / 2)
 		*/
 
-		float len_v1_v2 = Sqrt(from.LengthSq() * to.LengthSq());
-		float w = len_v1_v2 + from.Dot(to);
+		float lenV1V2 = Sqrt(from.LengthSq() * to.LengthSq());
+		float w = lenV1V2 + from.Dot(to);
 
 		if (w == 0.0f)
 		{
-			if (len_v1_v2 == 0.0f)
+			if (lenV1V2 == 0.0f)
 			{
 				// If either of the vectors has zero length, there is no rotation and we return identity
 				return Quat.sIdentity();
@@ -325,11 +325,11 @@ public struct Quat
 	public readonly Vec3 GetEulerAngles()
 	{
 		float x = GetX(), y = GetY(), z = GetZ(), w = GetW();
-		float y_sq = y * y;
+		float ySq = y * y;
 
 		// X
 		float t0 = 2.0f * (w * x + y * z);
-		float t1 = 1.0f - 2.0f * (x * x + y_sq);
+		float t1 = 1.0f - 2.0f * (x * x + ySq);
 
 		// Y
 		float t2 = 2.0f * (w * y - z * x);
@@ -338,7 +338,7 @@ public struct Quat
 
 		// Z
 		float t3 = 2.0f * (w * z + x * y);
-		float t4 = 1.0f - 2.0f * (y_sq + z * z);
+		float t4 = 1.0f - 2.0f * (ySq + z * z);
 
 		return new Vec3(ATan2(t0, t1), ASin(t2), ATan2(t3, t4));
 	}
@@ -438,8 +438,8 @@ public struct Quat
 			Vector128<float> m2 = AdvSimd.Multiply(bcab, zxyy);
 			Vector128<float> m3 = AdvSimd.Add(m1, m2);
 
-			Vector128<uint> w_neg_mask = Vector128.Create(0u, 0u, 0u, 0x80000000u);
-			m3 = AdvSimd.Xor(m3.AsUInt32(), w_neg_mask).AsSingle();
+			Vector128<uint> wNegMask = Vector128.Create(0u, 0u, 0u, 0x80000000u);
+			m3 = AdvSimd.Xor(m3.AsUInt32(), wNegMask).AsSingle();
 
 			Vector128<float> m4 = AdvSimd.Multiply(dddd, xyzw);
 			Vector128<float> m5 = AdvSimd.Multiply(cabc, yzxz);
@@ -497,9 +497,9 @@ public struct Quat
 		Assert(lhs.IsNormalized());
 		Vec3 xyz = lhs.GetXYZ();
 		Vec3 yzx = xyz.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_p = (value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * value).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_q_cross_p = (q_cross_p.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * q_cross_p).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 v = lhs.mValue.SplatW3() * q_cross_p + q_cross_q_cross_p;
+		Vec3 qCrossP = (value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * value).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 qCrossQCrossP = (qCrossP.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz - yzx * qCrossP).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 v = lhs.mValue.SplatW3() * qCrossP + qCrossQCrossP;
 		return value + (v + v);
 	}
 
@@ -557,8 +557,8 @@ public struct Quat
 			Vector128<float> m2 = AdvSimd.Multiply(bcab, zxyy);
 			Vector128<float> m3 = AdvSimd.Add(m1, m2);
 
-			Vector128<uint> w_neg_mask = Vector128.Create(0u, 0u, 0u, 0x80000000u);
-			m3 = AdvSimd.Xor(m3.AsUInt32(), w_neg_mask).AsSingle();
+			Vector128<uint> wNegMask = Vector128.Create(0u, 0u, 0u, 0x80000000u);
+			m3 = AdvSimd.Xor(m3.AsUInt32(), wNegMask).AsSingle();
 
 			Vector128<float> m4 = AdvSimd.Multiply(cabc, yzxz);
 			Vector128<float> m7 = AdvSimd.Subtract(m3, m4);
@@ -593,9 +593,9 @@ public struct Quat
 		Assert(IsNormalized());
 		Vec3 xyz = GetXYZ(); // Needs to be negated, but we do this in the equations below
 		Vec3 yzx = xyz.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_p = (yzx * value - value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 q_cross_q_cross_p = (yzx * q_cross_p - q_cross_p.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
-		Vec3 v = mValue.SplatW3() * q_cross_p + q_cross_q_cross_p;
+		Vec3 qCrossP = (yzx * value - value.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 qCrossQCrossP = (yzx * qCrossP - qCrossP.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X) * xyz).Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X);
+		Vec3 v = mValue.SplatW3() * qCrossP + qCrossQCrossP;
 		return value + (v + v);
 	}
 
@@ -694,9 +694,9 @@ public struct Quat
 	public readonly Quat GetTwist(Vec3Arg axis)
 	{
 		Quat twist = new(new Vec4(GetXYZ().Dot(axis) * axis, GetW()));
-		float twist_len = twist.LengthSq();
-		if (twist_len != 0.0f)
-			return twist / Sqrt(twist_len);
+		float twistLen = twist.LengthSq();
+		if (twistLen != 0.0f)
+			return twist / Sqrt(twistLen);
 		else
 			return Quat.sIdentity();
 	}
@@ -760,31 +760,31 @@ public struct Quat
 		const float delta = 0.0001f;
 
 		// Calc cosine
-		float sign_scale1 = 1.0f;
-		float cos_omega = Dot(destination);
+		float signScale1 = 1.0f;
+		float cosOmega = Dot(destination);
 
 		// Adjust signs (if necessary)
-		if (cos_omega < 0.0f)
+		if (cosOmega < 0.0f)
 		{
-			cos_omega = -cos_omega;
-			sign_scale1 = -1.0f;
+			cosOmega = -cosOmega;
+			signScale1 = -1.0f;
 		}
 
 		// Calculate coefficients
 		float scale0, scale1;
-		if (1.0f - cos_omega > delta)
+		if (1.0f - cosOmega > delta)
 		{
 			// Standard case (slerp)
-			float omega = ACos(cos_omega);
-			float sin_omega = Sin(omega);
-			scale0 = Sin((1.0f - fraction) * omega) / sin_omega;
-			scale1 = sign_scale1 * Sin(fraction * omega) / sin_omega;
+			float omega = ACos(cosOmega);
+			float sinOmega = Sin(omega);
+			scale0 = Sin((1.0f - fraction) * omega) / sinOmega;
+			scale1 = signScale1 * Sin(fraction * omega) / sinOmega;
 		}
 		else
 		{
 			// Quaternions are very close so we can do a linear interpolation
 			scale0 = 1.0f - fraction;
-			scale1 = sign_scale1 * fraction;
+			scale1 = signScale1 * fraction;
 		}
 
 		// Interpolate between the two quaternions
@@ -798,8 +798,8 @@ public struct Quat
 	public static Quat sLoadFloat3Unsafe(in Float3 inV)
 	{
 		Vec3 v = Vec3.sLoadFloat3Unsafe(inV);
-		float max_a = 1.0f - v.LengthSq(), max_b = 0.0f; // std::max(a, b) is (a < b) ? b : a
-		float w = Sqrt((max_a < max_b) ? max_b : max_a); // It is possible that the length of v is a fraction above 1, and we don't want to introduce NaN's in that case so we clamp to 0
+		float maxA = 1.0f - v.LengthSq(), maxB = 0.0f; // std::max(a, b) is (a < b) ? b : a
+		float w = Sqrt((maxA < maxB) ? maxB : maxA); // It is possible that the length of v is a fraction above 1, and we don't want to introduce NaN's in that case so we clamp to 0
 		return new Quat(new Vec4(v, w));
 	}
 

@@ -13,8 +13,8 @@ public class StepListenerTest
 		{
 			CHECK(context.mDeltaTime == mExpectedDeltaTime);
 			CHECK(context.mIsFirstStep == ((Volatile.Read(ref mCount) % mExpectedSteps) == 0));
-			int new_count = Interlocked.Add(ref mCount, 1) - 1 + 1;
-			CHECK(context.mIsLastStep == ((new_count % mExpectedSteps) == 0));
+			int newCount = Interlocked.Add(ref mCount, 1) - 1 + 1;
+			CHECK(context.mIsLastStep == ((newCount % mExpectedSteps) == 0));
 		}
 
 		public int mCount = 0;
@@ -121,16 +121,16 @@ public class StepListenerTest
 		// Create a box
 		Body body = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sOne(), EActivation.DontActivate);
 		body.GetMotionProperties().SetLinearDamping(0.0f);
-		BodyID body_id = body.GetID();
+		BodyID bodyId = body.GetID();
 
-		TestActivateInStepListener_MyStepListener listener = new(body_id, c.GetSystem().GetBodyInterfaceNoLock());
+		TestActivateInStepListener_MyStepListener listener = new(bodyId, c.GetSystem().GetBodyInterfaceNoLock());
 		c.GetSystem().AddStepListener(listener);
 
 		c.SimulateSingleStep();
 
 		BodyInterface bi = c.GetBodyInterface();
-		CHECK(bi.IsActive(body_id));
-		CHECK(bi.GetLinearVelocity(body_id) == TestActivateInStepListener_cVelocity);
-		CHECK(bi.GetPosition(body_id) == (RVec3)(c.GetDeltaTime() * TestActivateInStepListener_cVelocity));
+		CHECK(bi.IsActive(bodyId));
+		CHECK(bi.GetLinearVelocity(bodyId) == TestActivateInStepListener_cVelocity);
+		CHECK(bi.GetPosition(bodyId) == (RVec3)(c.GetDeltaTime() * TestActivateInStepListener_cVelocity));
 	}
 }

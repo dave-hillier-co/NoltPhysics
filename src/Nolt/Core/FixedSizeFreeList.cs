@@ -200,26 +200,26 @@ public class FixedSizeFreeList<Object>
 		for (;;)
 		{
 			// Get first object from the linked list
-			uint64 first_free_object_and_tag = Volatile.Read(ref mFirstFreeObjectAndTag);
-			uint32 first_free = (uint32)first_free_object_and_tag;
-			if (first_free == cInvalidObjectIndex)
+			uint64 firstFreeObjectAndTag = Volatile.Read(ref mFirstFreeObjectAndTag);
+			uint32 firstFree = (uint32)firstFreeObjectAndTag;
+			if (firstFree == cInvalidObjectIndex)
 			{
 				// The free list is empty, we take an object from the page that has never been used before
-				first_free = Interlocked.Increment(ref mFirstFreeObjectInNewPage) - 1;
-				if (first_free >= Volatile.Read(ref mNumObjectsAllocated)) // Acquire to ensure we see the page pointer if the page was allocated by another thread
+				firstFree = Interlocked.Increment(ref mFirstFreeObjectInNewPage) - 1;
+				if (firstFree >= Volatile.Read(ref mNumObjectsAllocated)) // Acquire to ensure we see the page pointer if the page was allocated by another thread
 				{
 					// Allocate new page
 					using var lock_ = mPageMutex.EnterScope();
-					uint32 num_objects_allocated = Volatile.Read(ref mNumObjectsAllocated); // Only modified under lock
-					while (first_free >= num_objects_allocated)
+					uint32 numObjectsAllocated = Volatile.Read(ref mNumObjectsAllocated); // Only modified under lock
+					while (firstFree >= numObjectsAllocated)
 					{
-						uint32 next_page = num_objects_allocated / mPageSize;
-						if (next_page == mNumPages)
+						uint32 nextPage = numObjectsAllocated / mPageSize;
+						if (nextPage == mNumPages)
 							return cInvalidObjectIndex; // Out of space!
-						mPages[next_page] = new Object[mPageSize];
-						mNextFreeObjects[next_page] = new uint32[mPageSize];
-						num_objects_allocated += mPageSize;
-						Volatile.Write(ref mNumObjectsAllocated, num_objects_allocated); // Release so that the page pointer is visible to threads that read the new value
+						mPages[nextPage] = new Object[mPageSize];
+						mNextFreeObjects[nextPage] = new uint32[mPageSize];
+						numObjectsAllocated += mPageSize;
+						Volatile.Write(ref mNumObjectsAllocated, numObjectsAllocated); // Release so that the page pointer is visible to threads that read the new value
 					}
 				}
 
@@ -227,26 +227,26 @@ public class FixedSizeFreeList<Object>
 #if JPH_ENABLE_ASSERTS
 				Interlocked.Decrement(ref mNumFreeObjects);
 #endif
-				ConstructAt(first_free, inObject);
-				return first_free;
+				ConstructAt(firstFree, inObject);
+				return firstFree;
 			}
 			else
 			{
 				// Load next pointer
-				uint32 new_first_free = Volatile.Read(ref GetStorageNextFreeObject(first_free));
+				uint32 newFirstFree = Volatile.Read(ref GetStorageNextFreeObject(firstFree));
 
 				// Construct a new first free object tag
-				uint64 new_first_free_object_and_tag = (uint64)new_first_free + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
+				uint64 newFirstFreeObjectAndTag = (uint64)newFirstFree + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
 
 				// Compare and swap
-				if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref first_free_object_and_tag, new_first_free_object_and_tag))
+				if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref firstFreeObjectAndTag, newFirstFreeObjectAndTag))
 				{
 					// Allocation successful
 #if JPH_ENABLE_ASSERTS
 					Interlocked.Decrement(ref mNumFreeObjects);
 #endif
-					ConstructAt(first_free, inObject);
-					return first_free;
+					ConstructAt(firstFree, inObject);
+					return firstFree;
 				}
 			}
 		}
@@ -288,23 +288,23 @@ public class FixedSizeFreeList<Object>
 
 		// Call destructor
 		DestructAt(objectIndex);
-		ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(objectIndex);
+		ref uint32 storageNextFreeObject = ref GetStorageNextFreeObject(objectIndex);
 
 		// Add to object free list
 		for (;;)
 		{
 			// Get first object from the list
-			uint64 first_free_object_and_tag = Volatile.Read(ref mFirstFreeObjectAndTag);
-			uint32 first_free = (uint32)first_free_object_and_tag;
+			uint64 firstFreeObjectAndTag = Volatile.Read(ref mFirstFreeObjectAndTag);
+			uint32 firstFree = (uint32)firstFreeObjectAndTag;
 
 			// Make it the next pointer of the last object in the batch that is to be freed
-			Volatile.Write(ref storage_next_free_object, first_free);
+			Volatile.Write(ref storageNextFreeObject, firstFree);
 
 			// Construct a new first free object tag
-			uint64 new_first_free_object_and_tag = (uint64)objectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
+			uint64 newFirstFreeObjectAndTag = (uint64)objectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
 
 			// Compare and swap
-			if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref first_free_object_and_tag, new_first_free_object_and_tag))
+			if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref firstFreeObjectAndTag, newFirstFreeObjectAndTag))
 			{
 				// Free successful
 #if JPH_ENABLE_ASSERTS
@@ -347,9 +347,9 @@ public class FixedSizeFreeList<Object>
 		Assert(batch.mNumObjects != unchecked((uint32)(-1)), "Trying to reuse a batch that has already been freed");
 
 		// Reset next index
-		ref uint32 next_free_object = ref GetStorageNextFreeObject(objectIndex);
-		Assert(Volatile.Read(ref next_free_object) == objectIndex, "Trying to add a object to the batch that is already in a free list");
-		Volatile.Write(ref next_free_object, cInvalidObjectIndex);
+		ref uint32 nextFreeObject = ref GetStorageNextFreeObject(objectIndex);
+		Assert(Volatile.Read(ref nextFreeObject) == objectIndex, "Trying to add a object to the batch that is already in a free list");
+		Volatile.Write(ref nextFreeObject, cInvalidObjectIndex);
 
 		// Link object in batch to free
 		if (batch.mFirstObjectIndex == cInvalidObjectIndex)
@@ -370,31 +370,31 @@ public class FixedSizeFreeList<Object>
 			// Call destructors
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<Object>())
 			{
-				uint32 object_idx = batch.mFirstObjectIndex;
+				uint32 objectIdx = batch.mFirstObjectIndex;
 				do
 				{
-					DestructAt(object_idx);
-					object_idx = Volatile.Read(ref GetStorageNextFreeObject(object_idx));
+					DestructAt(objectIdx);
+					objectIdx = Volatile.Read(ref GetStorageNextFreeObject(objectIdx));
 				}
-				while (object_idx != cInvalidObjectIndex);
+				while (objectIdx != cInvalidObjectIndex);
 			}
 
 			// Add to objects free list
-			ref uint32 storage_next_free_object = ref GetStorageNextFreeObject(batch.mLastObjectIndex);
+			ref uint32 storageNextFreeObject = ref GetStorageNextFreeObject(batch.mLastObjectIndex);
 			for (;;)
 			{
 				// Get first object from the list
-				uint64 first_free_object_and_tag = Volatile.Read(ref mFirstFreeObjectAndTag);
-				uint32 first_free = (uint32)first_free_object_and_tag;
+				uint64 firstFreeObjectAndTag = Volatile.Read(ref mFirstFreeObjectAndTag);
+				uint32 firstFree = (uint32)firstFreeObjectAndTag;
 
 				// Make it the next pointer of the last object in the batch that is to be freed
-				Volatile.Write(ref storage_next_free_object, first_free);
+				Volatile.Write(ref storageNextFreeObject, firstFree);
 
 				// Construct a new first free object tag
-				uint64 new_first_free_object_and_tag = (uint64)batch.mFirstObjectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
+				uint64 newFirstFreeObjectAndTag = (uint64)batch.mFirstObjectIndex + ((uint64)(Interlocked.Increment(ref mAllocationTag) - 1) << 32);
 
 				// Compare and swap
-				if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref first_free_object_and_tag, new_first_free_object_and_tag))
+				if (PortAtomic.CompareExchange(ref mFirstFreeObjectAndTag, ref firstFreeObjectAndTag, newFirstFreeObjectAndTag))
 				{
 					// Free successful
 #if JPH_ENABLE_ASSERTS
@@ -436,8 +436,8 @@ public class FixedSizeFreeList<Object>
 
 		// Struct: find the page that holds the element, then read its mNextFreeObject as the source does
 		ref Object obj = ref Unsafe.AsRef(in inObject);
-		uint32 num_pages = Volatile.Read(ref mNumObjectsAllocated) / mPageSize;
-		for (uint32 page = 0; page < num_pages; ++page)
+		uint32 numPages = Volatile.Read(ref mNumObjectsAllocated) / mPageSize;
+		for (uint32 page = 0; page < numPages; ++page)
 		{
 			Object[] objects = mPages[page];
 			nint offset = Unsafe.ByteOffset(ref MemoryMarshal.GetArrayDataReference(objects), ref obj);

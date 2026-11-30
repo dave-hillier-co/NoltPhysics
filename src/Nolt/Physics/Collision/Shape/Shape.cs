@@ -413,7 +413,7 @@ public abstract class Shape
 	/// </summary>
 	public Result<Shape> ScaleShape(Vec3Arg inScale)
 	{
-		Vec3 unit_scale = Vec3.sOne();
+		Vec3 unitScale = Vec3.sOne();
 
 		if (inScale.IsNearZero())
 		{
@@ -427,7 +427,7 @@ public abstract class Shape
 		{
 			// Test if the scale is near unit
 			Result<Shape> result = new();
-			if (inScale.IsClose(unit_scale))
+			if (inScale.IsClose(unitScale))
 				result.Set(this);
 			else
 				result.Set(new ScaledShape(this, inScale));
@@ -447,7 +447,7 @@ public abstract class Shape
 
 			// Construct a scaled shape if scale is not unit
 			Vec3 scale = ts.GetShapeScale();
-			if (!scale.IsClose(unit_scale))
+			if (!scale.IsClose(unitScale))
 				shape = new ScaledShape(shape, scale);
 
 			// Add the shape
@@ -508,8 +508,8 @@ public abstract class Shape
 		Result<Shape> result = new();
 
 		// Read the type of the shape
-		EShapeSubType shape_sub_type = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		stream.Read(ref shape_sub_type);
+		EShapeSubType shapeSubType = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+		stream.Read(ref shapeSubType);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read type id");
@@ -517,7 +517,7 @@ public abstract class Shape
 		}
 
 		// Construct and read the data of the shape
-		Shape shape = ShapeFunctions.sGet(shape_sub_type).mConstruct();
+		Shape shape = ShapeFunctions.sGet(shapeSubType).mConstruct();
 		shape.RestoreBinaryState(stream);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
@@ -557,21 +557,21 @@ public abstract class Shape
 	/// </summary>
 	public void SaveWithChildren(StreamOut stream, ref Dictionary<Shape, uint32> shapeMap, ref Dictionary<PhysicsMaterial, uint32> materialMap)
 	{
-		if (!shapeMap.TryGetValue(this, out uint shape_id_iter))
+		if (!shapeMap.TryGetValue(this, out uint shapeIdIter))
 		{
 			// Write shape ID of this shape
-			uint32 shape_id = (uint32)shapeMap.Count;
-			CollectionsMarshal.GetValueRefOrAddDefault(shapeMap, this, out _) = shape_id;
-			stream.Write(shape_id);
+			uint32 shapeId = (uint32)shapeMap.Count;
+			CollectionsMarshal.GetValueRefOrAddDefault(shapeMap, this, out _) = shapeId;
+			stream.Write(shapeId);
 
 			// Write the shape itself
 			SaveBinaryState(stream);
 
 			// Write the ID's of all sub shapes
-			ShapeList sub_shapes = new();
-			SaveSubShapeState(sub_shapes);
-			stream.Write((uint32)sub_shapes.Count);
-			foreach (Shape shape in sub_shapes)
+			ShapeList subShapes = new();
+			SaveSubShapeState(subShapes);
+			stream.Write((uint32)subShapes.Count);
+			foreach (Shape shape in subShapes)
 			{
 				if (shape == null)
 					stream.Write(~(uint32)0);
@@ -587,7 +587,7 @@ public abstract class Shape
 		else
 		{
 			// Known shape, just write the ID
-			stream.Write(shape_id_iter);
+			stream.Write(shapeIdIter);
 		}
 	}
 
@@ -599,8 +599,8 @@ public abstract class Shape
 		Result<Shape> result = new();
 
 		// Read ID of this shape
-		uint32 shape_id = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
-		stream.Read(ref shape_id);
+		uint32 shapeId = default; // C#: zeroed for definite assignment, uninitialised in the source; Read now takes ref
+		stream.Read(ref shapeId);
 		if (stream.IsEOF() || stream.IsFailed())
 		{
 			result.SetError("Failed to read shape id");
@@ -608,16 +608,16 @@ public abstract class Shape
 		}
 
 		// Check nullptr shape
-		if (shape_id == ~(uint32)0)
+		if (shapeId == ~(uint32)0)
 		{
 			result.Set(null);
 			return result;
 		}
 
 		// Check if we already read this shape
-		if (shape_id < (uint32)shapeMap.Count)
+		if (shapeId < (uint32)shapeMap.Count)
 		{
-			result.Set(shapeMap[(int)shape_id]);
+			result.Set(shapeMap[(int)shapeId]);
 			return result;
 		}
 
@@ -625,7 +625,7 @@ public abstract class Shape
 		result = sRestoreFromBinaryState(stream);
 		if (result.HasError())
 			return result;
-		JPH.Assert((uint32)shapeMap.Count == shape_id); // Assert that this is the next ID in the map
+		JPH.Assert((uint32)shapeMap.Count == shapeId); // Assert that this is the next ID in the map
 		shapeMap.Add(result.Get());
 
 		// Read the sub shapes
@@ -636,16 +636,16 @@ public abstract class Shape
 			result.SetError("Failed to read stream");
 			return result;
 		}
-		ShapeList sub_shapes = new();
-		sub_shapes.EnsureCapacity((int)len);
+		ShapeList subShapes = new();
+		subShapes.EnsureCapacity((int)len);
 		for (size_t i = 0; i < len; ++i)
 		{
-			Result<Shape> sub_shape_result = sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
-			if (sub_shape_result.HasError())
-				return sub_shape_result;
-			sub_shapes.Add(sub_shape_result.Get());
+			Result<Shape> subShapeResult = sRestoreWithChildren(stream, ref shapeMap, ref materialMap);
+			if (subShapeResult.HasError())
+				return subShapeResult;
+			subShapes.Add(subShapeResult.Get());
 		}
-		result.Get().RestoreSubShapeState(CollectionsMarshal.AsSpan(sub_shapes));
+		result.Get().RestoreSubShapeState(CollectionsMarshal.AsSpan(subShapes));
 
 		// Read the materials
 		Result<PhysicsMaterialList> mlresult = StreamUtils.RestoreObjectArray(stream, ref materialMap);

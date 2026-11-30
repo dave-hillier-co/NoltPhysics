@@ -132,8 +132,8 @@ public struct AABox : ISupport
 	/// </summary>
 	public void EnsureMinimalEdgeLength(float minEdgeLength)
 	{
-		Vec3 min_length = Vec3.sReplicate(minEdgeLength);
-		mMax = Vec3.sSelect(mMax, mMin + min_length, Vec3.sLess(mMax - mMin, min_length));
+		Vec3 minLength = Vec3.sReplicate(minEdgeLength);
+		mMax = Vec3.sSelect(mMax, mMin + minLength, Vec3.sLess(mMax - mMin, minLength));
 	}
 
 	/// <summary>
@@ -205,9 +205,9 @@ public struct AABox : ISupport
 	public readonly bool Overlaps(in Plane plane)
 	{
 		Vec3 normal = plane.GetNormal();
-		float dist_normal = plane.SignedDistance(GetSupport(normal));
-		float dist_min_normal = plane.SignedDistance(GetSupport(-normal));
-		return dist_normal * dist_min_normal <= 0.0f; // If both support points are on the same side of the plane we don't overlap
+		float distNormal = plane.SignedDistance(GetSupport(normal));
+		float distMinNormal = plane.SignedDistance(GetSupport(-normal));
+		return distNormal * distMinNormal <= 0.0f; // If both support points are on the same side of the plane we don't overlap
 	}
 
 	/// <summary>
@@ -235,8 +235,8 @@ public struct AABox : ISupport
 	public readonly AABox Transformed(Mat44Arg matrix)
 	{
 		// Start with the translation of the matrix
-		Vec3 new_min, new_max;
-		new_min = new_max = matrix.GetTranslation();
+		Vec3 newMin, newMax;
+		newMin = newMax = matrix.GetTranslation();
 
 		// Now find the extreme points by considering the product of the min and max with each column of inMatrix
 		// Port: the loop is unrolled by hand (the compiler spilled mMin and mMax to the stack to index them), same operations in the same order
@@ -244,26 +244,26 @@ public struct AABox : ISupport
 			Vec3 col = matrix.GetColumn3(0);
 			Vec3 a = col * mMin.GetX();
 			Vec3 b = col * mMax.GetX();
-			new_min += Vec3.sMin(a, b);
-			new_max += Vec3.sMax(a, b);
+			newMin += Vec3.sMin(a, b);
+			newMax += Vec3.sMax(a, b);
 		}
 		{
 			Vec3 col = matrix.GetColumn3(1);
 			Vec3 a = col * mMin.GetY();
 			Vec3 b = col * mMax.GetY();
-			new_min += Vec3.sMin(a, b);
-			new_max += Vec3.sMax(a, b);
+			newMin += Vec3.sMin(a, b);
+			newMax += Vec3.sMax(a, b);
 		}
 		{
 			Vec3 col = matrix.GetColumn3(2);
 			Vec3 a = col * mMin.GetZ();
 			Vec3 b = col * mMax.GetZ();
-			new_min += Vec3.sMin(a, b);
-			new_max += Vec3.sMax(a, b);
+			newMin += Vec3.sMin(a, b);
+			newMax += Vec3.sMax(a, b);
 		}
 
 		// Return the new bounding box
-		return new AABox(new_min, new_max);
+		return new AABox(newMin, newMax);
 	}
 
 	/// <summary>

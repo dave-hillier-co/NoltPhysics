@@ -159,11 +159,11 @@ public static partial class PortRTTI
 	/// </summary>
 	public static void DeclareInlineArray<[DynamicallyAccessedMembers(cDeclaredMembers)] T>() where T : struct
 	{
-		InlineArrayAttribute? inline_array = typeof(T).GetCustomAttribute<InlineArrayAttribute>(false);
+		InlineArrayAttribute? inlineArray = typeof(T).GetCustomAttribute<InlineArrayAttribute>(false);
 		FieldInfo[] fields = typeof(T).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-		if (inline_array == null || fields.Length != 1)
+		if (inlineArray == null || fields.Length != 1)
 			throw new ArgumentException($"{typeof(T).Name} is not an inline array");
-		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), new OSInlineArrayAccess<T>(fields[0].FieldType, inline_array.Length)));
+		sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), new OSInlineArrayAccess<T>(fields[0].FieldType, inlineArray.Length)));
 	}
 
 	/// <summary>
@@ -196,8 +196,8 @@ public static partial class PortRTTI
 	/// A base class of the runtime library (object, ValueType, Enum, or List<T> for RagdollSettings::PartVector) has no RTTI in the source.
 	public static int GetBaseClassCount(Type type)
 	{
-		Type? base_type = type.BaseType;
-		return base_type == null || base_type.Assembly == typeof(object).Assembly ? 0 : 1;
+		Type? baseType = type.BaseType;
+		return baseType == null || baseType.Assembly == typeof(object).Assembly ? 0 : 1;
 	}
 
 	/// RTTI::GetAttributeCount and GetAttribute: the fields marked [Serialize] in write order.

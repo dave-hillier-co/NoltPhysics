@@ -52,17 +52,17 @@ public struct Sphere : ISupport
 	{
 		// Calculate distance between point and center
 		Vec3 center = GetCenter();
-		Vec3 d_vec = point - center;
-		float d_sq = d_vec.LengthSq();
-		if (d_sq > Square(mRadius))
+		Vec3 dVec = point - center;
+		float dSq = dVec.LengthSq();
+		if (dSq > Square(mRadius))
 		{
 			// It is further away than radius, we need to widen the sphere
 			// The diameter of the new sphere is radius + d, so the new radius is half of that
-			float d = Sqrt(d_sq);
+			float d = Sqrt(dSq);
 			float radius = 0.5f * (mRadius + d);
 
 			// The center needs to shift by new radius - old radius in the direction of d
-			center += (radius - mRadius) / d * d_vec;
+			center += (radius - mRadius) / d * dVec;
 
 			// Store new sphere
 			center.StoreFloat3(out mCenter);

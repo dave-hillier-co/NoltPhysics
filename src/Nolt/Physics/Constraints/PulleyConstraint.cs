@@ -138,11 +138,11 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 		}
 
 		// Calculate min/max length if it was not provided
-		float current_length = GetCurrentLength();
+		float currentLength = GetCurrentLength();
 		if (mMinLength < 0.0f)
-			mMinLength = current_length;
+			mMinLength = currentLength;
 		if (mMaxLength < 0.0f)
-			mMaxLength = current_length;
+			mMaxLength = currentLength;
 
 		// Initialize the normals to a likely valid axis in case the fixed points overlap with the attachment points (most likely the fixed points are above both bodies)
 		mWorldSpaceNormal1 = mWorldSpaceNormal2 = -Vec3.sAxisY();
@@ -162,14 +162,14 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	public override void SetupVelocityConstraint(float deltaTime)
 	{
 		// Determine if the constraint is active
-		float current_length = CalculatePositionsNormalsAndLength();
-		bool min_length_violation = current_length <= mMinLength;
-		bool max_length_violation = current_length >= mMaxLength;
-		if (min_length_violation || max_length_violation)
+		float currentLength = CalculatePositionsNormalsAndLength();
+		bool minLengthViolation = currentLength <= mMinLength;
+		bool maxLengthViolation = currentLength >= mMaxLength;
+		if (minLengthViolation || maxLengthViolation)
 		{
 			// Determine max lambda based on if the length is too big or small
-			mMinLambda = max_length_violation? -FLT_MAX : 0.0f;
-			mMaxLambda = min_length_violation? FLT_MAX : 0.0f;
+			mMinLambda = maxLengthViolation? -FLT_MAX : 0.0f;
+			mMaxLambda = minLengthViolation? FLT_MAX : 0.0f;
 
 			CalculateConstraintProperties();
 		}
@@ -192,20 +192,20 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	public override bool SolvePositionConstraint(float deltaTime, float baumgarte)
 	{
 		// Calculate new length (bodies may have changed)
-		float current_length = CalculatePositionsNormalsAndLength();
+		float currentLength = CalculatePositionsNormalsAndLength();
 
-		float position_error = 0.0f;
-		if (current_length < mMinLength)
-			position_error = current_length - mMinLength;
-		else if (current_length > mMaxLength)
-			position_error = current_length - mMaxLength;
+		float positionError = 0.0f;
+		if (currentLength < mMinLength)
+			positionError = currentLength - mMinLength;
+		else if (currentLength > mMaxLength)
+			positionError = currentLength - mMaxLength;
 
-		if (position_error != 0.0f)
+		if (positionError != 0.0f)
 		{
 			// Update constraint properties (bodies may have moved)
 			CalculateConstraintProperties();
 
-			return mIndependentAxisConstraintPart.SolvePositionConstraint(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, position_error, baumgarte);
+			return mIndependentAxisConstraintPart.SolvePositionConstraint(ref mBody1, ref mBody2, mWorldSpaceNormal1, mWorldSpaceNormal2, mRatio, positionError, baumgarte);
 		}
 
 		return false;
@@ -215,11 +215,11 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 	public override void DrawConstraint(DebugRenderer renderer)
 	{
 		// Color according to length vs min/max length
-		float current_length = GetCurrentLength();
+		float currentLength = GetCurrentLength();
 		Color color = Color.sGreen;
-		if (current_length < mMinLength)
+		if (currentLength < mMinLength)
 			color = Color.sYellow;
-		else if (current_length > mMaxLength)
+		else if (currentLength > mMaxLength)
 			color = Color.sRed;
 
 		// Draw constraint
@@ -228,7 +228,7 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 		renderer.DrawLine(mFixedPosition2, mWorldSpacePosition2, color);
 
 		// Draw current length
-		renderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)current_length:F2}")); // 0.5_r
+		renderer.DrawText3D((Real)0.5 * (mFixedPosition1 + mFixedPosition2), string.Create(CultureInfo.InvariantCulture, $"{(double)currentLength:F2}")); // 0.5_r
 	}
 #endif // JPH_DEBUG_RENDERER
 
@@ -295,17 +295,17 @@ public sealed class PulleyConstraint : TwoBodyConstraint
 
 		// Calculate world space normals
 		Vec3 delta1 = (Vec3)(mWorldSpacePosition1 - mFixedPosition1);
-		float delta1_len = delta1.Length();
-		if (delta1_len > 0.0f)
-			mWorldSpaceNormal1 = delta1 / delta1_len;
+		float delta1Len = delta1.Length();
+		if (delta1Len > 0.0f)
+			mWorldSpaceNormal1 = delta1 / delta1Len;
 
 		Vec3 delta2 = (Vec3)(mWorldSpacePosition2 - mFixedPosition2);
-		float delta2_len = delta2.Length();
-		if (delta2_len > 0.0f)
-			mWorldSpaceNormal2 = delta2 / delta2_len;
+		float delta2Len = delta2.Length();
+		if (delta2Len > 0.0f)
+			mWorldSpaceNormal2 = delta2 / delta2Len;
 
 		// Calculate length
-		return delta1_len + mRatio * delta2_len;
+		return delta1Len + mRatio * delta2Len;
 	}
 
 	// Internal helper function to calculate the values below

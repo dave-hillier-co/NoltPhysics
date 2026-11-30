@@ -56,11 +56,11 @@ public struct CastConvexVsTriangles
 		Vec3 v2 = mScale * inV2;
 
 		// Calculate triangle normal
-		Vec3 triangle_normal = mScaleSign * (v1 - v0).Cross(v2 - v0);
+		Vec3 triangleNormal = mScaleSign * (v1 - v0).Cross(v2 - v0);
 
 		// Backface check
-		bool back_facing = triangle_normal.Dot(mShapeCast.mDirection) > 0.0f;
-		if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && back_facing)
+		bool backFacing = triangleNormal.Dot(mShapeCast.mDirection) > 0.0f;
+		if (mShapeCastSettings.mBackFaceModeTriangles == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Create triangle support function
@@ -70,37 +70,37 @@ public struct CastConvexVsTriangles
 		if (mSupport == null)
 		{
 			// Determine if we want to use the actual shape or a shrunken shape with convex radius
-			ConvexShape.ESupportMode support_mode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
+			ConvexShape.ESupportMode supportMode = mShapeCastSettings.mUseShrunkenShapeAndConvexRadius ? ConvexShape.ESupportMode.ExcludeConvexRadius : ConvexShape.ESupportMode.Default;
 
 			// Create support function
-			mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(support_mode, ref mSupportBuffer, mShapeCast.mScale);
+			mSupport = (JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportFunction(supportMode, ref mSupportBuffer, mShapeCast.mScale);
 		}
 
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out EPAPenetrationDepth epa); epa.Init(); // Port: the source leaves the GJK simplex arrays uninitialised, a constructed struct zeroes them (228 bytes) per call
 		float fraction = mCollector.GetEarlyOutFraction();
-		Vec3 contact_point_a = new(), contact_point_b = new(), contact_normal = new();
-		if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contact_point_a, ref contact_point_b, ref contact_normal))
+		Vec3 contactPointA = new(), contactPointB = new(), contactNormal = new();
+		if (epa.CastShape(mShapeCast.mCenterOfMassStart, mShapeCast.mDirection, mShapeCastSettings.mCollisionTolerance, mShapeCastSettings.mPenetrationTolerance, mSupport, ref triangle, mSupport.GetConvexRadius() + mShapeCastSettings.mExtraConvexRadius, 0.0f, mShapeCastSettings.mReturnDeepestPoint, ref fraction, ref contactPointA, ref contactPointB, ref contactNormal))
 		{
 			// Check if we have enabled active edge detection
 			if (mShapeCastSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
 				&& activeEdges != 0b111
-				&& !triangle_normal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
+				&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 			{
 				// Convert the active edge velocity hint to local space
-				Vec3 active_edge_movement_direction = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
+				Vec3 activeEdgeMovementDirection = mCenterOfMassTransform2.Multiply3x3Transposed(mShapeCastSettings.mActiveEdgeMovementDirection);
 
 				// Update the contact normal to account for active edges
 				// Note that we flip the triangle normal as the penetration axis is pointing towards the triangle instead of away
-				contact_normal = ActiveEdges.FixNormal(v0, v1, v2, back_facing ? triangle_normal : -triangle_normal, activeEdges, contact_point_b, contact_normal, active_edge_movement_direction);
+				contactNormal = ActiveEdges.FixNormal(v0, v1, v2, backFacing ? triangleNormal : -triangleNormal, activeEdges, contactPointB, contactNormal, activeEdgeMovementDirection);
 			}
 
 			// Convert to world space
-			contact_point_a = mCenterOfMassTransform2 * contact_point_a;
-			contact_point_b = mCenterOfMassTransform2 * contact_point_b;
-			Vec3 contact_normal_world = mCenterOfMassTransform2.Multiply3x3(contact_normal);
+			contactPointA = mCenterOfMassTransform2 * contactPointA;
+			contactPointB = mCenterOfMassTransform2 * contactPointB;
+			Vec3 contactNormalWorld = mCenterOfMassTransform2.Multiply3x3(contactNormal);
 
 			// Its a hit, store the sub shape id's
-			ShapeCastResult result = new(fraction, contact_point_a, contact_point_b, contact_normal_world, back_facing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+			ShapeCastResult result = new(fraction, contactPointA, contactPointB, contactNormalWorld, backFacing, mSubShapeIDCreator1.GetID(), subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 			// Early out if this hit is deeper than the collector's early out value
 			if (fraction == 0.0f && -result.mPenetrationDepth >= mCollector.GetEarlyOutFraction())
@@ -110,9 +110,9 @@ public struct CastConvexVsTriangles
 			if (mShapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 			{
 				// Get supporting face of shape 1
-				Mat44 transform_1_to_2 = mShapeCast.mCenterOfMassStart;
-				transform_1_to_2.SetTranslation(transform_1_to_2.GetTranslation() + fraction * mShapeCast.mDirection);
-				(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform_1_to_2.Multiply3x3Transposed(-contact_normal), mShapeCast.mScale, mCenterOfMassTransform2 * transform_1_to_2, ref result.mShape1Face);
+				Mat44 transform1To2 = mShapeCast.mCenterOfMassStart;
+				transform1To2.SetTranslation(transform1To2.GetTranslation() + fraction * mShapeCast.mDirection);
+				(JPH.sStaticCast<ConvexShape>(mShapeCast.mShape)).GetSupportingFace(new SubShapeID(), transform1To2.Multiply3x3Transposed(-contactNormal), mShapeCast.mScale, mCenterOfMassTransform2 * transform1To2, ref result.mShape1Face);
 
 				// Get face of the triangle
 				result.mShape2Face.resize(3);

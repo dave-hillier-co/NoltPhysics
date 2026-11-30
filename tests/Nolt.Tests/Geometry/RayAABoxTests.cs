@@ -74,12 +74,12 @@ public class RayAABoxTests
 
 		{
 			// Test ray that hits top plane under an angle
-			Vec3 expected_hit = new(0, 1, 0);
-			float expected_fraction = 0.123f;
+			Vec3 expectedHit = new(0, 1, 0);
+			float expectedFraction = 0.123f;
 			Vec3 direction = new(4, -4, 0);
-			Vec3 origin = expected_hit - expected_fraction * direction;
+			Vec3 origin = expectedHit - expectedFraction * direction;
 			float fraction = RayAABox(origin, new RayInvDirection(direction), box.mMin, box.mMax);
-			CHECK_APPROX_EQUAL(expected_fraction, fraction, 1.0e-6f);
+			CHECK_APPROX_EQUAL(expectedFraction, fraction, 1.0e-6f);
 		}
 	}
 }

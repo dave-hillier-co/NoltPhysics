@@ -151,12 +151,12 @@ public sealed class SerializableAttribute
 
 		// Types registered by TypeDeclarations.cpp, whose attribute list the translated units do not carry
 		if (fields.Length == 0 && rtti.Namespace == "Nolt" && !rtti.IsNested && sTypeDeclarations.TryGetValue(rtti.Name, out string[]? names)
-			&& PortRTTI.FindDeclared(rtti) is PortDeclaredType declared_type)
+			&& PortRTTI.FindDeclared(rtti) is PortDeclaredType declaredType)
 		{
 			var declared = new List<PortSerializableField>();
 			for (int i = 0; i < names.Length; ++i)
 			{
-				FieldInfo? f = declared_type.mType.GetField(names[i], BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+				FieldInfo? f = declaredType.mType.GetField(names[i], BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 				if (f != null)
 					declared.Add(new PortSerializableField(f, i, names[i]) { DeclarationIndex = i });
 			}
@@ -197,18 +197,18 @@ public sealed class SerializableAttribute
 			{
 				group.Sort((a, b) => a.DeclarationIndex != b.DeclarationIndex ? a.DeclarationIndex.CompareTo(b.DeclarationIndex) : a.Order.CompareTo(b.Order));
 				var run = new List<PortSerializableField>();
-				int max_order = int.MinValue;
+				int maxOrder = int.MinValue;
 				foreach (PortSerializableField f in group)
 				{
-					if (run.Count > 0 && f.Order <= max_order)
+					if (run.Count > 0 && f.Order <= maxOrder)
 					{
 						run.Sort((a, b) => a.Order.CompareTo(b.Order));
 						result.AddRange(run);
 						run.Clear();
-						max_order = int.MinValue;
+						maxOrder = int.MinValue;
 					}
 					run.Add(f);
-					max_order = Math.Max(max_order, f.Order);
+					maxOrder = Math.Max(maxOrder, f.Order);
 				}
 				run.Sort((a, b) => a.Order.CompareTo(b.Order));
 				result.AddRange(run);

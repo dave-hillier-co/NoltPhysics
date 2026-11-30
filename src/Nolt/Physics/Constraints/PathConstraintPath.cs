@@ -67,32 +67,32 @@ public abstract class PathConstraintPath : SerializableObject
 	public void DrawPath(DebugRenderer renderer, RMat44Arg baseTransform)
 	{
 		// Calculate first point
-		Vec3 lfirst_pos, first_tangent, first_normal, first_binormal;
-		GetPointOnPath(0.0f, out lfirst_pos, out first_tangent, out first_normal, out first_binormal);
-		RVec3 first_pos;
-		sTransformPathPoint(baseTransform, lfirst_pos, out first_pos, ref first_normal, ref first_binormal);
+		Vec3 lfirstPos, firstTangent, firstNormal, firstBinormal;
+		GetPointOnPath(0.0f, out lfirstPos, out firstTangent, out firstNormal, out firstBinormal);
+		RVec3 firstPos;
+		sTransformPathPoint(baseTransform, lfirstPos, out firstPos, ref firstNormal, ref firstBinormal);
 
-		float t_max = GetPathMaxFraction();
+		float tMax = GetPathMaxFraction();
 
 		// Draw the segments
-		RVec3 prev_pos = first_pos;
-		for (float t = 0.1f; t < t_max; t += 0.1f)
+		RVec3 prevPos = firstPos;
+		for (float t = 0.1f; t < tMax; t += 0.1f)
 		{
 			Vec3 lpos, tangent, normal, binormal;
 			GetPointOnPath(t, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
 			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(renderer, prev_pos, pos, normal, binormal);
-			prev_pos = pos;
+			sDrawPathSegment(renderer, prevPos, pos, normal, binormal);
+			prevPos = pos;
 		}
 
 		// Draw last point
 		{
 			Vec3 lpos, tangent, normal, binormal;
-			GetPointOnPath(t_max, out lpos, out tangent, out normal, out binormal);
+			GetPointOnPath(tMax, out lpos, out tangent, out normal, out binormal);
 			RVec3 pos;
 			sTransformPathPoint(baseTransform, lpos, out pos, ref normal, ref binormal);
-			sDrawPathSegment(renderer, prev_pos, pos, normal, binormal);
+			sDrawPathSegment(renderer, prevPos, pos, normal, binormal);
 		}
 	}
 #endif // JPH_DEBUG_RENDERER

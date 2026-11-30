@@ -548,10 +548,10 @@ public class ObjectStreamTextIn : ObjectStreamIn
 			int j = i + 1;
 			if (j < token.Length && (token[j] == '+' || token[j] == '-'))
 				++j;
-			int exponent_digits = 0;
+			int exponentDigits = 0;
 			for (; j < token.Length && token[j] >= '0' && token[j] <= '9'; ++j)
-				++exponent_digits;
-			if (exponent_digits > 0)
+				++exponentDigits;
+			if (exponentDigits > 0)
 				i = j;
 		}
 		return token.Substring(0, i);

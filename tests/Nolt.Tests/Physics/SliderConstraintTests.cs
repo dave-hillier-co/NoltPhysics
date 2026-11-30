@@ -10,29 +10,29 @@ public class SliderConstraintTests
 	[Fact]
 	public void TestSliderConstraintLimitMin()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		const float cLimitMin = -7.0f;
+		RVec3 initialPos = new(3.0f, 0, 0);
+		const float LimitMin = -7.0f;
 
 		// Create group filter
-		GroupFilterTable group_filter = new();
+		GroupFilterTable groupFilter = new();
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Give body 2 velocity towards min limit (and ensure that it arrives well before 1 second)
 		body2.SetLinearVelocity(-new Vec3(10.0f, 0, 0));
 
 		// Bodies will go through each other, make sure they don't collide
-		body1.SetCollisionGroup(new CollisionGroup(group_filter, 0, 0));
-		body2.SetCollisionGroup(new CollisionGroup(group_filter, 0, 0));
+		body1.SetCollisionGroup(new CollisionGroup(groupFilter, 0, 0));
+		body2.SetCollisionGroup(new CollisionGroup(groupFilter, 0, 0));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.sAxisX());
-		s.mLimitsMin = cLimitMin;
+		s.mLimitsMin = LimitMin;
 		s.mLimitsMax = 0.0f;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
@@ -43,20 +43,20 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		CHECK_APPROX_EQUAL(cInitialPos + cLimitMin * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(initialPos + LimitMin * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, test that the body doesn't move beyond the max limit
 	[Fact]
 	public void TestSliderConstraintLimitMax()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		const float cLimitMax = 7.0f;
+		RVec3 initialPos = new(3.0f, 0, 0);
+		const float LimitMax = 7.0f;
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Give body 2 velocity towards max limit (and ensure that it arrives well before 1 second)
 		body2.SetLinearVelocity(new Vec3(10.0f, 0, 0));
@@ -66,7 +66,7 @@ public class SliderConstraintTests
 		s.mAutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.sAxisX());
 		s.mLimitsMin = 0.0f;
-		s.mLimitsMax = cLimitMax;
+		s.mLimitsMax = LimitMax;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Simulate
@@ -76,107 +76,107 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		CHECK_APPROX_EQUAL(cInitialPos + cLimitMax * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(initialPos + LimitMax * s.mSliderAxis1, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, test that a motor can drive it to a specific velocity
 	[Fact]
 	public void TestSliderConstraintDriveVelocityStaticVsDynamic()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		const float cMotorAcceleration = 2.0f;
+		RVec3 initialPos = new(3.0f, 0, 0);
+		const float MotorAcceleration = 2.0f;
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.sAxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * cMotorAcceleration, 0.0f);
+		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(EMotorState.Velocity);
-		constraint.SetTargetVelocity(1.5f * cMotorAcceleration);
+		constraint.SetTargetVelocity(1.5f * MotorAcceleration);
 
 		// Simulate
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		Vec3 expected_vel = cMotorAcceleration * s.mSliderAxis1;
-		CHECK_APPROX_EQUAL(expected_vel, body2.GetLinearVelocity(), 1.0e-4f);
+		Vec3 expectedVel = MotorAcceleration * s.mSliderAxis1;
+		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate (after 0.5 seconds it should reach the target velocity)
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		expected_vel = 1.5f * cMotorAcceleration * s.mSliderAxis1;
-		CHECK_APPROX_EQUAL(expected_vel, body2.GetLinearVelocity(), 1.0e-4f);
+		expectedVel = 1.5f * MotorAcceleration * s.mSliderAxis1;
+		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expected_pos = c.PredictPosition(cInitialPos, Vec3.sZero(), cMotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expected_vel;
-		CHECK_APPROX_EQUAL(expected_pos, body2.GetPosition(), 1.0e-4f);
+		RVec3 expectedPos = c.PredictPosition(initialPos, Vec3.sZero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		CHECK_APPROX_EQUAL(expectedPos, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test 2 dynamic boxes attached to a slider constraint, test that a motor can drive it to a specific velocity
 	[Fact]
 	public void TestSliderConstraintDriveVelocityDynamicVsDynamic()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		const float cMotorAcceleration = 2.0f;
+		RVec3 initialPos = new(3.0f, 0, 0);
+		const float MotorAcceleration = 2.0f;
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		c.ZeroGravity();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.sAxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * cMotorAcceleration, 0.0f);
+		s.mMotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(EMotorState.Velocity);
-		constraint.SetTargetVelocity(3.0f * cMotorAcceleration);
+		constraint.SetTargetVelocity(3.0f * MotorAcceleration);
 
 		// Simulate
 		c.Simulate(1.0f);
 
 		// Test resulting velocity (both boxes move in opposite directions with the same force, so the resulting velocity difference is 2x as big as the previous test)
-		Vec3 expected_vel = cMotorAcceleration * s.mSliderAxis1;
-		CHECK_APPROX_EQUAL(-expected_vel, body1.GetLinearVelocity(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(expected_vel, body2.GetLinearVelocity(), 1.0e-4f);
+		Vec3 expectedVel = MotorAcceleration * s.mSliderAxis1;
+		CHECK_APPROX_EQUAL(-expectedVel, body1.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate (after 0.5 seconds it should reach the target velocity)
 		c.Simulate(1.0f);
 
 		// Test resulting velocity
-		expected_vel = 1.5f * cMotorAcceleration * s.mSliderAxis1;
-		CHECK_APPROX_EQUAL(-expected_vel, body1.GetLinearVelocity(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(expected_vel, body2.GetLinearVelocity(), 1.0e-4f);
+		expectedVel = 1.5f * MotorAcceleration * s.mSliderAxis1;
+		CHECK_APPROX_EQUAL(-expectedVel, body1.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position (1.5s of acceleration + 0.5s of constant speed)
-		RVec3 expected_pos1 = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), -cMotorAcceleration * s.mSliderAxis1, 1.5f) - 0.5f * expected_vel;
-		RVec3 expected_pos2 = c.PredictPosition(cInitialPos, Vec3.sZero(), cMotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expected_vel;
-		CHECK_APPROX_EQUAL(expected_pos1, body1.GetPosition(), 1.0e-4f);
-		CHECK_APPROX_EQUAL(expected_pos2, body2.GetPosition(), 1.0e-4f);
+		RVec3 expectedPos1 = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), -MotorAcceleration * s.mSliderAxis1, 1.5f) - 0.5f * expectedVel;
+		RVec3 expectedPos2 = c.PredictPosition(initialPos, Vec3.sZero(), MotorAcceleration * s.mSliderAxis1, 1.5f) + 0.5f * expectedVel;
+		CHECK_APPROX_EQUAL(expectedPos1, body1.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(expectedPos2, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, test that a motor can drive it to a specific position
 	[Fact]
 	public void TestSliderConstraintDrivePosition()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		RVec3 cMotorPos = new(10.0f, 0, 0);
+		RVec3 initialPos = new(3.0f, 0, 0);
+		RVec3 motorPos = new(10.0f, 0, 0);
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
@@ -184,7 +184,7 @@ public class SliderConstraintTests
 		s.SetSliderAxis(Vec3.sAxisX());
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(EMotorState.Position);
-		constraint.SetTargetPosition(((Vec3)(cMotorPos - cInitialPos)).Dot(s.mSliderAxis1));
+		constraint.SetTargetPosition(((Vec3)(motorPos - initialPos)).Dot(s.mSliderAxis1));
 
 		// Simulate
 		c.Simulate(2.0f);
@@ -193,42 +193,42 @@ public class SliderConstraintTests
 		CHECK_APPROX_EQUAL(Vec3.sZero(), body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		CHECK_APPROX_EQUAL(cMotorPos, body2.GetPosition(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(motorPos, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test a box attached to a slider constraint, give it initial velocity and test that the friction provides the correct deceleration
 	[Fact]
 	public void TestSliderConstraintFriction()
 	{
-		RVec3 cInitialPos = new(3.0f, 0, 0);
-		Vec3 cInitialVelocity = new(10.0f, 0, 0);
-		const float cFrictionAcceleration = 2.0f;
-		const float cSimulationTime = 2.0f;
+		RVec3 initialPos = new(3.0f, 0, 0);
+		Vec3 initialVelocity = new(10.0f, 0, 0);
+		const float FrictionAcceleration = 2.0f;
+		const float SimulationTime = 2.0f;
 
 		// Create two boxes
 		PhysicsTestContext c = new();
 		Body body1 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Static, EMotionQuality.Discrete, Layers.NON_MOVING, new Vec3(1, 1, 1));
-		Body body2 = c.CreateBox(cInitialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
-		body2.SetLinearVelocity(cInitialVelocity);
+		Body body2 = c.CreateBox(initialPos, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1));
+		body2.SetLinearVelocity(initialVelocity);
 
 		// Create slider constraint
 		SliderConstraintSettings s = new();
 		s.mAutoDetectPoint = true;
 		s.SetSliderAxis(Vec3.sAxisX());
 		float mass = Cubed(2.0f) * 1000.0f; // Density * Volume
-		s.mMaxFrictionForce = mass * cFrictionAcceleration;
+		s.mMaxFrictionForce = mass * FrictionAcceleration;
 		c.CreateConstraint<SliderConstraint>(body1, body2, s);
 
 		// Simulate while applying friction
-		c.Simulate(cSimulationTime);
+		c.Simulate(SimulationTime);
 
 		// Test resulting velocity
-		Vec3 expected_vel = cInitialVelocity - cFrictionAcceleration * cSimulationTime * s.mSliderAxis1;
-		CHECK_APPROX_EQUAL(expected_vel, body2.GetLinearVelocity(), 1.0e-4f);
+		Vec3 expectedVel = initialVelocity - FrictionAcceleration * SimulationTime * s.mSliderAxis1;
+		CHECK_APPROX_EQUAL(expectedVel, body2.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expected_pos = c.PredictPosition(cInitialPos, cInitialVelocity, -cFrictionAcceleration * s.mSliderAxis1, cSimulationTime);
-		CHECK_APPROX_EQUAL(expected_pos, body2.GetPosition(), 1.0e-4f);
+		RVec3 expectedPos = c.PredictPosition(initialPos, initialVelocity, -FrictionAcceleration * s.mSliderAxis1, SimulationTime);
+		CHECK_APPROX_EQUAL(expectedPos, body2.GetPosition(), 1.0e-4f);
 	}
 
 	// Test if a slider constraint wakes up connected bodies
@@ -416,10 +416,10 @@ public class SliderConstraintTests
 		Body body2 = c.CreateBox(new RVec3(-3, -2, -1), Quat.sRotation(new Vec3(1, 0, 1).Normalized(), 0.2f * JPH_PI), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, new Vec3(1, 1, 1), EActivation.Activate);
 
 		// Disable collision between the boxes
-		GroupFilterTable group_filter = new(2);
-		group_filter.DisableCollision(0, 1);
-		body1.SetCollisionGroup(new CollisionGroup(group_filter, 0, 0));
-		body2.SetCollisionGroup(new CollisionGroup(group_filter, 0, 1));
+		GroupFilterTable groupFilter = new(2);
+		groupFilter.DisableCollision(0, 1);
+		body1.SetCollisionGroup(new CollisionGroup(groupFilter, 0, 0));
+		body2.SetCollisionGroup(new CollisionGroup(groupFilter, 0, 1));
 
 		// Get their transforms
 		RMat44 t1 = body1.GetCenterOfMassTransform();
@@ -456,26 +456,26 @@ public class SliderConstraintTests
 	public void TestSliderSpring()
 	{
 		// Configuration of the spring
-		RVec3 cInitialPosition = new(10, 0, 0);
-		const float cFrequency = 2.0f;
-		const float cDamping = 0.1f;
+		RVec3 initialPosition = new(10, 0, 0);
+		const float Frequency = 2.0f;
+		const float Damping = 0.1f;
 
 		for (int mode = 0; mode < 2; ++mode)
 		{
 			// Create a sphere
 			PhysicsTestContext context = new();
-			Body body = context.CreateSphere(cInitialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
+			Body body = context.CreateSphere(initialPosition, 0.5f, EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING);
 			body.GetMotionProperties().SetLinearDamping(0.0f);
 
 			// Calculate stiffness and damping of spring
 			float m = 1.0f / body.GetMotionProperties().GetInverseMass();
-			float omega = 2.0f * JPH_PI * cFrequency;
+			float omega = 2.0f * JPH_PI * Frequency;
 			float k = m * Square(omega);
-			float c = 2.0f * m * cDamping * omega;
+			float c = 2.0f * m * Damping * omega;
 
 			// Create spring
 			SliderConstraintSettings constraint = new();
-			constraint.mPoint2 = cInitialPosition;
+			constraint.mPoint2 = initialPosition;
 			if (mode == 0)
 			{
 				// First iteration use stiffness and damping
@@ -487,14 +487,14 @@ public class SliderConstraintTests
 			{
 				// Second iteration use frequency and damping
 				constraint.mLimitsSpringSettings.mMode = ESpringMode.FrequencyAndDamping;
-				constraint.mLimitsSpringSettings.mFrequency = cFrequency;
-				constraint.mLimitsSpringSettings.mDamping = cDamping;
+				constraint.mLimitsSpringSettings.mFrequency = Frequency;
+				constraint.mLimitsSpringSettings.mDamping = Damping;
 			}
 			constraint.mLimitsMin = constraint.mLimitsMax = 0.0f;
 			context.CreateConstraint<SliderConstraint>(Body.sFixedToWorld, body, constraint);
 
 			// Simulate spring
-			Real x = cInitialPosition.GetX();
+			Real x = initialPosition.GetX();
 			float v = 0.0f;
 			float dt = context.GetDeltaTime();
 			for (int i = 0; i < 120; ++i)
@@ -518,10 +518,10 @@ public class SliderConstraintTests
 	[Fact]
 	public void TestConstraintsVsSimulationIslands()
 	{
-		EMotionType[] motion_types = { EMotionType.Static, EMotionType.Kinematic, EMotionType.Dynamic };
-		foreach (EMotionType m1 in motion_types)
-			foreach (EMotionType m2 in motion_types)
-				foreach (EMotionType m3 in motion_types)
+		EMotionType[] motionTypes = { EMotionType.Static, EMotionType.Kinematic, EMotionType.Dynamic };
+		foreach (EMotionType m1 in motionTypes)
+			foreach (EMotionType m2 in motionTypes)
+				foreach (EMotionType m3 in motionTypes)
 				{
 					// Create 3 boxes with different motion types that are apart
 					PhysicsTestContext c = new();
@@ -544,48 +544,48 @@ public class SliderConstraintTests
 					// Nothing should have collided
 					CHECK(listener.GetEntryCount() == 0);
 
-					Func<Body, uint32> get_island_index = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					Func<Body, uint32> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
-					uint32 island_index1 = get_island_index(b1);
-					uint32 island_index2 = get_island_index(b2);
-					uint32 island_index3 = get_island_index(b3);
+					uint32 islandIndex1 = getIslandIndex(b1);
+					uint32 islandIndex2 = getIslandIndex(b2);
+					uint32 islandIndex3 = getIslandIndex(b3);
 
 					if (m1 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(island_index1 != MotionProperties.cInactiveIndex);
-						CHECK(island_index1 == island_index2);
+						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 == islandIndex2);
 					}
 					else if (m1 == EMotionType.Dynamic || m1 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(island_index1 != MotionProperties.cInactiveIndex);
-						CHECK(island_index1 != island_index2);
-						CHECK(island_index1 != island_index3);
+						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 != islandIndex2);
+						CHECK(islandIndex1 != islandIndex3);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(island_index1 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 == MotionProperties.cInactiveIndex);
 					}
 
 					if (m3 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(island_index3 != MotionProperties.cInactiveIndex);
-						CHECK(island_index2 == island_index3);
+						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex2 == islandIndex3);
 					}
 					else if (m3 == EMotionType.Dynamic || m3 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(island_index3 != MotionProperties.cInactiveIndex);
-						CHECK(island_index3 != island_index2);
-						CHECK(island_index3 != island_index1);
+						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 != islandIndex2);
+						CHECK(islandIndex3 != islandIndex1);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(island_index3 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 == MotionProperties.cInactiveIndex);
 					}
 				}
 	}

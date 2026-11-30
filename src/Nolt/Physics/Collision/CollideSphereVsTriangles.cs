@@ -71,54 +71,54 @@ public struct CollideSphereVsTriangles
 		Vec3 v2 = mScale2 * inV2 - mSphereCenterIn2;
 
 		// Calculate triangle normal
-		Vec3 triangle_normal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
+		Vec3 triangleNormal = mScaleSign2 * (v1 - v0).Cross(v2 - v0);
 
 		// Backface check
-		bool back_facing = triangle_normal.Dot(v0) > 0.0f;
-		if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && back_facing)
+		bool backFacing = triangleNormal.Dot(v0) > 0.0f;
+		if (mCollideShapeSettings.mBackFaceMode == EBackFaceMode.IgnoreBackFaces && backFacing)
 			return;
 
 		// Check if we collide with the sphere
-		uint32 closest_feature;
-		Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closest_feature);
-		float point2_len_sq = point2.LengthSq();
-		if (point2_len_sq > mRadiusPlusMaxSeparationSq)
+		uint32 closestFeature;
+		Vec3 point2 = ClosestPoint.GetClosestPointOnTriangle(v0, v1, v2, out closestFeature);
+		float point2LenSq = point2.LengthSq();
+		if (point2LenSq > mRadiusPlusMaxSeparationSq)
 			return;
 
 		// Calculate penetration depth
-		float penetration_depth = mRadius - Sqrt(point2_len_sq);
-		if (-penetration_depth >= mCollector.GetEarlyOutFraction())
+		float penetrationDepth = mRadius - Sqrt(point2LenSq);
+		if (-penetrationDepth >= mCollector.GetEarlyOutFraction())
 			return;
 
 		// Calculate penetration axis, direction along which to push 2 to move it out of collision (this is always away from the sphere center)
-		Vec3 penetration_axis = point2.NormalizedOr(Vec3.sAxisY());
+		Vec3 penetrationAxis = point2.NormalizedOr(Vec3.sAxisY());
 
 		// Calculate the point on the sphere
-		Vec3 point1 = mRadius * penetration_axis;
+		Vec3 point1 = mRadius * penetrationAxis;
 
 		// Check if we have enabled active edge detection
-		JPH.Assert(closest_feature != 0);
+		JPH.Assert(closestFeature != 0);
 		if (mCollideShapeSettings.mActiveEdgeMode == EActiveEdgeMode.CollideOnlyWithActive
-			&& closest_feature != 0b111 // For an interior hit we should already have the right normal
-			&& (activeEdges & sClosestFeatureToActiveEdgesMask[closest_feature]) == 0 // If we didn't hit an active edge we should take the triangle normal
-			&& !triangle_normal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
+			&& closestFeature != 0b111 // For an interior hit we should already have the right normal
+			&& (activeEdges & sClosestFeatureToActiveEdgesMask[closestFeature]) == 0 // If we didn't hit an active edge we should take the triangle normal
+			&& !triangleNormal.IsNearZero()) // Shouldn't take triangle normal if it's degenerate
 		{
 			// Convert the active edge velocity hint to local space
-			Vec3 active_edge_movement_direction = mTransform2.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
+			Vec3 activeEdgeMovementDirection = mTransform2.Multiply3x3Transposed(mCollideShapeSettings.mActiveEdgeMovementDirection);
 
 			// See ActiveEdges::FixNormal. If penetration_axis affects the movement less than the triangle normal we keep penetration_axis.
-			Vec3 new_penetration_axis = back_facing ? triangle_normal : -triangle_normal;
-			if (active_edge_movement_direction.Dot(penetration_axis) * new_penetration_axis.Length() >= active_edge_movement_direction.Dot(new_penetration_axis))
-				penetration_axis = new_penetration_axis;
+			Vec3 newPenetrationAxis = backFacing ? triangleNormal : -triangleNormal;
+			if (activeEdgeMovementDirection.Dot(penetrationAxis) * newPenetrationAxis.Length() >= activeEdgeMovementDirection.Dot(newPenetrationAxis))
+				penetrationAxis = newPenetrationAxis;
 		}
 
 		// Convert to world space
 		point1 = mTransform2 * (mSphereCenterIn2 + point1);
 		point2 = mTransform2 * (mSphereCenterIn2 + point2);
-		Vec3 penetration_axis_world = mTransform2.Multiply3x3(penetration_axis);
+		Vec3 penetrationAxisWorld = mTransform2.Multiply3x3(penetrationAxis);
 
 		// Create collision result
-		CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
+		CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, mSubShapeID1, subShapeID2, TransformedShape.sGetBodyID(mCollector.GetContext()));
 
 		// Gather faces
 		if (mCollideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)

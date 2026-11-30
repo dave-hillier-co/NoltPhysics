@@ -142,8 +142,8 @@ public static class UnitTestFixture
 #endif
 
 		// Enable floating point exceptions: no-op in .NET
-		FPExceptionsEnable enable_exceptions = new();
-		_ = enable_exceptions;
+		FPExceptionsEnable enableExceptions = new();
+		_ = enableExceptions;
 
 		// Create a factory
 		Factory.sInstance ??= new Factory();

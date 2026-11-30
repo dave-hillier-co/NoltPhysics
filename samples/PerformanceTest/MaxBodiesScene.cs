@@ -31,30 +31,30 @@ public class MaxBodiesScene : PerformanceTestScene
 		physicsSystem.SetPhysicsSettings(settings);
 
 		// Create the bodies
-		uint num_bodies = physicsSystem.GetMaxBodies();
-		uint num_constraints = 0;
-		BodyIDVector body_ids = new();
-		body_ids.EnsureCapacity((int)num_bodies);
-		uint num_per_axis = (uint)MathF.Pow((float)num_bodies, 1.0f / 3.0f) + 1;
-		Vec3 half_extent = Vec3.sReplicate(0.5f);
-		BodyCreationSettings bcs = new(new BoxShape(half_extent), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
+		uint numBodies = physicsSystem.GetMaxBodies();
+		uint numConstraints = 0;
+		BodyIDVector bodyIds = new();
+		bodyIds.EnsureCapacity((int)numBodies);
+		uint numPerAxis = (uint)MathF.Pow((float)numBodies, 1.0f / 3.0f) + 1;
+		Vec3 halfExtent = Vec3.sReplicate(0.5f);
+		BodyCreationSettings bcs = new(new BoxShape(halfExtent), RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, Layers.MOVING);
 		bcs.mOverrideMassProperties = EOverrideMassProperties.MassAndInertiaProvided;
-		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * half_extent, 1000.0f);
-		for (uint z = 0; z < num_per_axis && body_ids.Count < num_bodies; ++z)
-			for (uint y = 0; y < num_per_axis && body_ids.Count < num_bodies; ++y)
-				for (uint x = 0; x < num_per_axis && body_ids.Count < num_bodies; ++x)
+		bcs.mMassPropertiesOverride.SetMassAndInertiaOfSolidBox(2.0f * halfExtent, 1000.0f);
+		for (uint z = 0; z < numPerAxis && bodyIds.Count < numBodies; ++z)
+			for (uint y = 0; y < numPerAxis && bodyIds.Count < numBodies; ++y)
+				for (uint x = 0; x < numPerAxis && bodyIds.Count < numBodies; ++x)
 				{
 					// When we reach the limit of contact constraints, start placing the boxes further apart so they don't collide
-					bcs.mPosition = new RVec3(num_constraints < PhysicsSystem.cMaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
-					body_ids.Add(bi.CreateBody(bcs).GetID());
+					bcs.mPosition = new RVec3(numConstraints < PhysicsSystem.cMaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
+					bodyIds.Add(bi.CreateBody(bcs).GetID());
 
 					// From the 2nd box onwards in a row, we will get a contact constraint
 					if (x > 0)
-						++num_constraints;
+						++numConstraints;
 				}
 
 		// Add the bodies to the simulation
-		object state = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(body_ids));
-		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(body_ids), state, EActivation.Activate);
+		object state = bi.AddBodiesPrepare(CollectionsMarshal.AsSpan(bodyIds));
+		bi.AddBodiesFinalize(CollectionsMarshal.AsSpan(bodyIds), state, EActivation.Activate);
 	}
 }

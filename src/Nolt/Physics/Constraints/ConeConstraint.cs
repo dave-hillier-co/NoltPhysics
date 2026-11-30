@@ -113,13 +113,13 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		if (settings.mSpace == EConstraintSpace.WorldSpace)
 		{
 			// If all properties were specified in world space, take them to local space now
-			RMat44 inv_transform1 = body1.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition1 = (Vec3)(inv_transform1 * settings.mPoint1);
-			mLocalSpaceTwistAxis1 = inv_transform1.Multiply3x3(settings.mTwistAxis1);
+			RMat44 invTransform1 = body1.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition1 = (Vec3)(invTransform1 * settings.mPoint1);
+			mLocalSpaceTwistAxis1 = invTransform1.Multiply3x3(settings.mTwistAxis1);
 
-			RMat44 inv_transform2 = body2.GetInverseCenterOfMassTransform();
-			mLocalSpacePosition2 = (Vec3)(inv_transform2 * settings.mPoint2);
-			mLocalSpaceTwistAxis2 = inv_transform2.Multiply3x3(settings.mTwistAxis2);
+			RMat44 invTransform2 = body2.GetInverseCenterOfMassTransform();
+			mLocalSpacePosition2 = (Vec3)(invTransform2 * settings.mPoint2);
+			mLocalSpaceTwistAxis2 = invTransform2.Multiply3x3(settings.mTwistAxis2);
 		}
 		else
 		{
@@ -156,12 +156,12 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		if (mCosTheta < mCosHalfConeAngle)
 		{
 			// Rotation axis is defined by the two twist axis
-			Vec3 rot_axis = twist2.Cross(twist1);
+			Vec3 rotAxis = twist2.Cross(twist1);
 
 			// If we can't find a rotation axis because the twist is too small, we'll use last frame's rotation axis
-			float len = rot_axis.Length();
+			float len = rotAxis.Length();
 			if (len > 0.0f)
-				mWorldSpaceRotationAxis = rot_axis / len;
+				mWorldSpaceRotationAxis = rotAxis / len;
 
 			mAngleConstraintPart.CalculateConstraintProperties(mBody1, mBody2, mWorldSpaceRotationAxis);
 		}
@@ -237,10 +237,10 @@ public sealed class ConeConstraint : TwoBodyConstraint
 		// Get constraint properties in world space
 		RMat44 transform1 = mBody1.GetCenterOfMassTransform();
 		RVec3 position1 = transform1 * mLocalSpacePosition1;
-		Vec3 twist_axis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1);
-		Vec3 normal_axis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1.GetNormalizedPerpendicular());
+		Vec3 twistAxis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1);
+		Vec3 normalAxis1 = transform1.Multiply3x3(mLocalSpaceTwistAxis1.GetNormalizedPerpendicular());
 
-		renderer.DrawOpenCone(position1, twist_axis1, normal_axis1, ACos(mCosHalfConeAngle), mDrawConstraintSize * mCosHalfConeAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
+		renderer.DrawOpenCone(position1, twistAxis1, normalAxis1, ACos(mCosHalfConeAngle), mDrawConstraintSize * mCosHalfConeAngle, Color.sPurple, DebugRenderer.ECastShadow.Off);
 	}
 #endif // JPH_DEBUG_RENDERER
 

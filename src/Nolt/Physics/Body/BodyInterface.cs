@@ -151,8 +151,8 @@ public class BodyInterface
 
 			// Add to broadphase
 			BodyID id = bodyID;
-			object? add_state = mBroadPhase.AddBodiesPrepare(new Span<BodyID>(ref id));
-			mBroadPhase.AddBodiesFinalize(new Span<BodyID>(ref id), add_state);
+			object? addState = mBroadPhase.AddBodiesPrepare(new Span<BodyID>(ref id));
+			mBroadPhase.AddBodiesFinalize(new Span<BodyID>(ref id), addState);
 
 			// Optionally activate body
 			if (activationMode == EActivation.Activate && !body.IsStatic())
@@ -345,8 +345,8 @@ public class BodyInterface
 	/// </summary>
 	public TwoBodyConstraint CreateConstraint(TwoBodyConstraintSettings settings, in BodyID bodyID1, in BodyID bodyID2)
 	{
-		BodyID[] constraint_bodies = { bodyID1, bodyID2 };
-		using var @lock = new BodyLockMultiWrite(mBodyLockInterface, constraint_bodies);
+		BodyID[] constraintBodies = { bodyID1, bodyID2 };
+		using var @lock = new BodyLockMultiWrite(mBodyLockInterface, constraintBodies);
 
 		Body? body1 = @lock.GetBody(0);
 		Body? body2 = @lock.GetBody(1);

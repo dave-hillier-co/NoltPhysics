@@ -186,19 +186,19 @@ public class DMat44Tests
 		// Create a rotation/translation matrix
 		Quat rot = Quat.sRotation(new Vec3(1, 1, 1).Normalized(), 0.2f * JPH_PI);
 		DVec3 pos = new(2, 3, 4);
-		DMat44 rotation_translation = DMat44.sRotationTranslation(rot, pos);
+		DMat44 rotationTranslation = DMat44.sRotationTranslation(rot, pos);
 
 		// Scale the matrix
 		Vec3 scale = new(2, 1, 3);
-		DMat44 m1 = rotation_translation * DMat44.sScale(scale);
+		DMat44 m1 = rotationTranslation * DMat44.sScale(scale);
 
 		// Decompose scale
-		Vec3 scale_out;
-		DMat44 m2 = m1.Decompose(out scale_out);
+		Vec3 scaleOut;
+		DMat44 m2 = m1.Decompose(out scaleOut);
 
 		// Check individual components
-		CHECK_APPROX_EQUAL(rotation_translation, m2);
-		CHECK_APPROX_EQUAL(scale, scale_out);
+		CHECK_APPROX_EQUAL(rotationTranslation, m2);
+		CHECK_APPROX_EQUAL(scale, scaleOut);
 	}
 
 	[Fact]

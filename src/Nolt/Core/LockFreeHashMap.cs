@@ -179,13 +179,13 @@ public class LFHMAllocatorContext
 	{
 		// Calculate needed bytes for alignment
 		Assert(IsPowerOf2(inAlignment));
-		uint32 alignment_mask = inAlignment - 1;
-		uint32 alignment = (inAlignment - (mBegin & alignment_mask)) & alignment_mask;
+		uint32 alignmentMask = inAlignment - 1;
+		uint32 alignment = (inAlignment - (mBegin & alignmentMask)) & alignmentMask;
 
 		// Check if we have space
 		if (mEnd - mBegin < size + alignment)
 		{
-			if (!AllocateNewBlock(size, alignment_mask, ref alignment))
+			if (!AllocateNewBlock(size, alignmentMask, ref alignment))
 			{
 				writeOffset = default;
 				return false;
@@ -390,8 +390,8 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		uint size = (uint)(sizeof(KeyValue) + extraBytes);
 
 		// Get the write offset for this key value pair
-		uint32 write_offset;
-		if (!context.Allocate(size, sAlignOfKeyValue, out write_offset))
+		uint32 writeOffset;
+		if (!context.Allocate(size, sAlignOfKeyValue, out writeOffset))
 			return null;
 
 #if JPH_ENABLE_ASSERTS
@@ -400,7 +400,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 #endif // JPH_ENABLE_ASSERTS
 
 		// Construct the key/value pair
-		KeyValue *kv = mAllocator.FromOffset<KeyValue>(write_offset);
+		KeyValue *kv = mAllocator.FromOffset<KeyValue>(writeOffset);
 		Assert((nint)kv % sAlignOfKeyValue == 0);
 #if DEBUG
 		NativeMemory.Fill(kv, size, 0xcd);
@@ -412,11 +412,11 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		ref uint32 offset = ref mBuckets[keyHash & (mNumBuckets - 1)];
 
 		// Add this entry as the first element in the linked list
-		uint32 old_offset = Volatile.Read(ref offset);
+		uint32 oldOffset = Volatile.Read(ref offset);
 		for (;;)
 		{
-			kv->mNextOffset = old_offset;
-			if (PortAtomic.CompareExchange(ref offset, ref old_offset, write_offset))
+			kv->mNextOffset = oldOffset;
+			if (PortAtomic.CompareExchange(ref offset, ref oldOffset, writeOffset))
 				break;
 		}
 
@@ -600,32 +600,32 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// </summary>
 	public void TraceStats()
 	{
-		const int cMaxPerBucket = 256;
+		const int MaxPerBucket = 256;
 
-		int max_objects_per_bucket = 0;
-		int num_objects = 0;
-		Span<int> histogram = stackalloc int[cMaxPerBucket];
-		for (int i = 0; i < cMaxPerBucket; ++i)
+		int maxObjectsPerBucket = 0;
+		int numObjects = 0;
+		Span<int> histogram = stackalloc int[MaxPerBucket];
+		for (int i = 0; i < MaxPerBucket; ++i)
 			histogram[i] = 0;
 
-		for (uint32 *bucket = mBuckets, bucket_end = mBuckets + mNumBuckets; bucket < bucket_end; ++bucket)
+		for (uint32 *bucket = mBuckets, bucketEnd = mBuckets + mNumBuckets; bucket < bucketEnd; ++bucket)
 		{
-			int objects_in_bucket = 0;
+			int objectsInBucket = 0;
 			uint32 offset = Volatile.Read(ref *bucket);
 			while (offset != cInvalidHandle)
 			{
 				KeyValue *kv = mAllocator.FromOffset<KeyValue>(offset);
 				offset = kv->mNextOffset;
-				++objects_in_bucket;
-				++num_objects;
+				++objectsInBucket;
+				++numObjects;
 			}
-			max_objects_per_bucket = Math.Max(objects_in_bucket, max_objects_per_bucket);
-			histogram[Math.Min(objects_in_bucket, cMaxPerBucket - 1)]++;
+			maxObjectsPerBucket = Math.Max(objectsInBucket, maxObjectsPerBucket);
+			histogram[Math.Min(objectsInBucket, MaxPerBucket - 1)]++;
 		}
 
-		Trace($"max_objects_per_bucket = {max_objects_per_bucket}, num_buckets = {mNumBuckets}, num_objects = {num_objects}");
+		Trace($"max_objects_per_bucket = {maxObjectsPerBucket}, num_buckets = {mNumBuckets}, num_objects = {numObjects}");
 
-		for (int i = 0; i < cMaxPerBucket; ++i)
+		for (int i = 0; i < MaxPerBucket; ++i)
 			if (histogram[i] != 0)
 				Trace($"{i}: {histogram[i]}");
 	}

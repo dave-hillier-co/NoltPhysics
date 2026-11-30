@@ -12,7 +12,7 @@ public class ShapeTests
 	[Fact]
 	public void TestConvexHullShape()
 	{
-		const float cDensity = 1.5f;
+		const float Density = 1.5f;
 
 		// Create convex hull shape of a box
 		List<Vec3> box = new();
@@ -25,7 +25,7 @@ public class ShapeTests
 		box.Add(new Vec3(10, 12, 7));
 		box.Add(new Vec3(10, 12, 14));
 		ConvexHullShapeSettings settings = new(box);
-		settings.SetDensity(cDensity);
+		settings.SetDensity(Density);
 		Shape shape = settings.Create().Get();
 
 		// Validate calculated center of mass
@@ -34,10 +34,10 @@ public class ShapeTests
 
 		// Calculate reference value of mass and inertia of a box
 		MassProperties reference = new();
-		reference.SetMassAndInertiaOfSolidBox(new Vec3(5, 6, 7), cDensity);
+		reference.SetMassAndInertiaOfSolidBox(new Vec3(5, 6, 7), Density);
 
 		// Mass is easy to calculate, double check if SetMassAndInertiaOfSolidBox calculated it correctly
-		CHECK_APPROX_EQUAL(5.0f * 6.0f * 7.0f * cDensity, reference.mMass, 1.0e-6f);
+		CHECK_APPROX_EQUAL(5.0f * 6.0f * 7.0f * Density, reference.mMass, 1.0e-6f);
 
 		// Get calculated inertia tensor
 		MassProperties m = shape.GetMassProperties();
@@ -61,9 +61,9 @@ public class ShapeTests
 			List<Vec3> points = new();
 			for (int i = 0; i < 40; ++i)
 				points.Add(new Vec3(0.15f * coordinate.Invoke(random), 0.05f * coordinate.Invoke(random), 0.075f * coordinate.Invoke(random)));
-			ConvexHullShapeSettings shape_settings = new(points);
-			shape_settings.mHullTolerance = 1.0e-5f; // Hull should closely match the points, otherwise we can't use the original points to check the supporting face
-			ConvexHullShape shape = (ConvexHullShape)shape_settings.Create().Get();
+			ConvexHullShapeSettings shapeSettings = new(points);
+			shapeSettings.mHullTolerance = 1.0e-5f; // Hull should closely match the points, otherwise we can't use the original points to check the supporting face
+			ConvexHullShape shape = (ConvexHullShape)shapeSettings.Create().Get();
 			Vec3 center = shape.GetCenterOfMass();
 
 			for (int i = 0; i < 100; ++i)
@@ -73,13 +73,13 @@ public class ShapeTests
 				shape.GetSupportingFace(new SubShapeID(), direction, Vec3.sOne(), Mat44.sIdentity(), ref face);
 
 				// The face should reach as far as the hull does
-				float hull_max = -FLT_MAX;
+				float hullMax = -FLT_MAX;
 				foreach (Vec3 v in points)
-					hull_max = max(hull_max, -(v - center).Dot(direction));
-				float face_max = -FLT_MAX;
+					hullMax = max(hullMax, -(v - center).Dot(direction));
+				float faceMax = -FLT_MAX;
 				foreach (Vec3 v in face)
-					face_max = max(face_max, -v.Dot(direction));
-				CHECK_APPROX_EQUAL(face_max, hull_max, 1.0e-4f);
+					faceMax = max(faceMax, -v.Dot(direction));
+				CHECK_APPROX_EQUAL(faceMax, hullMax, 1.0e-4f);
 			}
 		}
 	}
@@ -88,51 +88,51 @@ public class ShapeTests
 	[Fact]
 	public void TestCapsuleVsConvexHullInertia()
 	{
-		const float half_height = 5.0f;
+		const float HalfHeight = 5.0f;
 		const float radius = 3.0f;
 
 		// Create a capsule
-		CapsuleShape capsule = new(half_height, radius);
+		CapsuleShape capsule = new(HalfHeight, radius);
 		capsule.SetDensity(7.0f);
-		MassProperties mp_capsule = capsule.GetMassProperties();
+		MassProperties mpCapsule = capsule.GetMassProperties();
 
 		// Verify mass
-		float mass_cylinder = 2.0f * half_height * JPH_PI * Square(radius) * capsule.GetDensity();
-		float mass_sphere = 4.0f / 3.0f * JPH_PI * Cubed(radius) * capsule.GetDensity();
-		CHECK_APPROX_EQUAL(mp_capsule.mMass, mass_cylinder + mass_sphere);
+		float massCylinder = 2.0f * HalfHeight * JPH_PI * Square(radius) * capsule.GetDensity();
+		float massSphere = 4.0f / 3.0f * JPH_PI * Cubed(radius) * capsule.GetDensity();
+		CHECK_APPROX_EQUAL(mpCapsule.mMass, massCylinder + massSphere);
 
 		// Extract support points
 		ConvexShape.SupportBuffer buffer = new();
 		ConvexShape.Support support = capsule.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, Vec3.sOne());
-		List<Vec3> capsule_points = new();
-		capsule_points.EnsureCapacity(Vec3.sUnitSphere.Count);
+		List<Vec3> capsulePoints = new();
+		capsulePoints.EnsureCapacity(Vec3.sUnitSphere.Count);
 		foreach (Vec3 v in Vec3.sUnitSphere)
-			capsule_points.Add(support.GetSupport(v));
+			capsulePoints.Add(support.GetSupport(v));
 
 		// Create a convex hull using the support points
-		ConvexHullShapeSettings capsule_hull = new(capsule_points);
-		capsule_hull.SetDensity(capsule.GetDensity());
-		Shape capsule_hull_shape = capsule_hull.Create().Get();
-		MassProperties mp_capsule_hull = capsule_hull_shape.GetMassProperties();
+		ConvexHullShapeSettings capsuleHull = new(capsulePoints);
+		capsuleHull.SetDensity(capsule.GetDensity());
+		Shape capsuleHullShape = capsuleHull.Create().Get();
+		MassProperties mpCapsuleHull = capsuleHullShape.GetMassProperties();
 
 		// Check that the mass and inertia of the convex hull match that of the capsule (within certain tolerance since the convex hull is an approximation)
-		float mass_error = (mp_capsule_hull.mMass - mp_capsule.mMass) / mp_capsule.mMass;
-		CHECK(mass_error > -0.05f);
-		CHECK(mass_error < 0.0f); // Mass is smaller since the convex hull is smaller
+		float massError = (mpCapsuleHull.mMass - mpCapsule.mMass) / mpCapsule.mMass;
+		CHECK(massError > -0.05f);
+		CHECK(massError < 0.0f); // Mass is smaller since the convex hull is smaller
 		for (int i = 0; i < 3; ++i)
 			for (int j = 0; j < 3; ++j)
 			{
 				if (i == j)
 				{
-					float inertia_error = (mp_capsule_hull.mInertia[(uint)i, (uint)j] - mp_capsule.mInertia[(uint)i, (uint)j]) / mp_capsule.mInertia[(uint)i, (uint)j];
-					CHECK(inertia_error > -0.05f);
-					CHECK(inertia_error < 0.0f); // Inertia is smaller since the convex hull is smaller
+					float inertiaError = (mpCapsuleHull.mInertia[(uint)i, (uint)j] - mpCapsule.mInertia[(uint)i, (uint)j]) / mpCapsule.mInertia[(uint)i, (uint)j];
+					CHECK(inertiaError > -0.05f);
+					CHECK(inertiaError < 0.0f); // Inertia is smaller since the convex hull is smaller
 				}
 				else
 				{
-					CHECK(mp_capsule.mInertia[(uint)i, (uint)j] == 0.0f);
-					float scaled_inertia = mp_capsule_hull.mInertia[(uint)i, (uint)j] / mp_capsule_hull.mMass;
-					CHECK_APPROX_EQUAL(scaled_inertia, 0.0f, 1.0e-3f);
+					CHECK(mpCapsule.mInertia[(uint)i, (uint)j] == 0.0f);
+					float scaledInertia = mpCapsuleHull.mInertia[(uint)i, (uint)j] / mpCapsuleHull.mMass;
+					CHECK_APPROX_EQUAL(scaledInertia, 0.0f, 1.0e-3f);
 				}
 			}
 	}
@@ -141,7 +141,7 @@ public class ShapeTests
 	[Fact]
 	public void TestIsValidScale()
 	{
-		float cMinScaleToleranceSq = Square(1.0e-6f * ScaleHelpers.cMinScale);
+		float minScaleToleranceSq = Square(1.0e-6f * ScaleHelpers.cMinScale);
 
 		// Test simple shapes
 		Shape sphere = new SphereShape(2.0f);
@@ -151,7 +151,7 @@ public class ShapeTests
 		CHECK(!sphere.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!sphere.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!sphere.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(sphere.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq)); // Averaging can cause a slight error
+		CHECK(sphere.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq)); // Averaging can cause a slight error
 		CHECK(sphere.MakeScaleValid(new Vec3(-2, 3, 4)) == new Vec3(-3, 3, 3));
 
 		Shape capsule = new CapsuleShape(2.0f, 0.5f);
@@ -163,18 +163,18 @@ public class ShapeTests
 		CHECK(!capsule.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!capsule.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!capsule.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(capsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
+		CHECK(capsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
 		CHECK(capsule.MakeScaleValid(new Vec3(-2, 3, 4)) == new Vec3(-3, 3, 3));
 
-		Shape tapered_capsule = new TaperedCapsuleShapeSettings(2.0f, 0.5f, 0.7f).Create().Get();
-		CHECK(!tapered_capsule.IsValidScale(Vec3.sZero()));
-		CHECK(tapered_capsule.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(tapered_capsule.IsValidScale(new Vec3(-1, 1, -1)));
-		CHECK(!tapered_capsule.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(!tapered_capsule.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(!tapered_capsule.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(tapered_capsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
-		CHECK(tapered_capsule.MakeScaleValid(new Vec3(2, -3, 4)) == new Vec3(3, -3, 3));
+		Shape taperedCapsule = new TaperedCapsuleShapeSettings(2.0f, 0.5f, 0.7f).Create().Get();
+		CHECK(!taperedCapsule.IsValidScale(Vec3.sZero()));
+		CHECK(taperedCapsule.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(taperedCapsule.IsValidScale(new Vec3(-1, 1, -1)));
+		CHECK(!taperedCapsule.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(!taperedCapsule.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(!taperedCapsule.IsValidScale(new Vec3(1, 1, 2)));
+		CHECK(taperedCapsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(taperedCapsule.MakeScaleValid(new Vec3(2, -3, 4)) == new Vec3(3, -3, 3));
 
 		Shape cylinder = new CylinderShape(0.5f, 2.0f);
 		CHECK(!cylinder.IsValidScale(Vec3.sZero()));
@@ -185,22 +185,22 @@ public class ShapeTests
 		CHECK(!cylinder.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(cylinder.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!cylinder.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(cylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
+		CHECK(cylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
 		CHECK(cylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.cMinScale, 1, ScaleHelpers.cMinScale));
 		CHECK(cylinder.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(3, 5, -3));
 
-		Shape tapered_cylinder = new TaperedCylinderShapeSettings(0.5f, 2.0f, 3.0f).Create().Get();
-		CHECK(!tapered_cylinder.IsValidScale(Vec3.sZero()));
-		CHECK(!tapered_cylinder.IsValidScale(new Vec3(0, 1, 0)));
-		CHECK(!tapered_cylinder.IsValidScale(new Vec3(1, 0, 1)));
-		CHECK(tapered_cylinder.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(tapered_cylinder.IsValidScale(new Vec3(-1, 1, -1)));
-		CHECK(!tapered_cylinder.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(tapered_cylinder.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(!tapered_cylinder.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(tapered_cylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
-		CHECK(tapered_cylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.cMinScale, 1, ScaleHelpers.cMinScale));
-		CHECK(tapered_cylinder.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(3, 5, -3));
+		Shape taperedCylinder = new TaperedCylinderShapeSettings(0.5f, 2.0f, 3.0f).Create().Get();
+		CHECK(!taperedCylinder.IsValidScale(Vec3.sZero()));
+		CHECK(!taperedCylinder.IsValidScale(new Vec3(0, 1, 0)));
+		CHECK(!taperedCylinder.IsValidScale(new Vec3(1, 0, 1)));
+		CHECK(taperedCylinder.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(taperedCylinder.IsValidScale(new Vec3(-1, 1, -1)));
+		CHECK(!taperedCylinder.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(taperedCylinder.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(!taperedCylinder.IsValidScale(new Vec3(1, 1, 2)));
+		CHECK(taperedCylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(taperedCylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.cMinScale, 1, ScaleHelpers.cMinScale));
+		CHECK(taperedCylinder.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(3, 5, -3));
 
 		Shape triangle = new TriangleShape(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9));
 		CHECK(!triangle.IsValidScale(Vec3.sZero()));
@@ -212,7 +212,7 @@ public class ShapeTests
 		CHECK(triangle.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(triangle.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(triangle.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(triangle.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
+		CHECK(triangle.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
 		CHECK(triangle.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(2, 5, -4));
 
 		Shape triangle2 = new TriangleShape(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9), 0.01f); // With convex radius
@@ -225,7 +225,7 @@ public class ShapeTests
 		CHECK(!triangle2.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!triangle2.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!triangle2.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(triangle2.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), cMinScaleToleranceSq));
+		CHECK(triangle2.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
 		CHECK(triangle2.MakeScaleValid(new Vec3(2, 6, -4)) == new Vec3(4, 4, -4));
 
 		Shape scaled = new ScaledShape(sphere, new Vec3(1, 2, 1));
@@ -250,10 +250,10 @@ public class ShapeTests
 		CHECK(scaled2.MakeScaleValid(new Vec3(5, 2, 5)) == new Vec3(4, 4, 4));
 
 		// Test a compound with shapes that can only be scaled uniformly
-		StaticCompoundShapeSettings compound_settings = new();
-		compound_settings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
-		compound_settings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
-		Shape compound = compound_settings.Create().Get();
+		StaticCompoundShapeSettings compoundSettings = new();
+		compoundSettings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
+		compoundSettings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
+		Shape compound = compoundSettings.Create().Get();
 		CHECK(!compound.IsValidScale(Vec3.sZero()));
 		CHECK(compound.IsValidScale(new Vec3(1, 1, 1)));
 		CHECK(compound.IsValidScale(new Vec3(2, 2, 2)));
@@ -262,10 +262,10 @@ public class ShapeTests
 		CHECK(!compound.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test compound containing a triangle shape that can be scaled in any way
-		StaticCompoundShapeSettings compound_settings2 = new();
-		compound_settings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
-		compound_settings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
-		Shape compound2 = compound_settings2.Create().Get();
+		StaticCompoundShapeSettings compoundSettings2 = new();
+		compoundSettings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
+		compoundSettings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		Shape compound2 = compoundSettings2.Create().Get();
 		CHECK(!compound2.IsValidScale(Vec3.sZero()));
 		CHECK(compound2.IsValidScale(new Vec3(1, 1, 1)));
 		CHECK(compound2.IsValidScale(new Vec3(2, 2, 2)));
@@ -274,10 +274,10 @@ public class ShapeTests
 		CHECK(compound2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the compound of 90 degrees
-		StaticCompoundShapeSettings compound_settings3 = new();
-		compound_settings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
-		compound_settings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
-		Shape compound3 = compound_settings3.Create().Get();
+		StaticCompoundShapeSettings compoundSettings3 = new();
+		compoundSettings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
+		compoundSettings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		Shape compound3 = compoundSettings3.Create().Get();
 		CHECK(!compound3.IsValidScale(Vec3.sZero()));
 		CHECK(compound3.IsValidScale(new Vec3(1, 1, 1)));
 		CHECK(compound3.IsValidScale(new Vec3(2, 2, 2)));
@@ -286,10 +286,10 @@ public class ShapeTests
 		CHECK(compound3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		StaticCompoundShapeSettings compound_settings4 = new();
-		compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
-		compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
-		Shape compound4 = compound_settings4.Create().Get();
+		StaticCompoundShapeSettings compoundSettings4 = new();
+		compoundSettings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
+		compoundSettings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
+		Shape compound4 = compoundSettings4.Create().Get();
 		CHECK(!compound4.IsValidScale(Vec3.sZero()));
 		CHECK(compound4.IsValidScale(new Vec3(1, 1, 1)));
 		CHECK(compound4.IsValidScale(new Vec3(2, 2, 2)));
@@ -298,123 +298,123 @@ public class ShapeTests
 		CHECK(compound4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a mutable compound with shapes that can only be scaled uniformly
-		MutableCompoundShapeSettings mutable_compound_settings = new();
-		mutable_compound_settings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
-		mutable_compound_settings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
-		Shape mutable_compound = mutable_compound_settings.Create().Get();
-		CHECK(!mutable_compound.IsValidScale(Vec3.sZero()));
-		CHECK(mutable_compound.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(mutable_compound.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(!mutable_compound.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(!mutable_compound.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(!mutable_compound.IsValidScale(new Vec3(1, 1, 2)));
+		MutableCompoundShapeSettings mutableCompoundSettings = new();
+		mutableCompoundSettings.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
+		mutableCompoundSettings.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisY(), 0.1f * JPH_PI), capsule);
+		Shape mutableCompound = mutableCompoundSettings.Create().Get();
+		CHECK(!mutableCompound.IsValidScale(Vec3.sZero()));
+		CHECK(mutableCompound.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(mutableCompound.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(!mutableCompound.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(!mutableCompound.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(!mutableCompound.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test mutable compound containing a triangle shape that can be scaled in any way
-		MutableCompoundShapeSettings mutable_compound_settings2 = new();
-		mutable_compound_settings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
-		mutable_compound_settings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
-		Shape mutable_compound2 = mutable_compound_settings2.Create().Get();
-		CHECK(!mutable_compound2.IsValidScale(Vec3.sZero()));
-		CHECK(mutable_compound2.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(mutable_compound2.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(mutable_compound2.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(mutable_compound2.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(mutable_compound2.IsValidScale(new Vec3(1, 1, 2)));
+		MutableCompoundShapeSettings mutableCompoundSettings2 = new();
+		mutableCompoundSettings2.AddShape(new Vec3(1, 2, 3), Quat.sIdentity(), triangle);
+		mutableCompoundSettings2.AddShape(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		Shape mutableCompound2 = mutableCompoundSettings2.Create().Get();
+		CHECK(!mutableCompound2.IsValidScale(Vec3.sZero()));
+		CHECK(mutableCompound2.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(mutableCompound2.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(mutableCompound2.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(mutableCompound2.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(mutableCompound2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the mutable compound of 90 degrees
-		MutableCompoundShapeSettings mutable_compound_settings3 = new();
-		mutable_compound_settings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
-		mutable_compound_settings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
-		Shape mutable_compound3 = mutable_compound_settings3.Create().Get();
-		CHECK(!mutable_compound3.IsValidScale(Vec3.sZero()));
-		CHECK(mutable_compound3.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(mutable_compound3.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(mutable_compound3.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(mutable_compound3.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(mutable_compound3.IsValidScale(new Vec3(1, 1, 2)));
+		MutableCompoundShapeSettings mutableCompoundSettings3 = new();
+		mutableCompoundSettings3.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
+		mutableCompoundSettings3.AddShape(new Vec3(4, 5, 6), Quat.sRotation(Vec3.sAxisZ(), 0.5f * JPH_PI), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		Shape mutableCompound3 = mutableCompoundSettings3.Create().Get();
+		CHECK(!mutableCompound3.IsValidScale(Vec3.sZero()));
+		CHECK(mutableCompound3.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(mutableCompound3.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(mutableCompound3.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(mutableCompound3.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(mutableCompound3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		MutableCompoundShapeSettings mutable_compound_settings4 = new();
-		mutable_compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
-		mutable_compound_settings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
-		Shape mutable_compound4 = mutable_compound_settings4.Create().Get();
-		CHECK(!mutable_compound4.IsValidScale(Vec3.sZero()));
-		CHECK(mutable_compound4.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(mutable_compound4.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(!mutable_compound4.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(!mutable_compound4.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(mutable_compound4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
+		MutableCompoundShapeSettings mutableCompoundSettings4 = new();
+		mutableCompoundSettings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
+		mutableCompoundSettings4.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.25f * JPH_PI), triangle);
+		Shape mutableCompound4 = mutableCompoundSettings4.Create().Get();
+		CHECK(!mutableCompound4.IsValidScale(Vec3.sZero()));
+		CHECK(mutableCompound4.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(mutableCompound4.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(!mutableCompound4.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(!mutableCompound4.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(mutableCompound4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a cylinder rotated by 90 degrees around Z rotating Y to X, meaning that Y and Z should be scaled uniformly
-		MutableCompoundShapeSettings mutable_compound_settings5 = new();
-		mutable_compound_settings5.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
-		Shape mutable_compound5 = mutable_compound_settings5.Create().Get();
-		CHECK(mutable_compound5.IsValidScale(Vec3.sReplicate(2)));
-		CHECK(mutable_compound5.IsValidScale(new Vec3(1, 2, 2)));
-		CHECK(mutable_compound5.IsValidScale(new Vec3(1, 2, -2)));
-		CHECK(!mutable_compound5.IsValidScale(new Vec3(2, 1, 2)));
-		CHECK(!mutable_compound5.IsValidScale(new Vec3(2, 2, 1)));
-		CHECK(mutable_compound5.MakeScaleValid(Vec3.sReplicate(2)).IsClose(Vec3.sReplicate(2)));
-		CHECK(mutable_compound5.MakeScaleValid(Vec3.sReplicate(-2)).IsClose(Vec3.sReplicate(-2)));
-		CHECK(mutable_compound5.MakeScaleValid(new Vec3(1, 2, 2)).IsClose(new Vec3(1, 2, 2)));
-		CHECK(mutable_compound5.MakeScaleValid(new Vec3(1, 2, -2)).IsClose(new Vec3(1, 2, -2)));
-		CHECK(mutable_compound5.MakeScaleValid(new Vec3(2, 1, 2)).IsClose(Vec3.sReplicate(5.0f / 3.0f))); // Not the best solution, but we don't have logic to average over YZ only
-		CHECK(mutable_compound5.MakeScaleValid(new Vec3(2, 2, 1)).IsClose(Vec3.sReplicate(5.0f / 3.0f))); // Not the best solution, but we don't have logic to average over YZ only
+		MutableCompoundShapeSettings mutableCompoundSettings5 = new();
+		mutableCompoundSettings5.AddShape(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
+		Shape mutableCompound5 = mutableCompoundSettings5.Create().Get();
+		CHECK(mutableCompound5.IsValidScale(Vec3.sReplicate(2)));
+		CHECK(mutableCompound5.IsValidScale(new Vec3(1, 2, 2)));
+		CHECK(mutableCompound5.IsValidScale(new Vec3(1, 2, -2)));
+		CHECK(!mutableCompound5.IsValidScale(new Vec3(2, 1, 2)));
+		CHECK(!mutableCompound5.IsValidScale(new Vec3(2, 2, 1)));
+		CHECK(mutableCompound5.MakeScaleValid(Vec3.sReplicate(2)).IsClose(Vec3.sReplicate(2)));
+		CHECK(mutableCompound5.MakeScaleValid(Vec3.sReplicate(-2)).IsClose(Vec3.sReplicate(-2)));
+		CHECK(mutableCompound5.MakeScaleValid(new Vec3(1, 2, 2)).IsClose(new Vec3(1, 2, 2)));
+		CHECK(mutableCompound5.MakeScaleValid(new Vec3(1, 2, -2)).IsClose(new Vec3(1, 2, -2)));
+		CHECK(mutableCompound5.MakeScaleValid(new Vec3(2, 1, 2)).IsClose(Vec3.sReplicate(5.0f / 3.0f))); // Not the best solution, but we don't have logic to average over YZ only
+		CHECK(mutableCompound5.MakeScaleValid(new Vec3(2, 2, 1)).IsClose(Vec3.sReplicate(5.0f / 3.0f))); // Not the best solution, but we don't have logic to average over YZ only
 
 		// Test a rotated translated shape that can only be scaled uniformly
-		RotatedTranslatedShapeSettings rt_settings = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
-		Shape rt_shape = rt_settings.Create().Get();
-		CHECK(!rt_shape.IsValidScale(Vec3.sZero()));
-		CHECK(rt_shape.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(rt_shape.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(!rt_shape.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(!rt_shape.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(!rt_shape.IsValidScale(new Vec3(1, 1, 2)));
+		RotatedTranslatedShapeSettings rtSettings = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisX(), 0.1f * JPH_PI), sphere);
+		Shape rtShape = rtSettings.Create().Get();
+		CHECK(!rtShape.IsValidScale(Vec3.sZero()));
+		CHECK(rtShape.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(rtShape.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(!rtShape.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(!rtShape.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(!rtShape.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotated translated shape containing a triangle shape that can be scaled in any way
-		RotatedTranslatedShapeSettings rt_settings2 = new(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
-		Shape rt_shape2 = rt_settings2.Create().Get();
-		CHECK(!rt_shape2.IsValidScale(Vec3.sZero()));
-		CHECK(rt_shape2.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(rt_shape2.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(rt_shape2.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(rt_shape2.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(rt_shape2.IsValidScale(new Vec3(1, 1, 2)));
+		RotatedTranslatedShapeSettings rtSettings2 = new(new Vec3(4, 5, 6), Quat.sIdentity(), new ScaledShape(triangle, new Vec3(10, 11, 12)));
+		Shape rtShape2 = rtSettings2.Create().Get();
+		CHECK(!rtShape2.IsValidScale(Vec3.sZero()));
+		CHECK(rtShape2.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(rtShape2.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(rtShape2.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(rtShape2.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(rtShape2.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test rotations inside the rotated translated of 90 degrees
-		RotatedTranslatedShapeSettings rt_settings3 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
-		Shape rt_shape3 = rt_settings3.Create().Get();
-		CHECK(!rt_shape3.IsValidScale(Vec3.sZero()));
-		CHECK(rt_shape3.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(rt_shape3.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(rt_shape3.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(rt_shape3.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(rt_shape3.IsValidScale(new Vec3(1, 1, 2)));
+		RotatedTranslatedShapeSettings rtSettings3 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), triangle);
+		Shape rtShape3 = rtSettings3.Create().Get();
+		CHECK(!rtShape3.IsValidScale(Vec3.sZero()));
+		CHECK(rtShape3.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(rtShape3.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(rtShape3.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(rtShape3.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(rtShape3.IsValidScale(new Vec3(1, 1, 2)));
 
 		// Test non-90 degree rotations, this would cause shearing so is not allowed (we can't express that by passing a diagonal scale vector)
-		RotatedTranslatedShapeSettings rt_settings4 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
-		Shape rt_shape4 = rt_settings4.Create().Get();
-		CHECK(!rt_shape4.IsValidScale(Vec3.sZero()));
-		CHECK(rt_shape4.IsValidScale(new Vec3(1, 1, 1)));
-		CHECK(rt_shape4.IsValidScale(new Vec3(2, 2, 2)));
-		CHECK(!rt_shape4.IsValidScale(new Vec3(2, 1, 1)));
-		CHECK(!rt_shape4.IsValidScale(new Vec3(1, 2, 1)));
-		CHECK(rt_shape4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
+		RotatedTranslatedShapeSettings rtSettings4 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), 0.25f * JPH_PI), triangle);
+		Shape rtShape4 = rtSettings4.Create().Get();
+		CHECK(!rtShape4.IsValidScale(Vec3.sZero()));
+		CHECK(rtShape4.IsValidScale(new Vec3(1, 1, 1)));
+		CHECK(rtShape4.IsValidScale(new Vec3(2, 2, 2)));
+		CHECK(!rtShape4.IsValidScale(new Vec3(2, 1, 1)));
+		CHECK(!rtShape4.IsValidScale(new Vec3(1, 2, 1)));
+		CHECK(rtShape4.IsValidScale(new Vec3(1, 1, 2))); // We're rotation around Z, so non-uniform in the Z direction is ok
 
 		// Test a cylinder rotated by 90 degrees around Z rotating Y to X, meaning that Y and Z should be scaled uniformly
-		RotatedTranslatedShapeSettings rt_settings5 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
-		Shape rt_shape5 = rt_settings5.Create().Get();
-		CHECK(rt_shape5.IsValidScale(Vec3.sReplicate(2)));
-		CHECK(rt_shape5.IsValidScale(new Vec3(1, 2, 2)));
-		CHECK(rt_shape5.IsValidScale(new Vec3(1, 2, -2)));
-		CHECK(!rt_shape5.IsValidScale(new Vec3(2, 1, 2)));
-		CHECK(!rt_shape5.IsValidScale(new Vec3(2, 2, 1)));
-		CHECK(rt_shape5.MakeScaleValid(Vec3.sReplicate(2)).IsClose(Vec3.sReplicate(2)));
-		CHECK(rt_shape5.MakeScaleValid(Vec3.sReplicate(-2)).IsClose(Vec3.sReplicate(-2)));
-		CHECK(rt_shape5.MakeScaleValid(new Vec3(1, 2, 2)).IsClose(new Vec3(1, 2, 2)));
-		CHECK(rt_shape5.MakeScaleValid(new Vec3(1, 2, -2)).IsClose(new Vec3(1, 2, -2)));
-		CHECK(rt_shape5.MakeScaleValid(new Vec3(2, 1, 2)).IsClose(new Vec3(2, 1.5f, 1.5f))); // YZ will be averaged here
-		CHECK(rt_shape5.MakeScaleValid(new Vec3(2, 2, 1)).IsClose(new Vec3(2, 1.5f, 1.5f))); // YZ will be averaged here
+		RotatedTranslatedShapeSettings rtSettings5 = new(new Vec3(1, 2, 3), Quat.sRotation(Vec3.sAxisZ(), -0.5f * JPH_PI), new CylinderShape(1.0f, 0.5f));
+		Shape rtShape5 = rtSettings5.Create().Get();
+		CHECK(rtShape5.IsValidScale(Vec3.sReplicate(2)));
+		CHECK(rtShape5.IsValidScale(new Vec3(1, 2, 2)));
+		CHECK(rtShape5.IsValidScale(new Vec3(1, 2, -2)));
+		CHECK(!rtShape5.IsValidScale(new Vec3(2, 1, 2)));
+		CHECK(!rtShape5.IsValidScale(new Vec3(2, 2, 1)));
+		CHECK(rtShape5.MakeScaleValid(Vec3.sReplicate(2)).IsClose(Vec3.sReplicate(2)));
+		CHECK(rtShape5.MakeScaleValid(Vec3.sReplicate(-2)).IsClose(Vec3.sReplicate(-2)));
+		CHECK(rtShape5.MakeScaleValid(new Vec3(1, 2, 2)).IsClose(new Vec3(1, 2, 2)));
+		CHECK(rtShape5.MakeScaleValid(new Vec3(1, 2, -2)).IsClose(new Vec3(1, 2, -2)));
+		CHECK(rtShape5.MakeScaleValid(new Vec3(2, 1, 2)).IsClose(new Vec3(2, 1.5f, 1.5f))); // YZ will be averaged here
+		CHECK(rtShape5.MakeScaleValid(new Vec3(2, 2, 1)).IsClose(new Vec3(2, 1.5f, 1.5f))); // YZ will be averaged here
 	}
 
 	// Test embedded shape
@@ -455,17 +455,17 @@ public class ShapeTests
 	public void TestClearCachedResult()
 	{
 		// Create a sphere and check radius
-		SphereShapeSettings sphere_settings = new(1.0f);
-		SphereShape sphere1 = (SphereShape)sphere_settings.Create().Get();
+		SphereShapeSettings sphereSettings = new(1.0f);
+		SphereShape sphere1 = (SphereShape)sphereSettings.Create().Get();
 		CHECK(sphere1.GetRadius() == 1.0f);
 
 		// Modify radius and check that creating the shape again returns the cached result
-		sphere_settings.mRadius = 2.0f;
-		SphereShape sphere2 = (SphereShape)sphere_settings.Create().Get();
+		sphereSettings.mRadius = 2.0f;
+		SphereShape sphere2 = (SphereShape)sphereSettings.Create().Get();
 		CHECK(sphere2 == sphere1);
 
-		sphere_settings.ClearCachedResult();
-		SphereShape sphere3 = (SphereShape)sphere_settings.Create().Get();
+		sphereSettings.ClearCachedResult();
+		SphereShape sphere3 = (SphereShape)sphereSettings.Create().Get();
 		CHECK(sphere3.GetRadius() == 2.0f);
 	}
 
@@ -480,253 +480,253 @@ public class ShapeTests
 		// Plane pointing positive Y
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, -0.001f, 0), Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, -0.001f, 0), Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 12.001f, 0), Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 12.001f, 0), Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 6.0f, 0), Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 6.0f, 0), Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 6.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 3, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 6.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 3, 0));
 		}
 
 		// Plane pointing negative Y
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-4, 12.001f, 0), -Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-4, 12.001f, 0), -Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, -0.001f, 0), -Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, -0.001f, 0), -Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 6.0f, 0), -Vec3.sAxisY()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 6.0f, 0), -Vec3.sAxisY()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 6.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 9, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 6.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 9, 0));
 		}
 
 		// Plane pointing positive X
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-2.001f, 0, 0), Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-2.001f, 0, 0), Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(2.001f, 0, 0), Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(2.001f, 0, 0), Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 2.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(-1, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 2.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(-1, 6, 0));
 		}
 
 		// Plane pointing negative X
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(2.001f, 0, 0), -Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(2.001f, 0, 0), -Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-2.001f, 0, 0), -Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(-2.001f, 0, 0), -Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), -Vec3.sAxisX()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), -Vec3.sAxisX()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 2.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(1, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 2.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(1, 6, 0));
 		}
 
 		// Plane pointing positive Z
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, -12.001f), Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, -12.001f), Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 12.001f), Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 12.001f), Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 12.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, -6));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 12.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, -6));
 		}
 
 		// Plane pointing negative Z
 		// Entirely above the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 12.001f), -Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 12.001f), -Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 0.0f);
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 0.0f);
 		}
 
 		// Entirely below the plane
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, -12.001f), -Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, -12.001f), -Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 0));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 0));
 		}
 
 		// Halfway through
 		{
-			float total_volume, submerged_volume;
-			Vec3 center_of_buoyancy;
-			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), -Vec3.sAxisZ()), out total_volume, out submerged_volume, out center_of_buoyancy
+			float totalVolume, submergedVolume;
+			Vec3 centerOfBuoyancy;
+			box.GetSubmergedVolume(translation, scale, Plane.sFromPointAndNormal(new Vec3(0, 0, 0), -Vec3.sAxisZ()), out totalVolume, out submergedVolume, out centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 				, RVec3.sZero()
 #endif
 			);
-			CHECK_APPROX_EQUAL(total_volume, 4.0f * 12.0f * 24.0f);
-			CHECK_APPROX_EQUAL(submerged_volume, 4.0f * 12.0f * 12.0f);
-			CHECK_APPROX_EQUAL(center_of_buoyancy, new Vec3(0, 6, 6));
+			CHECK_APPROX_EQUAL(totalVolume, 4.0f * 12.0f * 24.0f);
+			CHECK_APPROX_EQUAL(submergedVolume, 4.0f * 12.0f * 12.0f);
+			CHECK_APPROX_EQUAL(centerOfBuoyancy, new Vec3(0, 6, 6));
 		}
 	}
 
@@ -734,12 +734,12 @@ public class ShapeTests
 	[Fact]
 	public void TestShapeUserData()
 	{
-		const float cRadius = 2.0f;
+		const float Radius = 2.0f;
 
 		// Create a sphere with user data
-		SphereShapeSettings sphere_settings = new(cRadius);
-		sphere_settings.mUserData = 0x1234567887654321;
-		Shape sphere = sphere_settings.Create().Get();
+		SphereShapeSettings sphereSettings = new(Radius);
+		sphereSettings.mUserData = 0x1234567887654321;
+		Shape sphere = sphereSettings.Create().Get();
 		CHECK(sphere.GetUserData() == 0x1234567887654321);
 
 		// Change the user data
@@ -750,8 +750,8 @@ public class ShapeTests
 
 		// Write sphere to a binary stream
 		{
-			StreamOutWrapper stream_out = new(data);
-			sphere.SaveBinaryState(stream_out);
+			StreamOutWrapper streamOut = new(data);
+			sphere.SaveBinaryState(streamOut);
 		}
 
 		// Destroy the sphere
@@ -761,45 +761,45 @@ public class ShapeTests
 
 		// Read sphere from binary stream
 		{
-			StreamInWrapper stream_in = new(data);
-			sphere = Shape.sRestoreFromBinaryState(stream_in).Get();
+			StreamInWrapper streamIn = new(data);
+			sphere = Shape.sRestoreFromBinaryState(streamIn).Get();
 		}
 
 		// Check that the sphere and its user data was preserved
 		CHECK(sphere.GetType() == EShapeType.Convex);
 		CHECK(sphere.GetSubType() == EShapeSubType.Sphere);
 		CHECK(sphere.GetUserData() == 0x5678123443218765);
-		CHECK(((SphereShape)sphere).GetRadius() == cRadius);
+		CHECK(((SphereShape)sphere).GetRadius() == Radius);
 	}
 
 	// Test setting user data on shapes
 	[Fact]
 	public void TestIsValidSubShapeID()
 	{
-		MutableCompoundShapeSettings shape1_settings = new();
-		CompoundShape shape1 = (CompoundShape)shape1_settings.Create().Get();
+		MutableCompoundShapeSettings shape1Settings = new();
+		CompoundShape shape1 = (CompoundShape)shape1Settings.Create().Get();
 
-		MutableCompoundShapeSettings shape2_settings = new();
-		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
-		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
-		shape2_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
-		CompoundShape shape2 = (CompoundShape)shape2_settings.Create().Get();
+		MutableCompoundShapeSettings shape2Settings = new();
+		shape2Settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
+		shape2Settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
+		shape2Settings.AddShape(Vec3.sZero(), Quat.sIdentity(), new SphereShape(1.0f));
+		CompoundShape shape2 = (CompoundShape)shape2Settings.Create().Get();
 
 		// Get sub shape IDs of shape 2 and test if they're valid
-		SubShapeID sub_shape1 = shape2.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID();
-		CHECK(shape2.IsSubShapeIDValid(sub_shape1));
-		SubShapeID sub_shape2 = shape2.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).GetID();
-		CHECK(shape2.IsSubShapeIDValid(sub_shape2));
-		SubShapeID sub_shape3 = shape2.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).GetID();
-		CHECK(shape2.IsSubShapeIDValid(sub_shape3));
-		SubShapeID sub_shape4 = shape2.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).GetID(); // This one doesn't exist
-		CHECK(!shape2.IsSubShapeIDValid(sub_shape4));
+		SubShapeID subShape1 = shape2.GetSubShapeIDFromIndex(0, new SubShapeIDCreator()).GetID();
+		CHECK(shape2.IsSubShapeIDValid(subShape1));
+		SubShapeID subShape2 = shape2.GetSubShapeIDFromIndex(1, new SubShapeIDCreator()).GetID();
+		CHECK(shape2.IsSubShapeIDValid(subShape2));
+		SubShapeID subShape3 = shape2.GetSubShapeIDFromIndex(2, new SubShapeIDCreator()).GetID();
+		CHECK(shape2.IsSubShapeIDValid(subShape3));
+		SubShapeID subShape4 = shape2.GetSubShapeIDFromIndex(3, new SubShapeIDCreator()).GetID(); // This one doesn't exist
+		CHECK(!shape2.IsSubShapeIDValid(subShape4));
 
 		// Shape 1 has no parts so these sub shape ID's should not be valid
-		CHECK(!shape1.IsSubShapeIDValid(sub_shape1));
-		CHECK(!shape1.IsSubShapeIDValid(sub_shape2));
-		CHECK(!shape1.IsSubShapeIDValid(sub_shape3));
-		CHECK(!shape1.IsSubShapeIDValid(sub_shape4));
+		CHECK(!shape1.IsSubShapeIDValid(subShape1));
+		CHECK(!shape1.IsSubShapeIDValid(subShape2));
+		CHECK(!shape1.IsSubShapeIDValid(subShape3));
+		CHECK(!shape1.IsSubShapeIDValid(subShape4));
 	}
 
 	private const uint32 TestOutOfSubShapeIDBits_cHeightFieldSamples = 1024;
@@ -812,28 +812,28 @@ public class ShapeTests
 		// Create a heightfield
 		float[] samples = new float[TestOutOfSubShapeIDBits_cHeightFieldSamples * TestOutOfSubShapeIDBits_cHeightFieldSamples];
 		new Span<float>(samples).Clear();
-		Shape previous_shape = new HeightFieldShapeSettings(samples, Vec3.sZero(), Vec3.sOne(), TestOutOfSubShapeIDBits_cHeightFieldSamples).Create().Get();
+		Shape previousShape = new HeightFieldShapeSettings(samples, Vec3.sZero(), Vec3.sOne(), TestOutOfSubShapeIDBits_cHeightFieldSamples).Create().Get();
 
 		// Calculate the amount of bits needed to address all triangles in the heightfield
-		uint num_bits = 32 - CountLeadingZeros((TestOutOfSubShapeIDBits_cHeightFieldSamples - 1) * (TestOutOfSubShapeIDBits_cHeightFieldSamples - 1) * 2);
+		uint numBits = 32 - CountLeadingZeros((TestOutOfSubShapeIDBits_cHeightFieldSamples - 1) * (TestOutOfSubShapeIDBits_cHeightFieldSamples - 1) * 2);
 
 		for (;;)
 		{
 			// Check that the total sub shape ID bits up to this point is correct
-			CHECK(previous_shape.GetSubShapeIDBitsRecursive() == num_bits);
+			CHECK(previousShape.GetSubShapeIDBitsRecursive() == numBits);
 
 			// Create a compound with a number of sub shapes
-			StaticCompoundShapeSettings compound_settings = new();
+			StaticCompoundShapeSettings compoundSettings = new();
 			for (int i = 0; i < (1 << TestOutOfSubShapeIDBits_cNumBitsPerCompound) ; ++i)
-				compound_settings.AddShape(new Vec3((float)i, 0, 0), Quat.sIdentity(), previous_shape);
-			Result<Shape> result = compound_settings.Create();
-			num_bits += TestOutOfSubShapeIDBits_cNumBitsPerCompound;
+				compoundSettings.AddShape(new Vec3((float)i, 0, 0), Quat.sIdentity(), previousShape);
+			Result<Shape> result = compoundSettings.Create();
+			numBits += TestOutOfSubShapeIDBits_cNumBitsPerCompound;
 
-			if (num_bits < SubShapeID.MaxBits)
+			if (numBits < SubShapeID.MaxBits)
 			{
 				// Creation should have succeeded
 				CHECK(result.IsValid());
-				previous_shape = result.Get();
+				previousShape = result.Get();
 			}
 			else
 			{
@@ -848,34 +848,34 @@ public class ShapeTests
 	public void TestEmptyMutableCompound()
 	{
 		// Create empty shape
-		MutableCompoundShape mutable_compound = new();
+		MutableCompoundShape mutableCompound = new();
 
 		// A non-identity rotation
 		Quat rotation = Quat.sRotation(Vec3.sReplicate(1.0f / Sqrt(3.0f)), 0.1f * JPH_PI);
 
 		// Check that local bounding box is a single point
-		AABox bounds1 = mutable_compound.GetLocalBounds();
+		AABox bounds1 = mutableCompound.GetLocalBounds();
 		CHECK(bounds1 == new AABox(Vec3.sZero(), Vec3.sZero()));
 
 		// Check that get world space bounds returns a single point
-		Vec3 vec3_pos = new(100, 200, 300);
-		AABox bounds2 = mutable_compound.GetWorldSpaceBounds(Mat44.sRotationTranslation(rotation, vec3_pos), new Vec3(1, 2, 3));
-		CHECK(bounds2 == new AABox(vec3_pos, vec3_pos));
+		Vec3 vec3Pos = new(100, 200, 300);
+		AABox bounds2 = mutableCompound.GetWorldSpaceBounds(Mat44.sRotationTranslation(rotation, vec3Pos), new Vec3(1, 2, 3));
+		CHECK(bounds2 == new AABox(vec3Pos, vec3Pos));
 
 		// Check that get world space bounds returns a single point for double precision parameters
-		AABox bounds3 = mutable_compound.GetWorldSpaceBounds(DMat44.sRotationTranslation(rotation, new DVec3(vec3_pos)), new Vec3(1, 2, 3));
-		CHECK(bounds3 == new AABox(vec3_pos, vec3_pos));
+		AABox bounds3 = mutableCompound.GetWorldSpaceBounds(DMat44.sRotationTranslation(rotation, new DVec3(vec3Pos)), new Vec3(1, 2, 3));
+		CHECK(bounds3 == new AABox(vec3Pos, vec3Pos));
 
 		// Add a shape
-		mutable_compound.AddShape(Vec3.sZero(), Quat.sIdentity(), new BoxShape(Vec3.sReplicate(1.0f)));
-		AABox bounds4 = mutable_compound.GetLocalBounds();
+		mutableCompound.AddShape(Vec3.sZero(), Quat.sIdentity(), new BoxShape(Vec3.sReplicate(1.0f)));
+		AABox bounds4 = mutableCompound.GetLocalBounds();
 		CHECK(bounds4 == new AABox(Vec3.sReplicate(-1.0f), Vec3.sReplicate(1.0f)));
 
 		// Remove it again
-		mutable_compound.RemoveShape(0);
+		mutableCompound.RemoveShape(0);
 
 		// Check that the bounding box has zero size again
-		AABox bounds5 = mutable_compound.GetLocalBounds();
+		AABox bounds5 = mutableCompound.GetLocalBounds();
 		CHECK(bounds5 == new AABox(Vec3.sZero(), Vec3.sZero()));
 	}
 
@@ -893,14 +893,14 @@ public class ShapeTests
 				triangles.Add(new Triangle(new Vec3(fx, 0, fz), new Vec3(fx, 0, fz + s), new Vec3(fx + s, 0, fz + s)));
 				triangles.Add(new Triangle(new Vec3(fx, 0, fz), new Vec3(fx + s, 0, fz + s), new Vec3(fx + s, 0, fz)));
 			}
-		MeshShapeSettings mesh_settings = new(triangles);
-		Shape shape = mesh_settings.Create().Get();
+		MeshShapeSettings meshSettings = new(triangles);
+		Shape shape = meshSettings.Create().Get();
 
 		// Calculate expected bounds
-		AABox expected_bounds = new();
+		AABox expectedBounds = new();
 		foreach (Triangle t in triangles)
 			foreach (Float3 v in t.mV)
-				expected_bounds.Encapsulate(new Vec3(v));
+				expectedBounds.Encapsulate(new Vec3(v));
 
 		MemoryStream stream = new();
 
@@ -917,21 +917,21 @@ public class ShapeTests
 			StreamInWrapper iwrapper = new(stream);
 			Result<Shape> result = Shape.sRestoreFromBinaryState(iwrapper);
 			CHECK(result.IsValid());
-			MeshShape mesh_shape = (MeshShape)result.Get();
+			MeshShape meshShape = (MeshShape)result.Get();
 
 			// Test if it contains the same amount of triangles
-			Shape.Stats stats = mesh_shape.GetStats();
+			Shape.Stats stats = meshShape.GetStats();
 			CHECK(stats.mNumTriangles == triangles.Count);
 
 			// Check bounding box
-			CHECK(mesh_shape.GetLocalBounds() == expected_bounds);
+			CHECK(meshShape.GetLocalBounds() == expectedBounds);
 
 			// Check if we can hit it with a ray
 			RayCastResult hit = new();
 			RayCast ray = new(new Vec3(0.5f * s, 1, 0.25f * s), new Vec3(0, -2, 0)); // Hit in the center of a triangle
-			CHECK(mesh_shape.CastRay(ray, new SubShapeIDCreator(), ref hit));
+			CHECK(meshShape.CastRay(ray, new SubShapeIDCreator(), ref hit));
 			CHECK(hit.mFraction == 0.5f);
-			CHECK(mesh_shape.GetSurfaceNormal(hit.mSubShapeID2, ray.GetPointOnRay(hit.mFraction)) == Vec3.sAxisY());
+			CHECK(meshShape.GetSurfaceNormal(hit.mSubShapeID2, ray.GetPointOnRay(hit.mFraction)) == Vec3.sAxisY());
 		}
 	}
 
@@ -955,24 +955,24 @@ public class ShapeTests
 				Float3 v3 = new(x1, 0, z2);
 				Float3 v4 = new(x2, 0, z2);
 
-				uint32 user_data = (uint32)((x << 16) + z);
-				triangles[random.Invoke() & 1].Add(new Triangle(v1, v3, v4, 0, user_data));
-				triangles[random.Invoke() & 1].Add(new Triangle(v1, v4, v2, 0, user_data | 0x80000000));
+				uint32 userData = (uint32)((x << 16) + z);
+				triangles[random.Invoke() & 1].Add(new Triangle(v1, v3, v4, 0, userData));
+				triangles[random.Invoke() & 1].Add(new Triangle(v1, v4, v2, 0, userData | 0x80000000));
 			}
 
 		// Create a compound with 2 meshes
-		StaticCompoundShapeSettings compound_settings = new();
+		StaticCompoundShapeSettings compoundSettings = new();
 		foreach (TriangleList t in triangles)
 		{
 			// Shuffle the triangles
 			PortAlgorithms.Shuffle(t, random);
 
 			// Create mesh
-			MeshShapeSettings mesh_settings = new(t);
-			mesh_settings.mPerTriangleUserData = true;
-			compound_settings.AddShape(Vec3.sZero(), Quat.sIdentity(), mesh_settings.Create().Get());
+			MeshShapeSettings meshSettings = new(t);
+			meshSettings.mPerTriangleUserData = true;
+			compoundSettings.AddShape(Vec3.sZero(), Quat.sIdentity(), meshSettings.Create().Get());
 		}
-		Shape compound = compound_settings.Create().Get();
+		Shape compound = compoundSettings.Create().Get();
 
 		// Collide the compound with a box to get all triangles back
 		Shape box = new BoxShape(Vec3.sReplicate(100.0f));
@@ -992,9 +992,9 @@ public class ShapeTests
 			avg /= 30.0f;
 			uint x = (uint)avg.GetX();
 			uint z = (uint)avg.GetZ();
-			uint32 expected_user_data = (x << 16) + z;
+			uint32 expectedUserData = (x << 16) + z;
 			if (avg.GetX() - (float)x > 0.5f)
-				expected_user_data |= 0x80000000;
+				expectedUserData |= 0x80000000;
 
 			// Get the leaf shape (mesh shape in this case)
 			SubShapeID remainder = new();
@@ -1002,9 +1002,9 @@ public class ShapeTests
 			JPH.Assert(shape.GetType() == EShapeType.Mesh);
 
 			// Get user data from the triangle that was hit
-			uint32 user_data = ((MeshShape)shape).GetTriangleUserData(remainder);
+			uint32 userData = ((MeshShape)shape).GetTriangleUserData(remainder);
 
-			CHECK(user_data == expected_user_data);
+			CHECK(userData == expectedUserData);
 		}
 	}
 
@@ -1013,20 +1013,20 @@ public class ShapeTests
 	{
 		{
 			// Check half extents must be positive
-			BoxShapeSettings box_settings = new(new Vec3(-1, 1, 1));
-			CHECK(box_settings.Create().HasError());
+			BoxShapeSettings boxSettings = new(new Vec3(-1, 1, 1));
+			CHECK(boxSettings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			BoxShapeSettings box_settings = new(Vec3.sReplicate(1.0f), -1.0f);
-			CHECK(box_settings.Create().HasError());
+			BoxShapeSettings boxSettings = new(Vec3.sReplicate(1.0f), -1.0f);
+			CHECK(boxSettings.Create().HasError());
 		}
 
 		{
 			// Create zero sized box
-			BoxShapeSettings box_settings = new(Vec3.sZero(), 1.0f);
-			BoxShape box = (BoxShape)box_settings.Create().Get();
+			BoxShapeSettings boxSettings = new(Vec3.sZero(), 1.0f);
+			BoxShape box = (BoxShape)boxSettings.Create().Get();
 
 			// Create another box by using a different constructor
 			BoxShape box2 = new(Vec3.sZero(), 1.0f);
@@ -1068,26 +1068,26 @@ public class ShapeTests
 	{
 		{
 			// Check half height must be positive
-			CylinderShapeSettings cylinder_settings = new(-1.0f, 1.0f, 1.0f);
-			CHECK(cylinder_settings.Create().HasError());
+			CylinderShapeSettings cylinderSettings = new(-1.0f, 1.0f, 1.0f);
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Check radius must be positive
-			CylinderShapeSettings cylinder_settings = new(1.0f, -1.0f, 1.0f);
-			CHECK(cylinder_settings.Create().HasError());
+			CylinderShapeSettings cylinderSettings = new(1.0f, -1.0f, 1.0f);
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			CylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, -1.0f);
-			CHECK(cylinder_settings.Create().HasError());
+			CylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, -1.0f);
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Create zero sized cylinder
-			CylinderShapeSettings cylinder_settings = new(0.0f, 0.0f, 1.0f);
-			CylinderShape cylinder = (CylinderShape)cylinder_settings.Create().Get();
+			CylinderShapeSettings cylinderSettings = new(0.0f, 0.0f, 1.0f);
+			CylinderShape cylinder = (CylinderShape)cylinderSettings.Create().Get();
 
 			// Create another cylinder by using a different constructor
 			CylinderShape cylinder2 = new(0.0f, 0.0f, 1.0f);
@@ -1129,32 +1129,32 @@ public class ShapeTests
 	{
 		{
 			// Check half height must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new(-1.0f, 1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinder_settings.Create().HasError());
+			TaperedCylinderShapeSettings cylinderSettings = new(-1.0f, 1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Check top radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, -1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinder_settings.Create().HasError());
+			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, -1.0f, 0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Check bottom radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, -0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinder_settings.Create().HasError());
+			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, -0.1f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Check convex radius must be positive
-			TaperedCylinderShapeSettings cylinder_settings = new(1.0f, 1.0f, 0.1f, -1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			CHECK(cylinder_settings.Create().HasError());
+			TaperedCylinderShapeSettings cylinderSettings = new(1.0f, 1.0f, 0.1f, -1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			CHECK(cylinderSettings.Create().HasError());
 		}
 
 		{
 			// Create zero sized cylinder
-			TaperedCylinderShapeSettings cylinder_settings = new(1.0e-12f, 0.0f, 1.0e-12f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
-			TaperedCylinderShape cylinder = (TaperedCylinderShape)cylinder_settings.Create().Get();
+			TaperedCylinderShapeSettings cylinderSettings = new(1.0e-12f, 0.0f, 1.0e-12f, 1.0f); // Top != bottom or else we'll be creating a CylinderShape instead
+			TaperedCylinderShape cylinder = (TaperedCylinderShape)cylinderSettings.Create().Get();
 
 			// Check convex radius is adjusted to zero
 			CHECK(cylinder.GetConvexRadius() == 0.0f);
@@ -1187,37 +1187,37 @@ public class ShapeTests
 	[Fact]
 	public void TestTriangleShapeConvexRadius()
 	{
-		const float cRadius = 0.03f;
-		Vec3 cUp = Vec3.sAxisY();
+		const float Radius = 0.03f;
+		Vec3 up = Vec3.sAxisY();
 
 		// Triangle in the XZ plane
-		TriangleShape triangle = (TriangleShape)new TriangleShapeSettings(new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(0, 0, 1), cRadius).Create().Get();
-		CHECK(triangle.GetLocalBounds().mMax.GetY() == cRadius);
+		TriangleShape triangle = (TriangleShape)new TriangleShapeSettings(new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(0, 0, 1), Radius).Create().Get();
+		CHECK(triangle.GetLocalBounds().mMax.GetY() == Radius);
 
 		foreach (float scale in new float[] { 1.0f, 2.0f, -2.0f })
 		{
 			Vec3 scale3 = Vec3.sReplicate(scale);
-			float scaled_radius = MathF.Abs(scale) * cRadius;
+			float scaledRadius = MathF.Abs(scale) * Radius;
 
 			ConvexShape.SupportBuffer buffer = new();
 
 			// Including the convex radius: support point should include the radius and convex radius should be 0
 			ConvexShape.Support support = triangle.GetSupportFunction(ConvexShape.ESupportMode.IncludeConvexRadius, ref buffer, scale3);
 			CHECK(support.GetConvexRadius() == 0.0f);
-			CHECK_APPROX_EQUAL(support.GetSupport(cUp).Dot(cUp), scaled_radius);
+			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up), scaledRadius);
 
 			// Excluding the convex radius: support point should not include the radius and convex radius should be returned separately
 			support = triangle.GetSupportFunction(ConvexShape.ESupportMode.ExcludeConvexRadius, ref buffer, scale3);
-			CHECK_APPROX_EQUAL(support.GetConvexRadius(), scaled_radius);
-			CHECK_APPROX_EQUAL(support.GetSupport(cUp).Dot(cUp), 0.0f);
+			CHECK_APPROX_EQUAL(support.GetConvexRadius(), scaledRadius);
+			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up), 0.0f);
 
 			// Default: support point + convex radius should match the shape
 			support = triangle.GetSupportFunction(ConvexShape.ESupportMode.Default, ref buffer, scale3);
-			CHECK_APPROX_EQUAL(support.GetSupport(cUp).Dot(cUp) + support.GetConvexRadius(), scaled_radius);
+			CHECK_APPROX_EQUAL(support.GetSupport(up).Dot(up) + support.GetConvexRadius(), scaledRadius);
 		}
 
 		// Collide against a horizontal plane at height inPlaneY (solid below)
-		var collide_vs_plane = (float planeY, out CollideShapeResult outHit) => {
+		var collideVsPlane = (float planeY, out CollideShapeResult outHit) => {
 			outHit = default;
 			Shape plane = new PlaneShape(new Plane(Vec3.sAxisY(), -planeY));
 			CollideShapeSettings settings = new();
@@ -1231,12 +1231,12 @@ public class ShapeTests
 		CollideShapeResult hit = new();
 
 		// Plane is 0.03 below the inflated triangle, should not collide
-		CHECK(!collide_vs_plane(-0.06f, out hit));
+		CHECK(!collideVsPlane(-0.06f, out hit));
 
 		// Plane is 0.01 above the lowest point of the inflated triangle
-		CHECK(collide_vs_plane(-0.02f, out hit));
+		CHECK(collideVsPlane(-0.02f, out hit));
 		CHECK_APPROX_EQUAL(hit.mPenetrationDepth, 0.01f);
-		CHECK_APPROX_EQUAL(hit.mContactPointOn1.GetY(), -cRadius);
+		CHECK_APPROX_EQUAL(hit.mContactPointOn1.GetY(), -Radius);
 		CHECK_APPROX_EQUAL(hit.mContactPointOn2.GetY(), -0.02f);
 	}
 
@@ -1244,13 +1244,13 @@ public class ShapeTests
 	[Fact]
 	public void TestRotatedTranslatedShapeCollideSoftBodyVertices()
 	{
-		const int cCollidingShapeIndex = 7;
+		const int CollidingShapeIndex = 7;
 
 		// Box rotated 90 degrees around Y, scaled non-uniformly so that it is 4 units wide along X
 		Shape box = new BoxShape(Vec3.sOne(), 0.0f);
 		Shape rt = new RotatedTranslatedShape(Vec3.sZero(), Quat.sRotation(Vec3.sAxisY(), 0.5f * JPH_PI), box);
-		Vec3 cScale = new(2, 1, 1);
-		AABox bounds = rt.GetWorldSpaceBounds(Mat44.sIdentity(), cScale);
+		Vec3 scale = new(2, 1, 1);
+		AABox bounds = rt.GetWorldSpaceBounds(Mat44.sIdentity(), scale);
 		CHECK_APPROX_EQUAL(bounds.mMin, new Vec3(-2, -1, -1));
 		CHECK_APPROX_EQUAL(bounds.mMax, new Vec3(2, 1, 1));
 
@@ -1260,8 +1260,8 @@ public class ShapeTests
 		v.mVelocity = Vec3.sZero();
 		v.mInvMass = 1.0f;
 		v.ResetCollision();
-		rt.CollideSoftBodyVertices(Mat44.sIdentity(), cScale, new CollideSoftBodyVertexIterator(ref v), 1, cCollidingShapeIndex);
-		CHECK(v.mCollidingShapeIndex == cCollidingShapeIndex);
+		rt.CollideSoftBodyVertices(Mat44.sIdentity(), scale, new CollideSoftBodyVertexIterator(ref v), 1, CollidingShapeIndex);
+		CHECK(v.mCollidingShapeIndex == CollidingShapeIndex);
 		CHECK_APPROX_EQUAL(v.mLargestPenetration, 0.5f);
 		CHECK_APPROX_EQUAL(v.mCollisionPlane.GetNormal(), Vec3.sAxisX());
 	}

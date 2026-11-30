@@ -59,21 +59,21 @@ public static class Program
 		RegisterDefaultAllocator();
 
 		// Helper function that creates the default scene
-		Func<PerformanceTestScene> create_ragdoll_scene = () => new RagdollScene(4, 10, 0.6f);
+		Func<PerformanceTestScene> createRagdollScene = () => new RagdollScene(4, 10, 0.6f);
 
 		// Parse command line parameters
-		int specified_quality = -1;
-		int specified_threads = -1;
-		uint max_iterations = 500;
-		bool disable_sleep = false;
+		int specifiedQuality = -1;
+		int specifiedThreads = -1;
+		uint maxIterations = 500;
+		bool disableSleep = false;
 #if JPH_DEBUG_RENDERER
-		bool enable_debug_renderer = false;
+		bool enableDebugRenderer = false;
 #endif // JPH_DEBUG_RENDERER
-		bool enable_per_frame_recording = false;
-		bool record_state = false;
-		bool validate_state = false;
+		bool enablePerFrameRecording = false;
+		bool recordState = false;
+		bool validateState = false;
 		PerformanceTestScene? scene = null;
-		string? validate_hash = null;
+		string? validateHash = null;
 		int repeat = 1;
 		for (int argidx = 1; argidx < args.Length + 1; ++argidx)
 		{
@@ -83,7 +83,7 @@ public static class Program
 			{
 				// Parse scene
 				if (string.CompareOrdinal(arg.Substring(3), "Ragdoll") == 0)
-					scene = create_ragdoll_scene();
+					scene = createRagdollScene();
 				else if (string.CompareOrdinal(arg.Substring(3), "RagdollSinglePile") == 0)
 					scene = new RagdollScene(1, 160, 0.4f);
 				else if (string.CompareOrdinal(arg.Substring(3), "ConvexVsMesh") == 0)
@@ -109,15 +109,15 @@ public static class Program
 			else if (string.CompareOrdinal(arg, 0, "-i=", 0, 3) == 0)
 			{
 				// Parse max iterations
-				max_iterations = (uint)atoi(arg.Substring(3));
+				maxIterations = (uint)atoi(arg.Substring(3));
 			}
 			else if (string.CompareOrdinal(arg, 0, "-q=", 0, 3) == 0)
 			{
 				// Parse quality
 				if (string.CompareOrdinal(arg.Substring(3), "Discrete") == 0)
-					specified_quality = 0;
+					specifiedQuality = 0;
 				else if (string.CompareOrdinal(arg.Substring(3), "LinearCast") == 0)
-					specified_quality = 1;
+					specifiedQuality = 1;
 				else
 				{
 					Trace("Invalid quality");
@@ -127,38 +127,38 @@ public static class Program
 			else if (string.CompareOrdinal(arg, 0, "-t=max", 0, 6) == 0)
 			{
 				// Default to number of threads on the system
-				specified_threads = (int)Environment.ProcessorCount;
+				specifiedThreads = (int)Environment.ProcessorCount;
 			}
 			else if (string.CompareOrdinal(arg, 0, "-t=", 0, 3) == 0)
 			{
 				// Parse threads
-				specified_threads = atoi(arg.Substring(3));
+				specifiedThreads = atoi(arg.Substring(3));
 			}
 			else if (string.CompareOrdinal(arg, "-no_sleep") == 0)
 			{
-				disable_sleep = true;
+				disableSleep = true;
 			}
 		#if JPH_DEBUG_RENDERER
 			else if (string.CompareOrdinal(arg, "-r") == 0)
 			{
-				enable_debug_renderer = true;
+				enableDebugRenderer = true;
 			}
 		#endif // JPH_DEBUG_RENDERER
 			else if (string.CompareOrdinal(arg, "-f") == 0)
 			{
-				enable_per_frame_recording = true;
+				enablePerFrameRecording = true;
 			}
 			else if (string.CompareOrdinal(arg, "-rs") == 0)
 			{
-				record_state = true;
+				recordState = true;
 			}
 			else if (string.CompareOrdinal(arg, "-vs") == 0)
 			{
-				validate_state = true;
+				validateState = true;
 			}
 			else if (string.CompareOrdinal(arg, 0, "-validate_hash=", 0, 15) == 0)
 			{
-				validate_hash = arg.Substring(15);
+				validateHash = arg.Substring(15);
 			}
 			else if (string.CompareOrdinal(arg, 0, "-repeat=", 0, 8) == 0)
 			{
@@ -195,30 +195,30 @@ public static class Program
 		Trace(GetConfigurationString());
 
 		// If no scene was specified use the default scene
-		scene ??= create_ragdoll_scene();
+		scene ??= createRagdollScene();
 
 		// Output scene we're running
 		Trace($"Running scene: {scene.GetName()}");
 
 		// Create temp allocator
-		using var temp_allocator = new TempAllocatorImpl(scene.GetTempAllocatorSizeMB() * 1024 * 1024);
+		using var tempAllocator = new TempAllocatorImpl(scene.GetTempAllocatorSizeMB() * 1024 * 1024);
 
 		// C#: not in the source: the environment variable JOLT_ASSETS, when set, names the Assets directory and replaces the search below,
 		// because the Jolt assets need not be in a directory above the executable
-		string? jolt_assets = Environment.GetEnvironmentVariable("JOLT_ASSETS");
-		string asset_path;
-		if (!string.IsNullOrEmpty(jolt_assets))
-			asset_path = jolt_assets;
+		string? joltAssets = Environment.GetEnvironmentVariable("JOLT_ASSETS");
+		string assetPath;
+		if (!string.IsNullOrEmpty(joltAssets))
+			assetPath = joltAssets;
 		else
 		{
 			// Find the asset path
 			bool found = false;
-			asset_path = Environment.ProcessPath;
-			string root_path = Path.GetPathRoot(asset_path);
-			while (asset_path != root_path)
+			assetPath = Environment.ProcessPath;
+			string rootPath = Path.GetPathRoot(assetPath);
+			while (assetPath != rootPath)
 			{
-				asset_path = Path.GetDirectoryName(asset_path);
-				if (Directory.Exists(Path.Combine(asset_path, "Assets")) || File.Exists(Path.Combine(asset_path, "Assets")))
+				assetPath = Path.GetDirectoryName(assetPath);
+				if (Directory.Exists(Path.Combine(assetPath, "Assets")) || File.Exists(Path.Combine(assetPath, "Assets")))
 				{
 					found = true;
 					break;
@@ -227,33 +227,33 @@ public static class Program
 			if (!found) // Note that argv[0] can be a relative path like './PerformanceTest' so we also scan up using '..'
 				for (int i = 0; i < 5; ++i)
 				{
-					asset_path = Path.Combine(asset_path, "..");
-					if (Directory.Exists(Path.Combine(asset_path, "Assets")) || File.Exists(Path.Combine(asset_path, "Assets")))
+					assetPath = Path.Combine(assetPath, "..");
+					if (Directory.Exists(Path.Combine(assetPath, "Assets")) || File.Exists(Path.Combine(assetPath, "Assets")))
 					{
 						found = true;
 						break;
 					}
 				}
 			if (!found)
-				asset_path = "Assets";
+				assetPath = "Assets";
 			else
-				asset_path = Path.Combine(asset_path, "Assets");
+				assetPath = Path.Combine(assetPath, "Assets");
 		}
-		if (!Path.EndsInDirectorySeparator(asset_path))
-			asset_path += Path.DirectorySeparatorChar;
+		if (!Path.EndsInDirectorySeparator(assetPath))
+			assetPath += Path.DirectorySeparatorChar;
 
 		// Load the scene
-		if (!scene.Load(asset_path))
+		if (!scene.Load(assetPath))
 			return 1;
 
 		// Create mapping table from object layer to broadphase layer
-		BPLayerInterfaceImpl broad_phase_layer_interface = new();
+		BPLayerInterfaceImpl broadPhaseLayerInterface = new();
 
 		// Create class that filters object vs broadphase layers
-		ObjectVsBroadPhaseLayerFilterImpl object_vs_broadphase_layer_filter = new();
+		ObjectVsBroadPhaseLayerFilterImpl objectVsBroadphaseLayerFilter = new();
 
 		// Create class that filters object vs object layers
-		ObjectLayerPairFilterImpl object_vs_object_layer_filter = new();
+		ObjectLayerPairFilterImpl objectVsObjectLayerFilter = new();
 
 		// Start the determinism log
 
@@ -267,41 +267,41 @@ public static class Program
 			for (uint mq = 0; mq < 2; ++mq)
 			{
 				// Skip quality if another was specified
-				if (specified_quality != -1 && mq != (uint)specified_quality)
+				if (specifiedQuality != -1 && mq != (uint)specifiedQuality)
 					continue;
 
 				// Determine motion quality
-				EMotionQuality motion_quality = mq == 0 ? EMotionQuality.Discrete : EMotionQuality.LinearCast;
-				string motion_quality_str = mq == 0 ? "Discrete" : "LinearCast";
+				EMotionQuality motionQuality = mq == 0 ? EMotionQuality.Discrete : EMotionQuality.LinearCast;
+				string motionQualityStr = mq == 0 ? "Discrete" : "LinearCast";
 
 				// Determine which thread counts to test
-				List<uint> thread_permutations = new();
-				if (specified_threads > 0)
-					thread_permutations.Add((uint)specified_threads - 1);
+				List<uint> threadPermutations = new();
+				if (specifiedThreads > 0)
+					threadPermutations.Add((uint)specifiedThreads - 1);
 				else
-					for (uint num_threads = 0; num_threads < (uint)Environment.ProcessorCount; ++num_threads)
-						thread_permutations.Add(num_threads);
+					for (uint numThreads = 0; numThreads < (uint)Environment.ProcessorCount; ++numThreads)
+						threadPermutations.Add(numThreads);
 
 				// Test thread permutations
-				foreach (uint num_threads in thread_permutations)
+				foreach (uint numThreads in threadPermutations)
 				{
 					// Create job system with desired number of threads
-					using var job_system = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)num_threads);
+					using var jobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)numThreads);
 
 					// Create physics system
-					using var physics_system = new PhysicsSystem();
-					physics_system.Init(scene.GetMaxBodies(), 0, scene.GetMaxBodyPairs(), scene.GetMaxContactConstraints(), broad_phase_layer_interface, object_vs_broadphase_layer_filter, object_vs_object_layer_filter);
+					using var physicsSystem = new PhysicsSystem();
+					physicsSystem.Init(scene.GetMaxBodies(), 0, scene.GetMaxBodyPairs(), scene.GetMaxContactConstraints(), broadPhaseLayerInterface, objectVsBroadphaseLayerFilter, objectVsObjectLayerFilter);
 
 					// Start test scene
-					scene.StartTest(physics_system, motion_quality);
+					scene.StartTest(physicsSystem, motionQuality);
 
 					// Disable sleeping if requested
-					if (disable_sleep)
+					if (disableSleep)
 					{
-						BodyLockInterface bli = physics_system.GetBodyLockInterfaceNoLock();
-						BodyIDVector body_ids = new();
-						physics_system.GetBodies(ref body_ids);
-						foreach (BodyID id in body_ids)
+						BodyLockInterface bli = physicsSystem.GetBodyLockInterfaceNoLock();
+						BodyIDVector bodyIds = new();
+						physicsSystem.GetBodies(ref bodyIds);
+						foreach (BodyID id in bodyIds)
 						{
 							using var @lock = new BodyLockWrite(bli, id);
 							if (@lock.Succeeded())
@@ -314,53 +314,53 @@ public static class Program
 					}
 
 					// Optimize the broadphase to prevent an expensive first frame
-					physics_system.OptimizeBroadPhase();
+					physicsSystem.OptimizeBroadPhase();
 
 					// A tag used to identify the test
-					string tag = ToLower(motion_quality_str) + "_th" + ConvertToString(num_threads + 1);
+					string tag = ToLower(motionQualityStr) + "_th" + ConvertToString(numThreads + 1);
 
 				#if JPH_DEBUG_RENDERER
 					// Open renderer output
-					using Stream? renderer_file = enable_debug_renderer ? File.Open("performance_test_" + tag + ".jor", FileMode.Create, FileAccess.Write) : null;
-					StreamOutWrapper renderer_stream = new StreamOutWrapper(renderer_file);
-					using DebugRendererRecorder renderer = new DebugRendererRecorder(renderer_stream);
+					using Stream? rendererFile = enableDebugRenderer ? File.Open("performance_test_" + tag + ".jor", FileMode.Create, FileAccess.Write) : null;
+					StreamOutWrapper rendererStream = new StreamOutWrapper(rendererFile);
+					using DebugRendererRecorder renderer = new DebugRendererRecorder(rendererStream);
 				#endif // JPH_DEBUG_RENDERER
 
 					// Open per frame timing output
-					using TextWriter? per_frame_file = enable_per_frame_recording ? new StreamWriter("per_frame_" + tag + ".csv", false) : null;
-					if (enable_per_frame_recording)
+					using TextWriter? perFrameFile = enablePerFrameRecording ? new StreamWriter("per_frame_" + tag + ".csv", false) : null;
+					if (enablePerFrameRecording)
 					{
-						per_frame_file.WriteLine("Frame, Time (ms)");
+						perFrameFile.WriteLine("Frame, Time (ms)");
 					}
 
-					using Stream? record_state_file = record_state ? File.Open("state_" + ToLower(motion_quality_str) + ".bin", FileMode.Create, FileAccess.Write) : null;
-								using Stream? validate_state_file = !record_state && validate_state ? File.Open("state_" + ToLower(motion_quality_str) + ".bin", FileMode.Open, FileAccess.Read) : null;
+					using Stream? recordStateFile = recordState ? File.Open("state_" + ToLower(motionQualityStr) + ".bin", FileMode.Create, FileAccess.Write) : null;
+								using Stream? validateStateFile = !recordState && validateState ? File.Open("state_" + ToLower(motionQualityStr) + ".bin", FileMode.Open, FileAccess.Read) : null;
 
-					TimeSpan total_duration = TimeSpan.Zero;
+					TimeSpan totalDuration = TimeSpan.Zero;
 
 					// Step the world for a fixed amount of iterations
-					for (uint iterations = 0; iterations < max_iterations; ++iterations)
+					for (uint iterations = 0; iterations < maxIterations; ++iterations)
 					{
 						// Start measuring
-						long clock_start = System.Diagnostics.Stopwatch.GetTimestamp();
+						long clockStart = System.Diagnostics.Stopwatch.GetTimestamp();
 
 						// Update the test
-						scene.UpdateTest(physics_system, temp_allocator, cDeltaTime);
+						scene.UpdateTest(physicsSystem, tempAllocator, cDeltaTime);
 
 						// Do a physics step
-						physics_system.Update(cDeltaTime, 1, temp_allocator, job_system);
+						physicsSystem.Update(cDeltaTime, 1, tempAllocator, jobSystem);
 
 						// Stop measuring
-						long clock_end = System.Diagnostics.Stopwatch.GetTimestamp();
-						TimeSpan duration = System.Diagnostics.Stopwatch.GetElapsedTime(clock_start, clock_end);
-						total_duration += duration;
+						long clockEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+						TimeSpan duration = System.Diagnostics.Stopwatch.GetElapsedTime(clockStart, clockEnd);
+						totalDuration += duration;
 
 					#if JPH_DEBUG_RENDERER
-						if (enable_debug_renderer)
+						if (enableDebugRenderer)
 						{
 							// Draw the state of the world
 							BodyManager.DrawSettings settings = new BodyManager.DrawSettings();
-							physics_system.DrawBodies(settings, renderer);
+							physicsSystem.DrawBodies(settings, renderer);
 
 							// Mark end of frame
 							renderer.EndFrame();
@@ -368,31 +368,31 @@ public static class Program
 					#endif // JPH_DEBUG_RENDERER
 
 						// Record time taken this iteration
-						if (enable_per_frame_recording)
-							per_frame_file.WriteLine(iterations.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", " + (1.0e-6 * (duration.Ticks * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture));
+						if (enablePerFrameRecording)
+							perFrameFile.WriteLine(iterations.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", " + (1.0e-6 * (duration.Ticks * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture));
 
-						if (record_state)
+						if (recordState)
 						{
 							// Record state
 							StateRecorderImpl recorder = new();
-							physics_system.SaveState(recorder);
+							physicsSystem.SaveState(recorder);
 
 							// Write to file
 							string data = recorder.GetData();
 							uint32 size = (uint32)data.Length;
-							record_state_file.Write(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
-							record_state_file.Write(System.Text.Encoding.Latin1.GetBytes(data));
+							recordStateFile.Write(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
+							recordStateFile.Write(System.Text.Encoding.Latin1.GetBytes(data));
 						}
-						else if (validate_state)
+						else if (validateState)
 						{
 							// Read state
 							uint32 size = 0;
-							validate_state_file.ReadExactly(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
+							validateStateFile.ReadExactly(MemoryMarshal.AsBytes(new Span<uint32>(ref size)));
 							string data;
 							// data.resize(size);
-							byte[] data_bytes = new byte[size];
-							validate_state_file.ReadExactly(data_bytes);
-							data = System.Text.Encoding.Latin1.GetString(data_bytes);
+							byte[] dataBytes = new byte[size];
+							validateStateFile.ReadExactly(dataBytes);
+							data = System.Text.Encoding.Latin1.GetString(dataBytes);
 
 							// Copy to validator
 							StateRecorderImpl validator = new();
@@ -400,18 +400,18 @@ public static class Program
 
 							// Validate state
 							validator.SetValidating(true);
-							physics_system.RestoreState(validator);
+							physicsSystem.RestoreState(validator);
 						}
 
 					}
 
 					// Calculate hash of all positions and rotations of the bodies
 					uint64 hash = HashBytes(ReadOnlySpan<byte>.Empty); // Ensure we start with the proper seed
-					BodyInterface bi = physics_system.GetBodyInterfaceNoLock();
+					BodyInterface bi = physicsSystem.GetBodyInterfaceNoLock();
 					// C#: renamed, body_ids is already declared in a nested scope above
-					BodyIDVector body_ids_2 = new();
-					physics_system.GetBodies(ref body_ids_2);
-					foreach (BodyID id in body_ids_2)
+					BodyIDVector bodyIds2 = new();
+					physicsSystem.GetBodies(ref bodyIds2);
+					foreach (BodyID id in bodyIds2)
 					{
 						RVec3 pos = bi.GetPosition(id);
 						hash = HashBytes(MemoryMarshal.AsBytes(new Span<RVec3>(ref pos)).Slice(0, 3 * sizeof(Real)), hash);
@@ -423,20 +423,20 @@ public static class Program
 					scene.UpdateHash(ref hash);
 
 					// Convert hash to string
-					System.Text.StringBuilder hash_stream = new();
-					hash_stream.Append("0x").Append(hash.ToString("x", System.Globalization.CultureInfo.InvariantCulture));
-					string hash_str = hash_stream.ToString();
+					System.Text.StringBuilder hashStream = new();
+					hashStream.Append("0x").Append(hash.ToString("x", System.Globalization.CultureInfo.InvariantCulture));
+					string hashStr = hashStream.ToString();
 
 					// Stop test scene
-					scene.StopTest(physics_system);
+					scene.StopTest(physicsSystem);
 
 					// Trace stat line
-					Trace(string.Create(CultureInfo.InvariantCulture, $"{motion_quality_str}, {num_threads + 1}, {(double)max_iterations / (1.0e-9 * (total_duration.Ticks * 100)):F6}, {hash_str}"));
+					Trace(string.Create(CultureInfo.InvariantCulture, $"{motionQualityStr}, {numThreads + 1}, {(double)maxIterations / (1.0e-9 * (totalDuration.Ticks * 100)):F6}, {hashStr}"));
 
 					// Check hash code
-					if (validate_hash != null && hash_str != validate_hash)
+					if (validateHash != null && hashStr != validateHash)
 					{
-						Trace($"Fail hash validation. Was: {hash_str}, expected: {validate_hash}");
+						Trace($"Fail hash validation. Was: {hashStr}, expected: {validateHash}");
 						return 1;
 					}
 				}

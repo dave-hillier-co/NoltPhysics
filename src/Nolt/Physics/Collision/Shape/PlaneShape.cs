@@ -166,21 +166,21 @@ public sealed class PlaneShape : Shape
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3Arg scale, ColorArg inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		// Get the vertices of the plane
-		Span<Vec3> local_vertices = stackalloc Vec3[4];
-		GetVertices(local_vertices);
+		Span<Vec3> localVertices = stackalloc Vec3[4];
+		GetVertices(localVertices);
 
 		// Reverse if scale is inside out
 		if (ScaleHelpers.IsInsideOut(scale))
 		{
-			(local_vertices[0], local_vertices[3]) = (local_vertices[3], local_vertices[0]);
-			(local_vertices[1], local_vertices[2]) = (local_vertices[2], local_vertices[1]);
+			(localVertices[0], localVertices[3]) = (localVertices[3], localVertices[0]);
+			(localVertices[1], localVertices[2]) = (localVertices[2], localVertices[1]);
 		}
 
 		// Transform them to world space
 		RMat44 com = centerOfMassTransform.PreScaled(scale);
 		Span<RVec3> vertices = stackalloc RVec3[4];
 		for (uint i = 0; i < 4; ++i)
-			vertices[(int)i] = com * local_vertices[(int)i];
+			vertices[(int)i] = com * localVertices[(int)i];
 
 		// Determine the color
 		Color color = useMaterialColors ? GetMaterial(new SubShapeID()).GetDebugColor() : inColor;
@@ -285,7 +285,7 @@ public sealed class PlaneShape : Shape
 		// Convert plane to world space
 		Plane plane = mPlane.Scaled(scale).GetTransformed(centerOfMassTransform);
 
-		for (CollideSoftBodyVertexIterator v = vertices, sbv_end = vertices + (int)numVertices; v != sbv_end; ++v)
+		for (CollideSoftBodyVertexIterator v = vertices, sbvEnd = vertices + (int)numVertices; v != sbvEnd; ++v)
 			if (v.GetInvMass() > 0.0f)
 			{
 				// Calculate penetration
@@ -493,28 +493,28 @@ public sealed class PlaneShape : Shape
 		PlaneShape shape2 = JPH.sStaticCast<PlaneShape>(inShape2);
 
 		// Transform the plane to the space of the convex shape
-		Plane scaled_plane = shape2.mPlane.Scaled(scale2);
-		Plane plane = scaled_plane.GetTransformed(centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2);
+		Plane scaledPlane = shape2.mPlane.Scaled(scale2);
+		Plane plane = scaledPlane.GetTransformed(centerOfMassTransform1.InversedRotationTranslation() * centerOfMassTransform2);
 		Vec3 normal = plane.GetNormal();
 
 		// Get support function
-		ConvexShape.SupportBuffer shape1_support_buffer = new();
-		ConvexShape.Support shape1_support = shape1.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1_support_buffer, scale1);
+		ConvexShape.SupportBuffer shape1SupportBuffer = new();
+		ConvexShape.Support shape1Support = shape1.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1SupportBuffer, scale1);
 
 		// Get the support point of the convex shape in the opposite direction of the plane normal
-		Vec3 support_point = shape1_support.GetSupport(-normal);
-		float signed_distance = plane.SignedDistance(support_point);
-		float convex_radius = shape1_support.GetConvexRadius();
-		float penetration_depth = -signed_distance + convex_radius;
-		if (penetration_depth > -collideShapeSettings.mMaxSeparationDistance)
+		Vec3 supportPoint = shape1Support.GetSupport(-normal);
+		float signedDistance = plane.SignedDistance(supportPoint);
+		float convexRadius = shape1Support.GetConvexRadius();
+		float penetrationDepth = -signedDistance + convexRadius;
+		if (penetrationDepth > -collideShapeSettings.mMaxSeparationDistance)
 		{
 			// Get contact point
-			Vec3 point1 = centerOfMassTransform1 * (support_point - normal * convex_radius);
-			Vec3 point2 = centerOfMassTransform1 * (support_point - normal * signed_distance);
-			Vec3 penetration_axis_world = centerOfMassTransform1.Multiply3x3(-normal);
+			Vec3 point1 = centerOfMassTransform1 * (supportPoint - normal * convexRadius);
+			Vec3 point2 = centerOfMassTransform1 * (supportPoint - normal * signedDistance);
+			Vec3 penetrationAxisWorld = centerOfMassTransform1.Multiply3x3(-normal);
 
 			// Create collision result
-			CollideShapeResult result = new(point1, point2, penetration_axis_world, penetration_depth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+			CollideShapeResult result = new(point1, point2, penetrationAxisWorld, penetrationDepth, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
 
 			// Gather faces
 			if (collideShapeSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
@@ -524,7 +524,7 @@ public sealed class PlaneShape : Shape
 
 				// Get supporting face of shape 2
 				if (result.mShape1Face.Count != 0)
-					sGetSupportingFace(shape1, centerOfMassTransform1.GetTranslation(), scaled_plane, centerOfMassTransform2, ref result.mShape2Face);
+					sGetSupportingFace(shape1, centerOfMassTransform1.GetTranslation(), scaledPlane, centerOfMassTransform2, ref result.mShape2Face);
 			}
 
 			// Notify the collector
@@ -538,53 +538,53 @@ public sealed class PlaneShape : Shape
 		// Get the shapes
 		JPH.Assert(shapeCast.mShape.GetType() == EShapeType.Convex);
 		JPH.Assert(shape.GetType() == EShapeType.Plane);
-		ConvexShape convex_shape = JPH.sStaticCast<ConvexShape>(shapeCast.mShape);
-		PlaneShape plane_shape = JPH.sStaticCast<PlaneShape>(shape);
+		ConvexShape convexShape = JPH.sStaticCast<ConvexShape>(shapeCast.mShape);
+		PlaneShape planeShape = JPH.sStaticCast<PlaneShape>(shape);
 
 		// Shape cast is provided relative to COM of inShape, so all we need to do is transform our plane with inScale
-		Plane plane = plane_shape.mPlane.Scaled(scale);
+		Plane plane = planeShape.mPlane.Scaled(scale);
 		Vec3 normal = plane.GetNormal();
 
 		// Get support function
-		ConvexShape.SupportBuffer shape1_support_buffer = new();
-		ConvexShape.Support shape1_support = convex_shape.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1_support_buffer, shapeCast.mScale);
+		ConvexShape.SupportBuffer shape1SupportBuffer = new();
+		ConvexShape.Support shape1Support = convexShape.GetSupportFunction(ConvexShape.ESupportMode.Default, ref shape1SupportBuffer, shapeCast.mScale);
 
 		// Get the support point of the convex shape in the opposite direction of the plane normal in our local space
-		Vec3 normal_in_convex_shape_space = shapeCast.mCenterOfMassStart.Multiply3x3Transposed(normal);
-		Vec3 support_point = shapeCast.mCenterOfMassStart * shape1_support.GetSupport(-normal_in_convex_shape_space);
-		float signed_distance = plane.SignedDistance(support_point);
-		float convex_radius = shape1_support.GetConvexRadius() + shapeCastSettings.mExtraConvexRadius;
-		float penetration_depth = -signed_distance + convex_radius;
+		Vec3 normalInConvexShapeSpace = shapeCast.mCenterOfMassStart.Multiply3x3Transposed(normal);
+		Vec3 supportPoint = shapeCast.mCenterOfMassStart * shape1Support.GetSupport(-normalInConvexShapeSpace);
+		float signedDistance = plane.SignedDistance(supportPoint);
+		float convexRadius = shape1Support.GetConvexRadius() + shapeCastSettings.mExtraConvexRadius;
+		float penetrationDepth = -signedDistance + convexRadius;
 		float dot = shapeCast.mDirection.Dot(normal);
 
 		// Collision output
-		Mat44 com_hit;
+		Mat44 comHit;
 		Vec3 point1, point2;
 		float fraction;
 
 		// Do we start in collision?
-		if (penetration_depth > 0.0f)
+		if (penetrationDepth > 0.0f)
 		{
 			// Back face culling?
 			if (shapeCastSettings.mBackFaceModeConvex == EBackFaceMode.IgnoreBackFaces && dot > 0.0f)
 				return;
 
 			// Shallower hit?
-			if (penetration_depth <= -collector.GetEarlyOutFraction())
+			if (penetrationDepth <= -collector.GetEarlyOutFraction())
 				return;
 
 			// We're hitting at fraction 0
 			fraction = 0.0f;
 
 			// Get contact point
-			com_hit = centerOfMassTransform2;
-			point1 = centerOfMassTransform2 * (support_point - normal * convex_radius);
-			point2 = centerOfMassTransform2 * (support_point - normal * signed_distance);
+			comHit = centerOfMassTransform2;
+			point1 = centerOfMassTransform2 * (supportPoint - normal * convexRadius);
+			point2 = centerOfMassTransform2 * (supportPoint - normal * signedDistance);
 		}
 		else if (dot < 0.0f) // Moving towards the plane?
 		{
 			// Calculate hit fraction
-			fraction = penetration_depth / dot;
+			fraction = penetrationDepth / dot;
 			JPH.Assert(fraction >= 0.0f);
 
 			// Further than early out fraction?
@@ -592,8 +592,8 @@ public sealed class PlaneShape : Shape
 				return;
 
 			// Get contact point
-			com_hit = centerOfMassTransform2.PostTranslated(fraction * shapeCast.mDirection);
-			point1 = point2 = com_hit * (support_point - normal * convex_radius);
+			comHit = centerOfMassTransform2.PostTranslated(fraction * shapeCast.mDirection);
+			point1 = point2 = comHit * (supportPoint - normal * convexRadius);
 		}
 		else
 		{
@@ -602,20 +602,20 @@ public sealed class PlaneShape : Shape
 		}
 
 		// Create cast result
-		Vec3 penetration_axis_world = com_hit.Multiply3x3(-normal);
-		bool back_facing = dot > 0.0f;
-		ShapeCastResult result = new(fraction, point1, point2, penetration_axis_world, back_facing, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
+		Vec3 penetrationAxisWorld = comHit.Multiply3x3(-normal);
+		bool backFacing = dot > 0.0f;
+		ShapeCastResult result = new(fraction, point1, point2, penetrationAxisWorld, backFacing, subShapeIDCreator1.GetID(), subShapeIDCreator2.GetID(), TransformedShape.sGetBodyID(collector.GetContext()));
 
 		// Gather faces
 		if (shapeCastSettings.mCollectFacesMode == ECollectFacesMode.CollectFaces)
 		{
 			// Get supporting face of convex shape
-			Mat44 shape_to_world = com_hit * shapeCast.mCenterOfMassStart;
-			convex_shape.GetSupportingFace(new SubShapeID(), normal_in_convex_shape_space, shapeCast.mScale, shape_to_world, ref result.mShape1Face);
+			Mat44 shapeToWorld = comHit * shapeCast.mCenterOfMassStart;
+			convexShape.GetSupportingFace(new SubShapeID(), normalInConvexShapeSpace, shapeCast.mScale, shapeToWorld, ref result.mShape1Face);
 
 			// Get supporting face of plane
 			if (result.mShape1Face.Count != 0)
-				sGetSupportingFace(convex_shape, shape_to_world.GetTranslation(), plane, centerOfMassTransform2, ref result.mShape2Face);
+				sGetSupportingFace(convexShape, shapeToWorld.GetTranslation(), plane, centerOfMassTransform2, ref result.mShape2Face);
 		}
 
 		// Notify the collector
@@ -639,11 +639,11 @@ public sealed class PlaneShape : Shape
 	private static void sGetSupportingFace(ConvexShape shape, Vec3Arg shapeCOM, in Plane plane, Mat44Arg planeToWorld, ref StaticArray<Vec3, Storage_32<Vec3>> planeFace)
 	{
 		// Project COM of shape onto plane
-		Plane world_plane = plane.GetTransformed(planeToWorld);
-		Vec3 center = world_plane.ProjectPointOnPlane(shapeCOM);
+		Plane worldPlane = plane.GetTransformed(planeToWorld);
+		Vec3 center = worldPlane.ProjectPointOnPlane(shapeCOM);
 
 		// Create orthogonal basis for the plane
-		Vec3 normal = world_plane.GetNormal();
+		Vec3 normal = worldPlane.GetNormal();
 		Vec3 perp1, perp2;
 		sPlaneGetOrthogonalBasis(normal, out perp1, out perp2);
 

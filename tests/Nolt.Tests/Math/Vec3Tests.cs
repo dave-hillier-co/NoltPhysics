@@ -54,9 +54,9 @@ public class Vec3Tests
 		CHECK(new Vec3(f3) == new Vec3(1, 2, 3));
 		CHECK(Vec3.sLoadFloat3Unsafe(f3) == new Vec3(1, 2, 3));
 
-		Float3 f3_out = new();
-		new Vec3(1, 2, 3).StoreFloat3(out f3_out);
-		CHECK(f3 == f3_out);
+		Float3 f3Out = new();
+		new Vec3(1, 2, 3).StoreFloat3(out f3Out);
+		CHECK(f3 == f3Out);
 	}
 
 	[Fact]
@@ -182,15 +182,15 @@ public class Vec3Tests
 	{
 		CHECK(-new Vec3(1, 2, 3) == new Vec3(-1, -2, -3));
 
-		Vec3 neg_zero = -Vec3.sZero();
-		CHECK(neg_zero == Vec3.sZero());
+		Vec3 negZero = -Vec3.sZero();
+		CHECK(negZero == Vec3.sZero());
 
 #if JPH_CROSS_PLATFORM_DETERMINISTIC
 		// When cross platform deterministic, we want to make sure that -0 is represented as 0
-		UVec4 neg_zero_bin = neg_zero.ReinterpretAsInt();
-		CHECK(neg_zero_bin.GetX() == 0);
-		CHECK(neg_zero_bin.GetY() == 0);
-		CHECK(neg_zero_bin.GetZ() == 0);
+		UVec4 negZeroBin = negZero.ReinterpretAsInt();
+		CHECK(negZeroBin.GetX() == 0);
+		CHECK(negZeroBin.GetY() == 0);
+		CHECK(negZeroBin.GetZ() == 0);
 #endif
 
 		CHECK(new Vec3(1, 2, 3) + new Vec3(4, 5, 6) == new Vec3(5, 7, 9));
@@ -343,12 +343,12 @@ public class Vec3Tests
 	public void TestVec3NormalizedPerpendicular()
 	{
 		var random = new UnitTestRandom();
-		var one_to_ten = new UniformRealDistribution<float>(1.0f, 10.0f);
+		var oneToTen = new UniformRealDistribution<float>(1.0f, 10.0f);
 		for (int i = 0; i < 100; ++i)
 		{
 			Vec3 v = Vec3.sRandom(random);
 			CHECK(v.IsNormalized());
-			v *= one_to_ten.Invoke(random);
+			v *= oneToTen.Invoke(random);
 
 			Vec3 p = v.GetNormalizedPerpendicular();
 
@@ -379,12 +379,12 @@ public class Vec3Tests
 	{
 		CHECK(new Vec3(1.2345f, -6.7891f, 0).GetSign() == new Vec3(1, -1, 1));
 		CHECK(new Vec3(0, 2.3456f, -7.8912f).GetSign() == new Vec3(1, 1, -1));
-		uint32 neg_zero_u32 = 0x80000000u; // -0.0f
-		float neg_zero = BitCast<float, uint32>(neg_zero_u32);
-		CHECK(new Vec3(neg_zero, 0.0f, neg_zero).GetSign() == new Vec3(-1, 1, -1));
+		uint32 negZeroU32 = 0x80000000u; // -0.0f
+		float negZero = BitCast<float, uint32>(negZeroU32);
+		CHECK(new Vec3(negZero, 0.0f, negZero).GetSign() == new Vec3(-1, 1, -1));
 		CHECK(new Vec3(1.0f, -1.0f, 1.0f).GetSign() == new Vec3(1, -1, 1));
-		uint32 pos_zero_u32 = 0x00000001u; // FLT_TRUE_MIN
-		float denormal = BitCast<float, uint32>(pos_zero_u32);
+		uint32 posZeroU32 = 0x00000001u; // FLT_TRUE_MIN
+		float denormal = BitCast<float, uint32>(posZeroU32);
 		CHECK(new Vec3(denormal, -denormal, denormal).GetSign() == new Vec3(1, -1, 1));
 		CHECK(new Vec3(float.PositiveInfinity, -float.PositiveInfinity, float.PositiveInfinity).GetSign() == new Vec3(1, -1, 1));
 	}

@@ -68,47 +68,47 @@ public struct OrientedBox
 
 		// Columns of the rotation (B's axes in A's space) and their absolute values
 		Vec3 c0 = rot.GetAxisX(), c1 = rot.GetAxisY(), c2 = rot.GetAxisZ();
-		Vec3 abs_c0 = c0.Abs() + epsilon, abs_c1 = c1.Abs() + epsilon, abs_c2 = c2.Abs() + epsilon;
+		Vec3 absC0 = c0.Abs() + epsilon, absC1 = c1.Abs() + epsilon, absC2 = c2.Abs() + epsilon;
 
 		Vec3 t = rot.GetTranslation();
 		Vec3 bx = halfExtentsB.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), by = halfExtentsB.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), bz = halfExtentsB.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
 
 		// Test axes L = A0, L = A1, L = A2
-		Vec3 rb = abs_c0 * bx + abs_c1 * by + abs_c2 * bz;
+		Vec3 rb = absC0 * bx + absC1 * by + absC2 * bz;
 		UVec4 separated = Vec3.sLess(halfExtentsA + rb, t.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 
 		// Rows of the rotation and their absolute values
-		Mat44 rot_t = rot.Transposed3x3();
-		Vec3 r0 = rot_t.GetAxisX(), r1 = rot_t.GetAxisY(), r2 = rot_t.GetAxisZ();
-		Vec3 abs_r0 = r0.Abs() + epsilon, abs_r1 = r1.Abs() + epsilon, abs_r2 = r2.Abs() + epsilon;
+		Mat44 rotT = rot.Transposed3x3();
+		Vec3 r0 = rotT.GetAxisX(), r1 = rotT.GetAxisY(), r2 = rotT.GetAxisZ();
+		Vec3 absR0 = r0.Abs() + epsilon, absR1 = r1.Abs() + epsilon, absR2 = r2.Abs() + epsilon;
 
 		Vec3 tx = t.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), ty = t.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), tz = t.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
 		Vec3 ax = halfExtentsA.Swizzle(SWIZZLE_X, SWIZZLE_X, SWIZZLE_X), ay = halfExtentsA.Swizzle(SWIZZLE_Y, SWIZZLE_Y, SWIZZLE_Y), az = halfExtentsA.Swizzle(SWIZZLE_Z, SWIZZLE_Z, SWIZZLE_Z);
 
 		// Test axes L = B0, L = B1, L = B2
-		Vec3 ra = abs_r0 * ax + abs_r1 * ay + abs_r2 * az;
+		Vec3 ra = absR0 * ax + absR1 * ay + absR2 * az;
 		Vec3 dist = r0 * tx + r1 * ty + r2 * tz;
 		separated = Vec3.sLess(ra + halfExtentsB, dist.Abs());
 		if (separated.TestAnyXYZTrue())
 			return false;
 
 		// Radius of B projected on axis L = Ai x Bj, first calculated for all i per j and then transposed to get all j per i
-		Mat44 rb_cross_t = new(new Vec4(abs_c2 * by + abs_c1 * bz), new Vec4(abs_c2 * bx + abs_c0 * bz), new Vec4(abs_c1 * bx + abs_c0 * by), Vec4.sZero());
-		Mat44 rb_cross = rb_cross_t.Transposed3x3();
+		Mat44 rbCrossT = new(new Vec4(absC2 * by + absC1 * bz), new Vec4(absC2 * bx + absC0 * bz), new Vec4(absC1 * bx + absC0 * by), Vec4.sZero());
+		Mat44 rbCross = rbCrossT.Transposed3x3();
 
 		// Test axes L = A0 x B0, L = A0 x B1, L = A0 x B2
-		ra = abs_r2 * ay + abs_r1 * az;
-		separated = Vec3.sLess(ra + rb_cross.GetAxisX(), (r1 * tz - r2 * ty).Abs());
+		ra = absR2 * ay + absR1 * az;
+		separated = Vec3.sLess(ra + rbCross.GetAxisX(), (r1 * tz - r2 * ty).Abs());
 
 		// Test axes L = A1 x B0, L = A1 x B1, L = A1 x B2
-		ra = abs_r2 * ax + abs_r0 * az;
-		separated = UVec4.sOr(separated, Vec3.sLess(ra + rb_cross.GetAxisY(), (r2 * tx - r0 * tz).Abs()));
+		ra = absR2 * ax + absR0 * az;
+		separated = UVec4.sOr(separated, Vec3.sLess(ra + rbCross.GetAxisY(), (r2 * tx - r0 * tz).Abs()));
 
 		// Test axes L = A2 x B0, L = A2 x B1, L = A2 x B2
-		ra = abs_r1 * ax + abs_r0 * ay;
-		separated = UVec4.sOr(separated, Vec3.sLess(ra + rb_cross.GetAxisZ(), (r0 * ty - r1 * tx).Abs()));
+		ra = absR1 * ax + absR0 * ay;
+		separated = UVec4.sOr(separated, Vec3.sLess(ra + rbCross.GetAxisZ(), (r0 * ty - r1 * tx).Abs()));
 
 		// If no separating axis is found, the boxes must be intersecting
 		return !separated.TestAnyXYZTrue();

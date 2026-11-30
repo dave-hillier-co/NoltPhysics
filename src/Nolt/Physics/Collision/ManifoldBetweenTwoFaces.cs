@@ -37,10 +37,10 @@ public static partial class JPH
 
 		// We use a heuristic of (distance to center of mass) * (penetration depth) to find the contact point that we should keep
 		// Neither of those two terms should ever become zero, so we clamp against this minimum value
-		const float cMinDistanceSq = 1.0e-6f; // 1 mm
+		const float MinDistanceSq = 1.0e-6f; // 1 mm
 
 		ContactPoints projected = new();
-		StaticArray<float, Storage_64<float>> penetration_depth_sq = new();
+		StaticArray<float, Storage_64<float>> penetrationDepthSq = new();
 		for (uint i = 0; i < contactPointsOn1.size(); ++i)
 		{
 			// Project contact points on the plane through inCenterOfMass with normal inPenetrationAxis and center around the center of mass of body 1
@@ -50,16 +50,16 @@ public static partial class JPH
 
 			// Calculate penetration depth^2 of each point and clamp against the minimal distance
 			Vec3 v2 = contactPointsOn2[(int)i];
-			penetration_depth_sq.push_back(cMinDistanceSq < (v2 - v1).LengthSq() ? (v2 - v1).LengthSq() : cMinDistanceSq);
+			penetrationDepthSq.push_back(MinDistanceSq < (v2 - v1).LengthSq() ? (v2 - v1).LengthSq() : MinDistanceSq);
 		}
 
 		// Find the point that is furthest away from the center of mass (its torque will have the biggest influence)
 		// and the point that has the deepest penetration depth. Use the heuristic (distance to center of mass) * (penetration depth) for this.
 		uint point1 = 0;
-		float val = (cMinDistanceSq < projected[0].LengthSq() ? projected[0].LengthSq() : cMinDistanceSq) * penetration_depth_sq[0];
+		float val = (MinDistanceSq < projected[0].LengthSq() ? projected[0].LengthSq() : MinDistanceSq) * penetrationDepthSq[0];
 		for (uint i = 0; i < projected.size(); ++i)
 		{
-			float v = (cMinDistanceSq < projected[(int)i].LengthSq() ? projected[(int)i].LengthSq() : cMinDistanceSq) * penetration_depth_sq[(int)i];
+			float v = (MinDistanceSq < projected[(int)i].LengthSq() ? projected[(int)i].LengthSq() : MinDistanceSq) * penetrationDepthSq[(int)i];
 			if (v > val)
 			{
 				val = v;
@@ -75,7 +75,7 @@ public static partial class JPH
 		for (uint i = 0; i < projected.size(); ++i)
 			if (i != point1)
 			{
-				float v = (cMinDistanceSq < (projected[(int)i] - point1v).LengthSq() ? (projected[(int)i] - point1v).LengthSq() : cMinDistanceSq) * penetration_depth_sq[(int)i];
+				float v = (MinDistanceSq < (projected[(int)i] - point1v).LengthSq() ? (projected[(int)i] - point1v).LengthSq() : MinDistanceSq) * penetrationDepthSq[(int)i];
 				if (v > val)
 				{
 					val = v;
@@ -88,41 +88,41 @@ public static partial class JPH
 		// Find furthest points on both sides of the line segment in order to maximize the area
 		uint point3 = unchecked((uint)(-1));
 		uint point4 = unchecked((uint)(-1));
-		float min_val = 0.0f;
-		float max_val = 0.0f;
+		float minVal = 0.0f;
+		float maxVal = 0.0f;
 		Vec3 perp = (point2v - point1v).Cross(penetrationAxis);
 		for (uint i = 0; i < projected.size(); ++i)
 			if (i != point1 && i != point2)
 			{
 				float v = perp.Dot(projected[(int)i] - point1v);
-				if (v < min_val)
+				if (v < minVal)
 				{
-					min_val = v;
+					minVal = v;
 					point3 = i;
 				}
-				else if (v > max_val)
+				else if (v > maxVal)
 				{
-					max_val = v;
+					maxVal = v;
 					point4 = i;
 				}
 			}
 
 		// Add points to array (in order so they form a polygon)
-		StaticArray<Vec3, Storage_4<Vec3>> points_to_keep_on_1 = new(), points_to_keep_on_2 = new();
-		points_to_keep_on_1.push_back(contactPointsOn1[(int)point1]);
-		points_to_keep_on_2.push_back(contactPointsOn2[(int)point1]);
+		StaticArray<Vec3, Storage_4<Vec3>> pointsToKeepOn1 = new(), pointsToKeepOn2 = new();
+		pointsToKeepOn1.push_back(contactPointsOn1[(int)point1]);
+		pointsToKeepOn2.push_back(contactPointsOn2[(int)point1]);
 		if (point3 != unchecked((uint)(-1)))
 		{
-			points_to_keep_on_1.push_back(contactPointsOn1[(int)point3]);
-			points_to_keep_on_2.push_back(contactPointsOn2[(int)point3]);
+			pointsToKeepOn1.push_back(contactPointsOn1[(int)point3]);
+			pointsToKeepOn2.push_back(contactPointsOn2[(int)point3]);
 		}
-		points_to_keep_on_1.push_back(contactPointsOn1[(int)point2]);
-		points_to_keep_on_2.push_back(contactPointsOn2[(int)point2]);
+		pointsToKeepOn1.push_back(contactPointsOn1[(int)point2]);
+		pointsToKeepOn2.push_back(contactPointsOn2[(int)point2]);
 		if (point4 != unchecked((uint)(-1)))
 		{
 			JPH.Assert(point3 != point4);
-			points_to_keep_on_1.push_back(contactPointsOn1[(int)point4]);
-			points_to_keep_on_2.push_back(contactPointsOn2[(int)point4]);
+			pointsToKeepOn1.push_back(contactPointsOn1[(int)point4]);
+			pointsToKeepOn2.push_back(contactPointsOn2[(int)point4]);
 		}
 
 #if JPH_DEBUG_RENDERER
@@ -135,14 +135,14 @@ public static partial class JPH
 			DebugRenderer.sInstance.DrawArrow(centerOfMass + contactPointsOn1[(int)point1], centerOfMass + contactPointsOn1[(int)point2], Color.sRed, 0.05f);
 
 			// Draw contact points we kept
-			foreach (Vec3 p in points_to_keep_on_1)
+			foreach (Vec3 p in pointsToKeepOn1)
 				DebugRenderer.sInstance.DrawMarker(centerOfMass + p, Color.sGreen, 0.1f);
 		}
 #endif // JPH_DEBUG_RENDERER
 
 		// Copy the points back to the input buffer
-		contactPointsOn1.Assign(points_to_keep_on_1.AsSpan());
-		contactPointsOn2.Assign(points_to_keep_on_2.AsSpan());
+		contactPointsOn1.Assign(pointsToKeepOn1.AsSpan());
+		contactPointsOn2.Assign(pointsToKeepOn2.AsSpan());
 	}
 
 	/// <summary>
@@ -185,7 +185,7 @@ public static partial class JPH
 #endif // JPH_DEBUG_RENDERER
 
 		// Remember size before adding new points, to check at the end if we added some
-		uint old_size = contactPoints1.size();
+		uint oldSize = contactPoints1.size();
 
 		// Both faces need to have at least 2 points or else there can never be more than 1 contact point
 		// At least one face needs to have at least 3 points (in the case that it has 2 points only if the edges match exactly you can have 2 contact points, but this situation is unstable anyhow)
@@ -218,45 +218,45 @@ public static partial class JPH
 			}
 
 			// Determine plane origin and first edge direction
-			Vec3 plane_origin = shape1_face.at(0);
-			Vec3 first_edge = shape1_face.at(1) - plane_origin;
+			Vec3 planeOrigin = shape1_face.at(0);
+			Vec3 firstEdge = shape1_face.at(1) - planeOrigin;
 
-			Vec3 plane_normal;
-			StaticArray<Vec3, Storage_32<Vec3>> clipped_face = new();
+			Vec3 planeNormal;
+			StaticArray<Vec3, Storage_32<Vec3>> clippedFace = new();
 			if (shape1_face.size() >= 3)
 			{
 				// Clip the polygon of face 2 against that of 1
-				ClipPolyVsPoly(ref shape2_face, ref shape1_face, penetration_axis, ref clipped_face);
+				ClipPolyVsPoly(ref shape2_face, ref shape1_face, penetration_axis, ref clippedFace);
 
 				// Three vertices, can just calculate the normal
-				plane_normal = first_edge.Cross(shape1_face.at(2) - plane_origin);
+				planeNormal = firstEdge.Cross(shape1_face.at(2) - planeOrigin);
 			}
 			else
 			{
 				// Clip the polygon of face 2 against edge of 1
-				ClipPolyVsEdge(ref shape2_face, shape1_face.at(0), shape1_face.at(1), penetration_axis, ref clipped_face);
+				ClipPolyVsEdge(ref shape2_face, shape1_face.at(0), shape1_face.at(1), penetration_axis, ref clippedFace);
 
 				// Two vertices, first find a perpendicular to the edge and penetration axis and then use the perpendicular together with the edge to form a normal
-				plane_normal = first_edge.Cross(penetration_axis).Cross(first_edge);
+				planeNormal = firstEdge.Cross(penetration_axis).Cross(firstEdge);
 			}
 
 			// If penetration axis and plane normal are perpendicular, fall back to the contact points
-			float penetration_axis_dot_plane_normal = penetration_axis.Dot(plane_normal);
-			if (penetration_axis_dot_plane_normal != 0.0f)
+			float penetrationAxisDotPlaneNormal = penetration_axis.Dot(planeNormal);
+			if (penetrationAxisDotPlaneNormal != 0.0f)
 			{
-				float penetration_axis_len = penetration_axis.Length();
+				float penetrationAxisLen = penetration_axis.Length();
 
-				foreach (Vec3 p2 in clipped_face)
+				foreach (Vec3 p2 in clippedFace)
 				{
 					// Project clipped face back onto the plane of face 1, we do this by solving:
 					// p1 = p2 + distance * penetration_axis / |penetration_axis|
 					// (p1 - plane_origin) . plane_normal = 0
 					// This gives us:
 					// distance = -|penetration_axis| * (p2 - plane_origin) . plane_normal / penetration_axis . plane_normal
-					float distance = (p2 - plane_origin).Dot(plane_normal) / penetration_axis_dot_plane_normal; // note left out -|penetration_axis| term
+					float distance = (p2 - planeOrigin).Dot(planeNormal) / penetrationAxisDotPlaneNormal; // note left out -|penetration_axis| term
 
 					// If the point is less than inMaxContactDistance in front of the plane of face 2, add it as a contact point
-					if (distance * penetration_axis_len < maxContactDistance)
+					if (distance * penetrationAxisLen < maxContactDistance)
 					{
 						Vec3 p1 = p2 - distance * penetration_axis;
 						contact_points1.push_back(p1);
@@ -271,24 +271,24 @@ public static partial class JPH
 				RMat44 com = RMat44.sTranslation(centerOfMass);
 
 				// Draw clipped poly
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref clipped_face, Color.sOrange);
+				DebugRenderer.sInstance.DrawWirePolygon(com, ref clippedFace, Color.sOrange);
 
 				// Draw supporting faces
-				StaticArray<Vec3, Storage_32<Vec3>> shape1_face_copy = shape1Face;
-				StaticArray<Vec3, Storage_32<Vec3>> shape2_face_copy = shape2Face;
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape1_face_copy, Color.sRed, 0.05f);
-				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape2_face_copy, Color.sGreen, 0.05f);
+				StaticArray<Vec3, Storage_32<Vec3>> shape1FaceCopy = shape1Face;
+				StaticArray<Vec3, Storage_32<Vec3>> shape2FaceCopy = shape2Face;
+				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape1FaceCopy, Color.sRed, 0.05f);
+				DebugRenderer.sInstance.DrawWirePolygon(com, ref shape2FaceCopy, Color.sGreen, 0.05f);
 
 				// Draw normal
-				float plane_normal_len = plane_normal.Length();
-				if (plane_normal_len > 0.0f)
+				float planeNormalLen = planeNormal.Length();
+				if (planeNormalLen > 0.0f)
 				{
-					RVec3 plane_origin_ws = centerOfMass + plane_origin;
-					DebugRenderer.sInstance.DrawArrow(plane_origin_ws, plane_origin_ws + plane_normal / plane_normal_len, Color.sYellow, 0.05f);
+					RVec3 planeOriginWs = centerOfMass + planeOrigin;
+					DebugRenderer.sInstance.DrawArrow(planeOriginWs, planeOriginWs + planeNormal / planeNormalLen, Color.sYellow, 0.05f);
 				}
 
 				// Draw contact points that remain after distance check
-				for (uint p = old_size; p < contactPoints1.size(); ++p)
+				for (uint p = oldSize; p < contactPoints1.size(); ++p)
 				{
 					DebugRenderer.sInstance.DrawMarker(centerOfMass + contactPoints1[(int)p], Color.sYellow, 0.1f);
 					DebugRenderer.sInstance.DrawMarker(centerOfMass + contactPoints2[(int)p], Color.sOrange, 0.1f);
@@ -298,7 +298,7 @@ public static partial class JPH
 		}
 
 		// If the clipping result is empty, use the contact point itself
-		if (contactPoints1.size() == old_size)
+		if (contactPoints1.size() == oldSize)
 		{
 			contactPoints1.push_back(contactPoint1);
 			contactPoints2.push_back(contactPoint2);
