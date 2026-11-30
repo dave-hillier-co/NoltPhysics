@@ -30,7 +30,6 @@ public class CollisionGroupTests
 		GroupFilterTable groupFilter2 = new(10);
 
 		// Disable some pairs
-		// using SubGroupPair = pair<CollisionGroup::SubGroupID, CollisionGroup::SubGroupID>;
 		List<ValueTuple<uint, uint>> pairs = [
 			new ValueTuple<uint, uint>((uint)1, (uint)2),
 			new ValueTuple<uint, uint>((uint)9, (uint)5),

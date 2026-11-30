@@ -94,8 +94,6 @@ public class SkeletalAnimation
 		}
 	}
 
-	// using KeyframeVector = Array<Keyframe>;
-
 	/// <summary>
 	/// Contains the animation for a single joint
 	/// </summary>
@@ -118,8 +116,6 @@ public class SkeletalAnimation
 		}
 	}
 
-	// using AnimatedJointVector = Array<AnimatedJoint>;
-
 	/// <summary>
 	/// Get the length (in seconds) of this animation
 	/// </summary>
@@ -132,7 +128,7 @@ public class SkeletalAnimation
 	}
 
 	/// <summary>
-	/// Scale the size of all joints by inScale
+	/// Scale the size of all joints by scale
 	/// </summary>
 	public void ScaleJoints(float scale)
 	{
@@ -206,7 +202,7 @@ public class SkeletalAnimation
 	public List<AnimatedJoint> AnimatedJoints => _animatedJoints;
 
 	/// <summary>
-	/// Saves the state of this animation in binary form to inStream.
+	/// Saves the state of this animation in binary form to stream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -228,10 +224,8 @@ public class SkeletalAnimation
 		stream.Write(_isLooping);
 	}
 
-	// using AnimationResult = Result<Ref<SkeletalAnimation>>;
-
 	/// <summary>
-	/// Restore a saved ragdoll from inStream
+	/// Restore a saved ragdoll from stream
 	/// </summary>
 	public static Result<SkeletalAnimation> RestoreFromBinaryState(StreamIn stream)
 	{

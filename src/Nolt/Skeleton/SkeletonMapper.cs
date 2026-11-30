@@ -116,8 +116,6 @@ public class SkeletonMapper
 		public Vec3 Translation;
 	}
 
-	// using CanMapJoint = function<bool (const Skeleton *, int, const Skeleton *, int)>;
-
 	/// <summary>
 	/// Default function that checks if the names of the joints are equal
 	/// </summary>
@@ -127,12 +125,12 @@ public class SkeletonMapper
 	/// Initialize the skeleton mapper. Skeleton 1 should be the (low detail) ragdoll skeleton and skeleton 2 the (high detail) animation skeleton.
 	/// We assume that each joint in skeleton 1 can be mapped to a joint in skeleton 2 (if not mapping from animation skeleton to ragdoll skeleton will be undefined).
 	/// Skeleton 2 should have the same hierarchy as skeleton 1 but can contain extra joints between those in skeleton 1 and it can have extra joints at the root and leaves of the skeleton.
-	/// @param inSkeleton1 Source skeleton to map from.
-	/// @param inNeutralPose1 Neutral pose of the source skeleton (model space)
-	/// @param inSkeleton2 Target skeleton to map to.
-	/// @param inNeutralPose2 Neutral pose of the target skeleton (model space), inNeutralPose1 and inNeutralPose2 must match as closely as possible, preferably the position of the mappable joints should be identical.
-	/// @param inCanMapJoint Function that checks if joints in skeleton 1 and skeleton 2 are equal.
 	/// </summary>
+	/// <param name="skeleton1">Source skeleton to map from.</param>
+	/// <param name="neutralPose1">Neutral pose of the source skeleton (model space)</param>
+	/// <param name="skeleton2">Target skeleton to map to.</param>
+	/// <param name="neutralPose2">Neutral pose of the target skeleton (model space), neutralPose1 and neutralPose2 must match as closely as possible, preferably the position of the mappable joints should be identical.</param>
+	/// <param name="canMapJoint">Function that checks if joints in skeleton 1 and skeleton 2 are equal.</param>
 	public void Initialize(Skeleton skeleton1, ReadOnlySpan<Mat44> neutralPose1, Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2, Func<Skeleton, int, Skeleton, int, bool> canMapJoint)
 	{
 		JPH.Assert(_mappings.Count == 0 && _chains.Count == 0 && _unmapped.Count == 0); // Should not be initialized yet
@@ -273,9 +271,9 @@ public class SkeletonMapper
 	/// Because constraints are never 100% rigid, there's always a little bit of stretch in the ragdoll when the ragdoll is under stress.
 	/// Locking the translations of the pose will remove the visual stretch from the ragdoll but will introduce a difference between the
 	/// physical simulation and the visual representation.
-	/// @param inSkeleton2 Target skeleton to map to.
-	/// @param inNeutralPose2 Neutral pose to take reference translations from
 	/// </summary>
+	/// <param name="skeleton2">Target skeleton to map to.</param>
+	/// <param name="neutralPose2">Neutral pose to take reference translations from</param>
 	public void LockAllTranslations(Skeleton skeleton2, ReadOnlySpan<Mat44> neutralPose2)
 	{
 		JPH.Assert(_mappings.Count != 0, "Call Initialize first!");
@@ -313,10 +311,10 @@ public class SkeletonMapper
 	/// will get their model space transform calculated through the local space transforms of pose 2. Joints that are part of a joint chain between two
 	/// mapped joints will be reoriented towards the next joint in skeleton 1. This means that it is possible for unmapped joints to have some animation,
 	/// but very extreme animation poses will show artifacts.
-	/// @param inPose1ModelSpace Pose on skeleton 1 in model space
-	/// @param inPose2LocalSpace Pose on skeleton 2 in local space (used for the joints that cannot be mapped)
-	/// @param outPose2ModelSpace Model space pose on skeleton 2 (the output of the mapping)
 	/// </summary>
+	/// <param name="pose1ModelSpace">Pose on skeleton 1 in model space</param>
+	/// <param name="pose2LocalSpace">Pose on skeleton 2 in local space (used for the joints that cannot be mapped)</param>
+	/// <param name="pose2ModelSpace">Model space pose on skeleton 2 (the output of the mapping)</param>
 	public void Map(ReadOnlySpan<Mat44> pose1ModelSpace, ReadOnlySpan<Mat44> pose2LocalSpace, Span<Mat44> pose2ModelSpace)
 	{
 		// Apply direct mappings
@@ -366,9 +364,9 @@ public class SkeletonMapper
 
 	/// <summary>
 	/// Reverse map a pose, this will only use the mappings and not the chains (it assumes that all joints in skeleton 1 are mapped)
-	/// @param inPose2ModelSpace Model space pose on skeleton 2
-	/// @param outPose1ModelSpace When the function returns this will contain the model space pose for skeleton 1
 	/// </summary>
+	/// <param name="pose2ModelSpace">Model space pose on skeleton 2</param>
+	/// <param name="pose1ModelSpace">When the function returns this will contain the model space pose for skeleton 1</param>
 	public void MapReverse(ReadOnlySpan<Mat44> pose2ModelSpace, Span<Mat44> pose1ModelSpace)
 	{
 		// Normally each joint in skeleton 1 should be present in the mapping, so we only need to apply the direct mappings
@@ -377,7 +375,7 @@ public class SkeletonMapper
 	}
 
 	/// <summary>
-	/// Search through the directly mapped joints (mMappings) and find inJoint1Idx, returns the corresponding Joint2Idx or -1 if not found.
+	/// Search through the directly mapped joints (_mappings) and find joint1Idx, returns the corresponding Joint2Idx or -1 if not found.
 	/// </summary>
 	public int GetMappedJointIdx(int joint1Idx)
 	{
@@ -389,7 +387,7 @@ public class SkeletonMapper
 	}
 
 	/// <summary>
-	/// Search through the locked translations (mLockedTranslations) and find if joint inJoint2Idx is locked.
+	/// Search through the locked translations (_lockedTranslations) and find if joint joint2Idx is locked.
 	/// </summary>
 	public bool IsJointTranslationLocked(int joint2Idx)
 	{
@@ -400,14 +398,8 @@ public class SkeletonMapper
 		return false;
 	}
 
-	// using MappingVector = Array<Mapping>;
-	// using ChainVector = Array<Chain>;
-	// using UnmappedVector = Array<Unmapped>;
-	// using LockedVector = Array<Locked>;
-
 	/// <summary>
 	/// @name Access to the mapped joints
-	/// @{
 	/// </summary>
 	public List<Mapping> Mappings => _mappings;
 	// const MappingVector &GetMappings() const { return mMappings; } // Same as above in C#
@@ -418,7 +410,6 @@ public class SkeletonMapper
 	public List<Locked> LockedTranslations => _lockedTranslations;
 	// const LockedVector &GetLockedTranslations() const { return mLockedTranslations; } // Same as above in C#
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	public SkeletonMapper(SkeletonMapper rhs)

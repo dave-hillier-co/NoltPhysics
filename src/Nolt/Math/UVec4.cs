@@ -16,9 +16,6 @@ namespace Nolt;
 public struct UVec4
 {
 	// Underlying vector type
-	// using Type = __m128i;
-	// using Type = uint32x4_t;
-	// using Type = struct { uint32 mData[4]; };
 
 	/// <summary>
 	/// Constructor
@@ -121,7 +118,7 @@ public struct UVec4
 	}
 
 	/// <summary>
-	/// Replicate int inV across all components
+	/// Replicate int v across all components
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 Replicate(uint v)
@@ -205,7 +202,7 @@ public struct UVec4
 	}
 
 	/// <summary>
-	/// Gather 4 ints from memory at inBase + inOffsets[i] * Scale
+	/// Gather 4 ints from memory at inBase + offsets[i] * Scale
 	/// </summary>
 	// Port: pointer overload for callers that already hold a pointer (the triangle codec); the source gathers with
 	// raw loads, the span overload pays two bounds checks per lane (24 gathers per decoded block of 4 triangles).
@@ -229,7 +226,7 @@ public struct UVec4
 	}
 
 	/// <summary>
-	/// Gather 4 ints from memory at inBase + inOffsets[i] * Scale
+	/// Gather 4 ints from memory at inBase + offsets[i] * Scale
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 GatherInt4(ReadOnlySpan<uint> inBase, UVec4 offsets, int Scale)
@@ -329,7 +326,7 @@ public struct UVec4
 	}
 
 	/// <summary>
-	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
+	/// Component wise select, returns notSet when highest bit of control = 0 and set when highest bit of control = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 Select(UVec4 notSet, UVec4 set, UVec4 control)
@@ -455,20 +452,20 @@ public struct UVec4
 	}
 
 	/// <summary>
-	/// Sorts the elements in inIndex so that the values that correspond to trues in inValue are the first elements.
-	/// The remaining elements will be set to inValue.w.
-	/// I.e. if inValue = (true, false, true, false) and inIndex = (1, 2, 3, 4) the function returns (1, 3, 4, 4).
+	/// Sorts the elements in index so that the values that correspond to trues in value are the first elements.
+	/// The remaining elements will be set to value.w.
+	/// I.e. if value = (true, false, true, false) and index = (1, 2, 3, 4) the function returns (1, 3, 4, 4).
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static UVec4 Sort4True(UVec4 value, UVec4 index)
 	{
-		// If inValue.z is false then shift W to Z
+		// If value.z is false then shift W to Z
 		UVec4 v = UVec4.Select(index.Swizzle(SWIZZLE_X, SWIZZLE_Y, SWIZZLE_W, SWIZZLE_W), index, value.SplatZ());
 
-		// If inValue.y is false then shift Z and further to Y and further
+		// If value.y is false then shift Z and further to Y and further
 		v = UVec4.Select(v.Swizzle(SWIZZLE_X, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatY());
 
-		// If inValue.x is false then shift X and further to Y and further
+		// If value.x is false then shift X and further to Y and further
 		v = UVec4.Select(v.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_W, SWIZZLE_W), v, value.SplatX());
 
 		return v;

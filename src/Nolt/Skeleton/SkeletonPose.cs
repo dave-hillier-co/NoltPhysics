@@ -4,10 +4,6 @@
 
 namespace Nolt;
 
-// using JointState = SkeletalAnimation::JointState;
-// using JointStateVector = Array<JointState>;
-// using Mat44Vector = Array<Mat44>;
-
 /// <summary>Instance of a skeleton, contains the pose the current skeleton is in</summary>
 public struct SkeletonPose
 {
@@ -23,7 +19,6 @@ public struct SkeletonPose
 	}
 
 	// @name Skeleton
-	// @{
 	public void SetSkeleton(Skeleton skeleton)
 	{
 		_skeleton = skeleton;
@@ -33,13 +28,11 @@ public struct SkeletonPose
 	}
 
 	public readonly Skeleton GetSkeleton() => _skeleton;
-	// @}
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
 	public RVec3 RootOffset { readonly get => _rootOffset; set => _rootOffset = value; }
 
 	// @name Properties of the joints
-	// @{
 	public readonly uint JointCount => (uint)_joints.Count;
 
 	// public readonly List<JointState> GetJoints() { return mJoints; }
@@ -48,17 +41,14 @@ public struct SkeletonPose
 	// public readonly JointState GetJoint(int inJoint) { return mJoints[inJoint]; }
 	[UnscopedRef]
 	public readonly ref SkeletalAnimation.JointState GetJoint(int joint) => ref CollectionsMarshal.AsSpan(_joints)[joint];
-	// @}
 
 	// @name Joint matrices
-	// @{
 	// public readonly List<Mat44> GetJointMatrices() { return mJointMatrices; }
 	public readonly List<Mat44> JointMatrices => _jointMatrices;
 
 	// public readonly Mat44 GetJointMatrix(int inJoint) { return mJointMatrices[inJoint]; }
 	[UnscopedRef]
 	public readonly ref Mat44 GetJointMatrix(int joint) => ref CollectionsMarshal.AsSpan(_jointMatrices)[joint];
-	// @}
 
 	/// <summary>Convert the joint states to joint matrices</summary>
 	public readonly void CalculateJointMatrices()
@@ -94,7 +84,7 @@ public struct SkeletonPose
 		}
 	}
 
-	/// <summary>Outputs the joint matrices in local space (ensure that outMatrices has GetJointCount() elements, assumes that values in GetJoints() is up to date)</summary>
+	/// <summary>Outputs the joint matrices in local space (ensure that matrices has JointCount elements, assumes that values in Joints is up to date)</summary>
 	public readonly void CalculateLocalSpaceJointMatrices(Span<Mat44> matrices)
 	{
 		for (int i = 0; i < (int)_joints.Count; ++i)
@@ -112,7 +102,7 @@ public struct SkeletonPose
 		public DrawSettings() { }
 	}
 
-	/// <summary>Draw current pose, with the default offset of RMat44::sIdentity()</summary>
+	/// <summary>Draw current pose, with the default offset of RMat44.Identity()</summary>
 	public readonly void Draw(in DrawSettings drawSettings, DebugRenderer renderer)
 	{
 		Draw(drawSettings, renderer, RMat44.Identity());

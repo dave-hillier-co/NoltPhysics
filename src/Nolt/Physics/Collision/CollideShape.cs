@@ -56,25 +56,23 @@ public struct CollideShapeResult : ICollisionCollectorResult
 		return result;
 	}
 
-	// using Face = StaticArray<Vec3, 32>;
-
 	/// <summary>
 	/// Contact point on the surface of shape 1 (in world space or relative to base offset)
 	/// </summary>
 	public Vec3 ContactPointOn1;
 
 	/// <summary>
-	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as mContactPointOn1.
+	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as ContactPointOn1.
 	/// </summary>
 	public Vec3 ContactPointOn2;
 
 	/// <summary>
-	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -mPenetrationAxis.Normalized() as contact normal.
+	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -PenetrationAxis.Normalized() as contact normal.
 	/// </summary>
 	public Vec3 PenetrationAxis;
 
 	/// <summary>
-	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings::mMaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -mPenetrationDepth. The contact points are the closest points in that case.
+	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings.MaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -PenetrationDepth. The contact points are the closest points in that case.
 	/// </summary>
 	public float PenetrationDepth;
 
@@ -132,7 +130,7 @@ public struct CollideSettingsBase
 	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
-	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
+	/// When ActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
 	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 }
@@ -165,7 +163,7 @@ public struct CollideShapeSettings
 	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
-	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
+	/// When ActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
 	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 
@@ -186,7 +184,7 @@ public struct CollideShapeSettings
 
 	/// <summary>
 	/// When &gt; 0 contacts in the vicinity of the query shape can be found. All nearest contacts that are not further away than this distance will be found.
-	/// Note that in this case CollideShapeResult::mPenetrationDepth can become negative to indicate that objects are not overlapping. (unit: meter)
+	/// Note that in this case CollideShapeResult.PenetrationDepth can become negative to indicate that objects are not overlapping. (unit: meter)
 	/// </summary>
 	public float MaxSeparationDistance = 0.0f;
 

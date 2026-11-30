@@ -10,9 +10,9 @@ namespace Nolt;
 /// This class can be used to make it easier to create a new JobSystem implementation that integrates with your own job system.
 /// It will implement all functionality relating to barriers, so the only functions that are left to be implemented are:
 ///
-/// * JobSystem::GetMaxConcurrency
-/// * JobSystem::CreateJob
-/// * JobSystem::QueueJob/QueueJobs
+/// * JobSystem.GetMaxConcurrency
+/// * JobSystem.CreateJob
+/// * JobSystem.QueueJob/QueueJobs
 ///
 /// See instructions in JobSystem for more information on how to implement these.
 /// </summary>
@@ -20,7 +20,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 {
 	/// <summary>
 	/// Constructs barriers
-	/// @see JobSystemWithBarrier::Init
+	/// @see JobSystemWithBarrier.Init
 	/// </summary>
 	public JobSystemWithBarrier(uint maxBarriers)
 	{
@@ -43,8 +43,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 	/// <summary>
 	/// Initialize the barriers
-	/// @param inMaxBarriers Max number of barriers that can be allocated at any time
 	/// </summary>
+	/// <param name="maxBarriers">Max number of barriers that can be allocated at any time</param>
 	public void Init(uint maxBarriers)
 	{
 		JPH.Assert(_barriers == null); // Already initialized?
@@ -101,8 +101,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		// See Barrier
 		public override void AddJob(JobHandle inJob)
 		{
-			// First increment mNumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
-			// the job to finish and call OnJobFinished before we increment mNumToAcquire, which would cause WaitForJobs to return too early.
+			// First increment NumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
+			// the job to finish and call OnJobFinished before we increment NumToAcquire, which would cause WaitForJobs to return too early.
 			Interlocked.Add(ref NumToAcquire, 1);
 
 			// Set the barrier on the job, this returns true if the barrier was successfully set (otherwise the job is already done and we don't need to add it to our list)
@@ -133,7 +133,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			}
 			else
 			{
-				// Job was already done, we didn't add it to the barrier so we need to decrement mNumToAcquire again.
+				// Job was already done, we didn't add it to the barrier so we need to decrement NumToAcquire again.
 				// Note that this could cause Wait() to hang forever if the job finished in the mean time and the waiting
 				// thread looped and is waiting for the semaphore again. However, AddJob can only be called either before
 				// Wait is called or from a job that is part of the barrier, in which case that job is guaranteed
@@ -150,8 +150,8 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			{
 				JobHandle handle = handles[handleIndex];
 
-				// First increment mNumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
-				// the job to finish and call OnJobFinished before we increment mNumToAcquire, which would cause WaitForJobs to return too early.
+				// First increment NumToAcquire so that the barrier knows to wait for it. If we do this after SetBarrier, it is possible for
+				// the job to finish and call OnJobFinished before we increment NumToAcquire, which would cause WaitForJobs to return too early.
 				Interlocked.Add(ref NumToAcquire, 1);
 
 				// Set the barrier on the job, this returns true if the barrier was successfully set (otherwise the job is already done and we don't need to add it to our list)
@@ -176,7 +176,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 				}
 				else
 				{
-					// Job was already done, we didn't add it to the barrier so we need to decrement mNumToAcquire again.
+					// Job was already done, we didn't add it to the barrier so we need to decrement NumToAcquire again.
 					// Note that this could cause Wait() to hang forever if the job finished in the mean time and the waiting
 					// thread looped and is waiting for the semaphore again. However, AddJob can only be called either before
 					// Wait is called or from a job that is part of the barrier, in which case that job is guaranteed
@@ -289,12 +289,12 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		{
 			private CacheLineBytes _padding0;
 			/// <summary>
-			/// First job that could be valid (modulo cMaxJobs), can be nullptr if other thread is still working on adding the job
+			/// First job that could be valid (modulo MaxJobs), can be nullptr if other thread is still working on adding the job
 			/// </summary>
 			public uint JobReadIndex;
 			private CacheLineBytes _padding1;
 			/// <summary>
-			/// First job that can be written (modulo cMaxJobs)
+			/// First job that can be written (modulo MaxJobs)
 			/// </summary>
 			public uint JobWriteIndex;
 			private CacheLineBytes _padding2;
@@ -305,7 +305,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		protected ref uint JobWriteIndex => ref _jobIndices.JobWriteIndex;
 
 		/// <summary>
-		/// Number of times the semaphore has been released, the barrier should acquire the semaphore this many times (written at the same time as mJobWriteIndex so ok to put in same cache line)
+		/// Number of times the semaphore has been released, the barrier should acquire the semaphore this many times (written at the same time as JobWriteIndex so ok to put in same cache line)
 		/// </summary>
 		protected int NumToAcquire = 0;
 

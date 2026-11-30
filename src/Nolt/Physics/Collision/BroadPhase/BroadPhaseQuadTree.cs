@@ -118,7 +118,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 
 		// Create update state
 		UpdateState updateState = new();
-		// The C++ reinterprets the UpdateState storage as an UpdateStateImpl; here the impl is kept in a local and boxed into the first slot of UpdateState.mData
+		// The C++ reinterprets the UpdateState storage as an UpdateStateImpl; here the impl is kept in a local and boxed into the first slot of UpdateState.Data
 		UpdateStateImpl updateStateImpl = new();
 
 		// Loop until we've seen all layers
@@ -568,7 +568,7 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 		BodyVector bodies = BodyManager.Bodies;
 		JPH.Assert(_maxBodies == BodyManager.GetMaxBodies());
 
-		// Note that we don't take any locks at this point. We know that the tree is not going to be swapped or deleted while finding collision pairs due to the way the jobs are scheduled in the PhysicsSystem::Update.
+		// Note that we don't take any locks at this point. We know that the tree is not going to be swapped or deleted while finding collision pairs due to the way the jobs are scheduled in the PhysicsSystem.Update.
 
 		// Sort bodies on layer
 		List<Tracking> tracking = _tracking; // C pointer or else sort is incredibly slow in debug mode
@@ -615,19 +615,16 @@ public sealed class BroadPhaseQuadTree : BroadPhase, IDisposable
 	/// </summary>
 	private struct LayerState
 	{
-		// BodyID * into the caller's ioBodies span, stored as an offset; a span cannot be stored in a struct field
+		// BodyID * into the caller's bodies span, stored as an offset; a span cannot be stored in a struct field
 		public int? BodyStart = null;
 
-		// BodyID * into the caller's ioBodies span, stored as an offset
+		// BodyID * into the caller's bodies span, stored as an offset
 		public int BodyEnd;
 
 		public QuadTree.AddState AddState;
 
 		public LayerState() { }
 	}
-
-	// using Tracking = QuadTree::Tracking;
-	// using TrackingVector = QuadTree::TrackingVector;
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>

@@ -11,7 +11,7 @@ namespace Nolt;
 public struct VehicleAntiRollBar
 {
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -21,7 +21,7 @@ public struct VehicleAntiRollBar
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -55,5 +55,3 @@ public struct VehicleAntiRollBar
 		Stiffness = 1000.0f;
 	}
 }
-
-// using VehicleAntiRollBars = Array<VehicleAntiRollBar>;

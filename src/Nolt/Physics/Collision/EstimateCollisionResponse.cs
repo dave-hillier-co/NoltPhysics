@@ -30,7 +30,7 @@ public struct CollisionEstimationResult
 	public Vec3 AngularVelocity2;
 
 	/// <summary>
-	/// Point at which friction was applied (relative to mBaseOffset of the manifold)
+	/// Point at which friction was applied (relative to BaseOffset of the manifold)
 	/// </summary>
 	public Vec3 FrictionPoint;
 
@@ -57,14 +57,14 @@ public static partial class JPH
 	/// It can be used in the ContactListener::OnContactAdded to determine the strength of the collision to e.g. play a sound or trigger a particle system.
 	/// This function is accurate when two bodies collide but will not be accurate when more than 2 bodies collide at the same time as it does not know about these other collisions.
 	///
-	/// @param inBody1 Colliding body 1
-	/// @param inBody2 Colliding body 2
-	/// @param inManifold The collision manifold
-	/// @param outResult A structure that contains the estimated contact and friction impulses and the resulting body velocities
-	/// @param inContactSettings The contact settings for this contact
-	/// @param inMinVelocityForRestitution Minimal velocity required for restitution to be applied (see PhysicsSettings::mMinVelocityForRestitution)
-	/// @param inNumIterations Number of iterations to use for the impulse estimation (see PhysicsSettings::mNumVelocitySteps, note you can probably use a lower number for a decent estimate). If you set the number of iterations to 1 then no friction will be calculated.
 	/// </summary>
+	/// <param name="body1">Colliding body 1</param>
+	/// <param name="body2">Colliding body 2</param>
+	/// <param name="manifold">The collision manifold</param>
+	/// <param name="result">A structure that contains the estimated contact and friction impulses and the resulting body velocities</param>
+	/// <param name="contactSettings">The contact settings for this contact</param>
+	/// <param name="minVelocityForRestitution">Minimal velocity required for restitution to be applied (see PhysicsSettings::mMinVelocityForRestitution)</param>
+	/// <param name="numIterations">Number of iterations to use for the impulse estimation (see PhysicsSettings::mNumVelocitySteps, note you can probably use a lower number for a decent estimate). If you set the number of iterations to 1 then no friction will be calculated.</param>
 	public static void EstimateCollisionResponse(Body body1, Body body2, in ContactManifold manifold, ref CollisionEstimationResult result, in ContactSettings contactSettings, float minVelocityForRestitution = 1.0f, uint numIterations = 10)
 	{
 		uint numPoints = manifold.RelativeContactPointsOn1.size();

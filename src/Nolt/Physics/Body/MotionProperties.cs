@@ -99,7 +99,7 @@ public class MotionProperties
 	/// <summary>
 	/// Set world space linear velocity of the center of mass.
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetLinearVelocity instead.
 	/// </summary>
 	public void SetLinearVelocity(Vec3 linearVelocity)
 	{
@@ -113,7 +113,7 @@ public class MotionProperties
 	/// <summary>
 	/// Set world space linear velocity of the center of mass, will make sure the value is clamped against the maximum linear velocity.
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetLinearVelocity instead.
 	/// </summary>
 	public void SetLinearVelocityClamped(Vec3 linearVelocity)
 	{
@@ -135,7 +135,7 @@ public class MotionProperties
 	/// <summary>
 	/// Set world space angular velocity of the center of mass.
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetAngularVelocity instead.
 	/// </summary>
 	public void SetAngularVelocity(Vec3 angularVelocity)
 	{
@@ -149,7 +149,7 @@ public class MotionProperties
 	/// <summary>
 	/// Set world space angular velocity of the center of mass, will make sure the value is clamped against the maximum angular velocity.
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetAngularVelocity instead.
 	/// </summary>
 	public void SetAngularVelocityClamped(Vec3 angularVelocity)
 	{
@@ -158,9 +158,9 @@ public class MotionProperties
 	}
 
 	/// <summary>
-	/// Set velocity of body such that it will be rotate/translate by inDeltaPosition/Rotation in inDeltaTime seconds.
+	/// Set velocity of body such that it will be rotate/translate by deltaPosition/Rotation in deltaTime seconds.
 	/// Note that it is illegal to provide non-zero delta position/rotation on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::MoveKinematic instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.MoveKinematic instead.
 	/// </summary>
 	public void MoveKinematic(Vec3 deltaPosition, Quat deltaRotation, float deltaTime)
 	{
@@ -185,7 +185,6 @@ public class MotionProperties
 	}
 
 	// @name Velocity limits
-	// @{
 
 	/// <summary>
 	/// Maximum linear velocity that a body can achieve. Used to prevent the system from exploding.
@@ -208,8 +207,6 @@ public class MotionProperties
 		JPH.Assert(angularVelocity >= 0.0f);
 		_maxAngularVelocity = angularVelocity;
 	}
-
-	// @}
 
 	/// <summary>
 	/// Clamp velocity according to limit
@@ -338,7 +335,7 @@ public class MotionProperties
 	/// Set the inverse mass (1 / mass).
 	/// Note that mass and inertia are linearly related (e.g. inertia of a sphere with mass m and radius r is \f$2/5 \: m \: r^2\f$).
 	/// If you change mass, inertia should probably change as well. You can use ScaleToMass to update mass and inertia at the same time.
-	/// If all your translation degrees of freedom are restricted, make sure this is zero (see EAllowedDOFs).
+	/// If all your translation degrees of freedom are restricted, make sure this is zero (see AllowedDOFs).
 	/// </summary>
 	public void SetInverseMass(float inverseMass) => _invMass = inverseMass;
 
@@ -362,7 +359,7 @@ public class MotionProperties
 	/// Set the inverse inertia tensor in local space by setting the diagonal and the rotation: \f$I_{body}^{-1} = R \: D \: R^{-1}\f$.
 	/// Note that mass and inertia are linearly related (e.g. inertia of a sphere with mass m and radius r is \f$2/5 \: m \: r^2\f$).
 	/// If you change inertia, mass should probably change as well. You can use ScaleToMass to update mass and inertia at the same time.
-	/// If all your rotation degrees of freedom are restricted, make sure this is zero (see EAllowedDOFs).
+	/// If all your rotation degrees of freedom are restricted, make sure this is zero (see AllowedDOFs).
 	/// </summary>
 	public void SetInverseInertia(Vec3 diagonal, Quat rot)
 	{
@@ -371,7 +368,7 @@ public class MotionProperties
 	}
 
 	/// <summary>
-	/// Sets the mass to inMass and scale the inertia tensor based on the ratio between the old and new mass.
+	/// Sets the mass to mass and scale the inertia tensor based on the ratio between the old and new mass.
 	/// Note that this only works when the current mass is finite (i.e. the body is dynamic and translational degrees of freedom are not restricted).
 	/// </summary>
 	public void ScaleToMass(float mass)
@@ -418,7 +415,7 @@ public class MotionProperties
 	public Mat44 GetInverseInertiaForRotation(Mat44 rotation) => GetInverseInertiaForRotationInlined(rotation);
 
 	/// <summary>
-	/// GetInverseInertiaForRotation(inRotation) multiplied by inScale, as the contact constraint callers need it
+	/// GetInverseInertiaForRotation(rotation) multiplied by scale, as the contact constraint callers need it
 	/// </summary>
 	// Port: the callers multiply the result by a float immediately; doing it here builds the scaled matrix in the caller's return slot instead of a temporary that is then copied through the multiply. Same arithmetic: inScale * matrix is matrix * inScale.
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -489,11 +486,11 @@ public class MotionProperties
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3 GetPointVelocityCOM(Vec3 pointRelativeToCOM) => _linearVelocity + _angularVelocity.Cross(pointRelativeToCOM);
 
-	// Get the total amount of force applied to the center of mass this time step (through Body::AddForce calls). Note that it will reset to zero after PhysicsSystem::Update.
+	// Get the total amount of force applied to the center of mass this time step (through Body.AddForce calls). Note that it will reset to zero after PhysicsSystem.Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3 GetAccumulatedForce() => Vec3.LoadFloat3Unsafe(_force);
 
-	// Get the total amount of torque applied to the center of mass this time step (through Body::AddForce/Body::AddTorque calls). Note that it will reset to zero after PhysicsSystem::Update.
+	// Get the total amount of torque applied to the center of mass this time step (through Body.AddForce/Body.AddTorque calls). Note that it will reset to zero after PhysicsSystem.Update.
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3 GetAccumulatedTorque() => Vec3.LoadFloat3Unsafe(_torque);
 
@@ -517,7 +514,7 @@ public class MotionProperties
 	}
 
 	/// <summary>
-	/// Returns a vector where the linear components that are not allowed by mAllowedDOFs are set to 0 and the rest to 0xffffffff
+	/// Returns a vector where the linear components that are not allowed by _allowedDOFs are set to 0 and the rest to 0xffffffff
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetLinearDOFsMask()
@@ -527,13 +524,13 @@ public class MotionProperties
 	}
 
 	/// <summary>
-	/// Takes a translation vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
+	/// Takes a translation vector v and returns a vector where the components that are not allowed by _allowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3 LockTranslation(Vec3 v) => Vec3.And(v, new Vec3(GetLinearDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
-	/// Returns a vector where the angular components that are not allowed by mAllowedDOFs are set to 0 and the rest to 0xffffffff
+	/// Returns a vector where the angular components that are not allowed by _allowedDOFs are set to 0 and the rest to 0xffffffff
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public UVec4 GetAngularDOFsMask()
@@ -543,13 +540,13 @@ public class MotionProperties
 	}
 
 	/// <summary>
-	/// Takes an angular velocity / torque vector inV and returns a vector where the components that are not allowed by mAllowedDOFs are set to 0
+	/// Takes an angular velocity / torque vector v and returns a vector where the components that are not allowed by _allowedDOFs are set to 0
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public Vec3 LockAngular(Vec3 v) => Vec3.And(v, new Vec3(GetAngularDOFsMask().ReinterpretAsFloat()));
 
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings.NumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	public void SetNumVelocityStepsOverride(uint n)
 	{
@@ -560,7 +557,7 @@ public class MotionProperties
 	public uint NumVelocityStepsOverride => _numVelocityStepsOverride;
 
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings.NumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	public void SetNumPositionStepsOverride(uint n)
 	{
@@ -571,12 +568,9 @@ public class MotionProperties
 	public uint NumPositionStepsOverride => _numPositionStepsOverride;
 
 
-	////////////////////////////////////////////////////////////
 	// FUNCTIONS BELOW THIS LINE ARE FOR INTERNAL USE ONLY
-	////////////////////////////////////////////////////////////
 
 	// @name Update linear and angular velocity (used during constraint solving)
-	// @{
 	public void ApplyLinearVelocityStep(Vec3 linearVelocity)
 	{
 		// JPH_DET_LOG removed: determinism log pinned off
@@ -610,7 +604,6 @@ public class MotionProperties
 	public void AddAngularVelocityStep(Vec3 angularVelocityChange) => ApplyAngularVelocityStep(_angularVelocity + angularVelocityChange);
 
 	public void SubAngularVelocityStep(Vec3 angularVelocityChange) => ApplyAngularVelocityStep(_angularVelocity - angularVelocityChange);
-	// @}
 
 	/// <summary>
 	/// Apply the gyroscopic force (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)
@@ -701,7 +694,7 @@ public class MotionProperties
 #endif // JPH_DOUBLE_PRECISION
 
 	/// <summary>
-	/// Reset spheres to center around inPoints with radius 0
+	/// Reset spheres to center around points with radius 0
 	/// </summary>
 	public void ResetSleepTestSpheres(ReadOnlySpan<RVec3> points)
 	{
@@ -841,7 +834,7 @@ public class MotionProperties
 	[FieldOffset(112)]
 	internal float _gravityFactor;
 	/// <summary>
-	/// If the body is active, this is the index in the active body list or cInactiveIndex if it is not active (note that there are 2 lists, one for rigid and one for soft bodies). Only modified while holding BodyManager::mActiveBodiesMutex but it is read without lock (see BodyManager::AddBodyToActiveBodies) so accessed atomically using relaxed memory order.
+	/// If the body is active, this is the index in the active body list or cInactiveIndex if it is not active (note that there are 2 lists, one for rigid and one for soft bodies). Only modified while holding BodyManager._activeBodiesMutex but it is read without lock (see BodyManager.AddBodyToActiveBodies) so accessed atomically using relaxed memory order.
 	/// </summary>
 	[FieldOffset(116)]
 	internal uint _indexInActiveBodies = InactiveIndex;
@@ -868,12 +861,12 @@ public class MotionProperties
 	[FieldOffset(68)]
 	internal AllowedDOFs _allowedDOFs = AllowedDOFs.All;
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings.NumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	[FieldOffset(71)]
 	internal byte _numVelocityStepsOverride = 0;
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings.NumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	[FieldOffset(128)]
 	internal byte _numPositionStepsOverride = 0;
@@ -882,7 +875,7 @@ public class MotionProperties
 	// 4 byte aligned (or 8 byte if running in double precision)
 #if JPH_DOUBLE_PRECISION
 	/// <summary>
-	/// mSleepTestSpheres are relative to this offset to prevent floating point inaccuracies. Warning: Loaded using sLoadDouble3Unsafe which will read 8 extra bytes.
+	/// _sleepTestSpheres are relative to this offset to prevent floating point inaccuracies. Warning: Loaded using LoadDouble3Unsafe which will read 8 extra bytes.
 	/// </summary>
 	[FieldOffset(144)]
 	internal Double3 _sleepTestOffset;
@@ -900,12 +893,12 @@ public class MotionProperties
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
-	/// Copied from Body::mBodyType and cached for asserting purposes
+	/// Copied from Body._bodyType and cached for asserting purposes
 	/// </summary>
 	[FieldOffset(129)]
 	internal BodyType _cachedBodyType;
 	/// <summary>
-	/// Copied from Body::mMotionType and cached for asserting purposes
+	/// Copied from Body._motionType and cached for asserting purposes
 	/// </summary>
 	[FieldOffset(130)]
 	internal MotionType _cachedMotionType;

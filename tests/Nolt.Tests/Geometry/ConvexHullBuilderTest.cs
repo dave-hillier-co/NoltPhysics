@@ -7,8 +7,6 @@ namespace Nolt;
 public class ConvexHullBuilderTest
 {
 	private const float Tolerance = 1.0e-3f;
-	// using Face = ConvexHullBuilder::Face;
-	// using Positions = ConvexHullBuilder::Positions;
 
 	[Fact]
 	public void TestDegenerate()

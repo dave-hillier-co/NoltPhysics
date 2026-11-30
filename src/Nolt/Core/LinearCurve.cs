@@ -27,15 +27,15 @@ public struct LinearCurve
 	public readonly void Clear() => Points.Clear();
 
 	/// <summary>
-	/// Reserve memory for inNumPoints points
+	/// Reserve memory for numPoints points
 	/// </summary>
 	public readonly void Reserve(uint numPoints) => Points.EnsureCapacity((int)numPoints);
 
 	/// <summary>
 	/// Add a point to the curve. Points must be inserted in ascending X or Sort() needs to be called when all points have been added.
-	/// @param inX X value
-	/// @param inY Y value
 	/// </summary>
+	/// <param name="x">X value</param>
+	/// <param name="y">Y value</param>
 	public void AddPoint(float x, float y) => Points.Add(new Point { X = x, Y = y });
 
 	/// <summary>
@@ -55,9 +55,9 @@ public struct LinearCurve
 
 	/// <summary>
 	/// Sample value on the curve
-	/// @param inX X value to sample at
-	/// @return Interpolated Y value
 	/// </summary>
+	/// <param name="x">X value to sample at</param>
+	/// <returns>Interpolated Y value</returns>
 	public readonly float GetValue(float x)
 	{
 		if (Points.Count == 0)
@@ -75,19 +75,18 @@ public struct LinearCurve
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream.
+	/// Saves the state of this object in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream) => stream.Write(Points);
 
 	/// <summary>
-	/// Restore the state of this object from inStream.
+	/// Restore the state of this object from stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream) => stream.Read(ref Points);
 
 	/// <summary>
 	/// The points on the curve, should be sorted ascending by x
 	/// </summary>
-	// using Points = Array<Point>;
 	[Serialize(0, "mPoints")]
 	public List<Point> Points;
 

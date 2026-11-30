@@ -11,13 +11,10 @@ namespace Nolt;
 /// </summary>
 public class ConvexHullBuilder2D : IDisposable
 {
-	// using Positions = Array<Vec3>;
-	// using Edges = Array<int>;
-
 	/// <summary>
 	/// Constructor
-	/// @param inPositions Positions used to make the hull. Uses X and Y component of Vec3 only!
 	/// </summary>
+	/// <param name="positions">Positions used to make the hull. Uses X and Y component of Vec3 only!</param>
 	public ConvexHullBuilder2D(List<Vec3> positions)
 	{
 		_positions = positions;
@@ -46,13 +43,15 @@ public class ConvexHullBuilder2D : IDisposable
 
 	/// <summary>
 	/// Takes all positions as provided by the constructor and use them to build a hull
-	/// Any points that are closer to the hull than inTolerance will be discarded
-	/// @param inIdx1 , inIdx2 , inIdx3 The indices to use as initial hull (in any order)
-	/// @param inMaxVertices Max vertices to allow in the hull. Specify INT_MAX if there is no limit.
-	/// @param inTolerance Max distance that a point is allowed to be outside of the hull
-	/// @param outEdges On success this will contain the list of indices that form the hull (counter clockwise)
-	/// @return Status code that reports if the hull was created or not
+	/// Any points that are closer to the hull than tolerance will be discarded
 	/// </summary>
+	/// <param name="idx1">The indices to use as initial hull (in any order)</param>
+	/// <param name="idx2">The indices to use as initial hull (in any order)</param>
+	/// <param name="idx3">The indices to use as initial hull (in any order)</param>
+	/// <param name="maxVertices">Max vertices to allow in the hull. Specify INT_MAX if there is no limit.</param>
+	/// <param name="tolerance">Max distance that a point is allowed to be outside of the hull</param>
+	/// <param name="outEdges">On success this will contain the list of indices that form the hull (counter clockwise)</param>
+	/// <returns>Status code that reports if the hull was created or not</returns>
 	public EResult Initialize(int idx1, int idx2, int idx3, int maxVertices, float tolerance, ref List<int> outEdges)
 	{
 		// Clear any leftovers
@@ -163,7 +162,7 @@ public class ConvexHullBuilder2D : IDisposable
 			e2.NextEdge = lastEdge.NextEdge;
 			e1.PrevEdge.NextEdge = e1;
 			e2.NextEdge.PrevEdge = e2;
-			_firstEdge = e1; // We could delete mFirstEdge so just update it to the newly created edge
+			_firstEdge = e1; // We could delete _firstEdge so just update it to the newly created edge
 			_numEdges += 2;
 
 			// Calculate normals
@@ -225,9 +224,9 @@ public class ConvexHullBuilder2D : IDisposable
 
 	/// <summary>
 	/// Assigns a position to one of the supplied edges based on which edge is closest.
-	/// @param inPositionIdx Index of the position to add
-	/// @param inEdges List of edges to consider
 	/// </summary>
+	/// <param name="positionIdx">Index of the position to add</param>
+	/// <param name="edges">List of edges to consider</param>
 	private void AssignPointToEdge(int positionIdx, List<Edge> edges)
 	{
 		Vec3 point = _positions[positionIdx];
@@ -298,7 +297,6 @@ public class ConvexHullBuilder2D : IDisposable
 	}
 #endif // JPH_ENABLE_ASSERTS
 
-	// using ConflictList = Array<int>;
 
 	/// <summary>
 	/// Linked list of edges
@@ -334,7 +332,7 @@ public class ConvexHullBuilder2D : IDisposable
 		}
 
 		/// <summary>
-		/// Check if this edge is facing inPosition
+		/// Check if this edge is facing position
 		/// </summary>
 		public bool IsFacing(Vec3 position) => Normal.Dot(position - Center) > 0.0f;
 

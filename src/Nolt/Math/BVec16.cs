@@ -18,9 +18,6 @@ namespace Nolt;
 public struct BVec16
 {
 	// Underlying vector type
-	// using Type = __m128i;
-	// using Type = uint8x16_t;
-	// using Type = struct { uint64 mData[2]; };
 
 	/// <summary>
 	/// Constructor
@@ -354,7 +351,7 @@ public struct BVec16
 		return inStream.ToString();
 	}
 
-	// Union of mValue, mU8[16] and mU64[2]: stored as mValue, mU8[i] and mU64[i] are accessed through it
+	// Union of Value, mU8[16] and mU64[2]: stored as Value, mU8[i] and mU64[i] are accessed through it
 	public Vector128<byte> Value;
 }
 

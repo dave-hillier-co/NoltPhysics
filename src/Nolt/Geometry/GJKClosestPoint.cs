@@ -23,18 +23,17 @@ public struct GJKClosestPoint
 	public void Init() => _numPoints = 0;
 
 	/// <summary>
-	/// Get new closest point to origin given simplex mY of mNumPoints points
-	///
-	/// @param inPrevVLenSq Length of |outV|^2 from the previous iteration, used as a maximum value when selecting a new closest point.
-	/// @param outV Closest point
-	/// @param outVLenSq |outV|^2
-	/// @param outSet Set of points that form the new simplex closest to the origin (bit 1 = mY[0], bit 2 = mY[1], ...)
+	/// Get new closest point to origin given simplex _y of _numPoints points
 	///
 	/// If LastPointPartOfClosestFeature is true then the last point added will be assumed to be part of the closest feature and the function will do less work.
 	///
-	/// @return True if new closest point was found.
-	/// False if the function failed, in this case the output variables are not modified
 	/// </summary>
+	/// <param name="prevVLenSq">Length of |v|^2 from the previous iteration, used as a maximum value when selecting a new closest point.</param>
+	/// <param name="v">Closest point</param>
+	/// <param name="vLenSq">|v|^2</param>
+	/// <param name="set">Set of points that form the new simplex closest to the origin (bit 1 = _y[0], bit 2 = _y[1], ...)</param>
+	/// <returns>True if new closest point was found.
+	/// False if the function failed, in this case the output variables are not modified</returns>
 	// Port: GetClosest is inlined into GetClosestPoints, CastRay and CastShape as the source's in-class definition is; Intersects
 	// calls a non-inlined copy so its code does not grow
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -141,7 +140,7 @@ public struct GJKClosestPoint
 		return false;
 	}
 
-	// Port: element access without the bounds check of the inline array (the index is always below mNumPoints <= 4, which the
+	// Port: element access without the bounds check of the inline array (the index is always below _numPoints <= 4, which the
 	// source does not check either); the assert keeps the check in the asserting builds
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ref Vec3 At(ref Vec3_Array4 array, int index)
@@ -165,7 +164,7 @@ public struct GJKClosestPoint
 		return yLenSq;
 	}
 
-	// Remove points that are not in the set, only updates mY
+	// Remove points that are not in the set, only updates _y
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetY(uint set)
 	{
@@ -180,7 +179,7 @@ public struct GJKClosestPoint
 		_numPoints = numPoints;
 	}
 
-	// Remove points that are not in the set, only updates mP
+	// Remove points that are not in the set, only updates _p
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetP(uint set)
 	{
@@ -195,7 +194,7 @@ public struct GJKClosestPoint
 		_numPoints = numPoints;
 	}
 
-	// Remove points that are not in the set, only updates mP and mQ
+	// Remove points that are not in the set, only updates _p and _q
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetPQ(uint set)
 	{
@@ -211,7 +210,7 @@ public struct GJKClosestPoint
 		_numPoints = numPoints;
 	}
 
-	// Remove points that are not in the set, updates mY, mP and mQ
+	// Remove points that are not in the set, updates _y, _p and _q
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void UpdatePointSetYPQ(uint set)
 	{
@@ -271,16 +270,15 @@ public struct GJKClosestPoint
 	}
 
 	/// <summary>
-	/// Test if inA and inB intersect
+	/// Test if a and b intersect
 	///
-	/// @param inA The convex object A, must support the GetSupport(Vec3) function.
-	/// @param inB The convex object B, must support the GetSupport(Vec3) function.
-	///	@param inTolerance Minimal distance between objects when the objects are considered to be colliding
-	///	@param ioV is used as initial separating axis (provide a zero vector if you don't know yet)
-	///
-	///	@return True if they intersect (in which case ioV = (0, 0, 0)).
-	///	False if they don't intersect in which case ioV is a separating axis in the direction from A to B (magnitude is meaningless)
 	/// </summary>
+	/// <param name="a">The convex object A, must support the GetSupport(Vec3) function.</param>
+	/// <param name="b">The convex object B, must support the GetSupport(Vec3) function.</param>
+	/// <param name="tolerance">Minimal distance between objects when the objects are considered to be colliding</param>
+	/// <param name="v">is used as initial separating axis (provide a zero vector if you don't know yet)</param>
+	/// <returns>True if they intersect (in which case v = (0, 0, 0)).
+	/// False if they don't intersect in which case v is a separating axis in the direction from A to B (magnitude is meaningless)</returns>
 	public bool Intersects<A, B>(ref A a, ref B b, float tolerance, ref Vec3 v)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
@@ -362,23 +360,23 @@ public struct GJKClosestPoint
 	}
 
 	/// <summary>
-	/// Get closest points between inA and inB
+	/// Get closest points between a and b
 	///
-	/// @param inA The convex object A, must support the GetSupport(Vec3) function.
-	/// @param inB The convex object B, must support the GetSupport(Vec3) function.
-	///	@param inTolerance The minimal distance between A and B before the objects are considered colliding and processing is terminated.
-	///	@param inMaxDistSq The maximum squared distance between A and B before the objects are considered infinitely far away and processing is terminated.
-	///	@param ioV Initial guess for the separating axis. Start with any non-zero vector if you don't know.
-	///		If return value is 0, ioV = (0, 0, 0).
-	///		If the return value is bigger than 0 but smaller than FLT_MAX, ioV will be the separating axis in the direction from A to B and its length the squared distance between A and B.
-	///		If the return value is FLT_MAX, ioV will be the separating axis in the direction from A to B and the magnitude of the vector is meaningless.
-	///	@param outPointA , outPointB
-	///		If the return value is 0 the points are invalid.
-	///		If the return value is bigger than 0 but smaller than FLT_MAX these will contain the closest point on A and B.
-	///		If the return value is FLT_MAX the points are invalid.
 	///
-	///	@return The squared distance between A and B or FLT_MAX when they are further away than inMaxDistSq.
 	/// </summary>
+	/// <param name="a">The convex object A, must support the GetSupport(Vec3) function.</param>
+	/// <param name="b">The convex object B, must support the GetSupport(Vec3) function.</param>
+	/// <param name="tolerance">The minimal distance between A and B before the objects are considered colliding and processing is terminated.</param>
+	/// <param name="maxDistSq">The maximum squared distance between A and B before the objects are considered infinitely far away and processing is terminated.</param>
+	/// <param name="v">Initial guess for the separating axis. Start with any non-zero vector if you don't know.
+	/// If return value is 0, v = (0, 0, 0).
+	/// If the return value is bigger than 0 but smaller than FLT_MAX, v will be the separating axis in the direction from A to B and its length the squared distance between A and B.
+	/// If the return value is FLT_MAX, v will be the separating axis in the direction from A to B and the magnitude of the vector is meaningless.</param>
+	/// <param name="pointA">, pointB
+	/// If the return value is 0 the points are invalid.
+	/// If the return value is bigger than 0 but smaller than FLT_MAX these will contain the closest point on A and B.
+	/// If the return value is FLT_MAX the points are invalid.</param>
+	/// <returns>The squared distance between A and B or FLT_MAX when they are further away than maxDistSq.</returns>
 	public float GetClosestPoints<A, B>(ref A a, ref B b, float tolerance, float maxDistSq, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
@@ -411,7 +409,7 @@ public struct GJKClosestPoint
 			float dot = v.Dot(w);
 
 
-			// Test if we have a separation of more than inMaxDistSq, in which case we terminate early
+			// Test if we have a separation of more than maxDistSq, in which case we terminate early
 			if (dot < 0.0f && dot * dot > vLenSq * maxDistSq)
 			{
 #if DEBUG
@@ -530,7 +528,7 @@ public struct GJKClosestPoint
 			float dot = v.Dot(w);
 
 
-			// Test if we have a separation of more than inMaxDistSq, in which case we terminate early
+			// Test if we have a separation of more than maxDistSq, in which case we terminate early
 			if (dot < 0.0f && dot * dot > vLenSq * maxDistSq)
 			{
 #if DEBUG
@@ -619,18 +617,18 @@ public struct GJKClosestPoint
 	}
 
 	/// <summary>
-	/// Test if a ray inRayOrigin + lambda * inRayDirection for lambda e [0, ioLambda&gt; intersects inA
+	/// Test if a ray rayOrigin + lambda * rayDirection for lambda e [0, ioLambda&gt; intersects a
 	///
 	/// Code based upon: Ray Casting against General Convex Objects with Application to Continuous Collision Detection - Gino van den Bergen
 	///
-	/// @param inRayOrigin Origin of the ray
-	/// @param inRayDirection Direction of the ray (ioLambda * inDirection determines length)
-	///	@param inTolerance The minimal distance between the ray and A before it is considered colliding
-	/// @param inA A convex object that has the GetSupport(Vec3) function
-	/// @param ioLambda The max fraction along the ray, on output updated with the actual collision fraction.
 	///
-	///	@return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
+	/// <param name="rayOrigin">Origin of the ray</param>
+	/// <param name="rayDirection">Direction of the ray (ioLambda * rayDirection determines length)</param>
+	/// <param name="tolerance">The minimal distance between the ray and A before it is considered colliding</param>
+	/// <param name="a">A convex object that has the GetSupport(Vec3) function</param>
+	/// <param name="ioLambda">The max fraction along the ray, on output updated with the actual collision fraction.</param>
+	/// <returns>true if a hit was found, ioLambda is the solution for lambda.</returns>
 	public bool CastRay<A>(Vec3 rayOrigin, Vec3 rayDirection, float tolerance, ref A a, ref float ioLambda)
 		where A : ISupport, allows ref struct
 	{
@@ -677,7 +675,7 @@ public struct GJKClosestPoint
 				// Update x to new closest point on the ray
 				x = rayOrigin + lambda * rayDirection;
 
-				// We've shifted x, so reset v_len_sq so that it is not used as early out for GetClosest
+				// We've shifted x, so reset vLenSq so that it is not used as early out for GetClosest
 				vLenSq = FLT_MAX;
 
 				// We allow rebuilding the simplex once after x changes because the simplex was built
@@ -724,7 +722,7 @@ public struct GJKClosestPoint
 			// Note: We're not updating Y as Y will shift with x so we have to calculate it every iteration
 			UpdatePointSetP(set);
 
-			// Check if x is close enough to inA
+			// Check if x is close enough to a
 			if (vLenSq <= toleranceSq)
 			{
 				break;
@@ -737,17 +735,16 @@ public struct GJKClosestPoint
 	}
 
 	/// <summary>
-	/// Test if a cast shape inA moving from inStart to lambda * inStart.GetTranslation() + inDirection where lambda e [0, ioLambda&gt; intersects inB
+	/// Test if a cast shape a moving from start to lambda * start.GetTranslation() + direction where lambda e [0, ioLambda&gt; intersects b
 	///
-	/// @param inStart Start position and orientation of the convex object
-	/// @param inDirection Direction of the sweep (ioLambda * inDirection determines length)
-	///	@param inTolerance The minimal distance between A and B before they are considered colliding
-	/// @param inA The convex object A, must support the GetSupport(Vec3) function.
-	/// @param inB The convex object B, must support the GetSupport(Vec3) function.
-	/// @param ioLambda The max fraction along the sweep, on output updated with the actual collision fraction.
-	///
-	/// @return true if a hit was found, ioLambda is the solution for lambda.
 	/// </summary>
+	/// <param name="start">Start position and orientation of the convex object</param>
+	/// <param name="direction">Direction of the sweep (ioLambda * direction determines length)</param>
+	/// <param name="tolerance">The minimal distance between A and B before they are considered colliding</param>
+	/// <param name="a">The convex object A, must support the GetSupport(Vec3) function.</param>
+	/// <param name="b">The convex object B, must support the GetSupport(Vec3) function.</param>
+	/// <param name="lambda">The max fraction along the sweep, on output updated with the actual collision fraction.</param>
+	/// <returns>true if a hit was found, ioLambda is the solution for lambda.</returns>
 	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float tolerance, ref A a, ref B b, ref float lambda)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
@@ -755,8 +752,8 @@ public struct GJKClosestPoint
 		// Transform the shape to be cast to the starting position
 		TransformedConvexObject<A> transformedA = new(start, a);
 
-		// Calculate the minkowski difference inB - inA
-		// inA is moving, so we need to add the back side of inB to the front side of inA
+		// Calculate the minkowski difference b - a
+		// a is moving, so we need to add the back side of b to the front side of a
 		MinkowskiDifference<B, TransformedConvexObject<A>> difference = new(b, transformedA);
 
 		// Do a raycast against the Minkowski difference
@@ -764,24 +761,23 @@ public struct GJKClosestPoint
 	}
 
 	/// <summary>
-	/// Test if a cast shape inA moving from inStart to lambda * inStart.GetTranslation() + inDirection where lambda e [0, ioLambda&gt; intersects inB
+	/// Test if a cast shape a moving from start to lambda * start.GetTranslation() + direction where lambda e [0, ioLambda&gt; intersects b
 	///
-	/// @param inStart Start position and orientation of the convex object
-	/// @param inDirection Direction of the sweep (ioLambda * inDirection determines length)
-	///	@param inTolerance The minimal distance between A and B before they are considered colliding
-	/// @param inA The convex object A, must support the GetSupport(Vec3) function.
-	/// @param inB The convex object B, must support the GetSupport(Vec3) function.
-	/// @param inConvexRadiusA The convex radius of A, this will be added on all sides to pad A.
-	/// @param inConvexRadiusB The convex radius of B, this will be added on all sides to pad B.
-	/// @param ioLambda The max fraction along the sweep, on output updated with the actual collision fraction.
-	///	@param outPointA is the contact point on A (if outSeparatingAxis is near zero, this may not be not the deepest point)
-	///	@param outPointB is the contact point on B (if outSeparatingAxis is near zero, this may not be not the deepest point)
-	/// @param outSeparatingAxis On return this will contain a vector that points from A to B along the smallest distance of separation.
-	/// The length of this vector indicates the separation of A and B without their convex radius.
-	/// If it is near zero, the direction may not be accurate as the bodies may overlap when lambda = 0.
-	///
-	///	@return true if a hit was found, ioLambda is the solution for lambda and outPoint and outSeparatingAxis are valid.
 	/// </summary>
+	/// <param name="start">Start position and orientation of the convex object</param>
+	/// <param name="direction">Direction of the sweep (ioLambda * direction determines length)</param>
+	/// <param name="tolerance">The minimal distance between A and B before they are considered colliding</param>
+	/// <param name="a">The convex object A, must support the GetSupport(Vec3) function.</param>
+	/// <param name="b">The convex object B, must support the GetSupport(Vec3) function.</param>
+	/// <param name="convexRadiusA">The convex radius of A, this will be added on all sides to pad A.</param>
+	/// <param name="convexRadiusB">The convex radius of B, this will be added on all sides to pad B.</param>
+	/// <param name="ioLambda">The max fraction along the sweep, on output updated with the actual collision fraction.</param>
+	/// <param name="pointA">is the contact point on A (if separatingAxis is near zero, this may not be not the deepest point)</param>
+	/// <param name="pointB">is the contact point on B (if separatingAxis is near zero, this may not be not the deepest point)</param>
+	/// <param name="separatingAxis">On return this will contain a vector that points from A to B along the smallest distance of separation.
+	/// The length of this vector indicates the separation of A and B without their convex radius.
+	/// If it is near zero, the direction may not be accurate as the bodies may overlap when lambda = 0.</param>
+	/// <returns>true if a hit was found, ioLambda is the solution for lambda and outPoint and separatingAxis are valid.</returns>
 	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float tolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, ref float ioLambda, out Vec3 pointA, out Vec3 pointB, out Vec3 separatingAxis)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct
@@ -803,7 +799,7 @@ public struct GJKClosestPoint
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.Zero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformedA.GetSupport(Vec3.Zero()); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed_a (see CastShape above) and x is zero
+		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformedA.GetSupport(Vec3.Zero()); // See CastRay: v = x - a.GetSupport(Vec3.Zero()) where a is the Minkowski difference b - transformedA (see CastShape above) and x is zero
 		float vLenSq = FLT_MAX;
 		bool allowRestart = false;
 
@@ -814,8 +810,8 @@ public struct GJKClosestPoint
 		for (;;)
 		{
 
-			// Calculate the minkowski difference inB - inA
-			// inA is moving, so we need to add the back side of inB to the front side of inA
+			// Calculate the minkowski difference b - a
+			// a is moving, so we need to add the back side of b to the front side of a
 			// Keep the support points on A and B separate so that in the end we can calculate a contact point
 			Vec3 p = transformedA.GetSupport(-v);
 			Vec3 q = b.GetSupport(v);
@@ -824,11 +820,11 @@ public struct GJKClosestPoint
 
 			// Difference from article to this code:
 			// We did not include the convex radius in p and q in order to be able to calculate a good separating axis at the end of the algorithm.
-			// However when moving forward along inDirection we do need to take this into account so that we keep A and B separated by the sum of their convex radii.
-			// From p we have to subtract: inConvexRadiusA * v / |v|
-			// To q we have to add: inConvexRadiusB * v / |v|
-			// This means that to w we have to add: -(inConvexRadiusA + inConvexRadiusB) * v / |v|
-			// So to v . w we have to add: v . (-(inConvexRadiusA + inConvexRadiusB) * v / |v|) = -(inConvexRadiusA + inConvexRadiusB) * |v|
+			// However when moving forward along direction we do need to take this into account so that we keep A and B separated by the sum of their convex radii.
+			// From p we have to subtract: convexRadiusA * v / |v|
+			// To q we have to add: convexRadiusB * v / |v|
+			// This means that to w we have to add: -(convexRadiusA + convexRadiusB) * v / |v|
+			// So to v . w we have to add: v . (-(convexRadiusA + convexRadiusB) * v / |v|) = -(convexRadiusA + convexRadiusB) * |v|
 			float vDotW = v.Dot(w) - sumConvexRadius * v.Length();
 			if (vDotW > 0.0f)
 			{
@@ -853,11 +849,11 @@ public struct GJKClosestPoint
 				// Update x to new closest point on the ray
 				x = lambda * direction;
 
-				// We've shifted x, so reset v_len_sq so that it is not used as early out when GetClosest returns false
+				// We've shifted x, so reset vLenSq so that it is not used as early out when GetClosest returns false
 				vLenSq = FLT_MAX;
 
 				// Now that we've moved, we know that A and B are not intersecting at lambda = 0, so we can update our tolerance to stop iterating
-				// as soon as A and B are inConvexRadiusA + inConvexRadiusB apart
+				// as soon as A and B are convexRadiusA + convexRadiusB apart
 				toleranceSq = Square(tolerance + sumConvexRadius);
 
 				// We allow rebuilding the simplex once after x changes because the simplex was built
@@ -1050,7 +1046,7 @@ public struct GJKClosestPoint
 
 		float lambda = 0.0f;
 		Vec3 x = Vec3.Zero(); // Since A is already transformed we can start the cast from zero
-		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformA.Multiply(a.GetSupport(transformATransposed.Multiply3x3(Vec3.Zero()))); // See CastRay: v = x - inA.GetSupport(Vec3::sZero()) where inA is the Minkowski difference inB - transformed A (see CastShape above) and x is zero
+		Vec3 v = -b.GetSupport(Vec3.Zero()) + transformA.Multiply(a.GetSupport(transformATransposed.Multiply3x3(Vec3.Zero()))); // See CastRay: v = x - a.GetSupport(Vec3.Zero()) where a is the Minkowski difference b - transformed A (see CastShape above) and x is zero
 		float vLenSq = FLT_MAX;
 		bool allowRestart = false;
 
@@ -1061,8 +1057,8 @@ public struct GJKClosestPoint
 		for (;;)
 		{
 
-			// Calculate the minkowski difference inB - inA
-			// inA is moving, so we need to add the back side of inB to the front side of inA
+			// Calculate the minkowski difference b - a
+			// a is moving, so we need to add the back side of b to the front side of a
 			// Keep the support points on A and B separate so that in the end we can calculate a contact point
 			Vec3 p = transformA.Multiply(a.GetSupport(transformATransposed.Multiply3x3(-v)));
 			Vec3 q = b.GetSupport(v);
@@ -1071,11 +1067,11 @@ public struct GJKClosestPoint
 
 			// Difference from article to this code:
 			// We did not include the convex radius in p and q in order to be able to calculate a good separating axis at the end of the algorithm.
-			// However when moving forward along inDirection we do need to take this into account so that we keep A and B separated by the sum of their convex radii.
-			// From p we have to subtract: inConvexRadiusA * v / |v|
-			// To q we have to add: inConvexRadiusB * v / |v|
-			// This means that to w we have to add: -(inConvexRadiusA + inConvexRadiusB) * v / |v|
-			// So to v . w we have to add: v . (-(inConvexRadiusA + inConvexRadiusB) * v / |v|) = -(inConvexRadiusA + inConvexRadiusB) * |v|
+			// However when moving forward along direction we do need to take this into account so that we keep A and B separated by the sum of their convex radii.
+			// From p we have to subtract: convexRadiusA * v / |v|
+			// To q we have to add: convexRadiusB * v / |v|
+			// This means that to w we have to add: -(convexRadiusA + convexRadiusB) * v / |v|
+			// So to v . w we have to add: v . (-(convexRadiusA + convexRadiusB) * v / |v|) = -(convexRadiusA + convexRadiusB) * |v|
 			float vDotW = v.Dot(w) - sumConvexRadius * v.Length();
 			if (vDotW > 0.0f)
 			{
@@ -1100,11 +1096,11 @@ public struct GJKClosestPoint
 				// Update x to new closest point on the ray
 				x = lambda * direction;
 
-				// We've shifted x, so reset v_len_sq so that it is not used as early out when GetClosest returns false
+				// We've shifted x, so reset vLenSq so that it is not used as early out when GetClosest returns false
 				vLenSq = FLT_MAX;
 
 				// Now that we've moved, we know that A and B are not intersecting at lambda = 0, so we can update our tolerance to stop iterating
-				// as soon as A and B are inConvexRadiusA + inConvexRadiusB apart
+				// as soon as A and B are convexRadiusA + convexRadiusB apart
 				toleranceSq = Square(tolerance + sumConvexRadius);
 
 				// We allow rebuilding the simplex once after x changes because the simplex was built
@@ -1191,7 +1187,7 @@ public struct GJKClosestPoint
 	private Vec3_Array4 _p;
 	/// <summary>Support point on B</summary>
 	private Vec3_Array4 _q;
-	/// <summary>Number of points in mY, mP and mQ that are valid</summary>
+	/// <summary>Number of points in _y, _p and _q that are valid</summary>
 	private int _numPoints = 0;
 
 }

@@ -371,7 +371,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See Shape::CastRay
+	/// See Shape.CastRay
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
@@ -468,7 +468,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See Shape::CastRay
+	/// See Shape.CastRay
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CastRay(in RayCast ray, in RayCastSettings rayCastSettings, in SubShapeIDCreator subShapeIDCreator, CastRayCollector collector, ShapeFilter shapeFilter = null)
@@ -559,7 +559,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See Shape::CollidePoint
+	/// See Shape.CollidePoint
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
@@ -665,7 +665,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See Shape::CollectTransformedShapes
+	/// See Shape.CollectTransformedShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override void CollectTransformedShapes(in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale, in SubShapeIDCreator subShapeIDCreator, TransformedShapeCollector collector, ShapeFilter shapeFilter)
@@ -680,7 +680,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See: CompoundShape::GetIntersectingSubShapes
+	/// See: CompoundShape.GetIntersectingSubShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetIntersectingSubShapes(in AABox box, Span<uint> subShapeIndices)
@@ -692,7 +692,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See: CompoundShape::GetIntersectingSubShapes
+	/// See: CompoundShape.GetIntersectingSubShapes
 	/// </summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetIntersectingSubShapes(in OrientedBox box, Span<uint> subShapeIndices)
@@ -714,7 +714,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See Shape::GetStats
+	/// See Shape.GetStats
 	/// </summary>
 	public override Stats GetStats() => new Stats((nuint)(Unsafe.SizeOf<StaticCompoundShape>() + SubShapes.Count * Unsafe.SizeOf<SubShape>() + _nodes.Count * Unsafe.SizeOf<Node>()), 0);
 
@@ -736,7 +736,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// See: Shape::RestoreBinaryState
+	/// See: Shape.RestoreBinaryState
 	/// </summary>
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
@@ -824,8 +824,8 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// Sorts ioBodyIdx spatially into 2 groups. Second groups starts at ioBodyIdx + outMidPoint.
-	/// After the function returns ioBodyIdx and ioBounds will be shuffled
+	/// Sorts bodyIdx spatially into 2 groups. Second groups starts at bodyIdx + midPoint.
+	/// After the function returns bodyIdx and bounds will be shuffled
 	/// </summary>
 	private static void Partition(Span<uint> bodyIdx, Span<AABox> bounds, out int midPoint)
 	{
@@ -886,9 +886,9 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// Sorts ioBodyIdx from inBegin to (but excluding) inEnd spatially into 4 groups.
-	/// outSplit needs to be 5 ints long, when the function returns each group runs from outSplit[i] to (but excluding) outSplit[i + 1]
-	/// After the function returns ioBodyIdx and ioBounds will be shuffled
+	/// Sorts bodyIdx from begin to (but excluding) end spatially into 4 groups.
+	/// split needs to be 5 ints long, when the function returns each group runs from split[i] to (but excluding) split[i + 1]
+	/// After the function returns bodyIdx and bounds will be shuffled
 	/// </summary>
 	private static void Partition4(Span<uint> bodyIdx, Span<AABox> bounds, int begin, int end, Span<int> split)
 	{
@@ -1284,7 +1284,7 @@ public class StaticCompoundShape : CompoundShape
 	private const int StackSize = 128;
 
 	/// <summary>
-	/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitShape for each sub shape encountered
+	/// Walk the node tree calling the Visitor.VisitNodes for each node encountered and Visitor.VisitShape for each sub shape encountered
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void WalkTree<Visitor>(ref Visitor visitor, scoped Span<uint> nodeStack) where Visitor : IStaticCompoundVisitor, allows ref struct
@@ -1358,7 +1358,7 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	/// <summary>
-	/// Bits used in Node::mNodeProperties: if this bit is set, the other bits index in mSubShape, otherwise in mNodes
+	/// Bits used in Node.NodeProperties: if this bit is set, the other bits index in SubShapes, otherwise in _nodes
 	/// </summary>
 	private const uint IS_SUBSHAPE = 0x80000000;
 
@@ -1373,7 +1373,7 @@ public class StaticCompoundShape : CompoundShape
 	private struct Node
 	{
 		/// <summary>
-		/// Set bounding box for child inIndex to inBounds
+		/// Set bounding box for child index to bounds
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void SetChildBounds(uint index, in AABox bounds)
@@ -1387,7 +1387,7 @@ public class StaticCompoundShape : CompoundShape
 		}
 
 		/// <summary>
-		/// Mark the child inIndex as invalid and set its bounding box to invalid
+		/// Mark the child index as invalid and set its bounding box to invalid
 		/// </summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void SetChildInvalid(uint index)
@@ -1440,8 +1440,6 @@ public class StaticCompoundShape : CompoundShape
 	}
 
 	// static_assert(sizeof(Node) == 64, "Node should be 64 bytes");
-
-	// using Nodes = Array<Node>;
 
 	/// <summary>
 	/// Quad tree node structure

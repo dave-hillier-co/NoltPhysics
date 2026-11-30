@@ -242,6 +242,3 @@ public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 	/// </summary>
 	public uint UserData = 0;
 }
-
-// using IndexedTriangleNoMaterialList = Array<IndexedTriangleNoMaterial>;
-// using IndexedTriangleList = Array<IndexedTriangle>;

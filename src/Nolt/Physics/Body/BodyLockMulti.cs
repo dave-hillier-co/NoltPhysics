@@ -19,7 +19,6 @@ public interface IBodyLockMultiBase
 	/// <summary>
 	/// Redefine MutexMask
 	/// </summary>
-	// using MutexMask = BodyLockInterface::MutexMask;  // aliased type written at every use: BodyManager.MutexMask
 
 	static abstract bool Write { get; }
 

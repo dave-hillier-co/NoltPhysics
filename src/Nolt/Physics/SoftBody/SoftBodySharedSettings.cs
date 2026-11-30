@@ -119,15 +119,15 @@ public class SoftBodySharedSettings
 		public float LRAMaxDistanceMultiplier = 1.0f;
 	}
 
-	// The source gives inAngleTolerance a default value of DegreesToRadians(8.0f) and inBendType a default of EBendType::Distance,
+	// The source gives angleTolerance a default value of DegreesToRadians(8.0f) and bendType a default of BendType.Distance,
 	// which are not C# constants, so the defaults are expressed as overloads.
 
 	/// <summary>
 	/// Automatically create constraints based on the faces of the soft body
-	/// @param inVertexAttributes A list of attributes for each vertex (1-on-1 with mVertices, note that if the list is smaller than mVertices the last element will be repeated). This defines the properties of the constraints that are created.
-	/// @param inBendType The type of bend constraint to create
-	/// @param inAngleTolerance Shear edges are created when two connected triangles form a quad (are roughly in the same plane and form a square with roughly 90 degree angles). This defines the tolerance (in radians).
+	/// @param bendType The type of bend constraint to create
+	/// @param angleTolerance Shear edges are created when two connected triangles form a quad (are roughly in the same plane and form a square with roughly 90 degree angles). This defines the tolerance (in radians).
 	/// </summary>
+	/// <param name="vertexAttributes">A list of attributes for each vertex (1-on-1 with Vertices, note that if the list is smaller than Vertices the last element will be repeated). This defines the properties of the constraints that are created.</param>
 	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes) => CreateConstraints(vertexAttributes, BendType.Distance, DegreesToRadians(8.0f));
 
 	public void CreateConstraints(ReadOnlySpan<VertexAttributes> vertexAttributes, BendType bendType) => CreateConstraints(vertexAttributes, bendType, DegreesToRadians(8.0f));
@@ -445,8 +445,8 @@ public class SoftBodySharedSettings
 
 	/// <summary>
 	/// Calculate the max lengths for the long range attachment constraints based on Euclidean distance (if you use CreateConstraints, this is already done)
-	/// @param inMaxDistanceMultiplier Multiplier for the max distance of the LRA constraint, e.g. 1.01 means the max distance is 1% longer than the calculated distance in the rest pose.
 	/// </summary>
+	/// <param name="maxDistanceMultiplier">Multiplier for the max distance of the LRA constraint, e.g. 1.01 means the max distance is 1% longer than the calculated distance in the rest pose.</param>
 	public void CalculateLRALengths(float maxDistanceMultiplier = 1.0f)
 	{
 		foreach (ref LRA l in CollectionsMarshal.AsSpan(LRAConstraints))
@@ -540,14 +540,12 @@ public class SoftBodySharedSettings
 			return;
 
 		// First collect all vertices that are skinned
-		// using VertexIndexSet = UnorderedSet<uint32>;
 		UnorderedSet<uint> skinnedVertices = new();
 		skinnedVertices.reserve((uint)SkinnedConstraints.Count);
 		foreach (Skinned s in SkinnedConstraints)
 			skinnedVertices.insert(s.mVertex);
 
 		// Now collect all faces that connect only to skinned vertices
-		// using ConnectedFacesMap = UnorderedMap<uint32, VertexIndexSet>;
 		UnorderedMap<uint, UnorderedSet<uint>> connectedFaces = new();
 		connectedFaces.reserve((uint)Vertices.Count);
 		for (int fi = 0; fi < Faces.Count; ++fi)
@@ -1231,7 +1229,7 @@ public class SoftBodySharedSettings
 			_updateGroups.Add(new UpdateGroup { EdgeEndIndex = (uint)EdgeConstraints.Count, LRAEndIndex = (uint)LRAConstraints.Count, RodStretchShearEndIndex = (uint)RodStretchShearConstraints.Count, RodBendTwistEndIndex = (uint)RodBendTwistConstraints.Count, DihedralBendEndIndex = (uint)DihedralBendConstraints.Count, VolumeEndIndex = (uint)VolumeConstraints.Count, SkinnedEndIndex = (uint)SkinnedConstraints.Count });
 		}
 
-		// Remap bend twist indices because mRodStretchShearConstraints has been reordered
+		// Remap bend twist indices because RodStretchShearConstraints has been reordered
 		foreach (ref RodBendTwist r in CollectionsMarshal.AsSpan(RodBendTwistConstraints))
 			for (int i = 0; i < 2; ++i)
 				r.Rod[i] = results.RodStretchShearConstraintRemap[(int)r.Rod[i]];
@@ -1269,7 +1267,7 @@ public class SoftBodySharedSettings
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream. Doesn't store the material list.
+	/// Saves the state of this object in binary form to stream. Doesn't store the material list.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -1283,7 +1281,7 @@ public class SoftBodySharedSettings
 		stream.Write(LRAConstraints);
 		stream.Write(_updateGroups);
 
-		// Can't write mRodStretchShearConstraints directly because the class contains padding
+		// Can't write RodStretchShearConstraints directly because the class contains padding
 		stream.Write(RodStretchShearConstraints, (in RodStretchShear element, StreamOut s) => {
 			s.Write(element.mVertex);
 			s.Write(element.Length);
@@ -1292,14 +1290,14 @@ public class SoftBodySharedSettings
 			s.Write(element.Bishop);
 		});
 
-		// Can't write mRodBendTwistConstraints directly because the class contains padding
+		// Can't write RodBendTwistConstraints directly because the class contains padding
 		stream.Write(RodBendTwistConstraints, (in RodBendTwist element, StreamOut s) => {
 			s.Write(element.Rod);
 			s.Write(element.Compliance);
 			s.Write(element.Omega0);
 		});
 
-		// Can't write mInvBindMatrices directly because the class contains padding
+		// Can't write InvBindMatrices directly because the class contains padding
 		stream.Write(InvBindMatrices, (in InvBind element, StreamOut s) => {
 			s.Write(element.JointIndex);
 			s.Write(element.mInvBind);
@@ -1307,7 +1305,7 @@ public class SoftBodySharedSettings
 	}
 
 	/// <summary>
-	/// Restore the state of this object from inStream. Doesn't restore the material list.
+	/// Restore the state of this object from stream. Doesn't restore the material list.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -1341,13 +1339,8 @@ public class SoftBodySharedSettings
 		});
 	}
 
-	// using SharedSettingsToIDMap = StreamUtils::ObjectToIDMap<SoftBodySharedSettings>;
-	// using IDToSharedSettingsMap = StreamUtils::IDToObjectMap<SoftBodySharedSettings>;
-	// using MaterialToIDMap = StreamUtils::ObjectToIDMap<PhysicsMaterial>;
-	// using IDToMaterialMap = StreamUtils::IDToObjectMap<PhysicsMaterial>;
-
 	/// <summary>
-	/// Save this shared settings and its materials. Pass in an empty map ioSettingsMap / ioMaterialMap or reuse the same map while saving multiple settings objects to the same stream in order to avoid writing duplicates.
+	/// Save this shared settings and its materials. Pass in an empty map settingsMap / materialMap or reuse the same map while saving multiple settings objects to the same stream in order to avoid writing duplicates.
 	/// </summary>
 	public void SaveWithMaterials(StreamOut stream, Dictionary<SoftBodySharedSettings, uint> settingsMap, Dictionary<PhysicsMaterial, uint> materialMap)
 	{
@@ -1371,10 +1364,8 @@ public class SoftBodySharedSettings
 		}
 	}
 
-	// using SettingsResult = Result<Ref<SoftBodySharedSettings>>;
-
 	/// <summary>
-	/// Restore a shape and materials. Pass in an empty map in ioSettingsMap / ioMaterialMap or reuse the same map while reading multiple settings objects from the same stream in order to restore duplicates.
+	/// Restore a shape and materials. Pass in an empty map in settingsMap / materialMap or reuse the same map while reading multiple settings objects from the same stream in order to restore duplicates.
 	/// </summary>
 	public static Result<SoftBodySharedSettings> RestoreWithMaterials(StreamIn stream, List<SoftBodySharedSettings> settingsMap, List<PhysicsMaterial> materialMap)
 	{
@@ -1428,9 +1419,9 @@ public class SoftBodySharedSettings
 	/// <summary>
 	/// Create a cube. This can be used to create a simple soft body for testing purposes.
 	/// It will contain edge constraints, volume constraints and faces.
-	/// @param inGridSize Number of points along each axis
-	/// @param inGridSpacing Distance between points
 	/// </summary>
+	/// <param name="gridSize">Number of points along each axis</param>
+	/// <param name="gridSpacing">Distance between points</param>
 	public static SoftBodySharedSettings CreateCube(uint gridSize, float gridSpacing)
 	{
 		Vec3 offset = Vec3.Replicate(-0.5f * gridSpacing * (gridSize - 1));
@@ -1584,7 +1575,7 @@ public class SoftBodySharedSettings
 		{
 		}
 
-		// The source default of inVelocity is Float3(0, 0, 0), which equals default(Float3)
+		// The source default of velocity is Float3(0, 0, 0), which equals default(Float3)
 		public Vertex(in Float3 position, in Float3 velocity = default, float invMass = 1.0f)
 		{
 			Position = position;
@@ -1646,7 +1637,7 @@ public class SoftBodySharedSettings
 		[Serialize(0)]
 		public mVertex_Array mVertex;
 		/// <summary>
-		/// Index of the material of the face in SoftBodySharedSettings::mMaterials
+		/// Index of the material of the face in SoftBodySharedSettings.Materials
 		/// </summary>
 		[Serialize(1, "mMaterialIndex")]
 		public uint MaterialIndex = 0;
@@ -1836,7 +1827,7 @@ public class SoftBodySharedSettings
 		[Serialize(0, "mJointIndex")]
 		public uint JointIndex = 0;
 		/// <summary>
-		/// The inverse bind matrix, this takes a vertex in its bind pose (Vertex::mPosition) to joint local space
+		/// The inverse bind matrix, this takes a vertex in its bind pose (Vertex.Position) to joint local space
 		/// </summary>
 		[Serialize(1)]
 		public Mat44 mInvBind = Mat44.Identity();
@@ -1861,7 +1852,7 @@ public class SoftBodySharedSettings
 		}
 
 		/// <summary>
-		/// Index in mInvBindMatrices
+		/// Index in InvBindMatrices
 		/// </summary>
 		[Serialize(0, "mInvBindIndex")]
 		public uint InvBindIndex = 0;
@@ -1917,12 +1908,12 @@ public class SoftBodySharedSettings
 		public const uint MaxSkinWeights = 4;
 
 		/// <summary>
-		/// Index in mVertices which indicates which vertex is being skinned
+		/// Index in Vertices which indicates which vertex is being skinned
 		/// </summary>
 		[Serialize(0)]
 		public uint mVertex = 0;
 		/// <summary>
-		/// Skin weights, the bind pose of the vertex is assumed to be stored in Vertex::mPosition. The first weight that is zero indicates the end of the list. Weights should add up to 1.
+		/// Skin weights, the bind pose of the vertex is assumed to be stored in Vertex.Position. The first weight that is zero indicates the end of the list. Weights should add up to 1.
 		/// </summary>
 		[System.Runtime.CompilerServices.InlineArray((int)MaxSkinWeights)]
 		public struct mWeights_Array
@@ -1938,7 +1929,7 @@ public class SoftBodySharedSettings
 		[Serialize(2, "mMaxDistance")]
 		public float MaxDistance = FLT_MAX;
 		/// <summary>
-		/// Disabled if mBackStopDistance >= mMaxDistance. The faces surrounding mVertex determine an average normal. mBackStopDistance behind the vertex in the opposite direction of this normal, the back stop sphere starts. The simulated vertex will be pushed out of this sphere and it can be used to approximate the volume of the skinned mesh behind the skinned vertex.
+		/// Disabled if BackStopDistance >= MaxDistance. The faces surrounding mVertex determine an average normal. BackStopDistance behind the vertex in the opposite direction of this normal, the back stop sphere starts. The simulated vertex will be pushed out of this sphere and it can be used to approximate the volume of the skinned mesh behind the skinned vertex.
 		/// </summary>
 		[Serialize(3, "mBackStopDistance")]
 		public float BackStopDistance = FLT_MAX;
@@ -1948,7 +1939,7 @@ public class SoftBodySharedSettings
 		[Serialize(4, "mBackStopRadius")]
 		public float BackStopRadius = 40.0f;
 		/// <summary>
-		/// Information needed to calculate the normal of this vertex, lowest 24 bit is start index in mSkinnedConstraintNormals, highest 8 bit is number of faces (generated by CalculateSkinnedConstraintNormals)
+		/// Information needed to calculate the normal of this vertex, lowest 24 bit is start index in _skinnedConstraintNormals, highest 8 bit is number of faces (generated by CalculateSkinnedConstraintNormals)
 		/// </summary>
 		public uint NormalInfo = 0;
 	}
@@ -2079,7 +2070,7 @@ public class SoftBodySharedSettings
 		}
 
 		/// <summary>
-		/// Indices of rods that are constrained (index in mRodStretchShearConstraints)
+		/// Indices of rods that are constrained (index in RodStretchShearConstraints)
 		/// </summary>
 		[System.Runtime.CompilerServices.InlineArray(2)]
 		public struct mRod_Array
@@ -2095,7 +2086,7 @@ public class SoftBodySharedSettings
 		[Serialize(1, "mCompliance")]
 		public float Compliance = 0.0f;
 		/// <summary>
-		/// The initial rotation between the rods: rod1.mBishop.Conjugated() * rod2.mBishop, calculated by CalculateRodProperties
+		/// The initial rotation between the rods: rod1.Bishop.Conjugated() * rod2.Bishop, calculated by CalculateRodProperties
 		/// </summary>
 		[Serialize(2, "mOmega0")]
 		public Quat Omega0 = Quat.Zero();
@@ -2157,7 +2148,7 @@ public class SoftBodySharedSettings
 	[Serialize(9, "mRodBendTwistConstraints")]
 	public List<RodBendTwist> RodBendTwistConstraints = new();
 	/// <summary>
-	/// The materials of the faces of the body, referenced by Face::mMaterialIndex
+	/// The materials of the faces of the body, referenced by Face.MaterialIndex
 	/// </summary>
 	[Serialize(10, "mMaterials")]
 	public PhysicsMaterialList Materials = [PhysicsMaterial.Default];
@@ -2223,7 +2214,7 @@ public class SoftBodySharedSettings
 	}
 
 	/// <summary>
-	/// The closest kinematic vertex to each vertex in mVertices
+	/// The closest kinematic vertex to each vertex in Vertices
 	/// </summary>
 	internal List<ClosestKinematic> _closestKinematic = new();
 	/// <summary>
@@ -2231,7 +2222,7 @@ public class SoftBodySharedSettings
 	/// </summary>
 	internal List<UpdateGroup> _updateGroups = new();
 	/// <summary>
-	/// A list of indices in the mFaces array used by mSkinnedConstraints, calculated by CalculateSkinnedConstraintNormals
+	/// A list of indices in the Faces array used by SkinnedConstraints, calculated by CalculateSkinnedConstraintNormals
 	/// </summary>
 	internal List<uint> _skinnedConstraintNormals = new();
 

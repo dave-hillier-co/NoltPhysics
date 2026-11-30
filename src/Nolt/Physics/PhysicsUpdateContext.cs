@@ -6,15 +6,15 @@ namespace Nolt;
 
 // @cond INTERNAL
 /// <summary>
-/// Internal information used during the PhysicsSystem::Update call
+/// Internal information used during the PhysicsSystem.Update call
 ///
 /// WARNING: This class is an internal part of PhysicsSystem, it has no functions that can be called by users of the library.
 /// </summary>
 public class PhysicsUpdateContext : IDisposable
 {
 	/// <summary>Destructor</summary>
-	// Port: the source allocates mSteps from the temp allocator on every update. Step holds references, so the port reuses one
-	// list owned by the PhysicsSystem (inSteps, empty on entry) instead of allocating a new array of these large structs each update
+	// Port: the source allocates Steps from the temp allocator on every update. Step holds references, so the port reuses one
+	// list owned by the PhysicsSystem (steps, empty on entry) instead of allocating a new array of these large structs each update
 	public PhysicsUpdateContext(TempAllocator tempAllocator, List<Step> steps)
 	{
 		JPH.Assert(steps.Count == 0);
@@ -31,8 +31,6 @@ public class PhysicsUpdateContext : IDisposable
 	/// <summary>Maximum supported amount of concurrent jobs</summary>
 	public const int MaxConcurrency = 32;
 
-	// using JobHandleArray = StaticArray<JobHandle, cMaxConcurrency>;
-
 	// struct Step;
 
 	/// <summary>uint8 mPadding[JPH_CACHE_LINE_SIZE - sizeof(atomic<uint32>)]: inline storage, so the atomic before it gets its own cache line as in the source</summary>
@@ -46,21 +44,18 @@ public class PhysicsUpdateContext : IDisposable
 	{
 		public BodyPairQueue() { }
 
-		/// <summary>Next index to write in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
+		/// <summary>Next index to write in mBodyPair array (need to add thread index * MaxBodyPairsPerQueue and modulo MaxBodyPairsPerQueue)</summary>
 		public uint WriteIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with consumer jobs</summary>
 		public CacheLinePadding Padding1;
 
-		/// <summary>Next index to read in mBodyPair array (need to add thread index * mMaxBodyPairsPerQueue and modulo mMaxBodyPairsPerQueue)</summary>
+		/// <summary>Next index to read in mBodyPair array (need to add thread index * MaxBodyPairsPerQueue and modulo MaxBodyPairsPerQueue)</summary>
 		public uint ReadIdx = 0;
 		/// <summary>Moved to own cache line to avoid conflicts with producer/consumer jobs</summary>
 		public CacheLinePadding Padding2;
 	}
 
-	// using BodyPairQueues = StaticArray<BodyPairQueue, cMaxConcurrency>;
-
 	/// <summary>A mask that has as many bits as we can have concurrent jobs</summary>
-	// using JobMask = uint32;
 	// static_assert(sizeof(JobMask) * 8 >= cMaxConcurrency);
 
 	/// <summary>Structure that contains data needed for each collision step.</summary>
@@ -97,7 +92,7 @@ public class PhysicsUpdateContext : IDisposable
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding Padding1;
 
-			/// <summary>Number of constraints in the mActiveConstraints array</summary>
+			/// <summary>Number of constraints in the ActiveConstraints array</summary>
 			public uint NumActiveConstraints;
 			/// <summary>Padding to avoid sharing cache line with the next atomic</summary>
 			public CacheLinePadding Padding2;
@@ -166,19 +161,19 @@ public class PhysicsUpdateContext : IDisposable
 
 			/// <summary>Desired position step</summary>
 			public Vec3 DeltaPosition;
-			/// <summary>World space normal of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
+			/// <summary>World space normal of closest hit (only valid if FractionPlusSlop &lt; 1)</summary>
 			public Vec3 ContactNormal;
-			/// <summary>World space contact point on body 2 of closest hit (only valid if mFractionPlusSlop &lt; 1)</summary>
+			/// <summary>World space contact point on body 2 of closest hit (only valid if FractionPlusSlop &lt; 1)</summary>
 			public RVec3 ContactPointOn2;
 			/// <summary>Body 1 (the body that is performing collision detection)</summary>
 			public BodyID BodyID1 = new();
-			/// <summary>Body 2 (the body of the closest hit, only valid if mFractionPlusSlop &lt; 1)</summary>
+			/// <summary>Body 2 (the body of the closest hit, only valid if FractionPlusSlop &lt; 1)</summary>
 			public BodyID BodyID2 = new();
-			/// <summary>Sub shape of body 2 that was hit (only valid if mFractionPlusSlop &lt; 1)</summary>
+			/// <summary>Sub shape of body 2 that was hit (only valid if FractionPlusSlop &lt; 1)</summary>
 			public SubShapeID SubShapeID2 = new();
 			/// <summary>Fraction at which the hit occurred</summary>
 			public float Fraction = 1.0f;
-			/// <summary>Fraction at which the hit occurred + extra delta to allow body to penetrate by mMaxPenetration</summary>
+			/// <summary>Fraction at which the hit occurred + extra delta to allow body to penetrate by MaxPenetration</summary>
 			public float FractionPlusSlop = 1.0f;
 			/// <summary>Maximum allowed squared movement before doing a linear cast (determined by inner radius of shape)</summary>
 			public float LinearCastThresholdSq;
@@ -192,15 +187,15 @@ public class PhysicsUpdateContext : IDisposable
 		public uint IntegrateVelocityReadIdx = 0;
 		/// <summary>List of bodies that need to do continuous collision detection</summary>
 		public CCDBody[]? CCDBodies = null;
-		/// <summary>Capacity of the mCCDBodies list</summary>
+		/// <summary>Capacity of the CCDBodies list</summary>
 		public uint CCDBodiesCapacity = 0;
-		/// <summary>Number of CCD bodies in mCCDBodies</summary>
+		/// <summary>Number of CCD bodies in CCDBodies</summary>
 		public uint NumCCDBodies = 0;
-		/// <summary>Next unprocessed body index in mCCDBodies</summary>
+		/// <summary>Next unprocessed body index in CCDBodies</summary>
 		public uint NextCCDBody = 0;
-		/// <summary>A mapping between an index in BodyManager::mActiveBodies and the index in mCCDBodies</summary>
+		/// <summary>A mapping between an index in BodyManager::mActiveBodies and the index in CCDBodies</summary>
 		public int[]? ActiveBodyToCCDBody = null;
-		/// <summary>Number of indices in mActiveBodyToCCDBody</summary>
+		/// <summary>Number of indices in ActiveBodyToCCDBody</summary>
 		public uint NumActiveBodyToCCDBody = 0;
 
 		// Jobs in order of execution (some run in parallel)
@@ -250,8 +245,6 @@ public class PhysicsUpdateContext : IDisposable
 		public JobHandle StartNextStep;
 	}
 
-	// using Steps = Array<Step, STLTempAllocator<Step>>;
-
 	/// <summary>Maximum amount of concurrent jobs on this machine. Need to put max concurrency in temp var as min requires a reference.</summary>
 	public int GetMaxConcurrency()
 	{
@@ -272,7 +265,7 @@ public class PhysicsUpdateContext : IDisposable
 	public float StepDeltaTime;
 	/// <summary>Ratio of this step delta time vs last step</summary>
 	public float WarmStartImpulseRatio;
-	/// <summary>Errors that occurred during the update, actual type is EPhysicsUpdateError</summary>
+	/// <summary>Errors that occurred during the update, actual type is PhysicsUpdateError</summary>
 	public uint Errors = 0;
 
 	/// <summary>Constraints that were active at the start of the physics update step (activating bodies can activate constraints and we need a consistent snapshot). Only these constraints will be resolved.</summary>

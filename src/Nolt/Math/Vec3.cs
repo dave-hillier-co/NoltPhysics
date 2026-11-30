@@ -19,13 +19,9 @@ namespace Nolt;
 public struct Vec3 : IHashable
 {
 	// Underlying vector type
-	// using Type = __m128;      (JPH_USE_SSE)
-	// using Type = float32x4_t; (JPH_USE_NEON)
-	// using Type = Vec4::Type;  (otherwise)
 	// Type is replaced by Vector128<float>
 
 	// Argument type
-	// using ArgType = Vec3Arg;
 
 	// Vec3() = default; ///< Intentionally not initialized for performance reasons
 	// Vec3(const Vec3 &inRHS) = default;
@@ -370,7 +366,7 @@ public struct Vec3 : IHashable
 	}
 
 	/// <summary>
-	/// Calculates inMul1 * inMul2 + inAdd
+	/// Calculates mul1 * mul2 + add
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 FusedMultiplyAdd(Vec3 mul1, Vec3 mul2, Vec3 add)
@@ -399,7 +395,7 @@ public struct Vec3 : IHashable
 	}
 
 	/// <summary>
-	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
+	/// Component wise select, returns notSet when highest bit of control = 0 and set when highest bit of control = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 Select(Vec3 notSet, Vec3 set, UVec4 control)
@@ -495,8 +491,8 @@ public struct Vec3 : IHashable
 
 	/// <summary>
 	/// Get unit vector given spherical coordinates
-	/// inTheta \f$\in [0, \pi]\f$ is angle between vector and z-axis
-	/// inPhi \f$\in [0, 2 \pi]\f$ is the angle in the xy-plane starting from the x axis and rotating counter clockwise around the z-axis
+	/// theta \f$\in [0, \pi]\f$ is angle between vector and z-axis
+	/// phi \f$\in [0, 2 \pi]\f$ is the angle in the xy-plane starting from the x axis and rotating counter clockwise around the z-axis
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 UnitSpherical(float theta, float phi)
@@ -699,7 +695,7 @@ public struct Vec3 : IHashable
 	public readonly bool IsNearZero(float maxDistSq = 1.0e-12f) => LengthSq() <= maxDistSq;
 
 	/// <summary>
-	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
+	/// Test if length^2 of this vector is within the range [1 - tolerance, 1 + tolerance]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool IsNormalized(float tolerance = 1.0e-6f) => Math.Abs(LengthSq() - 1.0f) <= tolerance;
@@ -1063,7 +1059,7 @@ public struct Vec3 : IHashable
 	public readonly Vec3 Reciprocal() => One() / Value;
 
 	/// <summary>
-	/// Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.
+	/// Calculates a * b - c * d with more precision when FMA instructions are available. See DifferenceOfProducts.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec3 DifferenceOfProducts(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
@@ -1158,7 +1154,7 @@ public struct Vec3 : IHashable
 	public readonly Vec3 Normalized() => this / Length();
 
 	/// <summary>
-	/// Normalize vector or return inZeroValue if the length of the vector is zero
+	/// Normalize vector or return zeroValue if the length of the vector is zero
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 NormalizedOr(Vec3 zeroValue)

@@ -17,7 +17,6 @@ public struct AABBTreeToBuffer
 	}
 
 	// Header for the tree
-	// using NodeHeader = typename NodeCodec::Header;
 
 	/// <summary>
 	/// Size in bytes of the header of the tree
@@ -30,26 +29,25 @@ public struct AABBTreeToBuffer
 	public static readonly int NumChildrenPerNode = NodeCodecQuadTreeHalfFloat.NumChildrenPerNode;
 
 	// Header for the triangles
-	// using TriangleHeader = typename TriangleCodec::TriangleHeader;
 
 	/// <summary>
 	/// Size in bytes of the header for the triangles
 	/// </summary>
 	public static readonly int TriangleHeaderSize = TriangleCodecIndexed8BitPackSOA4Flags.TriangleHeaderSize;
 
-	// Node pointers of the source are indices into inNodes, the owning list (see Convert)
+	// Node pointers of the source are indices into nodes, the owning list (see Convert)
 	// Child arrays are managed arrays: NumChildrenPerNode is not a C# constant in this generic struct, so InlineArray cannot take it
 	private struct Convert_NodeData
 	{
-		public uint Node;							// Index into inNodes of the node that this entry belongs to
+		public uint Node;							// Index into nodes of the node that this entry belongs to
 		public Vec3 NodeBoundsMin;								// Quantized node bounds
 		public Vec3 NodeBoundsMax;
-		public nuint NodeStart = unchecked((nuint)(-1));					// Start of node in mTree
-		public nuint TriangleStart = unchecked((nuint)(-1));				// Start of the triangle data in mTree
-		public nuint[] ChildNodeStart;		// Start of the children of the node in mTree
-		public nuint[] ChildTrianglesStart;	// Start of the triangle data in mTree
-		public int ParentIndex = -1;						// Index in node_list of the parent that stores mNodeStart (to patch mChildNodeStart of my parent), -1 for the root
-		public int ParentSlot;								// Child slot in the parent that stores mNodeStart and mTriangleStart
+		public nuint NodeStart = unchecked((nuint)(-1));					// Start of node in _tree
+		public nuint TriangleStart = unchecked((nuint)(-1));				// Start of the triangle data in _tree
+		public nuint[] ChildNodeStart;		// Start of the children of the node in _tree
+		public nuint[] ChildTrianglesStart;	// Start of the triangle data in _tree
+		public int ParentIndex = -1;						// Index in nodeList of the parent that stores NodeStart (to patch ChildNodeStart of my parent), -1 for the root
+		public int ParentSlot;								// Child slot in the parent that stores NodeStart and TriangleStart
 		public uint NumChildren = 0;							// Number of children
 
 		public Convert_NodeData()
@@ -81,7 +79,7 @@ public struct AABBTreeToBuffer
 		nuint nodeCount = 1; // Start with root node
 		nuint toProcessMaxSize = 1; // Track size of queues so we can do a single reserve below
 		nuint toProcessTrianglesMaxSize = 0;
-		{	// A scope to free the memory associated with to_estimate and to_estimate_triangles
+		{	// A scope to free the memory associated with toEstimate and toEstimateTriangles
 			List<uint> toEstimate = new();
 			List<uint> toEstimateTriangles = new();
 			toEstimate.Add(inRoot);
@@ -294,7 +292,7 @@ public struct AABBTreeToBuffer
 
 	// inline ByteBuffer &				GetBuffer()
 	// {
-	// 	return mTree;
+	// 	return _tree;
 	// }
 
 	/// <summary>

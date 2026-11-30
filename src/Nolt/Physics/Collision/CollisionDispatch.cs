@@ -10,19 +10,19 @@ namespace Nolt;
 public unsafe struct CollisionDispatch
 {
 	/// <summary>
-	/// Collide 2 shapes and pass any collision on to ioCollector
-	/// @param inShape1 The first shape
-	/// @param inShape2 The second shape
-	/// @param inScale1 Local space scale of shape 1 (scales relative to its center of mass)
-	/// @param inScale2 Local space scale of shape 2 (scales relative to its center of mass)
-	/// @param inCenterOfMassTransform1 Transform to transform center of mass of shape 1 into world space
-	/// @param inCenterOfMassTransform2 Transform to transform center of mass of shape 2 into world space
-	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for shape 1
-	/// @param inSubShapeIDCreator2 Class that tracks the current sub shape ID for shape 2
-	/// @param inCollideShapeSettings Options for the CollideShape test
-	/// @param ioCollector The collector that receives the results.
-	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
+	/// Collide 2 shapes and pass any collision on to collector
 	/// </summary>
+	/// <param name="shape1">The first shape</param>
+	/// <param name="shape2">The second shape</param>
+	/// <param name="scale1">Local space scale of shape 1 (scales relative to its center of mass)</param>
+	/// <param name="scale2">Local space scale of shape 2 (scales relative to its center of mass)</param>
+	/// <param name="centerOfMassTransform1">Transform to transform center of mass of shape 1 into world space</param>
+	/// <param name="centerOfMassTransform2">Transform to transform center of mass of shape 2 into world space</param>
+	/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for shape 1</param>
+	/// <param name="subShapeIDCreator2">Class that tracks the current sub shape ID for shape 2</param>
+	/// <param name="collideShapeSettings">Options for the CollideShape test</param>
+	/// <param name="collector">The collector that receives the results.</param>
+	/// <param name="shapeFilter">allows selectively disabling collisions between pairs of (sub) shapes.</param>
 	public static void CollideShapeVsShape(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// Port: the default argument is a stack object in the source; the allocation is kept out of line so inlined callers carry no allocation path
@@ -37,18 +37,18 @@ public unsafe struct CollisionDispatch
 	private static ShapeFilter NewDefaultShapeFilter() => new ShapeFilter();
 
 	/// <summary>
-	/// Cast a shape against this shape, passes any hits found to ioCollector.
-	/// Note: This version takes the shape cast in local space relative to the center of mass of inShape, take a look at sCastShapeVsShapeWorldSpace if you have a shape cast in world space.
-	/// @param inShapeCastLocal The shape to cast against the other shape and its start and direction.
-	/// @param inShapeCastSettings Settings for performing the cast
-	/// @param inShape The shape to cast against.
-	/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
-	/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local hit result quantities can be transformed into world space.
-	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-	/// @param inSubShapeIDCreator2 Class that tracks the current sub shape ID for the shape we're casting against
-	/// @param ioCollector The collector that receives the results.
+	/// Cast a shape against this shape, passes any hits found to collector.
+	/// Note: This version takes the shape cast in local space relative to the center of mass of shape, take a look at CastShapeVsShapeWorldSpace if you have a shape cast in world space.
 	/// </summary>
+	/// <param name="shapeCastLocal">The shape to cast against the other shape and its start and direction.</param>
+	/// <param name="shapeCastSettings">Settings for performing the cast</param>
+	/// <param name="shape">The shape to cast against.</param>
+	/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+	/// <param name="shapeFilter">allows selectively disabling collisions between pairs of (sub) shapes.</param>
+	/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local hit result quantities can be transformed into world space.</param>
+	/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+	/// <param name="subShapeIDCreator2">Class that tracks the current sub shape ID for the shape we're casting against</param>
+	/// <param name="collector">The collector that receives the results.</param>
 	public static void CastShapeVsShapeLocalSpace(in ShapeCast shapeCastLocal, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
 		// Only test shape if it passes the shape filter
@@ -57,9 +57,9 @@ public unsafe struct CollisionDispatch
 	}
 
 	/// <summary>
-	/// See: sCastShapeVsShapeLocalSpace.
-	/// The only difference is that the shape cast (inShapeCastWorld) is provided in world space.
-	/// Note: A shape cast contains the center of mass start of the shape, if you have the world transform of the shape you probably want to construct it using ShapeCast::sFromWorldTransform.
+	/// See: CastShapeVsShapeLocalSpace.
+	/// The only difference is that the shape cast (shapeCastWorld) is provided in world space.
+	/// Note: A shape cast contains the center of mass start of the shape, if you have the world transform of the shape you probably want to construct it using ShapeCast.FromWorldTransform.
 	/// </summary>
 	public static void CastShapeVsShapeWorldSpace(in ShapeCast shapeCastWorld, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector collector)
 	{
@@ -68,16 +68,14 @@ public unsafe struct CollisionDispatch
 	}
 
 	/// <summary>
-	/// Function that collides 2 shapes (see sCollideShapeVsShape)
+	/// Function that collides 2 shapes (see CollideShapeVsShape)
 	/// </summary>
-	// using CollideShape = void (*)(const Shape *inShape1, const Shape *inShape2, Vec3Arg inScale1, Vec3Arg inScale2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, const SubShapeIDCreator &inSubShapeIDCreator1, const SubShapeIDCreator &inSubShapeIDCreator2, const CollideShapeSettings &inCollideShapeSettings, CollideShapeCollector &ioCollector, const ShapeFilter &inShapeFilter);
 
 	/// <summary>
-	/// Function that casts a shape vs another shape (see sCastShapeVsShapeLocalSpace)
+	/// Function that casts a shape vs another shape (see CastShapeVsShapeLocalSpace)
 	/// </summary>
-	// using CastShape = void (*)(const ShapeCast &inShapeCast, const ShapeCastSettings &inShapeCastSettings, const Shape *inShape, Vec3Arg inScale, const ShapeFilter &inShapeFilter, Mat44Arg inCenterOfMassTransform2, const SubShapeIDCreator &inSubShapeIDCreator1, const SubShapeIDCreator &inSubShapeIDCreator2, CastShapeCollector &ioCollector);
 
-	// The lambda bodies of sInit, hoisted because C# lambdas do not convert to function pointers
+	// The lambda bodies of Init, hoisted because C# lambdas do not convert to function pointers
 	private static void Init_UnsupportedCollideShape(Shape _, Shape __, Vec3 ___, Vec3 ____, Mat44 _____, Mat44 ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, in CollideShapeSettings _________, CollideShapeCollector __________, ShapeFilter ___________) => JPH.Assert(false, "Unsupported shape pair");
 
 	private static void Init_UnsupportedCastShape(in ShapeCast _, in ShapeCastSettings __, Shape ___, Vec3 ____, ShapeFilter _____, Mat44 ______, in SubShapeIDCreator _______, in SubShapeIDCreator ________, CastShapeCollector _________) => JPH.Assert(false, "Unsupported shape pair");
@@ -131,7 +129,7 @@ public unsafe struct CollisionDispatch
 	}
 
 	/// <summary>
-	/// An implementation of CollideShape that swaps inShape1 and inShape2 and swaps the result back, can be registered if the collision function only exists the other way around
+	/// An implementation of CollideShape that swaps shape1 and shape2 and swaps the result back, can be registered if the collision function only exists the other way around
 	/// </summary>
 	public static void ReversedCollideShape(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter)
 	{
@@ -165,7 +163,7 @@ public unsafe struct CollisionDispatch
 	}
 
 	/// <summary>
-	/// An implementation of CastShape that swaps inShape1 and inShape2 and swaps the result back, can be registered if the collision function only exists the other way around
+	/// An implementation of CastShape that swaps shape1 and shape2 and swaps the result back, can be registered if the collision function only exists the other way around
 	/// </summary>
 	public static void ReversedCastShape(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Shape shape, Vec3 scale, ShapeFilter shapeFilter, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, CastShapeCollector ioCollector)
 	{

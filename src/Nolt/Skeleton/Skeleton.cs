@@ -12,8 +12,6 @@ namespace Nolt;
 /// </summary>
 public class Skeleton
 {
-	// using SkeletonResult = Result<Ref<Skeleton>>;
-
 	/// <summary>
 	/// Declare internal structure for a joint
 	/// </summary>
@@ -41,16 +39,13 @@ public class Skeleton
 		public string ParentName;
 
 		/// <summary>
-		/// Index of parent joint (in mJoints) or -1 if it has no parent
+		/// Index of parent joint (in Joints) or -1 if it has no parent
 		/// </summary>
 		public int ParentJointIndex = -1;
 	}
 
-	// using JointVector = Array<Joint>;
-
 	/// <summary>
 	/// @name Access to the joints
-	/// @{
 	/// </summary>
 	// const JointVector & GetJoints() const { return mJoints; }
 	public List<Joint> Joints => _joints;
@@ -60,7 +55,6 @@ public class Skeleton
 	public uint AddJoint(string name, string parentName = "") { _joints.Add(new Joint(name, parentName, -1)); return (uint)_joints.Count - 1; }
 	public uint AddJoint(string name, int parentIndex) { _joints.Add(new Joint(name, parentIndex >= 0 ? _joints[parentIndex].Name : "", parentIndex)); return (uint)_joints.Count - 1; }
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
@@ -85,7 +79,7 @@ public class Skeleton
 	}
 
 	/// <summary>
-	/// Many of the algorithms that use the Skeleton class require that parent joints are in the mJoints array before their children.
+	/// Many of the algorithms that use the Skeleton class require that parent joints are in the Joints array before their children.
 	/// This function returns true if this is the case, false if not.
 	/// </summary>
 	public bool AreJointsCorrectlyOrdered()

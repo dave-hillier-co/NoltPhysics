@@ -44,20 +44,20 @@ public static partial class JPH
 	/// <summary>
 	/// Collide 2 shapes and returns at most 1 hit per leaf shape pairs that overlapping. This can be used when not all contacts between the shapes are needed.
 	/// E.g. when testing a compound with 2 MeshShapes A and B against a compound with 2 SphereShapes C and D, then at most you'll get 4 collisions: AC, AD, BC, BD.
-	/// The default CollisionDispatch::sCollideShapeVsShape function would return all intersecting triangles in A against C, all in B against C etc.
-	/// @param inShape1 The first shape
-	/// @param inShape2 The second shape
-	/// @param inScale1 Local space scale of shape 1 (scales relative to its center of mass)
-	/// @param inScale2 Local space scale of shape 2 (scales relative to its center of mass)
-	/// @param inCenterOfMassTransform1 Transform to transform center of mass of shape 1 into world space
-	/// @param inCenterOfMassTransform2 Transform to transform center of mass of shape 2 into world space
-	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for shape 1
-	/// @param inSubShapeIDCreator2 Class that tracks the current sub shape ID for shape 2
-	/// @param inCollideShapeSettings Options for the CollideShape test
-	/// @param ioCollector The collector that receives the results.
-	/// @param inShapeFilter allows selectively disabling collisions between pairs of (sub) shapes.
+	/// The default CollisionDispatch.CollideShapeVsShape function would return all intersecting triangles in A against C, all in B against C etc.
 	/// @tparam LeafCollector The type of the collector that will be used to collect hits between leaf pairs. Must be either AnyHitCollisionCollector&lt;CollideShapeCollector&gt; to get any hit (cheapest) or ClosestHitCollisionCollector&lt;CollideShapeCollector&gt; to get the deepest hit (more expensive).
 	/// </summary>
+	/// <param name="shape1">The first shape</param>
+	/// <param name="shape2">The second shape</param>
+	/// <param name="scale1">Local space scale of shape 1 (scales relative to its center of mass)</param>
+	/// <param name="scale2">Local space scale of shape 2 (scales relative to its center of mass)</param>
+	/// <param name="centerOfMassTransform1">Transform to transform center of mass of shape 1 into world space</param>
+	/// <param name="centerOfMassTransform2">Transform to transform center of mass of shape 2 into world space</param>
+	/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for shape 1</param>
+	/// <param name="subShapeIDCreator2">Class that tracks the current sub shape ID for shape 2</param>
+	/// <param name="collideShapeSettings">Options for the CollideShape test</param>
+	/// <param name="ioCollector">The collector that receives the results.</param>
+	/// <param name="shapeFilter">allows selectively disabling collisions between pairs of (sub) shapes.</param>
 	public static void CollideShapeVsShapePerLeaf<LeafCollector>(Shape shape1, Shape shape2, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, in SubShapeIDCreator subShapeIDCreator2, in CollideShapeSettings collideShapeSettings, CollideShapeCollector ioCollector, ShapeFilter shapeFilter = null) where LeafCollector : CollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape>, new()
 	{
 		shapeFilter ??= new ShapeFilter();
@@ -80,7 +80,7 @@ public static partial class JPH
 					// Use the leaf collector to collect max 1 hit for this pair and pass it on to ioCollector
 					LeafCollector collector = new();
 					CollisionDispatch.CollideShapeVsShape(leaf1.Shape, leaf2.Shape, leaf1.Scale, leaf2.Scale, leaf1.CenterOfMassTransform, leaf2.CenterOfMassTransform, leaf1.SubShapeIDCreator, leaf2.SubShapeIDCreator, collideShapeSettings, collector, shapeFilter);
-					// HadHit and mHit are declared separately on AnyHitCollisionCollector and ClosestHitCollisionCollector, which share no base declaring them
+					// HadHit and Hit are declared separately on AnyHitCollisionCollector and ClosestHitCollisionCollector, which share no base declaring them
 					if (collector is AnyHitCollisionCollector<CollideShapeResult, CollisionCollectorTraitsCollideShape> anyHit)
 					{
 						if (anyHit.HadHit())

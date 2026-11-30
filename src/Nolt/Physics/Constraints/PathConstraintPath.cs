@@ -9,8 +9,6 @@ namespace Nolt;
 /// </summary>
 public abstract class PathConstraintPath : SerializableObject
 {
-	// using PathResult = Result<Ref<PathConstraintPath>>;
-
 	/// <summary>
 	/// Virtual destructor to ensure that derived types get their destructors called
 	/// </summary>
@@ -22,20 +20,20 @@ public abstract class PathConstraintPath : SerializableObject
 
 	/// <summary>
 	/// Get the globally closest point on the curve (Could be slow!)
-	/// @param inPosition Position to find closest point for
-	/// @param inFractionHint Last known fraction along the path (can be used to speed up the search)
-	/// @return Fraction of closest point along the path
 	/// </summary>
+	/// <param name="position">Position to find closest point for</param>
+	/// <param name="fractionHint">Last known fraction along the path (can be used to speed up the search)</param>
+	/// <returns>Fraction of closest point along the path</returns>
 	public abstract float GetClosestPoint(Vec3 position, float fractionHint);
 
 	/// <summary>
 	/// Given the fraction along the path, get the point, tangent and normal.
-	/// @param inFraction Fraction along the path [0, GetPathMaxFraction()].
-	/// @param outPathPosition Returns the closest position to inSearchPosition on the path.
-	/// @param outPathTangent Returns the tangent to the path at outPathPosition (the vector that follows the direction of the path)
-	/// @param outPathNormal Return the normal to the path at outPathPosition (a vector that's perpendicular to outPathTangent)
-	/// @param outPathBinormal Returns the binormal to the path at outPathPosition (a vector so that normal cross tangent = binormal)
 	/// </summary>
+	/// <param name="fraction">Fraction along the path [0, GetPathMaxFraction()].</param>
+	/// <param name="pathPosition">Returns the closest position to inSearchPosition on the path.</param>
+	/// <param name="pathTangent">Returns the tangent to the path at pathPosition (the vector that follows the direction of the path)</param>
+	/// <param name="pathNormal">Return the normal to the path at pathPosition (a vector that's perpendicular to outPathTangent)</param>
+	/// <param name="pathBinormal">Returns the binormal to the path at pathPosition (a vector so that normal cross tangent = binormal)</param>
 	public abstract void GetPointOnPath(float fraction, out Vec3 pathPosition, out Vec3 pathTangent, out Vec3 pathNormal, out Vec3 pathBinormal);
 
 	/// <summary>
@@ -61,7 +59,7 @@ public abstract class PathConstraintPath : SerializableObject
 	}
 
 	/// <summary>
-	/// Draw the path relative to inBaseTransform. Used for debug purposes.
+	/// Draw the path relative to baseTransform. Used for debug purposes.
 	/// </summary>
 	public void DrawPath(DebugRenderer renderer, RMat44Arg baseTransform)
 	{
@@ -97,7 +95,7 @@ public abstract class PathConstraintPath : SerializableObject
 #endif // JPH_DEBUG_RENDERER
 
 	/// <summary>
-	/// Saves the contents of the path in binary form to inStream.
+	/// Saves the contents of the path in binary form to stream.
 	/// </summary>
 	public virtual void SaveBinaryState(StreamOut stream)
 	{
@@ -106,7 +104,7 @@ public abstract class PathConstraintPath : SerializableObject
 	}
 
 	/// <summary>
-	/// Creates a Shape of the correct type and restores its contents from the binary stream inStream.
+	/// Creates a Shape of the correct type and restores its contents from the binary stream stream.
 	/// </summary>
 	public static Result<PathConstraintPath> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PathConstraintPath>(stream, (PathConstraintPath inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
@@ -115,10 +113,10 @@ public abstract class PathConstraintPath : SerializableObject
 	/// </summary>
 
 	/// <summary>
-	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
+	/// This function should not be called directly, it is used by RestoreFromBinaryState.
 	/// </summary>
 	protected virtual void RestoreBinaryState(StreamIn stream) =>
-		// Type hash read by sRestoreFromBinaryState
+		// Type hash read by RestoreFromBinaryState
 		stream.Read(ref _isLooping);
 
 	/// <summary>

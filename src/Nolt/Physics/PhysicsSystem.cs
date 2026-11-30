@@ -67,19 +67,19 @@ public class PhysicsSystem : IDisposable
 		(_broadPhase as IDisposable)?.Dispose();
 
 	/// <summary>
-	/// The maximum value that can be passed to Init for inMaxBodies.
+	/// The maximum value that can be passed to Init for maxBodies.
 	/// </summary>
 	public const uint MaxBodiesLimit = BodyID.MaxBodyIndex + 1;
 
 	/// <summary>
-	/// The maximum value that can be passed to Init for inMaxBodyPairs.
+	/// The maximum value that can be passed to Init for maxBodyPairs.
 	/// Note you should really use a lower value, using this value will cost a lot of memory!
 	/// On a 32 bit platform, you'll run out of memory way before you reach this limit.
 	/// </summary>
 	public static readonly uint MaxBodyPairsLimit = ContactConstraintManager.MaxBodyPairsLimit;
 
 	/// <summary>
-	/// The maximum value that can be passed to Init for inMaxContactConstraints.
+	/// The maximum value that can be passed to Init for maxContactConstraints.
 	/// Note you should really use a lower value, using this value will cost a lot of memory!
 	/// On a 32 bit platform, you'll run out of memory way before you reach this limit.
 	/// </summary>
@@ -87,14 +87,14 @@ public class PhysicsSystem : IDisposable
 
 	/// <summary>
 	/// Initialize the system.
-	/// @param inMaxBodies Maximum number of bodies to support.
-	/// @param inNumBodyMutexes Number of body mutexes to use. Should be a power of 2 in the range [1, 64], use 0 to auto detect.
-	/// @param inMaxBodyPairs Maximum amount of body pairs to process (anything else will fall through the world), this number should generally be much higher than the max amount of contact points as there will be lots of bodies close that are not actually touching.
-	/// @param inMaxContactConstraints Maximum amount of contact constraints to process (anything else will fall through the world).
-	/// @param inBroadPhaseLayerInterface Information on the mapping of object layers to broad phase layers. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.
-	/// @param inObjectVsBroadPhaseLayerFilter Filter callback function that is used to determine if an object layer collides with a broad phase layer. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.
-	/// @param inObjectLayerPairFilter Filter callback function that is used to determine if two object layers collide. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.
 	/// </summary>
+	/// <param name="maxBodies">Maximum number of bodies to support.</param>
+	/// <param name="numBodyMutexes">Number of body mutexes to use. Should be a power of 2 in the range [1, 64], use 0 to auto detect.</param>
+	/// <param name="maxBodyPairs">Maximum amount of body pairs to process (anything else will fall through the world), this number should generally be much higher than the max amount of contact points as there will be lots of bodies close that are not actually touching.</param>
+	/// <param name="maxContactConstraints">Maximum amount of contact constraints to process (anything else will fall through the world).</param>
+	/// <param name="broadPhaseLayerInterface">Information on the mapping of object layers to broad phase layers. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.</param>
+	/// <param name="objectVsBroadPhaseLayerFilter">Filter callback function that is used to determine if an object layer collides with a broad phase layer. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.</param>
+	/// <param name="objectLayerPairFilter">Filter callback function that is used to determine if two object layers collide. Since this is a virtual interface, the instance needs to stay alive during the lifetime of the PhysicsSystem.</param>
 	public void Init(uint maxBodies, uint numBodyMutexes, uint maxBodyPairs, uint maxContactConstraints, BroadPhaseLayerInterface broadPhaseLayerInterface, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter)
 	{
 		// Clamp max bodies
@@ -134,7 +134,7 @@ public class PhysicsSystem : IDisposable
 
 	/// <summary>
 	/// Listener that is notified whenever a contact point between two bodies is added/updated/removed.
-	/// You can't change contact listener during PhysicsSystem::Update but it can be changed at any other time.
+	/// You can't change contact listener during PhysicsSystem.Update but it can be changed at any other time.
 	/// </summary>
 	public void SetContactListener(ContactListener? listener) => _contactManager.SetContactListener(listener);
 	public ContactListener? GetContactListener() => _contactManager.GetContactListener();
@@ -163,28 +163,27 @@ public class PhysicsSystem : IDisposable
 	/// Set/get the shape filter that will be used during simulation. This can be used to exclude shapes within a body from colliding with each other.
 	/// E.g. if you have a high detail and a low detail collision model, you can attach them to the same body in a StaticCompoundShape and use the ShapeFilter
 	/// to exclude the high detail collision model when simulating and exclude the low detail collision model when casting rays. Note that in this case
-	/// you would need to pass the inverse of inShapeFilter to the CastRay function. Pass a nullptr to disable the shape filter.
+	/// you would need to pass the inverse of shapeFilter to the CastRay function. Pass a nullptr to disable the shape filter.
 	/// The PhysicsSystem does not own the ShapeFilter, make sure it stays alive during the lifetime of the PhysicsSystem.
 	/// </summary>
 	public void SetSimShapeFilter(SimShapeFilter? shapeFilter) => _simShapeFilter = shapeFilter;
 	public SimShapeFilter? GetSimShapeFilter() => _simShapeFilter;
 
 	/// <summary>
-	/// Advanced use only: This function is similar to CollisionDispatch::sCollideShapeVsShape but only used to collide bodies during simulation.
-	/// inBody1 The first body to collide.
-	/// inBody2 The second body to collide.
-	/// inCenterOfMassTransform1 The center of mass transform of the first body (note this will not be the actual world space position of the body, it will be made relative to some position so we can drop down to single precision).
-	/// inCenterOfMassTransform2 The center of mass transform of the second body.
-	/// ioCollideShapeSettings Settings that control the collision detection. Note that the implementation can freely overwrite the shape settings if needed, the caller provides a temporary that will not be used after the function returns.
-	/// ioCollector The collector that will receive the contact points.
-	/// inShapeFilter The shape filter that can be used to exclude shapes from colliding with each other.
+	/// Advanced use only: This function is similar to CollisionDispatch.CollideShapeVsShape but only used to collide bodies during simulation.
+	/// body1 The first body to collide.
+	/// body2 The second body to collide.
+	/// centerOfMassTransform1 The center of mass transform of the first body (note this will not be the actual world space position of the body, it will be made relative to some position so we can drop down to single precision).
+	/// centerOfMassTransform2 The center of mass transform of the second body.
+	/// collideShapeSettings Settings that control the collision detection. Note that the implementation can freely overwrite the shape settings if needed, the caller provides a temporary that will not be used after the function returns.
+	/// collector The collector that will receive the contact points.
+	/// shapeFilter The shape filter that can be used to exclude shapes from colliding with each other.
 	/// </summary>
-	// using SimCollideBodyVsBody = std::function<void(const Body &inBody1, const Body &inBody2, Mat44Arg inCenterOfMassTransform1, Mat44Arg inCenterOfMassTransform2, CollideShapeSettings &ioCollideShapeSettings, CollideShapeCollector &ioCollector, const ShapeFilter &inShapeFilter)>;
 	public delegate void SimCollideBodyVsBody(Body body1, Body body2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, ref CollideShapeSettings collideShapeSettings, CollideShapeCollector collector, ShapeFilter shapeFilter);
 
 	/// <summary>
 	/// Advanced use only: Set the function that will be used to collide two bodies during simulation.
-	/// This function is expected to eventually call CollideShapeCollector::AddHit all contact points between the shapes of body 1 and 2 in their given transforms.
+	/// This function is expected to eventually call CollideShapeCollector.AddHit all contact points between the shapes of body 1 and 2 in their given transforms.
 	/// </summary>
 	public void SetSimCollideBodyVsBody(SimCollideBodyVsBody bodyVsBody)
 	{
@@ -300,7 +299,6 @@ public class PhysicsSystem : IDisposable
 	{
 		using var @lock = _stepListenersMutex.EnterScope();
 
-		// using StepListeners = Array<PhysicsStepListener *>; iterator is an index
 		int i = _stepListeners.IndexOf(listener);
 		JPH.Assert(i != -1);
 		_stepListeners[i] = _stepListeners[^1];
@@ -309,9 +307,9 @@ public class PhysicsSystem : IDisposable
 
 	/// <summary>
 	/// Simulate the system.
-	/// The world steps for a total of inDeltaTime seconds. This is divided in inCollisionSteps iterations.
+	/// The world steps for a total of deltaTime seconds. This is divided in collisionSteps iterations.
 	/// Each iteration consists of collision detection followed by an integration step.
-	/// This function internally spawns jobs using inJobSystem and waits for them to complete, so no jobs will be running when this function returns.
+	/// This function internally spawns jobs using jobSystem and waits for them to complete, so no jobs will be running when this function returns.
 	/// The temp allocator is used, for example, to store the list of bodies that are in contact, how they form islands together
 	/// and data to solve the contacts between bodies. At the end of the Update call, all allocated memory will have been freed.
 	/// </summary>
@@ -413,7 +411,7 @@ public class PhysicsSystem : IDisposable
 				bool isFirstStep = stepIdx == 0;
 				bool isLastStep = stepIdx == collisionSteps - 1;
 
-				// The source lambdas capture step by reference. A ref local cannot be captured, so every lambda below binds step again from step_index (mSteps is not resized after this point)
+				// The source lambdas capture step by reference. A ref local cannot be captured, so every lambda below binds step again from stepIndex (Steps is not resized after this point)
 				int stepIndex = stepIdx;
 				ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.Steps)[stepIdx];
 				step.Context = context;
@@ -598,7 +596,7 @@ public class PhysicsSystem : IDisposable
 				// Job to start the next collision step
 				if (!isLastStep)
 				{
-					int nextStepIndex = stepIdx + 1; // The lambda below binds next_step again from this index, as it cannot capture a ref local
+					int nextStepIndex = stepIdx + 1; // The lambda below binds nextStep again from this index, as it cannot capture a ref local
 					step.StartNextStep = jobSystem.CreateJob("StartNextStep", ColorStartNextStep, () =>
 						{
 							ref PhysicsUpdateContext.Step nextStep = ref CollectionsMarshal.AsSpan(context.Steps)[nextStepIndex];
@@ -1015,7 +1013,6 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Helper struct that counts the number of bodies of each type
 	/// </summary>
-	// using BodyStats = BodyManager::BodyStats;
 
 	/// <summary>
 	/// Get stats about the bodies in the body manager (slow, iterates through all bodies)
@@ -1024,15 +1021,15 @@ public class PhysicsSystem : IDisposable
 
 	/// <summary>
 	/// Get copy of the list of all bodies under protection of a lock.
-	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	/// </summary>
+	/// <param name="bodyIDs">On return, this will contain the list of BodyIDs</param>
 	public void GetBodies(ref BodyIDVector bodyIDs) => _bodyManager.GetBodyIDs(ref bodyIDs);
 
 	/// <summary>
 	/// Get copy of the list of active bodies under protection of a lock.
-	/// @param inType The type of bodies to get
-	/// @param outBodyIDs On return, this will contain the list of BodyIDs
 	/// </summary>
+	/// <param name="type">The type of bodies to get</param>
+	/// <param name="bodyIDs">On return, this will contain the list of BodyIDs</param>
 	public void GetActiveBodies(BodyType type, ref BodyIDVector bodyIDs) => _bodyManager.GetActiveBodies(type, ref bodyIDs);
 
 	/// <summary>
@@ -1045,8 +1042,8 @@ public class PhysicsSystem : IDisposable
 	/// Check if 2 bodies were in contact during the last simulation step. Since contacts are only detected between active bodies, so at least one of the bodies must be active in order for this function to work.
 	/// It queries the state at the time of the last PhysicsSystem::Update and will return true if the bodies were in contact, even if one of the bodies was moved / removed afterwards.
 	/// This function can be called from any thread when the PhysicsSystem::Update is not running. During PhysicsSystem::Update this function is only valid during contact callbacks:
-	/// - During the ContactListener::OnContactAdded callback this function can be used to determine if a different contact pair between the bodies was active in the previous simulation step (function returns true) or if this is the first step that the bodies are touching (function returns false).
-	/// - During the ContactListener::OnContactRemoved callback this function can be used to determine if this is the last contact pair between the bodies (function returns false) or if there are other contacts still present (function returns true).
+	/// - During the ContactListener.OnContactAdded callback this function can be used to determine if a different contact pair between the bodies was active in the previous simulation step (function returns true) or if this is the first step that the bodies are touching (function returns false).
+	/// - During the ContactListener.OnContactRemoved callback this function can be used to determine if this is the last contact pair between the bodies (function returns false) or if there are other contacts still present (function returns true).
 	/// </summary>
 	public bool WereBodiesInContact(in BodyID body1ID, in BodyID body2ID) => _contactManager.WereBodiesInContact(body1ID, body2ID);
 
@@ -1058,9 +1055,8 @@ public class PhysicsSystem : IDisposable
 
 
 
-	// using CCDBody = PhysicsUpdateContext::Step::CCDBody;
 
-	// Not in the source: the source holds a pointer to a Step. A Step is a struct kind that lives in PhysicsUpdateContext.mSteps and cannot be held by a lambda or a class, so those hold the context and this index and bind the Step again with CollectionsMarshal.AsSpan(context.mSteps)[index]
+	// Not in the source: the source holds a pointer to a Step. A Step is a struct kind that lives in PhysicsUpdateContext.Steps and cannot be held by a lambda or a class, so those hold the context and this index and bind the Step again with CollectionsMarshal.AsSpan(context.Steps)[index]
 	private static int GetStepIndex(PhysicsUpdateContext context, ref PhysicsUpdateContext.Step step)
 	{
 		int index = (int)(Unsafe.ByteOffset(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(context.Steps)), ref step) / Unsafe.SizeOf<PhysicsUpdateContext.Step>());
@@ -1075,7 +1071,7 @@ public class PhysicsSystem : IDisposable
 		// Read positions (broadphase updates concurrently so we can't write), read/write velocities
 		using var grant = new BodyAccess.Grant(BodyAccess.Access.ReadWrite, BodyAccess.Access.Read);
 
-		// Can activate bodies only (we cache the amount of active bodies at the beginning of the step in mNumActiveBodiesAtStepStart so we cannot deactivate here)
+		// Can activate bodies only (we cache the amount of active bodies at the beginning of the step in NumActiveBodiesAtStepStart so we cannot deactivate here)
 		using var grantActive = new BodyManager.GrantActiveBodiesAccess(true, false);
 #endif
 
@@ -1237,7 +1233,7 @@ public class PhysicsSystem : IDisposable
 	private unsafe class JobFindCollisions_MyBodyPairCallback : BodyPairCollector
 	{
 		// Constructor
-		// The source holds the Step by pointer. A struct kind cannot be referenced from a class field, so the context and the index of the step in its mSteps are held and the step is bound again where it is used
+		// The source holds the Step by pointer. A struct kind cannot be referenced from a class field, so the context and the index of the step in its Steps are held and the step is bound again where it is used
 		public JobFindCollisions_MyBodyPairCallback(PhysicsUpdateContext context, int stepIndex, ContactConstraintManager.ContactAllocator contactAllocator, int jobIndex)
 		{
 			_context = context;
@@ -1286,9 +1282,9 @@ public class PhysicsSystem : IDisposable
 		private readonly ProcessBodyPair_State _pairState = new();
 	}
 
-	// Disable TSAN for this function. It detects a benign race condition on mBodyPairs.
-	// mBodyPairs is a ring buffer per job: the owning job writes a pair and then does mWriteIdx++, other jobs check mWriteIdx before reading a pair.
-	// A reader copies a pair out of the buffer and only then claims it through a compare exchange on mReadIdx. If another job claimed the pair first,
+	// Disable TSAN for this function. It detects a benign race condition on _bodyPairs.
+	// _bodyPairs is a ring buffer per job: the owning job writes a pair and then does WriteIdx++, other jobs check WriteIdx before reading a pair.
+	// A reader copies a pair out of the buffer and only then claims it through a compare exchange on ReadIdx. If another job claimed the pair first,
 	// the owning job can already have reused that slot (the buffer wrapped around) while the reader was copying, so the copy can be torn.
 	// In that case the compare exchange fails and the copy is discarded, so the race is harmless.
 	private unsafe void JobFindCollisions(ref PhysicsUpdateContext.Step step, int jobIndex)
@@ -1426,7 +1422,7 @@ public class PhysicsSystem : IDisposable
 		}
 	}
 
-	// ConstraintManager::sWarmStartVelocityConstraints / ContactConstraintManager::WarmStartVelocityConstraints is instantiated in the cpp file
+	// ConstraintManager.WarmStartVelocityConstraints / ContactConstraintManager.WarmStartVelocityConstraints is instantiated in the cpp file
 
 	private unsafe void JobSolveVelocityConstraints(PhysicsUpdateContext context, ref PhysicsUpdateContext.Step step)
 	{
@@ -1813,10 +1809,10 @@ public class PhysicsSystem : IDisposable
 				// Normalize normal
 				Vec3 normal = result.PenetrationAxis.Normalized();
 
-				// Calculate how much we can add to the fraction to penetrate the collision point by mMaxPenetration.
+				// Calculate how much we can add to the fraction to penetrate the collision point by MaxPenetration.
 				// Note that the normal is pointing towards body 2!
-				// Let the extra distance that we can travel along delta_pos be 'dist': mMaxPenetration / dist = cos(angle between normal and delta_pos) = normal . delta_pos / |delta_pos|
-				// <=> dist = mMaxPenetration * |delta_pos| / normal . delta_pos
+				// Let the extra distance that we can travel along delta_pos be 'dist': MaxPenetration / dist = cos(angle between normal and delta_pos) = normal . delta_pos / |delta_pos|
+				// <=> dist = MaxPenetration * |delta_pos| / normal . delta_pos
 				// Converting to a faction: delta_fraction = dist / |delta_pos| = mLinearCastTreshold / normal . delta_pos
 				float denominator = normal.Dot(_ccdBody->DeltaPosition);
 				if (denominator > _ccdBody->MaxPenetration) // Avoid dividing by zero, if extra hit fraction > 1 there's also no point in continuing
@@ -2273,7 +2269,6 @@ public class PhysicsSystem : IDisposable
 								Vec3 frictionDirection = relativeVelocity - normalVelocity * ccdBody->ContactNormal;
 
 								// Dispatch to the correct form
-								// using DispatchFunc = void (*)(Body &, float, Mat44Arg, Vec3Arg, Body &, Vec3Arg, Vec3Arg, float, Vec3Arg, const ContactSettings &);
 								// static const DispatchFunc table[3] = { sSolveCCDContact<EMotionType::Static>, sSolveCCDContact<EMotionType::Kinematic>, sSolveCCDContact<EMotionType::Dynamic> }; (see JobResolveCCDContacts_table)
 								JobResolveCCDContacts_table[(int)body2.GetMotionType()](body1, invM1, invI1, r1PlusU, body2, r2, ccdBody->ContactNormal, normalVelocityBias, frictionDirection, contactSettings);
 							}
@@ -2813,10 +2808,8 @@ public class PhysicsSystem : IDisposable
 	}
 
 
-	// using ContactAllocator = ContactConstraintManager::ContactAllocator;
 
 	// A temporary structure that allows us to keep track of the all manifolds between this body pair
-	// using Manifolds = StaticArray<MyManifold, 32>;
 	private struct ProcessBodyPair_MyManifold
 	{
 		// Members of ContactManifold
@@ -2858,12 +2851,12 @@ public class PhysicsSystem : IDisposable
 		public SubShapeID SubShapeID2;
 
 		/// <summary>
-		/// Contact points on the surface of shape 1 relative to mBaseOffset.
+		/// Contact points on the surface of shape 1 relative to BaseOffset.
 		/// </summary>
 		public ContactPoints RelativeContactPointsOn1;
 
 		/// <summary>
-		/// Contact points on the surface of shape 2 relative to mBaseOffset. If there's no penetration, this will be the same as mRelativeContactPointsOn1. If there is penetration they will be different.
+		/// Contact points on the surface of shape 2 relative to BaseOffset. If there's no penetration, this will be the same as RelativeContactPointsOn1. If there is penetration they will be different.
 		/// </summary>
 		public ContactPoints RelativeContactPointsOn2;
 
@@ -2977,7 +2970,7 @@ public class PhysicsSystem : IDisposable
 				else
 				{
 					// Not full, create new manifold
-					// Perf: constructed in place in the new slot, see sInitManifold
+					// Perf: constructed in place in the new slot, see InitManifold
 					InitManifold(ref Manifolds.emplace_back_uninitialized(), Body1.GetCenterOfMassPosition(), worldSpaceNormal, result.PenetrationDepth, result.SubShapeID1, result.SubShapeID2);
 					manifold = (int)Manifolds.size() - 1;
 				}
@@ -3000,7 +2993,7 @@ public class PhysicsSystem : IDisposable
 					);
 		}
 
-		// Perf: assigns every field of { { inBaseOffset, inNormal, inPenetrationDepth, inSubShapeID1, inSubShapeID2, { }, { } }, inNormal }
+		// Perf: assigns every field of { { baseOffset, normal, penetrationDepth, subShapeID1, subShapeID2, { }, { } }, normal }
 		// in place. MyManifold is unmanaged and every field is written, only the contact point storage above size 0 stays uninitialised.
 		private static void InitManifold(ref ProcessBodyPair_MyManifold manifold, RVec3 baseOffset, Vec3 normal, float penetrationDepth, SubShapeID subShapeID1, SubShapeID subShapeID2)
 		{
@@ -3459,7 +3452,7 @@ public class PhysicsSystem : IDisposable
 		}
 
 		// Solve contact constraint
-		// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: the non-type template arguments are passed as the trailing parameters Type1 and Type2 of each method that takes them
+		// ContactConstraintPart<MotionType.Dynamic, MotionType.Dynamic>: the non-type template arguments are passed as the trailing parameters Type1 and Type2 of each method that takes them
 		ContactConstraintPart contactConstraint = new();
 		contactConstraint.SetTotalLambda(0.0f);
 		contactConstraint.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, contactNormal, MotionType.Dynamic, MotionType.Dynamic, normalVelocityBias);
@@ -3478,7 +3471,7 @@ public class PhysicsSystem : IDisposable
 				// Calculate max friction impulse
 				float maxLambdaF = contactSettings.CombinedFriction * contactConstraint.TotalLambda;
 
-				// ContactConstraintPart<EMotionType::Dynamic, EMotionType::Dynamic>: see above
+				// ContactConstraintPart<MotionType.Dynamic, MotionType.Dynamic>: see above
 				ContactConstraintPart friction = new();
 				friction.SetTotalLambda(0.0f);
 				friction.CalculateConstraintProperties(invM1, invI1, r1PlusU, invM2, invI2, r2, friction_direction, MotionType.Dynamic, MotionType.Dynamic, 0.0f);
@@ -3615,14 +3608,13 @@ public class PhysicsSystem : IDisposable
 	private PhysicsUpdateContext.Step.CCDBody[]? _ccdBodiesCache;
 
 	/// <summary>
-	/// Mutex protecting mStepListeners
+	/// Mutex protecting _stepListeners
 	/// </summary>
 	private readonly Lock _stepListenersMutex = new();
 
 	/// <summary>
 	/// List of physics step listeners
 	/// </summary>
-	// using StepListeners = Array<PhysicsStepListener *>;
 	private readonly List<PhysicsStepListener> _stepListeners = new();
 
 	/// <summary>

@@ -12,9 +12,6 @@ namespace Nolt;
 /// </summary>
 public struct CollisionGroup
 {
-	// using GroupID = uint32;
-	// using SubGroupID = uint32;
-
 	public const uint InvalidGroup = ~(uint)0;
 	public const uint InvalidSubGroup = ~(uint)0;
 
@@ -81,7 +78,7 @@ public struct CollisionGroup
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream. Does not save group filter.
+	/// Saves the state of this object in binary form to stream. Does not save group filter.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -90,7 +87,7 @@ public struct CollisionGroup
 	}
 
 	/// <summary>
-	/// Restore the state of this object from inStream. Does not save group filter.
+	/// Restore the state of this object from stream. Does not save group filter.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{

@@ -27,12 +27,6 @@ public class UnorderedMap<Key, Value, Hash, KeyEqual> : HashTable<Key, (Key, Val
 	where Hash : struct, IHashFunction<Key>
 	where KeyEqual : struct, IKeyEqual<Key>
 {
-	// using Base = HashTable<Key, std::pair<Key, Value>, UnorderedMapDetail<Key, Value>, Hash, KeyEqual>;
-
-	// using size_type = typename Base::size_type;
-	// using iterator = typename Base::iterator;
-	// using const_iterator = typename Base::const_iterator;
-	// using value_type = typename Base::value_type;
 
 	public UnorderedMap()
 	{

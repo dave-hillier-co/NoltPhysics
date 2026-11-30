@@ -65,17 +65,17 @@ public abstract class ConvexShape : Shape
 		_material = material;
 	}
 
-	// See Shape::GetSubShapeIDBitsRecursive
+	// See Shape.GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive() => 0; // Convex shapes don't have sub shapes
 
-	// See Shape::GetMaterial
+	// See Shape.GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
 		return Material;
 	}
 
-	// See Shape::CastRay
+	// See Shape.CastRay
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		// Note: This is a fallback routine, most convex shapes should implement a more performant version!
@@ -181,13 +181,13 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	// See Shape::GetTrianglesStart
+	// See Shape.GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) =>
 		// static_assert(sizeof(CSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH.Assert(IsAligned(&ioContext, alignof(CSGetTrianglesContext)));
 		context.Data = new CSGetTrianglesContext(this, positionCOM, rotation, scale);
 
-	// See Shape::GetTrianglesNext
+	// See Shape.GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
@@ -232,7 +232,7 @@ public abstract class ConvexShape : Shape
 		return totalNumTriangles;
 	}
 
-	// See Shape::GetSubmergedVolume
+	// See Shape.GetSubmergedVolume
 	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
@@ -257,7 +257,6 @@ public abstract class ConvexShape : Shape
 		];
 
 		// Faces of the bounding box
-		// using Face = int[5];
 		static int[] MAKE_FACE(int a, int b, int c, int d) => [a, b, c, d, ((1 << a) | (1 << b) | (1 << c) | (1 << d))]; // Last int is a bit mask that indicates which indices are used
 		int[][] faces =
 		[
@@ -327,7 +326,7 @@ public abstract class ConvexShape : Shape
 		public abstract float GetConvexRadius();
 	}
 
-	// Port: not in the source. ConvexShape::Support is a class with virtual functions in C++ and the GJK templates are instantiated over it
+	// Port: not in the source. ConvexShape.Support is a class with virtual functions in C++ and the GJK templates are instantiated over it
 	// directly. In C# a generic instantiated over a class is shared code and calls GetSupport through interface dispatch (RhpInterfaceDispatch,
 	// a cache probe per call) before the virtual call. This struct wrapper gives GJK its own instantiation, where the call is a plain virtual call.
 	public readonly struct SupportRef : ISupport
@@ -350,7 +349,7 @@ public abstract class ConvexShape : Shape
 		// Construct<T> hands back that instance, and the shape's Init(...) (its C++ constructor) resets every field, as the
 		// placement new does. The storage returns to the pool in Release(), which the caller calls where the C++ buffer goes out of
 		// scope; the Support object must not be used after that, as in C++. A buffer made with new SupportBuffer() (not from
-		// sFromThreadPool) has no pool and Construct<T> returns a new object each time: used where the C++ buffer has no end of
+		// FromThreadPool) has no pool and Construct<T> returns a new object each time: used where the C++ buffer has no end of
 		// scope the port can hook (a GetTrianglesContext) or off the hot path (debug drawing).
 		private SupportBufferStorage _storage;
 		private bool _fromThreadPool;
@@ -513,26 +512,26 @@ public abstract class ConvexShape : Shape
 	public enum SupportMode
 	{
 		/// <summary>
-		/// Return the shape excluding the convex radius, Support::GetConvexRadius will return the convex radius if there is one, but adding this radius may not result in the most accurate/efficient representation of shapes with sharp edges
+		/// Return the shape excluding the convex radius, Support.GetConvexRadius will return the convex radius if there is one, but adding this radius may not result in the most accurate/efficient representation of shapes with sharp edges
 		/// </summary>
 		ExcludeConvexRadius,
 
 		/// <summary>
-		/// Return the shape including the convex radius, Support::GetSupport includes the convex radius if there is one, Support::GetConvexRadius will return 0
+		/// Return the shape including the convex radius, Support.GetSupport includes the convex radius if there is one, Support.GetConvexRadius will return 0
 		/// </summary>
 		IncludeConvexRadius,
 
 		/// <summary>
-		/// Use both Support::GetSupport add Support::GetConvexRadius to get a support point that matches the original shape as accurately/efficiently as possible
+		/// Use both Support.GetSupport add Support.GetConvexRadius to get a support point that matches the original shape as accurately/efficiently as possible
 		/// </summary>
 		Default,
 	}
 
 	/// <summary>
 	/// Returns an object that provides the GetSupport function for this shape.
-	/// inMode determines if this support function includes or excludes the convex radius.
+	/// mode determines if this support function includes or excludes the convex radius.
 	/// of the values returned by the GetSupport function. This improves numerical accuracy of the results.
-	/// inScale scales this shape in local space.
+	/// scale scales this shape in local space.
 	/// </summary>
 	public abstract Support GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale);
 
@@ -554,7 +553,7 @@ public abstract class ConvexShape : Shape
 	public float Density => _density;
 
 #if JPH_DEBUG_RENDERER
-	// See Shape::DrawGetSupportFunction
+	// See Shape.DrawGetSupportFunction
 	public override void DrawGetSupportFunction(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale, Color color, bool drawSupportDirection)
 	{
 		// Get the support function with convex radius
@@ -583,11 +582,10 @@ public abstract class ConvexShape : Shape
 		}
 	}
 
-	// See Shape::DrawGetSupportingFace
+	// See Shape.DrawGetSupportingFace
 	public override void DrawGetSupportingFace(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 scale)
 	{
 		// Sample directions and map which faces belong to which directions
-		// using FaceToDirection = UnorderedMap<SupportingFace, Array<Vec3>>;
 		UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>> faces = new UnorderedMap<StaticArray<Vec3, Storage_32<Vec3>>, List<Vec3>>();
 		foreach (Vec3 v in Vec3.UnitSphere)
 		{
@@ -669,7 +667,7 @@ public abstract class ConvexShape : Shape
 			}
 	}
 
-	// See: Shape::RestoreBinaryState
+	// See: Shape.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -809,7 +807,7 @@ public abstract class ConvexShape : Shape
 		collector.AddHit(result);
 	}
 
-	// Port: the GJK step of sCollideConvexVsConvex (the scope of the source's excluding-convex-radius support buffers), see there
+	// Port: the GJK step of CollideConvexVsConvex (the scope of the source's excluding-convex-radius support buffers), see there
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static EPAPenetrationDepth.Status CollideConvexVsConvexGJK(ConvexShape shape1, ConvexShape shape2, Vec3 scale1, Vec3 scale2, Mat44 transform2To1, float maxSeparationDistance, float collisionTolerance, ref EPAPenetrationDepth penDepth, ref Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
 	{
@@ -832,7 +830,7 @@ public abstract class ConvexShape : Shape
 		return status;
 	}
 
-	// Port: the EPA step of sCollideConvexVsConvex (the Indeterminate case), kept out of line as it is rare and has an exception region
+	// Port: the EPA step of CollideConvexVsConvex (the Indeterminate case), kept out of line as it is rare and has an exception region
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	private static bool CollideConvexVsConvexEPA(ConvexShape shape1, ConvexShape shape2, Vec3 scale1, Vec3 scale2, Mat44 transform2To1, float maxSeparationDistance, float penetrationTolerance, ref EPAPenetrationDepth penDepth, out Vec3 penetrationAxis, out Vec3 point1, out Vec3 point2)
@@ -875,7 +873,7 @@ public abstract class ConvexShape : Shape
 
 		// Create support function for shape to cast
 		SupportBuffer castBuffer = SupportBuffer.FromThreadPool();
-		SupportBuffer targetBuffer = SupportBuffer.FromThreadPool(); // Port: declared before the try so the finally can release it; the C++ declares it after cast_support
+		SupportBuffer targetBuffer = SupportBuffer.FromThreadPool(); // Port: declared before the try so the finally can release it; the C++ declares it after castSupport
 		try
 		{
 			Support castSupport = castShape.GetSupportFunction(supportMode, ref castBuffer, shapeCast.Scale);

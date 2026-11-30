@@ -23,7 +23,7 @@ public enum SwingType : byte
 /// Quaternion based constraint that decomposes the rotation in constraint space in swing and twist: q = q_swing * q_twist
 /// where q_swing.x = 0 and where q_twist.y = q_twist.z = 0
 ///
-/// - Rotation around the twist (x-axis) is within [inTwistMinAngle, inTwistMaxAngle].
+/// - Rotation around the twist (x-axis) is within [twistMinAngle, twistMaxAngle].
 /// - Rotation around the swing axis (y and z axis) are limited to an ellipsoid in quaternion space formed by the equation:
 ///
 /// (q_swing.y / sin(inSwingYHalfAngle / 2))^2 + (q_swing.z / sin(inSwingZHalfAngle / 2))^2 &lt;= 1
@@ -345,11 +345,11 @@ public struct SwingTwistConstraintPart
 
 	/// <summary>
 	/// Calculate properties used during the functions below
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inConstraintRotation The current rotation of the constraint in constraint space
-	/// @param inConstraintToWorld Rotates from constraint space into world space
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="constraintRotation">The current rotation of the constraint in constraint space</param>
+	/// <param name="constraintToWorld">Rotates from constraint space into world space</param>
 	public void CalculateConstraintProperties(Body body1, Body body2, Quat constraintRotation, Quat constraintToWorld)
 	{
 		// Decompose into swing and twist
@@ -507,12 +507,13 @@ public struct SwingTwistConstraintPart
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inConstraintRotation The current rotation of the constraint in constraint space
-	/// @param inConstraintToBody1 , inConstraintToBody2 Rotates from constraint space to body 1/2 space
-	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="constraintRotation">The current rotation of the constraint in constraint space</param>
+	/// <param name="constraintToBody1">Rotates from constraint space to body 1 space</param>
+	/// <param name="constraintToBody2">Rotates from constraint space to body 2 space</param>
+	/// <param name="baumgarte">Baumgarte constant (fraction of the error to correct)</param>
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, Quat constraintRotation, Quat constraintToBody1, Quat constraintToBody2, float baumgarte)
 	{
 		Quat qSwing, qTwist;

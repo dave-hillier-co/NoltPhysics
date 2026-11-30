@@ -47,7 +47,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Change the body to a sensor. A sensor will receive collision callbacks, but will not cause any collision responses and can be used as a trigger volume.
-	/// The cheapest sensor (in terms of CPU usage) is a sensor with motion type Static (they can be moved around using BodyInterface::SetPosition/SetPositionAndRotation).
+	/// The cheapest sensor (in terms of CPU usage) is a sensor with motion type Static (they can be moved around using BodyInterface.SetPosition/SetPositionAndRotation).
 	/// These sensors will only detect collisions with active Dynamic or Kinematic bodies. As soon as a body go to sleep, the contact point with the sensor will be lost.
 	/// If you make a sensor Dynamic or Kinematic and activate them, the sensor will be able to detect collisions with sleeping bodies too. An active sensor will never go to sleep automatically.
 	/// When you make a Dynamic or Kinematic sensor, make sure it is in an ObjectLayer that does not collide with Static bodies or other sensors to avoid extra overhead in the broad phase.
@@ -90,10 +90,10 @@ public class Body : IDisposable
 	public bool GetCollideKinematicVsNonDynamic() => (Volatile.Read(ref _flags) & (byte)Flags.CollideKinematicVsNonDynamic) != 0;
 
 	/// <summary>
-	/// If PhysicsSettings::mUseManifoldReduction is true, this allows turning off manifold reduction for this specific body.
+	/// If PhysicsSettings.UseManifoldReduction is true, this allows turning off manifold reduction for this specific body.
 	/// Manifold reduction by default will combine contacts with similar normals that come from different SubShapeIDs (e.g. different triangles in a mesh shape or different compound shapes).
 	/// If the application requires tracking exactly which SubShapeIDs are in contact, you can turn off manifold reduction. Note that this comes at a performance cost.
-	/// Consider using BodyInterface::SetUseManifoldReduction if the body could already be in contact with other bodies to ensure that the contact cache is invalidated and you get the correct contact callbacks.
+	/// Consider using BodyInterface.SetUseManifoldReduction if the body could already be in contact with other bodies to ensure that the contact cache is invalidated and you get the correct contact callbacks.
 	/// </summary>
 	public void SetUseManifoldReduction(bool useReduction)
 	{
@@ -111,7 +111,7 @@ public class Body : IDisposable
 	/// <summary>Check if this body can use manifold reduction.</summary>
 	public bool GetUseManifoldReduction() => (Volatile.Read(ref _flags) & (byte)Flags.UseManifoldReduction) != 0;
 
-	/// <summary>Checks if the combination of this body and inBody2 should use manifold reduction</summary>
+	/// <summary>Checks if the combination of this body and body2 should use manifold reduction</summary>
 	public bool GetUseManifoldReductionWithBody(Body body2) => ((Volatile.Read(ref _flags) & Volatile.Read(ref body2._flags)) & (byte)Flags.UseManifoldReduction) != 0;
 
 	/// <summary>Set to indicate that the gyroscopic force should be applied to this body (aka Dzhanibekov effect, see https://en.wikipedia.org/wiki/Tennis_racket_theorem)</summary>
@@ -148,14 +148,14 @@ public class Body : IDisposable
 	/// <summary>Check if enhanced internal edge removal is turned on</summary>
 	public bool GetEnhancedInternalEdgeRemoval() => (Volatile.Read(ref _flags) & (byte)Flags.EnhancedInternalEdgeRemoval) != 0;
 
-	/// <summary>Checks if the combination of this body and inBody2 should use enhanced internal edge removal</summary>
+	/// <summary>Checks if the combination of this body and body2 should use enhanced internal edge removal</summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: called per body pair
 	public bool GetEnhancedInternalEdgeRemovalWithBody(Body body2) => ((Volatile.Read(ref _flags) | Volatile.Read(ref body2._flags)) & (byte)Flags.EnhancedInternalEdgeRemoval) != 0;
 
 	/// <summary>Get the bodies motion type.</summary>
 	public MotionType GetMotionType() => _motionType;
 
-	/// <summary>Set the motion type of this body. Consider using BodyInterface::SetMotionType instead of this function if the body may be active or if it needs to be activated.</summary>
+	/// <summary>Set the motion type of this body. Consider using BodyInterface.SetMotionType instead of this function if the body may be active or if it needs to be activated.</summary>
 	public void SetMotionType(MotionType motionType)
 	{
 		if (_motionType == motionType)
@@ -227,16 +227,16 @@ public class Body : IDisposable
 		_motionProperties.ResetSleepTestSpheres(points);
 	}
 
-	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.</summary>
+	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem.SetCombineFriction) should never go below zero.</summary>
 	public float Friction => _friction;
 
-	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem::SetCombineFriction) should never go below zero.</summary>
+	/// <summary>Friction (dimensionless number, usually between 0 and 1, 0 = no friction, 1 = friction force equals force that presses the two bodies together). Note that bodies can have negative friction but the combined friction (see PhysicsSystem.SetCombineFriction) should never go below zero.</summary>
 	public void SetFriction(float friction) => _friction = friction;
 
-	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.</summary>
+	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem.SetCombineRestitution) should never go below zero.</summary>
 	public float Restitution => _restitution;
 
-	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem::SetCombineRestitution) should never go below zero.</summary>
+	/// <summary>Restitution (dimensionless number, usually between 0 and 1, 0 = completely inelastic collision response, 1 = completely elastic collision response). Note that bodies can have negative restitution but the combined restitution (see PhysicsSystem.SetCombineRestitution) should never go below zero.</summary>
 	public void SetRestitution(float restitution) => _restitution = restitution;
 
 	/// <summary>Get world space linear velocity of the center of mass (unit: m/s)</summary>
@@ -245,7 +245,7 @@ public class Body : IDisposable
 	/// <summary>
 	/// Set world space linear velocity of the center of mass (unit: m/s).
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetLinearVelocity instead.
 	/// </summary>
 	public void SetLinearVelocity(Vec3 linearVelocity)
 	{
@@ -256,7 +256,7 @@ public class Body : IDisposable
 	/// <summary>
 	/// Set world space linear velocity of the center of mass, will make sure the value is clamped against the maximum linear velocity.
 	/// Note that it is illegal to set a non-zero linear velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetLinearVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetLinearVelocity instead.
 	/// </summary>
 	public void SetLinearVelocityClamped(Vec3 linearVelocity)
 	{
@@ -270,7 +270,7 @@ public class Body : IDisposable
 	/// <summary>
 	/// Set world space angular velocity of the center of mass (unit: rad/s).
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetAngularVelocity instead.
 	/// </summary>
 	public void SetAngularVelocity(Vec3 angularVelocity)
 	{
@@ -281,7 +281,7 @@ public class Body : IDisposable
 	/// <summary>
 	/// Set world space angular velocity of the center of mass, will make sure the value is clamped against the maximum angular velocity.
 	/// Note that it is illegal to set a non-zero angular velocity on a sleeping body without waking it up afterwards.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::SetAngularVelocity instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.SetAngularVelocity instead.
 	/// </summary>
 	public void SetAngularVelocityClamped(Vec3 angularVelocity)
 	{
@@ -289,10 +289,10 @@ public class Body : IDisposable
 		_motionProperties.SetAngularVelocityClamped(angularVelocity);
 	}
 
-	/// <summary>Velocity of point inPoint (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
+	/// <summary>Velocity of point point (in center of mass space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocityCOM(Vec3 pointRelativeToCOM) => !IsStatic ? _motionProperties.GetPointVelocityCOM(pointRelativeToCOM) : Vec3.Zero();
 
-	/// <summary>Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
+	/// <summary>Velocity of point point (in world space, e.g. on the surface of the body) of the body (unit: m/s)</summary>
 	public Vec3 GetPointVelocity(RVec3Arg point)
 	{
 #if JPH_ENABLE_ASSERTS
@@ -303,7 +303,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Add force (unit: N) at center of mass for the next time step, will be reset after the next call to PhysicsSystem::Update.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddForce instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.AddForce instead.
 	/// </summary>
 	public void AddForce(Vec3 force)
 	{
@@ -312,7 +312,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>
-	/// Add force (unit: N) at world space position inPosition for the next time step, will be reset after the next call to PhysicsSystem::Update.
+	/// Add force (unit: N) at world space position position for the next time step, will be reset after the next call to PhysicsSystem::Update.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddForce instead.
 	/// </summary>
 	public void AddForce(Vec3 force, RVec3Arg position)
@@ -323,7 +323,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Add torque (unit: N m) for the next time step, will be reset after the next call to PhysicsSystem::Update.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddTorque instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.AddTorque instead.
 	/// </summary>
 	public void AddTorque(Vec3 torque)
 	{
@@ -379,7 +379,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Add impulse to center of mass (unit: kg m/s).
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddImpulse instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.AddImpulse instead.
 	/// </summary>
 	public void AddImpulse(Vec3 impulse)
 	{
@@ -390,7 +390,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Add impulse to point in world space (unit: kg m/s).
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddImpulse instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.AddImpulse instead.
 	/// </summary>
 	public void AddImpulse(Vec3 impulse, RVec3Arg position)
 	{
@@ -403,7 +403,7 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Add angular impulse in world space (unit: N m s).
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::AddAngularImpulse instead.
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.AddAngularImpulse instead.
 	/// </summary>
 	public void AddAngularImpulse(Vec3 angularImpulse)
 	{
@@ -413,7 +413,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>
-	/// Set velocity of body such that it will be positioned at inTargetPosition/inTargetRotation in inDeltaTime seconds.
+	/// Set velocity of body such that it will be positioned at targetPosition/targetRotation in deltaTime seconds.
 	/// Note that it is illegal to provide a new position/orientation on a sleeping body without waking it up afterwards.
 	/// If you want the body to wake up when it is sleeping, use BodyInterface::MoveKinematic instead.
 	/// </summary>
@@ -437,12 +437,12 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Gets the properties needed to do buoyancy calculations
-	/// @param inSurfacePosition Position of the fluid surface in world space
-	/// @param inSurfaceNormal Normal of the fluid surface (should point up)
-	/// @param outTotalVolume On return this contains the total volume of the shape
-	/// @param outSubmergedVolume On return this contains the submerged volume of the shape
-	/// @param outRelativeCenterOfBuoyancy On return this contains the center of mass of the submerged volume relative to the center of mass of the body
 	/// </summary>
+	/// <param name="surfacePosition">Position of the fluid surface in world space</param>
+	/// <param name="surfaceNormal">Normal of the fluid surface (should point up)</param>
+	/// <param name="totalVolume">On return this contains the total volume of the shape</param>
+	/// <param name="submergedVolume">On return this contains the submerged volume of the shape</param>
+	/// <param name="relativeCenterOfBuoyancy">On return this contains the center of mass of the submerged volume relative to the center of mass of the body</param>
 	public void GetSubmergedVolume(RVec3Arg surfacePosition, Vec3 surfaceNormal, out float totalVolume, out float submergedVolume, out Vec3 relativeCenterOfBuoyancy)
 	{
 		// For GetSubmergedVolume we transform the surface relative to the body position for increased precision
@@ -459,17 +459,17 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Applies an impulse to the body that simulates fluid buoyancy and drag.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::ApplyBuoyancyImpulse instead.
-	/// @param inSurfacePosition Position of the fluid surface in world space
-	/// @param inSurfaceNormal Normal of the fluid surface (should point up)
-	/// @param inBuoyancy The buoyancy factor for the body. 1 = neutral body, &lt; 1 sinks, &gt; 1 floats. Note that we don't use the fluid density since it is harder to configure than a simple number between [0, 2]
-	/// @param inLinearDrag Linear drag factor that slows down the body when in the fluid (approx. 0.5)
-	/// @param inAngularDrag Angular drag factor that slows down rotation when the body is in the fluid (approx. 0.01)
-	/// @param inFluidVelocity The average velocity of the fluid (in m/s) in which the body resides
-	/// @param inGravity The gravity vector (pointing down)
-	/// @param inDeltaTime Delta time of the next simulation step (in s)
-	/// @return true if an impulse was applied, false if the body was not in the fluid
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.ApplyBuoyancyImpulse instead.
 	/// </summary>
+	/// <param name="surfacePosition">Position of the fluid surface in world space</param>
+	/// <param name="surfaceNormal">Normal of the fluid surface (should point up)</param>
+	/// <param name="buoyancy">The buoyancy factor for the body. 1 = neutral body, &lt; 1 sinks, &gt; 1 floats. Note that we don't use the fluid density since it is harder to configure than a simple number between [0, 2]</param>
+	/// <param name="linearDrag">Linear drag factor that slows down the body when in the fluid (approx. 0.5)</param>
+	/// <param name="angularDrag">Angular drag factor that slows down rotation when the body is in the fluid (approx. 0.01)</param>
+	/// <param name="fluidVelocity">The average velocity of the fluid (in m/s) in which the body resides</param>
+	/// <param name="gravity">The gravity vector (pointing down)</param>
+	/// <param name="deltaTime">Delta time of the next simulation step (in s)</param>
+	/// <returns>true if an impulse was applied, false if the body was not in the fluid</returns>
 	public bool ApplyBuoyancyImpulse(RVec3Arg surfacePosition, Vec3 surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
 		float totalVolume, submergedVolume;
@@ -481,18 +481,18 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Applies an impulse to the body that simulates fluid buoyancy and drag.
-	/// If you want the body to wake up when it is sleeping, use BodyInterface::ApplyBuoyancyImpulse instead.
-	/// @param inTotalVolume Total volume of the shape of this body (m^3)
-	/// @param inSubmergedVolume Submerged volume of the shape of this body (m^3)
-	/// @param inRelativeCenterOfBuoyancy The center of mass of the submerged volume relative to the center of mass of the body
-	/// @param inBuoyancy The buoyancy factor for the body. 1 = neutral body, &lt; 1 sinks, &gt; 1 floats. Note that we don't use the fluid density since it is harder to configure than a simple number between [0, 2]
-	/// @param inLinearDrag Linear drag factor that slows down the body when in the fluid (approx. 0.5)
-	/// @param inAngularDrag Angular drag factor that slows down rotation when the body is in the fluid (approx. 0.01)
-	/// @param inFluidVelocity The average velocity of the fluid (in m/s) in which the body resides
-	/// @param inGravity The gravity vector (pointing down)
-	/// @param inDeltaTime Delta time of the next simulation step (in s)
-	/// @return true if an impulse was applied, false if the body was not in the fluid
+	/// If you want the body to wake up when it is sleeping, use BodyInterface.ApplyBuoyancyImpulse instead.
 	/// </summary>
+	/// <param name="totalVolume">Total volume of the shape of this body (m^3)</param>
+	/// <param name="submergedVolume">Submerged volume of the shape of this body (m^3)</param>
+	/// <param name="relativeCenterOfBuoyancy">The center of mass of the submerged volume relative to the center of mass of the body</param>
+	/// <param name="buoyancy">The buoyancy factor for the body. 1 = neutral body, &lt; 1 sinks, &gt; 1 floats. Note that we don't use the fluid density since it is harder to configure than a simple number between [0, 2]</param>
+	/// <param name="linearDrag">Linear drag factor that slows down the body when in the fluid (approx. 0.5)</param>
+	/// <param name="angularDrag">Angular drag factor that slows down rotation when the body is in the fluid (approx. 0.01)</param>
+	/// <param name="fluidVelocity">The average velocity of the fluid (in m/s) in which the body resides</param>
+	/// <param name="gravity">The gravity vector (pointing down)</param>
+	/// <param name="deltaTime">Delta time of the next simulation step (in s)</param>
+	/// <returns>true if an impulse was applied, false if the body was not in the fluid</returns>
 	public bool ApplyBuoyancyImpulse(float totalVolume, float submergedVolume, Vec3 relativeCenterOfBuoyancy, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
 		JPH.Assert(IsRigidBody); // Only implemented for rigid bodies currently
@@ -656,13 +656,13 @@ public class Body : IDisposable
 	/// Validate that the cached bounding box of the body matches the actual bounding box of the body.
 	/// If this check fails then there are a number of possible causes:
 	/// 1. Shape is being modified without notifying the system of the change. E.g. if you modify a MutableCompoundShape
-	/// without calling BodyInterface::NotifyShapeChanged then there will be a mismatch between the cached bounding box
+	/// without calling BodyInterface.NotifyShapeChanged then there will be a mismatch between the cached bounding box
 	/// in the broad phase and the bounding box of the Shape.
 	/// 2. You are calling functions postfixed with 'Internal' which are not meant to be called by the application.
 	/// 3. If the actual bounds and cached bounds are very close, it could mean that you have a mismatch in floating
 	/// point unit state between threads. E.g. one thread has flush to zero (FTZ) or denormals are zero (DAZ) set and
 	/// the other thread does not. Or if the rounding mode differs between threads. This can cause small differences
-	/// in floating point calculations. If you are using JobSystemThreadPool you can use JobSystemThreadPool::SetThreadInitFunction
+	/// in floating point calculations. If you are using JobSystemThreadPool you can use JobSystemThreadPool.SetThreadInitFunction
 	/// to initialize the floating point unit state.
 	/// </summary>
 	public void ValidateCachedBounds()
@@ -677,7 +677,7 @@ public class Body : IDisposable
 		if (!IsStatic && !IsActive())
 		{
 			// If this fails then you have set a velocity on a body without waking it up.
-			// Use BodyInterface::SetLinearVelocity or BodyInterface::SetAngularVelocity to set the velocity and wake up the body at the same time.
+			// Use BodyInterface.SetLinearVelocity or BodyInterface.SetAngularVelocity to set the velocity and wake up the body at the same time.
 			JPH.Assert(_motionProperties.GetLinearVelocity().IsNearZero(), "Sleeping body has non-zero linear velocity!");
 			JPH.Assert(_motionProperties.GetAngularVelocity().IsNearZero(), "Sleeping body has non-zero angular velocity!");
 		}
@@ -791,8 +791,8 @@ public class Body : IDisposable
 		return result;
 	}
 
-	/// <summary>Function to overwrite current body state with inBodyCreationSettings. Can only be done when the body is not in the physics system and cannot add MotionProperties if the body was created without one.</summary>
-	/// <remarks>Note that if you change the shape of the body and this body may have been in contact with other bodies before, you should call BodyInterface::InvalidateContactCache to invalidate any previous contacts.</remarks>
+	/// <summary>Function to overwrite current body state with bodyCreationSettings. Can only be done when the body is not in the physics system and cannot add MotionProperties if the body was created without one.</summary>
+	/// <remarks>Note that if you change the shape of the body and this body may have been in contact with other bodies before, you should call BodyInterface.InvalidateContactCache to invalidate any previous contacts.</remarks>
 	public void ApplyBodyCreationSettings(BodyCreationSettings bodyCreationSettings, BroadPhaseLayerInterface bplInterface)
 	{
 		JPH.Assert(IsRigidBody && !IsInBroadPhase());
@@ -864,7 +864,7 @@ public class Body : IDisposable
 		return result;
 	}
 
-	/// <summary>Function to overwrite current body state with inSoftBodyCreationSettings. Can only be done when the body is not in the physics system and cannot add MotionProperties if the body was created without one.</summary>
+	/// <summary>Function to overwrite current body state with softBodyCreationSettings. Can only be done when the body is not in the physics system and cannot add MotionProperties if the body was created without one.</summary>
 	public void ApplySoftBodyCreationSettings(SoftBodyCreationSettings softBodyCreationSettings, BroadPhaseLayerInterface bplInterface)
 	{
 		JPH.Assert(IsSoftBody && !IsInBroadPhase());
@@ -902,10 +902,9 @@ public class Body : IDisposable
 	public static Body FixedToWorld = new(false);
 
 	// @name THESE FUNCTIONS ARE FOR INTERNAL USE ONLY AND SHOULD NOT BE CALLED BY THE APPLICATION
-	// @{
 
 	/// <summary>
-	/// Helper function for BroadPhase::FindCollidingPairs that returns true when two bodies can collide
+	/// Helper function for BroadPhase.FindCollidingPairs that returns true when two bodies can collide
 	/// It assumes that body 1 is dynamic and active and guarantees that it body 1 collides with body 2 that body 2 will not collide with body 1 in order to avoid finding duplicate collision pairs
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] // Perf: inline in the source, called per body pair of the broad phase walk
@@ -1012,7 +1011,7 @@ public class Body : IDisposable
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
-		// See comment at Body::AddRotationStep
+		// See comment at Body.AddRotationStep
 		float len = angularVelocityTimesDeltaTime.Length();
 		if (len > 1.0e-6f)
 		{
@@ -1035,7 +1034,7 @@ public class Body : IDisposable
 		float len = angularVelocityTimesDeltaTime.Length();
 		if (len > 1.0e-6f)
 		{
-			// Port: Quat.sRotation written out so that it can use Vec4.SinCosInlined
+			// Port: Quat.Rotation written out so that it can use Vec4.SinCosInlined
 			Vec3 axis = angularVelocityTimesDeltaTime / len;
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
@@ -1056,11 +1055,11 @@ public class Body : IDisposable
 		JPH.Assert(BodyAccess.CheckRights(BodyAccess.PositionAccess(), BodyAccess.Access.ReadWrite));
 #endif
 
-		// See comment at Body::AddRotationStep
+		// See comment at Body.AddRotationStep
 		float len = angularVelocityTimesDeltaTime.Length();
 		if (len > 1.0e-6f)
 		{
-			// Port: Quat.sRotation written out so that it can use Vec4.SinCosInlined
+			// Port: Quat.Rotation written out so that it can use Vec4.SinCosInlined
 			Vec3 axis = angularVelocityTimesDeltaTime / len;
 			JPH.Assert(axis.IsNormalized());
 			Vec4 s, c;
@@ -1128,9 +1127,9 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Updates the center of mass and optionally mass properties after shifting the center of mass or changes to the shape (should only be called by the BodyInterface since it also requires updating the broadphase)
-	/// @param inPreviousCenterOfMass Center of mass of the shape before the alterations
-	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// </summary>
+	/// <param name="previousCenterOfMass">Center of mass of the shape before the alterations</param>
+	/// <param name="updateMassProperties">When true, the mass and inertia tensor is recalculated</param>
 	public void UpdateCenterOfMassInternal(Vec3 previousCenterOfMass, bool updateMassProperties)
 	{
 		// Update center of mass position so the world position for this body stays the same
@@ -1143,9 +1142,9 @@ public class Body : IDisposable
 
 	/// <summary>
 	/// Function to update a body's shape (should only be called by the BodyInterface since it also requires updating the broadphase)
-	/// @param inShape The new shape for this body
-	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
 	/// </summary>
+	/// <param name="shape">The new shape for this body</param>
+	/// <param name="updateMassProperties">When true, the mass and inertia tensor is recalculated</param>
 	public void SetShapeInternal(Shape shape, bool updateMassProperties)
 	{
 		JPH.Assert(IsRigidBody); // Only valid for rigid bodies
@@ -1249,12 +1248,11 @@ public class Body : IDisposable
 		CalculateWorldSpaceBoundsInternal();
 	}
 
-	// @}
 
 	/// <summary>Constant indicating that body is not active</summary>
 	public const uint InactiveIndex = MotionProperties.InactiveIndex;
 
-	// Bodies must be created through BodyInterface::CreateBody
+	// Bodies must be created through BodyInterface.CreateBody
 	public Body() { } // = default
 
 	/// <summary>Alternative constructor that initializes all members</summary>
@@ -1290,7 +1288,7 @@ public class Body : IDisposable
 		_flags = rhs._flags;
 	}
 
-	/// <summary>Bodies must be destroyed through BodyInterface::DestroyBody</summary>
+	/// <summary>Bodies must be destroyed through BodyInterface.DestroyBody</summary>
 	public void Dispose() => JPH.Assert(_motionProperties == null);
 
 	/// <summary>Determine points to test for checking if body is sleeping: COM, COM + largest bounding box axis, COM + second largest bounding box axis</summary>
@@ -1330,7 +1328,7 @@ public class Body : IDisposable
 		}
 	}
 
-	/// <summary>Flags for the body (see EFlags)</summary>
+	/// <summary>Flags for the body (see Flags)</summary>
 	internal enum Flags : byte
 	{
 		IsSensor = 1 << 0, // If this object is a sensor. A sensor will receive collision callbacks, but will not cause any collision responses and can be used as a trigger volume.

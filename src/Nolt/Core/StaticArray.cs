@@ -128,9 +128,6 @@ public struct Storage_2048<T> : IStaticArrayStorage
 public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, IList<T>, IHashable, IStaticArray
 	where TStorage : struct, IStaticArrayStorage
 {
-	// using value_type = T;
-	// using size_type = uint;
-
 	public static uint Capacity => TStorage.Capacity;
 
 	internal uint _size;	// protected in the source: types that derive from StaticArray there hold it as a field here and reach the size through it
@@ -139,8 +136,8 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	/// <summary>Default constructor: size 0</summary>
 	public StaticArray()
 	{
-		// Perf: the C++ default constructor only sets mSize = 0 and leaves the element storage uninitialised.
-		// Only elements below mSize are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
+		// Perf: the C++ default constructor only sets _size = 0 and leaves the element storage uninitialised.
+		// Only elements below _size are ever read, so the storage is left as it is: for unmanaged T it is unspecified,
 		// and when T holds references the runtime has already zeroed it (a new object, or a local holding references,
 		// which the JIT always zeroes) or it holds the valid references of an earlier array in the same place, so the
 		// GC never sees garbage. Elements above size() may keep such references alive until overwritten.
@@ -152,7 +149,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 	public void InitUninitialized()
 	{
 		// Perf: when T is or contains a reference the storage is cleared so the GC never sees garbage in a reference slot;
-		// otherwise only mSize is set, as the C++ constructor does. The check is a JIT time constant.
+		// otherwise only _size is set, as the C++ constructor does. The check is a JIT time constant.
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
 			this = default;
 		else
@@ -349,7 +346,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 
 	public void erase(int index) => erase((uint)index);
 
-	/// <summary>Remove multiple elements from the array: the range inBegin (inclusive) to inEnd (exclusive) as element indices</summary>
+	/// <summary>Remove multiple elements from the array: the range begin (inclusive) to end (exclusive) as element indices</summary>
 	public void erase(uint begin, uint end)
 	{
 		uint p = begin;
@@ -461,7 +458,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 			yield return v;
 	}
 
-	/// <summary>The source's copy constructor StaticArray(const StaticArray &inRHS), into storage that is uninitialised or holds another array</summary>
+	/// <summary>The source's copy constructor StaticArray(const StaticArray &rhs), into storage that is uninitialised or holds another array</summary>
 	// Perf: the source copies only the elements below size(); a C# struct assignment copies the whole capacity. For
 	// unmanaged T only the used elements are copied (the rest stay unspecified, never read); a reference holding T is
 	// assigned whole so no slot holds garbage.
@@ -538,7 +535,7 @@ public struct StaticArray<T, TStorage> : IEquatable<StaticArray<T, TStorage>>, I
 		All[index] = (T)value!;
 	}
 
-	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes mSize once (the source's pointer into the buffer); unchecked</summary>
+	/// <summary>Port: reference to element 0 of the inline storage, for a caller that fills several elements and then writes _size once (the source's pointer into the buffer); unchecked</summary>
 	[UnscopedRef]
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	internal readonly ref T GetStorageReference() => ref Unsafe.As<TStorage, T>(ref Unsafe.AsRef(in _elements));

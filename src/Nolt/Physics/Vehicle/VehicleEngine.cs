@@ -31,7 +31,7 @@ public class VehicleEngineSettings
 	}
 
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -44,7 +44,7 @@ public class VehicleEngineSettings
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -75,7 +75,7 @@ public class VehicleEngineSettings
 	public float MaxRPM = 6000.0f;
 
 	/// <summary>
-	/// Y-axis: Curve that describes a ratio of the max torque the engine can produce (0 = 0, 1 = mMaxTorque). X-axis: the fraction of the RPM of the engine (0 = mMinRPM, 1 = mMaxRPM)
+	/// Y-axis: Curve that describes a ratio of the max torque the engine can produce (0 = 0, 1 = MaxTorque). X-axis: the fraction of the RPM of the engine (0 = MinRPM, 1 = MaxRPM)
 	/// </summary>
 	[Serialize(3, "mNormalizedTorque")]
 	public LinearCurve NormalizedTorque = new();
@@ -139,15 +139,15 @@ public class VehicleEngine : VehicleEngineSettings
 
 	/// <summary>
 	/// Get the amount of torque (N m) that the engine can supply
-	/// @param inAcceleration How much the gas pedal is pressed [0, 1]
 	/// </summary>
+	/// <param name="acceleration">How much the gas pedal is pressed [0, 1]</param>
 	public float GetTorque(float acceleration) => acceleration * MaxTorque * NormalizedTorque.GetValue(_currentRPM / MaxRPM);
 
 	/// <summary>
 	/// Apply a torque to the engine rotation speed
-	/// @param inTorque Torque in N m
-	/// @param inDeltaTime Delta time in seconds
 	/// </summary>
+	/// <param name="torque">Torque in N m</param>
+	/// <param name="deltaTime">Delta time in seconds</param>
 	public void ApplyTorque(float torque, float deltaTime)
 	{
 		// Accelerate engine using torque
@@ -157,8 +157,8 @@ public class VehicleEngine : VehicleEngineSettings
 
 	/// <summary>
 	/// Update the engine RPM for damping
-	/// @param inDeltaTime Delta time in seconds
 	/// </summary>
+	/// <param name="deltaTime">Delta time in seconds</param>
 	public void ApplyDamping(float deltaTime)
 	{
 		// Angular damping: dw/dt = -c * w
@@ -190,7 +190,7 @@ public class VehicleEngine : VehicleEngineSettings
 		// Draw segment under min RPM
 		DrawPie(0, MinRPM, Color.Grey);
 
-		// Draw segment until inShiftDownRPM
+		// Draw segment until shiftDownRPM
 		if (_currentRPM < shiftDownRPM)
 		{
 			DrawPie(MinRPM, _currentRPM, Color.Red);
@@ -201,7 +201,7 @@ public class VehicleEngine : VehicleEngineSettings
 			DrawPie(MinRPM, shiftDownRPM, Color.Red);
 		}
 
-		// Draw segment between inShiftDownRPM and inShiftUpRPM
+		// Draw segment between shiftDownRPM and shiftUpRPM
 		if (_currentRPM > shiftDownRPM && _currentRPM < shiftUpRPM)
 		{
 			DrawPie(shiftDownRPM, _currentRPM, Color.Orange);
@@ -212,7 +212,7 @@ public class VehicleEngine : VehicleEngineSettings
 			DrawPie(shiftDownRPM, shiftUpRPM, _currentRPM <= shiftDownRPM ? Color.DarkOrange : Color.Orange);
 		}
 
-		// Draw segment above inShiftUpRPM
+		// Draw segment above shiftUpRPM
 		if (_currentRPM > shiftUpRPM)
 		{
 			DrawPie(shiftUpRPM, _currentRPM, Color.Green);

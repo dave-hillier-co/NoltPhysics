@@ -68,15 +68,11 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return sReadObject(stream, out outObject);
 	}
 
-	//////////////////////////////////////////////////////
 	// EVERYTHING BELOW THIS SHOULD NOT DIRECTLY BE CALLED
-	//////////////////////////////////////////////////////
 
 	///@name Serialization operations
 	public object? Read(System.Type inRTTI)
 	{
-		// using ObjectSet = UnorderedSet<void *>;
-
 		// Read all information on the stream
 		object? mainObject = null;
 		bool continueReading = true;
@@ -761,9 +757,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		return result;
 	}
 
-	// Factory::sInstance->Find(name). Factory keys a type by its C# name and registers only the attribute types it recognises, so a
+	// Factory.Instance.Find(name). Factory keys a type by its C# name and registers only the attribute types it recognises, so a
 	// nested class (stream name Outer::Inner) or a type reachable only through attributes is also searched for among the attribute
-	// types of the registered classes, which is the set the source's Factory::Register reaches.
+	// types of the registered classes, which is the set the source's Factory.Register reaches.
 	private System.Type? FindRTTI(string name)
 	{
 		if (Factory.Instance == null)
@@ -841,10 +837,9 @@ public abstract class ObjectStreamIn : IObjectStreamIn
 		public System.Type RTTI;
 	}
 
-	// using IdentifierMap = UnorderedMap<Identifier, ObjectInfo>;
-	// using ClassDescriptionMap = UnorderedMap<String, ClassDescription>;
-
 	private readonly Dictionary<string, ClassDescription> _classDescriptionMap = new();
-	private readonly Dictionary<uint, ObjectInfo> _identifierMap = new();			///< Links identifier to an object pointer
-	private readonly List<Link> _unresolvedLinks = new();												///< All pointers (links) are resolved after reading the entire file, e.g. when all object exist
+	/// <summary>Links identifier to an object pointer</summary>
+	private readonly Dictionary<uint, ObjectInfo> _identifierMap = new();
+	/// <summary>All pointers (links) are resolved after reading the entire file, e.g. when all object exist</summary>
+	private readonly List<Link> _unresolvedLinks = new();
 }

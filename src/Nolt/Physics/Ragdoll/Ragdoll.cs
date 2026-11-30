@@ -29,8 +29,8 @@ public class RagdollSettings
 
 	/// <summary>
 	/// Stabilize the constraints of the ragdoll
-	/// @return True on success, false on failure.
 	/// </summary>
+	/// <returns>True on success, false on failure.</returns>
 	public bool Stabilize()
 	{
 		// Based on: Stop my Constraints from Blowing Up! - Oliver Strunk (Havok)
@@ -67,7 +67,7 @@ public class RagdollSettings
 			int firstIdxParent = Skeleton.GetJoint(firstIdx).ParentJointIndex;
 			if (!visited[firstIdx] && (firstIdxParent == -1 || visited[firstIdxParent]))
 			{
-				// Find all children of first_idx and their children up to the next static part
+				// Find all children of firstIdx and their children up to the next static part
 				int nextToProcess = 0;
 				List<int> indices = new();
 				indices.EnsureCapacity(Skeleton.JointCount);
@@ -169,8 +169,8 @@ public class RagdollSettings
 	/// <summary>
 	/// Initializes the constraint priorities so that constraints near the leaves of the ragdoll have a lower priority
 	/// than constraints near the root of the ragdoll.
-	/// @param inBasePriority The lowest priority that will be used in the ragdoll.
 	/// </summary>
+	/// <param name="basePriority">The lowest priority that will be used in the ragdoll.</param>
 	public void CalculateConstraintPriorities(uint basePriority = 0)
 	{
 		JPH.Assert(basePriority + (uint)Parts.Count > basePriority, "Base priority is too high and will cause overflows");
@@ -209,11 +209,11 @@ public class RagdollSettings
 	/// This will:
 	/// - Create a GroupFilterTable and assign it to all of the bodies in a ragdoll.
 	/// - Each body in your ragdoll will get a SubGroupID that is equal to the joint index in the Skeleton that it is attached to.
-	/// - Loop over all joints in the Skeleton and call GroupFilterTable::DisableCollision(joint index, parent joint index).
-	/// - When a pose is provided through inJointMatrices the function will detect collisions between joints
-	/// (they must be separated by more than inMinSeparationDistance to be treated as not colliding) and automatically disable collisions.
+	/// - Loop over all joints in the Skeleton and call GroupFilterTable.DisableCollision(joint index, parent joint index).
+	/// - When a pose is provided through jointMatrices the function will detect collisions between joints
+	/// (they must be separated by more than minSeparationDistance to be treated as not colliding) and automatically disable collisions.
 	///
-	/// When you create an instance using Ragdoll::CreateRagdoll pass in a unique GroupID for each ragdoll (e.g. a simple counter), note that this number
+	/// When you create an instance using Ragdoll.CreateRagdoll pass in a unique GroupID for each ragdoll (e.g. a simple counter), note that this number
 	/// should be unique throughout the PhysicsSystem, so if you have different types of ragdolls they should not share the same GroupID.
 	/// </summary>
 	public void DisableParentChildCollisions(ReadOnlySpan<Mat44> jointMatrices = default, float minSeparationDistance = 0.0f)
@@ -284,11 +284,11 @@ public class RagdollSettings
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream.
-	/// @param inStream The stream to save the state to
-	/// @param inSaveShapes If the shapes should be saved as well (these could be shared between ragdolls, in which case the calling application may want to write custom code to restore them)
-	/// @param inSaveGroupFilter If the group filter should be saved as well (these could be shared)
+	/// Saves the state of this object in binary form to stream.
 	/// </summary>
+	/// <param name="stream">The stream to save the state to</param>
+	/// <param name="saveShapes">If the shapes should be saved as well (these could be shared between ragdolls, in which case the calling application may want to write custom code to restore them)</param>
+	/// <param name="saveGroupFilter">If the group filter should be saved as well (these could be shared)</param>
 	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
 		Dictionary<Shape, uint> shapeToId = new();
@@ -322,10 +322,9 @@ public class RagdollSettings
 		}
 	}
 
-	// using RagdollResult = Result<Ref<RagdollSettings>>;
 
 	/// <summary>
-	/// Restore a saved ragdoll from inStream
+	/// Restore a saved ragdoll from stream
 	/// </summary>
 	public static Result<RagdollSettings> RestoreFromBinaryState(StreamIn stream)
 	{
@@ -412,8 +411,8 @@ public class RagdollSettings
 
 	/// <summary>
 	/// Create ragdoll instance from these settings
-	/// @return Newly created ragdoll or null when out of bodies
 	/// </summary>
+	/// <returns>Newly created ragdoll or null when out of bodies</returns>
 	public Ragdoll CreateRagdoll(uint collisionGroup, ulong userData, PhysicsSystem system)
 	{
 		Ragdoll r = new(system);
@@ -472,7 +471,7 @@ public class RagdollSettings
 	}
 
 	/// <summary>
-	/// Calculate the map needed for GetBodyIndexToConstraintIndex()
+	/// Calculate the map needed for BodyIndexToConstraintIndex()
 	/// </summary>
 	public void CalculateBodyIndexToConstraintIndex()
 	{
@@ -508,7 +507,7 @@ public class RagdollSettings
 	public int GetConstraintIndexForBodyIndex(int bodyIndex) => _bodyIndexToConstraintIndex[bodyIndex];
 
 	/// <summary>
-	/// Calculate the map needed for GetConstraintIndexToBodyIdxPair()
+	/// Calculate the map needed for ConstraintIndexToBodyIdxPair()
 	/// </summary>
 	public void CalculateConstraintIndexToBodyIdxPair()
 	{
@@ -533,15 +532,14 @@ public class RagdollSettings
 			_constraintIndexToBodyIdxPair.Add(new System.ValueTuple<int, int>(c.BodyIdx[0], c.BodyIdx[1]));
 	}
 
-	// using BodyIdxPair = std::pair<int, int>;
 
 	/// <summary>
-	/// Table that maps a constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
+	/// Table that maps a constraint index (index in _constraints) to the indices of the bodies that the constraint is connected to (index in _bodyIDs)
 	/// </summary>
 	public List<System.ValueTuple<int, int>> ConstraintIndexToBodyIdxPair => _constraintIndexToBodyIdxPair;
 
 	/// <summary>
-	/// Map a single constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
+	/// Map a single constraint index (index in _constraints) to the indices of the bodies that the constraint is connected to (index in _bodyIDs)
 	/// </summary>
 	public System.ValueTuple<int, int> GetBodyIndicesForConstraintIndex(int constraintIndex) => _constraintIndexToBodyIdxPair[constraintIndex];
 
@@ -569,7 +567,6 @@ public class RagdollSettings
 		}
 	}
 
-	// using PartVector = Array<Part>;   // The constraint that connects this part to its parent part (should be null for the root)
 
 	/// <summary>
 	/// A constraint that connects two bodies in a ragdoll (for non parent child related constraints)
@@ -600,7 +597,6 @@ public class RagdollSettings
 		public TwoBodyConstraintSettings Constraint; // The constraint that connects these bodies
 	}
 
-	// using AdditionalConstraintVector = Array<AdditionalConstraint>;
 
 	/// <summary>
 	/// The skeleton for this ragdoll
@@ -609,7 +605,7 @@ public class RagdollSettings
 	public Skeleton Skeleton;
 
 	/// <summary>
-	/// For each of the joints, the body and constraint attaching it to its parent body (1-on-1 with mSkeleton.GetJoints())
+	/// For each of the joints, the body and constraint attaching it to its parent body (1-on-1 with Skeleton.GetJoints())
 	/// </summary>
 	[SerializeInstance]
 	[Serialize(1, "mParts")]
@@ -622,12 +618,12 @@ public class RagdollSettings
 	public List<AdditionalConstraint> AdditionalConstraints = new();
 
 	/// <summary>
-	/// Table that maps a body index (index in mBodyIDs) to the constraint index with which it is connected to its parent. -1 if there is no constraint associated with the body.
+	/// Table that maps a body index (index in _bodyIDs) to the constraint index with which it is connected to its parent. -1 if there is no constraint associated with the body.
 	/// </summary>
 	private readonly List<int> _bodyIndexToConstraintIndex = new();
 
 	/// <summary>
-	/// Table that maps a constraint index (index in mConstraints) to the indices of the bodies that the constraint is connected to (index in mBodyIDs)
+	/// Table that maps a constraint index (index in _constraints) to the indices of the bodies that the constraint is connected to (index in _bodyIDs)
 	/// </summary>
 	private readonly List<System.ValueTuple<int, int>> _constraintIndexToBodyIdxPair = new();
 }
@@ -719,9 +715,9 @@ public class Ragdoll : IDisposable
 
 	/// <summary>
 	/// Check if one or more of the bodies in the ragdoll are active.
-	/// Note that this involves locking the bodies (if inLockBodies is true) and looping over them. An alternative and possibly faster
+	/// Note that this involves locking the bodies (if lockBodies is true) and looping over them. An alternative and possibly faster
 	/// way could be to install a BodyActivationListener and count the number of active bodies of a ragdoll as they're activated / deactivated
-	/// (basically check if the body that activates / deactivates is in GetBodyIDs() and increment / decrement a counter).
+	/// (basically check if the body that activates / deactivates is in BodyIDs and increment / decrement a counter).
 	/// </summary>
 	public bool IsActive(bool lockBodies = true)
 	{
@@ -758,7 +754,7 @@ public class Ragdoll : IDisposable
 	}
 
 	/// <summary>
-	/// Set the ragdoll to a pose (calls BodyInterface::SetPositionAndRotation to instantly move the ragdoll)
+	/// Set the ragdoll to a pose (calls BodyInterface.SetPositionAndRotation to instantly move the ragdoll)
 	/// </summary>
 	public void SetPose(in SkeletonPose pose, bool lockBodies = true)
 	{
@@ -823,7 +819,7 @@ public class Ragdoll : IDisposable
 	}
 
 	/// <summary>
-	/// This function calls ResetWarmStart on all constraints. It can be used after calling SetPose to reset previous frames impulses. See: Constraint::ResetWarmStart.
+	/// This function calls ResetWarmStart on all constraints. It can be used after calling SetPose to reset previous frames impulses. See: Constraint.ResetWarmStart.
 	/// </summary>
 	public void ResetWarmStart()
 	{
@@ -832,7 +828,7 @@ public class Ragdoll : IDisposable
 	}
 
 	/// <summary>
-	/// Drive the ragdoll to a specific pose by setting velocities on each of the bodies so that it will reach inPose in inDeltaTime
+	/// Drive the ragdoll to a specific pose by setting velocities on each of the bodies so that it will reach pose in deltaTime
 	/// </summary>
 	public void DriveToPoseUsingKinematics(in SkeletonPose pose, float deltaTime, bool lockBodies = true)
 	{
@@ -895,10 +891,10 @@ public class Ragdoll : IDisposable
 
 	/// <summary>
 	/// Drive the ragdoll to a specific pose by activating the motors on each constraint. Drives both to target position and velocity.
-	/// @param inPrevPose The previous pose of the ragdoll, used to calculate the target velocity for each motor
-	/// @param inPose The target pose of the ragdoll, used to calculate the target position for each motor
-	/// @param inDeltaTime The time between inPrevPose and inPose, used to calculate the target velocity for each motor
 	/// </summary>
+	/// <param name="prevPose">The previous pose of the ragdoll, used to calculate the target velocity for each motor</param>
+	/// <param name="pose">The target pose of the ragdoll, used to calculate the target position for each motor</param>
+	/// <param name="deltaTime">The time between prevPose and pose, used to calculate the target velocity for each motor</param>
 	public void DriveToPoseUsingMotors(in SkeletonPose prevPose, in SkeletonPose pose, float deltaTime)
 	{
 		JPH.Assert(prevPose.GetSkeleton() == _ragdollSettings.Skeleton);
@@ -1054,7 +1050,7 @@ public class Ragdoll : IDisposable
 	/// </summary>
 	public RagdollSettings GetRagdollSettings() => _ragdollSettings;
 
-	// For RagdollSettings::CreateRagdoll function
+	// For RagdollSettings.CreateRagdoll function
 	// (the friend declaration is removed; the private members below are internal)
 
 	/// <summary>
@@ -1063,7 +1059,7 @@ public class Ragdoll : IDisposable
 	internal RagdollSettings _ragdollSettings;
 
 	/// <summary>
-	/// The bodies and constraints that this ragdoll consists of (1-on-1 with mRagdollSettings->mParts)
+	/// The bodies and constraints that this ragdoll consists of (1-on-1 with _ragdollSettings->Parts)
 	/// </summary>
 	internal List<BodyID> _bodyIDs = new();
 

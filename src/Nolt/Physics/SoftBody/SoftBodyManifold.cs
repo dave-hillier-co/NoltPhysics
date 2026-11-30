@@ -41,11 +41,11 @@ public readonly struct SoftBodyManifold
 		if (!vertex.HasContact)
 			return new BodyID();
 
-		// If this is a CCD contact, the BodyID is encoded in mCollidingShapeIndex
+		// If this is a CCD contact, the BodyID is encoded in CollidingShapeIndex
 		if ((vertex.CollidingShapeIndex & unchecked((int)BodyID.BroadPhaseBit)) != 0)
 			return new BodyID((uint)vertex.CollidingShapeIndex ^ BodyID.BroadPhaseBit);
 
-		// Otherwise we can get it from mCollidingShapes
+		// Otherwise we can get it from _collidingShapes
 		return _collidingShapes[vertex.CollidingShapeIndex].BodyID;
 	}
 
@@ -73,9 +73,6 @@ public readonly struct SoftBodyManifold
 		_collidingShapes = motionProperties._collidingShapes;
 		_collidingSensors = motionProperties._collidingSensors;
 	}
-
-	// using CollidingShape = SoftBodyMotionProperties::CollidingShape;
-	// using CollidingSensor = SoftBodyMotionProperties::CollidingSensor;
 
 	internal readonly List<SoftBodyVertex> _vertices;
 	internal readonly List<SoftBodyMotionProperties.CollidingShape> _collidingShapes;

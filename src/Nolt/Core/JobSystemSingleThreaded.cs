@@ -17,8 +17,8 @@ public sealed class JobSystemSingleThreaded : JobSystem
 
 	/// <summary>
 	/// Initialize the job system
-	/// @param inMaxJobs Max number of jobs that can be allocated at any time
 	/// </summary>
+	/// <param name="maxJobs">Max number of jobs that can be allocated at any time</param>
 	public void Init(uint maxJobs)
 	{
 	}

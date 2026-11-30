@@ -17,15 +17,15 @@ public struct CollideConvexVsTriangles
 
 	/// <summary>
 	/// Constructor
-	/// @param inShape1 The convex shape to collide against triangles
-	/// @param inScale1 Local space scale for the convex object (scales relative to its center of mass)
-	/// @param inScale2 Local space scale for the triangles
-	/// @param inCenterOfMassTransform1 Transform that takes the center of mass of 1 into world space
-	/// @param inCenterOfMassTransform2 Transform that takes the center of mass of 2 into world space
-	/// @param inSubShapeID1 Sub shape ID of the convex object
-	/// @param inCollideShapeSettings Settings for the collide shape query
-	/// @param ioCollector The collector that will receive the results
 	/// </summary>
+	/// <param name="shape1">The convex shape to collide against triangles</param>
+	/// <param name="scale1">Local space scale for the convex object (scales relative to its center of mass)</param>
+	/// <param name="scale2">Local space scale for the triangles</param>
+	/// <param name="centerOfMassTransform1">Transform that takes the center of mass of 1 into world space</param>
+	/// <param name="centerOfMassTransform2">Transform that takes the center of mass of 2 into world space</param>
+	/// <param name="subShapeID1">Sub shape ID of the convex object</param>
+	/// <param name="collideShapeSettings">Settings for the collide shape query</param>
+	/// <param name="collector">The collector that will receive the results</param>
 	public CollideConvexVsTriangles(ConvexShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, in SubShapeID subShapeID1, in CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 	{
 		_collideShapeSettings = collideShapeSettings;
@@ -53,10 +53,11 @@ public struct CollideConvexVsTriangles
 	/// <summary>
 	/// Collide convex object with a single triangle
 	/// @param inV0 , inV1 , inV2: CCW triangle vertices
-	/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-	/// @param inSubShapeID2 The sub shape ID for the triangle
+	/// @param inV0 , inV1 , inV2: CCW triangle vertices
 	/// </summary>
+	/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+	/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)

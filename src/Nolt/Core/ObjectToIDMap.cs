@@ -7,9 +7,7 @@ namespace Nolt;
 // namespace StreamUtils {
 //
 // template <class Type>
-// using ObjectToIDMap = UnorderedMap<const Type *, uint32>;
 //
 // template <class Type>
-// using IDToObjectMap = Array<Ref<Type>>;
 //
 // } // StreamUtils

@@ -7,13 +7,13 @@ namespace Nolt;
 public static partial class JPH
 {
 	/// <summary>
-	/// Tests a ray starting at inRayOrigin and extending infinitely in inRayDirection against a sphere,
-	/// @return FLT_MAX if there is no intersection, otherwise the fraction along the ray.
-	/// @param inRayOrigin Ray origin. If the ray starts inside the sphere, the returned fraction will be 0.
-	/// @param inRayDirection Ray direction. Does not need to be normalized.
-	/// @param inSphereCenter Position of the center of the sphere
-	/// @param inSphereRadius Radius of the sphere
+	/// Tests a ray starting at rayOrigin and extending infinitely in rayDirection against a sphere,
 	/// </summary>
+	/// <param name="rayOrigin">Ray origin. If the ray starts inside the sphere, the returned fraction will be 0.</param>
+	/// <param name="rayDirection">Ray direction. Does not need to be normalized.</param>
+	/// <param name="sphereCenter">Position of the center of the sphere</param>
+	/// <param name="sphereRadius">Radius of the sphere</param>
+	/// <returns>FLT_MAX if there is no intersection, otherwise the fraction along the ray.</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float RaySphere(Vec3 rayOrigin, Vec3 rayDirection, Vec3 sphereCenter, float sphereRadius)
 	{
@@ -43,17 +43,17 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Tests a ray starting at inRayOrigin and extending infinitely in inRayDirection against a sphere.
-	/// Outputs entry and exit points (outMinFraction and outMaxFraction) along the ray (which could be negative if the hit point is before the start of the ray).
-	/// @param inRayOrigin Ray origin. If the ray starts inside the sphere, the returned fraction will be 0.
-	/// @param inRayDirection Ray direction. Does not need to be normalized.
-	/// @param inSphereCenter Position of the center of the sphere.
-	/// @param inSphereRadius Radius of the sphere.
-	/// @param outMinFraction Returned lowest intersection fraction
-	/// @param outMaxFraction Returned highest intersection fraction
-	/// @return The amount of intersections with the sphere.
-	/// If 1 intersection is returned outMinFraction will be equal to outMaxFraction
+	/// Tests a ray starting at rayOrigin and extending infinitely in rayDirection against a sphere.
+	/// Outputs entry and exit points (minFraction and maxFraction) along the ray (which could be negative if the hit point is before the start of the ray).
 	/// </summary>
+	/// <param name="rayOrigin">Ray origin. If the ray starts inside the sphere, the returned fraction will be 0.</param>
+	/// <param name="rayDirection">Ray direction. Does not need to be normalized.</param>
+	/// <param name="sphereCenter">Position of the center of the sphere.</param>
+	/// <param name="sphereRadius">Radius of the sphere.</param>
+	/// <param name="minFraction">Returned lowest intersection fraction</param>
+	/// <param name="maxFraction">Returned highest intersection fraction</param>
+	/// <returns>The amount of intersections with the sphere.
+	/// If 1 intersection is returned minFraction will be equal to maxFraction</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static int RaySphere(Vec3 rayOrigin, Vec3 rayDirection, Vec3 sphereCenter, float sphereRadius, out float minFraction, out float maxFraction)
 	{

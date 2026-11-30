@@ -13,7 +13,7 @@ namespace Nolt;
 /// </summary>
 public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -38,9 +38,9 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint reference frame (space determined by mSpace).
-	/// Constraint will keep mPoint1 (a point on body 1) and mPoint2 (a point on body 2) at the same distance.
-	/// Note that this constraint can be used as a cheap PointConstraint by setting mPoint1 = mPoint2 (but this removes only 1 degree of freedom instead of 3).
+	/// Body 1 constraint reference frame (space determined by Space).
+	/// Constraint will keep Point1 (a point on body 1) and Point2 (a point on body 2) at the same distance.
+	/// Note that this constraint can be used as a cheap PointConstraint by setting Point1 = Point2 (but this removes only 1 degree of freedom instead of 3).
 	/// </summary>
 	[Serialize(1, "mPoint1")]
 	public RVec3 Point1 = RVec3.Zero();
@@ -52,7 +52,7 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	public RVec3 Point2 = RVec3.Zero();
 
 	/// <summary>
-	/// Ability to override the distance range at which the two points are kept apart. If the value is negative, it will be replaced by the distance between mPoint1 and mPoint2 (works only if mSpace is world space).
+	/// Ability to override the distance range at which the two points are kept apart. If the value is negative, it will be replaced by the distance between Point1 and Point2 (works only if Space is world space).
 	/// </summary>
 	[Serialize(3, "mMinDistance")]
 	public float MinDistance = -1.0f;
@@ -66,7 +66,7 @@ public sealed class DistanceConstraintSettings : TwoBodyConstraintSettings
 	[SerializeMember(5, nameof(SpringSettings.Mode), "mSpringMode"), SerializeMember(6, nameof(SpringSettings.Frequency), "mFrequency"), SerializeMember(7, nameof(SpringSettings.Damping), "mDamping")]
 	public SpringSettings LimitsSpringSettings;
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

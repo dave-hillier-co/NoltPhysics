@@ -11,7 +11,7 @@ namespace Nolt;
 public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 {
 	/// <summary>
-	/// Get which bit corresponds to the pair (inLayer1, inLayer2)
+	/// Get which bit corresponds to the pair (layer1, layer2)
 	/// </summary>
 	private nuint GetBit(ObjectLayer layer1, BroadPhaseLayer layer2) =>
 		// Calculate at which bit the entry for this pair resides
@@ -19,11 +19,11 @@ public class ObjectVsBroadPhaseLayerFilterTable : ObjectVsBroadPhaseLayerFilter
 
 	/// <summary>
 	/// Construct the table
-	/// @param inBroadPhaseLayerInterface The broad phase layer interface that maps object layers to broad phase layers
-	/// @param inNumBroadPhaseLayers Number of broad phase layers
-	/// @param inObjectLayerPairFilter The object layer pair filter that determines which object layers can collide
-	/// @param inNumObjectLayers Number of object layers
 	/// </summary>
+	/// <param name="broadPhaseLayerInterface">The broad phase layer interface that maps object layers to broad phase layers</param>
+	/// <param name="numBroadPhaseLayers">Number of broad phase layers</param>
+	/// <param name="objectLayerPairFilter">The object layer pair filter that determines which object layers can collide</param>
+	/// <param name="numObjectLayers">Number of object layers</param>
 	public ObjectVsBroadPhaseLayerFilterTable(BroadPhaseLayerInterface broadPhaseLayerInterface, uint numBroadPhaseLayers, ObjectLayerPairFilter objectLayerPairFilter, uint numObjectLayers)
 	{
 		_numBroadPhaseLayers = numBroadPhaseLayers;

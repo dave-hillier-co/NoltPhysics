@@ -83,14 +83,14 @@ public struct IndependentAxisConstraintPart
 
 	/// <summary>
 	/// Calculate properties used during the functions below
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inR1 The position on which the constraint operates on body 1 relative to COM
-	/// @param inN1 The world space normal in which the constraint operates for body 1
-	/// @param inR2 The position on which the constraint operates on body 1 relative to COM
-	/// @param inN2 The world space normal in which the constraint operates for body 2
-	/// @param inRatio The ratio how forces are applied between bodies
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="r1">The position on which the constraint operates on body 1 relative to COM</param>
+	/// <param name="n1">The world space normal in which the constraint operates for body 1</param>
+	/// <param name="r2">The position on which the constraint operates on body 1 relative to COM</param>
+	/// <param name="n2">The world space normal in which the constraint operates for body 2</param>
+	/// <param name="ratio">The ratio how forces are applied between bodies</param>
 	public void CalculateConstraintProperties(Body body1, Body body2, Vec3 r1, Vec3 n1, Vec3 r2, Vec3 n2, float ratio)
 	{
 		JPH.Assert(n1.IsNormalized(1.0e-4f) && n2.IsNormalized(1.0e-4f));
@@ -140,13 +140,13 @@ public struct IndependentAxisConstraintPart
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inN1 The world space normal in which the constraint operates for body 1
-	/// @param inN2 The world space normal in which the constraint operates for body 2
-	/// @param inRatio The ratio how forces are applied between bodies
-	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="n1">The world space normal in which the constraint operates for body 1</param>
+	/// <param name="n2">The world space normal in which the constraint operates for body 2</param>
+	/// <param name="ratio">The ratio how forces are applied between bodies</param>
+	/// <param name="warmStartImpulseRatio">Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame</param>
 	public void WarmStart(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
@@ -155,14 +155,14 @@ public struct IndependentAxisConstraintPart
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inN1 The world space normal in which the constraint operates for body 1
-	/// @param inN2 The world space normal in which the constraint operates for body 2
-	/// @param inRatio The ratio how forces are applied between bodies
-	/// @param inMinLambda Minimum angular impulse to apply (N m s)
-	/// @param inMaxLambda Maximum angular impulse to apply (N m s)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="n1">The world space normal in which the constraint operates for body 1</param>
+	/// <param name="n2">The world space normal in which the constraint operates for body 2</param>
+	/// <param name="ratio">The ratio how forces are applied between bodies</param>
+	/// <param name="minLambda">Minimum angular impulse to apply (N m s)</param>
+	/// <param name="maxLambda">Maximum angular impulse to apply (N m s)</param>
 	public bool SolveVelocityConstraint(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float minLambda, float maxLambda)
 	{
 		// Lagrange multiplier is:
@@ -183,14 +183,14 @@ public struct IndependentAxisConstraintPart
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inN1 The world space normal in which the constraint operates for body 1
-	/// @param inN2 The world space normal in which the constraint operates for body 2
-	/// @param inRatio The ratio how forces are applied between bodies
-	/// @param inC Value of the constraint equation (C)
-	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="n1">The world space normal in which the constraint operates for body 1</param>
+	/// <param name="n2">The world space normal in which the constraint operates for body 2</param>
+	/// <param name="ratio">The ratio how forces are applied between bodies</param>
+	/// <param name="c">Value of the constraint equation (C)</param>
+	/// <param name="baumgarte">Baumgarte constant (fraction of the error to correct)</param>
 	public readonly bool SolvePositionConstraint(ref Body body1, ref Body body2, Vec3 n1, Vec3 n2, float ratio, float c, float baumgarte)
 	{
 		if (c != 0.0f)

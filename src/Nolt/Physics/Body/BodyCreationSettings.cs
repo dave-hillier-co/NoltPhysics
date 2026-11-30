@@ -15,12 +15,12 @@ public enum OverrideMassProperties : byte
 	CalculateMassAndInertia,
 
 	/// <summary>
-	/// Tells the system to take the mass from mMassPropertiesOverride and to calculate the inertia based on density of the shapes and to scale it to the provided mass
+	/// Tells the system to take the mass from MassPropertiesOverride and to calculate the inertia based on density of the shapes and to scale it to the provided mass
 	/// </summary>
 	CalculateInertia,
 
 	/// <summary>
-	/// Tells the system to take the mass and inertia from mMassPropertiesOverride
+	/// Tells the system to take the mass and inertia from MassPropertiesOverride
 	/// </summary>
 	MassAndInertiaProvided
 }
@@ -280,7 +280,7 @@ public class BodyCreationSettings
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream. Doesn't store the shape nor the group filter.
+	/// Saves the state of this object in binary form to stream. Doesn't store the shape nor the group filter.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -315,7 +315,7 @@ public class BodyCreationSettings
 	}
 
 	/// <summary>
-	/// Restore the state of this object from inStream. Doesn't restore the shape nor the group filter.
+	/// Restore the state of this object from stream. Doesn't restore the shape nor the group filter.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -349,17 +349,11 @@ public class BodyCreationSettings
 		MassPropertiesOverride.RestoreBinaryState(stream);
 	}
 
-	// using GroupFilterToIDMap = StreamUtils::ObjectToIDMap<GroupFilter>;
-	// using IDToGroupFilterMap = StreamUtils::IDToObjectMap<GroupFilter>;
-	// using ShapeToIDMap = Shape::ShapeToIDMap;
-	// using IDToShapeMap = Shape::IDToShapeMap;
-	// using MaterialToIDMap = StreamUtils::ObjectToIDMap<PhysicsMaterial>;
-	// using IDToMaterialMap = StreamUtils::IDToObjectMap<PhysicsMaterial>;
 
 	/// <summary>
-	/// Save body creation settings, its shape, materials and group filter. Pass in an empty map in ioShapeMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while saving multiple shapes to the same stream in order to avoid writing duplicates.
-	/// Pass nullptr to ioShapeMap and ioMaterial map to skip saving shapes
-	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
+	/// Save body creation settings, its shape, materials and group filter. Pass in an empty map in shapeMap / materialMap / groupFilterMap or reuse the same map while saving multiple shapes to the same stream in order to avoid writing duplicates.
+	/// Pass nullptr to shapeMap and material map to skip saving shapes
+	/// Pass nullptr to groupFilterMap to skip saving group filters
 	/// </summary>
 	public void SaveWithChildren(StreamOut stream, Dictionary<Shape, uint>? shapeMap, Dictionary<PhysicsMaterial, uint>? materialMap, Dictionary<GroupFilter, uint>? groupFilterMap)
 	{
@@ -376,10 +370,8 @@ public class BodyCreationSettings
 		StreamUtils.SaveObjectReference(stream, CollisionGroup.GetGroupFilter(), groupFilterMap);
 	}
 
-	// using BCSResult = Result<BodyCreationSettings>;
-
 	/// <summary>
-	/// Restore body creation settings, its shape, materials and group filter. Pass in an empty map in ioShapeMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
+	/// Restore body creation settings, its shape, materials and group filter. Pass in an empty map in shapeMap / materialMap / groupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
 	public static Result<BodyCreationSettings> RestoreWithChildren(StreamIn stream, ref List<Shape> shapeMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
@@ -565,13 +557,13 @@ public class BodyCreationSettings
 	public float GravityFactor = 1.0f;
 
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings.NumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	[Serialize(25, "mNumVelocityStepsOverride")]
 	public uint NumVelocityStepsOverride = 0;
 
 	/// <summary>
-	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
+	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings.NumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
 	[Serialize(26, "mNumPositionStepsOverride")]
 	public uint NumPositionStepsOverride = 0;
@@ -597,13 +589,13 @@ public class BodyCreationSettings
 	public MassProperties MassPropertiesOverride = new();
 
 	/// <summary>
-	/// Collision volume for the body. Shape settings, can be serialized. Mutually exclusive with mShapePtr
+	/// Collision volume for the body. Shape settings, can be serialized. Mutually exclusive with _shapePtr
 	/// </summary>
 	[Serialize(5, "mShape")]
 	private ShapeSettings? _shape;
 
 	/// <summary>
-	/// Actual shape, cannot be serialized. Mutually exclusive with mShape
+	/// Actual shape, cannot be serialized. Mutually exclusive with _shape
 	/// </summary>
 	private Shape? _shapePtr;
 }

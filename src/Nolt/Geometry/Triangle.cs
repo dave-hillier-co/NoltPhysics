@@ -58,5 +58,3 @@ public struct Triangle
 	/// </summary>
 	public uint UserData = 0;
 }
-
-// using TriangleList = Array<Triangle>;

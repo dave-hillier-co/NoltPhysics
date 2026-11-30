@@ -39,10 +39,7 @@ namespace Nolt;
 /// </summary>
 public struct DualAxisConstraintPart
 {
-	// using Vec2 = Vector<2>;
-	// using Mat22 = Matrix<2, 2>;
-
-	// Default member initialisers: mTotalLambda { Vec2::sZero() }
+	// Default member initialisers: _totalLambda { Vector_2.Zero() }
 	public DualAxisConstraintPart()
 	{
 		_totalLambda = Vector_2.Zero();

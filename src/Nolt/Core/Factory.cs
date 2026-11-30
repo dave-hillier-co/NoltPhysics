@@ -122,10 +122,6 @@ public class Factory
 	/// </summary>
 	public static Factory Instance = null;
 
-	// using ClassNameMap = UnorderedMap<string_view, const RTTI *>;
-
-	// using ClassHashMap = UnorderedMap<uint32, const RTTI *>;
-
 	/// <summary>
 	/// Map of class names to type info
 	/// </summary>

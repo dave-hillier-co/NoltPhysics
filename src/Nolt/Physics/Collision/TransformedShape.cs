@@ -32,9 +32,9 @@ public struct TransformedShape
 	}
 
 	/// <summary>
-	/// Cast a ray and find the closest hit. Returns true if it finds a hit. Hits further than ioHit.mFraction will not be considered and in this case ioHit will remain unmodified (and the function will return false).
+	/// Cast a ray and find the closest hit. Returns true if it finds a hit. Hits further than hit.Fraction will not be considered and in this case hit will remain unmodified (and the function will return false).
 	/// Convex objects will be treated as solid (meaning if the ray starts inside, you'll get a hit fraction of 0) and back face hits are returned.
-	/// If you want the surface normal of the hit use GetWorldSpaceSurfaceNormal(ioHit.mSubShapeID2, inRay.GetPointOnRay(ioHit.mFraction)) on this object.
+	/// If you want the surface normal of the hit use GetWorldSpaceSurfaceNormal(hit.SubShapeID2, inRay.GetPointOnRay(hit.Fraction)) on this object.
 	/// </summary>
 	public readonly bool CastRay(in RRayCast inRay, ref RayCastResult hit)
 	{
@@ -93,7 +93,7 @@ public struct TransformedShape
 	/// <summary>
 	/// Check if inPoint is inside any shapes. For this tests all shapes are treated as if they were solid.
 	/// For a mesh shape, this test will only provide sensible information if the mesh is a closed manifold.
-	/// For each shape that collides, ioCollector will receive a hit
+	/// For each shape that collides, collector will receive a hit
 	/// </summary>
 	public readonly void CollidePoint(RVec3Arg inPoint, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
@@ -115,15 +115,15 @@ public struct TransformedShape
 	}
 
 	/// <summary>
-	/// Collide a shape and report any hits to ioCollector
-	/// @param inShape Shape to test
-	/// @param inShapeScale Scale in local space of shape
-	/// @param inCenterOfMassTransform Center of mass transform for the shape
-	/// @param inCollideShapeSettings Settings
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM since floats are most accurate near the origin
-	/// @param ioCollector Collector that receives the hits
-	/// @param inShapeFilter Filter that allows you to reject collisions
+	/// Collide a shape and report any hits to collector
 	/// </summary>
+	/// <param name="shape">Shape to test</param>
+	/// <param name="shapeScale">Scale in local space of shape</param>
+	/// <param name="centerOfMassTransform">Center of mass transform for the shape</param>
+	/// <param name="collideShapeSettings">Settings</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. ShapePositionCOM since floats are most accurate near the origin</param>
+	/// <param name="collector">Collector that receives the hits</param>
+	/// <param name="shapeFilter">Filter that allows you to reject collisions</param>
 	public readonly void CollideShape(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
@@ -143,13 +143,13 @@ public struct TransformedShape
 	}
 
 	/// <summary>
-	/// Cast a shape and report any hits to ioCollector
-	/// @param inShapeCast The shape cast and its position and direction
-	/// @param inShapeCastSettings Settings for the shape cast
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM or inShapeCast.mCenterOfMassStart.GetTranslation() since floats are most accurate near the origin
-	/// @param ioCollector Collector that receives the hits
-	/// @param inShapeFilter Filter that allows you to reject collisions
+	/// Cast a shape and report any hits to collector
 	/// </summary>
+	/// <param name="shapeCast">The shape cast and its position and direction</param>
+	/// <param name="shapeCastSettings">Settings for the shape cast</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. ShapePositionCOM or shapeCast.CenterOfMassStart.GetTranslation() since floats are most accurate near the origin</param>
+	/// <param name="collector">Collector that receives the hits</param>
+	/// <param name="shapeFilter">Filter that allows you to reject collisions</param>
 	public readonly void CastShape(in RShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector collector, ShapeFilter shapeFilter = null)
 	{
 		shapeFilter ??= new ShapeFilter();
@@ -225,15 +225,14 @@ public struct TransformedShape
 	/// <summary>
 	/// Use the context from Shape
 	/// </summary>
-	// using GetTrianglesContext = Shape::GetTrianglesContext;
 
 	/// <summary>
 	/// To start iterating over triangles, call this function first.
 	/// To get the actual triangles call GetTrianglesNext.
-	/// @param ioContext A temporary buffer and should remain untouched until the last call to GetTrianglesNext.
-	/// @param inBox The world space bounding in which you want to get the triangles.
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inBox.GetCenter() since floats are most accurate near the origin
 	/// </summary>
+	/// <param name="context">A temporary buffer and should remain untouched until the last call to GetTrianglesNext.</param>
+	/// <param name="inBox">The world space bounding in which you want to get the triangles.</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inBox.GetCenter() since floats are most accurate near the origin</param>
 	public readonly void GetTrianglesStart(ref Shape.GetTrianglesContext context, in AABox inBox, RVec3Arg baseOffset)
 	{
 		if (Shape != null)
@@ -248,8 +247,8 @@ public struct TransformedShape
 
 	/// <summary>
 	/// Call this repeatedly to get all triangles in the box.
-	/// outTriangleVertices should be large enough to hold 3 * inMaxTriangleRequested entries
-	/// outMaterials (if it is not null) should contain inMaxTrianglesRequested entries
+	/// triangleVertices should be large enough to hold 3 * maxTrianglesRequested entries
+	/// materials (if it is not null) should contain maxTrianglesRequested entries
 	/// The function returns the amount of triangles that it found (which will be &lt;= inMaxTrianglesRequested), or 0 if there are no more triangles.
 	/// Note that the function can return a value &lt; inMaxTrianglesRequested and still have more triangles to process (triangles can be returned in blocks)
 	/// Note that the function may return triangles outside of the requested box, only coarse culling is performed on the returned triangles
@@ -314,11 +313,11 @@ public struct TransformedShape
 	public readonly AABox GetWorldSpaceBounds() => Shape != null ? Shape.GetWorldSpaceBounds(GetCenterOfMassTransform(), GetShapeScale()) : new AABox();
 
 	/// <summary>
-	/// Make inSubShapeID relative to mShape. When mSubShapeIDCreator is not empty, this is needed in order to get the correct path to the sub shape.
+	/// Make subShapeID relative to Shape. When SubShapeIDCreator is not empty, this is needed in order to get the correct path to the sub shape.
 	/// </summary>
 	public readonly SubShapeID MakeSubShapeIDRelativeToShape(in SubShapeID subShapeID)
 	{
-		// Take off the sub shape ID part that comes from mSubShapeIDCreator and validate that it is the same
+		// Take off the sub shape ID part that comes from SubShapeIDCreator and validate that it is the same
 		SubShapeID subShapeId = new();
 		uint numBitsWritten = SubShapeIDCreator.NumBitsWritten;
 #if JPH_ENABLE_ASSERTS
@@ -332,23 +331,23 @@ public struct TransformedShape
 
 	/// <summary>
 	/// Get surface normal of a particular sub shape and its world space surface position on this body.
-	/// Note: When you have a CollideShapeResult or ShapeCastResult you should use -mPenetrationAxis.Normalized() as contact normal as GetWorldSpaceSurfaceNormal will only return face normals (and not vertex or edge normals).
+	/// Note: When you have a CollideShapeResult or ShapeCastResult you should use -PenetrationAxis.Normalized() as contact normal as GetWorldSpaceSurfaceNormal will only return face normals (and not vertex or edge normals).
 	/// </summary>
 	public readonly Vec3 GetWorldSpaceSurfaceNormal(in SubShapeID subShapeID, RVec3Arg position)
 	{
 		RMat44 invCom = GetInverseCenterOfMassTransform();
-		Vec3 scale = GetShapeScale(); // See comment at ScaledShape::GetSurfaceNormal for the math behind the scaling of the normal
+		Vec3 scale = GetShapeScale(); // See comment at ScaledShape.GetSurfaceNormal for the math behind the scaling of the normal
 		return invCom.Multiply3x3Transposed(Shape.GetSurfaceNormal(MakeSubShapeIDRelativeToShape(subShapeID), (Vec3)(invCom * position) / scale) / scale).Normalized();
 	}
 
 	/// <summary>
-	/// Get the vertices of the face that faces inDirection the most (includes any convex radius). Note that this function can only return faces of
+	/// Get the vertices of the face that faces direction the most (includes any convex radius). Note that this function can only return faces of
 	/// convex shapes or triangles, which is why a sub shape ID to get to that leaf must be provided.
-	/// @param inSubShapeID Sub shape ID of target shape
-	/// @param inDirection Direction that the face should be facing (in world space)
-	/// @param inBaseOffset The vertices will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. mShapePositionCOM since floats are most accurate near the origin
-	/// @param outVertices Resulting face. Note the returned face can have a single point if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.
 	/// </summary>
+	/// <param name="subShapeID">Sub shape ID of target shape</param>
+	/// <param name="direction">Direction that the face should be facing (in world space)</param>
+	/// <param name="baseOffset">The vertices will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. ShapePositionCOM since floats are most accurate near the origin</param>
+	/// <param name="vertices">Resulting face. Note the returned face can have a single point if the shape doesn't have polygons to return (e.g. because it's a sphere). The face will be returned in world space.</param>
 	public readonly void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, RVec3Arg baseOffset, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		Mat44 com = GetCenterOfMassTransform().PostTranslated(-baseOffset).ToMat44();
@@ -367,10 +366,10 @@ public struct TransformedShape
 
 	/// <summary>
 	/// Get the direct child sub shape and its transform for a sub shape ID.
-	/// @param inSubShapeID Sub shape ID that indicates the path to the leaf shape
-	/// @param outRemainder The remainder of the sub shape ID after removing the sub shape
-	/// @return Direct child sub shape and its transform, note that the body ID and sub shape ID will be invalid
 	/// </summary>
+	/// <param name="subShapeID">Sub shape ID that indicates the path to the leaf shape</param>
+	/// <param name="remainder">The remainder of the sub shape ID after removing the sub shape</param>
+	/// <returns>Direct child sub shape and its transform, note that the body ID and sub shape ID will be invalid</returns>
 	public readonly TransformedShape GetSubShapeTransformedShape(in SubShapeID subShapeID, out SubShapeID remainder)
 	{
 		TransformedShape ts = Shape.GetSubShapeTransformedShape(subShapeID, Vec3.Zero(), ShapeRotation, GetShapeScale(), out remainder);

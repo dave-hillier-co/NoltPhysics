@@ -12,8 +12,8 @@ namespace Nolt;
 public static partial class JPH
 {
 	/// <summary>
-	/// Formats like printf %.{inPrecision}g (invariant culture): inPrecision significant digits, exponent form for exponents
-	/// below -4 or at least inPrecision, trailing zeros removed. Used where text must match the precision of the source's streams.
+	/// Formats like printf %.{precision}g (invariant culture): precision significant digits, exponent form for exponents
+	/// below -4 or at least precision, trailing zeros removed. Used where text must match the precision of the source's streams.
 	/// </summary>
 	public static string FormatG(double value, int precision)
 	{
@@ -25,7 +25,7 @@ public static partial class JPH
 		if (precision == 0)
 			precision = 1;
 
-		// Round to inPrecision significant digits to find the decimal exponent, "d.ddde+XXX"
+		// Round to precision significant digits to find the decimal exponent, "d.ddde+XXX"
 		string exponential = value.ToString("e" + (precision - 1), CultureInfo.InvariantCulture);
 		int e = exponential.IndexOf('e');
 		int exponent = int.Parse(exponential.AsSpan(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
@@ -47,7 +47,6 @@ public static partial class JPH
 	/// </summary>
 	public static string ConvertToString<T>(in T value)
 	{
-		// using OStringStream = std::basic_ostringstream<char, std::char_traits<char>, STLAllocator<char>>;
 		StringBuilder oss = new();
 		oss.Append(CultureInfo.InvariantCulture, $"{value}");
 		return oss.ToString();
@@ -135,7 +134,7 @@ public static partial class JPH
 	private static readonly string[] NibbleToBinary_nibbles = { "0000", "0001", "0010", "0011", "0100", "0101", "0110", "0111", "1000", "1001", "1010", "1011", "1100", "1101", "1110", "1111" };
 
 	/// <summary>
-	/// Converts the lower 4 bits of inNibble to a string that represents the number in binary format
+	/// Converts the lower 4 bits of nibble to a string that represents the number in binary format
 	/// </summary>
 	public static string NibbleToBinary(uint nibble) => NibbleToBinary_nibbles[nibble & 0xf];
 }

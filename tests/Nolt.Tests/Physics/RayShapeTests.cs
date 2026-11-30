@@ -6,10 +6,9 @@ namespace Nolt;
 
 public class RayShapeTests
 {
-	// Function that does the actual ray cast test, inExpectedFraction1/2 should be FLT_MAX if no hit expected
-	// using TestFunction = function<void(const RayCast &inRay, float inExpectedFraction1, float inExpectedFraction2)>;
+	// Function that does the actual ray cast test, expectedFraction1/2 should be FLT_MAX if no hit expected
 
-	// Test ray against inShape with lines going through inHitA and inHitB (which should be surface positions of the shape)
+	// Test ray against shape with lines going through hitA and hitB (which should be surface positions of the shape)
 	private static void TestRayHelperInternal(Vec3 hitA, Vec3 hitB, Action<RayCast, float, float> testFunction)
 	{
 		// Determine points before and after the surface on both sides
@@ -45,9 +44,7 @@ public class RayShapeTests
 
 	private static void TestRayHelper(Shape shape, Vec3 hitA, Vec3 hitB)
 	{
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestShapeRay = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
@@ -74,9 +71,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestShapeRay);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits but no back facing hits, treating convex objects as solids
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
@@ -110,9 +105,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitIgnoreBackFace);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits and back facing hits, treating convex objects as solids
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
@@ -157,9 +150,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitWithBackFace);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits but no back facing hits, treating convex object as non-solids
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestShapeRayMultiHitIgnoreBackFaceNonSolid = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
@@ -194,9 +185,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitIgnoreBackFaceNonSolid);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test function that directly tests against a shape allowing multiple hits and back facing hits, treating convex object as non-solids
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestShapeRayMultiHitWithBackFaceNonSolid = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// CastRay works relative to center of mass, so transform the ray
@@ -248,9 +237,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestShapeRayMultiHitWithBackFaceNonSolid);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Insert the shape into the world
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 
 		// A non-zero test position for the shape
 		Vec3 shapePosition = new(2, 3, 4);
@@ -266,9 +253,7 @@ public class RayShapeTests
 		system.GetBodyInterface().CreateAndAddBody(new BodyCreationSettings(shape, (RVec3)shapePosition, shapeRotation, MotionType.Static, 0), Activation.DontActivate);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestSystemRay = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space
@@ -293,9 +278,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestSystemRay);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system allowing multiple hits but no back facing hits
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestSystemRayMultiHitIgnoreBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space
@@ -327,9 +310,7 @@ public class RayShapeTests
 		TestRayHelperInternal(hitB, hitA, TestSystemRayMultiHitIgnoreBackFace);
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		// Test a ray against a shape through a physics system allowing multiple hits and back facing hits
-		//////////////////////////////////////////////////////////////////////////////////////////////////
 		Action<RayCast, float, float> TestSystemRayMultiHitWithBackFace = (RayCast inRay, float expectedFraction1, float expectedFraction2) =>
 		{
 			// inRay is relative to shape, transform it into world space

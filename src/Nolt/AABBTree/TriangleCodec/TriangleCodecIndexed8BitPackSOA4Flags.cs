@@ -24,7 +24,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	public struct TriangleHeader
 	{
 		public Float3 Offset;				// Offset of all vertices
-		public Float3 Scale;				// Scale of all vertices, vertex_position = mOffset + mScale * compressed_vertex_position
+		public Float3 Scale;				// Scale of all vertices, vertex_position = Offset + Scale * compressed_vertex_position
 	}
 
 	/// <summary>Size of the header (an empty struct is always &gt; 0 bytes so this needs a separate variable)</summary>
@@ -79,7 +79,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	/// <summary>A block of 4 triangles</summary>
 	public struct TriangleBlock
 	{
-		/// <summary>8 bit indices to triangle vertices for 4 triangles in the form mIndices[vertex][triangle] where vertex in [0, 2] and triangle in [0, 3]</summary>
+		/// <summary>8 bit indices to triangle vertices for 4 triangles in the form Indices[vertex][triangle] where vertex in [0, 2] and triangle in [0, 3]</summary>
 		[System.Runtime.CompilerServices.InlineArray(12)]
 		public struct mIndices_Array
 		{
@@ -143,7 +143,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			_vertices = vertices;
 			_bounds = new AABox();
 
-			// Only used the referenced triangles, just like EncodingContext::Finalize does
+			// Only used the referenced triangles, just like EncodingContext.Finalize does
 			foreach (IndexedTriangle i in triangles)
 				foreach (uint idx in i.Idx)
 					_bounds.Encapsulate(new Vec3(vertices[(int)idx]));
@@ -152,7 +152,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		/// <summary>Test if a triangle will be degenerate after quantization</summary>
 		public readonly bool IsDegenerate(in IndexedTriangle triangle)
 		{
-			// Quantize the triangle in the same way as EncodingContext::Finalize does
+			// Quantize the triangle in the same way as EncodingContext.Finalize does
 			Span<UVec4> quantizedVertex = stackalloc UVec4[3];
 			Vec3 compressScale = Vec3.Replicate(COMPONENT_MASK) / Vec3.Max(_bounds.Size, Vec3.Replicate(1.0e-20f));
 			for (int i = 0; i < 3; ++i)
@@ -216,7 +216,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				bufferSize += (ulong)triangles.Length * 4;
 		}
 
-		/// <summary>Mimics the size the Finalize() call would add to ioBufferSize</summary>
+		/// <summary>Mimics the size the Finalize() call would add to bufferSize</summary>
 		public void FinalizePreparePack(ref ulong bufferSize)
 		{
 			// Remember where the vertices are going to start in the output buffer
@@ -234,7 +234,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 				v = NotFound;
 		}
 
-		/// <summary>Pack the triangles in inContainer to ioBuffer. This stores the mMaterialIndex of a triangle in the 8 bit flags.
+		/// <summary>Pack the triangles in inContainer to buffer. This stores the MaterialIndex of a triangle in the 8 bit flags.
 		/// Returns size_t(-1) on error.</summary>
 		public nuint Pack(ReadOnlySpan<IndexedTriangle> triangles, bool storeUserData, ref ByteBuffer buffer, out string error)
 		{
@@ -361,8 +361,6 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 			(bounds.Size / Vec3.Replicate(COMPONENT_MASK)).StoreFloat3(out header.Scale);
 		}
 
-		// using VertexMap = Array<uint32>;
-
 		/// <summary>Number of vertices calculated during PreparePack</summary>
 		private uint _vertexCount = 0;
 
@@ -372,14 +370,14 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 		/// <summary>Output vertices as an index into the original vertex list (inVertices), sorted according to occurrence</summary>
 		private readonly List<uint> _vertices = new();
 
-		/// <summary>Maps from the original mesh vertex index (inVertices) to the index in our output vertices (mVertices)</summary>
+		/// <summary>Maps from the original mesh vertex index (inVertices) to the index in our output vertices (_vertices)</summary>
 		private readonly List<uint> _vertexMap;
 	}
 
 	/// <summary>This class is used to decode and decompress triangle data packed by the EncodingContext</summary>
 	public struct DecodingContext
 	{
-		/// <summary>Private helper function to unpack the 1 vertex of 4 triangles (outX contains the x coordinate of triangle 0 .. 3 etc.)</summary>
+		/// <summary>Private helper function to unpack the 1 vertex of 4 triangles (x contains the x coordinate of triangle 0 .. 3 etc.)</summary>
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 		private readonly void Unpack(VertexData* vertices, UVec4 index, out Vec4 x, out Vec4 y, out Vec4 z)
 		{
@@ -453,14 +451,14 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					Unpack(t, vertices, out v1x, out v1y, out v1z, out v2x, out v2y, out v2z, out v3x, out v3y, out v3z);
 
 					// Transpose it so we get normal vectors
-					// Port: the three transposes stay in registers (Mat44.sTranspose4) and the loop over the 4 columns is
+					// Port: the three transposes stay in registers (Mat44.Transpose4) and the loop over the 4 columns is
 					// unrolled, so no Mat44 is zeroed on the stack and read back with a variable index
 					Vec4 zero = Vec4.Zero();
 					Mat44.Transpose4(v1x, v1y, v1z, zero, out Vec4 a0, out Vec4 a1, out Vec4 a2, out Vec4 a3);
 					Mat44.Transpose4(v2x, v2y, v2z, zero, out Vec4 b0, out Vec4 b1, out Vec4 b2, out Vec4 b3);
 					Mat44.Transpose4(v3x, v3y, v3z, zero, out Vec4 c0, out Vec4 c1, out Vec4 c2, out Vec4 c3);
 
-					// Store triangle data (for (i = 0; i < 4 && triangles_left > 0; ++i, --triangles_left) unrolled)
+					// Store triangle data (for (i = 0; i < 4 && trianglesLeft > 0; ++i, --trianglesLeft) unrolled)
 					if (trianglesLeft > 0)
 					{
 						Unsafe.Add(ref outFirst, outIdx++) = new Vec3(a0);

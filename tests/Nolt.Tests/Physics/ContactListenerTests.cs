@@ -9,9 +9,6 @@ public class ContactListenerTests
 	// Gravity vector
 	private static readonly Vec3 Gravity = new(0.0f, -9.81f, 0.0f);
 
-	// using LogEntry = LoggingContactListener::LogEntry;
-	// using EType = LoggingContactListener::EType;
-
 	// Let a sphere bounce on the floor with restitution = 1
 	[Fact]
 	public void TestContactListenerElastic()
@@ -498,7 +495,7 @@ public class ContactListenerTests
 						else
 						{
 							// Calculate resulting velocity using conservation of momentum and energy
-							// See: https://en.wikipedia.org/wiki/Elastic_collision where m1 = 1 / inv_m1 and m2 = 1 / inv_m2
+							// See: https://en.wikipedia.org/wiki/Elastic_collision where m1 = 1 / invM1 and m2 = 1 / invM2
 							v1 = (2.0f * invM1 * initialVelocity2 + (invM2 - invM1) * initialVelocity1) / (invM1 + invM2);
 							v2 = (2.0f * invM2 * initialVelocity1 + (invM1 - invM2) * initialVelocity2) / (invM1 + invM2);
 						}

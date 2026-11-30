@@ -26,7 +26,7 @@ public struct SoftBodyCreationSettings
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream. Doesn't store the shared settings nor the group filter.
+	/// Saves the state of this object in binary form to stream. Doesn't store the shared settings nor the group filter.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -50,7 +50,7 @@ public struct SoftBodyCreationSettings
 	}
 
 	/// <summary>
-	/// Restore the state of this object from inStream. Doesn't restore the shared settings nor the group filter.
+	/// Restore the state of this object from stream. Doesn't restore the shared settings nor the group filter.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -73,17 +73,10 @@ public struct SoftBodyCreationSettings
 		stream.Read(ref FacesDoubleSided);
 	}
 
-	// using GroupFilterToIDMap = StreamUtils::ObjectToIDMap<GroupFilter>;
-	// using IDToGroupFilterMap = StreamUtils::IDToObjectMap<GroupFilter>;
-	// using SharedSettingsToIDMap = SoftBodySharedSettings::SharedSettingsToIDMap;
-	// using IDToSharedSettingsMap = SoftBodySharedSettings::IDToSharedSettingsMap;
-	// using MaterialToIDMap = StreamUtils::ObjectToIDMap<PhysicsMaterial>;
-	// using IDToMaterialMap = StreamUtils::IDToObjectMap<PhysicsMaterial>;
-
 	/// <summary>
-	/// Save this body creation settings, its shared settings and group filter. Pass in an empty map in ioSharedSettingsMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while saving multiple shapes to the same stream in order to avoid writing duplicates.
-	/// Pass nullptr to ioSharedSettingsMap and ioMaterial map to skip saving shared settings and materials
-	/// Pass nullptr to ioGroupFilterMap to skip saving group filters
+	/// Save this body creation settings, its shared settings and group filter. Pass in an empty map in sharedSettingsMap / materialMap / groupFilterMap or reuse the same map while saving multiple shapes to the same stream in order to avoid writing duplicates.
+	/// Pass nullptr to sharedSettingsMap and materialMap to skip saving shared settings and materials
+	/// Pass nullptr to groupFilterMap to skip saving group filters
 	/// </summary>
 	public readonly void SaveWithChildren(StreamOut stream, Dictionary<SoftBodySharedSettings, uint>? sharedSettingsMap, Dictionary<PhysicsMaterial, uint>? materialMap, Dictionary<GroupFilter, uint>? groupFilterMap)
 	{
@@ -100,10 +93,8 @@ public struct SoftBodyCreationSettings
 		StreamUtils.SaveObjectReference(stream, CollisionGroup.GetGroupFilter(), groupFilterMap);
 	}
 
-	// using SBCSResult = Result<SoftBodyCreationSettings>;
-
 	/// <summary>
-	/// Restore a shape, all its children and materials. Pass in an empty map in ioSharedSettingsMap / ioMaterialMap / ioGroupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
+	/// Restore a shape, all its children and materials. Pass in an empty map in sharedSettingsMap / materialMap / groupFilterMap or reuse the same map while reading multiple shapes from the same stream in order to restore duplicates.
 	/// </summary>
 	public static Result<SoftBodyCreationSettings> RestoreWithChildren(StreamIn stream, ref List<SoftBodySharedSettings> sharedSettingsMap, ref List<PhysicsMaterial> materialMap, ref List<GroupFilter> groupFilterMap)
 	{
@@ -187,7 +178,7 @@ public struct SoftBodyCreationSettings
 	public uint NumIterations = 5;
 
 	/// <summary>
-	/// Linear damping: dv/dt = -mLinearDamping * v. Value should be zero or positive and is usually close to 0.
+	/// Linear damping: dv/dt = -LinearDamping * v. Value should be zero or positive and is usually close to 0.
 	/// </summary>
 	[Serialize(7, "mLinearDamping")]
 	public float LinearDamping = 0.1f;
@@ -235,7 +226,7 @@ public struct SoftBodyCreationSettings
 	public bool UpdatePosition = true;
 
 	/// <summary>
-	/// Bake specified mRotation in the vertices and set the body rotation to identity (simulation is slightly more accurate if the rotation of a soft body is kept to identity)
+	/// Bake specified Rotation in the vertices and set the body rotation to identity (simulation is slightly more accurate if the rotation of a soft body is kept to identity)
 	/// </summary>
 	[Serialize(15, "mMakeRotationIdentity")]
 	public bool MakeRotationIdentity = true;

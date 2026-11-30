@@ -21,7 +21,6 @@ public enum PhysicsLockTypes
 
 // A token that indicates the context of a lock (we use 1 per physics system and we use the body manager pointer because it's convenient)
 // class BodyManager;
-// using PhysicsLockContext = const BodyManager *;
 
 #endif // !JPH_ENABLE_ASSERTS
 

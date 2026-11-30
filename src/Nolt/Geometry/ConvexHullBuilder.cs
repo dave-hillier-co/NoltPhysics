@@ -55,12 +55,10 @@ public class ConvexHullBuilder : IDisposable
 		/// </summary>
 		public Edge NeighbourEdge = null;
 		/// <summary>
-		/// Vertex index in mPositions that indicates the start vertex of this edge
+		/// Vertex index in _positions that indicates the start vertex of this edge
 		/// </summary>
 		public int StartIdx;
 	}
-
-	// using ConflictList = Array<int>;
 
 	/// <summary>
 	/// Class that holds the information of one face
@@ -162,7 +160,7 @@ public class ConvexHullBuilder : IDisposable
 		}
 
 		/// <summary>
-		/// Check if face inFace is facing inPosition
+		/// Check if face face is facing position
 		/// </summary>
 		public bool IsFacing(Vec3 position)
 		{
@@ -197,8 +195,6 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	// Typedefs
-	// using Positions = Array<Vec3>;
-	// using Faces = Array<Face *>;
 
 	/// <summary>
 	/// Constructor
@@ -242,12 +238,12 @@ public class ConvexHullBuilder : IDisposable
 
 	/// <summary>
 	/// Takes all positions as provided by the constructor and use them to build a hull
-	/// Any points that are closer to the hull than inTolerance will be discarded
-	/// @param inMaxVertices Max vertices to allow in the hull. Specify INT_MAX if there is no limit.
-	/// @param inTolerance Max distance that a point is allowed to be outside of the hull
-	/// @param outError Error message when building fails
-	/// @return Status code that reports if the hull was created or not
+	/// Any points that are closer to the hull than tolerance will be discarded
 	/// </summary>
+	/// <param name="maxVertices">Max vertices to allow in the hull. Specify INT_MAX if there is no limit.</param>
+	/// <param name="tolerance">Max distance that a point is allowed to be outside of the hull</param>
+	/// <param name="error">Error message when building fails</param>
+	/// <returns>Status code that reports if the hull was created or not</returns>
 	public EResult Initialize(int maxVertices, float tolerance, out string error)
 	{
 		error = default;
@@ -569,7 +565,7 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Returns true if the hull contains a polygon with inIndices (counter clockwise indices in mPositions)
+	/// Returns true if the hull contains a polygon with indices (counter clockwise indices in _positions)
 	/// </summary>
 	public bool ContainsFace(List<int> indices)
 	{
@@ -590,7 +586,7 @@ public class ConvexHullBuilder : IDisposable
 					// Increment number of matches
 					matches++;
 
-					// Next index in list of inIndices
+					// Next index in list of indices
 					index++;
 					if (index == indices.Count)
 						index = 0;
@@ -661,11 +657,11 @@ public class ConvexHullBuilder : IDisposable
 
 	/// <summary>
 	/// Determines the point that is furthest outside of the hull and reports how far it is outside of the hull (which indicates a failure during hull building)
-	/// @param outFaceWithMaxError The face that caused the error
-	/// @param outMaxError The maximum distance of a point to the hull
-	/// @param outMaxErrorPositionIdx The index of the point that had this distance
-	/// @param outCoplanarDistance Points that are less than this distance from the hull are considered on the hull. This should be used as a lowerbound for the allowed error.
 	/// </summary>
+	/// <param name="faceWithMaxError">The face that caused the error</param>
+	/// <param name="maxError">The maximum distance of a point to the hull</param>
+	/// <param name="maxErrorPositionIdx">The index of the point that had this distance</param>
+	/// <param name="coplanarDistance">Points that are less than this distance from the hull are considered on the hull. This should be used as a lowerbound for the allowed error.</param>
 	public void DetermineMaxError(out Face faceWithMaxError, out float maxError, out int maxErrorPositionIdx, out float coplanarDistance)
 	{
 		coplanarDistance = DetermineCoplanarDistance();
@@ -753,17 +749,16 @@ public class ConvexHullBuilder : IDisposable
 		/// </summary>
 		public Edge NeighbourEdge;
 		/// <summary>
-		/// Vertex index in mPositions that indicates the start vertex of this edge
+		/// Vertex index in _positions that indicates the start vertex of this edge
 		/// </summary>
 		public int StartIdx;
 		/// <summary>
-		/// Vertex index in mPosition that indicates the end vertex of this edge
+		/// Vertex index in _positions that indicates the end vertex of this edge
 		/// </summary>
 		public int EndIdx;
 	}
 
 	// Private typedefs
-	// using FullEdges = Array<FullEdge>;
 
 	// Determine a suitable tolerance for detecting that points are coplanar
 	private float DetermineCoplanarDistance()
@@ -776,12 +771,12 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Find the face for which inPoint is furthest to the front
-	/// @param inPoint Point to test
-	/// @param inFaces List of faces to test
-	/// @param outFace Returns the best face
-	/// @param outDistSq Returns the squared distance how much inPoint is in front of the plane of the face
+	/// Find the face for which point is furthest to the front
 	/// </summary>
+	/// <param name="point">Point to test</param>
+	/// <param name="faces">List of faces to test</param>
+	/// <param name="face">Returns the best face</param>
+	/// <param name="distSq">Returns the squared distance how much point is in front of the plane of the face</param>
 	private void GetFaceForPoint(Vec3 point, List<Face> faces, out Face face, out float distSq)
 	{
 		face = null;
@@ -805,11 +800,11 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// @brief Calculates the distance between inPoint and inFace
-	/// @param inFace Face to test
-	/// @param inPoint Point to test
-	/// @return If the projection of the point on the plane is interior to the face 0, otherwise the squared distance to the closest edge
+	/// @brief Calculates the distance between point and face
 	/// </summary>
+	/// <param name="face">Face to test</param>
+	/// <param name="point">Point to test</param>
+	/// <returns>If the projection of the point on the plane is interior to the face 0, otherwise the squared distance to the closest edge</returns>
 	private float GetDistanceToEdgeSq(Vec3 point, Face face)
 	{
 		bool allInside = true;
@@ -839,11 +834,11 @@ public class ConvexHullBuilder : IDisposable
 
 	/// <summary>
 	/// Assigns a position to one of the supplied faces based on which face is closest.
-	/// @param inPositionIdx Index of the position to add
-	/// @param inFaces List of faces to consider
-	/// @param inToleranceSq Tolerance of the hull, if the point is closer to the face than this, we ignore it
-	/// @return True if point was assigned, false if it was discarded or added to the coplanar list
 	/// </summary>
+	/// <param name="positionIdx">Index of the position to add</param>
+	/// <param name="faces">List of faces to consider</param>
+	/// <param name="toleranceSq">Tolerance of the hull, if the point is closer to the face than this, we ignore it</param>
+	/// <returns>True if point was assigned, false if it was discarded or added to the coplanar list</returns>
 	private bool AssignPointToFace(int positionIdx, List<Face> faces, float toleranceSq)
 	{
 		Vec3 point = _positions[positionIdx];
@@ -949,7 +944,7 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Remove all faces that have been marked 'removed' from mFaces list
+	/// Remove all faces that have been marked 'removed' from _faces list
 	/// </summary>
 	private void GarbageCollectFaces()
 	{
@@ -1072,7 +1067,7 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Given one face that faces inVertex, find the edges of the faces that are not facing inVertex.
+	/// Given one face that faces vertex, find the edges of the faces that are not facing vertex.
 	/// Will flag all those faces for removal.
 	/// </summary>
 	private void FindEdge(Face facingFace, Vec3 vertex, ref List<FullEdge> edges)
@@ -1105,7 +1100,7 @@ public class ConvexHullBuilder : IDisposable
 			// Next edge
 			Edge rawE = curEntry.CurrentEdge;
 			bool rawETagged = curEntry.CurrentEdgeTagged;
-			Edge e = rawE; // The lowest bit is held in mCurrentEdgeTagged: this is the first edge we're testing if set
+			Edge e = rawE; // The lowest bit is held in CurrentEdgeTagged: this is the first edge we're testing if set
 			curEntry.CurrentEdge = e.NextEdge;
 			curEntry.CurrentEdgeTagged = false;
 
@@ -1184,7 +1179,7 @@ public class ConvexHullBuilder : IDisposable
 		JPH.Assert(face != otherFace);
 
 
-		// Loop over the edges of the other face and make them belong to inFace
+		// Loop over the edges of the other face and make them belong to face
 		Edge edge = otherEdge.NextEdge;
 		prevEdge.NextEdge = edge;
 		for (;;)
@@ -1192,7 +1187,7 @@ public class ConvexHullBuilder : IDisposable
 			edge.mFace = face;
 			if (edge.NextEdge == otherEdge)
 			{
-				// Terminate when we are back at other_edge
+				// Terminate when we are back at otherEdge
 				edge.NextEdge = nextEdge;
 				break;
 			}
@@ -1231,7 +1226,7 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Merges inFace with a neighbour if it is degenerate (a sliver)
+	/// Merges face with a neighbour if it is degenerate (a sliver)
 	/// </summary>
 	private void MergeDegenerateFace(Face face, ref List<Face> affectedFaces)
 	{
@@ -1266,8 +1261,8 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Merges any coplanar as well as neighbours that form a non-convex edge into inFace.
-	/// Faces are considered coplanar if the distance^2 of the other face's centroid is smaller than inToleranceSq.
+	/// Merges any coplanar as well as neighbours that form a non-convex edge into face.
+	/// Faces are considered coplanar if the distance^2 of the other face's centroid is smaller than coplanarToleranceSq.
 	/// </summary>
 	private void MergeCoplanarOrConcaveFaces(Face face, float coplanarToleranceSq, ref List<Face> affectedFaces)
 	{
@@ -1279,8 +1274,8 @@ public class ConvexHullBuilder : IDisposable
 			// Store next edge since this edge can be removed
 			Edge nextEdge = edge.NextEdge;
 
-			// Test if centroid of one face is above plane of the other face by inCoplanarToleranceSq.
-			// If so we need to merge other face into inFace.
+			// Test if centroid of one face is above plane of the other face by coplanarToleranceSq.
+			// If so we need to merge other face into face.
 			Face otherFace = edge.NeighbourEdge.mFace;
 			Vec3 deltaCentroid = otherFace.Centroid - face.Centroid;
 			float distOtherFaceCentroid = face.Normal.Dot(deltaCentroid);
@@ -1315,9 +1310,9 @@ public class ConvexHullBuilder : IDisposable
 
 	/// <summary>
 	/// Removes all invalid edges.
-	/// 1. Merges inFace with faces that share two edges with it since this means inFace or the other face cannot be convex or the edge is colinear.
-	/// 2. Removes edges that are interior to inFace (that have inFace on both sides)
-	/// Any faces that need to be checked for validity will be added to ioAffectedFaces.
+	/// 1. Merges face with faces that share two edges with it since this means face or the other face cannot be convex or the edge is colinear.
+	/// 2. Removes edges that are interior to face (that have face on both sides)
+	/// Any faces that need to be checked for validity will be added to affectedFaces.
 	/// </summary>
 	private void RemoveInvalidEdges(Face face, ref List<Face> affectedFaces)
 	{
@@ -1354,7 +1349,7 @@ public class ConvexHullBuilder : IDisposable
 							face.FirstEdge = prevEdge;
 
 
-						// Check if inFace now has only 2 edges left
+						// Check if face now has only 2 edges left
 						if (RemoveTwoEdgeFace(face, ref affectedFaces))
 							return; // Bail if face no longer exists
 
@@ -1393,7 +1388,7 @@ public class ConvexHullBuilder : IDisposable
 						MarkAffected(neighbourFace, ref affectedFaces);
 					}
 
-					// Check if inFace now has only 2 edges left
+					// Check if face now has only 2 edges left
 					if (RemoveTwoEdgeFace(face, ref affectedFaces))
 						return; // Bail if face no longer exists
 
@@ -1416,10 +1411,10 @@ public class ConvexHullBuilder : IDisposable
 	}
 
 	/// <summary>
-	/// Removes inFace if it consists of only 2 edges, linking its neighbouring faces together
-	/// Any faces that need to be checked for validity will be added to ioAffectedFaces.
-	/// @return True if face was removed.
+	/// Removes face if it consists of only 2 edges, linking its neighbouring faces together
+	/// Any faces that need to be checked for validity will be added to affectedFaces.
 	/// </summary>
+	/// <returns>True if face was removed.</returns>
 	private bool RemoveTwoEdgeFace(Face face, ref List<Face> affectedFaces)
 	{
 		// Check if this face contains only 2 edges
@@ -1555,14 +1550,14 @@ public class ConvexHullBuilder : IDisposable
 	/// </summary>
 	private readonly List<Vec3> _positions;
 	/// <summary>
-	/// List of faces that are part of the hull (if !mRemoved)
+	/// List of faces that are part of the hull (if !Removed)
 	/// </summary>
 	private readonly List<Face> _faces = new();
 
 	private struct Coplanar
 	{
 		/// <summary>
-		/// Index in mPositions
+		/// Index in _positions
 		/// </summary>
 		public int PositionIdx;
 		/// <summary>
@@ -1570,7 +1565,6 @@ public class ConvexHullBuilder : IDisposable
 		/// </summary>
 		public float DistanceSq;
 	}
-	// using CoplanarList = Array<Coplanar>;
 
 	/// <summary>
 	/// List of positions that are coplanar to a face but outside of the face, these are added to the hull at the end

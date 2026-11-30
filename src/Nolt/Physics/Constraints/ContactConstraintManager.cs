@@ -4,9 +4,7 @@
 
 namespace Nolt;
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ContactConstraintManager
-////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /// <summary>
 /// A contact constraint manager manages all contacts between two bodies
@@ -28,7 +26,7 @@ public class ContactConstraintManager : IDisposable
 #endif
 	}
 
-	// Not in the source: the source reads PhysicsSystem::mPhysicsSettings through a reference, a C# class cannot hold a reference to a struct field of another object, so PhysicsSystem::SetPhysicsSettings passes the new settings here
+	// Not in the source: the source reads PhysicsSystem._physicsSettings through a reference, a C# class cannot hold a reference to a struct field of another object, so PhysicsSystem.SetPhysicsSettings passes the new settings here
 	internal void SetPhysicsSettings(in PhysicsSettings physicsSettings) => _physicsSettings = physicsSettings;
 
 	public unsafe void Dispose()
@@ -39,9 +37,9 @@ public class ContactConstraintManager : IDisposable
 
 	/// <summary>
 	/// Initialize the system.
-	/// @param inMaxBodyPairs Maximum amount of body pairs to process (anything else will fall through the world), this number should generally be much higher than the max amount of contact points as there will be lots of bodies close that are not actually touching
-	/// @param inMaxContactConstraints Maximum amount of contact constraints to process (anything else will fall through the world)
 	/// </summary>
+	/// <param name="maxBodyPairs">Maximum amount of body pairs to process (anything else will fall through the world), this number should generally be much higher than the max amount of contact points as there will be lots of bodies close that are not actually touching</param>
+	/// <param name="maxContactConstraints">Maximum amount of contact constraints to process (anything else will fall through the world)</param>
 	public void Init(uint maxBodyPairs, uint maxContactConstraints)
 	{
 		// Limit the number of constraints so that the allocation size fits in an unsigned integer
@@ -67,10 +65,9 @@ public class ContactConstraintManager : IDisposable
 
 	/// <summary>
 	/// Callback function to combine the restitution or friction of two bodies
-	/// Note that when merging manifolds (when PhysicsSettings::mUseManifoldReduction is true) you will only get a callback for the merged manifold.
+	/// Note that when merging manifolds (when PhysicsSettings.UseManifoldReduction is true) you will only get a callback for the merged manifold.
 	/// It is not possible in that case to get all sub shape ID pairs that were colliding, you'll get the first encountered pair.
 	/// </summary>
-	// using CombineFunction = float (*)(const Body &inBody1, const SubShapeID &inSubShapeID1, const Body &inBody2, const SubShapeID &inSubShapeID2);
 
 	/// <summary>
 	/// Set the function that combines the friction of two bodies and returns it
@@ -92,7 +89,7 @@ public class ContactConstraintManager : IDisposable
 	public uint MaxConstraints => _maxConstraints;
 
 	/// <summary>
-	/// Check with the listener if inBody1 and inBody2 could collide, returns false if not
+	/// Check with the listener if body1 and body2 could collide, returns false if not
 	/// </summary>
 	public ValidateResult ValidateContactPoint(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult)
 	{
@@ -160,9 +157,8 @@ public class ContactConstraintManager : IDisposable
 
 	/// <summary>
 	/// Check if the contact points from the previous frame are reusable and if so copy them.
-	/// When the cache was usable and the pair has been handled: outPairHandled = true.
+	/// When the cache was usable and the pair has been handled: pairHandled = true.
 	/// </summary>
-	// using DispatchFunc = void (ContactConstraintManager::*)(ContactAllocator &, Body &, Body &, const CachedBodyPair &, CachedBodyPair &);
 	private unsafe delegate void GetContactsFromCache_DispatchFunc(ContactConstraintManager inThis, ContactAllocator contactAllocator, Body body1, Body body2, in CachedBodyPair inCachedBodyPair, ref CachedBodyPair outCachedBodyPair);
 
 	// Build dispatch table
@@ -250,7 +246,6 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Handle used to keep track of the current body pair
 	/// </summary>
-	// using BodyPairHandle = void *;
 
 	/// <summary>
 	/// Create a handle for a colliding body pair so that contact constraints can be added between them.
@@ -299,12 +294,6 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Add a contact constraint for this frame.
 	///
-	/// @param ioContactAllocator The allocator that reserves memory for the contacts
-	/// @param ioActivateAndLinkBodies When true, this function attempts to activate and link the bodies and then sets ioActivateAndLinkBodies to false so that it only happens once
-	/// @param inBodyPair The handle for the contact cache for this body pair
-	/// @param inBody1 The first body that is colliding
-	/// @param inBody2 The second body that is colliding
-	/// @param inManifold The manifold that describes the collision
 	///
 	/// This is using the approach described in 'Modeling and Solving Constraints' by Erin Catto presented at GDC 2009 (and later years with slight modifications).
 	/// We're using the formulas from slide 50 - 53 combined.
@@ -339,7 +328,12 @@ public class ContactConstraintManager : IDisposable
 	/// v1, v2 = (linear velocity, angular velocity): 6 vectors containing linear and angular velocity for body 1 and 2.
 	/// M = mass matrix, a diagonal matrix of the mass and inertia with diagonal [m1, I1, m2, I2].
 	/// </summary>
-	// using DispatchFunc = void (ContactConstraintManager::*)(ContactAllocator &, bool &, BodyPairHandle, Body &, Body &, const ContactManifold &);
+	/// <param name="contactAllocator">The allocator that reserves memory for the contacts</param>
+	/// <param name="activateAndLinkBodies">When true, this function attempts to activate and link the bodies and then sets activateAndLinkBodies to false so that it only happens once</param>
+	/// <param name="bodyPairHandle">The handle for the contact cache for this body pair</param>
+	/// <param name="body1">The first body that is colliding</param>
+	/// <param name="body2">The second body that is colliding</param>
+	/// <param name="manifold">The manifold that describes the collision</param>
 	private unsafe delegate void AddContactConstraint_DispatchFunc(ContactConstraintManager inThis, ContactAllocator contactAllocator, ref bool activateAndLinkBodies, void* bodyPairHandle, Body body1, Body body2, in ContactManifold manifold);
 
 	// Build dispatch table
@@ -391,7 +385,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Finalizes the contact cache, the contact cache that was generated during the calls to AddContactConstraint in this update
 	/// will be used from now on to read from. After finalizing the contact cache, the contact removed callbacks will be called.
-	/// inExpectedNumBodyPairs / inExpectedNumManifolds are the amount of body pairs / manifolds found in the previous step and is
+	/// expectedNumBodyPairs / expectedNumManifolds are the amount of body pairs / manifolds found in the previous step and is
 	/// used to determine the amount of buckets the contact cache hash map will use in the next update.
 	/// </summary>
 	public void FinalizeContactCacheAndCallContactPointRemovedCallbacks(uint expectedNumBodyPairs, uint expectedNumManifolds)
@@ -478,7 +472,6 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Apply last frame's impulses as an initial guess for this frame's impulses
 	/// </summary>
-	// using DispatchFunc = void (*)(ContactConstraintBase &, MotionProperties *, MotionProperties *, float);
 	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
@@ -567,7 +560,6 @@ public class ContactConstraintManager : IDisposable
 	///
 	/// Restitution is only applied when v_n^- is large enough and the points are moving towards collision
 	/// </summary>
-	// using DispatchFunc = bool (*)(ContactConstraintBase &, MotionProperties *, MotionProperties *);
 	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
@@ -621,7 +613,6 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Save back the lambdas to the contact cache for the next warm start
 	/// </summary>
-	// using DispatchFunc = void (*)(ContactConstraintBase &, ManifoldCache &);
 	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
@@ -687,7 +678,6 @@ public class ContactConstraintManager : IDisposable
 	/// beta = baumgarte stabilization factor.
 	/// dt = delta time.
 	/// </summary>
-	// using DispatchFunc = bool (*)(ContactConstraintBase &, Body &, Body &, const PhysicsSettings &, const ManifoldCache &);
 	// Port: the source's function pointer type, as a C# function pointer (a delegate is an indirect call through a thunk and a lambda)
 
 	// Build dispatch table
@@ -775,12 +765,12 @@ public class ContactConstraintManager : IDisposable
 
 	/// <summary>
 	/// Called by continuous collision detection to notify the contact listener that a contact was added
-	/// @param ioContactAllocator The allocator that reserves memory for the contacts
-	/// @param inBody1 The first body that is colliding
-	/// @param inBody2 The second body that is colliding
-	/// @param inManifold The manifold that describes the collision
-	/// @param outSettings The calculated contact settings (may be overridden by the contact listener)
 	/// </summary>
+	/// <param name="contactAllocator">The allocator that reserves memory for the contacts</param>
+	/// <param name="inBody1">The first body that is colliding</param>
+	/// <param name="inBody2">The second body that is colliding</param>
+	/// <param name="inManifold">The manifold that describes the collision</param>
+	/// <param name="settings">The calculated contact settings (may be overridden by the contact listener)</param>
 	// Perf: locals are not zeroed on entry; the manifold temp is written by the swap before it is read, and every other local is written before it is read
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public unsafe void OnCCDContactAdded(ContactAllocator contactAllocator, Body inBody1, Body inBody2, in ContactManifold inManifold, ref ContactSettings settings)
@@ -899,9 +889,7 @@ public class ContactConstraintManager : IDisposable
 		return success;
 	}
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::CachedContactPoint
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.CachedContactPoint
 
 	/// <summary>
 	/// Local space contact point, used for caching impulses
@@ -927,7 +915,7 @@ public class ContactConstraintManager : IDisposable
 
 		/// <summary>
 		/// Local space positions on body 1 and 2.
-		/// Note: these values are read through sLoadFloat3Unsafe.
+		/// Note: these values are read through LoadFloat3Unsafe.
 		/// </summary>
 		public Float3 Position1;
 		public Float3 Position2;
@@ -941,9 +929,7 @@ public class ContactConstraintManager : IDisposable
 	// static_assert(sizeof(CachedContactPoint) == 28, "Unexpected size");
 	// static_assert(alignof(CachedContactPoint) == 4, "Assuming 4 byte aligned");
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::CachedManifold
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.CachedManifold
 
 	/// <summary>
 	/// A single cached manifold
@@ -951,12 +937,12 @@ public class ContactConstraintManager : IDisposable
 	private struct CachedManifold
 	{
 		/// <summary>
-		/// Calculate size in bytes needed beyond the size of the class to store inNumContactPoints
+		/// Calculate size in bytes needed beyond the size of the class to store numContactPoints
 		/// </summary>
 		public static int GetRequiredExtraSize(int numContactPoints) => (0 < numContactPoints - 1 ? numContactPoints - 1 : 0) * Unsafe.SizeOf<CachedContactPoint>();
 
 		/// <summary>
-		/// Calculate total class size needed for storing inNumContactPoints
+		/// Calculate total class size needed for storing numContactPoints
 		/// </summary>
 		public static int GetRequiredTotalSize(int numContactPoints) => Unsafe.SizeOf<CachedManifold>() + GetRequiredExtraSize(numContactPoints);
 
@@ -978,13 +964,13 @@ public class ContactConstraintManager : IDisposable
 		}
 
 		/// <summary>
-		/// Handle to next cached contact points in ManifoldCache::mCachedManifolds for the same body pair
+		/// Handle to next cached contact points in ManifoldCache._cachedManifolds for the same body pair
 		/// </summary>
 		public uint NextWithSameBodyPair;
 
 		/// <summary>
 		/// Contact normal in the space of 2.
-		/// Note: this value is read through sLoadFloat3Unsafe.
+		/// Note: this value is read through LoadFloat3Unsafe.
 		/// </summary>
 		public Float3 ContactNormal;
 
@@ -1011,7 +997,7 @@ public class ContactConstraintManager : IDisposable
 		}
 
 		/// <summary>
-		/// @see EFlags
+		/// @see Flags
 		/// </summary>
 		public ushort mFlags;
 
@@ -1024,7 +1010,7 @@ public class ContactConstraintManager : IDisposable
 		/// Contact points that this manifold consists of
 		/// </summary>
 		// Port: CachedContactPoint mContactPoints[1], with the points beyond the first stored after the struct in the extra bytes
-		// of its allocation (sGetRequiredExtraSize). The indexer is unchecked, as indexing the source's array is: an inline array
+		// of its allocation (GetRequiredExtraSize). The indexer is unchecked, as indexing the source's array is: an inline array
 		// would bounds-check every index beyond the first, and one sized for MaxContactPoints would make every allocation 84
 		// bytes larger than the source's and fill the manifold cache earlier.
 		public struct mContactPoints_Array
@@ -1047,13 +1033,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Define a map that maps SubShapeIDPair -> manifold
 	/// </summary>
-	// using ManifoldMap = LockFreeHashMap<SubShapeIDPair, CachedManifold>;
-	// using MKeyValue = ManifoldMap::KeyValue;
-	// using MKVAndCreated = std::pair<MKeyValue *, bool>;
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::CachedBodyPair
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.CachedBodyPair
 
 	/// <summary>
 	/// Start of list of contact points for a particular pair of bodies
@@ -1077,18 +1058,18 @@ public class ContactConstraintManager : IDisposable
 
 		/// <summary>
 		/// Local space position difference from Body A to Body B.
-		/// Note: this value is read through sLoadFloat3Unsafe
+		/// Note: this value is read through LoadFloat3Unsafe
 		/// </summary>
 		public Float3 DeltaPosition;
 
 		/// <summary>
 		/// Local space rotation difference from Body A to Body B, fourth component of quaternion is not stored but is guaranteed >= 0.
-		/// Note: this value is read through sLoadFloat3Unsafe
+		/// Note: this value is read through LoadFloat3Unsafe
 		/// </summary>
 		public Float3 DeltaRotation;
 
 		/// <summary>
-		/// Handle to first manifold in ManifoldCache::mCachedManifolds
+		/// Handle to first manifold in ManifoldCache._cachedManifolds
 		/// </summary>
 		public uint FirstCachedManifold;
 	}
@@ -1099,12 +1080,8 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Define a map that maps BodyPair -> CachedBodyPair
 	/// </summary>
-	// using BodyPairMap = LockFreeHashMap<BodyPair, CachedBodyPair>;
-	// using BPKeyValue = BodyPairMap::KeyValue;
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::ManifoldCache
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.ManifoldCache
 
 	/// <summary>
 	/// Holds all caches that are needed to quickly find cached body pairs / manifolds
@@ -1145,7 +1122,7 @@ public class ContactConstraintManager : IDisposable
 
 		/// <summary>
 		/// Prepare cache before creating new contacts.
-		/// inExpectedNumBodyPairs / inExpectedNumManifolds are the amount of body pairs / manifolds found in the previous step and is used to determine the amount of buckets the contact cache hash map will use.
+		/// expectedNumBodyPairs / expectedNumManifolds are the amount of body pairs / manifolds found in the previous step and is used to determine the amount of buckets the contact cache hash map will use.
 		/// </summary>
 		public readonly void Prepare(uint expectedNumBodyPairs, uint expectedNumManifolds)
 		{
@@ -1191,7 +1168,7 @@ public class ContactConstraintManager : IDisposable
 			return kv;
 		}
 
-		// The std::pair<MKeyValue *, bool> result is returned as the bool, the MKeyValue pointer is the out parameter outKeyValue
+		// The std::pair<MKeyValue *, bool> result is returned as the bool, the MKeyValue pointer is the out parameter keyValue
 		public unsafe bool FindOrCreate(ContactAllocator contactAllocator, in SubShapeIDPair key, ulong keyHash, int numContactPoints, out LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* keyValue)
 		{
 			LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = _cachedManifolds.Find(key, keyHash);
@@ -1576,7 +1553,7 @@ public class ContactConstraintManager : IDisposable
 		private const uint AllocatorBlockSize = 4096;
 
 		/// <summary>
-		/// Allocator used by both mCachedManifolds and mCachedBodyPairs, this makes it more likely that a body pair and its manifolds are close in memory
+		/// Allocator used by both _cachedManifolds and _cachedBodyPairs, this makes it more likely that a body pair and its manifolds are close in memory
 		/// </summary>
 		private readonly LFHMAllocator _allocator;
 
@@ -1619,27 +1596,24 @@ public class ContactConstraintManager : IDisposable
 	private int _cacheWriteIdx = 0;
 
 	/// <summary>
-	/// The cache we're currently reading from (fixed at the start of the step so that it remains even after we swap mCacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
+	/// The cache we're currently reading from (fixed at the start of the step so that it remains even after we swap _cacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
 	/// </summary>
-	// Index into mCache instead of a pointer to the element, -1 is nullptr
+	// Index into _cache instead of a pointer to the element, -1 is nullptr
 	private int _readCache = -1;
 
 	/// <summary>
-	/// The cache we're currently writing to (fixed at the start of the step so that it remains even after we swap mCacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
+	/// The cache we're currently writing to (fixed at the start of the step so that it remains even after we swap _cacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
 	/// </summary>
-	// Index into mCache instead of a pointer to the element, -1 is nullptr
+	// Index into _cache instead of a pointer to the element, -1 is nullptr
 	private int _writeCache = -1;
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::WorldContactPoint
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.WorldContactPoint
 
 	/// <summary>
 	/// World space contact point, used for solving penetrations
 	/// </summary>
 	private struct WorldContactPoint
 	{
-		// using ConstraintPart = ContactConstraintPart<Type1, Type2>;
 
 		/// <summary>
 		/// Calculate constraint properties for the non penetration constraint
@@ -1764,7 +1738,7 @@ public class ContactConstraintManager : IDisposable
 
 		// Port: the source stores Body *mBody1, *mBody2 here. A managed Body reference cannot live in the unmanaged constraint buffer
 		// (the TempAllocator memory the source uses), so the full BodyID is stored: the solver turns it into the Body with one load from
-		// the body array (mBodies[id.GetIndex()], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
+		// the body array (mBodies[id.Index], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
 		// managed Body[] side array indexed by constraint index, costs the same one dependent load per body but needs a constraint index
 		// in the header too, a GC write barrier for every store, a loop to clear it and a working set of 16 bytes per constraint instead of
 		// the 8 bytes per body that mBodies already holds and that the solver touches anyway.
@@ -1783,14 +1757,12 @@ public class ContactConstraintManager : IDisposable
 		public uint NumContactPoints;
 	}
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ContactConstraintManager::ContactConstraint
-	////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// ContactConstraintManager.ContactConstraint
 
 	/// <summary>
 	/// Contact constraint class, used for solving penetrations
 	/// </summary>
-	// Port: laid out as the source's ContactConstraint<Dynamic, Dynamic> with 4 contact points (the parts are not specialised per motion type, see the parts), but only the first mNumContactPoints of mContactPoints are in memory, see CreateConstraint
+	// Port: laid out as the source's ContactConstraint<Dynamic, Dynamic> with 4 contact points (the parts are not specialised per motion type, see the parts), but only the first NumContactPoints of ContactPoints are in memory, see CreateConstraint
 	private struct ContactConstraint
 	{
 		// Members of ContactConstraintBase
@@ -1813,7 +1785,7 @@ public class ContactConstraintManager : IDisposable
 
 		// Port: the source stores Body *mBody1, *mBody2 here. A managed Body reference cannot live in the unmanaged constraint buffer
 		// (the TempAllocator memory the source uses), so the full BodyID is stored: the solver turns it into the Body with one load from
-		// the body array (mBodies[id.GetIndex()], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
+		// the body array (mBodies[id.Index], see GetBodiesBase) and the sort compares the IDs as the source does. The alternative, a
 		// managed Body[] side array indexed by constraint index, costs the same one dependent load per body but needs a constraint index
 		// in the header too, a GC write barrier for every store, a loop to clear it and a working set of 16 bytes per constraint instead of
 		// the 8 bytes per body that mBodies already holds and that the solver touches anyway.
@@ -1986,12 +1958,12 @@ public class ContactConstraintManager : IDisposable
 	public static readonly uint MaxConstraintSize = (uint)Unsafe.SizeOf<ContactConstraint>();
 
 	/// <summary>
-	/// The maximum value that can be passed to Init for inMaxContactConstraints. Note you should really use a lower value, using this value will cost a lot of memory!
+	/// The maximum value that can be passed to Init for maxContactConstraints. Note you should really use a lower value, using this value will cost a lot of memory!
 	/// </summary>
 	public static readonly uint MaxContactConstraintsLimit = ~(uint)0 / MaxConstraintSize;
 
 	/// <summary>
-	/// The maximum value that can be passed to Init for inMaxBodyPairs. Note you should really use a lower value, using this value will cost a lot of memory!
+	/// The maximum value that can be passed to Init for maxBodyPairs. Note you should really use a lower value, using this value will cost a lot of memory!
 	/// </summary>
 	public static readonly uint MaxBodyPairsLimit = ~(uint)0 / (uint)Unsafe.SizeOf<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue>();
 
@@ -2018,7 +1990,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// Create a new contact constraint
 	/// </summary>
-	// Returns a reference to the constraint in mConstraints, a null reference (Unsafe.IsNullRef) where the source returns nullptr
+	// Returns a reference to the constraint in _constraints, a null reference (Unsafe.IsNullRef) where the source returns nullptr
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private unsafe ref ContactConstraint CreateConstraint(ref bool activateAndLinkBodies, Body body1, Body body2, ulong sortKey, uint cachedManifoldHandle, Vec3 worldSpaceNormal, in ContactSettings settings, uint numContactPoints, MotionType Type1, MotionType Type2)
 	{
@@ -2178,7 +2150,7 @@ public class ContactConstraintManager : IDisposable
 				}
 
 				// Port: the loop bound and the element bases are read once. The stores to wcp and r1/r2 are through refs the JIT cannot
-				// disambiguate from constraint.mNumContactPoints, so it reloaded the count and re-checked the indexers every iteration.
+				// disambiguate from constraint.NumContactPoints, so it reloaded the count and re-checked the indexers every iteration.
 				uint numContactPoints = constraint.NumContactPoints;
 				ref CachedContactPoint ccp0 = ref outputCm.ContactPoints[0];
 				ref WorldContactPoint wcp0 = ref constraint.ContactPoints[0];
@@ -2563,7 +2535,7 @@ public class ContactConstraintManager : IDisposable
 		if (constraint.AngularFrictionConstraint.IsActive && constraint.AngularFrictionConstraint.WarmStart(ref angularVelocity1, ref angularVelocity2, warmStartImpulseRatio, Type1.Value, Type2.Value))
 			anyImpulseApplied = true;
 
-		// Port: count and inverse masses read once, points walked by reference (see sSolveVelocityConstraint)
+		// Port: count and inverse masses read once, points walked by reference (see SolveVelocityConstraint)
 		{
 			float invMass1 = constraint.InvMass1, invMass2 = constraint.InvMass2;
 			ref WorldContactPoint wcp = ref constraint.ContactPoints[0];
@@ -2677,7 +2649,7 @@ public class ContactConstraintManager : IDisposable
 	}
 
 	/// <summary>
-	/// Internal helper function to store lambdas applied during sSolveVelocityConstraint.
+	/// Internal helper function to store lambdas applied during SolveVelocityConstraint.
 	/// </summary>
 	private static unsafe void sStoreAppliedImpulses<Type1, Type2>(ref ContactConstraint ioConstraint, ref ManifoldCache manifoldCache) where Type1 : struct, IMotionTypeArg where Type2 : struct, IMotionTypeArg
 	{
@@ -2715,7 +2687,7 @@ public class ContactConstraintManager : IDisposable
 		bool anyImpulseApplied = false;
 
 		// Port: the point count, inverse masses, inertia scales and settings are read once and the points are walked by
-		// reference (see sSolveVelocityConstraint)
+		// reference (see SolveVelocityConstraint)
 		float invMass1 = constraint.InvMass1, invMass2 = constraint.InvMass2;
 		float invInertiaScale1 = constraint.InvInertiaScale1, invInertiaScale2 = constraint.InvInertiaScale2;
 		float penetrationSlop = settings.PenetrationSlop, maxPenetration = settings.MaxPenetrationDistance, baumgarte = settings.Baumgarte;
@@ -2728,8 +2700,8 @@ public class ContactConstraintManager : IDisposable
 			Vec3 r2 = rotation2.Multiply3x3(Vec3.LoadFloat3Unsafe(ccp.Position2));
 
 			// Calculate separation along the normal (negative if interpenetrating)
-			// Allow a little penetration by default (PhysicsSettings::mPenetrationSlop) to avoid jittering between contact/no-contact which wipes out the contact cache and warm start impulses
-			// Clamp penetration to a max PhysicsSettings::mMaxPenetrationDistance so that we don't apply a huge impulse if we're penetrating a lot
+			// Allow a little penetration by default (PhysicsSettings.PenetrationSlop) to avoid jittering between contact/no-contact which wipes out the contact cache and warm start impulses
+			// Clamp penetration to a max PhysicsSettings.MaxPenetrationDistance so that we don't apply a huge impulse if we're penetrating a lot
 			// Port: the source's max(x, -max_penetration) with x computed once
 			float separation = (r2 - r1 - deltaCom).Dot(wsNormal) + penetrationSlop;
 			separation = separation < -maxPenetration ? -maxPenetration : separation;
@@ -2765,7 +2737,7 @@ public class ContactConstraintManager : IDisposable
 	/// <summary>
 	/// The main physics settings instance
 	/// </summary>
-	// The source holds a const reference to PhysicsSystem::mPhysicsSettings; this is a copy, kept equal to it by SetPhysicsSettings, which PhysicsSystem::SetPhysicsSettings calls
+	// The source holds a const reference to PhysicsSystem._physicsSettings; this is a copy, kept equal to it by SetPhysicsSettings, which PhysicsSystem.SetPhysicsSettings calls
 	private PhysicsSettings _physicsSettings;
 
 	/// <summary>
@@ -2795,13 +2767,13 @@ public class ContactConstraintManager : IDisposable
 	private static unsafe ref ContactConstraint ConstraintAt(byte* constraints, uint offset) => ref Unsafe.AsRef<ContactConstraint>(constraints + offset);
 
 	/// <summary>
-	/// The first element of the array of bodies, indexed by BodyID::GetIndex. Port: replaces the Body pointers of the source's constraints, see ContactConstraint.
+	/// The first element of the array of bodies, indexed by BodyID.Index. Port: replaces the Body pointers of the source's constraints, see ContactConstraint.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private ref Body GetBodiesBase() => ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(_updateContext.BodyManager.Bodies));
 
 	/// <summary>
-	/// Maps from constraint index to offset in mConstraints
+	/// Maps from constraint index to offset in _constraints
 	/// </summary>
 	private unsafe uint* _constraintIdxToOffset = null;
 	private uint _maxConstraints = 0;

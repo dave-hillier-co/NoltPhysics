@@ -9,7 +9,7 @@ namespace Nolt;
 // resolved when the code is compiled and no delegate is involved.
 
 /// <summary>
-/// The hash function of a hash table: the source's `Hash { } (inKey)`. The hash should be 64 bits.
+/// The hash function of a hash table: the source's `Hash { } (key)`. The hash should be 64 bits.
 /// </summary>
 public interface IHashFunction<Key>
 {
@@ -17,7 +17,7 @@ public interface IHashFunction<Key>
 }
 
 /// <summary>
-/// The equality comparison of a hash table: the source's `KeyEqual { } (inLHS, inRHS)`.
+/// The equality comparison of a hash table: the source's `KeyEqual { } (lhs, rhs)`.
 /// </summary>
 public interface IKeyEqual<Key>
 {
@@ -66,9 +66,6 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	where KeyEqual : struct, IKeyEqual<Key>
 {
 	// Properties
-	// using value_type = KeyValue;
-	// using size_type = uint32;
-	// using difference_type = ptrdiff_t;
 
 	// Base class for iterators
 	// Port: IteratorBase exists only as the base of iterator and const_iterator, so it is not emitted; its members are
@@ -84,13 +81,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		Assert(index < _maxSize);
 		_control![index] = value;
 
-		// Mirror the first 15 bytes to the 15 bytes beyond mMaxSize
+		// Mirror the first 15 bytes to the 15 bytes beyond _maxSize
 		// Note that this is equivalent to:
 		// if (inIndex < 15)
 		//   mControl[inIndex + mMaxSize] = inValue
 		// else
 		//   mControl[inIndex] = inValue
-		// Which performs a needless write if inIndex >= 15 but at least it is branch-less
+		// Which performs a needless write if index >= 15 but at least it is branch-less
 		_control[((index - 15) & (_maxSize - 1)) + 15] = value;
 	}
 
@@ -155,7 +152,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		AllocateTable(newMaxSize);
 
 		// Reset all control bytes
-		// Port: a new array is already zero, which is cBucketEmpty
+		// Port: a new array is already zero, which is BucketEmpty
 		Assert(BucketEmpty == 0);
 
 		if (oldData != null)
@@ -324,9 +321,6 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Members of IteratorBase
 
 		// Properties
-		// using difference_type = typename Table::difference_type;
-		// using value_type = typename Table::value_type;
-		// using iterator_category = std::forward_iterator_tag;
 
 		// Copy constructor and assignment operator are the struct copy
 
@@ -568,7 +562,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 						_data![i] = default!;
 		_size = 0;
 
-		// If there are elements that are not marked cBucketEmpty, we reset them
+		// If there are elements that are not marked BucketEmpty, we reset them
 		uint maxLoad = GetMaxLoad(_maxSize);
 		if (_loadLeft != maxLoad)
 		{
@@ -806,7 +800,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	}
 
 	/// <summary>
-	/// In place re-hashing of all elements in the table. Removes all cBucketDeleted elements
+	/// In place re-hashing of all elements in the table. Removes all BucketDeleted elements
 	/// The std version takes a bucket count, but we just re-hash to the same size.
 	/// </summary>
 	public void rehash(uint _)
@@ -900,7 +894,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// If this allocator needs to fall back to aligned allocations because the type requires it
 	// static constexpr bool cNeedsAlignedAllocate = alignof(KeyValue) > JPH_DEFAULT_ALLOCATE_ALIGNMENT;
 
-	// Max load factor is cMaxLoadFactorNumerator / cMaxLoadFactorDenominator
+	// Max load factor is MaxLoadFactorNumerator / MaxLoadFactorDenominator
 	private const ulong MaxLoadFactorNumerator = 7;
 	private const ulong MaxLoadFactorDenominator = 8;
 
@@ -913,10 +907,10 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	private const byte BucketDeleted = 0x7f;
 	private const byte BucketUsed = 0x80; // Lowest 7 bits are lowest 7 bits of the hash value
 
-	// The buckets, an array of size mMaxSize
+	// The buckets, an array of size _maxSize
 	private KeyValue[]? _data = null;
 
-	// Control bytes, an array of size mMaxSize + 15
+	// Control bytes, an array of size _maxSize + 15
 	private byte[]? _control = null;
 
 	// Number of elements in the table

@@ -25,7 +25,7 @@ public sealed class MutableCompoundShapeSettings : CompoundShapeSettings
 /// Shifts all child objects so that they're centered around the center of mass (which needs to be kept up to date by calling AdjustCenterOfMass).
 ///
 /// Note: If you're using MutableCompoundShape and are querying data while modifying the shape you'll have a race condition.
-/// In this case it is best to create a new MutableCompoundShape using the Clone function. You replace the shape on a body using BodyInterface::SetShape.
+/// In this case it is best to create a new MutableCompoundShape using the Clone function. You replace the shape on a body using BodyInterface.SetShape.
 /// If a query is still working on the old shape, it will have taken a reference and keep the old shape alive until the query finishes.
 ///
 /// When you modify a MutableCompoundShape, beware that the SubShapeIDs of all other shapes can change. So be careful when storing SubShapeIDs.
@@ -79,7 +79,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		return clone;
 	}
 
-	// See Shape::CastRay
+	// See Shape.CastRay
 	/// <summary>Hoisted from CastRay: the visitor for the ray hit overload.</summary>
 	private ref struct CastRay_Visitor : IMutableCompoundVisitor<Vec4>
 	{
@@ -138,7 +138,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of CastRay_Visitor
-		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly Vec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -216,7 +215,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of CastRay_Visitor_2
-		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly Vec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -253,7 +251,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		WalkSubShapes<CastRay_Visitor_2, Vec4>(ref visitor);
 	}
 
-	// See: Shape::CollidePoint
+	// See: Shape.CollidePoint
 	/// <summary>Hoisted from CollidePoint: the visitor for the point test.</summary>
 	private struct CollidePoint_Visitor : IMutableCompoundVisitor<UVec4>
 	{
@@ -307,7 +305,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of CollidePoint_Visitor
-		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly UVec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -332,7 +329,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		WalkSubShapes<CollidePoint_Visitor, UVec4>(ref visitor);
 	}
 
-	// See Shape::CollectTransformedShapes
+	// See Shape.CollectTransformedShapes
 	/// <summary>Hoisted from CollectTransformedShapes: the visitor that collects transformed sub shapes.</summary>
 	private struct CollectTransformedShapes_Visitor : IMutableCompoundVisitor<UVec4>
 	{
@@ -411,7 +408,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of CollectTransformedShapes_Visitor
-		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly UVec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -460,11 +456,10 @@ public sealed class MutableCompoundShape : CompoundShape
 		stream.WriteBytes(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_subShapeBounds)).Slice(0, (int)boundsSize));
 	}
 
-	/// <summary>See Shape::GetStats</summary>
+	/// <summary>See Shape.GetStats</summary>
 	public override Stats GetStats() => new Stats((nuint)(Unsafe.SizeOf<MutableCompoundShape>() + SubShapes.Count * Unsafe.SizeOf<SubShape>() + _subShapeBounds.Count * Unsafe.SizeOf<Bounds>()), 0);
 
-	// @{
-	// @name Mutating shapes. Note that this is not thread safe, so you need to ensure that any bodies that use this shape are locked at the time of modification using BodyLockWrite. After modification you need to call BodyInterface::NotifyShapeChanged to update the broadphase and collision caches.
+	// @name Mutating shapes. Note that this is not thread safe, so you need to ensure that any bodies that use this shape are locked at the time of modification using BodyLockWrite. After modification you need to call BodyInterface.NotifyShapeChanged to update the broadphase and collision caches.
 
 	/// <summary>
 	/// Adding a new shape.
@@ -592,12 +587,11 @@ public sealed class MutableCompoundShape : CompoundShape
 		CalculateSubShapeBounds(startIndex, number);
 	}
 
-	// @}
 
 	/// <summary>
 	/// Recalculate the center of mass and shift all objects so they're centered around it
 	/// (this needs to be done of dynamic bodies and if the center of mass changes significantly due to adding / removing / repositioning sub shapes or else the simulation will look unnatural)
-	/// Note that after adjusting the center of mass of an object you need to call BodyInterface::NotifyShapeChanged and Constraint::NotifyShapeChanged on the relevant bodies / constraints.
+	/// Note that after adjusting the center of mass of an object you need to call BodyInterface.NotifyShapeChanged and Constraint.NotifyShapeChanged on the relevant bodies / constraints.
 	/// Beware this can create a race condition if you're running collision queries in parallel. See class documentation for more information.
 	/// </summary>
 	public void AdjustCenterOfMass()
@@ -658,7 +652,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	{
 		base.RestoreBinaryState(stream);
 
-		// Ensure that we have allocated the required space for mSubShapeBounds
+		// Ensure that we have allocated the required space for _subShapeBounds
 		EnsureSubShapeBoundsCapacity();
 
 		// Read bounds
@@ -713,7 +707,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		public readonly int NumResults { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _numResults; }
 
 		// Members of GetIntersectingSubShapesVisitorMC
-		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly UVec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -728,7 +721,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	/// <summary>Get the number of blocks of 4 bounding boxes</summary>
 	private uint NumBlocks => (((uint)SubShapes.Count) + 3) >> 2;
 
-	/// <summary>Ensure that the mSubShapeBounds has enough space to store bounding boxes equivalent to the number of shapes in mSubShapes</summary>
+	/// <summary>Ensure that the _subShapeBounds has enough space to store bounding boxes equivalent to the number of shapes in SubShapes</summary>
 	private void EnsureSubShapeBoundsCapacity()
 	{
 		// Check if we have enough space
@@ -737,12 +730,12 @@ public sealed class MutableCompoundShape : CompoundShape
 			_subShapeBounds.Resize((int)newCapacity);
 	}
 
-	/// <summary>Update mSubShapeBounds</summary>
+	/// <summary>Update _subShapeBounds</summary>
 	/// <param name="startIdx">First sub shape to update</param>
 	/// <param name="number">Number of shapes to update</param>
 	private void CalculateSubShapeBounds(uint startIdx, uint number)
 	{
-		// Ensure that we have allocated the required space for mSubShapeBounds
+		// Ensure that we have allocated the required space for _subShapeBounds
 		EnsureSubShapeBoundsCapacity();
 
 		// Loop over blocks of 4 sub shapes
@@ -755,7 +748,7 @@ public sealed class MutableCompoundShape : CompoundShape
 			for (uint col = 0; col < 4; ++col)
 			{
 				uint subShapeIdx = subShapeIdxStart + col;
-				if (subShapeIdx < SubShapes.Count) // else reuse sub_shape_bounds from previous iteration
+				if (subShapeIdx < SubShapes.Count) // else reuse subShapeBounds from previous iteration
 				{
 					ref readonly SubShape subShape = ref CollectionsMarshal.AsSpan(SubShapes)[(int)subShapeIdx];
 
@@ -788,7 +781,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		CalculateLocalBounds();
 	}
 
-	/// <summary>Calculate mLocalBounds from mSubShapeBounds</summary>
+	/// <summary>Calculate LocalBounds from _subShapeBounds</summary>
 	private void CalculateLocalBounds()
 	{
 		uint numBlocks = NumBlocks;
@@ -835,7 +828,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		CalculateInnerRadius();
 	}
 
-	/// <summary>Walk the sub shapes and call Visitor::VisitShape for each sub shape encountered</summary>
+	/// <summary>Walk the sub shapes and call Visitor.VisitShape for each sub shape encountered</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void WalkSubShapes<Visitor, TResult>(ref Visitor visitor) where Visitor : IMutableCompoundVisitor<TResult>, allows ref struct
 	{
@@ -868,7 +861,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	}
 
 	// Helper functions called by CollisionDispatch
-	/// <summary>Hoisted from sCollideCompoundVsShape: the visitor for a compound shape against another shape.</summary>
+	/// <summary>Hoisted from CollideCompoundVsShape: the visitor for a compound shape against another shape.</summary>
 	private ref struct sCollideCompoundVsShape_Visitor : IMutableCompoundVisitor<UVec4>
 	{
 		// Members of CollideCompoundVsShapeVisitor
@@ -957,7 +950,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of sCollideCompoundVsShape_Visitor
-		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly UVec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -1056,7 +1048,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of sCollideShapeVsCompound_Visitor
-		// using Result = UVec4; (type alias inside a type has no C# form; UVec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly UVec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
@@ -1068,7 +1059,7 @@ public sealed class MutableCompoundShape : CompoundShape
 		public readonly bool ShouldVisitSubShape(UVec4 result, uint indexInBlock) => result[indexInBlock] != 0;
 	}
 
-	/// <summary>Hoisted from sCastShapeVsCompound: the visitor for a shape cast against a compound shape.</summary>
+	/// <summary>Hoisted from CastShapeVsCompound: the visitor for a shape cast against a compound shape.</summary>
 	private ref struct sCastShapeVsCompound_Visitor : IMutableCompoundVisitor<Vec4>
 	{
 		// Members of CastShapeVisitor
@@ -1164,7 +1155,6 @@ public sealed class MutableCompoundShape : CompoundShape
 		}
 
 		// Members of sCastShapeVsCompound_Visitor
-		// using Result = Vec4; (type alias inside a type has no C# form; Vec4 is written at each use)
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly Vec4 TestBlock(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ) => TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);

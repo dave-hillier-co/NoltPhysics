@@ -7,7 +7,6 @@ namespace Nolt;
 /// <summary>
 /// A list of constraints
 /// </summary>
-// using Constraints = Array<Ref<Constraint>>;
 
 /// <summary>
 /// A constraint manager manages all constraints of the same type
@@ -317,7 +316,7 @@ public class ConstraintManager
 	}
 
 	/// <summary>
-	/// Lock all constraints. This should only be done during PhysicsSystem::Update().
+	/// Lock all constraints. This should only be done during PhysicsSystem.Update().
 	/// </summary>
 	public void LockAllConstraints()
 	{
@@ -343,7 +342,7 @@ public class ConstraintManager
 	private readonly Constraints _constraints = new();
 	private readonly Lock _constraintsMutex = new();
 
-	// The lambda of sSortConstraints, as a struct so that QuickSort is compiled for it (see ILess)
+	// The lambda of SortConstraints, as a struct so that QuickSort is compiled for it (see ILess)
 	private readonly ref struct SortConstraints_Less : ILess<uint>
 	{
 		private readonly Span<Constraint> _activeConstraints;

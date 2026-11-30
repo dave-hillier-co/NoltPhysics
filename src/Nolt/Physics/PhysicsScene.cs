@@ -21,10 +21,10 @@ public class PhysicsScene
 
 	/// <summary>
 	/// Add a constraint to the scene
-	/// @param inConstraint Constraint settings
-	/// @param inBody1 Index in the bodies list of first body to attach constraint to
-	/// @param inBody2 Index in the bodies list of the second body to attach constraint to
 	/// </summary>
+	/// <param name="constraint">Constraint settings</param>
+	/// <param name="body1">Index in the bodies list of first body to attach constraint to</param>
+	/// <param name="body2">Index in the bodies list of the second body to attach constraint to</param>
 	public void AddConstraint(TwoBodyConstraintSettings constraint, uint body1, uint body2) => _constraints.Add(new ConnectedConstraint(constraint, body1, body2));
 
 	/// <summary>
@@ -63,12 +63,12 @@ public class PhysicsScene
 		[Serialize(0, "mSettings")] public TwoBodyConstraintSettings Settings;
 
 		/// <summary>
-		/// Index of first body (in mBodies)
+		/// Index of first body (in _bodies)
 		/// </summary>
 		[Serialize(1, "mBody1")] public uint Body1;
 
 		/// <summary>
-		/// Index of second body (in mBodies)
+		/// Index of second body (in _bodies)
 		/// </summary>
 		[Serialize(2, "mBody2")] public uint Body2;
 	}
@@ -147,8 +147,8 @@ public class PhysicsScene
 
 	/// <summary>
 	/// Go through all body creation settings and fix shapes that are scaled incorrectly (note this will change the scene a bit).
-	/// @return False when not all scales could be fixed.
 	/// </summary>
+	/// <returns>False when not all scales could be fixed.</returns>
 	public bool FixInvalidScales()
 	{
 		Vec3 unitScale = Vec3.One();
@@ -172,11 +172,11 @@ public class PhysicsScene
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream.
-	/// @param inStream The stream to save the state to
-	/// @param inSaveShapes If the shapes should be saved as well (these could be shared between physics scenes, in which case the calling application may want to write custom code to restore them)
-	/// @param inSaveGroupFilter If the group filter should be saved as well (these could be shared)
+	/// Saves the state of this object in binary form to stream.
 	/// </summary>
+	/// <param name="stream">The stream to save the state to</param>
+	/// <param name="saveShapes">If the shapes should be saved as well (these could be shared between physics scenes, in which case the calling application may want to write custom code to restore them)</param>
+	/// <param name="saveGroupFilter">If the group filter should be saved as well (these could be shared)</param>
 	public void SaveBinaryState(StreamOut stream, bool saveShapes, bool saveGroupFilter)
 	{
 		Dictionary<Shape, uint> shapeToId = new();
@@ -205,7 +205,7 @@ public class PhysicsScene
 	}
 
 	/// <summary>
-	/// Restore a saved scene from inStream
+	/// Restore a saved scene from stream
 	/// </summary>
 	public static Result<PhysicsScene> RestoreFromBinaryState(StreamIn stream)
 	{
@@ -282,8 +282,7 @@ public class PhysicsScene
 	/// </summary>
 	public void FromPhysicsSystem(PhysicsSystem system)
 	{
-		// This map will track where each body went in mBodies
-		// using BodyIDToIdxMap = UnorderedMap<BodyID, uint32>;
+		// This map will track where each body went in _bodies
 		UnorderedMap<BodyID, uint> bodyIdToIdx = new();
 
 		// Map invalid ID

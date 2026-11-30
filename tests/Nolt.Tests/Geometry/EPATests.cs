@@ -21,8 +21,8 @@ public class EPATests
 
 	/// <summary>
 	/// Test box versus sphere and compare analytical solution with that of the EPA algorithm
-	/// @return If a collision was detected
 	/// </summary>
+	/// <returns>If a collision was detected</returns>
 	private static bool CollideBoxSphere(Mat44 matrix, in AABox box, in Sphere sphere)
 	{
 		TransformedConvexObject<AABox> transformedBox = new(matrix, box);
@@ -68,7 +68,7 @@ public class EPATests
 	}
 
 	/// <summary>
-	/// Test multiple boxes against spheres and transform both with inMatrix
+	/// Test multiple boxes against spheres and transform both with matrix
 	/// </summary>
 	private static void CollideBoxesWithSpheres(Mat44 matrix)
 	{

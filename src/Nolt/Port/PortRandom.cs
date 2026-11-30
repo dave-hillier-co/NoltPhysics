@@ -16,7 +16,6 @@ public interface IRandomEngine { uint Invoke(); uint min(); uint max(); }
 /// <summary>The standard 32 bit Mersenne Twister (std::mt19937)</summary>
 public class Mt19937 : IRandomEngine
 {
-	// using result_type = uint32;
 	private const int N = 624;
 	private const int M = 397;
 
@@ -144,7 +143,7 @@ public class UniformIntDistribution<T> where T : IBinaryInteger<T>, IMinMaxValue
 		return T.CreateTruncating(a + (Int128)Draw(random, urange));
 	}
 
-	// Result in [0, inURange] using a 32 bit engine, the algorithm of libstdc++'s uniform_int_distribution::operator()
+	// Result in [0, uRange] using a 32 bit engine, the algorithm of libstdc++'s uniform_int_distribution::operator()
 	private static ulong Draw(IRandomEngine random, ulong uRange)
 	{
 		const ulong urngrange = 0xFFFFFFFFu;
@@ -152,7 +151,7 @@ public class UniformIntDistribution<T> where T : IBinaryInteger<T>, IMinMaxValue
 		if (urngrange > uRange)
 		{
 			// Downscaling
-			ulong uerange = uRange + 1; // inURange can't wrap here
+			ulong uerange = uRange + 1; // uRange can't wrap here
 			ulong scaling = urngrange / uerange;
 			ulong past = uerange * scaling;
 			do

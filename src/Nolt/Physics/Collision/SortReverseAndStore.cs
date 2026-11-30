@@ -7,13 +7,13 @@ namespace Nolt;
 public static partial class JPH
 {
 	/// <summary>
-	/// This function will sort values from high to low and only keep the ones that are less than inMaxValue
-	/// @param inValues Values to be sorted
-	/// @param inMaxValue Values need to be less than this to keep them
-	/// @param ioIdentifiers 4 identifiers that will be sorted in the same way as the values
-	/// @param outValues The values are stored here from high to low
-	/// @return The number of values that were kept
+	/// This function will sort values from high to low and only keep the ones that are less than maxValue
 	/// </summary>
+	/// <param name="inValues">Values to be sorted</param>
+	/// <param name="maxValue">Values need to be less than this to keep them</param>
+	/// <param name="identifiers">4 identifiers that will be sorted in the same way as the values</param>
+	/// <param name="outValues">The values are stored here from high to low</param>
+	/// <returns>The number of values that were kept</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static int SortReverseAndStore(Vec4 inValues, float maxValue, ref UVec4 identifiers, Span<float> outValues)
 	{
@@ -36,11 +36,11 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Shift the elements so that the identifiers that correspond with the trues in inValue come first
-	/// @param inValue Values to test for true or false
-	/// @param ioIdentifiers the identifiers that are shifted, on return they are shifted
-	/// @return The number of trues
+	/// Shift the elements so that the identifiers that correspond with the trues in value come first
 	/// </summary>
+	/// <param name="value">Values to test for true or false</param>
+	/// <param name="identifiers">the identifiers that are shifted, on return they are shifted</param>
+	/// <returns>The number of trues</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static int CountAndSortTrues(UVec4 value, ref UVec4 identifiers)
 	{

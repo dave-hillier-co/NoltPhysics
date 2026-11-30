@@ -7,10 +7,10 @@ namespace Nolt;
 /// <summary>A path that follows a Hermite spline</summary>
 public sealed class PathConstraintPathHermite : PathConstraintPath
 {
-	// See PathConstraintPath::GetPathMaxFraction
+	// See PathConstraintPath.GetPathMaxFraction
 	public override float GetPathMaxFraction() => (float)(IsLooping ? _points.Count : _points.Count - 1);
 
-	// See PathConstraintPath::GetClosestPoint
+	// See PathConstraintPath.GetClosestPoint
 	public override float GetClosestPoint(Vec3 inPosition, float fractionHint)
 	{
 		int numPoints = (int)_points.Count;
@@ -25,7 +25,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			ref readonly Point p1 = ref CollectionsMarshal.AsSpan(_points)[i];
 			ref readonly Point p2 = ref CollectionsMarshal.AsSpan(_points)[(i + 1) % numPoints];
 
-			// Make the curve relative to inPosition
+			// Make the curve relative to position
 			Vec3 p1Pos = p1.Position - inPosition;
 			Vec3 p2Pos = p2.Position - inPosition;
 
@@ -68,7 +68,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		return bestT;
 	}
 
-	// See PathConstraintPath::GetPointOnPath
+	// See PathConstraintPath.GetPointOnPath
 	public override void GetPointOnPath(float fraction, out Vec3 pathPosition, out Vec3 pathTangent, out Vec3 pathNormal, out Vec3 pathBinormal)
 	{
 		// Determine which hermite spline segment we need
@@ -99,7 +99,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	/// <summary>Adds a point to the path</summary>
 	public void AddPoint(Vec3 position, Vec3 tangent, Vec3 normal) => _points.Add(new Point { Position = position, Tangent = tangent, Normal = normal });
 
-	// See: PathConstraintPath::SaveBinaryState
+	// See: PathConstraintPath.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -122,7 +122,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		public Vec3 Normal;
 	}
 
-	// See: PathConstraintPath::RestoreBinaryState
+	// See: PathConstraintPath.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -143,11 +143,11 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		{
 			JPH.Assert(!_points[0].Position.IsClose(_points[^1].Position), "A looping path should have a different first and last point!");
 
-			// Make sure index is positive by adding a multiple of num_points
+			// Make sure index is positive by adding a multiple of numPoints
 			if (index < 0)
 				index += (-index / numPoints + 1) * numPoints;
 
-			// Index needs to be modulo num_points
+			// Index needs to be modulo numPoints
 			index %= numPoints;
 		}
 		else
@@ -168,8 +168,6 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		outIndex = index;
 		outT = t;
 	}
-
-	// using Points = Array<Point>;
 
 	/// <summary>Points on the Hermite spline</summary>
 	[Serialize(0, "mPoints")]
@@ -200,7 +198,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
 	// This is used to get an estimate for the interval in which the closest point can be found,
 	// the interval [0, 1] is too big for Newton Raphson to work on because it is solving a 5th degree polynomial which may
-	// have multiple local minima that are not the root. This happens especially when the path is straight (tangents aligned with inP2 - inP1).
+	// have multiple local minima that are not the root. This happens especially when the path is straight (tangents aligned with p2 - p1).
 	// Based on the bisection method: https://en.wikipedia.org/wiki/Bisection_method
 	private static void CalculateClosestPointThroughBisection(Vec3 p1, Vec3 m1, Vec3 p2, Vec3 m2, out float tMin, out float tMax)
 	{
@@ -213,7 +211,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		// See: https://proofwiki.org/wiki/Derivative_of_Dot_Product_of_Vector-Valued_Functions
 		// d/dt P(t) . P(t) = 2 P(t) d/dt P(t) = 2 P(t) . Tangent(t)
 
-		// Calculate the derivative at t = 0, we know P(0) = inP1 and Tangent(0) = inM1
+		// Calculate the derivative at t = 0, we know P(0) = p1 and Tangent(0) = m1
 		float ddtMin = p1.Dot(m1); // Leaving out factor 2, we're only interested in the root
 		if (MathF.Abs(ddtMin) < 1.0e-6f)
 		{
@@ -223,7 +221,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		}
 		bool ddtMinNegative = ddtMin < 0.0f;
 
-		// Calculate derivative at t = 1, we know P(1) = inP2 and Tangent(1) = inM2
+		// Calculate derivative at t = 1, we know P(1) = p2 and Tangent(1) = m2
 		float ddtMax = p2.Dot(m2);
 		if (MathF.Abs(ddtMax) < 1.0e-6f)
 		{
@@ -261,7 +259,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 	}
 
 	// Calculate the closest point to the origin for a Cubic Hermite Spline segment
-	// Only considers the range t e [inTMin, inTMax] and will stop as soon as the closest point falls outside of that range
+	// Only considers the range t e [tMin, tMax] and will stop as soon as the closest point falls outside of that range
 	private static float CalculateClosestPointThroughNewtonRaphson(Vec3 p1, Vec3 m1, Vec3 p2, Vec3 m2, float tMin, float tMax, out float distanceSq)
 	{
 		// This is the closest position on the curve to the origin that we found
@@ -276,7 +274,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 		// Do max 10 iterations to prevent taking too much CPU time
 		for (int iteration = 0; iteration < 10; ++iteration)
 		{
-			// Calculate derivative at t, see comment at sCalculateClosestPointThroughBisection for derivation of the equations
+			// Calculate derivative at t, see comment at CalculateClosestPointThroughBisection for derivation of the equations
 			Vec3 tangent;
 			CalculatePositionAndTangent(p1, m1, p2, m2, t, out position, out tangent);
 			float ddt = position.Dot(tangent); // Leaving out factor 2, we're only interested in the root
@@ -299,7 +297,7 @@ public sealed class PathConstraintPathHermite : PathConstraintPath
 			// Clamp against [-interval, interval] to avoid overshooting too much, we're not interested outside the interval
 			float delta = Clamp(-ddt / d2dt, -interval, interval);
 
-			// If we're stepping away further from t e [inTMin, inTMax] stop now
+			// If we're stepping away further from t e [tMin, tMax] stop now
 			if ((t > tMax && delta > 0.0f) || (t < tMin && delta < 0.0f))
 				break;
 

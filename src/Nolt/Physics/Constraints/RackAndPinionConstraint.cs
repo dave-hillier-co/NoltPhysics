@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -29,10 +29,10 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Defines the ratio between the rotation of the pinion and the translation of the rack.
 	/// The ratio is defined as: PinionRotation(t) = ratio * RackTranslation(t)
-	/// @param inNumTeethRack Number of teeth that the rack has
-	/// @param inRackLength Length of the rack
-	/// @param inNumTeethPinion Number of teeth the pinion has
 	/// </summary>
+	/// <param name="numTeethRack">Number of teeth that the rack has</param>
+	/// <param name="rackLength">Length of the rack</param>
+	/// <param name="numTeethPinion">Number of teeth the pinion has</param>
 	public void SetRatio(int numTeethRack, float rackLength, int numTeethPinion) => Ratio = 2.0f * JPH_PI * numTeethRack / (rackLength * numTeethPinion);
 
 	/// <summary>
@@ -42,13 +42,13 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 (pinion) constraint reference frame (space determined by mSpace).
+	/// Body 1 (pinion) constraint reference frame (space determined by Space).
 	/// </summary>
 	[Serialize(1, "mHingeAxis")]
 	public Vec3 HingeAxis = Vec3.AxisX();
 
 	/// <summary>
-	/// Body 2 (rack) constraint reference frame (space determined by mSpace)
+	/// Body 2 (rack) constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(2, "mSliderAxis")]
 	public Vec3 SliderAxis = Vec3.AxisX();
@@ -59,7 +59,7 @@ public sealed class RackAndPinionConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(3, "mRatio")]
 	public float Ratio = 1.0f;
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

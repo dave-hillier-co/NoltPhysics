@@ -73,9 +73,9 @@ public class NarrowPhaseQuery
 	}
 
 	/// <summary>
-	/// Cast a ray and find the closest hit. Returns true if it finds a hit. Hits further than ioHit.mFraction will not be considered and in this case ioHit will remain unmodified (and the function will return false).
+	/// Cast a ray and find the closest hit. Returns true if it finds a hit. Hits further than hit.Fraction will not be considered and in this case hit will remain unmodified (and the function will return false).
 	/// Convex objects will be treated as solid (meaning if the ray starts inside, you'll get a hit fraction of 0) and back face hits against triangles are returned.
-	/// If you want the surface normal of the hit use Body::GetWorldSpaceSurfaceNormal(ioHit.mSubShapeID2, inRay.GetPointOnRay(ioHit.mFraction)) on body with ID ioHit.mBodyID.
+	/// If you want the surface normal of the hit use Body.GetWorldSpaceSurfaceNormal(hit.SubShapeID2, ray.GetPointOnRay(hit.Fraction)) on body with ID hit.BodyID.
 	/// </summary>
 	public bool CastRay(in RRayCast ray, ref RayCastResult hit, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null)
 	{
@@ -151,7 +151,7 @@ public class NarrowPhaseQuery
 
 	/// <summary>
 	/// Cast a ray, allows collecting multiple hits. Note that this version is more flexible but also slightly slower than the CastRay function that returns only a single hit.
-	/// If you want the surface normal of the hit use Body::GetWorldSpaceSurfaceNormal(collected sub shape ID, inRay.GetPointOnRay(collected fraction)) on body with collected body ID.
+	/// If you want the surface normal of the hit use Body.GetWorldSpaceSurfaceNormal(collected sub shape ID, ray.GetPointOnRay(collected fraction)) on body with collected body ID.
 	/// </summary>
 	public void CastRay(in RRayCast ray, in RayCastSettings rayCastSettings, CastRayCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
@@ -221,7 +221,7 @@ public class NarrowPhaseQuery
 	}
 
 	/// <summary>
-	/// Check if inPoint is inside any shapes. For this tests all shapes are treated as if they were solid.
+	/// Check if point is inside any shapes. For this tests all shapes are treated as if they were solid.
 	/// For a mesh shape, this test will only provide sensible information if the mesh is a closed manifold.
 	/// For each shape that collides, ioCollector will receive a hit
 	/// </summary>
@@ -302,17 +302,17 @@ public class NarrowPhaseQuery
 
 	/// <summary>
 	/// Collide a shape with the system
-	/// @param inShape Shape to test
-	/// @param inShapeScale Scale in local space of shape
-	/// @param inCenterOfMassTransform Center of mass transform for the shape
-	/// @param inCollideShapeSettings Settings
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inCenterOfMassTransform.GetTranslation() since floats are most accurate near the origin
-	/// @param ioCollector Collector that receives the hits
-	/// @param inBroadPhaseLayerFilter Filter that filters at broadphase level
-	/// @param inObjectLayerFilter Filter that filters at layer level
-	/// @param inBodyFilter Filter that filters at body level
-	/// @param inShapeFilter Filter that filters at shape level
 	/// </summary>
+	/// <param name="shape">Shape to test</param>
+	/// <param name="shapeScale">Scale in local space of shape</param>
+	/// <param name="centerOfMassTransform">Center of mass transform for the shape</param>
+	/// <param name="collideShapeSettings">Settings</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. centerOfMassTransform.GetTranslation() since floats are most accurate near the origin</param>
+	/// <param name="ioCollector">Collector that receives the hits</param>
+	/// <param name="broadPhaseLayerFilter">Filter that filters at broadphase level</param>
+	/// <param name="objectLayerFilter">Filter that filters at layer level</param>
+	/// <param name="bodyFilter">Filter that filters at body level</param>
+	/// <param name="shapeFilter">Filter that filters at shape level</param>
 	public void CollideShape(Shape shape, Vec3 shapeScale, RMat44Arg centerOfMassTransform, in CollideShapeSettings collideShapeSettings, RVec3Arg baseOffset, CollideShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
 		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
@@ -406,15 +406,15 @@ public class NarrowPhaseQuery
 
 	/// <summary>
 	/// Cast a shape and report any hits to ioCollector
-	/// @param inShapeCast The shape cast and its position and direction
-	/// @param inShapeCastSettings Settings for the shape cast
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inShapeCast.mCenterOfMassStart.GetTranslation() since floats are most accurate near the origin
-	/// @param ioCollector Collector that receives the hits
-	/// @param inBroadPhaseLayerFilter Filter that filters at broadphase level
-	/// @param inObjectLayerFilter Filter that filters at layer level
-	/// @param inBodyFilter Filter that filters at body level
-	/// @param inShapeFilter Filter that filters at shape level
 	/// </summary>
+	/// <param name="shapeCast">The shape cast and its position and direction</param>
+	/// <param name="shapeCastSettings">Settings for the shape cast</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. inShapeCast.mCenterOfMassStart.GetTranslation() since floats are most accurate near the origin</param>
+	/// <param name="ioCollector">Collector that receives the hits</param>
+	/// <param name="broadPhaseLayerFilter">Filter that filters at broadphase level</param>
+	/// <param name="objectLayerFilter">Filter that filters at layer level</param>
+	/// <param name="bodyFilter">Filter that filters at body level</param>
+	/// <param name="shapeFilter">Filter that filters at shape level</param>
 	public void CastShape(in RShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, RVec3Arg baseOffset, CastShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{
 		broadPhaseLayerFilter ??= new BroadPhaseLayerFilter();
@@ -487,7 +487,7 @@ public class NarrowPhaseQuery
 	}
 
 	/// <summary>
-	/// Collect all leaf transformed shapes that fall inside world space box inBox
+	/// Collect all leaf transformed shapes that fall inside world space box box
 	/// </summary>
 	public void CollectTransformedShapes(in AABox box, TransformedShapeCollector ioCollector, BroadPhaseLayerFilter broadPhaseLayerFilter = null, ObjectLayerFilter objectLayerFilter = null, BodyFilter bodyFilter = null, ShapeFilter shapeFilter = null)
 	{

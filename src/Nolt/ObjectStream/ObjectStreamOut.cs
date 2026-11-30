@@ -61,9 +61,7 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		return result;
 	}
 
-	//////////////////////////////////////////////////////
 	// EVERYTHING BELOW THIS SHOULD NOT DIRECTLY BE CALLED
-	//////////////////////////////////////////////////////
 
 	///@name Serialization operations
 	public bool Write(object inObject, System.Type rtti)
@@ -254,14 +252,14 @@ public abstract class ObjectStreamOut : IObjectStreamOut
 		public System.Type RTTI;
 	}
 
-	// using IdentifierMap = UnorderedMap<const void *, ObjectInfo>;
-	// using ClassSet = UnorderedSet<const RTTI *>;
-	// using ObjectQueue = Array<const void *>;
-	// using ClassQueue = Array<const RTTI *>;
-
-	private uint _nextIdentifier = NullIdentifier + 1;															///< Next free identifier for this stream
-	private readonly Dictionary<object, ObjectInfo> _identifierMap = new(ReferenceEqualityComparer.Instance);	///< Links object pointer to an identifier
-	private readonly List<object> _objectQueue = new();														///< Queue of objects to be written
-	private readonly HashSet<System.Type> _classSet = new();											///< List of classes already written
-	private readonly List<System.Type> _classQueue = new();												///< List of classes waiting to be written
+	/// <summary>Next free identifier for this stream</summary>
+	private uint _nextIdentifier = NullIdentifier + 1;
+	/// <summary>Links object pointer to an identifier</summary>
+	private readonly Dictionary<object, ObjectInfo> _identifierMap = new(ReferenceEqualityComparer.Instance);
+	/// <summary>Queue of objects to be written</summary>
+	private readonly List<object> _objectQueue = new();
+	/// <summary>List of classes already written</summary>
+	private readonly HashSet<System.Type> _classSet = new();
+	/// <summary>List of classes waiting to be written</summary>
+	private readonly List<System.Type> _classQueue = new();
 }

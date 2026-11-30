@@ -6,9 +6,6 @@ namespace Nolt;
 
 public class SensorTests
 {
-	// using LogEntry = LoggingContactListener::LogEntry;
-	// using EType = LoggingContactListener::EType;
-
 	[Fact]
 	public void TestDynamicVsSensor()
 	{
@@ -132,7 +129,7 @@ public class SensorTests
 	[Fact]
 	public void TestKinematicVsKinematicSensorReversed()
 	{
-		// Same as TestKinematicVsKinematicSensor but with bodies created in reverse order (this matters for Body::sFindCollidingPairsCanCollide because MotionProperties::mIndexInActiveBodies is swapped between the bodies)
+		// Same as TestKinematicVsKinematicSensor but with bodies created in reverse order (this matters for Body.FindCollidingPairsCanCollide because MotionProperties._indexInActiveBodies is swapped between the bodies)
 
 		PhysicsTestContext c = new();
 

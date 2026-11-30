@@ -20,21 +20,12 @@ public struct DVec3 : IHashable
 {
 	// Underlying vector type
 	// #if defined(JPH_USE_AVX)
-	// 	using Type = __m256d;
-	// 	using TypeArg = __m256d;
 	// #elif defined(JPH_USE_SSE)
-	// 	using Type = struct { __m128d mLow, mHigh; };
-	// 	using TypeArg = const Type &;
 	// #elif defined(JPH_USE_NEON)
-	// 	using Type = float64x2x2_t;
-	// 	using TypeArg = const Type &;
 	// #else
-	// 	using Type = struct { double mData[4]; };
-	// 	using TypeArg = const Type &;
 	// #endif
 
 	// Argument type
-	// using ArgType = DVec3Arg;
 
 	/// <summary>
 	/// Constructor
@@ -634,7 +625,7 @@ public struct DVec3 : IHashable
 	}
 
 	/// <summary>
-	/// Calculates inMul1 * inMul2 + inAdd
+	/// Calculates mul1 * mul2 + add
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DVec3 FusedMultiplyAdd(DVec3 mul1, DVec3 mul2, DVec3 add)
@@ -651,7 +642,7 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			// Port: fuses per component without the vector instruction, as Vec3.sFusedMultiplyAdd
+			// Port: fuses per component without the vector instruction, as Vec3.FusedMultiplyAdd
 			return new DVec3(Math.FusedMultiplyAdd(mul1.Value.GetElement(0), mul2.Value.GetElement(0), add.Value.GetElement(0)), Math.FusedMultiplyAdd(mul1.Value.GetElement(1), mul2.Value.GetElement(1), add.Value.GetElement(1)), Math.FusedMultiplyAdd(mul1.Value.GetElement(2), mul2.Value.GetElement(2), add.Value.GetElement(2)));
 		}
 #endif
@@ -663,7 +654,7 @@ public struct DVec3 : IHashable
 	}
 
 	/// <summary>
-	/// Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1
+	/// Component wise select, returns notSet when highest bit of control = 0 and set when highest bit of control = 1
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static DVec3 Select(DVec3 notSet, DVec3 set, DVec3 control)
@@ -936,7 +927,7 @@ public struct DVec3 : IHashable
 	public readonly bool IsNearZero(double maxDistSq = 1.0e-24) => LengthSq() <= maxDistSq;
 
 	/// <summary>
-	/// Test if length^2 of this vector is within the range [1 - inTolerance, 1 + inTolerance]
+	/// Test if length^2 of this vector is within the range [1 - tolerance, 1 + tolerance]
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly bool IsNormalized(double tolerance = 1.0e-12) => Math.Abs(LengthSq() - 1.0) <= tolerance;
@@ -1484,7 +1475,7 @@ public struct DVec3 : IHashable
 	public const double False = 0.0;
 
 	// union { Type mValue; double mF64[4]; }
-	// mF64[i] is read as mValue.GetElement(i) and written as mValue = mValue.WithElement(i, v)
+	// mF64[i] is read as Value.GetElement(i) and written as Value = Value.WithElement(i, v)
 	public Vector256<double> Value;
 
 	// static_assert(std::is_trivially_default_constructible<DVec3>() && std::is_trivially_copyable<DVec3>(), "Is supposed to be a trivial type!");

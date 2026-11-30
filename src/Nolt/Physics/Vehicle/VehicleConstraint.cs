@@ -15,7 +15,7 @@ namespace Nolt;
 public class VehicleConstraintSettings : ConstraintSettings
 {
 	/// <summary>
-	/// Saves the contents of the constraint settings in binary form to inStream.
+	/// Saves the contents of the constraint settings in binary form to stream.
 	/// </summary>
 	public override void SaveBinaryState(StreamOut stream)
 	{
@@ -52,7 +52,7 @@ public class VehicleConstraintSettings : ConstraintSettings
 	public Vec3 Forward = new(0, 0, 1);
 
 	/// <summary>
-	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
+	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle MaxPitchRollAngle, set to pi to turn off.
 	/// </summary>
 	[Serialize(2, "mMaxPitchRollAngle")]
 	public float MaxPitchRollAngle = JPH_PI;
@@ -117,7 +117,7 @@ public class VehicleConstraintSettings : ConstraintSettings
 /// There are a couple of ways to improve this:
 ///
 /// 1. You can increase the number of velocity steps (global settings PhysicsSettings::mNumVelocitySteps or if you only want to increase it on
-/// the vehicle you can use VehicleConstraintSettings::mNumVelocityStepsOverride). E.g. going from 10 to 30 steps in the HeavyOnLightTest sample makes the penetration a lot less.
+/// the vehicle you can use VehicleConstraintSettings.NumVelocityStepsOverride). E.g. going from 10 to 30 steps in the HeavyOnLightTest sample makes the penetration a lot less.
 /// The number of position steps can also be increased (the first prevents the body from going down, the second corrects it if the problem did
 /// occur which inevitably happens due to numerical drift). This solution costs CPU cycles.
 ///
@@ -195,7 +195,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	public override ConstraintSubType GetSubType() => ConstraintSubType.Vehicle;
 
 	/// <summary>
-	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle mMaxPitchRollAngle, set to pi to turn off.
+	/// Defines the maximum pitch/roll angle (rad), can be used to avoid the car from getting upside down. The vehicle up direction will stay within a cone centered around the up axis with half top angle MaxPitchRollAngle, set to pi to turn off.
 	/// </summary>
 	public void SetMaxPitchRollAngle(float maxPitchRollAngle) => _cosMaxPitchRollAngle = Cos(maxPitchRollAngle);
 
@@ -210,10 +210,9 @@ public class VehicleConstraint : Constraint, IDisposable
 
 	/// <summary>
 	/// Callback function to combine the friction of a tire with the friction of the body it is colliding with.
-	/// On input ioLongitudinalFriction and ioLateralFriction contain the friction of the tire, on output they should contain the combined friction with inBody2.
+	/// On input longitudinalFriction and lateralFriction contain the friction of the tire, on output they should contain the combined friction with body2.
 	/// </summary>
 	public delegate void CombineFunction(uint wheelIndex, ref float longitudinalFriction, ref float lateralFriction, Body body2, in SubShapeID subShapeID2);
-	// using CombineFunction = function<void(uint inWheelIndex, float &ioLongitudinalFriction, float &ioLateralFriction, const Body &inBody2, const SubShapeID &inSubShapeID2)>;
 
 	/// <summary>
 	/// Set the function that combines the friction of two bodies and returns it
@@ -222,26 +221,25 @@ public class VehicleConstraint : Constraint, IDisposable
 	public CombineFunction CombineFriction { get => _combineFriction; set => _combineFriction = value; }
 
 	/// <summary>
-	/// Callback function to notify of current stage in PhysicsStepListener::OnStep.
+	/// Callback function to notify of current stage in PhysicsStepListener.OnStep.
 	/// </summary>
-	// using StepCallback = function<void(VehicleConstraint &inVehicle, const PhysicsStepListenerContext &inContext)>;
 
 	/// <summary>
-	/// Callback function to notify that PhysicsStepListener::OnStep has started for this vehicle. Default is to do nothing.
+	/// Callback function to notify that PhysicsStepListener.OnStep has started for this vehicle. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. control steering. This is the last moment that the position/orientation of the vehicle can be changed.
 	/// Wheel collision checks have not been performed yet.
 	/// </summary>
 	public Action<VehicleConstraint, PhysicsStepListenerContext> PreStepCallback { get => _preStepCallback; set => _preStepCallback = value; }
 
 	/// <summary>
-	/// Callback function to notify that PhysicsStepListener::OnStep has just completed wheel collision checks. Default is to do nothing.
+	/// Callback function to notify that PhysicsStepListener.OnStep has just completed wheel collision checks. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. detect tire contact or to modify the velocity of the vehicle based on the wheel contacts.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
 	public Action<VehicleConstraint, PhysicsStepListenerContext> PostCollideCallback { get => _postCollideCallback; set => _postCollideCallback = value; }
 
 	/// <summary>
-	/// Callback function to notify that PhysicsStepListener::OnStep has completed for this vehicle. Default is to do nothing.
+	/// Callback function to notify that PhysicsStepListener.OnStep has completed for this vehicle. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. control the vehicle in the air.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
@@ -929,7 +927,7 @@ public class VehicleConstraint : Constraint, IDisposable
 		r2 = (Vec3)(forcePoint - wheel._contactBody.GetCenterOfMassPosition());
 	}
 
-	// Calculate the constraint properties for mPitchRollPart
+	// Calculate the constraint properties for _pitchRollPart
 	private void CalculatePitchRollConstraintProperties(RMat44Arg bodyTransform)
 	{
 		// Check if a limit was specified
@@ -962,7 +960,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	private bool _isGravityOverridden = false;
 
 	/// <summary>
-	/// Gravity override value, replaces PhysicsSystem::GetGravity() when mIsGravityOverridden is true
+	/// Gravity override value, replaces PhysicsSystem.Gravity when _isGravityOverridden is true
 	/// </summary>
 	private Vec3 _gravityOverride = Vec3.Zero();
 

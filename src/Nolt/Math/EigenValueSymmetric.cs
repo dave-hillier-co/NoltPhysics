@@ -23,10 +23,10 @@ public static partial class JPH
 	/// @see https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors
 	///
 	/// Matrix is a matrix type, which has dimensions N x N.
-	/// @param inMatrix is the matrix of which to return the eigenvalues and vectors
-	/// @param outEigVec will contain a matrix whose columns contain the normalized eigenvectors (must be identity before call)
-	/// @param outEigVal will contain the eigenvalues
 	/// </summary>
+	/// <param name="matrix">is the matrix of which to return the eigenvalues and vectors</param>
+	/// <param name="eigVec">will contain a matrix whose columns contain the normalized eigenvectors (must be identity before call)</param>
+	/// <param name="eigVal">will contain the eigenvalues</param>
 	public static bool EigenValueSymmetric(in Matrix_3_3 matrix, ref Matrix_3_3 eigVec, ref Vector_3 eigVal)
 	{
 		// This algorithm can generate infinite values, see comment below
@@ -84,7 +84,7 @@ public static partial class JPH
 						// Check if the eigenvector is normalized
 						JPH.Assert(eigVec.GetColumn((int)c).IsNormalized());
 
-						// Check if inMatrix * eigen_vector = eigen_value * eigen_vector
+						// Check if matrix * eigenVector = eigenValue * eigenVector
 						Vector_3 matEigvec = matrix * eigVec.GetColumn((int)c);
 						Vector_3 eigvalEigvec = eigVal[c] * eigVec.GetColumn((int)c);
 						JPH.Assert(matEigvec.IsClose(eigvalEigvec, (matEigvec.LengthSq() < eigvalEigvec.LengthSq() ? eigvalEigvec.LengthSq() : matEigvec.LengthSq()) * 1.0e-6f));

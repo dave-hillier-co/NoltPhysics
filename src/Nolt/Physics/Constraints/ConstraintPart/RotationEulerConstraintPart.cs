@@ -74,11 +74,11 @@ public struct RotationEulerConstraintPart
 
 	/// <summary>
 	/// @brief Return inverse of initial rotation from body 1 to body 2 in body 1 space
-	/// @param inAxisX1 Reference axis X for body 1
-	/// @param inAxisY1 Reference axis Y for body 1
-	/// @param inAxisX2 Reference axis X for body 2
-	/// @param inAxisY2 Reference axis Y for body 2
 	/// </summary>
+	/// <param name="axisX1">Reference axis X for body 1</param>
+	/// <param name="axisY1">Reference axis Y for body 1</param>
+	/// <param name="axisX2">Reference axis X for body 2</param>
+	/// <param name="axisY2">Reference axis Y for body 2</param>
 	public static Quat GetInvInitialOrientationXY(Vec3 axisX1, Vec3 axisY1, Vec3 axisX2, Vec3 axisY2)
 	{
 		// Store inverse of initial rotation from body 1 to body 2 in body 1 space:
@@ -117,14 +117,14 @@ public struct RotationEulerConstraintPart
 
 	/// <summary>
 	/// @brief Return inverse of initial rotation from body 1 to body 2 in body 1 space
-	/// @param inAxisX1 Reference axis X for body 1
-	/// @param inAxisZ1 Reference axis Z for body 1
-	/// @param inAxisX2 Reference axis X for body 2
-	/// @param inAxisZ2 Reference axis Z for body 2
 	/// </summary>
+	/// <param name="axisX1">Reference axis X for body 1</param>
+	/// <param name="axisZ1">Reference axis Z for body 1</param>
+	/// <param name="axisX2">Reference axis X for body 2</param>
+	/// <param name="axisZ2">Reference axis Z for body 2</param>
 	public static Quat GetInvInitialOrientationXZ(Vec3 axisX1, Vec3 axisZ1, Vec3 axisX2, Vec3 axisZ2)
 	{
-		// See comment at sGetInvInitialOrientationXY
+		// See comment at GetInvInitialOrientationXY
 		if (axisX1 == axisX2 && axisZ1 == axisZ2)
 		{
 			return Quat.Identity();
@@ -151,7 +151,7 @@ public struct RotationEulerConstraintPart
 		if (!_effectiveMass.SetInversed3x3(inertiaSum))
 		{
 			// If a column is zero, the axis is locked and we set the column to identity.
-			// This does not matter because any impulse will always be multiplied with mInvI1 or mInvI2 which will result in zero for the locked coordinate.
+			// This does not matter because any impulse will always be multiplied with _invI1 or _invI2 which will result in zero for the locked coordinate.
 			Vec4 zero = Vec4.Zero();
 			if (inertiaSum.GetColumn4(0) == zero)
 				inertiaSum.SetColumn4(0, new Vec4(1, 0, 0, 0));

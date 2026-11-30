@@ -43,8 +43,6 @@ public class DebugRendererPlayback
 	/// </summary>
 	public void Parse(StreamIn stream)
 	{
-		// using ECommand = DebugRendererRecorder::ECommand;
-
 		for (;;)
 		{
 			// Read the next command
@@ -221,8 +219,6 @@ public class DebugRendererPlayback
 	/// Mapping of ID to geometry
 	/// </summary>
 	private UnorderedMap<uint, DebugRenderer.Geometry> _geometries = new UnorderedMap<uint, DebugRenderer.Geometry>();
-
-	// using Frame = DebugRendererRecorder::Frame;
 
 	/// <summary>
 	/// The list of parsed frames

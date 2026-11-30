@@ -10,7 +10,6 @@ namespace Nolt;
 /// <summary>
 /// Array of contact points
 /// </summary>
-// using ContactPoints = StaticArray<Vec3, 64>;
 
 /// <summary>
 /// Manifold class, describes the contact surface between two bodies
@@ -38,7 +37,7 @@ public struct ContactManifold
 	/// <summary>
 	/// Access to the world space contact positions
 	/// </summary>
-	/// <summary>Perf: SwapShapes writing into outManifold (every field) instead of returning a copy; outManifold must not be this</summary>
+	/// <summary>Perf: SwapShapes writing into manifold (every field) instead of returning a copy; manifold must not be this</summary>
 	public readonly void SwapShapes(out ContactManifold manifold)
 	{
 		// Perf: the source builds the result with the StaticArray copy constructor, which copies only the used contact points;
@@ -83,12 +82,12 @@ public struct ContactManifold
 	public SubShapeID SubShapeID2;
 
 	/// <summary>
-	/// Contact points on the surface of shape 1 relative to mBaseOffset.
+	/// Contact points on the surface of shape 1 relative to BaseOffset.
 	/// </summary>
 	public ContactPoints RelativeContactPointsOn1;
 
 	/// <summary>
-	/// Contact points on the surface of shape 2 relative to mBaseOffset. If there's no penetration, this will be the same as mRelativeContactPointsOn1. If there is penetration they will be different.
+	/// Contact points on the surface of shape 2 relative to BaseOffset. If there's no penetration, this will be the same as RelativeContactPointsOn1. If there is penetration they will be different.
 	/// </summary>
 	public ContactPoints RelativeContactPointsOn2;
 }
@@ -115,7 +114,7 @@ public struct ContactSettings
 	public float InvMassScale1 = 1.0f;
 
 	/// <summary>
-	/// Scale factor for the inverse inertia of body 1 (usually same as mInvMassScale1)
+	/// Scale factor for the inverse inertia of body 1 (usually same as InvMassScale1)
 	/// </summary>
 	public float InvInertiaScale1 = 1.0f;
 
@@ -125,7 +124,7 @@ public struct ContactSettings
 	public float InvMassScale2 = 1.0f;
 
 	/// <summary>
-	/// Scale factor for the inverse inertia of body 2 (usually same as mInvMassScale2)
+	/// Scale factor for the inverse inertia of body 2 (usually same as InvMassScale2)
 	/// </summary>
 	public float InvInertiaScale2 = 1.0f;
 
@@ -140,7 +139,7 @@ public struct ContactSettings
 	public Vec3 RelativeLinearSurfaceVelocity = Vec3.Zero();
 
 	/// <summary>
-	/// Relative angular surface velocity between the bodies (world space angular surface velocity of body 2 - world space angular surface velocity of body 1). Note that this angular velocity is relative to the center of mass of body 1, so if you want it relative to body 2's center of mass you need to add body 2 angular velocity x (body 1 world space center of mass - body 2 world space center of mass) to mRelativeLinearSurfaceVelocity.
+	/// Relative angular surface velocity between the bodies (world space angular surface velocity of body 2 - world space angular surface velocity of body 1). Note that this angular velocity is relative to the center of mass of body 1, so if you want it relative to body 2's center of mass you need to add body 2 angular velocity x (body 1 world space center of mass - body 2 world space center of mass) to RelativeLinearSurfaceVelocity.
 	/// </summary>
 	public Vec3 RelativeAngularSurfaceVelocity = Vec3.Zero();
 
@@ -186,8 +185,8 @@ public enum ValidateResult
 /// If you use a locking interface, the simulation will deadlock. You're only allowed to read from the bodies and you can't change physics state.
 ///
 /// While a callback can come from multiple threads, all callbacks relating to a single body pair are serialized.
-/// For EMotionQuality::Discrete bodies, during every 'collision step' in a PhysicsSystem::Update, you will receive at most one OnContactAdded/Persisted/Removed call per body/sub shape pair.
-/// For EMotionQuality::LinearCast bodies, you may get an OnContactAdded followed by an OnContactPersisted for the same body/sub shape pair.
+/// For MotionQuality::Discrete bodies, during every 'collision step' in a PhysicsSystem::Update, you will receive at most one OnContactAdded/Persisted/Removed call per body/sub shape pair.
+/// For MotionQuality::LinearCast bodies, you may get an OnContactAdded followed by an OnContactPersisted for the same body/sub shape pair.
 /// This happens when a body collides both in the discrete and the continuous collision detection stage.
 /// </summary>
 public class ContactListener
@@ -206,7 +205,7 @@ public class ContactListener
 	///
 	/// Body 1 will have a motion type that is larger or equal than body 2's motion type (order from large to small: dynamic -&gt; kinematic -&gt; static). When motion types are equal, they are ordered by BodyID.
 	///
-	/// The collision result (inCollisionResult) is reported relative to inBaseOffset.
+	/// The collision result (collisionResult) is reported relative to baseOffset.
 	/// </summary>
 	public virtual ValidateResult OnContactValidate(Body body1, Body body2, RVec3Arg baseOffset, in CollideShapeResult collisionResult) => ValidateResult.AcceptAllContactsForThisBodyPair;
 
@@ -221,7 +220,7 @@ public class ContactListener
 	/// bodies will receive an OnContactRemoved callback, if this is the case then Body::IsActive() will return false during the callback.
 	///
 	/// When contacts are added, the constraint solver has not run yet, so the collision impulse is unknown at that point.
-	/// The velocities of inBody1 and inBody2 are the velocities before the contact has been resolved, so you can use this to
+	/// The velocities of body1 and body2 are the velocities before the contact has been resolved, so you can use this to
 	/// estimate the collision impulse to e.g. determine the volume of the impact sound to play (see: EstimateCollisionResponse).
 	/// </summary>
 	public virtual void OnContactAdded(Body body1, Body body2, in ContactManifold manifold, ref ContactSettings settings) { /* Do nothing */ }

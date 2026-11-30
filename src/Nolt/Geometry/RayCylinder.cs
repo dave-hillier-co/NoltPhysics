@@ -7,13 +7,13 @@ namespace Nolt;
 public static partial class JPH
 {
 	/// <summary>
-	/// Tests a ray starting at inRayOrigin and extending infinitely in inRayDirection
+	/// Tests a ray starting at rayOrigin and extending infinitely in rayDirection
 	/// against an infinite cylinder centered along the Y axis
-	/// @return FLT_MAX if there is no intersection, otherwise the fraction along the ray.
-	/// @param inRayDirection Direction of the ray. Does not need to be normalized.
-	/// @param inRayOrigin Origin of the ray. If the ray starts inside the cylinder, the returned fraction will be 0.
-	/// @param inCylinderRadius Radius of the infinite cylinder
 	/// </summary>
+	/// <param name="rayDirection">Direction of the ray. Does not need to be normalized.</param>
+	/// <param name="rayOrigin">Origin of the ray. If the ray starts inside the cylinder, the returned fraction will be 0.</param>
+	/// <param name="cylinderRadius">Radius of the infinite cylinder</param>
+	/// <returns>FLT_MAX if there is no intersection, otherwise the fraction along the ray.</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float RayCylinder(Vec3 rayOrigin, Vec3 rayDirection, float cylinderRadius)
 	{
@@ -51,12 +51,12 @@ public static partial class JPH
 
 	/// <summary>
 	/// Test a ray against a cylinder centered around the origin with its axis along the Y axis and half height specified.
-	/// @return FLT_MAX if there is no intersection, otherwise the fraction along the ray.
-	/// @param inRayDirection Ray direction. Does not need to be normalized.
-	/// @param inRayOrigin Origin of the ray. If the ray starts inside the cylinder, the returned fraction will be 0.
-	/// @param inCylinderRadius Radius of the cylinder
-	/// @param inCylinderHalfHeight Distance from the origin to the top (or bottom) of the cylinder
 	/// </summary>
+	/// <param name="rayDirection">Ray direction. Does not need to be normalized.</param>
+	/// <param name="rayOrigin">Origin of the ray. If the ray starts inside the cylinder, the returned fraction will be 0.</param>
+	/// <param name="cylinderRadius">Radius of the cylinder</param>
+	/// <param name="cylinderHalfHeight">Distance from the origin to the top (or bottom) of the cylinder</param>
+	/// <returns>FLT_MAX if there is no intersection, otherwise the fraction along the ray.</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static float RayCylinder(Vec3 rayOrigin, Vec3 rayDirection, float cylinderHalfHeight, float cylinderRadius)
 	{
@@ -73,13 +73,13 @@ public static partial class JPH
 		float directionY = rayDirection.GetY();
 		if (directionY != 0.0f)
 		{
-			// Solving line equation: x = ray_origin + fraction * ray_direction
+			// Solving line equation: x = rayOrigin + fraction * rayDirection
 			// and plane equation: plane_normal . x + plane_constant = 0
-			// fraction = (-plane_constant - plane_normal . ray_origin) / (plane_normal . ray_direction)
+			// fraction = (-plane_constant - plane_normal . rayOrigin) / (plane_normal . rayDirection)
 			// when the ray_direction.y < 0:
-			// plane_constant = -cylinder_half_height, plane_normal = (0, 1, 0)
+			// plane_constant = -cylinderHalfHeight, plane_normal = (0, 1, 0)
 			// else
-			// plane_constant = -cylinder_half_height, plane_normal = (0, -1, 0)
+			// plane_constant = -cylinderHalfHeight, plane_normal = (0, -1, 0)
 			float originY = rayOrigin.GetY();
 			float planeFraction;
 			if (directionY < 0.0f)

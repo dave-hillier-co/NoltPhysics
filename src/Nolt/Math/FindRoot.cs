@@ -8,9 +8,9 @@ public static partial class JPH
 {
 	/// <summary>
 	/// Find the roots of \f$inA \: x^2 + inB \: x + inC = 0\f$.
-	/// @return The number of roots, actual roots in outX1 and outX2.
-	/// If number of roots returned is 1 then outX1 == outX2.
 	/// </summary>
+	/// <returns>The number of roots, actual roots in outX1 and outX2.
+	/// If number of roots returned is 1 then outX1 == outX2.</returns>
 	public static int FindRoot<T>(T a, T b, T c, out T x1, out T x2) where T : System.Numerics.INumber<T>
 	{
 		x1 = default;

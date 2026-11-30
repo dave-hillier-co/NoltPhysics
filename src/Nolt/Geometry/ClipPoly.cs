@@ -7,8 +7,8 @@ namespace Nolt;
 public static partial class JPH
 {
 	/// <summary>
-	/// Clip inPolygonToClip against the positive halfspace of plane defined by inPlaneOrigin and inPlaneNormal.
-	/// inPlaneNormal does not need to be normalized.
+	/// Clip polygonToClip against the positive halfspace of plane defined by planeOrigin and planeNormal.
+	/// planeNormal does not need to be normalized.
 	/// </summary>
 	public static void ClipPolyVsPlane<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3 planeOrigin, Vec3 planeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
@@ -31,7 +31,7 @@ public static partial class JPH
 			// In -> Out or Out -> In: Add point on clipping plane
 			if (curInside != prevInside)
 			{
-				// Solve: (X - inPlaneOrigin) . inPlaneNormal = 0 and X = e1 + t * (e2 - e1) for X
+				// Solve: (X - planeOrigin) . planeNormal = 0 and X = e1 + t * (e2 - e1) for X
 				Vec3 e12 = e2 - e1;
 				float denom = e12.Dot(planeNormal);
 				if (denom != 0.0f)
@@ -54,11 +54,11 @@ public static partial class JPH
 	/// <summary>
 	/// Clip polygon versus polygon.
 	/// Both polygons are assumed to be in counter clockwise order.
-	/// @param inClippingPolygonNormal is used to create planes of all edges in inClippingPolygon against which inPolygonToClip is clipped, inClippingPolygonNormal does not need to be normalized
-	/// @param inClippingPolygon is the polygon which inClippedPolygon is clipped against
-	/// @param inPolygonToClip is the polygon that is clipped
-	/// @param outClippedPolygon will contain clipped polygon when function returns
 	/// </summary>
+	/// <param name="clippingPolygonNormal">is used to create planes of all edges in clippingPolygon against which polygonToClip is clipped, clippingPolygonNormal does not need to be normalized</param>
+	/// <param name="clippingPolygon">is the polygon which clippedPolygon is clipped against</param>
+	/// <param name="polygonToClip">is the polygon that is clipped</param>
+	/// <param name="clippedPolygon">will contain clipped polygon when function returns</param>
 	[SkipLocalsInit]
 	public static void ClipPolyVsPoly<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, ref VERTEX_ARRAY clippingPolygon, Vec3 clippingPolygonNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct
 	{
@@ -107,8 +107,8 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Clip inPolygonToClip against an edge, the edge is projected on inPolygonToClip using inClippingEdgeNormal.
-	/// The positive half space (the side on the edge in the direction of inClippingEdgeNormal) is cut away.
+	/// Clip polygonToClip against an edge, the edge is projected on polygonToClip using clippingEdgeNormal.
+	/// The positive half space (the side on the edge in the direction of clippingEdgeNormal) is cut away.
 	/// </summary>
 	public static void ClipPolyVsEdge<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, Vec3 edgeVertex1, Vec3 edgeVertex2, Vec3 clippingEdgeNormal, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, allows ref struct
 	{
@@ -119,7 +119,7 @@ public static partial class JPH
 		Vec3 edge = edgeVertex2 - edgeVertex1;
 		Vec3 edgeNormal = clippingEdgeNormal.Cross(edge);
 
-		// Project vertices of edge on inPolygonToClip
+		// Project vertices of edge on polygonToClip
 		Vec3 polygonNormal = (polygonToClip[2] - polygonToClip[0]).Cross(polygonToClip[1] - polygonToClip[0]);
 		float polygonNormalLenSq = polygonNormal.LengthSq();
 		Vec3 v1 = edgeVertex1 + polygonNormal.Dot(polygonToClip[0] - edgeVertex1) * polygonNormal / polygonNormalLenSq;
@@ -143,7 +143,7 @@ public static partial class JPH
 			// In -> Out or Out -> In: Add point on clipping plane
 			if (curInside != prevInside)
 			{
-				// Solve: (inEdgeVertex1 - X) . edge_normal = 0 and X = e1 + t * (e2 - e1) for X
+				// Solve: (edgeVertex1 - X) . edgeNormal = 0 and X = e1 + t * (e2 - e1) for X
 				Vec3 e12 = e2 - e1;
 				float denom = e12.Dot(edgeNormal);
 				Vec3 clippedPoint = denom != 0.0f ? e1 + (prevNum / denom) * e12 : e1;
@@ -166,8 +166,8 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Clip polygon vs axis aligned box, inPolygonToClip is assume to be in counter clockwise order.
-	/// Output will be stored in outClippedPolygon. Everything inside inAABox will be kept.
+	/// Clip polygon vs axis aligned box, polygonToClip is assume to be in counter clockwise order.
+	/// Output will be stored in clippedPolygon. Everything inside aaBox will be kept.
 	/// </summary>
 	[SkipLocalsInit]
 	public static void ClipPolyVsAABox<VERTEX_ARRAY>(ref VERTEX_ARRAY polygonToClip, in AABox aaBox, ref VERTEX_ARRAY clippedPolygon) where VERTEX_ARRAY : IList<Vec3>, new(), allows ref struct

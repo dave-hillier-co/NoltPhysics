@@ -10,14 +10,14 @@ public static partial class JPH
 {
 	/// <summary>
 	/// Remove contact points if there are &gt; 4 (no more than 4 are needed for a stable solution)
-	/// @param inPenetrationAxis is the world space penetration axis (must be normalized)
-	/// @param ioContactPointsOn1 The contact points on shape 1 relative to inCenterOfMass
-	/// @param ioContactPointsOn2 The contact points on shape 2 relative to inCenterOfMass
-	/// On output ioContactPointsOn1/2 are reduced to 4 or less points
-#if JPH_DEBUG_RENDERER
-	/// @param inCenterOfMass Center of mass position of body 1
-#endif
 	/// </summary>
+	/// <param name="penetrationAxis">is the world space penetration axis (must be normalized)</param>
+	/// <param name="contactPointsOn1">The contact points on shape 1 relative to centerOfMass</param>
+	/// <param name="contactPointsOn2">The contact points on shape 2 relative to centerOfMass
+	/// On output contactPointsOn1/2 are reduced to 4 or less points</param>
+#if JPH_DEBUG_RENDERER
+	/// <param name="centerOfMass">Center of mass position of body 1</param>
+#endif
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[SkipLocalsInit]
 	public static void PruneContactPoints(Vec3 penetrationAxis, ref ContactPoints contactPointsOn1, ref ContactPoints contactPointsOn2
@@ -43,8 +43,8 @@ public static partial class JPH
 		StaticArray<float, Storage_64<float>> penetrationDepthSq = new();
 		for (uint i = 0; i < contactPointsOn1.size(); ++i)
 		{
-			// Project contact points on the plane through inCenterOfMass with normal inPenetrationAxis and center around the center of mass of body 1
-			// (note that since all points are relative to inCenterOfMass we can project onto the plane through the origin)
+			// Project contact points on the plane through centerOfMass with normal penetrationAxis and center around the center of mass of body 1
+			// (note that since all points are relative to centerOfMass we can project onto the plane through the origin)
 			Vec3 v1 = contactPointsOn1[(int)i];
 			projected.push_back(v1 - v1.Dot(penetrationAxis) * penetrationAxis);
 
@@ -146,19 +146,19 @@ public static partial class JPH
 	}
 
 	/// <summary>
-	/// Determine contact points between 2 faces of 2 shapes and return them in outContactPoints 1 &amp; 2
-	/// @param inContactPoint1 The contact point on shape 1 relative to inCenterOfMass
-	/// @param inContactPoint2 The contact point on shape 2 relative to inCenterOfMass
-	/// @param inPenetrationAxis The local space penetration axis in world space
-	/// @param inMaxContactDistance After face 2 is clipped against face 1, each remaining point on face 2 is tested against the plane of face 1. If the distance on the positive side of the plane is larger than this distance, the point will be discarded as a contact point.
-	/// @param inShape1Face The supporting faces on shape 1 relative to inCenterOfMass
-	/// @param inShape2Face The supporting faces on shape 2 relative to inCenterOfMass
-	/// @param outContactPoints1 Returns the contact points between the two shapes for shape 1 relative to inCenterOfMass (any existing points in the output array are left as is)
-	/// @param outContactPoints2 Returns the contact points between the two shapes for shape 2 relative to inCenterOfMass (any existing points in the output array are left as is)
-#if JPH_DEBUG_RENDERER
-	/// @param inCenterOfMass Center of mass position of body 1
-#endif
+	/// Determine contact points between 2 faces of 2 shapes and return them in contactPoints 1 &amp; 2
 	/// </summary>
+	/// <param name="contactPoint1">The contact point on shape 1 relative to centerOfMass</param>
+	/// <param name="contactPoint2">The contact point on shape 2 relative to centerOfMass</param>
+	/// <param name="penetrationAxis">The local space penetration axis in world space</param>
+	/// <param name="maxContactDistance">After face 2 is clipped against face 1, each remaining point on face 2 is tested against the plane of face 1. If the distance on the positive side of the plane is larger than this distance, the point will be discarded as a contact point.</param>
+	/// <param name="shape1Face">The supporting faces on shape 1 relative to centerOfMass</param>
+	/// <param name="shape2Face">The supporting faces on shape 2 relative to centerOfMass</param>
+	/// <param name="contactPoints1">Returns the contact points between the two shapes for shape 1 relative to centerOfMass (any existing points in the output array are left as is)</param>
+	/// <param name="contactPoints2">Returns the contact points between the two shapes for shape 2 relative to centerOfMass (any existing points in the output array are left as is)</param>
+#if JPH_DEBUG_RENDERER
+	/// <param name="centerOfMass">Center of mass position of body 1</param>
+#endif
 	// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 	[SkipLocalsInit]
 	public static void ManifoldBetweenTwoFaces(Vec3 contactPoint1, Vec3 contactPoint2, Vec3 penetrationAxis, float maxContactDistance, in StaticArray<Vec3, Storage_32<Vec3>> shape1Face, in StaticArray<Vec3, Storage_32<Vec3>> shape2Face, ref ContactPoints contactPoints1, ref ContactPoints contactPoints2
@@ -255,7 +255,7 @@ public static partial class JPH
 					// distance = -|penetration_axis| * (p2 - plane_origin) . plane_normal / penetration_axis . plane_normal
 					float distance = (p2 - planeOrigin).Dot(planeNormal) / penetrationAxisDotPlaneNormal; // note left out -|penetration_axis| term
 
-					// If the point is less than inMaxContactDistance in front of the plane of face 2, add it as a contact point
+					// If the point is less than maxContactDistance in front of the plane of face 2, add it as a contact point
 					if (distance * penetrationAxisLen < maxContactDistance)
 					{
 						Vec3 p1 = p2 - distance * penetration_axis;

@@ -63,12 +63,12 @@ public class Character : CharacterBase, IDisposable
 {
 	/// <summary>
 	/// Constructor
-	/// @param inSettings The settings for the character
-	/// @param inPosition Initial position for the character
-	/// @param inRotation Initial rotation for the character (usually only around Y)
-	/// @param inUserData Application specific value
-	/// @param inSystem Physics system that this character will be added to later
 	/// </summary>
+	/// <param name="inSettings">The settings for the character</param>
+	/// <param name="position">Initial position for the character</param>
+	/// <param name="rotation">Initial rotation for the character (usually only around Y)</param>
+	/// <param name="userData">Application specific value</param>
+	/// <param name="system">Physics system that this character will be added to later</param>
 	public Character(CharacterSettings inSettings, RVec3Arg position, Quat rotation, ulong userData, PhysicsSystem system) :
 		base(inSettings, system)
 	{
@@ -143,9 +143,9 @@ public class Character : CharacterBase, IDisposable
 
 	/// <summary>
 	/// Needs to be called after every PhysicsSystem::Update
-	/// @param inMaxSeparationDistance Max distance between the floor and the character to still consider the character standing on the floor
-	/// @param inLockBodies If the collision query should use the locking body interface (true) or the non locking body interface (false)
 	/// </summary>
+	/// <param name="maxSeparationDistance">Max distance between the floor and the character to still consider the character standing on the floor</param>
+	/// <param name="lockBodies">If the collision query should use the locking body interface (true) or the non locking body interface (false)</param>
 	public void PostSimulation(float maxSeparationDistance, bool lockBodies = true)
 	{
 		// Get character position, rotation and velocity
@@ -288,7 +288,7 @@ public class Character : CharacterBase, IDisposable
 		CharacterGetBodyInterface(mSystem, lockBodies).SetObjectLayer(_bodyID, layer);
 	}
 
-	// Collector that checks if there is anything in the way while switching to inShape (local class of SetShape, hoisted)
+	// Collector that checks if there is anything in the way while switching to shape (local class of SetShape, hoisted)
 	private class SetShape_MyCollector : CollideShapeCollector
 	{
 		// Constructor
@@ -309,7 +309,7 @@ public class Character : CharacterBase, IDisposable
 	}
 
 	/// <summary>
-	/// Switch the shape of the character (e.g. for stance). When inMaxPenetrationDepth is not FLT_MAX, it checks
+	/// Switch the shape of the character (e.g. for stance). When maxPenetrationDepth is not FLT_MAX, it checks
 	/// if the new shape collides before switching shape. Returns true if the switch succeeded.
 	/// </summary>
 	public bool SetShape(Shape shape, float maxPenetrationDepth, bool lockBodies = true)
@@ -337,15 +337,15 @@ public class Character : CharacterBase, IDisposable
 
 	/// <summary>
 	/// @brief Get all contacts for the character at a particular location
-	/// @param inPosition Position to test.
-	/// @param inRotation Rotation at which to test the shape.
-	/// @param inMovementDirection A hint in which direction the character is moving, will be used to calculate a proper normal.
-	/// @param inMaxSeparationDistance How much distance around the character you want to report contacts in (can be 0 to match the character exactly).
-	/// @param inShape Shape to test collision with.
-	/// @param inBaseOffset All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. GetPosition() since floats are most accurate near the origin
-	/// @param ioCollector Collision collector that receives the collision results.
-	/// @param inLockBodies If the collision query should use the locking body interface (true) or the non locking body interface (false)
 	/// </summary>
+	/// <param name="position">Position to test.</param>
+	/// <param name="rotation">Rotation at which to test the shape.</param>
+	/// <param name="movementDirection">A hint in which direction the character is moving, will be used to calculate a proper normal.</param>
+	/// <param name="maxSeparationDistance">How much distance around the character you want to report contacts in (can be 0 to match the character exactly).</param>
+	/// <param name="shape">Shape to test collision with.</param>
+	/// <param name="baseOffset">All hit results will be returned relative to this offset, can be zero to get results in world position, but when you're testing far from the origin you get better precision by picking a position that's closer e.g. GetPosition() since floats are most accurate near the origin</param>
+	/// <param name="collector">Collision collector that receives the collision results.</param>
+	/// <param name="lockBodies">If the collision query should use the locking body interface (true) or the non locking body interface (false)</param>
 	public void CheckCollision(RVec3Arg position, Quat rotation, Vec3 movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies = true)
 	{
 		// Calculate center of mass transform
@@ -387,7 +387,7 @@ public class Character : CharacterBase, IDisposable
 	}
 
 	/// <summary>
-	/// Check collisions between inShape and the world using the center of mass transform
+	/// Check collisions between shape and the world using the center of mass transform
 	/// </summary>
 	private void CheckCollision(RMat44Arg centerOfMassTransform, Vec3 movementDirection, float maxSeparationDistance, Shape shape, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
 	{
@@ -410,7 +410,7 @@ public class Character : CharacterBase, IDisposable
 	}
 
 	/// <summary>
-	/// Check collisions between inShape and the world using the current position / rotation of the character
+	/// Check collisions between shape and the world using the current position / rotation of the character
 	/// </summary>
 	private void CheckCollision(Shape shape, float maxSeparationDistance, RVec3Arg baseOffset, CollideShapeCollector collector, bool lockBodies)
 	{

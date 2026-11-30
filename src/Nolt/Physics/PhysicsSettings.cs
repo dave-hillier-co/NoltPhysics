@@ -160,7 +160,6 @@ public struct PhysicsSettings
 
 	/// <summary>
 	/// @name These variables are mainly for debugging purposes, they allow turning on/off certain subsystems. You probably want to leave them alone.
-	/// @{
 	/// </summary>
 
 	/// <summary>
@@ -174,7 +173,7 @@ public struct PhysicsSettings
 	public bool		UseBodyPairContactCache = true;
 
 	/// <summary>
-	/// Whether or not to reduce manifolds with similar contact normals into one contact manifold (see description at Body::SetUseManifoldReduction)
+	/// Whether or not to reduce manifolds with similar contact normals into one contact manifold (see description at Body.SetUseManifoldReduction)
 	/// </summary>
 	public bool		UseManifoldReduction = true;
 
@@ -193,5 +192,4 @@ public struct PhysicsSettings
 	/// </summary>
 	public bool		CheckActiveEdges = true;
 
-	// @}
 }

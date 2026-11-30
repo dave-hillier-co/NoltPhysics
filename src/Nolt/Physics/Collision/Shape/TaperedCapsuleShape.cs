@@ -17,7 +17,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 	}
 
 	/// <summary>
-	/// Create a tapered capsule centered around the origin with one sphere cap at (0, -inHalfHeightOfTaperedCylinder, 0) with radius inBottomRadius and the other at (0, inHalfHeightOfTaperedCylinder, 0) with radius inTopRadius
+	/// Create a tapered capsule centered around the origin with one sphere cap at (0, -halfHeightOfTaperedCylinder, 0) with radius bottomRadius and the other at (0, halfHeightOfTaperedCylinder, 0) with radius topRadius
 	/// </summary>
 	public TaperedCapsuleShapeSettings(float halfHeightOfTaperedCylinder, float topRadius, float bottomRadius, PhysicsMaterial? material = null) : base(material)
 	{
@@ -38,7 +38,7 @@ public class TaperedCapsuleShapeSettings : ConvexShapeSettings
 
 	/// <summary>
 	/// Create a shape according to the settings specified by this object.
-	/// Note that when one sphere fully contains the other sphere, this will return a RotatedTranslatedShape with a SphereShape, or a SphereShape if mHalfHeightOfTaperedCylinder is 0.
+	/// Note that when one sphere fully contains the other sphere, this will return a RotatedTranslatedShape with a SphereShape, or a SphereShape if HalfHeightOfTaperedCylinder is 0.
 	/// </summary>
 	public override Result<Shape> Create()
 	{
@@ -172,17 +172,17 @@ public class TaperedCapsuleShape : ConvexShape
 	/// </summary>
 	public float HalfHeight => 0.5f * (_topCenter - _bottomCenter);
 
-	// See Shape::GetCenterOfMass
+	// See Shape.GetCenterOfMass
 	public override Vec3 GetCenterOfMass() => _centerOfMass;
 
-	// See Shape::GetLocalBounds
+	// See Shape.GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
 		float maxRadius = _topRadius < _bottomRadius ? _bottomRadius : _topRadius;
 		return new AABox(new Vec3(-maxRadius, _bottomCenter - _bottomRadius, -maxRadius), new Vec3(maxRadius, _topCenter + _topRadius, maxRadius));
 	}
 
-	// See Shape::GetWorldSpaceBounds
+	// See Shape.GetWorldSpaceBounds
 	public override AABox GetWorldSpaceBounds(Mat44 centerOfMassTransform, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
@@ -200,10 +200,10 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 	// using Shape::GetWorldSpaceBounds;
 
-	// See Shape::GetInnerRadius
+	// See Shape.GetInnerRadius
 	public override float GetInnerRadius() => _bottomRadius < _topRadius ? _bottomRadius : _topRadius;
 
-	// See Shape::GetMassProperties
+	// See Shape.GetMassProperties
 	public override MassProperties GetMassProperties()
 	{
 		AABox box = GetInertiaApproximation();
@@ -213,7 +213,7 @@ public class TaperedCapsuleShape : ConvexShape
 		return p;
 	}
 
-	// See Shape::GetSurfaceNormal
+	// See Shape.GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
@@ -238,7 +238,7 @@ public class TaperedCapsuleShape : ConvexShape
 		}
 	}
 
-	// See Shape::GetSupportingFace
+	// See Shape.GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		JPH.Assert(subShapeID.IsEmpty, "Invalid subshape ID");
@@ -274,7 +274,7 @@ public class TaperedCapsuleShape : ConvexShape
 		}
 	}
 
-	// See ConvexShape::GetSupportFunction
+	// See ConvexShape.GetSupportFunction
 	public override Support? GetSupportFunction(SupportMode mode, ref SupportBuffer buffer, Vec3 scale)
 	{
 		JPH.Assert(IsValidScale(scale));
@@ -310,7 +310,7 @@ public class TaperedCapsuleShape : ConvexShape
 		return null;
 	}
 
-	// See: Shape::CollideSoftBodyVertices
+	// See: Shape.CollideSoftBodyVertices
 	public override void CollideSoftBodyVertices(Mat44 centerOfMassTransform, Vec3 scale, in CollideSoftBodyVertexIterator vertices, uint numVertices, int collidingShapeIndex)
 	{
 		JPH.Assert(IsValidScale(scale));
@@ -335,8 +335,8 @@ public class TaperedCapsuleShape : ConvexShape
 				Vec3 position, normal;
 
 				// If the vertex is inside the cone starting at the top center pointing along the y-axis with angle PI/2 - alpha then the closest point is on the top sphere
-				// This corresponds to: Dot(y-axis, (local_pos - top_center) / |local_pos - top_center|) >= cos(PI/2 - alpha)
-				// <=> (local_pos - top_center).y >= sin(alpha) * |local_pos - top_center|
+				// This corresponds to: Dot(y-axis, (localPos - top_center) / |localPos - top_center|) >= cos(PI/2 - alpha)
+				// <=> (localPos - top_center).y >= sin(alpha) * |localPos - top_center|
 				Vec3 topCenterToLocalPos = localPos - scaledTopCenter;
 				float topCenterToLocalPosLen = topCenterToLocalPos.Length();
 				if (topCenterToLocalPos.GetY() >= _sinAlpha * topCenterToLocalPosLen)
@@ -348,8 +348,8 @@ public class TaperedCapsuleShape : ConvexShape
 				else
 				{
 					// If the vertex is outside the cone starting at the bottom center pointing along the y-axis with angle PI/2 - alpha then the closest point is on the bottom sphere
-					// This corresponds to: Dot(y-axis, (local_pos - bottom_center) / |local_pos - bottom_center|) <= cos(PI/2 - alpha)
-					// <=> (local_pos - bottom_center).y <= sin(alpha) * |local_pos - bottom_center|
+					// This corresponds to: Dot(y-axis, (localPos - bottom_center) / |localPos - bottom_center|) <= cos(PI/2 - alpha)
+					// <=> (localPos - bottom_center).y <= sin(alpha) * |localPos - bottom_center|
 					Vec3 bottomCenterToLocalPos = localPos - scaledBottomCenter;
 					float bottomCenterToLocalPosLen = bottomCenterToLocalPos.Length();
 					if (bottomCenterToLocalPos.GetY() <= _sinAlpha * bottomCenterToLocalPosLen)
@@ -381,7 +381,7 @@ public class TaperedCapsuleShape : ConvexShape
 	}
 
 #if JPH_DEBUG_RENDERER
-	// See Shape::Draw
+	// See Shape.Draw
 	public override void Draw(DebugRenderer renderer, RMat44Arg centerOfMassTransform, Vec3 inScale, Color inColor, bool useMaterialColors, bool drawWireframe)
 	{
 		if (_geometry == null)
@@ -422,16 +422,16 @@ public class TaperedCapsuleShape : ConvexShape
 		stream.Write(_tanAlpha);
 	}
 
-	// See Shape::GetStats
+	// See Shape.GetStats
 	public override Stats GetStats() => new Stats((nuint)Unsafe.SizeOf<TaperedCapsuleShape>(), 0);
 
-	// See Shape::GetVolume
+	// See Shape.GetVolume
 	public override float GetVolume() => GetLocalBounds().GetVolume(); // Volume is approximate!
 
-	// See Shape::IsValidScale
+	// See Shape.IsValidScale
 	public override bool IsValidScale(Vec3 scale) => base.IsValidScale(scale) && ScaleHelpers.IsUniformScale(scale.Abs());
 
-	// See Shape::MakeScaleValid
+	// See Shape.MakeScaleValid
 	public override Vec3 MakeScaleValid(Vec3 inScale)
 	{
 		Vec3 scale = ScaleHelpers.MakeNonZeroScale(inScale);
@@ -447,7 +447,7 @@ public class TaperedCapsuleShape : ConvexShape
 		f.Color = Color.Green;
 	}
 
-	// See: Shape::RestoreBinaryState
+	// See: Shape.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

@@ -16,7 +16,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 	}
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 4 vertices submerged
-	// inV1 .. inV4 are submerged
+	// v1 .. v4 are submerged
 	private static void TetrahedronVolume4(Vec3 v1, Vec3 v2, Vec3 v3, Vec3 v4, out float volumeTimes6, out Vec3 centerTimes4)
 	{
 		// Calculate center of mass and mass of this tetrahedron,
@@ -26,7 +26,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 	}
 
 	// Get the intersection point with a plane.
-	// inV1 is inD1 distance away from the plane, inV2 is inD2 distance away from the plane
+	// v1 is d1 distance away from the plane, v2 is d2 distance away from the plane
 	private static Vec3 GetPlaneIntersection(Vec3 v1, float d1, Vec3 v2, float d2)
 	{
 		JPH.Assert(Sign(d1) != Sign(d2), "Assuming both points are on opposite ends of the plane");
@@ -38,8 +38,8 @@ public struct PolyhedronSubmergedVolumeCalculator
 	}
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 1 vertex submerged
-	// inV1 is submerged, inV2 .. inV4 are not
-	// inD1 .. inD4 are the distances from the points to the plane
+	// v1 is submerged, inV2 .. inV4 are not
+	// d1 .. d4 are the distances from the points to the plane
 	private
 #if !JPH_DEBUG_RENDERER
 		static
@@ -68,8 +68,8 @@ public struct PolyhedronSubmergedVolumeCalculator
 	}
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 2 vertices submerged
-	// inV1, inV2 are submerged, inV3, inV4 are not
-	// inD1 .. inD4 are the distances from the points to the plane
+	// v1, v2 are submerged, v3, v4 are not
+	// d1 .. d4 are the distances from the points to the plane
 	private
 #if !JPH_DEBUG_RENDERER
 		static
@@ -113,7 +113,7 @@ public struct PolyhedronSubmergedVolumeCalculator
 
 	// Calculate submerged volume * 6 and center of mass * 4 for a tetrahedron with 3 vertices submerged
 	// inV1, inV2, inV3 are submerged, inV4 is not
-	// inD1 .. inD4 are the distances from the points to the plane
+	// d1 .. d4 are the distances from the points to the plane
 	private
 #if !JPH_DEBUG_RENDERER
 		static
@@ -168,23 +168,23 @@ public struct PolyhedronSubmergedVolumeCalculator
 		public float DistanceToSurface;
 
 		/// <summary>
-		/// If the point is above the surface (mDistanceToSurface &gt; 0)
+		/// If the point is above the surface (DistanceToSurface &gt; 0)
 		/// </summary>
 		public bool AboveSurface;
 	}
 
 	/// <summary>
 	/// Constructor
-	/// @param inTransform Transform to transform all incoming points with
-	/// @param inPoints Array of points that are part of the polyhedron
-	/// @param inPointStride Amount of bytes between each point (should usually be sizeof(Vec3))
 	/// @param inNumPoints The amount of points
-	/// @param inSurface The plane that forms the fluid surface (normal should point up)
-	/// @param ioBuffer A temporary buffer of Point's that should have inNumPoints entries and should stay alive while this class is alive
-#if JPH_DEBUG_RENDERER
-	/// @param inBaseOffset The offset to transform inTransform to world space (in double precision mode this can be used to shift the whole operation closer to the origin). Only used for debug drawing.
-#endif // JPH_DEBUG_RENDERER
 	/// </summary>
+	/// <param name="transform">Transform to transform all incoming points with</param>
+	/// <param name="points">Array of points that are part of the polyhedron</param>
+	/// <param name="pointStride">Amount of bytes between each point (should usually be sizeof(Vec3))</param>
+	/// <param name="surface">The plane that forms the fluid surface (normal should point up)</param>
+	/// <param name="buffer">A temporary buffer of Point's that should have inNumPoints entries and should stay alive while this class is alive</param>
+#if JPH_DEBUG_RENDERER
+	/// <param name="baseOffset">The offset to transform transform to world space (in double precision mode this can be used to shift the whole operation closer to the origin). Only used for debug drawing.</param>
+#endif // JPH_DEBUG_RENDERER
 	public PolyhedronSubmergedVolumeCalculator(in Mat44 transform, ReadOnlySpan<Vec3> points, int pointStride, in Plane surface, Point[] buffer
 #if JPH_DEBUG_RENDERER // Not using JPH_IF_DEBUG_RENDERER for Doxygen
 		, RVec3 baseOffset

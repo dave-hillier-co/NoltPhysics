@@ -22,9 +22,8 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// <summary>
 	/// Redeclare ResultType
 	/// </summary>
-	// using ResultType = typename CollectorType::ResultType; (ResultType is the type parameter)
 
-	// See: CollectorType::Reset
+	// See: CollectorType.Reset
 	public override void Reset()
 	{
 		base.Reset();
@@ -32,7 +31,7 @@ public class AllHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 		Hits.Clear();
 	}
 
-	// See: CollectorType::AddHit
+	// See: CollectorType.AddHit
 	public override void AddHit(in ResultType result) => Hits.Add(result);
 
 	/// <summary>
@@ -66,9 +65,8 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 	/// <summary>
 	/// Redeclare ResultType
 	/// </summary>
-	// using ResultType = typename CollectorType::ResultType; (ResultType is the type parameter)
 
-	// See: CollectorType::Reset
+	// See: CollectorType.Reset
 	public override void Reset()
 	{
 		base.Reset();
@@ -76,7 +74,7 @@ public class ClosestHitCollisionCollector<ResultType, TraitsType> : CollisionCol
 		_hadHit = false;
 	}
 
-	// See: CollectorType::AddHit
+	// See: CollectorType.AddHit
 	public override void AddHit(in ResultType result)
 	{
 		float earlyOut = result.GetEarlyOutFraction();
@@ -110,9 +108,8 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 	/// <summary>
 	/// Redeclare ResultType
 	/// </summary>
-	// using ResultType = typename CollectorType::ResultType; (ResultType is the type parameter)
 
-	// See: CollectorType::Reset
+	// See: CollectorType.Reset
 	public override void Reset()
 	{
 		base.Reset();
@@ -121,12 +118,12 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 		_hadHit = false;
 	}
 
-	// See: CollectorType::OnBody
+	// See: CollectorType.OnBody
 	public override void OnBody(Body body) =>
 		// Store the early out fraction so we can restore it after we've collected all hits for this body
 		_previousEarlyOutFraction = base.GetEarlyOutFraction();
 
-	// See: CollectorType::AddHit
+	// See: CollectorType.AddHit
 	public override void AddHit(in ResultType result)
 	{
 		float earlyOut = result.GetEarlyOutFraction();
@@ -149,7 +146,7 @@ public class ClosestHitPerBodyCollisionCollector<ResultType, TraitsType> : Colli
 		}
 	}
 
-	// See: CollectorType::OnBodyEnd
+	// See: CollectorType.OnBodyEnd
 	public override void OnBodyEnd()
 	{
 		if (_hadHit)
@@ -195,9 +192,8 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 	/// <summary>
 	/// Redeclare ResultType
 	/// </summary>
-	// using ResultType = typename CollectorType::ResultType; (ResultType is the type parameter)
 
-	// See: CollectorType::Reset
+	// See: CollectorType.Reset
 	public override void Reset()
 	{
 		base.Reset();
@@ -205,7 +201,7 @@ public class AnyHitCollisionCollector<ResultType, TraitsType> : CollisionCollect
 		_hadHit = false;
 	}
 
-	// See: CollectorType::AddHit
+	// See: CollectorType.AddHit
 	public override void AddHit(in ResultType result)
 	{
 		// Test that the collector is not collecting more hits after forcing an early out

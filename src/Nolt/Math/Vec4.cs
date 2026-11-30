@@ -16,9 +16,6 @@ namespace Nolt;
 public struct Vec4
 {
 	// Underlying vector type
-	// using Type = __m128;
-	// using Type = float32x4_t;
-	// using Type = struct { float mData[4]; };
 
 	// Constructor
 	// Vec4() = default; ///< Intentionally not initialized for performance reasons
@@ -168,7 +165,7 @@ public struct Vec4
 #endif
 	}
 
-	/// <summary>Gather 4 floats from memory at inBase + inOffsets[i] * Scale</summary>
+	/// <summary>Gather 4 floats from memory at inBase + offsets[i] * Scale</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 GatherFloat4(ReadOnlySpan<float> inBase, UVec4 offsets, int Scale)
 	{
@@ -364,7 +361,7 @@ public struct Vec4
 #endif
 	}
 
-	/// <summary>Calculates inMul1 * inMul2 + inAdd</summary>
+	/// <summary>Calculates mul1 * mul2 + add</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 FusedMultiplyAdd(Vec4 mul1, Vec4 mul2, Vec4 add)
 	{
@@ -391,7 +388,7 @@ public struct Vec4
 #endif
 	}
 
-	/// <summary>Component wise select, returns inNotSet when highest bit of inControl = 0 and inSet when highest bit of inControl = 1</summary>
+	/// <summary>Component wise select, returns notSet when highest bit of control = 0 and set when highest bit of control = 1</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 Select(Vec4 notSet, Vec4 set, UVec4 control)
 	{
@@ -475,7 +472,7 @@ public struct Vec4
 #endif
 	}
 
-	/// <summary>Sort the four elements of ioValue and sort ioIndex at the same time.
+	/// <summary>Sort the four elements of value and sort index at the same time.
 	/// Based on a sorting network: http://en.wikipedia.org/wiki/Sorting_network</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void Sort4(ref Vec4 value, ref UVec4 index)
@@ -502,7 +499,7 @@ public struct Vec4
 		index = UVec4.Select(index, i3, c3);
 	}
 
-	/// <summary>Reverse sort the four elements of ioValue (highest first) and sort ioIndex at the same time.
+	/// <summary>Reverse sort the four elements of value (highest first) and sort index at the same time.
 	/// Based on a sorting network: http://en.wikipedia.org/wiki/Sorting_network</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static void Sort4Reverse(ref Vec4 value, ref UVec4 index)
@@ -1100,7 +1097,7 @@ public struct Vec4
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec4 Reciprocal() => One() / Value;
 
-	/// <summary>Calculates inA * inB - inC * inD with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
+	/// <summary>Calculates a * b - c * d with more precision when FMA instructions are available. See DifferenceOfProducts.</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Vec4 DifferenceOfProducts(Vec4 a, Vec4 b, Vec4 c, Vec4 d)
 	{
@@ -1391,7 +1388,7 @@ public struct Vec4
 		// XXX10b	-sin(x')	-cos(x')
 		// XXX11b	-cos(x')	 sin(x')
 		//
-		// So: sin_sign = bit2, cos_sign = bit1 ^ bit2, bit1 determines if we use sin or cos Taylor expansion
+		// So: sinSign = bit2, cosSign = bit1 ^ bit2, bit1 determines if we use sin or cos Taylor expansion
 		UVec4 bit1 = quadrant.LogicalShiftLeft(31);
 		UVec4 bit2 = UVec4.And(quadrant.LogicalShiftLeft(30), UVec4.Replicate(0x80000000U));
 
@@ -1411,7 +1408,7 @@ public struct Vec4
 	/// <summary>Calculate the tangent for each element of this vector (input in radians)</summary>
 	public readonly Vec4 Tan()
 	{
-		// Implementation based on tanf.c from the cephes library, see Vec4::SinCos for further details
+		// Implementation based on tanf.c from the cephes library, see Vec4.SinCos for further details
 		// Original implementation by Stephen L. Moshier (See: http://www.moshier.net/)
 
 		// Make argument positive
@@ -1421,7 +1418,7 @@ public struct Vec4
 		// x / (PI / 2) rounded to nearest int gives us the quadrant closest to x
 		UVec4 quadrant = (0.6366197723675814f * x + Vec4.Replicate(0.5f)).ToInt();
 
-		// Remap x to range [-PI / 4, PI / 4], see Vec4::SinCos
+		// Remap x to range [-PI / 4, PI / 4], see Vec4.SinCos
 		Vec4 floatQuadrant = quadrant.ToFloat();
 		x = ((x - floatQuadrant * 1.5703125f) - floatQuadrant * 0.0004837512969970703125f) - floatQuadrant * 7.549789948768648e-8f;
 
@@ -1543,12 +1540,12 @@ public struct Vec4
 		atan = Vec4.Select(atan, Vec4.Replicate(0.5f * JPH_PI) - atan, xIsNumerator);
 
 		// Now we need to map to the correct quadrant
-		// x_sign	y_sign	result
+		// xSign	ySign	result
 		// +1		+1		atan
 		// -1		+1		-atan + PI
 		// -1		-1		atan - PI
 		// +1		-1		-atan
-		// This can be written as: x_sign * y_sign * (atan - (x_sign < 0? PI : 0))
+		// This can be written as: xSign * ySign * (atan - (xSign < 0? PI : 0))
 		atan -= Vec4.And(xSign.ArithmeticShiftRight(31).ReinterpretAsFloat(), Vec4.Replicate(JPH_PI));
 		atan = Vec4.Xor(atan, UVec4.Xor(xSign, ySign).ReinterpretAsFloat());
 		return atan;

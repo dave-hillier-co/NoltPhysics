@@ -8,15 +8,12 @@ public static partial class JPH
 {
 	/// <summary>
 	/// Push a new element into a binary max-heap.
-	/// [inBegin, inEnd - 1) must be a a valid heap. Element inEnd - 1 will be inserted into the heap. The heap will be [inBegin, inEnd) after this call.
-	/// inPred is a function that returns true if the first element is less or equal than the second element.
+	/// [begin, end - 1) must be a a valid heap. Element end - 1 will be inserted into the heap. The heap will be [begin, end) after this call.
+	/// pred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
 	public static void BinaryHeapPush<T, TLess>(Span<T> elements, int begin, int end, TLess pred) where TLess : ILess<T>, allows ref struct
 	{
-		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
-		// using elem_t = typename std::iterator_traits<Iterator>::value_type;
-
 		// New heap size
 		int count = end - begin;
 
@@ -47,14 +44,12 @@ public static partial class JPH
 
 	/// <summary>
 	/// Pop an element from a binary max-heap.
-	/// [inBegin, inEnd) must be a valid heap. The largest element will be removed from the heap. The heap will be [inBegin, inEnd - 1) after this call.
-	/// inPred is a function that returns true if the first element is less or equal than the second element.
+	/// [begin, end) must be a valid heap. The largest element will be removed from the heap. The heap will be [begin, end - 1) after this call.
+	/// pred is a function that returns true if the first element is less or equal than the second element.
 	/// See: https://en.wikipedia.org/wiki/Binary_heap
 	/// </summary>
 	public static void BinaryHeapPop<T, TLess>(Span<T> elements, int begin, int end, TLess pred) where TLess : ILess<T>, allows ref struct
 	{
-		// using diff_t = typename std::iterator_traits<Iterator>::difference_type;
-
 		// Begin by moving the highest element to the end, this is the popped element
 		(elements[end - 1], elements[begin]) = (elements[begin], elements[end - 1]);
 

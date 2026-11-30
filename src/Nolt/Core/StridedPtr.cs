@@ -9,7 +9,7 @@ namespace Nolt;
 // Hand-written unit. The holders (CollideSoftBodyVertexIterator) are classes, so this cannot be a ref struct over a
 // span: it is a struct over a raw byte pointer. The memory it points into must stay pinned (fixed, or a pinned
 // GCHandle) for as long as the pointer is used; stride 0 points at a single local. `const T` is `T`.
-// The source's operator * is the Value property (a ref), operator -> is GetPtr() or Value.Member, and
+// The source's operator * is the Value property (a ref), operator -> is Ptr or Value.Member, and
 // operator [] is the indexer.
 
 /// A strided pointer behaves exactly like a normal pointer except that the
@@ -17,7 +17,6 @@ namespace Nolt;
 /// The stride gives the number of bytes from one element to the next.
 public unsafe struct StridedPtr<T> : IEquatable<StridedPtr<T>> where T : unmanaged
 {
-	// using value_type = T;
 
 	private byte* _ptr;											/// Pointer to element
 	private readonly int _stride;										/// Stride (number of bytes) between elements

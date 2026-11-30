@@ -73,13 +73,13 @@ public struct PointConstraintPart
 
 	/// <summary>
 	/// Calculate properties used during the functions below
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inRotation1 The 3x3 rotation matrix for body 1 (translation part is ignored)
-	/// @param inRotation2 The 3x3 rotation matrix for body 2 (translation part is ignored)
-	/// @param inR1 Local space vector from center of mass to constraint point for body 1
-	/// @param inR2 Local space vector from center of mass to constraint point for body 2
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="rotation1">The 3x3 rotation matrix for body 1 (translation part is ignored)</param>
+	/// <param name="rotation2">The 3x3 rotation matrix for body 2 (translation part is ignored)</param>
+	/// <param name="r1">Local space vector from center of mass to constraint point for body 1</param>
+	/// <param name="r2">Local space vector from center of mass to constraint point for body 2</param>
 	public void CalculateConstraintProperties(Body body1, Mat44 rotation1, Vec3 r1, Body body2, Mat44 rotation2, Vec3 r2)
 	{
 		// Positions where the point constraint acts on (middle point between center of masses) in world space
@@ -149,10 +149,10 @@ public struct PointConstraintPart
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="warmStartImpulseRatio">Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
@@ -162,9 +162,9 @@ public struct PointConstraintPart
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SolveVelocityConstraint(Body body1, Body body2)
 	{
@@ -178,10 +178,10 @@ public struct PointConstraintPart
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="baumgarte">Baumgarte constant (fraction of the error to correct)</param>
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, float baumgarte)
 	{
 		Vec3 separation = ((Vec3)(body2.GetCenterOfMassPosition() - body1.GetCenterOfMassPosition()) + _r2 - _r1);

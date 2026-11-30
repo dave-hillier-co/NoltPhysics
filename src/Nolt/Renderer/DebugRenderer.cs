@@ -199,7 +199,7 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	/// <summary>
-	/// Draw a plane through inPoint with normal inNormal
+	/// Draw a plane through point with normal normal
 	/// </summary>
 	public void DrawPlane(RVec3Arg point, Vec3 normal, Color color, float size)
 	{
@@ -337,8 +337,8 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	/// <summary>
-	/// Draw a capsule with one half sphere at (0, -inHalfHeightOfCylinder, 0) and the other half sphere at (0, inHalfHeightOfCylinder, 0) and radius inRadius.
-	/// The capsule will be transformed by inMatrix.
+	/// Draw a capsule with one half sphere at (0, -halfHeightOfCylinder, 0) and the other half sphere at (0, halfHeightOfCylinder, 0) and radius radius.
+	/// The capsule will be transformed by matrix.
 	/// </summary>
 	public void DrawCapsule(RMat44Arg matrix, float halfHeightOfCylinder, float radius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
@@ -363,8 +363,8 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	/// <summary>
-	/// Draw a cylinder with top (0, inHalfHeight, 0) and bottom (0, -inHalfHeight, 0) and radius inRadius.
-	/// The cylinder will be transformed by inMatrix
+	/// Draw a cylinder with top (0, halfHeight, 0) and bottom (0, -halfHeight, 0) and radius radius.
+	/// The cylinder will be transformed by matrix
 	/// </summary>
 	public void DrawCylinder(RMat44Arg matrix, float halfHeight, float radius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
@@ -376,15 +376,15 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draw a bottomless cone.
-	/// @param inTop Top of cone, center of base is at inTop + inAxis.
-	/// @param inAxis Height and direction of cone
-	/// @param inPerpendicular Perpendicular vector to inAxis.
-	/// @param inHalfAngle Specifies the cone angle in radians (angle measured between inAxis and cone surface).
-	/// @param inLength The length of the cone.
-	/// @param inColor Color to use for drawing the cone.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="top">Top of cone, center of base is at inTop + inAxis.</param>
+	/// <param name="inAxis">Height and direction of cone</param>
+	/// <param name="perpendicular">Perpendicular vector to inAxis.</param>
+	/// <param name="halfAngle">Specifies the cone angle in radians (angle measured between inAxis and cone surface).</param>
+	/// <param name="length">The length of the cone.</param>
+	/// <param name="color">Color to use for drawing the cone.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public void DrawOpenCone(RVec3Arg top, Vec3 inAxis, Vec3 perpendicular, float halfAngle, float length, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		JPH.Assert(inAxis.IsNormalized(1.0e-4f));
@@ -404,14 +404,14 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draws cone rotation limits as used by the SwingTwistConstraintPart.
-	/// @param inMatrix Matrix that transforms from constraint space to world space
-	/// @param inSwingYHalfAngle See SwingTwistConstraintPart
-	/// @param inSwingZHalfAngle See SwingTwistConstraintPart
-	/// @param inEdgeLength Size of the edge of the cone shape
-	/// @param inColor Color to use for drawing the cone.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="matrix">Matrix that transforms from constraint space to world space</param>
+	/// <param name="swingYHalfAngle">See SwingTwistConstraintPart</param>
+	/// <param name="swingZHalfAngle">See SwingTwistConstraintPart</param>
+	/// <param name="edgeLength">Size of the edge of the cone shape</param>
+	/// <param name="color">Color to use for drawing the cone.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public void DrawSwingConeLimits(RMat44Arg matrix, float swingYHalfAngle, float swingZHalfAngle, float edgeLength, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
@@ -496,16 +496,16 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draws rotation limits as used by the SwingTwistConstraintPart.
-	/// @param inMatrix Matrix that transforms from constraint space to world space
-	/// @param inMinSwingYAngle See SwingTwistConstraintPart
-	/// @param inMaxSwingYAngle See SwingTwistConstraintPart
-	/// @param inMinSwingZAngle See SwingTwistConstraintPart
-	/// @param inMaxSwingZAngle See SwingTwistConstraintPart
-	/// @param inEdgeLength Size of the edge of the cone shape
-	/// @param inColor Color to use for drawing the cone.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="matrix">Matrix that transforms from constraint space to world space</param>
+	/// <param name="minSwingYAngle">See SwingTwistConstraintPart</param>
+	/// <param name="maxSwingYAngle">See SwingTwistConstraintPart</param>
+	/// <param name="minSwingZAngle">See SwingTwistConstraintPart</param>
+	/// <param name="maxSwingZAngle">See SwingTwistConstraintPart</param>
+	/// <param name="edgeLength">Size of the edge of the cone shape</param>
+	/// <param name="color">Color to use for drawing the cone.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public void DrawSwingPyramidLimits(RMat44Arg matrix, float minSwingYAngle, float maxSwingYAngle, float minSwingZAngle, float maxSwingZAngle, float edgeLength, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		// Assert sane input
@@ -527,8 +527,8 @@ public abstract class DebugRenderer : IDisposable
 			const int NumSegments = 64;
 			int quarterNumSegments = NumSegments / 4;
 
-			// Note that this is q = Quat::sRotation(Vec3::sAxisZ(), z) * Quat::sRotation(Vec3::sAxisY(), y) with q.x set to zero so we don't introduce twist
-			// This matches the calculation in SwingTwistConstraintPart::ClampSwingTwist
+			// Note that this is q = Quat.Rotation(Vec3.AxisZ(), z) * Quat.Rotation(Vec3.AxisY(), y) with q.x set to zero so we don't introduce twist
+			// This matches the calculation in SwingTwistConstraintPart.ClampSwingTwist
 			var getAxis = (float y, float z) => {
 				float hy = 0.5f * y;
 				float hz = 0.5f * z;
@@ -557,16 +557,16 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draw a pie (part of a circle).
-	/// @param inCenter The center of the circle.
-	/// @param inRadius Radius of the circle.
-	/// @param inNormal The plane normal in which the pie resides.
-	/// @param inAxis The axis that defines an angle of 0 radians.
-	/// @param inMinAngle The pie will be drawn between [inMinAngle, inMaxAngle] (in radians).
-	/// @param inMaxAngle The pie will be drawn between [inMinAngle, inMaxAngle] (in radians).
-	/// @param inColor Color to use for drawing the pie.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="inCenter">The center of the circle.</param>
+	/// <param name="radius">Radius of the circle.</param>
+	/// <param name="inNormal">The plane normal in which the pie resides.</param>
+	/// <param name="axis">The axis that defines an angle of 0 radians.</param>
+	/// <param name="minAngle">The pie will be drawn between [minAngle, maxAngle] (in radians).</param>
+	/// <param name="maxAngle">The pie will be drawn between [minAngle, maxAngle] (in radians).</param>
+	/// <param name="color">Color to use for drawing the pie.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public void DrawPie(RVec3Arg inCenter, float radius, Vec3 inNormal, Vec3 axis, float minAngle, float maxAngle, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		if (minAngle >= maxAngle)
@@ -638,15 +638,15 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draw a tapered cylinder
-	/// @param inMatrix Matrix that transforms the cylinder to world space.
-	/// @param inTop Top of cylinder (along Y axis)
-	/// @param inBottom Bottom of cylinder (along Y axis)
-	/// @param inTopRadius Radius at the top
-	/// @param inBottomRadius Radius at the bottom
-	/// @param inColor Color to use for drawing the pie.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="matrix">Matrix that transforms the cylinder to world space.</param>
+	/// <param name="top">Top of cylinder (along Y axis)</param>
+	/// <param name="bottom">Bottom of cylinder (along Y axis)</param>
+	/// <param name="topRadius">Radius at the top</param>
+	/// <param name="bottomRadius">Radius at the bottom</param>
+	/// <param name="color">Color to use for drawing the pie.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public void DrawTaperedCylinder(RMat44Arg matrix, float top, float bottom, float topRadius, float bottomRadius, Color color, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
 		TaperedCylinder taperedCylinder = new TaperedCylinder { Top = top, Bottom = bottom, TopRadius = topRadius, BottomRadius = bottomRadius };
@@ -755,7 +755,6 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	// Handle for a batch of triangles
-	// using Batch = Ref<RefTargetVirtual>;
 
 	/// <summary>
 	/// A single level of detail
@@ -787,11 +786,11 @@ public abstract class DebugRenderer : IDisposable
 
 		/// <summary>
 		/// Determine which LOD to render
-		/// @param inCameraPosition Current position of the camera
-		/// @param inWorldSpaceBounds World space bounds for this geometry (transform mBounds by model space matrix)
-		/// @param inLODScaleSq is the squared scale of the model matrix, it is multiplied with the LOD distances in inGeometry to calculate the real LOD distance (so a number &gt; 1 will force a higher LOD).
-		/// @return The selected LOD.
 		/// </summary>
+		/// <param name="cameraPosition">Current position of the camera</param>
+		/// <param name="worldSpaceBounds">World space bounds for this geometry (transform Bounds by model space matrix)</param>
+		/// <param name="lodScaleSq">is the squared scale of the model matrix, it is multiplied with the LOD distances in geometry to calculate the real LOD distance (so a number &gt; 1 will force a higher LOD).</param>
+		/// <returns>The selected LOD.</returns>
 		public ref readonly LOD GetLOD(Vec3 cameraPosition, in AABox worldSpaceBounds, float lodScaleSq)
 		{
 			float distSq = worldSpaceBounds.GetSqDistanceTo(cameraPosition);
@@ -821,7 +820,6 @@ public abstract class DebugRenderer : IDisposable
 	}
 
 	// Handle for a lodded triangle batch
-	// using GeometryRef = Ref<Geometry>;
 
 	/// <summary>
 	/// Calculate bounding box for a batch of triangles
@@ -880,7 +878,6 @@ public abstract class DebugRenderer : IDisposable
 	public RefTargetVirtual CreateTriangleBatch(VertexList vertices, IndexedTriangleNoMaterialList triangles) { return CreateTriangleBatch(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(triangles)); }
 
 	// Create a primitive for a convex shape using its support function
-	// using SupportFunction = function<Vec3 (Vec3Arg inDirection)>;
 	public RefTargetVirtual CreateTriangleBatchForConvex(Func<Vec3, Vec3> getSupport, int level, ref AABox bounds /* = nullptr */)
 	{
 		List<Vertex> vertices = new List<Vertex>();
@@ -946,15 +943,15 @@ public abstract class DebugRenderer : IDisposable
 
 	/// <summary>
 	/// Draw some geometry
-	/// @param inModelMatrix is the matrix that transforms the geometry to world space.
-	/// @param inWorldSpaceBounds is the bounding box of the geometry after transforming it into world space.
-	/// @param inLODScaleSq is the squared scale of the model matrix, it is multiplied with the LOD distances in inGeometry to calculate the real LOD distance (so a number &gt; 1 will force a higher LOD).
-	/// @param inModelColor is the color with which to multiply the vertex colors in inGeometry.
-	/// @param inGeometry The geometry to draw.
-	/// @param inCullMode determines which polygons are culled.
-	/// @param inCastShadow determines if this geometry should cast a shadow or not.
-	/// @param inDrawMode determines if we draw the geometry solid or in wireframe.
 	/// </summary>
+	/// <param name="modelMatrix">is the matrix that transforms the geometry to world space.</param>
+	/// <param name="worldSpaceBounds">is the bounding box of the geometry after transforming it into world space.</param>
+	/// <param name="lodScaleSq">is the squared scale of the model matrix, it is multiplied with the LOD distances in geometry to calculate the real LOD distance (so a number &gt; 1 will force a higher LOD).</param>
+	/// <param name="modelColor">is the color with which to multiply the vertex colors in geometry.</param>
+	/// <param name="geometry">The geometry to draw.</param>
+	/// <param name="cullMode">determines which polygons are culled.</param>
+	/// <param name="castShadow">determines if this geometry should cast a shadow or not.</param>
+	/// <param name="drawMode">determines if we draw the geometry solid or in wireframe.</param>
 	public abstract void DrawGeometry(RMat44Arg modelMatrix, in AABox worldSpaceBounds, float lodScaleSq, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid);
 	public void DrawGeometry(RMat44Arg modelMatrix, Color modelColor, Geometry geometry, CullMode cullMode = CullMode.CullBackFace, CastShadow castShadow = CastShadow.On, DrawMode drawMode = DrawMode.Solid)
 	{
@@ -968,7 +965,7 @@ public abstract class DebugRenderer : IDisposable
 
 	// Draw text
 	public abstract void DrawText3D(RVec3Arg position, string inString, Color color /* = Color::sWhite */, float height = 0.5f);
-	public void DrawText3D(RVec3Arg position, string inString) { DrawText3D(position, inString, Color.White); } // Required by C#: Color.sWhite is not a constant, so the default of inColor is an overload
+	public void DrawText3D(RVec3Arg position, string inString) { DrawText3D(position, inString, Color.White); } // Required by C#: Color.White is not a constant, so the default of color is an overload
 
 	/// <summary>
 	/// Initialize the system, must be called from the constructor of the DebugRenderer implementation
@@ -1451,7 +1448,6 @@ public abstract class DebugRenderer : IDisposable
 
 	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public ulong Invoke(in SwingConeLimits t) { return HashCombineArgs(t.SwingYHalfAngle, t.SwingZHalfAngle); } }
 
-	// using SwingConeBatches = UnorderedMap<SwingConeLimits, GeometryRef, SwingConeLimitsHasher>;
 	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _swingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
 	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> _prevSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
 
@@ -1494,11 +1490,9 @@ public abstract class DebugRenderer : IDisposable
 
 	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public ulong Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.MinSwingYAngle, t.MaxSwingYAngle, t.MinSwingZAngle, t.MaxSwingZAngle); } }
 
-	// using SwingPyramidBatches = UnorderedMap<SwingPyramidLimits, GeometryRef, SwingPyramidLimitsHasher>;
 	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _swingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
 	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> _prevSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
 
-	// using PieBatces = UnorderedMap<float, GeometryRef>;
 	private UnorderedMap<float, Geometry> _pieLimits = new UnorderedMap<float, Geometry>();
 	private UnorderedMap<float, Geometry> _prevPieLimits = new UnorderedMap<float, Geometry>();
 
@@ -1541,7 +1535,6 @@ public abstract class DebugRenderer : IDisposable
 
 	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public ulong Invoke(in TaperedCylinder t) { return HashCombineArgs(t.Top, t.Bottom, t.TopRadius, t.BottomRadius); } }
 
-	// using TaperedCylinderBatces = UnorderedMap<TaperedCylinder, GeometryRef, TaperedCylinderHasher>;
 	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _taperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
 	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> _prevTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
 }

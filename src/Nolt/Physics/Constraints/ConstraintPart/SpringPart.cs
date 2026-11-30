@@ -4,7 +4,7 @@
 
 namespace Nolt;
 
-// potential divide by 0 - caused by line: outEffectiveMass = 1.0f / inInvEffectiveMass, note that JPH_NAMESPACE_BEGIN already pushes the warning state
+// potential divide by 0 - caused by line: effectiveMass = 1.0f / invEffectiveMass, note that JPH_NAMESPACE_BEGIN already pushes the warning state
 
 /// <summary>
 /// Class used in other constraint parts to calculate the required bias factor in the lagrange multiplier for creating springs
@@ -15,9 +15,8 @@ public struct SpringPart
 
 	/// <summary>
 	/// Turn off the spring and set a bias only
-	///
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
 	/// </summary>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateSpringPropertiesWithBias(float bias)
 	{
@@ -27,15 +26,14 @@ public struct SpringPart
 
 	/// <summary>
 	/// Calculate spring properties with spring Stiffness (k) and damping (c), this is based on the spring equation: F = -k * x - c * v
-	///
-	/// @param inDeltaTime Time step
-	/// @param inInvEffectiveMass Inverse effective mass K
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
-	/// @param inC Value of the constraint equation (C).
-	/// @param inStiffness Spring stiffness k.
-	/// @param inDamping Spring damping coefficient c.
-	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
+	/// <param name="deltaTime">Time step</param>
+	/// <param name="invEffectiveMass">Inverse effective mass K</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
+	/// <param name="c">Value of the constraint equation (C).</param>
+	/// <param name="stiffness">Spring stiffness k.</param>
+	/// <param name="damping">Spring damping coefficient c.</param>
+	/// <param name="effectiveMass">On return, this contains the new effective mass K^-1</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateSpringPropertiesWithStiffnessAndDamping(float deltaTime, float invEffectiveMass, float bias, float c, float stiffness, float damping, out float effectiveMass)
 	{
@@ -92,15 +90,14 @@ public struct SpringPart
 
 	/// <summary>
 	/// Calculate spring properties based on frequency and damping ratio
-	///
-	/// @param inDeltaTime Time step
-	/// @param inInvEffectiveMass Inverse effective mass K
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
-	/// @param inC Value of the constraint equation (C).
-	/// @param inFrequency Oscillation frequency (Hz).
-	/// @param inDamping Damping factor (0 = no damping, 1 = critical damping).
-	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
+	/// <param name="deltaTime">Time step</param>
+	/// <param name="invEffectiveMass">Inverse effective mass K</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
+	/// <param name="inC">Value of the constraint equation (C).</param>
+	/// <param name="frequency">Oscillation frequency (Hz).</param>
+	/// <param name="damping">Damping factor (0 = no damping, 1 = critical damping).</param>
+	/// <param name="effectiveMass">On return, this contains the new effective mass K^-1</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateSpringPropertiesWithFrequencyAndDamping(float deltaTime, float invEffectiveMass, float bias, float inC, float frequency, float damping, out float effectiveMass)
 	{
@@ -120,15 +117,14 @@ public struct SpringPart
 
 	/// <summary>
 	/// Calculate spring properties with spring stiffness (k) and damping (c) in acceleration mode, this is based on the spring equation: F = m_eff * (-k * x - c * v) where m_eff is the effective mass of the constraint
-	///
-	/// @param inDeltaTime Time step
-	/// @param inInvEffectiveMass Inverse effective mass K
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
-	/// @param inC Value of the constraint equation (C).
-	/// @param inStiffness Spring stiffness k.
-	/// @param inDamping Spring damping coefficient c.
-	/// @param outEffectiveMass On return, this contains the new effective mass K^-1
 	/// </summary>
+	/// <param name="deltaTime">Time step</param>
+	/// <param name="invEffectiveMass">Inverse effective mass K</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
+	/// <param name="c">Value of the constraint equation (C).</param>
+	/// <param name="stiffness">Spring stiffness k.</param>
+	/// <param name="damping">Spring damping coefficient c.</param>
+	/// <param name="effectiveMass">On return, this contains the new effective mass K^-1</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void CalculateSpringPropertiesWithMassNormalizedStiffnessAndDamping(float deltaTime, float invEffectiveMass, float bias, float c, float stiffness, float damping, out float effectiveMass) => CalculateSpringPropertiesWithStiffnessAndDamping(deltaTime, invEffectiveMass, bias, c, stiffness / invEffectiveMass, damping / invEffectiveMass, out effectiveMass);
 
@@ -173,20 +169,20 @@ public struct SpringPart
 		// To help with that we use P for the accumulated impulse and lambda as the update. Mathematically we have:
 		//
 		// M * (v2new - v2damaged) = J^T * lambda
-		// J * v2new + softness * (total_lambda + lambda) + b = 0
+		// J * v2new + softness * (totalLambda + lambda) + b = 0
 		//
 		// If we solve this we get:
 		//
 		// v2new = v2damaged + M^-1 * J^T * lambda
-		// J * (v2damaged + M^-1 * J^T * lambda) + softness * total_lambda + softness * lambda + b = 0
+		// J * (v2damaged + M^-1 * J^T * lambda) + softness * totalLambda + softness * lambda + b = 0
 		//
-		// (J * M^-1 * J^T + softness) * lambda = -(J * v2damaged + softness * total_lambda + b)
+		// (J * M^-1 * J^T + softness) * lambda = -(J * v2damaged + softness * totalLambda + b)
 		//
 		// So our lagrange multiplier becomes:
 		//
-		// lambda = -K^-1 (J v + softness * total_lambda + b)
+		// lambda = -K^-1 (J v + softness * totalLambda + b)
 		//
-		// So we return the bias: softness * total_lambda + b
+		// So we return the bias: softness * totalLambda + b
 		_softness * totalLambda + _bias;
 
 	private float _bias = 0.0f;

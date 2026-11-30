@@ -12,8 +12,6 @@ public class SubShapeIDTest
 		public uint NumBits;
 	}
 
-	// using SSPairs = Array<SSPair>;  (written as List<SSPair> at every use)
-
 	// Helper function that pushes sub shape ID's on the creator and checks that they come out again
 	private static void TestPushPop(List<SSPair> pairs)
 	{

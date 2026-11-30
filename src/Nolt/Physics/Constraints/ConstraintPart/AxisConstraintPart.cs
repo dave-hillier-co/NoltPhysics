@@ -154,13 +154,13 @@ public struct AxisConstraintPart
 
 	/// <summary>
 	/// Calculate properties used during the functions below. Creates a constraint without spring.
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inR1PlusU See equations above (r1 + u)
-	/// @param inR2 See equations above (r2)
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized, pointing from body 1 to 2)
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="r1PlusU">See equations above (r1 + u)</param>
+	/// <param name="r2">See equations above (r2)</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized, pointing from body 1 to 2)</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
 	public void CalculateConstraintProperties(Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias = 0.0f)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
@@ -175,18 +175,18 @@ public struct AxisConstraintPart
 	}
 
 	/// <summary>
-	/// Calculate properties used during the functions below. Set inFrequency to zero if you don't want to drive using a spring.
-	/// @param inDeltaTime Time step
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inR1PlusU See equations above (r1 + u)
-	/// @param inR2 See equations above (r2)
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized, pointing from body 1 to 2)
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
-	/// @param inC Value of the constraint equation (C).
-	/// @param inFrequency Oscillation frequency (Hz).
-	/// @param inDamping Damping factor (0 = no damping, 1 = critical damping).
+	/// Calculate properties used during the functions below. Set frequency to zero if you don't want to drive using a spring.
 	/// </summary>
+	/// <param name="deltaTime">Time step</param>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="r1PlusU">See equations above (r1 + u)</param>
+	/// <param name="r2">See equations above (r2)</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized, pointing from body 1 to 2)</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
+	/// <param name="c">Value of the constraint equation (C).</param>
+	/// <param name="frequency">Oscillation frequency (Hz).</param>
+	/// <param name="damping">Damping factor (0 = no damping, 1 = critical damping).</param>
 	public void CalculateConstraintPropertiesWithFrequencyAndDamping(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, float frequency, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
@@ -203,18 +203,18 @@ public struct AxisConstraintPart
 	}
 
 	/// <summary>
-	/// Calculate properties used during the functions below. Set inFrequency and inDamping to zero if you don't want to drive using a spring.
-	/// @param inDeltaTime Time step
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inR1PlusU See equations above (r1 + u)
-	/// @param inR2 See equations above (r2)
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized, pointing from body 1 to 2)
-	/// @param inBias Bias term (b) for the constraint impulse: lambda = J v + b
-	/// @param inC Value of the constraint equation (C).
-	/// @param inStiffness Spring stiffness k.
-	/// @param inDamping Spring damping coefficient c.
+	/// Calculate properties used during the functions below. Set frequency and damping to zero if you don't want to drive using a spring.
 	/// </summary>
+	/// <param name="deltaTime">Time step</param>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="r1PlusU">See equations above (r1 + u)</param>
+	/// <param name="r2">See equations above (r2)</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized, pointing from body 1 to 2)</param>
+	/// <param name="bias">Bias term (b) for the constraint impulse: lambda = J v + b</param>
+	/// <param name="c">Value of the constraint equation (C).</param>
+	/// <param name="stiffness">Spring stiffness k.</param>
+	/// <param name="damping">Spring damping coefficient c.</param>
 	public void CalculateConstraintPropertiesWithStiffnessAndDamping(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, float stiffness, float damping)
 	{
 		float invEffectiveMass = CalculateInverseEffectiveMass(body1, r1PlusU, body2, r2, worldSpaceAxis);
@@ -231,8 +231,8 @@ public struct AxisConstraintPart
 	}
 
 	/// <summary>
-	/// Calculate properties used during the functions below based on inSpringSettings.
-	/// Turns to a hard limit when inSpringSettings has stiffness / frequency = 0
+	/// Calculate properties used during the functions below based on springSettings.
+	/// Turns to a hard limit when springSettings has stiffness / frequency = 0
 	/// </summary>
 	public void CalculateConstraintPropertiesWithSettingsForLimit(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
 	{
@@ -250,7 +250,7 @@ public struct AxisConstraintPart
 	}
 
 	/// <summary>
-	/// Calculate properties used during the functions below based on inSpringSettings.
+	/// Calculate properties used during the functions below based on springSettings.
 	/// Assumes the spring has either stiffness or damping.
 	/// </summary>
 	public void CalculateConstraintPropertiesWithSettingsForMotor(float deltaTime, Body body1, Vec3 r1PlusU, Body body2, Vec3 r2, Vec3 worldSpaceAxis, float bias, float c, in SpringSettings springSettings)
@@ -281,11 +281,11 @@ public struct AxisConstraintPart
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized)
-	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized)</param>
+	/// <param name="warmStartImpulseRatio">Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame</param>
 	public void WarmStart(Body body1, Body body2, Vec3 worldSpaceAxis, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
@@ -295,12 +295,12 @@ public struct AxisConstraintPart
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized)
-	/// @param inMinLambda Minimum value of constraint impulse to apply (N s)
-	/// @param inMaxLambda Maximum value of constraint impulse to apply (N s)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized)</param>
+	/// <param name="minLambda">Minimum value of constraint impulse to apply (N s)</param>
+	/// <param name="maxLambda">Maximum value of constraint impulse to apply (N s)</param>
 	public bool SolveVelocityConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float minLambda, float maxLambda)
 	{
 		// Calculate jacobian multiplied by linear velocity
@@ -348,12 +348,12 @@ public struct AxisConstraintPart
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) = 0.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWorldSpaceAxis Axis along which the constraint acts (normalized)
-	/// @param inC Value of the constraint equation (C)
-	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="worldSpaceAxis">Axis along which the constraint acts (normalized)</param>
+	/// <param name="c">Value of the constraint equation (C)</param>
+	/// <param name="baumgarte">Baumgarte constant (fraction of the error to correct)</param>
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, Vec3 worldSpaceAxis, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
@@ -363,7 +363,7 @@ public struct AxisConstraintPart
 			//
 			// lambda = -K^-1 * beta / dt * C
 			//
-			// We should divide by inDeltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
+			// We should divide by deltaTime, but we should multiply by inDeltaTime in the Euler step below so they're cancelled out
 			float lambda = -_effectiveMass * baumgarte * c;
 
 			// Directly integrate velocity change for one time step

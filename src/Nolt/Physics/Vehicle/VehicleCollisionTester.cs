@@ -43,35 +43,35 @@ public abstract class VehicleCollisionTester
 
 	/// <summary>
 	/// Do a collision test with the world
-	/// @param inPhysicsSystem The physics system that should be tested against
-	/// @param inVehicleConstraint The vehicle constraint
-	/// @param inWheelIndex Index of the wheel that we're testing collision for
-	/// @param inOrigin Origin for the test, corresponds to the world space position for the suspension attachment point
-	/// @param inDirection Direction for the test (unit vector, world space)
-	/// @param inVehicleBodyID This body should be filtered out during collision detection to avoid self collisions
-	/// @param outBody Body that the wheel collided with
-	/// @param outSubShapeID Sub shape ID that the wheel collided with
-	/// @param outContactPosition Contact point between wheel and floor, in world space
-	/// @param outContactNormal Contact normal between wheel and floor, pointing away from the floor
-	/// @param outSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
-	/// @return True when collision found, false if not
 	/// </summary>
+	/// <param name="physicsSystem">The physics system that should be tested against</param>
+	/// <param name="vehicleConstraint">The vehicle constraint</param>
+	/// <param name="wheelIndex">Index of the wheel that we're testing collision for</param>
+	/// <param name="origin">Origin for the test, corresponds to the world space position for the suspension attachment point</param>
+	/// <param name="direction">Direction for the test (unit vector, world space)</param>
+	/// <param name="vehicleBodyID">This body should be filtered out during collision detection to avoid self collisions</param>
+	/// <param name="body">Body that the wheel collided with</param>
+	/// <param name="subShapeID">Sub shape ID that the wheel collided with</param>
+	/// <param name="contactPosition">Contact point between wheel and floor, in world space</param>
+	/// <param name="contactNormal">Contact normal between wheel and floor, pointing away from the floor</param>
+	/// <param name="suspensionLength">New length of the suspension [0, inSuspensionMaxLength]</param>
+	/// <returns>True when collision found, false if not</returns>
 	public abstract bool Collide(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, out Body body, out SubShapeID subShapeID, out RVec3 contactPosition, out Vec3 contactNormal, out float suspensionLength);
 
 	/// <summary>
 	/// Do a cheap contact properties prediction based on the contact properties from the last collision test (provided as input parameters)
-	/// @param inPhysicsSystem The physics system that should be tested against
-	/// @param inVehicleConstraint The vehicle constraint
-	/// @param inWheelIndex Index of the wheel that we're testing collision for
-	/// @param inOrigin Origin for the test, corresponds to the world space position for the suspension attachment point
-	/// @param inDirection Direction for the test (unit vector, world space)
-	/// @param inVehicleBodyID The body ID for the vehicle itself
-	/// @param ioBody Body that the wheel previously collided with
-	/// @param ioSubShapeID Sub shape ID that the wheel collided with during the last check
-	/// @param ioContactPosition Contact point between wheel and floor during the last check, in world space
-	/// @param ioContactNormal Contact normal between wheel and floor during the last check, pointing away from the floor
-	/// @param ioSuspensionLength New length of the suspension [0, inSuspensionMaxLength]
 	/// </summary>
+	/// <param name="physicsSystem">The physics system that should be tested against</param>
+	/// <param name="vehicleConstraint">The vehicle constraint</param>
+	/// <param name="wheelIndex">Index of the wheel that we're testing collision for</param>
+	/// <param name="origin">Origin for the test, corresponds to the world space position for the suspension attachment point</param>
+	/// <param name="direction">Direction for the test (unit vector, world space)</param>
+	/// <param name="vehicleBodyID">The body ID for the vehicle itself</param>
+	/// <param name="body">Body that the wheel previously collided with</param>
+	/// <param name="subShapeID">Sub shape ID that the wheel collided with during the last check</param>
+	/// <param name="contactPosition">Contact point between wheel and floor during the last check, in world space</param>
+	/// <param name="contactNormal">Contact normal between wheel and floor during the last check, pointing away from the floor</param>
+	/// <param name="suspensionLength">New length of the suspension [0, inSuspensionMaxLength]</param>
 	public abstract void PredictContactProperties(PhysicsSystem physicsSystem, VehicleConstraint vehicleConstraint, uint wheelIndex, RVec3Arg origin, Vec3 direction, in BodyID vehicleBodyID, ref Body body, ref SubShapeID subShapeID, ref RVec3 contactPosition, ref Vec3 contactNormal, ref float suspensionLength);
 
 	protected BroadPhaseLayerFilter? BroadPhaseLayerFilter = null;
@@ -87,10 +87,10 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 {
 	/// <summary>
 	/// Constructor
-	/// @param inObjectLayer The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
-	/// @param inUp World space up vector, used to avoid colliding with vertical walls.
-	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
+	/// @param up World space up vector, used to avoid colliding with vertical walls.
+	/// @param maxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
+	/// <param name="objectLayer">The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.</param>
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer) : this(objectLayer, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3 up) : this(objectLayer, up, DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterRay(ObjectLayer objectLayer, Vec3 up, float maxSlopeAngle) : base(objectLayer) { _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
@@ -218,11 +218,11 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 {
 	/// <summary>
 	/// Constructor
-	/// @param inObjectLayer The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
-	/// @param inUp World space up vector, used to avoid colliding with vertical walls.
-	/// @param inRadius Radius of sphere
-	/// @param inMaxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
+	/// @param up World space up vector, used to avoid colliding with vertical walls.
+	/// @param maxSlopeAngle Max angle (rad) that is considered for colliding wheels. This is to avoid colliding with vertical walls.
 	/// </summary>
+	/// <param name="objectLayer">The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.</param>
+	/// <param name="radius">Radius of sphere</param>
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius) : this(objectLayer, radius, Vec3.AxisY(), DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3 up) : this(objectLayer, radius, up, DegreesToRadians(80.0f)) { }
 	public VehicleCollisionTesterCastSphere(ObjectLayer objectLayer, float radius, Vec3 up, float maxSlopeAngle) : base(objectLayer) { _radius = radius; _up = up; _cosMaxSlopeAngle = Cos(maxSlopeAngle); }
@@ -333,7 +333,7 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		if (dDotN < -1.0e-6f)
 		{
 			// Reproject the contact position using the suspension cast sphere and the plane formed by the contact position and normal
-			// This solves x = inOrigin + fraction * inDirection and (x - ioContactPosition) . ioContactNormal = mRadius for fraction
+			// This solves x = origin + fraction * direction and (x - contactPosition) . contactNormal = _radius for fraction
 			float ocDotN = ((Vec3)(contactPosition - origin)).Dot(contactNormal);
 			float fraction = (_radius + ocDotN) / dDotN;
 			contactPosition = origin + fraction * direction - _radius * contactNormal;
@@ -360,9 +360,9 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 {
 	/// <summary>
 	/// Constructor
-	/// @param inObjectLayer The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.
-	/// @param inConvexRadiusFraction Fraction of half the wheel width (or wheel radius if it is smaller) that is used as the convex radius
 	/// </summary>
+	/// <param name="objectLayer">The object layer the wheel belongs to. This is used to determine which objects the wheel can collide with. Works as BodyCreationSettings::mObjectLayer.</param>
+	/// <param name="convexRadiusFraction">Fraction of half the wheel width (or wheel radius if it is smaller) that is used as the convex radius</param>
 	public VehicleCollisionTesterCastCylinder(ObjectLayer objectLayer, float convexRadiusFraction = 0.1f) : base(objectLayer) { _convexRadiusFraction = convexRadiusFraction; JPH.Assert(_convexRadiusFraction >= 0.0f && _convexRadiusFraction <= 1.0f); }
 
 	// See: VehicleCollisionTester
@@ -488,7 +488,7 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 			// Rotate back to world space
 			supportPoint = wheelTransform.Multiply3x3(supportPoint);
 
-			// Now we can use inOrigin + support_point as the start of a ray of our suspension to the contact plane
+			// Now we can use inOrigin + supportPoint as the start of a ray of our suspension to the contact plane
 			// as know that it is the first point on the wheel that will hit the plane
 			RVec3 origin = inOrigin + supportPoint;
 

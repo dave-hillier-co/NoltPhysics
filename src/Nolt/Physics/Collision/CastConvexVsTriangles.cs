@@ -18,13 +18,13 @@ public struct CastConvexVsTriangles
 
 	/// <summary>
 	/// Constructor
-	/// @param inShapeCast The shape to cast against the triangles and its start and direction
-	/// @param inShapeCastSettings Settings for performing the cast
-	/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-	/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.
-	/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-	/// @param ioCollector The collector that receives the results.
 	/// </summary>
+	/// <param name="shapeCast">The shape to cast against the triangles and its start and direction</param>
+	/// <param name="shapeCastSettings">Settings for performing the cast</param>
+	/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+	/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.</param>
+	/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+	/// <param name="collector">The collector that receives the results.</param>
 	public CastConvexVsTriangles(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 	{
 		_shapeCast = shapeCast;
@@ -43,10 +43,10 @@ public struct CastConvexVsTriangles
 	/// <summary>
 	/// Cast convex object with a single triangle
 	/// @param inV0 , inV1 , inV2: CCW triangle vertices
-	/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-	/// @param inSubShapeID2 The sub shape ID for the triangle
 	/// </summary>
+	/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+	/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+	/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 	public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 	{

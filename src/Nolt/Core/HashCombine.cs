@@ -38,8 +38,8 @@ public static partial class JPH
 
 	/// Implements the FNV-1a hash algorithm
 	/// @see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function
-	/// @param inData Data block of bytes (its length is the number of bytes)
-	/// @param inSeed Seed of the hash (can be used to pass in the hash of a previous operation, otherwise leave default)
+	/// @param data Data block of bytes (its length is the number of bytes)
+	/// @param seed Seed of the hash (can be used to pass in the hash of a previous operation, otherwise leave default)
 	/// @return Hash
 	public static ulong HashBytes(ReadOnlySpan<byte> data, ulong seed = 0xcbf29ce484222325UL)
 	{
@@ -88,7 +88,7 @@ public static partial class JPH
 
 	/// A 64 bit hash function by Thomas Wang, Jan 1997
 	/// See: http://web.archive.org/web/20071223173210/http://www.concentric.net/~Ttwang/tech/inthash.htm
-	/// @param inValue Value to hash
+	/// @param value Value to hash
 	/// @return Hash
 	// Port: the source inlines this into its callers; as a call its dependent chain cannot overlap the surrounding work
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -145,7 +145,7 @@ public static partial class JPH
 		throw new NotSupportedException(typeof(T).Name + " has no Hash specialisation and does not implement IHashable");
 	}
 
-	/// Helper function that hashes a single value into ioSeed
+	/// Helper function that hashes a single value into seed
 	/// Based on https://github.com/jonmaiga/mx3 by Jon Maiga
 	public static void HashCombine<T>(ref ulong seed, in T value)
 	{

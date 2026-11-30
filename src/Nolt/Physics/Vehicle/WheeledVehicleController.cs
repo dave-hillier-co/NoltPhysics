@@ -437,7 +437,6 @@ public class WheeledVehicleController : VehicleController
 	/// Calculate max tire impulses by combining friction, slip, and suspension impulse. Note that the actual applied impulse may be lower (e.g. when the vehicle is stationary on a horizontal surface the actual impulse applied will be 0).
 	/// </summary>
 	// C++ alias TireMaxImpulseCallback is std::function with float & parameters, which has no System.Action form
-	// using TireMaxImpulseCallback = function<void(uint inWheelIndex, float &outLongitudinalImpulse, float &outLateralImpulse, float inSuspensionImpulse, float inLongitudinalFriction, float inLateralFriction, float inLongitudinalSlip, float inLateralSlip, float inDeltaTime)>;
 	public delegate void TireMaxImpulseCallback(uint wheelIndex, out float longitudinalImpulse, out float lateralImpulse, float suspensionImpulse, float longitudinalFriction, float lateralFriction, float longitudinalSlip, float lateralSlip, float deltaTime);
 
 	public TireMaxImpulseCallback GetTireMaxImpulseCallback() => mTireMaxImpulseCallback;
@@ -502,7 +501,7 @@ public class WheeledVehicleController : VehicleController
 	/// </summary>
 	private struct PostCollide_DrivenDifferential
 	{
-		// Holds a copy of the list element; the source holds a pointer to it. Nothing writes mDifferentials between collection and use in PostCollide.
+		// Holds a copy of the list element; the source holds a pointer to it. Nothing writes Differentials between collection and use in PostCollide.
 		public VehicleDifferentialSettings Differential;
 		public float AngularVelocity;
 		public float ClutchToDifferentialTorqueRatio;
@@ -593,7 +592,7 @@ public class WheeledVehicleController : VehicleController
 			differentialOmegaMin = (1.0e-3f < differentialOmegaMin ? differentialOmegaMin : 1.0e-3f);
 			differentialOmegaMax = (1.0e-3f < differentialOmegaMax ? differentialOmegaMax : 1.0e-3f);
 
-			// Map into a value that is 0 when the wheels are turning at an equal rate and 1 when the wheels are turning at mDifferentialLimitedSlipRatio
+			// Map into a value that is 0 when the wheels are turning at an equal rate and 1 when the wheels are turning at DifferentialLimitedSlipRatio
 			float alpha = (1.0f < (differentialOmegaMax / differentialOmegaMin - 1.0f) / (DifferentialLimitedSlipRatio - 1.0f) ? 1.0f : (differentialOmegaMax / differentialOmegaMin - 1.0f) / (DifferentialLimitedSlipRatio - 1.0f));
 			JPH.Assert(alpha >= 0.0f);
 			float oneMinAlpha = 1.0f - alpha;

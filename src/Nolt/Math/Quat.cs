@@ -37,7 +37,6 @@ namespace Nolt;
 public struct Quat
 {
 	// @name Constructors
-	// @{
 	// Quat() = default; ///< Intentionally not initialized for performance reasons
 	// Quat(const Quat &inRHS) = default;
 	// Quat &operator = (const Quat &inRHS) = default;
@@ -55,10 +54,8 @@ public struct Quat
 	{
 		Value = v;
 	}
-	// @}
 
 	// @name Tests
-	// @{
 
 	/// <summary>
 	/// Check if two quaternions are exactly equal
@@ -75,12 +72,12 @@ public struct Quat
 	public override readonly int GetHashCode() => throw new NotSupportedException();
 
 	/// <summary>
-	/// If this quaternion is close to inRHS. Note that q and -q represent the same rotation, this is not checked here.
+	/// If this quaternion is close to rhs. Note that q and -q represent the same rotation, this is not checked here.
 	/// </summary>
 	public readonly bool IsClose(Quat rhs, float maxDistSq = 1.0e-12f) => Value.IsClose(rhs.Value, maxDistSq);
 
 	/// <summary>
-	/// If the length^2 of this quaternion is within the range [1 - inTolerance, 1 + inTolerance]
+	/// If the length^2 of this quaternion is within the range [1 - tolerance, 1 + tolerance]
 	/// </summary>
 	public readonly bool IsNormalized(float tolerance = 1.0e-5f) => Value.IsNormalized(tolerance);
 
@@ -89,9 +86,7 @@ public struct Quat
 	/// </summary>
 	public readonly bool IsNaN() => Value.IsNaN();
 
-	// @}
 	// @name Get components
-	// @{
 
 	/// <summary>
 	/// Get X component (imaginary part i)
@@ -146,9 +141,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public void Set(float x, float y, float z, float w) => Value.Set(x, y, z, w);
 
-	// @}
 	// @name Default quaternions
-	// @{
 
 	/// <summary>
 	/// @return [0, 0, 0, 0]
@@ -162,7 +155,6 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat Identity() => new Quat(0, 0, 0, 1);
 
-	// @}
 
 	/// <summary>
 	/// Rotation from axis and angle
@@ -170,7 +162,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat Rotation(Vec3 axis, float angle)
 	{
-		// returns [inAxis * sin(0.5f * inAngle), cos(0.5f * inAngle)]
+		// returns [axis * sin(0.5f * angle), cos(0.5f * angle)]
 		Assert(axis.IsNormalized());
 		Vec4 s, c;
 		Vec4.Replicate(0.5f * angle).SinCos(out s, out c);
@@ -178,7 +170,7 @@ public struct Quat
 	}
 
 	/// <summary>
-	/// Get axis and angle that represents this quaternion, outAngle will always be in the range \f$[0, \pi]\f$
+	/// Get axis and angle that represents this quaternion, angle will always be in the range \f$[0, \pi]\f$
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly void GetAxisAngle(out Vec3 axis, out float angle)
@@ -199,7 +191,7 @@ public struct Quat
 	}
 
 	/// <summary>
-	/// Calculate angular velocity given that this quaternion represents the rotation that is reached after inDeltaTime when starting from identity rotation
+	/// Calculate angular velocity given that this quaternion represents the rotation that is reached after deltaTime when starting from identity rotation
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 GetAngularVelocity(float deltaTime)
@@ -223,14 +215,14 @@ public struct Quat
 	}
 
 	/// <summary>
-	/// Create quaternion that rotates a vector from the direction of inFrom to the direction of inTo along the shortest path
+	/// Create quaternion that rotates a vector from the direction of from to the direction of to along the shortest path
 	/// @see https://www.euclideanspace.com/maths/algebra/vectors/angleBetween/index.htm
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat FromTo(Vec3 from, Vec3 to)
 	{
 		/*
-			Uses (inFrom = v1, inTo = v2):
+			Uses (from = v1, to = v2):
 
 			angle = arcos(v1 . v2 / |v1||v2|)
 			axis = normalize(v1 x v2)
@@ -343,19 +335,18 @@ public struct Quat
 	}
 
 	// @name Length / normalization operations
-	// @{
 
 	/// <summary>
 	/// Squared length of quaternion.
-	/// @return Squared length of quaternion (\f$|v|^2\f$)
 	/// </summary>
+	/// <returns>Squared length of quaternion (\f$|v|^2\f$)</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float LengthSq() => Value.LengthSq();
 
 	/// <summary>
 	/// Length of quaternion.
-	/// @return Length of quaternion (\f$|v|\f$)
 	/// </summary>
+	/// <returns>Length of quaternion (\f$|v|\f$)</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float Length() => Value.Length();
 
@@ -365,11 +356,9 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat Normalized() => new Quat(Value.Normalized());
 
-	// @}
 	// @name Additions / multiplications
-	// @{
 
-	// operator += (QuatArg inRHS), operator -= (QuatArg inRHS), operator *= (float inValue) and operator /= (float inValue) are derived by C# from the binary operators
+	// operator += (QuatArg rhs), operator -= (QuatArg rhs), operator *= (float value) and operator /= (float value) are derived by C# from the binary operators
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat operator -(Quat lhs) => new Quat(-lhs.Value);
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -472,7 +461,6 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Quat operator /(Quat lhs, float value) => new Quat(lhs.Value / value);
 
-	// @}
 
 	/// <summary>
 	/// Rotate a vector by this quaternion
@@ -604,7 +592,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 RotateAxisX()
 	{
-		// This is *this * Vec3::sAxisX() written out:
+		// This is *this * Vec3.AxisX() written out:
 		Assert(IsNormalized(2.0e-5f));
 		Vec4 t = Value + Value;
 		return new Vec3(t.SplatX() * Value + (t.SplatW() * Value.Swizzle(SWIZZLE_W, SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X)).FlipSign(1, 1, -1, 1) - new Vec4(1, 0, 0, 0));
@@ -616,7 +604,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 RotateAxisY()
 	{
-		// This is *this * Vec3::sAxisY() written out:
+		// This is *this * Vec3.AxisY() written out:
 		Assert(IsNormalized(2.0e-5f));
 		Vec4 t = Value + Value;
 		return new Vec3(t.SplatY() * Value + (t.SplatW() * Value.Swizzle(SWIZZLE_Z, SWIZZLE_W, SWIZZLE_X, SWIZZLE_Y)).FlipSign(-1, 1, 1, 1) - new Vec4(0, 1, 0, 0));
@@ -628,7 +616,7 @@ public struct Quat
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 RotateAxisZ()
 	{
-		// This is *this * Vec3::sAxisZ() written out:
+		// This is *this * Vec3.AxisZ() written out:
 		Assert(IsNormalized(2.0e-5f));
 		Vec4 t = Value + Value;
 		return new Vec3(t.SplatZ() * Value + (t.SplatW() * Value.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z)).FlipSign(1, -1, 1, 1) - new Vec4(0, 0, 1, 0));
@@ -665,7 +653,7 @@ public struct Quat
 	public readonly Quat GetPerpendicular() => new Quat(Value.Swizzle(SWIZZLE_Y, SWIZZLE_X, SWIZZLE_W, SWIZZLE_Z).FlipSign(1, -1, 1, -1));
 
 	/// <summary>
-	/// Get rotation angle around inAxis (uses Swing Twist Decomposition to get the twist quaternion and uses q(axis, angle) = [cos(angle / 2), axis * sin(angle / 2)])
+	/// Get rotation angle around axis (uses Swing Twist Decomposition to get the twist quaternion and uses q(axis, angle) = [cos(angle / 2), axis * sin(angle / 2)])
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly float GetRotationAngle(Vec3 axis) => GetW() == 0.0f ? JPH_PI : 2.0f * ATan(GetXYZ().Dot(axis) / GetW());
@@ -734,10 +722,10 @@ public struct Quat
 
 	/// <summary>
 	/// Linear interpolation between two quaternions (for small steps).
-	/// @param inFraction is in the range [0, 1]
-	/// @param inDestination The destination quaternion
-	/// @return (1 - inFraction) * this + fraction * inDestination
 	/// </summary>
+	/// <param name="fraction">is in the range [0, 1]</param>
+	/// <param name="destination">The destination quaternion</param>
+	/// <returns>(1 - fraction) * this + fraction * destination</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat LERP(Quat destination, float fraction)
 	{
@@ -747,11 +735,11 @@ public struct Quat
 
 	/// <summary>
 	/// Spherical linear interpolation between two quaternions.
-	/// @param inFraction is in the range [0, 1]
-	/// @param inDestination The destination quaternion
-	/// @return When fraction is zero this quaternion is returned, when fraction is 1 inDestination is returned.
-	/// When fraction is between 0 and 1 an interpolation along the shortest path is returned.
 	/// </summary>
+	/// <param name="fraction">is in the range [0, 1]</param>
+	/// <param name="destination">The destination quaternion</param>
+	/// <returns>When fraction is zero this quaternion is returned, when fraction is 1 inDestination is returned.
+	/// When fraction is between 0 and 1 an interpolation along the shortest path is returned.</returns>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat SLERP(Quat destination, float fraction)
 	{

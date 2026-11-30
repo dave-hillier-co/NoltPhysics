@@ -13,8 +13,6 @@ namespace Nolt;
 /// </summary>
 public unsafe class LargeIslandSplitter : IDisposable
 {
-	// using SplitMask = uint32; (private alias inside a class: uint32 is written at every use)
-
 	public const uint NumSplits = 4 * 8;
 	public const uint NonParallelSplitIdx = NumSplits - 1;
 	public const uint LargeIslandTreshold = 128; // If the number of constraints + contacts in an island is larger than this, we will try to split the island
@@ -38,10 +36,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public readonly uint NumConstraints => ConstraintBufferEnd - ConstraintBufferBegin;
 		public readonly uint GetNumItems() => NumContacts + NumConstraints;
 
-		public uint ContactBufferBegin; // Begin of the contact buffer (offset relative to mContactAndConstraintIndices)
+		public uint ContactBufferBegin; // Begin of the contact buffer (offset relative to _contactAndConstraintIndices)
 		public uint ContactBufferEnd; // End of the contact buffer
 
-		public uint ConstraintBufferBegin; // Begin of the constraint buffer (offset relative to mContactAndConstraintIndices)
+		public uint ConstraintBufferBegin; // Begin of the constraint buffer (offset relative to _contactAndConstraintIndices)
 		public uint ConstraintBufferEnd; // End of the constraint buffer
 	}
 
@@ -102,7 +100,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 					return Status.WaitingForBatch;
 
 				// Next check if all items have been processed. Note that we do this after checking if the job can be started
-				// as mNumIterations is not initialized until the split is started.
+				// as NumIterations is not initialized until the split is started.
 				if (GetIteration(peekStatus) >= NumIterations)
 					return Status.AllBatchesDone;
 
@@ -283,7 +281,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 		public int NumIterations; // Number of iterations to do
 		public int NumVelocitySteps; // Number of velocity steps to do (cached for 2nd sub step)
 		public int NumPositionSteps; // Number of position steps to do
-		public ulong mStatus; // Status of the split, see EIterationStatus
+		public ulong mStatus; // Status of the split, see IterationStatus
 		public uint ItemsProcessed; // Number of items that have been marked as processed
 	}
 
@@ -621,7 +619,7 @@ public unsafe class LargeIslandSplitter : IDisposable
 	}
 
 	/// <summary>
-	/// Fetch the next batch to process, returns a handle in outSplitIslandIndex that must be provided to MarkBatchProcessed when complete
+	/// Fetch the next batch to process, returns a handle in splitIslandIndex that must be provided to MarkBatchProcessed when complete
 	/// </summary>
 	public Status FetchNextBatch(out uint splitIslandIndex, out uint* constraintsBegin, out uint* constraintsEnd, out uint* contactsBegin, out uint* contactsEnd, out bool firstIteration)
 	{
@@ -747,10 +745,10 @@ public unsafe class LargeIslandSplitter : IDisposable
 
 	private uint* _contactAndConstraintsSplitIdx = null; // Buffer to store the split index per constraint or contact
 	private uint* _contactAndConstraintIndices = null; // Buffer to store the ordered constraint indices per split
-	private uint _contactAndConstraintsSize = 0; // Total size of mContactAndConstraintsSplitIdx and mContactAndConstraintIndices
+	private uint _contactAndConstraintsSize = 0; // Total size of _contactAndConstraintsSplitIdx and _contactAndConstraintIndices
 	private uint _contactAndConstraintsNextFree = 0; // Next element that is free in both buffers
 
 	private uint _numSplitIslands = 0; // Total number of islands that required splitting
 	private Splits* _splitIslands = null; // List of islands that required splitting
-	private uint _nextSplitIsland = 0; // Next split island to pick from mSplitIslands
+	private uint _nextSplitIsland = 0; // Next split island to pick from _splitIslands
 }

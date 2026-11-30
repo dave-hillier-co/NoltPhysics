@@ -42,45 +42,45 @@ public enum StateRecorderState : byte
 	All = Global | Bodies | Contacts | Constraints
 }
 
-// Bitwise OR operator for EStateRecorderState
+// Bitwise OR operator for StateRecorderState
 // constexpr EStateRecorderState operator | (EStateRecorderState inLHS, EStateRecorderState inRHS)
 // {
 // 	return EStateRecorderState(uint8(inLHS) | uint8(inRHS));
 // }
 
-// Bitwise AND operator for EStateRecorderState
+// Bitwise AND operator for StateRecorderState
 // constexpr EStateRecorderState operator & (EStateRecorderState inLHS, EStateRecorderState inRHS)
 // {
 // 	return EStateRecorderState(uint8(inLHS) & uint8(inRHS));
 // }
 
-// Bitwise XOR operator for EStateRecorderState
+// Bitwise XOR operator for StateRecorderState
 // constexpr EStateRecorderState operator ^ (EStateRecorderState inLHS, EStateRecorderState inRHS)
 // {
 // 	return EStateRecorderState(uint8(inLHS) ^ uint8(inRHS));
 // }
 
-// Bitwise NOT operator for EStateRecorderState
+// Bitwise NOT operator for StateRecorderState
 // constexpr EStateRecorderState operator ~ (EStateRecorderState inAllowedDOFs)
 // {
 // 	return EStateRecorderState(~uint8(inAllowedDOFs));
 // }
 
-// Bitwise OR assignment operator for EStateRecorderState
+// Bitwise OR assignment operator for StateRecorderState
 // constexpr EStateRecorderState & operator |= (EStateRecorderState &ioLHS, EStateRecorderState inRHS)
 // {
 // 	ioLHS = ioLHS | inRHS;
 // 	return ioLHS;
 // }
 
-// Bitwise AND assignment operator for EStateRecorderState
+// Bitwise AND assignment operator for StateRecorderState
 // constexpr EStateRecorderState & operator &= (EStateRecorderState &ioLHS, EStateRecorderState inRHS)
 // {
 // 	ioLHS = ioLHS & inRHS;
 // 	return ioLHS;
 // }
 
-// Bitwise XOR assignment operator for EStateRecorderState
+// Bitwise XOR assignment operator for StateRecorderState
 // constexpr EStateRecorderState & operator ^= (EStateRecorderState &ioLHS, EStateRecorderState inRHS)
 // {
 // 	ioLHS = ioLHS ^ inRHS;
@@ -96,7 +96,6 @@ public class StateRecorderFilter
 	// virtual ~StateRecorderFilter() = default;
 
 	// @name Functions called during SaveState
-	// @{
 
 	/// <summary>
 	/// If the state of a specific body should be saved
@@ -113,16 +112,13 @@ public class StateRecorderFilter
 	/// </summary>
 	public virtual bool ShouldSaveContact(in BodyID body1, in BodyID body2) => true;
 
-	// @}
 	// @name Functions called during RestoreState
-	// @{
 
 	/// <summary>
 	/// If the state of a specific contact should be restored
 	/// </summary>
 	public virtual bool ShouldRestoreContact(in BodyID body1, in BodyID body2) => true;
 
-	// @}
 }
 
 /// <summary>
@@ -148,7 +144,7 @@ public abstract class StateRecorder : StreamIn
 	/// ensure that those bytes contain the current state. This makes it possible to step and save the state, restore to the previous
 	/// step and step again and when the recorded state is not the same it can restore the expected state and any byte that changes
 	/// due to a ReadBytes function can be caught to find out which part of the simulation is not deterministic.
-	/// Note that validation only works when saving the full state of the simulation (EStateRecorderState::All, StateRecorderFilter == nullptr).
+	/// Note that validation only works when saving the full state of the simulation (StateRecorderState.All, StateRecorderFilter == nullptr).
 	/// </summary>
 	public void SetValidating(bool validating) => _isValidating = validating;
 

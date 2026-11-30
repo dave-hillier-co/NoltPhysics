@@ -40,9 +40,6 @@ public struct HingeRotationConstraintPart
 		_totalLambda = Vector_2.Zero();
 	}
 
-	// using Vec2 = Vector<2>;
-	// using Mat22 = Matrix<2, 2>;
-
 	/// <summary>
 	/// Internal helper function to update velocities of bodies after Lagrange multiplier is calculated
 	/// </summary>
@@ -84,15 +81,15 @@ public struct HingeRotationConstraintPart
 		float dot = _a1.Dot(a2);
 		if (dot <= 1.0e-3f)
 		{
-			// World space axes are more than 90 degrees apart, get a perpendicular vector in the plane formed by mA1 and a2 as hinge axis until the rotation is less than 90 degrees
+			// World space axes are more than 90 degrees apart, get a perpendicular vector in the plane formed by _a1 and a2 as hinge axis until the rotation is less than 90 degrees
 			Vec3 perp = a2 - dot * _a1;
 			if (perp.LengthSq() < 1.0e-6f)
 			{
-				// mA1 ~ -a2, take random perpendicular
+				// _a1 ~ -a2, take random perpendicular
 				perp = _a1.GetNormalizedPerpendicular();
 			}
 
-			// Blend in a little bit from mA1 so we're less than 90 degrees apart
+			// Blend in a little bit from _a1 so we're less than 90 degrees apart
 			a2 = (0.99f * perp.Normalized() + 0.01f * _a1).Normalized();
 		}
 		_b2 = a2.GetNormalizedPerpendicular();

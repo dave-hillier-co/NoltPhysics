@@ -25,10 +25,8 @@ public enum SoftBodyConstraintColor
 #endif // JPH_DEBUG_RENDERER
 
 // Array of bodies
-// using BodyVector = Array<Body *>;
 
 // Array of body ID's
-// using BodyIDVector = Array<BodyID>;
 
 /// <summary>
 /// Class that contains all bodies
@@ -630,12 +628,12 @@ public class BodyManager : IDisposable
 	public static bool IsValidBodyPointer(Body body) => body != null;
 
 	/// <summary>
-	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
+	/// Get all bodies. Note that this can contain invalid body pointers, call IsValidBodyPointer to check.
 	/// </summary>
 	// public BodyVector GetBodies() { return mBodies; } // const overload, identical once const is dropped
 
 	/// <summary>
-	/// Get all bodies. Note that this can contain invalid body pointers, call sIsValidBodyPointer to check.
+	/// Get all bodies. Note that this can contain invalid body pointers, call IsValidBodyPointer to check.
 	/// </summary>
 	public BodyVector Bodies => _bodies;
 
@@ -711,10 +709,8 @@ public class BodyManager : IDisposable
 	public SharedMutex GetMutexForBody(in BodyID id) => _bodyMutexes.GetMutexByObjectIndex(id.Index);
 
 	// Bodies are protected using an array of mutexes (so a fixed number, not 1 per body). Each bit in this mask indicates a locked mutex.
-	// using MutexMask = uint64;
-
+	
 	// @name Batch body mutex access (do not use directly)
-	// @{
 	public ulong GetAllBodiesMutexMask() => _bodyMutexes.NumMutexes == sizeof(ulong) * 8 ? ~(ulong)0 : ((ulong)1 << (int)_bodyMutexes.NumMutexes) - 1;
 	public ulong GetMutexMask(ReadOnlySpan<BodyID> bodies)
 	{
@@ -781,10 +777,9 @@ public class BodyManager : IDisposable
 			if ((mask & 1) != 0)
 				_bodyMutexes.GetMutexByIndex((uint)index).ExitWriteLock();
 	}
-	// @}
 
 	/// <summary>
-	/// Lock all bodies. This should only be done during PhysicsSystem::Update().
+	/// Lock all bodies. This should only be done during PhysicsSystem.Update().
 	/// </summary>
 	public void LockAllBodies()
 	{
@@ -801,7 +796,7 @@ public class BodyManager : IDisposable
 	}
 
 	/// <summary>
-	/// Unlock all bodies. This should only be done during PhysicsSystem::Update().
+	/// Unlock all bodies. This should only be done during PhysicsSystem.Update().
 	/// </summary>
 	public void UnlockAllBodies()
 	{
@@ -818,7 +813,7 @@ public class BodyManager : IDisposable
 	}
 
 	/// <summary>
-	/// Set the Body::EFlags::InvalidateContactCache flag for the specified body. This means that the collision cache is invalid for any body pair involving that body until the next physics step.
+	/// Set the Body.Flags.InvalidateContactCache flag for the specified body. This means that the collision cache is invalid for any body pair involving that body until the next physics step.
 	/// </summary>
 	public void InvalidateContactCacheForBody(Body body)
 	{
@@ -831,7 +826,7 @@ public class BodyManager : IDisposable
 	}
 
 	/// <summary>
-	/// Reset the Body::EFlags::InvalidateContactCache flag for all bodies. All contact pairs in the contact cache will now by valid again.
+	/// Reset the Body.Flags.InvalidateContactCache flag for all bodies. All contact pairs in the contact cache will now by valid again.
 	/// </summary>
 	public void ValidateContactCacheForAllBodies()
 	{
@@ -1047,13 +1042,13 @@ public class BodyManager : IDisposable
 	///
 	/// Note that there are several debug drawing features that are not exposed through this interface since they use information
 	/// that is only available deep inside the simulation update and are mostly there to facilitate debugging Jolt. These options
-	/// use DebugRenderer::sInstance to draw.
+	/// use DebugRenderer.Instance to draw.
 	///
 	/// E.g.:
-	/// * To draw contact information, use ContactConstraintManager::sDrawContactManifolds.
-	/// * To draw when continuous collision detection is used, use PhysicsSystem::sDrawMotionQualityLinearCast.
-	/// * To draw what's going on in a CharacterVirtual update, use CharacterVirtual::sDrawConstraints, CharacterVirtual::sDrawWalkStairs and CharacterVirtual::sDrawStickToFloor.
-	/// * To draw the volume of water that interacts with a shape, use Shape::sDrawSubmergedVolumes.
+	/// * To draw contact information, use ContactConstraintManager.DrawContactManifolds.
+	/// * To draw when continuous collision detection is used, use PhysicsSystem.DrawMotionQualityLinearCast.
+	/// * To draw what's going on in a CharacterVirtual update, use CharacterVirtual.DrawConstraints, CharacterVirtual.DrawWalkStairs and CharacterVirtual.DrawStickToFloor.
+	/// * To draw the volume of water that interacts with a shape, use Shape.DrawSubmergedVolumes.
 	/// </summary>
 	public struct DrawSettings
 	{
@@ -1067,7 +1062,7 @@ public class BodyManager : IDisposable
 		public bool DrawGetSupportingFace = false;
 		/// <summary>Draw the shapes of all bodies</summary>
 		public bool DrawShape = true;
-		/// <summary>When mDrawShape is true and this is true, the shapes will be drawn in wireframe instead of solid.</summary>
+		/// <summary>When DrawShape is true and this is true, the shapes will be drawn in wireframe instead of solid.</summary>
 		public bool DrawShapeWireframe = false;
 		/// <summary>Coloring scheme to use for shapes</summary>
 		public ShapeColor DrawShapeColor = ShapeColor.MotionTypeColor;
@@ -1388,7 +1383,7 @@ public class BodyManager : IDisposable
 	private byte GetNextSequenceNumber(int bodyIndex) => ++_bodySequenceNumbers[bodyIndex];
 
 	/// <summary>
-	/// Add a single body to mActiveBodies, note doesn't lock the active body mutex!
+	/// Add a single body to _activeBodies, note doesn't lock the active body mutex!
 	/// </summary>
 	private void AddBodyToActiveBodies(Body body)
 	{
@@ -1399,10 +1394,10 @@ public class BodyManager : IDisposable
 
 		MotionProperties mp = body._motionProperties;
 		uint numActiveBodiesVal = Volatile.Read(ref numActiveBodies);
-		Volatile.Write(ref mp._indexInActiveBodies, numActiveBodiesVal); // Can be read without lock by other threads (e.g. Body::IsActive)
+		Volatile.Write(ref mp._indexInActiveBodies, numActiveBodiesVal); // Can be read without lock by other threads (e.g. Body.IsActive)
 		JPH.Assert(numActiveBodiesVal < GetMaxBodies());
 		activeBodies[numActiveBodiesVal] = body.ID;
-		Interlocked.Add(ref numActiveBodies, 1); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
+		Interlocked.Add(ref numActiveBodies, 1); // Increment atomic after setting the body ID so that PhysicsSystem.JobFindCollisions (which doesn't lock the _activeBodiesMutex) will only read valid IDs
 
 		// Count CCD bodies
 		if (mp.GetMotionQuality() == MotionQuality.LinearCast)
@@ -1410,7 +1405,7 @@ public class BodyManager : IDisposable
 	}
 
 	/// <summary>
-	/// Remove a single body from mActiveBodies, note doesn't lock the active body mutex!
+	/// Remove a single body from _activeBodies, note doesn't lock the active body mutex!
 	/// </summary>
 	private void RemoveBodyFromActiveBodies(Body body)
 	{
@@ -1429,8 +1424,8 @@ public class BodyManager : IDisposable
 			activeBodies[indexInActiveBodies] = lastBodyId;
 
 			// Update that body's index in the active list.
-			// Note that we don't hold the lock of last_body, so another thread can be reading this value at the same time (e.g. through Body::IsActive).
-			// This is fine since we change it from one valid index to another, so the active state of last_body doesn't change.
+			// Note that we don't hold the lock of lastBody, so another thread can be reading this value at the same time (e.g. through Body.IsActive).
+			// This is fine since we change it from one valid index to another, so the active state of lastBody doesn't change.
 			Body lastBody = _bodies[(int)lastBodyId.Index];
 			JPH.Assert(lastBody._motionProperties.GetIndexInActiveBodiesInternal() == lastBodyIndex);
 			Volatile.Write(ref lastBody._motionProperties._indexInActiveBodies, indexInActiveBodies);
@@ -1514,7 +1509,7 @@ public class BodyManager : IDisposable
 #endif // defined(JPH_DEBUG) && _defined(JPH_ENABLE_ASSERTS)
 
 	/// <summary>
-	/// List of pointers to all bodies. Contains invalid pointers for deleted bodies, check with sIsValidBodyPointer. Note that this array is reserved to the max bodies that is passed in the Init function so that adding bodies will not reallocate the array.
+	/// List of pointers to all bodies. Contains invalid pointers for deleted bodies, check with IsValidBodyPointer. Note that this array is reserved to the max bodies that is passed in the Init function so that adding bodies will not reallocate the array.
 	/// </summary>
 	private readonly BodyVector _bodies = new();
 
@@ -1539,7 +1534,7 @@ public class BodyManager : IDisposable
 	private static readonly nuint BodyIDFreeListEnd = ~(nuint)0;
 
 	/// <summary>
-	/// Bit that indicates a pointer in mBodies is actually the index of the next freed body. We use the lowest bit because we know that Bodies need to be 16 byte aligned so addresses can never end in a 1 bit.
+	/// Bit that indicates a pointer in _bodies is actually the index of the next freed body. We use the lowest bit because we know that Bodies need to be 16 byte aligned so addresses can never end in a 1 bit.
 	/// </summary>
 	private const nuint IsFreedBody = 1;
 
@@ -1549,19 +1544,18 @@ public class BodyManager : IDisposable
 	private const uint FreedBodyIndexShift = 1;
 
 	/// <summary>
-	/// Index of first entry in mBodies that is unused
+	/// Index of first entry in _bodies that is unused
 	/// </summary>
 	private nuint _bodyIDFreeListStart = BodyIDFreeListEnd;
 
 	/// <summary>
-	/// Protects mBodies array (but not the bodies it points to), mNumBodies and mBodyIDFreeListStart
+	/// Protects _bodies array (but not the bodies it points to), _numBodies and _bodyIDFreeListStart
 	/// </summary>
 	private readonly Lock _bodiesMutex = new();
 
 	/// <summary>
-	/// An array of mutexes protecting the bodies in the mBodies array
+	/// An array of mutexes protecting the bodies in the _bodies array
 	/// </summary>
-	// using BodyMutexes = MutexArray<SharedMutex>;
 	private readonly MutexArray<SharedMutex> _bodyMutexes = new();
 
 	/// <summary>
@@ -1570,7 +1564,7 @@ public class BodyManager : IDisposable
 	private readonly List<byte> _bodySequenceNumbers = new();
 
 	/// <summary>
-	/// Mutex that protects the mActiveBodies array
+	/// Mutex that protects the _activeBodies array
 	/// </summary>
 	private readonly Lock _activeBodiesMutex = new();
 
@@ -1590,7 +1584,7 @@ public class BodyManager : IDisposable
 	private uint _numActiveCCDBodies = 0;
 
 	/// <summary>
-	/// Mutex that protects the mBodiesCacheInvalid array
+	/// Mutex that protects the _bodiesCacheInvalid array
 	/// </summary>
 	private readonly Lock _bodiesCacheInvalidMutex = new();
 
@@ -1622,7 +1616,7 @@ public class BodyManager : IDisposable
 	private static void SetOverrideAllowDeactivation(bool value) => t_overrideAllowDeactivation = value;
 
 	/// <summary>
-	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem::Update()
+	/// Debug system that tries to limit changes to active bodies during the PhysicsSystem.Update()
 	/// </summary>
 	private bool _activeBodiesLocked = false;
 #endif

@@ -32,7 +32,7 @@ public struct EPAPenetrationDepth
 {
 	public EPAPenetrationDepth() { }
 
-	// Port: the state of the constructor without zeroing the GJK simplex arrays, which the source leaves uninitialised (every GJK entry point resets mNumPoints before reading them). For a struct made with Unsafe.SkipInit.
+	// Port: the state of the constructor without zeroing the GJK simplex arrays, which the source leaves uninitialised (every GJK entry point resets _numPoints before reading them). For a struct made with Unsafe.SkipInit.
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public void Init()
 	{
@@ -47,8 +47,6 @@ public struct EPAPenetrationDepth
 	private const int MaxPointsToIncludeOriginInHull = 32;
 	// static_assert(cMaxPointsToIncludeOriginInHull < cMaxPoints);
 
-	// using Triangle = EPAConvexHullBuilder::Triangle;
-	// using Points = EPAConvexHullBuilder::Points;
 
 	/// <summary>
 	/// The GJK algorithm, used to start the EPA algorithm
@@ -117,7 +115,7 @@ public struct EPAPenetrationDepth
 	public enum Status
 	{
 		/// <summary>
-		/// Returned if the objects don't collide, in this case outPointA/outPointB are invalid
+		/// Returned if the objects don't collide, in this case pointA/pointB are invalid
 		/// </summary>
 		NotColliding,
 		/// <summary>
@@ -133,16 +131,16 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// Calculates penetration depth between two objects, first step of two (the GJK step)
 	///
-	/// @param inAExcludingConvexRadius Object A without convex radius.
-	/// @param inBExcludingConvexRadius Object B without convex radius.
-	/// @param inConvexRadiusA Convex radius for A.
-	/// @param inConvexRadiusB Convex radius for B.
-	/// @param ioV Pass in previously returned value or (1, 0, 0). On return this value is changed to direction to move B out of collision along the shortest path (magnitude is meaningless).
-	/// @param inTolerance Minimal distance before A and B are considered colliding.
-	/// @param outPointA Position on A that has the least amount of penetration.
-	/// @param outPointB Position on B that has the least amount of penetration.
-	/// Use |outPointB - outPointA| to get the distance of penetration.
 	/// </summary>
+	/// <param name="aExcludingConvexRadius">Object A without convex radius.</param>
+	/// <param name="bExcludingConvexRadius">Object B without convex radius.</param>
+	/// <param name="convexRadiusA">Convex radius for A.</param>
+	/// <param name="convexRadiusB">Convex radius for B.</param>
+	/// <param name="v">Pass in previously returned value or (1, 0, 0). On return this value is changed to direction to move B out of collision along the shortest path (magnitude is meaningless).</param>
+	/// <param name="tolerance">Minimal distance before A and B are considered colliding.</param>
+	/// <param name="pointA">Position on A that has the least amount of penetration.</param>
+	/// <param name="pointB">Position on B that has the least amount of penetration.
+	/// Use |pointB - pointA| to get the distance of penetration.</param>
 	public Status GetPenetrationDepthStepGJK<AE, BE>(ref AE aExcludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, float convexRadiusB, float tolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AE : ISupport, allows ref struct
 		where BE : ISupport, allows ref struct
@@ -154,7 +152,7 @@ public struct EPAPenetrationDepth
 		_gjkTolerance = tolerance;
 #endif
 
-		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
+		// Don't supply a zero v, we only want to get points on the hull of the Minkowsky sum and not internal points.
 		//
 		// Note that if the assert below triggers, it is very likely that you have a MeshShape that contains a degenerate triangle (e.g. a sliver).
 		// Go up a couple of levels in the call stack to see if we're indeed testing a triangle and if it is degenerate.
@@ -173,7 +171,7 @@ public struct EPAPenetrationDepth
 		if (closestPointsDistSq > 0.0f)
 		{
 			// Collision within convex radius, adjust points for convex radius
-			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
+			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |v|^2 when return value < FLT_MAX
 			pointA += v * (convexRadiusA / vLen);
 			pointB -= v * (convexRadiusB / vLen);
 			return Status.Colliding;
@@ -192,7 +190,7 @@ public struct EPAPenetrationDepth
 		_gjkTolerance = tolerance;
 #endif
 
-		// Don't supply a zero ioV, we only want to get points on the hull of the Minkowsky sum and not internal points.
+		// Don't supply a zero v, we only want to get points on the hull of the Minkowsky sum and not internal points.
 		//
 		// Note that if the assert below triggers, it is very likely that you have a MeshShape that contains a degenerate triangle (e.g. a sliver).
 		// Go up a couple of levels in the call stack to see if we're indeed testing a triangle and if it is degenerate.
@@ -211,7 +209,7 @@ public struct EPAPenetrationDepth
 		if (closestPointsDistSq > 0.0f)
 		{
 			// Collision within convex radius, adjust points for convex radius
-			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |ioV|^2 when return value < FLT_MAX
+			float vLen = Sqrt(closestPointsDistSq); // GetClosestPoints function returns |v|^2 when return value < FLT_MAX
 			pointA += v * (convexRadiusA / vLen);
 			pointB -= v * (convexRadiusB / vLen);
 			return Status.Colliding;
@@ -223,18 +221,17 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// Calculates penetration depth between two objects, second step (the EPA step)
 	///
-	/// @param inAIncludingConvexRadius Object A with convex radius
-	/// @param inBIncludingConvexRadius Object B with convex radius
-	/// @param inTolerance A factor that determines the accuracy of the result. If the change of the squared distance is less than inTolerance * current_penetration_depth^2 the algorithm will terminate. Should be bigger or equal to FLT_EPSILON.
-	/// @param outV Direction to move B out of collision along the shortest path (magnitude is meaningless)
-	/// @param outPointA Position on A that has the least amount of penetration
-	/// @param outPointB Position on B that has the least amount of penetration
-	/// Use |outPointB - outPointA| to get the distance of penetration
-	///
-	/// @return False if the objects don't collide, in this case outPointA/outPointB are invalid.
-	/// True if the objects penetrate
 	/// </summary>
-	// Perf: locals are not zeroed on entry (the source leaves them uninitialised, support_points.mP and mQ are 4 KB); every local is written before it is read, and the method has no stackalloc
+	/// <param name="aIncludingConvexRadius">Object A with convex radius</param>
+	/// <param name="bIncludingConvexRadius">Object B with convex radius</param>
+	/// <param name="tolerance">A factor that determines the accuracy of the result. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. Should be bigger or equal to FLT_EPSILON.</param>
+	/// <param name="v">Direction to move B out of collision along the shortest path (magnitude is meaningless)</param>
+	/// <param name="pointA">Position on A that has the least amount of penetration</param>
+	/// <param name="pointB">Position on B that has the least amount of penetration
+	/// Use |pointB - pointA| to get the distance of penetration</param>
+	/// <returns>False if the objects don't collide, in this case pointA/pointB are invalid.
+	/// True if the objects penetrate</returns>
+	// Perf: locals are not zeroed on entry (the source leaves them uninitialised, supportPoints.P and Q are 4 KB); every local is written before it is read, and the method has no stackalloc
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public bool GetPenetrationDepthStepEPA<AI, BI>(scoped ref AI aIncludingConvexRadius, scoped ref BI bIncludingConvexRadius, float tolerance, out Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AI : ISupport, allows ref struct
@@ -249,7 +246,7 @@ public struct EPAPenetrationDepth
 
 		// Fetch the simplex from GJK algorithm
 		SupportPoints supportPoints = new();
-		// Perf: returns support_points.mY to its thread slot on every exit, see EPAConvexHullBuilder.Points.sAcquire
+		// Perf: returns supportPoints.Y to its thread slot on every exit, see EPAConvexHullBuilder.Points.Acquire
 		using EPAConvexHullBuilder.ScopedRelease pointsRelease = new(null, supportPoints.Y);
 		// StaticArray.AsSpan() only spans the used elements (size 0 here), while C++ writes into the raw storage, so receive into a full capacity buffer and push
 		SupportPoints.mP_Array simplexY = default;
@@ -307,7 +304,7 @@ public struct EPAPenetrationDepth
 
 		// Create hull out of the initial points
 		JPH.Assert(supportPoints.Y.Base.size() >= 3);
-		// Perf: per-thread instance returned on every exit, see EPAConvexHullBuilder.sAcquire
+		// Perf: per-thread instance returned on every exit, see EPAConvexHullBuilder.Acquire
 		EPAConvexHullBuilder hull = EPAConvexHullBuilder.Acquire(supportPoints.Y);
 		using EPAConvexHullBuilder.ScopedRelease hullRelease = new(hull, null);
 		hull.Initialize(0, 1, 2);
@@ -318,7 +315,7 @@ public struct EPAPenetrationDepth
 			int t = hull.FindFacingTriangle(supportPoints.Y.Base[i], out distSq); // Port: triangles are block indices, -1 is the source's nullptr
 			if (t != -1)
 			{
-				ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+				ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder._newTriangles
 				newTriangles.clear();
 				if (!hull.AddPoint(t, (int)i, FLT_MAX, ref newTriangles))
 				{
@@ -364,7 +361,7 @@ public struct EPAPenetrationDepth
 
 
 			// Add the point to the hull, if we fail we terminate and report no collision
-			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder._newTriangles
 			newTriangles.clear();
 			if (!t.IsFacing(w) || !hull.AddPoint(tIdx, newIndex, FLT_MAX, ref newTriangles))
 				return false;
@@ -445,7 +442,7 @@ public struct EPAPenetrationDepth
 			}
 
 			// Add point to hull
-			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder.mNewTriangles
+			ref StaticArray<int, Storage_128<int>> newTriangles = ref hull._newTriangles; // Perf: see EPAConvexHullBuilder._newTriangles
 			newTriangles.clear();
 			if (!hull.AddPoint(tIdx, newIndex, closestDistSq, ref newTriangles))
 			{
@@ -520,7 +517,7 @@ public struct EPAPenetrationDepth
 	/// <summary>
 	/// This function combines the GJK and EPA steps and is provided as a convenience function.
 	/// Note: less performant since you're providing all support functions in one go
-	/// Note 2: You need to initialize ioV, see documentation at GetPenetrationDepthStepGJK!
+	/// Note 2: You need to initialize v, see documentation at GetPenetrationDepthStepGJK!
 	/// </summary>
 	public bool GetPenetrationDepth<AE, AI, BE, BI>(ref AE aExcludingConvexRadius, ref AI aIncludingConvexRadius, float convexRadiusA, ref BE bExcludingConvexRadius, ref BI bIncludingConvexRadius, float convexRadiusB, float collisionToleranceSq, float penetrationTolerance, ref Vec3 v, out Vec3 pointA, out Vec3 pointB)
 		where AE : ISupport, allows ref struct
@@ -549,24 +546,23 @@ public struct EPAPenetrationDepth
 	}
 
 	/// <summary>
-	/// Test if a cast shape inA moving from inStart to lambda * inStart.GetTranslation() + inDirection where lambda e [0, ioLambda&gt; intersects inB
+	/// Test if a cast shape a moving from start to lambda * start.GetTranslation() + direction where lambda e [0, lambda&gt; intersects b
 	///
-	/// @param inStart Start position and orientation of the convex object
-	/// @param inDirection Direction of the sweep (ioLambda * inDirection determines length)
-	///	@param inCollisionTolerance The minimal distance between A and B before they are considered colliding
-	/// @param inPenetrationTolerance A factor that determines the accuracy of the result. If the change of the squared distance is less than inTolerance * current_penetration_depth^2 the algorithm will terminate. Should be bigger or equal to FLT_EPSILON.
-	/// @param inA The convex object A, must support the GetSupport(Vec3) function.
-	/// @param inB The convex object B, must support the GetSupport(Vec3) function.
-	/// @param inConvexRadiusA The convex radius of A, this will be added on all sides to pad A.
-	/// @param inConvexRadiusB The convex radius of B, this will be added on all sides to pad B.
-	/// @param inReturnDeepestPoint If the shapes are initially intersecting this determines if the EPA algorithm will run to find the deepest point
-	/// @param ioLambda The max fraction along the sweep, on output updated with the actual collision fraction.
-	///	@param outPointA is the contact point on A
-	///	@param outPointB is the contact point on B
-	/// @param outContactNormal is either the contact normal when the objects are touching or the penetration axis when the objects are penetrating at the start of the sweep (pointing from A to B, length will not be 1)
-	///
-	/// @return true if the a hit was found, in which case ioLambda, outPointA, outPointB and outSurfaceNormal are updated.
 	/// </summary>
+	/// <param name="start">Start position and orientation of the convex object</param>
+	/// <param name="direction">Direction of the sweep (lambda * direction determines length)</param>
+	/// <param name="collisionTolerance">The minimal distance between A and B before they are considered colliding</param>
+	/// <param name="penetrationTolerance">A factor that determines the accuracy of the result. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. Should be bigger or equal to FLT_EPSILON.</param>
+	/// <param name="a">The convex object A, must support the GetSupport(Vec3) function.</param>
+	/// <param name="b">The convex object B, must support the GetSupport(Vec3) function.</param>
+	/// <param name="convexRadiusA">The convex radius of A, this will be added on all sides to pad A.</param>
+	/// <param name="convexRadiusB">The convex radius of B, this will be added on all sides to pad B.</param>
+	/// <param name="returnDeepestPoint">If the shapes are initially intersecting this determines if the EPA algorithm will run to find the deepest point</param>
+	/// <param name="lambda">The max fraction along the sweep, on output updated with the actual collision fraction.</param>
+	/// <param name="pointA">is the contact point on A</param>
+	/// <param name="pointB">is the contact point on B</param>
+	/// <param name="contactNormal">is either the contact normal when the objects are touching or the penetration axis when the objects are penetrating at the start of the sweep (pointing from A to B, length will not be 1)</param>
+	/// <returns>true if the a hit was found, in which case lambda, pointA, pointB and contactNormal are updated.</returns>
 	public bool CastShape<A, B>(Mat44 start, Vec3 direction, float collisionTolerance, float penetrationTolerance, ref A a, ref B b, float convexRadiusA, float convexRadiusB, bool returnDeepestPoint, ref float lambda, ref Vec3 pointA, ref Vec3 pointB, ref Vec3 contactNormal)
 		where A : ISupport, allows ref struct
 		where B : ISupport, allows ref struct

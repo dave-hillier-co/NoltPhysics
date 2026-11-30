@@ -47,17 +47,17 @@ public static partial class ScaleHelpers
 	public static bool IsInsideOut(Vec3 scale) => (CountBits((uint)(Vec3.Less(scale, Vec3.Zero()).GetTrues() & 0x7)) & 1) != 0;
 
 	/// <summary>
-	/// Test if any of the components of the scale have a value below cMinScale
+	/// Test if any of the components of the scale have a value below MinScale
 	/// </summary>
 	public static bool IsZeroScale(Vec3 scale) => Vec3.Less(scale.Abs(), Vec3.Replicate(MinScale)).TestAnyXYZTrue();
 
 	/// <summary>
-	/// Ensure that the scale for each component is at least cMinScale
+	/// Ensure that the scale for each component is at least MinScale
 	/// </summary>
 	public static Vec3 MakeNonZeroScale(Vec3 scale) => scale.GetSign() * Vec3.Max(scale.Abs(), Vec3.Replicate(MinScale));
 
 	/// <summary>
-	/// Get the average scale if inScale, used to make the scale uniform when a shape doesn't support non-uniform scale
+	/// Get the average scale if scale, used to make the scale uniform when a shape doesn't support non-uniform scale
 	/// </summary>
 	public static Vec3 MakeUniformScale(Vec3 scale) => Vec3.Replicate((scale.GetX() + scale.GetY() + scale.GetZ()) / 3.0f);
 
@@ -68,15 +68,15 @@ public static partial class ScaleHelpers
 
 	/// <summary>
 	/// Checks in scale can be rotated to child shape
-	/// @param inRotation Rotation of child shape
-	/// @param inScale Scale in local space of parent shape
-	/// @return True if the scale is valid (no shearing introduced)
 	/// </summary>
+	/// <param name="rotation">Rotation of child shape</param>
+	/// <param name="scale">Scale in local space of parent shape</param>
+	/// <returns>True if the scale is valid (no shearing introduced)</returns>
 	public static bool CanScaleBeRotated(Quat rotation, Vec3 scale)
 	{
-		// inScale is a scale in local space of the shape, so the transform for the shape (ignoring translation) is: T = Mat44::sScale(inScale) * mRotation.
+		// scale is a scale in local space of the shape, so the transform for the shape (ignoring translation) is: T = Mat44.Scale(scale) * mRotation.
 		// when we pass the scale to the child it needs to be local to the child, so we want T = mRotation * Mat44::sScale(ChildScale).
-		// Solving for ChildScale: ChildScale = mRotation^-1 * Mat44::sScale(inScale) * mRotation = mRotation^T * Mat44::sScale(inScale) * mRotation
+		// Solving for ChildScale: ChildScale = mRotation^-1 * Mat44.Scale(scale) * mRotation = mRotation^T * Mat44.Scale(scale) * mRotation
 		// If any of the off diagonal elements are non-zero, it means the scale / rotation is not compatible.
 		Mat44 r = Mat44.Rotation(rotation);
 		Mat44 childScale = r.Multiply3x3LeftTransposed(r.PostScaled(scale));
@@ -94,13 +94,13 @@ public static partial class ScaleHelpers
 
 	/// <summary>
 	/// Adjust scale for rotated child shape
-	/// @param inRotation Rotation of child shape
-	/// @param inScale Scale in local space of parent shape
-	/// @return Rotated scale
 	/// </summary>
+	/// <param name="rotation">Rotation of child shape</param>
+	/// <param name="scale">Scale in local space of parent shape</param>
+	/// <returns>Rotated scale</returns>
 	public static Vec3 RotateScale(Quat rotation, Vec3 scale)
 	{
-		// Get the diagonal of mRotation^T * Mat44::sScale(inScale) * mRotation (see comment at CanScaleBeRotated)
+		// Get the diagonal of mRotation^T * Mat44.Scale(scale) * mRotation (see comment at CanScaleBeRotated)
 		Mat44 r = Mat44.Rotation(rotation);
 		return r.Multiply3x3LeftTransposed(r.PostScaled(scale)).GetDiagonal3();
 	}

@@ -36,22 +36,22 @@ namespace Nolt;
 ///
 /// If you want to implement your own job system, inherit from JobSystem and implement:
 ///
-/// * JobSystem::GetMaxConcurrency - This should return the maximum number of jobs that can run in parallel.
-/// * JobSystem::CreateJob - This should create a Job object and return it to the caller.
-/// * JobSystem::QueueJob/QueueJobs - These should store the job pointer in an internal queue to run immediately (dependencies are tracked internally, this function is called when the job can run).
+/// * JobSystem.GetMaxConcurrency - This should return the maximum number of jobs that can run in parallel.
+/// * JobSystem.CreateJob - This should create a Job object and return it to the caller.
+/// * JobSystem.QueueJob/QueueJobs - These should store the job pointer in an internal queue to run immediately (dependencies are tracked internally, this function is called when the job can run).
 /// The Job objects are garbage collected: a job stays alive for as long as anything refers to it, and is never reused.
 ///
-/// JobSystem::Barrier is used to track the completion of a set of jobs. Jobs will be created by other jobs and added to the barrier while it is being waited on. This means that you cannot
+/// JobSystem.Barrier is used to track the completion of a set of jobs. Jobs will be created by other jobs and added to the barrier while it is being waited on. This means that you cannot
 /// create a dependency graph beforehand as the graph changes while jobs are running. Implement the following functions:
 ///
-/// * Barrier::AddJob/AddJobs - Add a job to the barrier, any call to WaitForJobs will now also wait for this job to complete.
-/// * Barrier::OnJobFinished - This function is called when a job has finished executing, you can use this to track completion and remove the job from the list of jobs to wait on.
+/// * Barrier.AddJob/AddJobs - Add a job to the barrier, any call to WaitForJobs will now also wait for this job to complete.
+/// * Barrier.OnJobFinished - This function is called when a job has finished executing, you can use this to track completion and remove the job from the list of jobs to wait on.
 ///
 /// The functions on JobSystem that need to be implemented to support barriers are:
 ///
-/// * JobSystem::CreateBarrier - Create a new barrier.
-/// * JobSystem::DestroyBarrier - Destroy a barrier.
-/// * JobSystem::WaitForJobs - This is the main function that is used to wait for all jobs that have been added to a Barrier. WaitForJobs can execute jobs that have
+/// * JobSystem.CreateBarrier - Create a new barrier.
+/// * JobSystem.DestroyBarrier - Destroy a barrier.
+/// * JobSystem.WaitForJobs - This is the main function that is used to wait for all jobs that have been added to a Barrier. WaitForJobs can execute jobs that have
 /// been added to the barrier while waiting. It is not wise to execute other jobs that touch physics structures as this can cause race conditions and deadlocks. Please keep in mind that the barrier is
 /// only intended to wait on the completion of the Jolt jobs added to it, if you scheduled any jobs in your engine's job system to execute the Jolt jobs as part of QueueJob/QueueJobs, you might still need
 /// to wait for these in this function after the barrier is finished waiting.
@@ -162,7 +162,7 @@ public abstract class JobSystem
 		/// </summary>
 		public static void RemoveDependencies(ref StaticArray<JobHandle, Storage_32<JobHandle>> handles, int count = 1) => RemoveDependencies(handles.AsSpan(), count);
 
-		// Inherit the GetPtr function, only to be used by the JobSystem
+		// Inherit the Ptr function, only to be used by the JobSystem
 		// using Ref<Job>::GetPtr;
 		internal Job? Ptr => _base;
 	}
@@ -187,7 +187,7 @@ public abstract class JobSystem
 		// Job needs to be able to call OnJobFinished
 		// friend class Job;
 
-		// Destructor, you should call JobSystem::DestroyBarrier instead of destructing this object directly
+		// Destructor, you should call JobSystem.DestroyBarrier instead of destructing this object directly
 		// virtual ~Barrier() = default;
 
 		/// <summary>
@@ -197,7 +197,6 @@ public abstract class JobSystem
 	}
 
 	// Main function of the job
-	// using JobFunction = function<void()>;   (see Action at each use)
 
 	// Destructor
 	// virtual ~JobSystem() = default;
@@ -208,13 +207,13 @@ public abstract class JobSystem
 	public abstract int GetMaxConcurrency();
 
 	/// <summary>
-	/// Create a new job, the job is started immediately if inNumDependencies == 0 otherwise it starts when
+	/// Create a new job, the job is started immediately if numDependencies == 0 otherwise it starts when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
 	public abstract JobHandle CreateJob(string name, Color color, Action jobFunction, uint numDependencies = 0);
 
 	/// <summary>
-	/// Create a number of similar jobs, the jobs are started immediately if inNumDependencies == 0 otherwise they start when
+	/// Create a number of similar jobs, the jobs are started immediately if numDependencies == 0 otherwise they start when
 	/// RemoveDependency causes the dependency counter to reach 0.
 	/// </summary>
 	public abstract void CreateJobs(string name, Color color, Action jobFunction, Span<JobHandle> jobs, uint numDependencies = 0);
@@ -305,7 +304,7 @@ public abstract class JobSystem
 		}
 
 		/// <summary>
-		/// Run the job function, returns the number of dependencies that this job still has or cExecutingState or cDoneState
+		/// Run the job function, returns the number of dependencies that this job still has or ExecutingState or DoneState
 		/// </summary>
 		public uint Execute()
 		{
@@ -350,10 +349,10 @@ public abstract class JobSystem
 		/// </summary>
 		public bool IsDone() => Volatile.Read(ref _numDependencies) == DoneState;
 
-		/// <summary>Value of mNumDependencies when job is executing</summary>
+		/// <summary>Value of _numDependencies when job is executing</summary>
 		public const uint ExecutingState = 0xe0e0e0e0;
 
-		/// <summary>Value of mNumDependencies when job is done executing</summary>
+		/// <summary>Value of _numDependencies when job is done executing</summary>
 		public const uint DoneState = 0xd0d0d0d0;
 
 		/// <summary>Value to use when the barrier has been triggered</summary>
@@ -383,5 +382,3 @@ public abstract class JobSystem
 	// Managed backends bound actual delegate execution, including barrier helping callers.
 	protected virtual void ExecuteJobFunction(Action function) => function();
 }
-
-// using JobHandle = JobSystem::JobHandle;   (project-wide alias, kept as the name JobHandle)

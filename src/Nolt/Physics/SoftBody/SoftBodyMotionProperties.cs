@@ -12,17 +12,6 @@ namespace Nolt;
 // See: https://matthias-research.github.io/pages/tenMinutePhysics/09-xpbd.pdf
 public class SoftBodyMotionProperties : MotionProperties
 {
-	// using Vertex = SoftBodyVertex;
-	// using Edge = SoftBodySharedSettings::Edge;
-	// using RodStretchShear = SoftBodySharedSettings::RodStretchShear;
-	// using RodBendTwist = SoftBodySharedSettings::RodBendTwist;
-	// using Face = SoftBodySharedSettings::Face;
-	// using DihedralBend = SoftBodySharedSettings::DihedralBend;
-	// using Volume = SoftBodySharedSettings::Volume;
-	// using InvBind = SoftBodySharedSettings::InvBind;
-	// using SkinWeight = SoftBodySharedSettings::SkinWeight;
-	// using Skinned = SoftBodySharedSettings::Skinned;
-	// using LRA = SoftBodySharedSettings::LRA;
 
 	/// <summary>
 	/// Initialize the soft body motion properties
@@ -139,7 +128,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	public bool EnableSkinConstraints { get => _enableSkinConstraints; set => _enableSkinConstraints = value; }
 
 	/// <summary>
-	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
+	/// Multiplier applied to Skinned.MaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
 	/// </summary>
 	public float SkinnedMaxDistanceMultiplier { get => _skinnedMaxDistanceMultiplier; set => _skinnedMaxDistanceMultiplier = value; }
 
@@ -428,12 +417,12 @@ public class SoftBodyMotionProperties : MotionProperties
 
 	/// <summary>
 	/// Skin vertices to supplied joints, information is used by the skinned constraints.
-	/// @param inCenterOfMassTransform Value of Body::GetCenterOfMassTransform().
-	/// @param inJointMatrices The joint matrices must be expressed relative to inCenterOfMassTransform.
-	/// @param inNumJoints Indicates how large the inJointMatrices array is (used only for validating out of bounds).
-	/// @param inHardSkinAll Can be used to position all vertices on the skinned vertices and can be used to hard reset the soft body.
-	/// @param ioTempAllocator Allocator.
 	/// </summary>
+	/// <param name="centerOfMassTransform">Value of Body::GetCenterOfMassTransform().</param>
+	/// <param name="jointMatrices">The joint matrices must be expressed relative to centerOfMassTransform.</param>
+	/// @param inNumJoints Indicates how large the jointMatrices array is (used only for validating out of bounds).
+	/// <param name="hardSkinAll">Can be used to position all vertices on the skinned vertices and can be used to hard reset the soft body.</param>
+	/// <param name="tempAllocator">Allocator.</param>
 	public unsafe void SkinVertices(RMat44Arg centerOfMassTransform, ReadOnlySpan<Mat44> jointMatrices, bool hardSkinAll, TempAllocator tempAllocator)
 	{
 		// Calculate the skin matrices
@@ -547,8 +536,8 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Access to the previous skinned position. During the simulation the skin constraints move from this position to the 'current position'. One entry per simulated vertex.
 	/// </summary>
-	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
-	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
+	// The StridedPtr points into the storage of _skinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
+	// and _skinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
 	public unsafe void GetSkinnedVertexPreviousPositions(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skinStateData = CollectionsMarshal.AsSpan(_skinState))
@@ -558,8 +547,8 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Access to the current skinned position. One entry per simulated vertex.
 	/// </summary>
-	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
-	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
+	// The StridedPtr points into the storage of _skinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
+	// and _skinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
 	public unsafe void GetSkinnedVertexPositions(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skinStateData = CollectionsMarshal.AsSpan(_skinState))
@@ -569,8 +558,8 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Access to the current skinned normal. One entry per simulated vertex.
 	/// </summary>
-	// The StridedPtr points into the storage of mSkinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
-	// and mSkinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
+	// The StridedPtr points into the storage of _skinState, which is pinned only while inUse runs, so the StridedPtr must not be stored or used after inUse returns
+	// and _skinState must not grow inside inUse (the C++ returns the pointer; a managed list can move, so the pin has to cover the whole use)
 	public unsafe void GetSkinnedVertexNormals(Action<StridedPtr<Vec3>> use)
 	{
 		fixed (SkinState* skinStateData = CollectionsMarshal.AsSpan(_skinState))
@@ -614,9 +603,7 @@ public class SoftBodyMotionProperties : MotionProperties
 			system.GetBodyInterface().SetPosition(softBody.ID, softBody.GetPosition() + context.DeltaPosition, Activation.DontActivate);
 	}
 
-	////////////////////////////////////////////////////////////
 	// FUNCTIONS BELOW THIS LINE ARE FOR INTERNAL USE ONLY
-	////////////////////////////////////////////////////////////
 
 	/// <summary>
 	/// Initialize the update context. Not part of the public API.
@@ -638,7 +625,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		context.SubStepDeltaTime = deltaTime / _numIterations;
 
 		// Calculate total displacement we'll have due to gravity over all sub steps
-		// The total displacement as produced by our integrator can be written as: Sum(i * g * dt^2, i = 0..mNumIterations).
+		// The total displacement as produced by our integrator can be written as: Sum(i * g * dt^2, i = 0.._numIterations).
 		// This is bigger than 0.5 * g * dt^2 because we first increment the velocity and then update the position
 		// Using Sum(i, i = 0..n) = n * (n + 1) / 2 we can write this as:
 		context.DisplacementDueToGravity = (0.5f * _numIterations * (_numIterations + 1) * Square(context.SubStepDeltaTime)) * context.Gravity;
@@ -778,7 +765,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		DefaultBroadPhaseLayerFilter broadphaseLayerFilter = system.GetDefaultBroadPhaseLayerFilter(layer);
 		DefaultObjectLayerFilter objectLayerFilter = system.GetDefaultLayerFilter(layer);
 		system.GetBroadPhaseQuery().CollideAABox(worldBounds, collector, broadphaseLayerFilter, objectLayerFilter);
-		_numSensors = (uint)_collidingSensors.Count; // Workaround for TSAN false positive: store mCollidingSensors.size() in a separate variable.
+		_numSensors = (uint)_collidingSensors.Count; // Workaround for TSAN false positive: store _collidingSensors.size() in a separate variable.
 	}
 
 	/// <summary>
@@ -1042,7 +1029,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	internal unsafe void DetermineCollisionPlanes(uint vertexStart, uint numVertices)
 	{
 		// Generate collision planes
-		// mVertices is pinned for the whole loop; the iterator is a by-value struct that the shapes only copy into locals, and mVertices does not grow here
+		// _vertices is pinned for the whole loop; the iterator is a by-value struct that the shapes only copy into locals, and _vertices does not grow here
 		fixed (SoftBodyVertex* verticesData = CollectionsMarshal.AsSpan(_vertices))
 		{
 			for (int csIndex = 0; csIndex < _collidingShapes.Count; ++csIndex)
@@ -1064,7 +1051,7 @@ public class SoftBodyMotionProperties : MotionProperties
 		int collidingShapeIdx = -1;
 
 		// Collide sensor against all vertices
-		// mVertices (and the locals the stride 0 pointers refer to) are pinned for the whole block; vertex_iterator must not be stored beyond it
+		// _vertices (and the locals the stride 0 pointers refer to) are pinned for the whole block; vertex_iterator must not be stored beyond it
 		fixed (SoftBodyVertex* verticesData = CollectionsMarshal.AsSpan(_vertices))
 		{
 			CollideSoftBodyVertexIterator vertexIterator = new(
@@ -1972,11 +1959,11 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal List<CollidingSensor> _collidingSensors = new();
 	/// <summary>
-	/// List of skinned positions (1-on-1 with mVertices but only those that are used by the skinning constraints are filled in)
+	/// List of skinned positions (1-on-1 with _vertices but only those that are used by the skinning constraints are filled in)
 	/// </summary>
 	internal List<SkinState> _skinState = new();
 	/// <summary>
-	/// The matrix that transforms mSkinState to world space
+	/// The matrix that transforms _skinState to world space
 	/// </summary>
 	internal RMat44 _skinStateTransform = RMat44.Identity();
 	/// <summary>
@@ -1992,7 +1979,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal uint _numIterations;
 	/// <summary>
-	/// Workaround for TSAN false positive: store mCollidingSensors.size() in a separate variable.
+	/// Workaround for TSAN false positive: store _collidingSensors.size() in a separate variable.
 	/// </summary>
 	internal uint _numSensors;
 	/// <summary>
@@ -2000,7 +1987,7 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// </summary>
 	internal float _pressure;
 	/// <summary>
-	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints
+	/// Multiplier applied to Skinned.MaxDistance to allow tightening or loosening of the skin constraints
 	/// </summary>
 	internal float _skinnedMaxDistanceMultiplier = 1.0f;
 	/// <summary>

@@ -47,7 +47,7 @@ public static partial class HeightFieldShapeConstants
 	public const ushort MaxHeightValue16 = 0xfffe;
 
 	/// <summary>
-	/// Maximum value for HeightFieldShapeSettings::mBitsPerSample
+	/// Maximum value for HeightFieldShapeSettings.BitsPerSample
 	/// </summary>
 	public const uint MaxBitsPerSample = 16;
 }
@@ -65,12 +65,12 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// Create a height field shape of inSampleCount * inSampleCount vertices.
-	/// The height field is a surface defined by: inOffset + inScale * (x, inSamples[y * inSampleCount + x], y).
-	/// where x and y are integers in the range x and y e [0, inSampleCount - 1].
-	/// inSampleCount: inSampleCount / mBlockSize must be minimally 2 and a power of 2 is the most efficient in terms of performance and storage.
-	/// inSamples: inSampleCount^2 vertices.
-	/// inMaterialIndices: (inSampleCount - 1)^2 indices that index into inMaterialList.
+	/// Create a height field shape of sampleCount * sampleCount vertices.
+	/// The height field is a surface defined by: offset + scale * (x, samples[y * sampleCount + x], y).
+	/// where x and y are integers in the range x and y e [0, sampleCount - 1].
+	/// sampleCount: sampleCount / BlockSize must be minimally 2 and a power of 2 is the most efficient in terms of performance and storage.
+	/// samples: sampleCount^2 vertices.
+	/// materialIndices: (sampleCount - 1)^2 indices that index into materialList.
 	/// </summary>
 	public HeightFieldShapeSettings(ReadOnlySpan<float> samples, Vec3 offset, Vec3 scale, uint sampleCount, ReadOnlySpan<byte> materialIndices = default, PhysicsMaterialList materialList = null)
 	{
@@ -105,11 +105,11 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// Determine the minimal and maximal value of mHeightSamples (will ignore cNoCollisionValue)
-	/// @param outMinValue The minimal value of mHeightSamples or FLT_MAX if no samples have collision
-	/// @param outMaxValue The maximal value of mHeightSamples or -FLT_MAX if no samples have collision
-	/// @param outQuantizationScale (value - outMinValue) * outQuantizationScale quantizes a height sample to 16 bits
+	/// Determine the minimal and maximal value of HeightSamples (will ignore NoCollisionValue)
 	/// </summary>
+	/// <param name="minValue">The minimal value of HeightSamples or FLT_MAX if no samples have collision</param>
+	/// <param name="maxValue">The maximal value of HeightSamples or -FLT_MAX if no samples have collision</param>
+	/// <param name="quantizationScale">(value - minValue) * quantizationScale quantizes a height sample to 16 bits</param>
 	public void DetermineMinAndMaxSample(out float minValue, out float maxValue, out float quantizationScale)
 	{
 		// Determine min and max value
@@ -130,10 +130,10 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// Given mBlockSize, mSampleCount and mHeightSamples, calculate the amount of bits needed to stay below absolute error inMaxError
-	/// @param inMaxError Maximum allowed error in mHeightSamples after compression (note that this does not take mScale.Y into account)
-	/// @return Needed bits per sample in the range [1, 16].
+	/// Given BlockSize, SampleCount and HeightSamples, calculate the amount of bits needed to stay below absolute error maxError
 	/// </summary>
+	/// <param name="maxError">Maximum allowed error in HeightSamples after compression (note that this does not take Scale.Y into account)</param>
+	/// <returns>Needed bits per sample in the range [1, 16].</returns>
 	public uint CalculateBitsPerSampleForError(float maxError)
 	{
 		// Start with 1 bit per sample
@@ -193,7 +193,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 										// Not accurate enough, increase bits per sample
 										bitsPerSample++;
 
-										// Don't go above cMaxBitsPerSample bits per sample
+										// Don't go above MaxBitsPerSample bits per sample
 										if (bitsPerSample == MaxBitsPerSample)
 											return MaxBitsPerSample;
 									}
@@ -208,8 +208,8 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// The height field is a surface defined by: mOffset + mScale * (x, mHeightSamples[y * mSampleCount + x], y).
-	/// where x and y are integers in the range x and y e [0, mSampleCount - 1].
+	/// The height field is a surface defined by: Offset + Scale * (x, HeightSamples[y * SampleCount + x], y).
+	/// where x and y are integers in the range x and y e [0, SampleCount - 1].
 	/// </summary>
 	[Serialize(1, "mOffset")]
 	public Vec3 Offset = Vec3.Zero();
@@ -219,26 +219,26 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	public uint SampleCount = 0;
 
 	/// <summary>
-	/// Artificial minimal value of mHeightSamples, used for compression and can be used to update the terrain after creating with lower height values. If there are any lower values in mHeightSamples, this value will be ignored.
+	/// Artificial minimal value of HeightSamples, used for compression and can be used to update the terrain after creating with lower height values. If there are any lower values in HeightSamples, this value will be ignored.
 	/// </summary>
 	[Serialize(3, "mMinHeightValue")]
 	public float MinHeightValue = LargeFloat;
 
 	/// <summary>
-	/// Artificial maximum value of mHeightSamples, used for compression and can be used to update the terrain after creating with higher height values. If there are any higher values in mHeightSamples, this value will be ignored.
+	/// Artificial maximum value of HeightSamples, used for compression and can be used to update the terrain after creating with higher height values. If there are any higher values in HeightSamples, this value will be ignored.
 	/// </summary>
 	[Serialize(4, "mMaxHeightValue")]
 	public float MaxHeightValue = -LargeFloat;
 
 	/// <summary>
-	/// When bigger than mMaterials.size() the internal material list will be preallocated to support this number of materials.
-	/// This avoids reallocations when calling HeightFieldShape::SetMaterials with new materials later.
+	/// When bigger than Materials.size() the internal material list will be preallocated to support this number of materials.
+	/// This avoids reallocations when calling HeightFieldShape.SetMaterials with new materials later.
 	/// </summary>
 	[Serialize(5, "mMaterialsCapacity")]
 	public uint MaterialsCapacity = 0;
 
 	/// <summary>
-	/// The heightfield is divided in blocks of mBlockSize * mBlockSize * 2 triangles and the acceleration structure culls blocks only,
+	/// The heightfield is divided in blocks of BlockSize * BlockSize * 2 triangles and the acceleration structure culls blocks only,
 	/// bigger block sizes reduce memory consumption but also reduce query performance. Valid values are [2, 8], does not need to be
 	/// a power of 2. Note that at run-time we'll perform one more grid subdivision, so the effective block size is half of what is provided here.
 	/// </summary>
@@ -247,26 +247,26 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 
 	/// <summary>
 	/// How many bits per sample to use to compress the height field. Can be in the range [1, 16].
-	/// Note that each sample is compressed relative to the min/max value of its block of mBlockSize * mBlockSize samples so the effective precision is higher.
-	/// Also note that increasing mBlockSize saves more memory than reducing the amount of bits per sample.
+	/// Note that each sample is compressed relative to the min/max value of its block of BlockSize * BlockSize samples so the effective precision is higher.
+	/// Also note that increasing BlockSize saves more memory than reducing the amount of bits per sample.
 	/// </summary>
 	[Serialize(8, "mBitsPerSample")]
 	public uint BitsPerSample = 8;
 
 	/// <summary>
-	/// An array of mSampleCount^2 height samples. Samples are stored in row major order, so the sample at (x, y) is at index y * mSampleCount + x.
+	/// An array of SampleCount^2 height samples. Samples are stored in row major order, so the sample at (x, y) is at index y * SampleCount + x.
 	/// </summary>
 	[Serialize(0, "mHeightSamples")]
 	public List<float> HeightSamples = new();
 
 	/// <summary>
-	/// An array of (mSampleCount - 1)^2 material indices.
+	/// An array of (SampleCount - 1)^2 material indices.
 	/// </summary>
 	[Serialize(9, "mMaterialIndices")]
 	public List<byte> MaterialIndices = new();
 
 	/// <summary>
-	/// The materials of square at (x, y) is: mMaterials[mMaterialIndices[x + y * (mSampleCount - 1)]]
+	/// The materials of square at (x, y) is: Materials[MaterialIndices[x + y * (SampleCount - 1)]]
 	/// </summary>
 	[Serialize(10, "mMaterials")]
 	public PhysicsMaterialList Materials = new();
@@ -284,7 +284,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 /// A height field shape. Cannot be used as a dynamic object.
 ///
 /// Note: If you're using HeightFieldShape and are querying data while modifying the shape you'll have a race condition.
-/// In this case it is best to create a new HeightFieldShape using the Clone function. You replace the shape on a body using BodyInterface::SetShape.
+/// In this case it is best to create a new HeightFieldShape using the Clone function. You replace the shape on a body using BodyInterface.SetShape.
 /// If a query is still working on the old shape, it will have taken a reference and keep the old shape alive until the query finishes.
 /// </summary>
 public sealed unsafe class HeightFieldShape : Shape, IDisposable
@@ -330,7 +330,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			return;
 		}
 
-		// We stop at mBlockSize x mBlockSize height sample blocks
+		// We stop at _blockSize x _blockSize height sample blocks
 		uint numBlocks = NumBlocks;
 
 		// We want at least 1 grid layer
@@ -445,7 +445,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		for (int i = 0; i < ranges.Count; ++i)
 			ranges[i] = new List<HeightFieldShape_Range>();
 
-		// Calculate highest detail grid by combining mBlockSize x mBlockSize height samples
+		// Calculate highest detail grid by combining _blockSize x _blockSize height samples
 		int curRangeVector = ranges.Count - 1;
 		uint numBlocksPow2 = GetNextPowerOf2(numBlocks); // We calculate the range blocks as if the heightfield was a power of 2, when we save the range blocks we'll ignore the extra samples (this makes downsampling easier)
 		ranges[curRangeVector].Resize((int)(numBlocksPow2 * numBlocksPow2));
@@ -576,13 +576,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					ref readonly HeightFieldShape_Range range = ref CollectionsMarshal.AsSpan(ranges[^1])[(int)(by * numBlocksPow2 + bx)];
 					JPH.Assert(range.Min < range.Max);
 
-					// Quantize to mBitsPerSample bits, note that mSampleMask is reserved for indicating that there's no collision.
-					// We divide the range into mSampleMask segments and use the mid points of these segments as the quantized values.
+					// Quantize to _bitsPerSample bits, note that _sampleMask is reserved for indicating that there's no collision.
+					// We divide the range into _sampleMask segments and use the mid points of these segments as the quantized values.
 					// This results in a lower error than if we had quantized our data using the lowest point of all these segments.
 					float hMin = minValue + range.Min / scale;
 					float hDelta = (float)(range.Max - range.Min) / scale;
 					float quantizedHeight = MathF.Floor((h - hMin) * (float)_sampleMask / hDelta);
-					outputValue = (uint)Clamp((int)quantizedHeight, 0, (int)_sampleMask - 1); // mSampleMask is reserved as 'no collision value'
+					outputValue = (uint)Clamp((int)quantizedHeight, 0, (int)_sampleMask - 1); // _sampleMask is reserved as 'no collision value'
 				}
 
 				// Store the sample
@@ -606,7 +606,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		result.Set(this);
 	}
 
-	// The destructor frees mRangeBlocks, a native block that also holds mHeightSamples and mActiveEdges (see AllocateBuffers).
+	// The destructor frees _rangeBlocks, a native block that also holds _heightSamples and _activeEdges (see AllocateBuffers).
 	// Dispose frees it at a known point; the finalizer frees it when the owner never calls Dispose.
 	~HeightFieldShape()
 	{
@@ -664,11 +664,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		return clone;
 	}
 
-	// See Shape::MustBeStatic
+	// See Shape.MustBeStatic
 	public override bool MustBeStatic() => true;
 
 	/// <summary>
-	/// Get the size of the height field. Note that this will always be rounded up to the nearest multiple of GetBlockSize().
+	/// Get the size of the height field. Note that this will always be rounded up to the nearest multiple of BlockSize.
 	/// </summary>
 	public uint SampleCount => _sampleCount;
 
@@ -677,7 +677,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// </summary>
 	public uint BlockSize => _blockSize;
 
-	// See Shape::GetLocalBounds
+	// See Shape.GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
 		if (_minSample == NoCollisionValue16)
@@ -695,18 +695,18 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 	}
 
-	// See Shape::GetSubShapeIDBitsRecursive
+	// See Shape.GetSubShapeIDBitsRecursive
 	public override uint GetSubShapeIDBitsRecursive() => GetSubShapeIDBits();
 
-	// See Shape::GetInnerRadius
+	// See Shape.GetInnerRadius
 	public override float GetInnerRadius() => 0.0f;
 
-	// See Shape::GetMassProperties
+	// See Shape.GetMassProperties
 	public override MassProperties GetMassProperties() =>
 		// Object should always be static, return default mass properties
 		new MassProperties();
 
-	// See Shape::GetMaterial
+	// See Shape.GetMaterial
 	public override PhysicsMaterial GetMaterial(in SubShapeID subShapeID)
 	{
 		// Decode ID
@@ -747,7 +747,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		return _materials[materialIndex];
 	}
 
-	// See Shape::GetSurfaceNormal
+	// See Shape.GetSurfaceNormal
 	public override Vec3 GetSurfaceNormal(in SubShapeID subShapeID, Vec3 localSurfacePosition)
 	{
 		// Decode ID
@@ -774,7 +774,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		return normal.Normalized();
 	}
 
-	// See Shape::GetSupportingFace
+	// See Shape.GetSupportingFace
 	public override void GetSupportingFace(in SubShapeID subShapeID, Vec3 direction, Vec3 scale, Mat44 centerOfMassTransform, ref StaticArray<Vec3, Storage_32<Vec3>> vertices)
 	{
 		// Decode ID
@@ -806,7 +806,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			vertices[i] = transform * vertices[i];
 	}
 
-	// See Shape::GetSubmergedVolume
+	// See Shape.GetSubmergedVolume
 	public override void GetSubmergedVolume(Mat44 centerOfMassTransform, Vec3 scale, in Plane surface, out float totalVolume, out float submergedVolume, out Vec3 centerOfBuoyancy
 #if JPH_DEBUG_RENDERER
 		, RVec3Arg baseOffset
@@ -820,7 +820,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 #if JPH_DEBUG_RENDERER
-	// See Shape::Draw
+	// See Shape.Draw
 	// Visitor used to draw the triangle outlines
 	private struct Draw_Visitor : IHeightFieldVisitor
 	{
@@ -980,7 +980,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 #endif // JPH_DEBUG_RENDERER
 
-	// See Shape::CastRay
+	// See Shape.CastRay
 	// Visitor used by CastRay
 	private ref struct CastRay_Visitor : IHeightFieldVisitor
 	{
@@ -1118,13 +1118,13 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		WalkHeightField(ref visitor);
 	}
 
-	// See: Shape::CollidePoint
+	// See: Shape.CollidePoint
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
 		// A height field doesn't have volume, so we can't test insideness
 	}
 
-	// See: Shape::CollideSoftBodyVertices
+	// See: Shape.CollideSoftBodyVertices
 	// Visitor used by CollideSoftBodyVertices
 	private struct CollideSoftBodyVertices_Visitor : IHeightFieldVisitor
 	{
@@ -1180,7 +1180,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 				if (Set == 0b111)
 				{
-					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
+					// Closest is interior to the triangle, use plane as collision plane but don't allow more than TriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 					float penetration = triangleNormal.Dot(v0 - vertex.Position);
 					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
@@ -1281,14 +1281,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			}
 	}
 
-	// See Shape::GetTrianglesStart
+	// See Shape.GetTrianglesStart
 	public override void GetTrianglesStart(ref GetTrianglesContext context, in AABox box, Vec3 positionCOM, Quat rotation, Vec3 scale) =>
 		// static_assert(sizeof(HSGetTrianglesContext) <= sizeof(GetTrianglesContext), "GetTrianglesContext too small");
 		// JPH_ASSERT(IsAligned(&ioContext, alignof(HSGetTrianglesContext)));
 
 		context.Data = new HSGetTrianglesContext(this, box, positionCOM, rotation, scale);
 
-	// See Shape::GetTrianglesNext
+	// See Shape.GetTrianglesNext
 	[System.Runtime.CompilerServices.SkipLocalsInit]
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
@@ -1325,8 +1325,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// Get height field position at sampled location (inX, inY).
-	/// where inX and inY are integers in the range inX e [0, mSampleCount - 1] and inY e [0, mSampleCount - 1].
+	/// Get height field position at sampled location (x, y).
+	/// where x and y are integers in the range x e [0, SampleCount - 1] and y e [0, SampleCount - 1].
 	/// </summary>
 	public Vec3 GetPosition(uint x, uint y)
 	{
@@ -1351,12 +1351,12 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// Check if height field at sampled location (inX, inY) has collision (has a hole or not)
+	/// Check if height field at sampled location (x, y) has collision (has a hole or not)
 	/// </summary>
 	public bool IsNoCollision(uint x, uint y) => _heightSamplesSize == 0 || GetHeightSample(x, y) == _sampleMask;
 
 	/// <summary>
-	/// Projects inLocalPosition (a point in the space of the shape) along the Y axis onto the surface and returns it in outSurfacePosition.
+	/// Projects localPosition (a point in the space of the shape) along the Y axis onto the surface and returns it in surfacePosition.
 	/// When there is no surface position (because of a hole or because the point is outside the heightfield) the function will return false.
 	/// </summary>
 	public bool ProjectOntoSurface(Vec3 localPosition, out Vec3 surfacePosition, out SubShapeID subShapeID)
@@ -1423,11 +1423,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	/// <summary>
 	/// Returns the coordinates of the triangle that a sub shape ID represents
-	/// @param inSubShapeID The sub shape ID to decode
-	/// @param outX X coordinate of the triangle (in the range [0, mSampleCount - 2])
-	/// @param outY Y coordinate of the triangle (in the range [0, mSampleCount - 2])
-	/// @param outTriangleIndex Triangle within the quad (0 = lower triangle or 1 = upper triangle)
 	/// </summary>
+	/// <param name="subShapeID">The sub shape ID to decode</param>
+	/// <param name="x">X coordinate of the triangle (in the range [0, SampleCount - 2])</param>
+	/// <param name="y">Y coordinate of the triangle (in the range [0, SampleCount - 2])</param>
+	/// <param name="triangleIndex">Triangle within the quad (0 = lower triangle or 1 = upper triangle)</param>
 	public void GetSubShapeCoordinates(in SubShapeID subShapeID, out uint x, out uint y, out uint triangleIndex) => DecodeSubShapeID(subShapeID, out x, out y, out triangleIndex);
 
 	/// <summary>
@@ -1439,14 +1439,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Get the height values of a block of data.
 	/// Note that the height values are decompressed so will be slightly different from what the shape was originally created with.
-	/// @param inX Start X position, must be a multiple of mBlockSize and in the range [0, mSampleCount - 1]
-	/// @param inY Start Y position, must be a multiple of mBlockSize and in the range [0, mSampleCount - 1]
-	/// @param inSizeX Number of samples in X direction, must be a multiple of mBlockSize and in the range [0, mSampleCount - inX]
-	/// @param inSizeY Number of samples in Y direction, must be a multiple of mBlockSize and in the range [0, mSampleCount - inY]
-	/// @param outHeights Returned height values, must be at least inSizeX * inSizeY floats. Values are returned in x-major order and can be cNoCollisionValue.
-	/// @param inHeightsStride Stride in floats between two consecutive rows of outHeights (can be negative if the data is upside down).
 	/// </summary>
-	// The source's pointer is outHeights[inHeightsStart]: the span covers every element the call touches, so with a negative stride inHeightsStart is the index of the first row, after the rows that follow it.
+	/// <param name="inX">Start X position, must be a multiple of BlockSize and in the range [0, SampleCount - 1]</param>
+	/// <param name="inY">Start Y position, must be a multiple of BlockSize and in the range [0, SampleCount - 1]</param>
+	/// <param name="sizeX">Number of samples in X direction, must be a multiple of BlockSize and in the range [0, SampleCount - inX]</param>
+	/// <param name="sizeY">Number of samples in Y direction, must be a multiple of BlockSize and in the range [0, SampleCount - inY]</param>
+	/// <param name="heights">Returned height values, must be at least sizeX * sizeY floats. Values are returned in x-major order and can be NoCollisionValue.</param>
+	/// <param name="heightsStride">Stride in floats between two consecutive rows of heights (can be negative if the data is upside down).</param>
+	// The source's pointer is heights[heightsStart]: the span covers every element the call touches, so with a negative stride heightsStart is the index of the first row, after the rows that follow it.
 	public void GetHeights(uint inX, uint inY, uint sizeX, uint sizeY, Span<float> heights, int heightsStart, nint heightsStride)
 	{
 		if (sizeX == 0 || sizeY == 0)
@@ -1511,18 +1511,18 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	/// <summary>
 	/// Set the height values of a block of data.
-	/// Note that this requires decompressing and recompressing a border of size mBlockSize in the negative x/y direction so will cause some precision loss.
+	/// Note that this requires decompressing and recompressing a border of size BlockSize in the negative x/y direction so will cause some precision loss.
 	/// Beware this can create a race condition if you're running collision queries in parallel. See class documentation for more information.
-	/// @param inX Start X position, must be a multiple of mBlockSize and in the range [0, mSampleCount - 1]
-	/// @param inY Start Y position, must be a multiple of mBlockSize and in the range [0, mSampleCount - 1]
-	/// @param inSizeX Number of samples in X direction, must be a multiple of mBlockSize and in the range [0, mSampleCount - inX]
-	/// @param inSizeY Number of samples in Y direction, must be a multiple of mBlockSize and in the range [0, mSampleCount - inY]
-	/// @param inHeights The new height values to set, must be an array of inSizeX * inSizeY floats, can be cNoCollisionValue. Values outside of the range [GetMinHeightValue(), GetMaxHeightValue()] will be clamped.
-	/// @param inHeightsStride Stride in floats between two consecutive rows of inHeights (can be negative if the data is upside down).
-	/// @param inAllocator Allocator to use for temporary memory
-	/// @param inActiveEdgeCosThresholdAngle Cosine of the threshold angle (if the angle between the two triangles is bigger than this, the edge is active, note that a concave edge is always inactive).
 	/// </summary>
-	// The source's pointer is inHeights[inHeightsStart]: the span covers every element the call touches, so with a negative stride inHeightsStart is the index of the first row, after the rows that follow it.
+	/// <param name="x">Start X position, must be a multiple of BlockSize and in the range [0, SampleCount - 1]</param>
+	/// <param name="inY">Start Y position, must be a multiple of BlockSize and in the range [0, SampleCount - 1]</param>
+	/// <param name="sizeX">Number of samples in X direction, must be a multiple of BlockSize and in the range [0, SampleCount - x]</param>
+	/// <param name="sizeY">Number of samples in Y direction, must be a multiple of BlockSize and in the range [0, SampleCount - inY]</param>
+	/// <param name="inHeights">The new height values to set, must be an array of sizeX * sizeY floats, can be NoCollisionValue. Values outside of the range [GetMinHeightValue(), GetMaxHeightValue()] will be clamped.</param>
+	/// <param name="heightsStride">Stride in floats between two consecutive rows of inHeights (can be negative if the data is upside down).</param>
+	/// <param name="allocator">Allocator to use for temporary memory</param>
+	/// <param name="activeEdgeCosThresholdAngle">Cosine of the threshold angle (if the angle between the two triangles is bigger than this, the edge is active, note that a concave edge is always inactive).</param>
+	// The source's pointer is inHeights[heightsStart]: the span covers every element the call touches, so with a negative stride heightsStart is the index of the first row, after the rows that follow it.
 	public void SetHeights(uint x, uint inY, uint sizeX, uint sizeY, ReadOnlySpan<float> inHeights, int heightsStart, nint heightsStride, TempAllocator allocator, float activeEdgeCosThresholdAngle = 0.996195f)
 	{
 		if (sizeX == 0 || sizeY == 0)
@@ -1775,14 +1775,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	/// <summary>
 	/// Get the material indices of a block of data.
-	/// @param inX Start X position, must in the range [0, mSampleCount - 1]
-	/// @param inY Start Y position, must in the range [0, mSampleCount - 1]
-	/// @param inSizeX Number of samples in X direction
-	/// @param inSizeY Number of samples in Y direction
-	/// @param outMaterials Returned material indices, must be at least inSizeX * inSizeY uint8s. Values are returned in x-major order.
-	/// @param inMaterialsStride Stride in uint8s between two consecutive rows of outMaterials (can be negative if the data is upside down).
 	/// </summary>
-	// The source's pointer is outMaterials[inMaterialsStart]: the span covers every element the call touches, so with a negative stride inMaterialsStart is the index of the first row, after the rows that follow it.
+	/// <param name="inX">Start X position, must in the range [0, SampleCount - 1]</param>
+	/// <param name="inY">Start Y position, must in the range [0, SampleCount - 1]</param>
+	/// <param name="sizeX">Number of samples in X direction</param>
+	/// <param name="sizeY">Number of samples in Y direction</param>
+	/// <param name="materials">Returned material indices, must be at least sizeX * sizeY uint8s. Values are returned in x-major order.</param>
+	/// <param name="materialsStride">Stride in uint8s between two consecutive rows of materials (can be negative if the data is upside down).</param>
+	// The source's pointer is materials[materialsStart]: the span covers every element the call touches, so with a negative stride materialsStart is the index of the first row, after the rows that follow it.
 	public void GetMaterials(uint inX, uint inY, uint sizeX, uint sizeY, Span<byte> materials, int materialsStart, nint materialsStride)
 	{
 		if (sizeX == 0 || sizeY == 0)
@@ -1839,17 +1839,17 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Set the material indices of a block of data.
 	/// Beware this can create a race condition if you're running collision queries in parallel. See class documentation for more information.
-	/// @param inX Start X position, must in the range [0, mSampleCount - 1]
-	/// @param inY Start Y position, must in the range [0, mSampleCount - 1]
-	/// @param inSizeX Number of samples in X direction
-	/// @param inSizeY Number of samples in Y direction
-	/// @param inMaterials The new material indices, must be at least inSizeX * inSizeY uint8s. Values are returned in x-major order.
-	/// @param inMaterialsStride Stride in uint8s between two consecutive rows of inMaterials (can be negative if the data is upside down).
-	/// @param inMaterialList The material list to use for the new material indices or nullptr if the material list should not be updated
-	/// @param inAllocator Allocator to use for temporary memory
-	/// @return True if the material indices were set, false if the total number of materials exceeded 256
 	/// </summary>
-	// The source's pointer is inMaterials[inMaterialsStart]: the span covers every element the call touches, so with a negative stride inMaterialsStart is the index of the first row, after the rows that follow it.
+	/// <param name="inX">Start X position, must in the range [0, SampleCount - 1]</param>
+	/// <param name="inY">Start Y position, must in the range [0, SampleCount - 1]</param>
+	/// <param name="sizeX">Number of samples in X direction</param>
+	/// <param name="sizeY">Number of samples in Y direction</param>
+	/// <param name="materials">The new material indices, must be at least sizeX * sizeY uint8s. Values are returned in x-major order.</param>
+	/// <param name="materialsStride">Stride in uint8s between two consecutive rows of materials (can be negative if the data is upside down).</param>
+	/// <param name="materialList">The material list to use for the new material indices or nullptr if the material list should not be updated</param>
+	/// <param name="allocator">Allocator to use for temporary memory</param>
+	/// <returns>True if the material indices were set, false if the total number of materials exceeded 256</returns>
+	// The source's pointer is materials[materialsStart]: the span covers every element the call touches, so with a negative stride materialsStart is the index of the first row, after the rows that follow it.
 	public bool SetMaterials(uint inX, uint inY, uint sizeX, uint sizeY, ReadOnlySpan<byte> materials, int materialsStart, nint materialsStride, PhysicsMaterialList materialList, TempAllocator allocator)
 	{
 		if (sizeX == 0 || sizeY == 0)
@@ -2026,9 +2026,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 	public override void RestoreMaterialState(ReadOnlySpan<PhysicsMaterialRefC> materials) => _materials.Assign(materials);
 
-	// See Shape::GetStats
+	// See Shape.GetStats
 	// sizeof(*this) has no C# equivalent for a class (Unsafe.SizeOf gives the size of a reference). The statistic uses
-	// sObjectSizeEstimate: the object header plus the fields of Shape and of this class, without padding.
+	// ObjectSizeEstimate: the object header plus the fields of Shape and of this class, without padding.
 	public override Stats GetStats()
 	{
 		return new Stats(
@@ -2042,8 +2042,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// Estimate of sizeof(*this) for GetStats: object header and method table pointer, the fields of Shape (mUserData, mShapeType, mShapeSubType)
-	/// and the fields of this class (mOffset, mScale, 5 uint32 sizes, mBitsPerSample, 3 uint16 sample values, 3 buffer pointers, 2 list references, mNumBitsPerMaterialIndex)
+	/// Estimate of sizeof(*this) for GetStats: object header and method table pointer, the fields of Shape (UserData, mShapeType, mShapeSubType)
+	/// and the fields of this class (_offset, _scale, 5 uint32 sizes, _bitsPerSample, 3 uint16 sample values, 3 buffer pointers, 2 list references, _numBitsPerMaterialIndex)
 	/// </summary>
 	internal static int ObjectSizeEstimate()
 	{
@@ -2058,7 +2058,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			+ sizeof(uint);
 	}
 
-	// See Shape::GetVolume
+	// See Shape.GetVolume
 	public override float GetVolume() => 0;
 
 #if JPH_DEBUG_RENDERER
@@ -2087,7 +2087,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		CollisionDispatch.RegisterCastShape(ShapeSubType.Sphere, ShapeSubType.HeightField, &CastSphereVsHeightField);
 	}
 
-	// See: Shape::RestoreBinaryState
+	// See: Shape.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);
@@ -2450,7 +2450,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			while (_top >= 0);
 		}
 
-		// This can be used to have the visitor early out (ioVisitor.ShouldAbort() returns true) and later continue again (call WalkHeightField() again)
+		// This can be used to have the visitor early out (visitor.ShouldAbort() returns true) and later continue again (call WalkHeightField() again)
 		public readonly bool IsDoneWalking { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => _top < 0; }
 
 		private HeightFieldShape _shape;
@@ -2581,7 +2581,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	private void CacheValues() => _sampleMask = (ushort)(((uint)1 << _bitsPerSample) - 1);
 
 	/// <summary>
-	/// Allocate the mRangeBlocks, mHeightSamples and mActiveEdges buffers as a single data block
+	/// Allocate the _rangeBlocks, _heightSamples and _activeEdges buffers as a single data block
 	/// </summary>
 	private void AllocateBuffers()
 	{
@@ -2589,7 +2589,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		uint maxStride = (numBlocks + 1) >> 1;
 		_rangeBlocksSize = s_gridOffsets[GetMaxLevel(numBlocks) - 1] + Square(maxStride);
 		_heightSamplesSize = (_sampleCount * _sampleCount * _bitsPerSample + 7) / 8 + 2; // Since we read 3 bytes per sample, we need 2 extra bytes of padding
-		_activeEdgesSize = (Square(_sampleCount - 1) * 3 + 7) / 8 + 1; // See explanation at HeightFieldShape::CalculateActiveEdges
+		_activeEdgesSize = (Square(_sampleCount - 1) * 3 + 7) / 8 + 1; // See explanation at HeightFieldShape.CalculateActiveEdges
 
 		JPH.Assert(_rangeBlocks == null && _heightSamples == null && _activeEdges == null);
 		void* data = NativeMemory.AlignedAlloc((nuint)(_rangeBlocksSize * (uint)Unsafe.SizeOf<RangeBlock>() + _heightSamplesSize + _activeEdgesSize), 16 /* alignof(RangeBlock) */);
@@ -2601,7 +2601,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Calculate bit mask for all active edges in the heightfield for a specific region
 	/// </summary>
-	// The source's pointer is inHeights[inHeightsStart]; height_samples is an index into inHeights so that a negative stride can reach the row before it.
+	// The source's pointer is heights[heightsStart]; height_samples is an index into heights so that a negative stride can reach the row before it.
 	private void CalculateActiveEdges(uint inX, uint inY, uint sizeX, uint sizeY, ReadOnlySpan<float> heights, int heightsStart, uint heightsStartX, uint heightsStartY, nint heightsStride, float heightsScale, float activeEdgeCosThresholdAngle, TempAllocator allocator)
 	{
 		// Limit the block size so we don't allocate more than 64K memory from the temp allocator
@@ -2786,8 +2786,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			Add 1 byte padding so we can always read 1 uint16 to get the bits that cross an 8 bit boundary
 		*/
 
-		// Make all edges active (if mSampleCount is bigger than inSettings.mSampleCount we need to fill up the padding,
-		// also edges at x = 0 and y = inSettings.mSampleCount - 1 are not updated)
+		// Make all edges active (if _sampleCount is bigger than settings.SampleCount we need to fill up the padding,
+		// also edges at x = 0 and y = settings.SampleCount - 1 are not updated)
 		new Span<byte>(_activeEdges, (int)_activeEdgesSize).Fill(0xff);
 
 		// Now clear the edges that are not active
@@ -2849,7 +2849,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// For block (inBlockX, inBlockY) get the offset and scale needed to decode a uint8 height sample to a uint16
+	/// For block (blockX, blockY) get the offset and scale needed to decode a uint8 height sample to a uint16
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private void GetBlockOffsetAndScale(uint blockX, uint blockY, uint rangeBlockOffset, uint rangeBlockStride, out float blockOffset, out float blockScale)
@@ -2870,7 +2870,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// Get the height sample at position (inX, inY)
+	/// Get the height sample at position (x, y)
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private ushort GetHeightSample(uint x, uint y)
@@ -2913,7 +2913,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		2 * (32 - CountLeadingZeros(_sampleCount - 1)) + 1;
 
 	/// <summary>
-	/// En/decode a sub shape ID. inX and inY specify the coordinate of the triangle. inTriangle == 0 is the lower triangle, inTriangle == 1 is the upper triangle.
+	/// En/decode a sub shape ID. x and y specify the coordinate of the triangle. triangle == 0 is the lower triangle, triangle == 1 is the upper triangle.
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private SubShapeID EncodeSubShapeID(in SubShapeIDCreator creator, uint x, uint y, uint triangle) => creator.PushID((x + y * _sampleCount) * 2 + triangle, GetSubShapeIDBits()).ID;
@@ -2963,23 +2963,23 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	// Helper functions called by CollisionDispatch
-	// Visitor used by sCollideConvexVsHeightField
+	// Visitor used by CollideConvexVsHeightField
 	private ref struct sCollideConvexVsHeightField_Visitor : IHeightFieldVisitor
 	{
 		// Members of CollideConvexVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShape1 The convex shape to collide against triangles
-		/// @param inScale1 Local space scale for the convex object (scales relative to its center of mass)
-		/// @param inScale2 Local space scale for the triangles
-		/// @param inCenterOfMassTransform1 Transform that takes the center of mass of 1 into world space
-		/// @param inCenterOfMassTransform2 Transform that takes the center of mass of 2 into world space
-		/// @param inSubShapeID1 Sub shape ID of the convex object
-		/// @param inCollideShapeSettings Settings for the collide shape query
-		/// @param ioCollector The collector that will receive the results
 		/// </summary>
+		/// <param name="shape1">The convex shape to collide against triangles</param>
+		/// <param name="scale1">Local space scale for the convex object (scales relative to its center of mass)</param>
+		/// <param name="scale2">Local space scale for the triangles</param>
+		/// <param name="centerOfMassTransform1">Transform that takes the center of mass of 1 into world space</param>
+		/// <param name="centerOfMassTransform2">Transform that takes the center of mass of 2 into world space</param>
+		/// <param name="subShapeID1">Sub shape ID of the convex object</param>
+		/// <param name="collideShapeSettings">Settings for the collide shape query</param>
+		/// <param name="collector">The collector that will receive the results</param>
 		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
-		// Port: Init instead of a constructor (the caller sets mCollideShapeSettings first): a constructor call leaves a copy of the visitor in the caller
+		// Port: Init instead of a constructor (the caller sets CollideShapeSettings first): a constructor call leaves a copy of the visitor in the caller
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(ConvexShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
@@ -3008,11 +3008,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		/// <summary>
 		/// Collide convex object with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">, inV1 , inV2: CCW triangle vertices</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Port: only the early outs (transform, back face, bounds) are inlined into the caller's triangle loop, the narrow phase is CollideTriangle
 		public void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
@@ -3290,7 +3290,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 	}
 
-	// Visitor used by sCollideSphereVsHeightField
+	// Visitor used by CollideSphereVsHeightField
 	private ref struct sCollideSphereVsHeightField_Visitor : IHeightFieldVisitor
 	{
 		// Members from CollideSphereVsTriangles.cpp
@@ -3330,11 +3330,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		/// <summary>
 		/// Collide sphere with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">, inV1 , inV2: CCW triangle vertices</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public readonly void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
@@ -3508,19 +3508,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		shape2.WalkHeightField(ref visitor);
 	}
 
-	// Visitor used by sCastConvexVsHeightField
+	// Visitor used by CastConvexVsHeightField
 	private ref struct sCastConvexVsHeightField_Visitor : IHeightFieldVisitor
 	{
 		// Members of CastConvexVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShapeCast The shape to cast against the triangles and its start and direction
-		/// @param inShapeCastSettings Settings for performing the cast
-		/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-		/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.
-		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-		/// @param ioCollector The collector that receives the results.
 		/// </summary>
+		/// <param name="shapeCast">The shape to cast against the triangles and its start and direction</param>
+		/// <param name="shapeCastSettings">Settings for performing the cast</param>
+		/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+		/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.</param>
+		/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+		/// <param name="collector">The collector that receives the results.</param>
 		public sCastConvexVsHeightField_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
 			_shapeCast = ref shapeCast;
@@ -3538,11 +3538,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		/// <summary>
 		/// Cast convex object with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">, inV1 , inV2: CCW triangle vertices</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
@@ -3727,19 +3727,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 	}
 
-	// Visitor used by sCastSphereVsHeightField
+	// Visitor used by CastSphereVsHeightField
 	private ref struct sCastSphereVsHeightField_Visitor : IHeightFieldVisitor
 	{
 		// Members of CastSphereVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShapeCast The sphere to cast against the triangles and its start and direction
-		/// @param inShapeCastSettings Settings for performing the cast
-		/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-		/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.
-		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-		/// @param ioCollector The collector that receives the results.
 		/// </summary>
+		/// <param name="shapeCast">The sphere to cast against the triangles and its start and direction</param>
+		/// <param name="shapeCastSettings">Settings for performing the cast</param>
+		/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+		/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.</param>
+		/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+		/// <param name="collector">The collector that receives the results.</param>
 		public sCastSphereVsHeightField_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
 			_start = shapeCast.CenterOfMassStart.GetTranslation();
@@ -3763,11 +3763,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		/// <summary>
 		/// Cast sphere with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">, inV1 , inV2: CCW triangle vertices</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
@@ -3867,7 +3867,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 				// Get contact point and normal
 				uint closestFeature;
 				Vec3 q = ClosestPoint.GetClosestPointOnTriangle(v0 - p, v1 - p, v2 - p, out closestFeature);
-				// The distance between p and the triangle should be mRadius, but for very long casts,
+				// The distance between p and the triangle should be _radius, but for very long casts,
 				// floating point accuracy can become low enough so that p is on the plane and q is zero.
 				// For a degenerate triangle we don't have a triangle normal, so we fall back to the cast direction
 				Vec3 contactNormal = q.NormalizedOr(triangleDegenerate ? _direction : (backFacing ? triangleNormal : -triangleNormal));
@@ -4083,7 +4083,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	}
 
 	/// <summary>
-	/// For block (inBlockX, inBlockY) get the range block and the entry in the range block
+	/// For block (blockX, blockY) get the range block and the entry in the range block
 	/// </summary>
 	private void GetRangeBlock(uint blockX, uint blockY, uint rangeBlockOffset, uint rangeBlockStride, out RangeBlock* block, out uint indexInBlock)
 	{
@@ -4122,66 +4122,66 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	];
 
 	/// <summary>
-	/// The height field is a surface defined by: mOffset + mScale * (x, mHeightSamples[y * mSampleCount + x], y).
-	/// where x and y are integers in the range x and y e [0, mSampleCount - 1].
+	/// The height field is a surface defined by: _offset + _scale * (x, _heightSamples[y * _sampleCount + x], y).
+	/// where x and y are integers in the range x and y e [0, _sampleCount - 1].
 	/// </summary>
 	private Vec3 _offset = Vec3.Zero();
 	private Vec3 _scale = Vec3.One();
 
 	// Height data
 	/// <summary>
-	/// See HeightFieldShapeSettings::mSampleCount
+	/// See HeightFieldShapeSettings.SampleCount
 	/// </summary>
 	private uint _sampleCount = 0;
 	/// <summary>
-	/// See HeightFieldShapeSettings::mBlockSize
+	/// See HeightFieldShapeSettings.BlockSize
 	/// </summary>
 	private uint _blockSize = 2;
 	/// <summary>
-	/// Size of mHeightSamples in bytes
+	/// Size of _heightSamples in bytes
 	/// </summary>
 	private uint _heightSamplesSize = 0;
 	/// <summary>
-	/// Size of mRangeBlocks in elements
+	/// Size of _rangeBlocks in elements
 	/// </summary>
 	private uint _rangeBlocksSize = 0;
 	/// <summary>
-	/// Size of mActiveEdges in bytes
+	/// Size of _activeEdges in bytes
 	/// </summary>
 	private uint _activeEdgesSize = 0;
 	/// <summary>
-	/// See HeightFieldShapeSettings::mBitsPerSample
+	/// See HeightFieldShapeSettings.BitsPerSample
 	/// </summary>
 	private byte _bitsPerSample = 8;
 	/// <summary>
-	/// All bits set for a sample: (1 << mBitsPerSample) - 1, used to indicate that there's no collision
+	/// All bits set for a sample: (1 << _bitsPerSample) - 1, used to indicate that there's no collision
 	/// </summary>
 	private ushort _sampleMask = 0xff;
 	/// <summary>
-	/// Min and max value in mHeightSamples quantized to 16 bit, for calculating bounding box
+	/// Min and max value in _heightSamples quantized to 16 bit, for calculating bounding box
 	/// </summary>
 	private ushort _minSample = HeightFieldShapeConstants.NoCollisionValue16;
 	private ushort _maxSample = HeightFieldShapeConstants.NoCollisionValue16;
 	/// <summary>
-	/// Hierarchical grid of range data describing the height variations within 1 block. The grid for level &lt;level&gt; starts at offset sGridOffsets[&lt;level&gt;]
+	/// Hierarchical grid of range data describing the height variations within 1 block. The grid for level &lt;level&gt; starts at offset s_gridOffsets[&lt;level&gt;]
 	/// </summary>
 	private RangeBlock* _rangeBlocks = null;
 	/// <summary>
-	/// mBitsPerSample-bit height samples. Value [0, mMaxHeightValue] maps to highest detail grid in mRangeBlocks [mMin, mMax]. mNoCollisionValue is reserved to indicate no collision.
+	/// _bitsPerSample-bit height samples. Value [0, mMaxHeightValue] maps to highest detail grid in _rangeBlocks [Min, Max]. mNoCollisionValue is reserved to indicate no collision.
 	/// </summary>
 	private byte* _heightSamples = null;
 	/// <summary>
-	/// (mSampleCount - 1)^2 * 3-bit active edge flags.
+	/// (_sampleCount - 1)^2 * 3-bit active edge flags.
 	/// </summary>
 	private byte* _activeEdges = null;
 
 	// Materials
 	/// <summary>
-	/// The materials of square at (x, y) is: mMaterials[mMaterialIndices[x + y * (mSampleCount - 1)]]
+	/// The materials of square at (x, y) is: _materials[_materialIndices[x + y * (_sampleCount - 1)]]
 	/// </summary>
 	private PhysicsMaterialList _materials = new();
 	/// <summary>
-	/// Compressed to the minimum amount of bits per material index (mSampleCount - 1) * (mSampleCount - 1) * mNumBitsPerMaterialIndex bits of data
+	/// Compressed to the minimum amount of bits per material index (_sampleCount - 1) * (_sampleCount - 1) * _numBitsPerMaterialIndex bits of data
 	/// </summary>
 	private List<byte> _materialIndices = new();
 	/// <summary>

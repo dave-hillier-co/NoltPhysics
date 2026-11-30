@@ -17,7 +17,7 @@ public sealed class CylinderShapeSettings : ConvexShapeSettings
 	}
 
 	/// <summary>
-	/// Create a shape centered around the origin with one top at (0, -inHalfHeight, 0) and the other at (0, inHalfHeight, 0) and radius inRadius.
+	/// Create a shape centered around the origin with one top at (0, -halfHeight, 0) and the other at (0, halfHeight, 0) and radius radius.
 	/// (internally the convex radius will be subtracted from the cylinder the total cylinder will not grow with the convex radius, but the edges of the cylinder will be rounded a bit).
 	/// </summary>
 	public CylinderShapeSettings(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
@@ -137,7 +137,7 @@ public sealed class CylinderShape : ConvexShape
 	}
 
 	/// <summary>
-	/// Create a shape centered around the origin with one top at (0, -inHalfHeight, 0) and the other at (0, inHalfHeight, 0) and radius inRadius.
+	/// Create a shape centered around the origin with one top at (0, -halfHeight, 0) and the other at (0, halfHeight, 0) and radius radius.
 	/// (internally the convex radius will be subtracted from the cylinder the total cylinder will not grow with the convex radius, but the edges of the cylinder will be rounded a bit).
 	/// </summary>
 	public CylinderShape(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(ShapeSubType.Cylinder, material)
@@ -245,8 +245,8 @@ public sealed class CylinderShape : ConvexShape
 		{
 			// Hitting top or bottom
 
-			// When the inDirection is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
-			// points towards inDirection in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
+			// When the direction is more than 5 degrees from vertical, align the vertices so that 1 of the vertices
+			// points towards direction in the XZ plane. This ensures that we always have a vertex towards max penetration depth.
 			Mat44 transform = centerOfMassTransform;
 			if (xzSq > 0.00765427f * ySq)
 			{

@@ -17,11 +17,16 @@ namespace Nolt;
 public enum OSDataType
 {
 	/// Control codes
-	Declare,																		///< Used to declare the attributes of a new object type
-	Object,																			///< Start of a new object
-	Instance,																		///< Used in attribute declaration, indicates that an object is an instanced attribute (no pointer)
-	Pointer,																		///< Used in attribute declaration, indicates that an object is a pointer attribute
-	Array,																			///< Used in attribute declaration, indicates that this is an array of objects
+	/// <summary>Used to declare the attributes of a new object type</summary>
+	Declare,
+	/// <summary>Start of a new object</summary>
+	Object,
+	/// <summary>Used in attribute declaration, indicates that an object is an instanced attribute (no pointer)</summary>
+	Instance,
+	/// <summary>Used in attribute declaration, indicates that an object is a pointer attribute</summary>
+	Pointer,
+	/// <summary>Used in attribute declaration, indicates that this is an array of objects</summary>
+	Array,
 
 	// Basic types (primitives)
 	// Note: Order is important, an enum is created and its value is stored in a binary stream!
@@ -46,7 +51,8 @@ public enum OSDataType
 	T_UVec4,
 
 	// Error values for read functions
-	Invalid,																		///< Next token on the stream was not a valid data type
+	/// <summary>Next token on the stream was not a valid data type</summary>
+	Invalid,
 }
 
 /// <summary>

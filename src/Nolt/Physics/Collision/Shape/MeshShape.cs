@@ -73,7 +73,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 	}
 
 	/// <summary>
-	/// Vertices belonging to mIndexedTriangles
+	/// Vertices belonging to IndexedTriangles
 	/// </summary>
 	[Serialize(0, "mTriangleVertices")]
 	public VertexList TriangleVertices = new();
@@ -83,20 +83,20 @@ public sealed class MeshShapeSettings : ShapeSettings
 	/// Triangles must be provided in counter clockwise order.
 	/// Degenerate triangles will automatically be removed during mesh creation but no other mesh simplifications are performed, use an external library if this is desired.
 	/// For simulation, the triangles are considered to be single sided.
-	/// For ray casts you can choose to make triangles double sided by setting RayCastSettings::mBackFaceMode to EBackFaceMode::CollideWithBackFaces.
-	/// For collide shape tests you can use CollideShapeSettings::mBackFaceMode and for shape casts you can use ShapeCastSettings::mBackFaceModeTriangles.
+	/// For ray casts you can choose to make triangles double sided by setting RayCastSettings.BackFaceMode to BackFaceMode.CollideWithBackFaces.
+	/// For collide shape tests you can use CollideShapeSettings.BackFaceMode and for shape casts you can use ShapeCastSettings.BackFaceModeTriangles.
 	/// </summary>
 	[Serialize(1, "mIndexedTriangles")]
 	public IndexedTriangleList IndexedTriangles = new();
 
 	/// <summary>
-	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its mMaterialIndex
+	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its MaterialIndex
 	/// </summary>
 	[Serialize(2, "mMaterials")]
 	public PhysicsMaterialList Materials = new();
 
 	/// <summary>
-	/// Maximum number of triangles in each leaf of the axis aligned box tree. This is a balance between memory and performance. Can be in the range [1, MeshShape::MaxTrianglesPerLeaf].
+	/// Maximum number of triangles in each leaf of the axis aligned box tree. This is a balance between memory and performance. Can be in the range [1, MeshShape.MaxTrianglesPerLeaf].
 	/// Sensible values are between 4 (for better performance) and 8 (for less memory usage).
 	/// </summary>
 	[Serialize(3, "mMaxTrianglesPerLeaf")]
@@ -106,16 +106,16 @@ public sealed class MeshShapeSettings : ShapeSettings
 	/// Cosine of the threshold angle (if the angle between the two triangles is bigger than this, the edge is active, note that a concave edge is always inactive).
 	/// Setting this value too small can cause ghost collisions with edges, setting it too big can cause depenetration artifacts (objects not depenetrating quickly).
 	/// Valid ranges are between cos(0 degrees) and cos(90 degrees). The default value is cos(5 degrees).
-	/// Negative values will make all edges active and causes EActiveEdgeMode::CollideOnlyWithActive to behave as EActiveEdgeMode::CollideWithAll.
-	/// This speeds up the build process but will require all bodies that can interact with the mesh to use BodyCreationSettings::mEnhancedInternalEdgeRemoval = true.
+	/// Negative values will make all edges active and causes ActiveEdgeMode.CollideOnlyWithActive to behave as ActiveEdgeMode.CollideWithAll.
+	/// This speeds up the build process but will require all bodies that can interact with the mesh to use BodyCreationSettings.EnhancedInternalEdgeRemoval = true.
 	/// </summary>
 	[Serialize(4, "mActiveEdgeCosThresholdAngle")]
 	public float ActiveEdgeCosThresholdAngle = 0.996195f;					// cos(5 degrees)
 
 	/// <summary>
-	/// When true, we store the user data coming from Triangle::mUserData or IndexedTriangle::mUserData in the mesh shape.
+	/// When true, we store the user data coming from Triangle.UserData or IndexedTriangle.UserData in the mesh shape.
 	/// This can be used to store additional data like the original index of the triangle in the mesh.
-	/// Can be retrieved using MeshShape::GetTriangleUserData.
+	/// Can be retrieved using MeshShape.GetTriangleUserData.
 	/// Turning this on increases the memory used by the MeshShape by roughly 25%.
 	/// </summary>
 	[Serialize(5, "mPerTriangleUserData")]
@@ -142,8 +142,6 @@ public sealed class MeshShapeSettings : ShapeSettings
 public sealed class MeshShape : Shape
 {
 	// Codecs this mesh shape is using
-	// using TriangleCodec = TriangleCodecIndexed8BitPackSOA4Flags;
-	// using NodeCodec = NodeCodecQuadTreeHalfFloat;
 
 	// Get header for tree
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -685,7 +683,7 @@ public sealed class MeshShape : Shape
 	/// <summary>
 	/// See: Shape::CollidePoint
 	/// Note that for CollidePoint to work for a mesh shape, the mesh needs to be closed (a manifold) or multiple non-intersecting manifolds. Triangles may be facing the interior of the manifold.
-	/// Insideness is tested by counting the amount of triangles encountered when casting an infinite ray from inPoint. If the number of hits is odd we're inside, if it's even we're outside.
+	/// Insideness is tested by counting the amount of triangles encountered when casting an infinite ray from point. If the number of hits is odd we're inside, if it's even we're outside.
 	/// </summary>
 	public override void CollidePoint(Vec3 point, in SubShapeIDCreator subShapeIDCreator, CollidePointCollector collector, ShapeFilter shapeFilter = null)
 	{
@@ -747,7 +745,7 @@ public sealed class MeshShape : Shape
 
 				if (Set == 0b111)
 				{
-					// Closest is interior to the triangle, use plane as collision plane but don't allow more than sTriangleThickness penetration
+					// Closest is interior to the triangle, use plane as collision plane but don't allow more than TriangleThickness penetration
 					// because otherwise a triangle half a level a way will have a huge penetration if it is back facing
 					float penetration = triangleNormal.Dot(v0 - vertex.Position);
 					if (penetration < TriangleThickness && vertex.UpdatePenetration(penetration))
@@ -957,7 +955,7 @@ public sealed class MeshShape : Shape
 	// See Shape::GetVolume
 	public override float GetVolume() => 0;
 
-	// When MeshShape::mPerTriangleUserData is true, this function can be used to retrieve the user data that was stored in the mesh shape.
+	// When MeshShape.PerTriangleUserData is true, this function can be used to retrieve the user data that was stored in the mesh shape.
 	public uint GetTriangleUserData(in SubShapeID subShapeID)
 	{
 		// Decode ID
@@ -1192,7 +1190,6 @@ public sealed class MeshShape : Shape
 		}
 
 		// Build a list of edge to triangles
-		// using EdgeToTriangle = UnorderedMap<Edge, TriangleIndices>;
 		UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edgeToTriangle = new();
 		edgeToTriangle.reserve((uint)(ioIndices.Count * 3));
 		for (uint triangleIdx = 0; triangleIdx < ioIndices.Count; ++triangleIdx)
@@ -1374,15 +1371,15 @@ public sealed class MeshShape : Shape
 		// Members of CollideConvexVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShape1 The convex shape to collide against triangles
-		/// @param inScale1 Local space scale for the convex object (scales relative to its center of mass)
-		/// @param inScale2 Local space scale for the triangles
-		/// @param inCenterOfMassTransform1 Transform that takes the center of mass of 1 into world space
-		/// @param inCenterOfMassTransform2 Transform that takes the center of mass of 2 into world space
-		/// @param inSubShapeID1 Sub shape ID of the convex object
-		/// @param inCollideShapeSettings Settings for the collide shape query
-		/// @param ioCollector The collector that will receive the results
 		/// </summary>
+		/// <param name="shape1">The convex shape to collide against triangles</param>
+		/// <param name="scale1">Local space scale for the convex object (scales relative to its center of mass)</param>
+		/// <param name="scale2">Local space scale for the triangles</param>
+		/// <param name="centerOfMassTransform1">Transform that takes the center of mass of 1 into world space</param>
+		/// <param name="centerOfMassTransform2">Transform that takes the center of mass of 2 into world space</param>
+		/// <param name="subShapeID1">Sub shape ID of the convex object</param>
+		/// <param name="collideShapeSettings">Settings for the collide shape query</param>
+		/// <param name="collector">The collector that will receive the results</param>
 		// Perf: Init instead of a constructor, so the visitor local is filled in place instead of in a temporary that is copied; struct parameters by value, not `in`
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(ConvexShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
@@ -1413,11 +1410,13 @@ public sealed class MeshShape : Shape
 
 		/// <summary>
 		/// Collide convex object with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">First vertex of the triangle, counter-clockwise</param>
+		/// <param name="inV1">Second vertex</param>
+		/// <param name="inV2">Third vertex</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
 		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Port: only the early outs (transform, back face, bounds) are inlined into the caller's triangle loop, the narrow phase is CollideTriangle
@@ -1707,15 +1706,15 @@ public sealed class MeshShape : Shape
 		// Members of CollideSphereVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShape1 The sphere to collide against triangles
-		/// @param inScale1 Local space scale for the sphere (scales relative to its center of mass)
-		/// @param inScale2 Local space scale for the triangles
-		/// @param inCenterOfMassTransform1 Transform that takes the center of mass of 1 into world space
-		/// @param inCenterOfMassTransform2 Transform that takes the center of mass of 2 into world space
-		/// @param inSubShapeID1 Sub shape ID of the convex object
-		/// @param inCollideShapeSettings Settings for the collide shape query
-		/// @param ioCollector The collector that will receive the results
 		/// </summary>
+		/// <param name="shape1">The sphere to collide against triangles</param>
+		/// <param name="scale1">Local space scale for the sphere (scales relative to its center of mass)</param>
+		/// <param name="scale2">Local space scale for the triangles</param>
+		/// <param name="centerOfMassTransform1">Transform that takes the center of mass of 1 into world space</param>
+		/// <param name="centerOfMassTransform2">Transform that takes the center of mass of 2 into world space</param>
+		/// <param name="subShapeID1">Sub shape ID of the convex object</param>
+		/// <param name="collideShapeSettings">Settings for the collide shape query</param>
+		/// <param name="collector">The collector that will receive the results</param>
 		// Perf: struct parameters by value, not `in`, so the visitor local is constructed in place instead of in a temporary that is copied
 		public sCollideSphereVsMesh_Visitor(SphereShape shape1, Vec3 scale1, Vec3 scale2, Mat44 centerOfMassTransform1, Mat44 centerOfMassTransform2, SubShapeID subShapeID1, CollideShapeSettings collideShapeSettings, CollideShapeCollector collector)
 		{
@@ -1740,11 +1739,13 @@ public sealed class MeshShape : Shape
 
 		/// <summary>
 		/// Collide sphere with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">First vertex of the triangle, counter-clockwise</param>
+		/// <param name="inV1">Second vertex</param>
+		/// <param name="inV2">Third vertex</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		// Perf: locals are not zeroed on entry (the source leaves them uninitialised); every local is written before it is read, and the method has no stackalloc
 		[System.Runtime.CompilerServices.SkipLocalsInit]
 		public readonly void Collide(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
@@ -1790,7 +1791,7 @@ public sealed class MeshShape : Shape
 				// Convert the active edge velocity hint to local space
 				Vec3 activeEdgeMovementDirection = _transform2.Multiply3x3Transposed(_collideShapeSettings.ActiveEdgeMovementDirection);
 
-				// See ActiveEdges::FixNormal. If penetration_axis affects the movement less than the triangle normal we keep penetration_axis.
+				// See ActiveEdges::FixNormal. If penetrationAxis affects the movement less than the triangle normal we keep penetrationAxis.
 				Vec3 newPenetrationAxis = backFacing ? triangleNormal : -triangleNormal;
 				if (activeEdgeMovementDirection.Dot(penetrationAxis) * newPenetrationAxis.Length() >= activeEdgeMovementDirection.Dot(newPenetrationAxis))
 					penetrationAxis = newPenetrationAxis;
@@ -1902,13 +1903,13 @@ public sealed class MeshShape : Shape
 		// Members of CastConvexVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShapeCast The shape to cast against the triangles and its start and direction
-		/// @param inShapeCastSettings Settings for performing the cast
-		/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-		/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.
-		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-		/// @param ioCollector The collector that receives the results.
 		/// </summary>
+		/// <param name="shapeCast">The shape to cast against the triangles and its start and direction</param>
+		/// <param name="shapeCastSettings">Settings for performing the cast</param>
+		/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+		/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.</param>
+		/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+		/// <param name="collector">The collector that receives the results.</param>
 		// Perf: Init instead of a constructor, called on a visitor that is not zeroed (the distance stack is uninitialised in the source), so every field except mInvDirection, mBoxCenter and mBoxExtent (set by the caller) is written here
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Init(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
@@ -1930,11 +1931,13 @@ public sealed class MeshShape : Shape
 
 		/// <summary>
 		/// Cast convex object with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">First vertex of the triangle, counter-clockwise</param>
+		/// <param name="inV1">Second vertex</param>
+		/// <param name="inV2">Third vertex</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
@@ -2110,13 +2113,13 @@ public sealed class MeshShape : Shape
 		// Members of CastSphereVsTriangles
 		/// <summary>
 		/// Constructor
-		/// @param inShapeCast The sphere to cast against the triangles and its start and direction
-		/// @param inShapeCastSettings Settings for performing the cast
-		/// @param inScale Local space scale for the shape to cast against (scales relative to its center of mass).
-		/// @param inCenterOfMassTransform2 Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.
-		/// @param inSubShapeIDCreator1 Class that tracks the current sub shape ID for the casting shape
-		/// @param ioCollector The collector that receives the results.
 		/// </summary>
+		/// <param name="shapeCast">The sphere to cast against the triangles and its start and direction</param>
+		/// <param name="shapeCastSettings">Settings for performing the cast</param>
+		/// <param name="scale">Local space scale for the shape to cast against (scales relative to its center of mass).</param>
+		/// <param name="centerOfMassTransform2">Is the center of mass transform of shape 2 (excluding scale), this is used to provide a transform to the shape cast result so that local quantities can be transformed into world space.</param>
+		/// <param name="subShapeIDCreator1">Class that tracks the current sub shape ID for the casting shape</param>
+		/// <param name="collector">The collector that receives the results.</param>
 		public sCastSphereVsMesh_Visitor(in ShapeCast shapeCast, in ShapeCastSettings shapeCastSettings, Vec3 scale, Mat44 centerOfMassTransform2, in SubShapeIDCreator subShapeIDCreator1, CastShapeCollector collector)
 		{
 			_start = shapeCast.CenterOfMassStart.GetTranslation();
@@ -2140,11 +2143,13 @@ public sealed class MeshShape : Shape
 
 		/// <summary>
 		/// Cast sphere with a single triangle
-		/// @param inV0 , inV1 , inV2: CCW triangle vertices
-		/// @param inActiveEdges bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
-		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge
-		/// @param inSubShapeID2 The sub shape ID for the triangle
 		/// </summary>
+		/// <param name="inV0">First vertex of the triangle, counter-clockwise</param>
+		/// <param name="inV1">Second vertex</param>
+		/// <param name="inV2">Third vertex</param>
+		/// <param name="activeEdges">bit 0 = edge v0..v1 is active, bit 1 = edge v1..v2 is active, bit 2 = edge v2..v0 is active
+		/// An active edge is an edge that is not connected to another triangle in such a way that it is impossible to collide with the edge</param>
+		/// <param name="subShapeID2">The sub shape ID for the triangle</param>
 		[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: locals are not zeroed on entry (the source leaves them uninitialised); C# definite assignment guarantees each is written before it is read, and the method has no stackalloc
 		public void Cast(Vec3 inV0, Vec3 inV1, Vec3 inV2, byte activeEdges, in SubShapeID subShapeID2)
 		{
@@ -2409,7 +2414,7 @@ public sealed class MeshShape : Shape
 	}
 
 	/// <summary>
-	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its mMaterialIndex
+	/// Materials assigned to the triangles. Each triangle specifies which material it uses through its MaterialIndex
 	/// </summary>
 	private readonly PhysicsMaterialList _materials = new();
 

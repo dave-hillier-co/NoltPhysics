@@ -16,8 +16,6 @@ namespace Nolt;
 /// </summary>
 public readonly struct BroadPhaseLayer
 {
-	// using Type = uint8;
-
 	// BroadPhaseLayer() = default;
 
 	/// <summary>
@@ -130,7 +128,7 @@ public class DefaultBroadPhaseLayerFilter : BroadPhaseLayerFilter
 		_layer = layer;
 	}
 
-	// See BroadPhaseLayerFilter::ShouldCollide
+	// See BroadPhaseLayerFilter.ShouldCollide
 	public override bool ShouldCollide(BroadPhaseLayer layer) => _objectVsBroadPhaseLayerFilter.ShouldCollide(_layer, layer);
 
 	private readonly ObjectVsBroadPhaseLayerFilter _objectVsBroadPhaseLayerFilter;
@@ -150,7 +148,7 @@ public class SpecifiedBroadPhaseLayerFilter : BroadPhaseLayerFilter
 		_layer = layer;
 	}
 
-	// See BroadPhaseLayerFilter::ShouldCollide
+	// See BroadPhaseLayerFilter.ShouldCollide
 	public override bool ShouldCollide(BroadPhaseLayer layer) => _layer == layer;
 
 	private BroadPhaseLayer _layer;

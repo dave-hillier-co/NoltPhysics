@@ -28,12 +28,12 @@ public abstract unsafe class TempAllocator
 	public const bool needs_aligned_allocate = JPH_RVECTOR_ALIGNMENT > JPH_DEFAULT_ALLOCATE_ALIGNMENT;
 
 	/// <summary>
-	/// Allocates inSize bytes of memory, returned memory address must be JPH_RVECTOR_ALIGNMENT byte aligned
+	/// Allocates size bytes of memory, returned memory address must be JPH_RVECTOR_ALIGNMENT byte aligned
 	/// </summary>
 	public abstract void *Allocate(uint size);
 
 	/// <summary>
-	/// Frees inSize bytes of memory located at inAddress
+	/// Frees size bytes of memory located at address
 	/// </summary>
 	public abstract void Free(void *address, uint size);
 }
@@ -44,7 +44,7 @@ public abstract unsafe class TempAllocator
 public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 {
 	/// <summary>
-	/// Constructs the allocator with a maximum allocatable size of inSize
+	/// Constructs the allocator with a maximum allocatable size of size
 	/// </summary>
 	public TempAllocatorImpl(nuint size)
 	{
@@ -146,18 +146,21 @@ public sealed unsafe class TempAllocatorImpl : TempAllocator, IDisposable
 	public nuint Usage => _top;
 
 	/// <summary>
-	/// Check if an allocation of inSize can be made in this fixed buffer allocator
+	/// Check if an allocation of size can be made in this fixed buffer allocator
 	/// </summary>
 	public bool CanAllocate(uint size) => _top + AlignUp(size, JPH_RVECTOR_ALIGNMENT) <= _size;
 
 	/// <summary>
-	/// Check if memory block at inAddress is owned by this allocator
+	/// Check if memory block at address is owned by this allocator
 	/// </summary>
 	public bool OwnsMemory(void* address) => address >= _base && address < _base + _size;
 
-	private byte *_base;							///< Base address of the memory block
-	private readonly nuint _size;							///< Size of the memory block
-	private nuint _top = 0;						///< End of currently allocated area
+	/// <summary>Base address of the memory block</summary>
+	private byte *_base;
+	/// <summary>Size of the memory block</summary>
+	private readonly nuint _size;
+	/// <summary>End of currently allocated area</summary>
+	private nuint _top = 0;
 }
 
 /// <summary>
@@ -203,7 +206,7 @@ public sealed unsafe class TempAllocatorMalloc : TempAllocator
 public sealed unsafe class TempAllocatorImplWithMallocFallback : TempAllocator, IDisposable
 {
 	/// <summary>
-	/// Constructs the allocator with an initial fixed block if inSize
+	/// Constructs the allocator with an initial fixed block if size
 	/// </summary>
 	public TempAllocatorImplWithMallocFallback(uint size)
 	{

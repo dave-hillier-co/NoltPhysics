@@ -37,7 +37,6 @@ public abstract class ObjectStream
 	}
 
 	// Identifier for objects
-	// using Identifier = uint32;
 
 	protected const int Version = 1;
 	protected const int Revision = 0;
@@ -78,12 +77,12 @@ public abstract class IObjectStreamIn : ObjectStream
 
 	///@name Read compounds
 	/// <summary>
-	/// Read the attributes of class inClassName into inInstance (a class instance, or a boxed struct that is modified in place)
+	/// Read the attributes of class className into instance (a class instance, or a boxed struct that is modified in place)
 	/// </summary>
 	public abstract bool ReadClassData(string className, object? instance);
 
 	/// <summary>
-	/// Read an identifier and resolve it when the whole stream has been read: inPointer is called with the object (the source passes void **).
+	/// Read an identifier and resolve it when the whole stream has been read: pointer is called with the object (the source passes void **).
 	/// The source's inRefCountOffset is gone: there is no reference count to increment.
 	/// </summary>
 	public abstract bool ReadPointerData(System.Type rtti, Action<object?> pointer);
@@ -142,9 +141,12 @@ public abstract class IObjectStreamOut : ObjectStream
 /// </summary>
 internal enum OSClassMode
 {
-	Reference,																		///< Ref<T> or RefConst<T> (default for class kinds)
-	Pointer,																		///< T *
-	Instance,																		///< T by value
+	/// <summary>Ref&lt;T&gt; or RefConst&lt;T&gt; (default for class kinds)</summary>
+	Reference,
+	/// <summary>T *</summary>
+	Pointer,
+	/// <summary>T by value</summary>
+	Instance,
 }
 
 /// <summary>
@@ -155,13 +157,20 @@ internal enum OSKind
 	Unsupported,
 	Primitive,
 	Enum,
-	DynamicArray,																	///< Array<T>: List<T>
-	CArray,																			///< T[N] in a class kind: T[]
-	InlineArray,																	///< T[N] in a struct kind: [InlineArray(N)] struct
-	StaticArray,																	///< StaticArray<T, N>: StaticArray<T, Storage_N<T>>
-	Reference,																		///< Ref<T>, RefConst<T>
-	Pointer,																		///< T *
-	Instance,																		///< Serializable class or struct by value
+	/// <summary>Array&lt;T&gt;: List&lt;T&gt;</summary>
+	DynamicArray,
+	/// <summary>T[N] in a class kind: T[]</summary>
+	CArray,
+	/// <summary>T[N] in a struct kind: [InlineArray(N)] struct</summary>
+	InlineArray,
+	/// <summary>StaticArray&lt;T, N&gt;: StaticArray&lt;T, Storage_N&lt;T&gt;&gt;</summary>
+	StaticArray,
+	/// <summary>Ref&lt;T&gt;, RefConst&lt;T&gt;</summary>
+	Reference,
+	/// <summary>T *</summary>
+	Pointer,
+	/// <summary>Serializable class or struct by value</summary>
+	Instance,
 }
 
 /// <summary>
@@ -171,12 +180,18 @@ internal sealed class OSType
 {
 	public readonly System.Type Type;
 	public readonly OSKind Kind;
-	public readonly OSDataType DataType = OSDataType.Invalid;					///< Primitive or enum: the type on the stream
-	public readonly OSType? Element;												///< Arrays: the element
-	public readonly int FixedCount;												///< InlineArray: length
-	private readonly PortDeclaredType? _declared;									///< The declaration of the type, if it has one
-	private readonly OSElementAccess? _access;										///< Values of the type in contiguous storage and in a List<T>
-	private readonly OSSpanAccessor? _spanAccessor;									///< InlineArray and StaticArray: element access in a box
+	/// <summary>Primitive or enum: the type on the stream</summary>
+	public readonly OSDataType DataType = OSDataType.Invalid;
+	/// <summary>Arrays: the element</summary>
+	public readonly OSType? Element;
+	/// <summary>InlineArray: length</summary>
+	public readonly int FixedCount;
+	/// <summary>The declaration of the type, if it has one</summary>
+	private readonly PortDeclaredType? _declared;
+	/// <summary>Values of the type in contiguous storage and in a List&lt;T&gt;</summary>
+	private readonly OSElementAccess? _access;
+	/// <summary>InlineArray and StaticArray: element access in a box</summary>
+	private readonly OSSpanAccessor? _spanAccessor;
 
 	private static readonly Dictionary<System.Type, OSDataType> s_primitives = new()
 	{
@@ -227,7 +242,7 @@ internal sealed class OSType
 	private static readonly System.Collections.Concurrent.ConcurrentDictionary<(System.Type, OSClassMode), OSType> s_cache = new();
 
 	/// <summary>
-	/// Get the behaviour for a type. inMode says how a class kind (as the type or as the innermost element of an array) is held.
+	/// Get the behaviour for a type. mode says how a class kind (as the type or as the innermost element of an array) is held.
 	/// </summary>
 	public static OSType Get(System.Type type, OSClassMode mode) => s_cache.GetOrAdd((type, mode), static key => new OSType(key.Item1, key.Item2));
 
@@ -494,7 +509,7 @@ internal sealed class OSType
 	}
 
 	/// <summary>
-	/// OSReadData: read a value and store it in inLocation
+	/// OSReadData: read a value and store it in location
 	/// </summary>
 	public bool ReadData(IObjectStreamIn stream, OSLocation location)
 	{
@@ -769,7 +784,8 @@ internal sealed class OSFieldLocation : OSLocation
 {
 	private readonly object _owner;
 	private readonly FieldInfo _field;
-	private readonly OSLocation? _ownerLocation;									///< Set when mOwner is a boxed struct
+	/// <summary>Set when _owner is a boxed struct</summary>
+	private readonly OSLocation? _ownerLocation;
 
 	public OSFieldLocation(object owner, FieldInfo field, OSLocation? ownerLocation)
 	{
@@ -796,7 +812,8 @@ internal sealed class OSNestedFieldLocation : OSLocation
 	private readonly object _owner;
 	private readonly FieldInfo _outer;
 	private readonly FieldInfo _member;
-	private readonly OSLocation? _ownerLocation;									///< Set when mOwner is a boxed struct
+	/// <summary>Set when _owner is a boxed struct</summary>
+	private readonly OSLocation? _ownerLocation;
 
 	public OSNestedFieldLocation(object owner, FieldInfo outer, FieldInfo member, OSLocation? ownerLocation)
 	{

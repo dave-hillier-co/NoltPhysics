@@ -38,7 +38,7 @@ public class VehicleTransmissionSettings
 	}
 
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -54,7 +54,7 @@ public class VehicleTransmissionSettings
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -113,9 +113,9 @@ public class VehicleTransmission : VehicleTransmissionSettings
 {
 	/// <summary>
 	/// Set input from driver regarding the transmission (only relevant when transmission is set to manual mode)
-	/// @param inCurrentGear Current gear, -1 = reverse, 0 = neutral, 1 = 1st gear etc.
-	/// @param inClutchFriction Value between 0 and 1 indicating how much friction the clutch gives (0 = no friction, 1 = full friction)
 	/// </summary>
+	/// <param name="currentGear">Current gear, -1 = reverse, 0 = neutral, 1 = 1st gear etc.</param>
+	/// <param name="clutchFriction">Value between 0 and 1 indicating how much friction the clutch gives (0 = no friction, 1 = full friction)</param>
 	public void Set(int currentGear, float clutchFriction)
 	{
 		_currentGear = currentGear;
@@ -124,11 +124,11 @@ public class VehicleTransmission : VehicleTransmissionSettings
 
 	/// <summary>
 	/// Update the current gear and clutch friction if the transmission is in auto mode
-	/// @param inDeltaTime Time step delta time in s
-	/// @param inCurrentRPM Current RPM for engine
-	/// @param inForwardInput Hint if the user wants to drive forward (&gt; 0) or backwards (&lt; 0)
-	/// @param inCanShiftUp Indicates if we want to allow the transmission to shift up (e.g. pass false if wheels are slipping)
 	/// </summary>
+	/// <param name="deltaTime">Time step delta time in s</param>
+	/// <param name="currentRPM">Current RPM for engine</param>
+	/// <param name="forwardInput">Hint if the user wants to drive forward (&gt; 0) or backwards (&lt; 0)</param>
+	/// <param name="canShiftUp">Indicates if we want to allow the transmission to shift up (e.g. pass false if wheels are slipping)</param>
 	public void Update(float deltaTime, float currentRPM, float forwardInput, bool canShiftUp)
 	{
 		// Update current gear and calculate clutch friction

@@ -5,7 +5,6 @@
 namespace Nolt;
 
 // Type to use for passing arguments to a function
-// using ColorArg = Color;
 
 // class Color;
 
@@ -103,8 +102,8 @@ public struct Color
 
 	/// <summary>
 	/// Get a color value on the gradient from green through yellow to red
-	/// @param inValue Value in the range [0, 1], 0 = green, 0.5 = yellow, 1 = red
 	/// </summary>
+	/// <param name="value">Value in the range [0, 1], 0 = green, 0.5 = yellow, 1 = red</param>
 	public static Color GreenRedGradient(float value)
 	{
 		if (value < 0.0f)

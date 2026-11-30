@@ -131,7 +131,7 @@ public class QuadTree : IDisposable
 			}
 		}
 
-		/// <summary>Get bounding box in a consistent way with the functions below (check outBounds.IsValid() before using the box)</summary>
+		/// <summary>Get bounding box in a consistent way with the functions below (check bounds.IsValid() before using the box)</summary>
 		public readonly void GetChildBounds(int childIndex, out AABox bounds)
 		{
 			// Read bounding box in order min -> max
@@ -142,7 +142,7 @@ public class QuadTree : IDisposable
 		/// <summary>Set the bounds in such a way that other threads will either see a fully correct bounding box or a bounding box with no volume</summary>
 		public void SetChildBounds(int childIndex, in AABox bounds)
 		{
-			// Bounding boxes provided to the quad tree should never be larger than cLargeFloat because this may trigger overflow exceptions
+			// Bounding boxes provided to the quad tree should never be larger than LargeFloat because this may trigger overflow exceptions
 			// e.g. when squaring the value while testing sphere overlaps
 			JPH.Assert(bounds.Min.GetX() >= -LargeFloat && bounds.Min.GetX() <= LargeFloat
 					   && bounds.Min.GetY() >= -LargeFloat && bounds.Min.GetY() <= LargeFloat
@@ -165,7 +165,7 @@ public class QuadTree : IDisposable
 		/// <summary>Invalidate bounding box in such a way that other threads will not temporarily see a very large bounding box</summary>
 		public void InvalidateChildBounds(int childIndex)
 		{
-			// First we make the box invalid by setting the min to cLargeFloat
+			// First we make the box invalid by setting the min to LargeFloat
 			Volatile.Write(ref BoundsMinX[childIndex], LargeFloat); // Min X becomes invalid first
 			Volatile.Write(ref BoundsMinY[childIndex], LargeFloat);
 			Volatile.Write(ref BoundsMinZ[childIndex], LargeFloat);
@@ -176,7 +176,7 @@ public class QuadTree : IDisposable
 			Volatile.Write(ref BoundsMaxZ[childIndex], -LargeFloat);
 		}
 
-		/// <summary>Encapsulate inBounds in node bounds, returns true if there were changes</summary>
+		/// <summary>Encapsulate bounds in node bounds, returns true if there were changes</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)] // Perf: the source's compiler inlines it into its two callers; a call, a frame and a bounds check per child otherwise
 		public bool EncapsulateChildBounds(int childIndex, in AABox bounds)
 		{
@@ -257,7 +257,6 @@ public class QuadTree : IDisposable
 	// static_assert(sizeof(atomic<uint32>) == 4, "Assuming that an atomic doesn't add any additional storage");
 
 	// Class that allocates tree nodes, can be shared between multiple trees
-	// using Allocator = FixedSizeFreeList<Node>;
 
 	// static_assert(Allocator::ObjectStorageSize == 128, "Node should be 128 bytes");
 
@@ -281,7 +280,6 @@ public class QuadTree : IDisposable
 		public uint BodyLocation = InvalidBodyLocation; // atomic<uint32>
 	}
 
-	// using TrackingVector = Array<Tracking>;
 
 	/// <summary>Destructor</summary>
 	public void Dispose()
@@ -535,9 +533,9 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>
-	/// Prepare adding inNumber bodies at ioBodyIDs to the quad tree, returns the state in outState that should be used in AddBodiesFinalize.
+	/// Prepare adding inNumber bodies at bodyIDs to the quad tree, returns the state in state that should be used in AddBodiesFinalize.
 	/// This can be done on a background thread without influencing the broadphase.
-	/// ioBodyIDs may be shuffled around by this function.
+	/// bodyIDs may be shuffled around by this function.
 	/// </summary>
 	public void AddBodiesPrepare(BodyVector bodies, List<Tracking> tracking, Span<BodyID> bodyIDs, out AddState state)
 	{
@@ -631,7 +629,7 @@ public class QuadTree : IDisposable
 		_allocator.DestructObjectBatch(ref freeBatch);
 	}
 
-	/// <summary>Remove inNumber bodies in ioBodyIDs from the quadtree.</summary>
+	/// <summary>Remove inNumber bodies in bodyIDs from the quadtree.</summary>
 	public void RemoveBodies(BodyVector bodies, List<Tracking> tracking, ReadOnlySpan<BodyID> bodyIDs)
 	{
 		// Assert sane input
@@ -716,7 +714,7 @@ public class QuadTree : IDisposable
 			_fractionStack[0] = -1;
 		}
 
-		// Releases mFractionStack, which C++ does in the implicit destructor
+		// Releases _fractionStack, which C++ does in the implicit destructor
 		public void Dispose() => _fractionStack.Dispose();
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
@@ -727,7 +725,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => _fractionStack[stackTop] < _collector.GetEarlyOutFraction();
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -757,7 +755,7 @@ public class QuadTree : IDisposable
 		private LocalList<float> _fractionStack;
 	}
 
-	/// <summary>Cast a ray and get the intersecting bodies in ioCollector.</summary>
+	/// <summary>Cast a ray and get the intersecting bodies in collector.</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CastRay(in RayCast ray, RayCastBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -792,7 +790,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -818,7 +816,7 @@ public class QuadTree : IDisposable
 		private readonly CollideShapeBodyCollector _collector;
 	}
 
-	/// <summary>Get bodies intersecting with inBox in ioCollector</summary>
+	/// <summary>Get bodies intersecting with box in collector</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideAABox(in AABox box, CollideShapeBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -848,7 +846,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -877,7 +875,7 @@ public class QuadTree : IDisposable
 		private readonly CollideShapeBodyCollector _collector;
 	}
 
-	/// <summary>Get bodies intersecting with a sphere in ioCollector</summary>
+	/// <summary>Get bodies intersecting with a sphere in collector</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideSphere(Vec3 center, float radius, CollideShapeBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -904,7 +902,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -930,7 +928,7 @@ public class QuadTree : IDisposable
 		private readonly CollideShapeBodyCollector _collector;
 	}
 
-	/// <summary>Get bodies intersecting with a point and any hits to ioCollector</summary>
+	/// <summary>Get bodies intersecting with a point and any hits to collector</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollidePoint(Vec3 point, CollideShapeBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -957,7 +955,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => true;
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -983,7 +981,7 @@ public class QuadTree : IDisposable
 		private readonly CollideShapeBodyCollector _collector;
 	}
 
-	/// <summary>Get bodies intersecting with an oriented box and any hits to ioCollector</summary>
+	/// <summary>Get bodies intersecting with an oriented box and any hits to collector</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CollideOrientedBox(in OrientedBox box, CollideShapeBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -1008,7 +1006,7 @@ public class QuadTree : IDisposable
 			_fractionStack[0] = -1;
 		}
 
-		// Releases mFractionStack, which C++ does in the implicit destructor
+		// Releases _fractionStack, which C++ does in the implicit destructor
 		public void Dispose() => _fractionStack.Dispose();
 
 		/// <summary>Returns true if further processing of the tree should be aborted</summary>
@@ -1019,7 +1017,7 @@ public class QuadTree : IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly bool ShouldVisitNode(int stackTop) => _fractionStack[stackTop] < _collector.PositiveEarlyOutFraction;
 
-		/// <summary>Visit nodes, returns number of hits found and sorts ioChildNodeIDs so that they are at the beginning of the vector.</summary>
+		/// <summary>Visit nodes, returns number of hits found and sorts childNodeIDs so that they are at the beginning of the vector.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public readonly int VisitNodes(Vec4 boundsMinX, Vec4 boundsMinY, Vec4 boundsMinZ, Vec4 boundsMaxX, Vec4 boundsMaxY, Vec4 boundsMaxZ, ref UVec4 childNodeIDs, int stackTop)
 		{
@@ -1054,7 +1052,7 @@ public class QuadTree : IDisposable
 		private LocalList<float> _fractionStack;
 	}
 
-	/// <summary>Cast a box and get intersecting bodies in ioCollector</summary>
+	/// <summary>Cast a box and get intersecting bodies in collector</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's stacks are uninitialised
 	public void CastAABox(in AABoxCast box, CastShapeBodyCollector collector, ObjectLayerFilter objectLayerFilter, List<Tracking> tracking)
 	{
@@ -1071,11 +1069,11 @@ public class QuadTree : IDisposable
 		}
 	}
 
-	/// <summary>Find all colliding pairs between dynamic bodies, calls ioPairCollector for every pair found</summary>
+	/// <summary>Find all colliding pairs between dynamic bodies, calls pairCollector for every pair found</summary>
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised
 	public void FindCollidingPairs(BodyVector bodies, ReadOnlySpan<BodyID> activeBodies, float speculativeContactDistance, BodyPairCollector pairCollector, ObjectLayerPairFilter objectLayerPairFilter)
 	{
-		// Note that we don't lock the tree at this point. We know that the tree is not going to be swapped or deleted while finding collision pairs due to the way the jobs are scheduled in the PhysicsSystem::Update.
+		// Note that we don't lock the tree at this point. We know that the tree is not going to be swapped or deleted while finding collision pairs due to the way the jobs are scheduled in the PhysicsSystem.Update.
 		// We double check this at the end of the function.
 		ref RootNode rootNode = ref GetCurrentRoot();
 		JPH.Assert(Volatile.Read(ref rootNode.Index) != InvalidNodeIndex);
@@ -1174,7 +1172,7 @@ public class QuadTree : IDisposable
 
 	/// <summary>Constants</summary>
 	private const uint InvalidNodeIndex = 0xffffffff; // Value used to indicate node index is invalid
-	/// <summary>Invalid bounding box using cLargeFloat</summary>
+	/// <summary>Invalid bounding box using LargeFloat</summary>
 	private static readonly AABox InvalidBounds = new(Vec3.Replicate(LargeFloat), Vec3.Replicate(-LargeFloat));
 
 	/// <summary>We alternate between two trees in order to let collision queries complete in parallel to adding/removing objects to the tree</summary>
@@ -1204,7 +1202,7 @@ public class QuadTree : IDisposable
 #endif
 	}
 
-	/// <summary>Caches location of body inBodyID in the tracker, body can be found in mNodes[inNodeIdx].mChildNodeID[inChildIdx]</summary>
+	/// <summary>Caches location of body bodyID in the tracker, body can be found in mNodes[nodeIdx].ChildNodeID[childIdx]</summary>
 	private void GetBodyLocation(List<Tracking> tracking, BodyID bodyID, out uint nodeIdx, out uint childIdx)
 	{
 		uint bodyLocation = Volatile.Read(ref CollectionsMarshal.AsSpan(tracking)[(int)bodyID.Index].BodyLocation);
@@ -1236,7 +1234,7 @@ public class QuadTree : IDisposable
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private ref RootNode GetCurrentRoot() => ref _rootNode[(int)Volatile.Read(ref _rootNodeIndex)];
 
-	/// <summary>Depending on if inNodeID is a body or tree node return the bounding box</summary>
+	/// <summary>Depending on if nodeID is a body or tree node return the bounding box</summary>
 	private AABox GetNodeOrBodyBounds(BodyVector bodies, NodeID nodeID)
 	{
 		if (nodeID.IsNode)
@@ -1277,7 +1275,7 @@ public class QuadTree : IDisposable
 		while (nodeIdx != InvalidNodeIndex);
 	}
 
-	/// <summary>Widen parent bounds of node inNodeIndex to encapsulate inNewBounds, also mark node and all of its parents as changed</summary>
+	/// <summary>Widen parent bounds of node nodeIndex to encapsulate newBounds, also mark node and all of its parents as changed</summary>
 	private void WidenAndMarkNodeAndParentsChanged(uint nodeIndex, in AABox newBounds)
 	{
 		uint nodeIdx = nodeIndex;
@@ -1330,7 +1328,7 @@ public class QuadTree : IDisposable
 			// Because of the lock free nature of this tree, any individual body is added to the root of the tree.
 			// This means that if you add a lot of bodies individually, you will end up with a very deep tree and you'll be
 			// using a lot more nodes than you would if you added them in batches.
-			// Please look at BodyInterface::AddBodiesPrepare/AddBodiesFinalize.
+			// Please look at BodyInterface.AddBodiesPrepare/AddBodiesFinalize.
 			//
 			// If you have created a wrapper around Jolt then a possible solution is to activate a mode during loading
 			// that queues up any bodies that need to be added. When loading is done, insert all of them as a single batch.
@@ -1338,12 +1336,12 @@ public class QuadTree : IDisposable
 			// The rest of the code can then just use the regular 'add single body' call on your wrapper and doesn't need to know
 			// if this mode is active or not.
 			//
-			// Calling PhysicsSystem::Update or PhysicsSystem::OptimizeBroadPhase will perform maintenance
+			// Calling PhysicsSystem.Update or PhysicsSystem.OptimizeBroadPhase will perform maintenance
 			// on the tree and will make it efficient again. If you're not calling these functions and are adding a lot of bodies
 			// you could still be running out of nodes because the tree is not being maintained. If your application is paused,
-			// consider still calling PhysicsSystem::Update with a delta time of 0 to keep the tree in good shape.
+			// consider still calling PhysicsSystem.Update with a delta time of 0 to keep the tree in good shape.
 			//
-			// The number of nodes that is allocated is related to the max number of bodies that is passed in PhysicsSystem::Init.
+			// The number of nodes that is allocated is related to the max number of bodies that is passed in PhysicsSystem.Init.
 			// For normal situations there are plenty of nodes available. If all else fails, you can increase the number of nodes
 			// by increasing the maximum number of bodies.
 			Trace("QuadTree: Out of nodes!");
@@ -1352,7 +1350,7 @@ public class QuadTree : IDisposable
 		return index;
 	}
 
-	/// <summary>Try to insert a new leaf to the tree at inNodeIndex</summary>
+	/// <summary>Try to insert a new leaf to the tree at nodeIndex</summary>
 	private bool TryInsertLeaf(List<Tracking> tracking, int nodeIndex, NodeID leafID, in AABox leafBounds, int leafNumBodies)
 	{
 		// Tentatively assign the node as parent
@@ -1443,7 +1441,7 @@ public class QuadTree : IDisposable
 		return false;
 	}
 
-	/// <summary>Build a tree for ioBodyIDs, returns the NodeID of the root (which will be the ID of a single body if inNumber = 1). All tree levels up to inMaxDepthMarkChanged will be marked as 'changed'.</summary>
+	/// <summary>Build a tree for ioBodyIDs, returns the NodeID of the root (which will be the ID of a single body if inNumber = 1). All tree levels up to maxDepthMarkChanged will be marked as 'changed'.</summary>
 	private struct BuildTree_StackEntry
 	{
 		public uint NodeIdx; // Node index of node that is generated
@@ -1591,8 +1589,8 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>
-	/// Sorts ioNodeIDs spatially into 2 groups. Second groups starts at ioNodeIDs + outMidPoint.
-	/// After the function returns ioNodeIDs and ioNodeCenters will be shuffled
+	/// Sorts nodeIDs spatially into 2 groups. Second groups starts at nodeIDs + midPoint.
+	/// After the function returns nodeIDs and nodeCenters will be shuffled
 	/// </summary>
 	private static void Partition(Span<NodeID> nodeIDs, Span<Vec3> nodeCenters, int number, out int midPoint)
 	{
@@ -1677,9 +1675,9 @@ public class QuadTree : IDisposable
 	}
 
 	/// <summary>
-	/// Sorts ioNodeIDs from inBegin to (but excluding) inEnd spatially into 4 groups.
-	/// outSplit needs to be 5 ints long, when the function returns each group runs from outSplit[i] to (but excluding) outSplit[i + 1]
-	/// After the function returns ioNodeIDs and ioNodeCenters will be shuffled
+	/// Sorts nodeIDs from begin to (but excluding) end spatially into 4 groups.
+	/// split needs to be 5 ints long, when the function returns each group runs from split[i] to (but excluding) split[i + 1]
+	/// After the function returns nodeIDs and nodeCenters will be shuffled
 	/// </summary>
 	private static void Partition4(Span<NodeID> nodeIDs, Span<Vec3> nodeCenters, int begin, int end, Span<int> split)
 	{
@@ -1817,7 +1815,7 @@ public class QuadTree : IDisposable
 	private bool _isDirty = false; // atomic<bool>
 
 
-	/// <summary>Debug function to get the depth of the tree from node inNodeID</summary>
+	/// <summary>Debug function to get the depth of the tree from node nodeID</summary>
 	private uint GetMaxTreeDepth(in NodeID nodeID)
 	{
 		// Reached a leaf?
@@ -1847,7 +1845,7 @@ public class QuadTree : IDisposable
 		return newStack;
 	}
 
-	/// <summary>Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitBody for each body encountered</summary>
+	/// <summary>Walk the node tree calling the Visitor.VisitNodes for each node encountered and Visitor.VisitBody for each body encountered</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	[System.Runtime.CompilerServices.SkipLocalsInit] // Perf: the source's node stack is uninitialised; entries are written before they are read
 	private void WalkTree<Visitor>(ObjectLayerFilter objectLayerFilter, List<Tracking> tracking, ref Visitor visitor, scoped Span<NodeID> nodeStack)

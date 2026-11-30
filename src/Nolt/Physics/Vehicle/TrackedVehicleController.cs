@@ -103,7 +103,7 @@ public class WheelTV : Wheel
 	}
 
 	/// <summary>
-	/// Index in mTracks to which this wheel is attached (calculated on initialization)
+	/// Index in Tracks to which this wheel is attached (calculated on initialization)
 	/// </summary>
 	public int TrackIndex = -1;
 
@@ -261,11 +261,11 @@ public class TrackedVehicleController : VehicleController
 
 	/// <summary>
 	/// Set input from driver
-	/// @param inForward Value between -1 and 1 for auto transmission and value between 0 and 1 indicating desired driving direction and amount the gas pedal is pressed
-	/// @param inLeftRatio Value between -1 and 1 indicating an extra multiplier to the rotation rate of the left track (used for steering)
-	/// @param inRightRatio Value between -1 and 1 indicating an extra multiplier to the rotation rate of the right track (used for steering)
-	/// @param inBrake Value between 0 and 1 indicating how strong the brake pedal is pressed
 	/// </summary>
+	/// <param name="forward">Value between -1 and 1 for auto transmission and value between 0 and 1 indicating desired driving direction and amount the gas pedal is pressed</param>
+	/// <param name="leftRatio">Value between -1 and 1 indicating an extra multiplier to the rotation rate of the left track (used for steering)</param>
+	/// <param name="rightRatio">Value between -1 and 1 indicating an extra multiplier to the rotation rate of the right track (used for steering)</param>
+	/// <param name="brake">Value between 0 and 1 indicating how strong the brake pedal is pressed</param>
 	public void SetDriverInput(float forward, float leftRatio, float rightRatio, float brake)
 	{
 		JPH.Assert(leftRatio != 0.0f && rightRatio != 0.0f);
@@ -368,14 +368,14 @@ public class TrackedVehicleController : VehicleController
 
 		if (LeftRatio * RightRatio > 0.0f)
 		{
-			// Solve: (tl.mAngularVelocity + dl) / (tr.mAngularVelocity + dr) = mLeftRatio / mRightRatio and dl * tr.mInertia = -dr * tl.mInertia, where dl/dr are the delta angular velocities for left and right tracks
+			// Solve: (tl.AngularVelocity + dl) / (tr.AngularVelocity + dr) = LeftRatio / RightRatio and dl * tr.Inertia = -dr * tl.Inertia, where dl/dr are the delta angular velocities for left and right tracks
 			float impulse = (LeftRatio * tr.AngularVelocity - RightRatio * tl.AngularVelocity) / (LeftRatio * tr.Inertia + RightRatio * tl.Inertia);
 			tl.AngularVelocity += impulse * tl.Inertia;
 			tr.AngularVelocity -= impulse * tr.Inertia;
 		}
 		else
 		{
-			// Solve: (tl.mAngularVelocity + dl) / (tr.mAngularVelocity + dr) = mLeftRatio / mRightRatio and dl * tr.mInertia = dr * tl.mInertia, where dl/dr are the delta angular velocities for left and right tracks
+			// Solve: (tl.AngularVelocity + dl) / (tr.AngularVelocity + dr) = LeftRatio / RightRatio and dl * tr.Inertia = dr * tl.Inertia, where dl/dr are the delta angular velocities for left and right tracks
 			float impulse = (LeftRatio * tr.AngularVelocity - RightRatio * tl.AngularVelocity) / (RightRatio * tl.Inertia - LeftRatio * tr.Inertia);
 			tl.AngularVelocity += impulse * tl.Inertia;
 			tr.AngularVelocity += impulse * tr.Inertia;

@@ -10,7 +10,7 @@ public sealed class TriangleShapeSettings : ConvexShapeSettings
 	// Default constructor for deserialization
 	public TriangleShapeSettings() { }
 
-	/// Create a triangle with points (inV1, inV2, inV3) (counter clockwise) and convex radius inConvexRadius.
+	/// Create a triangle with points (v1, v2, v3) (counter clockwise) and convex radius convexRadius.
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
 	public TriangleShapeSettings(Vec3 v1, Vec3 v2, Vec3 v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(material)
 	{
@@ -62,7 +62,7 @@ public sealed class TriangleShape : ConvexShape
 		result.Set(this);
 	}
 
-	/// Create a triangle with points (inV1, inV2, inV3) (counter clockwise) and convex radius inConvexRadius.
+	/// Create a triangle with points (v1, v2, v3) (counter clockwise) and convex radius convexRadius.
 	/// Note that the convex radius is currently only used for shape vs shape collision, for all other purposes the triangle is infinitely thin.
 	public TriangleShape(Vec3 v1, Vec3 v2, Vec3 v3, float convexRadius = 0.0f, PhysicsMaterial? material = null) : base(ShapeSubType.Triangle, material)
 	{

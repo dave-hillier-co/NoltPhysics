@@ -23,10 +23,10 @@ public struct MassProperties
 	/// <summary>
 	/// Using eigendecomposition, decompose the inertia tensor into a diagonal matrix D and a right-handed rotation matrix R so that the inertia tensor is \f$R \: D \: R^{-1}\f$.
 	/// @see https://en.wikipedia.org/wiki/Moment_of_inertia section 'Principal axes'
-	/// @param outRotation The rotation matrix R
-	/// @param outDiagonal The diagonal of the diagonal matrix D
-	/// @return True if successful, false if failed
 	/// </summary>
+	/// <param name="rotation">The rotation matrix R</param>
+	/// <param name="diagonal">The diagonal of the diagonal matrix D</param>
+	/// <returns>True if successful, false if failed</returns>
 	public readonly bool DecomposePrincipalMomentsOfInertia(out Mat44 rotation, ref Vec3 diagonal)
 	{
 		rotation = default;
@@ -68,7 +68,7 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Set the mass and inertia of a box with edge size inBoxSize and density inDensity
+	/// Set the mass and inertia of a box with edge size boxSize and density density
 	/// </summary>
 	public void SetMassAndInertiaOfSolidBox(Vec3 boxSize, float density)
 	{
@@ -106,7 +106,7 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Calculates the size of the solid box that has an inertia tensor diagonal inInertiaDiagonal
+	/// Calculates the size of the solid box that has an inertia tensor diagonal inertiaDiagonal
 	/// </summary>
 	public static Vec3 GetEquivalentSolidBoxSize(float mass, Vec3 inertiaDiagonal)
 	{
@@ -118,12 +118,12 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Rotate the inertia by 3x3 matrix inRotation
+	/// Rotate the inertia by 3x3 matrix rotation
 	/// </summary>
 	public void Rotate(Mat44 rotation) => Inertia = rotation.Multiply3x3(Inertia).Multiply3x3RightTransposed(rotation);
 
 	/// <summary>
-	/// Translate the inertia by a vector inTranslation
+	/// Translate the inertia by a vector translation
 	/// </summary>
 	public void Translate(Vec3 translation)
 	{
@@ -137,7 +137,7 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Scale the mass and inertia by inScale, note that elements can be &lt; 0 to flip the shape
+	/// Scale the mass and inertia by scale, note that elements can be &lt; 0 to flip the shape
 	/// </summary>
 	public void Scale(Vec3 scale)
 	{
@@ -194,7 +194,7 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Saves the state of this object in binary form to inStream.
+	/// Saves the state of this object in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -203,7 +203,7 @@ public struct MassProperties
 	}
 
 	/// <summary>
-	/// Restore the state of this object from inStream.
+	/// Restore the state of this object from stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{

@@ -17,7 +17,7 @@ public abstract class TriangleSplitter
 		Vertices = vertices;
 		Triangles = triangles;
 		SortedTriangleIdx.Resize(triangles.Count);
-		Centroids.Resize(triangles.Count + 1); // Add 1 so we can load with Vec3::sLoadFloat3Unsafe
+		Centroids.Resize(triangles.Count + 1); // Add 1 so we can load with Vec3.LoadFloat3Unsafe
 
 		for (uint t = 0; t < (uint)triangles.Count; ++t)
 		{
@@ -29,7 +29,7 @@ public abstract class TriangleSplitter
 			triangles[(int)t].GetCentroid(vertices).StoreFloat3(out centroid);
 		}
 
-		// Make sure Vec3::sLoatFloat3Unsafe doesn't read uninitialized data
+		// Make sure Vec3.LoatFloat3Unsafe doesn't read uninitialized data
 		Centroids[^1] = new Float3(0, 0, 0);
 	}
 
@@ -81,11 +81,11 @@ public abstract class TriangleSplitter
 
 	/// <summary>
 	/// Split triangles into two groups left and right, returns false if no split could be made
-	/// @param inTriangles The range of triangles (in mSortedTriangleIdx) to process
-	/// @param outLeft On return this will contain the ranges for the left subpart. mSortedTriangleIdx may have been shuffled.
-	/// @param outRight On return this will contain the ranges for the right subpart. mSortedTriangleIdx may have been shuffled.
-	/// @return Returns true when a split was found
 	/// </summary>
+	/// <param name="triangles">The range of triangles (in SortedTriangleIdx) to process</param>
+	/// <param name="left">On return this will contain the ranges for the left subpart. SortedTriangleIdx may have been shuffled.</param>
+	/// <param name="right">On return this will contain the ranges for the right subpart. SortedTriangleIdx may have been shuffled.</param>
+	/// <returns>Returns true when a split was found</returns>
 	public abstract bool Split(in Range triangles, out Range left, out Range right);
 
 	/// <summary>

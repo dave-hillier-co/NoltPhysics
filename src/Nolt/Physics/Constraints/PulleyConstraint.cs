@@ -46,7 +46,7 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint attachment point (space determined by mSpace).
+	/// Body 1 constraint attachment point (space determined by Space).
 	/// </summary>
 	[Serialize(1, "mBodyPoint1")]
 	public RVec3 BodyPoint1 = RVec3.Zero();
@@ -58,7 +58,7 @@ public sealed class PulleyConstraintSettings : TwoBodyConstraintSettings
 	public RVec3 FixedPoint1 = RVec3.Zero();
 
 	/// <summary>
-	/// Body 2 constraint attachment point (space determined by mSpace)
+	/// Body 2 constraint attachment point (space determined by Space)
 	/// </summary>
 	[Serialize(3, "mBodyPoint2")]
 	public RVec3 BodyPoint2 = RVec3.Zero();

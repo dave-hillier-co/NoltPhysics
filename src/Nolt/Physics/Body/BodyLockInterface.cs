@@ -12,7 +12,6 @@ public abstract class BodyLockInterface
 	/// <summary>
 	/// Redefine MutexMask
 	/// </summary>
-	// using MutexMask = BodyManager::MutexMask;  (uint64)
 
 	/// <summary>
 	/// Constructor
@@ -20,12 +19,10 @@ public abstract class BodyLockInterface
 	public BodyLockInterface(BodyManager bodyManager) { BodyManager = bodyManager; }
 
 	// @name Locking functions
-	// @{
 	public abstract SharedMutex? LockRead(in BodyID bodyID);
 	public abstract void UnlockRead(SharedMutex? mutex);
 	public abstract SharedMutex? LockWrite(in BodyID bodyID);
 	public abstract void UnlockWrite(SharedMutex? mutex);
-	// @}
 
 	/// <summary>
 	/// Get the mask needed to lock all bodies
@@ -33,13 +30,11 @@ public abstract class BodyLockInterface
 	public ulong GetAllBodiesMutexMask() => BodyManager.GetAllBodiesMutexMask();
 
 	// @name Batch locking functions
-	// @{
 	public abstract ulong GetMutexMask(ReadOnlySpan<BodyID> bodies);
 	public abstract void LockRead(ulong mutexMask);
 	public abstract void UnlockRead(ulong mutexMask);
 	public abstract void LockWrite(ulong mutexMask);
 	public abstract void UnlockWrite(ulong mutexMask);
-	// @}
 
 	/// <summary>
 	/// Convert body ID to body

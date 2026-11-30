@@ -38,7 +38,7 @@ namespace Nolt;
 // 	}
 //
 // 	/// <summary>
-// 	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
+// 	/// Transform this shape cast using transform. Multiply transform on the left left hand side.
 // 	/// </summary>
 // 	public readonly ShapeCastType PostTransformed(Mat inTransform)
 // 	{
@@ -48,7 +48,7 @@ namespace Nolt;
 // 	}
 //
 // 	/// <summary>
-// 	/// Translate this shape cast by inTranslation.
+// 	/// Translate this shape cast by translation.
 // 	/// </summary>
 // 	public readonly ShapeCastType PostTranslated(Vec3Arg inTranslation)
 // 	{
@@ -56,7 +56,7 @@ namespace Nolt;
 // 	}
 //
 // 	/// <summary>
-// 	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
+// 	/// Get point with fraction fraction on ray from CenterOfMassStart to CenterOfMassStart + Direction (0 = start of ray, 1 = end of ray)
 // 	/// </summary>
 // 	public readonly Vec GetPointOnRay(float inFraction)
 // 	{
@@ -74,7 +74,7 @@ namespace Nolt;
 // 	public readonly Vec3 mScale;
 //
 // 	/// <summary>
-// 	/// Start position and orientation of the center of mass of the shape (construct using sFromWorldTransform if you have a world transform for your shape)
+// 	/// Start position and orientation of the center of mass of the shape (construct using FromWorldTransform if you have a world transform for your shape)
 // 	/// </summary>
 // 	public readonly Mat mCenterOfMassStart;
 //
@@ -104,7 +104,7 @@ public readonly struct ShapeCast
 	public readonly Vec3 Scale;
 
 	/// <summary>
-	/// Start position and orientation of the center of mass of the shape (construct using sFromWorldTransform if you have a world transform for your shape)
+	/// Start position and orientation of the center of mass of the shape (construct using FromWorldTransform if you have a world transform for your shape)
 	/// </summary>
 	public readonly Mat44 CenterOfMassStart;
 
@@ -135,7 +135,7 @@ public readonly struct ShapeCast
 	/// </summary>
 	public ShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
-		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
+		// Inlined from ShapeCastT(shape, scale, centerOfMassStart, direction, shape->GetWorldSpaceBounds(centerOfMassStart, scale))
 		Shape = shape;
 		Scale = scale;
 		CenterOfMassStart = centerOfMassStart;
@@ -144,7 +144,7 @@ public readonly struct ShapeCast
 	}
 
 	/// <summary>
-	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
+	/// Transform this shape cast using transform. Multiply transform on the left left hand side.
 	/// </summary>
 	public readonly ShapeCast PostTransformed(Mat44 transform)
 	{
@@ -154,12 +154,12 @@ public readonly struct ShapeCast
 	}
 
 	/// <summary>
-	/// Translate this shape cast by inTranslation.
+	/// Translate this shape cast by translation.
 	/// </summary>
 	public readonly ShapeCast PostTranslated(Vec3 translation) => new ShapeCast(Shape, Scale, CenterOfMassStart.PostTranslated(translation), Direction);
 
 	/// <summary>
-	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
+	/// Get point with fraction fraction on ray from CenterOfMassStart to CenterOfMassStart + Direction (0 = start of ray, 1 = end of ray)
 	/// </summary>
 	public readonly Vec3 GetPointOnRay(float fraction) => CenterOfMassStart.GetTranslation() + fraction * Direction;
 
@@ -194,7 +194,7 @@ public readonly struct RShapeCast
 	public readonly RVec3 Scale;
 
 	/// <summary>
-	/// Start position and orientation of the center of mass of the shape (construct using sFromWorldTransform if you have a world transform for your shape)
+	/// Start position and orientation of the center of mass of the shape (construct using FromWorldTransform if you have a world transform for your shape)
 	/// </summary>
 	public readonly RMat44 CenterOfMassStart;
 
@@ -225,7 +225,7 @@ public readonly struct RShapeCast
 	/// </summary>
 	public RShapeCast(Shape shape, Vec3 scale, Mat44 centerOfMassStart, Vec3 direction)
 	{
-		// Inlined from ShapeCastT(inShape, inScale, inCenterOfMassStart, inDirection, inShape->GetWorldSpaceBounds(inCenterOfMassStart, inScale))
+		// Inlined from ShapeCastT(shape, scale, centerOfMassStart, direction, shape->GetWorldSpaceBounds(centerOfMassStart, scale))
 		Shape = shape;
 		Scale = scale;
 		CenterOfMassStart = centerOfMassStart;
@@ -234,7 +234,7 @@ public readonly struct RShapeCast
 	}
 
 	/// <summary>
-	/// Transform this shape cast using inTransform. Multiply transform on the left left hand side.
+	/// Transform this shape cast using transform. Multiply transform on the left left hand side.
 	/// </summary>
 	public readonly RShapeCast PostTransformed(Mat44 transform)
 	{
@@ -244,12 +244,12 @@ public readonly struct RShapeCast
 	}
 
 	/// <summary>
-	/// Translate this shape cast by inTranslation.
+	/// Translate this shape cast by translation.
 	/// </summary>
 	public readonly RShapeCast PostTranslated(Vec3 translation) => new RShapeCast(Shape, Scale, CenterOfMassStart.PostTranslated(translation), Direction);
 
 	/// <summary>
-	/// Get point with fraction inFraction on ray from mCenterOfMassStart to mCenterOfMassStart + mDirection (0 = start of ray, 1 = end of ray)
+	/// Get point with fraction fraction on ray from CenterOfMassStart to CenterOfMassStart + Direction (0 = start of ray, 1 = end of ray)
 	/// </summary>
 	public readonly RVec3 GetPointOnRay(float fraction) => CenterOfMassStart.GetTranslation() + fraction * Direction;
 
@@ -312,7 +312,7 @@ public struct ShapeCastSettings
 	public float PenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
-	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
+	/// When ActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
 	/// </summary>
 	public Vec3 ActiveEdgeMovementDirection = Vec3.Zero();
 
@@ -384,17 +384,17 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	public Vec3 ContactPointOn1;
 
 	/// <summary>
-	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as mContactPointOn1.
+	/// Contact point on the surface of shape 2 (in world space or relative to base offset). If the penetration depth is 0, this will be the same as ContactPointOn1.
 	/// </summary>
 	public Vec3 ContactPointOn2;
 
 	/// <summary>
-	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -mPenetrationAxis.Normalized() as contact normal.
+	/// Direction to move shape 2 out of collision along the shortest path (magnitude is meaningless, in world space). You can use -PenetrationAxis.Normalized() as contact normal.
 	/// </summary>
 	public Vec3 PenetrationAxis;
 
 	/// <summary>
-	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings::mMaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -mPenetrationDepth. The contact points are the closest points in that case.
+	/// Penetration depth (move shape 2 by this distance to resolve the collision). If CollideShapeSettings::mMaxSeparationDistance &gt; 0 this number can be negative to indicate that the objects are separated by -PenetrationDepth. The contact points are the closest points in that case.
 	/// </summary>
 	public float PenetrationDepth;
 
@@ -423,8 +423,6 @@ public struct ShapeCastResult : ICollisionCollectorResult
 	/// </summary>
 	public StaticArray<Vec3, Storage_32<Vec3>> Shape2Face;
 
-	// using Face = StaticArray<Vec3, Storage_32<Vec3>>;  (alias written at each use above)
-
 	// Members of ShapeCastResult
 
 	/// <summary>
@@ -436,15 +434,15 @@ public struct ShapeCastResult : ICollisionCollectorResult
 
 	/// <summary>
 	/// Constructor
-	/// @param inFraction Fraction at which the cast hit
-	/// @param inContactPoint1 Contact point on shape 1
-	/// @param inContactPoint2 Contact point on shape 2
-	/// @param inContactNormalOrPenetrationDepth Contact normal pointing from shape 1 to 2 or penetration depth vector when the objects are penetrating (also from 1 to 2)
-	/// @param inBackFaceHit If this hit was a back face hit
-	/// @param inSubShapeID1 Sub shape id for shape 1
-	/// @param inSubShapeID2 Sub shape id for shape 2
-	/// @param inBodyID2 BodyID that was hit
 	/// </summary>
+	/// <param name="fraction">Fraction at which the cast hit</param>
+	/// <param name="contactPoint1">Contact point on shape 1</param>
+	/// <param name="contactPoint2">Contact point on shape 2</param>
+	/// <param name="contactNormalOrPenetrationDepth">Contact normal pointing from shape 1 to 2 or penetration depth vector when the objects are penetrating (also from 1 to 2)</param>
+	/// <param name="backFaceHit">If this hit was a back face hit</param>
+	/// <param name="subShapeID1">Sub shape id for shape 1</param>
+	/// <param name="subShapeID2">Sub shape id for shape 2</param>
+	/// <param name="bodyID2">BodyID that was hit</param>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
 	public ShapeCastResult(float fraction, Vec3 contactPoint1, Vec3 contactPoint2, Vec3 contactNormalOrPenetrationDepth, bool backFaceHit, SubShapeID subShapeID1, SubShapeID subShapeID2, BodyID bodyID2)
 	{
@@ -454,7 +452,7 @@ public struct ShapeCastResult : ICollisionCollectorResult
 		System.Runtime.CompilerServices.Unsafe.SkipInit(out this);
 		Shape1Face.InitUninitialized();
 		Shape2Face.InitUninitialized();
-		// Inlined from CollideShapeResult(inContactPoint1, inContactPoint2, inContactNormalOrPenetrationDepth, (inContactPoint2 - inContactPoint1).Length(), inSubShapeID1, inSubShapeID2, inBodyID2)
+		// Inlined from CollideShapeResult(contactPoint1, contactPoint2, contactNormalOrPenetrationDepth, (contactPoint2 - contactPoint1).Length(), subShapeID1, subShapeID2, bodyID2)
 		ContactPointOn1 = contactPoint1;
 		ContactPointOn2 = contactPoint2;
 		PenetrationAxis = contactNormalOrPenetrationDepth;
@@ -473,8 +471,8 @@ public struct ShapeCastResult : ICollisionCollectorResult
 
 	/// <summary>
 	/// Reverses the hit result, swapping contact point 1 with contact point 2 etc.
-	/// @param inWorldSpaceCastDirection Direction of the shape cast in world space
 	/// </summary>
+	/// <param name="worldSpaceCastDirection">Direction of the shape cast in world space</param>
 	public readonly ShapeCastResult Reversed(Vec3 worldSpaceCastDirection)
 	{
 		// Calculate by how much to shift the contact points

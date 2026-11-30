@@ -9,8 +9,6 @@ namespace Nolt;
 // class BodyManager;
 // struct BodyPair;
 
-// using BodyPairCollector = CollisionCollector<BodyPair, CollisionCollectorTraitsCollideShape>;
-
 /// <summary>
 /// Used to do coarse collision detection operations to quickly prune out bodies that will not collide.
 /// </summary>
@@ -18,10 +16,10 @@ public abstract class BroadPhase : BroadPhaseQuery
 {
 	/// <summary>
 	/// Initialize the broadphase.
-	/// @param inBodyManager The body manager singleton
-	/// @param inLayerInterface Interface that maps object layers to broadphase layers.
-	/// Note that the broadphase takes a pointer to the data inside inObjectToBroadPhaseLayer so this object should remain static.
 	/// </summary>
+	/// <param name="bodyManager">The body manager singleton</param>
+	/// <param name="layerInterface">Interface that maps object layers to broadphase layers.
+	/// Note that the broadphase takes a pointer to the data inside layerInterface so this object should remain static.</param>
 	public virtual void Init(BodyManager bodyManager, BroadPhaseLayerInterface layerInterface) => BodyManager = bodyManager;
 
 	/// <summary>
@@ -72,60 +70,59 @@ public abstract class BroadPhase : BroadPhaseQuery
 	/// <summary>
 	/// Handle used during adding bodies to the broadphase
 	/// </summary>
-	// using AddState = void *;
 
 	/// <summary>
-	/// Prepare adding inNumber bodies at ioBodies to the broadphase, returns a handle that should be used in AddBodiesFinalize/Abort.
+	/// Prepare adding inNumber bodies at bodies to the broadphase, returns a handle that should be used in AddBodiesFinalize/Abort.
 	/// This can be done on a background thread without influencing the broadphase.
-	/// ioBodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
+	/// bodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
 	/// </summary>
 	public virtual object? AddBodiesPrepare(Span<BodyID> bodies) => null;  // By default the broadphase doesn't support this
 
 	/// <summary>
-	/// Finalize adding bodies to the broadphase, supply the return value of AddBodiesPrepare in inAddState.
-	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
+	/// Finalize adding bodies to the broadphase, supply the return value of AddBodiesPrepare in addState.
+	/// Please ensure that the bodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
 	public abstract void AddBodiesFinalize(Span<BodyID> bodies, object? addState);
 
 	/// <summary>
-	/// Abort adding bodies to the broadphase, supply the return value of AddBodiesPrepare in inAddState.
+	/// Abort adding bodies to the broadphase, supply the return value of AddBodiesPrepare in addState.
 	/// This can be done on a background thread without influencing the broadphase.
-	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
+	/// Please ensure that the bodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
 	public virtual void AddBodiesAbort(Span<BodyID> bodies, object? addState) { /* By default nothing needs to be done */ }
 
 	/// <summary>
-	/// Remove inNumber bodies in ioBodies from the broadphase.
-	/// ioBodies may be shuffled around by this function.
+	/// Remove inNumber bodies in bodies from the broadphase.
+	/// bodies may be shuffled around by this function.
 	/// </summary>
 	public abstract void RemoveBodies(Span<BodyID> bodies);
 
 	/// <summary>
-	/// Call whenever the aabb of a body changes (can change order of ioBodies array)
-	/// inTakeLock should be false if we're between LockModifications/UnlockModifications, in which case care needs to be taken to not call this between UpdatePrepare/UpdateFinalize
+	/// Call whenever the aabb of a body changes (can change order of bodies array)
+	/// takeLock should be false if we're between LockModifications/UnlockModifications, in which case care needs to be taken to not call this between UpdatePrepare/UpdateFinalize
 	/// </summary>
 	public abstract void NotifyBodiesAABBChanged(Span<BodyID> bodies, bool takeLock = true);
 
 	/// <summary>
-	/// Call whenever the layer (and optionally the aabb as well) of a body changes (can change order of ioBodies array)
+	/// Call whenever the layer (and optionally the aabb as well) of a body changes (can change order of bodies array)
 	/// </summary>
 	public abstract void NotifyBodiesLayerChanged(Span<BodyID> bodies);
 
 	/// <summary>
 	/// Find all colliding pairs between dynamic bodies
-	/// Note that this function is very specifically tailored for the PhysicsSystem::Update function, hence it is not part of the BroadPhaseQuery interface.
+	/// Note that this function is very specifically tailored for the PhysicsSystem.Update function, hence it is not part of the BroadPhaseQuery interface.
 	/// One of the assumptions it can make is that no locking is needed during the query as it will only be called during a very particular part of the update.
-	/// @param ioActiveBodies is a list of bodies for which we need to find colliding pairs (this function can change the order of the ioActiveBodies array). This can be a subset of the set of active bodies in the system.
-	/// @param inNumActiveBodies is the size of the ioActiveBodies array.
-	/// @param inSpeculativeContactDistance Distance at which speculative contact points will be created.
-	/// @param inObjectVsBroadPhaseLayerFilter is the filter that determines if an object can collide with a broadphase layer.
-	/// @param inObjectLayerPairFilter is the filter that determines if two objects can collide.
-	/// @param ioPairCollector receives callbacks for every body pair found.
 	/// </summary>
+	/// <param name="activeBodies">is a list of bodies for which we need to find colliding pairs (this function can change the order of the activeBodies array). This can be a subset of the set of active bodies in the system.</param>
+	/// @param inNumActiveBodies is the size of the activeBodies array.
+	/// <param name="speculativeContactDistance">Distance at which speculative contact points will be created.</param>
+	/// <param name="objectVsBroadPhaseLayerFilter">is the filter that determines if an object can collide with a broadphase layer.</param>
+	/// <param name="objectLayerPairFilter">is the filter that determines if two objects can collide.</param>
+	/// <param name="pairCollector">receives callbacks for every body pair found.</param>
 	public abstract void FindCollidingPairs(Span<BodyID> activeBodies, float speculativeContactDistance, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter, ref BodyPairCollector pairCollector);
 
 	/// <summary>
-	/// Same as BroadPhaseQuery::CastAABox but can be implemented in a way to take no broad phase locks.
+	/// Same as BroadPhaseQuery.CastAABox but can be implemented in a way to take no broad phase locks.
 	/// </summary>
 	public abstract void CastAABoxNoLock(in AABoxCast box, CastShapeBodyCollector collector, BroadPhaseLayerFilter broadPhaseLayerFilter, ObjectLayerFilter objectLayerFilter);
 

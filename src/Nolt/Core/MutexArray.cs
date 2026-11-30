@@ -20,7 +20,7 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 	public MutexArray() { }
 
 	/// <summary>
-	/// Constructor, constructs an array with inNumMutexes entries
+	/// Constructor, constructs an array with numMutexes entries
 	/// </summary>
 	public MutexArray(uint numMutexes) { Init(numMutexes); }
 
@@ -31,8 +31,8 @@ public class MutexArray<MutexType> : IDisposable where MutexType : new()
 
 	/// <summary>
 	/// Initialization
-	/// @param inNumMutexes The amount of mutexes to allocate
 	/// </summary>
+	/// <param name="numMutexes">The amount of mutexes to allocate</param>
 	public void Init(uint numMutexes)
 	{
 		JPH.Assert(_mutexStorage == null);

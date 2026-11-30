@@ -78,7 +78,6 @@ public struct CollisionCollectorTraitsCollideShape : ICollisionCollectorTraits
 /// <summary>
 /// Traits to use for CollidePoint
 /// </summary>
-// using CollisionCollectorTraitsCollidePoint = CollisionCollectorTraitsCollideShape;
 
 /// <summary>
 /// Virtual interface that allows collecting multiple collision results
@@ -88,7 +87,6 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// Declare ResultType so that derived classes can use it
 	/// </summary>
-	// using ResultType = ResultTypeArg;
 
 	/// <summary>
 	/// Default constructor
@@ -150,7 +148,7 @@ public abstract class CollisionCollector<ResultTypeArg, TraitsType> : ICollision
 	/// <summary>
 	/// Reset the early out fraction to a specific value
 	/// </summary>
-	// The default argument TraitsType::InitialEarlyOutFraction is not a C# constant: the call without an argument is the overload below
+	// The default argument TraitsType.InitialEarlyOutFraction is not a C# constant: the call without an argument is the overload below
 	public void ResetEarlyOutFraction(float fraction) => _earlyOutFraction = fraction;
 	public void ResetEarlyOutFraction() => ResetEarlyOutFraction(TraitsType.InitialEarlyOutFraction);
 

@@ -85,8 +85,8 @@ public struct CollideSoftBodyVertexIterator
 
 	/// <summary>
 	/// Update penetration of the current vertex
-	/// @return Returns true if the vertex has the largest penetration so far, this means you need to follow up by calling SetCollision
 	/// </summary>
+	/// <returns>Returns true if the vertex has the largest penetration so far, this means you need to follow up by calling SetCollision</returns>
 	public readonly bool UpdatePenetration(float largestPenetration)
 	{
 		ref float penetration = ref _largestPenetration.Value;

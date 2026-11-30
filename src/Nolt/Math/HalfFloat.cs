@@ -4,8 +4,6 @@
 
 namespace Nolt;
 
-// using HalfFloat = uint16;
-
 public static partial class JPH
 {
 	// Define half float constant values

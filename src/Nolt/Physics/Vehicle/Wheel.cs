@@ -12,7 +12,7 @@ namespace Nolt;
 public class WheelSettings : SerializableObject
 {
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public virtual void SaveBinaryState(StreamOut stream)
 	{
@@ -32,7 +32,7 @@ public class WheelSettings : SerializableObject
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public virtual void RestoreBinaryState(StreamIn stream)
 	{
@@ -58,7 +58,7 @@ public class WheelSettings : SerializableObject
 	public Vec3 Position = new(0, 0, 0);
 
 	/// <summary>
-	/// Where tire forces (suspension and traction) are applied, in local space of the body. A good default is the center of the wheel in its neutral pose. See mEnableSuspensionForcePoint.
+	/// Where tire forces (suspension and traction) are applied, in local space of the body. A good default is the center of the wheel in its neutral pose. See EnableSuspensionForcePoint.
 	/// </summary>
 	[Serialize(0, "mSuspensionForcePoint")]
 	public Vec3 SuspensionForcePoint = new(0, 0, 0);
@@ -70,13 +70,13 @@ public class WheelSettings : SerializableObject
 	public Vec3 SuspensionDirection = new(0, -1, 0);
 
 	/// <summary>
-	/// Direction of the steering axis in local space of the body, should point up (e.g. for a bike would be -mSuspensionDirection)
+	/// Direction of the steering axis in local space of the body, should point up (e.g. for a bike would be -SuspensionDirection)
 	/// </summary>
 	[Serialize(3, "mSteeringAxis")]
 	public Vec3 SteeringAxis = new(0, 1, 0);
 
 	/// <summary>
-	/// Up direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mUp but can be used to give the wheel camber or for a bike would be -mSuspensionDirection)
+	/// Up direction when the wheel is in the neutral steering position (usually VehicleConstraintSettings::mUp but can be used to give the wheel camber or for a bike would be -SuspensionDirection)
 	/// </summary>
 	[Serialize(5, "mWheelUp")]
 	public Vec3 WheelUp = new(0, 1, 0);
@@ -100,7 +100,7 @@ public class WheelSettings : SerializableObject
 	public float SuspensionMaxLength = 0.5f;
 
 	/// <summary>
-	/// The natural length (m) of the suspension spring is defined as mSuspensionMaxLength + mSuspensionPreloadLength. Can be used to preload the suspension as the spring is compressed by mSuspensionPreloadLength when the suspension is in max droop position. Note that this means when the vehicle touches the ground there is a discontinuity so it will also make the vehicle more bouncy as we're updating with discrete time steps.
+	/// The natural length (m) of the suspension spring is defined as SuspensionMaxLength + SuspensionPreloadLength. Can be used to preload the suspension as the spring is compressed by mSuspensionPreloadLength when the suspension is in max droop position. Note that this means when the vehicle touches the ground there is a discontinuity so it will also make the vehicle more bouncy as we're updating with discrete time steps.
 	/// </summary>
 	[Serialize(8, "mSuspensionPreloadLength")]
 	public float SuspensionPreloadLength = 0.0f;
@@ -125,7 +125,7 @@ public class WheelSettings : SerializableObject
 	public float Width = 0.1f;
 
 	/// <summary>
-	/// Enables mSuspensionForcePoint, if disabled, the forces are applied at the collision contact point. This leads to a more accurate simulation when interacting with dynamic objects but makes the vehicle less stable. When setting this to true, all forces will be applied to a fixed point on the vehicle body.
+	/// Enables SuspensionForcePoint, if disabled, the forces are applied at the collision contact point. This leads to a more accurate simulation when interacting with dynamic objects but makes the vehicle less stable. When setting this to true, all forces will be applied to a fixed point on the vehicle body.
 	/// </summary>
 	[Serialize(14, "mEnableSuspensionForcePoint")]
 	public bool EnableSuspensionForcePoint = false;
@@ -382,5 +382,3 @@ public class Wheel
 	/// </summary>
 	internal AxisConstraintPart _lateralPart;
 }
-
-// using Wheels = Array<Wheel *>;

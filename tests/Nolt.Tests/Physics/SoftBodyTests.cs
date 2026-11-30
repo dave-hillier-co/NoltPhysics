@@ -8,11 +8,6 @@ namespace Nolt;
 
 public class SoftBodyTests
 {
-	// using Vertex = SoftBodySharedSettings::Vertex;
-	// using VertexAttributes = SoftBodySharedSettings::VertexAttributes;
-	// using EBendType = SoftBodySharedSettings::EBendType;
-	// using ELRAType = SoftBodySharedSettings::ELRAType;
-
 	// Create a cloth in the XZ plane with the face normals pointing up
 	private static SoftBodySharedSettings CreateCloth(uint numX, uint numZ, float spacing, Func<uint, uint, float> invMass, in SoftBodySharedSettings.VertexAttributes attributes, SoftBodySharedSettings.BendType bendType = SoftBodySharedSettings.BendType.Distance)
 	{

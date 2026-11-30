@@ -61,15 +61,13 @@ public enum ConstraintSpace
 /// </summary>
 public class ConstraintSettings : SerializableObject
 {
-	// using ConstraintResult = Result<Ref<ConstraintSettings>>;
-
 	/// <summary>
-	/// Saves the contents of the constraint settings in binary form to inStream.
+	/// Saves the contents of the constraint settings in binary form to stream.
 	/// </summary>
 	public virtual void SaveBinaryState(StreamOut stream) => SaveBinaryStateConstraintSettings(stream);
 
 	/// <summary>
-	/// Non-virtual body of ConstraintSettings::SaveBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
+	/// Non-virtual body of ConstraintSettings.SaveBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
 	/// </summary>
 	protected void SaveBinaryStateConstraintSettings(StreamOut stream)
 	{
@@ -82,12 +80,12 @@ public class ConstraintSettings : SerializableObject
 	}
 
 	/// <summary>
-	/// Creates a constraint of the correct type and restores its contents from the binary stream inStream.
+	/// Creates a constraint of the correct type and restores its contents from the binary stream stream.
 	/// </summary>
 	public static Result<ConstraintSettings> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<ConstraintSettings>(stream, (ConstraintSettings inObject, StreamIn restoreStream) => inObject.RestoreBinaryState(restoreStream));
 
 	/// <summary>
-	/// If this constraint is enabled initially. Use Constraint::SetEnabled to toggle after creation.
+	/// If this constraint is enabled initially. Use Constraint.SetEnabled to toggle after creation.
 	/// </summary>
 	[Serialize(0, "mEnabled")]
 	public bool Enabled = true;
@@ -131,16 +129,16 @@ public class ConstraintSettings : SerializableObject
 	// ConstraintSettings &		operator = (const ConstraintSettings &) = default;
 
 	/// <summary>
-	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
+	/// This function should not be called directly, it is used by RestoreFromBinaryState.
 	/// </summary>
 	protected virtual void RestoreBinaryState(StreamIn stream) => RestoreBinaryStateConstraintSettings(stream);
 
 	/// <summary>
-	/// Non-virtual body of ConstraintSettings::RestoreBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
+	/// Non-virtual body of ConstraintSettings.RestoreBinaryState, so derived classes can make the C++ qualified call that skips intermediate overrides
 	/// </summary>
 	protected void RestoreBinaryStateConstraintSettings(StreamIn stream)
 	{
-		// Type hash read by sRestoreFromBinaryState
+		// Type hash read by RestoreFromBinaryState
 		stream.Read(ref Enabled);
 		stream.Read(ref DrawConstraintSize);
 		stream.Read(ref ConstraintPriority);
@@ -231,11 +229,11 @@ public abstract class Constraint
 	public ulong UserData { get => _userData; set => _userData = value; }
 
 	/// <summary>
-	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.
+	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by deltaCOM.
 	/// Bodies don't know which constraints are connected to them so the user is responsible for notifying the relevant constraints when a body changes.
-	/// @param inBodyID ID of the body that has changed
-	/// @param inDeltaCOM The delta of the center of mass of the body (shape-&gt;GetCenterOfMass() - shape_before_change-&gt;GetCenterOfMass())
 	/// </summary>
+	/// <param name="bodyID">ID of the body that has changed</param>
+	/// <param name="deltaCOM">The delta of the center of mass of the body (shape-&gt;GetCenterOfMass() - shape_before_change-&gt;GetCenterOfMass())</param>
 	public abstract void NotifyShapeChanged(in BodyID bodyID, Vec3 deltaCOM);
 
 	/// <summary>
@@ -250,7 +248,6 @@ public abstract class Constraint
 	/// @name Solver interface
 	/// </summary>
 	/// <summary>
-	/// @{
 	/// </summary>
 	public virtual bool IsActive() => _enabled;
 
@@ -263,7 +260,6 @@ public abstract class Constraint
 	public abstract bool SolvePositionConstraint(float deltaTime, float baumgarte);
 
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>

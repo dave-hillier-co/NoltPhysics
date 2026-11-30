@@ -14,13 +14,13 @@ namespace Nolt;
 // RayCastT(typename Vec::ArgType inOrigin, Vec3Arg inDirection) : mOrigin(inOrigin), mDirection(inDirection) { }
 // RayCastT(const RayCastT<Vec, Mat, RayCastType> &) = default;
 //
-// Transform this ray using inTransform
+// Transform this ray using transform
 // RayCastType Transformed(typename Mat::ArgType inTransform) const
 //
-// Translate ray using inTranslation
+// Translate ray using translation
 // RayCastType Translated(typename Vec::ArgType inTranslation) const
 //
-// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
+// Get point with fraction fraction on ray (0 = start of ray, 1 = end of ray)
 // Vec GetPointOnRay(float inFraction) const
 //
 // Origin of the ray
@@ -34,7 +34,7 @@ public struct RayCast
 	// Members of RayCastT
 
 	/// <summary>
-	/// Transform this ray using inTransform
+	/// Transform this ray using transform
 	/// </summary>
 	public readonly RayCast Transformed(Mat44 transform)
 	{
@@ -44,12 +44,12 @@ public struct RayCast
 	}
 
 	/// <summary>
-	/// Translate ray using inTranslation
+	/// Translate ray using translation
 	/// </summary>
 	public readonly RayCast Translated(Vec3 translation) => new RayCast(translation + Origin, Direction);
 
 	/// <summary>
-	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
+	/// Get point with fraction fraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
 	public readonly Vec3 GetPointOnRay(float fraction) => Origin + fraction * Direction;
 
@@ -78,7 +78,7 @@ public struct RRayCast
 	// Members of RayCastT
 
 	/// <summary>
-	/// Transform this ray using inTransform
+	/// Transform this ray using transform
 	/// </summary>
 	public readonly RRayCast Transformed(RMat44Arg transform)
 	{
@@ -88,12 +88,12 @@ public struct RRayCast
 	}
 
 	/// <summary>
-	/// Translate ray using inTranslation
+	/// Translate ray using translation
 	/// </summary>
 	public readonly RRayCast Translated(RVec3Arg translation) => new RRayCast(translation + Origin, Direction);
 
 	/// <summary>
-	/// Get point with fraction inFraction on ray (0 = start of ray, 1 = end of ray)
+	/// Get point with fraction fraction on ray (0 = start of ray, 1 = end of ray)
 	/// </summary>
 	public readonly RVec3 GetPointOnRay(float fraction) => Origin + fraction * Direction;
 

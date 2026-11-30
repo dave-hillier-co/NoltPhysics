@@ -9,7 +9,7 @@ namespace Nolt;
 /// </summary>
 public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 {
-	// See: ConstraintSettings::SaveBinaryState
+	// See: ConstraintSettings.SaveBinaryState
 	public override void SaveBinaryState(StreamOut stream)
 	{
 		base.SaveBinaryState(stream);
@@ -28,9 +28,9 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	/// <summary>
 	/// Defines the ratio between the rotation of both gears
 	/// The ratio is defined as: Gear1Rotation(t) = -ratio * Gear2Rotation(t)
-	/// @param inNumTeethGear1 Number of teeth that body 1 has
-	/// @param inNumTeethGear2 Number of teeth that body 2 has
 	/// </summary>
+	/// <param name="numTeethGear1">Number of teeth that body 1 has</param>
+	/// <param name="numTeethGear2">Number of teeth that body 2 has</param>
 	public void SetRatio(int numTeethGear1, int numTeethGear2) => Ratio = (float)numTeethGear2 / (float)numTeethGear1;
 
 	/// <summary>
@@ -40,13 +40,13 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	public ConstraintSpace Space = ConstraintSpace.WorldSpace;
 
 	/// <summary>
-	/// Body 1 constraint reference frame (space determined by mSpace).
+	/// Body 1 constraint reference frame (space determined by Space).
 	/// </summary>
 	[Serialize(1, "mHingeAxis1")]
 	public Vec3 HingeAxis1 = Vec3.AxisX();
 
 	/// <summary>
-	/// Body 2 constraint reference frame (space determined by mSpace)
+	/// Body 2 constraint reference frame (space determined by Space)
 	/// </summary>
 	[Serialize(2, "mHingeAxis2")]
 	public Vec3 HingeAxis2 = Vec3.AxisX();
@@ -57,7 +57,7 @@ public sealed class GearConstraintSettings : TwoBodyConstraintSettings
 	[Serialize(3, "mRatio")]
 	public float Ratio = 1.0f;
 
-	// See: ConstraintSettings::RestoreBinaryState
+	// See: ConstraintSettings.RestoreBinaryState
 	protected override void RestoreBinaryState(StreamIn stream)
 	{
 		base.RestoreBinaryState(stream);

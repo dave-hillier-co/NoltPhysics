@@ -11,7 +11,7 @@ public struct VehicleDifferentialSettings
 	}
 
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public readonly void SaveBinaryState(StreamOut stream)
 	{
@@ -24,7 +24,7 @@ public struct VehicleDifferentialSettings
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -38,11 +38,11 @@ public struct VehicleDifferentialSettings
 
 	/// <summary>
 	/// Calculate the torque ratio between left and right wheel
-	/// @param inLeftAngularVelocity Angular velocity of left wheel (rad / s)
-	/// @param inRightAngularVelocity Angular velocity of right wheel (rad / s)
-	/// @param outLeftTorqueFraction Fraction of torque that should go to the left wheel
-	/// @param outRightTorqueFraction Fraction of torque that should go to the right wheel
 	/// </summary>
+	/// <param name="leftAngularVelocity">Angular velocity of left wheel (rad / s)</param>
+	/// <param name="rightAngularVelocity">Angular velocity of right wheel (rad / s)</param>
+	/// <param name="leftTorqueFraction">Fraction of torque that should go to the left wheel</param>
+	/// <param name="rightTorqueFraction">Fraction of torque that should go to the right wheel</param>
 	public readonly void CalculateTorqueRatio(float leftAngularVelocity, float rightAngularVelocity, out float leftTorqueFraction, out float rightTorqueFraction)
 	{
 		// Start with the default torque ratio

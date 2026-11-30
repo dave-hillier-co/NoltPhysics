@@ -9,7 +9,6 @@ public static partial class JPH
 	/// <summary>
 	/// Layer that objects can be in, determines which other objects it can collide with
 	/// </summary>
-	// using ObjectLayer = uint16;
 
 	/// <summary>
 	/// Constant value used to indicate an invalid object layer
@@ -67,7 +66,7 @@ public class DefaultObjectLayerFilter : ObjectLayerFilter
 		_layer = rhs._layer;
 	}
 
-	// See ObjectLayerFilter::ShouldCollide
+	// See ObjectLayerFilter.ShouldCollide
 	public override bool ShouldCollide(ObjectLayer layer) => _objectLayerPairFilter.ShouldCollide(_layer, layer);
 
 	private readonly ObjectLayerPairFilter _objectLayerPairFilter;
@@ -87,7 +86,7 @@ public class SpecifiedObjectLayerFilter : ObjectLayerFilter
 		_layer = layer;
 	}
 
-	// See ObjectLayerFilter::ShouldCollide
+	// See ObjectLayerFilter.ShouldCollide
 	public override bool ShouldCollide(ObjectLayer layer) => _layer == layer;
 
 	private readonly ObjectLayer _layer;

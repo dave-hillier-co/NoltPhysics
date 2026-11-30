@@ -70,7 +70,7 @@ public class VehicleTrackSettings
 	public float DifferentialRatio = 6.0f;
 
 	/// <summary>
-	/// Saves the contents in binary form to inStream.
+	/// Saves the contents in binary form to stream.
 	/// </summary>
 	public void SaveBinaryState(StreamOut stream)
 	{
@@ -83,7 +83,7 @@ public class VehicleTrackSettings
 	}
 
 	/// <summary>
-	/// Restores the contents in binary form to inStream.
+	/// Restores the contents in binary form to stream.
 	/// </summary>
 	public void RestoreBinaryState(StreamIn stream)
 	{
@@ -123,4 +123,3 @@ public class VehicleTrack : VehicleTrackSettings
 	public float AngularVelocity = 0.0f;
 }
 
-// using VehicleTracks = VehicleTrack[(int)ETrackSide::Num];

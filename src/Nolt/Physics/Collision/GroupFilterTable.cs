@@ -8,7 +8,7 @@ namespace Nolt;
 /// Implementation of GroupFilter that stores a bit table with one bit per sub shape ID pair to determine if they collide or not
 ///
 /// The collision rules:
-/// - If one of the objects is in the cInvalidGroup the objects will collide.
+/// - If one of the objects is in the InvalidGroup the objects will collide.
 /// - If the objects are in different groups they will collide.
 /// - If they're in the same group but their collision filter is different they will not collide.
 /// - If they're in the same group and their collision filters match, we'll use the SubGroupID and the table below.
@@ -31,11 +31,9 @@ namespace Nolt;
 /// </summary>
 public sealed class GroupFilterTable : GroupFilter
 {
-	// using GroupID = CollisionGroup::GroupID;
-	// using SubGroupID = CollisionGroup::SubGroupID;
 
 	/// <summary>
-	/// Get which bit corresponds to the pair (inSubGroup1, inSubGroup2)
+	/// Get which bit corresponds to the pair (subGroup1, subGroup2)
 	/// </summary>
 	private int GetBit(uint subGroup1, uint subGroup2)
 	{
@@ -48,13 +46,13 @@ public sealed class GroupFilterTable : GroupFilter
 		JPH.Assert(subGroup2 < _numSubGroups);
 
 		// Calculate at which bit the entry for this pair resides
-		// We use the fact that a row always starts at inSubGroup2 * (inSubGroup2 - 1) / 2
-		// (this is the amount of bits needed to store a table of inSubGroup2 entries)
+		// We use the fact that a row always starts at subGroup2 * (subGroup2 - 1) / 2
+		// (this is the amount of bits needed to store a table of subGroup2 entries)
 		return (int)((subGroup2 * (subGroup2 - 1)) / 2 + subGroup1);
 	}
 
 	/// <summary>
-	/// Constructs the table with inNumSubGroups subgroups, initially all collision pairs are enabled except when the sub group ID is the same
+	/// Constructs the table with numSubGroups subgroups, initially all collision pairs are enabled except when the sub group ID is the same
 	/// </summary>
 	public GroupFilterTable() : this(0)
 	{
@@ -111,7 +109,7 @@ public sealed class GroupFilterTable : GroupFilter
 	/// </summary>
 	public override bool CanCollide(in CollisionGroup group1, in CollisionGroup group2)
 	{
-		// If one of the groups is cInvalidGroup the objects will collide (note that the if following this if will ensure that group2 is not cInvalidGroup)
+		// If one of the groups is InvalidGroup the objects will collide (note that the if following this if will ensure that group2 is not InvalidGroup)
 		if (group1.GroupID == CollisionGroup.InvalidGroup)
 			return true;
 

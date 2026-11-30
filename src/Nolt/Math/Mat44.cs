@@ -207,7 +207,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 Scale(Vec3 v) => new Mat44(new Vec4(v.GetX(), 0, 0, 0), new Vec4(0, v.GetY(), 0, 0), new Vec4(0, 0, v.GetZ(), 0), new Vec4(0, 0, 0, 1));
 
-	/// <summary>Get outer product of inV and inV2 (equivalent to \f$inV1 \otimes inV2\f$)</summary>
+	/// <summary>Get outer product of inV and v2 (equivalent to \f$inV1 \otimes v2\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 OuterProduct(Vec3 inV1, Vec3 v2)
 	{
@@ -215,7 +215,7 @@ public struct Mat44
 		return new Mat44(v1 * v2.SplatX(), v1 * v2.SplatY(), v1 * v2.SplatZ(), new Vec4(0, 0, 0, 1));
 	}
 
-	/// <summary>Get matrix that represents a cross product \f$A \times B = \text{sCrossProduct}(A) \: B\f$</summary>
+	/// <summary>Get matrix that represents a cross product \f$A \times B = \text{CrossProduct}(A) \: B\f$</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 CrossProduct(Vec3 inV)
 	{
@@ -273,10 +273,10 @@ public struct Mat44
 
 	/// <summary>
 	/// Returns a look at matrix that transforms from world space to view space
-	/// @param inPos Position of the camera
-	/// @param inTarget Target of the camera
-	/// @param inUp Up vector
 	/// </summary>
+	/// <param name="pos">Position of the camera</param>
+	/// <param name="target">Target of the camera</param>
+	/// <param name="inUp">Up vector</param>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Mat44 LookAt(Vec3 pos, Vec3 target, Vec3 inUp)
 	{
@@ -501,7 +501,7 @@ public struct Mat44
 #endif
 	}
 
-	/// <summary>Multiply vector by only 3x3 part of the transpose of the matrix (\f$result = this^T \: inV\f$)</summary>
+	/// <summary>Multiply vector by only 3x3 part of the transpose of the matrix (\f$result = this^T \: v\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Vec3 Multiply3x3Transposed(Vec3 v) => Transposed3x3().Multiply3x3(v);
 
@@ -546,7 +546,7 @@ public struct Mat44
 		return result;
 	}
 
-	/// <summary>Multiply transpose of 3x3 matrix by 3x3 matrix (\f$result = this^T \: inM\f$)</summary>
+	/// <summary>Multiply transpose of 3x3 matrix by 3x3 matrix (\f$result = this^T \: m\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Multiply3x3LeftTransposed(Mat44 m)
 	{
@@ -575,7 +575,7 @@ public struct Mat44
 		return result;
 	}
 
-	/// <summary>Multiply 3x3 matrix by the transpose of a 3x3 matrix (\f$result = this \: inM^T\f$)</summary>
+	/// <summary>Multiply 3x3 matrix by the transpose of a 3x3 matrix (\f$result = this \: m^T\f$)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Multiply3x3RightTransposed(Mat44 m)
 	{
@@ -1056,7 +1056,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 Adjointed3x3()
 	{
-		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated _col[i].Value.GetElement(j) chains created one per access
 		float c00 = _col[0].Value.GetElement(0), c01 = _col[0].Value.GetElement(1), c02 = _col[0].Value.GetElement(2);
 		float c10 = _col[1].Value.GetElement(0), c11 = _col[1].Value.GetElement(1), c12 = _col[1].Value.GetElement(2);
 		float c20 = _col[2].Value.GetElement(0), c21 = _col[2].Value.GetElement(1), c22 = _col[2].Value.GetElement(2);
@@ -1075,7 +1075,7 @@ public struct Mat44
 	public readonly Mat44 Inversed3x3()
 	{
 		float det = GetDeterminant3x3();
-		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated _col[i].Value.GetElement(j) chains created one per access
 		float c00 = _col[0].Value.GetElement(0), c01 = _col[0].Value.GetElement(1), c02 = _col[0].Value.GetElement(2);
 		float c10 = _col[1].Value.GetElement(0), c11 = _col[1].Value.GetElement(1), c12 = _col[1].Value.GetElement(2);
 		float c20 = _col[2].Value.GetElement(0), c21 = _col[2].Value.GetElement(1), c22 = _col[2].Value.GetElement(2);
@@ -1090,7 +1090,7 @@ public struct Mat44
 			new Vec4(0, 0, 0, 1));
 	}
 
-	/// <summary>*this = inM.Inversed3x3(), returns false if the matrix is singular in which case *this is unchanged</summary>
+	/// <summary>*this = m.Inversed3x3(), returns false if the matrix is singular in which case *this is unchanged</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public bool SetInversed3x3(Mat44 m)
 	{
@@ -1119,7 +1119,7 @@ public struct Mat44
 		return new Mat44(_col[0], _col[1], _col[2], new Vec4(0, 0, 0, 1));
 	}
 
-	/// <summary>Equivalent of JPH_NEON_SHUFFLE_F32x4 (__builtin_shufflevector): indices 0-3 select from inV1, 4-7 from inV2</summary>
+	/// <summary>Equivalent of JPH_NEON_SHUFFLE_F32x4 (__builtin_shufflevector): indices 0-3 select from v1, 4-7 from v2</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static Vector128<float> JPH_NEON_SHUFFLE_F32x4(Vector128<float> v1, Vector128<float> v2, int index1, int index2, int index3, int index4)
 	{
@@ -1178,7 +1178,7 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Quat GetQuaternion()
 	{
-		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated mCol[i].mValue.GetElement(j) chains created one per access
+		// Port: the 3x3 elements are read once into locals; RyuJIT never inlines a method with more than 32 IL locals and the repeated _col[i].Value.GetElement(j) chains created one per access
 		float c00 = _col[0].Value.GetElement(0), c01 = _col[0].Value.GetElement(1), c02 = _col[0].Value.GetElement(2);
 		float c10 = _col[1].Value.GetElement(0), c11 = _col[1].Value.GetElement(1), c12 = _col[1].Value.GetElement(2);
 		float c20 = _col[2].Value.GetElement(0), c21 = _col[2].Value.GetElement(1), c22 = _col[2].Value.GetElement(2);
@@ -1239,19 +1239,19 @@ public struct Mat44
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 GetDirectionPreservingMatrix() => GetRotation().Inversed3x3().Transposed3x3();
 
-	/// <summary>Pre multiply by translation matrix: result = this * Mat44::sTranslation(inTranslation)</summary>
+	/// <summary>Pre multiply by translation matrix: result = this * Mat44.Translation(translation)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PreTranslated(Vec3 translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + Multiply3x3(translation), 1));
 
-	/// <summary>Post multiply by translation matrix: result = Mat44::sTranslation(inTranslation) * this (i.e. add inTranslation to the 4-th column)</summary>
+	/// <summary>Post multiply by translation matrix: result = Mat44.Translation(translation) * this (i.e. add translation to the 4-th column)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PostTranslated(Vec3 translation) => new Mat44(_col[0], _col[1], _col[2], new Vec4(GetTranslation() + translation, 1));
 
-	/// <summary>Scale a matrix: result = this * Mat44::sScale(inScale)</summary>
+	/// <summary>Scale a matrix: result = this * Mat44.Scale(scale)</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PreScaled(Vec3 scale) => new Mat44(scale.GetX() * _col[0], scale.GetY() * _col[1], scale.GetZ() * _col[2], _col[3]);
 
-	/// <summary>Scale a matrix: result = Mat44::sScale(inScale) * this</summary>
+	/// <summary>Scale a matrix: result = Mat44.Scale(inScale) * this</summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public readonly Mat44 PostScaled(Vec3 inScale)
 	{
@@ -1261,7 +1261,7 @@ public struct Mat44
 
 	/// <summary>
 	/// Decompose a matrix into a rotation &amp; translation part and into a scale part so that:
-	/// this = return_value * Mat44::sScale(outScale).
+	/// this = return_value * Mat44.Scale(scale).
 	/// This equation only holds when the matrix is orthogonal, if it is not the returned matrix
 	/// will be made orthogonal using the modified Gram-Schmidt algorithm (see: https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process)
 	/// </summary>
@@ -1325,7 +1325,7 @@ public struct Mat44
 
 	// Perf: four named fields rather than [InlineArray(4)], same layout. An inline array is reached only through its element
 	// reference helper, so the JIT keeps every Mat44 local in memory; named fields indexed by a constant fold to field accesses
-	// and a local can live in registers, as the source's Vec4 mCol[4] does.
+	// and a local can live in registers, as the source's Vec4 _col[4] does.
 	public struct mCol_Array
 	{
 		private Vec4 _element0, _element1, _element2, _element3;

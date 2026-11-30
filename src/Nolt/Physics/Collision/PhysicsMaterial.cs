@@ -9,7 +9,7 @@ namespace Nolt;
 /// information that is interesting for the simulation. The 2 materials involved in a contact could be used
 /// to decide which sound or particle effects to play.
 ///
-/// If you inherit from this material, don't forget to create a suitable default material in sDefault
+/// If you inherit from this material, don't forget to create a suitable default material in Default
 /// </summary>
 public class PhysicsMaterial : SerializableObject, IBinarySaveable<PhysicsMaterial>
 {
@@ -33,24 +33,20 @@ public class PhysicsMaterial : SerializableObject, IBinarySaveable<PhysicsMateri
 	public virtual Color GetDebugColor() => Color.Grey;
 
 	/// <summary>
-	/// Saves the contents of the material in binary form to inStream.
+	/// Saves the contents of the material in binary form to stream.
 	/// </summary>
 	public virtual void SaveBinaryState(StreamOut stream) => stream.Write(PortRTTI.GetHash(GetType()));
 
-	// using PhysicsMaterialResult = Result<Ref<PhysicsMaterial>>;
-
 	/// <summary>
-	/// Creates a PhysicsMaterial of the correct type and restores its contents from the binary stream inStream.
+	/// Creates a PhysicsMaterial of the correct type and restores its contents from the binary stream stream.
 	/// </summary>
 	public static Result<PhysicsMaterial> RestoreFromBinaryState(StreamIn stream) => StreamUtils.RestoreObject<PhysicsMaterial>(stream, (PhysicsMaterial material, StreamIn s) => material.RestoreBinaryState(s));
 
 	/// <summary>
-	/// This function should not be called directly, it is used by sRestoreFromBinaryState.
+	/// This function should not be called directly, it is used by RestoreFromBinaryState.
 	/// </summary>
 	protected virtual void RestoreBinaryState(StreamIn stream)
 	{
 		// RTTI hash is read in sRestoreFromBinaryState
 	}
 }
-
-// using PhysicsMaterialList = Array<RefConst<PhysicsMaterial>>;

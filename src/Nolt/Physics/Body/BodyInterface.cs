@@ -17,8 +17,8 @@ public class BodyInterface
 
 	/// <summary>
 	/// Create a rigid body
-	/// @return Created body or null when out of bodies
 	/// </summary>
+	/// <returns>Created body or null when out of bodies</returns>
 	public Body? CreateBody(BodyCreationSettings settings)
 	{
 		Body body = _bodyManager.AllocateBody(settings);
@@ -32,8 +32,8 @@ public class BodyInterface
 
 	/// <summary>
 	/// Create a soft body
-	/// @return Created body or null when out of bodies
 	/// </summary>
+	/// <returns>Created body or null when out of bodies</returns>
 	public Body? CreateSoftBody(in SoftBodyCreationSettings settings)
 	{
 		Body body = _bodyManager.AllocateSoftBody(settings);
@@ -48,8 +48,8 @@ public class BodyInterface
 	/// <summary>
 	/// Create a rigid body with specified ID. This function can be used if a simulation is to run in sync between clients or if a simulation needs to be restored exactly.
 	/// The ID created on the server can be replicated to the client and used to create a deterministic simulation.
-	/// @return Created body or null when the body ID is invalid or a body of the same ID already exists.
 	/// </summary>
+	/// <returns>Created body or null when the body ID is invalid or a body of the same ID already exists.</returns>
 	public Body? CreateBodyWithID(in BodyID bodyID, BodyCreationSettings settings)
 	{
 		Body body = _bodyManager.AllocateBody(settings);
@@ -78,8 +78,8 @@ public class BodyInterface
 	/// <summary>
 	/// Advanced use only. Creates a rigid body without specifying an ID. This body cannot be added to the physics system until it has been assigned a body ID.
 	/// This can be used to decouple allocation from registering the body. A call to CreateBodyWithoutID followed by AssignBodyID is equivalent to calling CreateBodyWithID.
-	/// @return Created body
 	/// </summary>
+	/// <returns>Created body</returns>
 	public Body CreateBodyWithoutID(BodyCreationSettings settings) => _bodyManager.AllocateBody(settings);
 
 	/// <summary>
@@ -95,14 +95,14 @@ public class BodyInterface
 
 	/// <summary>
 	/// Advanced use only. Assigns the next available body ID to a body that was created using CreateBodyWithoutID. After this call, the body can be added to the physics system.
-	/// @return false if the body already has an ID or out of body ids.
 	/// </summary>
+	/// <returns>false if the body already has an ID or out of body ids.</returns>
 	public bool AssignBodyID(Body body) => _bodyManager.AddBody(body);
 
 	/// <summary>
 	/// Advanced use only. Assigns a body ID to a body that was created using CreateBodyWithoutID. After this call, the body can be added to the physics system.
-	/// @return false if the body already has an ID or if the ID is not valid.
 	/// </summary>
+	/// <returns>false if the body already has an ID or if the ID is not valid.</returns>
 	public bool AssignBodyID(Body body, in BodyID bodyID) => _bodyManager.AddBodyWithCustomID(body, bodyID);
 
 	/// <summary>
@@ -118,28 +118,28 @@ public class BodyInterface
 	/// <summary>
 	/// Advanced use only. Removes a number of body IDs from their bodies and returns the body pointers. Before calling this, the body should have been removed from the physics system.
 	/// The body can be destroyed through DestroyBodyWithoutID. This can be used to decouple deallocation. A call to UnassignBodyIDs followed by calls to DestroyBodyWithoutID is equivalent to calling DestroyBodies.
-	/// @param inBodyIDs A list of body IDs
 	/// @param inNumber Number of bodies in the list
-	/// @param outBodies If not null on input, this will contain a list of body pointers corresponding to inBodyIDs that can be destroyed afterwards (caller assumes ownership over these).
 	/// </summary>
+	/// <param name="bodyIDs">A list of body IDs</param>
+	/// <param name="bodies">If not null on input, this will contain a list of body pointers corresponding to bodyIDs that can be destroyed afterwards (caller assumes ownership over these).</param>
 	public void UnassignBodyIDs(ReadOnlySpan<BodyID> bodyIDs, Span<Body?> bodies) => _bodyManager.RemoveBodies(bodyIDs, bodies);
 
 	/// <summary>
 	/// Destroy a body.
-	/// Make sure that you remove the body from the physics system using BodyInterface::RemoveBody before calling this function.
+	/// Make sure that you remove the body from the physics system using BodyInterface.RemoveBody before calling this function.
 	/// </summary>
 	public void DestroyBody(in BodyID bodyID) => _bodyManager.DestroyBodies(new ReadOnlySpan<BodyID>(in bodyID));
 
 	/// <summary>
 	/// Destroy multiple bodies
-	/// Make sure that you remove the bodies from the physics system using BodyInterface::RemoveBody before calling this function.
+	/// Make sure that you remove the bodies from the physics system using BodyInterface.RemoveBody before calling this function.
 	/// </summary>
 	public void DestroyBodies(ReadOnlySpan<BodyID> bodyIDs) => _bodyManager.DestroyBodies(bodyIDs);
 
 	/// <summary>
 	/// Add body to the physics system.
 	/// Note that if you need to add multiple bodies, use the AddBodiesPrepare/AddBodiesFinalize function.
-	/// Adding many bodies, one at a time, results in a really inefficient broadphase until PhysicsSystem::OptimizeBroadPhase is called or when PhysicsSystem::Update rebuilds the tree!
+	/// Adding many bodies, one at a time, results in a really inefficient broadphase until PhysicsSystem.OptimizeBroadPhase is called or when PhysicsSystem.Update rebuilds the tree!
 	/// After adding, to get a body by ID use the BodyLockRead or BodyLockWrite interface!
 	/// </summary>
 	public void AddBody(in BodyID bodyID, Activation activationMode)
@@ -191,8 +191,8 @@ public class BodyInterface
 
 	/// <summary>
 	/// Combines CreateBody and AddBody
-	/// @return Created body ID or an invalid ID when out of bodies
 	/// </summary>
+	/// <returns>Created body ID or an invalid ID when out of bodies</returns>
 	public BodyID CreateAndAddBody(BodyCreationSettings settings, Activation activationMode)
 	{
 		Body? b = CreateBody(settings);
@@ -204,8 +204,8 @@ public class BodyInterface
 
 	/// <summary>
 	/// Combines CreateSoftBody and AddBody
-	/// @return Created body ID or an invalid ID when out of bodies
 	/// </summary>
+	/// <returns>Created body ID or an invalid ID when out of bodies</returns>
 	public BodyID CreateAndAddSoftBody(in SoftBodyCreationSettings settings, Activation activationMode)
 	{
 		Body? b = CreateSoftBody(settings);
@@ -216,23 +216,21 @@ public class BodyInterface
 	}
 
 	// Add state handle, used to keep track of a batch of bodies while adding them to the PhysicsSystem.
-	// using AddState = void *;
 
 	/// <summary>
 	/// @name Batch adding interface
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// Prepare adding inNumber bodies at ioBodies to the PhysicsSystem, returns a handle that should be used in AddBodiesFinalize/Abort.
+	/// Prepare adding inNumber bodies at bodies to the PhysicsSystem, returns a handle that should be used in AddBodiesFinalize/Abort.
 	/// This can be done on a background thread without influencing the PhysicsSystem.
-	/// ioBodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
+	/// bodies may be shuffled around by this function and should be kept that way until AddBodiesFinalize/Abort is called.
 	/// </summary>
 	public object? AddBodiesPrepare(Span<BodyID> bodies) => _broadPhase.AddBodiesPrepare(bodies);
 
 	/// <summary>
-	/// Finalize adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in inAddState.
-	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
+	/// Finalize adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in addState.
+	/// Please ensure that the bodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
 	public void AddBodiesFinalize(Span<BodyID> bodies, object? addState, Activation activationMode)
 	{
@@ -247,15 +245,15 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// Abort adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in inAddState.
+	/// Abort adding bodies to the PhysicsSystem, supply the return value of AddBodiesPrepare in addState.
 	/// This can be done on a background thread without influencing the PhysicsSystem.
-	/// Please ensure that the ioBodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
+	/// Please ensure that the bodies array passed to AddBodiesPrepare is unmodified and passed again to this function.
 	/// </summary>
 	public void AddBodiesAbort(Span<BodyID> bodies, object? addState) => _broadPhase.AddBodiesAbort(bodies, addState);
 
 	/// <summary>
-	/// Remove inNumber bodies in ioBodies from the PhysicsSystem. Note that bodies need to be added to the physics system before they can be removed.
-	/// ioBodies may be shuffled around by this function.
+	/// Remove inNumber bodies in bodies from the PhysicsSystem. Note that bodies need to be added to the physics system before they can be removed.
+	/// bodies may be shuffled around by this function.
 	/// </summary>
 	public void RemoveBodies(Span<BodyID> bodies)
 	{
@@ -268,12 +266,10 @@ public class BodyInterface
 		_broadPhase.RemoveBodies(bodies);
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Activate / deactivate a body. Note that you need to add a body to the physics system before you can activate it.
-	/// @{
 	/// </summary>
 	public void ActivateBody(in BodyID bodyID)
 	{
@@ -328,7 +324,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::ResetSleepTimer
+	/// @see Body.ResetSleepTimer
 	/// </summary>
 	public void ResetSleepTimer(in BodyID bodyID)
 	{
@@ -337,7 +333,6 @@ public class BodyInterface
 			@lock.GetBody().ResetSleepTimer();
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
@@ -369,7 +364,6 @@ public class BodyInterface
 
 	/// <summary>
 	/// @name Access to the shape of a body
-	/// @{
 	/// </summary>
 
 	/// <summary>
@@ -386,11 +380,11 @@ public class BodyInterface
 
 	/// <summary>
 	/// Set a new shape on the body
-	/// @param inBodyID Body ID of body that had its shape changed
-	/// @param inShape The new shape
-	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
-	/// @param inActivationMode Whether or not to activate the body
 	/// </summary>
+	/// <param name="bodyID">Body ID of body that had its shape changed</param>
+	/// <param name="shape">The new shape</param>
+	/// <param name="updateMassProperties">When true, the mass and inertia tensor is recalculated</param>
+	/// <param name="activationMode">Whether or not to activate the body</param>
 	public void SetShape(in BodyID bodyID, Shape? shape, bool updateMassProperties, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
@@ -423,11 +417,11 @@ public class BodyInterface
 
 	/// <summary>
 	/// Notify all systems to indicate that a shape has changed (usable for MutableCompoundShapes)
-	/// @param inBodyID Body ID of body that had its shape changed
-	/// @param inPreviousCenterOfMass Center of mass of the shape before the alterations
-	/// @param inUpdateMassProperties When true, the mass and inertia tensor is recalculated
-	/// @param inActivationMode Whether or not to activate the body
 	/// </summary>
+	/// <param name="bodyID">Body ID of body that had its shape changed</param>
+	/// <param name="previousCenterOfMass">Center of mass of the shape before the alterations</param>
+	/// <param name="updateMassProperties">When true, the mass and inertia tensor is recalculated</param>
+	/// <param name="activationMode">Whether or not to activate the body</param>
 	public void NotifyShapeChanged(in BodyID bodyID, Vec3 previousCenterOfMass, bool updateMassProperties, Activation activationMode)
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
@@ -457,12 +451,10 @@ public class BodyInterface
 		}
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Object layer of a body
-	/// @{
 	/// </summary>
 
 	/// <summary>
@@ -492,7 +484,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetObjectLayer
+	/// @see Body.GetObjectLayer
 	/// </summary>
 	public ObjectLayer GetObjectLayer(in BodyID bodyID)
 	{
@@ -503,12 +495,10 @@ public class BodyInterface
 			return ObjectLayerInvalid;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Position and rotation of a body
-	/// @{
 	/// </summary>
 	public void SetPositionAndRotation(in BodyID bodyID, RVec3Arg position, Quat rotation, Activation activationMode)
 	{
@@ -613,7 +603,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetCenterOfMassPosition
+	/// @see Body.GetCenterOfMassPosition
 	/// </summary>
 	public RVec3 GetCenterOfMassPosition(in BodyID bodyID)
 	{
@@ -657,7 +647,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetWorldTransform
+	/// @see Body.GetWorldTransform
 	/// </summary>
 	public RMat44 GetWorldTransform(in BodyID bodyID)
 	{
@@ -669,7 +659,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetCenterOfMassTransform
+	/// @see Body.GetCenterOfMassTransform
 	/// </summary>
 	public RMat44 GetCenterOfMassTransform(in BodyID bodyID)
 	{
@@ -680,11 +670,10 @@ public class BodyInterface
 			return RMat44.Identity();
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
-	/// Set velocity of body such that it will be positioned at inTargetPosition/Rotation in inDeltaTime seconds (will activate body if needed)
+	/// Set velocity of body such that it will be positioned at targetPosition/Rotation in deltaTime seconds (will activate body if needed)
 	/// </summary>
 	public void MoveKinematic(in BodyID bodyID, RVec3Arg targetPosition, Quat targetRotation, float deltaTime)
 	{
@@ -739,7 +728,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::SetLinearVelocity
+	/// @see Body.SetLinearVelocity
 	/// </summary>
 	public void SetLinearVelocity(in BodyID bodyID, Vec3 linearVelocity)
 	{
@@ -758,7 +747,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetLinearVelocity
+	/// @see Body.GetLinearVelocity
 	/// </summary>
 	public Vec3 GetLinearVelocity(in BodyID bodyID)
 	{
@@ -813,7 +802,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::SetAngularVelocity
+	/// @see Body.SetAngularVelocity
 	/// </summary>
 	public void SetAngularVelocity(in BodyID bodyID, Vec3 angularVelocity)
 	{
@@ -832,7 +821,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetAngularVelocity
+	/// @see Body.GetAngularVelocity
 	/// </summary>
 	public Vec3 GetAngularVelocity(in BodyID bodyID)
 	{
@@ -848,7 +837,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// Velocity of point inPoint (in world space, e.g. on the surface of the body) of the body. @see Body::GetPointVelocity
+	/// Velocity of point point (in world space, e.g. on the surface of the body) of the body. @see Body::GetPointVelocity
 	/// </summary>
 	public Vec3 GetPointVelocity(in BodyID bodyID, RVec3Arg point)
 	{
@@ -898,11 +887,10 @@ public class BodyInterface
 
 	/// <summary>
 	/// @name Add forces to the body. Note that you should add a body to the physics system before applying forces or torques.
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::AddForce
+	/// @see Body.AddForce
 	/// </summary>
 	public void AddForce(in BodyID bodyID, Vec3 force, Activation activationMode = Activation.Activate)
 	{
@@ -921,7 +909,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// Applied at world space position inPoint. @see Body::AddForce
+	/// Applied at world space position point. @see Body::AddForce
 	/// </summary>
 	public void AddForce(in BodyID bodyID, Vec3 force, RVec3Arg point, Activation activationMode = Activation.Activate)
 	{
@@ -940,7 +928,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::AddTorque
+	/// @see Body.AddTorque
 	/// </summary>
 	public void AddTorque(in BodyID bodyID, Vec3 torque, Activation activationMode = Activation.Activate)
 	{
@@ -978,12 +966,10 @@ public class BodyInterface
 		}
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Add an impulse to the body. Note that you should add a body to the physics system before applying impulses.
-	/// @{
 	/// </summary>
 
 	/// <summary>
@@ -1006,7 +992,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// Applied at world space position inPoint. @see Body::AddImpulse
+	/// Applied at world space position point. @see Body::AddImpulse
 	/// </summary>
 	public void AddImpulse(in BodyID bodyID, Vec3 impulse, RVec3Arg point)
 	{
@@ -1025,7 +1011,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::AddAngularImpulse
+	/// @see Body.AddAngularImpulse
 	/// </summary>
 	public void AddAngularImpulse(in BodyID bodyID, Vec3 angularImpulse)
 	{
@@ -1044,7 +1030,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::ApplyBuoyancyImpulse
+	/// @see Body.ApplyBuoyancyImpulse
 	/// </summary>
 	public bool ApplyBuoyancyImpulse(in BodyID bodyID, RVec3Arg surfacePosition, Vec3 surfaceNormal, float buoyancy, float linearDrag, float angularDrag, Vec3 fluidVelocity, Vec3 gravity, float deltaTime)
 	{
@@ -1063,16 +1049,14 @@ public class BodyInterface
 		return false;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Body type
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::GetBodyType
+	/// @see Body.GetBodyType
 	/// </summary>
 	public BodyType GetBodyType(in BodyID bodyID)
 	{
@@ -1083,16 +1067,14 @@ public class BodyInterface
 			return BodyType.RigidBody;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Body motion type
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetMotionType
+	/// @see Body.SetMotionType
 	/// </summary>
 	public void SetMotionType(in BodyID bodyID, MotionType motionType, Activation activationMode)
 	{
@@ -1114,7 +1096,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetMotionType
+	/// @see Body.GetMotionType
 	/// </summary>
 	public MotionType GetMotionType(in BodyID bodyID)
 	{
@@ -1125,12 +1107,10 @@ public class BodyInterface
 			return MotionType.Static;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Body motion quality
-	/// @{
 	/// </summary>
 
 	/// <summary>
@@ -1144,7 +1124,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see MotionProperties::GetMotionQuality
+	/// @see MotionProperties.GetMotionQuality
 	/// </summary>
 	public MotionQuality GetMotionQuality(in BodyID bodyID)
 	{
@@ -1155,12 +1135,11 @@ public class BodyInterface
 			return MotionQuality.Discrete;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// Get inverse inertia tensor in world space
-	/// @see Body::GetInverseInertia
+	/// @see Body.GetInverseInertia
 	/// </summary>
 	public Mat44 GetInverseInertia(in BodyID bodyID)
 	{
@@ -1173,11 +1152,10 @@ public class BodyInterface
 
 	/// <summary>
 	/// @name Restitution
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetRestitution
+	/// @see Body.SetRestitution
 	/// </summary>
 	public void SetRestitution(in BodyID bodyID, float restitution)
 	{
@@ -1187,7 +1165,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetRestitution
+	/// @see Body.GetRestitution
 	/// </summary>
 	public float GetRestitution(in BodyID bodyID)
 	{
@@ -1198,16 +1176,14 @@ public class BodyInterface
 			return 0.0f;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Friction
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetFriction
+	/// @see Body.SetFriction
 	/// </summary>
 	public void SetFriction(in BodyID bodyID, float friction)
 	{
@@ -1217,7 +1193,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetFriction
+	/// @see Body.GetFriction
 	/// </summary>
 	public float GetFriction(in BodyID bodyID)
 	{
@@ -1228,16 +1204,14 @@ public class BodyInterface
 			return 0.0f;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Gravity factor
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see MotionProperties::SetGravityFactor
+	/// @see MotionProperties.SetGravityFactor
 	/// </summary>
 	public void SetGravityFactor(in BodyID bodyID, float gravityFactor)
 	{
@@ -1247,7 +1221,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see MotionProperties::GetGravityFactor
+	/// @see MotionProperties.GetGravityFactor
 	/// </summary>
 	public float GetGravityFactor(in BodyID bodyID)
 	{
@@ -1258,16 +1232,14 @@ public class BodyInterface
 			return 1.0f;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Max linear velocity
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see MotionProperties::SetMaxLinearVelocity
+	/// @see MotionProperties.SetMaxLinearVelocity
 	/// </summary>
 	public void SetMaxLinearVelocity(in BodyID bodyID, float linearVelocity)
 	{
@@ -1277,7 +1249,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see MotionProperties::GetMaxLinearVelocity
+	/// @see MotionProperties.GetMaxLinearVelocity
 	/// </summary>
 	public float GetMaxLinearVelocity(in BodyID bodyID)
 	{
@@ -1288,16 +1260,14 @@ public class BodyInterface
 			return 500.0f;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Max angular velocity
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see MotionProperties::SetMaxAngularVelocity
+	/// @see MotionProperties.SetMaxAngularVelocity
 	/// </summary>
 	public void SetMaxAngularVelocity(in BodyID bodyID, float angularVelocity)
 	{
@@ -1307,7 +1277,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see MotionProperties::GetMaxAngularVelocity
+	/// @see MotionProperties.GetMaxAngularVelocity
 	/// </summary>
 	public float GetMaxAngularVelocity(in BodyID bodyID)
 	{
@@ -1318,16 +1288,14 @@ public class BodyInterface
 			return 0.25f * JPH_PI * 60.0f;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Manifold reduction
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetUseManifoldReduction
+	/// @see Body.SetUseManifoldReduction
 	/// </summary>
 	public void SetUseManifoldReduction(in BodyID bodyID, bool useReduction)
 	{
@@ -1346,7 +1314,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetUseManifoldReduction
+	/// @see Body.GetUseManifoldReduction
 	/// </summary>
 	public bool GetUseManifoldReduction(in BodyID bodyID)
 	{
@@ -1357,16 +1325,14 @@ public class BodyInterface
 			return true;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Sensor
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetIsSensor
+	/// @see Body.SetIsSensor
 	/// </summary>
 	public void SetIsSensor(in BodyID bodyID, bool isSensor)
 	{
@@ -1376,7 +1342,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::IsSensor
+	/// @see Body.IsSensor
 	/// </summary>
 	public bool IsSensor(in BodyID bodyID)
 	{
@@ -1387,16 +1353,14 @@ public class BodyInterface
 			return false;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
 	/// @name Collision group
-	/// @{
 	/// </summary>
 
 	/// <summary>
-	/// @see Body::SetCollisionGroup
+	/// @see Body.SetCollisionGroup
 	/// </summary>
 	public void SetCollisionGroup(in BodyID bodyID, in CollisionGroup collisionGroup)
 	{
@@ -1406,7 +1370,7 @@ public class BodyInterface
 	}
 
 	/// <summary>
-	/// @see Body::GetCollisionGroup
+	/// @see Body.GetCollisionGroup
 	/// </summary>
 	public CollisionGroup GetCollisionGroup(in BodyID bodyID)
 	{
@@ -1417,7 +1381,6 @@ public class BodyInterface
 			return CollisionGroup.Invalid;
 	}
 	/// <summary>
-	/// @}
 	/// </summary>
 
 	/// <summary>
@@ -1480,7 +1443,7 @@ public class BodyInterface
 	private void ActivateBodyInternal(Body body)
 	{
 		// Activate body or reset its sleep timer.
-		// Note that BodyManager::ActivateBodies also resets the sleep timer internally, but we avoid a mutex lock if the body is already active by calling ResetSleepTimer directly.
+		// Note that BodyManager.ActivateBodies also resets the sleep timer internally, but we avoid a mutex lock if the body is already active by calling ResetSleepTimer directly.
 		if (!body.IsActive())
 		{
 			BodyID id = body.ID;

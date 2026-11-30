@@ -65,12 +65,12 @@ public struct GearConstraintPart
 
 	/// <summary>
 	/// Calculate properties used during the functions below
-	/// @param inBody1 The first body that this constraint is attached to
-	/// @param inBody2 The second body that this constraint is attached to
-	/// @param inWorldSpaceHingeAxis1 The axis around which body 1 rotates
-	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
-	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="worldSpaceHingeAxis1">The axis around which body 1 rotates</param>
+	/// <param name="worldSpaceHingeAxis2">The axis around which body 2 rotates</param>
+	/// <param name="ratio">The ratio between rotation and translation</param>
 	public void CalculateConstraintProperties(Body body1, Vec3 worldSpaceHingeAxis1, Body body2, Vec3 worldSpaceHingeAxis2, float ratio)
 	{
 		JPH.Assert(worldSpaceHingeAxis1.IsNormalized(1.0e-4f));
@@ -106,10 +106,10 @@ public struct GearConstraintPart
 
 	/// <summary>
 	/// Must be called from the WarmStartVelocityConstraint call to apply the previous frame's impulses
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWarmStartImpulseRatio Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="warmStartImpulseRatio">Ratio of new step to old time step (dt_new / dt_old) for scaling the lagrange multiplier of the previous frame</param>
 	public void WarmStart(Body body1, Body body2, float warmStartImpulseRatio)
 	{
 		_totalLambda *= warmStartImpulseRatio;
@@ -118,12 +118,12 @@ public struct GearConstraintPart
 
 	/// <summary>
 	/// Iteratively update the velocity constraint. Makes sure d/dt C(...) = 0, where C is the constraint equation.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inWorldSpaceHingeAxis1 The axis around which body 1 rotates
-	/// @param inWorldSpaceHingeAxis2 The axis around which body 2 rotates
-	/// @param inRatio The ratio between rotation and translation
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="worldSpaceHingeAxis1">The axis around which body 1 rotates</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="worldSpaceHingeAxis2">The axis around which body 2 rotates</param>
+	/// <param name="ratio">The ratio between rotation and translation</param>
 	public bool SolveVelocityConstraint(Body body1, Vec3 worldSpaceHingeAxis1, Body body2, Vec3 worldSpaceHingeAxis2, float ratio)
 	{
 		// Lagrange multiplier is:
@@ -142,11 +142,11 @@ public struct GearConstraintPart
 
 	/// <summary>
 	/// Iteratively update the position constraint. Makes sure C(...) == 0.
-	/// @param ioBody1 The first body that this constraint is attached to
-	/// @param ioBody2 The second body that this constraint is attached to
-	/// @param inC Value of the constraint equation (C)
-	/// @param inBaumgarte Baumgarte constant (fraction of the error to correct)
 	/// </summary>
+	/// <param name="body1">The first body that this constraint is attached to</param>
+	/// <param name="body2">The second body that this constraint is attached to</param>
+	/// <param name="c">Value of the constraint equation (C)</param>
+	/// <param name="baumgarte">Baumgarte constant (fraction of the error to correct)</param>
 	public readonly bool SolvePositionConstraint(Body body1, Body body2, float c, float baumgarte)
 	{
 		// Only apply position constraint when the constraint is hard, otherwise the velocity bias will fix the constraint
