@@ -1385,6 +1385,19 @@ public struct Vec3 : IHashable
 			Vector128<float> len = Sse.Sqrt(Sse.Add(Sse.Max(xx, yy), zz));
 			return Sse.Divide(result, len);
 		}
+#elif JPH_USE_NEON
+		{
+			// Port: the generic path below selects between the two candidates with a ternary on Vec3, which RyuJIT compiles to a branch on the
+			// data dependent |x| > |y| (mispredicted often in the contact setup, 1% of a Pyramid step). clang emits a select. Same arithmetic, the
+			// select is a bitwise select of the two candidates on the comparison mask (all lanes of the candidates are computed as in the generic path)
+			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
+			float xx = x * x, yy = y * y, zz = z * z;
+			Vector128<float> perp_x = Vector128.Create(z, 0.0f, 0.0f - x, 0.0f - x);
+			Vector128<float> perp_y = Vector128.Create(0.0f, z, 0.0f - y, 0.0f - y);
+			Vector128<float> x_gt_y = AdvSimd.CompareGreaterThan(Vector128.Create(xx), Vector128.Create(yy));
+			Vector128<float> result = AdvSimd.BitwiseSelect(x_gt_y, perp_x, perp_y);
+			return new Vec3(result) / JPH.Sqrt(Math.Max(xx, yy) + zz);
+		}
 #else
 		{
 			float x = mValue.GetElement(0), y = mValue.GetElement(1), z = mValue.GetElement(2);
