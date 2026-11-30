@@ -1691,7 +1691,9 @@ public class ContactConstraintManager : IDisposable
 			// so that the constraint becomes relative_velocity . contact normal > -penetration / delta_time
 			// instead of relative_velocity . contact normal > 0
 			// See: GDC 2013: "Physics for Game Programmers; Continuous Collision" - Erin Catto
-			float speculative_contact_velocity_bias = (0.0f < -inPenetration / inDeltaTime ? -inPenetration / inDeltaTime : 0.0f);
+			// Port: scalar max instead of the ternary. RyuJIT compiles the ternary to a branch on the sign of the penetration (mispredicted often, about 1%
+			// of a Pyramid step); clang emits fcsel. Differs only for NaN (the ternary gives 0, max gives NaN), which a penetration cannot be
+			float speculative_contact_velocity_bias = Math.Max(0.0f, -inPenetration / inDeltaTime);
 
 			// Determine if the velocity is big enough for restitution
 			float normal_velocity_bias;
