@@ -401,9 +401,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 	}
 
 	// Friction control
-	public void SetMaxFrictionTorque(float frictionTorque) => _maxFrictionTorque = frictionTorque;
-
-	public float MaxFrictionTorque => _maxFrictionTorque;
+	public float MaxFrictionTorque { get => _maxFrictionTorque; set => _maxFrictionTorque = value; }
 
 	// Motor settings
 	public ref MotorSettings GetMotorSettings() => ref _motorSettings;
@@ -423,9 +421,7 @@ public sealed class HingeConstraint : TwoBodyConstraint
 
 	public MotorState GetMotorState() => _motorState;
 
-	public void SetTargetAngularVelocity(float angularVelocity) => _targetAngularVelocity = angularVelocity; // rad/s
-
-	public float TargetAngularVelocity => _targetAngularVelocity;
+	public float TargetAngularVelocity { get => _targetAngularVelocity; set => _targetAngularVelocity = value; }
 
 	public void SetTargetAngle(float angle) => _targetAngle = _hasLimits ? Clamp(angle, _limitsMin, _limitsMax) : angle; // rad
 

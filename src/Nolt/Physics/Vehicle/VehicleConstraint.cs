@@ -219,9 +219,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// Set the function that combines the friction of two bodies and returns it
 	/// Default method is the geometric mean: sqrt(friction1 * friction2).
 	/// </summary>
-	public void SetCombineFriction(CombineFunction combineFriction) => _combineFriction = combineFriction;
-
-	public CombineFunction CombineFriction => _combineFriction;
+	public CombineFunction CombineFriction { get => _combineFriction; set => _combineFriction = value; }
 
 	/// <summary>
 	/// Callback function to notify of current stage in PhysicsStepListener::OnStep.
@@ -233,27 +231,21 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// Can be used to allow higher-level code to e.g. control steering. This is the last moment that the position/orientation of the vehicle can be changed.
 	/// Wheel collision checks have not been performed yet.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> PreStepCallback => _preStepCallback;
-
-	public void SetPreStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> preStepCallback) => _preStepCallback = preStepCallback;
+	public Action<VehicleConstraint, PhysicsStepListenerContext> PreStepCallback { get => _preStepCallback; set => _preStepCallback = value; }
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has just completed wheel collision checks. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. detect tire contact or to modify the velocity of the vehicle based on the wheel contacts.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> PostCollideCallback => _postCollideCallback;
-
-	public void SetPostCollideCallback(Action<VehicleConstraint, PhysicsStepListenerContext> postCollideCallback) => _postCollideCallback = postCollideCallback;
+	public Action<VehicleConstraint, PhysicsStepListenerContext> PostCollideCallback { get => _postCollideCallback; set => _postCollideCallback = value; }
 
 	/// <summary>
 	/// Callback function to notify that PhysicsStepListener::OnStep has completed for this vehicle. Default is to do nothing.
 	/// Can be used to allow higher-level code to e.g. control the vehicle in the air.
 	/// You should not change the position of the vehicle in this callback as the wheel collision checks have already been performed.
 	/// </summary>
-	public Action<VehicleConstraint, PhysicsStepListenerContext> PostStepCallback => _postStepCallback;
-
-	public void SetPostStepCallback(Action<VehicleConstraint, PhysicsStepListenerContext> postStepCallback) => _postStepCallback = postStepCallback;
+	public Action<VehicleConstraint, PhysicsStepListenerContext> PostStepCallback { get => _postStepCallback; set => _postStepCallback = value; }
 
 	/// <summary>
 	/// Override gravity for this vehicle. Note that overriding gravity will set the gravity factor of the vehicle body to 0 and apply gravity in the PhysicsStepListener instead.
@@ -271,7 +263,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	public void ResetGravityOverride() // Note that resetting the gravity override will restore the gravity factor of the vehicle body to 1.
 	{
 		_isGravityOverridden = false;
-		_body.GetMotionProperties().SetGravityFactor(1.0f);
+		_body.GetMotionProperties().GravityFactor = 1.0f;
 	}
 
 	/// <summary>
@@ -384,9 +376,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// If there are multiple vehicles, the tests will be spread out based on the BodyID of the vehicle.
 	/// If you set this to test less than every step, you may see simulation artifacts. This setting can be used to reduce the cost of simulating vehicles in the distance.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestActive(uint steps) => _numStepsBetweenCollisionTestActive = steps;
-
-	public uint NumStepsBetweenCollisionTestActive => _numStepsBetweenCollisionTestActive;
+	public uint NumStepsBetweenCollisionTestActive { get => _numStepsBetweenCollisionTestActive; set => _numStepsBetweenCollisionTestActive = value; }
 
 	/// <summary>
 	/// Number of simulation steps between wheel collision tests when the vehicle is inactive. Default is 1. 0 = never, 1 = every step, 2 = every other step, etc.
@@ -395,9 +385,7 @@ public class VehicleConstraint : Constraint, IDisposable
 	/// This number can be lower than the number of steps when the vehicle is active as the only purpose of this test is
 	/// to allow the vehicle to wake up in response to bodies moving into the wheels but not touching the body of the vehicle.
 	/// </summary>
-	public void SetNumStepsBetweenCollisionTestInactive(uint steps) => _numStepsBetweenCollisionTestInactive = steps;
-
-	public uint NumStepsBetweenCollisionTestInactive => _numStepsBetweenCollisionTestInactive;
+	public uint NumStepsBetweenCollisionTestInactive { get => _numStepsBetweenCollisionTestInactive; set => _numStepsBetweenCollisionTestInactive = value; }
 
 	// Generic interface of a constraint
 	public override bool IsActive() => _isActive && _body.IsInBroadPhase() && base.IsActive();
@@ -768,7 +756,7 @@ public class VehicleConstraint : Constraint, IDisposable
 			if (_body.IsActive())
 			{
 				MotionProperties mp = _body.GetMotionProperties();
-				mp.SetGravityFactor(0.0f);
+				mp.GravityFactor = 0.0f;
 				_body.AddForce(_gravityOverride / mp.GetInverseMass());
 			}
 

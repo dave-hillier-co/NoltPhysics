@@ -821,7 +821,7 @@ public class Body : IDisposable
 			mp.SetMassProperties(bodyCreationSettings.AllowedDOFs, bodyCreationSettings.GetMassProperties());
 			mp.SetLinearVelocity(bodyCreationSettings.LinearVelocity); // Needs to happen after setting the max linear/angular velocity and setting allowed DOFs
 			mp.SetAngularVelocity(bodyCreationSettings.AngularVelocity);
-			mp.SetGravityFactor(bodyCreationSettings.GravityFactor);
+			mp.GravityFactor = bodyCreationSettings.GravityFactor;
 			mp.SetNumVelocityStepsOverride(bodyCreationSettings.NumVelocityStepsOverride);
 			mp.SetNumPositionStepsOverride(bodyCreationSettings.NumPositionStepsOverride);
 			mp._motionQuality = bodyCreationSettings.MotionQuality;
@@ -883,7 +883,7 @@ public class Body : IDisposable
 		mp.SetMaxAngularVelocity(FLT_MAX);
 		mp.SetLinearVelocity(Vec3.Zero());
 		mp.SetAngularVelocity(Vec3.Zero());
-		mp.SetGravityFactor(softBodyCreationSettings.GravityFactor);
+		mp.GravityFactor = softBodyCreationSettings.GravityFactor;
 		mp._motionQuality = MotionQuality.Discrete;
 		mp._allowSleeping = softBodyCreationSettings.AllowSleeping;
 #if JPH_ENABLE_ASSERTS

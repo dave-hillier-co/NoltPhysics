@@ -36,9 +36,7 @@ public struct SkeletonPose
 	// @}
 
 	/// <summary>Extra offset applied to the root (and therefore also to all of its children)</summary>
-	public void SetRootOffset(RVec3Arg offset) => _rootOffset = offset;
-
-	public readonly RVec3 RootOffset => _rootOffset;
+	public RVec3 RootOffset { readonly get => _rootOffset; set => _rootOffset = value; }
 
 	// @name Properties of the joints
 	// @{

@@ -116,38 +116,32 @@ public class SoftBodyMotionProperties : MotionProperties
 	/// <summary>
 	/// Get the number of solver iterations
 	/// </summary>
-	public uint NumIterations => _numIterations;
-	public void SetNumIterations(uint numIterations) => _numIterations = numIterations;
+	public uint NumIterations { get => _numIterations; set => _numIterations = value; }
 
 	/// <summary>
 	/// Get the pressure of the soft body
 	/// </summary>
-	public float Pressure => _pressure;
-	public void SetPressure(float pressure) => _pressure = pressure;
+	public float Pressure { get => _pressure; set => _pressure = value; }
 
 	/// <summary>
 	/// Update the position of the body while simulating (set to false for something that is attached to the static world)
 	/// </summary>
-	public bool UpdatePosition => _updatePosition;
-	public void SetUpdatePosition(bool updatePosition) => _updatePosition = updatePosition;
+	public bool UpdatePosition { get => _updatePosition; set => _updatePosition = value; }
 
 	/// <summary>
 	/// If the faces in this soft body should be treated as double sided for the purpose of collision detection (ray cast / collide shape / cast shape)
 	/// </summary>
-	public bool FacesDoubleSided => _facesDoubleSided;
-	public void SetFacesDoubleSided(bool doubleSided) => _facesDoubleSided = doubleSided;
+	public bool FacesDoubleSided { get => _facesDoubleSided; set => _facesDoubleSided = value; }
 
 	/// <summary>
 	/// Global setting to turn on/off skin constraints
 	/// </summary>
-	public bool EnableSkinConstraints => _enableSkinConstraints;
-	public void SetEnableSkinConstraints(bool enableSkinConstraints) => _enableSkinConstraints = enableSkinConstraints;
+	public bool EnableSkinConstraints { get => _enableSkinConstraints; set => _enableSkinConstraints = value; }
 
 	/// <summary>
 	/// Multiplier applied to Skinned::mMaxDistance to allow tightening or loosening of the skin constraints. 0 to hard skin all vertices.
 	/// </summary>
-	public float SkinnedMaxDistanceMultiplier => _skinnedMaxDistanceMultiplier;
-	public void SetSkinnedMaxDistanceMultiplier(float skinnedMaxDistanceMultiplier) => _skinnedMaxDistanceMultiplier = skinnedMaxDistanceMultiplier;
+	public float SkinnedMaxDistanceMultiplier { get => _skinnedMaxDistanceMultiplier; set => _skinnedMaxDistanceMultiplier = value; }
 
 	/// <summary>
 	/// How big the particles are, can be used to push the vertices a little bit away from the surface of other bodies to prevent z-fighting

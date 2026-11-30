@@ -114,9 +114,9 @@ public class SixDOFConstraintTests
 				Vec3 target = Vec3.Zero();
 				target.SetComponent((uint)(axis % 3), TargetVelocity);
 				if (isRotation)
-					constraint.SetTargetAngularVelocityCS(target);
+					constraint.TargetAngularVelocityCS = target;
 				else
-					constraint.SetTargetVelocityCS(target);
+					constraint.TargetVelocityCS = target;
 
 				// Predicted velocity. Implicit Euler soft-constraint form from 'Soft Constraints: Reinventing
 				// The Spring' - Erin Catto - GDC 2011 (page 32), k = 0 limit, mass-normalized damping c:

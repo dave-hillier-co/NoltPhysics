@@ -48,7 +48,7 @@ public class ShapeFilterTests
 
 			// Compound shape that starts above platform
 			Shape sphere = new SphereShape(0.5f);
-			sphere.SetUserData(1); // Don't want sphere to collide with the platform
+			sphere.UserData = 1; // Don't want sphere to collide with the platform
 			Shape sphere2 = new SphereShape(0.5f);
 			StaticCompoundShapeSettings compoundSettings = new();
 			compoundSettings.AddShape(new Vec3(0, -2, 0), Quat.Identity(), sphere);

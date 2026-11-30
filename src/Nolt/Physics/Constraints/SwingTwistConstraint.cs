@@ -614,9 +614,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// @name Friction control
 	/// </summary>
-	public void SetMaxFrictionTorque(float frictionTorque) => _maxFrictionTorque = frictionTorque;
-
-	public float MaxFrictionTorque => _maxFrictionTorque;
+	public float MaxFrictionTorque { get => _maxFrictionTorque; set => _maxFrictionTorque = value; }
 
 	/// <summary>
 	/// @name Motor controls
@@ -658,9 +656,7 @@ public sealed class SwingTwistConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Set the target angular velocity of body 2 in constraint space of body 2
 	/// </summary>
-	public void SetTargetAngularVelocityCS(Vec3 angularVelocity) => _targetAngularVelocity = angularVelocity;
-
-	public Vec3 TargetAngularVelocityCS => _targetAngularVelocity;
+	public Vec3 TargetAngularVelocityCS { get => _targetAngularVelocity; set => _targetAngularVelocity = value; }
 
 	/// <summary>
 	/// Set the target angular velocity of body 2 in body 2 space

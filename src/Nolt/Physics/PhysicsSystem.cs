@@ -1422,7 +1422,7 @@ public class PhysicsSystem : IDisposable
 			BodyID* bodyStart, bodyEnd;
 			_islandBuilder.GetBodiesInIsland(islandIdx, out bodyStart, out bodyEnd);
 			for (BodyID* body = bodyStart; body < bodyEnd; ++body)
-				_bodyManager.GetBody(*body).GetMotionProperties().SetIslandIndexInternal(islandIdx);
+				_bodyManager.GetBody(*body).GetMotionProperties().IslandIndexInternal = islandIdx;
 		}
 	}
 

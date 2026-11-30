@@ -68,7 +68,7 @@ public sealed class MutableCompoundShape : CompoundShape
 	public MutableCompoundShape Clone()
 	{
 		MutableCompoundShape clone = new();
-		clone.SetUserData(UserData);
+		clone.UserData = UserData;
 
 		clone.CenterOfMass = CenterOfMass;
 		clone.LocalBounds = LocalBounds;

@@ -435,9 +435,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float frictionForce) => _maxFrictionForce = frictionForce;
-
-	public float MaxFrictionForce => _maxFrictionForce;
+	public float MaxFrictionForce { get => _maxFrictionForce; set => _maxFrictionForce = value; }
 
 	/// <summary>
 	/// Position motor settings
@@ -456,9 +454,7 @@ public sealed class PathConstraint : TwoBodyConstraint
 
 	public MotorState PositionMotorState => _positionMotorState;
 
-	public void SetTargetVelocity(float velocity) => _targetVelocity = velocity;
-
-	public float TargetVelocity => _targetVelocity;
+	public float TargetVelocity { get => _targetVelocity; set => _targetVelocity = value; }
 
 	public void SetTargetPathFraction(float fraction)
 	{

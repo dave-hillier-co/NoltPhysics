@@ -94,7 +94,7 @@ public class RagdollScene : PerformanceTestScene
 
 					// Override root
 					SkeletonPose poseCopy = new(_pose);
-					poseCopy.SetRootOffset(start);
+					poseCopy.RootOffset = start;
 					ref SkeletalAnimation.JointState root = ref poseCopy.GetJoint(0);
 					root.Translation = new Vec3(0, _verticalSeparation * (i + 1), 0);
 					float angle = 2.0f * JPH_PI * (float)i / (float)_pileSize;

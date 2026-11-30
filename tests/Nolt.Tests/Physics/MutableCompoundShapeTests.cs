@@ -126,7 +126,7 @@ public class MutableCompoundShapeTests
 		// Start with a box at (-1 0 0)
 		MutableCompoundShapeSettings settings = new();
 		Shape boxShape1 = new BoxShape(Vec3.One());
-		boxShape1.SetUserData(1);
+		boxShape1.UserData = 1;
 		settings.AddShape(new Vec3(-1.0f, 0.0f, 0.0f), Quat.Identity(), boxShape1);
 		MutableCompoundShape shape = (MutableCompoundShape)settings.Create().Get();
 		CHECK(shape.GetCenterOfMass() == new Vec3(-1.0f, 0.0f, 0.0f));
@@ -141,7 +141,7 @@ public class MutableCompoundShapeTests
 
 		// Now add another box at (1 0 0)
 		Shape boxShape2 = new BoxShape(Vec3.One());
-		boxShape2.SetUserData(2);
+		boxShape2.UserData = 2;
 		shape.AddShape(new Vec3(1.0f, 0.0f, 0.0f), Quat.Identity(), boxShape2);
 		CHECK(shape.GetCenterOfMass() == new Vec3(-1.0f, 0.0f, 0.0f));
 		CHECK(shape.GetLocalBounds() == new AABox(new Vec3(-1.0f, -1.0f, -1.0f), new Vec3(3.0f, 1.0f, 1.0f)));

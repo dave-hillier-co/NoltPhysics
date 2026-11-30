@@ -79,7 +79,7 @@ public struct PhysicsTestContext : IDisposable
 		settings.mObjectLayer = layer;
 		settings.LinearDamping = 0.0f;
 		settings.AngularDamping = 0.0f;
-		settings.CollisionGroup.SetGroupID(0);
+		settings.CollisionGroup.GroupID = 0;
 		return CreateBody(settings, activation);
 	}
 

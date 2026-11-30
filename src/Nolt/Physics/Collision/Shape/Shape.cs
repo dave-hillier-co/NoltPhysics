@@ -196,9 +196,7 @@ public abstract class Shape
 	public ShapeSubType SubType => _shapeSubType;
 
 	/// <summary>User data (to be used freely by the application)</summary>
-	public ulong UserData => _userData;
-
-	public void SetUserData(ulong userData) => _userData = userData;
+	public ulong UserData { get => _userData; set => _userData = value; }
 
 	/// <summary>Check if this shape can only be used to create a static body or if it can also be dynamic/kinematic</summary>
 	public virtual bool MustBeStatic() => false;

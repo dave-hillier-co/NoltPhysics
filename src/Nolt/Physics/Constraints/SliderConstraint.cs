@@ -471,9 +471,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Friction control
 	/// </summary>
-	public void SetMaxFrictionForce(float frictionForce) => _maxFrictionForce = frictionForce;
-
-	public float MaxFrictionForce => _maxFrictionForce;
+	public float MaxFrictionForce { get => _maxFrictionForce; set => _maxFrictionForce = value; }
 
 	/// <summary>
 	/// Motor settings
@@ -491,9 +489,7 @@ public sealed class SliderConstraint : TwoBodyConstraint
 
 	public MotorState GetMotorState() => _motorState;
 
-	public void SetTargetVelocity(float velocity) => _targetVelocity = velocity;
-
-	public float TargetVelocity => _targetVelocity;
+	public float TargetVelocity { get => _targetVelocity; set => _targetVelocity = value; }
 
 	public void SetTargetPosition(float position) => _targetPosition = _hasLimits ? Clamp(position, _limitsMin, _limitsMax) : position;
 

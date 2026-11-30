@@ -185,7 +185,7 @@ public class MultithreadedTests
 				// Randomize root
 				ref SkeletalAnimation.JointState root = ref ragdollPose.GetJoint(0);
 				root.Rotation = Quat.Random(random);
-				ragdollPose.SetRootOffset(new RVec3(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random)));
+				ragdollPose.RootOffset = new RVec3(fromXz.Invoke(random), 1.0f + fromY.Invoke(random), fromXz.Invoke(random));
 				ragdollPose.CalculateJointMatrices();
 
 				// Drive to pose

@@ -937,20 +937,17 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 	/// <summary>
 	/// Set the target velocity in body 1 constraint space
 	/// </summary>
-	public Vec3 TargetVelocityCS => _targetVelocity;
-	public void SetTargetVelocityCS(Vec3 velocity) => _targetVelocity = velocity;
+	public Vec3 TargetVelocityCS { get => _targetVelocity; set => _targetVelocity = value; }
 
 	/// <summary>
 	/// Set the target angular velocity in body 2 constraint space (!)
 	/// </summary>
-	public void SetTargetAngularVelocityCS(Vec3 angularVelocity) => _targetAngularVelocity = angularVelocity;
-	public Vec3 TargetAngularVelocityCS => _targetAngularVelocity;
+	public Vec3 TargetAngularVelocityCS { get => _targetAngularVelocity; set => _targetAngularVelocity = value; }
 
 	/// <summary>
 	/// Set the target position in body 1 constraint space
 	/// </summary>
-	public Vec3 TargetPositionCS => _targetPosition;
-	public void SetTargetPositionCS(Vec3 position) => _targetPosition = position;
+	public Vec3 TargetPositionCS { get => _targetPosition; set => _targetPosition = value; }
 
 	/// <summary>
 	/// Set the target orientation in body 1 constraint space

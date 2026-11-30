@@ -327,7 +327,7 @@ public class PhysicsTests
 		CHECK(constraint.UserData == 0x1234567887654321);
 
 		// Change the user data
-		constraint.SetUserData(0x5678123443218765);
+		constraint.UserData = 0x5678123443218765;
 		CHECK(constraint.UserData == 0x5678123443218765);
 
 		// Convert back to constraint settings
@@ -2335,7 +2335,7 @@ public class PhysicsTests
 		c.System.SaveState(finalState);
 
 		// Restore the initial state in parts
-		state1.SetIsLastPart(false);
+		state1.IsLastPart = false;
 		c.System.RestoreState(state1);
 		c.System.RestoreState(state2);
 

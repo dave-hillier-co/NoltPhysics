@@ -90,8 +90,7 @@ public sealed class SerializableAttribute
 	/// <summary>
 	/// Name of the attribute
 	/// </summary>
-	public void SetName(string name) => _name = name;
-	public string Name => _name;
+	public string Name { get => _name; set => _name = value; }
 
 	/// <summary>
 	/// The field this attribute reads and writes (the source's member offset)

@@ -622,8 +622,8 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		JPH.Assert(!_id.IsInvalid);
 
 		// Copy settings
-		SetMaxStrength(inSettings.MaxStrength);
-		SetMass(inSettings.Mass);
+		MaxStrength = inSettings.MaxStrength;
+		Mass = inSettings.Mass;
 
 		// Create an inner rigid body if requested
 		if (inSettings.InnerBodyShape != null)
@@ -729,26 +729,22 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Character mass (kg)
 	/// </summary>
-	public float Mass => _mass;
-	public void SetMass(float mass) => _mass = mass;
+	public float Mass { get => _mass; set => _mass = value; }
 
 	/// <summary>
 	/// Maximum force with which the character can push other bodies (N)
 	/// </summary>
-	public float MaxStrength => _maxStrength;
-	public void SetMaxStrength(float maxStrength) => _maxStrength = maxStrength;
+	public float MaxStrength { get => _maxStrength; set => _maxStrength = value; }
 
 	/// <summary>
 	/// This value governs how fast a penetration will be resolved, 0 = nothing is resolved, 1 = everything in one update
 	/// </summary>
-	public float PenetrationRecoverySpeed => _penetrationRecoverySpeed;
-	public void SetPenetrationRecoverySpeed(float speed) => _penetrationRecoverySpeed = speed;
+	public float PenetrationRecoverySpeed { get => _penetrationRecoverySpeed; set => _penetrationRecoverySpeed = value; }
 
 	/// <summary>
 	/// Set to indicate that extra effort should be made to try to remove ghost contacts (collisions with internal edges of a mesh). This is more expensive but makes bodies move smoother over a mesh with convex edges.
 	/// </summary>
-	public bool EnhancedInternalEdgeRemoval => _enhancedInternalEdgeRemoval;
-	public void SetEnhancedInternalEdgeRemoval(bool apply) => _enhancedInternalEdgeRemoval = apply;
+	public bool EnhancedInternalEdgeRemoval { get => _enhancedInternalEdgeRemoval; set => _enhancedInternalEdgeRemoval = value; }
 
 	/// <summary>
 	/// Character padding
@@ -758,8 +754,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 	/// <summary>
 	/// Max num hits to collect in order to avoid excess of contact points collection
 	/// </summary>
-	public uint MaxNumHits => _maxNumHits;
-	public void SetMaxNumHits(uint maxHits) => _maxNumHits = maxHits;
+	public uint MaxNumHits { get => _maxNumHits; set => _maxNumHits = value; }
 
 	/// <summary>
 	/// Cos(angle) where angle is the maximum angle between two hits contact normals that are allowed to be merged during hit reduction. Default is around 2.5 degrees. Set to -1 to turn off.

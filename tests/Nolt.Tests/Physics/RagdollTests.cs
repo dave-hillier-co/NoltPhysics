@@ -468,7 +468,7 @@ public class RagdollTests
 		// Create a pose
 		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
-		pose.SetRootOffset(new RVec3(5, 6, 7));
+		pose.RootOffset = new RVec3(5, 6, 7);
 		pose.GetJoint(0).Rotation = Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI);
 		pose.GetJoint(1).Translation = new Vec3(1, 0, 0);
 		pose.GetJoint(1).Rotation = Quat.Rotation(Vec3.AxisZ(), 0.2f * JPH_PI);
@@ -524,7 +524,7 @@ public class RagdollTests
 		// Create a pose that moves and rotates the ragdoll
 		SkeletonPose pose = new();
 		pose.SetSkeleton(settings.GetSkeleton());
-		pose.SetRootOffset(new RVec3(1, 2, 3));
+		pose.RootOffset = new RVec3(1, 2, 3);
 		pose.GetJoint(0).Rotation = Quat.Rotation(Vec3.AxisY(), 0.1f * JPH_PI);
 		for (int p = 1; p < NumParts; ++p)
 			pose.GetJoint(p).Translation = Positions[p] - Positions[settings.GetSkeleton().GetJoint(p).ParentJointIndex];
@@ -551,7 +551,7 @@ public class RagdollTests
 			}
 
 			// Move the pose for the next iteration
-			pose.SetRootOffset(pose.RootOffset + new RVec3(0, 1, 0));
+			pose.RootOffset = pose.RootOffset + new RVec3(0, 1, 0);
 		}
 
 		ragdoll.RemoveFromPhysicsSystem();

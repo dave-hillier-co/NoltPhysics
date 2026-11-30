@@ -99,7 +99,7 @@ public class SliderConstraintTests
 		s.MotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(MotorState.Velocity);
-		constraint.SetTargetVelocity(1.5f * MotorAcceleration);
+		constraint.TargetVelocity = 1.5f * MotorAcceleration;
 
 		// Simulate
 		c.Simulate(1.0f);
@@ -141,7 +141,7 @@ public class SliderConstraintTests
 		s.MotorSettings = new MotorSettings(0.0f, 0.0f, mass * MotorAcceleration, 0.0f);
 		SliderConstraint constraint = c.CreateConstraint<SliderConstraint>(body1, body2, s);
 		constraint.SetMotorState(MotorState.Velocity);
-		constraint.SetTargetVelocity(3.0f * MotorAcceleration);
+		constraint.TargetVelocity = 3.0f * MotorAcceleration;
 
 		// Simulate
 		c.Simulate(1.0f);

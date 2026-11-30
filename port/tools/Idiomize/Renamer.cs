@@ -46,6 +46,10 @@ static class Renamer
 	static readonly Dictionary<string, HashSet<int>> sActiveLines = [];
 	static HashSet<string> sKinds = [];
 	static readonly HashSet<string> sGetters = []; // doc ids of methods that become properties
+	// doc ids of SetX methods that become the setter of property X, with what the merge needs
+	static readonly Dictionary<string, SetterPlan> sSetters = [];
+
+	sealed record SetterPlan(string Field, bool AtSetter);
 	static string sRepo = "";
 
 	public static async Task<int> RunAsync(string[] inArgs)
@@ -156,6 +160,8 @@ static class Renamer
 	static (string New, string Kind)? Rule(ISymbol inSymbol)
 	{
 		string n = inSymbol.Name;
+		if (inSymbol is IMethodSymbol sm && sSetters.ContainsKey(sm.GetDocumentationCommentId() ?? ""))
+			return (n[3..], "setters");
 		if (inSymbol is IMethodSymbol gm && sGetters.Contains(gm.GetDocumentationCommentId() ?? ""))
 			return (n.StartsWith("Get", StringComparison.Ordinal) ? n[3..] : n, "getters");
 		switch (inSymbol)
@@ -250,6 +256,8 @@ static class Renamer
 			}
 			case INamedTypeSymbol t:
 				return Owned(t.Locations.FirstOrDefault(l => l.IsInSource)?.SourceTree?.FilePath) ? "T|" + t.GetDocumentationCommentId() : null;
+			case IMethodSymbol sm when sSetters.ContainsKey(sm.GetDocumentationCommentId() ?? ""):
+				return "S|" + sm.GetDocumentationCommentId();
 			case IMethodSymbol gm when sGetters.Contains(gm.GetDocumentationCommentId() ?? ""):
 				return "G|" + gm.GetDocumentationCommentId();
 			case IFieldSymbol or IPropertySymbol or IMethodSymbol or IEventSymbol:
@@ -338,6 +346,8 @@ static class Renamer
 					continue;
 				if (sKinds.Contains("getters") && node is MethodDeclarationSyntax md && declared is IMethodSymbol dm && GetterCandidate(md, dm))
 					sGetters.Add(dm.GetDocumentationCommentId()!);
+				if (sKinds.Contains("setters") && node is MethodDeclarationSyntax smd && declared is IMethodSymbol sdm && SetterCandidate(smd, sdm, model) is SetterPlan plan)
+					sSetters[sdm.GetDocumentationCommentId()!] = plan;
 				Plan(Normalize(declared));
 			}
 		}
@@ -427,6 +437,58 @@ static class Renamer
 		return true;
 	}
 
+	static bool HasDoc(SyntaxNode inNode) => inNode.GetLeadingTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.SingleLineCommentTrivia));
+
+	// The field a property's only accessor returns (T X => f; or T X { get => f; }), or null
+	static IFieldSymbol? ReturnedField(PropertyDeclarationSyntax inDecl, SemanticModel inModel)
+	{
+		ExpressionSyntax? e = inDecl.ExpressionBody?.Expression;
+		if (e == null && inDecl.AccessorList is { Accessors.Count: 1 } list && list.Accessors[0].Keyword.IsKind(SyntaxKind.GetKeyword))
+			e = list.Accessors[0].ExpressionBody?.Expression;
+		if (e is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } tm)
+			e = tm.Name;
+		return e is IdentifierNameSyntax id ? inModel.GetSymbolInfo(id).Symbol as IFieldSymbol : null;
+	}
+
+	static readonly Dictionary<string, (PropertyDeclarationSyntax Decl, MethodDeclarationSyntax Setter)> sSetterSyntax = [];
+
+	static SetterPlan? SetterCandidate(MethodDeclarationSyntax inDecl, IMethodSymbol inMethod, SemanticModel inModel)
+	{
+		string n = inMethod.Name;
+		if (!Prefixed(n, "Set") || inMethod.MethodKind != MethodKind.Ordinary || inMethod.IsStatic || inMethod.IsVirtual || inMethod.IsAbstract || inMethod.IsOverride
+			|| inMethod.IsGenericMethod || inMethod.Parameters.Length != 1 || !inMethod.ReturnsVoid || inMethod.ExplicitInterfaceImplementations.Length != 0
+			|| inMethod.Parameters[0].RefKind is not (RefKind.None or RefKind.In) || inMethod.ContainingType.TypeKind == TypeKind.Interface)
+			return null;
+		foreach (INamedTypeSymbol i in inMethod.ContainingType.AllInterfaces)
+			foreach (ISymbol im in i.GetMembers())
+				if (SymbolEqualityComparer.Default.Equals(inMethod.ContainingType.FindImplementationForInterfaceMember(im), inMethod))
+					return null;
+		if (inDecl.ExpressionBody?.Expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assign || inDecl.Body != null)
+			return null;
+		ExpressionSyntax left = assign.Left is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } tm ? tm.Name : assign.Left;
+		if (left is not IdentifierNameSyntax lid || inModel.GetSymbolInfo(lid).Symbol is not IFieldSymbol field || field.IsStatic
+			|| !SymbolEqualityComparer.Default.Equals(field.ContainingType, inMethod.ContainingType))
+			return null;
+		if (assign.Right is not IdentifierNameSyntax rid || !SymbolEqualityComparer.Default.Equals(inModel.GetSymbolInfo(rid).Symbol, inMethod.Parameters[0]))
+			return null;
+		var props = inMethod.ContainingType.GetMembers(n[3..]).OfType<IPropertySymbol>().ToList();
+		if (props.Count != 1)
+			return null;
+		IPropertySymbol prop = props[0];
+		if (prop.IsStatic || prop.IsIndexer || prop.ReturnsByRef || prop.ReturnsByRefReadonly || prop.SetMethod != null || prop.IsVirtual || prop.IsAbstract || prop.IsOverride
+			|| !SymbolEqualityComparer.Default.Equals(prop.Type, inMethod.Parameters[0].Type) || prop.DeclaringSyntaxReferences.Length != 1)
+			return null;
+		if (prop.DeclaringSyntaxReferences[0].GetSyntax() is not PropertyDeclarationSyntax pdecl || pdecl.SyntaxTree != inDecl.SyntaxTree)
+			return null;
+		if (!SymbolEqualityComparer.Default.Equals(ReturnedField(pdecl, inModel), field))
+			return null;
+		bool setter_doc = HasDoc(inDecl), getter_doc = HasDoc(pdecl);
+		if (setter_doc && getter_doc)
+			return null;
+		sSetterSyntax[inMethod.GetDocumentationCommentId()!] = (pdecl, inDecl);
+		return new SetterPlan(lid.Identifier.ValueText, setter_doc);
+	}
+
 	// The invocation that calls the method named by inName, if inName is the invoked expression
 	static InvocationExpressionSyntax? InvocationOf(SimpleNameSyntax inName)
 	{
@@ -486,6 +548,9 @@ static class Renamer
 		void Add(ISymbol s)
 		{
 			if (s.IsImplicitlyDeclared || s is IMethodSymbol { MethodKind: not MethodKind.Ordinary } || s.Name.Contains('.'))
+				return;
+			// A setter merged into its property disappears
+			if (s is IMethodSymbol sm && sSetters.ContainsKey(sm.GetDocumentationCommentId() ?? ""))
 				return;
 			entries.Add((s, s.Name, Final(s)));
 		}
@@ -622,7 +687,7 @@ static class Renamer
 			lines.Add(token.GetLocation().GetLineSpan().StartLinePosition.Line);
 			string text = token.ValueText;
 			bool alias = sKinds.Contains("aliases") && sAliases.ContainsKey(text);
-			bool getter = sKinds.Contains("getters") && (Prefixed(text, "Get") || Prefixed(text, "Is") || Prefixed(text, "Has"));
+			bool getter = sKinds.Contains("getters") && (Prefixed(text, "Get") || Prefixed(text, "Is") || Prefixed(text, "Has")) || sKinds.Contains("setters") && Prefixed(text, "Set");
 			if (!alias && !getter && !sCandidate.IsMatch(text))
 				continue;
 
@@ -653,6 +718,11 @@ static class Renamer
 			if (r.Kind == "getters")
 			{
 				GetterEdits(path, token, key, r.New);
+				continue;
+			}
+			if (r.Kind == "setters")
+			{
+				SetterEdits(path, token, symbol, key, r.New);
 				continue;
 			}
 			AddEdit(path, token.Span.Start, token.Span.Length, key, r.New);
@@ -730,6 +800,60 @@ static class Renamer
 			}
 		}
 		Block(inKey, $"used other than as a call at {Path.GetFileName(inPath)}:{inToken.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
+	}
+
+	// Whole lines from the first line of inNode (attributes included) to its last line
+	static (int Start, int Length) LineSpan(SyntaxNode inNode)
+	{
+		var text = inNode.SyntaxTree.GetText();
+		int start = text.Lines.GetLineFromPosition(inNode.SpanStart).Start;
+		var last = text.Lines.GetLineFromPosition(inNode.Span.End);
+		int end = last.EndIncludingLineBreak;
+		// Between two blank lines, take one of them too
+		int first = text.Lines.GetLineFromPosition(inNode.SpanStart).LineNumber;
+		if (first > 0 && last.LineNumber + 1 < text.Lines.Count
+			&& string.IsNullOrWhiteSpace(text.Lines[first - 1].ToString()) && string.IsNullOrWhiteSpace(text.Lines[last.LineNumber + 1].ToString()))
+			end = text.Lines[last.LineNumber + 1].EndIncludingLineBreak;
+		return (start, end - start);
+	}
+
+	static void SetterEdits(string inPath, SyntaxToken inToken, ISymbol inSymbol, string inKey, string inNew)
+	{
+		string id = ((IMethodSymbol)inSymbol).GetDocumentationCommentId()!;
+		SyntaxNode? parent = inToken.Parent;
+		if (parent is MethodDeclarationSyntax decl && decl.Identifier == inToken)
+		{
+			var (pdecl, setter) = sSetterSyntax[id];
+			SetterPlan plan = sSetters[id];
+			bool readonly_prop = pdecl.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
+			string modifiers = string.Join(" ", pdecl.Modifiers.Where(m => !m.IsKind(SyntaxKind.ReadOnlyKeyword)).Select(m => m.Text));
+			string get_attrs = pdecl.AttributeLists.Count > 0 ? string.Join(" ", pdecl.AttributeLists.Select(a => a.ToString())) + " " : "";
+			if (pdecl.AccessorList is { } al && al.Accessors[0].AttributeLists.Count > 0)
+				get_attrs += string.Join(" ", al.Accessors[0].AttributeLists.Select(a => a.ToString())) + " ";
+			string set_attrs = setter.AttributeLists.Count > 0 ? string.Join(" ", setter.AttributeLists.Select(a => a.ToString())) + " " : "";
+			string merged = $"{modifiers} {pdecl.Type} {pdecl.Identifier.ValueText} {{ {get_attrs}{(readonly_prop ? "readonly " : "")}get => {plan.Field}; {set_attrs}set => {plan.Field} = value; }}";
+			SyntaxNode keep = plan.AtSetter ? setter : pdecl;
+			SyntaxNode drop = plan.AtSetter ? pdecl : setter;
+			int start = keep is MemberDeclarationSyntax mk && mk.AttributeLists.Count > 0 ? mk.AttributeLists[0].SpanStart : ((MemberDeclarationSyntax)keep).Modifiers.First().SpanStart;
+			AddEdit(inPath, start, keep.Span.End - start, inKey, merged);
+			var (ds, dl) = LineSpan(drop);
+			AddEdit(inPath, ds, dl, inKey, "");
+			return;
+		}
+		if (parent is SimpleNameSyntax name && InvocationOf(name) is InvocationExpressionSyntax inv && inv.ArgumentList.Arguments.Count == 1
+			&& (inv.Parent is ExpressionStatementSyntax || inv.Parent is LambdaExpressionSyntax lam && lam.Body == inv))
+		{
+			string arg = inv.ArgumentList.Arguments[0].Expression.ToString();
+			string receiver = inv.Expression switch
+			{
+				MemberAccessExpressionSyntax ma => ma.Expression + ma.OperatorToken.Text,
+				MemberBindingExpressionSyntax mb => mb.OperatorToken.Text,
+				_ => "",
+			};
+			AddEdit(inPath, inv.SpanStart, inv.Span.Length, inKey, $"{receiver}{inNew} = {arg}");
+			return;
+		}
+		Block(inKey, $"setter used other than as a statement call at {Path.GetFileName(inPath)}:{inToken.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
 	}
 
 	static bool DeclaresToken(SyntaxNode inNode, SyntaxToken inToken) => inNode switch

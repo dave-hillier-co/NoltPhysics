@@ -634,7 +634,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public HeightFieldShape Clone()
 	{
 		HeightFieldShape clone = new();
-		clone.SetUserData(UserData);
+		clone.UserData = UserData;
 
 		clone._offset = _offset;
 		clone._scale = _scale;

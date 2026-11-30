@@ -144,9 +144,7 @@ public class SkeletalAnimation
 	/// <summary>
 	/// If the animation is looping or not. If an animation is looping, the animation will continue playing after completion
 	/// </summary>
-	public void SetIsLooping(bool isLooping) => _isLooping = isLooping;
-
-	public bool IsLooping => _isLooping;
+	public bool IsLooping { get => _isLooping; set => _isLooping = value; }
 
 	/// <summary>
 	/// Get the (interpolated) joint transforms at time inTime

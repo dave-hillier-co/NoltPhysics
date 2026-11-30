@@ -278,7 +278,7 @@ public class RagdollSettings
 		for (int jointIdx = 0; jointIdx < jointCount; ++jointIdx)
 		{
 			Part part = Parts[jointIdx];
-			part.CollisionGroup.SetSubGroupID((uint)jointIdx);
+			part.CollisionGroup.SubGroupID = (uint)jointIdx;
 			part.CollisionGroup.SetGroupFilter(groupFilter);
 		}
 	}
@@ -436,7 +436,7 @@ public class RagdollSettings
 					r.Dispose();
 					return null;
 				}
-				body2.GetCollisionGroup().SetGroupID(collisionGroup);
+				body2.GetCollisionGroup().GroupID = collisionGroup;
 				body2.SetUserData(userData);
 
 				// Temporarily store body pointer for hooking up constraints
@@ -753,7 +753,7 @@ public class Ragdoll : IDisposable
 		for (int b = 0; b < bodyCount; ++b)
 		{
 			Body body = @lock.GetBody(b);
-			body.GetCollisionGroup().SetGroupID(groupID);
+			body.GetCollisionGroup().GroupID = groupID;
 		}
 	}
 
@@ -790,7 +790,7 @@ public class Ragdoll : IDisposable
 
 		RVec3 rootOffset;
 		GetPose(out rootOffset, CollectionsMarshal.AsSpan(pose.JointMatrices), lockBodies);
-		pose.SetRootOffset(rootOffset);
+		pose.RootOffset = rootOffset;
 	}
 
 	/// <summary>
@@ -934,7 +934,7 @@ public class Ragdoll : IDisposable
 				{
 					HingeConstraint hConstraint = (HingeConstraint)constraint;
 					hConstraint.SetMotorState(MotorState.PositionAndVelocity);
-					hConstraint.SetTargetAngularVelocity(hConstraint.LocalSpaceHingeAxis1.Dot(angularVelocity));
+					hConstraint.TargetAngularVelocity = hConstraint.LocalSpaceHingeAxis1.Dot(angularVelocity);
 					hConstraint.SetTargetOrientationBS(jointState.Rotation);
 				}
 				else

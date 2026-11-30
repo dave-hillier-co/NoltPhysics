@@ -160,9 +160,7 @@ public abstract class StateRecorder : StreamIn
 	/// E.g. if you restore the same contact twice, you get undefined behavior. In order to create disjoint sets you can use the StateRecorderFilter.
 	/// Note that validation is not compatible with restoring a simulation state in multiple parts.
 	/// </summary>
-	public void SetIsLastPart(bool isLastPart) => _isLastPart = isLastPart;
-
-	public bool IsLastPart => _isLastPart;
+	public bool IsLastPart { get => _isLastPart; set => _isLastPart = value; }
 
 	// Members of StreamOut: C# allows one base class, so they are repeated here
 	// ReadBytes, IsEOF and IsFailed come from StreamIn; IsFailed is shared with StreamOut

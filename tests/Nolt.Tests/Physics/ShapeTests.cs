@@ -743,7 +743,7 @@ public class ShapeTests
 		CHECK(sphere.UserData == 0x1234567887654321);
 
 		// Change the user data
-		sphere.SetUserData(0x5678123443218765);
+		sphere.UserData = 0x5678123443218765;
 		CHECK(sphere.UserData == 0x5678123443218765);
 
 		MemoryStream data = new();

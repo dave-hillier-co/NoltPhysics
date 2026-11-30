@@ -1243,7 +1243,7 @@ public class BodyInterface
 	{
 		using var @lock = new BodyLockWrite(_bodyLockInterface, bodyID);
 		if (@lock.Succeeded() && @lock.GetBody().MotionPropertiesUnchecked != null)
-			@lock.GetBody().MotionPropertiesUnchecked.SetGravityFactor(gravityFactor);
+			@lock.GetBody().MotionPropertiesUnchecked.GravityFactor = gravityFactor;
 	}
 
 	/// <summary>

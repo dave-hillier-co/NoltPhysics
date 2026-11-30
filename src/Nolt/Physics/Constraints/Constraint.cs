@@ -188,9 +188,7 @@ public abstract class Constraint
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.
 	/// Note that if you want a deterministic simulation and you cannot guarantee the order in which constraints are added/removed, you can make the priority for all constraints unique to get a deterministic ordering.
 	/// </summary>
-	public uint ConstraintPriority => _constraintPriority;
-
-	public void SetConstraintPriority(uint priority) => _constraintPriority = priority;
+	public uint ConstraintPriority { get => _constraintPriority; set => _constraintPriority = value; }
 
 	/// <summary>
 	/// Used only when the constraint is active. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
@@ -230,9 +228,7 @@ public abstract class Constraint
 	/// <summary>
 	/// Access to the user data, can be used for anything by the application
 	/// </summary>
-	public ulong UserData => _userData;
-
-	public void SetUserData(ulong userData) => _userData = userData;
+	public ulong UserData { get => _userData; set => _userData = value; }
 
 	/// <summary>
 	/// Notify the constraint that the shape of a body has changed and that its center of mass has moved by inDeltaCOM.

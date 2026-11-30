@@ -674,16 +674,16 @@ public class SoftBodyTests
 			}
 
 			// With a max distance multiplier of 0 all vertices should be hard skinned
-			mp.SetSkinnedMaxDistanceMultiplier(0.0f);
+			mp.SkinnedMaxDistanceMultiplier = 0.0f;
 			CHECK(mp.SkinnedMaxDistanceMultiplier == 0.0f);
 			skin(cTranslation, false);
 			c.SimulateSingleStep();
 			for (uint v = 0; v < settings.Vertices.Count; ++v)
 				CHECK_APPROX_EQUAL(mp.GetVertex(v).Position, new Vec3(settings.Vertices[(int)v].Position) + cTranslation, 1.0e-5f);
-			mp.SetSkinnedMaxDistanceMultiplier(1.0f);
+			mp.SkinnedMaxDistanceMultiplier = 1.0f;
 
 			// When skin constraints are disabled, skinning only moves the kinematic vertices
-			mp.SetEnableSkinConstraints(false);
+			mp.EnableSkinConstraints = false;
 			CHECK(!mp.EnableSkinConstraints);
 			List<Vec3> positionsBefore = new();
 			foreach (SoftBodyVertex v in mp.Vertices)

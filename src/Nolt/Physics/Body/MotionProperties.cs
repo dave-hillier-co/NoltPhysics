@@ -265,9 +265,7 @@ public class MotionProperties
 	/// <summary>
 	/// Get gravity factor (1 = normal gravity, 0 = no gravity)
 	/// </summary>
-	public float GravityFactor => _gravityFactor;
-
-	public void SetGravityFactor(float gravityFactor) => _gravityFactor = gravityFactor;
+	public float GravityFactor { get => _gravityFactor; set => _gravityFactor = value; }
 
 	/// <summary>
 	/// Set the mass and inertia tensor
@@ -688,9 +686,7 @@ public class MotionProperties
 	/// <summary>
 	/// Access to the island index
 	/// </summary>
-	public uint IslandIndexInternal => _islandIndex;
-
-	public void SetIslandIndexInternal(uint index) => _islandIndex = index;
+	public uint IslandIndexInternal { get => _islandIndex; set => _islandIndex = value; }
 
 	/// <summary>
 	/// Access to the index in the active bodies array
