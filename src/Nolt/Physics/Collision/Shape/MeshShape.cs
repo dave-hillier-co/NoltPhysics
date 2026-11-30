@@ -44,8 +44,8 @@ public sealed class MeshShapeSettings : ShapeSettings
 	public void Sanitize()
 	{
 		// Remove degenerate and duplicate triangles
-		HashSet<IndexedTriangle> triangles = new HashSet<IndexedTriangle>();
-		triangles.EnsureCapacity(mIndexedTriangles.Count);
+		UnorderedSet<IndexedTriangle> triangles = new UnorderedSet<IndexedTriangle>();
+		triangles.reserve((uint32)mIndexedTriangles.Count);
 		TriangleCodec.ValidationContext validation_ctx = new TriangleCodec.ValidationContext(mIndexedTriangles, mTriangleVertices);
 		for (int t = (int)mIndexedTriangles.Count - 1; t >= 0; --t)
 		{
@@ -53,7 +53,7 @@ public sealed class MeshShapeSettings : ShapeSettings
 
 			if (tri.IsDegenerate(mTriangleVertices)						// Degenerate triangle
 				|| validation_ctx.IsDegenerate(tri)						// Triangle is degenerate in the quantized space
-				|| !triangles.Add(tri.GetLowestIndexFirst())) // Duplicate triangle
+				|| !triangles.insert(tri.GetLowestIndexFirst()).Item2) // Duplicate triangle
 			{
 				// The order of triangles doesn't matter (gets reordered while building the tree), so we can just swap the last triangle into this slot
 				mIndexedTriangles[t] = mIndexedTriangles[^1];
@@ -1183,7 +1183,7 @@ public sealed class MeshShape : Shape
 	private const int MaxTrianglesPerLeaf = 1 << NumTriangleBits;					// Number of triangles that are stored max per leaf aabb node
 
 	// A struct to hold the two vertex indices of an edge
-	private struct sFindActiveEdges_Edge : IHashable
+	private struct sFindActiveEdges_Edge : IHashable, IEquatable<sFindActiveEdges_Edge>
 	{
 		public sFindActiveEdges_Edge(int inIdx1, int inIdx2)
 		{
@@ -1217,6 +1217,12 @@ public sealed class MeshShape : Shape
 		public override readonly bool Equals(object obj)
 		{
 			return obj is sFindActiveEdges_Edge other && this == other;
+		}
+
+		// Port: so that the hash table's default KeyEqual compares without boxing
+		public readonly bool Equals(sFindActiveEdges_Edge inRHS)
+		{
+			return this == inRHS;
 		}
 
 		public override readonly int GetHashCode()
@@ -1260,15 +1266,16 @@ public sealed class MeshShape : Shape
 
 		// Build a list of edge to triangles
 		// using EdgeToTriangle = UnorderedMap<Edge, TriangleIndices>;
-		Dictionary<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edge_to_triangle = new Dictionary<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices>();
-		edge_to_triangle.EnsureCapacity(ioIndices.Count * 3);
+		UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edge_to_triangle = new UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices>();
+		edge_to_triangle.reserve((uint32)(ioIndices.Count * 3));
 		for (uint triangle_idx = 0; triangle_idx < ioIndices.Count; ++triangle_idx)
 		{
 			ref IndexedTriangle triangle = ref CollectionsMarshal.AsSpan(ioIndices)[(int)triangle_idx];
 			for (uint edge_idx = 0; edge_idx < 3; ++edge_idx)
 			{
 				sFindActiveEdges_Edge edge = new sFindActiveEdges_Edge((int)triangle.mIdx[(int)edge_idx], (int)triangle.mIdx[(int)((edge_idx + 1) % 3)]);
-				ref sFindActiveEdges_TriangleIndices indices = ref CollectionsMarshal.GetValueRefOrAddDefault(edge_to_triangle, edge, out bool edge_to_triangle_exists);
+				UnorderedMap<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices>.iterator edge_to_triangle_it = edge_to_triangle.try_emplace(edge, new sFindActiveEdges_TriangleIndices()).Item1;
+				ref sFindActiveEdges_TriangleIndices indices = ref edge_to_triangle_it.GetValue().Item2;
 				if (indices.mNumTriangles < 2)
 				{
 					// Store index of triangle that connects to this edge
@@ -1287,7 +1294,7 @@ public sealed class MeshShape : Shape
 		}
 
 		// Walk over all edges and determine which ones are active
-		foreach (KeyValuePair<sFindActiveEdges_Edge, sFindActiveEdges_TriangleIndices> edge in edge_to_triangle)
+		foreach ((sFindActiveEdges_Edge Key, sFindActiveEdges_TriangleIndices Value) edge in edge_to_triangle)
 		{
 			uint num_active = 0;
 			if (edge.Value.mNumTriangles == 1)

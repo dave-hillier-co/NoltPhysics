@@ -50,16 +50,16 @@ public abstract class DebugRenderer : IDisposable
 	/// </summary>
 	public void NextFrame()
 	{
-		mPrevSwingConeLimits.Clear();
+		mPrevSwingConeLimits.clear();
 		(mSwingConeLimits, mPrevSwingConeLimits) = (mPrevSwingConeLimits, mSwingConeLimits);
 
-		mPrevSwingPyramidLimits.Clear();
+		mPrevSwingPyramidLimits.clear();
 		(mSwingPyramidLimits, mPrevSwingPyramidLimits) = (mPrevSwingPyramidLimits, mSwingPyramidLimits);
 
-		mPrevPieLimits.Clear();
+		mPrevPieLimits.clear();
 		(mPieLimits, mPrevPieLimits) = (mPrevPieLimits, mPieLimits);
 
-		mPrevTaperedCylinders.Clear();
+		mPrevTaperedCylinders.clear();
 		(mTaperedCylinders, mPrevTaperedCylinders) = (mPrevTaperedCylinders, mTaperedCylinders);
 	}
 
@@ -421,11 +421,12 @@ public abstract class DebugRenderer : IDisposable
 
 		// Check cache
 		SwingConeLimits limits = new SwingConeLimits { mSwingYHalfAngle = inSwingYHalfAngle, mSwingZHalfAngle = inSwingZHalfAngle };
-		ref Geometry geometry = ref CollectionsMarshal.GetValueRefOrAddDefault(mSwingConeLimits, limits, out _);
+		ref Geometry geometry = ref mSwingConeLimits[limits];
 		if (geometry == null)
 		{
-			if (mPrevSwingConeLimits.TryGetValue(limits, out var v))
-				geometry = v;
+			var it = mPrevSwingConeLimits.find(limits);
+			if (it != mPrevSwingConeLimits.end())
+				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
@@ -513,11 +514,12 @@ public abstract class DebugRenderer : IDisposable
 
 		// Check cache
 		SwingPyramidLimits limits = new SwingPyramidLimits { mMinSwingYAngle = inMinSwingYAngle, mMaxSwingYAngle = inMaxSwingYAngle, mMinSwingZAngle = inMinSwingZAngle, mMaxSwingZAngle = inMaxSwingZAngle };
-		ref Geometry geometry = ref CollectionsMarshal.GetValueRefOrAddDefault(mSwingPyramidLimits, limits, out _);
+		ref Geometry geometry = ref mSwingPyramidLimits[limits];
 		if (geometry == null)
 		{
-			if (mPrevSwingPyramidLimits.TryGetValue(limits, out var v))
-				geometry = v;
+			var it = mPrevSwingPyramidLimits.find(limits);
+			if (it != mPrevSwingPyramidLimits.end())
+				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
@@ -576,11 +578,12 @@ public abstract class DebugRenderer : IDisposable
 
 		// Pies have a unique batch based on the difference between min and max angle
 		float delta_angle = inMaxAngle - inMinAngle;
-		ref Geometry geometry = ref CollectionsMarshal.GetValueRefOrAddDefault(mPieLimits, delta_angle, out _);
+		ref Geometry geometry = ref mPieLimits[delta_angle];
 		if (geometry == null)
 		{
-			if (mPrevPieLimits.TryGetValue(delta_angle, out var v))
-				geometry = v;
+			var it = mPrevPieLimits.find(delta_angle);
+			if (it != mPrevPieLimits.end())
+				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
@@ -648,11 +651,12 @@ public abstract class DebugRenderer : IDisposable
 	{
 		TaperedCylinder tapered_cylinder = new TaperedCylinder { mTop = inTop, mBottom = inBottom, mTopRadius = inTopRadius, mBottomRadius = inBottomRadius };
 
-		ref Geometry geometry = ref CollectionsMarshal.GetValueRefOrAddDefault(mTaperedCylinders, tapered_cylinder, out _);
+		ref Geometry geometry = ref mTaperedCylinders[tapered_cylinder];
 		if (geometry == null)
 		{
-			if (mPrevTaperedCylinders.TryGetValue(tapered_cylinder, out var v))
-				geometry = v;
+			var it = mPrevTaperedCylinders.find(tapered_cylinder);
+			if (it != mPrevTaperedCylinders.end())
+				geometry = it.GetValue().Item2;
 		}
 		if (geometry == null)
 		{
@@ -1412,7 +1416,7 @@ public abstract class DebugRenderer : IDisposable
 	private Geometry mOpenCone;
 	private Geometry mCylinder;
 
-	private struct SwingConeLimits
+	private struct SwingConeLimits : IEquatable<SwingConeLimits>
 	{
 		public static bool operator ==(in SwingConeLimits inLHS, in SwingConeLimits inRHS)
 		{
@@ -1430,22 +1434,28 @@ public abstract class DebugRenderer : IDisposable
 			return inObj is SwingConeLimits other && this == other;
 		}
 
+		// Port: so that the hash table's default KeyEqual compares without boxing
+		public readonly bool Equals(SwingConeLimits inRHS)
+		{
+			return this == inRHS;
+		}
+
 		public override readonly int GetHashCode()
 		{
-			return (int)SwingConeLimitsHasher(in this);
+			return (int)new SwingConeLimitsHasher().Invoke(in this);
 		}
 
 		public float mSwingYHalfAngle;
 		public float mSwingZHalfAngle;
 	}
 
-	private static uint64 SwingConeLimitsHasher(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); }
+	private readonly struct SwingConeLimitsHasher : IHashFunction<SwingConeLimits> { public uint64 Invoke(in SwingConeLimits t) { return HashCombineArgs(t.mSwingYHalfAngle, t.mSwingZHalfAngle); } }
 
 	// using SwingConeBatches = UnorderedMap<SwingConeLimits, GeometryRef, SwingConeLimitsHasher>;
-	private Dictionary<SwingConeLimits, Geometry> mSwingConeLimits = new Dictionary<SwingConeLimits, Geometry>();
-	private Dictionary<SwingConeLimits, Geometry> mPrevSwingConeLimits = new Dictionary<SwingConeLimits, Geometry>();
+	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> mSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
+	private UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>> mPrevSwingConeLimits = new UnorderedMap<SwingConeLimits, Geometry, SwingConeLimitsHasher, DefaultKeyEqual<SwingConeLimits>>();
 
-	private struct SwingPyramidLimits
+	private struct SwingPyramidLimits : IEquatable<SwingPyramidLimits>
 	{
 		public static bool operator ==(in SwingPyramidLimits inLHS, in SwingPyramidLimits inRHS)
 		{
@@ -1465,9 +1475,15 @@ public abstract class DebugRenderer : IDisposable
 			return inObj is SwingPyramidLimits other && this == other;
 		}
 
+		// Port: so that the hash table's default KeyEqual compares without boxing
+		public readonly bool Equals(SwingPyramidLimits inRHS)
+		{
+			return this == inRHS;
+		}
+
 		public override readonly int GetHashCode()
 		{
-			return (int)SwingPyramidLimitsHasher(in this);
+			return (int)new SwingPyramidLimitsHasher().Invoke(in this);
 		}
 
 		public float mMinSwingYAngle;
@@ -1476,17 +1492,17 @@ public abstract class DebugRenderer : IDisposable
 		public float mMaxSwingZAngle;
 	}
 
-	private static uint64 SwingPyramidLimitsHasher(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); }
+	private readonly struct SwingPyramidLimitsHasher : IHashFunction<SwingPyramidLimits> { public uint64 Invoke(in SwingPyramidLimits t) { return HashCombineArgs(t.mMinSwingYAngle, t.mMaxSwingYAngle, t.mMinSwingZAngle, t.mMaxSwingZAngle); } }
 
 	// using SwingPyramidBatches = UnorderedMap<SwingPyramidLimits, GeometryRef, SwingPyramidLimitsHasher>;
-	private Dictionary<SwingPyramidLimits, Geometry> mSwingPyramidLimits = new Dictionary<SwingPyramidLimits, Geometry>();
-	private Dictionary<SwingPyramidLimits, Geometry> mPrevSwingPyramidLimits = new Dictionary<SwingPyramidLimits, Geometry>();
+	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> mSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
+	private UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>> mPrevSwingPyramidLimits = new UnorderedMap<SwingPyramidLimits, Geometry, SwingPyramidLimitsHasher, DefaultKeyEqual<SwingPyramidLimits>>();
 
 	// using PieBatces = UnorderedMap<float, GeometryRef>;
-	private Dictionary<float, Geometry> mPieLimits = new Dictionary<float, Geometry>();
-	private Dictionary<float, Geometry> mPrevPieLimits = new Dictionary<float, Geometry>();
+	private UnorderedMap<float, Geometry> mPieLimits = new UnorderedMap<float, Geometry>();
+	private UnorderedMap<float, Geometry> mPrevPieLimits = new UnorderedMap<float, Geometry>();
 
-	private struct TaperedCylinder
+	private struct TaperedCylinder : IEquatable<TaperedCylinder>
 	{
 		public static bool operator ==(in TaperedCylinder inLHS, in TaperedCylinder inRHS)
 		{
@@ -1506,9 +1522,15 @@ public abstract class DebugRenderer : IDisposable
 			return inObj is TaperedCylinder other && this == other;
 		}
 
+		// Port: so that the hash table's default KeyEqual compares without boxing
+		public readonly bool Equals(TaperedCylinder inRHS)
+		{
+			return this == inRHS;
+		}
+
 		public override readonly int GetHashCode()
 		{
-			return (int)TaperedCylinderHasher(in this);
+			return (int)new TaperedCylinderHasher().Invoke(in this);
 		}
 
 		public float mTop;
@@ -1517,11 +1539,11 @@ public abstract class DebugRenderer : IDisposable
 		public float mBottomRadius;
 	}
 
-	private static uint64 TaperedCylinderHasher(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); }
+	private readonly struct TaperedCylinderHasher : IHashFunction<TaperedCylinder> { public uint64 Invoke(in TaperedCylinder t) { return HashCombineArgs(t.mTop, t.mBottom, t.mTopRadius, t.mBottomRadius); } }
 
 	// using TaperedCylinderBatces = UnorderedMap<TaperedCylinder, GeometryRef, TaperedCylinderHasher>;
-	private Dictionary<TaperedCylinder, Geometry> mTaperedCylinders = new Dictionary<TaperedCylinder, Geometry>();
-	private Dictionary<TaperedCylinder, Geometry> mPrevTaperedCylinders = new Dictionary<TaperedCylinder, Geometry>();
+	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> mTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
+	private UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>> mPrevTaperedCylinders = new UnorderedMap<TaperedCylinder, Geometry, TaperedCylinderHasher, DefaultKeyEqual<TaperedCylinder>>();
 }
 
 #endif // JPH_DEBUG_RENDERER

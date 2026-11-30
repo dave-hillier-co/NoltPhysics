@@ -34,14 +34,14 @@ the rules each optimisation turned into are in [conventions.md](conventions.md),
 `JOLT_ASSETS=<path to JoltPhysics>/Assets`.
 
 Expected hashes of the port, `-q=Discrete`, any thread count. These are the port's own
-reference values; where one no longer equals the C++ value, known-differences.md says why.
+reference values; where one differs from the C++ value, known-differences.md says why.
 
 | Scene | Hash |
 |---|---|
 | Pyramid | `0x74c279c4288ddcb5` |
 | ConvexVsMesh | `0x32de4f392e83621a` |
 | HighSpeed | `0xaddc231070175f9d` |
-| CharacterVirtual | `0xcadf9c8214a36495` |
+| CharacterVirtual | `0xdecf506b4c0601f8` |
 | ConvexHullPile | `0xd587300c9e18dd7f` |
 | Ragdoll | `0xe9da60f6cf255de7` |
 | RagdollSinglePile | `0x55f3ae4dfed82137` |
@@ -49,11 +49,12 @@ reference values; where one no longer equals the C++ value, known-differences.md
 | Pyramid, 100 steps (`-i=100`) | `0x6401ef0fc0865e57` |
 
 The C++ output for the scenes it could run is in `port/reference/PerformanceTest.txt`. The two
-Ragdoll hashes equal the C++ hashes. The C++ PerformanceTest finds its assets by walking up from
+Ragdoll hashes and the CharacterVirtual hash equal the C++ hashes. The C++ PerformanceTest finds its assets by walking up from
 the binary to a directory with an `Assets` folder, and otherwise uses `Assets` under the working
 directory, so run the reference build from the JoltPhysics checkout; from elsewhere it prints
-"Unable to load ragdoll" and no result line. CharacterVirtual's port hash differs
-from the C++ hash because of hash map iteration order; see [known-differences.md](known-differences.md).
+"Unable to load ragdoll" and no result line. CharacterVirtual matches since the port translates
+Jolt's own hash table (its iteration order reaches the contact removal callbacks); see
+[known-differences.md](known-differences.md).
 
 Pyramid and ConvexVsMesh at one thread, 500 steps, are the standard pair: each takes a few
 seconds and between them they cover the solver, the contact cache, convex and mesh collision.

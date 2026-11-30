@@ -117,7 +117,7 @@ public struct IndexedTriangleNoMaterial : IHashable
 /// <summary>
 /// Triangle with 32-bit indices and material index
 /// </summary>
-public struct IndexedTriangle : IHashable
+public struct IndexedTriangle : IHashable, IEquatable<IndexedTriangle>
 {
 	// Members of IndexedTriangleNoMaterial
 
@@ -231,6 +231,12 @@ public struct IndexedTriangle : IHashable
 	public override readonly bool Equals(object inObj)
 	{
 		return inObj is IndexedTriangle other && this == other;
+	}
+
+	// Port: so that the hash table's default KeyEqual compares without boxing
+	public readonly bool Equals(IndexedTriangle inRHS)
+	{
+		return this == inRHS;
 	}
 
 	// Required by C#: not in the source

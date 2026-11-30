@@ -550,15 +550,15 @@ public class SoftBodySharedSettings
 
 		// First collect all vertices that are skinned
 		// using VertexIndexSet = UnorderedSet<uint32>;
-		HashSet<uint32> skinned_vertices = new HashSet<uint32>();
-		skinned_vertices.EnsureCapacity(mSkinnedConstraints.Count);
+		UnorderedSet<uint32> skinned_vertices = new UnorderedSet<uint32>();
+		skinned_vertices.reserve((uint32)mSkinnedConstraints.Count);
 		foreach (Skinned s in mSkinnedConstraints)
-			skinned_vertices.Add(s.mVertex);
+			skinned_vertices.insert(s.mVertex);
 
 		// Now collect all faces that connect only to skinned vertices
 		// using ConnectedFacesMap = UnorderedMap<uint32, VertexIndexSet>;
-		Dictionary<uint32, HashSet<uint32>> connected_faces = new Dictionary<uint32, HashSet<uint32>>();
-		connected_faces.EnsureCapacity(mVertices.Count);
+		UnorderedMap<uint32, UnorderedSet<uint32>> connected_faces = new UnorderedMap<uint32, UnorderedSet<uint32>>();
+		connected_faces.reserve((uint32)mVertices.Count);
 		for (int fi = 0; fi < mFaces.Count; ++fi)
 		{
 			Face f = mFaces[fi];
@@ -566,16 +566,17 @@ public class SoftBodySharedSettings
 			// Must connect to only skinned vertices
 			bool valid = true;
 			foreach (uint32 v in f.mVertex)
-				valid &= skinned_vertices.Contains(v);
+				valid &= skinned_vertices.find(v) != skinned_vertices.cend();
 			if (!valid)
 				continue;
 
 			// Store faces that connect to vertices
 			foreach (uint32 v in f.mVertex)
 			{
-				ref HashSet<uint32> connected_faces_ref = ref CollectionsMarshal.GetValueRefOrAddDefault(connected_faces, v, out _);
-				connected_faces_ref ??= new HashSet<uint32>();
-				connected_faces_ref.Add((uint32)fi);
+				// Port: the source's operator [] default constructs the set; the C# indexer inserts null
+				ref UnorderedSet<uint32> connected_faces_ref = ref connected_faces[v];
+				connected_faces_ref ??= new UnorderedSet<uint32>();
+				connected_faces_ref.insert((uint32)fi);
 			}
 		}
 
@@ -585,12 +586,14 @@ public class SoftBodySharedSettings
 		{
 			uint32 start = (uint32)mSkinnedConstraintNormals.Count;
 			JPH.Assert((start >> 24) == 0);
-			if (connected_faces.TryGetValue(s.mVertex, out HashSet<uint32> connected_faces_it))
+			UnorderedMap<uint32, UnorderedSet<uint32>>.const_iterator connected_faces_it = connected_faces.find(s.mVertex);
+			if (connected_faces_it != connected_faces.cend())
 			{
-				HashSet<uint32> faces = connected_faces_it;
-				uint32 num = (uint32)faces.Count;
+				UnorderedSet<uint32> faces = connected_faces_it.GetValue().Item2;
+				uint32 num = (uint32)faces.size();
 				JPH.Assert(num < 256);
-				mSkinnedConstraintNormals.InsertRange(mSkinnedConstraintNormals.Count, faces);
+				foreach (uint32 face in faces)
+					mSkinnedConstraintNormals.Add(face);
 				QuickSort(CollectionsMarshal.AsSpan(mSkinnedConstraintNormals), (int)start, (int)(start + num));
 				s.mNormalInfo = start + (num << 24);
 			}
