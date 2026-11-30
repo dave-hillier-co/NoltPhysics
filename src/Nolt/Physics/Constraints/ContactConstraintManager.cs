@@ -2674,7 +2674,9 @@ public class ContactConstraintManager : IDisposable
 				float total_lambda = wcp.mNonPenetrationConstraint.SolveVelocityConstraintGetTotalLambda(linear_velocity1, angular_velocity1, linear_velocity2, angular_velocity2, ws_normal, Type1.Value, Type2.Value);
 
 				// Contact constraints can only push and not pull
-				total_lambda = (total_lambda < 0.0f ? 0.0f : total_lambda);
+				// Port: scalar fmax (clang emits fcsel for the source's ternary; RyuJIT keeps a branch and does not if-convert in loops).
+				// Differs from the ternary only for -0, which cannot occur: the sum is the previous lambda (never -0) plus a product.
+				total_lambda = MathF.Max(total_lambda, 0.0f);
 
 				// Apply impulse
 				if (wcp.mNonPenetrationConstraint.SolveVelocityConstraintApplyLambda(ref linear_velocity1, ref angular_velocity1, ref linear_velocity2, ref angular_velocity2, inv_mass1, inv_mass2, ws_normal, total_lambda, Type1.Value, Type2.Value))
