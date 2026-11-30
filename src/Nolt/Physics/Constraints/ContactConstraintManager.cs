@@ -1967,8 +1967,15 @@ public class ContactConstraintManager : IDisposable
 		public AngularFrictionConstraintPart mAngularFrictionConstraint;
 
 		// Sized for the maximum number of contact points because an inline array of 1 bounds-checks every index beyond the first, the allocation size is still calculated from the number of contact points used
+		// Port: the indexer is unchecked, as indexing the source's array is (an InlineArray indexer bounds-checks and leaves a throw call in the solver)
 		[InlineArray(MaxContactPoints)]
-		public struct mContactPoints_Array { private WorldContactPoint mElement0; }
+		private struct mContactPoints_Storage { private WorldContactPoint mElement0; }
+		public struct mContactPoints_Array
+		{
+			private mContactPoints_Storage mStorage;
+
+			public readonly ref WorldContactPoint this[int inIndex] => ref Unsafe.Add(ref Unsafe.As<mContactPoints_Storage, WorldContactPoint>(ref Unsafe.AsRef(in mStorage)), inIndex);
+		}
 		public mContactPoints_Array mContactPoints;
 
 		public static implicit operator ContactConstraintBase(in ContactConstraint inValue)

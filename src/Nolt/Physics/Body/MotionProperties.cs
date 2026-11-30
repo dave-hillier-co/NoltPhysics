@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2021 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.Arm;
 
 namespace Nolt;
@@ -26,6 +27,10 @@ public enum ECanSleep
 /// <summary>
 /// The Body class only keeps track of state for static bodies, the MotionProperties class keeps the additional state needed for a moving Body. It has a 1-on-1 relationship with the body.
 /// </summary>
+// Perf: explicit layout. The default class layout puts the reference field first and the 16 byte vectors after the
+// smaller fields (velocities at object offset 0x48); the source has the velocities first, then inverse inertia and rotation,
+// so the fields the contact solver reads (velocities, inverse inertia, rotation, inverse mass, allowed DOFs) share the first 80 bytes.
+[StructLayout(LayoutKind.Explicit)]
 public class MotionProperties
 {
 	public MotionProperties()
@@ -872,18 +877,22 @@ public class MotionProperties
 	/// <summary>
 	/// World space linear velocity of the center of mass (m/s)
 	/// </summary>
+	[FieldOffset(0)]
 	internal Vec3 mLinearVelocity = Vec3.sZero();
 	/// <summary>
 	/// World space angular velocity (rad/s)
 	/// </summary>
+	[FieldOffset(16)]
 	internal Vec3 mAngularVelocity = Vec3.sZero();
 	/// <summary>
 	/// Diagonal of inverse inertia matrix: D
 	/// </summary>
+	[FieldOffset(32)]
 	internal Vec3 mInvInertiaDiagonal;
 	/// <summary>
 	/// Rotation (R) that takes inverse inertia diagonal to local space: Ibody^-1 = R * D * R^-1
 	/// </summary>
+	[FieldOffset(48)]
 	internal Quat mInertiaRotation;
 
 	// 2nd cache line
@@ -891,64 +900,79 @@ public class MotionProperties
 	/// <summary>
 	/// Accumulated world space force (N). Note loaded through intrinsics so ensure that the 4 bytes after this are readable!
 	/// </summary>
+	[FieldOffset(72)]
 	internal Float3 mForce = new Float3(0, 0, 0);
 	/// <summary>
 	/// Accumulated world space torque (N m). Note loaded through intrinsics so ensure that the 4 bytes after this are readable!
 	/// </summary>
+	[FieldOffset(84)]
 	internal Float3 mTorque = new Float3(0, 0, 0);
 	/// <summary>
 	/// Inverse mass of the object (1/kg)
 	/// </summary>
+	[FieldOffset(64)]
 	internal float mInvMass;
 	/// <summary>
 	/// Linear damping: dv/dt = -c * v. Value should be zero or positive and is usually close to 0.
 	/// </summary>
+	[FieldOffset(96)]
 	internal float mLinearDamping;
 	/// <summary>
 	/// Angular damping: dw/dt = -c * w. Value should be zero or positive and is usually close to 0.
 	/// </summary>
+	[FieldOffset(100)]
 	internal float mAngularDamping;
 	/// <summary>
 	/// Maximum linear velocity that this body can reach (m/s)
 	/// </summary>
+	[FieldOffset(104)]
 	internal float mMaxLinearVelocity;
 	/// <summary>
 	/// Maximum angular velocity that this body can reach (rad/s)
 	/// </summary>
+	[FieldOffset(108)]
 	internal float mMaxAngularVelocity;
 	/// <summary>
 	/// Factor to multiply gravity with
 	/// </summary>
+	[FieldOffset(112)]
 	internal float mGravityFactor;
 	/// <summary>
 	/// If the body is active, this is the index in the active body list or cInactiveIndex if it is not active (note that there are 2 lists, one for rigid and one for soft bodies). Only modified while holding BodyManager::mActiveBodiesMutex but it is read without lock (see BodyManager::AddBodyToActiveBodies) so accessed atomically using relaxed memory order.
 	/// </summary>
+	[FieldOffset(116)]
 	internal uint32 mIndexInActiveBodies = cInactiveIndex;
 	/// <summary>
 	/// Index of the island that this body is part of, when the body has not yet been updated or is not active this is cInactiveIndex
 	/// </summary>
+	[FieldOffset(120)]
 	internal uint32 mIslandIndex = cInactiveIndex;
 
 	// 1 byte aligned
 	/// <summary>
 	/// Motion quality, or how well it detects collisions when it has a high velocity
 	/// </summary>
+	[FieldOffset(69)]
 	internal EMotionQuality mMotionQuality;
 	/// <summary>
 	/// If this body can go to sleep
 	/// </summary>
+	[FieldOffset(70)]
 	internal bool mAllowSleeping;
 	/// <summary>
 	/// Allowed degrees of freedom for this body
 	/// </summary>
+	[FieldOffset(68)]
 	internal EAllowedDOFs mAllowedDOFs = EAllowedDOFs.All;
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver velocity iterations to run, 0 means use the default in PhysicsSettings::mNumVelocitySteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
+	[FieldOffset(71)]
 	internal uint8 mNumVelocityStepsOverride = 0;
 	/// <summary>
 	/// Used only when this body is dynamic and colliding. Override for the number of solver position iterations to run, 0 means use the default in PhysicsSettings::mNumPositionSteps. The number of iterations to use is the max of all contacts and constraints in the island.
 	/// </summary>
+	[FieldOffset(128)]
 	internal uint8 mNumPositionStepsOverride = 0;
 
 	// 3rd cache line (least frequently used)
@@ -957,25 +981,30 @@ public class MotionProperties
 	/// <summary>
 	/// mSleepTestSpheres are relative to this offset to prevent floating point inaccuracies. Warning: Loaded using sLoadDouble3Unsafe which will read 8 extra bytes.
 	/// </summary>
+	[FieldOffset(144)]
 	internal Double3 mSleepTestOffset;
 #endif // JPH_DOUBLE_PRECISION
 	/// <summary>
 	/// Measure motion for 3 points on the body to see if it is resting: COM, COM + largest bounding box axis, COM + second largest bounding box axis
 	/// </summary>
+	[FieldOffset(136)]
 	internal Sphere[] mSleepTestSpheres = new Sphere[3];
 	/// <summary>
 	/// How long this body has been within the movement tolerance
 	/// </summary>
+	[FieldOffset(124)]
 	internal float mSleepTestTimer;
 
 #if JPH_ENABLE_ASSERTS
 	/// <summary>
 	/// Copied from Body::mBodyType and cached for asserting purposes
 	/// </summary>
+	[FieldOffset(129)]
 	internal EBodyType mCachedBodyType;
 	/// <summary>
 	/// Copied from Body::mMotionType and cached for asserting purposes
 	/// </summary>
+	[FieldOffset(130)]
 	internal EMotionType mCachedMotionType;
 #endif
 }
