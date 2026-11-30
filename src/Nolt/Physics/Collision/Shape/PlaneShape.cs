@@ -430,7 +430,7 @@ public sealed class PlaneShape : Shape
 
 	public PhysicsMaterial? GetMaterial()
 	{
-		return mMaterial != null ? mMaterial : PhysicsMaterial.sDefault;
+		return mMaterial ?? PhysicsMaterialRefC.sDefault;
 	}
 
 	// Register shape functions with the registry

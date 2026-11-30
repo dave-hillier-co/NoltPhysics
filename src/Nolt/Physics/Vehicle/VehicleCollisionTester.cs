@@ -158,13 +158,13 @@ public class VehicleCollisionTesterRay : VehicleCollisionTester
 		outSuspensionLength = default;
 
 		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
-		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter != null ? mBroadPhaseLayerFilter : default_broadphase_layer_filter;
+		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
-		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
+		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
 		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
-		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
+		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
 		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
 		float wheel_radius = wheel_settings.mRadius;
@@ -292,13 +292,13 @@ public class VehicleCollisionTesterCastSphere : VehicleCollisionTester
 		outSuspensionLength = default;
 
 		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
-		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter != null ? mBroadPhaseLayerFilter : default_broadphase_layer_filter;
+		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
-		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
+		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
 		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
-		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
+		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
 		SphereShape sphere = new(mRadius);
 
@@ -421,13 +421,13 @@ public class VehicleCollisionTesterCastCylinder : VehicleCollisionTester
 		outSuspensionLength = default;
 
 		DefaultBroadPhaseLayerFilter default_broadphase_layer_filter = inPhysicsSystem.GetDefaultBroadPhaseLayerFilter(mObjectLayer);
-		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter != null ? mBroadPhaseLayerFilter : default_broadphase_layer_filter;
+		BroadPhaseLayerFilter broadphase_layer_filter = mBroadPhaseLayerFilter ?? default_broadphase_layer_filter;
 
 		DefaultObjectLayerFilter default_object_layer_filter = inPhysicsSystem.GetDefaultLayerFilter(mObjectLayer);
-		ObjectLayerFilter object_layer_filter = mObjectLayerFilter != null ? mObjectLayerFilter : default_object_layer_filter;
+		ObjectLayerFilter object_layer_filter = mObjectLayerFilter ?? default_object_layer_filter;
 
 		IgnoreSingleBodyFilter default_body_filter = new(inVehicleBodyID);
-		BodyFilter body_filter = mBodyFilter != null ? mBodyFilter : default_body_filter;
+		BodyFilter body_filter = mBodyFilter ?? default_body_filter;
 
 		WheelSettings wheel_settings = inVehicleConstraint.GetWheel(inWheelIndex).GetSettings();
 		float max_suspension_length = wheel_settings.mSuspensionMaxLength;

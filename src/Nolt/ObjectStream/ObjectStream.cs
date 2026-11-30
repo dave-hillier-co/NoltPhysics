@@ -352,25 +352,12 @@ internal sealed class OSType
 	/// </summary>
 	public System.Type? GetPrimitiveTypeOfType()
 	{
-		switch (mKind)
+		return mKind switch
 		{
-		case EOSKind.DynamicArray:
-		case EOSKind.CArray:
-		case EOSKind.InlineArray:
-		case EOSKind.StaticArray:
-			return mElement!.GetPrimitiveTypeOfType();
-
-		case EOSKind.Reference:
-		case EOSKind.Pointer:
-		case EOSKind.Instance:
-			return mType;
-
-		case EOSKind.Unsupported:
-		case EOSKind.Primitive:
-		case EOSKind.Enum:
-		default:
-			return null;
-		}
+			EOSKind.DynamicArray or EOSKind.CArray or EOSKind.InlineArray or EOSKind.StaticArray => mElement!.GetPrimitiveTypeOfType(),
+			EOSKind.Reference or EOSKind.Pointer or EOSKind.Instance => mType,
+			_ => null,
+		};
 	}
 
 	/// <summary>
@@ -378,30 +365,14 @@ internal sealed class OSType
 	/// </summary>
 	public bool IsType(int inArrayDepth, EOSDataType inDataType, string inClassName)
 	{
-		switch (mKind)
+		return mKind switch
 		{
-		case EOSKind.Primitive:
-		case EOSKind.Enum:
-			return inArrayDepth == 0 && inDataType == mDataType;
-
-		case EOSKind.DynamicArray:
-		case EOSKind.CArray:
-		case EOSKind.InlineArray:
-		case EOSKind.StaticArray:
-			return inArrayDepth > 0 && mElement!.IsType(inArrayDepth - 1, inDataType, inClassName);
-
-		case EOSKind.Reference:
-			// OSIsType(Ref<T> *) forwards to OSIsType(T *), the instance overload
-		case EOSKind.Instance:
-			return inArrayDepth == 0 && inDataType == EOSDataType.Instance && inClassName == sGetClassName(mType);
-
-		case EOSKind.Pointer:
-			return inArrayDepth == 0 && inDataType == EOSDataType.Pointer && inClassName == sGetClassName(mType);
-
-		case EOSKind.Unsupported:
-		default:
-			return false;
-		}
+			EOSKind.Primitive or EOSKind.Enum => inArrayDepth == 0 && inDataType == mDataType,
+			EOSKind.DynamicArray or EOSKind.CArray or EOSKind.InlineArray or EOSKind.StaticArray => inArrayDepth > 0 && mElement!.IsType(inArrayDepth - 1, inDataType, inClassName),
+			EOSKind.Reference or EOSKind.Instance => inArrayDepth == 0 && inDataType == EOSDataType.Instance && inClassName == sGetClassName(mType),
+			EOSKind.Pointer => inArrayDepth == 0 && inDataType == EOSDataType.Pointer && inClassName == sGetClassName(mType),
+			_ => false,
+		};
 	}
 
 	/// <summary>
@@ -597,16 +568,15 @@ internal sealed class OSType
 				uint32 array_length;
 				continue_reading = ioStream.ReadCount(out array_length);
 
-				// The length of a C array is part of its type in the source; here it is the length of the array the field holds
-				Array? array = inLocation.Get() as Array;
-				if (array == null)
-				{
-					array = Array.CreateInstanceFromArrayType(mType, (int)array_length);
-					for (int el = 0; el < array.Length; ++el)
-						array.SetValue(mElement.CreateDefault(), el);
-					inLocation.Set(array);
-				}
-				if (array_length != (uint32)array.Length)
+					// The length of a C array is part of its type in the source; here it is the length of the array the field holds
+					if (inLocation.Get() is not Array array)
+					{
+						array = Array.CreateInstanceFromArrayType(mType, (int)array_length);
+						for (int el = 0; el < array.Length; ++el)
+							array.SetValue(mElement.CreateDefault(), el);
+						inLocation.Set(array);
+					}
+					if (array_length != (uint32)array.Length)
 					return false;
 
 				// Read array items
@@ -730,17 +700,11 @@ internal sealed class OSType
 
 	private static uint64 sEnumToUInt64(object inValue)
 	{
-		switch (System.Type.GetTypeCode(Enum.GetUnderlyingType(inValue.GetType())))
+		return System.Type.GetTypeCode(Enum.GetUnderlyingType(inValue.GetType())) switch
 		{
-		case TypeCode.SByte:
-		case TypeCode.Int16:
-		case TypeCode.Int32:
-		case TypeCode.Int64:
-			return (uint64)Convert.ToInt64(inValue, System.Globalization.CultureInfo.InvariantCulture);
-
-		default:
-			return Convert.ToUInt64(inValue, System.Globalization.CultureInfo.InvariantCulture);
-		}
+			TypeCode.SByte or TypeCode.Int16 or TypeCode.Int32 or TypeCode.Int64 => (uint64)Convert.ToInt64(inValue, System.Globalization.CultureInfo.InvariantCulture),
+			_ => Convert.ToUInt64(inValue, System.Globalization.CultureInfo.InvariantCulture),
+		};
 	}
 
 	private void WritePrimitive(IObjectStreamOut ioStream, object? inValue)

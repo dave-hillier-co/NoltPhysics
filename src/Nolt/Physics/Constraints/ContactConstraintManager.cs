@@ -2333,8 +2333,7 @@ public class ContactConstraintManager : IDisposable
 		if (old_manifold_kv != null)
 		{
 			// Call point persisted listener
-			if (mContactListener != null)
-				mContactListener.OnContactPersisted(inBody1, inBody2, inManifold, ref settings);
+			mContactListener?.OnContactPersisted(inBody1, inBody2, inManifold, ref settings);
 
 			// Fetch the contact points from the old manifold
 			ref CachedManifold old_manifold = ref old_manifold_kv->GetValue();
@@ -2347,8 +2346,7 @@ public class ContactConstraintManager : IDisposable
 		else
 		{
 			// Call point added listener
-			if (mContactListener != null)
-				mContactListener.OnContactAdded(inBody1, inBody2, inManifold, ref settings);
+			mContactListener?.OnContactAdded(inBody1, inBody2, inManifold, ref settings);
 
 			// No contact points available from old manifold
 			ccp_start = default;

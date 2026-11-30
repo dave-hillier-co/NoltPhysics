@@ -554,7 +554,7 @@ public abstract class ConvexShape : Shape
 
 	public PhysicsMaterial GetMaterial()
 	{
-		return mMaterial != null ? mMaterial : PhysicsMaterial.sDefault;
+		return mMaterial ?? PhysicsMaterialRefC.sDefault;
 	}
 
 	/// <summary>

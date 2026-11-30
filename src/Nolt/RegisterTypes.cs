@@ -166,8 +166,7 @@ public static partial class JPH
 	public static void UnregisterTypes()
 	{
 		// Unregister all types
-		if (Factory.sInstance != null)
-			Factory.sInstance.Clear();
+		Factory.sInstance?.Clear();
 
 		// Delete default physics material
 		PhysicsMaterial.sDefault = null;

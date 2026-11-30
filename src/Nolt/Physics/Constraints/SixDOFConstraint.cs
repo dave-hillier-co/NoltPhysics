@@ -405,48 +405,32 @@ public sealed class SixDOFConstraint : TwoBodyConstraint
 				Quat diff = q.Conjugated() * target_orientation;
 
 				// Project diff so that only rotation around axis that have a position motor are remaining
-				Quat projected_diff;
-				switch (mRotationPositionMotorActive)
+				Quat projected_diff = mRotationPositionMotorActive switch
 				{
-				case 0b001:
 					// Keep only rotation around X
-					projected_diff = diff.GetTwist(Vec3.sAxisX());
-					break;
+					0b001 => diff.GetTwist(Vec3.sAxisX()),
 
-				case 0b010:
 					// Keep only rotation around Y
-					projected_diff = diff.GetTwist(Vec3.sAxisY());
-					break;
+					0b010 => diff.GetTwist(Vec3.sAxisY()),
 
-				case 0b100:
 					// Keep only rotation around Z
-					projected_diff = diff.GetTwist(Vec3.sAxisZ());
-					break;
+					0b100 => diff.GetTwist(Vec3.sAxisZ()),
 
-				case 0b011:
 					// Remove rotation around Z
 					// q = swing_xy * twist_z <=> swing_xy = q * twist_z^*
-					projected_diff = diff * diff.GetTwist(Vec3.sAxisZ()).Conjugated();
-					break;
+					0b011 => diff * diff.GetTwist(Vec3.sAxisZ()).Conjugated(),
 
-				case 0b101:
 					// Remove rotation around Y
 					// q = swing_xz * twist_y <=> swing_xz = q * twist_y^*
-					projected_diff = diff * diff.GetTwist(Vec3.sAxisY()).Conjugated();
-					break;
+					0b101 => diff * diff.GetTwist(Vec3.sAxisY()).Conjugated(),
 
-				case 0b110:
 					// Remove rotation around X
 					// q = swing_yz * twist_x <=> swing_yz = q * twist_x^*
-					projected_diff = diff * diff.GetTwist(Vec3.sAxisX()).Conjugated();
-					break;
+					0b110 => diff * diff.GetTwist(Vec3.sAxisX()).Conjugated(),
 
-				case 0b111:
-				default: // All motors off is handled here but the results are unused
-					// Keep entire rotation
-					projected_diff = diff;
-					break;
-				}
+					// 0b111 and all motors off (handled here but the results are unused): keep entire rotation
+					_ => diff,
+				};
 
 				// Approximate error angles
 				// The imaginary part of a quaternion is rotation_axis * sin(angle / 2)

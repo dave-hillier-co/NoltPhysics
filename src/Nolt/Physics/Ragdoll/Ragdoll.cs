@@ -195,8 +195,7 @@ public class RagdollSettings
 
 		// Copy the priorities to the constraints
 		for (uint i = 0, n = (uint)mParts.Count; i < n; ++i)
-			if (mParts[(int)i].mToParent != null)
-				mParts[(int)i].mToParent.mConstraintPriority = priorities[(int)i];
+			mParts[(int)i].mToParent?.mConstraintPriority = priorities[(int)i];
 
 		// Use the minimum of the priorities of connected bodies for additional constraints
 		foreach (ref AdditionalConstraint constraint in CollectionsMarshal.AsSpan(mAdditionalConstraints))
@@ -308,8 +307,7 @@ public class RagdollSettings
 
 			// Save constraint
 			inStream.Write(p.mToParent != null);
-			if (p.mToParent != null)
-				p.mToParent.SaveBinaryState(inStream);
+			p.mToParent?.SaveBinaryState(inStream);
 		}
 
 		// Save additional constraints

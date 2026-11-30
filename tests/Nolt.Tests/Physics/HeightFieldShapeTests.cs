@@ -674,7 +674,7 @@ public class HeightFieldShapeTests
 		var update_materials = (uint inStartX, uint inStartY, uint inSizeX, uint inSizeY, PhysicsMaterialList? inMaterialList) => {
 			TempAllocatorMalloc temp_allocator = new();
 
-			PhysicsMaterialList material_list = inMaterialList != null? inMaterialList : height_field.GetMaterialList();
+			PhysicsMaterialList material_list = inMaterialList ?? height_field.GetMaterialList();
 
 			UnitTestRandom random = new();
 			var index_distribution = new UniformIntDistribution<uint>(0, (uint)material_list.Count - 1);

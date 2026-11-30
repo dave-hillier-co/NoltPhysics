@@ -198,7 +198,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					{
 						// Fetch vertex index. Create degenerate triangles for padding triangles.
 						bool triangle_available = t + block_tri_idx < (uint)inTriangles.Length;
-						uint32 src_vertex_index = triangle_available? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
+						uint32 src_vertex_index = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertex_index = ref CollectionsMarshal.AsSpan(mVertexMap)[(int)src_vertex_index];
@@ -283,7 +283,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 					{
 						// Fetch vertex index. Create degenerate triangles for padding triangles.
 						bool triangle_available = t + block_tri_idx < (uint)inTriangles.Length;
-						uint32 src_vertex_index = triangle_available? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
+						uint32 src_vertex_index = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mIdx[(int)vertex_nr] : inTriangles[inTriangles.Length - 1].mIdx[0];
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertex_index = ref CollectionsMarshal.AsSpan(mVertexMap)[(int)src_vertex_index];
@@ -304,7 +304,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 						block.mIndices[(int)(vertex_nr * 4 + block_tri_idx)] = (uint8)vertex_offset;
 
 						// Store flags
-						uint32 flags = triangle_available? inTriangles[(int)(t + block_tri_idx)].mMaterialIndex : 0;
+						uint32 flags = triangle_available ? inTriangles[(int)(t + block_tri_idx)].mMaterialIndex : 0;
 						if (flags > 0xff)
 						{
 							outError = "TriangleCodecIndexed8BitPackSOA4Flags: Material index doesn't fit in 8 bit";

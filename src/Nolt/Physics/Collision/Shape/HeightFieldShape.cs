@@ -1344,8 +1344,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			Span<bool> no_collision = stackalloc bool[array_size];
 			context.mDecodeCtx.WalkHeightField(ref context, vertices, no_collision);
 
-			if (materials_buffer != null)
-				materials_buffer.AsSpan(0, context.mNumTrianglesFound).CopyTo(outMaterials);
+			materials_buffer?.AsSpan(0, context.mNumTrianglesFound).CopyTo(outMaterials);
 		}
 		return context.mNumTrianglesFound;
 	}

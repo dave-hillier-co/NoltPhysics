@@ -496,8 +496,7 @@ public class BodyManager : IDisposable
 						AddBodyToActiveBodies(body);
 
 						// Call activation listener
-						if (mActivationListener != null)
-							mActivationListener.OnBodyActivated(body_id, body.GetUserData());
+						mActivationListener?.OnBodyActivated(body_id, body.GetUserData());
 					}
 				}
 			}
@@ -546,8 +545,7 @@ public class BodyManager : IDisposable
 					body.mMotionProperties.mAngularVelocity = Vec3.sZero();
 
 					// Call activation listener
-					if (mActivationListener != null)
-						mActivationListener.OnBodyDeactivated(body_id, body.GetUserData());
+					mActivationListener?.OnBodyDeactivated(body_id, body.GetUserData());
 				}
 			}
 	}
@@ -843,8 +841,7 @@ public class BodyManager : IDisposable
 		{
 			// The body may have been removed between the call to InvalidateContactCacheForBody and this call, so check if it still exists
 			Body? body = TryGetBody(b);
-			if (body != null)
-				body.ValidateContactCacheInternal();
+			body?.ValidateContactCacheInternal();
 		}
 		mBodiesCacheInvalid.Clear();
 	}

@@ -922,8 +922,7 @@ public sealed class MeshShape : Shape
 
 		// Copy the scratch output to the output spans
 		context.mTriangleVertices.AsSpan(0, context.mTriangleVerticesIndex).CopyTo(outTriangleVertices);
-		if (context.mMaterials != null)
-			context.mMaterials.AsSpan(0, context.mMaterialsIndex).CopyTo(outMaterials);
+		context.mMaterials?.AsSpan(0, context.mMaterialsIndex).CopyTo(outMaterials);
 		return context.mNumTrianglesFound;
 	}
 

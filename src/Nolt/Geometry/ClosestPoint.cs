@@ -439,20 +439,12 @@ public static partial class ClosestPoint
 		// same sign for all components. If this is not the case the tetrahedron
 		// is degenerate and we return that the origin is in front of all sides
 		int sign_bits = signd.GetSignBits();
-		switch (sign_bits)
+		return sign_bits switch
 		{
-		case 0:
-			// All positive
-			return Vec4.sGreaterOrEqual(signp, Vec4.sReplicate(-FLT_EPSILON));
-
-		case 0xf:
-			// All negative
-			return Vec4.sLessOrEqual(signp, Vec4.sReplicate(FLT_EPSILON));
-
-		default:
-			// Mixed signs, degenerate tetrahedron
-			return UVec4.sReplicate(0xffffffff);
-		}
+			0 => Vec4.sGreaterOrEqual(signp, Vec4.sReplicate(-FLT_EPSILON)), // All positive
+			0xf => Vec4.sLessOrEqual(signp, Vec4.sReplicate(FLT_EPSILON)), // All negative
+			_ => UVec4.sReplicate(0xffffffff), // Mixed signs, degenerate tetrahedron
+		};
 	}
 
 	/// <summary>

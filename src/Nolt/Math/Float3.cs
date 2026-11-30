@@ -28,13 +28,13 @@ public struct Float3 : IHashable
 		{
 			JPH.Assert(inCoordinate < 3);
 			// return *(&x + inCoordinate);
-			switch (inCoordinate)
+			return inCoordinate switch
 			{
-				case 0: return x;
-				case 1: return y;
-				case 2: return z;
-				default: throw new IndexOutOfRangeException();
-			}
+				0 => x,
+				1 => y,
+				2 => z,
+				_ => throw new IndexOutOfRangeException(),
+			};
 		}
 	}
 

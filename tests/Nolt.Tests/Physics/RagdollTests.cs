@@ -575,13 +575,11 @@ public class RagdollTests
 			foreach (RagdollSettings.Part part in settings.mParts)
 			{
 				part.mAllowSleeping = false;
-				SwingTwistConstraintSettings st = part.mToParent as SwingTwistConstraintSettings;
-				if (st != null)
+				if (part.mToParent is SwingTwistConstraintSettings st)
 					st.mSwingMotorSettings = st.mTwistMotorSettings = cMotorSettings;
 				else
 				{
-					HingeConstraintSettings h = part.mToParent as HingeConstraintSettings;
-					if (h != null)
+					if (part.mToParent is HingeConstraintSettings h)
 						h.mMotorSettings = cMotorSettings;
 				}
 			}

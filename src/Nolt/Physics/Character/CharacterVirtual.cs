@@ -2057,8 +2057,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				);
 
 			// Store the contacts now that the colliding ones have been marked
-			if (outActiveContacts != null)
-				outActiveContacts.Assign(contacts);
+			outActiveContacts?.Assign(contacts);
 
 			// Do a sweep to test if the path is really unobstructed
 			CharacterContact cast_contact = new();
@@ -2599,8 +2598,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 		}
 
 		// Allow application to override
-		if (mListener != null)
-			mListener.OnAdjustBodyVelocity(this, inBody, ref outLinearVelocity, ref outAngularVelocity);
+		mListener?.OnAdjustBodyVelocity(this, inBody, ref outLinearVelocity, ref outAngularVelocity);
 	}
 
 	// Calculate the ground velocity of the character assuming it's standing on an object with specified linear and angular velocity and with specified center of mass.

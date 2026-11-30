@@ -165,7 +165,7 @@ public static class Program
 	private static bool AssertFailedImpl(string inExpression, string? inMessage, string inFile, uint inLine)
 	{
 		// Print to the TTY
-		Console.WriteLine(inFile + ":" + inLine.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": (" + inExpression + ") " + (inMessage != null? inMessage : ""));
+		Console.WriteLine(inFile + ":" + inLine.ToString(System.Globalization.CultureInfo.InvariantCulture) + ": (" + inExpression + ") " + (inMessage ?? ""));
 
 		// Breakpoint
 		return true;

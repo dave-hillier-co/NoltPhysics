@@ -384,7 +384,7 @@ public class BodyInterface
 		JPH.Assert(body1 != null || body2 != null);
 		JPH.Assert(body1 != body2);
 
-		return inSettings.Create(body1 != null ? body1 : Body.sFixedToWorld, body2 != null ? body2 : Body.sFixedToWorld);
+		return inSettings.Create(body1 ?? Body.sFixedToWorld, body2 ?? Body.sFixedToWorld);
 	}
 
 	/// <summary>
