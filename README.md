@@ -17,10 +17,23 @@ repository.
 - **The source's structure and names.** Classes, methods and members keep Jolt's names, so Jolt's
   documentation and samples carry over. Where the port departs from the source it says so in a
   `// Port:` comment.
-- **The same results as the C++ library.** By default the port is cross-platform deterministic,
-  as Jolt is with `CROSS_PLATFORM_DETERMINISTIC`, and the PerformanceTest scenes produce exactly
-  the hashes the C++ library produces with that option. Behaviour that differs from the source is
-  listed in [port/known-differences.md](port/known-differences.md).
+- **Deterministic across every .NET platform.** By default a simulation gives bit-identical
+  results on x64 and arm64, Windows, macOS and Linux, with or without SIMD, so lockstep or
+  rollback networking and replays work between them. Native Jolt has this only when built with
+  `CROSS_PLATFORM_DETERMINISTIC`; in C# it costs almost nothing, because the .NET compilers do not
+  fuse floating-point operations on their own. The `NoltFma` option gives the source's
+  non-deterministic configuration instead.
+- **Verified bit for bit against the C++ library.** Each PerformanceTest scene ends with a hash of
+  every body's position and rotation, and the port's hashes equal those of Jolt built from the same
+  commit with `CROSS_PLATFORM_DETERMINISTIC`. A simulation is chaotic, so a single different bit in
+  any step's arithmetic changes the final hash: matching hashes show the port computes exactly what
+  the source computes, and every performance change in this repository was required to keep them.
+  The hashes cover what those scenes exercise; the translated unit tests cover the rest. Behaviour
+  that differs from the source is listed in [port/known-differences.md](port/known-differences.md).
+- **Tied to one Jolt commit.** Jolt does not keep results identical between its own versions, so
+  the port matches the commit it was ported from (recorded in [port/port.json](port/port.json)).
+  Exchanging simulation state with native Jolt, for example a C++ server with .NET clients, works
+  only when both are built from that commit.
 - **Not a wrapper.** .NET wrappers such as JoltPhysicsSharp call the native C++ library through a
   C API. [samples/WrapperBenchmark](samples/WrapperBenchmark) compares the two on identical
   scenes, including a deterministic build of the wrapper's native library that gives the same
