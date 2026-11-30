@@ -15,7 +15,7 @@ public sealed class TaperedCylinderShapeSettings : ConvexShapeSettings
 	/// <summary>
 	/// Create a tapered cylinder centered around the origin with bottom at (0, -inHalfHeightOfTaperedCylinder, 0) with radius inBottomRadius and top at (0, inHalfHeightOfTaperedCylinder, 0) with radius inTopRadius
 	/// </summary>
-	public TaperedCylinderShapeSettings(float halfHeightOfTaperedCylinder, float topRadius, float bottomRadius, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(material)
+	public TaperedCylinderShapeSettings(float halfHeightOfTaperedCylinder, float topRadius, float bottomRadius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
 		mHalfHeight = halfHeightOfTaperedCylinder;
 		mTopRadius = topRadius;
@@ -281,7 +281,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 				if (topRadius > minRadius)
 				{
 					Vec3 top3d = new(0, top, 0);
-					foreach (Vec3 v in cTaperedCylinderFace)
+					foreach (Vec3 v in TaperedCylinderFace)
 						vertices.Add(transform * (topRadius * v + top3d));
 				}
 			}
@@ -291,8 +291,8 @@ public sealed class TaperedCylinderShape : ConvexShape
 				if (bottomRadius > minRadius)
 				{
 					Vec3 bottom3d = new(0, bottom, 0);
-					for (int v = cTaperedCylinderFace.Length - 1; v >= 0; --v)
-						vertices.Add(transform * (bottomRadius * cTaperedCylinderFace[v] + bottom3d));
+					for (int v = TaperedCylinderFace.Length - 1; v >= 0; --v)
+						vertices.Add(transform * (bottomRadius * TaperedCylinderFace[v] + bottom3d));
 				}
 			}
 		}
@@ -479,10 +479,10 @@ public sealed class TaperedCylinderShape : ConvexShape
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
-		int numVertices = (int)cTaperedCylinderFace.Length;
+		int numVertices = (int)TaperedCylinderFace.Length;
 
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 2 * cNumVertices);
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		ref TCSGetTrianglesContext context = ref Unsafe.Unbox<TCSGetTrianglesContext>(ioContext.mData);
 
@@ -493,12 +493,12 @@ public sealed class TaperedCylinderShape : ConvexShape
 		Vec3 top3d = new(0, _top, 0);
 		if ((context.mProcessed & 0b001) == 0)
 		{
-			Vec3 v0 = context.mTransform * (top3d + _topRadius * cTaperedCylinderFace[0]);
-			Vec3 v1 = context.mTransform * (top3d + _topRadius * cTaperedCylinderFace[1]);
+			Vec3 v0 = context.mTransform * (top3d + _topRadius * TaperedCylinderFace[0]);
+			Vec3 v1 = context.mTransform * (top3d + _topRadius * TaperedCylinderFace[1]);
 
 			for (int v = 2; v < numVertices; ++v)
 			{
-				Vec3 v2 = context.mTransform * (top3d + _topRadius * cTaperedCylinderFace[v]);
+				Vec3 v2 = context.mTransform * (top3d + _topRadius * TaperedCylinderFace[v]);
 
 				v0.StoreFloat3(out triangleVertices[outIndex++]);
 				v1.StoreFloat3(out triangleVertices[outIndex++]);
@@ -516,12 +516,12 @@ public sealed class TaperedCylinderShape : ConvexShape
 		if ((context.mProcessed & 0b010) == 0
 			&& totalNumTriangles + numVertices - 2 < maxTrianglesRequested)
 		{
-			Vec3 v0 = context.mTransform * (bottom3d + _bottomRadius * cTaperedCylinderFace[0]);
-			Vec3 v1 = context.mTransform * (bottom3d + _bottomRadius * cTaperedCylinderFace[1]);
+			Vec3 v0 = context.mTransform * (bottom3d + _bottomRadius * TaperedCylinderFace[0]);
+			Vec3 v1 = context.mTransform * (bottom3d + _bottomRadius * TaperedCylinderFace[1]);
 
 			for (int v = 2; v < numVertices; ++v)
 			{
-				Vec3 v2 = context.mTransform * (bottom3d + _bottomRadius * cTaperedCylinderFace[v]);
+				Vec3 v2 = context.mTransform * (bottom3d + _bottomRadius * TaperedCylinderFace[v]);
 
 				v0.StoreFloat3(out triangleVertices[outIndex++]);
 				v2.StoreFloat3(out triangleVertices[outIndex++]);
@@ -538,17 +538,17 @@ public sealed class TaperedCylinderShape : ConvexShape
 		if ((context.mProcessed & 0b100) == 0
 			&& totalNumTriangles + 2 * numVertices < maxTrianglesRequested)
 		{
-			Vec3 v0t = context.mTransform * (top3d + _topRadius * cTaperedCylinderFace[numVertices - 1]);
-			Vec3 v0b = context.mTransform * (bottom3d + _bottomRadius * cTaperedCylinderFace[numVertices - 1]);
+			Vec3 v0t = context.mTransform * (top3d + _topRadius * TaperedCylinderFace[numVertices - 1]);
+			Vec3 v0b = context.mTransform * (bottom3d + _bottomRadius * TaperedCylinderFace[numVertices - 1]);
 
 			for (int v = 0; v < numVertices; ++v)
 			{
-				Vec3 v1t = context.mTransform * (top3d + _topRadius * cTaperedCylinderFace[v]);
+				Vec3 v1t = context.mTransform * (top3d + _topRadius * TaperedCylinderFace[v]);
 				v0t.StoreFloat3(out triangleVertices[outIndex++]);
 				v0b.StoreFloat3(out triangleVertices[outIndex++]);
 				v1t.StoreFloat3(out triangleVertices[outIndex++]);
 
-				Vec3 v1b = context.mTransform * (bottom3d + _bottomRadius * cTaperedCylinderFace[v]);
+				Vec3 v1b = context.mTransform * (bottom3d + _bottomRadius * TaperedCylinderFace[v]);
 				v1t.StoreFloat3(out triangleVertices[outIndex++]);
 				v0b.StoreFloat3(out triangleVertices[outIndex++]);
 				v1b.StoreFloat3(out triangleVertices[outIndex++]);
@@ -718,7 +718,7 @@ public sealed class TaperedCylinderShape : ConvexShape
 	private float _convexRadius = 0.0f;
 
 	// Approximation of a face of the tapered cylinder
-	private static readonly Vec3[] cTaperedCylinderFace =
+	private static readonly Vec3[] TaperedCylinderFace =
 	{
 		new(0.0f, 0.0f, 1.0f),
 		new(0.707106769f, 0.0f, 0.707106769f),

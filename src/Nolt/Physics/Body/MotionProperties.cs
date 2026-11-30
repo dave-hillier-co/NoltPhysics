@@ -777,7 +777,7 @@ public class MotionProperties
 	/// <summary>
 	/// Constant indicating that body is not active
 	/// </summary>
-	public const uint32 cInactiveIndex = unchecked((uint32)(-1));
+	public const uint32 InactiveIndex = unchecked((uint32)(-1));
 
 	// 1st cache line
 	// 16 byte aligned
@@ -848,12 +848,12 @@ public class MotionProperties
 	/// If the body is active, this is the index in the active body list or cInactiveIndex if it is not active (note that there are 2 lists, one for rigid and one for soft bodies). Only modified while holding BodyManager::mActiveBodiesMutex but it is read without lock (see BodyManager::AddBodyToActiveBodies) so accessed atomically using relaxed memory order.
 	/// </summary>
 	[FieldOffset(116)]
-	internal uint32 _indexInActiveBodies = cInactiveIndex;
+	internal uint32 _indexInActiveBodies = InactiveIndex;
 	/// <summary>
 	/// Index of the island that this body is part of, when the body has not yet been updated or is not active this is cInactiveIndex
 	/// </summary>
 	[FieldOffset(120)]
-	internal uint32 _islandIndex = cInactiveIndex;
+	internal uint32 _islandIndex = InactiveIndex;
 
 	// 1 byte aligned
 	/// <summary>

@@ -267,7 +267,7 @@ public class TaperedCapsuleShape : ConvexShape
 		float projBottom = supportBottom.Dot(direction);
 
 		// If projection is roughly equal then return line, otherwise we return nothing as there's only 1 point
-		if (MathF.Abs(projTop - projBottom) < cCapsuleProjectionSlop * len)
+		if (MathF.Abs(projTop - projBottom) < CapsuleProjectionSlop * len)
 		{
 			vertices.Add(centerOfMassTransform * supportTop);
 			vertices.Add(centerOfMassTransform * supportBottom);

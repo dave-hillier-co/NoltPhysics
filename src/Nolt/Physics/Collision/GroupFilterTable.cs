@@ -112,7 +112,7 @@ public sealed class GroupFilterTable : GroupFilter
 	public override bool CanCollide(in CollisionGroup group1, in CollisionGroup group2)
 	{
 		// If one of the groups is cInvalidGroup the objects will collide (note that the if following this if will ensure that group2 is not cInvalidGroup)
-		if (group1.GetGroupID() == CollisionGroup.cInvalidGroup)
+		if (group1.GetGroupID() == CollisionGroup.InvalidGroup)
 			return true;
 
 		// If the objects are in different groups, they collide

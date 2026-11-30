@@ -33,14 +33,14 @@ public class FixedSizeFreeListTests
 		for (int i = 0; i < 16; ++i)
 		{
 			uint index = list.ConstructObject(new TestNode(i, 100 + i));
-			Xunit.Assert.NotEqual(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, index);
+			Xunit.Assert.NotEqual(FixedSizeFreeList<TestNode>.InvalidObjectIndex, index);
 			Xunit.Assert.True(indices.Add(index));
 			Xunit.Assert.Equal(i, list.Get(index).mA);
 			Xunit.Assert.Equal(index, list.GetObjectIndex(list.Get(index)));
 		}
 
 		// Full
-		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, list.ConstructObject(new TestNode(-1, -1)));
+		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, list.ConstructObject(new TestNode(-1, -1)));
 
 		// Write through the returned reference
 		ref TestNode node = ref list.Get(5);
@@ -52,7 +52,7 @@ public class FixedSizeFreeListTests
 		list.DestructObject(in list.Get(7));
 		HashSet<uint> reused = new() { list.ConstructObject(new TestNode(50, 0)), list.ConstructObject(new TestNode(51, 0)) };
 		Xunit.Assert.Equal(new HashSet<uint> { 3, 7 }, reused);
-		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, list.ConstructObject(new TestNode(-1, -1)));
+		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, list.ConstructObject(new TestNode(-1, -1)));
 
 		// Plain data is not touched by destruction
 		list.DestructObject(5);
@@ -70,7 +70,7 @@ public class FixedSizeFreeListTests
 			indices[i] = list.ConstructObject(new TestNode(i, i));
 
 		FixedSizeFreeList<TestNode>.Batch batch = new();
-		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, batch.mFirstObjectIndex);
+		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, batch.mFirstObjectIndex);
 		list.AddObjectToBatch(ref batch, indices[1]);
 		list.AddObjectToBatch(ref batch, indices[4]);
 		list.AddObjectToBatch(ref batch, indices[6]);
@@ -81,7 +81,7 @@ public class FixedSizeFreeListTests
 		for (int i = 0; i < 3; ++i)
 			reused.Add(list.ConstructObject(new TestNode(0, 0)));
 		Xunit.Assert.Equal(new HashSet<uint> { indices[1], indices[4], indices[6] }, reused);
-		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.cInvalidObjectIndex, list.ConstructObject(new TestNode(0, 0)));
+		Xunit.Assert.Equal(FixedSizeFreeList<TestNode>.InvalidObjectIndex, list.ConstructObject(new TestNode(0, 0)));
 	}
 
 	[Fact]
@@ -98,7 +98,7 @@ public class FixedSizeFreeListTests
 		uint index2 = list.ConstructObject(new TestJob(3, 4));
 		list.DestructObject(job);
 		Xunit.Assert.Null(list.Get(index));
-		Xunit.Assert.Equal(FixedSizeFreeList<TestJob>.cInvalidObjectIndex, list.GetObjectIndex(job));
+		Xunit.Assert.Equal(FixedSizeFreeList<TestJob>.InvalidObjectIndex, list.GetObjectIndex(job));
 
 		FixedSizeFreeList<TestJob>.Batch batch = new();
 		list.AddObjectToBatch(ref batch, index2);
@@ -126,7 +126,7 @@ public class FixedSizeFreeListTests
 				for (int i = 0; i < Iterations; ++i)
 				{
 					uint index = list.ConstructObject(create(threadId, i));
-					if (index != FixedSizeFreeList<T>.cInvalidObjectIndex)
+					if (index != FixedSizeFreeList<T>.InvalidObjectIndex)
 					{
 						if (Interlocked.CompareExchange(ref owner[index], threadId, -1) != -1)
 							Interlocked.Increment(ref failures);
@@ -134,7 +134,7 @@ public class FixedSizeFreeListTests
 					}
 
 					// Check what we hold is ours, then free some of it, alternating single frees and batches
-					if (held.Count >= 4 || (index == FixedSizeFreeList<T>.cInvalidObjectIndex && held.Count > 0))
+					if (held.Count >= 4 || (index == FixedSizeFreeList<T>.InvalidObjectIndex && held.Count > 0))
 					{
 						foreach (uint h in held)
 							if (getOwner(list.Get(h)) != threadId || Volatile.Read(ref owner[h]) != threadId)
@@ -175,11 +175,11 @@ public class FixedSizeFreeListTests
 		for (int i = 0; i < maxObjects; ++i)
 		{
 			uint index = list.ConstructObject(create(99, i));
-			Xunit.Assert.NotEqual(FixedSizeFreeList<T>.cInvalidObjectIndex, index);
+			Xunit.Assert.NotEqual(FixedSizeFreeList<T>.InvalidObjectIndex, index);
 			Xunit.Assert.True(all.Add(index));
 			Xunit.Assert.Equal(i, getValue(list.Get(index)));
 		}
-		Xunit.Assert.Equal(FixedSizeFreeList<T>.cInvalidObjectIndex, list.ConstructObject(create(99, -1)));
+		Xunit.Assert.Equal(FixedSizeFreeList<T>.InvalidObjectIndex, list.ConstructObject(create(99, -1)));
 	}
 
 	[Fact]

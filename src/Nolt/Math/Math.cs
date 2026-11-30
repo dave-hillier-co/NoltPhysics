@@ -21,7 +21,7 @@ public static partial class JPH
 	/// <summary>
 	/// A large floating point value which, when squared, is still much smaller than FLT_MAX
 	/// </summary>
-	public const float cLargeFloat = 1.0e15f;
+	public const float LargeFloat = 1.0e15f;
 
 	/// <summary>
 	/// Convert a value from degrees to radians

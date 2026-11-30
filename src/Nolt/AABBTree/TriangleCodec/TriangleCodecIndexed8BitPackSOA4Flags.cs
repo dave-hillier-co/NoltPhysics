@@ -168,13 +168,13 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 	public class EncodingContext
 	{
 		/// <summary>Indicates a vertex hasn't been seen yet in the triangle list</summary>
-		public const uint32 cNotFound = 0xffffffff;
+		public const uint32 NotFound = 0xffffffff;
 
 		/// <summary>Construct the encoding context</summary>
 		public EncodingContext(VertexList vertices)
 		{
 			_vertexMap = new List<uint32>();
-			_vertexMap.Resize(vertices.Count, cNotFound);
+			_vertexMap.Resize(vertices.Count, NotFound);
 		}
 
 		/// <summary>Mimics the size a call to Pack() would add to the buffer</summary>
@@ -202,7 +202,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertexIndex = ref CollectionsMarshal.AsSpan(_vertexMap)[(int)srcVertexIndex];
-						if (vertexIndex == cNotFound || vertexIndex < startVertex)
+						if (vertexIndex == NotFound || vertexIndex < startVertex)
 						{
 							// Add vertex
 							vertexIndex = _vertexCount;
@@ -231,7 +231,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 			// Set vertex map back to 'not found'
 			foreach (ref uint32 v in CollectionsMarshal.AsSpan(_vertexMap))
-				v = cNotFound;
+				v = NotFound;
 		}
 
 		/// <summary>Pack the triangles in inContainer to ioBuffer. This stores the mMaterialIndex of a triangle in the 8 bit flags.
@@ -287,7 +287,7 @@ public unsafe class TriangleCodecIndexed8BitPackSOA4Flags
 
 						// Check if we've seen this vertex before and if it is in the range that we can encode
 						ref uint32 vertexIndex = ref CollectionsMarshal.AsSpan(_vertexMap)[(int)srcVertexIndex];
-						if (vertexIndex == cNotFound || vertexIndex < startVertex)
+						if (vertexIndex == NotFound || vertexIndex < startVertex)
 						{
 							// Add vertex
 							vertexIndex = (uint32)_vertices.Count;

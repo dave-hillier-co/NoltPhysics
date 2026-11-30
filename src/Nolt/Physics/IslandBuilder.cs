@@ -141,7 +141,7 @@ public unsafe class IslandBuilder : IDisposable
 	public unsafe void LinkConstraint(uint32 constraintIndex, uint32 indexInActiveBodyList)
 	{
 		JPH.Assert(constraintIndex < _numConstraints);
-		JPH.Assert(indexInActiveBodyList != MotionProperties.cInactiveIndex); // Body should be active
+		JPH.Assert(indexInActiveBodyList != MotionProperties.InactiveIndex); // Body should be active
 
 		_constraintLinks[constraintIndex] = indexInActiveBodyList;
 	}
@@ -152,7 +152,7 @@ public unsafe class IslandBuilder : IDisposable
 	public unsafe void LinkContact(uint32 contactIndex, uint32 indexInActiveBodyList)
 	{
 		JPH.Assert(contactIndex < _maxContacts);
-		JPH.Assert(indexInActiveBodyList != MotionProperties.cInactiveIndex); // Body should be active
+		JPH.Assert(indexInActiveBodyList != MotionProperties.InactiveIndex); // Body should be active
 
 		_contactLinks[contactIndex] = indexInActiveBodyList;
 	}

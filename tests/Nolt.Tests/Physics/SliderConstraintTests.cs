@@ -544,7 +544,7 @@ public class SliderConstraintTests
 					// Nothing should have collided
 					CHECK(listener.GetEntryCount() == 0);
 
-					Func<Body, uint32> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					Func<Body, uint32> getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
 					uint32 islandIndex1 = getIslandIndex(b1);
 					uint32 islandIndex2 = getIslandIndex(b2);
@@ -553,39 +553,39 @@ public class SliderConstraintTests
 					if (m1 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex1 == islandIndex2);
 					}
 					else if (m1 == EMotionType.Dynamic || m1 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex1 != islandIndex2);
 						CHECK(islandIndex1 != islandIndex3);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(islandIndex1 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 == MotionProperties.InactiveIndex);
 					}
 
 					if (m3 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex2 == islandIndex3);
 					}
 					else if (m3 == EMotionType.Dynamic || m3 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex3 != islandIndex2);
 						CHECK(islandIndex3 != islandIndex1);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(islandIndex3 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 == MotionProperties.InactiveIndex);
 					}
 				}
 	}

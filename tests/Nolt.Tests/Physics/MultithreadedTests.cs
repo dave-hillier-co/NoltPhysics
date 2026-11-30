@@ -11,34 +11,34 @@ namespace Nolt;
 public class MultithreadedTests
 {
 	// Ragdoll consisting of a vertical chain of capsules connected by hinges
-	public const int cNumRagdollParts = 5;
-	public const float cCapsuleHalfHeight = 0.2f;
-	public const float cCapsuleRadius = 0.1f;
-	public const float cCapsuleSpacing = 2.0f * (cCapsuleHalfHeight + cCapsuleRadius) + 0.1f; // Leave a small gap so that the capsules don't collide in the rest pose
+	public const int NumRagdollParts = 5;
+	public const float CapsuleHalfHeight = 0.2f;
+	public const float CapsuleRadius = 0.1f;
+	public const float CapsuleSpacing = 2.0f * (CapsuleHalfHeight + CapsuleRadius) + 0.1f; // Leave a small gap so that the capsules don't collide in the rest pose
 
 #if DEBUG
-	public const uint cMaxBoxes = 50;
-	public const uint cMaxRagdolls = 5;
+	public const uint MaxBoxes = 50;
+	public const uint MaxRagdolls = 5;
 #else
-	public const uint cMaxBoxes = 500;
-	public const uint cMaxRagdolls = 25;
+	public const uint MaxBoxes = 500;
+	public const uint MaxRagdolls = 25;
 #endif
 
 	private static RagdollSettings sCreateCapsuleChain()
 	{
 		Skeleton skeleton = new();
 		skeleton.AddJoint("Part0");
-		for (int p = 1; p < cNumRagdollParts; ++p)
+		for (int p = 1; p < NumRagdollParts; ++p)
 			skeleton.AddJoint("Part" + ConvertToString(p), p - 1);
 
 		RagdollSettings settings = new();
 		settings.mSkeleton = skeleton;
-		settings.mParts.Resize(cNumRagdollParts);
-		for (int p = 0; p < cNumRagdollParts; ++p)
+		settings.mParts.Resize(NumRagdollParts);
+		for (int p = 0; p < NumRagdollParts; ++p)
 		{
 			RagdollSettings.Part part = settings.mParts[p];
-			part.SetShape(new CapsuleShape(cCapsuleHalfHeight, cCapsuleRadius));
-			part.mPosition = new RVec3(0, p * cCapsuleSpacing, 0);
+			part.SetShape(new CapsuleShape(CapsuleHalfHeight, CapsuleRadius));
+			part.mPosition = new RVec3(0, p * CapsuleSpacing, 0);
 			part.mMotionType = EMotionType.Dynamic;
 			part.mObjectLayer = Layers.MOVING;
 
@@ -46,7 +46,7 @@ public class MultithreadedTests
 			{
 				// Connect to the previous capsule with a hinge
 				HingeConstraintSettings hinge = new();
-				hinge.mPoint1 = hinge.mPoint2 = new RVec3(0, (p - 0.5f) * cCapsuleSpacing, 0);
+				hinge.mPoint1 = hinge.mPoint2 = new RVec3(0, (p - 0.5f) * CapsuleSpacing, 0);
 				hinge.mHingeAxis1 = hinge.mHingeAxis2 = Vec3.sAxisZ();
 				hinge.mNormalAxis1 = hinge.mNormalAxis2 = Vec3.sAxisX();
 				hinge.mLimitsMin = -0.5f * JPH_PI;
@@ -94,7 +94,7 @@ public class MultithreadedTests
 		while (!Volatile.Read(ref isQuitting))
 		{
 			// Ensure there are enough objects at all times
-			if (bodies.Count < cMaxBoxes)
+			if (bodies.Count < MaxBoxes)
 			{
 				BodyID bodyId = new();
 				sExecute(jobSystem, ref random, "AddBody", () =>
@@ -176,7 +176,7 @@ public class MultithreadedTests
 		while (!Volatile.Read(ref isQuitting))
 		{
 			// Ensure there are enough ragdolls at all times
-			if (ragdolls.Count < cMaxRagdolls)
+			if (ragdolls.Count < MaxRagdolls)
 			{
 				Ragdoll ragdoll = ragdollSettings.CreateRagdoll(groupId++, 0, system);
 				if (ragdoll == null)

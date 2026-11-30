@@ -111,7 +111,7 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Multiply an angular velocity (rad/s) with this value to get rounds per minute (RPM)
 	/// </summary>
-	public const float cAngularVelocityToRPM = 60.0f / (2.0f * JPH_PI);
+	public const float AngularVelocityToRPM = 60.0f / (2.0f * JPH_PI);
 
 	/// <summary>
 	/// Clamp the RPM between min and max RPM
@@ -135,7 +135,7 @@ public class VehicleEngine : VehicleEngineSettings
 	/// <summary>
 	/// Get current angular velocity of the engine in radians / second
 	/// </summary>
-	public float GetAngularVelocity() => _currentRPM / cAngularVelocityToRPM;
+	public float GetAngularVelocity() => _currentRPM / AngularVelocityToRPM;
 
 	/// <summary>
 	/// Get the amount of torque (N m) that the engine can supply
@@ -151,7 +151,7 @@ public class VehicleEngine : VehicleEngineSettings
 	public void ApplyTorque(float torque, float deltaTime)
 	{
 		// Accelerate engine using torque
-		_currentRPM += cAngularVelocityToRPM * torque * deltaTime / mInertia;
+		_currentRPM += AngularVelocityToRPM * torque * deltaTime / mInertia;
 		ClampRPM();
 	}
 

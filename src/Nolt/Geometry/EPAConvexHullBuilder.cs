@@ -19,17 +19,17 @@ public class EPAConvexHullBuilder
 	// In our case we only have triangles and they are always fully connected, so each edge is shared exactly between 2 faces: Edges = Faces * 3 / 2
 	// Substituting: Vertices = Faces / 2 + 2 which is approximately Faces / 2.
 	/// <summary>Max triangles in hull</summary>
-	public const int cMaxTriangles = 256;
+	public const int MaxTriangles = 256;
 	/// <summary>Max number of points in hull</summary>
-	public const int cMaxPoints = cMaxTriangles / 2;
+	public const int MaxPoints = MaxTriangles / 2;
 
 	// Constants
 	/// <summary>Max number of edges in FindEdge</summary>
-	public const int cMaxEdgeLength = 128;
+	public const int MaxEdgeLength = 128;
 	/// <summary>Minimum area of a triangle before, if smaller than this it will not be added to the priority queue</summary>
-	public const float cMinTriangleArea = 1.0e-10f;
+	public const float MinTriangleArea = 1.0e-10f;
 	/// <summary>Epsilon value used to determine if a point is in the interior of a triangle</summary>
-	public const float cBarycentricEpsilon = 1.0e-3f;
+	public const float BarycentricEpsilon = 1.0e-3f;
 
 	// Forward declare
 	// class Triangle;
@@ -125,7 +125,7 @@ public class EPAConvexHullBuilder
 
 				// Check if triangle is degenerate
 				float normalLenSq = mNormal.LengthSq();
-				if (normalLenSq > cMinTriangleArea)
+				if (normalLenSq > MinTriangleArea)
 				{
 					// Determine distance between triangle and origin: distance = (centroid - origin) . normal / |normal|
 					// Note that this way of calculating the closest point is much more accurate than first calculating barycentric coordinates and then calculating the closest
@@ -163,7 +163,7 @@ public class EPAConvexHullBuilder
 						// Check if closest point is interior to the triangle. For a convex hull which contains the origin each face must contain the origin, but because
 						// our faces are triangles, we can have multiple coplanar triangles and only 1 will have the origin as an interior point. We want to use this triangle
 						// to calculate the contact points because it gives the most accurate results, so we will only add these triangles to the priority queue.
-						if (l0 > -cBarycentricEpsilon && l1 > -cBarycentricEpsilon && l0 + l1 < 1.0f + cBarycentricEpsilon)
+						if (l0 > -BarycentricEpsilon && l1 > -BarycentricEpsilon && l0 + l1 < 1.0f + BarycentricEpsilon)
 							mClosestPointInterior = true;
 					}
 				}
@@ -175,7 +175,7 @@ public class EPAConvexHullBuilder
 
 				// Check if triangle is degenerate
 				float normalLenSq = mNormal.LengthSq();
-				if (normalLenSq > cMinTriangleArea)
+				if (normalLenSq > MinTriangleArea)
 				{
 					// Again calculate distance between triangle and origin
 					float cDotN = mCentroid.Dot(mNormal);
@@ -207,7 +207,7 @@ public class EPAConvexHullBuilder
 						mLambdaRelativeTo0 = false;
 
 						// Again check if the closest point is inside the triangle
-						if (l0 > -cBarycentricEpsilon && l1 > -cBarycentricEpsilon && l0 + l1 < 1.0f + cBarycentricEpsilon)
+						if (l0 > -BarycentricEpsilon && l1 > -BarycentricEpsilon && l0 + l1 < 1.0f + BarycentricEpsilon)
 							mClosestPointInterior = true;
 					}
 				}
@@ -268,7 +268,7 @@ public class EPAConvexHullBuilder
 		}
 
 		/// <summary>Storage for triangle data</summary>
-		private readonly Block[] _triangles = new Block[cMaxTriangles];
+		private readonly Block[] _triangles = new Block[MaxTriangles];
 		// Block *mNextFree, held as an index into mTriangles; -1 for none
 		/// <summary>List of free triangles</summary>
 		private int _nextFree = -1;
@@ -309,7 +309,7 @@ public class EPAConvexHullBuilder
 			else
 			{
 				// Allocate from never used before triangle store
-				if (_highWatermark >= cMaxTriangles)
+				if (_highWatermark >= MaxTriangles)
 					return -1; // Buffer full
 				index = _highWatermark;
 				++_highWatermark;
@@ -719,7 +719,7 @@ public class EPAConvexHullBuilder
 	}
 
 	/// <summary>Perf: the C++ StackEntry stack[cMaxEdgeLength] of FindEdge as an inline array</summary>
-	[System.Runtime.CompilerServices.InlineArray(cMaxEdgeLength)]
+	[System.Runtime.CompilerServices.InlineArray(MaxEdgeLength)]
 	private struct FindEdge_Stack
 	{
 		private FindEdge_StackEntry _element0;
@@ -800,7 +800,7 @@ public class EPAConvexHullBuilder
 
 						// Add element to the stack of elements to visit
 						curStackPos++;
-						JPH.Assert(curStackPos < cMaxEdgeLength);
+						JPH.Assert(curStackPos < MaxEdgeLength);
 						ref FindEdge_StackEntry newEntry = ref stack[curStackPos];
 						newEntry.mTriangle = n;
 						newEntry.mEdge = e.mNeighbourEdge;

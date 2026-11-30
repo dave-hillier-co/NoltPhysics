@@ -2662,7 +2662,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 
 				// Cast the shape against the polygon
 				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
-				return gjk.CastShape(start, displacement, cDefaultCollisionTolerance, ref support, ref polygon, ref fraction);
+				return gjk.CastShape(start, displacement, DefaultCollisionTolerance, ref support, ref polygon, ref fraction);
 			}
 			finally
 			{
@@ -2916,7 +2916,7 @@ public class CharacterVirtual : CharacterBase, IDisposable
 				}
 
 				// Check if this is a sliding or supported contact
-				bool isSupported = mCosMaxSlopeAngle > cNoMaxSlopeAngle || cosAngle >= mCosMaxSlopeAngle;
+				bool isSupported = mCosMaxSlopeAngle > NoMaxSlopeAngle || cosAngle >= mCosMaxSlopeAngle;
 				if (isSupported)
 					numSupported++;
 				else

@@ -15,28 +15,28 @@ public class ObjectLayerPairFilterMask : ObjectLayerPairFilter
 	/// <summary>
 	/// Number of bits for the group and mask bits
 	/// </summary>
-	public const uint32 cNumBits = 16 / 2;
-	public const uint32 cMask = (uint32)(((uint64)1 << (int)cNumBits) - 1);
+	public const uint32 NumBits = 16 / 2;
+	public const uint32 Mask = (uint32)(((uint64)1 << (int)NumBits) - 1);
 
 	/// <summary>
 	/// Construct an ObjectLayer from a group and mask bits
 	/// </summary>
-	public static ObjectLayer sGetObjectLayer(uint32 group, uint32 mask = cMask)
+	public static ObjectLayer sGetObjectLayer(uint32 group, uint32 mask = Mask)
 	{
-		JPH.Assert((group & ~cMask) == 0);
-		JPH.Assert((mask & ~cMask) == 0);
-		return (ObjectLayer)((ObjectLayer)(group & cMask) | (ObjectLayer)((ObjectLayer)mask << (int)cNumBits));
+		JPH.Assert((group & ~Mask) == 0);
+		JPH.Assert((mask & ~Mask) == 0);
+		return (ObjectLayer)((ObjectLayer)(group & Mask) | (ObjectLayer)((ObjectLayer)mask << (int)NumBits));
 	}
 
 	/// <summary>
 	/// Get the group bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & cMask;
+	public static uint32 sGetGroup(ObjectLayer objectLayer) => (uint32)objectLayer & Mask;
 
 	/// <summary>
 	/// Get the mask bits from an ObjectLayer
 	/// </summary>
-	public static uint32 sGetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)cNumBits);
+	public static uint32 sGetMask(ObjectLayer objectLayer) => (uint32)(objectLayer >> (int)NumBits);
 
 	/// <summary>
 	/// Returns true if two layers can collide

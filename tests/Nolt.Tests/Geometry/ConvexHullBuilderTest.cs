@@ -6,7 +6,7 @@ namespace Nolt;
 
 public class ConvexHullBuilderTest
 {
-	private const float cTolerance = 1.0e-3f;
+	private const float Tolerance = 1.0e-3f;
 	// using Face = ConvexHullBuilder::Face;
 	// using Positions = ConvexHullBuilder::Positions;
 
@@ -20,13 +20,13 @@ public class ConvexHullBuilderTest
 			List<Vec3> positions = new() { new Vec3(1, 2, 3) };
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
-			positions.Add(new Vec3(1 + 0.5f * cTolerance, 2, 3));
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
-			positions.Add(new Vec3(1, 2 + 0.5f * cTolerance, 3));
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
-			positions.Add(new Vec3(1, 2, 3 + 0.5f * cTolerance));
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
+			positions.Add(new Vec3(1 + 0.5f * Tolerance, 2, 3));
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.TooFewPoints);
+			positions.Add(new Vec3(1, 2 + 0.5f * Tolerance, 3));
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
+			positions.Add(new Vec3(1, 2, 3 + 0.5f * Tolerance));
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
 		}
 
 		{
@@ -36,7 +36,7 @@ public class ConvexHullBuilderTest
 				positions.Add(new Vec3(v, 0, 0));
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Degenerate);
 		}
 	}
 
@@ -50,7 +50,7 @@ public class ConvexHullBuilderTest
 			List<Vec3> positions = new() { new Vec3(-1, 0, -1), new Vec3(1, 0, -1), new Vec3(-1, 0, 1) };
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 3);
 			CHECK(builder.GetFaces().Count == 2);
 			CHECK(builder.ContainsFace([0, 1, 2]));
@@ -65,7 +65,7 @@ public class ConvexHullBuilderTest
 					positions.Add(new Vec3(0.1f * x, 0, 1.0f * 0.2f * z));
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 4);
 			CHECK(builder.GetFaces().Count == 2);
 			CHECK(builder.ContainsFace([0, 9, 99, 90]));
@@ -84,7 +84,7 @@ public class ConvexHullBuilderTest
 				}
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 10);
 			CHECK(builder.GetFaces().Count == 2);
 			CHECK(builder.ContainsFace([90, 91, 92, 93, 94, 95, 96, 97, 98, 99]));
@@ -106,7 +106,7 @@ public class ConvexHullBuilderTest
 					positions.Add(new Vec3(0.1f * x, 1.0f + 0.2f * y, 2.0f * 0.3f * z));
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 8);
 			CHECK(builder.GetFaces().Count == 6);
 			CHECK(builder.ContainsFace([0, 9, 99, 90]));
@@ -131,7 +131,7 @@ public class ConvexHullBuilderTest
 					}
 
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 			CHECK(builder.GetNumVerticesUsed() == 82); // The two ends of the sphere have 10 points that have the same position
 
 			// Too many faces, calculate the error instead
@@ -139,7 +139,7 @@ public class ConvexHullBuilderTest
 			float maxError, coplanarDistance;
 			int errorPositionIdx;
 			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
-			CHECK(maxError < (coplanarDistance < cTolerance ? cTolerance : coplanarDistance));
+			CHECK(maxError < (coplanarDistance < Tolerance ? Tolerance : coplanarDistance));
 		}
 	}
 
@@ -174,7 +174,7 @@ public class ConvexHullBuilderTest
 				positions.Add(p1);
 
 				// Point close to p1
-				Vec3 p2 = p1 + cTolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p2 = p1 + Tolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
 				positions.Add(p2);
 
 				// Point on a line to another point
@@ -183,20 +183,20 @@ public class ConvexHullBuilderTest
 				positions.Add(p3);
 
 				// Point close to p3
-				Vec3 p4 = p3 + cTolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
+				Vec3 p4 = p3 + Tolerance * zeroTwo.Invoke(random) * Vec3.sRandom(random);
 				positions.Add(p4);
 			}
 
 			// Build hull
 			ConvexHullBuilder builder = new(positions);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error
 			ConvexHullBuilder.Face errorFace;
 			float maxError, coplanarDistance;
 			int errorPositionIdx;
 			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
-			CHECK(maxError < (coplanarDistance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanarDistance));
+			CHECK(maxError < (coplanarDistance < 1.2f * Tolerance ? 1.2f * Tolerance : coplanarDistance));
 		}
 	}
 
@@ -246,14 +246,14 @@ public class ConvexHullBuilderTest
 		{
 			// Build hull
 			ConvexHullBuilder builder = new(p);
-			CHECK(builder.Initialize(INT_MAX, cTolerance, out error) == ConvexHullBuilder.EResult.Success);
+			CHECK(builder.Initialize(INT_MAX, Tolerance, out error) == ConvexHullBuilder.EResult.Success);
 
 			// Calculate error
 			ConvexHullBuilder.Face errorFace;
 			float maxError, coplanarDistance;
 			int errorPositionIdx;
 			builder.DetermineMaxError(out errorFace, out maxError, out errorPositionIdx, out coplanarDistance);
-			CHECK(maxError < (coplanarDistance < 1.2f * cTolerance ? 1.2f * cTolerance : coplanarDistance));
+			CHECK(maxError < (coplanarDistance < 1.2f * Tolerance ? 1.2f * Tolerance : coplanarDistance));
 		}
 	}
 }

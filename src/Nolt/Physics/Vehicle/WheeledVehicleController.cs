@@ -430,7 +430,7 @@ public class WheeledVehicleController : VehicleController
 					numDrivenWheels++;
 				}
 		}
-		return wheelSpeedAtClutch / (float)numDrivenWheels * VehicleEngine.cAngularVelocityToRPM * mTransmission.GetCurrentRatio();
+		return wheelSpeedAtClutch / (float)numDrivenWheels * VehicleEngine.AngularVelocityToRPM * mTransmission.GetCurrentRatio();
 	}
 
 	/// <summary>
@@ -828,7 +828,7 @@ public class WheeledVehicleController : VehicleController
 				}
 
 				// Update the engine RPM
-				mEngine.SetCurrentRPM(b[(uint)engine, 0] * VehicleEngine.cAngularVelocityToRPM);
+				mEngine.SetCurrentRPM(b[(uint)engine, 0] * VehicleEngine.AngularVelocityToRPM);
 
 				// The speeds have been solved
 				solved = true;

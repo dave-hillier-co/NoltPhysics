@@ -6,14 +6,14 @@ namespace Nolt;
 
 public class ActiveEdgesTest
 {
-	private const float cCapsuleProbeOffset = 0.1f; // How much to offset the probe from y = 0 in order to avoid hitting a back instead of a front face
-	private const float cCapsuleRadius = 0.1f;
+	private const float CapsuleProbeOffset = 0.1f; // How much to offset the probe from y = 0 in order to avoid hitting a back instead of a front face
+	private const float CapsuleRadius = 0.1f;
 
 	// Create a capsule as our probe
 	private static Shape sCreateProbeCapsule()
 	{
 		// Ensure capsule is long enough so that when active edges mode is on, we will always get a horizontal penetration axis rather than a vertical one
-		CapsuleShapeSettings capsule = new(1.0f, cCapsuleRadius);
+		CapsuleShapeSettings capsule = new(1.0f, CapsuleRadius);
 		return capsule.Create().Get();
 	}
 
@@ -104,17 +104,17 @@ public class ActiveEdgesTest
 		Shape capsule = sCreateProbeCapsule();
 
 		// Test hitting all active edges
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(3.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.5f, CapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(3.5f, CapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, -3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, 3.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
 
 		// Test hitting internal edges, this should return two hits
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f, CapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, -2.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
 
 		// Test hitting an interior diagonal, this should return two hits
-		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.0f, cCapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(1, 0, -1)).Normalized() }, new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(-1, 0, 1)).Normalized() }]);
+		sTestCollideShape(capsule, test_shape, testShapeScale, settings, new Vec3(-3.0f, CapsuleProbeOffset, 0), [new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(1, 0, -1)).Normalized() }, new ExpectedHit { mPosition = new Vec3(-3.0f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : (testShapeScale * new Vec3(-1, 0, 1)).Normalized() }]);
 	}
 
 	[Fact]
@@ -166,14 +166,14 @@ public class ActiveEdgesTest
 		Shape capsule = sCreateProbeCapsule();
 
 		// Test hitting all active edges
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-4, cCapsuleProbeOffset, 0), new Vec3(0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(4, cCapsuleProbeOffset, 0), new Vec3(-0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -4), new Vec3(0, 0, 0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, 4), new Vec3(0, 0, -0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-4, CapsuleProbeOffset, 0), new Vec3(0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(-3.5f, 0, 0), mPenetrationAxis = new Vec3(1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(4, CapsuleProbeOffset, 0), new Vec3(-0.5f, 0, 0), [new ExpectedHit { mPosition = new Vec3(3.5f, 0, 0), mPenetrationAxis = new Vec3(-1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, -4), new Vec3(0, 0, 0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, -3.5f), mPenetrationAxis = new Vec3(0, 0, 1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, 4), new Vec3(0, 0, -0.5f), [new ExpectedHit { mPosition = new Vec3(0, 0, 3.5f), mPenetrationAxis = new Vec3(0, 0, -1) }]);
 
 		// Test hitting internal edges, this should return two hits
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f - 1.1f * cCapsuleRadius, cCapsuleProbeOffset, 0), new Vec3(0.2f * cCapsuleRadius, 0, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
-		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, cCapsuleProbeOffset, -2.5f - 1.1f * cCapsuleRadius), new Vec3(0, 0, 0.2f * cCapsuleRadius), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(-2.5f - 1.1f * CapsuleRadius, CapsuleProbeOffset, 0), new Vec3(0.2f * CapsuleRadius, 0, 0), [new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(-1, 0, 0) }, new ExpectedHit { mPosition = new Vec3(-2.5f, 0, 0), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(1, 0, 0) }]);
+		sTestCastShape(capsule, test_shape, testShapeScale, settings, new Vec3(0, CapsuleProbeOffset, -2.5f - 1.1f * CapsuleRadius), new Vec3(0, 0, 0.2f * CapsuleRadius), [new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }, new ExpectedHit { mPosition = new Vec3(0, 0, -2.5f), mPenetrationAxis = activeEdgesOnly ? new Vec3(0, -1, 0) : new Vec3(0, 0, -1) }]);
 	}
 
 	[Fact]

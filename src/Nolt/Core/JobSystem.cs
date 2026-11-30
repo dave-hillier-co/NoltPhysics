@@ -262,7 +262,7 @@ public abstract class JobSystem
 		{
 #if JPH_ENABLE_ASSERTS
 			uint oldValue = Interlocked.Add(ref _numDependencies, (uint)count) - (uint)count;
-			JPH.Assert(oldValue > 0 && oldValue != cExecutingState && oldValue != cDoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
+			JPH.Assert(oldValue > 0 && oldValue != ExecutingState && oldValue != DoneState, "Job is queued, running or done, it is not allowed to add a dependency to a running job");
 #else
 			Interlocked.Add(ref _numDependencies, (uint)count);
 #endif
@@ -275,7 +275,7 @@ public abstract class JobSystem
 		public bool RemoveDependency(int count)
 		{
 			uint oldValue = Interlocked.Add(ref _numDependencies, unchecked((uint)(-count))) + (uint)count;
-			JPH.Assert(oldValue != cExecutingState && oldValue != cDoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
+			JPH.Assert(oldValue != ExecutingState && oldValue != DoneState, "Job is running or done, it is not allowed to add a dependency to a running job");
 			uint newValue = oldValue - (uint)count;
 			JPH.Assert(oldValue > newValue, "Test wrap around, this is a logic error");
 			return newValue == 0;
@@ -300,7 +300,7 @@ public abstract class JobSystem
 			object? barrier = null;
 			if (PortAtomic.CompareExchange(ref _barrier, ref barrier, inBarrier))
 				return true;
-			JPH.Assert(barrier == cBarrierDoneState, "A job can only belong to 1 barrier");
+			JPH.Assert(barrier == BarrierDoneState, "A job can only belong to 1 barrier");
 			return false;
 		}
 
@@ -311,7 +311,7 @@ public abstract class JobSystem
 		{
 			// Transition job to executing state
 			uint state = 0; // We can only start running with a dependency counter of 0
-			if (!PortAtomic.CompareExchange(ref _numDependencies, ref state, cExecutingState))
+			if (!PortAtomic.CompareExchange(ref _numDependencies, ref state, ExecutingState))
 				return state; // state is updated by compare_exchange_strong to the current value
 
 			// Run the job function
@@ -325,19 +325,19 @@ public abstract class JobSystem
 
 			// Fetch the barrier pointer and exchange it for the done state, so we're sure that no barrier gets set after we want to call the callback
 			// DN003: the exchange is unconditional; a retrying CAS adds no ownership check.
-			object? barrier = Interlocked.Exchange(ref _barrier, cBarrierDoneState);
-			JPH.Assert(barrier != cBarrierDoneState);
+			object? barrier = Interlocked.Exchange(ref _barrier, BarrierDoneState);
+			JPH.Assert(barrier != BarrierDoneState);
 
 			// Mark job as done, release so that a thread that sees the done state through IsDone also sees the side effects of the job function
 			// DN004: only the execute-once CAS winner can publish completion.
-			JPH.Assert(Volatile.Read(ref _numDependencies) == cExecutingState);
-			Volatile.Write(ref _numDependencies, cDoneState);
+			JPH.Assert(Volatile.Read(ref _numDependencies) == ExecutingState);
+			Volatile.Write(ref _numDependencies, DoneState);
 
 			// Notify the barrier after we've changed the job to the done state so that any thread reading the state after receiving the callback will see that the job has finished
 			if (barrier != null)
 				((Barrier)barrier).OnJobFinished(this);
 
-			return cDoneState;
+			return DoneState;
 		}
 
 		/// <summary>
@@ -348,16 +348,16 @@ public abstract class JobSystem
 		/// <summary>
 		/// Test if the job finished executing. If this returns true, the side effects of the job function are visible to the calling thread.
 		/// </summary>
-		public bool IsDone() => Volatile.Read(ref _numDependencies) == cDoneState;
+		public bool IsDone() => Volatile.Read(ref _numDependencies) == DoneState;
 
 		/// <summary>Value of mNumDependencies when job is executing</summary>
-		public const uint cExecutingState = 0xe0e0e0e0;
+		public const uint ExecutingState = 0xe0e0e0e0;
 
 		/// <summary>Value of mNumDependencies when job is done executing</summary>
-		public const uint cDoneState = 0xd0d0d0d0;
+		public const uint DoneState = 0xd0d0d0d0;
 
 		/// <summary>Value to use when the barrier has been triggered</summary>
-		public static readonly object cBarrierDoneState = new();
+		public static readonly object BarrierDoneState = new();
 
 		// Main job function (first member because it fills an entire cache line)
 		private Action _jobFunction;

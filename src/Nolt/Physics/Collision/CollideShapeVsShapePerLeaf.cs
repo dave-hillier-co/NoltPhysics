@@ -7,7 +7,7 @@ namespace Nolt;
 public static partial class JPH
 {
 	// Shared by CollideShapeVsShapePerLeaf_MyCollector and CollideShapeVsShapePerLeaf, which both read it
-	private const uint cMaxLocalLeafShapes = 32;
+	private const uint MaxLocalLeafShapes = 32;
 
 	// Tracks information we need about a leaf shape
 	private struct CollideShapeVsShapePerLeaf_LeafShape
@@ -33,7 +33,7 @@ public static partial class JPH
 	{
 		public CollideShapeVsShapePerLeaf_MyCollector()
 		{
-			mHits.EnsureCapacity((int)cMaxLocalLeafShapes);
+			mHits.EnsureCapacity((int)MaxLocalLeafShapes);
 		}
 
 		public override void AddHit(in TransformedShape shape) => mHits.Add(new CollideShapeVsShapePerLeaf_LeafShape(shape.GetWorldSpaceBounds(), shape.GetCenterOfMassTransform().ToMat44(), shape.GetShapeScale(), shape.mShape, shape.mSubShapeIDCreator));

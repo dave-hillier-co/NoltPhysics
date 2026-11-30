@@ -43,8 +43,8 @@ public struct EPAPenetrationDepth
 	}
 
 	// Typedefs
-	private const int cMaxPoints = EPAConvexHullBuilder.cMaxPoints;
-	private const int cMaxPointsToIncludeOriginInHull = 32;
+	private const int MaxPoints = EPAConvexHullBuilder.MaxPoints;
+	private const int MaxPointsToIncludeOriginInHull = 32;
 	// static_assert(cMaxPointsToIncludeOriginInHull < cMaxPoints);
 
 	// using Triangle = EPAConvexHullBuilder::Triangle;
@@ -75,14 +75,14 @@ public struct EPAPenetrationDepth
 		// Perf: the per-thread instance, released by the EPAConvexHullBuilder.ScopedRelease in GetPenetrationDepthStepEPA
 		public EPAConvexHullBuilder.Points mY = EPAConvexHullBuilder.Points.sAcquire();
 
-		[System.Runtime.CompilerServices.InlineArray(cMaxPoints)]
+		[System.Runtime.CompilerServices.InlineArray(MaxPoints)]
 		public struct mP_Array
 		{
 			private Vec3 _element0;
 		}
 		public mP_Array mP;
 
-		[System.Runtime.CompilerServices.InlineArray(cMaxPoints)]
+		[System.Runtime.CompilerServices.InlineArray(MaxPoints)]
 		public struct mQ_Array
 		{
 			private Vec3 _element0;
@@ -374,7 +374,7 @@ public struct EPAPenetrationDepth
 			hull.FreeTriangle(tIdx);
 
 			// If we run out of triangles or points, we couldn't include the origin in the hull so there must be very little penetration and we report no collision.
-			if (!hull.HasNextTriangle() || (int)supportPoints.mY.mBase.size() >= cMaxPointsToIncludeOriginInHull)
+			if (!hull.HasNextTriangle() || (int)supportPoints.mY.mBase.size() >= MaxPointsToIncludeOriginInHull)
 				return false;
 		}
 
@@ -472,7 +472,7 @@ public struct EPAPenetrationDepth
 				break;
 			}
 		}
-		while (hull.HasNextTriangle() && (int)supportPoints.mY.mBase.size() < cMaxPoints);
+		while (hull.HasNextTriangle() && (int)supportPoints.mY.mBase.size() < MaxPoints);
 
 		// Determine closest points, if last == null it means the hull was a plane so there's no penetration
 		if (last == -1)

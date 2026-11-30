@@ -679,7 +679,7 @@ public abstract class DebugRenderer : IDisposable
 	private const int sMaxLevel = 4;
 
 	// Distance for each LOD level, these are tweaked for an object of approx. size 1. Use the lod scale to scale these distances.
-	private static readonly float[] sLODDistanceForLevel = [5.0f, 10.0f, 40.0f, cLargeFloat];
+	private static readonly float[] sLODDistanceForLevel = [5.0f, 10.0f, 40.0f, LargeFloat];
 
 	/// <summary>
 	/// Vertex format used by the triangle renderer
@@ -782,7 +782,7 @@ public abstract class DebugRenderer : IDisposable
 		public Geometry(RefTargetVirtual batch, in AABox bounds)
 		{
 			mBounds = bounds;
-			mLODs.Add(new LOD { mTriangleBatch = batch, mDistance = cLargeFloat });
+			mLODs.Add(new LOD { mTriangleBatch = batch, mDistance = LargeFloat });
 		}
 
 		/// <summary>

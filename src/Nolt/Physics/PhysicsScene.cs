@@ -17,7 +17,7 @@ public class PhysicsScene
 	/// <summary>
 	/// Body constant to use to indicate that the constraint is attached to the fixed world
 	/// </summary>
-	public const uint32 cFixedToWorld = 0xffffffff;
+	public const uint32 FixedToWorld = 0xffffffff;
 
 	/// <summary>
 	/// Add a constraint to the scene
@@ -135,8 +135,8 @@ public class PhysicsScene
 		// Create constraints
 		foreach (ConnectedConstraint cc in _constraints)
 		{
-			BodyID body1Id = cc.mBody1 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody1];
-			BodyID body2Id = cc.mBody2 == cFixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody2];
+			BodyID body1Id = cc.mBody1 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody1];
+			BodyID body2Id = cc.mBody2 == FixedToWorld ? new BodyID() : bodyIds[(int)cc.mBody2];
 			Constraint c = bi.CreateConstraint(cc.mSettings, body1Id, body2Id);
 			system.AddConstraint(c);
 		}
@@ -287,7 +287,7 @@ public class PhysicsScene
 		UnorderedMap<BodyID, uint32> bodyIdToIdx = new();
 
 		// Map invalid ID
-		bodyIdToIdx[new BodyID()] = cFixedToWorld;
+		bodyIdToIdx[new BodyID()] = FixedToWorld;
 
 		// Get all bodies
 		BodyIDVector bodyIds = new();

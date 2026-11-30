@@ -14,13 +14,13 @@ public sealed class ConvexHullShapeSettings : ConvexShapeSettings
 
 	/// <summary>Create a convex hull from inPoints and maximum convex radius inMaxConvexRadius, the radius is automatically lowered if the hull requires it.
 	/// (internally this will be subtracted so the total size will not grow with the convex radius).</summary>
-	public ConvexHullShapeSettings(ReadOnlySpan<Vec3> points, float maxConvexRadius = cDefaultConvexRadius, PhysicsMaterial? material = null) : base(material)
+	public ConvexHullShapeSettings(ReadOnlySpan<Vec3> points, float maxConvexRadius = DefaultConvexRadius, PhysicsMaterial? material = null) : base(material)
 	{
 		mPoints.AddRange(points);
 		mMaxConvexRadius = maxConvexRadius;
 	}
 
-	public ConvexHullShapeSettings(List<Vec3> points, float convexRadius = cDefaultConvexRadius, PhysicsMaterial? material = null) : base(material)
+	public ConvexHullShapeSettings(List<Vec3> points, float convexRadius = DefaultConvexRadius, PhysicsMaterial? material = null) : base(material)
 	{
 		mPoints = new List<Vec3>(points);
 		mMaxConvexRadius = convexRadius;
@@ -62,7 +62,7 @@ public sealed class ConvexHullShape : ConvexShape
 
 	/// <summary>Maximum amount of points supported in a convex hull. Note that while constructing a hull, interior points are discarded so you can provide more points.
 	/// The ConvexHullShapeSettings::Create function will return an error when too many points are provided.</summary>
-	public const int cMaxPointsInHull = 256;
+	public const int MaxPointsInHull = 256;
 
 	/// <summary>Constructor</summary>
 	public ConvexHullShape() : base(EShapeSubType.ConvexHull)
@@ -87,7 +87,7 @@ public sealed class ConvexHullShape : ConvexShape
 		// Build convex hull
 		string? error = null;
 		ConvexHullBuilder builder = new(settings.mPoints);
-		ConvexHullBuilder.EResult result = builder.Initialize(cMaxPointsInHull, settings.mHullTolerance, out error);
+		ConvexHullBuilder.EResult result = builder.Initialize(MaxPointsInHull, settings.mHullTolerance, out error);
 		if (result != ConvexHullBuilder.EResult.Success && result != ConvexHullBuilder.EResult.MaxVerticesReached)
 		{
 			outResult.SetError(error);
@@ -214,9 +214,9 @@ public sealed class ConvexHullShape : ConvexShape
 		}
 
 		// Test if GetSupportFunction can support this many points
-		if (_points.Count > cMaxPointsInHull)
+		if (_points.Count > MaxPointsInHull)
 		{
-			outResult.SetError($"Internal error: Too many points in hull ({(uint)_points.Count}), max allowed {cMaxPointsInHull}");
+			outResult.SetError($"Internal error: Too many points in hull ({(uint)_points.Count}), max allowed {MaxPointsInHull}");
 			return;
 		}
 
@@ -565,7 +565,7 @@ public sealed class ConvexHullShape : ConvexShape
 				// Create support function
 				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(_convexRadius);
 				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
-				JPH.Assert(_points.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
+				JPH.Assert(_points.Count <= MaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Port: spans over the lists, no List<T> indexer checks in the loop
 				ReadOnlySpan<Plane> planes = CollectionsMarshal.AsSpan(_planes);
@@ -622,7 +622,7 @@ public sealed class ConvexHullShape : ConvexShape
 				// Create new support function
 				HullNoConvex hull = buffer.Construct<HullNoConvex>().Init(convexRadius);
 				ref StaticArray<Vec3, Storage_256<Vec3>> transformedPoints = ref hull.GetPoints();
-				JPH.Assert(_points.Count <= cMaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
+				JPH.Assert(_points.Count <= MaxPointsInHull, "Not enough space, this should have been caught during shape creation!");
 
 				// Precalculate inverse scale
 				Vec3 invScale = scale.Reciprocal();
@@ -1052,7 +1052,7 @@ public sealed class ConvexHullShape : ConvexShape
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 12, "cGetTrianglesMinTrianglesRequested is too small");
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		ref CHSGetTrianglesContext context = ref Unsafe.Unbox<CHSGetTrianglesContext>(ioContext.mData);
 

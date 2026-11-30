@@ -265,11 +265,11 @@ public class BodyManager : IDisposable
 #endif
 				);
 
-			if (_bodyIDFreeListStart != cBodyIDFreeListEnd)
+			if (_bodyIDFreeListStart != BodyIDFreeListEnd)
 			{
 				// Pop an item from the freelist
-				JPH.Assert((_bodyIDFreeListStart & cIsFreedBody) != 0);
-				idx = (uint32)(_bodyIDFreeListStart >> (int)cFreedBodyIndexShift);
+				JPH.Assert((_bodyIDFreeListStart & IsFreedBody) != 0);
+				idx = (uint32)(_bodyIDFreeListStart >> (int)FreedBodyIndexShift);
 				JPH.Assert(!sIsValidBodyPointer(_bodies[(int)idx]));
 				_bodyIDFreeListStart = _bodyFreeListNext[(int)idx];
 				_bodies[(int)idx] = body;
@@ -328,7 +328,7 @@ public class BodyManager : IDisposable
 					return false; // Return error
 
 				// Remove the entry from the freelist
-				nuint idxStart = _bodyIDFreeListStart >> (int)cFreedBodyIndexShift;
+				nuint idxStart = _bodyIDFreeListStart >> (int)FreedBodyIndexShift;
 				if (idx == idxStart)
 				{
 					// First entry, easy to remove, the start of the list is our next
@@ -339,16 +339,16 @@ public class BodyManager : IDisposable
 					// Loop over the freelist and find the entry in the freelist pointing to our index
 					// TODO: This is O(N), see if this becomes a performance problem (don't want to put the freed bodies in a double linked list)
 					nuint cur, next;
-					for (cur = idxStart; cur != cBodyIDFreeListEnd >> (int)cFreedBodyIndexShift; cur = next)
+					for (cur = idxStart; cur != BodyIDFreeListEnd >> (int)FreedBodyIndexShift; cur = next)
 					{
-						next = _bodyFreeListNext[(int)cur] >> (int)cFreedBodyIndexShift;
+						next = _bodyFreeListNext[(int)cur] >> (int)FreedBodyIndexShift;
 						if (next == idx)
 						{
 							_bodyFreeListNext[(int)cur] = _bodyFreeListNext[(int)idx];
 							break;
 						}
 					}
-					JPH.Assert(cur != cBodyIDFreeListEnd >> (int)cFreedBodyIndexShift);
+					JPH.Assert(cur != BodyIDFreeListEnd >> (int)FreedBodyIndexShift);
 				}
 
 				// Put the body in the slot
@@ -362,7 +362,7 @@ public class BodyManager : IDisposable
 					// Push the id onto the freelist
 					_bodies.Add(null!);
 					_bodyFreeListNext.Add(_bodyIDFreeListStart);
-					_bodyIDFreeListStart = ((nuint)(_bodies.Count - 1) << (int)cFreedBodyIndexShift) | cIsFreedBody;
+					_bodyIDFreeListStart = ((nuint)(_bodies.Count - 1) << (int)FreedBodyIndexShift) | IsFreedBody;
 				}
 
 				// Add the element to the list
@@ -491,7 +491,7 @@ public class BodyManager : IDisposable
 					body.ResetSleepTimer();
 
 					// Check if we're sleeping
-					if (body._motionProperties.GetIndexInActiveBodiesInternal() == Body.cInactiveIndex)
+					if (body._motionProperties.GetIndexInActiveBodiesInternal() == Body.InactiveIndex)
 					{
 						AddBodyToActiveBodies(body);
 
@@ -537,7 +537,7 @@ public class BodyManager : IDisposable
 					RemoveBodyFromActiveBodies(body);
 
 					// Mark this body as no longer active
-					body._motionProperties._islandIndex = Body.cInactiveIndex;
+					body._motionProperties._islandIndex = Body.InactiveIndex;
 
 
 					// Reset velocity
@@ -1197,7 +1197,7 @@ public class BodyManager : IDisposable
 						case EMotionType.Dynamic:
 							{
 								uint32 idx = body.GetMotionProperties().GetIslandIndexInternal();
-								color = idx != Body.cInactiveIndex ? Color.sGetDistinctColor((int)idx) : Color.sLightGrey;
+								color = idx != Body.InactiveIndex ? Color.sGetDistinctColor((int)idx) : Color.sLightGrey;
 							}
 							break;
 
@@ -1372,7 +1372,7 @@ public class BodyManager : IDisposable
 #endif
 			);
 
-		for (uint type = 0; type < cBodyTypeCount; ++type)
+		for (uint type = 0; type < BodyTypeCount; ++type)
 			for (int id = 0, idEnd = (int)Volatile.Read(ref _numActiveBodies[type]); id < idEnd; ++id)
 			{
 				Body body = _bodies[(int)_activeBodies[type][id].GetIndex()];
@@ -1437,7 +1437,7 @@ public class BodyManager : IDisposable
 		}
 
 		// Mark this body as no longer active
-		Volatile.Write(ref mp._indexInActiveBodies, Body.cInactiveIndex);
+		Volatile.Write(ref mp._indexInActiveBodies, Body.InactiveIndex);
 
 		// Remove unused element from active bodies list
 		Interlocked.Add(ref numActiveBodies, unchecked((uint)-1));
@@ -1465,7 +1465,7 @@ public class BodyManager : IDisposable
 		// Push the id onto the freelist
 		_bodies[(int)idx] = null!;
 		_bodyFreeListNext[(int)idx] = _bodyIDFreeListStart;
-		_bodyIDFreeListStart = ((nuint)idx << (int)cFreedBodyIndexShift) | cIsFreedBody;
+		_bodyIDFreeListStart = ((nuint)idx << (int)FreedBodyIndexShift) | IsFreedBody;
 
 		return body;
 	}
@@ -1504,9 +1504,9 @@ public class BodyManager : IDisposable
 	{
 		// Check that the freelist is correct
 		size_t numFreed = 0;
-		for (nuint start = _bodyIDFreeListStart; start != cBodyIDFreeListEnd; start = _bodyFreeListNext[(int)(start >> (int)cFreedBodyIndexShift)])
+		for (nuint start = _bodyIDFreeListStart; start != BodyIDFreeListEnd; start = _bodyFreeListNext[(int)(start >> (int)FreedBodyIndexShift)])
 		{
-			JPH.Assert((start & cIsFreedBody) != 0);
+			JPH.Assert((start & IsFreedBody) != 0);
 			numFreed++;
 		}
 		JPH.Assert(_numBodies == (size_t)_bodies.Count - numFreed);
@@ -1536,22 +1536,22 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// Indicates that there are no more freed body IDs
 	/// </summary>
-	private static readonly nuint cBodyIDFreeListEnd = ~(nuint)0;
+	private static readonly nuint BodyIDFreeListEnd = ~(nuint)0;
 
 	/// <summary>
 	/// Bit that indicates a pointer in mBodies is actually the index of the next freed body. We use the lowest bit because we know that Bodies need to be 16 byte aligned so addresses can never end in a 1 bit.
 	/// </summary>
-	private const nuint cIsFreedBody = 1;
+	private const nuint IsFreedBody = 1;
 
 	/// <summary>
 	/// Amount of bits to shift to get an index to the next freed body
 	/// </summary>
-	private const uint cFreedBodyIndexShift = 1;
+	private const uint FreedBodyIndexShift = 1;
 
 	/// <summary>
 	/// Index of first entry in mBodies that is unused
 	/// </summary>
-	private nuint _bodyIDFreeListStart = cBodyIDFreeListEnd;
+	private nuint _bodyIDFreeListStart = BodyIDFreeListEnd;
 
 	/// <summary>
 	/// Protects mBodies array (but not the bodies it points to), mNumBodies and mBodyIDFreeListStart
@@ -1577,12 +1577,12 @@ public class BodyManager : IDisposable
 	/// <summary>
 	/// List of all active dynamic bodies (size is equal to max amount of bodies)
 	/// </summary>
-	private readonly BodyID[][] _activeBodies = new BodyID[cBodyTypeCount][];
+	private readonly BodyID[][] _activeBodies = new BodyID[BodyTypeCount][];
 
 	/// <summary>
 	/// How many bodies there are in the list of active bodies
 	/// </summary>
-	private readonly uint32[] _numActiveBodies = new uint32[cBodyTypeCount];
+	private readonly uint32[] _numActiveBodies = new uint32[BodyTypeCount];
 
 	/// <summary>
 	/// How many of the active bodies have continuous collision detection enabled

@@ -141,7 +141,7 @@ public class ShapeTests
 	[Fact]
 	public void TestIsValidScale()
 	{
-		float minScaleToleranceSq = Square(1.0e-6f * ScaleHelpers.cMinScale);
+		float minScaleToleranceSq = Square(1.0e-6f * ScaleHelpers.MinScale);
 
 		// Test simple shapes
 		Shape sphere = new SphereShape(2.0f);
@@ -151,7 +151,7 @@ public class ShapeTests
 		CHECK(!sphere.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!sphere.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!sphere.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(sphere.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq)); // Averaging can cause a slight error
+		CHECK(sphere.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq)); // Averaging can cause a slight error
 		CHECK(sphere.MakeScaleValid(new Vec3(-2, 3, 4)) == new Vec3(-3, 3, 3));
 
 		Shape capsule = new CapsuleShape(2.0f, 0.5f);
@@ -163,7 +163,7 @@ public class ShapeTests
 		CHECK(!capsule.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!capsule.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!capsule.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(capsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(capsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
 		CHECK(capsule.MakeScaleValid(new Vec3(-2, 3, 4)) == new Vec3(-3, 3, 3));
 
 		Shape taperedCapsule = new TaperedCapsuleShapeSettings(2.0f, 0.5f, 0.7f).Create().Get();
@@ -173,7 +173,7 @@ public class ShapeTests
 		CHECK(!taperedCapsule.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!taperedCapsule.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!taperedCapsule.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(taperedCapsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(taperedCapsule.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
 		CHECK(taperedCapsule.MakeScaleValid(new Vec3(2, -3, 4)) == new Vec3(3, -3, 3));
 
 		Shape cylinder = new CylinderShape(0.5f, 2.0f);
@@ -185,8 +185,8 @@ public class ShapeTests
 		CHECK(!cylinder.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(cylinder.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!cylinder.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(cylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
-		CHECK(cylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.cMinScale, 1, ScaleHelpers.cMinScale));
+		CHECK(cylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
+		CHECK(cylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.MinScale, 1, ScaleHelpers.MinScale));
 		CHECK(cylinder.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(3, 5, -3));
 
 		Shape taperedCylinder = new TaperedCylinderShapeSettings(0.5f, 2.0f, 3.0f).Create().Get();
@@ -198,8 +198,8 @@ public class ShapeTests
 		CHECK(!taperedCylinder.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(taperedCylinder.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!taperedCylinder.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(taperedCylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
-		CHECK(taperedCylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.cMinScale, 1, ScaleHelpers.cMinScale));
+		CHECK(taperedCylinder.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
+		CHECK(taperedCylinder.MakeScaleValid(new Vec3(-1.0e-10f, 1, 1.0e-10f)) == new Vec3(-ScaleHelpers.MinScale, 1, ScaleHelpers.MinScale));
 		CHECK(taperedCylinder.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(3, 5, -3));
 
 		Shape triangle = new TriangleShape(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9));
@@ -212,7 +212,7 @@ public class ShapeTests
 		CHECK(triangle.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(triangle.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(triangle.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(triangle.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(triangle.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
 		CHECK(triangle.MakeScaleValid(new Vec3(2, 5, -4)) == new Vec3(2, 5, -4));
 
 		Shape triangle2 = new TriangleShape(new Vec3(1, 2, 3), new Vec3(4, 5, 6), new Vec3(7, 8, 9), 0.01f); // With convex radius
@@ -225,7 +225,7 @@ public class ShapeTests
 		CHECK(!triangle2.IsValidScale(new Vec3(2, 1, 1)));
 		CHECK(!triangle2.IsValidScale(new Vec3(1, 2, 1)));
 		CHECK(!triangle2.IsValidScale(new Vec3(1, 1, 2)));
-		CHECK(triangle2.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.cMinScale), minScaleToleranceSq));
+		CHECK(triangle2.MakeScaleValid(Vec3.sZero()).IsClose(Vec3.sReplicate(ScaleHelpers.MinScale), minScaleToleranceSq));
 		CHECK(triangle2.MakeScaleValid(new Vec3(2, 6, -4)) == new Vec3(4, 4, -4));
 
 		Shape scaled = new ScaledShape(sphere, new Vec3(1, 2, 1));

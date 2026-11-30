@@ -102,7 +102,7 @@ public class CharacterBase
 	public bool IsSlopeTooSteep(Vec3Arg normal) =>
 		// If cos max slope angle is close to one the system is turned off,
 		// otherwise check the angle between the up and normal vector
-		mCosMaxSlopeAngle < cNoMaxSlopeAngle && normal.Dot(mUp) < mCosMaxSlopeAngle;
+		mCosMaxSlopeAngle < NoMaxSlopeAngle && normal.Dot(mUp) < mCosMaxSlopeAngle;
 
 	/// <summary>
 	/// Get the current shape that the character is using.
@@ -237,7 +237,7 @@ public class CharacterBase
 	protected Plane mSupportingVolume;
 
 	// Beyond this value there is no max slope
-	protected const float cNoMaxSlopeAngle = 0.9999f;
+	protected const float NoMaxSlopeAngle = 0.9999f;
 
 	// Cosine of the maximum angle of slope that character can still walk on
 	protected float mCosMaxSlopeAngle;

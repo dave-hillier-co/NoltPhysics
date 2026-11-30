@@ -41,7 +41,7 @@ public class ConstraintManager
 			Constraint constraint = constraints[c];
 
 			// Assume this constraint has not been added yet
-			JPH.Assert(constraint._constraintIndex == Constraint.cInvalidConstraintIndex);
+			JPH.Assert(constraint._constraintIndex == Constraint.InvalidConstraintIndex);
 
 			// Add to the list
 			constraint._constraintIndex = (uint32)_constraints.Count;
@@ -62,8 +62,8 @@ public class ConstraintManager
 
 			// Reset constraint index for this constraint
 			uint32 thisConstraintIdx = constraint._constraintIndex;
-			constraint._constraintIndex = Constraint.cInvalidConstraintIndex;
-			JPH.Assert(thisConstraintIdx != Constraint.cInvalidConstraintIndex);
+			constraint._constraintIndex = Constraint.InvalidConstraintIndex;
+			JPH.Assert(thisConstraintIdx != Constraint.InvalidConstraintIndex);
 
 			// Check if this constraint is somewhere in the middle of the constraints, in this case we need to move the last constraint to this position
 			uint32 lastConstraintIdx = (uint32)(_constraints.Count - 1);

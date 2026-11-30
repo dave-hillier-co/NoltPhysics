@@ -31,7 +31,7 @@ public class Body : IDisposable
 	public bool IsSoftBody() => _bodyType == EBodyType.SoftBody;
 
 	/// <summary>If this body is currently actively simulating (true) or sleeping (false)</summary>
-	public bool IsActive() => _motionProperties != null && _motionProperties.GetIndexInActiveBodiesInternal() != cInactiveIndex;
+	public bool IsActive() => _motionProperties != null && _motionProperties.GetIndexInActiveBodiesInternal() != InactiveIndex;
 
 	/// <summary>Check if this body is static (not movable)</summary>
 	public bool IsStatic() => _motionType == EMotionType.Static;
@@ -927,7 +927,7 @@ public class Body : IDisposable
 
 		// Check that body 1 is active
 		uint32 body1IndexInActiveBodies = body1.GetIndexInActiveBodiesInternal();
-		JPH.Assert(!body1.IsStatic() && body1IndexInActiveBodies != Body.cInactiveIndex, "This function assumes that Body 1 is active");
+		JPH.Assert(!body1.IsStatic() && body1IndexInActiveBodies != Body.InactiveIndex, "This function assumes that Body 1 is active");
 
 		// If the pair A, B collides we need to ensure that the pair B, A does not collide or else we will handle the collision twice.
 		// If A is the same body as B we don't want to collide (1)
@@ -1167,7 +1167,7 @@ public class Body : IDisposable
 	}
 
 	/// <summary>Access to the index in the BodyManager::mActiveBodies list</summary>
-	public uint32 GetIndexInActiveBodiesInternal() => _motionProperties != null ? _motionProperties.GetIndexInActiveBodiesInternal() : cInactiveIndex;
+	public uint32 GetIndexInActiveBodiesInternal() => _motionProperties != null ? _motionProperties.GetIndexInActiveBodiesInternal() : InactiveIndex;
 
 	/// <summary>Update eligibility for sleeping</summary>
 	public ECanSleep UpdateSleepStateInternal(float deltaTime, float maxMovement, float timeBeforeSleep)
@@ -1252,7 +1252,7 @@ public class Body : IDisposable
 	// @}
 
 	/// <summary>Constant indicating that body is not active</summary>
-	public const uint32 cInactiveIndex = MotionProperties.cInactiveIndex;
+	public const uint32 InactiveIndex = MotionProperties.InactiveIndex;
 
 	// Bodies must be created through BodyInterface::CreateBody
 	public Body() { } // = default
@@ -1265,7 +1265,7 @@ public class Body : IDisposable
 		_shape = sFixedToWorldShape; // Dummy shape
 		_friction = 0.0f;
 		_restitution = 0.0f;
-		_objectLayer = cObjectLayerInvalid;
+		_objectLayer = ObjectLayerInvalid;
 		_motionType = EMotionType.Static;
 		// sFixedToWorldShape.SetEmbedded(); (Ref<T> convention: SetEmbedded is deleted)
 	}

@@ -283,7 +283,7 @@ public sealed class TriangleShape : ConvexShape
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 3, "cGetTrianglesMinTrianglesRequested is too small");
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		ref TSGetTrianglesContext context = ref Unsafe.Unbox<TSGetTrianglesContext>(ioContext.mData);
 

@@ -38,7 +38,7 @@ public class GJKTests
 		{
 			// Test sphere s1 and s2, they should not collide, verify their closest points
 			Vec3 pa, pb, v = Vec3.sZero();
-			float d = Sqrt(gjk.GetClosestPoints(ref s1, ref s2, 1.0e-4f, cLargeFloat, ref v, out pa, out pb));
+			float d = Sqrt(gjk.GetClosestPoints(ref s1, ref s2, 1.0e-4f, LargeFloat, ref v, out pa, out pb));
 			CHECK_APPROX_EQUAL(c2.Length() - 2.0f, d, 1.0e-4f);
 			CHECK_APPROX_EQUAL(c2.Normalized(), pa, 1.0e-4f);
 			CHECK_APPROX_EQUAL(c2 - c2.Normalized(), pb, 1.0e-4f);
@@ -47,7 +47,7 @@ public class GJKTests
 		{
 			// Test sphere s1 and s3, they should touch exactly, verify their closest points
 			Vec3 pa, pb, v = Vec3.sZero();
-			float d = Sqrt(gjk.GetClosestPoints(ref s1, ref s3, 1.0e-4f, cLargeFloat, ref v, out pa, out pb));
+			float d = Sqrt(gjk.GetClosestPoints(ref s1, ref s3, 1.0e-4f, LargeFloat, ref v, out pa, out pb));
 			CHECK_APPROX_EQUAL(0.0f, d, 1.0e-4f);
 			CHECK_APPROX_EQUAL(c2.Normalized(), pa, 1.0e-4f);
 			CHECK_APPROX_EQUAL(c2.Normalized(), pb, 1.0e-4f);

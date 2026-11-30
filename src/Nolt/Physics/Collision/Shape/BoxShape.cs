@@ -18,7 +18,7 @@ public sealed class BoxShapeSettings : ConvexShapeSettings
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShapeSettings(Vec3Arg halfExtent, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(material)
+	public BoxShapeSettings(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
 		mHalfExtent = halfExtent;
 		mConvexRadius = convexRadius;
@@ -94,7 +94,7 @@ public sealed class BoxShape : ConvexShape
 	/// Create a box with half edge length inHalfExtent and convex radius inConvexRadius.
 	/// (internally the convex radius will be subtracted from the half extent so the total box will not grow with the convex radius).
 	/// </summary>
-	public BoxShape(Vec3Arg halfExtent, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Box, material)
+	public BoxShape(Vec3Arg halfExtent, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Box, material)
 	{
 		_halfExtent = halfExtent;
 		_convexRadius = (halfExtent.ReduceMin() < convexRadius ? halfExtent.ReduceMin() : convexRadius);

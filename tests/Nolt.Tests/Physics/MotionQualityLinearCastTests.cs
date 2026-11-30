@@ -6,41 +6,41 @@ namespace Nolt;
 
 public class MotionQualityLinearCastTests
 {
-	private const float cBoxExtent = 0.5f;
-	private const float cFrequency = 60.0f;
-	private static readonly Vec3 cVelocity = new(2.0f * cFrequency, 0, 0); // High enough velocity to step 2 meters in a single simulation step
-	private static readonly RVec3 cPos1 = new(-1, 0, 0);
-	private static readonly RVec3 cPos2 = new(1, 0, 0);
+	private const float BoxExtent = 0.5f;
+	private const float Frequency = 60.0f;
+	private static readonly Vec3 Velocity = new(2.0f * Frequency, 0, 0); // High enough velocity to step 2 meters in a single simulation step
+	private static readonly RVec3 Pos1 = new(-1, 0, 0);
+	private static readonly RVec3 Pos2 = new(1, 0, 0);
 
 	// Two boxes colliding in the center, each has enough velocity to tunnel though in 1 step
 	[Fact]
 	public void TestDiscreteBoxVsDiscreteBox()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		// Register listener
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
 		// Test that the inner radius of the box makes sense (used internally by linear cast)
-		CHECK_APPROX_EQUAL(box1.GetShape().GetInnerRadius(), cBoxExtent);
+		CHECK_APPROX_EQUAL(box1.GetShape().GetInnerRadius(), BoxExtent);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box2.SetLinearVelocity(-cVelocity);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
 
 		// No collisions should be reported and the bodies should have moved according to their velocity (tunneling through each other)
 		CHECK(listener.GetEntryCount() == 0);
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos1 + cVelocity / cFrequency);
-		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), cVelocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos1 + Velocity / Frequency);
+		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), Velocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2 - cVelocity / cFrequency);
-		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), -cVelocity);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2 - Velocity / Frequency);
+		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), -Velocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 	}
 
@@ -48,7 +48,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsLinearCastBoxElastic()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -57,12 +57,12 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 		box1.SetRestitution(1.0f);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box2.SetLinearVelocity(-cVelocity);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box2.SetLinearVelocity(-Velocity);
 		box2.SetRestitution(1.0f);
 
 		c.SimulateSingleStep();
@@ -71,11 +71,11 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-cBoxExtent, 0, 0), penetrationSlop);
-		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -cVelocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-BoxExtent, 0, 0), penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -Velocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(cBoxExtent, 0, 0), penetrationSlop);
-		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), cVelocity);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(BoxExtent, 0, 0), penetrationSlop);
+		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), Velocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 
 		listener.Clear();
@@ -85,11 +85,11 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Persist, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-cBoxExtent, 0, 0) - cVelocity / cFrequency, penetrationSlop);
-		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -cVelocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-BoxExtent, 0, 0) - Velocity / Frequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -Velocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(cBoxExtent, 0, 0) + cVelocity / cFrequency, penetrationSlop);
-		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), cVelocity);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(BoxExtent, 0, 0) + Velocity / Frequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), Velocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 
 		listener.Clear();
@@ -98,11 +98,11 @@ public class MotionQualityLinearCastTests
 		// In the third step the bodies have separated and a contact remove callback should have been received
 		CHECK(listener.GetEntryCount() == 1);
 		CHECK(listener.Contains(LoggingContactListener.EType.Remove, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-cBoxExtent, 0, 0) - 2.0f * cVelocity / cFrequency, penetrationSlop);
-		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -cVelocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-BoxExtent, 0, 0) - 2.0f * Velocity / Frequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), -Velocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(cBoxExtent, 0, 0) + 2.0f * cVelocity / cFrequency, penetrationSlop);
-		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), cVelocity);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(BoxExtent, 0, 0) + 2.0f * Velocity / Frequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), Velocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 	}
 
@@ -110,7 +110,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsLinearCastBoxInelastic()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -119,11 +119,11 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box2.SetLinearVelocity(-cVelocity);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
 
@@ -131,10 +131,10 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-cBoxExtent, 0, 0), penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-BoxExtent, 0, 0), penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), Vec3.sZero());
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(cBoxExtent, 0, 0), penetrationSlop);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(BoxExtent, 0, 0), penetrationSlop);
 		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), Vec3.sZero());
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 
@@ -153,10 +153,10 @@ public class MotionQualityLinearCastTests
 			else
 				CHECK(listener.GetEntryCount() == 1);
 			CHECK(listener.Contains(LoggingContactListener.EType.Persist, box1.GetID(), box2.GetID()));
-			CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-cBoxExtent, 0, 0), penetrationSlop);
+			CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(-BoxExtent, 0, 0), penetrationSlop);
 			CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), Vec3.sZero());
 			CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-			CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(cBoxExtent, 0, 0), penetrationSlop);
+			CHECK_APPROX_EQUAL(box2.GetPosition(), new RVec3(BoxExtent, 0, 0), penetrationSlop);
 			CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), Vec3.sZero());
 			CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 		}
@@ -166,7 +166,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsInactiveLinearCastBox()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -177,10 +177,10 @@ public class MotionQualityLinearCastTests
 		LoggingBodyActivationListener activation = new();
 		c.GetSystem().SetBodyActivationListener(activation);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent), EActivation.DontActivate);
 		CHECK(!box2.IsActive());
 
 		c.SimulateSingleStep();
@@ -189,11 +189,11 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
-		Vec3 newVelocity = 0.5f * cVelocity;
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos2 - new Vec3(2.0f * cBoxExtent, 0, 0), penetrationSlop);
+		Vec3 newVelocity = 0.5f * Velocity;
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos2 - new Vec3(2.0f * BoxExtent, 0, 0), penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2);
 		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 		CHECK(box2.IsActive());
@@ -206,10 +206,10 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Persist, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos2 - new Vec3(2.0f * cBoxExtent, 0, 0) + newVelocity / cFrequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos2 - new Vec3(2.0f * BoxExtent, 0, 0) + newVelocity / Frequency, penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2 + newVelocity / cFrequency);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2 + newVelocity / Frequency);
 		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 	}
@@ -218,7 +218,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsInactiveDiscreteBox()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -229,10 +229,10 @@ public class MotionQualityLinearCastTests
 		LoggingBodyActivationListener activation = new();
 		c.GetSystem().SetBodyActivationListener(activation);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent), EActivation.DontActivate);
 		CHECK(!box2.IsActive());
 
 		c.SimulateSingleStep();
@@ -241,11 +241,11 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
-		Vec3 newVelocity = 0.5f * cVelocity;
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos2 - new Vec3(2.0f * cBoxExtent, 0, 0), penetrationSlop);
+		Vec3 newVelocity = 0.5f * Velocity;
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos2 - new Vec3(2.0f * BoxExtent, 0, 0), penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2);
 		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 		CHECK(box2.IsActive());
@@ -258,10 +258,10 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Persist, box1.GetID(), box2.GetID()));
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos2 - new Vec3(2.0f * cBoxExtent, 0, 0) + newVelocity / cFrequency, penetrationSlop);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos2 - new Vec3(2.0f * BoxExtent, 0, 0) + newVelocity / Frequency, penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2 + newVelocity / cFrequency);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2 + newVelocity / Frequency);
 		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 	}
@@ -271,9 +271,9 @@ public class MotionQualityLinearCastTests
 	public void TestLinearCastBoxVsInactiveDiscreteBoxAngled()
 	{
 		Vec3 angledOffset1 = new(1, 0, -2);
-		Vec3 angledVelocity = -cFrequency * 2 * angledOffset1;
+		Vec3 angledVelocity = -Frequency * 2 * angledOffset1;
 
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -285,13 +285,13 @@ public class MotionQualityLinearCastTests
 		c.GetSystem().SetBodyActivationListener(activation);
 
 		// Make sure box1 exactly hits the face of box2 in the center
-		RVec3 pos1 = new RVec3(2.0f * cBoxExtent, 0, 0) + angledOffset1;
-		Body box1 = c.CreateBox(pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
+		RVec3 pos1 = new RVec3(2.0f * BoxExtent, 0, 0) + angledOffset1;
+		Body box1 = c.CreateBox(pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
 		box1.SetLinearVelocity(angledVelocity);
 		box1.SetRestitution(1.0f);
 		box1.SetFriction(0.0f);
 
-		Body box2 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate);
+		Body box2 = c.CreateBox(RVec3.sZero(), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent), EActivation.DontActivate);
 		box2.SetRestitution(1.0f);
 		box2.SetFriction(0.0f);
 		CHECK(!box2.IsActive());
@@ -304,7 +304,7 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
 		Vec3 newVelocity1 = new(0, 0, angledVelocity.GetZ());
 		Vec3 newVelocity2 = new(angledVelocity.GetX(), 0, 0);
-		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(2.0f * cBoxExtent, 0, 0), 2.3f * penetrationSlop); // We're moving 2x as fast in the z direction and the slop is allowed in x direction: sqrt(1^2 + 2^2) ~ 2.3
+		CHECK_APPROX_EQUAL(box1.GetPosition(), new RVec3(2.0f * BoxExtent, 0, 0), 2.3f * penetrationSlop); // We're moving 2x as fast in the z direction and the slop is allowed in x direction: sqrt(1^2 + 2^2) ~ 2.3
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity1, 1.0e-4f);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero(), 2.0e-4f);
 		CHECK_APPROX_EQUAL(box2.GetPosition(), RVec3.sZero());
@@ -318,28 +318,28 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsFastDiscreteBox()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		// Register listener
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box2.SetLinearVelocity(-cVelocity);
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box2.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
 
 		// No collisions should be reported and the bodies should have moved according to their velocity (tunneling through each other)
 		CHECK(listener.GetEntryCount() == 0);
-		CHECK_APPROX_EQUAL(box1.GetPosition(), cPos1 + cVelocity / cFrequency);
-		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), cVelocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), Pos1 + Velocity / Frequency);
+		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), Velocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
-		CHECK_APPROX_EQUAL(box2.GetPosition(), cPos2 - cVelocity / cFrequency);
-		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), -cVelocity);
+		CHECK_APPROX_EQUAL(box2.GetPosition(), Pos2 - Velocity / Frequency);
+		CHECK_APPROX_EQUAL(box2.GetLinearVelocity(), -Velocity);
 		CHECK_APPROX_EQUAL(box2.GetAngularVelocity(), Vec3.sZero());
 	}
 
@@ -347,7 +347,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxVsSlowDiscreteBox()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		float penetrationSlop = c.GetSystem().GetPhysicsSettings().mPenetrationSlop;
@@ -356,13 +356,13 @@ public class MotionQualityLinearCastTests
 		LoggingContactListener listener = new();
 		c.GetSystem().SetContactListener(listener);
 
-		Body box1 = c.CreateBox(cPos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box1.SetLinearVelocity(cVelocity);
+		Body box1 = c.CreateBox(Pos1, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box1.SetLinearVelocity(Velocity);
 
 		// In 1 step it should move -0.1 meter on the X axis
-		Vec3 box2Velocity = new(-0.1f * cFrequency, 0, 0);
+		Vec3 box2Velocity = new(-0.1f * Frequency, 0, 0);
 
-		Body box2 = c.CreateBox(cPos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
+		Body box2 = c.CreateBox(Pos2, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent));
 		box2.SetLinearVelocity(box2Velocity);
 
 		c.SimulateSingleStep();
@@ -371,9 +371,9 @@ public class MotionQualityLinearCastTests
 		CHECK(listener.GetEntryCount() == 2);
 		CHECK(listener.Contains(LoggingContactListener.EType.Validate, box1.GetID(), box2.GetID()));
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box1.GetID(), box2.GetID()));
-		RVec3 newPos2 = cPos2 + box2Velocity / cFrequency;
-		Vec3 newVelocity = 0.5f * (cVelocity + box2Velocity);
-		CHECK_APPROX_EQUAL(box1.GetPosition(), newPos2 - new Vec3(2.0f * cBoxExtent, 0, 0), penetrationSlop);
+		RVec3 newPos2 = Pos2 + box2Velocity / Frequency;
+		Vec3 newVelocity = 0.5f * (Velocity + box2Velocity);
+		CHECK_APPROX_EQUAL(box1.GetPosition(), newPos2 - new Vec3(2.0f * BoxExtent, 0, 0), penetrationSlop);
 		CHECK_APPROX_EQUAL(box1.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(box1.GetAngularVelocity(), Vec3.sZero());
 		CHECK_APPROX_EQUAL(box2.GetPosition(), newPos2);
@@ -385,7 +385,7 @@ public class MotionQualityLinearCastTests
 	[Fact]
 	public void TestLinearCastBoxesVsManyInactiveDiscreteBoxes()
 	{
-		PhysicsTestContext c = new(1.0f / cFrequency, 1);
+		PhysicsTestContext c = new(1.0f / Frequency, 1);
 		c.ZeroGravity();
 
 		// Register listener
@@ -399,17 +399,17 @@ public class MotionQualityLinearCastTests
 		{
 			Vec3 offset = new(0, 0, 2.0f * i);
 
-			Body box1 = c.CreateBox(cPos1 + offset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-			box1.SetLinearVelocity(cVelocity);
+			Body box1 = c.CreateBox(Pos1 + offset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+			box1.SetLinearVelocity(Velocity);
 
-			Body box2 = c.CreateBox(cPos2 + offset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(cBoxExtent), EActivation.DontActivate);
+			Body box2 = c.CreateBox(Pos2 + offset, Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.Discrete, Layers.MOVING, Vec3.sReplicate(BoxExtent), EActivation.DontActivate);
 			CHECK(!box2.IsActive());
 			inactive.Add(box2);
 		}
 
 		// A linear cast box that hits the first of them from the other side later in the step, when it has already been activated
-		Body box3 = c.CreateBox(cPos2 + new Vec3(2.5f, 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(cBoxExtent));
-		box3.SetLinearVelocity(-cVelocity);
+		Body box3 = c.CreateBox(Pos2 + new Vec3(2.5f, 0, 0), Quat.sIdentity(), EMotionType.Dynamic, EMotionQuality.LinearCast, Layers.MOVING, Vec3.sReplicate(BoxExtent));
+		box3.SetLinearVelocity(-Velocity);
 
 		c.SimulateSingleStep();
 
@@ -417,7 +417,7 @@ public class MotionQualityLinearCastTests
 		foreach (Body box2 in inactive)
 			CHECK(box2.IsActive());
 		CHECK(listener.Contains(LoggingContactListener.EType.Add, box3.GetID(), inactive[0].GetID()));
-		Vec3 newVelocity = -0.25f * cVelocity;
+		Vec3 newVelocity = -0.25f * Velocity;
 		CHECK_APPROX_EQUAL(box3.GetLinearVelocity(), newVelocity);
 		CHECK_APPROX_EQUAL(inactive[0].GetLinearVelocity(), newVelocity);
 	}
@@ -441,7 +441,7 @@ public class MotionQualityLinearCastTests
 			BodyID stripID = new(1);
 			BodyID boxID = new(2);
 
-			PhysicsTestContext c = new(1.0f / cFrequency, 1);
+			PhysicsTestContext c = new(1.0f / Frequency, 1);
 			BodyInterface bi = c.GetBodyInterface();
 
 			// A large floor and a narrow strip lying in it, both with their top at Y = 0

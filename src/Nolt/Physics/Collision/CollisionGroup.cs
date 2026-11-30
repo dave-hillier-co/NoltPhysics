@@ -15,8 +15,8 @@ public struct CollisionGroup
 	// using GroupID = uint32;
 	// using SubGroupID = uint32;
 
-	public const uint32 cInvalidGroup = ~(uint32)0;
-	public const uint32 cInvalidSubGroup = ~(uint32)0;
+	public const uint32 InvalidGroup = ~(uint32)0;
+	public const uint32 InvalidSubGroup = ~(uint32)0;
 
 	/// <summary>
 	/// Default constructor
@@ -111,8 +111,8 @@ public struct CollisionGroup
 	private GroupFilter? _groupFilter;
 
 	[Serialize(1, "mGroupID")]
-	private uint32 _groupID = cInvalidGroup;
+	private uint32 _groupID = InvalidGroup;
 
 	[Serialize(2, "mSubGroupID")]
-	private uint32 _subGroupID = cInvalidSubGroup;
+	private uint32 _subGroupID = InvalidSubGroup;
 }

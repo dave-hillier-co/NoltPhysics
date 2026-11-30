@@ -59,17 +59,17 @@ public class AABBTreeBuilder
 	public struct Node
 	{
 		/// <summary>Indicates that there is no child</summary>
-		public const uint cInvalidNodeIndex = ~(uint)0;
+		public const uint InvalidNodeIndex = ~(uint)0;
 
 		/// <summary>Get number of triangles in this node</summary>
 		public readonly uint GetTriangleCount() => mNumTriangles;
 
 		/// <summary>Check if this node has any children</summary>
-		public readonly bool HasChildren() => mChild[0] != cInvalidNodeIndex || mChild[1] != cInvalidNodeIndex;
+		public readonly bool HasChildren() => mChild[0] != InvalidNodeIndex || mChild[1] != InvalidNodeIndex;
 
 		/// <summary>Get child node</summary>
 		// The const Node * result is the node index in inNodes, cInvalidNodeIndex stands for nullptr
-		public readonly uint GetChild(uint idx, List<Node> nodes) => mChild[(int)idx] != cInvalidNodeIndex ? mChild[(int)idx] : cInvalidNodeIndex;
+		public readonly uint GetChild(uint idx, List<Node> nodes) => mChild[(int)idx] != InvalidNodeIndex ? mChild[(int)idx] : InvalidNodeIndex;
 
 		/// <summary>Min depth of tree</summary>
 		public readonly uint GetMinDepth(List<Node> nodes)
@@ -202,8 +202,8 @@ public class AABBTreeBuilder
 		{
 			mBounds = new AABox();
 			mNumTriangles = 0;
-			mChild[0] = cInvalidNodeIndex;
-			mChild[1] = cInvalidNodeIndex;
+			mChild[0] = InvalidNodeIndex;
+			mChild[1] = InvalidNodeIndex;
 		}
 
 		/// <summary>Recursive helper function to calculate cost of the tree</summary>

@@ -75,7 +75,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// repeated in both (flattened bases). C# has no operator -> and operator *, they are GetValue().
 
 	// Get the maximum number of elements that we can support given a number of buckets
-	private static uint32 sGetMaxLoad(uint32 bucketCount) => (uint32)((cMaxLoadFactorNumerator * bucketCount) / cMaxLoadFactorDenominator);
+	private static uint32 sGetMaxLoad(uint32 bucketCount) => (uint32)((MaxLoadFactorNumerator * bucketCount) / MaxLoadFactorDenominator);
 
 	// Update the control value for a bucket
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -103,7 +103,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Split hash into index and control value
 		index = (uint32)(hashValue >> 7) & (_maxSize - 1);
-		control = (uint8)(cBucketUsed | (uint8)hashValue);
+		control = (uint8)(BucketUsed | (uint8)hashValue);
 	}
 
 	// Allocate space for the hash table
@@ -133,7 +133,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// Copy elements
 		uint index = 0;
 		for (int control = 0, controlEnd = (int)_maxSize; control != controlEnd; ++control, ++index)
-			if ((_control![control] & cBucketUsed) != 0)
+			if ((_control![control] & BucketUsed) != 0)
 				_data![index] = rhs._data![index];
 		_size = rhs._size;
 	}
@@ -156,13 +156,13 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 		// Reset all control bytes
 		// Port: a new array is already zero, which is cBucketEmpty
-		Assert(cBucketEmpty == 0);
+		Assert(BucketEmpty == 0);
 
 		if (oldData != null)
 		{
 			// Copy all elements from the old table
 			for (uint32 i = 0; i < oldMaxSize; ++i)
-				if ((oldControl![i] & cBucketUsed) != 0)
+				if ((oldControl![i] & BucketUsed) != 0)
 				{
 					uint32 index;
 					ref KeyValue element = ref oldData[i];
@@ -199,7 +199,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 
 			// Decide if we need to clean up all tombstones or if we need to grow the map
 			uint32 numDeleted = sGetMaxLoad(_maxSize) - _size;
-			if (numDeleted * cMaxDeletedElementsDenominator > _maxSize * cMaxDeletedElementsNumerator)
+			if (numDeleted * MaxDeletedElementsDenominator > _maxSize * MaxDeletedElementsNumerator)
 				rehash(0);
 			else
 			{
@@ -228,7 +228,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		uint32 bucketMask = _maxSize - 1;
 		BVec16 control16 = BVec16.sReplicate(control);
 		BVec16 bucketEmpty = BVec16.sZero();
-		BVec16 bucketDeleted = BVec16.sReplicate(cBucketDeleted);
+		BVec16 bucketDeleted = BVec16.sReplicate(BucketDeleted);
 		for (; ; )
 		{
 			// Read 16 control values (note that we added 15 bytes at the end of the control values that mirror the first 15 bytes)
@@ -337,7 +337,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		{
 			mTable = table;
 			mIndex = 0;
-			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & cBucketUsed) == 0)
+			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & BucketUsed) == 0)
 				++mIndex;
 		}
 
@@ -361,7 +361,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			{
 				++inIterator.mIndex;
 			}
-			while (inIterator.mIndex < inIterator.mTable._maxSize && (inIterator.mTable._control![inIterator.mIndex] & cBucketUsed) == 0);
+			while (inIterator.mIndex < inIterator.mTable._maxSize && (inIterator.mTable._control![inIterator.mIndex] & BucketUsed) == 0);
 
 			return inIterator;
 		}
@@ -393,7 +393,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		public readonly bool IsValid()
 		{
 			return mIndex < mTable._maxSize
-				&& (mTable._control![mIndex] & cBucketUsed) != 0;
+				&& (mTable._control![mIndex] & BucketUsed) != 0;
 		}
 
 		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> mTable;
@@ -414,7 +414,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		{
 			mTable = table;
 			mIndex = 0;
-			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & cBucketUsed) == 0)
+			while (mIndex < mTable._maxSize && (mTable._control![mIndex] & BucketUsed) == 0)
 				++mIndex;
 		}
 
@@ -438,7 +438,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			{
 				++iterator.mIndex;
 			}
-			while (iterator.mIndex < iterator.mTable._maxSize && (iterator.mTable._control![iterator.mIndex] & cBucketUsed) == 0);
+			while (iterator.mIndex < iterator.mTable._maxSize && (iterator.mTable._control![iterator.mIndex] & BucketUsed) == 0);
 
 			return iterator;
 		}
@@ -469,7 +469,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		public readonly bool IsValid()
 		{
 			return mIndex < mTable._maxSize
-				&& (mTable._control![mIndex] & cBucketUsed) != 0;
+				&& (mTable._control![mIndex] & BucketUsed) != 0;
 		}
 
 		public HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual> mTable;
@@ -523,7 +523,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	public void reserve(uint32 maxSize)
 	{
 		// Calculate max size based on load factor
-		uint32 max_size = GetNextPowerOf2(uint32.Max((uint32)((cMaxLoadFactorDenominator * maxSize) / cMaxLoadFactorNumerator), 16));
+		uint32 max_size = GetNextPowerOf2(uint32.Max((uint32)((MaxLoadFactorDenominator * maxSize) / MaxLoadFactorNumerator), 16));
 		if (max_size <= _maxSize)
 			return;
 
@@ -540,7 +540,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<KeyValue>())
 			if (!empty())
 				for (uint32 i = 0; i < _maxSize; ++i)
-					if ((_control![i] & cBucketUsed) != 0)
+					if ((_control![i] & BucketUsed) != 0)
 						_data![i] = default!;
 
 		if (_data != null)
@@ -564,7 +564,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		if (RuntimeHelpers.IsReferenceOrContainsReferences<KeyValue>())
 			if (!empty())
 				for (uint32 i = 0; i < _maxSize; ++i)
-					if ((_control![i] & cBucketUsed) != 0)
+					if ((_control![i] & BucketUsed) != 0)
 						_data![i] = default!;
 		_size = 0;
 
@@ -620,7 +620,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			{
 				++_index;
 			}
-			while (_index < _table._maxSize && (_table._control![_index] & cBucketUsed) == 0);
+			while (_index < _table._maxSize && (_table._control![_index] & BucketUsed) == 0);
 			return _index < _table._maxSize;
 		}
 
@@ -655,12 +655,12 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	/// <summary>
 	/// Max number of elements that the table can hold
 	/// </summary>
-	public uint32 max_size() => (uint32)(((uint64)max_bucket_count() * cMaxLoadFactorNumerator) / cMaxLoadFactorDenominator);
+	public uint32 max_size() => (uint32)(((uint64)max_bucket_count() * MaxLoadFactorNumerator) / MaxLoadFactorDenominator);
 
 	/// <summary>
 	/// Get the max load factor for this table (max number of elements / number of buckets)
 	/// </summary>
-	public float max_load_factor() => (float)cMaxLoadFactorNumerator / (float)cMaxLoadFactorDenominator;
+	public float max_load_factor() => (float)MaxLoadFactorNumerator / (float)MaxLoadFactorDenominator;
 
 	/// <summary>
 	/// Insert a new element, returns iterator and if the element was inserted
@@ -764,7 +764,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		// a probe looking for some element needs to continue probing so we cannot mark the bucket as empty
 		// but must mark it as deleted instead.
 		// Note that we use: CountLeadingZeros(uint16) = CountLeadingZeros(uint32) - 16.
-		uint8 controlValue = CountLeadingZeros(controlEmptyBefore) - 16 + CountTrailingZeros(controlEmptyAfter) < 16 ? cBucketEmpty : cBucketDeleted;
+		uint8 controlValue = CountLeadingZeros(controlEmptyBefore) - 16 + CountTrailingZeros(controlEmptyAfter) < 16 ? BucketEmpty : BucketDeleted;
 
 		// Mark the bucket as empty/deleted
 		SetControlValue(iterator.mIndex, controlValue);
@@ -773,7 +773,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 		_data![iterator.mIndex] = default!;
 
 		// If we marked the bucket as empty we can increase the load left
-		if (controlValue == cBucketEmpty)
+		if (controlValue == BucketEmpty)
 			++_loadLeft;
 
 		// Decrease size
@@ -817,16 +817,16 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			ref uint8 control = ref _control![i];
 			switch (control)
 			{
-			case cBucketDeleted:
+			case BucketDeleted:
 				// Deleted buckets become empty
-				control = cBucketEmpty;
+				control = BucketEmpty;
 				break;
-			case cBucketEmpty:
+			case BucketEmpty:
 				// Remains empty
 				break;
 			default:
 				// Mark all occupied as deleted, to indicate it needs to move to the correct place
-				control = cBucketDeleted;
+				control = BucketDeleted;
 				break;
 			}
 		}
@@ -836,11 +836,11 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 			_control![_maxSize + i] = _control[i];
 
 		// Loop over all elements that have been 'deleted' and move them to their new spot
-		BVec16 bucketUsed = BVec16.sReplicate(cBucketUsed);
+		BVec16 bucketUsed = BVec16.sReplicate(BucketUsed);
 		uint32 bucketMask = _maxSize - 1;
 		uint32 probeMask = bucketMask & ~(uint32)0b1111; // Mask out lower 4 bits because we test 16 buckets at a time
 		for (uint32 src = 0; src < _maxSize; ++src)
-			if (_control![src] == cBucketDeleted)
+			if (_control![src] == BucketDeleted)
 				for (; ; )
 				{
 					// Split hash into index and control value
@@ -874,11 +874,11 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 						SetControlValue(src, srcControl);
 						break;
 					}
-					else if (_control[dst] == cBucketEmpty)
+					else if (_control[dst] == BucketEmpty)
 					{
 						// There's an empty bucket, move us there
 						SetControlValue(dst, srcControl);
-						SetControlValue(src, cBucketEmpty);
+						SetControlValue(src, BucketEmpty);
 						_data[dst] = _data[src];
 						_data[src] = default!;
 						break;
@@ -886,7 +886,7 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 					else
 					{
 						// There's an element in the bucket we want to move to, swap them
-						Assert(_control[dst] == cBucketDeleted);
+						Assert(_control[dst] == BucketDeleted);
 						SetControlValue(dst, srcControl);
 						(_data[src], _data[dst]) = (_data[dst], _data[src]);
 						// Iterate again with the same source bucket
@@ -901,17 +901,17 @@ public class HashTable<Key, KeyValue, HashTableDetail, Hash, KeyEqual>
 	// static constexpr bool cNeedsAlignedAllocate = alignof(KeyValue) > JPH_DEFAULT_ALLOCATE_ALIGNMENT;
 
 	// Max load factor is cMaxLoadFactorNumerator / cMaxLoadFactorDenominator
-	private const uint64 cMaxLoadFactorNumerator = 7;
-	private const uint64 cMaxLoadFactorDenominator = 8;
+	private const uint64 MaxLoadFactorNumerator = 7;
+	private const uint64 MaxLoadFactorDenominator = 8;
 
 	// If we can recover this fraction of deleted elements, we'll reshuffle the buckets in place rather than growing the table
-	private const uint64 cMaxDeletedElementsNumerator = 1;
-	private const uint64 cMaxDeletedElementsDenominator = 8;
+	private const uint64 MaxDeletedElementsNumerator = 1;
+	private const uint64 MaxDeletedElementsDenominator = 8;
 
 	// Values that the control bytes can have
-	private const uint8 cBucketEmpty = 0;
-	private const uint8 cBucketDeleted = 0x7f;
-	private const uint8 cBucketUsed = 0x80; // Lowest 7 bits are lowest 7 bits of the hash value
+	private const uint8 BucketEmpty = 0;
+	private const uint8 BucketDeleted = 0x7f;
+	private const uint8 BucketUsed = 0x80; // Lowest 7 bits are lowest 7 bits of the hash value
 
 	// The buckets, an array of size mMaxSize
 	private KeyValue[]? _data = null;

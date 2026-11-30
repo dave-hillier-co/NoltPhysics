@@ -248,7 +248,7 @@ public class ConvexHullShapeTests
 
 				uint totalTriangles = 0;
 				float totalArea = 0.0f;
-				int maxTriangles = Shape.cGetTrianglesMinTrianglesRequested;
+				int maxTriangles = Shape.GetTrianglesMinTrianglesRequested;
 				Span<Float3> vertices = stackalloc Float3[maxTriangles * 3];
 				for (;;)
 				{
@@ -289,7 +289,7 @@ public class ConvexHullShapeTests
 	public void TestConvexHullShapeGetPartialTriangles()
 	{
 		Vec3 halfExtent = new(1, 2, 3);
-		for (int numPoints = 3; numPoints < ConvexHullShape.cMaxPointsInHull; ++numPoints)
+		for (int numPoints = 3; numPoints < ConvexHullShape.MaxPointsInHull; ++numPoints)
 		{
 			// Create a simple disc with num_point vertices
 			List<Vec3> points = new();
@@ -318,8 +318,8 @@ public class ConvexHullShapeTests
 			List<Float3> vertices = new();
 			int maxTrianglesToTest = numTriangles + 8;
 			vertices.Resize(3 * maxTrianglesToTest);
-			foreach (int trianglesPerBatch in new int[] { Shape.cGetTrianglesMinTrianglesRequested, Shape.cGetTrianglesMinTrianglesRequested + 1, trianglesPerFace - 1, trianglesPerFace, trianglesPerFace + 1, numTriangles - 1, numTriangles, numTriangles + 1 })
-				if (trianglesPerBatch >= Shape.cGetTrianglesMinTrianglesRequested)
+			foreach (int trianglesPerBatch in new int[] { Shape.GetTrianglesMinTrianglesRequested, Shape.GetTrianglesMinTrianglesRequested + 1, trianglesPerFace - 1, trianglesPerFace, trianglesPerFace + 1, numTriangles - 1, numTriangles, numTriangles + 1 })
+				if (trianglesPerBatch >= Shape.GetTrianglesMinTrianglesRequested)
 				{
 					Shape.GetTrianglesContext context = new();
 					hull.GetTrianglesStart(ref context, AABox.sBiggest(), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());

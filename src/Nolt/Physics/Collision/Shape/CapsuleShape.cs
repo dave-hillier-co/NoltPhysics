@@ -68,26 +68,26 @@ public sealed class CapsuleShapeSettings : ConvexShapeSettings
 /// </summary>
 public sealed class CapsuleShape : ConvexShape
 {
-	private const int cCapsuleDetailLevel = 2;
+	private const int CapsuleDetailLevel = 2;
 
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleTopTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, cCapsuleDetailLevel);
+		GetTrianglesContextVertexList.sCreateHalfUnitSphereTop(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_96<Vec3>> sCapsuleMiddleTriangles = new Func<StaticArray<Vec3, Storage_96<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_96<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, cCapsuleDetailLevel);
+		GetTrianglesContextVertexList.sCreateUnitOpenCylinder(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
 	private static readonly StaticArray<Vec3, Storage_192<Vec3>> sCapsuleBottomTriangles = new Func<StaticArray<Vec3, Storage_192<Vec3>>>(() =>
 	{
 		StaticArray<Vec3, Storage_192<Vec3>> verts = new();
-		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, cCapsuleDetailLevel);
+		GetTrianglesContextVertexList.sCreateHalfUnitSphereBottom(ref verts, CapsuleDetailLevel);
 		return verts;
 	})();
 
@@ -244,7 +244,7 @@ public sealed class CapsuleShape : ConvexShape
 		float projBottom = supportBottom.Dot(inDirection);
 
 		// If projection is roughly equal then return line, otherwise we return nothing as there's only 1 point
-		if (MathF.Abs(projTop - projBottom) < cCapsuleProjectionSlop * inDirection.Length())
+		if (MathF.Abs(projTop - projBottom) < CapsuleProjectionSlop * inDirection.Length())
 		{
 			vertices.push_back(centerOfMassTransform * supportTop);
 			vertices.push_back(centerOfMassTransform * supportBottom);

@@ -20,7 +20,7 @@ public sealed class CylinderShapeSettings : ConvexShapeSettings
 	/// Create a shape centered around the origin with one top at (0, -inHalfHeight, 0) and the other at (0, inHalfHeight, 0) and radius inRadius.
 	/// (internally the convex radius will be subtracted from the cylinder the total cylinder will not grow with the convex radius, but the edges of the cylinder will be rounded a bit).
 	/// </summary>
-	public CylinderShapeSettings(float halfHeight, float radius, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(material)
+	public CylinderShapeSettings(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(material)
 	{
 		mHalfHeight = halfHeight;
 		mRadius = radius;
@@ -51,7 +51,7 @@ public sealed class CylinderShapeSettings : ConvexShapeSettings
 public sealed class CylinderShape : ConvexShape
 {
 	// Approximation of top face with 8 vertices
-	private static readonly Vec3[] cCylinderTopFace = new Vec3[]
+	private static readonly Vec3[] CylinderTopFace = new Vec3[]
 	{
 		new(0.0f,			1.0f,	1.0f),
 		new(0.707106769f,	1.0f,	0.707106769f),
@@ -69,13 +69,13 @@ public sealed class CylinderShape : ConvexShape
 
 		Vec3 bottomOffset = new(0.0f, -2.0f, 0.0f);
 
-		int numVerts = cCylinderTopFace.Length;
+		int numVerts = CylinderTopFace.Length;
 		for (int i = 0; i < numVerts; ++i)
 		{
-			Vec3 t1 = cCylinderTopFace[i];
-			Vec3 t2 = cCylinderTopFace[(i + 1) % numVerts];
-			Vec3 b1 = cCylinderTopFace[i] + bottomOffset;
-			Vec3 b2 = cCylinderTopFace[(i + 1) % numVerts] + bottomOffset;
+			Vec3 t1 = CylinderTopFace[i];
+			Vec3 t2 = CylinderTopFace[(i + 1) % numVerts];
+			Vec3 b1 = CylinderTopFace[i] + bottomOffset;
+			Vec3 b2 = CylinderTopFace[(i + 1) % numVerts] + bottomOffset;
 
 			// Top
 			verts.emplace_back(new Vec3(0.0f, 1.0f, 0.0f));
@@ -140,7 +140,7 @@ public sealed class CylinderShape : ConvexShape
 	/// Create a shape centered around the origin with one top at (0, -inHalfHeight, 0) and the other at (0, inHalfHeight, 0) and radius inRadius.
 	/// (internally the convex radius will be subtracted from the cylinder the total cylinder will not grow with the convex radius, but the edges of the cylinder will be rounded a bit).
 	/// </summary>
-	public CylinderShape(float halfHeight, float radius, float convexRadius = cDefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Cylinder, material)
+	public CylinderShape(float halfHeight, float radius, float convexRadius = DefaultConvexRadius, PhysicsMaterial material = null) : base(EShapeSubType.Cylinder, material)
 	{
 		_halfHeight = halfHeight;
 		_radius = radius;
@@ -259,7 +259,7 @@ public sealed class CylinderShape : ConvexShape
 			Vec3 multiplier = y < 0.0f ? new Vec3(scaledRadius, scaledHalfHeight, scaledRadius) : new Vec3(-scaledRadius, -scaledHalfHeight, scaledRadius);
 			transform = transform.PreScaled(multiplier);
 
-			foreach (Vec3 v in cCylinderTopFace)
+			foreach (Vec3 v in CylinderTopFace)
 				vertices.push_back(transform * v);
 		}
 	}

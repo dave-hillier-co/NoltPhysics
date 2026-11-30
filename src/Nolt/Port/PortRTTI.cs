@@ -137,7 +137,7 @@ public sealed class PortSerializableField
 public static partial class PortRTTI
 {
 	/// What a declared type keeps after trimming: its fields (the attributes) and its constructors (CreateObject)
-	public const DynamicallyAccessedMemberTypes cDeclaredMembers =
+	public const DynamicallyAccessedMemberTypes DeclaredMembers =
 		DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
 		| DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.NonPublicConstructors;
 
@@ -152,12 +152,12 @@ public static partial class PortRTTI
 	/// <summary>
 	/// Declare a serializable class or struct (JPH_IMPLEMENT_SERIALIZABLE_*): its [Serialize] fields can be read and written and it can be created
 	/// </summary>
-	public static void Declare<[DynamicallyAccessedMembers(cDeclaredMembers)] T>() => sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
+	public static void Declare<[DynamicallyAccessedMembers(DeclaredMembers)] T>() => sDeclared.TryAdd(typeof(T), new PortDeclaredType(typeof(T), new OSElementAccess<T>(), null));
 
 	/// <summary>
 	/// Declare an [InlineArray] struct (a C array T[N] held by a serializable struct) so its elements can be read and written
 	/// </summary>
-	public static void DeclareInlineArray<[DynamicallyAccessedMembers(cDeclaredMembers)] T>() where T : struct
+	public static void DeclareInlineArray<[DynamicallyAccessedMembers(DeclaredMembers)] T>() where T : struct
 	{
 		InlineArrayAttribute? inlineArray = typeof(T).GetCustomAttribute<InlineArrayAttribute>(false);
 		FieldInfo[] fields = typeof(T).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -252,7 +252,7 @@ public static partial class PortRTTI
 /// </summary>
 internal sealed class PortDeclaredType
 {
-	[DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)]
+	[DynamicallyAccessedMembers(PortRTTI.DeclaredMembers)]
 	public readonly Type mType;
 
 	/// Values of the type in contiguous storage, and the List<T> that holds them
@@ -261,7 +261,7 @@ internal sealed class PortDeclaredType
 	/// When the type is an inline array: its element type, length and storage in a box
 	public readonly OSInlineArrayAccess? mInlineArray;
 
-	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.cDeclaredMembers)] Type type, OSElementAccess access, OSInlineArrayAccess? inlineArray)
+	public PortDeclaredType([DynamicallyAccessedMembers(PortRTTI.DeclaredMembers)] Type type, OSElementAccess access, OSInlineArrayAccess? inlineArray)
 	{
 		mType = type;
 		mAccess = access;

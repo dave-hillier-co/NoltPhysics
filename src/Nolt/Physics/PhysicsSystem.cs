@@ -19,29 +19,29 @@ namespace Nolt;
 public class PhysicsSystem : IDisposable
 {
 	// Colors used for the jobs of the update (file-local statics of the source .cpp)
-	private static readonly Color cColorUpdateBroadPhaseFinalize = Color.sGetDistinctColor(1);
-	private static readonly Color cColorUpdateBroadPhasePrepare = Color.sGetDistinctColor(2);
-	private static readonly Color cColorFindCollisions = Color.sGetDistinctColor(3);
-	private static readonly Color cColorApplyGravity = Color.sGetDistinctColor(4);
-	private static readonly Color cColorSetupVelocityConstraints = Color.sGetDistinctColor(5);
-	private static readonly Color cColorBuildIslandsFromConstraints = Color.sGetDistinctColor(6);
-	private static readonly Color cColorDetermineActiveConstraints = Color.sGetDistinctColor(7);
-	private static readonly Color cColorFinalizeIslands = Color.sGetDistinctColor(8);
-	private static readonly Color cColorContactRemovedCallbacks = Color.sGetDistinctColor(9);
-	private static readonly Color cColorBodySetIslandIndex = Color.sGetDistinctColor(10);
-	private static readonly Color cColorStartNextStep = Color.sGetDistinctColor(11);
-	private static readonly Color cColorSolveVelocityConstraints = Color.sGetDistinctColor(12);
-	private static readonly Color cColorPreIntegrateVelocity = Color.sGetDistinctColor(13);
-	private static readonly Color cColorIntegrateVelocity = Color.sGetDistinctColor(14);
-	private static readonly Color cColorPostIntegrateVelocity = Color.sGetDistinctColor(15);
-	private static readonly Color cColorResolveCCDContacts = Color.sGetDistinctColor(16);
-	private static readonly Color cColorSolvePositionConstraints = Color.sGetDistinctColor(17);
-	private static readonly Color cColorFindCCDContacts = Color.sGetDistinctColor(18);
-	private static readonly Color cColorStepListeners = Color.sGetDistinctColor(19);
-	private static readonly Color cColorSoftBodyPrepare = Color.sGetDistinctColor(20);
-	private static readonly Color cColorSoftBodyCollide = Color.sGetDistinctColor(21);
-	private static readonly Color cColorSoftBodySimulate = Color.sGetDistinctColor(22);
-	private static readonly Color cColorSoftBodyFinalize = Color.sGetDistinctColor(23);
+	private static readonly Color ColorUpdateBroadPhaseFinalize = Color.sGetDistinctColor(1);
+	private static readonly Color ColorUpdateBroadPhasePrepare = Color.sGetDistinctColor(2);
+	private static readonly Color ColorFindCollisions = Color.sGetDistinctColor(3);
+	private static readonly Color ColorApplyGravity = Color.sGetDistinctColor(4);
+	private static readonly Color ColorSetupVelocityConstraints = Color.sGetDistinctColor(5);
+	private static readonly Color ColorBuildIslandsFromConstraints = Color.sGetDistinctColor(6);
+	private static readonly Color ColorDetermineActiveConstraints = Color.sGetDistinctColor(7);
+	private static readonly Color ColorFinalizeIslands = Color.sGetDistinctColor(8);
+	private static readonly Color ColorContactRemovedCallbacks = Color.sGetDistinctColor(9);
+	private static readonly Color ColorBodySetIslandIndex = Color.sGetDistinctColor(10);
+	private static readonly Color ColorStartNextStep = Color.sGetDistinctColor(11);
+	private static readonly Color ColorSolveVelocityConstraints = Color.sGetDistinctColor(12);
+	private static readonly Color ColorPreIntegrateVelocity = Color.sGetDistinctColor(13);
+	private static readonly Color ColorIntegrateVelocity = Color.sGetDistinctColor(14);
+	private static readonly Color ColorPostIntegrateVelocity = Color.sGetDistinctColor(15);
+	private static readonly Color ColorResolveCCDContacts = Color.sGetDistinctColor(16);
+	private static readonly Color ColorSolvePositionConstraints = Color.sGetDistinctColor(17);
+	private static readonly Color ColorFindCCDContacts = Color.sGetDistinctColor(18);
+	private static readonly Color ColorStepListeners = Color.sGetDistinctColor(19);
+	private static readonly Color ColorSoftBodyPrepare = Color.sGetDistinctColor(20);
+	private static readonly Color ColorSoftBodyCollide = Color.sGetDistinctColor(21);
+	private static readonly Color ColorSoftBodySimulate = Color.sGetDistinctColor(22);
+	private static readonly Color ColorSoftBodyFinalize = Color.sGetDistinctColor(23);
 
 	// #define BROAD_PHASE BroadPhaseBruteForce
 	// #define BROAD_PHASE BroadPhaseQuadTree (expanded inline at its use)
@@ -69,21 +69,21 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxBodies.
 	/// </summary>
-	public const uint cMaxBodiesLimit = BodyID.cMaxBodyIndex + 1;
+	public const uint MaxBodiesLimit = BodyID.MaxBodyIndex + 1;
 
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxBodyPairs.
 	/// Note you should really use a lower value, using this value will cost a lot of memory!
 	/// On a 32 bit platform, you'll run out of memory way before you reach this limit.
 	/// </summary>
-	public static readonly uint cMaxBodyPairsLimit = ContactConstraintManager.cMaxBodyPairsLimit;
+	public static readonly uint MaxBodyPairsLimit = ContactConstraintManager.MaxBodyPairsLimit;
 
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxContactConstraints.
 	/// Note you should really use a lower value, using this value will cost a lot of memory!
 	/// On a 32 bit platform, you'll run out of memory way before you reach this limit.
 	/// </summary>
-	public static readonly uint cMaxContactConstraintsLimit = ContactConstraintManager.cMaxContactConstraintsLimit;
+	public static readonly uint MaxContactConstraintsLimit = ContactConstraintManager.MaxContactConstraintsLimit;
 
 	/// <summary>
 	/// Initialize the system.
@@ -98,7 +98,7 @@ public class PhysicsSystem : IDisposable
 	public void Init(uint maxBodies, uint numBodyMutexes, uint maxBodyPairs, uint maxContactConstraints, BroadPhaseLayerInterface broadPhaseLayerInterface, ObjectVsBroadPhaseLayerFilter objectVsBroadPhaseLayerFilter, ObjectLayerPairFilter objectLayerPairFilter)
 	{
 		// Clamp max bodies
-		uint max_bodies = (cMaxBodiesLimit < maxBodies ? cMaxBodiesLimit : maxBodies);
+		uint max_bodies = (MaxBodiesLimit < maxBodies ? MaxBodiesLimit : maxBodies);
 		JPH.Assert(max_bodies == maxBodies, "Cannot support this many bodies!");
 
 		_objectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
@@ -389,22 +389,22 @@ public class PhysicsSystem : IDisposable
 		// Number of gravity jobs depends on the amount of active bodies.
 		// Launch max 1 job per batch of active bodies
 		// Leave 1 thread for update broadphase prepare and 1 for determine active constraints
-		int numApplyGravityJobs = (1 < (maxConcurrency - 2 < ((int)numActiveRigidBodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize ? maxConcurrency - 2 : ((int)numActiveRigidBodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize) ? (maxConcurrency - 2 < ((int)numActiveRigidBodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize ? maxConcurrency - 2 : ((int)numActiveRigidBodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize) : 1);
+		int numApplyGravityJobs = (1 < (maxConcurrency - 2 < ((int)numActiveRigidBodies + ApplyGravityBatchSize - 1) / ApplyGravityBatchSize ? maxConcurrency - 2 : ((int)numActiveRigidBodies + ApplyGravityBatchSize - 1) / ApplyGravityBatchSize) ? (maxConcurrency - 2 < ((int)numActiveRigidBodies + ApplyGravityBatchSize - 1) / ApplyGravityBatchSize ? maxConcurrency - 2 : ((int)numActiveRigidBodies + ApplyGravityBatchSize - 1) / ApplyGravityBatchSize) : 1);
 
 		// Number of determine active constraints jobs to run depends on number of constraints.
 		// Leave 1 thread for update broadphase prepare and 1 for apply gravity
-		int numDetermineActiveConstraintsJobs = (1 < (maxConcurrency - 2 < ((int)_constraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize ? maxConcurrency - 2 : ((int)_constraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize) ? (maxConcurrency - 2 < ((int)_constraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize ? maxConcurrency - 2 : ((int)_constraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize) : 1);
+		int numDetermineActiveConstraintsJobs = (1 < (maxConcurrency - 2 < ((int)_constraintManager.GetNumConstraints() + DetermineActiveConstraintsBatchSize - 1) / DetermineActiveConstraintsBatchSize ? maxConcurrency - 2 : ((int)_constraintManager.GetNumConstraints() + DetermineActiveConstraintsBatchSize - 1) / DetermineActiveConstraintsBatchSize) ? (maxConcurrency - 2 < ((int)_constraintManager.GetNumConstraints() + DetermineActiveConstraintsBatchSize - 1) / DetermineActiveConstraintsBatchSize ? maxConcurrency - 2 : ((int)_constraintManager.GetNumConstraints() + DetermineActiveConstraintsBatchSize - 1) / DetermineActiveConstraintsBatchSize) : 1);
 
 		// Number of setup velocity constraints jobs to run depends on number of constraints.
-		int numSetupVelocityConstraintsJobs = (1 < (maxConcurrency < ((int)_constraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize ? maxConcurrency : ((int)_constraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize) ? (maxConcurrency < ((int)_constraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize ? maxConcurrency : ((int)_constraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize) : 1);
+		int numSetupVelocityConstraintsJobs = (1 < (maxConcurrency < ((int)_constraintManager.GetNumConstraints() + SetupVelocityConstraintsBatchSize - 1) / SetupVelocityConstraintsBatchSize ? maxConcurrency : ((int)_constraintManager.GetNumConstraints() + SetupVelocityConstraintsBatchSize - 1) / SetupVelocityConstraintsBatchSize) ? (maxConcurrency < ((int)_constraintManager.GetNumConstraints() + SetupVelocityConstraintsBatchSize - 1) / SetupVelocityConstraintsBatchSize ? maxConcurrency : ((int)_constraintManager.GetNumConstraints() + SetupVelocityConstraintsBatchSize - 1) / SetupVelocityConstraintsBatchSize) : 1);
 
 		// Number of find collisions jobs to run depends on number of active bodies.
 		// Note that when we have more than 1 thread, we always spawn at least 2 find collisions jobs so that the first job can wait for build islands from constraints
 		// (which may activate additional bodies that need to be processed) while the second job can start processing collision work.
-		int numFindCollisionsJobs = ((maxConcurrency == 1 ? 1 : 2) < (maxConcurrency < ((int)numActiveRigidBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize) ? (maxConcurrency < ((int)numActiveRigidBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize) : (maxConcurrency == 1 ? 1 : 2));
+		int numFindCollisionsJobs = ((maxConcurrency == 1 ? 1 : 2) < (maxConcurrency < ((int)numActiveRigidBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize) ? (maxConcurrency < ((int)numActiveRigidBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize) : (maxConcurrency == 1 ? 1 : 2));
 
 		// Number of integrate velocity jobs depends on number of active bodies.
-		int numIntegrateVelocityJobs = (1 < (maxConcurrency < ((int)numActiveRigidBodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize) ? (maxConcurrency < ((int)numActiveRigidBodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize) : 1);
+		int numIntegrateVelocityJobs = (1 < (maxConcurrency < ((int)numActiveRigidBodies + IntegrateVelocityBatchSize - 1) / IntegrateVelocityBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + IntegrateVelocityBatchSize - 1) / IntegrateVelocityBatchSize) ? (maxConcurrency < ((int)numActiveRigidBodies + IntegrateVelocityBatchSize - 1) / IntegrateVelocityBatchSize ? maxConcurrency : ((int)numActiveRigidBodies + IntegrateVelocityBatchSize - 1) / IntegrateVelocityBatchSize) : 1);
 
 		{
 			// Iterate over collision steps
@@ -422,7 +422,7 @@ public class PhysicsSystem : IDisposable
 
 				// Create job to do broadphase finalization
 				// This job must finish before integrating velocities. Until then the positions will not be updated neither will bodies be added / removed.
-				step.mUpdateBroadphaseFinalize = jobSystem.CreateJob("UpdateBroadPhaseFinalize", cColorUpdateBroadPhaseFinalize, () =>
+				step.mUpdateBroadphaseFinalize = jobSystem.CreateJob("UpdateBroadPhaseFinalize", ColorUpdateBroadPhaseFinalize, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						// Validate that all find collision jobs have stopped
@@ -441,7 +441,7 @@ public class PhysicsSystem : IDisposable
 				// Start job immediately: Start the prepare broadphase
 				// Must be done under body lock protection since the order is body locks then broadphase mutex
 				// If this is turned around the RemoveBody call will hang since it locks in that order
-				step.mBroadPhasePrepare = jobSystem.CreateJob("UpdateBroadPhasePrepare", cColorUpdateBroadPhasePrepare, () =>
+				step.mBroadPhasePrepare = jobSystem.CreateJob("UpdateBroadPhasePrepare", ColorUpdateBroadPhasePrepare, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						// Prepare the broadphase update
@@ -461,7 +461,7 @@ public class PhysicsSystem : IDisposable
 					// Build islands from constraints may activate additional bodies, so the first job will wait for this to finish in order to not miss any active bodies
 					int numDepBuildIslandsFromConstraints = i == 0 ? 1 : 0;
 					int iValue = i; // The source lambda captures i by value
-					step.mFindCollisions[i] = jobSystem.CreateJob("FindCollisions", cColorFindCollisions, () =>
+					step.mFindCollisions[i] = jobSystem.CreateJob("FindCollisions", ColorFindCollisions, () =>
 						{
 							ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 							step.mContext.mPhysicsSystem.JobFindCollisions(ref step, iValue);
@@ -491,7 +491,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job applies gravity to all active bodies
 				step.mApplyGravity.resize(numApplyGravityJobs);
-				jobSystem.CreateJobs("ApplyGravity", cColorApplyGravity, () =>
+				jobSystem.CreateJobs("ApplyGravity", ColorApplyGravity, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobApplyGravity(context, ref step);
@@ -503,7 +503,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job will setup velocity constraints for non-collision constraints
 				step.mSetupVelocityConstraints.resize(numSetupVelocityConstraintsJobs);
-				jobSystem.CreateJobs("SetupVelocityConstraints", cColorSetupVelocityConstraints, () =>
+				jobSystem.CreateJobs("SetupVelocityConstraints", ColorSetupVelocityConstraints, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobSetupVelocityConstraints(context.mStepDeltaTime, ref step);
@@ -514,7 +514,7 @@ public class PhysicsSystem : IDisposable
 					(uint)(numDetermineActiveConstraintsJobs + 1)); // depends on: determine active constraints, finish building jobs
 
 				// This job will build islands from constraints
-				step.mBuildIslandsFromConstraints = jobSystem.CreateJob("BuildIslandsFromConstraints", cColorBuildIslandsFromConstraints, () =>
+				step.mBuildIslandsFromConstraints = jobSystem.CreateJob("BuildIslandsFromConstraints", ColorBuildIslandsFromConstraints, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobBuildIslandsFromConstraints(context, ref step);
@@ -525,7 +525,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job determines active constraints
 				step.mDetermineActiveConstraints.resize(numDetermineActiveConstraintsJobs);
-				jobSystem.CreateJobs("DetermineActiveConstraints", cColorDetermineActiveConstraints, () =>
+				jobSystem.CreateJobs("DetermineActiveConstraints", ColorDetermineActiveConstraints, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobDetermineActiveConstraints(ref step);
@@ -541,7 +541,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job calls the step listeners
 				step.mStepListeners.resize(numStepListenerJobs);
-				jobSystem.CreateJobs("StepListeners", cColorStepListeners, () =>
+				jobSystem.CreateJobs("StepListeners", ColorStepListeners, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						// Call the step listeners
@@ -559,7 +559,7 @@ public class PhysicsSystem : IDisposable
 					context.mSteps[stepIdx - 1].mStartNextStep.RemoveDependency();
 
 				// This job will finalize the simulation islands
-				step.mFinalizeIslands = jobSystem.CreateJob("FinalizeIslands", cColorFinalizeIslands, () =>
+				step.mFinalizeIslands = jobSystem.CreateJob("FinalizeIslands", ColorFinalizeIslands, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						// Validate that all find collision jobs have stopped
@@ -576,7 +576,7 @@ public class PhysicsSystem : IDisposable
 				step.mBuildIslandsFromConstraints.RemoveDependency();
 
 				// This job will call the contact removed callbacks
-				step.mContactRemovedCallbacks = jobSystem.CreateJob("ContactRemovedCallbacks", cColorContactRemovedCallbacks, () =>
+				step.mContactRemovedCallbacks = jobSystem.CreateJob("ContactRemovedCallbacks", ColorContactRemovedCallbacks, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobContactRemovedCallbacks(step);
@@ -587,7 +587,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job will set the island index on each body (only used for debug drawing purposes)
 				// It will also delete any bodies that have been destroyed in the last frame
-				step.mBodySetIslandIndex = jobSystem.CreateJob("BodySetIslandIndex", cColorBodySetIslandIndex, () =>
+				step.mBodySetIslandIndex = jobSystem.CreateJob("BodySetIslandIndex", ColorBodySetIslandIndex, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobBodySetIslandIndex();
@@ -599,7 +599,7 @@ public class PhysicsSystem : IDisposable
 				if (!isLastStep)
 				{
 					int nextStepIndex = stepIdx + 1; // The lambda below binds next_step again from this index, as it cannot capture a ref local
-					step.mStartNextStep = jobSystem.CreateJob("StartNextStep", cColorStartNextStep, () =>
+					step.mStartNextStep = jobSystem.CreateJob("StartNextStep", ColorStartNextStep, () =>
 						{
 							ref PhysicsUpdateContext.Step nextStep = ref CollectionsMarshal.AsSpan(context.mSteps)[nextStepIndex];
 						#if DEBUG
@@ -642,7 +642,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job will solve the velocity constraints
 				step.mSolveVelocityConstraints.resize(maxConcurrency);
-				jobSystem.CreateJobs("SolveVelocityConstraints", cColorSolveVelocityConstraints, () =>
+				jobSystem.CreateJobs("SolveVelocityConstraints", ColorSolveVelocityConstraints, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobSolveVelocityConstraints(context, ref step);
@@ -660,7 +660,7 @@ public class PhysicsSystem : IDisposable
 				step.mFinalizeIslands.RemoveDependency();
 
 				// This job will prepare the position update of all active bodies
-				step.mPreIntegrateVelocity = jobSystem.CreateJob("PreIntegrateVelocity", cColorPreIntegrateVelocity, () =>
+				step.mPreIntegrateVelocity = jobSystem.CreateJob("PreIntegrateVelocity", ColorPreIntegrateVelocity, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobPreIntegrateVelocity(context, ref step);
@@ -674,7 +674,7 @@ public class PhysicsSystem : IDisposable
 
 				// This job will update the positions of all active bodies
 				step.mIntegrateVelocity.resize(numIntegrateVelocityJobs);
-				jobSystem.CreateJobs("IntegrateVelocity", cColorIntegrateVelocity, () =>
+				jobSystem.CreateJobs("IntegrateVelocity", ColorIntegrateVelocity, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobIntegrateVelocity(context, ref step);
@@ -688,7 +688,7 @@ public class PhysicsSystem : IDisposable
 				step.mPreIntegrateVelocity.RemoveDependency();
 
 				// This job will finish the position update of all active bodies
-				step.mPostIntegrateVelocity = jobSystem.CreateJob("PostIntegrateVelocity", cColorPostIntegrateVelocity, () =>
+				step.mPostIntegrateVelocity = jobSystem.CreateJob("PostIntegrateVelocity", ColorPostIntegrateVelocity, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobPostIntegrateVelocity(context, ref step);
@@ -700,7 +700,7 @@ public class PhysicsSystem : IDisposable
 				JobHandle.sRemoveDependencies(ref step.mIntegrateVelocity);
 
 				// This job will update the positions and velocities for all bodies that need continuous collision detection
-				step.mResolveCCDContacts = jobSystem.CreateJob("ResolveCCDContacts", cColorResolveCCDContacts, () =>
+				step.mResolveCCDContacts = jobSystem.CreateJob("ResolveCCDContacts", ColorResolveCCDContacts, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobResolveCCDContacts(context, ref step);
@@ -713,7 +713,7 @@ public class PhysicsSystem : IDisposable
 
 				// Fixes up drift in positions and updates the broadphase with new body positions
 				step.mSolvePositionConstraints.resize(maxConcurrency);
-				jobSystem.CreateJobs("SolvePositionConstraints", cColorSolvePositionConstraints, () =>
+				jobSystem.CreateJobs("SolvePositionConstraints", ColorSolvePositionConstraints, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobSolvePositionConstraints(context, ref step);
@@ -730,7 +730,7 @@ public class PhysicsSystem : IDisposable
 				step.mBodySetIslandIndex.RemoveDependency();
 
 				// The soft body prepare job will create other jobs if needed
-				step.mSoftBodyPrepare = jobSystem.CreateJob("SoftBodyPrepare", cColorSoftBodyPrepare, () =>
+				step.mSoftBodyPrepare = jobSystem.CreateJob("SoftBodyPrepare", ColorSoftBodyPrepare, () =>
 					{
 						ref PhysicsUpdateContext.Step step = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 						context.mPhysicsSystem.JobSoftBodyPrepare(context, ref step);
@@ -1108,18 +1108,18 @@ public class PhysicsSystem : IDisposable
 
 		uint32 numConstraints = _constraintManager.GetNumConstraints();
 		uint32 numActiveConstraints;
-		Constraint[] activeConstraints = System.Buffers.ArrayPool<Constraint>.Shared.Rent(cDetermineActiveConstraintsBatchSize);
+		Constraint[] activeConstraints = System.Buffers.ArrayPool<Constraint>.Shared.Rent(DetermineActiveConstraintsBatchSize);
 		try
 		{
 			for (;;)
 			{
 				// Atomically fetch a batch of constraints
-				uint32 constraintIdx = Interlocked.Add(ref step.mDetermineActiveConstraintReadIdx, cDetermineActiveConstraintsBatchSize) - cDetermineActiveConstraintsBatchSize;
+				uint32 constraintIdx = Interlocked.Add(ref step.mDetermineActiveConstraintReadIdx, DetermineActiveConstraintsBatchSize) - DetermineActiveConstraintsBatchSize;
 				if (constraintIdx >= numConstraints)
 					break;
 
 				// Calculate the end of the batch
-				uint32 constraintIdxEnd = (constraintIdx + cDetermineActiveConstraintsBatchSize < numConstraints ? constraintIdx + cDetermineActiveConstraintsBatchSize : numConstraints);
+				uint32 constraintIdxEnd = (constraintIdx + DetermineActiveConstraintsBatchSize < numConstraints ? constraintIdx + DetermineActiveConstraintsBatchSize : numConstraints);
 
 				// Store the active constraints at the start of the step (bodies get activated during the step which in turn may activate constraints leading to an inconsistent shapshot)
 				_constraintManager.GetActiveConstraints(constraintIdx, constraintIdxEnd, activeConstraints, out numActiveConstraints);
@@ -1159,12 +1159,12 @@ public class PhysicsSystem : IDisposable
 		for (;;)
 		{
 			// Atomically fetch a batch of bodies
-			uint32 activeBodyIdx = Interlocked.Add(ref step.mApplyGravityReadIdx, cApplyGravityBatchSize) - cApplyGravityBatchSize;
+			uint32 activeBodyIdx = Interlocked.Add(ref step.mApplyGravityReadIdx, ApplyGravityBatchSize) - ApplyGravityBatchSize;
 			if (activeBodyIdx >= numActiveBodiesAtStepStart)
 				break;
 
 			// Calculate the end of the batch
-			uint32 activeBodyIdxEnd = (activeBodyIdx + cApplyGravityBatchSize < numActiveBodiesAtStepStart ? activeBodyIdx + cApplyGravityBatchSize : numActiveBodiesAtStepStart);
+			uint32 activeBodyIdxEnd = (activeBodyIdx + ApplyGravityBatchSize < numActiveBodiesAtStepStart ? activeBodyIdx + ApplyGravityBatchSize : numActiveBodiesAtStepStart);
 
 			// Process the batch
 			while (activeBodyIdx < activeBodyIdxEnd)
@@ -1197,11 +1197,11 @@ public class PhysicsSystem : IDisposable
 		for (;;)
 		{
 			// Atomically fetch a batch of constraints
-			uint32 constraintIdx = Interlocked.Add(ref step.mSetupVelocityConstraintsReadIdx, cSetupVelocityConstraintsBatchSize) - cSetupVelocityConstraintsBatchSize;
+			uint32 constraintIdx = Interlocked.Add(ref step.mSetupVelocityConstraintsReadIdx, SetupVelocityConstraintsBatchSize) - SetupVelocityConstraintsBatchSize;
 			if (constraintIdx >= numConstraints)
 				break;
 
-			ConstraintManager.sSetupVelocityConstraints(new Span<Constraint>(step.mContext.mActiveConstraints, (int)constraintIdx, (int)((numConstraints - constraintIdx) < (uint32)cSetupVelocityConstraintsBatchSize ? (numConstraints - constraintIdx) : (uint32)cSetupVelocityConstraintsBatchSize)), deltaTime);
+			ConstraintManager.sSetupVelocityConstraints(new Span<Constraint>(step.mContext.mActiveConstraints, (int)constraintIdx, (int)((numConstraints - constraintIdx) < (uint32)SetupVelocityConstraintsBatchSize ? (numConstraints - constraintIdx) : (uint32)SetupVelocityConstraintsBatchSize)), deltaTime);
 		}
 	}
 
@@ -1312,7 +1312,7 @@ public class PhysicsSystem : IDisposable
 		int readQueueIdx = (jobIndex + 1) % step.mBodyPairQueues.Count;
 
 		// Allocate space to temporarily store a batch of active bodies
-		Span<BodyID> activeBodies = stackalloc BodyID[cActiveBodiesBatchSize];
+		Span<BodyID> activeBodies = stackalloc BodyID[ActiveBodiesBatchSize];
 
 		for (;;)
 		{
@@ -1322,7 +1322,7 @@ public class PhysicsSystem : IDisposable
 			if (activeBodiesReadIdx < numActiveBodies)
 			{
 				// Take a batch of active bodies
-				uint32 activeBodiesReadIdxEnd = (activeBodiesReadIdx + cActiveBodiesBatchSize < numActiveBodies ? activeBodiesReadIdx + cActiveBodiesBatchSize : numActiveBodies);
+				uint32 activeBodiesReadIdxEnd = (activeBodiesReadIdx + ActiveBodiesBatchSize < numActiveBodies ? activeBodiesReadIdx + ActiveBodiesBatchSize : numActiveBodies);
 				if (PortAtomic.CompareExchange(ref step.mActiveBodyReadIdx, ref activeBodiesReadIdx, activeBodiesReadIdxEnd))
 				{
 					// Port: the source constructs this callback on the stack for every batch; its arguments do not change within the job, so one object serves all batches of this job
@@ -1338,7 +1338,7 @@ public class PhysicsSystem : IDisposable
 					// Check if we have enough pairs in the buffer to start a new job
 					ref readonly PhysicsUpdateContext.BodyPairQueue queue = ref step.mBodyPairQueues.AsSpan()[jobIndex];
 					uint32 bodyPairsInQueue = Volatile.Read(ref Unsafe.AsRef(in queue.mWriteIdx)) - Volatile.Read(ref Unsafe.AsRef(in queue.mReadIdx));
-					if (bodyPairsInQueue >= cNarrowPhaseBatchSize)
+					if (bodyPairsInQueue >= NarrowPhaseBatchSize)
 						TrySpawnJobFindCollisions(ref step);
 				}
 			}
@@ -1619,12 +1619,12 @@ public class PhysicsSystem : IDisposable
 		for (;;)
 		{
 			// Atomically fetch a batch of bodies
-			uint32 activeBodyIdx = Interlocked.Add(ref step.mIntegrateVelocityReadIdx, cIntegrateVelocityBatchSize) - cIntegrateVelocityBatchSize;
+			uint32 activeBodyIdx = Interlocked.Add(ref step.mIntegrateVelocityReadIdx, IntegrateVelocityBatchSize) - IntegrateVelocityBatchSize;
 			if (activeBodyIdx >= numActiveBodies)
 				break;
 
 			// Calculate the end of the batch
-			uint32 activeBodyIdxEnd = (activeBodyIdx + cIntegrateVelocityBatchSize < numActiveBodies ? activeBodyIdx + cIntegrateVelocityBatchSize : numActiveBodies);
+			uint32 activeBodyIdxEnd = (activeBodyIdx + IntegrateVelocityBatchSize < numActiveBodies ? activeBodyIdx + IntegrateVelocityBatchSize : numActiveBodies);
 
 			// Process the batch
 			while (activeBodyIdx < activeBodyIdxEnd)
@@ -1720,14 +1720,14 @@ public class PhysicsSystem : IDisposable
 		else
 		{
 			// Run the continuous collision detection jobs
-			int numContinuousCollisionJobs = (context.GetMaxConcurrency() < (int)(Volatile.Read(ref step.mNumCCDBodies) + cNumCCDBodiesPerJob - 1) / cNumCCDBodiesPerJob ? context.GetMaxConcurrency() : (int)(Volatile.Read(ref step.mNumCCDBodies) + cNumCCDBodiesPerJob - 1) / cNumCCDBodiesPerJob);
+			int numContinuousCollisionJobs = (context.GetMaxConcurrency() < (int)(Volatile.Read(ref step.mNumCCDBodies) + NumCCDBodiesPerJob - 1) / NumCCDBodiesPerJob ? context.GetMaxConcurrency() : (int)(Volatile.Read(ref step.mNumCCDBodies) + NumCCDBodiesPerJob - 1) / NumCCDBodiesPerJob);
 			step.mResolveCCDContacts.AddDependency(numContinuousCollisionJobs);
 			step.mContactRemovedCallbacks.AddDependency(numContinuousCollisionJobs - 1); // Already had 1 dependency
 			// ioStep is a ref parameter and cannot be captured by the lambda below, so the lambda binds it again from its index in the context
 			int stepIndex = sGetStepIndex(context, ref step);
 			for (int i = 0; i < numContinuousCollisionJobs; ++i)
 			{
-				JobHandle job = context.mJobSystem.CreateJob("FindCCDContacts", cColorFindCCDContacts, () =>
+				JobHandle job = context.mJobSystem.CreateJob("FindCCDContacts", ColorFindCCDContacts, () =>
 				{
 					ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 					context.mPhysicsSystem.JobFindCCDContacts(context, ref ioStep);
@@ -1765,7 +1765,7 @@ public class PhysicsSystem : IDisposable
 
 		// If it is not active it cannot have a CCD body
 		uint32 activeIndex = motionProperties.GetIndexInActiveBodiesInternal();
-		if (activeIndex == Body.cInactiveIndex)
+		if (activeIndex == Body.InactiveIndex)
 			return null;
 
 		// If it was activated after the CCD bodies were collected (a sleeping body hit by a CCD body, activated in batches in JobResolveCCDContacts) it cannot have a CCD body
@@ -2431,7 +2431,7 @@ public class PhysicsSystem : IDisposable
 		Constraint[] activeConstraints = context.mActiveConstraints;
 
 		// Keep a buffer of bodies that need to go to sleep in order to not constantly lock the active bodies mutex and create contention between all solving threads
-		BodyID* bodiesToSleepBuffer = stackalloc BodyID[BodiesToSleep.cBodiesToSleepSize];
+		BodyID* bodiesToSleepBuffer = stackalloc BodyID[BodiesToSleep.BodiesToSleepSize];
 		BodiesToSleep bodiesToSleep = new(_bodyManager, bodiesToSleepBuffer);
 
 		try
@@ -2499,7 +2499,7 @@ public class PhysicsSystem : IDisposable
 					// If this island is a large island, it will be picked up as a batch and we don't need to do anything here
 					uint numItems = (uint)(constraintsEnd - constraintsBegin) + (uint)(contactsEnd - contactsBegin);
 					if (_physicsSettings.mUseLargeIslandSplitter
-						&& numItems >= LargeIslandSplitter.cLargeIslandTreshold)
+						&& numItems >= LargeIslandSplitter.LargeIslandTreshold)
 						continue;
 
 
@@ -2593,7 +2593,7 @@ public class PhysicsSystem : IDisposable
 		int stepIndex = sGetStepIndex(context, ref step);
 
 		// Create finalize job
-		step.mSoftBodyFinalize = context.mJobSystem.CreateJob("SoftBodyFinalize", cColorSoftBodyFinalize, () =>
+		step.mSoftBodyFinalize = context.mJobSystem.CreateJob("SoftBodyFinalize", ColorSoftBodyFinalize, () =>
 		{
 			ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 			context.mPhysicsSystem.JobSoftBodyFinalize(context);
@@ -2609,7 +2609,7 @@ public class PhysicsSystem : IDisposable
 		for (int i = 0; i < numSoftBodyJobs; ++i)
 		{
 			int iValue = i; // The source lambda captures i by value
-			step.mSoftBodySimulate[i] = context.mJobSystem.CreateJob("SoftBodySimulate", cColorSoftBodySimulate, () =>
+			step.mSoftBodySimulate[i] = context.mJobSystem.CreateJob("SoftBodySimulate", ColorSoftBodySimulate, () =>
 				{
 					ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 					ioStep.mContext.mPhysicsSystem.JobSoftBodySimulate(ioStep.mContext, (uint)iValue);
@@ -2622,7 +2622,7 @@ public class PhysicsSystem : IDisposable
 		// Create collision jobs
 		step.mSoftBodyCollide.resize(numSoftBodyJobs);
 		for (int i = 0; i < numSoftBodyJobs; ++i)
-			step.mSoftBodyCollide[i] = context.mJobSystem.CreateJob("SoftBodyCollide", cColorSoftBodyCollide, () =>
+			step.mSoftBodyCollide[i] = context.mJobSystem.CreateJob("SoftBodyCollide", ColorSoftBodyCollide, () =>
 				{
 					ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(context.mSteps)[stepIndex];
 					context.mPhysicsSystem.JobSoftBodyCollide(context);
@@ -2774,7 +2774,7 @@ public class PhysicsSystem : IDisposable
 		uint32 numActiveBodies = _bodyManager.GetNumActiveBodies(EBodyType.RigidBody) - Volatile.Read(ref step.mActiveBodyReadIdx);
 
 		// Calculate how many jobs we would like
-		uint desiredNumJobs = (maxJobs < (numBodyPairs + cNarrowPhaseBatchSize - 1) / cNarrowPhaseBatchSize + (numActiveBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize ? maxJobs : (numBodyPairs + cNarrowPhaseBatchSize - 1) / cNarrowPhaseBatchSize + (numActiveBodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize);
+		uint desiredNumJobs = (maxJobs < (numBodyPairs + NarrowPhaseBatchSize - 1) / NarrowPhaseBatchSize + (numActiveBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize ? maxJobs : (numBodyPairs + NarrowPhaseBatchSize - 1) / NarrowPhaseBatchSize + (numActiveBodies + ActiveBodiesBatchSize - 1) / ActiveBodiesBatchSize);
 
 		for (;;)
 		{
@@ -2797,7 +2797,7 @@ public class PhysicsSystem : IDisposable
 				// ioStep is a ref parameter and cannot be captured by the lambda below, so the lambda binds it again from its index in the context
 				PhysicsUpdateContext stepContext = step.mContext;
 				int stepIndex = sGetStepIndex(stepContext, ref step);
-				JobHandle job = step.mContext.mJobSystem.CreateJob("FindCollisions", cColorFindCollisions, () =>
+				JobHandle job = step.mContext.mJobSystem.CreateJob("FindCollisions", ColorFindCollisions, () =>
 					{
 						ref PhysicsUpdateContext.Step ioStep = ref CollectionsMarshal.AsSpan(stepContext.mSteps)[stepIndex];
 						ioStep.mContext.mPhysicsSystem.JobFindCollisions(ref ioStep, (int)jobIndex);
@@ -3319,8 +3319,8 @@ public class PhysicsSystem : IDisposable
 	/// </summary>
 	private unsafe ref struct BodiesToSleep
 	{
-		public const int cBodiesToSleepSize = 512;
-		public const int cMaxBodiesToPutInBuffer = 128;
+		public const int BodiesToSleepSize = 512;
+		public const int MaxBodiesToPutInBuffer = 128;
 
 		public BodiesToSleep(BodyManager bodyManager, BodyID* bodiesToSleepBuffer)
 		{
@@ -3340,7 +3340,7 @@ public class PhysicsSystem : IDisposable
 		public void PutToSleep(BodyID* begin, BodyID* end)
 		{
 			int numBodiesToSleep = (int)(end - begin);
-			if (numBodiesToSleep > cMaxBodiesToPutInBuffer)
+			if (numBodiesToSleep > MaxBodiesToPutInBuffer)
 			{
 				// Too many bodies, deactivate immediately
 				_bodyManager.DeactivateBodies(new ReadOnlySpan<BodyID>(begin, numBodiesToSleep));
@@ -3349,7 +3349,7 @@ public class PhysicsSystem : IDisposable
 			{
 				// Check if there's enough space in the bodies to sleep buffer
 				int numBodiesInBuffer = (int)(_bodiesToSleepCur - _bodiesToSleepBuffer);
-				if (numBodiesInBuffer + numBodiesToSleep > cBodiesToSleepSize)
+				if (numBodiesInBuffer + numBodiesToSleep > BodiesToSleepSize)
 				{
 					// Flush the bodies to sleep buffer
 					_bodyManager.DeactivateBodies(new ReadOnlySpan<BodyID>(_bodiesToSleepBuffer, numBodiesInBuffer));
@@ -3500,37 +3500,37 @@ public class PhysicsSystem : IDisposable
 	/// <summary>
 	/// Number of constraints to process at once in JobDetermineActiveConstraints
 	/// </summary>
-	private const int cDetermineActiveConstraintsBatchSize = 64;
+	private const int DetermineActiveConstraintsBatchSize = 64;
 
 	/// <summary>
 	/// Number of constraints to process at once in JobSetupVelocityConstraints, we want a low number of threads working on this so we take fairly large batches
 	/// </summary>
-	private const int cSetupVelocityConstraintsBatchSize = 256;
+	private const int SetupVelocityConstraintsBatchSize = 256;
 
 	/// <summary>
 	/// Number of bodies to process at once in JobApplyGravity
 	/// </summary>
-	private const int cApplyGravityBatchSize = 64;
+	private const int ApplyGravityBatchSize = 64;
 
 	/// <summary>
 	/// Number of active bodies to test for collisions per batch
 	/// </summary>
-	private const int cActiveBodiesBatchSize = 16;
+	private const int ActiveBodiesBatchSize = 16;
 
 	/// <summary>
 	/// Number of active bodies to integrate velocities for
 	/// </summary>
-	private const int cIntegrateVelocityBatchSize = 64;
+	private const int IntegrateVelocityBatchSize = 64;
 
 	/// <summary>
 	/// Number of contacts that need to be queued before another narrow phase job is started
 	/// </summary>
-	private const int cNarrowPhaseBatchSize = 16;
+	private const int NarrowPhaseBatchSize = 16;
 
 	/// <summary>
 	/// Number of continuous collision shape casts that need to be queued before another job is started
 	/// </summary>
-	private const int cNumCCDBodiesPerJob = 4;
+	private const int NumCCDBodiesPerJob = 4;
 
 	/// <summary>
 	/// Broadphase layer filter that decides if two objects can collide

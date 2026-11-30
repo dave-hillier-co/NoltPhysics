@@ -69,7 +69,7 @@ public static partial class JPH
 	/// <summary>
 	/// Constant value used to indicate an invalid broad phase layer
 	/// </summary>
-	public static readonly BroadPhaseLayer cBroadPhaseLayerInvalid = new(0xff);
+	public static readonly BroadPhaseLayer BroadPhaseLayerInvalid = new(0xff);
 }
 
 /// <summary>

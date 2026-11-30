@@ -362,10 +362,10 @@ public class StaticCompoundShape : CompoundShape
 			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mHit.mFraction, ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
+			return SortReverseAndStore(distance, mHit.mFraction, ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], StackSize - stackTop));
 		}
 
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -377,7 +377,7 @@ public class StaticCompoundShape : CompoundShape
 	public override bool CastRay(in RayCast ray, in SubShapeIDCreator subShapeIDCreator, ref RayCastResult hit)
 	{
 		CastRay_Visitor visitor = new(ray, this, subShapeIDCreator, ref hit);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 		return visitor.mReturnValue;
 	}
@@ -459,10 +459,10 @@ public class StaticCompoundShape : CompoundShape
 			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
+			return SortReverseAndStore(distance, mCollector.GetEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], StackSize - stackTop));
 		}
 
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -482,7 +482,7 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CastRay_Visitor_2 visitor = new(ray, rayCastSettings, this, subShapeIDCreator, collector, shapeFilter);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 	}
 
@@ -567,7 +567,7 @@ public class StaticCompoundShape : CompoundShape
 		shapeFilter ??= new ShapeFilter();
 
 		CollidePoint_Visitor visitor = new(point, this, subShapeIDCreator, collector, shapeFilter);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 	}
 
@@ -675,7 +675,7 @@ public class StaticCompoundShape : CompoundShape
 			return;
 
 		CollectTransformedShapes_Visitor visitor = new(box, this, positionCOM, rotation, scale, subShapeIDCreator, ref collector, shapeFilter);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 	}
 
@@ -686,7 +686,7 @@ public class StaticCompoundShape : CompoundShape
 	public override int GetIntersectingSubShapes(in AABox box, Span<uint> subShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<AABox> visitor = new(box, subShapeIndices);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 		return visitor.GetNumResults();
 	}
@@ -698,7 +698,7 @@ public class StaticCompoundShape : CompoundShape
 	public override int GetIntersectingSubShapes(in OrientedBox box, Span<uint> subShapeIndices)
 	{
 		GetIntersectingSubShapesVisitorSC<OrientedBox> visitor = new(box, subShapeIndices);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		WalkTree(ref visitor, nodeStack);
 		return visitor.GetNumResults();
 	}
@@ -1027,7 +1027,7 @@ public class StaticCompoundShape : CompoundShape
 		scoped sCollideCompoundVsShape_Visitor visitor = default;
 		visitor.mCollideShapeSettings = ref collideShapeSettings;
 		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		shape1.WalkTree(ref visitor, nodeStack);
 	}
 
@@ -1145,7 +1145,7 @@ public class StaticCompoundShape : CompoundShape
 		visitor.mTransform1 = ref centerOfMassTransform1;
 		visitor.mTransform2 = ref centerOfMassTransform2;
 		visitor.Init(shape1, shape2, scale1, scale2, centerOfMassTransform1, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collideShapeSettings, collector, shapeFilter);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		shape2.WalkTree(ref visitor, nodeStack);
 	}
 
@@ -1253,10 +1253,10 @@ public class StaticCompoundShape : CompoundShape
 			Vec4 distance = TestBounds(boundsMinX, boundsMinY, boundsMinZ, boundsMaxX, boundsMaxY, boundsMaxZ);
 
 			// Sort so that highest values are first (we want to first process closer hits and we process stack top to bottom)
-			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], cStackSize - stackTop));
+			return SortReverseAndStore(distance, mCollector.GetPositiveEarlyOutFraction(), ref properties, MemoryMarshal.CreateSpan(ref mDistanceStack[stackTop], StackSize - stackTop));
 		}
 
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -1275,14 +1275,14 @@ public class StaticCompoundShape : CompoundShape
 		visitor.mShapeCast = ref shapeCast;
 		visitor.mShapeCastSettings = ref shapeCastSettings;
 		visitor.Init(shapeCast, shapeCastSettings, shape, scale, shapeFilter, centerOfMassTransform2, subShapeIDCreator1, subShapeIDCreator2, collector);
-		Span<uint> nodeStack = stackalloc uint[cStackSize];
+		Span<uint> nodeStack = stackalloc uint[StackSize];
 		shape.WalkTree(ref visitor, nodeStack);
 	}
 
 	/// <summary>
 	/// Maximum size of the stack during tree walk
 	/// </summary>
-	private const int cStackSize = 128;
+	private const int StackSize = 128;
 
 	/// <summary>
 	/// Walk the node tree calling the Visitor::VisitNodes for each node encountered and Visitor::VisitShape for each sub shape encountered
@@ -1331,7 +1331,7 @@ public class StaticCompoundShape : CompoundShape
 					int numResults = visitor.VisitNodes(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, top);
 
 					// Push them onto the stack
-					JPH.Assert(top + 4 < cStackSize);
+					JPH.Assert(top + 4 < StackSize);
 					properties.StoreInt4(MemoryMarshal.CreateSpan(ref Unsafe.Add(ref stack0, top), 4));
 					top += numResults;
 				}

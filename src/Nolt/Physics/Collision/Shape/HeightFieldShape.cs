@@ -20,19 +20,19 @@ public static partial class HeightFieldShapeConstants
 	/// <summary>
 	/// Value used to create gaps in the height field
 	/// </summary>
-	public const float cNoCollisionValue = FLT_MAX;
+	public const float NoCollisionValue = FLT_MAX;
 
 	/// <summary>
 	/// Stack size to use during WalkHeightField
 	/// </summary>
-	public const int cStackSize = 128;
+	public const int StackSize = 128;
 
 	/// <summary>
 	/// A position in the hierarchical grid is defined by a level (which grid), x and y position. We encode this in a single uint32 as: level &lt;&lt; 28 | y &lt;&lt; 14 | x
 	/// </summary>
-	public const uint cNumBitsXY = 14;
-	public const uint cMaskBitsXY = (1 << (int)cNumBitsXY) - 1;
-	public const uint cLevelShift = 2 * cNumBitsXY;
+	public const uint NumBitsXY = 14;
+	public const uint MaskBitsXY = (1 << (int)NumBitsXY) - 1;
+	public const uint LevelShift = 2 * NumBitsXY;
 
 	/// <summary>
 	/// When height samples are converted to 16 bit:
@@ -40,16 +40,16 @@ public static partial class HeightFieldShapeConstants
 	/// <summary>
 	/// This is the magic value for 'no collision'
 	/// </summary>
-	public const uint16 cNoCollisionValue16 = 0xffff;
+	public const uint16 NoCollisionValue16 = 0xffff;
 	/// <summary>
 	/// This is the maximum allowed height value
 	/// </summary>
-	public const uint16 cMaxHeightValue16 = 0xfffe;
+	public const uint16 MaxHeightValue16 = 0xfffe;
 
 	/// <summary>
 	/// Maximum value for HeightFieldShapeSettings::mBitsPerSample
 	/// </summary>
-	public const uint32 cMaxBitsPerSample = 16;
+	public const uint32 MaxBitsPerSample = 16;
 }
 
 /// <summary>
@@ -116,7 +116,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 		minValue = mMinHeightValue;
 		maxValue = mMaxHeightValue;
 		foreach (float h in mHeightSamples)
-			if (h != cNoCollisionValue)
+			if (h != NoCollisionValue)
 			{
 				minValue = (h < minValue ? h : minValue);
 				maxValue = (maxValue < h ? h : maxValue);
@@ -126,7 +126,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 		float heightDiff = ((maxValue - minValue) < 1.0e-6f ? 1.0e-6f : (maxValue - minValue));
 
 		// Calculate the scale factor to quantize to 16 bits
-		quantizationScale = (float)cMaxHeightValue16 / heightDiff;
+		quantizationScale = (float)MaxHeightValue16 / heightDiff;
 	}
 
 	/// <summary>
@@ -154,7 +154,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 						for (uint by = y; by < (mSampleCount < (y + mBlockSize + 1) ? mSampleCount : (y + mBlockSize + 1)); ++by)
 						{
 							float h = mHeightSamples[(int)(by * mSampleCount + bx)];
-							if (h != cNoCollisionValue)
+							if (h != NoCollisionValue)
 							{
 								blockMinValue = (h < blockMinValue ? h : blockMinValue);
 								blockMaxValue = (blockMaxValue < h ? h : blockMaxValue);
@@ -174,7 +174,7 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 							{
 								// Get the height
 								float height = mHeightSamples[(int)(by * mSampleCount + bx)];
-								if (height != cNoCollisionValue)
+								if (height != NoCollisionValue)
 								{
 									for (;;)
 									{
@@ -194,8 +194,8 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 										bitsPerSample++;
 
 										// Don't go above cMaxBitsPerSample bits per sample
-										if (bitsPerSample == cMaxBitsPerSample)
-											return cMaxBitsPerSample;
+										if (bitsPerSample == MaxBitsPerSample)
+											return MaxBitsPerSample;
 									}
 								}
 							}
@@ -222,13 +222,13 @@ public sealed class HeightFieldShapeSettings : ShapeSettings
 	/// Artificial minimal value of mHeightSamples, used for compression and can be used to update the terrain after creating with lower height values. If there are any lower values in mHeightSamples, this value will be ignored.
 	/// </summary>
 	[Serialize(3)]
-	public float mMinHeightValue = cLargeFloat;
+	public float mMinHeightValue = LargeFloat;
 
 	/// <summary>
 	/// Artificial maximum value of mHeightSamples, used for compression and can be used to update the terrain after creating with higher height values. If there are any higher values in mHeightSamples, this value will be ignored.
 	/// </summary>
 	[Serialize(4)]
-	public float mMaxHeightValue = -cLargeFloat;
+	public float mMaxHeightValue = -LargeFloat;
 
 	/// <summary>
 	/// When bigger than mMaterials.size() the internal material list will be preallocated to support this number of materials.
@@ -324,7 +324,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// Check bits per sample
-		if (settings.mBitsPerSample < 1 || settings.mBitsPerSample > HeightFieldShapeConstants.cMaxBitsPerSample)
+		if (settings.mBitsPerSample < 1 || settings.mBitsPerSample > HeightFieldShapeConstants.MaxBitsPerSample)
 		{
 			result.SetError("HeightFieldShape: Bits per sample must be in the range [1, 16]!");
 			return;
@@ -341,7 +341,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		}
 
 		// Check that we don't overflow our 32 bit 'properties'
-		if (numBlocks > (1 << (int)cNumBitsXY))
+		if (numBlocks > (1 << (int)NumBitsXY))
 		{
 			result.SetError("HeightFieldShape: Sample count too high!");
 			return;
@@ -401,9 +401,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			for (uint x = 0; x < settings.mSampleCount; ++x)
 			{
 				float h = settings.mHeightSamples[(int)(x + y * settings.mSampleCount)];
-				if (h == cNoCollisionValue)
+				if (h == NoCollisionValue)
 				{
-					quantizedSamples.Add(cNoCollisionValue16);
+					quantizedSamples.Add(NoCollisionValue16);
 				}
 				else
 				{
@@ -411,19 +411,19 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					int quantizedHeight = (int)MathF.Floor(scale * (h - minValue));
 
 					// Ensure that the height says below the max height value so we can safely add 1 to get the upper bound for the quantized value
-					quantizedHeight = Clamp(quantizedHeight, 0, (int)(cMaxHeightValue16 - 1));
+					quantizedHeight = Clamp(quantizedHeight, 0, (int)(MaxHeightValue16 - 1));
 
 					quantizedSamples.Add((uint16)quantizedHeight);
 				}
 			}
 			// Pad remaining columns with no collision
 			for (uint x = settings.mSampleCount; x < _sampleCount; ++x)
-				quantizedSamples.Add(cNoCollisionValue16);
+				quantizedSamples.Add(NoCollisionValue16);
 		}
 		// Pad remaining rows with no collision
 		for (uint y = settings.mSampleCount; y < _sampleCount; ++y)
 			for (uint x = 0; x < _sampleCount; ++x)
-				quantizedSamples.Add(cNoCollisionValue16);
+				quantizedSamples.Add(NoCollisionValue16);
 
 		// Update offset and scale to account for the compression to uint16
 		if (minValue <= maxValue) // Only when there was collision
@@ -465,7 +465,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						if (sx < _sampleCount && sy < _sampleCount)
 						{
 							uint16 h = quantizedSamples[(int)(sy * _sampleCount + sx)];
-							if (h != cNoCollisionValue16)
+							if (h != NoCollisionValue16)
 							{
 								rangeDst[0].mMin = (h < rangeDst[0].mMin ? h : rangeDst[0].mMin);
 								rangeDst[0].mMax = (rangeDst[0].mMax < (uint16)(h + 1) ? (uint16)(h + 1) : rangeDst[0].mMax); // Add 1 to the max so we know the real value is between mMin and mMax
@@ -516,7 +516,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		// Validate that we did not lose range along the way
 		uint16 minv = 0xffff, maxv = 0;
 		foreach (uint16 v in quantizedSamples)
-			if (v != cNoCollisionValue16)
+			if (v != NoCollisionValue16)
 			{
 				minv = (v < minv ? v : minv);
 				maxv = (maxv < (uint16)(v + 1) ? (uint16)(v + 1) : maxv);
@@ -562,8 +562,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			{
 				uint32 outputValue;
 
-				float h = x < settings.mSampleCount && y < settings.mSampleCount ? settings.mHeightSamples[(int)(x + y * settings.mSampleCount)] : cNoCollisionValue;
-				if (h == cNoCollisionValue)
+				float h = x < settings.mSampleCount && y < settings.mSampleCount ? settings.mHeightSamples[(int)(x + y * settings.mSampleCount)] : NoCollisionValue;
+				if (h == NoCollisionValue)
 				{
 					// No collision
 					outputValue = _sampleMask;
@@ -680,7 +680,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	// See Shape::GetLocalBounds
 	public override AABox GetLocalBounds()
 	{
-		if (_minSample == cNoCollisionValue16)
+		if (_minSample == NoCollisionValue16)
 		{
 			// This whole height field shape doesn't have any collision, return the center point
 			Vec3 center = _offset + 0.5f * _scale * new Vec3((float)(_sampleCount - 1), 0.0f, (float)(_sampleCount - 1));
@@ -1031,7 +1031,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public HeightFieldShape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
 		public bool mReturnValue = false;
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -1101,7 +1101,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public EBackFaceMode mBackFaceMode;
 		public HeightFieldShape mShape;
 		public SubShapeIDCreator mSubShapeIDCreator;
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -1263,7 +1263,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void VisitTriangle(uint x, uint y, uint triangle, Vec3Arg v0, Vec3Arg v1, Vec3Arg v2) => ProcessTriangle(v0, v1, v2);
 
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -1293,7 +1293,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 1, "cGetTrianglesMinTrianglesRequested is too small");
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		// Check if we're done
 		HSGetTrianglesContext context = (HSGetTrianglesContext)ioContext.mData;
@@ -1434,7 +1434,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// Get the range of height values that this height field can encode. Can be used to determine the allowed range when setting the height values with SetHeights.
 	/// </summary>
 	public float GetMinHeightValue() => _offset.GetY();
-	public float GetMaxHeightValue() => _offset.GetY() + _scale.GetY() * HeightFieldShapeConstants.cMaxHeightValue16;
+	public float GetMaxHeightValue() => _offset.GetY() + _scale.GetY() * HeightFieldShapeConstants.MaxHeightValue16;
 
 	/// <summary>
 	/// Get the height values of a block of data.
@@ -1502,7 +1502,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							uint16 heightSample = GetHeightSample(inX + outputX, inY + outputY);
 
 							// Dequantize
-							float h = heightSample != _sampleMask ? offset + heightSample * scale : cNoCollisionValue;
+							float h = heightSample != _sampleMask ? offset + heightSample * scale : NoCollisionValue;
 							heights[(int)(heightsStart + (nint)outputY * heightsStride + (nint)outputX)] = h;
 						}
 				}
@@ -1633,15 +1633,15 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					for (uint sampleX = sampleStartX; sampleX < sampleXEnd; ++sampleX)
 					{
 						float h = heights[(int)(heights_start + (nint)sampleY * heights_stride + (nint)sampleX)];
-						if (h != cNoCollisionValue)
+						if (h != NoCollisionValue)
 						{
-							int quantizedHeight = Clamp((int)MathF.Floor((h - _offset.GetY()) / _scale.GetY()), 0, (int)(cMaxHeightValue16 - 1));
+							int quantizedHeight = Clamp((int)MathF.Floor((h - _offset.GetY()) / _scale.GetY()), 0, (int)(MaxHeightValue16 - 1));
 							minValue = (quantizedHeight < minValue ? quantizedHeight : minValue);
 							maxValue = (maxValue < (quantizedHeight + 1) ? (quantizedHeight + 1) : maxValue);
 						}
 					}
 				if (minValue > maxValue)
-					minValue = maxValue = cNoCollisionValue16;
+					minValue = maxValue = NoCollisionValue16;
 
 				// Update range for block
 				RangeBlock* rangeBlock;
@@ -1666,7 +1666,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					{
 						// Quantize height
 						float h = heights[(int)(heights_start + (nint)sampleY * heights_stride + (nint)sampleX)];
-						uint16 quantizedHeight = h != cNoCollisionValue ? (uint16)Clamp((int)MathF.Floor((h - offset) / scale), 0, (int)_sampleMask - 1) : _sampleMask;
+						uint16 quantizedHeight = h != NoCollisionValue ? (uint16)Clamp((int)MathF.Floor((h - offset) / scale), 0, (int)_sampleMask - 1) : _sampleMask;
 
 						// Determine bit position of sample
 						uint sample = ((affectedY + sampleY) * _sampleCount + affectedX + sampleX) * (uint)_bitsPerSample;
@@ -1725,7 +1725,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					uint16 minValue = 0xffff;
 					uint16 maxValue = 0;
 					for (uint i = 0; i < 4; ++i)
-						if (srcRangeBlock->mMin[(int)i] != cNoCollisionValue16)
+						if (srcRangeBlock->mMin[(int)i] != NoCollisionValue16)
 						{
 							minValue = (srcRangeBlock->mMin[(int)i] < minValue ? srcRangeBlock->mMin[(int)i] : minValue);
 							maxValue = (maxValue < srcRangeBlock->mMax[(int)i] ? srcRangeBlock->mMax[(int)i] : maxValue);
@@ -1756,7 +1756,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		_minSample = 0xffff;
 		_maxSample = 0;
 		for (uint i = 0; i < 4; ++i)
-			if (_rangeBlocks[0].mMin[(int)i] != cNoCollisionValue16)
+			if (_rangeBlocks[0].mMin[(int)i] != NoCollisionValue16)
 			{
 				_minSample = (_rangeBlocks[0].mMin[(int)i] < _minSample ? _rangeBlocks[0].mMin[(int)i] : _minSample);
 				_maxSample = (_maxSample < _rangeBlocks[0].mMax[(int)i] ? _rangeBlocks[0].mMax[(int)i] : _maxSample);
@@ -2189,9 +2189,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 			{
 				// Decode properties
 				uint32 propertiesTop = _propertiesStack[_top];
-				uint32 x = propertiesTop & cMaskBitsXY;
-				uint32 y = (propertiesTop >> (int)cNumBitsXY) & cMaskBitsXY;
-				uint32 level = propertiesTop >> (int)cLevelShift;
+				uint32 x = propertiesTop & MaskBitsXY;
+				uint32 y = (propertiesTop >> (int)NumBitsXY) & MaskBitsXY;
+				uint32 level = propertiesTop >> (int)LevelShift;
 
 				if (level >= maxLevel)
 				{
@@ -2289,8 +2289,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 						uint32 stride = blockSizePlus1 - sizeXPlus1;
 
 						// Start range with a very large inside-out box
-						Vec3 valueMin = Vec3.sReplicate(cLargeFloat);
-						Vec3 valueMax = Vec3.sReplicate(-cLargeFloat);
+						Vec3 valueMin = Vec3.sReplicate(LargeFloat);
+						Vec3 valueMax = Vec3.sReplicate(-LargeFloat);
 
 						// Loop over the samples to determine the min and max of this block
 						for (uint32 blockY = 0; blockY < sizeYPlus1; ++blockY)
@@ -2410,8 +2410,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					// that we get because the grid is built as if the number of blocks were a power of 2). On an (almost) flat height field
 					// sy is so small that oy + sy * block_min can round to oy, which makes the range look valid. Make sure the visitor rejects these children.
 					UVec4 insideOut = Vec4.sGreater(blockMin, blockMax);
-					boundsMiny = Vec4.sSelect(boundsMiny, Vec4.sReplicate(cLargeFloat), insideOut);
-					boundsMaxy = Vec4.sSelect(boundsMaxy, Vec4.sReplicate(-cLargeFloat), insideOut);
+					boundsMiny = Vec4.sSelect(boundsMiny, Vec4.sReplicate(LargeFloat), insideOut);
+					boundsMaxy = Vec4.sSelect(boundsMaxy, Vec4.sReplicate(-LargeFloat), insideOut);
 
 					// Calculate size of one cell at this grid level
 					UVec4 internalCellSize = UVec4.sReplicate(blockSize << (int)(maxLevel - level - 1)); // subtract 1 from level because we have an internal grid of 2x2
@@ -2426,14 +2426,14 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 					Vec4 boundsMaxz = oz + sz * UVec4.sMin(internalCellSize * (twoY + new UVec4(1, 1, 2, 2)), sampleCountMin1).ToFloat();
 
 					// Calculate properties of child blocks
-					UVec4 properties = UVec4.sReplicate(((level + 1) << (int)cLevelShift) + (y << (int)(cNumBitsXY + 1)) + (x << 1)) + new UVec4(0, 1, 1 << (int)cNumBitsXY, (1 << (int)cNumBitsXY) + 1);
+					UVec4 properties = UVec4.sReplicate(((level + 1) << (int)LevelShift) + (y << (int)(NumBitsXY + 1)) + (x << 1)) + new UVec4(0, 1, 1 << (int)NumBitsXY, (1 << (int)NumBitsXY) + 1);
 
 
 					// Check which sub nodes to visit
 					int numResults = visitor.VisitRangeBlock(boundsMinx, boundsMiny, boundsMinz, boundsMaxx, boundsMaxy, boundsMaxz, ref properties, _top);
 
 					// Push them onto the stack
-					JPH.Assert(_top + 4 < cStackSize);
+					JPH.Assert(_top + 4 < StackSize);
 					properties.StoreInt4(((Span<uint32>)_propertiesStack).Slice(_top, 4));
 					_top += numResults;
 				}
@@ -2456,7 +2456,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 		private HeightFieldShape _shape;
 		private int _top = 0;
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		private struct mPropertiesStack_Array { private uint32 _element0; }
 		private mPropertiesStack_Array _propertiesStack;
 	}
@@ -2648,11 +2648,11 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							int heightSamples = (int)(heightsStart + (nint)(inY - heightsStartY + y) * heightsStride + (nint)(inX - heightsStartX + x));
 							float x1y1H = heights[heightSamples];
 							float x2y2H = heights[heightSamples + (int)(heightsStride + 1)];
-							if (x1y1H != cNoCollisionValue && x2y2H != cNoCollisionValue)
+							if (x1y1H != NoCollisionValue && x2y2H != NoCollisionValue)
 							{
 								// Calculate normal for lower left triangle (e.g. T1A)
 								float x1y2H = heights[heightSamples + (int)heightsStride];
-								if (x1y2H != cNoCollisionValue)
+								if (x1y2H != NoCollisionValue)
 								{
 									Vec3 x2y2MinusX1y2 = new(_scale.GetX(), heightsScale * (x2y2H - x1y2H), 0);
 									Vec3 x1y1MinusX1y2 = new(0, heightsScale * (x1y1H - x1y2H), -_scale.GetZ());
@@ -2663,7 +2663,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 
 								// Calculate normal for upper right triangle (e.g. T1B)
 								float x2y1H = heights[heightSamples + 1];
-								if (x2y1H != cNoCollisionValue)
+								if (x2y1H != NoCollisionValue)
 								{
 									Vec3 x1y1MinusX2y1 = new(-_scale.GetX(), heightsScale * (x1y1H - x2y1H), 0);
 									Vec3 x2y2MinusX2y1 = new(0, heightsScale * (x2y2H - x2y1H), _scale.GetZ());
@@ -2699,9 +2699,9 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 							float x1y1H = heights[heightSamples];
 							float x1y2H = heights[heightSamples + (int)heightsStride];
 							float x2y2H = heights[heightSamples + (int)(heightsStride + 1)];
-							bool x1y1Valid = x1y1H != cNoCollisionValue;
-							bool x1y2Valid = x1y2H != cNoCollisionValue;
-							bool x2y2Valid = x2y2H != cNoCollisionValue;
+							bool x1y1Valid = x1y1H != NoCollisionValue;
+							bool x1y2Valid = x1y2H != NoCollisionValue;
+							bool x2y2Valid = x2y2H != NoCollisionValue;
 
 							// Calculate the edge flags (3 bits)
 							// See diagram in the next function for the edge numbering
@@ -3701,7 +3701,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public Vec3 mBoxCenter;
 		public Vec3 mBoxExtent;
 		public SubShapeIDCreator mSubShapeIDCreator2;
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -4030,7 +4030,7 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 		public HeightFieldShape mShape2;
 		public RayInvDirection mInvDirection;
 		public SubShapeIDCreator mSubShapeIDCreator2;
-		[System.Runtime.CompilerServices.InlineArray(cStackSize)]
+		[System.Runtime.CompilerServices.InlineArray(StackSize)]
 		public struct mDistanceStack_Array { private float _element0; }
 		public mDistanceStack_Array mDistanceStack;
 	}
@@ -4161,8 +4161,8 @@ public sealed unsafe class HeightFieldShape : Shape, IDisposable
 	/// <summary>
 	/// Min and max value in mHeightSamples quantized to 16 bit, for calculating bounding box
 	/// </summary>
-	private uint16 _minSample = HeightFieldShapeConstants.cNoCollisionValue16;
-	private uint16 _maxSample = HeightFieldShapeConstants.cNoCollisionValue16;
+	private uint16 _minSample = HeightFieldShapeConstants.NoCollisionValue16;
+	private uint16 _maxSample = HeightFieldShapeConstants.NoCollisionValue16;
 	/// <summary>
 	/// Hierarchical grid of range data describing the height variations within 1 block. The grid for level &lt;level&gt; starts at offset sGridOffsets[&lt;level&gt;]
 	/// </summary>

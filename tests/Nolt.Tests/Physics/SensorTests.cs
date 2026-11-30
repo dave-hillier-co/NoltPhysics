@@ -197,7 +197,7 @@ public class SensorTests
 
 		// The dynamic object should not be part of an island
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.cInactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
 
 		// Activate the body
 		c.GetBodyInterface().ActivateBody(dynamic.GetID());
@@ -213,7 +213,7 @@ public class SensorTests
 
 		// The dynamic object should be part of an island now
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
 
 		// After a second the body should have gone to sleep and the contacts should have been removed
 		c.Simulate(1.0f);
@@ -223,7 +223,7 @@ public class SensorTests
 
 		// The dynamic object should not be part of an island
 		CHECK(!sensor.IsActive());
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.cInactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
 	}
 
 	[Fact]
@@ -255,8 +255,8 @@ public class SensorTests
 		listener.Clear();
 
 		// The sensor should be in its own island
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.cInactiveIndex);
+		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
 
 		// The second step, the contact with the sensor should have persisted
 		c.SimulateSingleStep();
@@ -265,8 +265,8 @@ public class SensorTests
 		listener.Clear();
 
 		// The sensor should still be in its own island
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.cInactiveIndex);
+		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() == Body.InactiveIndex);
 
 		// Activate the body
 		c.GetBodyInterface().ActivateBody(dynamic.GetID());
@@ -280,8 +280,8 @@ public class SensorTests
 		listener.Clear();
 
 		// The sensor should not be part of the same island as the dynamic body (they won't interact, so this is not needed)
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
+		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
 		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != dynamic.GetMotionProperties().GetIslandIndexInternal());
 
 		// After another step we should have persisted the collision with the floor and sensor
@@ -294,8 +294,8 @@ public class SensorTests
 		listener.Clear();
 
 		// The same islands as the previous step should have been created
-		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
-		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.cInactiveIndex);
+		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
+		CHECK(dynamic.GetMotionProperties().GetIslandIndexInternal() != Body.InactiveIndex);
 		CHECK(sensor.GetMotionProperties().GetIslandIndexInternal() != dynamic.GetMotionProperties().GetIslandIndexInternal());
 
 		// After a second the body should have gone to sleep and the contacts with the floor should have been removed, but not with the sensor

@@ -6,7 +6,7 @@ namespace Nolt;
 
 public class ConvexVsTrianglesTest
 {
-	public const float cEdgeLength = 4.0f;
+	public const float EdgeLength = 4.0f;
 
 	private interface ICollider<TSelf> where TSelf : ICollider<TSelf>
 	{
@@ -49,8 +49,8 @@ public class ConvexVsTrianglesTest
 
 		// Our default triangle
 		Vec3 v1 = new(0, 0, 0);
-		Vec3 v2 = new(0, 0, cEdgeLength);
-		Vec3 v3 = new(cEdgeLength, 0, 0);
+		Vec3 v2 = new(0, 0, EdgeLength);
+		Vec3 v3 = new(EdgeLength, 0, 0);
 
 		{
 			// Collide sphere
@@ -96,8 +96,8 @@ public class ConvexVsTrianglesTest
 
 		// Our default triangle
 		Vec3 v1 = new(0, 0, 0);
-		Vec3 v2 = new(0, 0, cEdgeLength);
-		Vec3 v3 = new(cEdgeLength, 0, 0);
+		Vec3 v2 = new(0, 0, EdgeLength);
+		Vec3 v3 = new(EdgeLength, 0, 0);
 
 		// A semi random transform for the triangle
 		Vec3 translation = new(1, 2, 3);
@@ -225,12 +225,12 @@ public class ConvexVsTrianglesTest
 
 			{
 				// There should be no hit in front of the triangle
-				Vec3 sphereCenter = new(0.25f * cEdgeLength, Radius + SeparationDistance, 0.25f * cEdgeLength);
+				Vec3 sphereCenter = new(0.25f * EdgeLength, Radius + SeparationDistance, 0.25f * EdgeLength);
 				sCheckCollisionNoHit<Collider>(settings, sphereCenter, Radius, activeEdges);
 
 				// But if there's a max separation distance there should be
 				Vec3 expected1 = sphereCenter + new Vec3(0, -Radius, 0);
-				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
+				Vec3 expected2 = new(0.25f * EdgeLength, 0, 0.25f * EdgeLength);
 				Vec3 penAxis = new(0, -1, 0);
 				float penDepth = -SeparationDistance;
 				sCheckCollision<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
@@ -238,18 +238,18 @@ public class ConvexVsTrianglesTest
 
 			{
 				// But if we go beyond the separation distance we should again have no hit
-				Vec3 sphereCenter = new(0.25f * cEdgeLength, Radius + MaxSeparationDistance + SeparationDistance, 0.25f * cEdgeLength);
+				Vec3 sphereCenter = new(0.25f * EdgeLength, Radius + MaxSeparationDistance + SeparationDistance, 0.25f * EdgeLength);
 				sCheckCollisionNoHit<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges);
 			}
 
 			{
 				// There should be no hit in behind the triangle
-				Vec3 sphereCenter = new(0.25f * cEdgeLength, -Radius - SeparationDistance, 0.25f * cEdgeLength);
+				Vec3 sphereCenter = new(0.25f * EdgeLength, -Radius - SeparationDistance, 0.25f * EdgeLength);
 				sCheckCollisionNoHit<Collider>(settings, sphereCenter, Radius, activeEdges);
 
 				// But if there's a max separation distance there should be
 				Vec3 expected1 = sphereCenter + new Vec3(0, Radius, 0);
-				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
+				Vec3 expected2 = new(0.25f * EdgeLength, 0, 0.25f * EdgeLength);
 				Vec3 penAxis = new(0, 1, 0);
 				float penDepth = -SeparationDistance;
 				sCheckCollision<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges, expected1, expected2, penAxis, penDepth);
@@ -257,13 +257,13 @@ public class ConvexVsTrianglesTest
 
 			{
 				// But if we go beyond the separation distance we should again have no hit
-				Vec3 sphereCenter = new(0.25f * cEdgeLength, -Radius - MaxSeparationDistance - SeparationDistance, 0.25f * cEdgeLength);
+				Vec3 sphereCenter = new(0.25f * EdgeLength, -Radius - MaxSeparationDistance - SeparationDistance, 0.25f * EdgeLength);
 				sCheckCollisionNoHit<Collider>(settingsMaxDistance, sphereCenter, Radius, activeEdges);
 			}
 
 			{
 				// Hit interior from front side
-				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
+				Vec3 expected2 = new(0.25f * EdgeLength, 0, 0.25f * EdgeLength);
 				Vec3 sphereCenter = expected2 + new Vec3(0, DistanceToTriangle, 0);
 				Vec3 expected1 = sphereCenter + new Vec3(0, -Radius, 0);
 				Vec3 penAxis = new(0, -1, 0);
@@ -276,7 +276,7 @@ public class ConvexVsTrianglesTest
 
 			{
 				// Hit interior from back side
-				Vec3 expected2 = new(0.25f * cEdgeLength, 0, 0.25f * cEdgeLength);
+				Vec3 expected2 = new(0.25f * EdgeLength, 0, 0.25f * EdgeLength);
 				Vec3 sphereCenter = expected2 + new Vec3(0, -DistanceToTriangle, 0);
 				Vec3 expected1 = sphereCenter + new Vec3(0, Radius, 0);
 				Vec3 penAxis = new(0, 1, 0);
@@ -310,7 +310,7 @@ public class ConvexVsTrianglesTest
 
 				{
 					// Hit edge 1
-					Vec3 expected2 = new(0, 0, 0.5f * cEdgeLength);
+					Vec3 expected2 = new(0, 0, 0.5f * EdgeLength);
 					Vec3 sphereCenter = expected2 + new Vec3(-DistanceToTriangle, Epsilon, 0);
 					Vec3 expected1 = sphereCenter + new Vec3(Radius, 0, 0);
 					Vec3 penAxis = (activeEdges & 0b001) != 0 || movementDirection == 1 ? new Vec3(1, 0, 0) : new Vec3(0, -1, 0);
@@ -320,7 +320,7 @@ public class ConvexVsTrianglesTest
 
 				{
 					// Hit edge 2
-					Vec3 expected2 = new(0.5f * cEdgeLength, 0, 0.5f * cEdgeLength);
+					Vec3 expected2 = new(0.5f * EdgeLength, 0, 0.5f * EdgeLength);
 					Vec3 sphereCenter = expected2 + new Vec3(distanceToTriangleRS2, Epsilon, distanceToTriangleRS2);
 					Vec3 expected1 = sphereCenter - new Vec3(radiusRS2, 0, radiusRS2);
 					Vec3 penAxis = (activeEdges & 0b010) != 0 || movementDirection == 1 ? new Vec3(-1, 0, -1) : new Vec3(0, -1, 0);
@@ -330,7 +330,7 @@ public class ConvexVsTrianglesTest
 
 				{
 					// Hit edge 3
-					Vec3 expected2 = new(0.5f * cEdgeLength, 0, 0);
+					Vec3 expected2 = new(0.5f * EdgeLength, 0, 0);
 					Vec3 sphereCenter = expected2 + new Vec3(0, Epsilon, -DistanceToTriangle);
 					Vec3 expected1 = sphereCenter + new Vec3(0, 0, Radius);
 					Vec3 penAxis = (activeEdges & 0b100) != 0 || movementDirection == 1 ? new Vec3(0, 0, 1) : new Vec3(0, -1, 0);
@@ -350,7 +350,7 @@ public class ConvexVsTrianglesTest
 
 				{
 					// Hit vertex 2
-					Vec3 expected2 = new(0, 0, cEdgeLength);
+					Vec3 expected2 = new(0, 0, EdgeLength);
 					Vec3 sphereCenter = expected2 + new Vec3(-distanceToTriangleRS2, Epsilon, distanceToTriangleRS2);
 					Vec3 expected1 = sphereCenter + new Vec3(radiusRS2, 0, -radiusRS2);
 					Vec3 penAxis = (activeEdges & 0b011) != 0 || movementDirection == 1 ? new Vec3(1, 0, -1) : new Vec3(0, -1, 0);
@@ -360,7 +360,7 @@ public class ConvexVsTrianglesTest
 
 				{
 					// Hit vertex 3
-					Vec3 expected2 = new(cEdgeLength, 0, 0);
+					Vec3 expected2 = new(EdgeLength, 0, 0);
 					Vec3 sphereCenter = expected2 + new Vec3(distanceToTriangleRS2, Epsilon, -distanceToTriangleRS2);
 					Vec3 expected1 = sphereCenter + new Vec3(-radiusRS2, 0, radiusRS2);
 					Vec3 penAxis = (activeEdges & 0b110) != 0 || movementDirection == 1 ? new Vec3(-1, 0, 1) : new Vec3(0, -1, 0);

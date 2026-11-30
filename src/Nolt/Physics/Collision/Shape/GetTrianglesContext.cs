@@ -35,7 +35,7 @@ public struct GetTrianglesContextVertexList
 	/// </summary>
 	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{
-		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= Shape.GetTrianglesMinTrianglesRequested);
 
 		int outIndex = 0;
 		int totalNumVertices = ((int)(_numTriangleVertices - _currentVertex) < maxTrianglesRequested * 3) ? (int)(_numTriangleVertices - _currentVertex) : maxTrianglesRequested * 3;
@@ -194,7 +194,7 @@ public struct GetTrianglesContextMultiVertexList
 	/// </summary>
 	public int GetTrianglesNext(int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials)
 	{
-		JPH.Assert(maxTrianglesRequested >= Shape.cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= Shape.GetTrianglesMinTrianglesRequested);
 
 		int outIndex = 0;
 		int totalNumVertices = 0;

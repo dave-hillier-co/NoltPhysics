@@ -518,9 +518,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) == v2.mValue.GetElement(0) ? cTrue : cFalse,
-							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1) ? cTrue : cFalse,
-							 v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) == v2.mValue.GetElement(0) ? True : False,
+							 v1.mValue.GetElement(1) == v2.mValue.GetElement(1) ? True : False,
+							 v1.mValue.GetElement(2) == v2.mValue.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -545,9 +545,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? cTrue : cFalse,
-							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? cTrue : cFalse,
-							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) < v2.mValue.GetElement(0) ? True : False,
+							 v1.mValue.GetElement(1) < v2.mValue.GetElement(1) ? True : False,
+							 v1.mValue.GetElement(2) < v2.mValue.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -572,9 +572,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0) ? cTrue : cFalse,
-							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1) ? cTrue : cFalse,
-							 v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) <= v2.mValue.GetElement(0) ? True : False,
+							 v1.mValue.GetElement(1) <= v2.mValue.GetElement(1) ? True : False,
+							 v1.mValue.GetElement(2) <= v2.mValue.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -599,9 +599,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) > v2.mValue.GetElement(0) ? cTrue : cFalse,
-							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1) ? cTrue : cFalse,
-							 v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) > v2.mValue.GetElement(0) ? True : False,
+							 v1.mValue.GetElement(1) > v2.mValue.GetElement(1) ? True : False,
+							 v1.mValue.GetElement(2) > v2.mValue.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -626,9 +626,9 @@ public struct DVec3 : IHashable
 		}
 #else
 		{
-			return new DVec3(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0) ? cTrue : cFalse,
-							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1) ? cTrue : cFalse,
-							 v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? cTrue : cFalse);
+			return new DVec3(v1.mValue.GetElement(0) >= v2.mValue.GetElement(0) ? True : False,
+							 v1.mValue.GetElement(1) >= v2.mValue.GetElement(1) ? True : False,
+							 v1.mValue.GetElement(2) >= v2.mValue.GetElement(2) ? True : False);
 		}
 #endif
 	}
@@ -1480,8 +1480,8 @@ public struct DVec3 : IHashable
 	/// <summary>
 	/// Representations of true and false for boolean operations
 	/// </summary>
-	public static readonly double cTrue = BitConverter.UInt64BitsToDouble(~(uint64)0);
-	public const double cFalse = 0.0;
+	public static readonly double True = BitConverter.UInt64BitsToDouble(~(uint64)0);
+	public const double False = 0.0;
 
 	// union { Type mValue; double mF64[4]; }
 	// mF64[i] is read as mValue.GetElement(i) and written as mValue = mValue.WithElement(i, v)

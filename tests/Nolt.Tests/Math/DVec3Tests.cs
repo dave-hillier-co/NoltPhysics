@@ -141,32 +141,32 @@ public class DVec3Tests
 	[Fact]
 	public void TestDVec3Trues()
 	{
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cFalse).GetTrues() == 0b0000);
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cFalse).GetTrues() == 0b0001);
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cFalse).GetTrues() == 0b0010);
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cFalse).GetTrues() == 0b0011);
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cTrue).GetTrues() == 0b0100);
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cTrue).GetTrues() == 0b0101);
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cTrue).GetTrues() == 0b0110);
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cTrue).GetTrues() == 0b0111);
+		CHECK(new DVec3(DVec3.False, DVec3.False, DVec3.False).GetTrues() == 0b0000);
+		CHECK(new DVec3(DVec3.True, DVec3.False, DVec3.False).GetTrues() == 0b0001);
+		CHECK(new DVec3(DVec3.False, DVec3.True, DVec3.False).GetTrues() == 0b0010);
+		CHECK(new DVec3(DVec3.True, DVec3.True, DVec3.False).GetTrues() == 0b0011);
+		CHECK(new DVec3(DVec3.False, DVec3.False, DVec3.True).GetTrues() == 0b0100);
+		CHECK(new DVec3(DVec3.True, DVec3.False, DVec3.True).GetTrues() == 0b0101);
+		CHECK(new DVec3(DVec3.False, DVec3.True, DVec3.True).GetTrues() == 0b0110);
+		CHECK(new DVec3(DVec3.True, DVec3.True, DVec3.True).GetTrues() == 0b0111);
 
-		CHECK(!new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cFalse).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cFalse).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cFalse).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cFalse).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cTrue).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cTrue).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cTrue).TestAnyTrue());
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cTrue).TestAnyTrue());
+		CHECK(!new DVec3(DVec3.False, DVec3.False, DVec3.False).TestAnyTrue());
+		CHECK(new DVec3(DVec3.True, DVec3.False, DVec3.False).TestAnyTrue());
+		CHECK(new DVec3(DVec3.False, DVec3.True, DVec3.False).TestAnyTrue());
+		CHECK(new DVec3(DVec3.True, DVec3.True, DVec3.False).TestAnyTrue());
+		CHECK(new DVec3(DVec3.False, DVec3.False, DVec3.True).TestAnyTrue());
+		CHECK(new DVec3(DVec3.True, DVec3.False, DVec3.True).TestAnyTrue());
+		CHECK(new DVec3(DVec3.False, DVec3.True, DVec3.True).TestAnyTrue());
+		CHECK(new DVec3(DVec3.True, DVec3.True, DVec3.True).TestAnyTrue());
 
-		CHECK(!new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cFalse).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cFalse).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cFalse).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cFalse).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cFalse, DVec3.cFalse, DVec3.cTrue).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cTrue).TestAllTrue());
-		CHECK(!new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cTrue).TestAllTrue());
-		CHECK(new DVec3(DVec3.cTrue, DVec3.cTrue, DVec3.cTrue).TestAllTrue());
+		CHECK(!new DVec3(DVec3.False, DVec3.False, DVec3.False).TestAllTrue());
+		CHECK(!new DVec3(DVec3.True, DVec3.False, DVec3.False).TestAllTrue());
+		CHECK(!new DVec3(DVec3.False, DVec3.True, DVec3.False).TestAllTrue());
+		CHECK(!new DVec3(DVec3.True, DVec3.True, DVec3.False).TestAllTrue());
+		CHECK(!new DVec3(DVec3.False, DVec3.False, DVec3.True).TestAllTrue());
+		CHECK(!new DVec3(DVec3.True, DVec3.False, DVec3.True).TestAllTrue());
+		CHECK(!new DVec3(DVec3.False, DVec3.True, DVec3.True).TestAllTrue());
+		CHECK(new DVec3(DVec3.True, DVec3.True, DVec3.True).TestAllTrue());
 	}
 
 	[Fact]
@@ -188,8 +188,8 @@ public class DVec3Tests
 		double true2 = BitCast<double, uint64>((uint64)1 << 63);
 		double false2 = BitCast<double, uint64>(~(uint64)0 >> 1);
 
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.cTrue, DVec3.cFalse, DVec3.cTrue)) == new DVec3(4, 2, 6));
-		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.cFalse, DVec3.cTrue, DVec3.cFalse)) == new DVec3(1, 5, 3));
+		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.True, DVec3.False, DVec3.True)) == new DVec3(4, 2, 6));
+		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(DVec3.False, DVec3.True, DVec3.False)) == new DVec3(1, 5, 3));
 		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(true2, false2, true2)) == new DVec3(4, 2, 6));
 		CHECK(DVec3.sSelect(new DVec3(1, 2, 3), new DVec3(4, 5, 6), new DVec3(false2, true2, false2)) == new DVec3(1, 5, 3));
 	}

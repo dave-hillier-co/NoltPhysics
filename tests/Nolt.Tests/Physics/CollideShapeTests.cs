@@ -291,11 +291,11 @@ public class CollideShapeTests
 		Vec3 penetrationAxis = Vec3.sAxisX();
 		Vec3 point1 = new(), point2 = new();
 		EPAPenetrationDepth penDepth = new();
-		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref support, support.GetConvexRadius(), ref triangle, 0.0f, cDefaultCollisionTolerance, ref penetrationAxis, out point1, out point2);
+		EPAPenetrationDepth.EStatus status = penDepth.GetPenetrationDepthStepGJK(ref support, support.GetConvexRadius(), ref triangle, 0.0f, DefaultCollisionTolerance, ref penetrationAxis, out point1, out point2);
 		CHECK(status == EPAPenetrationDepth.EStatus.Indeterminate);
 
 		// But there should not be an actual collision
-		CHECK(!penDepth.GetPenetrationDepthStepEPA(ref support, ref triangle, cDefaultPenetrationTolerance, out penetrationAxis, out point1, out point2));
+		CHECK(!penDepth.GetPenetrationDepthStepEPA(ref support, ref triangle, DefaultPenetrationTolerance, out penetrationAxis, out point1, out point2));
 	}
 
 	// A test case of a triangle that's nearly parallel to a capsule and penetrating it. This one was causing numerical issues.

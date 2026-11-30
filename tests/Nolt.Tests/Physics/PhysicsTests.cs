@@ -7,7 +7,7 @@ namespace Nolt;
 public class PhysicsTests
 {
 	// Gravity vector
-	private static readonly Vec3 cGravity = new(0.0f, -9.81f, 0.0f);
+	private static readonly Vec3 Gravity = new(0.0f, -9.81f, 0.0f);
 
 	// Test the test framework's helper functions
 	[Fact]
@@ -19,8 +19,8 @@ public class PhysicsTests
 		// For position: x = x0 + v0 * t + 1/2 * a * t^2
 		RVec3 initialPos = new(0.0f, 10.0f, 0.0f);
 		PhysicsTestContext c = new();
-		RVec3 simulatedPos = c.PredictPosition(initialPos, Vec3.sZero(), cGravity, simulationTime);
-		RVec3 integratedPosition = initialPos + 0.5f * cGravity * Square(simulationTime);
+		RVec3 simulatedPos = c.PredictPosition(initialPos, Vec3.sZero(), Gravity, simulationTime);
+		RVec3 integratedPosition = initialPos + 0.5f * Gravity * Square(simulationTime);
 		CHECK_APPROX_EQUAL(integratedPosition, simulatedPos, 0.2f);
 
 		// For rotation
@@ -185,9 +185,9 @@ public class PhysicsTests
 		}
 
 		{
-			BodyID bodyId = new(~BodyID.cBroadPhaseBit);
-			CHECK(bodyId.GetIndex() == BodyID.cMaxBodyIndex);
-			CHECK(bodyId.GetSequenceNumber() == BodyID.cMaxSequenceNumber);
+			BodyID bodyId = new(~BodyID.BroadPhaseBit);
+			CHECK(bodyId.GetIndex() == BodyID.MaxBodyIndex);
+			CHECK(bodyId.GetSequenceNumber() == BodyID.MaxSequenceNumber);
 		}
 	}
 
@@ -473,10 +473,10 @@ public class PhysicsTests
 		context.Simulate(simulationTime);
 
 		// Test resulting velocity (due to gravity)
-		CHECK_APPROX_EQUAL(simulationTime * cGravity, body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(simulationTime * Gravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), cGravity, simulationTime);
+		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), Gravity, simulationTime);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition());
 	}
 
@@ -513,10 +513,10 @@ public class PhysicsTests
 		context.Simulate(simulationTime, () => body.AddForce(mass * acceleration));
 
 		// Test resulting velocity (due to gravity and applied force)
-		CHECK_APPROX_EQUAL(simulationTime * (cGravity + acceleration), body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(simulationTime * (Gravity + acceleration), body.GetLinearVelocity(), 1.0e-4f);
 
 		// Test resulting position
-		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), cGravity + acceleration, simulationTime);
+		RVec3 expectedPos = context.PredictPosition(initialPos, Vec3.sZero(), Gravity + acceleration, simulationTime);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition());
 	}
 
@@ -579,7 +579,7 @@ public class PhysicsTests
 	private static void TestPhysicsCollisionElasticImpl(ref PhysicsTestContext context, bool GravityThroughAddForce)
 	{
 		float simulationTime = 1.0f;
-		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, simulationTime);
+		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, simulationTime);
 		float floorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - floorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;
@@ -598,7 +598,7 @@ public class PhysicsTests
 				if (GravityThroughAddForce)
 				{
 					CHECK(body.GetAccumulatedForce() == Vec3.sZero()); // Should have been reset after the step
-					body.AddForce(cGravity / body.GetMotionProperties().GetInverseMass());
+					body.AddForce(Gravity / body.GetMotionProperties().GetInverseMass());
 				}
 				_ = body;
 			};
@@ -608,7 +608,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(floorHitPos, body.GetPosition());
 
 		// Assert collision not yet processed
-		CHECK_APPROX_EQUAL(simulationTime * cGravity, body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(simulationTime * Gravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate one more step to process the collision
 		applyCustomGravity();
@@ -617,17 +617,17 @@ public class PhysicsTests
 		// Assert that collision is processed and velocity is reversed (which is required for a fully elastic collision).
 		float subStepDeltaTime = context.GetStepDeltaTime();
 		float remainingStepTime = context.GetDeltaTime() - context.GetStepDeltaTime();
-		Vec3 reflectedVelocityAfterSubStep = -simulationTime * cGravity;
-		Vec3 reflectedVelocityAfterFullStep = reflectedVelocityAfterSubStep + remainingStepTime * cGravity;
+		Vec3 reflectedVelocityAfterSubStep = -simulationTime * Gravity;
+		Vec3 reflectedVelocityAfterFullStep = reflectedVelocityAfterSubStep + remainingStepTime * Gravity;
 		CHECK_APPROX_EQUAL(reflectedVelocityAfterFullStep, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Body should have bounced back
 		RVec3 posAfterBounceSubStep = floorHitPos + reflectedVelocityAfterSubStep * subStepDeltaTime;
-		RVec3 posAfterBounceFullStep = context.PredictPosition(posAfterBounceSubStep, reflectedVelocityAfterSubStep, cGravity, remainingStepTime);
+		RVec3 posAfterBounceFullStep = context.PredictPosition(posAfterBounceSubStep, reflectedVelocityAfterSubStep, Gravity, remainingStepTime);
 		CHECK_APPROX_EQUAL(posAfterBounceFullStep, body.GetPosition());
 
 		// Simulate same time minus one step, with a fully elastic body we should reach the initial position again
-		RVec3 expectedPos = context.PredictPosition(posAfterBounceFullStep, reflectedVelocityAfterFullStep, cGravity, simulationTime - context.GetDeltaTime());
+		RVec3 expectedPos = context.PredictPosition(posAfterBounceFullStep, reflectedVelocityAfterFullStep, Gravity, simulationTime - context.GetDeltaTime());
 		context.Simulate(simulationTime - context.GetDeltaTime(), applyCustomGravity);
 		CHECK_APPROX_EQUAL(expectedPos, body.GetPosition(), 1.0e-5f);
 		CHECK_APPROX_EQUAL(expectedPos, initialPos, 1.0e-5f);
@@ -689,7 +689,7 @@ public class PhysicsTests
 			if (penetration > -penetrationSlop && vel.GetY() < 0.0f)
 				vel = -restitution * vel;
 			else
-				vel += cGravity * dt;
+				vel += Gravity * dt;
 			pos += vel * dt;
 
 			// Actual step
@@ -718,8 +718,8 @@ public class PhysicsTests
 		context.Simulate(simulationTime);
 
 		// Check that velocities match that of a fully elastic collision
-		CHECK_APPROX_EQUAL(new Vec3(-10, 0, 0) + simulationTime * cGravity, sphere1.GetLinearVelocity(), 1.0e-5f);
-		CHECK_APPROX_EQUAL(new Vec3(5, 0, 0) + simulationTime * cGravity, sphere2.GetLinearVelocity(), 1.0e-5f);
+		CHECK_APPROX_EQUAL(new Vec3(-10, 0, 0) + simulationTime * Gravity, sphere1.GetLinearVelocity(), 1.0e-5f);
+		CHECK_APPROX_EQUAL(new Vec3(5, 0, 0) + simulationTime * Gravity, sphere2.GetLinearVelocity(), 1.0e-5f);
 	}
 
 	[Fact]
@@ -739,7 +739,7 @@ public class PhysicsTests
 	private static void TestPhysicsCollisionInelasticImpl(ref PhysicsTestContext context)
 	{
 		float simulationTime = 1.0f;
-		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, simulationTime);
+		RVec3 distanceTraveled = context.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, simulationTime);
 		float floorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - floorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;
@@ -754,7 +754,7 @@ public class PhysicsTests
 		CHECK_APPROX_EQUAL(floorHitPos, body.GetPosition());
 
 		// Assert collision not yet processed
-		CHECK_APPROX_EQUAL(simulationTime * cGravity, body.GetLinearVelocity(), 1.0e-4f);
+		CHECK_APPROX_EQUAL(simulationTime * Gravity, body.GetLinearVelocity(), 1.0e-4f);
 
 		// Simulate one more step to process the collision
 		context.SimulateSingleStep();
@@ -2478,7 +2478,7 @@ public class PhysicsTests
 					// Simulate a step to make sure we properly create simulation islands with different motion types in them
 					c.SimulateSingleStep();
 
-					var getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.cInactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
+					var getIslandIndex = (Body body) => body.IsStatic() ? MotionProperties.InactiveIndex : body.GetMotionProperties().GetIslandIndexInternal();
 
 					uint32 islandIndex1 = getIslandIndex(b1);
 					uint32 islandIndex2 = getIslandIndex(b2);
@@ -2487,39 +2487,39 @@ public class PhysicsTests
 					if (m1 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex1 == islandIndex2);
 					}
 					else if (m1 == EMotionType.Dynamic || m1 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(islandIndex1 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex1 != islandIndex2);
 						CHECK(islandIndex1 != islandIndex3);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(islandIndex1 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex1 == MotionProperties.InactiveIndex);
 					}
 
 					if (m3 == EMotionType.Dynamic && m2 == EMotionType.Dynamic)
 					{
 						// Two dynamic bodies should always be in the same island
-						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex2 == islandIndex3);
 					}
 					else if (m3 == EMotionType.Dynamic || m3 == EMotionType.Kinematic)
 					{
 						// A kinematic body or a dynamic body that is touching a kinematic/static body should be in an island of its own
-						CHECK(islandIndex3 != MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 != MotionProperties.InactiveIndex);
 						CHECK(islandIndex3 != islandIndex2);
 						CHECK(islandIndex3 != islandIndex1);
 					}
 					else
 					{
 						// Static bodies should not be in an island
-						CHECK(islandIndex3 == MotionProperties.cInactiveIndex);
+						CHECK(islandIndex3 == MotionProperties.InactiveIndex);
 					}
 				}
 	}

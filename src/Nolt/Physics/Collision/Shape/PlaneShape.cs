@@ -19,7 +19,7 @@ public sealed class PlaneShapeSettings : ShapeSettings
 	/// <summary>
 	/// Create a plane shape.
 	/// </summary>
-	public PlaneShapeSettings(in Plane plane, PhysicsMaterial? material = null, float halfExtent = cDefaultHalfExtent)
+	public PlaneShapeSettings(in Plane plane, PhysicsMaterial? material = null, float halfExtent = DefaultHalfExtent)
 	{
 		mPlane = plane;
 		mMaterial = material;
@@ -51,13 +51,13 @@ public sealed class PlaneShapeSettings : ShapeSettings
 	/// <summary>
 	/// Default half-extent of the plane (total size along 1 axis will be 2 * half-extent)
 	/// </summary>
-	public const float cDefaultHalfExtent = 1000.0f;
+	public const float DefaultHalfExtent = 1000.0f;
 
 	/// <summary>
 	/// The bounding box of this plane will run from [-half_extent, half_extent]. Keep this as low as possible for better broad phase performance.
 	/// </summary>
 	[Serialize(2)]
-	public float mHalfExtent = cDefaultHalfExtent;
+	public float mHalfExtent = DefaultHalfExtent;
 }
 
 /// <summary>
@@ -74,7 +74,7 @@ public sealed class PlaneShape : Shape
 	{
 	}
 
-	public PlaneShape(in Plane plane, PhysicsMaterial? material = null, float halfExtent = PlaneShapeSettings.cDefaultHalfExtent) : base(EShapeType.Plane, EShapeSubType.Plane)
+	public PlaneShape(in Plane plane, PhysicsMaterial? material = null, float halfExtent = PlaneShapeSettings.DefaultHalfExtent) : base(EShapeType.Plane, EShapeSubType.Plane)
 	{
 		_plane = plane;
 		_material = material;
@@ -325,7 +325,7 @@ public sealed class PlaneShape : Shape
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
 		// static_assert(cGetTrianglesMinTrianglesRequested >= 2, "cGetTrianglesMinTrianglesRequested is too small");
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		// Check if we're done
 		ref PSGetTrianglesContext context = ref Unsafe.Unbox<PSGetTrianglesContext>(ioContext.mData);

@@ -467,7 +467,7 @@ public abstract class Shape
 	}
 
 	/// <summary>This is the minimum amount of triangles that should be requested through GetTrianglesNext.</summary>
-	public const int cGetTrianglesMinTrianglesRequested = 32;
+	public const int GetTrianglesMinTrianglesRequested = 32;
 
 	/// <summary>
 	/// To start iterating over triangles, call this function first.

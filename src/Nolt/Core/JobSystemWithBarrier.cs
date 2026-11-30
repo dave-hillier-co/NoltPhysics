@@ -120,12 +120,12 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 				// Add the job to our job list
 				uint writeIndex = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
-				while (writeIndex - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
+				while (writeIndex - Volatile.Read(ref mJobReadIndex) >= MaxJobs)
 				{
 					JPH.Assert(false, "Barrier full, stalling!");
 					Thread.Sleep(TimeSpan.FromTicks(1000)); // 100 microseconds
 				}
-				Volatile.Write(ref mJobs[writeIndex & (cMaxJobs - 1)], job);
+				Volatile.Write(ref mJobs[writeIndex & (MaxJobs - 1)], job);
 
 				// Notify waiting thread that a new executable job is available
 				if (releaseSemaphore)
@@ -167,12 +167,12 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 
 					// Add the job to our job list
 					uint writeIndex = Interlocked.Add(ref mJobWriteIndex, 1) - 1;
-					while (writeIndex - Volatile.Read(ref mJobReadIndex) >= cMaxJobs)
+					while (writeIndex - Volatile.Read(ref mJobReadIndex) >= MaxJobs)
 					{
 						JPH.Assert(false, "Barrier full, stalling!");
 						Thread.Sleep(TimeSpan.FromTicks(1000)); // 100 microseconds
 					}
-					Volatile.Write(ref mJobs[writeIndex & (cMaxJobs - 1)], job);
+					Volatile.Write(ref mJobs[writeIndex & (MaxJobs - 1)], job);
 				}
 				else
 				{
@@ -213,7 +213,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 						// Note that we use != instead of < for all index comparisons since the indices can wrap around
 						while (Volatile.Read(ref mJobReadIndex) != Volatile.Read(ref mJobWriteIndex))
 						{
-							ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (cMaxJobs - 1)];
+							ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (MaxJobs - 1)];
 							Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
 							if (jobPtr == null || !jobPtr.IsDone())
 								break;
@@ -227,7 +227,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 						// Loop through the jobs and execute the first executable job
 						for (uint index = Volatile.Read(ref mJobReadIndex), endIndex = Volatile.Read(ref mJobWriteIndex); index != endIndex; ++index)
 						{
-							ref Job job = ref mJobs[index & (cMaxJobs - 1)];
+							ref Job job = ref mJobs[index & (MaxJobs - 1)];
 							Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
 							if (jobPtr != null && jobPtr.CanBeExecuted())
 							{
@@ -256,7 +256,7 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 			// All jobs should be done now, release them
 			while (Volatile.Read(ref mJobReadIndex) != Volatile.Read(ref mJobWriteIndex))
 			{
-				ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (cMaxJobs - 1)];
+				ref Job job = ref mJobs[Volatile.Read(ref mJobReadIndex) & (MaxJobs - 1)];
 				Job jobPtr = Volatile.Read(ref job); // Acquire so that we see the contents of the job
 				JPH.Assert(jobPtr != null && jobPtr.IsDone());
 				Volatile.Write(ref job, null);
@@ -276,13 +276,13 @@ public abstract class JobSystemWithBarrier : JobSystem, IDisposable
 		/// <summary>
 		/// Jobs queue for the barrier
 		/// </summary>
-		protected const uint cMaxJobs = 2048;
+		protected const uint MaxJobs = 2048;
 		// static_assert(IsPowerOf2(cMaxJobs));	// We do bit operations and require max jobs to be a power of 2
 
 		/// <summary>
 		/// List of jobs that are part of this barrier, nullptrs for empty slots
 		/// </summary>
-		protected Job[] mJobs = new Job[cMaxJobs];
+		protected Job[] mJobs = new Job[MaxJobs];
 
 		// Port: alignas(JPH_CACHE_LINE_SIZE) on both indices, expressed as a padded block (see Port/CacheLine.cs)
 		private struct JobIndex_Block

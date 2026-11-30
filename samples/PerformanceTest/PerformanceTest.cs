@@ -17,7 +17,7 @@ namespace Nolt;
 public static class Program
 {
 	// Time step for physics
-	private const float cDeltaTime = 1.0f / 60.0f;
+	private const float DeltaTime = 1.0f / 60.0f;
 
 	// C#: atoi has no counterpart in the port, so it is declared here with the C semantics (skip leading whitespace, optional sign, leading digits, 0 if none)
 	private static int atoi(string inString)
@@ -286,7 +286,7 @@ public static class Program
 				foreach (uint numThreads in threadPermutations)
 				{
 					// Create job system with desired number of threads
-					using var jobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)numThreads);
+					using var jobSystem = new JobSystemThreadPool(MaxPhysicsJobs, MaxPhysicsBarriers, (int)numThreads);
 
 					// Create physics system
 					using var physicsSystem = new PhysicsSystem();
@@ -345,10 +345,10 @@ public static class Program
 						long clockStart = System.Diagnostics.Stopwatch.GetTimestamp();
 
 						// Update the test
-						scene.UpdateTest(physicsSystem, tempAllocator, cDeltaTime);
+						scene.UpdateTest(physicsSystem, tempAllocator, DeltaTime);
 
 						// Do a physics step
-						physicsSystem.Update(cDeltaTime, 1, tempAllocator, jobSystem);
+						physicsSystem.Update(DeltaTime, 1, tempAllocator, jobSystem);
 
 						// Stop measuring
 						long clockEnd = System.Diagnostics.Stopwatch.GetTimestamp();

@@ -77,7 +77,7 @@ public abstract class VehicleCollisionTester
 	protected BroadPhaseLayerFilter? mBroadPhaseLayerFilter = null;
 	protected ObjectLayerFilter? mObjectLayerFilter = null;
 	protected BodyFilter? mBodyFilter = null;
-	protected ObjectLayer mObjectLayer = cObjectLayerInvalid;
+	protected ObjectLayer mObjectLayer = ObjectLayerInvalid;
 }
 
 /// <summary>

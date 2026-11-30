@@ -10,7 +10,7 @@ namespace Nolt.Tests;
 // This finds, by reflection over the library, every type the stream can reach and checks that PortRTTIDeclarations.cs lists it.
 public class PortRTTIDeclarationTests
 {
-	private const BindingFlags cDeclaredFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+	private const BindingFlags DeclaredFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
 	private static bool IsSerialized(FieldInfo field) => field.IsDefined(typeof(SerializeAttribute), false) || field.IsDefined(typeof(SerializeMemberAttribute), false);
 
@@ -48,7 +48,7 @@ public class PortRTTIDeclarationTests
 		Assembly library = typeof(PortRTTI).Assembly;
 		Queue<Type> queue = new();
 		foreach (Type t in library.GetTypes())
-			if (t.GetFields(cDeclaredFields).Any(IsSerialized))
+			if (t.GetFields(DeclaredFields).Any(IsSerialized))
 				queue.Enqueue(t);
 		foreach (Type t in Factory.sInstance.GetAllClasses())
 			queue.Enqueue(t);
@@ -65,7 +65,7 @@ public class PortRTTIDeclarationTests
 			types.Add(t);
 			if (t.BaseType != null)
 				queue.Enqueue(t.BaseType);
-			foreach (FieldInfo f in t.GetFields(cDeclaredFields))
+			foreach (FieldInfo f in t.GetFields(DeclaredFields))
 			{
 				if (f.IsDefined(typeof(SerializeAttribute), false) || (!t.IsNested && t.Namespace == "Nolt" && t.IsValueType))
 					AddFieldType(f.FieldType, types, queue);

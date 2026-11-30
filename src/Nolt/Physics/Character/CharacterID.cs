@@ -14,14 +14,14 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// The value for an invalid character ID
 	/// </summary>
-	public const uint32 cInvalidCharacterID = 0xffffffff;
+	public const uint32 InvalidCharacterID = 0xffffffff;
 
 	/// <summary>
 	/// Construct invalid character ID
 	/// </summary>
 	public CharacterID()
 	{
-		_id = cInvalidCharacterID;
+		_id = InvalidCharacterID;
 	}
 
 	/// <summary>
@@ -40,7 +40,7 @@ public struct CharacterID : IHashable
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => _id == cInvalidCharacterID;
+	public readonly bool IsInvalid() => _id == InvalidCharacterID;
 
 	/// <summary>
 	/// Equals check
@@ -79,7 +79,7 @@ public struct CharacterID : IHashable
 		for (;;)
 		{
 			uint32 next = Interlocked.Add(ref sNextID, 1) - 1;
-			if (next != cInvalidCharacterID)
+			if (next != InvalidCharacterID)
 				return new CharacterID(next);
 		}
 	}

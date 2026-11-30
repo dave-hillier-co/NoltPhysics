@@ -500,7 +500,7 @@ public class BodyInterface
 		if (@lock.Succeeded())
 			return @lock.GetBody().GetObjectLayer();
 		else
-			return cObjectLayerInvalid;
+			return ObjectLayerInvalid;
 	}
 	/// <summary>
 	/// @}

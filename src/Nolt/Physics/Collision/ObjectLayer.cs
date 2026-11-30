@@ -14,7 +14,7 @@ public static partial class JPH
 	/// <summary>
 	/// Constant value used to indicate an invalid object layer
 	/// </summary>
-	public const ObjectLayer cObjectLayerInvalid = unchecked((ObjectLayer)~(ObjectLayer)0U);
+	public const ObjectLayer ObjectLayerInvalid = unchecked((ObjectLayer)~(ObjectLayer)0U);
 }
 
 /// <summary>

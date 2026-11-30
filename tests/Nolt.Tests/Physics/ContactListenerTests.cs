@@ -7,7 +7,7 @@ namespace Nolt;
 public class ContactListenerTests
 {
 	// Gravity vector
-	private static readonly Vec3 cGravity = new(0.0f, -9.81f, 0.0f);
+	private static readonly Vec3 Gravity = new(0.0f, -9.81f, 0.0f);
 
 	// using LogEntry = LoggingContactListener::LogEntry;
 	// using EType = LoggingContactListener::EType;
@@ -19,7 +19,7 @@ public class ContactListenerTests
 		PhysicsTestContext c = new();
 
 		const float SimulationTime = 1.0f;
-		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, SimulationTime);
+		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, SimulationTime);
 		const float FloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - FloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;
@@ -91,7 +91,7 @@ public class ContactListenerTests
 		PhysicsTestContext c = new();
 
 		const float SimulationTime = 1.0f;
-		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), cGravity, SimulationTime);
+		RVec3 distanceTraveled = c.PredictPosition(RVec3.sZero(), Vec3.sZero(), Gravity, SimulationTime);
 		const float FloorHitEpsilon = 1.0e-4f; // Apply epsilon so that we're sure that the collision algorithm will find a collision
 		RVec3 floorHitPos = new(0.0f, 1.0f - FloorHitEpsilon, 0.0f); // Sphere with radius 1 will hit floor when 1 above the floor
 		RVec3 initialPos = floorHitPos - distanceTraveled;

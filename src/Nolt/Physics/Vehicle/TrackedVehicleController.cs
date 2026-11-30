@@ -450,7 +450,7 @@ public class TrackedVehicleController : VehicleController
 
 			// Update RPM only if the tracks are connected to the engine
 			if (fastestWheelSpeed > -FLT_MAX && fastestWheelSpeed < FLT_MAX)
-				mEngine.SetCurrentRPM(fastestWheelSpeed * mTransmission.GetCurrentRatio() * VehicleEngine.cAngularVelocityToRPM);
+				mEngine.SetCurrentRPM(fastestWheelSpeed * mTransmission.GetCurrentRatio() * VehicleEngine.AngularVelocityToRPM);
 		}
 		else
 		{
@@ -483,7 +483,7 @@ public class TrackedVehicleController : VehicleController
 
 				// Calculate the max angular velocity of the driven wheel of the track given current engine RPM
 				// Note this adds 0.1% slop to avoid numerical accuracy issues
-				float trackMaxAngularVelocity = mEngine.GetCurrentRPM() / (transmissionRatio * t.mDifferentialRatio * ratio * VehicleEngine.cAngularVelocityToRPM) * 1.001f;
+				float trackMaxAngularVelocity = mEngine.GetCurrentRPM() / (transmissionRatio * t.mDifferentialRatio * ratio * VehicleEngine.AngularVelocityToRPM) * 1.001f;
 
 				// Calculate torque on the driven wheel
 				float differentialTorque = t.mDifferentialRatio * ratio * transmissionTorque;

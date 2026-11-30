@@ -838,8 +838,8 @@ public class SoftBodySharedSettings
 				}
 
 				// Create a new group?
-				if (currentGroup.Count >= SoftBodyUpdateContext.cVertexConstraintBatch // If full, yes
-					|| (currentGroup.Count > SoftBodyUpdateContext.cVertexConstraintBatch / 2 && bestVertex == UINT_MAX)) // If half full and we found no connected vertex, yes
+				if (currentGroup.Count >= SoftBodyUpdateContext.VertexConstraintBatch // If full, yes
+					|| (currentGroup.Count > SoftBodyUpdateContext.VertexConstraintBatch / 2 && bestVertex == UINT_MAX)) // If half full and we found no connected vertex, yes
 				{
 					currentGroup.Clear();
 					currentGroupIdx++;
@@ -853,7 +853,7 @@ public class SoftBodySharedSettings
 		}
 
 		// If the last group is more than half full, we'll keep it as a separate group, otherwise we merge it with the 'non parallel' group
-		if (currentGroup.Count > SoftBodyUpdateContext.cVertexConstraintBatch / 2)
+		if (currentGroup.Count > SoftBodyUpdateContext.VertexConstraintBatch / 2)
 			++currentGroupIdx;
 
 		// We no longer need the current group array, free the memory
@@ -1914,7 +1914,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Maximum number of skin weights
 		/// </summary>
-		public const uint cMaxSkinWeights = 4;
+		public const uint MaxSkinWeights = 4;
 
 		/// <summary>
 		/// Index in mVertices which indicates which vertex is being skinned
@@ -1924,7 +1924,7 @@ public class SoftBodySharedSettings
 		/// <summary>
 		/// Skin weights, the bind pose of the vertex is assumed to be stored in Vertex::mPosition. The first weight that is zero indicates the end of the list. Weights should add up to 1.
 		/// </summary>
-		[System.Runtime.CompilerServices.InlineArray((int)cMaxSkinWeights)]
+		[System.Runtime.CompilerServices.InlineArray((int)MaxSkinWeights)]
 		public struct mWeights_Array
 		{
 			private SkinWeight _element0;

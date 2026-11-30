@@ -118,7 +118,7 @@ public class ObjectLayerPairFilterMaskTests
 
 		// Simulate long enough for all objects to fall on the ground
 		TempAllocatorImpl allocator = new(4 * 1024 * 1024);
-		JobSystemSingleThreaded jobSystem = new(cMaxPhysicsJobs);
+		JobSystemSingleThreaded jobSystem = new(MaxPhysicsJobs);
 		for (int i = 0; i < 100; ++i)
 			system.Update(1.0f / 60.0f, 1, allocator, jobSystem);
 

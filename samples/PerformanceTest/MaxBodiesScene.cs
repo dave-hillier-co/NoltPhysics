@@ -14,11 +14,11 @@ public class MaxBodiesScene : PerformanceTestScene
 
 	public override size_t GetTempAllocatorSizeMB() => 8192;
 
-	public override uint GetMaxBodies() => PhysicsSystem.cMaxBodiesLimit;
+	public override uint GetMaxBodies() => PhysicsSystem.MaxBodiesLimit;
 
-	public override uint GetMaxBodyPairs() => PhysicsSystem.cMaxBodyPairsLimit;
+	public override uint GetMaxBodyPairs() => PhysicsSystem.MaxBodyPairsLimit;
 
-	public override uint GetMaxContactConstraints() => PhysicsSystem.cMaxContactConstraintsLimit;
+	public override uint GetMaxContactConstraints() => PhysicsSystem.MaxContactConstraintsLimit;
 
 	public override void StartTest(PhysicsSystem physicsSystem, EMotionQuality motionQuality)
 	{
@@ -45,7 +45,7 @@ public class MaxBodiesScene : PerformanceTestScene
 				for (uint x = 0; x < numPerAxis && bodyIds.Count < numBodies; ++x)
 				{
 					// When we reach the limit of contact constraints, start placing the boxes further apart so they don't collide
-					bcs.mPosition = new RVec3(numConstraints < PhysicsSystem.cMaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
+					bcs.mPosition = new RVec3(numConstraints < PhysicsSystem.MaxContactConstraintsLimit ? (Real)x : (Real)2.0 * x, (Real)2.0 * y, (Real)2.0 * z);
 					bodyIds.Add(bi.CreateBody(bcs).GetID());
 
 					// From the 2nd box onwards in a row, we will get a contact constraint

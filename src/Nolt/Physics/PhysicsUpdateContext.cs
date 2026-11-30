@@ -29,7 +29,7 @@ public class PhysicsUpdateContext : IDisposable
 	}
 
 	/// <summary>Maximum supported amount of concurrent jobs</summary>
-	public const int cMaxConcurrency = 32;
+	public const int MaxConcurrency = 32;
 
 	// using JobHandleArray = StaticArray<JobHandle, cMaxConcurrency>;
 
@@ -255,7 +255,7 @@ public class PhysicsUpdateContext : IDisposable
 	/// <summary>Maximum amount of concurrent jobs on this machine. Need to put max concurrency in temp var as min requires a reference.</summary>
 	public int GetMaxConcurrency()
 	{
-		const int MaxConcurrency = PhysicsUpdateContext.cMaxConcurrency;
+		const int MaxConcurrency = PhysicsUpdateContext.MaxConcurrency;
 		return (mJobSystem.GetMaxConcurrency() < MaxConcurrency ? mJobSystem.GetMaxConcurrency() : MaxConcurrency);
 	}
 

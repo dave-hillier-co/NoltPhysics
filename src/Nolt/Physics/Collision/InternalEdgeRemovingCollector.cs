@@ -15,8 +15,8 @@ namespace Nolt;
 /// </summary>
 public class InternalEdgeRemovingCollector : CollideShapeCollector
 {
-	public const uint cMaxLocalDelayedResults = 32;
-	public const uint cMaxLocalVoidedFeatures = 128;
+	public const uint MaxLocalDelayedResults = 32;
+	public const uint MaxLocalVoidedFeatures = 128;
 
 	/// <summary>
 	/// Check if a vertex is voided
@@ -82,8 +82,8 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 		_vertexToleranceSq = vertexToleranceSq;
 
 		// Initialize arrays to full capacity to avoid needless reallocation calls
-		_voidedFeatures.EnsureCapacity((int)cMaxLocalVoidedFeatures);
-		_delayedResults.EnsureCapacity((int)cMaxLocalDelayedResults);
+		_voidedFeatures.EnsureCapacity((int)MaxLocalVoidedFeatures);
+		_delayedResults.EnsureCapacity((int)MaxLocalDelayedResults);
 	}
 
 	// See: CollideShapeCollector::Reset
@@ -141,7 +141,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	public void Flush()
 	{
 		// Sort on biggest penetration depth first
-		using var sortedIndices = new LocalList<uint>(stackalloc uint[(int)cMaxLocalDelayedResults]);
+		using var sortedIndices = new LocalList<uint>(stackalloc uint[(int)MaxLocalDelayedResults]);
 		sortedIndices.Resize(_delayedResults.Count);
 		for (uint i = 0; i < (uint)_delayedResults.Count; ++i)
 			sortedIndices[(int)i] = i;
@@ -261,7 +261,7 @@ public class InternalEdgeRemovingCollector : CollideShapeCollector
 	}
 
 	private readonly CollideShapeCollector _chainedCollector;
-	private readonly List<Voided> _voidedFeatures = new((int)cMaxLocalVoidedFeatures);
-	private readonly List<CollideShapeResult> _delayedResults = new((int)cMaxLocalDelayedResults);
+	private readonly List<Voided> _voidedFeatures = new((int)MaxLocalVoidedFeatures);
+	private readonly List<CollideShapeResult> _delayedResults = new((int)MaxLocalDelayedResults);
 	private readonly float _vertexToleranceSq;	// Max squared distance to consider a vertex to be the same as another vertex, used to determine if a feature is voided
 }

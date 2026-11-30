@@ -342,12 +342,12 @@ public abstract class Constraint
 	/// <summary>
 	/// Index that indicates this constraint is not in the constraint manager
 	/// </summary>
-	internal const uint32 cInvalidConstraintIndex = 0xffffffff;
+	internal const uint32 InvalidConstraintIndex = 0xffffffff;
 
 	/// <summary>
 	/// Index in the mConstraints list of the ConstraintManager for easy finding
 	/// </summary>
-	internal uint32 _constraintIndex = cInvalidConstraintIndex;
+	internal uint32 _constraintIndex = InvalidConstraintIndex;
 
 	/// <summary>
 	/// Priority of the constraint when solving. Higher numbers have are more likely to be solved correctly.

@@ -31,7 +31,7 @@ public class HeightFieldShapeTests
 		}
 
 		// Bits per sample out of range
-		foreach (uint32 bitsPerSample in new uint32[] { 0u, (uint32)(HeightFieldShapeConstants.cMaxBitsPerSample + 1) })
+		foreach (uint32 bitsPerSample in new uint32[] { 0u, (uint32)(HeightFieldShapeConstants.MaxBitsPerSample + 1) })
 		{
 			HeightFieldShapeSettings settings = makeSettings();
 			settings.mBitsPerSample = bitsPerSample;
@@ -49,7 +49,7 @@ public class HeightFieldShapeTests
 		// Sample count too high, the number of blocks doesn't fit in the properties of a range block.
 		{
 			HeightFieldShapeSettings settings = makeSettings();
-			settings.mSampleCount = settings.mBlockSize * (uint)((1 << (int)HeightFieldShapeConstants.cNumBitsXY) + 1);
+			settings.mSampleCount = settings.mBlockSize * (uint)((1 << (int)HeightFieldShapeConstants.NumBitsXY) + 1);
 			// Samples are not actually read before error and allocating them causes WASM to go out of memory
 			CHECK(settings.Create().HasError());
 		}
@@ -123,7 +123,7 @@ public class HeightFieldShapeTests
 
 				// Get original (unscaled) height
 				float height = settings.mHeightSamples[(int)(y * settings.mSampleCount + x)];
-				if (height != HeightFieldShapeConstants.cNoCollisionValue)
+				if (height != HeightFieldShapeConstants.NoCollisionValue)
 				{
 					// Check there is collision
 					CHECK(!shape.IsNoCollision(x, y));
@@ -193,7 +193,7 @@ public class HeightFieldShapeTests
 		UnitTestRandom random = new();
 		var indexDistribution = new UniformIntDistribution<uint>(0, (uint)settings.mHeightSamples.Count - 1);
 		for (int i = 0; i < 10; ++i)
-			settings.mHeightSamples[(int)indexDistribution.Invoke(random)] = HeightFieldShapeConstants.cNoCollisionValue;
+			settings.mHeightSamples[(int)indexDistribution.Invoke(random)] = HeightFieldShapeConstants.NoCollisionValue;
 
 		// We should be able to encode a flat plane in 1 bit
 		CHECK(settings.CalculateBitsPerSampleForError(0.0f) == 1);
@@ -228,7 +228,7 @@ public class HeightFieldShapeTests
 		const float MaxHeight = 10.0f;
 
 		// Check if bits per sample is ok
-		for (uint32 bitsPerSample = 1; bitsPerSample <= HeightFieldShapeConstants.cMaxBitsPerSample; ++bitsPerSample)
+		for (uint32 bitsPerSample = 1; bitsPerSample <= HeightFieldShapeConstants.MaxBitsPerSample; ++bitsPerSample)
 		{
 			UnitTestRandom random = new();
 			var heightDistribution = new UniformRealDistribution<float>(MinHeight, MaxHeight);
@@ -264,7 +264,7 @@ public class HeightFieldShapeTests
 		settings.mSampleCount = 32;
 		settings.mHeightSamples.Resize((int)Square(settings.mSampleCount));
 		foreach (ref float h in CollectionsMarshal.AsSpan(settings.mHeightSamples))
-			h = HeightFieldShapeConstants.cNoCollisionValue;
+			h = HeightFieldShapeConstants.NoCollisionValue;
 
 		// This should use the minimum amount of bits
 		CHECK(settings.CalculateBitsPerSampleForError(0.0f) == 1);
@@ -311,7 +311,7 @@ public class HeightFieldShapeTests
 			// This should not read outside of mHeightSamples
 			uint32 bitsPerSample = settings.CalculateBitsPerSampleForError(maxError);
 			CHECK(bitsPerSample >= 1);
-			CHECK(bitsPerSample < HeightFieldShapeConstants.cMaxBitsPerSample);
+			CHECK(bitsPerSample < HeightFieldShapeConstants.MaxBitsPerSample);
 
 			// Check that the calculated amount of bits is enough to reach the requested accuracy
 			settings.mBitsPerSample = bitsPerSample;
@@ -343,7 +343,7 @@ public class HeightFieldShapeTests
 			h = heightDistribution.Invoke(random);
 
 		// Add 1 sample that has no collision
-		settings.mHeightSamples[(int)NoCollisionIndex] = HeightFieldShapeConstants.cNoCollisionValue;
+		settings.mHeightSamples[(int)NoCollisionIndex] = HeightFieldShapeConstants.NoCollisionValue;
 
 		// Create shape
 		ShapeRefC shape = settings.Create().Get();
@@ -356,7 +356,7 @@ public class HeightFieldShapeTests
 			heightField.GetHeights(0, 0, SampleCount, SampleCount, CollectionsMarshal.AsSpan(sampledHeights), 0, (nint)SampleCount);
 			for (uint i = 0; i < Square(SampleCount); ++i)
 				if (i == NoCollisionIndex)
-					CHECK(sampledHeights[(int)i] == HeightFieldShapeConstants.cNoCollisionValue);
+					CHECK(sampledHeights[(int)i] == HeightFieldShapeConstants.NoCollisionValue);
 				else
 					CHECK_APPROX_EQUAL(sampledHeights[(int)i], settings.mOffset.GetY() + settings.mScale.GetY() * settings.mHeightSamples[(int)i], 0.05f);
 		}
@@ -418,7 +418,7 @@ public class HeightFieldShapeTests
 
 		// Add 1 sample that has no collision
 		uint noCollisionIdx = (sy + 1) * SampleCount + sx + 2;
-		patchedHeights[(int)(1 * cx + 2)] = HeightFieldShapeConstants.cNoCollisionValue;
+		patchedHeights[(int)(1 * cx + 2)] = HeightFieldShapeConstants.NoCollisionValue;
 
 		// Update the height field
 		TempAllocatorMalloc tempAllocator = new();
@@ -436,7 +436,7 @@ public class HeightFieldShapeTests
 			{
 				uint idx = y * SampleCount + x;
 				if (idx == noCollisionIdx)
-					CHECK(verifyHeights[(int)idx] == HeightFieldShapeConstants.cNoCollisionValue);
+					CHECK(verifyHeights[(int)idx] == HeightFieldShapeConstants.NoCollisionValue);
 				else if (x >= sx && x < sx + cx && y >= sy && y < sy + cy)
 					CHECK_APPROX_EQUAL(verifyHeights[(int)(y * SampleCount + x)], patchedHeights[(int)((y - sy) * cx + x - sx)], tolerance);
 				else if (x >= sx - settings.mBlockSize && x < sx + cx && y >= sy - settings.mBlockSize && y < sy + cy)
@@ -603,11 +603,11 @@ public class HeightFieldShapeTests
 		// Get the triangles in a box that overlaps the far corner and extends beyond the height field
 		Shape.GetTrianglesContext context = new();
 		shape.GetTrianglesStart(ref context, new AABox(new Vec3(MaxCoordinate - 0.5f, Height - 1.0f, MaxCoordinate - 0.5f), new Vec3(MaxCoordinate + 10.0f, Height + 1.0f, MaxCoordinate + 10.0f)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
-		Span<Float3> vertices = stackalloc Float3[3 * Shape.cGetTrianglesMinTrianglesRequested];
+		Span<Float3> vertices = stackalloc Float3[3 * Shape.GetTrianglesMinTrianglesRequested];
 		int numTriangles = 0;
 		for (;;)
 		{
-			int count = shape.GetTrianglesNext(ref context, Shape.cGetTrianglesMinTrianglesRequested, vertices);
+			int count = shape.GetTrianglesNext(ref context, Shape.GetTrianglesMinTrianglesRequested, vertices);
 			if (count == 0)
 				break;
 			for (int i = 0; i < 3 * count; ++i)
@@ -765,8 +765,8 @@ public class HeightFieldShapeTests
 	// Smooth height field with a hole, used to test queries against triangles where the expected result can be calculated analytically
 	private struct SinCosHeightField
 	{
-		public const uint cHoleX = 10;
-		public const uint cHoleY = 13;
+		public const uint HoleX = 10;
+		public const uint HoleY = 13;
 
 		public SinCosHeightField(uint sampleCount, uint blockSize = 2)
 		{
@@ -775,11 +775,11 @@ public class HeightFieldShapeTests
 			mSettings.mScale = new Vec3(1.5f, 2.0f, 1.25f);
 			mSettings.mSampleCount = sampleCount;
 			mSettings.mBlockSize = blockSize;
-			mSettings.mBitsPerSample = HeightFieldShapeConstants.cMaxBitsPerSample; // Minimize quantization error so we can compare with the analytic surface
+			mSettings.mBitsPerSample = HeightFieldShapeConstants.MaxBitsPerSample; // Minimize quantization error so we can compare with the analytic surface
 			mSettings.mHeightSamples.Resize((int)Square(sampleCount));
 			for (uint y = 0; y < sampleCount; ++y)
 				for (uint x = 0; x < sampleCount; ++x)
-					mSettings.mHeightSamples[(int)(y * sampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.cNoCollisionValue : sHeight(x, y);
+					mSettings.mHeightSamples[(int)(y * sampleCount + x)] = IsHole(x, y)? HeightFieldShapeConstants.NoCollisionValue : sHeight(x, y);
 
 			mShape = (HeightFieldShape)mSettings.Create().Get();
 		}
@@ -788,7 +788,7 @@ public class HeightFieldShapeTests
 		public static float sHeight(uint x, uint y) => Sin(0.3f * (float)x) * Cos(0.25f * (float)y);
 
 		// Check if a sample is the hole
-		public static bool IsHole(uint x, uint y) => x == cHoleX && y == cHoleY;
+		public static bool IsHole(uint x, uint y) => x == HoleX && y == HoleY;
 
 		// Get the position of a sample in the local space of the height field
 		public readonly Vec3 GetPosition(uint x, uint y) => mSettings.mOffset + mSettings.mScale * new Vec3((float)x, sHeight(x, y), (float)y);
@@ -1138,9 +1138,9 @@ public class HeightFieldShapeTests
 				// Collect triangles in a small box around the centroid
 				Shape.GetTrianglesContext context = new();
 				heightField.mShape.GetTrianglesStart(ref context, AABox.sFromTwoPoints(centroid - Vec3.sReplicate(HalfExtent), centroid + Vec3.sReplicate(HalfExtent)), Vec3.sZero(), Quat.sIdentity(), Vec3.sOne());
-				Span<Float3> vertices = stackalloc Float3[3 * Shape.cGetTrianglesMinTrianglesRequested];
-				int numTriangles = heightField.mShape.GetTrianglesNext(ref context, Shape.cGetTrianglesMinTrianglesRequested, vertices);
-				CHECK(heightField.mShape.GetTrianglesNext(ref context, Shape.cGetTrianglesMinTrianglesRequested, vertices.Slice(3 * numTriangles)) == 0);
+				Span<Float3> vertices = stackalloc Float3[3 * Shape.GetTrianglesMinTrianglesRequested];
+				int numTriangles = heightField.mShape.GetTrianglesNext(ref context, Shape.GetTrianglesMinTrianglesRequested, vertices);
+				CHECK(heightField.mShape.GetTrianglesNext(ref context, Shape.GetTrianglesMinTrianglesRequested, vertices.Slice(3 * numTriangles)) == 0);
 
 				// Check that all returned triangles are in this quad
 				Span<bool> found = [false, false];
@@ -1184,7 +1184,7 @@ public class HeightFieldShapeTests
 				uint numQuads = sampleCount - 1;
 
 				// Different batch sizes so that the output buffer fills up at different positions within a block
-				foreach (int batchSize in new int[] { Shape.cGetTrianglesMinTrianglesRequested, 33, 47, 100 })
+				foreach (int batchSize in new int[] { Shape.GetTrianglesMinTrianglesRequested, 33, 47, 100 })
 				{
 					// CAPTURE(block_size);
 					// CAPTURE(sample_count);

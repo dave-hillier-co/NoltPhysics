@@ -45,7 +45,7 @@ public class ContactConstraintManager : IDisposable
 	public void Init(uint maxBodyPairs, uint maxContactConstraints)
 	{
 		// Limit the number of constraints so that the allocation size fits in an unsigned integer
-		_maxConstraints = (cMaxContactConstraintsLimit < maxContactConstraints ? cMaxContactConstraintsLimit : maxContactConstraints);
+		_maxConstraints = (MaxContactConstraintsLimit < maxContactConstraints ? MaxContactConstraintsLimit : maxContactConstraints);
 		JPH.Assert(_maxConstraints == maxContactConstraints, "Cannot support this many contact constraints!");
 		_maxConstraints = (_maxConstraints < 4u ? 4u : _maxConstraints); // Because our hash map requires at least 4 buckets, we need to have a minimum number of constraints
 
@@ -117,7 +117,7 @@ public class ContactConstraintManager : IDisposable
 		// Allocate temporary constraint buffer
 		JPH.Assert(_constraints == null);
 		// Port: the constraints hold BodyIDs, not Body references (see ContactConstraint), so the buffer can come from the TempAllocator like the source's
-		_constraints = (byte*)context.mTempAllocator.Allocate(_maxConstraints * cMaxConstraintSize);
+		_constraints = (byte*)context.mTempAllocator.Allocate(_maxConstraints * MaxConstraintSize);
 		JPH.Assert(_constraintIdxToOffset == null);
 		_constraintIdxToOffset = (uint32*)context.mTempAllocator.Allocate(_maxConstraints * sizeof(uint32));
 	}
@@ -240,7 +240,7 @@ public class ContactConstraintManager : IDisposable
 		outputCbp = inputCbp;
 
 		// If there were no contacts, we have handled the contact
-		if (inputCbp.mFirstCachedManifold == LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle)
+		if (inputCbp.mFirstCachedManifold == LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle)
 			return;
 
 		// Dispatch to the correct templated form
@@ -278,7 +278,7 @@ public class ContactConstraintManager : IDisposable
 		if (bodyPairKv == null)
 			return null; // Out of cache space
 		ref CachedBodyPair cbp = ref bodyPairKv->GetValue();
-		cbp.mFirstCachedManifold = LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle;
+		cbp.mFirstCachedManifold = LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle;
 
 		// Get relative translation
 		Quat invR1 = body1.GetRotation().Conjugated();
@@ -438,7 +438,7 @@ public class ContactConstraintManager : IDisposable
 			key = new BodyPair(body2ID, body1ID);
 		uint64 keyHash = key.GetHash();
 		LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue* kv = readCache.Find(key, keyHash);
-		return kv != null && kv->GetValue().mFirstCachedManifold != LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle;
+		return kv != null && kv->GetValue().mFirstCachedManifold != LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle;
 	}
 
 	/// <summary>
@@ -763,7 +763,7 @@ public class ContactConstraintManager : IDisposable
 		// Free constraints buffer
 		_updateContext.mTempAllocator.Free(_constraintIdxToOffset, _maxConstraints * sizeof(uint32));
 		_constraintIdxToOffset = null;
-		_updateContext.mTempAllocator.Free(_constraints, _maxConstraints * cMaxConstraintSize);
+		_updateContext.mTempAllocator.Free(_constraints, _maxConstraints * MaxConstraintSize);
 		_constraints = null;
 		Volatile.Write(ref _numConstraintsAndNextConstraintOffset, 0);
 
@@ -1116,9 +1116,9 @@ public class ContactConstraintManager : IDisposable
 		/// </summary>
 		public readonly void Init(uint maxBodyPairs, uint maxContactConstraints, uint cachedManifoldsSize)
 		{
-			JPH.Assert(maxContactConstraints <= cMaxContactConstraintsLimit); // Should have been enforced by caller
+			JPH.Assert(maxContactConstraints <= MaxContactConstraintsLimit); // Should have been enforced by caller
 
-			uint max_body_pairs = (cMaxBodyPairsLimit < maxBodyPairs ? cMaxBodyPairsLimit : maxBodyPairs);
+			uint max_body_pairs = (MaxBodyPairsLimit < maxBodyPairs ? MaxBodyPairsLimit : maxBodyPairs);
 			JPH.Assert(max_body_pairs == maxBodyPairs, "Cannot support this many body pairs!");
 			max_body_pairs = (max_body_pairs < 4u ? 4u : max_body_pairs); // Because our hash map requires at least 4 buckets, we need to have a minimum number of body pairs
 
@@ -1160,7 +1160,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Get a new allocator context for storing contacts. Note that you should call this once and then add multiple contacts using the context.
 		/// </summary>
-		public readonly ContactAllocator GetContactAllocator() => new ContactAllocator(_allocator, cAllocatorBlockSize);
+		public readonly ContactAllocator GetContactAllocator() => new ContactAllocator(_allocator, AllocatorBlockSize);
 
 		/// <summary>
 		/// Find / create cached entry for SubShapeIDPair -> CachedManifold
@@ -1262,7 +1262,7 @@ public class ContactConstraintManager : IDisposable
 #endif
 
 			// Iterate through the attached manifolds
-			for (uint32 handle = bodyPair.mFirstCachedManifold; handle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle; handle = FromHandle(handle)->GetValue().mNextWithSameBodyPair)
+			for (uint32 handle = bodyPair.mFirstCachedManifold; handle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle; handle = FromHandle(handle)->GetValue().mNextWithSameBodyPair)
 			{
 				LockFreeHashMap<SubShapeIDPair, CachedManifold>.KeyValue* kv = _cachedManifolds.FromHandle(handle);
 				all.Add(kv);
@@ -1464,7 +1464,7 @@ public class ContactConstraintManager : IDisposable
 						numManifolds = (uint32)allM.Count;
 					stream.Read(ref numManifolds);
 
-					uint32 handle = LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle;
+					uint32 handle = LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle;
 					for (uint32 j = 0; j < numManifolds; ++j)
 					{
 						// Read key
@@ -1573,7 +1573,7 @@ public class ContactConstraintManager : IDisposable
 		/// <summary>
 		/// Block size used when allocating new blocks in the contact cache
 		/// </summary>
-		private const uint32 cAllocatorBlockSize = 4096;
+		private const uint32 AllocatorBlockSize = 4096;
 
 		/// <summary>
 		/// Allocator used by both mCachedManifolds and mCachedBodyPairs, this makes it more likely that a body pair and its manifolds are close in memory
@@ -1977,23 +1977,23 @@ public class ContactConstraintManager : IDisposable
 	/// Size of a constraint without its contact points, and the size of one contact point
 	/// </summary>
 	// Port: the source's sizeof(ContactConstraint) (which holds 1 contact point) and sizeof(WorldContactPoint); here the struct holds MaxContactPoints, so the part without contact points is the offset of the contact points
-	private static readonly uint32 cConstraintHeaderSize = (uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>();
-	private static readonly uint32 cContactPointSize = (uint32)Unsafe.SizeOf<WorldContactPoint>();
+	private static readonly uint32 ConstraintHeaderSize = (uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>();
+	private static readonly uint32 ContactPointSize = (uint32)Unsafe.SizeOf<WorldContactPoint>();
 
 	/// <summary>
 	/// Maximum size a single constraint can take
 	/// </summary>
-	public static readonly uint32 cMaxConstraintSize = (uint32)Unsafe.SizeOf<ContactConstraint>();
+	public static readonly uint32 MaxConstraintSize = (uint32)Unsafe.SizeOf<ContactConstraint>();
 
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxContactConstraints. Note you should really use a lower value, using this value will cost a lot of memory!
 	/// </summary>
-	public static readonly uint cMaxContactConstraintsLimit = ~(uint)0 / cMaxConstraintSize;
+	public static readonly uint MaxContactConstraintsLimit = ~(uint)0 / MaxConstraintSize;
 
 	/// <summary>
 	/// The maximum value that can be passed to Init for inMaxBodyPairs. Note you should really use a lower value, using this value will cost a lot of memory!
 	/// </summary>
-	public static readonly uint cMaxBodyPairsLimit = ~(uint)0 / (uint)Unsafe.SizeOf<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue>();
+	public static readonly uint MaxBodyPairsLimit = ~(uint)0 / (uint)Unsafe.SizeOf<LockFreeHashMap<BodyPair, CachedBodyPair>.KeyValue>();
 
 	/// <summary>Port: the wake up and link branch of CreateConstraint, which runs once per body pair. Its stackalloc kept CreateConstraint from being inlined into its callers.</summary>
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -2025,7 +2025,7 @@ public class ContactConstraintManager : IDisposable
 		// Calculate the size of this constraint
 		uint32 constraintSize = ((uint32)Unsafe.SizeOf<ContactConstraint>() - MaxContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + numContactPoints * (uint32)Unsafe.SizeOf<WorldContactPoint>() + 7u) & ~7u; // AlignUp(, alignof(ContactConstraint))
 		JPH.Assert(numContactPoints <= MaxContactPoints);
-		JPH.Assert(constraintSize <= cMaxConstraintSize);
+		JPH.Assert(constraintSize <= MaxConstraintSize);
 
 		// Reserve space for constraint
 		uint64 constraintIdxAndConstraintOffset = Interlocked.Add(ref _numConstraintsAndNextConstraintOffset, ((uint64)constraintSize << 32) + 1) - (((uint64)constraintSize << 32) + 1);
@@ -2054,7 +2054,7 @@ public class ContactConstraintManager : IDisposable
 
 		// Store offset for constraint
 		uint32 constraintOffset = (uint32)(constraintIdxAndConstraintOffset >> 32);
-		JPH.Assert((uint64)constraintOffset + constraintSize <= (uint64)_maxConstraints * cMaxConstraintSize);
+		JPH.Assert((uint64)constraintOffset + constraintSize <= (uint64)_maxConstraints * MaxConstraintSize);
 		_constraintIdxToOffset[constraintIdx] = constraintOffset;
 
 		// Construct constraint
@@ -2098,7 +2098,7 @@ public class ContactConstraintManager : IDisposable
 		Vec3 gravity = _updateContext.mPhysicsSystem.GetGravity();
 
 		// Copy manifolds
-		uint32 outputHandle = LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle;
+		uint32 outputHandle = LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle;
 		uint32 inputHandle = inCachedBodyPair.mFirstCachedManifold;
 		bool linkBodies = true;
 		Span<Vec3> r1 = stackalloc Vec3[MaxContactPoints], r2 = stackalloc Vec3[MaxContactPoints];
@@ -2228,7 +2228,7 @@ public class ContactConstraintManager : IDisposable
 			// Fetch the next manifold
 			inputHandle = inputCm.mNextWithSameBodyPair;
 		}
-		while (inputHandle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.cInvalidHandle);
+		while (inputHandle != LockFreeHashMap<SubShapeIDPair, CachedManifold>.InvalidHandle);
 		outCachedBodyPair.mFirstCachedManifold = outputHandle;
 	}
 

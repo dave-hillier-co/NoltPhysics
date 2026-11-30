@@ -148,7 +148,7 @@ public class FixedSizeFreeList<Object>
 	/// <summary>
 	/// Invalid index
 	/// </summary>
-	public const uint32 cInvalidObjectIndex = 0xffffffff;
+	public const uint32 InvalidObjectIndex = 0xffffffff;
 
 	/// <summary>
 	/// Size of an object + bookkeeping for the freelist
@@ -188,7 +188,7 @@ public class FixedSizeFreeList<Object>
 		Volatile.Write(ref _allocationTag, 1);
 
 		// Set first free object (with tag 0)
-		Volatile.Write(ref _firstFreeObjectAndTag, cInvalidObjectIndex);
+		Volatile.Write(ref _firstFreeObjectAndTag, InvalidObjectIndex);
 	}
 
 	/// <summary>
@@ -202,7 +202,7 @@ public class FixedSizeFreeList<Object>
 			// Get first object from the linked list
 			uint64 firstFreeObjectAndTag = Volatile.Read(ref _firstFreeObjectAndTag);
 			uint32 firstFree = (uint32)firstFreeObjectAndTag;
-			if (firstFree == cInvalidObjectIndex)
+			if (firstFree == InvalidObjectIndex)
 			{
 				// The free list is empty, we take an object from the page that has never been used before
 				firstFree = Interlocked.Increment(ref _firstFreeObjectInNewPage) - 1;
@@ -215,7 +215,7 @@ public class FixedSizeFreeList<Object>
 					{
 						uint32 nextPage = numObjectsAllocated / _pageSize;
 						if (nextPage == _numPages)
-							return cInvalidObjectIndex; // Out of space!
+							return InvalidObjectIndex; // Out of space!
 						_pages[nextPage] = new Object[_pageSize];
 						_nextFreeObjects[nextPage] = new uint32[_pageSize];
 						numObjectsAllocated += _pageSize;
@@ -284,7 +284,7 @@ public class FixedSizeFreeList<Object>
 	/// </summary>
 	public void DestructObject(uint32 objectIndex)
 	{
-		Assert(objectIndex != cInvalidObjectIndex);
+		Assert(objectIndex != InvalidObjectIndex);
 
 		// Call destructor
 		DestructAt(objectIndex);
@@ -332,8 +332,8 @@ public class FixedSizeFreeList<Object>
 	{
 		public Batch() { }
 
-		public uint32 mFirstObjectIndex = cInvalidObjectIndex;
-		public uint32 mLastObjectIndex = cInvalidObjectIndex;
+		public uint32 mFirstObjectIndex = InvalidObjectIndex;
+		public uint32 mLastObjectIndex = InvalidObjectIndex;
 		public uint32 mNumObjects = 0;
 	}
 
@@ -349,10 +349,10 @@ public class FixedSizeFreeList<Object>
 		// Reset next index
 		ref uint32 nextFreeObject = ref GetStorageNextFreeObject(objectIndex);
 		Assert(Volatile.Read(ref nextFreeObject) == objectIndex, "Trying to add a object to the batch that is already in a free list");
-		Volatile.Write(ref nextFreeObject, cInvalidObjectIndex);
+		Volatile.Write(ref nextFreeObject, InvalidObjectIndex);
 
 		// Link object in batch to free
-		if (batch.mFirstObjectIndex == cInvalidObjectIndex)
+		if (batch.mFirstObjectIndex == InvalidObjectIndex)
 			batch.mFirstObjectIndex = objectIndex;
 		else
 			Volatile.Write(ref GetStorageNextFreeObject(batch.mLastObjectIndex), objectIndex);
@@ -365,7 +365,7 @@ public class FixedSizeFreeList<Object>
 	/// </summary>
 	public void DestructObjectBatch(ref Batch batch)
 	{
-		if (batch.mFirstObjectIndex != cInvalidObjectIndex)
+		if (batch.mFirstObjectIndex != InvalidObjectIndex)
 		{
 			// Call destructors
 			if (RuntimeHelpers.IsReferenceOrContainsReferences<Object>())
@@ -376,7 +376,7 @@ public class FixedSizeFreeList<Object>
 					DestructAt(objectIdx);
 					objectIdx = Volatile.Read(ref GetStorageNextFreeObject(objectIdx));
 				}
-				while (objectIdx != cInvalidObjectIndex);
+				while (objectIdx != InvalidObjectIndex);
 			}
 
 			// Add to objects free list
@@ -424,14 +424,14 @@ public class FixedSizeFreeList<Object>
 	{
 		// Class that records its own slot (see IFreeListObjectIndex)
 		if (!typeof(Object).IsValueType && _objectToIndex == null)
-			return inObject is IFreeListObjectIndex indexed ? indexed.FreeListObjectIndex : cInvalidObjectIndex;
+			return inObject is IFreeListObjectIndex indexed ? indexed.FreeListObjectIndex : InvalidObjectIndex;
 
 		if (_objectToIndex != null)
 		{
 			// Class: look up the reference
 			if (inObject != null && _objectToIndex.TryGetValue(inObject, out uint32 index))
 				return index;
-			return cInvalidObjectIndex;
+			return InvalidObjectIndex;
 		}
 
 		// Struct: find the page that holds the element, then read its mNextFreeObject as the source does
@@ -444,6 +444,6 @@ public class FixedSizeFreeList<Object>
 			if (offset >= 0 && offset < (nint)objects.Length * Unsafe.SizeOf<Object>())
 				return Volatile.Read(ref _nextFreeObjects[page][offset / Unsafe.SizeOf<Object>()]);
 		}
-		return cInvalidObjectIndex;
+		return InvalidObjectIndex;
 	}
 }

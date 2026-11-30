@@ -62,7 +62,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 		for (int i = 0; i < 10; ++i)
 		{
 			float width = 4.0f - 0.4f * i;
-			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * cStairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * cStairsStepHeight), 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
+			BodyCreationSettings step = new(new BoxShape(new Vec3(width, 0.5f * StairsStepHeight, width)), new RVec3(-(Real)4.0, -(Real)1.0 + (Real)(i * StairsStepHeight), 0), Quat.sIdentity(), EMotionType.Static, Layers.NON_MOVING);
 			_world.Add(new BodyCreationSettings(step));
 		}
 
@@ -103,14 +103,14 @@ public class CharacterVirtualScene : PerformanceTestScene
 
 		// Construct characters
 		CharacterID.sSetNextCharacterID();
-		Shape standingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cCharacterHeightStanding, cCharacterRadiusStanding)).Create().Get();
-		Shape innerStandingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * cCharacterHeightStanding + cCharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * cInnerShapeFraction * cCharacterHeightStanding, cInnerShapeFraction * cCharacterRadiusStanding)).Create().Get();
-		for (int y = 0; y < cNumCharactersY; ++y)
-			for (int x = 0; x < cNumCharactersX; ++x)
+		Shape standingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * CharacterHeightStanding, CharacterRadiusStanding)).Create().Get();
+		Shape innerStandingShape = new RotatedTranslatedShapeSettings(new Vec3(0, 0.5f * CharacterHeightStanding + CharacterRadiusStanding, 0), Quat.sIdentity(), new CapsuleShape(0.5f * InnerShapeFraction * CharacterHeightStanding, InnerShapeFraction * CharacterRadiusStanding)).Create().Get();
+		for (int y = 0; y < NumCharactersY; ++y)
+			for (int x = 0; x < NumCharactersX; ++x)
 			{
 				CharacterVirtualSettings settings = new();
 				settings.mShape = standingShape;
-				settings.mSupportingVolume = new Plane(Vec3.sAxisY(), -cCharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
+				settings.mSupportingVolume = new Plane(Vec3.sAxisY(), -CharacterRadiusStanding); // Accept contacts that touch the lower sphere of the capsule
 				settings.mInnerBodyShape = innerStandingShape;
 				settings.mInnerBodyLayer = Layers.MOVING;
 				CharacterVirtual character = new(settings, new RVec3((Real)4.0 * x - (Real)20.0, (Real)2.0, (Real)4.0 * y - (Real)20.0), Quat.sIdentity(), 0, physicsSystem);
@@ -129,7 +129,7 @@ public class CharacterVirtualScene : PerformanceTestScene
 	{
 		// Change direction every 2 seconds
 		_time += deltaTime;
-		uint64 count = (uint64)(_time / 2.0f) * (uint64)cNumCharactersX * (uint64)cNumCharactersY;
+		uint64 count = (uint64)(_time / 2.0f) * (uint64)NumCharactersX * (uint64)NumCharactersY;
 
 		foreach (CharacterVirtual ch in _characters)
 		{
@@ -241,12 +241,12 @@ public class CharacterVirtualScene : PerformanceTestScene
 		HashCombine(ref _hash, subShapeID2.GetValue());
 	}
 
-	private const int cNumCharactersX = 10;
-	private const int cNumCharactersY = 10;
-	private const float cCharacterHeightStanding = 1.35f;
-	private const float cCharacterRadiusStanding = 0.3f;
-	private const float cInnerShapeFraction = 0.9f;
-	private const float cStairsStepHeight = 0.3f;
+	private const int NumCharactersX = 10;
+	private const int NumCharactersY = 10;
+	private const float CharacterHeightStanding = 1.35f;
+	private const float CharacterRadiusStanding = 0.3f;
+	private const float InnerShapeFraction = 0.9f;
+	private const float StairsStepHeight = 0.3f;
 
 	// Deviation: C# allows one base class, so the CharacterContactListener base is a nested listener that forwards to the scene
 	private sealed class ContactListener : CharacterContactListener

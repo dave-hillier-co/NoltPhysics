@@ -12,33 +12,33 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Minimum valid scale value. This is used to prevent division by zero when scaling a shape with a zero scale.
 	/// </summary>
-	public const float cMinScale = 1.0e-6f;
+	public const float MinScale = 1.0e-6f;
 
 	/// <summary>
 	/// The tolerance used to check if components of the scale vector are the same
 	/// </summary>
-	public const float cScaleToleranceSq = 1.0e-8f;
+	public const float ScaleToleranceSq = 1.0e-8f;
 
 	/// <summary>
 	/// Test if a scale is identity
 	/// </summary>
-	public static bool IsNotScaled(Vec3Arg scale) => scale.IsClose(Vec3.sOne(), cScaleToleranceSq);
+	public static bool IsNotScaled(Vec3Arg scale) => scale.IsClose(Vec3.sOne(), ScaleToleranceSq);
 
 	/// <summary>
 	/// Test if a scale is uniform
 	/// </summary>
 	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static bool IsUniformScale(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X).IsClose(scale, cScaleToleranceSq);
+	public static bool IsUniformScale(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Y, SWIZZLE_Z, SWIZZLE_X).IsClose(scale, ScaleToleranceSq);
 
 	/// <summary>
 	/// Test if a scale is uniform in XZ
 	/// </summary>
-	public static bool IsUniformScaleXZ(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).IsClose(scale, ScaleHelpers.cScaleToleranceSq);
+	public static bool IsUniformScaleXZ(Vec3Arg scale) => scale.Swizzle(SWIZZLE_Z, SWIZZLE_Y, SWIZZLE_X).IsClose(scale, ScaleHelpers.ScaleToleranceSq);
 
 	/// <summary>
 	/// Scale the convex radius of an object
 	/// </summary>
-	public static float ScaleConvexRadius(float convexRadius, Vec3Arg scale) => (cDefaultConvexRadius < convexRadius * scale.Abs().ReduceMin() ? cDefaultConvexRadius : convexRadius * scale.Abs().ReduceMin());
+	public static float ScaleConvexRadius(float convexRadius, Vec3Arg scale) => (DefaultConvexRadius < convexRadius * scale.Abs().ReduceMin() ? DefaultConvexRadius : convexRadius * scale.Abs().ReduceMin());
 
 	/// <summary>
 	/// Test if a scale flips an object inside out (which requires flipping all normals and polygon windings)
@@ -49,12 +49,12 @@ public static partial class ScaleHelpers
 	/// <summary>
 	/// Test if any of the components of the scale have a value below cMinScale
 	/// </summary>
-	public static bool IsZeroScale(Vec3Arg scale) => Vec3.sLess(scale.Abs(), Vec3.sReplicate(cMinScale)).TestAnyXYZTrue();
+	public static bool IsZeroScale(Vec3Arg scale) => Vec3.sLess(scale.Abs(), Vec3.sReplicate(MinScale)).TestAnyXYZTrue();
 
 	/// <summary>
 	/// Ensure that the scale for each component is at least cMinScale
 	/// </summary>
-	public static Vec3 MakeNonZeroScale(Vec3Arg scale) => scale.GetSign() * Vec3.sMax(scale.Abs(), Vec3.sReplicate(cMinScale));
+	public static Vec3 MakeNonZeroScale(Vec3Arg scale) => scale.GetSign() * Vec3.sMax(scale.Abs(), Vec3.sReplicate(MinScale));
 
 	/// <summary>
 	/// Get the average scale if inScale, used to make the scale uniform when a shape doesn't support non-uniform scale

@@ -88,7 +88,7 @@ public abstract class ConvexShape : Shape
 
 			// Cast ray
 			System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
-			if (gjk.CastRay(ray.mOrigin, ray.mDirection, cDefaultCollisionTolerance, ref support, ref hit.mFraction))
+			if (gjk.CastRay(ray.mOrigin, ray.mDirection, DefaultCollisionTolerance, ref support, ref hit.mFraction))
 			{
 				hit.mSubShapeID2 = subShapeIDCreator.GetID();
 				return true;
@@ -171,7 +171,7 @@ public abstract class ConvexShape : Shape
 				// Test intersection
 				System.Runtime.CompilerServices.Unsafe.SkipInit(out GJKClosestPoint gjk); gjk.Init(); // Port: the source leaves the simplex arrays uninitialised
 				Vec3 v = inPoint;
-				if (gjk.Intersects(ref support, ref point, cDefaultCollisionTolerance, ref v))
+				if (gjk.Intersects(ref support, ref point, DefaultCollisionTolerance, ref v))
 					collector.AddHit(new CollidePointResult { mBodyID = TransformedShape.sGetBodyID(collector.GetContext()), mSubShapeID2 = subShapeIDCreator.GetID() });
 			}
 			finally
@@ -190,7 +190,7 @@ public abstract class ConvexShape : Shape
 	// See Shape::GetTrianglesNext
 	public override int GetTrianglesNext(ref GetTrianglesContext ioContext, int maxTrianglesRequested, Span<Float3> triangleVertices, Span<PhysicsMaterial> materials = default)
 	{
-		JPH.Assert(maxTrianglesRequested >= cGetTrianglesMinTrianglesRequested);
+		JPH.Assert(maxTrianglesRequested >= GetTrianglesMinTrianglesRequested);
 
 		ref CSGetTrianglesContext context = ref Unsafe.Unbox<CSGetTrianglesContext>(ioContext.mData);
 

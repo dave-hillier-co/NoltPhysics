@@ -311,7 +311,7 @@ public class ConvexHullBuilder : IDisposable
 				}
 			}
 		JPH.Assert(idx3 >= 0);
-		if (bestTriangleAreaSq < cMinTriangleAreaSq)
+		if (bestTriangleAreaSq < MinTriangleAreaSq)
 		{
 			error = "Could not find a suitable initial triangle because its area was too small";
 			return EResult.Degenerate;
@@ -350,7 +350,7 @@ public class ConvexHullBuilder : IDisposable
 			}
 
 		// Check if the hull is coplanar
-		if (Square(maxDist) <= Square(cCoplanarSlopFactor) * coplanarToleranceSq)
+		if (Square(maxDist) <= Square(CoplanarSlopFactor) * coplanarToleranceSq)
 		{
 			// First project all points in 2D space
 			Vec3 base1 = initialPlaneNormal.GetNormalizedPerpendicular();
@@ -692,7 +692,7 @@ public class ConvexHullBuilder : IDisposable
 				float normalLen = f.mNormal.Length();
 				JPH.Assert(normalLen > 0.0f);
 				float planeDist = f.mNormal.Dot(v - f.mCentroid) / normalLen;
-				if (planeDist > -cCoplanarSlopFactor * coplanarDistance)
+				if (planeDist > -CoplanarSlopFactor * coplanarDistance)
 				{
 					// Check distance to the edges of this face
 					float edgeDistSq = GetDistanceToEdgeSq(v, f);
@@ -735,12 +735,12 @@ public class ConvexHullBuilder : IDisposable
 	/// <summary>
 	/// Minimal square area of a triangle (used for merging and checking if a triangle is degenerate)
 	/// </summary>
-	private const float cMinTriangleAreaSq = 1.0e-12f;
+	private const float MinTriangleAreaSq = 1.0e-12f;
 
 	/// <summary>
 	/// Extra slop used to determine if the hull is coplanar / a point is on a face.
 	/// </summary>
-	private const float cCoplanarSlopFactor = 6.0f;
+	private const float CoplanarSlopFactor = 6.0f;
 
 
 	/// <summary>
@@ -1236,7 +1236,7 @@ public class ConvexHullBuilder : IDisposable
 	private void MergeDegenerateFace(Face face, ref List<Face> affectedFaces)
 	{
 		// Check area of face
-		if (face.mNormal.LengthSq() < cMinTriangleAreaSq)
+		if (face.mNormal.LengthSq() < MinTriangleAreaSq)
 		{
 			// Find longest edge, since this face is a sliver this should keep the face convex
 			float maxLengthSq = 0.0f;

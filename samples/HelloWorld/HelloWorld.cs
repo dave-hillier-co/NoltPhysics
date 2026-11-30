@@ -185,7 +185,7 @@ public static class Program
 		// We need a job system that will execute physics jobs on multiple threads. Typically
 		// you would implement the JobSystem interface yourself and let Jolt Physics run on top
 		// of your own job scheduler. JobSystemThreadPool is an example implementation.
-		JobSystemThreadPool jobSystem = new(cMaxPhysicsJobs, cMaxPhysicsBarriers, (int)((uint)Environment.ProcessorCount - 1));
+		JobSystemThreadPool jobSystem = new(MaxPhysicsJobs, MaxPhysicsBarriers, (int)((uint)Environment.ProcessorCount - 1));
 
 		// This is the max amount of rigid bodies that you can add to the physics system. If you try to add more you'll get an error.
 		// Note: This value is low because this is a simple test. For a real project use something in the order of 65536.

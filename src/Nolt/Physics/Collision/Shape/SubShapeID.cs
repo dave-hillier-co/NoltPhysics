@@ -53,7 +53,7 @@ public struct SubShapeID
 	public readonly uint32 PopID(uint bits, out SubShapeID remainder)
 	{
 		uint32 maskBits = (uint32)(((uint64)1 << (int)bits) - 1);
-		uint32 fillBits = (uint32)((uint64)cEmpty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
+		uint32 fillBits = (uint32)((uint64)Empty << (int)(MaxBits - bits)); // Fill left side bits with 1 so that if there's no remainder all bits will be set, note that we do this using a BiggerType since on intel 0xffffffff << 32 == 0xffffffff
 		uint32 v = _value & maskBits;
 		remainder = new SubShapeID((uint32)((uint64)_value >> (int)bits) | fillBits);
 		return v;
@@ -73,7 +73,7 @@ public struct SubShapeID
 	/// Check if there is any bits of subshape ID left.
 	/// Note that this is not a 100% guarantee as the subshape ID could consist of all 1 bits. Use for asserts only.
 	/// </summary>
-	public readonly bool IsEmpty() => _value == cEmpty;
+	public readonly bool IsEmpty() => _value == Empty;
 
 	/// <summary>
 	/// Check equal
@@ -92,7 +92,7 @@ public struct SubShapeID
 	/// <summary>
 	/// An empty SubShapeID has all bits set
 	/// </summary>
-	internal const uint32 cEmpty = ~(uint32)0;
+	internal const uint32 Empty = ~(uint32)0;
 
 	/// <summary>
 	/// Constructor
@@ -117,7 +117,7 @@ public struct SubShapeID
 		_value |= value << (int)firstBit;
 	}
 
-	internal uint32 _value = cEmpty;
+	internal uint32 _value = Empty;
 }
 
 /// <summary>

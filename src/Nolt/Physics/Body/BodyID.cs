@@ -12,34 +12,34 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// The value for an invalid body ID
 	/// </summary>
-	public const uint32 cInvalidBodyID = 0xffffffff;
+	public const uint32 InvalidBodyID = 0xffffffff;
 
 	/// <summary>
 	/// This bit is used by the broadphase
 	/// </summary>
-	public const uint32 cBroadPhaseBit = 0x80000000;
+	public const uint32 BroadPhaseBit = 0x80000000;
 
 	/// <summary>
 	/// Maximum value for body index (also the maximum amount of bodies supported - 1)
 	/// </summary>
-	public const uint32 cMaxBodyIndex = 0x7fffff;
+	public const uint32 MaxBodyIndex = 0x7fffff;
 
 	/// <summary>
 	/// Maximum value for the sequence number
 	/// </summary>
-	public const uint8 cMaxSequenceNumber = 0xff;
+	public const uint8 MaxSequenceNumber = 0xff;
 
 	/// <summary>
 	/// Number of bits to shift to get the sequence number
 	/// </summary>
-	public const uint cSequenceNumberShift = 23;
+	public const uint SequenceNumberShift = 23;
 
 	/// <summary>
 	/// Construct invalid body ID
 	/// </summary>
 	public BodyID()
 	{
-		_id = cInvalidBodyID;
+		_id = InvalidBodyID;
 	}
 
 	/// <summary>
@@ -48,7 +48,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	public BodyID(uint32 id)
 	{
 		_id = id;
-		JPH.Assert((id & cBroadPhaseBit) == 0 || id == cInvalidBodyID); // Check bit used by broadphase
+		JPH.Assert((id & BroadPhaseBit) == 0 || id == InvalidBodyID); // Check bit used by broadphase
 	}
 
 	/// <summary>
@@ -56,14 +56,14 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// </summary>
 	public BodyID(uint32 id, uint8 sequenceNumber)
 	{
-		_id = ((uint32)sequenceNumber << (int)cSequenceNumberShift) | id;
-		JPH.Assert(id <= cMaxBodyIndex); // Should not overlap with broadphase bit or sequence number
+		_id = ((uint32)sequenceNumber << (int)SequenceNumberShift) | id;
+		JPH.Assert(id <= MaxBodyIndex); // Should not overlap with broadphase bit or sequence number
 	}
 
 	/// <summary>
 	/// Get index in body array
 	/// </summary>
-	public readonly uint32 GetIndex() => _id & cMaxBodyIndex;
+	public readonly uint32 GetIndex() => _id & MaxBodyIndex;
 
 	/// <summary>
 	/// Get sequence number of body.
@@ -71,7 +71,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// It is mainly used in multi threaded situations where a body is removed and its body index is immediately reused by a body created from another thread.
 	/// Functions querying the broadphase can (after acquiring a body lock) detect that the body has been removed (we assume that this won't happen more than 128 times in a row).
 	/// </summary>
-	public readonly uint8 GetSequenceNumber() => (uint8)(_id >> (int)cSequenceNumberShift);
+	public readonly uint8 GetSequenceNumber() => (uint8)(_id >> (int)SequenceNumberShift);
 
 	/// <summary>
 	/// Returns the index and sequence number combined in an uint32
@@ -81,7 +81,7 @@ public struct BodyID : IHashable, IEquatable<BodyID>
 	/// <summary>
 	/// Check if the ID is valid
 	/// </summary>
-	public readonly bool IsInvalid() => _id == cInvalidBodyID;
+	public readonly bool IsInvalid() => _id == InvalidBodyID;
 
 	/// <summary>
 	/// Equals check

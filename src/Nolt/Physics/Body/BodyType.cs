@@ -25,5 +25,5 @@ public static partial class JPH
 	/// <summary>
 	/// How many types of bodies there are
 	/// </summary>
-	public const uint cBodyTypeCount = 2;
+	public const uint BodyTypeCount = 2;
 }

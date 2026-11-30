@@ -9,37 +9,37 @@ public static partial class JPH
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public const float cDefaultCollisionTolerance = 1.0e-4f;
+	public const float DefaultCollisionTolerance = 1.0e-4f;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public const float cDefaultPenetrationTolerance = 1.0e-4f; // Stop when there's less than 1% change
+	public const float DefaultPenetrationTolerance = 1.0e-4f; // Stop when there's less than 1% change
 
 	/// <summary>
 	/// How much padding to add around objects
 	/// </summary>
-	public const float cDefaultConvexRadius = 0.05f;
+	public const float DefaultConvexRadius = 0.05f;
 
 	/// <summary>
 	/// Used by (Tapered)CapsuleShape to determine when supporting face is an edge rather than a point (unit: meter)
 	/// </summary>
-	public const float cCapsuleProjectionSlop = 0.02f;
+	public const float CapsuleProjectionSlop = 0.02f;
 
 	/// <summary>
 	/// Max squared distance to consider a vertex to be the same as another vertex, used by the internal edge removal algorithm to determine if two edges are shared (unit: meter^2)
 	/// </summary>
-	public const float cDefaultInternalEdgeRemovalVertexToleranceSq = 1.0e-8f;
+	public const float DefaultInternalEdgeRemovalVertexToleranceSq = 1.0e-8f;
 
 	/// <summary>
 	/// Maximum amount of jobs to allow
 	/// </summary>
-	public const int cMaxPhysicsJobs = 2048;
+	public const int MaxPhysicsJobs = 2048;
 
 	/// <summary>
 	/// Maximum amount of barriers to allow
 	/// </summary>
-	public const int cMaxPhysicsBarriers = 8;
+	public const int MaxPhysicsBarriers = 8;
 }
 
 public struct PhysicsSettings
@@ -124,7 +124,7 @@ public struct PhysicsSettings
 	/// <summary>
 	/// Max squared distance to consider a vertex to be the same as another vertex, used by the internal edge removal algorithm to determine if two edges are shared. (unit: meter^2)
 	/// </summary>
-	public float		mInternalEdgeRemovalVertexToleranceSq = cDefaultInternalEdgeRemovalVertexToleranceSq;
+	public float		mInternalEdgeRemovalVertexToleranceSq = DefaultInternalEdgeRemovalVertexToleranceSq;
 
 	/// <summary>
 	/// Number of solver velocity iterations to run

@@ -8,7 +8,7 @@ namespace Nolt.WrapperBench;
 // JoltSharp.WrapperBench/Program.cs line for line where the two APIs allow; keep the two in step.
 public static class Program
 {
-	private const float cDeltaTime = 1.0f / 60.0f;
+	private const float DeltaTime = 1.0f / 60.0f;
 
 	public static int Main(string[] args)
 	{
@@ -42,8 +42,8 @@ public static class Program
 
 		// One thread of work: JobSystemSingleThreaded runs every job inline in the calling thread; pool0 is JobSystemThreadPool with no workers
 		JobSystem jobSystem = jobs == "pool0"
-			? new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, 0)
-			: new JobSystemSingleThreaded(cMaxPhysicsJobs);
+			? new JobSystemThreadPool(MaxPhysicsJobs, MaxPhysicsBarriers, 0)
+			: new JobSystemSingleThreaded(MaxPhysicsJobs);
 
 		BPLayerInterfaceImpl broadPhaseLayerInterface = new BPLayerInterfaceImpl();
 		ObjectVsBroadPhaseLayerFilterImpl objectVsBroadphaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
@@ -70,7 +70,7 @@ public static class Program
 		long start = Stopwatch.GetTimestamp();
 		for (int step = 0; step < steps; ++step)
 		{
-			physicsSystem.Update(cDeltaTime, 1, tempAllocator, jobSystem);
+			physicsSystem.Update(DeltaTime, 1, tempAllocator, jobSystem);
 			if (raySet != null)
 				for (int i = 0; i < raySet.Length; ++i)
 				{

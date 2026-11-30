@@ -124,12 +124,12 @@ public struct CollideSettingsBase
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public float mCollisionTolerance = cDefaultCollisionTolerance;
+	public float mCollisionTolerance = DefaultCollisionTolerance;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public float mPenetrationTolerance = cDefaultPenetrationTolerance;
+	public float mPenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
@@ -157,12 +157,12 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// If objects are closer than this distance, they are considered to be colliding (used for GJK) (unit: meter)
 	/// </summary>
-	public float mCollisionTolerance = cDefaultCollisionTolerance;
+	public float mCollisionTolerance = DefaultCollisionTolerance;
 
 	/// <summary>
 	/// A factor that determines the accuracy of the penetration depth calculation. If the change of the squared distance is less than tolerance * current_penetration_depth^2 the algorithm will terminate. (unit: dimensionless)
 	/// </summary>
-	public float mPenetrationTolerance = cDefaultPenetrationTolerance;
+	public float mPenetrationTolerance = DefaultPenetrationTolerance;
 
 	/// <summary>
 	/// When mActiveEdgeMode is CollideOnlyWithActive a movement direction can be provided. When hitting an inactive edge, the system will select the triangle normal as penetration depth only if it impedes the movement less than with the calculated penetration depth.
@@ -198,5 +198,5 @@ public struct CollideShapeSettings
 	/// <summary>
 	/// Max squared distance to consider a vertex to be the same as another vertex, used by the internal edge removal algorithm to determine if two edges are shared. (unit: meter^2)
 	/// </summary>
-	public float mInternalEdgeRemovalVertexToleranceSq = cDefaultInternalEdgeRemovalVertexToleranceSq;
+	public float mInternalEdgeRemovalVertexToleranceSq = DefaultInternalEdgeRemovalVertexToleranceSq;
 }

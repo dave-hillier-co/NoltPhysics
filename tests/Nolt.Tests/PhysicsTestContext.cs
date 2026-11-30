@@ -11,7 +11,7 @@ public struct PhysicsTestContext : IDisposable
 	public PhysicsTestContext(float deltaTime = 1.0f / 60.0f, int collisionSteps = 1, int workerThreads = 0, uint maxBodies = 1024, uint maxBodyPairs = 4096, uint maxContactConstraints = 1024)
 	{
 		_tempAllocator = new TempAllocatorImpl(4 * 1024 * 1024);
-		_jobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, workerThreads);
+		_jobSystem = new JobSystemThreadPool(MaxPhysicsJobs, MaxPhysicsBarriers, workerThreads);
 		_broadPhaseLayerInterface = new BPLayerInterfaceImpl();
 		_objectVsBroadPhaseLayerFilter = new ObjectVsBroadPhaseLayerFilterImpl();
 		_objectVsObjectLayerFilter = new ObjectLayerPairFilterImpl();

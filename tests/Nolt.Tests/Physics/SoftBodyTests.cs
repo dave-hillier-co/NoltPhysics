@@ -121,7 +121,7 @@ public class SoftBodyTests
 			ref readonly SoftBodySharedSettings.Skinned l = ref CollectionsMarshal.AsSpan(lhs.mSkinnedConstraints)[(int)i];
 			ref readonly SoftBodySharedSettings.Skinned r = ref CollectionsMarshal.AsSpan(rhs.mSkinnedConstraints)[(int)i];
 			CHECK((l.mVertex == r.mVertex && l.mMaxDistance == r.mMaxDistance && l.mBackStopDistance == r.mBackStopDistance && l.mBackStopRadius == r.mBackStopRadius && l.mNormalInfo == r.mNormalInfo));
-			for (uint j = 0; j < SoftBodySharedSettings.Skinned.cMaxSkinWeights; ++j)
+			for (uint j = 0; j < SoftBodySharedSettings.Skinned.MaxSkinWeights; ++j)
 				CHECK((l.mWeights[(int)j].mInvBindIndex == r.mWeights[(int)j].mInvBindIndex && l.mWeights[(int)j].mWeight == r.mWeights[(int)j].mWeight));
 		}
 

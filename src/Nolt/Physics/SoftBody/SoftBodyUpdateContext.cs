@@ -13,10 +13,10 @@ namespace Nolt;
 public class SoftBodyUpdateContext
 {
 	/// <summary>Number of vertices to process in a batch in DetermineCollisionPlanes</summary>
-	public const uint cVertexCollisionBatch = 64;
+	public const uint VertexCollisionBatch = 64;
 
 	/// <summary>Number of vertices to group for processing batches of constraints in ApplyEdgeConstraints</summary>
-	public const uint cVertexConstraintBatch = 256;
+	public const uint VertexConstraintBatch = 256;
 
 	// Input
 

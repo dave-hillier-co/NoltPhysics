@@ -291,7 +291,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		// Reset buckets 4 at a time
 		// static_assert(sizeof(atomic<uint32>) == sizeof(uint32));
 		// Port: the source stores UVec4::sReplicate(cInvalidHandle) 4 buckets at a time; a span fill writes the same values
-		new Span<uint32>(_buckets, (int)_numBuckets).Fill(cInvalidHandle);
+		new Span<uint32>(_buckets, (int)_numBuckets).Fill(InvalidHandle);
 	}
 
 	/// <summary>
@@ -432,7 +432,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	{
 		// Get the offset to the keyvalue object from the bucket with corresponding hash
 		uint32 offset = Volatile.Read(ref _buckets[keyHash & (_numBuckets - 1)]);
-		while (offset != cInvalidHandle)
+		while (offset != InvalidHandle)
 		{
 			// Loop through linked list of values until the right one is found
 			KeyValue *kv = _allocator.FromOffset<KeyValue>(offset);
@@ -448,7 +448,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 	/// <summary>
 	/// Value of an invalid handle
 	/// </summary>
-	public const uint32 cInvalidHandle = unchecked((uint32)(-1));
+	public const uint32 InvalidHandle = unchecked((uint32)(-1));
 
 	/// <summary>
 	/// Get convert key value pair to uint32 handle
@@ -476,7 +476,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		for (uint32 *bucket = _buckets; bucket < _buckets + _numBuckets; ++bucket)
 		{
 			uint32 offset = Volatile.Read(ref *bucket);
-			while (offset != cInvalidHandle)
+			while (offset != InvalidHandle)
 			{
 				KeyValue *kv = _allocator.FromOffset<KeyValue>(offset);
 				all.Add(kv);
@@ -505,7 +505,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		/// <remarks>Port: operator *</remarks>
 		public readonly ref KeyValue Dereference()
 		{
-			Assert(mOffset != cInvalidHandle);
+			Assert(mOffset != InvalidHandle);
 
 			return ref *mMap._allocator.FromOffset<KeyValue>(mOffset);
 		}
@@ -518,11 +518,11 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 			Assert(lhs.mBucket < lhs.mMap._numBuckets);
 
 			// Find the next key value in this bucket
-			if (lhs.mOffset != cInvalidHandle)
+			if (lhs.mOffset != InvalidHandle)
 			{
 				KeyValue *kv = lhs.mMap._allocator.FromOffset<KeyValue>(lhs.mOffset);
 				lhs.mOffset = kv->_nextOffset;
-				if (lhs.mOffset != cInvalidHandle)
+				if (lhs.mOffset != InvalidHandle)
 					return lhs;
 			}
 
@@ -536,7 +536,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 
 				// Fetch the first entry in the bucket
 				lhs.mOffset = Volatile.Read(ref lhs.mMap._buckets[lhs.mBucket]);
-				if (lhs.mOffset != cInvalidHandle)
+				if (lhs.mOffset != InvalidHandle)
 					return lhs;
 			}
 		}
@@ -556,13 +556,13 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		Iterator it = new() { mMap = this, mBucket = 0, mOffset = Volatile.Read(ref _buckets[0]) };
 
 		// If it doesn't contain a valid entry, use the ++ operator to find the first valid entry
-		if (it.mOffset == cInvalidHandle)
+		if (it.mOffset == InvalidHandle)
 			++it;
 
 		return it;
 	}
 
-	public Iterator end() => new Iterator { mMap = this, mBucket = _numBuckets, mOffset = cInvalidHandle };
+	public Iterator end() => new Iterator { mMap = this, mBucket = _numBuckets, mOffset = InvalidHandle };
 
 	/// <summary>
 	/// Port: range-for support, foreach (ref KeyValue kv in map) walks begin() to end()
@@ -612,7 +612,7 @@ public unsafe class LockFreeHashMap<Key, Value> : IDisposable
 		{
 			int objectsInBucket = 0;
 			uint32 offset = Volatile.Read(ref *bucket);
-			while (offset != cInvalidHandle)
+			while (offset != InvalidHandle)
 			{
 				KeyValue *kv = _allocator.FromOffset<KeyValue>(offset);
 				offset = kv->_nextOffset;

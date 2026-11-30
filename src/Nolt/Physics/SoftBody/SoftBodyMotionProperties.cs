@@ -1771,13 +1771,13 @@ public class SoftBodyMotionProperties : MotionProperties
 		if (Volatile.Read(ref context.mNextCollisionVertex) < numVertices)
 		{
 			// Fetch next batch of vertices to process
-			uint nextVertex = Interlocked.Add(ref context.mNextCollisionVertex, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch;
+			uint nextVertex = Interlocked.Add(ref context.mNextCollisionVertex, SoftBodyUpdateContext.VertexCollisionBatch) - SoftBodyUpdateContext.VertexCollisionBatch;
 			if (nextVertex < numVertices)
 			{
 				// Process collision planes
-				uint numVerticesToProcess = (numVertices - nextVertex < SoftBodyUpdateContext.cVertexCollisionBatch ? numVertices - nextVertex : SoftBodyUpdateContext.cVertexCollisionBatch);
+				uint numVerticesToProcess = (numVertices - nextVertex < SoftBodyUpdateContext.VertexCollisionBatch ? numVertices - nextVertex : SoftBodyUpdateContext.VertexCollisionBatch);
 				DetermineCollisionPlanes(nextVertex, numVerticesToProcess);
-				uint verticesProcessed = Interlocked.Add(ref context.mNumCollisionVerticesProcessed, SoftBodyUpdateContext.cVertexCollisionBatch) - SoftBodyUpdateContext.cVertexCollisionBatch + numVerticesToProcess;
+				uint verticesProcessed = Interlocked.Add(ref context.mNumCollisionVerticesProcessed, SoftBodyUpdateContext.VertexCollisionBatch) - SoftBodyUpdateContext.VertexCollisionBatch + numVerticesToProcess;
 				if (verticesProcessed >= numVertices)
 				{
 					// Determine next state
